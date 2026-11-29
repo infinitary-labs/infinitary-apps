@@ -96,7 +96,9 @@ Chips live in the chip row inside the shell, never above it.
 Every paste over 20 lines or 2,000 characters becomes a file chip: mono thumbnail, first non-blank line, “file · N lines · N KB”, and remove only (“Remove file, N lines”).
 The chip shows no path; clicking it does not restore text inline.
 Shorter pastes stay inline with normalized line endings.
-Files keep exact clipboard text in memory until send, when the app writes the whole text to its overflow folder and appends its first 2,000 characters and a full-text pointer to the typed words.
+Files keep exact clipboard text in memory until send, when the app writes the whole text to its overflow folder and appends the full-text pointer to the typed words and paste text.
+In the main message, typed words plus all pastes totaling at most 20,000 characters carry each paste whole; above that combined limit, each paste carries its first 2,000 characters.
+Dropped or chosen text files and pastes in card replies keep their first 2,000 characters, with the same full-text pointer.
 Four files per message, 5 MB UTF-8 each; the same chips and caps apply in card replies.
 
 Files: the shell is a drop target, covering its chips; only the input under the pointer lights its border `--accent`, and a file dropped anywhere else is ignored.

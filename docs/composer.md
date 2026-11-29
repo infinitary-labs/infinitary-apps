@@ -242,15 +242,20 @@ A round is one thing the captain did and what came back: a message and the reply
   Up to four files, 5 MB UTF-8 each; refusals are spoken beside the field without changing held files.
   A chip shows no path and cannot put text back inline.
 - On send the core writes each full paste to the retained overflow folder as `pasted-text-<id>.txt`, using `capWithOverflow` with a forced write (even a short many-line paste).
-  The message carries typed words, the first 2,000 characters and the existing truncation/pointer line.
+  When typed words plus all pasted text total at most 20,000 characters, the message to the first mate carries the full text of each paste and the existing truncation/pointer line, with zero characters omitted.
+  Above that combined limit, every paste keeps its first 2,000 characters and the existing truncation/pointer line.
+  The pointers, names and separators are transport context, not part of that combined text budget.
   Nothing prunes the files.
-- Only typed words count against the unchanged 20,000-character limit.
+- Only typed words count against the unchanged 20,000-character send refusal.
   Over the limit: “Too long to send.
   Trim it, or paste the long part so it goes as a file.”
   File previews are transport context, not typed input; even four previews can accompany a full typed draft.
   Recall restores file chips; a failed send preserves them.
-- The first mate has no file reads: it carries the preview and pointer verbatim into `user_words` and tells the crewmate to read the whole file.
+- The first mate has no file reads: it carries the text and pointer verbatim into `user_words` and tells the crewmate to read the whole file.
+  When a paste is cut and the ask needs the rest, it delegates a read instead of asking for a resend.
   Records display that text plainly.
+- Dropped and chosen text files keep their 2,000-character previews.
+  Card replies keep their own 4,000-character typed limit and their 2,000-character file previews, even when the first mate answers the card.
 
 ## Files
 
@@ -299,7 +304,7 @@ The task prompt and a card's reply row (both layouts) take files through the sam
 - **Screen readers** hear each file by name, *Preparing*, ready and path insertion ("Added 2 file paths as text") through a polite live region (`FilesStatus`); the reply's button is "Add files to this reply".
 - **Privacy.**
   Local preparation shares nothing.
-  Send shares the typed words (paths included), previews and pictures with the selected model; a crewmate that later reads a file may share its contents.
+  Send shares the typed words (paths included), pasted text within the main message's combined budget or previews otherwise, attached-file previews and pictures with the selected model; a crewmate that later reads a file may share its contents.
 
 ## Voice
 

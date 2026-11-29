@@ -79,12 +79,6 @@ export function appendOverflow(file: string, chunk: string): void {
   appendFileSync(file, chunk, "utf8");
 }
 
-/**
- * Materialize pasted and dropped text files only at send, including short
- * many-line pastes. A file that came with a name says it ahead of its
- * preview (the name is text, never markup); the preview is its first 2,000
- * characters and the pointer is the managed full copy.
- */
 export type MessageFile = {
   kind: "text";
   name: string;
@@ -93,17 +87,24 @@ export type MessageFile = {
   sha256: string;
 };
 
+/** Retain the full file at send even when its text fits inline: crewmates still read that copy. */
 export function withPastedFiles(
   text: string,
   files: readonly { text: string; name?: string }[] = [],
   kept?: MessageFile[],
+  inlineBudget = 0,
 ): string {
+  // Pastes have no name; dropped and chosen files keep their preview policy.
+  // Decide for all pastes together, so chips cannot each spend the same room.
+  const whole =
+    text.length + files.reduce((length, file) => length + (file.name ? 0 : file.text.length), 0) <=
+    inlineBudget;
   return [
     text,
     ...files.map((file) => {
       const name = file.name ? safeDisplayName(file.name) : "";
       const spilled = capWithOverflow(file.text, "pasted-text", {
-        limit: 2000,
+        limit: whole && !file.name ? inlineBudget : 2000,
         force: true,
         onFile: (path) =>
           kept?.push({

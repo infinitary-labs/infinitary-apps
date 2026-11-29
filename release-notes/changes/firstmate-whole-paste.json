@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-whole-paste",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Your first mate receives more of a long paste",
+      "body": "Long pastes still appear as file chips. When your typed words and pasted text total at most 20,000 characters, your first mate now receives all of that text instead of only the first 2,000 characters of each paste. Longer messages keep their previews and saved files, and card replies keep their existing limits.",
+      "noPicture": "The change is to the text delivered to the first mate; the message box and its chips look the same.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

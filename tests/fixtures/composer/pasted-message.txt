@@ -1,0 +1,46 @@
+One pure function decides every Enter, `enterAction`, and the field
+calls `preventDefault` on every Enter, so a line is only ever added
+on purpose and never by the platform's default: - an input method's
+Enter (`isComposing`, or keyCode 229) is `ignore` - it neither
+sends nor adds a line (the Korean 2-Set trap: a guard that
+only skips the send lets the textarea insert one); - Enter while
+recording, or while the field's host holds it read-only (a reply
+that is sending), is `ignore`; - Cmd or Ctrl + Enter always sends;
+- Shift or Option + Enter adds a line; - inside an open ``` code
+block Enter adds a line; - otherwise Enter sends; - a held Enter
+sends once: its repeats are `ignore`, so an Enter held on a card's
+button that closes the card never sends the message focus goes
+back to (`docs/keyboard.md`, "Cards and frames"), while a held
+Shift+Enter adds a line per repeat. An Enter keydown cannot tell
+left Option from right. The chosen dictation key starts recording
+(`dictationKey.ts`, "Voice"), and Enter while recording is `ignore`.
+Otherwise Option+Enter adds a line and Command/Control+Enter
+sends, including while dictation is off. `isInsideOpenFence(text,
+caret)` counts the lines before the caret that open with ``` (indentation
+allowed), the caret's own line up to the caret; an odd
+count is inside. `~~~` and a ``` in the middle of a line are not
+fences. It is typed state, never a guess about the words. A line
+is added by typing `\n` at the caret (`execCommand("insertText")`),
+so the change event sees it like a keystroke and undo takes it
+back with its line ("Undo"). Up or Ctrl+P in an empty field - no
+words, no chips, not recording - calls `recallLastSent`; with anything
+in the field either moves the caret. A held key brings the
+message back once and then moves the caret. Cmd+L, wherever focus
+is in the window, puts focus back in the main message with its
+words, chips and caret as they were; it is a window command (`docs/keyboard.md`,
+"Who runs a window command"). A card's reply has
+no recall, so Up and Ctrl+P there are the platform's. Tab is never
+captured. There is no setting for the Enter key (the captain chose
+none). ### Shell keys The field takes a shell's editing keys
+alongside the Mac's own, so text is removed and put back the way
+a terminal does it. `messageKey` decides them through the keyboard
+commands (`docs/keyboard.md`), with the window's installed keys:
+by default Control held alone - never with Cmd, Option or Shift,
+and never during an input method's composition, whose Control
+keys stay its own. A person can change or remove each of them, and
+recall's, in Settings → Keyboard; each keeps its own place, a message
+field or the main message. It reads the layout's letter, or
+the physical key on a layout without Latin letters. On Linux the
+shell keys have no key, because Ctrl takes ⌘'s place there and
+Ctrl+K searches (`docs/keyboard.md`, "Keys on each system"); a person
+may still give each one a key in Settings → Keyboard. - Ctrl+U remove

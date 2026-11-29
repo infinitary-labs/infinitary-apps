@@ -1,3 +1,4 @@
+import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
 import type { InvokeRequest } from "@shared/ipc";
 import { type MessageFile, withPastedFiles } from "./overflow";
 
@@ -7,7 +8,7 @@ export function prepareComposerTurn(turn: InvokeRequest<"inf:converse">[0]) {
   const messageFiles: MessageFile[] = [];
   return {
     ...input,
-    text: withPastedFiles(input.text ?? "", input.files, messageFiles),
+    text: withPastedFiles(input.text ?? "", input.files, messageFiles, CONVERSE_TEXT_MAX_CHARS),
     captainText: (input.text ?? "").trim(),
     messageFiles,
   };

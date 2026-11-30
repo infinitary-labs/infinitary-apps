@@ -144,6 +144,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the program's printout is refused and reads as no token; the person names a program that prints only the token",
     ),
   },
+  "src/core/quota/claudeQuotaSource.ts": {
+    QUOTA_SOURCE_MAX_BYTES: physical(
+      "the file or the program's printout is refused and the row says it could not be read; the person keeps the reading to a few hundred bytes",
+    ),
+  },
   "src/core/claude/claudeSessionOptions.ts": {
     CLAUDE_THINKING_FLOOR_TOKENS: outside("thinking turns off when the output cap is at or under it"),
     // The captain chose 3 days (2026-11-04), a policy value, not a measured need.

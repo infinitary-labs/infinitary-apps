@@ -4,8 +4,6 @@ import { rm } from "node:fs/promises";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { basename, join } from "node:path";
 import { openCommandDoor } from "@core/axi/commandDoor";
-import { configureClaudeClient } from "@core/claude/claudeCli";
-import { configureClaudeSetupToken } from "@core/claude/claudeSetupToken";
 import { startConnection } from "@core/connection/connection";
 import type { LocalDoorRun } from "@core/connection/localDoor";
 import { ownComputerName } from "@core/devices/computerName";
@@ -17,7 +15,7 @@ import { windowFromWork } from "@core/helper/fromWindow";
 import { restartOwnJob } from "@core/helper/runAgent";
 import { type RunPipes, watchRunForce } from "@core/helper/runForce";
 import { watchRunStop } from "@core/helper/windowsTask";
-import { configureSettingsPath, hostPath } from "@core/hostEnv";
+import { hostPath } from "@core/hostEnv";
 import { type Core, startCore } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
@@ -123,7 +121,7 @@ import {
 } from "./runEnvironment";
 import { handOverInRun, type RunHandOver, STOP_SIGNALS } from "./runHandOver";
 import { bundleOf, openNewCopy, openWindowOnReopen } from "./runReopen";
-import { readRunSettings } from "./runSettings";
+import { applyRunSettings, readRunSettings } from "./runSettings";
 import { readRunStatus } from "./runStatus";
 import { showDataRefusal, showSavedDataRefusal } from "./savedDataRefusal";
 import { registerPrivilegedSchemes } from "./schemes";
@@ -858,9 +856,7 @@ export async function startApp(
           endRun(RUN_SETTINGS_EXIT, RUN_WORDS.settings(reading.file, reading.reason));
           return;
         }
-        configureSettingsPath(reading.settings.path);
-        configureClaudeClient(reading.settings.claudeClient);
-        configureClaudeSetupToken(reading.settings.claudeSetupTokenCommand);
+        applyRunSettings(reading.settings);
       }
       // Electron quits on the first of these; a module loaded later that
       // listens itself (Pi's sign-in store, through signal-exit) would

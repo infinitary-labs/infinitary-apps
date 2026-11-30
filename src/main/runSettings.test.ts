@@ -1,8 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { configureClaudeClient } from "@core/claude/claudeCli";
+import { configureClaudeSetupToken, setupTokenConfigured } from "@core/claude/claudeSetupToken";
+import { resetLoginPathForTests } from "@core/hostEnv";
+import {
+  claudeQuotaSourceConfigured,
+  configureClaudeQuotaSource,
+} from "@core/quota/claudeQuotaSource";
+import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { readRunSettings } from "./runSettings";
+import { applyRunSettings, readRunSettings } from "./runSettings";
 
 /**
  * The settings file a run names (docs/run.md, "A settings file"; INF-1228's
@@ -27,6 +34,13 @@ function settingsFile(text: string, name = "infinitary.json"): { dir: string; fi
   writeFileSync(file, text);
   return { dir, file };
 }
+
+afterEach(() => {
+  configureClaudeSetupToken(undefined);
+  configureClaudeQuotaSource(undefined);
+  configureClaudeClient(undefined);
+  resetLoginPathForTests();
+});
 
 describe("a run's settings file", () => {
   it("lists the folders where programs are, in the file's order", () => {
@@ -89,6 +103,41 @@ describe("a run's settings file", () => {
     }
   });
 
+  it("names where the Claude allowance comes from, one file or one program, never both", () => {
+    const file = "/Users/fm/.config/claude-usage.json";
+    const command = ["/usr/local/bin/claude-usage", "--json"];
+    const withFile = settingsFile(JSON.stringify({ path: ["/usr/bin"], claudeQuotaFile: file }));
+    expect(readRunSettings(withFile.file)).toEqual({
+      ok: true,
+      file: withFile.file,
+      settings: { path: ["/usr/bin"], claudeQuotaFile: file },
+    });
+    const withCommand = settingsFile(
+      JSON.stringify({ path: ["/usr/bin"], claudeQuotaCommand: command }),
+    );
+    expect(readRunSettings(withCommand.file)).toEqual({
+      ok: true,
+      file: withCommand.file,
+      settings: { path: ["/usr/bin"], claudeQuotaCommand: command },
+    });
+
+    const refused = (settings: Record<string, unknown>) => {
+      const reading = readRunSettings(
+        settingsFile(JSON.stringify({ path: ["/usr/bin"], ...settings })).file,
+      );
+      return reading.ok ? "used" : reading.reason;
+    };
+    for (const claudeQuotaFile of ["claude-usage.json", 7, ""]) {
+      expect(refused({ claudeQuotaFile })).toContain('"claudeQuotaFile" must be a full path');
+    }
+    for (const claudeQuotaCommand of ["/usr/bin/true", [], ["true"], ["/usr/bin/true", 7], 7]) {
+      expect(refused({ claudeQuotaCommand })).toContain('"claudeQuotaCommand" must be a list');
+    }
+    expect(refused({ claudeQuotaFile: file, claudeQuotaCommand: command })).toContain(
+      "both name the allowance's source",
+    );
+  });
+
   it("finds a file named from where the command ran, and names it in full", () => {
     const { dir, file } = settingsFile(JSON.stringify({ path: ["/home/fm/.local/bin"] }));
     expect(readRunSettings("infinitary.json", dir)).toMatchObject({ ok: true, file });
@@ -134,5 +183,24 @@ describe("a run's settings file", () => {
       ok: false,
       reason: "it is a folder, not a file",
     });
+  });
+});
+
+describe("making a run's settings its own", () => {
+  it("sets where the setup token and the allowance come from, and clears what the file leaves out", () => {
+    applyRunSettings({
+      path: ["/usr/bin"],
+      claudeSetupTokenCommand: ["/usr/bin/security", "-w"],
+      claudeQuotaFile: "/Users/fm/.config/claude-usage.json",
+    });
+    expect(setupTokenConfigured()).toBe(true);
+    expect(claudeQuotaSourceConfigured()).toBe(true);
+
+    applyRunSettings({ path: ["/usr/bin"] });
+    expect(setupTokenConfigured()).toBe(false);
+    expect(claudeQuotaSourceConfigured()).toBe(false);
+
+    applyRunSettings({ path: ["/usr/bin"], claudeQuotaCommand: ["/usr/local/bin/claude-usage"] });
+    expect(claudeQuotaSourceConfigured()).toBe(true);
   });
 });

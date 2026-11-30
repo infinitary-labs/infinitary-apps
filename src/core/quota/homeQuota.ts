@@ -10,7 +10,7 @@ import {
   BEDROCK_SIGN_IN,
   CLAUDE_PROVIDER_ID,
 } from "@shared/providers";
-import { formatBedrockSpend, type QuotaSnapshotView } from "@shared/quota";
+import { formatBedrockSpend, type QuotaSnapshotView, type QuotaWindowView } from "@shared/quota";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
@@ -30,6 +30,7 @@ import { UsageStore } from "../storage/usageStore";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { buildModelsCatalog, effectiveFromProvider } from "./catalog";
 import { managedFromClaudeStore } from "./claudeAuthResolve";
+import { readClaudeQuotaSource } from "./claudeQuotaSource";
 import { CreditsWatch, stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createQuotaFetcher } from "./fetchQuota";
 import { createFixtureRefresh } from "./fixture";
@@ -194,6 +195,19 @@ export function startHomeQuota(options: {
       }
     }
   };
+  // What an allowance reading says about the account, however it was read.
+  const noteAllowance = (accountId: string, windows: QuotaWindowView[]) => {
+    // More left than when the allowance was refused: credits were
+    // added, so the hold and its refused reading end now.
+    const left = lowestLeft(windows);
+    if (left === undefined) sensedLeft.delete(accountId);
+    else sensedLeft.set(accountId, left);
+    if (left !== undefined && vault.noteReading(accountId, left)) endRefusedReadings(accountId);
+    // More usage credits than when a credits-only model was refused: it serves again.
+    const room = roomOf(windows);
+    sensedRoom.set(accountId, room);
+    vault.modelHolds.noteCreditsLeft(accountId, room.creditsLeft);
+  };
   // Dev/e2e can point the quota sensor at fixture files instead of live APIs.
   const fixtureDir = options.standIns.quotaFixtureDir;
   const quotaRefresh: QuotaRefresh = fixtureDir
@@ -251,18 +265,12 @@ export function startHomeQuota(options: {
         // sensed row: the vendor said no, and the sensor lags behind it.
         onAccepted: (accountId, windows) => {
           vault.noteAccepted(accountId);
-          // More left than when the allowance was refused: credits were
-          // added, so the hold and its refused reading end now.
-          const left = lowestLeft(windows);
-          if (left === undefined) sensedLeft.delete(accountId);
-          else sensedLeft.set(accountId, left);
-          if (left !== undefined && vault.noteReading(accountId, left))
-            endRefusedReadings(accountId);
-          // More usage credits than when a credits-only model was refused: it serves again.
-          const room = roomOf(windows);
-          sensedRoom.set(accountId, room);
-          vault.modelHolds.noteCreditsLeft(accountId, room.creditsLeft);
+          noteAllowance(accountId, windows);
         },
+        // A reading the person supplies proves nothing about the login, so it
+        // notes the allowance and leaves a signed-out account signed out.
+        onReading: noteAllowance,
+        outsideReading: (now) => readClaudeQuotaSource({ now: () => now }),
         overlay: (view, now) => {
           if (!view.accountId) return view;
           const readings = pushedQuota.windowsFor(view.accountId);

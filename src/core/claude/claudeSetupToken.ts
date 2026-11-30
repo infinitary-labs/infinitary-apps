@@ -1,6 +1,5 @@
-import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { hostEnv } from "../hostEnv";
+import { type HostProgram, runHostProgram } from "../hostProgram";
 
 /**
  * A Claude setup token: the long-lived token `claude setup-token` prints for
@@ -22,7 +21,7 @@ import { hostEnv } from "../hostEnv";
  */
 
 /** The program that prints the token: an executable's full path, then its arguments. */
-export type SetupTokenCommand = readonly string[];
+export type SetupTokenCommand = HostProgram;
 
 /** How long a program may take to answer; a hung keychain prompt must not hang a launch. */
 export const SETUP_TOKEN_TIMEOUT_MS = 10_000;
@@ -40,28 +39,7 @@ const TOKEN_SHAPE = /^[A-Za-z0-9._~+/=-]{20,2048}$/;
 export type RunSetupTokenCommand = (command: SetupTokenCommand) => Promise<string>;
 
 const runCommand: RunSetupTokenCommand = (command) =>
-  new Promise((resolve, reject) => {
-    const [program, ...args] = command;
-    if (!program) {
-      reject(new Error("no program"));
-      return;
-    }
-    execFile(
-      program,
-      args,
-      {
-        env: hostEnv(),
-        timeout: SETUP_TOKEN_TIMEOUT_MS,
-        maxBuffer: MAX_OUTPUT_BYTES,
-        windowsHide: true,
-      },
-      (error, stdout) => {
-        // The error's text can carry the program's output: say only that it failed.
-        if (error) reject(new Error("the setup token program failed"));
-        else resolve(String(stdout));
-      },
-    );
-  });
+  runHostProgram(command, { timeoutMs: SETUP_TOKEN_TIMEOUT_MS, maxBytes: MAX_OUTPUT_BYTES });
 
 /** The value of one printout, or undefined when it is not one token. */
 export function parseSetupToken(printed: string): string | undefined {

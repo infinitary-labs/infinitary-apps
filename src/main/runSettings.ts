@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
+import { configureClaudeClient } from "@core/claude/claudeCli";
+import { configureClaudeSetupToken } from "@core/claude/claudeSetupToken";
+import { configureSettingsPath } from "@core/hostEnv";
+import { configureClaudeQuotaSource } from "@core/quota/claudeQuotaSource";
 
 /**
  * The settings file a run names (`<app> run --settings <file>`, docs/run.md;
@@ -20,6 +24,13 @@ export type RunSettings = {
    * a full path, then its arguments, run without a shell.
    */
   claudeSetupTokenCommand?: readonly string[];
+  /**
+   * Where the Claude allowance comes from in place of the usage endpoint
+   * (`configureClaudeQuotaSource`): a file's full path, or a program (its
+   * full path, then its arguments). At most one of the two.
+   */
+  claudeQuotaFile?: string;
+  claudeQuotaCommand?: readonly string[];
 };
 
 /** The settings, or why the file cannot be used, with the file's full path either way. */
@@ -28,7 +39,13 @@ export type RunSettingsReading =
   | { ok: false; file: string; reason: string };
 
 /** The settings a file may hold today; any other name is a mistake, never ignored. */
-const KNOWN = new Set(["path", "claudeClient", "claudeSetupTokenCommand"]);
+const KNOWN = new Set([
+  "path",
+  "claudeClient",
+  "claudeSetupTokenCommand",
+  "claudeQuotaFile",
+  "claudeQuotaCommand",
+]);
 
 /**
  * Reads the file `file` names, relative to `cwd` when it is not a full path.
@@ -98,6 +115,39 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
       `"claudeSetupTokenCommand" must be a list: the program's full path, then its arguments, such as ["/usr/bin/security", "find-generic-password", "-s", "claude-setup-token", "-w"]`,
     );
   }
+  const { claudeQuotaFile, claudeQuotaCommand } = value as {
+    claudeQuotaFile?: unknown;
+    claudeQuotaCommand?: unknown;
+  };
+  if (
+    claudeQuotaFile !== undefined &&
+    (typeof claudeQuotaFile !== "string" || !isAbsolute(claudeQuotaFile))
+  ) {
+    // i18n-exempt: the refusal is logged for the person who wrote the settings file, naming its keys.
+    return refuse(
+      `"claudeQuotaFile" must be a full path to a file, such as /Users/fm/.config/claude-usage.json`,
+    );
+  }
+  if (
+    claudeQuotaCommand !== undefined &&
+    !(
+      Array.isArray(claudeQuotaCommand) &&
+      claudeQuotaCommand.length > 0 &&
+      claudeQuotaCommand.every((part) => typeof part === "string") &&
+      isAbsolute(claudeQuotaCommand[0] as string)
+    )
+  ) {
+    // i18n-exempt: the refusal is logged for the person who wrote the settings file, naming its keys.
+    return refuse(
+      `"claudeQuotaCommand" must be a list: the program's full path, then its arguments, such as ["/usr/local/bin/claude-usage", "--json"]`,
+    );
+  }
+  if (claudeQuotaFile !== undefined && claudeQuotaCommand !== undefined) {
+    // i18n-exempt: the refusal is logged for the person who wrote the settings file, naming its keys.
+    return refuse(
+      `"claudeQuotaFile" and "claudeQuotaCommand" both name the allowance's source; keep one`,
+    );
+  }
   return {
     ok: true,
     file: full,
@@ -107,6 +157,29 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
       ...(claudeSetupTokenCommand !== undefined
         ? { claudeSetupTokenCommand: claudeSetupTokenCommand as string[] }
         : {}),
+      ...(claudeQuotaFile !== undefined ? { claudeQuotaFile: claudeQuotaFile as string } : {}),
+      ...(claudeQuotaCommand !== undefined
+        ? { claudeQuotaCommand: claudeQuotaCommand as string[] }
+        : {}),
     },
   };
+}
+
+/**
+ * Makes the settings the file holds the run's own, before its core starts:
+ * where programs are searched, the one Claude client, where a setup token and
+ * the Claude allowance come from. A setting the file leaves out is cleared,
+ * so no earlier answer outlives the file.
+ */
+export function applyRunSettings(settings: RunSettings): void {
+  configureSettingsPath(settings.path);
+  configureClaudeClient(settings.claudeClient);
+  configureClaudeSetupToken(settings.claudeSetupTokenCommand);
+  configureClaudeQuotaSource(
+    settings.claudeQuotaFile !== undefined
+      ? { file: settings.claudeQuotaFile }
+      : settings.claudeQuotaCommand !== undefined
+        ? { command: settings.claudeQuotaCommand }
+        : undefined,
+  );
 }

@@ -38,6 +38,25 @@ describe("a run's settings file", () => {
     });
   });
 
+  it("names the one client every launch uses, a full path or nothing", () => {
+    const named = settingsFile(
+      JSON.stringify({ path: ["/usr/bin"], claudeClient: "/Users/fm/.local/bin/claude-wrapper" }),
+    );
+    expect(readRunSettings(named.file)).toEqual({
+      ok: true,
+      file: named.file,
+      settings: { path: ["/usr/bin"], claudeClient: "/Users/fm/.local/bin/claude-wrapper" },
+    });
+    for (const claudeClient of ["claude", "~/bin/claude", 7]) {
+      const reading = readRunSettings(
+        settingsFile(JSON.stringify({ path: ["/usr/bin"], claudeClient })).file,
+      );
+      expect(reading.ok ? "used" : reading.reason).toBe(
+        '"claudeClient" must be a full path to the client, such as /Users/fm/.local/bin/claude',
+      );
+    }
+  });
+
   it("finds a file named from where the command ran, and names it in full", () => {
     const { dir, file } = settingsFile(JSON.stringify({ path: ["/home/fm/.local/bin"] }));
     expect(readRunSettings("infinitary.json", dir)).toMatchObject({ ok: true, file });

@@ -11,15 +11,19 @@ import { delimiter, isAbsolute, resolve } from "node:path";
  * command owns the file, as it owns when and as whom the command runs.
  */
 
-export type RunSettings = { path: readonly string[] };
+export type RunSettings = {
+  path: readonly string[];
+  /** The one Claude client every launch uses (`configureClaudeClient`), a full path. */
+  claudeClient?: string;
+};
 
 /** The settings, or why the file cannot be used, with the file's full path either way. */
 export type RunSettingsReading =
   | { ok: true; file: string; settings: RunSettings }
   | { ok: false; file: string; reason: string };
 
-/** The one setting a file may hold today; any other name is a mistake, never ignored. */
-const KNOWN = new Set(["path"]);
+/** The settings a file may hold today; any other name is a mistake, never ignored. */
+const KNOWN = new Set(["path", "claudeClient"]);
 
 /**
  * Reads the file `file` names, relative to `cwd` when it is not a full path.
@@ -64,5 +68,21 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
       return refuse(`"${entry}" in "path" is not a full folder path, such as /opt/homebrew/bin`);
     }
   }
-  return { ok: true, file: full, settings: { path: path as string[] } };
+  const { claudeClient } = value as { claudeClient?: unknown };
+  if (
+    claudeClient !== undefined &&
+    (typeof claudeClient !== "string" || !isAbsolute(claudeClient))
+  ) {
+    return refuse(
+      `"claudeClient" must be a full path to the client, such as /Users/fm/.local/bin/claude`,
+    );
+  }
+  return {
+    ok: true,
+    file: full,
+    settings: {
+      path: path as string[],
+      ...(claudeClient !== undefined ? { claudeClient: claudeClient as string } : {}),
+    },
+  };
 }

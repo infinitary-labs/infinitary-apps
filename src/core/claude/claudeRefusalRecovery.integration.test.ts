@@ -1,6 +1,3 @@
-import { join } from "node:path";
-import type { AuthNotice, AuthPromptView } from "@shared/providers";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   answerText,
@@ -8,17 +5,14 @@ import {
   startStubApi,
   writeAnthropicError,
 } from "../../../tests/helpers/anthropicDialect";
+import { claudeSeatBox, seatBoxesFlushed } from "../../../tests/helpers/claudeSeatHarness";
 import {
-  type ClaudeSeatBox,
-  claudeSeatBox,
-  seatBoxesFlushed,
-} from "../../../tests/helpers/claudeSeatHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
-import type { CredentialHealth, CredentialStamp } from "../accounts/credentialHealth";
-import { AccountVault } from "../pi/accountVault";
-import type { AuthInteractionBridge } from "../pi/piAuth";
-import type { ModelSession, SessionEvent } from "../session/session";
+  finishSeatTurn,
+  PERMISSION_ERROR,
+  quietBridge,
+  seatTurn,
+  vaultOver,
+} from "../../../tests/helpers/refusalSeat";
 import { claudeAvailableModels } from "./claudeModels";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 
@@ -37,12 +31,6 @@ import { resetStoreLeasesForTest } from "./claudeStoreLease";
  */
 vi.setConfig({ testTimeout: 20_000 });
 
-const MODEL = "claude-opus-5-5";
-const PERMISSION_ERROR = {
-  type: "permission_error",
-  message: "OAuth authentication is currently not allowed for this organization.",
-};
-
 let api: StubApi;
 beforeEach(async () => {
   api = await startStubApi(() => true);
@@ -57,73 +45,6 @@ afterEach(async () => {
   resetStoreLeasesForTest();
 });
 
-function bridge(): AuthInteractionBridge {
-  const notices: AuthNotice[] = [];
-  const prompts: AuthPromptView[] = [];
-  return {
-    prompt: async (prompt) => {
-      prompts.push(prompt);
-      return "answer";
-    },
-    notify: (notice) => {
-      notices.push(notice);
-    },
-    openExternal: async () => {},
-  };
-}
-
-/** The app's vault over a Claude whose login the test can read and rewrite. */
-async function vaultOver() {
-  const facts: { health: CredentialHealth; stamp: CredentialStamp } = {
-    health: { state: "healthy", authType: "oauth" },
-    stamp: { login: "login-a", written: "file:1", client: "2.1.234" },
-  };
-  const backend: AccountBackend = {
-    id: "claude",
-    authTypes: () => ["oauth"],
-    login: async () => {},
-    logout: async () => undefined,
-    health: async () => ({ ...facts.health, stamp: { ...facts.stamp } }),
-    renew: async () => ({ outcome: "renewed" }),
-    status: async () => statusFromHealth(facts.health),
-    binding: () => ({ via: "default-login" }),
-  };
-  const vault = AccountVault.create(
-    { accountsDir: join(scratchDir("infinitary-refusal-vault-"), "accounts") },
-    {
-      backends: [backend],
-      modelsForAccount: ({ providerId }) =>
-        providerId === CLAUDE_PROVIDER_ID ? claudeAvailableModels() : [],
-    },
-  );
-  const account = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge());
-  return { vault, id: account.id, facts };
-}
-
-/** A seat turn on the boxed client, its failed turn handed to the vault the way the services do. */
-async function turn(box: ClaudeSeatBox, accountId: string, vault: AccountVault, text: string) {
-  const session = await box.factory({
-    cwd: box.cwd,
-    sessionsDir: join(box.home, "firstmate", "sessions"),
-    binding: { backend: "claude", accountId },
-    model: { provider: "anthropic-claude", id: MODEL },
-    tools: [],
-    instructions: { text: "Answer in one line.", sha: "sha-instructions" },
-  });
-  const events: SessionEvent[] = [];
-  session.subscribe((event) => {
-    events.push(event);
-    if (event.type === "turn_failed" && event.cutOff) vault.noteCutOff(accountId, event.cutOff);
-  });
-  const prompted = session.prompt(text);
-  return { session, events, prompted };
-}
-
-async function finish(session: ModelSession): Promise<void> {
-  session.dispose();
-  await session.closed();
-}
-
 describe("a refusal and the sign-in it was about", () => {
   it("holds a refusal with what the provider said, and a sign-in again ends it so requests flow", async () => {
     const served: { accountId: string; startedAt: number | undefined }[] = [];
@@ -137,9 +58,9 @@ describe("a refusal and the sign-in it was about", () => {
     });
 
     api.answer((_request, res) => writeAnthropicError(res, 403, PERMISSION_ERROR));
-    const refused = await turn(wired, id, vault, "hello");
+    const refused = await seatTurn(wired, id, vault, "hello");
     await refused.prompted;
-    await finish(refused.session);
+    await finishSeatTurn(refused.session);
     const failure = refused.events.find((event) => event.type === "turn_failed");
     expect(failure).toMatchObject({
       cutOff: {
@@ -166,7 +87,7 @@ describe("a refusal and the sign-in it was about", () => {
     });
 
     // The captain signs in again as the same account: the same login digest.
-    await vault.signIn(id, bridge());
+    await vault.signIn(id, quietBridge());
     expect(vault.servesSync(id)).toBe(true);
     expect(vault.availableModels()).toEqual(claudeAvailableModels());
 
@@ -174,9 +95,9 @@ describe("a refusal and the sign-in it was about", () => {
     // the vault hears the account was served.
     api.answer((request, res) => answerText(request, res, "Aye."));
     const before = api.requests.length;
-    const clean = await turn(wired, id, vault, "hello again");
+    const clean = await seatTurn(wired, id, vault, "hello again");
     await clean.prompted;
-    await finish(clean.session);
+    await finishSeatTurn(clean.session);
     expect(api.requests.length).toBeGreaterThan(before);
     expect(clean.events.some((event) => event.type === "turn_failed")).toBe(false);
     expect(served).toEqual([{ accountId: id, startedAt: expect.any(Number) }]);
@@ -204,14 +125,14 @@ describe("a refusal and the sign-in it was about", () => {
       void held.then(() => writeAnthropicError(res, 403, PERMISSION_ERROR));
     });
     const arrived = api.nextRequest();
-    const inFlight = await turn(wired, id, vault, "start the work");
+    const inFlight = await seatTurn(wired, id, vault, "start the work");
     await arrived;
     // The client's launch and the sign-in cannot share a millisecond.
     await new Promise((resolve) => setTimeout(resolve, 5));
-    await vault.signIn(id, bridge());
+    await vault.signIn(id, quietBridge());
     refuse?.();
     await inFlight.prompted;
-    await finish(inFlight.session);
+    await finishSeatTurn(inFlight.session);
 
     const failure = inFlight.events.find((event) => event.type === "turn_failed");
     expect(failure).toMatchObject({ cutOff: { class: "refused" } });
@@ -222,9 +143,9 @@ describe("a refusal and the sign-in it was about", () => {
 
     // A request that begins after the sign-in and is refused is held.
     api.answer((_request, res) => writeAnthropicError(res, 403, PERMISSION_ERROR));
-    const later = await turn(wired, id, vault, "try again");
+    const later = await seatTurn(wired, id, vault, "try again");
     await later.prompted;
-    await finish(later.session);
+    await finishSeatTurn(later.session);
     expect(vault.servesSync(id)).toBe(false);
     expect(wiredServed).toEqual([]);
   });

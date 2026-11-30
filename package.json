@@ -43,6 +43,7 @@
     "eval:accounts": "node scripts/evals/account-eval.ts",
     "eval:approval": "node scripts/evals/approval-handoff.ts",
     "check:account-models": "node scripts/check-account-models.ts",
+    "prove:refused-clears": "node scripts/prove-refused-clears.ts",
     "measure:sessions": "node scripts/measure-session-footprint.ts",
     "score:computers": "node scripts/score-computer-choice.ts",
     "score:inside-job": "node scripts/score-inside-job.ts",

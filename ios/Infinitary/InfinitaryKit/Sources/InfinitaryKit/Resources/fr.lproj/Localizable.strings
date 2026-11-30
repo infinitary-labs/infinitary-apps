@@ -1261,6 +1261,7 @@
 "feedProjectRepositoryAdded" = "%3$@Projet %2$@ · %1$@ ajouté";
 "feedProjectSettings" = "%4$@Projet %3$@ · réglages : %1$@, %2$@";
 "feedProjectSettingsCare" = "%5$@Projet %4$@ · réglages : %2$@, %3$@, soin : %1$@";
+"feedProviderRefusedSignIn" = "le fournisseur refuse cette connexion (%1$@)";
 "feedPullOpened" = "Demande de tirage ouverte";
 "feedReleased" = "Publiée en dehors de cette tâche";
 "feedRemembered" = "Second · retenu : %1$@";
@@ -4332,6 +4333,7 @@
 "settingsSubscriptionsRefreshing" = "Actualisation...";
 "settingsSubscriptionsRefusedHoldLabel" = "refusée";
 "settingsSubscriptionsRefusedHoldText" = "Cette connexion est refusée.";
+"settingsSubscriptionsRefusedHoldWhy" = "Cette connexion est refusée : %1$@.";
 "settingsSubscriptionsRenameCancel" = "Annuler";
 "settingsSubscriptionsRenamePlaceholder" = "Nom du compte";
 "settingsSubscriptionsRenameSave" = "Enregistrer";

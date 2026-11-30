@@ -1400,6 +1400,7 @@
   "settingsSubscriptionsRefreshing": "正在刷新...",
   "settingsSubscriptionsRefusedHoldLabel": "被拒绝",
   "settingsSubscriptionsRefusedHoldText": "这个登录正在被拒绝。",
+  "settingsSubscriptionsRefusedHoldWhy": "这个登录正在被拒绝：{reason}。",
   "settingsSubscriptionsRenameCancel": "取消",
   "settingsSubscriptionsRenamePlaceholder": "账户名称",
   "settingsSubscriptionsRenameSave": "保存",

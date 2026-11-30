@@ -524,6 +524,26 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
     expect(view.signIn).toBe(false);
     expect(view.meters).toHaveLength(1);
   });
+
+  it("names what the provider said on a refusal, when it said something", () => {
+    const view = rowView(
+      {
+        ...account,
+        cutOff: {
+          class: "refused",
+          since: 1,
+          evidence: { error: "oauth_org_not_allowed", status: 403, requestId: "req_011" },
+        },
+      },
+      ok,
+      Date.now(),
+    );
+    expect(view.stateText).toBe(
+      SUBSCRIPTIONS_WORDS.refusedHoldWhy("oauth_org_not_allowed, HTTP 403"),
+    );
+    expect(view.stateText).toContain("oauth_org_not_allowed");
+    expect(view.signIn).toBe(false);
+  });
 });
 
 /**

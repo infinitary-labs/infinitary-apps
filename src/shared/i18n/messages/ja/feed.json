@@ -92,6 +92,7 @@
   "feedProjectRepositoryAdded": "{who}プロジェクト {project} · {name} を追加",
   "feedProjectSettings": "{who}プロジェクト {name} · 設定：{delivery}、{merging}",
   "feedProjectSettingsCare": "{who}プロジェクト {name} · 設定：{delivery}、{merging}、慎重さ：{care}",
+  "feedProviderRefusedSignIn": "プロバイダーがこのサインインを拒否しています（{reason}）",
   "feedPullOpened": "プルリクエストを作成しました",
   "feedReleased": "このタスクの外でリリース済み",
   "feedRemembered": "一等航海士 · 記憶：{text}",

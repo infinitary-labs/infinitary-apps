@@ -18,6 +18,21 @@ export const ACCOUNT_LABEL_MAX = 64;
 export const credentialKindSchema = z.enum(["subscription_oauth", "api_key"]);
 export type CredentialKind = z.infer<typeof credentialKindSchema>;
 
+/**
+ * What the provider and the client said about the turn a cut-off came from
+ * (`CutOffEvidence`, `src/shared/authFailure.ts`): typed facts only, so a
+ * card can name the real reason and a refusal can be told from a stale one.
+ */
+export const cutOffEvidenceSchema = z.object({
+  error: z.string().optional(),
+  status: z.number().optional(),
+  requestId: z.string().optional(),
+  clientVersion: z.string().optional(),
+  sessionId: z.string().optional(),
+  resumed: z.boolean().optional(),
+  turnStartedAt: z.number().optional(),
+});
+
 export const accountViewSchema = z.object({
   id: z.string(),
   providerId: z.string(),
@@ -93,6 +108,7 @@ export const accountViewSchema = z.object({
       class: z.enum(CUT_OFF_CLASSES),
       since: z.number(),
       resetsAt: z.number().optional(),
+      evidence: cutOffEvidenceSchema.optional(),
     })
     .optional(),
 });

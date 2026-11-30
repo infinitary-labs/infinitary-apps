@@ -1460,6 +1460,7 @@
   "settingsSubscriptionsRefreshing": "Actualisation...",
   "settingsSubscriptionsRefusedHoldLabel": "refusée",
   "settingsSubscriptionsRefusedHoldText": "Cette connexion est refusée.",
+  "settingsSubscriptionsRefusedHoldWhy": "Cette connexion est refusée : {reason}.",
   "settingsSubscriptionsRenameCancel": "Annuler",
   "settingsSubscriptionsRenamePlaceholder": "Nom du compte",
   "settingsSubscriptionsRenameSave": "Enregistrer",

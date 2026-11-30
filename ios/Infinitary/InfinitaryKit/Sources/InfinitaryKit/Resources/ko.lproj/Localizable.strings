@@ -1261,6 +1261,7 @@
 "feedProjectRepositoryAdded" = "%3$@프로젝트 %2$@ · %1$@ 추가됨";
 "feedProjectSettings" = "%4$@프로젝트 %3$@ · 설정: %1$@, %2$@";
 "feedProjectSettingsCare" = "%5$@프로젝트 %4$@ · 설정: %2$@, %3$@, 주의 수준: %1$@";
+"feedProviderRefusedSignIn" = "제공업체가 이 로그인을 거부하고 있어요 (%1$@)";
 "feedPullOpened" = "끌어오기 요청을 열었어요";
 "feedReleased" = "이 작업 밖에서 릴리스됨";
 "feedRemembered" = "일등항해사 · 기억함: %1$@";
@@ -4334,6 +4335,7 @@
 "settingsSubscriptionsRefreshing" = "새로 고치는 중...";
 "settingsSubscriptionsRefusedHoldLabel" = "거부 중";
 "settingsSubscriptionsRefusedHoldText" = "이 로그인이 거부되고 있어요.";
+"settingsSubscriptionsRefusedHoldWhy" = "이 로그인이 거부되고 있어요: %1$@.";
 "settingsSubscriptionsRenameCancel" = "취소";
 "settingsSubscriptionsRenamePlaceholder" = "계정 이름";
 "settingsSubscriptionsRenameSave" = "저장";

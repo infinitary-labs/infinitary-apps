@@ -1261,6 +1261,7 @@
 "feedProjectRepositoryAdded" = "%3$@المشروع %2$@ · أُضيف %1$@";
 "feedProjectSettings" = "%4$@المشروع %3$@ · الإعدادات: %1$@، %2$@";
 "feedProjectSettingsCare" = "%5$@المشروع %4$@ · الإعدادات: %2$@، %3$@، العناية: %1$@";
+"feedProviderRefusedSignIn" = "المزوّد يرفض تسجيل الدخول هذا (%1$@)";
 "feedPullOpened" = "فُتح طلب سحب";
 "feedReleased" = "أُصدرت خارج هذه المهمة";
 "feedRemembered" = "نائب القبطان · تذكّر: %1$@";
@@ -4332,6 +4333,7 @@
 "settingsSubscriptionsRefreshing" = "جارٍ التحديث...";
 "settingsSubscriptionsRefusedHoldLabel" = "مرفوض";
 "settingsSubscriptionsRefusedHoldText" = "يُرفض تسجيل الدخول هذا.";
+"settingsSubscriptionsRefusedHoldWhy" = "يُرفض تسجيل الدخول هذا: %1$@.";
 "settingsSubscriptionsRenameCancel" = "إلغاء";
 "settingsSubscriptionsRenamePlaceholder" = "اسم الحساب";
 "settingsSubscriptionsRenameSave" = "حفظ";

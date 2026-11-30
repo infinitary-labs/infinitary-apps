@@ -1317,6 +1317,7 @@ public enum PhoneMessages {
     public static func `feedProjectRepositoryAdded`(`name`: String, `project`: String, `who`: String) -> String { PhoneWords.format("feedProjectRepositoryAdded", [`name`, `project`, `who`]) }
     public static func `feedProjectSettings`(`delivery`: String, `merging`: String, `name`: String, `who`: String) -> String { PhoneWords.format("feedProjectSettings", [`delivery`, `merging`, `name`, `who`]) }
     public static func `feedProjectSettingsCare`(`care`: String, `delivery`: String, `merging`: String, `name`: String, `who`: String) -> String { PhoneWords.format("feedProjectSettingsCare", [`care`, `delivery`, `merging`, `name`, `who`]) }
+    public static func `feedProviderRefusedSignIn`(`reason`: String) -> String { PhoneWords.format("feedProviderRefusedSignIn", [`reason`]) }
     public static func `feedPullOpened`() -> String { PhoneWords.format("feedPullOpened", []) }
     public static func `feedReleased`() -> String { PhoneWords.format("feedReleased", []) }
     public static func `feedRemembered`(`text`: String) -> String { PhoneWords.format("feedRemembered", [`text`]) }
@@ -4510,6 +4511,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsRefreshing`() -> String { PhoneWords.format("settingsSubscriptionsRefreshing", []) }
     public static func `settingsSubscriptionsRefusedHoldLabel`() -> String { PhoneWords.format("settingsSubscriptionsRefusedHoldLabel", []) }
     public static func `settingsSubscriptionsRefusedHoldText`() -> String { PhoneWords.format("settingsSubscriptionsRefusedHoldText", []) }
+    public static func `settingsSubscriptionsRefusedHoldWhy`(`reason`: String) -> String { PhoneWords.format("settingsSubscriptionsRefusedHoldWhy", [`reason`]) }
     public static func `settingsSubscriptionsRenameCancel`() -> String { PhoneWords.format("settingsSubscriptionsRenameCancel", []) }
     public static func `settingsSubscriptionsRenamePlaceholder`() -> String { PhoneWords.format("settingsSubscriptionsRenamePlaceholder", []) }
     public static func `settingsSubscriptionsRenameSave`() -> String { PhoneWords.format("settingsSubscriptionsRenameSave", []) }
@@ -6533,6 +6535,7 @@ extension PhoneWords {
         "feedProjectRepositoryAdded": ["name", "project", "who"],
         "feedProjectSettings": ["delivery", "merging", "name", "who"],
         "feedProjectSettingsCare": ["care", "delivery", "merging", "name", "who"],
+        "feedProviderRefusedSignIn": ["reason"],
         "feedPullOpened": [],
         "feedReleased": [],
         "feedRemembered": ["text"],
@@ -9726,6 +9729,7 @@ extension PhoneWords {
         "settingsSubscriptionsRefreshing": [],
         "settingsSubscriptionsRefusedHoldLabel": [],
         "settingsSubscriptionsRefusedHoldText": [],
+        "settingsSubscriptionsRefusedHoldWhy": ["reason"],
         "settingsSubscriptionsRenameCancel": [],
         "settingsSubscriptionsRenamePlaceholder": [],
         "settingsSubscriptionsRenameSave": [],

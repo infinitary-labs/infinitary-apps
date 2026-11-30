@@ -1394,6 +1394,7 @@
   "settingsSubscriptionsRefreshing": "새로 고치는 중...",
   "settingsSubscriptionsRefusedHoldLabel": "거부 중",
   "settingsSubscriptionsRefusedHoldText": "이 로그인이 거부되고 있어요.",
+  "settingsSubscriptionsRefusedHoldWhy": "이 로그인이 거부되고 있어요: {reason}.",
   "settingsSubscriptionsRenameCancel": "취소",
   "settingsSubscriptionsRenamePlaceholder": "계정 이름",
   "settingsSubscriptionsRenameSave": "저장",

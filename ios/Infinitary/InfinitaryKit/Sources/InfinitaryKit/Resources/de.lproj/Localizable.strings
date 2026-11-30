@@ -1261,6 +1261,7 @@
 "feedProjectRepositoryAdded" = "%3$@Projekt %2$@ · %1$@ hinzugefügt";
 "feedProjectSettings" = "%4$@Projekt %3$@ · Einstellungen: %1$@, %2$@";
 "feedProjectSettingsCare" = "%5$@Projekt %4$@ · Einstellungen: %2$@, %3$@, Sorgfalt: %1$@";
+"feedProviderRefusedSignIn" = "der Anbieter lehnt diese Anmeldung ab (%1$@)";
 "feedPullOpened" = "Einen Pull Request erstellt";
 "feedReleased" = "Außerhalb dieser Aufgabe veröffentlicht";
 "feedRemembered" = "Erster Offizier · gemerkt: %1$@";
@@ -4332,6 +4333,7 @@
 "settingsSubscriptionsRefreshing" = "Aktualisieren …";
 "settingsSubscriptionsRefusedHoldLabel" = "abgelehnt";
 "settingsSubscriptionsRefusedHoldText" = "Diese Anmeldung wird abgelehnt.";
+"settingsSubscriptionsRefusedHoldWhy" = "Diese Anmeldung wird abgelehnt: %1$@.";
 "settingsSubscriptionsRenameCancel" = "Abbrechen";
 "settingsSubscriptionsRenamePlaceholder" = "Kontoname";
 "settingsSubscriptionsRenameSave" = "Speichern";

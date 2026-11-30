@@ -1,4 +1,4 @@
-import type { CutOffClass } from "@shared/authFailure";
+import { type CutOffClass, type CutOffEvidence, cutOffReason } from "@shared/authFailure";
 import { CLAUDE_ACCESS_PAUSED_SENTENCE, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -78,7 +78,9 @@ export type FlagshipVaultView = {
   withheldDetail(accountId: string): string | undefined;
   keepsGoingOnCredits?(accountId: string): boolean;
   /** The typed cut-off standing on the account (`AccountVault.noteCutOff`). */
-  cutOff(accountId: string): { class: CutOffClass; resetsAt?: number } | undefined;
+  cutOff(
+    accountId: string,
+  ): { class: CutOffClass; resetsAt?: number; evidence?: CutOffEvidence } | undefined;
   /** A spent allowance held on one model of the account (`AccountVault.modelHolds`). */
   modelHolds?: { held(accountId: string, model: string): { resetsAt: number } | undefined };
   /** The captain's "Try again" on a refusal; answers whether one stood. */
@@ -408,8 +410,13 @@ export class Flagship {
         const reset = this.resetText(accountId);
         return `${allowanceSpentWords(label)}${reset ? ` (${reset})` : ""}.`;
       }
-      case "refused":
-        return `${provider} is not answering your first mate right now.`;
+      case "refused": {
+        // What the provider said, so the card names it rather than a guess.
+        const said = cutOffReason(this.options.vault.cutOff(accountId)?.evidence, {
+          withRequestId: true,
+        });
+        return `${provider} is not answering your first mate right now${said ? ` (${said})` : ""}.`;
+      }
       case "client":
         return (
           this.options.vault.withheldDetail(accountId) ?? `${provider} cannot run on ${HERE.this}.`

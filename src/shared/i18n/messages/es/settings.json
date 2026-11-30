@@ -1460,6 +1460,7 @@
   "settingsSubscriptionsRefreshing": "Actualizando...",
   "settingsSubscriptionsRefusedHoldLabel": "rechazado",
   "settingsSubscriptionsRefusedHoldText": "Este inicio de sesión está siendo rechazado.",
+  "settingsSubscriptionsRefusedHoldWhy": "Este inicio de sesión está siendo rechazado: {reason}.",
   "settingsSubscriptionsRenameCancel": "Cancelar",
   "settingsSubscriptionsRenamePlaceholder": "Nombre de la cuenta",
   "settingsSubscriptionsRenameSave": "Guardar",

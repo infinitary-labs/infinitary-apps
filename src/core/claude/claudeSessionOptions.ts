@@ -117,6 +117,15 @@ function claudeSessionEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return env;
 }
 
+/**
+ * The one place a setup token enters a client's environment. `claudeEnvFor`
+ * has already removed any ambient one, so what is here is the token this
+ * session was given and nothing else.
+ */
+function setupTokenEnv(token: string | undefined): NodeJS.ProcessEnv {
+  return token ? { CLAUDE_CODE_OAUTH_TOKEN: token } : {};
+}
+
 /** The client's own words a rolling session turns on: the idle signal the settle rule reads. */
 export const CLAUDE_ROLLING_ENV = { CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS: "1" } as const;
 
@@ -171,6 +180,13 @@ type ClaudeSessionOptionsInput = {
    * (`claudeReporting.ts`).
    */
   access?: ClaudeAccessSettings;
+  /**
+   * The Claude setup token this client signs in with (`claudeSetupToken.ts`),
+   * handed over as the client's own `CLAUDE_CODE_OAUTH_TOKEN` and to this
+   * one client only. The caller keeps it out of the lines it logs
+   * (`redactSetupToken`).
+   */
+  setupToken?: string;
   /**
    * A rolling session's client attachment: the model it asks for (never
    * one the client swapped in), the captain's text served right now, and
@@ -276,6 +292,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
         ...outputCap,
+        ...setupTokenEnv(input.setupToken),
       },
       // The person's own Claude configuration is not the app's: a session
       // imports no settings source on any machine. Of the person's own
@@ -400,6 +417,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // never an answer-only cap inherited from the shell (INF-1451).
       CLAUDE_CODE_MAX_OUTPUT_TOKENS: undefined,
       ...outputCap,
+      ...setupTokenEnv(input.setupToken),
     },
     settings: { ...input.access, ...CLAUDE_COMPACTION_SETTINGS },
     // The person's own Claude configuration is not the app's, but for the

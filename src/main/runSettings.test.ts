@@ -57,6 +57,38 @@ describe("a run's settings file", () => {
     }
   });
 
+  it("names the program that prints the Claude setup token, a full path then its arguments", () => {
+    const command = [
+      "/usr/bin/security",
+      "find-generic-password",
+      "-s",
+      "claude-setup-token",
+      "-w",
+    ];
+    const named = settingsFile(
+      JSON.stringify({ path: ["/usr/bin"], claudeSetupTokenCommand: command }),
+    );
+    expect(readRunSettings(named.file)).toEqual({
+      ok: true,
+      file: named.file,
+      settings: { path: ["/usr/bin"], claudeSetupTokenCommand: command },
+    });
+    for (const claudeSetupTokenCommand of [
+      "/usr/bin/security -w",
+      [],
+      ["security", "-w"],
+      ["/usr/bin/security", 7],
+      7,
+    ]) {
+      const reading = readRunSettings(
+        settingsFile(JSON.stringify({ path: ["/usr/bin"], claudeSetupTokenCommand })).file,
+      );
+      expect(reading.ok ? "used" : reading.reason).toContain(
+        '"claudeSetupTokenCommand" must be a list',
+      );
+    }
+  });
+
   it("finds a file named from where the command ran, and names it in full", () => {
     const { dir, file } = settingsFile(JSON.stringify({ path: ["/home/fm/.local/bin"] }));
     expect(readRunSettings("infinitary.json", dir)).toMatchObject({ ok: true, file });

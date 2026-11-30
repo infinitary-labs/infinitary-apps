@@ -171,6 +171,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | send back (a change out of a batch) | 差し戻す | The usual word for returning work with a reason. |
 | server (a custom API's) | サーバー | Long-vowel mark, as for コンピューター. |
 | Settings | 設定 | macOS Japanese. |
+| setup token (what `claude setup-token` makes) | セットアップトークン | `claude setup-token` が作る長期トークンを、そのコマンドの名前のまま呼ぶ。サインインをトークンと呼ぶのはここだけ。 |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
 | standing reply (your words kept on a task, which pass its holds) | 有効な返信 | |
 | start | 開始 | Standard. |

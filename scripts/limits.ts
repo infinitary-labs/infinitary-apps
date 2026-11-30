@@ -139,6 +139,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FOLD_MIN: physical("a repeat folds to a pointer naming the line of its first copy"),
     CONTEXT_MAX: physical("three lines show above instead; a window from a line reads more"),
   },
+  "src/core/claude/claudeSetupToken.ts": {
+    MAX_OUTPUT_BYTES: physical(
+      "the program's printout is refused and reads as no token; the person names a program that prints only the token",
+    ),
+  },
   "src/core/claude/claudeSessionOptions.ts": {
     CLAUDE_THINKING_FLOOR_TOKENS: outside("thinking turns off when the output cap is at or under it"),
     // The captain chose 3 days (2026-11-04), a policy value, not a measured need.

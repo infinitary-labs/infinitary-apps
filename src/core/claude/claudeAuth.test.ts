@@ -6,6 +6,15 @@ import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/cl
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  accountDir,
+  accountRef,
+  bridge,
+  type FakeClient,
+  fakeClient,
+  fakeStore,
+  unspawnableClient,
+} from "../../../tests/helpers/claudeAuthDoubles";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { isNonTerminalFailureReason } from "../accounts/credentialHealth";
 import { asAView } from "../askedFromAView";
@@ -31,116 +40,6 @@ import {
   readClaudeStore,
 } from "./claudeQuota";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
-
-/**
- * The backend runs against a fake client that behaves like the real one:
- * `auth login` writes a credential marker into the default config directory
- * it is pointed at (CD-1=B: the machine login, never a vault account dir),
- * and `auth status --json` reports on that directory. Logout is unbind-only
- * and must not spawn `claude auth logout`.
- */
-
-type FakeClient = {
-  run: RunClaude;
-  calls: { args: string[]; configDir: string }[];
-  failLogin?: boolean;
-};
-
-/**
- * The store as the backend reads it when the client cannot answer: the same
- * marker the fake client writes, classified the way the real store is (a
- * present credential is live; nothing there is a sign-out). The marker's
- * words stand for the credential, so a new login reads as a new one.
- */
-const fakeStore = async (configDir: string): Promise<ClaudeStoreRead> => {
-  const marker = join(configDir, "credential");
-  const written = existsSync(marker) ? readFileSync(marker, "utf8") : "";
-  return written.length > 0
-    ? {
-        state: "present" as const,
-        auth: {
-          accessToken: written,
-          ...(existsSync(join(configDir, "plan"))
-            ? { subscriptionType: readFileSync(join(configDir, "plan"), "utf8") }
-            : {}),
-        },
-        identity: existsSync(join(configDir, "identity-email"))
-          ? { label: readFileSync(join(configDir, "identity-email"), "utf8") }
-          : {},
-      }
-    : { state: "absent" };
-};
-
-/** A client that cannot be run at all - the packaged-build failure shape. */
-const unspawnableClient: RunClaude = () =>
-  Promise.reject(new Error("spawn ENOTDIR /app.asar/node_modules/.../claude"));
-
-function fakeClient(options: { identity?: { email: string; plan: string } } = {}): FakeClient {
-  const client: FakeClient = {
-    calls: [],
-    run: async (args, configDir, runOptions) => {
-      client.calls.push({ args, configDir });
-      const marker = join(configDir, "credential");
-      if (args[0] === "auth" && args[1] === "login") {
-        runOptions?.onStdout?.("Opening browser to sign in...\n");
-        runOptions?.onStdout?.(
-          "If it didn't open, visit: https://claude.com/cai/oauth/authorize?x=1\n",
-        );
-        if (client.failLogin) {
-          return { code: 1, stdout: "", stderr: "Your organization has SSO enforced." };
-        }
-        // Every login the client makes is a new credential.
-        writeFileSync(marker, `opaque-credential-written-by-the-client-${client.calls.length}`);
-        if (options.identity) {
-          writeFileSync(join(configDir, "identity-email"), options.identity.email);
-          writeFileSync(join(configDir, "plan"), options.identity.plan);
-        }
-        return { code: 0, stdout: "", stderr: "" };
-      }
-      if (args[0] === "auth" && args[1] === "logout") {
-        if (existsSync(marker)) writeFileSync(marker, "");
-        return { code: 0, stdout: "", stderr: "" };
-      }
-      const loggedIn = existsSync(marker) && readFileSync(marker, "utf8").length > 0;
-      return {
-        code: loggedIn ? 0 : 1,
-        stdout: JSON.stringify({
-          loggedIn,
-          authMethod: loggedIn ? "claude.ai" : "none",
-          ...(loggedIn && options.identity
-            ? { email: options.identity.email, subscriptionType: options.identity.plan }
-            : {}),
-        }),
-        stderr: "",
-      };
-    },
-  };
-  return client;
-}
-
-/** The vault's reference to the one Claude account over the machine store. */
-function accountRef(store: string) {
-  return { providerId: CLAUDE_PROVIDER_ID, accountId: "acct_1", dir: store };
-}
-
-function bridge(): AuthInteractionBridge & { notices: AuthNotice[]; prompts: AuthPromptView[] } {
-  const notices: AuthNotice[] = [];
-  const prompts: AuthPromptView[] = [];
-  return {
-    notices,
-    prompts,
-    prompt: async (prompt) => {
-      prompts.push(prompt);
-      return "answer";
-    },
-    notify: (notice) => notices.push(notice),
-    openExternal: async () => {},
-  };
-}
-
-function accountDir(name: string): string {
-  return scratchDir(`infinitary-claude-${name}-`);
-}
 
 describe("ClaudeAuthBackend", () => {
   it("signs in through the client into the machine's default store, not the vault dir", async () => {
@@ -1795,5 +1694,97 @@ describe("ClaudeAuthBackend on access set up for Claude Code", () => {
     expect(health.state).toBe("healthy");
     expect(health.authType).toBe("oauth");
     expect(health.access).toBeUndefined();
+  });
+
+  const SETUP_TOKEN = "sk-ant-oat01-setup-token-not-a-real-token-0123456789";
+
+  function backendWithToken(
+    store: string,
+    client: FakeClient,
+    token: () => Promise<string | undefined>,
+    organization?: Record<string, unknown>,
+  ) {
+    return new ClaudeAuthBackend({
+      run: client.run,
+      available: () => true,
+      readStore: fakeStore,
+      configDir: () => store,
+      access: () =>
+        readClaudeAccess(
+          organization
+            ? (options) => resolveSettings({ ...options, serverManagedSettings: organization })
+            : undefined,
+        ),
+      setupToken: token,
+    });
+  }
+
+  it("connects on a setup token with no browser, and says so without ever holding its value", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", scratchDir("infinitary-claude-access-none-"));
+    const client = fakeClient();
+    const store = accountDir("access-setup-token");
+    const backend = backendWithToken(store, client, async () => SETUP_TOKEN);
+    const relay = bridge();
+
+    await backend.login({
+      ...accountRef(accountDir("access-setup-token-vault")),
+      type: "oauth",
+      bridge: relay,
+    });
+
+    expect(client.calls, "the client was not asked to sign in").toEqual([]);
+    expect(relay.notices.map((notice) => notice.message)).toEqual([
+      CLAUDE_ACCESS_IN_USE_TEXT["setup-token"],
+    ]);
+    const health = await backend.health(accountRef(store));
+    expect(health).toMatchObject({ state: "healthy", authType: "api_key", access: "setup-token" });
+    expect(health.stamp?.login).toMatch(/^access:[0-9a-f]{16}$/);
+    expect(JSON.stringify(health), "nothing of the token is in what health says").not.toContain(
+      SETUP_TOKEN.slice(12, 30),
+    );
+    expect((await backend.status(accountRef(store))).connected).toBe(true);
+  });
+
+  it("reads a replaced setup token as another login, so a refusal of the old one ends", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", scratchDir("infinitary-claude-access-none-"));
+    const store = accountDir("access-setup-token-swap");
+    let token = SETUP_TOKEN;
+    const backend = backendWithToken(store, fakeClient(), async () => token);
+
+    const before = (await backend.health(accountRef(store))).stamp?.login;
+    token = "sk-ant-oat01-a-replacement-token-not-real-9876543210";
+    const after = (await backend.health(accountRef(store))).stamp?.login;
+
+    expect(before).toMatch(/^access:/);
+    expect(after).toMatch(/^access:/);
+    expect(after).not.toBe(before);
+  });
+
+  it("keeps the organization's access, and the person's own token command, ahead of a setup token", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", scratchDir("infinitary-claude-access-none-"));
+    const store = accountDir("access-setup-token-org");
+    const organization = backendWithToken(store, fakeClient(), async () => SETUP_TOKEN, {
+      apiKeyHelper: "/opt/corp/bin/claude-token",
+    });
+    expect(await organization.health(accountRef(store))).toMatchObject({
+      access: "organization",
+    });
+
+    ownSettings(OWN);
+    const own = backendWithToken(store, fakeClient(), async () => SETUP_TOKEN);
+    expect(await own.health(accountRef(store))).toMatchObject({ access: "claude-settings" });
+  });
+
+  it("reads the subscription as before when the program gives no token", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", scratchDir("infinitary-claude-access-none-"));
+    const client = fakeClient({ identity: { email: "kun@example.com", plan: "max" } });
+    const store = accountDir("access-setup-token-none");
+    writeFileSync(join(store, "credential"), "a-subscription-login");
+
+    for (const token of [async () => undefined, async () => Promise.reject(new Error("gone"))]) {
+      const health = await backendWithToken(store, client, token).health(accountRef(store));
+      expect(health).toMatchObject({ state: "healthy", authType: "oauth" });
+      expect(health.access).toBeUndefined();
+    }
   });
 });

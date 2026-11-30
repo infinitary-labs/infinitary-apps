@@ -15,6 +15,11 @@ export type RunSettings = {
   path: readonly string[];
   /** The one Claude client every launch uses (`configureClaudeClient`), a full path. */
   claudeClient?: string;
+  /**
+   * The program that prints the Claude setup token (`configureClaudeSetupToken`):
+   * a full path, then its arguments, run without a shell.
+   */
+  claudeSetupTokenCommand?: readonly string[];
 };
 
 /** The settings, or why the file cannot be used, with the file's full path either way. */
@@ -23,7 +28,7 @@ export type RunSettingsReading =
   | { ok: false; file: string; reason: string };
 
 /** The settings a file may hold today; any other name is a mistake, never ignored. */
-const KNOWN = new Set(["path", "claudeClient"]);
+const KNOWN = new Set(["path", "claudeClient", "claudeSetupTokenCommand"]);
 
 /**
  * Reads the file `file` names, relative to `cwd` when it is not a full path.
@@ -73,8 +78,24 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
     claudeClient !== undefined &&
     (typeof claudeClient !== "string" || !isAbsolute(claudeClient))
   ) {
+    // i18n-exempt: the refusal is logged for the person who wrote the settings file, naming its keys.
     return refuse(
       `"claudeClient" must be a full path to the client, such as /Users/fm/.local/bin/claude`,
+    );
+  }
+  const { claudeSetupTokenCommand } = value as { claudeSetupTokenCommand?: unknown };
+  if (
+    claudeSetupTokenCommand !== undefined &&
+    !(
+      Array.isArray(claudeSetupTokenCommand) &&
+      claudeSetupTokenCommand.length > 0 &&
+      claudeSetupTokenCommand.every((part) => typeof part === "string") &&
+      isAbsolute(claudeSetupTokenCommand[0] as string)
+    )
+  ) {
+    // i18n-exempt: the refusal is logged for the person who wrote the settings file, naming its keys.
+    return refuse(
+      `"claudeSetupTokenCommand" must be a list: the program's full path, then its arguments, such as ["/usr/bin/security", "find-generic-password", "-s", "claude-setup-token", "-w"]`,
     );
   }
   return {
@@ -83,6 +104,9 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
     settings: {
       path: path as string[],
       ...(claudeClient !== undefined ? { claudeClient: claudeClient as string } : {}),
+      ...(claudeSetupTokenCommand !== undefined
+        ? { claudeSetupTokenCommand: claudeSetupTokenCommand as string[] }
+        : {}),
     },
   };
 }

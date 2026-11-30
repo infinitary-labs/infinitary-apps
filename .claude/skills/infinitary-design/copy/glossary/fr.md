@@ -160,6 +160,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | server, address (a custom API's) | serveur, adresse | Said only where English names the person's own server and its address. |
 | session, transcript (never said) | conversation | |
 | Settings | Réglages | As macOS French says it; macOS's own "System Settings" is "Réglages Système". |
+| setup token (what `claude setup-token` makes) | jeton de configuration | The long-lived token `claude setup-token` makes, named as that command names it. The one place a sign-in is called a jeton, since the person made it by that name. |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |
 | standing reply (your words kept on a task, which pass its holds) | réponse permanente | Feminine. |

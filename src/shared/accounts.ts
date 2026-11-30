@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CUT_OFF_CLASSES } from "./authFailure";
-import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
+import { CLAUDE_ACCESS_SOURCES, CLAUDE_GATEWAY_SOURCES } from "./claudeAccess";
 
 /**
  * Account views for the multi-account broker (the AccountVault). An account
@@ -83,7 +83,7 @@ export const accountViewSchema = z.object({
    * Who set the address a Claude subscription's requests go to, when Claude
    * Code's settings name an address and no token command. Absent otherwise.
    */
-  gateway: z.enum(CLAUDE_ACCESS_SOURCES).optional(),
+  gateway: z.enum(CLAUDE_GATEWAY_SOURCES).optional(),
   /**
    * The host an Amazon Bedrock account's requests are sent through, when its
    * sign-in saved an organization address. Absent when they go to AWS.

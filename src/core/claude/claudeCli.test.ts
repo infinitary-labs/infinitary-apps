@@ -176,13 +176,13 @@ describe("the client a run's settings file names", () => {
     const homes = [join(home, ".local", "bin")];
     expect(locateClaudeExecutable(hermetic(home), { homes })).toEqual({
       path: installed,
-      source: "known home",
+      source: "known-home",
     });
 
     configureClaudeClient(wrapper);
     expect(locateClaudeExecutable(hermetic(home), { homes })).toEqual({
       path: wrapper,
-      source: "settings file",
+      source: "settings-file",
     });
     expect(resolveClaudeExecutable(hermetic(home), { homes })).toBe(wrapper);
     expect(describeClaudeClient(hermetic(home), { homes })).toBe(

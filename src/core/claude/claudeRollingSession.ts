@@ -55,6 +55,7 @@ import { companyForward, receiverStepsAside, withoutReportingKeys } from "./clau
 import { ClaudeSafeStop } from "./claudeSafeStop";
 import { CLAUDE_STEER_PRIORITY, claudeSessionOptions } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
+import { redactSetupToken } from "./claudeSetupToken";
 import { acquireSessionLease } from "./claudeStoreLease";
 import type { ClaudeTranscriptLookup } from "./claudeTranscript";
 import { claudeCodingReasoning } from "./reasoning";
@@ -616,6 +617,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const project = await this.projectResources();
       await assertClaudeWorkSettings(this.deps.resolveWorkSettings);
       const access = await this.deps.accessSettings?.().catch(() => undefined);
+      const setupToken = await this.deps.setupToken?.().catch(() => undefined);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
       // to step aside; any other reporting choice there still is.
@@ -643,9 +645,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         spec: this.spec,
         env,
         executable: resolveClaudeExecutable(env),
-        stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
+        stderr: (data) =>
+          this.note(redactSetupToken((costReports?.redact(data) ?? data).trimEnd(), setupToken)),
         exit,
         ...(access ? { access } : {}),
+        ...(setupToken ? { setupToken } : {}),
         attachment: {
           ...(this.asked ? { model: this.asked } : {}),
           ...(this.instructions?.text ? { served: this.instructions.text } : {}),

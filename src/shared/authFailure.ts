@@ -165,6 +165,7 @@ export function cutOffReason(
   const parts = [
     evidence.error,
     evidence.status !== undefined ? `HTTP ${evidence.status}` : undefined,
+    // i18n-exempt: the provider's own request id, quoted as support asks for it.
     options.withRequestId && evidence.requestId ? `request ${evidence.requestId}` : undefined,
   ].filter((part): part is string => part !== undefined);
   return parts.length > 0 ? parts.join(", ") : undefined;

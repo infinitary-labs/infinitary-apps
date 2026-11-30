@@ -104,6 +104,12 @@ export type ClaudeSessionDeps = {
    * settings reader; tests that leave it out hand the client none.
    */
   accessSettings?: () => Promise<ClaudeAccessSettings>;
+  /**
+   * The Claude setup token a run was given (`claudeSetupToken.ts`), read as
+   * each client starts and handed to that client alone. Tests that leave it
+   * out hand the client none.
+   */
+  setupToken?: () => Promise<string | undefined>;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
 

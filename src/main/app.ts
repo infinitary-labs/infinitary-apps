@@ -5,6 +5,7 @@ import { homedir, tmpdir, userInfo } from "node:os";
 import { basename, join } from "node:path";
 import { openCommandDoor } from "@core/axi/commandDoor";
 import { configureClaudeClient } from "@core/claude/claudeCli";
+import { configureClaudeSetupToken } from "@core/claude/claudeSetupToken";
 import { startConnection } from "@core/connection/connection";
 import type { LocalDoorRun } from "@core/connection/localDoor";
 import { ownComputerName } from "@core/devices/computerName";
@@ -859,6 +860,7 @@ export async function startApp(
         }
         configureSettingsPath(reading.settings.path);
         configureClaudeClient(reading.settings.claudeClient);
+        configureClaudeSetupToken(reading.settings.claudeSetupTokenCommand);
       }
       // Electron quits on the first of these; a module loaded later that
       // listens itself (Pi's sign-in store, through signal-exit) would

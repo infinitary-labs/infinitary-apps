@@ -421,7 +421,9 @@ export function typedFailureOf(
         ...(typeof model === "string" && model ? { model } : {}),
         ...(said ? { evidence: said } : {}),
       },
-      ...(access === "organization" || access === "claude-settings" ? { access } : {}),
+      ...(access === "organization" || access === "claude-settings" || access === "setup-token"
+        ? { access }
+        : {}),
       ...(refused ? { refused } : {}),
     };
   }

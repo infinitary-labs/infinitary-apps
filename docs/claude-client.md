@@ -396,6 +396,30 @@ A computer with neither behaves as before.
 
 A company's Claude Code usage reporting set up in the person's own settings file or shell reaches its collector through the app's local receiver, never from the client directly (`docs/usage.md`, "A company's Claude Code setup").
 
+## A Claude setup token
+
+A run can sign a Claude account in from a setup token, the long-lived token `claude setup-token` makes for a Claude subscription, with no browser and no sign-in to redo.
+The person names the program that prints it in the run's settings file (`claudeSetupTokenCommand`, `docs/run.md`, "A settings file"), such as their Keychain's reader, so the token never sits in a file of ours, in the environment of the app or in a log.
+`src/core/claude/claudeSetupToken.ts` runs that program (a list with no shell, `hostEnv()` for its environment, ten seconds to answer, 8 KiB of output at most) and keeps what it printed for thirty seconds, since health is asked for often; a program that fails, times out or prints anything but one token reads as no token.
+
+The token reaches a client one way: `CLAUDE_CODE_OAUTH_TOKEN` in the environment of the client a session starts (`claudeSessionOptions`, the session deps' `setupToken`, read as each rolling or one-shot client starts).
+`claudeEnvFor` still removes that variable from every client's environment, so an ambient token never serves a login the person did not connect here; this is the one way back in, per client, and the session that asked for it gets it and nothing else.
+A line the client writes to its stderr has the token taken out before it is logged (`redactSetupToken`).
+Claude Code's own precedence applies in the client: a token command (`apiKeyHelper`) outranks the token, and the backend reads them in the same order.
+
+The account's access is then `setup-token` when no organization's or the person's own token command is set (`ClaudeAuthBackend`, `src/core/claude/claudeAuth.ts`), the same shape as "Access a company set up":
+
+- Connect, and the row's Try again, check the access and open no browser.
+- Health is healthy with the source `setup-token` and a stamp naming a digest of the token (`setupTokenDigest`, never the value), so a replaced token is a new sign-in that ends a refusal recorded under the old one.
+- The allowance is `not_measured`: the token's plan is not read, and the row says so.
+- A refusal says to replace the token where the program reads it, then press Try again (`CLAUDE_ACCESS_REFUSED_TEXT`, `claudeAccessRefusedText`).
+
+Only a settings tier can name the address requests go to (`CLAUDE_GATEWAY_SOURCES`); a setup token never does.
+It serves the computer the run is on: a computer a task is placed on, and the app's window with no run settings file, read none.
+Entering a token in Settings, and keeping one in the app's own protected secrets, are not built; the program the run names is the only source (`docs/secrets.md`, the Claude row).
+
+`src/core/claude/claudeSetupToken.test.ts` holds the program's reading, the token reaching a rolling and a one-shot client and no other, and `claudeAuth.test.ts` the account's access, stamp and order against a company's token command.
+
 ## The launch-shape canary
 
 `scripts/canary-claude-shape.ts` answers the one question the app cannot answer from inside: does the provider accept a Claude login that works in plain `claude -p` when the request is made the way the app makes it?

@@ -120,10 +120,10 @@ function nodeVersionDirs(root: string): string[] {
  */
 export type ClaudeExecutableSource =
   | "INFINITARY_CLAUDE_CLI"
-  | "settings file"
-  | "known home"
-  | "search path"
-  | "login shell";
+  | "settings-file"
+  | "known-home"
+  | "search-path"
+  | "login-shell";
 
 export type LocatedClaude = { path: string; source: ClaudeExecutableSource };
 
@@ -174,18 +174,18 @@ export function locateClaudeExecutable(
   const override = settingFrom(env, "CLAUDE_CLI")?.trim();
   if (override) return located(spawnableExecutable(override), "INFINITARY_CLAUDE_CLI");
   // A file's client is as explicit as the variable: missing is no client, never a fallback.
-  if (settingsClient) return located(spawnableExecutable(settingsClient), "settings file");
+  if (settingsClient) return located(spawnableExecutable(settingsClient), "settings-file");
   if (options.homes === undefined && cachedExecutable !== undefined) {
     if (isExecutable(cachedExecutable.path)) return cachedExecutable;
     cachedExecutable = undefined;
   }
   const homes = options.homes ?? knownClaudeHomes(env);
   const found =
-    located(homes.flatMap(clientsIn).find(isExecutable), "known home") ??
-    located(findOnPath(env), "search path") ??
+    located(homes.flatMap(clientsIn).find(isExecutable), "known-home") ??
+    located(findOnPath(env), "search-path") ??
     located(
       shellFound !== undefined && isExecutable(shellFound) ? shellFound : undefined,
-      "login shell",
+      "login-shell",
     );
   if (options.homes === undefined && found !== undefined) cachedExecutable = found;
   return found;
@@ -198,12 +198,13 @@ function located(
   return path === undefined ? undefined : { path, source };
 }
 
+// i18n-exempt: words of the start-up log line, read by a developer, never shown in the app.
 const SOURCE_WORDS: Record<ClaudeExecutableSource, string> = {
   INFINITARY_CLAUDE_CLI: "named by INFINITARY_CLAUDE_CLI",
-  "settings file": "named by the run's settings file",
-  "known home": "found in an installer's folder",
-  "search path": "found on the search path",
-  "login shell": "found by asking the login shell",
+  "settings-file": "named by the run's settings file",
+  "known-home": "found in an installer's folder",
+  "search-path": "found on the search path",
+  "login-shell": "found by asking the login shell",
 };
 
 /**
@@ -217,12 +218,16 @@ export function describeClaudeClient(
   options: ResolveClaudeOptions = {},
 ): string {
   const found = locateClaudeExecutable(env, options);
+  // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
   if (found) return `launches use ${found.path} (${SOURCE_WORDS[found.source]})`;
   const named = settingFrom(env, "CLAUDE_CLI")?.trim();
+  // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
   if (named) return `INFINITARY_CLAUDE_CLI names ${named}, which cannot be run: no client`;
   if (settingsClient) {
+    // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
     return `the run's settings file names ${settingsClient}, which cannot be run: no client`;
   }
+  // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
   return "no client found";
 }
 
@@ -275,7 +280,7 @@ export async function primeClaudeExecutable(
       return undefined;
     }
     shellFound = path;
-    cachedExecutable = { path, source: "login shell" };
+    cachedExecutable = { path, source: "login-shell" };
     return path;
   });
   return shellLookup;

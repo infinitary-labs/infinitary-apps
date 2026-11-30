@@ -6,6 +6,14 @@ import Foundation
 public enum PhoneMessages {
     public static func `accountsClaudeLoginUnreadable`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnreadable", [`here`]) }
     public static func `accountsClaudeLoginUnreadableReopen`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnreadableReopen", [`here`]) }
+    public static func `accountsClaudeSetupTokenAllowance`() -> String { PhoneWords.format("accountsClaudeSetupTokenAllowance", []) }
+    public static func `accountsClaudeSetupTokenCard`(`there`: String, `who`: String) -> String { PhoneWords.format("accountsClaudeSetupTokenCard", [`there`, `who`]) }
+    public static func `accountsClaudeSetupTokenInUse`() -> String { PhoneWords.format("accountsClaudeSetupTokenInUse", []) }
+    public static func `accountsClaudeSetupTokenLabel`() -> String { PhoneWords.format("accountsClaudeSetupTokenLabel", []) }
+    public static func `accountsClaudeSetupTokenPaused`() -> String { PhoneWords.format("accountsClaudeSetupTokenPaused", []) }
+    public static func `accountsClaudeSetupTokenRefused`() -> String { PhoneWords.format("accountsClaudeSetupTokenRefused", []) }
+    public static func `accountsClaudeSetupTokenRefusedLine`() -> String { PhoneWords.format("accountsClaudeSetupTokenRefusedLine", []) }
+    public static func `accountsClaudeSetupTokenRenew`() -> String { PhoneWords.format("accountsClaudeSetupTokenRenew", []) }
     public static func `accountsConnectAddAnother`(`provider`: String) -> String { PhoneWords.format("accountsConnectAddAnother", [`provider`]) }
     public static func `accountsConnectBrowser`() -> String { PhoneWords.format("accountsConnectBrowser", []) }
     public static func `accountsConnectCancel`() -> String { PhoneWords.format("accountsConnectCancel", []) }
@@ -5262,6 +5270,14 @@ extension PhoneWords {
     static let fills: [String: [String]] = [
         "accountsClaudeLoginUnreadable": ["here"],
         "accountsClaudeLoginUnreadableReopen": ["here"],
+        "accountsClaudeSetupTokenAllowance": [],
+        "accountsClaudeSetupTokenCard": ["there", "who"],
+        "accountsClaudeSetupTokenInUse": [],
+        "accountsClaudeSetupTokenLabel": [],
+        "accountsClaudeSetupTokenPaused": [],
+        "accountsClaudeSetupTokenRefused": [],
+        "accountsClaudeSetupTokenRefusedLine": [],
+        "accountsClaudeSetupTokenRenew": [],
         "accountsConnectAddAnother": ["provider"],
         "accountsConnectBrowser": [],
         "accountsConnectCancel": [],

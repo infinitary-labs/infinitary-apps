@@ -15152,7 +15152,8 @@
                             "type": "string",
                             "enum": [
                               "organization",
-                              "claude-settings"
+                              "claude-settings",
+                              "setup-token"
                             ]
                           },
                           "gateway": {
@@ -33868,7 +33869,8 @@
               "type": "string",
               "enum": [
                 "organization",
-                "claude-settings"
+                "claude-settings",
+                "setup-token"
               ]
             },
             "gateway": {
@@ -34035,7 +34037,8 @@
             "type": "string",
             "enum": [
               "organization",
-              "claude-settings"
+              "claude-settings",
+              "setup-token"
             ]
           },
           "gateway": {
@@ -34180,7 +34183,8 @@
             "type": "string",
             "enum": [
               "organization",
-              "claude-settings"
+              "claude-settings",
+              "setup-token"
             ]
           },
           "gateway": {
@@ -107433,7 +107437,8 @@
                       "type": "string",
                       "enum": [
                         "organization",
-                        "claude-settings"
+                        "claude-settings",
+                        "setup-token"
                       ]
                     },
                     "gateway": {
@@ -124095,7 +124100,8 @@
                             "type": "string",
                             "enum": [
                               "organization",
-                              "claude-settings"
+                              "claude-settings",
+                              "setup-token"
                             ]
                           },
                           "gateway": {
@@ -125941,7 +125947,8 @@
                             "type": "string",
                             "enum": [
                               "organization",
-                              "claude-settings"
+                              "claude-settings",
+                              "setup-token"
                             ]
                           },
                           "gateway": {
@@ -130298,7 +130305,8 @@
                     "type": "string",
                     "enum": [
                       "organization",
-                      "claude-settings"
+                      "claude-settings",
+                      "setup-token"
                     ]
                   },
                   "gateway": {

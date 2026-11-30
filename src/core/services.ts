@@ -29,6 +29,7 @@ import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { describeClaudeClient, primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
+import { readSetupToken } from "./claude/claudeSetupToken";
 import { createClaudeSessionFactory } from "./claude/session";
 import { AutoSavedResets } from "./codex/autoSavedResets";
 import {
@@ -206,7 +207,10 @@ export async function createServices(
   void loginPath
     .then(() => primeClaudeExecutable())
     .then(() => console.info(`[claude-client] ${describeClaudeClient()}`));
-  const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain });
+  const claudeBackend = new ClaudeAuthBackend({
+    keychain: host.keychain,
+    setupToken: () => readSetupToken(),
+  });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -627,6 +631,7 @@ export async function createServices(
         onServed: (accountId, startedAt) => vault.noteServed(accountId, startedAt),
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        setupToken: () => readSetupToken(),
         ...claudeReportingDeps(),
       }),
     ),

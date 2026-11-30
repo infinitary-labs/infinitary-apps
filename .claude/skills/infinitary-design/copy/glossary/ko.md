@@ -171,6 +171,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | send back (a change out of a batch) | 돌려보내다 | 이유와 함께 돌려보내기 |
 | session, transcript | (not used) | 대화 instead |
 | Settings | 설정 | |
+| setup token (what `claude setup-token` makes) | 설정 토큰 | The long-lived token `claude setup-token` makes, named as that command names it. The one place a sign-in is called a token, since the person made it by that name. |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |

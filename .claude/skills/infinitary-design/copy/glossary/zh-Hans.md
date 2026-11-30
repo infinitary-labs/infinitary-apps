@@ -165,6 +165,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | send back (a change out of a batch) | 退回 | |
 | server (a custom API's) | 服务器 | Only for the custom API's server, never for a computer of the person's. |
 | Settings | 设置 | |
+| setup token (what `claude setup-token` makes) | 设置令牌 | The long-lived token `claude setup-token` makes, named as that command names it; 令牌 as for a token command. The one place a sign-in is called a token. |
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |

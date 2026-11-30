@@ -380,3 +380,34 @@ When neither tier sets a token command but one names an address, the subscriptio
 A computer with neither behaves as before.
 
 A company's Claude Code usage reporting set up in the person's own settings file or shell reaches its collector through the app's local receiver, never from the client directly (`docs/usage.md`, "A company's Claude Code setup").
+
+## The launch-shape canary
+
+`scripts/canary-claude-shape.ts` answers the one question the app cannot answer from inside: does the provider accept a Claude login that works in plain `claude -p` when the request is made the way the app makes it?
+That shape is the app's own: `CLAUDE_CODE_ENTRYPOINT=infinitary`, no settings source, strict MCP config, a custom system prompt, the app's tools served in process and every permission bypassed (`claudeSessionOptions`, `claudeEnvFor`).
+
+```sh
+node scripts/canary-claude-shape.ts --use-my-real-claude-login [--model <id>]
+```
+
+**It uses the person's real Claude login** and bills one small request to that subscription: it opens the app's own Claude seat session on the computer's default login, sends "say ok" once, and prints the launch shape, the HTTP status, the typed error, the request id and the client's version.
+Exit 0 is a clean turn, 1 a turn the provider failed, 2 a bad argument.
+A refusal that the plain client does not get is the provider gating on the request's shape, and the printed request id is what to quote to Anthropic.
+Pointing `INFINITARY_CLAUDE_CLI` at a logging wrapper first (the app quit, or its run's settings file naming the wrapper as `claudeClient`) shows the request on the wire.
+
+It never runs on its own.
+Without the flag it does nothing; no `package.json` script, workflow, check or test starts it, and `tests/canary-claude-shape.test.ts` holds both facts without ever making the request.
+The scratch folder the seat session works in is deleted afterwards; the client keeps its own transcript of the one turn in its config folder, as it does for any session.
+
+## Proving a refusal clears
+
+`pnpm prove:refused-clears` (`scripts/prove-refused-clears.ts`, the flow in `scripts/refused-clears.ts`) shows the hold on a refused login ending, with no credential and no network.
+It runs the app's real account vault and real Claude seat session over the boxed client in a throwaway home, against a local stub of the Anthropic API that answers `oauth_org_not_allowed`, and checks in order:
+
+1. A turn the provider refuses puts the account under a refusal, and the account serves no model.
+2. Signing in again as the same account clears the refusal and the models are served.
+3. The next turn sends a request and ends clean.
+4. A turn that began before a sign-in and failed after it is not held; one that began after it is.
+
+It prints one PASS or FAIL line per step and exits 0 only when every step held.
+`tests/prove-refused-clears.integration.test.ts` runs the same flow, so the command stays true; the rules it shows are in `docs/quota.md`, "A refusal and the sign-in it was about".

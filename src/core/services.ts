@@ -622,7 +622,7 @@ export async function createServices(
         configDir: defaultClaudeConfigDir(),
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
-        onServed: (accountId) => vault.noteAccepted(accountId),
+        onServed: (accountId, startedAt) => vault.noteServed(accountId, startedAt),
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
         ...claudeReportingDeps(),

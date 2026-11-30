@@ -1280,6 +1280,7 @@
 "feedProjectRepositoryAdded" = "%3$@Project %2$@ · added %1$@";
 "feedProjectSettings" = "%4$@Project %3$@ · settings: %1$@, %2$@";
 "feedProjectSettingsCare" = "%5$@Project %4$@ · settings: %2$@, %3$@, rigor: %1$@";
+"feedProviderRefusedSignIn" = "the provider is refusing this sign-in (%1$@)";
 "feedPullOpened" = "Opened a pull request";
 "feedReleased" = "Released outside this task";
 "feedRemembered" = "First mate · remembered: %1$@";
@@ -4367,6 +4368,7 @@
 "settingsSubscriptionsRefreshing" = "Refreshing...";
 "settingsSubscriptionsRefusedHoldLabel" = "refusing";
 "settingsSubscriptionsRefusedHoldText" = "This sign-in is being refused.";
+"settingsSubscriptionsRefusedHoldWhy" = "This sign-in is being refused: %1$@.";
 "settingsSubscriptionsRenameCancel" = "Cancel";
 "settingsSubscriptionsRenamePlaceholder" = "Account name";
 "settingsSubscriptionsRenameSave" = "Save";

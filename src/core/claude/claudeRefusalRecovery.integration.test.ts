@@ -14,7 +14,6 @@ import {
   seatBoxesFlushed,
 } from "../../../tests/helpers/claudeSeatHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { seatSpec } from "../../../tests/helpers/seatSession";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
 import type { CredentialHealth, CredentialStamp } from "../accounts/credentialHealth";
 import { AccountVault } from "../pi/accountVault";
@@ -103,16 +102,14 @@ async function vaultOver() {
 
 /** A seat turn on the boxed client, its failed turn handed to the vault the way the services do. */
 async function turn(box: ClaudeSeatBox, accountId: string, vault: AccountVault, text: string) {
-  const session = await box.factory(
-    seatSpec({
-      cwd: box.cwd,
-      sessionsDir: join(box.home, "firstmate", "sessions"),
-      binding: { backend: "claude", accountId },
-      model: { provider: "anthropic-claude", id: MODEL },
-      tools: [],
-      instructions: { text: "Answer in one line.", sha: "sha-instructions" },
-    }),
-  );
+  const session = await box.factory({
+    cwd: box.cwd,
+    sessionsDir: join(box.home, "firstmate", "sessions"),
+    binding: { backend: "claude", accountId },
+    model: { provider: "anthropic-claude", id: MODEL },
+    tools: [],
+    instructions: { text: "Answer in one line.", sha: "sha-instructions" },
+  });
   const events: SessionEvent[] = [];
   session.subscribe((event) => {
     events.push(event);

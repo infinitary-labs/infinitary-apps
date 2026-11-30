@@ -15,6 +15,7 @@ import {
   CUT_OFF_CLASSES,
   type CutOff,
   type CutOffClass,
+  type CutOffEvidence,
   isLapsedRefresh,
 } from "@shared/authFailure";
 import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
@@ -112,6 +113,15 @@ export type AccountRecord = {
   enabled: boolean;
   createdAt: number;
   lastConnectedAt?: number;
+  /**
+   * When the account last signed in afresh (epoch ms): the captain's Sign in
+   * (`signIn`) or another tool's sign-in the store showed as a changed
+   * login (`noteLogin`). A refusal or a lost sign-in from a turn that
+   * began before it is about the login that was replaced, so it is not held
+   * (`noteCutOff`). Absent on a row written before it existed, and until
+   * a sign-in is seen, which holds nothing back.
+   */
+  signedInAt?: number;
   /** Round-robin cursor for selection among unknown-quota accounts. */
   lastSelectedAt?: number;
   /**
@@ -167,9 +177,13 @@ export type AccountRecord = {
  *   provider accepts that same login again (`noteAccepted`: a good allowance
  *   reading, a turn that succeeded, or the row's Sign in);
  * - `refused` when the store names another login, the client's version
- *   changes, or the captain says "Try Claude again" (`tryAgain`). A live
- *   credential renews itself routinely, so a rewrite alone is not a changed
- *   login for a refusal.
+ *   changes, the captain signs in again as the account (`signIn`) or says
+ *   "Try Claude again" (`tryAgain`), or a turn that began after it was
+ *   seen ends clean (`noteServed`). A live credential renews itself
+ *   routinely, so a rewrite alone is not a changed login for a refusal.
+ *
+ * A `signed_out` or `refused` carries the evidence of the turn it came
+ * from (`CutOffEvidence`), so the card names what the provider said.
  *
  * A stamp part the note could not see is adopted from the next read that
  * does, never counted as a change.
@@ -187,6 +201,8 @@ export type AccountCutOff = {
    * back before the one it named.
    */
   leftPercent?: number;
+  /** What the provider and the client said about the turn this came from (`signed_out`, `refused`). */
+  evidence?: CutOffEvidence;
   stamp: CredentialStamp;
 };
 
@@ -385,6 +401,7 @@ export class AccountVault {
                   class: cutOff.class,
                   since: cutOff.since,
                   ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+                  ...(cutOff.evidence ? { evidence: cutOff.evidence } : {}),
                 },
               }
             : {}),
@@ -733,15 +750,20 @@ export class AccountVault {
             }
           : {}),
       });
-      account.lastConnectedAt = Date.now();
+      const signedInAt = this.now();
+      account.lastConnectedAt = signedInAt;
       this.registry.accounts = this.registry.accounts.map((entry) =>
-        entry.id === accountId ? { ...entry, lastConnectedAt: account.lastConnectedAt } : entry,
+        entry.id === accountId ? { ...entry, lastConnectedAt: signedInAt, signedInAt } : entry,
       );
       this.saveRegistry();
       // A sign-out waiting on a new write time may not see one: a store the
       // app cannot read now has none to compare. The captain's Sign in is
-      // itself the way back. A refusal is not.
-      if (this.cutOff(accountId)?.class === "signed_out") this.clearCutOff(accountId);
+      // itself the way back. So it is from a refusal: signing in again as
+      // the same account leaves the login digest as it was, which nothing
+      // else could see, and the next turn is the attempt. A spent allowance
+      // is not a credential problem and waits for its reset.
+      const standing = this.cutOff(accountId)?.class;
+      if (standing === "signed_out" || standing === "refused") this.clearCutOff(accountId);
       // The next read must see the fresh credential, not the cached rejection.
       await this.status(accountId, { refresh: true });
     } finally {
@@ -863,6 +885,11 @@ export class AccountVault {
       this.modelHolds.hold(accountId, cutOff.model, { ...seen, resetsAt: cutOff.resetsAt });
       return;
     }
+    // A refusal or a lost sign-in from a turn that began before the latest
+    // sign-in is about the login that sign-in replaced: the turn was in
+    // flight when the captain signed in, and the provider answered the
+    // credential it began with. It says nothing about the login now.
+    if (cutOff.class !== "no_headroom" && beganBeforeSignIn(account, cutOff.evidence)) return;
     // A cut-off with a looser way back never replaces a stricter one that
     // stands: a refusal outlives a later lost sign-in or spent allowance
     // (a turn already in flight settling after it), or a clock or a routine
@@ -871,6 +898,8 @@ export class AccountVault {
     if (standing && CUT_OFF_RANK[cutOff.class] < CUT_OFF_RANK[standing.class]) return;
     // The same cut-off seen again is the fact that already stands; only a
     // spent allowance learns its reset.
+    // A cut-off that stands without evidence learns it.
+    const evidence = cutOff.class === "no_headroom" ? undefined : readableEvidence(cutOff.evidence);
     if (standing?.class === cutOff.class) {
       if (
         account.cutOff &&
@@ -878,6 +907,10 @@ export class AccountVault {
         cutOff.resetsAt !== standing.resetsAt
       ) {
         account.cutOff = { ...account.cutOff, resetsAt: cutOff.resetsAt };
+        this.saveRegistry();
+      }
+      if (account.cutOff && !account.cutOff.evidence && evidence) {
+        account.cutOff = { ...account.cutOff, evidence };
         this.saveRegistry();
       }
       return;
@@ -893,6 +926,7 @@ export class AccountVault {
       ...(cutOff.class === "no_headroom" && seen?.leftPercent !== undefined
         ? { leftPercent: seen.leftPercent }
         : {}),
+      ...(evidence ? { evidence } : {}),
       stamp: {},
     };
     this.saveRegistry();
@@ -977,7 +1011,11 @@ export class AccountVault {
       this.clearCutOff(accountId);
       return undefined;
     }
-    return { ...standing, stamp: { ...standing.stamp } };
+    return {
+      ...standing,
+      ...(standing.evidence ? { evidence: { ...standing.evidence } } : {}),
+      stamp: { ...standing.stamp },
+    };
   }
 
   /**
@@ -1013,6 +1051,25 @@ export class AccountVault {
    */
   noteAccepted(accountId: string): boolean {
     if (this.cutOff(accountId)?.class !== "signed_out") return false;
+    this.clearCutOff(accountId);
+    return true;
+  }
+
+  /**
+   * A turn on this account ended clean, so the provider answered it. A lost
+   * sign-in ends on any such turn, as it did on `noteAccepted`. A refusal
+   * ends only on a turn that began at or after it was seen: one already in
+   * flight then says nothing about what the provider does now. A spent
+   * allowance waits for its reset. Answers whether a cut-off stood and ended.
+   */
+  noteServed(accountId: string, turnStartedAt?: number): boolean {
+    const standing = this.cutOff(accountId);
+    if (standing?.class === "signed_out") {
+      this.clearCutOff(accountId);
+      return true;
+    }
+    if (standing?.class !== "refused") return false;
+    if (turnStartedAt === undefined || turnStartedAt < standing.since) return false;
     this.clearCutOff(accountId);
     return true;
   }
@@ -1591,7 +1648,12 @@ export class AccountVault {
     const changed = account.login !== undefined;
     account.login = login;
     // The new login's reading is its own: nothing tried on the old one stands.
-    if (changed) delete account.goesByAnswers;
+    if (changed) {
+      delete account.goesByAnswers;
+      // Another tool signed in on this store: a turn already in flight ran
+      // on the login that was replaced, as it does for the captain's own.
+      account.signedInAt = this.now();
+    }
     this.saveRegistry();
     if (!changed) return false;
     this.clearCutOff(accountId);
@@ -1777,8 +1839,10 @@ const CUT_OFF_RANK: Record<CutOffClass, number> = { no_headroom: 0, signed_out: 
  * knows. A row from before the field has none, which is no cut-off.
  */
 function withReadableCutOff(account: AccountRecord): AccountRecord {
-  const { cutOff, ...rest } = account;
-  if (cutOff === undefined) return account;
+  const { cutOff, signedInAt, ...bare } = account;
+  // A sign-in time this build cannot read is as if none was seen.
+  const rest: AccountRecord = typeof signedInAt === "number" ? { ...bare, signedInAt } : bare;
+  if (cutOff === undefined) return rest;
   const known =
     cutOff !== null &&
     typeof cutOff === "object" &&
@@ -1794,5 +1858,33 @@ function withReadableCutOff(account: AccountRecord): AccountRecord {
     const value = cutOff.stamp[part];
     if (typeof value === "string") stamp[part] = value;
   }
-  return { ...rest, cutOff: { ...cutOff, stamp } };
+  const evidence = readableEvidence(cutOff.evidence);
+  const { evidence: _raw, ...held } = cutOff;
+  return { ...rest, cutOff: { ...held, ...(evidence ? { evidence } : {}), stamp } };
+}
+
+/** The evidence in a shape this build knows, each part kept only if it reads as its type. */
+function readableEvidence(raw: unknown): CutOffEvidence | undefined {
+  if (raw === null || typeof raw !== "object") return undefined;
+  const given = raw as Record<string, unknown>;
+  const evidence: CutOffEvidence = {};
+  for (const part of ["error", "requestId", "clientVersion", "sessionId"] as const) {
+    const value = given[part];
+    if (typeof value === "string" && value !== "") evidence[part] = value;
+  }
+  for (const part of ["status", "turnStartedAt"] as const) {
+    const value = given[part];
+    if (typeof value === "number" && Number.isFinite(value)) evidence[part] = value;
+  }
+  if (typeof given.resumed === "boolean") evidence.resumed = given.resumed;
+  return Object.keys(evidence).length > 0 ? evidence : undefined;
+}
+
+/** Whether a turn began before the account's latest sign-in (`AccountRecord.signedInAt`). */
+function beganBeforeSignIn(account: AccountRecord, evidence: CutOffEvidence | undefined): boolean {
+  return (
+    evidence?.turnStartedAt !== undefined &&
+    account.signedInAt !== undefined &&
+    evidence.turnStartedAt < account.signedInAt
+  );
 }

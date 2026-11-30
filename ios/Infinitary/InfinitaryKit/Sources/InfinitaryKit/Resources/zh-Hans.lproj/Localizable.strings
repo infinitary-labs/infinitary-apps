@@ -1280,6 +1280,7 @@
 "feedProjectRepositoryAdded" = "%3$@项目 %2$@ · 已添加 %1$@";
 "feedProjectSettings" = "%4$@项目 %3$@ · 设置：%1$@，%2$@";
 "feedProjectSettingsCare" = "%5$@项目 %4$@ · 设置：%2$@，%3$@，把关：%1$@";
+"feedProviderRefusedSignIn" = "提供方正在拒绝这个登录（%1$@）";
 "feedPullOpened" = "已创建拉取请求";
 "feedReleased" = "已在此任务之外发布";
 "feedRemembered" = "大副 · 已记住：%1$@";
@@ -4367,6 +4368,7 @@
 "settingsSubscriptionsRefreshing" = "正在刷新...";
 "settingsSubscriptionsRefusedHoldLabel" = "被拒绝";
 "settingsSubscriptionsRefusedHoldText" = "这个登录正在被拒绝。";
+"settingsSubscriptionsRefusedHoldWhy" = "这个登录正在被拒绝：%1$@。";
 "settingsSubscriptionsRenameCancel" = "取消";
 "settingsSubscriptionsRenamePlaceholder" = "账户名称";
 "settingsSubscriptionsRenameSave" = "保存";

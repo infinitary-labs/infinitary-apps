@@ -15184,6 +15184,32 @@
                               },
                               "resetsAt": {
                                 "type": "number"
+                              },
+                              "evidence": {
+                                "type": "object",
+                                "properties": {
+                                  "error": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "number"
+                                  },
+                                  "requestId": {
+                                    "type": "string"
+                                  },
+                                  "clientVersion": {
+                                    "type": "string"
+                                  },
+                                  "sessionId": {
+                                    "type": "string"
+                                  },
+                                  "resumed": {
+                                    "type": "boolean"
+                                  },
+                                  "turnStartedAt": {
+                                    "type": "number"
+                                  }
+                                }
                               }
                             },
                             "required": [
@@ -33874,6 +33900,32 @@
                 },
                 "resetsAt": {
                   "type": "number"
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "clientVersion": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "resumed": {
+                      "type": "boolean"
+                    },
+                    "turnStartedAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -34015,6 +34067,32 @@
               },
               "resetsAt": {
                 "type": "number"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "number"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "clientVersion": {
+                    "type": "string"
+                  },
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "resumed": {
+                    "type": "boolean"
+                  },
+                  "turnStartedAt": {
+                    "type": "number"
+                  }
+                }
               }
             },
             "required": [
@@ -34134,6 +34212,32 @@
               },
               "resetsAt": {
                 "type": "number"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "number"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "clientVersion": {
+                    "type": "string"
+                  },
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "resumed": {
+                    "type": "boolean"
+                  },
+                  "turnStartedAt": {
+                    "type": "number"
+                  }
+                }
               }
             },
             "required": [
@@ -103854,6 +103958,32 @@
                                     "model": {
                                       "type": "string",
                                       "minLength": 1
+                                    },
+                                    "evidence": {
+                                      "type": "object",
+                                      "properties": {
+                                        "error": {
+                                          "type": "string"
+                                        },
+                                        "status": {
+                                          "type": "number"
+                                        },
+                                        "requestId": {
+                                          "type": "string"
+                                        },
+                                        "clientVersion": {
+                                          "type": "string"
+                                        },
+                                        "sessionId": {
+                                          "type": "string"
+                                        },
+                                        "resumed": {
+                                          "type": "boolean"
+                                        },
+                                        "turnStartedAt": {
+                                          "type": "number"
+                                        }
+                                      }
                                     }
                                   },
                                   "required": [
@@ -105692,6 +105822,32 @@
                                     "model": {
                                       "type": "string",
                                       "minLength": 1
+                                    },
+                                    "evidence": {
+                                      "type": "object",
+                                      "properties": {
+                                        "error": {
+                                          "type": "string"
+                                        },
+                                        "status": {
+                                          "type": "number"
+                                        },
+                                        "requestId": {
+                                          "type": "string"
+                                        },
+                                        "clientVersion": {
+                                          "type": "string"
+                                        },
+                                        "sessionId": {
+                                          "type": "string"
+                                        },
+                                        "resumed": {
+                                          "type": "boolean"
+                                        },
+                                        "turnStartedAt": {
+                                          "type": "number"
+                                        }
+                                      }
                                     }
                                   },
                                   "required": [
@@ -107309,6 +107465,32 @@
                         },
                         "resetsAt": {
                           "type": "number"
+                        },
+                        "evidence": {
+                          "type": "object",
+                          "properties": {
+                            "error": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "number"
+                            },
+                            "requestId": {
+                              "type": "string"
+                            },
+                            "clientVersion": {
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "type": "string"
+                            },
+                            "resumed": {
+                              "type": "boolean"
+                            },
+                            "turnStartedAt": {
+                              "type": "number"
+                            }
+                          }
                         }
                       },
                       "required": [
@@ -109364,6 +109546,32 @@
                   "model": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "number"
+                      },
+                      "requestId": {
+                        "type": "string"
+                      },
+                      "clientVersion": {
+                        "type": "string"
+                      },
+                      "sessionId": {
+                        "type": "string"
+                      },
+                      "resumed": {
+                        "type": "boolean"
+                      },
+                      "turnStartedAt": {
+                        "type": "number"
+                      }
+                    }
                   }
                 },
                 "required": [
@@ -123919,6 +124127,32 @@
                               },
                               "resetsAt": {
                                 "type": "number"
+                              },
+                              "evidence": {
+                                "type": "object",
+                                "properties": {
+                                  "error": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "number"
+                                  },
+                                  "requestId": {
+                                    "type": "string"
+                                  },
+                                  "clientVersion": {
+                                    "type": "string"
+                                  },
+                                  "sessionId": {
+                                    "type": "string"
+                                  },
+                                  "resumed": {
+                                    "type": "boolean"
+                                  },
+                                  "turnStartedAt": {
+                                    "type": "number"
+                                  }
+                                }
                               }
                             },
                             "required": [
@@ -125739,6 +125973,32 @@
                               },
                               "resetsAt": {
                                 "type": "number"
+                              },
+                              "evidence": {
+                                "type": "object",
+                                "properties": {
+                                  "error": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "number"
+                                  },
+                                  "requestId": {
+                                    "type": "string"
+                                  },
+                                  "clientVersion": {
+                                    "type": "string"
+                                  },
+                                  "sessionId": {
+                                    "type": "string"
+                                  },
+                                  "resumed": {
+                                    "type": "boolean"
+                                  },
+                                  "turnStartedAt": {
+                                    "type": "number"
+                                  }
+                                }
                               }
                             },
                             "required": [
@@ -130070,6 +130330,32 @@
                       },
                       "resetsAt": {
                         "type": "number"
+                      },
+                      "evidence": {
+                        "type": "object",
+                        "properties": {
+                          "error": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "requestId": {
+                            "type": "string"
+                          },
+                          "clientVersion": {
+                            "type": "string"
+                          },
+                          "sessionId": {
+                            "type": "string"
+                          },
+                          "resumed": {
+                            "type": "boolean"
+                          },
+                          "turnStartedAt": {
+                            "type": "number"
+                          }
+                        }
                       }
                     },
                     "required": [

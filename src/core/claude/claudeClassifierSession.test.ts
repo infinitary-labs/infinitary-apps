@@ -166,7 +166,15 @@ describe("the Claude classifier session", () => {
         type: "turn_failed",
         taskId: "firstmate",
         error: "Your organization does not allow this.",
-        cutOff: { class: "refused" },
+        cutOff: {
+          class: "refused",
+          evidence: {
+            error: "oauth_org_not_allowed",
+            resumed: false,
+            sessionId: expect.any(String),
+            turnStartedAt: expect.any(Number),
+          },
+        },
       },
     ]);
     // A failed turn has no answer to close with.

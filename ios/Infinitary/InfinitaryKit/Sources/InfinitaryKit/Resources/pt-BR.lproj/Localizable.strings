@@ -1280,6 +1280,7 @@
 "feedProjectRepositoryAdded" = "%3$@Projeto %2$@ · %1$@ adicionado";
 "feedProjectSettings" = "%4$@Projeto %3$@ · ajustes: %1$@, %2$@";
 "feedProjectSettingsCare" = "%5$@Projeto %4$@ · ajustes: %2$@, %3$@, cuidado: %1$@";
+"feedProviderRefusedSignIn" = "o provedor está recusando este login (%1$@)";
 "feedPullOpened" = "Abriu uma solicitação de pull";
 "feedReleased" = "Publicada fora desta tarefa";
 "feedRemembered" = "Imediato · lembrou: %1$@";
@@ -4367,6 +4368,7 @@
 "settingsSubscriptionsRefreshing" = "Atualizando...";
 "settingsSubscriptionsRefusedHoldLabel" = "recusado";
 "settingsSubscriptionsRefusedHoldText" = "Este login está sendo recusado.";
+"settingsSubscriptionsRefusedHoldWhy" = "Este login está sendo recusado: %1$@.";
 "settingsSubscriptionsRenameCancel" = "Cancelar";
 "settingsSubscriptionsRenamePlaceholder" = "Nome da conta";
 "settingsSubscriptionsRenameSave" = "Salvar";

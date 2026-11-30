@@ -1561,6 +1561,7 @@
   "settingsSubscriptionsRefreshing": "جارٍ التحديث...",
   "settingsSubscriptionsRefusedHoldLabel": "مرفوض",
   "settingsSubscriptionsRefusedHoldText": "يُرفض تسجيل الدخول هذا.",
+  "settingsSubscriptionsRefusedHoldWhy": "يُرفض تسجيل الدخول هذا: {reason}.",
   "settingsSubscriptionsRenameCancel": "إلغاء",
   "settingsSubscriptionsRenamePlaceholder": "اسم الحساب",
   "settingsSubscriptionsRenameSave": "حفظ",

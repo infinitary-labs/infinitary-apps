@@ -1280,6 +1280,7 @@
 "feedProjectRepositoryAdded" = "%3$@Proyecto %2$@ · se agregó %1$@";
 "feedProjectSettings" = "%4$@Proyecto %3$@ · configuración: %1$@, %2$@";
 "feedProjectSettingsCare" = "%5$@Proyecto %4$@ · configuración: %2$@, %3$@, cuidado: %1$@";
+"feedProviderRefusedSignIn" = "el proveedor está rechazando este inicio de sesión (%1$@)";
 "feedPullOpened" = "Abrió una solicitud de incorporación de cambios";
 "feedReleased" = "Publicada fuera de esta tarea";
 "feedRemembered" = "Primer oficial · recordó: %1$@";
@@ -4367,6 +4368,7 @@
 "settingsSubscriptionsRefreshing" = "Actualizando...";
 "settingsSubscriptionsRefusedHoldLabel" = "rechazado";
 "settingsSubscriptionsRefusedHoldText" = "Este inicio de sesión está siendo rechazado.";
+"settingsSubscriptionsRefusedHoldWhy" = "Este inicio de sesión está siendo rechazado: %1$@.";
 "settingsSubscriptionsRenameCancel" = "Cancelar";
 "settingsSubscriptionsRenamePlaceholder" = "Nombre de la cuenta";
 "settingsSubscriptionsRenameSave" = "Guardar";

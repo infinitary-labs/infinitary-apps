@@ -1441,6 +1441,7 @@
   "settingsSubscriptionsRefreshing": "Refreshing...",
   "settingsSubscriptionsRefusedHoldLabel": "refusing",
   "settingsSubscriptionsRefusedHoldText": "This sign-in is being refused.",
+  "settingsSubscriptionsRefusedHoldWhy": "This sign-in is being refused: {reason}.",
   "settingsSubscriptionsRenameCancel": "Cancel",
   "settingsSubscriptionsRenamePlaceholder": "Account name",
   "settingsSubscriptionsRenameSave": "Save",

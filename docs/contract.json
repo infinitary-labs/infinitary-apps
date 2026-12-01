@@ -3585,6 +3585,18 @@
                         },
                         "pending": {
                           "type": "number"
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "sha": {
+                              "type": "string"
+                            },
+                            "squash": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          }
                         }
                       },
                       "required": [
@@ -4946,6 +4958,18 @@
                           },
                           "pending": {
                             "type": "number"
+                          },
+                          "result": {
+                            "type": "object",
+                            "properties": {
+                              "sha": {
+                                "type": "string"
+                              },
+                              "squash": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            }
                           }
                         },
                         "required": [
@@ -6655,6 +6679,18 @@
                       },
                       "pending": {
                         "type": "number"
+                      },
+                      "result": {
+                        "type": "object",
+                        "properties": {
+                          "sha": {
+                            "type": "string"
+                          },
+                          "squash": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        }
                       }
                     },
                     "required": [
@@ -14377,6 +14413,18 @@
                       },
                       "pending": {
                         "type": "number"
+                      },
+                      "result": {
+                        "type": "object",
+                        "properties": {
+                          "sha": {
+                            "type": "string"
+                          },
+                          "squash": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        }
                       }
                     },
                     "required": [

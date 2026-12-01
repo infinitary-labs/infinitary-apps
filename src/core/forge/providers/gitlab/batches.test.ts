@@ -322,7 +322,7 @@ describe("the notes that carry a batch's stories on GitLab", () => {
 
 // Intent: rejecting post-write identity proof must not rearm the batch's merge;
 // the requested merge request alone can confirm the result after restart.
-it.each(["write", "fallback", "unreadable"] as const)(
+it.each(["write", "unmerged-write", "fallback", "unreadable"] as const)(
   "keeps the batch read-only after an unbound %s response",
   async (wrong) => {
     const home = setup({ merge: true, rebase: false, squash: false });
@@ -344,7 +344,8 @@ it.each(["write", "fallback", "unreadable"] as const)(
         home.host.land(number, "merge");
         return Response.json({
           iid: wrong !== "fallback" ? number + 1 : number,
-          state: wrong !== "fallback" ? "merged" : "merging",
+          state:
+            wrong === "unmerged-write" ? "opened" : wrong !== "fallback" ? "merged" : "merging",
           sha: approved.head,
         });
       }

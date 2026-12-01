@@ -1,6 +1,7 @@
 import { NEARBY_LEASE_MS, type NearbyMacsView } from "@shared/nearbyMacs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { DnsSdRun } from "./dnsSd";
+import { configureMachineNames } from "./machineNames";
 import { NearbyMacs, POLICY_DENIED, readBrowseLine, readResolveLine } from "./nearby";
 
 /**
@@ -288,5 +289,38 @@ describe("Macs nearby", () => {
   it("looks nowhere on a Mac with no dns-sd, and fills in no user an address cannot carry", () => {
     expect(nearby({ run: null }).macs.ask(true).state).toBe("off");
     expect(nearby({ user: "two words" }).macs.ask(true).user).toBeNull();
+  });
+});
+
+describe("Macs nearby under a name a person set (docs/devices.md, \"A name for a computer\")", () => {
+  afterEach(() => configureMachineNames(undefined));
+
+  async function heard() {
+    const { macs, dnsSd } = nearby({ own: async () => ["kuns-macbook-pro.local"] });
+    macs.ask(true);
+    for (const line of BROWSED) dnsSd.browse().line(line);
+    dnsSd.lookup("Kun’s Mac mini").line(reached("Kun’s Mac mini", "Kuns-Mac-mini.local"));
+    await settle();
+    return macs.view();
+  }
+
+  it("lists a Mac by the name it announces until a person sets one", async () => {
+    const today = await heard();
+    expect(today).toEqual({
+      state: "looking",
+      user: "kun",
+      macs: [{ name: "Kun’s Mac mini", at: "Kuns-Mac-mini.local" }],
+    });
+    configureMachineNames(new Map([["Another Mac", "elsewhere"]]));
+    expect(await heard()).toEqual(today);
+  });
+
+  it("lists it by the name set for it, still at the address it was found at", async () => {
+    configureMachineNames(new Map([["Kun’s Mac mini", "mini.tail1234"]]));
+    expect(await heard()).toEqual({
+      state: "looking",
+      user: "kun",
+      macs: [{ name: "mini.tail1234", at: "Kuns-Mac-mini.local" }],
+    });
   });
 });

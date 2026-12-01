@@ -7,10 +7,11 @@ import { PLACED_WORK_SINCE } from "@shared/contractFeatures";
 import { HOME } from "@shared/deviceNames";
 import type { DeviceGrant } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { ANOTHER_USER, changed, home } from "../../../tests/helpers/connectionHome";
 import { claimLink, dialHome } from "../devices/dial";
+import { configureMachineNames } from "../devices/machineNames";
 import {
   DeviceOutOfReachError,
   type ViewDeviceContact,
@@ -493,5 +494,25 @@ describe("the home's connection", () => {
         actor: { kind: "device", deviceId: grant.deviceId },
       },
     ]);
+  });
+});
+
+describe("the home's name in its welcome under a name a person set (docs/devices.md, \"A name for a computer\")", () => {
+  afterEach(() => configureMachineNames(undefined));
+
+  it("says the name the computer calls itself until a person sets one, then the name set for it", async () => {
+    const at = await home({ name: () => "MacBook Pro" });
+    const grant = await at.join("work", "Mini");
+    const hear = async () => {
+      const join = await connectClient(grant, { appVersion: "0.1.30", nameOnly: true });
+      const heard = join.welcome.name;
+      await join.close();
+      return heard;
+    };
+    expect(await hear()).toBe("MacBook Pro");
+    configureMachineNames(new Map([["Studio", "somewhere else"]]));
+    expect(await hear()).toBe("MacBook Pro");
+    configureMachineNames(new Map([["MacBook Pro", "laptop.tail1234"]]));
+    expect(await hear()).toBe("laptop.tail1234");
   });
 });

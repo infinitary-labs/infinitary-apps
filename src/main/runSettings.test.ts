@@ -85,3 +85,53 @@ describe("a run's settings file", () => {
     });
   });
 });
+
+describe("a run's names for computers (docs/devices.md, \"A name for a computer\")", () => {
+  it("sets no name unless the file does: the settings hold exactly what they held", () => {
+    const { file } = settingsFile(JSON.stringify({ path: ["/usr/bin"] }));
+    const reading = readRunSettings(file);
+    expect(reading).toEqual({ ok: true, file, settings: { path: ["/usr/bin"] } });
+    expect(reading.ok && "machineNames" in reading.settings).toBe(false);
+  });
+
+  it("reads each computer's name and the name to show for it, beside the folders", () => {
+    const { file } = settingsFile(
+      JSON.stringify({
+        path: ["/usr/bin"],
+        machineNames: { "Kun’s Mac mini": "mini.tail1234", "MacBook Pro": "laptop" },
+      }),
+    );
+    expect(readRunSettings(file)).toEqual({
+      ok: true,
+      file,
+      settings: {
+        path: ["/usr/bin"],
+        machineNames: new Map([
+          ["Kun’s Mac mini", "mini.tail1234"],
+          ["MacBook Pro", "laptop"],
+        ]),
+      },
+    });
+  });
+
+  it("says why it cannot use a name, so a mistake never ends a run with a computer misnamed", () => {
+    const reasons = Object.fromEntries(
+      Object.entries({
+        "a list": { machineNames: ["mini"] },
+        "text for a computer": { machineNames: { "Mac mini": 7 } },
+        "two computers shown the same": { machineNames: { "Mac mini": "a", "MacBook Pro": "A" } },
+      }).map(([label, setting]) => {
+        const reading = readRunSettings(
+          settingsFile(JSON.stringify({ path: ["/usr/bin"], ...setting })).file,
+        );
+        return [label, reading.ok ? "used" : reading.reason];
+      }),
+    );
+    expect(reasons).toEqual({
+      "a list": '"machineNames" must be an object of names, such as { "Mac mini": "mini" }',
+      "text for a computer": '"machineNames" must show "Mac mini" as text',
+      "two computers shown the same": '"machineNames" shows two computers as "A"',
+    });
+  });
+});
+

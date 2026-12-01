@@ -13,6 +13,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity, type KeyIdentity } from "./identity";
+import { configureMachineNames } from "./machineNames";
 import { DevicePairing, type DevicePairingOptions } from "./pairing";
 
 /**
@@ -1676,5 +1677,65 @@ describe("device pairing", () => {
     expect(
       findAgain(pairing.invite({ kind: "work" }).link, createKeyIdentity("Firstmate device")),
     ).toMatchObject({ ok: false, refused: "removed" });
+  });
+});
+
+describe("a computer's custom name (docs/devices.md, \"A name for a computer\")", () => {
+  afterEach(() => configureMachineNames(undefined));
+
+  /** A Mac and a view on the list, under the names they joined with. */
+  function listed() {
+    const at = pairingAt();
+    claimWith(at.pairing, at.pairing.invite({ kind: "mac" }).link, "mac", "Kun’s Mac mini");
+    claimWith(at.pairing, at.pairing.invite({ kind: "view" }).link, "view", "Studio Mac");
+    return at;
+  }
+  const savedNames = (dir: string): string[] =>
+    (
+      JSON.parse(readFileSync(join(dir, "devices.json"), "utf8")) as { devices: { name: string }[] }
+    ).devices.map((device) => device.name);
+
+  it("changes nothing until a person sets a name: the list and its file are byte for byte what they are", () => {
+    const { pairing, dir } = listed();
+    const today = JSON.stringify(pairing.list());
+    const saved = readFileSync(join(dir, "devices.json"), "utf8");
+    expect(pairing.list().map((device) => device.name)).toEqual(["Kun’s Mac mini", "Studio Mac"]);
+    configureMachineNames(undefined);
+    expect(JSON.stringify(pairing.list())).toBe(today);
+    configureMachineNames(new Map());
+    expect(JSON.stringify(pairing.list())).toBe(today);
+    // A name set for a computer that is not on the list changes no one on it.
+    configureMachineNames(new Map([["Another Mac", "elsewhere"]]));
+    expect(JSON.stringify(pairing.list())).toBe(today);
+    expect(readFileSync(join(dir, "devices.json"), "utf8")).toBe(saved);
+  });
+
+  it("shows the name a person set for a computer, and no other, and never saves it", () => {
+    const { pairing, dir, clock } = listed();
+    const today = pairing.list();
+    configureMachineNames(new Map([["Kun’s Mac mini", "mini.tail1234"]]));
+    const [mini, studio] = pairing.list();
+    expect(mini).toEqual({ ...today[0], name: "mini.tail1234" });
+    expect(studio).toEqual(today[1]);
+    // The list keeps what the computer called itself, so a name is only ever shown.
+    expect(savedNames(dir)).toEqual(["Kun’s Mac mini", "Studio Mac"]);
+    // A home that sets nothing next time lists the name each joined under.
+    configureMachineNames(undefined);
+    const again = pairingAt(dir, clock).pairing;
+    expect(again.list().map((device) => device.name)).toEqual(["Kun’s Mac mini", "Studio Mac"]);
+  });
+
+  it("says the name a person set where a computer joins and where it leaves", () => {
+    const told: string[] = [];
+    const { pairing } = pairingAt(undefined, undefined, {
+      onJoined: (device) => told.push(`joined ${device.name}`),
+      onLeft: (device) => told.push(`left ${device.name}`),
+    });
+    configureMachineNames(new Map([["Kun’s Mac mini", "mini.tail1234"]]));
+    const joined = claimWith(pairing, pairing.invite({ kind: "mac" }).link, "mac", "Kun’s Mac mini");
+    expect(joined).toMatchObject({ ok: true });
+    if (!joined.ok) return;
+    pairing.leave(joined.grant.deviceId);
+    expect(told).toEqual(["joined mini.tail1234", "left mini.tail1234"]);
   });
 });

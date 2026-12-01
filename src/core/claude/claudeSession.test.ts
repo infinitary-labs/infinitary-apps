@@ -53,7 +53,11 @@ import { encodeClaudeProjectDir } from "./claudeTranscript";
 
 beforeEach(() => {
   resetStoreLeasesForTest();
+  // The person's own terminal may set one; this suite starts with none.
+  vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 afterEach(scriptedRecordsFlushed);
 

@@ -5,7 +5,7 @@ import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { SYSTEM_PROMPT_DYNAMIC_BOUNDARY } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { Type } from "typebox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CLAUDE_MCP_DEFAULT_OUTPUT_TOKENS } from "../../../tests/helpers/claudeMcpLimit";
 import { type ManualClock, manualClock } from "../../../tests/helpers/manualClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -258,7 +258,13 @@ async function settle(): Promise<void> {
 /** Every store a test made: its sidecar stamps land before the test's directory goes. */
 const stores: SessionRecordStore[] = [];
 
+beforeEach(() => {
+  // The person's own terminal may set one; this suite starts with none.
+  vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
+});
+
 afterEach(async () => {
+  vi.unstubAllEnvs();
   resetStoreLeasesForTest();
   await Promise.all(stores.splice(0).map((store) => store.flushed()));
 });

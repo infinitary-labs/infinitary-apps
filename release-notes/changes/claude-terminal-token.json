@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-terminal-token",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Claude answers on the same login as the claude command in your terminal",
+      "body": "If your terminal sets a Claude token, the one your own claude command runs on, Infinitary now uses it for Claude too. Before, an Infinitary opened from the Dock or started at login dropped it and used the login the Keychain holds, which could belong to another organization and be refused even though claude worked in your terminal. The token is read once from your terminal's startup file as Infinitary starts, handed only to Claude, and never written to a file or a log.",
+      "noPicture": "This changes which login Claude runs on, not a view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

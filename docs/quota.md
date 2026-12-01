@@ -106,6 +106,35 @@ It is opt-in: with neither key set, nothing here applies and the sections above 
 - **Reach.**
   It is read by the home computer and by a headless `Infinitary run`; a computer that runs placed work reads its own login as before (`docs/helper.md`).
 
+## A snapshot another machine keeps
+
+When one machine measures the allowance for several Claude accounts, a computer reads that machine's snapshot instead of asking the vendor itself: a pool of setup tokens names the place (`claudeTokenPool.quota`, `docs/run.md`, "A settings file"; `docs/claude-client.md`, "A pool of setup tokens").
+It is opt-in: with no `claudeTokenPool` nothing here applies.
+
+- **A source is a thin read.**
+  `QuotaSource` (`src/core/quota/quotaSource.ts`) answers for one account with a `ProviderOutcome`, the same shape every other reading has, so a new place to read from is one adapter and no new kind of reading.
+  Two adapters are built (`src/core/quota/quotaSourceAdapters.ts`): an HTTP address with `{account}` in it, percent-encoded, and a path with `{account}` in it.
+  A plain `http:` address is refused unless the settings say `allowInsecureTransport`, since a snapshot on a private network is often not served over TLS and that is the person's choice to make.
+  An account name never reaches outside the folder a file path names.
+- **What the place serves** is the usage endpoint's own JSON for the account (`parseClaudeUsage`), the same as "A reading from outside", and an optional top-level `measuredAt` or `fetchedAt` (milliseconds, seconds or an ISO time) saying when it was measured.
+  Without one an address's answer is dated by the moment it was read and a file's by its modification time.
+  A body that holds no window is no reading, never "plenty left".
+- **The vendor is never asked in this mode.**
+  While a pool names a source, the account row is read from the snapshot: no credential is resolved for it and the usage endpoint is not called, per token or otherwise (`claudeOutsideReading`, `src/core/claude/claudeTokenPool.ts`).
+  The one machine that serves the snapshot is the only one that asks the vendor.
+- **A cache stands between a turn and the place** (`cachedQuotaSource`).
+  A reading is kept for a minute, so a burst of turns reads the place once.
+  An older one is served at once, with its age, while a renewal runs behind it; only an account with nothing to serve waits for the place, and for no more than five seconds.
+  A place that fails, times out or answers with something that is not a reading leaves the last reading in use and does not replace it.
+- **Age is shown, and a place that is down never blocks a turn.**
+  A view carries how old its reading is and whether it is stale: a renewal is owed or failed, or the reading is older than half an hour.
+  Past six hours a reading is not used, and the account reads unmetered (`quota_source_down`): not plenty and not spent.
+  The place is asked again no sooner than a minute after an ask that failed, so a place that is down costs one wait per minute, not one per turn.
+- **Reach.**
+  It serves the home computer and a headless `Infinitary run`, like "A reading from outside", and it wins over `claudeQuotaFile` and `claudeQuotaCommand` when both are named.
+
+`src/core/quota/quotaSource.test.ts` holds the cache (one ask for a burst and none to the vendor, the age shown, a place that is down or silent) and both adapters; `src/core/claude/claudeTokenPool.test.ts` holds the row read from the snapshot without the vendor.
+
 ## Typed cut-offs
 
 Before a Claude value read, the child checks that the store is unlocked and reads that one item's access rules (`SecKeychainItemCopyAccess`, `src/main/host/darwinKeychain.ts`).

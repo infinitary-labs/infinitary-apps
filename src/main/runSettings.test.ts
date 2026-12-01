@@ -2,10 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { configureClaudeClient } from "@core/claude/claudeCli";
 import { configureClaudeSetupToken, setupTokenConfigured } from "@core/claude/claudeSetupToken";
-import {
-  claudeTokenPoolConfigured,
-  configureClaudeTokenPool,
-} from "@core/claude/claudeTokenPool";
+import { claudeTokenPoolConfigured, configureClaudeTokenPool } from "@core/claude/claudeTokenPool";
 import { resetLoginPathForTests } from "@core/hostEnv";
 import {
   claudeQuotaSourceConfigured,
@@ -219,6 +216,23 @@ describe("a run's settings file", () => {
     const reason = refused({ tokens: [{ ...good, token: secret }] });
     expect(reason).toContain('"token"');
     expect(reason).not.toContain(secret);
+  });
+
+  it("refuses a pool beside a setup token command, since each names where the token comes from", () => {
+    const reading = readRunSettings(
+      settingsFile(
+        JSON.stringify({
+          path: ["/usr/bin"],
+          claudeSetupTokenCommand: ["/usr/bin/security", "-w"],
+          claudeTokenPool: {
+            tokens: [
+              { account: "mel@example.com", file: "/Users/fm/.config/claude-tokens/mel.token" },
+            ],
+          },
+        }),
+      ).file,
+    );
+    expect(reading.ok ? "used" : reading.reason).toContain("keep one");
   });
 
   it("finds a file named from where the command ran, and names it in full", () => {

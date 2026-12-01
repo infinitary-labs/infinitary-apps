@@ -6,7 +6,8 @@ import { QUOTA_PROVIDERS } from "../quota/auth";
 import { configureClaudeQuotaSource } from "../quota/claudeQuotaSource";
 import { createQuotaFetcher } from "../quota/fetchQuota";
 import type { ProviderOutcome } from "../quota/outcome";
-import { QUOTA_SOURCE_DOWN, type CachedQuota, type QuotaView } from "../quota/quotaSource";
+import { type CachedQuota, QUOTA_SOURCE_DOWN, type QuotaView } from "../quota/quotaSource";
+import { configureClaudeSetupToken, readSetupToken } from "./claudeSetupToken";
 import {
   claudeOutsideReading,
   claudeTokenPoolConfigured,
@@ -15,7 +16,6 @@ import {
   pickPoolToken,
   poolQuotaReading,
 } from "./claudeTokenPool";
-import { configureClaudeSetupToken, readSetupToken } from "./claudeSetupToken";
 
 /**
  * A pool of setup tokens (docs/claude-client.md, "A pool of setup tokens"):
@@ -48,7 +48,9 @@ const unmetered: ProviderOutcome = {
 };
 
 /** A quota source standing in: what each account reads as. An account not named reads unmetered. */
-function quotaOf(readings: Record<string, ProviderOutcome | QuotaView>): CachedQuota & { asked: string[] } {
+function quotaOf(
+  readings: Record<string, ProviderOutcome | QuotaView>,
+): CachedQuota & { asked: string[] } {
   const asked: string[] = [];
   return {
     asked,
@@ -93,7 +95,10 @@ describe("how much a reading leaves", () => {
 });
 
 describe("which token a turn runs on", () => {
-  function pool(order: Array<keyof typeof TOKENS>, readings: Record<string, ProviderOutcome | QuotaView>) {
+  function pool(
+    order: Array<keyof typeof TOKENS>,
+    readings: Record<string, ProviderOutcome | QuotaView>,
+  ) {
     const files = tokenFiles();
     const quota = quotaOf(readings);
     configureClaudeTokenPool({
@@ -208,7 +213,11 @@ describe("which token a turn runs on", () => {
     pool(["mel", "shared"], { "mel@example.com": left(10), "shared@example.com": left(70) });
     await pickPoolToken();
     await poolQuotaReading();
-    const text = written.flatMap((spy) => spy.mock.calls).flat().map(String).join("\n");
+    const text = written
+      .flatMap((spy) => spy.mock.calls)
+      .flat()
+      .map(String)
+      .join("\n");
     for (const token of Object.values(TOKENS)) expect(text).not.toContain(token);
   });
 });
@@ -240,7 +249,10 @@ describe("the row for the account the pool is on", () => {
       tokens: [{ account: "mel@example.com", file: files.mel }],
       quota: quotaOf({}),
     });
-    expect(await poolQuotaReading()).toMatchObject({ status: "unavailable", reason: QUOTA_SOURCE_DOWN });
+    expect(await poolQuotaReading()).toMatchObject({
+      status: "unavailable",
+      reason: QUOTA_SOURCE_DOWN,
+    });
   });
 });
 
@@ -274,7 +286,9 @@ describe("the allowance row while a pool is named", () => {
     });
     const { snapshot } = await fetchQuota();
     expect(snapshot.providers[0]).toMatchObject({ status: "ok", measuredAt: NOW });
-    expect(snapshot.providers[0]?.windows.map((window) => window.percentRemaining)).toEqual([35, 80]);
+    expect(snapshot.providers[0]?.windows.map((window) => window.percentRemaining)).toEqual([
+      35, 80,
+    ]);
     expect(vendor).not.toHaveBeenCalled();
     expect(resolve).not.toHaveBeenCalled();
   });
@@ -297,7 +311,10 @@ describe("the allowance row while a pool is named", () => {
       outsideReading: (now) => claudeOutsideReading(now),
     });
     const { snapshot } = await fetchQuota();
-    expect(snapshot.providers[0]).toMatchObject({ status: "unavailable", reason: QUOTA_SOURCE_DOWN });
+    expect(snapshot.providers[0]).toMatchObject({
+      status: "unavailable",
+      reason: QUOTA_SOURCE_DOWN,
+    });
     expect(vendor).not.toHaveBeenCalled();
   });
 

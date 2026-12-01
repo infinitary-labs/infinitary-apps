@@ -2,22 +2,18 @@ import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { QuotaTransportError, type QuotaHttp } from "./http";
+import { type QuotaHttp, QuotaTransportError } from "./http";
 import type { ProviderOutcome } from "./outcome";
 import {
+  cachedQuotaSource,
   QUOTA_SNAPSHOT_LAST_KNOWN_MS,
   QUOTA_SNAPSHOT_READ_MS,
   QUOTA_SNAPSHOT_STALE_MS,
   QUOTA_SNAPSHOT_TTL_MS,
   QUOTA_SOURCE_DOWN,
-  cachedQuotaSource,
   type QuotaSource,
 } from "./quotaSource";
-import {
-  fileQuotaSource,
-  httpQuotaSource,
-  quotaSourceFromSettings,
-} from "./quotaSourceAdapters";
+import { fileQuotaSource, httpQuotaSource, quotaSourceFromSettings } from "./quotaSourceAdapters";
 
 /**
  * A quota source reads a snapshot one machine keeps (docs/quota.md, "A
@@ -153,7 +149,11 @@ describe("a cached snapshot", () => {
 
   it("does not let an answer that is not a reading replace the one it holds", async () => {
     let now = NOW;
-    const garbage: ProviderOutcome = { status: "unavailable", windows: [], reason: "schema_unrecognized" };
+    const garbage: ProviderOutcome = {
+      status: "unavailable",
+      windows: [],
+      reason: "schema_unrecognized",
+    };
     const cached = cachedQuotaSource(scripted([okOutcome(NOW), garbage]), { now: () => now });
     await cached.view("a");
     now += 2 * MINUTE;
@@ -171,7 +171,10 @@ describe("a cached snapshot", () => {
       const cached = cachedQuotaSource(silent);
       const pending = cached.view("a");
       await vi.advanceTimersByTimeAsync(QUOTA_SNAPSHOT_READ_MS + 1);
-      expect((await pending).outcome).toMatchObject({ status: "unavailable", reason: QUOTA_SOURCE_DOWN });
+      expect((await pending).outcome).toMatchObject({
+        status: "unavailable",
+        reason: QUOTA_SOURCE_DOWN,
+      });
     });
 
     it("hands an old reading out at once while the renewal is still on its way", async () => {
@@ -204,7 +207,9 @@ describe("a cached snapshot", () => {
 });
 
 describe("the HTTP place", () => {
-  const ok = (json: unknown): QuotaHttp => async () => ({ status: 200, json });
+  const ok =
+    (json: unknown): QuotaHttp =>
+    async () => ({ status: 200, json });
 
   it("reads the usage JSON the one machine serves, taking the time it was measured from the body", async () => {
     const source = httpQuotaSource({
@@ -260,18 +265,27 @@ describe("the HTTP place", () => {
 
   it("refuses a plain http address unless the person says it is meant", () => {
     expect(() => httpQuotaSource({ id: "x", url: SNAPSHOT_URL })).toThrow(/http/);
-    expect(() => httpQuotaSource({ id: "x", url: "https://quota.example.com/{account}" })).not.toThrow();
+    expect(() =>
+      httpQuotaSource({ id: "x", url: "https://quota.example.com/{account}" }),
+    ).not.toThrow();
   });
 
   it("refuses an address with no place for the account", () => {
     expect(() =>
-      httpQuotaSource({ id: "x", url: "https://quota.example.com/one", allowInsecureTransport: true }),
+      httpQuotaSource({
+        id: "x",
+        url: "https://quota.example.com/one",
+        allowInsecureTransport: true,
+      }),
     ).toThrow(/\{account\}/);
   });
 });
 
 describe("the file place", () => {
-  function snapshotDir(files: Record<string, unknown>, mtime = new Date(NOW - 20 * MINUTE)): string {
+  function snapshotDir(
+    files: Record<string, unknown>,
+    mtime = new Date(NOW - 20 * MINUTE),
+  ): string {
     const dir = scratchDir("infinitary-quota-snapshots-");
     mkdirSync(dir, { recursive: true });
     for (const [name, body] of Object.entries(files)) {
@@ -284,7 +298,11 @@ describe("the file place", () => {
 
   it("reads the account's file, as old as the file says", async () => {
     const dir = snapshotDir({ "a@example.com.json": READING });
-    const source = fileQuotaSource({ id: "cache", path: join(dir, "{account}.json"), now: () => NOW });
+    const source = fileQuotaSource({
+      id: "cache",
+      path: join(dir, "{account}.json"),
+      now: () => NOW,
+    });
     const outcome = await source.read("a@example.com");
     expect(outcome.status).toBe("ok");
     expect(outcome.measuredAt).toBe(NOW - 20 * MINUTE);

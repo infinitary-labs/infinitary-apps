@@ -44,6 +44,7 @@ import {
   type ReadClaudeStoreOptions,
   readClaudeStore,
 } from "./claudeQuota";
+import { setupTokenDigest } from "./claudeSetupToken";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 
 /**
@@ -181,6 +182,15 @@ export type ClaudeAuthBackendOptions = {
    * developer's own Claude settings.
    */
   access?: () => Promise<ClaudeAccessRead>;
+  /**
+   * The Claude setup token a run was given (`claudeSetupToken.ts`). With
+   * no token command of an organization or the person's own, a token here is
+   * what the account signs in with: nothing to sign in to, no browser, and
+   * the digest of the token is the login a refusal is recorded under.
+   * Production reads the run's program; a test that does not inject it gets
+   * none.
+   */
+  setupToken?: () => Promise<string | undefined>;
 };
 
 export class ClaudeAuthBackend implements AccountBackend {
@@ -213,9 +223,25 @@ export class ClaudeAuthBackend implements AccountBackend {
     this.configDir = options.configDir ?? defaultClaudeConfigDir;
     this.now = options.now ?? Date.now;
     this.pasteCode = options.pasteCode ?? false;
-    this.readAccess =
+    const readSettingsAccess: () => Promise<ClaudeAccessRead> =
       options.access ??
       (options.readStore || options.available ? async () => ({}) : () => readClaudeAccess());
+    const readToken = options.setupToken;
+    // A token command of an organization or the person's own comes first, as
+    // it does in the client; a setup token is the access when there is none.
+    this.readAccess = readToken
+      ? async () => {
+          const read = await readSettingsAccess();
+          if (read.access) return read;
+          const token = await readToken().catch(() => undefined);
+          return token
+            ? {
+                ...read,
+                access: { source: "setup-token" as const, digest: setupTokenDigest(token) },
+              }
+            : read;
+        }
+      : readSettingsAccess;
   }
 
   /**

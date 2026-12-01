@@ -1,4 +1,5 @@
 import { type AccountView, standingCutOff } from "@shared/accounts";
+import { cutOffReason } from "@shared/authFailure";
 import {
   CLAUDE_ACCESS_LABEL,
   CLAUDE_ACCESS_REFUSED_TEXT,
@@ -361,10 +362,13 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel
       : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
+  const said = hold.class === "refused" ? cutOffReason(hold.evidence) : undefined;
   view.stateText =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldText
-      : SUBSCRIPTIONS_WORDS.refusedHoldText;
+      : said
+        ? SUBSCRIPTIONS_WORDS.refusedHoldWhy(said)
+        : SUBSCRIPTIONS_WORDS.refusedHoldText;
   view.stateTone = "danger";
   if (hold.class === "signed_out") {
     view.signIn = true;

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-refusal-clears-on-sign-in",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A Claude login stops being held as refused after you sign in again",
+      "body": "A Claude login that works in Claude Code could be marked as refused a few seconds after you signed in, and your first mate then stopped answering, even after you signed out and back in. A refusal from a request that began before your sign-in no longer counts, signing in again as the same account clears a refusal, and so does the next request that goes through. When a refusal does stand, Settings and your first mate's card now say what Claude answered, so you can quote it.",
+      "noPicture": "This fixes when a refusal is held and adds the reason to one existing line of text, not a new view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -53,7 +53,9 @@ const CLIENT_FILE = hostPlatform() === "win32" ? "claude.exe" : "claude";
  */
 const NPM_CLIENT = join("node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe");
 
-let cachedExecutable: string | undefined;
+let cachedExecutable: LocatedClaude | undefined;
+/** The client a run's settings file names (`configureClaudeClient`). */
+let settingsClient: string | undefined;
 let shellFound: string | undefined;
 let shellFailedAt = 0;
 let shellLookup: Promise<string | undefined> | undefined;
@@ -63,6 +65,7 @@ const versionCache = new Map<string, { key: string; version: string }>();
 /** Forget every remembered lookup. For tests, which exercise the rungs one at a time. */
 export function resetClaudeClientCache(): void {
   cachedExecutable = undefined;
+  settingsClient = undefined;
   shellFound = undefined;
   shellFailedAt = 0;
   shellLookup = undefined;
@@ -110,6 +113,32 @@ function nodeVersionDirs(root: string): string[] {
     .map((name) => join(root, name));
 }
 
+/**
+ * How a client was found, in the order the locator tries them. Named by
+ * what the person or their starter did, never by a path: the one line the
+ * app logs when it starts says which rung answered (`describeClaudeClient`).
+ */
+export type ClaudeExecutableSource =
+  | "INFINITARY_CLAUDE_CLI"
+  | "settings-file"
+  | "known-home"
+  | "search-path"
+  | "login-shell";
+
+export type LocatedClaude = { path: string; source: ClaudeExecutableSource };
+
+/**
+ * The client a run's settings file names (`claudeClient`, docs/run.md,
+ * "A settings file"), set before anything locates it: a starter such as
+ * launchd gives a run no `INFINITARY_CLAUDE_CLI`, so the file is how the
+ * starter's person points every client launch at one executable. An
+ * `INFINITARY_CLAUDE_CLI` in the environment still wins over it.
+ */
+export function configureClaudeClient(path: string | undefined): void {
+  settingsClient = path;
+  cachedExecutable = undefined;
+}
+
 export type ResolveClaudeOptions = {
   /**
    * The directories to look in instead of `knownClaudeHomes`. Tests pass
@@ -134,19 +163,72 @@ export function resolveClaudeExecutable(
   env: NodeJS.ProcessEnv = hostEnv(),
   options: ResolveClaudeOptions = {},
 ): string | undefined {
+  return locateClaudeExecutable(env, options)?.path;
+}
+
+/** `resolveClaudeExecutable`, with the rung that answered. */
+export function locateClaudeExecutable(
+  env: NodeJS.ProcessEnv = hostEnv(),
+  options: ResolveClaudeOptions = {},
+): LocatedClaude | undefined {
   const override = settingFrom(env, "CLAUDE_CLI")?.trim();
-  if (override) return spawnableExecutable(override);
+  if (override) return located(spawnableExecutable(override), "INFINITARY_CLAUDE_CLI");
+  // A file's client is as explicit as the variable: missing is no client, never a fallback.
+  if (settingsClient) return located(spawnableExecutable(settingsClient), "settings-file");
   if (options.homes === undefined && cachedExecutable !== undefined) {
-    if (isExecutable(cachedExecutable)) return cachedExecutable;
+    if (isExecutable(cachedExecutable.path)) return cachedExecutable;
     cachedExecutable = undefined;
   }
   const homes = options.homes ?? knownClaudeHomes(env);
   const found =
-    homes.flatMap(clientsIn).find(isExecutable) ??
-    findOnPath(env) ??
-    (shellFound !== undefined && isExecutable(shellFound) ? shellFound : undefined);
+    located(homes.flatMap(clientsIn).find(isExecutable), "known-home") ??
+    located(findOnPath(env), "search-path") ??
+    located(
+      shellFound !== undefined && isExecutable(shellFound) ? shellFound : undefined,
+      "login-shell",
+    );
   if (options.homes === undefined && found !== undefined) cachedExecutable = found;
   return found;
+}
+
+function located(
+  path: string | undefined,
+  source: ClaudeExecutableSource,
+): LocatedClaude | undefined {
+  return path === undefined ? undefined : { path, source };
+}
+
+// i18n-exempt: words of the start-up log line, read by a developer, never shown in the app.
+const SOURCE_WORDS: Record<ClaudeExecutableSource, string> = {
+  INFINITARY_CLAUDE_CLI: "named by INFINITARY_CLAUDE_CLI",
+  "settings-file": "named by the run's settings file",
+  "known-home": "found in an installer's folder",
+  "search-path": "found on the search path",
+  "login-shell": "found by asking the login shell",
+};
+
+/**
+ * The one line the app logs at start about the client every launch uses,
+ * after `[claude-client] `: the executable and how it was named or found,
+ * or why there is none. A person whose launches go somewhere unexpected -
+ * a wrapper that was never reached - reads the answer here first.
+ */
+export function describeClaudeClient(
+  env: NodeJS.ProcessEnv = hostEnv(),
+  options: ResolveClaudeOptions = {},
+): string {
+  const found = locateClaudeExecutable(env, options);
+  // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
+  if (found) return `launches use ${found.path} (${SOURCE_WORDS[found.source]})`;
+  const named = settingFrom(env, "CLAUDE_CLI")?.trim();
+  // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
+  if (named) return `INFINITARY_CLAUDE_CLI names ${named}, which cannot be run: no client`;
+  if (settingsClient) {
+    // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
+    return `the run's settings file names ${settingsClient}, which cannot be run: no client`;
+  }
+  // i18n-exempt: the start-up log line, read by a developer, never shown in the app.
+  return "no client found";
 }
 
 function findOnPath(env: NodeJS.ProcessEnv): string | undefined {
@@ -188,7 +270,7 @@ export async function primeClaudeExecutable(
   options: ResolveClaudeOptions = {},
 ): Promise<string | undefined> {
   const found = resolveClaudeExecutable(env, options);
-  if (found !== undefined || settingFrom(env, "CLAUDE_CLI")?.trim()) return found;
+  if (found !== undefined || settingFrom(env, "CLAUDE_CLI")?.trim() || settingsClient) return found;
   if (hostPlatform() === "win32" || loginPathCapture()?.source === "settings") return undefined;
   if (Date.now() - shellFailedAt < SHELL_LOOKUP_RETRY_MS) return undefined;
   shellLookup ??= lookupThroughLoginShell(env).then((path) => {
@@ -198,7 +280,7 @@ export async function primeClaudeExecutable(
       return undefined;
     }
     shellFound = path;
-    cachedExecutable = path;
+    cachedExecutable = { path, source: "login-shell" };
     return path;
   });
   return shellLookup;

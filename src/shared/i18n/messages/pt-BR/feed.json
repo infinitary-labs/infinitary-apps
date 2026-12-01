@@ -96,6 +96,7 @@
   "feedProjectRepositoryAdded": "{who}Projeto {project} · {name} adicionado",
   "feedProjectSettings": "{who}Projeto {name} · ajustes: {delivery}, {merging}",
   "feedProjectSettingsCare": "{who}Projeto {name} · ajustes: {delivery}, {merging}, cuidado: {care}",
+  "feedProviderRefusedSignIn": "o provedor está recusando este login ({reason})",
   "feedPullOpened": "Abriu uma solicitação de pull",
   "feedReleased": "Publicada fora desta tarefa",
   "feedRemembered": "Imediato · lembrou: {text}",

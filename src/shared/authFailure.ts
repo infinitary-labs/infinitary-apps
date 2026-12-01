@@ -112,12 +112,64 @@ export const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"] as const
 export type CutOffClass = (typeof CUT_OFF_CLASSES)[number];
 
 /**
+ * What the provider and the client said about the turn a cut-off came from,
+ * kept with it so a later reader can tell a refusal from a stale one and
+ * name what the provider actually said (docs/quota.md, "A refusal and the
+ * sign-in it was about"). Every part is a typed fact, never a sentence:
+ *
+ * - `error` and `status`: the client's typed error on the turn's assistant
+ *   message (`oauth_org_not_allowed`), and the HTTP status of the API error;
+ * - `requestId`: the provider's id for the failed request, the one thing its
+ *   support can look up;
+ * - `clientVersion`, `sessionId`, `resumed`: the client that made the
+ *   request, the session it ran under, and whether it resumed that session
+ *   rather than starting it;
+ * - `turnStartedAt` (epoch ms): when the turn began, so the account can
+ *   tell a refusal from before the captain's last sign-in from one after it.
+ */
+export type CutOffEvidence = {
+  error?: string;
+  status?: number;
+  requestId?: string;
+  clientVersion?: string;
+  sessionId?: string;
+  resumed?: boolean;
+  turnStartedAt?: number;
+};
+
+/**
  * A typed cut-off. `resetsAt` (epoch ms) rides `no_headroom` when the provider named one.
  * `model` rides a `no_headroom` the provider gave one model alone: it needs
  * usage credits, which are spent, while the plan's own allowance may have
  * room (a Claude credits-only model). It is held on that model, not the account.
+ * `evidence` rides a `signed_out` or `refused` a typed backend observed.
  */
-export type CutOff = { class: CutOffClass; resetsAt?: number; model?: string };
+export type CutOff = {
+  class: CutOffClass;
+  resetsAt?: number;
+  model?: string;
+  evidence?: CutOffEvidence;
+};
+
+/**
+ * What the provider said, as a person can quote it to the provider's support:
+ * the typed error and the HTTP status ("oauth_org_not_allowed, HTTP 403"),
+ * with the request id after them when asked for. Undefined when the cut-off
+ * carries none, so the caller keeps its plain words.
+ */
+export function cutOffReason(
+  evidence: CutOffEvidence | undefined,
+  options: { withRequestId?: boolean } = {},
+): string | undefined {
+  if (!evidence) return undefined;
+  const parts = [
+    evidence.error,
+    evidence.status !== undefined ? `HTTP ${evidence.status}` : undefined,
+    // i18n-exempt: the provider's own request id, quoted as support asks for it.
+    options.withRequestId && evidence.requestId ? `request ${evidence.requestId}` : undefined,
+  ].filter((part): part is string => part !== undefined);
+  return parts.length > 0 ? parts.join(", ") : undefined;
+}
 
 /** Bedrock's named refusal, never its HTTP status or message. */
 export function classifyBedrockCode(code: string | undefined): { error: string; cutOff?: CutOff } {
@@ -174,6 +226,8 @@ export type ClaudeSignal = {
   creditsRequired?: boolean;
   /** The model the turn asked for. */
   model?: string;
+  /** The provider's id for the request that failed, off the turn's own assistant message. */
+  requestId?: string;
 };
 
 export type ClaudeOutcome =
@@ -193,6 +247,19 @@ const ABORTED_REASONS: ReadonlySet<string> = new Set(["aborted_streaming", "abor
  * structured-output retries), which it reached with its requests answered.
  */
 const API_STOP_SUBTYPES: ReadonlySet<string> = new Set(["success", "error_during_execution"]);
+
+/** What the turn said about its own cut-off, as the evidence it rides with (`CutOffEvidence`). */
+function evidenceOf(
+  signal: ClaudeSignal,
+  status: number | undefined,
+): { evidence: CutOffEvidence } | Record<string, never> {
+  const evidence: CutOffEvidence = {
+    ...(signal.assistantError !== undefined ? { error: signal.assistantError } : {}),
+    ...(status !== undefined ? { status } : {}),
+    ...(signal.requestId !== undefined ? { requestId: signal.requestId } : {}),
+  };
+  return Object.keys(evidence).length > 0 ? { evidence } : {};
+}
 
 /**
  * The one classifier of a Claude turn's outcome, over typed fields only
@@ -247,11 +314,11 @@ export function classifyClaudeSignal(signal: ClaudeSignal): ClaudeOutcome {
   const status = typeof signal.apiErrorStatus === "number" ? signal.apiErrorStatus : undefined;
   const signInError = error !== undefined && SIGNED_OUT_ERRORS.has(error);
   if (status === 401 || (signInError && status === undefined)) {
-    return { kind: "cut-off", cutOff: { class: "signed_out" } };
+    return { kind: "cut-off", cutOff: { class: "signed_out", ...evidenceOf(signal, status) } };
   }
   // A refusal needs the client's own word for one; a bare 403 is not it.
   if (error && REFUSED_ERRORS.has(error)) {
-    return { kind: "cut-off", cutOff: { class: "refused" } };
+    return { kind: "cut-off", cutOff: { class: "refused", ...evidenceOf(signal, status) } };
   }
   const onExtraUsage =
     signal.overageStatus === "allowed" || signal.overageStatus === "allowed_warning";

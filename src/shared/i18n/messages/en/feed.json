@@ -94,6 +94,7 @@
   "feedProjectRepositoryAdded": "{who}Project {project} · added {name}",
   "feedProjectSettings": "{who}Project {name} · settings: {delivery}, {merging}",
   "feedProjectSettingsCare": "{who}Project {name} · settings: {delivery}, {merging}, rigor: {care}",
+  "feedProviderRefusedSignIn": "the provider is refusing this sign-in ({reason})",
   "feedPullOpened": "Opened a pull request",
   "feedReleased": "Released outside this task",
   "feedRemembered": "First mate · remembered: {text}",

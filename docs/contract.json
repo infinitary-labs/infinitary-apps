@@ -3592,6 +3592,9 @@
                             "sha": {
                               "type": "string"
                             },
+                            "head": {
+                              "type": "string"
+                            },
                             "squash": {
                               "type": "boolean",
                               "const": true
@@ -4963,6 +4966,9 @@
                             "type": "object",
                             "properties": {
                               "sha": {
+                                "type": "string"
+                              },
+                              "head": {
                                 "type": "string"
                               },
                               "squash": {
@@ -6684,6 +6690,9 @@
                         "type": "object",
                         "properties": {
                           "sha": {
+                            "type": "string"
+                          },
+                          "head": {
                             "type": "string"
                           },
                           "squash": {
@@ -14418,6 +14427,9 @@
                         "type": "object",
                         "properties": {
                           "sha": {
+                            "type": "string"
+                          },
+                          "head": {
                             "type": "string"
                           },
                           "squash": {

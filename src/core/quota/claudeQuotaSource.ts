@@ -72,6 +72,14 @@ const failed = (reason: string): ProviderOutcome => ({
   reason,
 });
 
+/** One answer's JSON read as a usage reading, or why it is none. */
+export function claudeQuotaFromBody(body: unknown, now: number): ProviderOutcome {
+  const { windows, credits } = parseClaudeUsage(body, now);
+  // A body with no window is not "nothing left" and not "plenty left": it is not a reading.
+  if (windows.length === 0) return failed(QUOTA_SOURCE_UNRECOGNIZED);
+  return { status: "ok", windows, ...(credits ? { credits } : {}) };
+}
+
 /** One answer's text read as a usage reading, or why it is none. */
 export function claudeQuotaFromText(text: string, now: number): ProviderOutcome {
   let body: unknown;
@@ -80,10 +88,7 @@ export function claudeQuotaFromText(text: string, now: number): ProviderOutcome 
   } catch {
     return failed(QUOTA_SOURCE_UNRECOGNIZED);
   }
-  const { windows, credits } = parseClaudeUsage(body, now);
-  // A body with no window is not "nothing left" and not "plenty left": it is not a reading.
-  if (windows.length === 0) return failed(QUOTA_SOURCE_UNRECOGNIZED);
-  return { status: "ok", windows, ...(credits ? { credits } : {}) };
+  return claudeQuotaFromBody(body, now);
 }
 
 async function readFileSource(path: string, now: number): Promise<ProviderOutcome> {

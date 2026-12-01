@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "claude-token-pool",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "A command-started Infinitary can run on several Claude tokens and pick by how much allowance each has left",
+      "body": "A settings file a command can name now accepts several Claude setup tokens, each kept in its own file, and a place to read each account's allowance from: an address or a file that one computer keeps current. Each turn runs on the account with the most allowance left. Infinitary reads that saved reading and never asks Claude for the allowance itself, shows how old the reading is, and keeps working when the place is down.",
+      "noPicture": "The setting is read by a command started in a terminal or at boot; the account row only gains a line of text.",
+      "noDocsSite": "No page covers the run command's settings file.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

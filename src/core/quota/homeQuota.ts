@@ -19,6 +19,7 @@ import {
   defaultClaudeConfigDir,
   readClaudeStore,
 } from "../claude/claudeQuota";
+import { claudeOutsideReading } from "../claude/claudeTokenPool";
 import type { HostCapabilities } from "../host";
 import type { ServedModels } from "../models/servedModels";
 import type { CardService } from "../orchestrator/cardService";
@@ -30,7 +31,6 @@ import { UsageStore } from "../storage/usageStore";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { buildModelsCatalog, effectiveFromProvider } from "./catalog";
 import { managedFromClaudeStore } from "./claudeAuthResolve";
-import { readClaudeQuotaSource } from "./claudeQuotaSource";
 import { CreditsWatch, stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createQuotaFetcher } from "./fetchQuota";
 import { createFixtureRefresh } from "./fixture";
@@ -270,7 +270,7 @@ export function startHomeQuota(options: {
         // A reading the person supplies proves nothing about the login, so it
         // notes the allowance and leaves a signed-out account signed out.
         onReading: noteAllowance,
-        outsideReading: (now) => readClaudeQuotaSource({ now: () => now }),
+        outsideReading: (now) => claudeOutsideReading(now),
         overlay: (view, now) => {
           if (!view.accountId) return view;
           const readings = pushedQuota.windowsFor(view.accountId);

@@ -76,9 +76,22 @@ export function configureClaudeSetupToken(command: SetupTokenCommand | undefined
   pending = undefined;
 }
 
-/** Whether a run named a program at all, which is when the account shows a setup token. */
+/**
+ * Several tokens in place of the one program (`claudeTokenPool.ts` registers
+ * itself here, so this module never imports it): the pool answers which token
+ * a launch uses, and a run names the program or the pool, never both.
+ */
+export type SetupTokenPool = { read(): Promise<string | undefined> };
+
+let pool: SetupTokenPool | undefined;
+
+export function registerSetupTokenPool(next: SetupTokenPool | undefined): void {
+  pool = next;
+}
+
+/** Whether a run named a program or a pool at all, which is when the account shows a setup token. */
 export function setupTokenConfigured(): boolean {
-  return configured !== undefined;
+  return configured !== undefined || pool !== undefined;
 }
 
 export type ReadSetupTokenOptions = {
@@ -95,6 +108,7 @@ export type ReadSetupTokenOptions = {
 export async function readSetupToken(
   options: ReadSetupTokenOptions = {},
 ): Promise<string | undefined> {
+  if (pool) return pool.read();
   const command = configured;
   if (!command) return undefined;
   const key = JSON.stringify(command);

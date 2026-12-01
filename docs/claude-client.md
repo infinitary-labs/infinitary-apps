@@ -413,6 +413,25 @@ Entering a token in Settings, and keeping one in the app's own protected secrets
 
 `src/core/claude/claudeSetupToken.test.ts` holds the program's reading, the token reaching a rolling and a one-shot client and no other, and `claudeAuth.test.ts` the account's access, stamp and order against a company's token command.
 
+## A pool of setup tokens
+
+A run can hold several setup tokens and run each turn on the one whose account has the most allowance left (`claudeTokenPool`, `docs/run.md`, "A settings file"; `src/core/claude/claudeTokenPool.ts`).
+Each token is a file the person keeps, named beside its account, and the settings file holds the file's path, never the token (an entry that holds one is refused without echoing it).
+A run names a pool or `claudeSetupTokenCommand`, not both, and a pool is read the way the program's token is: `readSetupToken` answers from it, so the access, the stamp and the one-way route into a client are the ones in "A Claude setup token".
+
+- **The pick.**
+  Accounts known to have allowance come first, the one with the most left in its tightest window first; then accounts that cannot be read, in the settings' order, since nothing says they are spent; then accounts known to be spent.
+  The settings' order breaks every tie.
+  A token file that is gone or holds no token is passed over, and a pool with none readable reads as no token.
+- **Where the allowance comes from** is the pool's quota source, a snapshot one machine keeps ("A snapshot another machine keeps", `docs/quota.md`).
+  With no source, every token is unmetered and the first readable one is used.
+  A source that is down leaves the last reading in use and then unmetered, so a turn is never held for a reading.
+- **The pick is kept for thirty seconds**, like a program's answer, so the account's identity and the launch see one token.
+  Nothing keeps a turn on an account across picks: a turn that lands on another account starts its prompt cache over.
+- **Nothing here logs**, and the token goes to the client only as `CLAUDE_CODE_OAUTH_TOKEN` in its environment, as above.
+
+`src/core/claude/claudeTokenPool.test.ts` holds the pick, the passed-over files, the hand-off to the client and the row.
+
 ## The launch-shape canary
 
 `scripts/canary-claude-shape.ts` answers the one question the app cannot answer from inside: does the provider accept a Claude login that works in plain `claude -p` when the request is made the way the app makes it?

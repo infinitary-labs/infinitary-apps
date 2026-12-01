@@ -570,6 +570,7 @@ describe("ipc contract", () => {
       "inf:integrations:configure",
       "inf:integrations:forget-place",
       "inf:integrations:inbox-link",
+      "inf:integrations:inbox-present",
       "inf:integrations:list",
       "inf:integrations:places",
       "inf:integrations:remove",

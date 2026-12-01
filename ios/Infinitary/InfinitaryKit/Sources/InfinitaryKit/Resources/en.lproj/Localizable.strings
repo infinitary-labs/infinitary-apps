@@ -3421,6 +3421,7 @@
 "settingsCostLimitDescriptionOff" = "Tasks never stop to ask about cost. Turn this on to have a task ask you before it spends more.";
 "settingsCostLimitDescriptionRecent" = "A task and the work under it stop at a safe point and ask you once their estimated spend passes %3$@, as Settings → Usage estimates it. In the last %2$@ days, %1$@ of %4$@ tasks would have asked.";
 "settingsCostLimitDescriptionUnread" = "A task and the work under it stop at a safe point and ask you before they spend more.";
+"settingsCostLimitSearchWords" = "spending limit budget cost cap";
 "settingsCostLimitSwitchLabel" = "Ask before a task spends more";
 "settingsCostLimitTitle" = "Ask before a task spends more than";
 "settingsDecisionUseInsideJobChoice" = "Only a request that plainly belongs to that job runs without your answer, once, and the task's record names it. Removals, a project's settings and anything unsure still ask you. Turn this off at any time.";
@@ -3825,6 +3826,8 @@
 "settingsGeneralYourPanels" = "Your panels";
 "settingsGeneralYourPanelsOn" = "The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.";
 "settingsGeneralYourPanelsSafeMode" = "Turned off after the app closed twice just after starting. Turn them back on when you are ready.";
+"settingsHomeUpdateSearchLabel" = "Update the first mate’s computer";
+"settingsInboxDeleteSearchLabel" = "Delete Infinitary Inbox notes";
 "settingsIntegrationsActionsLabel" = "%1$@ actions";
 "settingsIntegrationsAs" = "as %1$@";
 "settingsIntegrationsCheckNow" = "Check now";
@@ -4002,6 +4005,7 @@
 "settingsModelsSummaryDecisionsUnanswered" = "decisions unanswered";
 "settingsModelsSummaryNew" = "%1$@ new";
 "settingsModelsSummaryNotInUse" = "%1$@ not in use";
+"settingsOutsideDataSearchLabel" = "Delete outside data";
 "settingsPanelsBottom" = "Bottom";
 "settingsPanelsCollapsed" = "Collapsed";
 "settingsPanelsHeading" = "Panels";
@@ -4511,6 +4515,7 @@
 "settingsTwoHomes" = "Another computer also says it is your first mate's computer, after a take over of its own.";
 "settingsTwoHomesNamed" = "%1$@ also says it is your first mate's computer, after a take over of its own.";
 "settingsTwoHomesStay" = "This Mac stays with %1$@. Keep one in Settings → Devices on either of them; the other then stops and keeps a copy.";
+"settingsUpdateChannelSearchLabel" = "Update channel";
 "settingsUsageAttributionRecorded" = "Some records are from before models were kept apart: they name the model recorded then, and older Claude totals can include other models.";
 "settingsUsageAttributionRequested" = "Named by the model the app asked for; the provider did not say which model answered.";
 "settingsUsageAttributionServed" = "Named by the provider that answered.";

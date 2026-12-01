@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: be9151a51b6c4004
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -7,6 +7,9 @@ description: Was jeder Bereich der Einstellungen enthält – Allgemein und Ersc
 Öffne die Einstellungen mit ⌘, (Strg+, unter Linux und Windows), mit der Schaltfläche **Einstellungen** oben im Fenster oder mit **Einstellungen öffnen** in der Befehlssuche.
 Die Bereiche stehen links untereinander.
 Die Pfeiltasten nach oben und unten wechseln zwischen ihnen, und Escape oder **Zurück** verlässt die Einstellungen.
+
+Gib in der Befehlssuche den Namen einer Einstellung oder verwandte Wörter ein, um sie mit ihrem Bereich zu finden.
+Wähle sie aus, um die Zeile zu öffnen und zu fokussieren, ohne ihren Wert zu ändern.
 
 Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu ändern, etwa „Wechsle zum hellen Design“ oder „Schalte Ambient-Musik ein“.
 

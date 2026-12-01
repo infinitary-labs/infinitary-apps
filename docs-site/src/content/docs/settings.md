@@ -7,6 +7,9 @@ Open Settings with ⌘, (Ctrl+, on Linux and Windows), the **Settings** button a
 The sections are listed down the left.
 The up and down arrows move between them, and Escape or **Back** leaves Settings.
 
+In command search, type a setting’s name or related words to find it with its section.
+Choose it to open and focus that row without changing its value.
+
 You can also ask your first mate to change a setting for you, such as "switch to the light theme" or "turn on ambient music".
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the twelve sections down the left, from General to Devices, and the Start at login, Show in dock, notification, Dictation, Your panels, Purge task data and Reset Infinitary rows." width="1040" height="661" />

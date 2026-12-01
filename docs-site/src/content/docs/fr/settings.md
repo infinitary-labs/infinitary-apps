@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: be9151a51b6c4004
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -7,6 +7,9 @@ description: Ce que contient chaque section des Réglages, avec Général et App
 Ouvrez les Réglages avec ⌘, (Ctrl+, sous Linux et Windows), le bouton **Réglages** en haut de la fenêtre, ou **Ouvrir les Réglages** dans la recherche de commandes.
 Les sections sont listées sur la gauche.
 Les flèches haut et bas passent de l’une à l’autre, et Escape ou **Retour** quitte les Réglages.
+
+Dans la recherche de commandes, saisissez le nom d’un réglage ou des mots associés pour le trouver avec sa section.
+Choisissez-le pour ouvrir et cibler sa ligne sans modifier sa valeur.
 
 Vous pouvez aussi demander à votre second de changer un réglage pour vous, par exemple « passe au thème clair » ou « active la musique d’ambiance ».
 

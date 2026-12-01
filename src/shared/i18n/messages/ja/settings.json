@@ -274,6 +274,7 @@
   "settingsCostLimitDescriptionOff": "タスクが費用のことで止まって確認することはありません。オンにすると、タスクはさらに使う前に確認を求めます。",
   "settingsCostLimitDescriptionRecent": "推定費用（設定 → 使用量 での見積もり）が {limit} を超えると、タスクとその配下の作業は安全な区切りで止まり、確認を求めます。過去{days}日間では、{tasks}件のタスクのうち{asked}件が確認を求めていたはずです。",
   "settingsCostLimitDescriptionUnread": "タスクとその配下の作業は、さらに使う前に安全な区切りで止まり、確認を求めます。",
+  "settingsCostLimitSearchWords": "支出上限 予算 費用",
   "settingsCostLimitSwitchLabel": "タスクがさらに使う前に確認",
   "settingsCostLimitTitle": "タスクがこの金額を超えて使う前に確認",
   "settingsDecisionUseInsideJobChoice": "その作業にはっきり含まれるリクエストだけが、あなたの返事なしに一度だけ実行され、タスクの記録に残ります。削除、プロジェクトの設定、確信の持てないものは引き続きあなたに確認します。いつでもオフにできます。",
@@ -722,6 +723,8 @@
   "settingsGeneralYourPanels": "あなたのパネル",
   "settingsGeneralYourPanelsOn": "一等航海士があなたのために作ったパネルと、あなたが追加したパネルです。オフにすると、オンに戻すまですべて取り下げられます。",
   "settingsGeneralYourPanelsSafeMode": "起動直後にアプリが2回閉じたため、オフにしました。準備ができたらオンに戻してください。",
+  "settingsHomeUpdateSearchLabel": "一等航海士のコンピューターを更新",
+  "settingsInboxDeleteSearchLabel": "Infinitary 受信箱のメモを削除",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "other": "{count}件の操作"
@@ -903,6 +906,7 @@
   "settingsModelsSummaryDecisionsUnanswered": "判断：応答なし",
   "settingsModelsSummaryNew": "{count}個が新規",
   "settingsModelsSummaryNotInUse": "{count}個が未使用",
+  "settingsOutsideDataSearchLabel": "外部データを削除",
   "settingsPanelsBottom": "下",
   "settingsPanelsCollapsed": "折りたたみ",
   "settingsPanelsHeading": "パネル",
@@ -1468,6 +1472,7 @@
   "settingsTwoHomes": "別のコンピューターも、自分で引き継いだあと一等航海士のコンピューターだと言っています。",
   "settingsTwoHomesNamed": "{other} も、自分で引き継いだあと一等航海士のコンピューターだと言っています。",
   "settingsTwoHomesStay": "この Mac は {name} のままです。どちらかの 設定 → デバイス で一方を残してください。もう一方は止まり、コピーを置きます。",
+  "settingsUpdateChannelSearchLabel": "アップデートチャンネル",
   "settingsUsageAttributionRecorded": "一部の記録はモデルを分けて記録する前のものです。当時記録されたモデル名を示しており、古い Claude の合計には他のモデルが含まれることがあります。",
   "settingsUsageAttributionRequested": "アプリが要求したモデル名です。どのモデルが応答したかをプロバイダーは示していません。",
   "settingsUsageAttributionServed": "応答したプロバイダーが示したモデル名です。",

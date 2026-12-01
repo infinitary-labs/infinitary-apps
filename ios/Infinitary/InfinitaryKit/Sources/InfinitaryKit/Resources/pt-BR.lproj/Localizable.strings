@@ -3421,6 +3421,7 @@
 "settingsCostLimitDescriptionOff" = "As tarefas nunca param para perguntar sobre custo. Ative esta opção para que uma tarefa pergunte a você antes de gastar mais.";
 "settingsCostLimitDescriptionRecent" = "Uma tarefa e o trabalho abaixo dela param em um ponto seguro e perguntam a você quando o gasto estimado passa de %3$@, conforme a estimativa de Ajustes → Uso. Nos últimos %2$@ dias, %1$@ de %4$@ tarefas teriam perguntado.";
 "settingsCostLimitDescriptionUnread" = "Uma tarefa e o trabalho abaixo dela param em um ponto seguro e perguntam a você antes de gastar mais.";
+"settingsCostLimitSearchWords" = "limite de gastos orçamento custo";
 "settingsCostLimitSwitchLabel" = "Perguntar antes que uma tarefa gaste mais";
 "settingsCostLimitTitle" = "Perguntar antes que uma tarefa gaste mais de";
 "settingsDecisionUseInsideJobChoice" = "Só uma solicitação que claramente pertence a esse trabalho roda sem sua resposta, uma vez, e o registro da tarefa a cita. Remoções, configurações de um projeto e tudo o que for incerto continuam perguntando a você. Você pode desligar isso a qualquer momento.";
@@ -3825,6 +3826,8 @@
 "settingsGeneralYourPanels" = "Seus painéis";
 "settingsGeneralYourPanelsOn" = "Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.";
 "settingsGeneralYourPanelsSafeMode" = "Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.";
+"settingsHomeUpdateSearchLabel" = "Atualizar o computador do imediato";
+"settingsInboxDeleteSearchLabel" = "Excluir notas da caixa de entrada do Infinitary";
 "settingsIntegrationsActionsLabel" = "Ações de %1$@";
 "settingsIntegrationsAs" = "como %1$@";
 "settingsIntegrationsCheckNow" = "Verificar agora";
@@ -4002,6 +4005,7 @@
 "settingsModelsSummaryDecisionsUnanswered" = "decisões sem resposta";
 "settingsModelsSummaryNew" = "novos: %1$@";
 "settingsModelsSummaryNotInUse" = "sem uso: %1$@";
+"settingsOutsideDataSearchLabel" = "Excluir dados externos";
 "settingsPanelsBottom" = "Embaixo";
 "settingsPanelsCollapsed" = "Recolhido";
 "settingsPanelsHeading" = "Painéis";
@@ -4511,6 +4515,7 @@
 "settingsTwoHomes" = "Outro computador também diz ser o computador do seu imediato, depois de assumir por conta própria.";
 "settingsTwoHomesNamed" = "%1$@ também diz ser o computador do seu imediato, depois de assumir por conta própria.";
 "settingsTwoHomesStay" = "Este Mac fica com %1$@. Mantenha um em Ajustes → Dispositivos em qualquer um dos dois; o outro então para e mantém uma cópia.";
+"settingsUpdateChannelSearchLabel" = "Canal de atualização";
 "settingsUsageAttributionRecorded" = "Alguns registros são de antes de os modelos serem guardados separadamente: eles nomeiam o modelo registrado na época, e totais antigos do Claude podem incluir outros modelos.";
 "settingsUsageAttributionRequested" = "Nomeado pelo modelo que o app pediu; o provedor não disse qual modelo respondeu.";
 "settingsUsageAttributionServed" = "Nomeado pelo provedor que respondeu.";

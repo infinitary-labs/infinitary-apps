@@ -265,6 +265,8 @@ export type IntegrationBinding = {
   /** A kind the person adds again and again, one row each (an MCP server): always addable. */
   many?: true;
   connections: () => IntegrationConnection[];
+  /** Whether this kind has a visible connection, without building its Settings view. */
+  present?: () => boolean;
   /**
    * Whether a connection of this kind may be saved here, read from whether
    * its saved record is present alone, never its secrets; true when a record

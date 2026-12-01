@@ -36708,6 +36708,18 @@
         ]
       }
     },
+    "inf:integrations:inbox-present": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
     "inf:integrations:configure": {
       "effect": "change",
       "reach": "views",

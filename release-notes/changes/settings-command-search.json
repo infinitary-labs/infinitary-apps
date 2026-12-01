@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "settings-command-search",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Find settings in command search",
+      "body": "Search for a setting by its name or related words to see its section. Choose a result to open and focus the setting without changing it.",
+      "picture": {
+        "dark": "settings-command-search-dark.webp",
+        "light": "settings-command-search-light.webp",
+        "alt": "Command search for spending limit shows the matching setting under Intelligence"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

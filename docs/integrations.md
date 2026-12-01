@@ -461,6 +461,7 @@ Its `read` and `write` take the server's own REST paths, starting with `/rest/`,
 
 The inbox, named Infinitary Inbox (`inbox`, `providers/inbox.ts`; INF-1214, direction A), lets a person's own program on this computer drop a freeform event that wakes the first mate.
 It has no account and no actions: it is on or off, and its one event, `event_arrived` ("An event arrives"), is what an Automation rule listens to.
+Command search reads Inbox presence through `inf:integrations:inbox-present`, without building the other connections' views, and follows integration updates while it is open.
 It is Infinitary's own integration, so Settings gives it its own section above the connections, off until the person turns it on, saying what it is and that it can be turned on (the captain's reply on INF-1214: "it should be its own section, and default it's off, and we tell the user what it is, and that they can turn it on").
 Turning it on (the section's switch, `inf:integrations:sign-in` with the kind `inbox`) answers at once with no browser, and turns its rule on with it (the captain's reply on INF-1214: "once the user adds this integration, it should automatically turn on the automation rule").
 That rule, Infinitary Inbox events, is made and turned on unless a rule on the inbox is already there; one kept from before the inbox was last deleted listens to the new inbox again, its edits and state kept (`Inbox.added`, wired in `src/core/orchestrator/homeAutomation.ts`).

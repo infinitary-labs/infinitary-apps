@@ -143,6 +143,19 @@ function handledTurn(inboxId: number, at: number): DecisionRecord {
 }
 
 describe("the inbox", () => {
+  it("reads Inbox presence without creating a connection reference (maintainer review)", async () => {
+    const { root, inbox, integrations } = await setup();
+    const settings = join(root, "integrations-settings");
+    expect(integrations.hasInbox()).toBe(false);
+    expect(existsSync(settings)).toBe(false);
+    inbox.turnOn();
+    expect(integrations.hasInbox()).toBe(true);
+    expect(existsSync(settings)).toBe(false);
+    inbox.delete();
+    expect(integrations.hasInbox()).toBe(false);
+    expect(existsSync(settings)).toBe(false);
+  });
+
   it("records a drop with a receipt at once, wakes the first mate with it fenced, and marks it handled", async () => {
     const { dir, integrations, scheduler, run, served, wakes } = await setup();
 

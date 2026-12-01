@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: be9151a51b6c4004
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -7,6 +7,9 @@ description: O que cada seção dos Ajustes contém, com Geral e Aparência expl
 Abra os Ajustes com ⌘, (Ctrl+, no Linux e no Windows), com o botão **Ajustes** no topo da janela ou com **Abrir Ajustes** na busca de comandos.
 As seções ficam listadas à esquerda.
 As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar** sai dos Ajustes.
+
+Na busca de comandos, digite o nome de um ajuste ou palavras relacionadas para encontrá-lo com sua seção.
+Escolha-o para abrir e focar a linha sem mudar seu valor.
 
 Você também pode pedir ao seu imediato para mudar um ajuste por você, como “mude para o tema claro” ou “ative a música ambiente”.
 

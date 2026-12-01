@@ -283,12 +283,17 @@ export function ProjectsTab() {
 
   const entries = projectEntries(repos, projects);
   const shown = page ? pageEntry(entries, page) : null;
-  // A project a card or a panel named (`settingsItem`): its page opens, by
-  // the project's id or key or a repository's id, once the list is read.
+  // An empty arrival returns to the folder row; other arrivals name a project or repository.
   const arrival = useShellStore((s) =>
     s.settingsItem?.section === "projects" ? s.settingsItem.item : null,
   );
   useEffect(() => {
+    if (arrival === "") {
+      useShellStore.getState().clearSettingsItem();
+      setPage(null);
+      setAdding(false);
+      return;
+    }
     if (arrival === null || repos.length === 0) return;
     // `batch:<repository>` opens that repository's page at its held batch (the Batches panel).
     const heldBatch = arrival.startsWith(HELD_BATCH_ITEM)
@@ -648,6 +653,7 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
   return (
     <div
       data-setting="projects-folder"
+      tabIndex={-1}
       style={{ padding: "0 var(--space-4) var(--space-4)", fontSize: "var(--text-sm)" }}
     >
       {there && typed !== null ? (

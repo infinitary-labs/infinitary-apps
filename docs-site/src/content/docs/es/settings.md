@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: be9151a51b6c4004
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -7,6 +7,9 @@ description: Lo que contiene cada sección de Configuración, con General y Apar
 Abre Configuración con ⌘, (Ctrl+, en Linux y Windows), el botón **Configuración** de la parte superior de la ventana, o **Abrir Configuración** en la búsqueda de comandos.
 Las secciones aparecen en la columna de la izquierda.
 Las flechas arriba y abajo se mueven entre ellas, y Escape o **Atrás** salen de Configuración.
+
+En la búsqueda de comandos, escribe el nombre de una opción o palabras relacionadas para encontrarla con su sección.
+Elígela para abrir y enfocar esa fila sin cambiar su valor.
 
 También puedes pedirle a tu primer oficial que cambie una opción por ti, como «cambia al tema claro» o «activa la música ambiental».
 

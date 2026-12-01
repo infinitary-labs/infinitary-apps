@@ -274,6 +274,7 @@
   "settingsCostLimitDescriptionOff": "任务从不因费用停下询问。打开后，任务会在花费更多前先问你。",
   "settingsCostLimitDescriptionRecent": "当估算花费超过 {limit}（按设置 → 用量的估算）时，任务及其下的工作会在安全的节点停下并问你。在过去 {days} 天里，{tasks} 个任务中有 {asked} 个会询问。",
   "settingsCostLimitDescriptionUnread": "任务及其下的工作会在安全的节点停下，先问你再继续花费。",
+  "settingsCostLimitSearchWords": "支出限额 预算 费用",
   "settingsCostLimitSwitchLabel": "任务花费更多前先询问",
   "settingsCostLimitTitle": "任务花费超过此金额前先询问",
   "settingsDecisionUseInsideJobChoice": "只有明确属于那项工作的请求才会不经你答复运行一次，并记在任务记录里。删除、项目设置以及任何不确定的请求仍会问你。你可以随时关闭。",
@@ -722,6 +723,8 @@
   "settingsGeneralYourPanels": "你的面板",
   "settingsGeneralYourPanelsOn": "你的大副为你制作的面板，以及你添加的面板。关闭后会把它们全部撤下，直到你重新打开。",
   "settingsGeneralYourPanelsSafeMode": "应用两次在启动后不久就关闭，因此已将它们关闭。准备好后再重新打开。",
+  "settingsHomeUpdateSearchLabel": "更新大副的电脑",
+  "settingsInboxDeleteSearchLabel": "删除 Infinitary 收件箱笔记",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "other": "{count} 个操作"
@@ -903,6 +906,7 @@
   "settingsModelsSummaryDecisionsUnanswered": "决定：无人作答",
   "settingsModelsSummaryNew": "{count} 个新模型",
   "settingsModelsSummaryNotInUse": "{count} 个未使用",
+  "settingsOutsideDataSearchLabel": "删除外部数据",
   "settingsPanelsBottom": "底部",
   "settingsPanelsCollapsed": "已折叠",
   "settingsPanelsHeading": "面板",
@@ -1468,6 +1472,7 @@
   "settingsTwoHomes": "另一台电脑在自己接手后，也说它是大副的电脑。",
   "settingsTwoHomesNamed": "{other} 在自己接手后，也说它是大副的电脑。",
   "settingsTwoHomesStay": "这台 Mac 继续跟随 {name}。请在任意一台的 设置 → 设备 中保留一个；另一个随后会停下并保留一份副本。",
+  "settingsUpdateChannelSearchLabel": "更新渠道",
   "settingsUsageAttributionRecorded": "部分记录早于模型分开记录之前：它们写的是当时记录的模型，较早的 Claude 总计可能包含其他模型。",
   "settingsUsageAttributionRequested": "按应用请求的模型命名；服务商没有说明是哪个模型作答。",
   "settingsUsageAttributionServed": "由作答的服务商命名。",

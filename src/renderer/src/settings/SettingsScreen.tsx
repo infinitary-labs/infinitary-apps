@@ -63,7 +63,7 @@ export function sectionMaxWidth(width: SettingsSectionContribution["width"] = "w
   return SECTION_WIDTH[width] - GUTTER_PX * 2;
 }
 
-function useOfferedSections(sections: readonly SettingsSectionContribution[]) {
+export function useOfferedSections(sections: readonly SettingsSectionContribution[]) {
   const [gates, setGates] = useState<Record<string, boolean>>({});
   useEffect(() => {
     let cancelled = false;

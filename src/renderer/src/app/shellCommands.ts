@@ -34,6 +34,7 @@ import { commandRefusal, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
+import { pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
@@ -491,6 +492,58 @@ function openSettingsAt(
       if (found) enter(found);
     },
   );
+}
+
+let cancelSettingFocus: (() => void) | undefined;
+
+export function openSettingRow(section: string, id: string): void {
+  cancelSettingFocus?.();
+  const press = pressesSoFar();
+  const selector = `[data-settings-section="${CSS.escape(section)}"] [data-setting="${CSS.escape(id)}"]`;
+  let frame: number | undefined;
+  let stopTaken: (() => void) | undefined;
+  const observer = new MutationObserver(tryFocus);
+  const unsubscribe = useShellStore.subscribe((state) => {
+    if (state.view !== "settings") cancel();
+  });
+  function cancel() {
+    observer.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    unsubscribe();
+    window.removeEventListener("pointerdown", cancel, true);
+    window.removeEventListener("keydown", cancel, true);
+    stopTaken?.();
+    if (cancelSettingFocus === cancel) cancelSettingFocus = undefined;
+  }
+  function tryFocus() {
+    if (pressesSoFar() !== press) return cancel();
+    if (frame !== undefined || !document.querySelector(selector)) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      if (pressesSoFar() !== press) return cancel();
+      const row = document.querySelector<HTMLElement>(selector);
+      if (!row) return;
+      cancel();
+      row.scrollIntoView({ block: "nearest" });
+      focusWithRing(row, { preventScroll: true });
+    });
+  }
+  cancelSettingFocus = cancel;
+  observer.observe(document.body, { childList: true, subtree: true });
+  useShellStore.setState({
+    view: "settings",
+    settingsSection: section,
+    ...(section === "projects" && id === "projects-folder"
+      ? { settingsItem: { section, item: "" } }
+      : {}),
+  });
+  queueMicrotask(() => {
+    if (cancelSettingFocus !== cancel) return;
+    window.addEventListener("pointerdown", cancel, true);
+    window.addEventListener("keydown", cancel, true);
+    stopTaken = window.infinitary.keyboard.onTaken(cancel);
+    tryFocus();
+  });
 }
 
 /**

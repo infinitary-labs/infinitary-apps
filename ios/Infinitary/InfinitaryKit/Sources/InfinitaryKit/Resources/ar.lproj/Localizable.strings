@@ -3421,6 +3421,7 @@
 "settingsCostLimitDescriptionOff" = "لا تتوقف المهام أبدًا لتسأل عن التكلفة. فعّل هذا لتسألك المهمة قبل إنفاق المزيد.";
 "settingsCostLimitDescriptionRecent" = "تتوقف المهمة والعمل التابع لها عند نقطة آمنة وتسألك حين يتجاوز إنفاقها التقديري %3$@، وفق تقدير الإعدادات → الاستخدام. في آخر %2$@ يوم، كانت %1$@ من أصل %4$@ مهمة ستسأل.";
 "settingsCostLimitDescriptionUnread" = "تتوقف المهمة والعمل التابع لها عند نقطة آمنة وتسألك قبل إنفاق المزيد.";
+"settingsCostLimitSearchWords" = "حد الإنفاق الميزانية التكلفة";
 "settingsCostLimitSwitchLabel" = "السؤال قبل أن تنفق المهمة أكثر";
 "settingsCostLimitTitle" = "السؤال قبل أن تنفق المهمة أكثر من";
 "settingsDecisionUseInsideJobChoice" = "لا يعمل دون ردك إلا طلب جزء من ذلك العمل بوضوح، ومرة واحدة، ويذكره سجل المهمة. وتبقى عمليات الحذف وإعدادات المشروع وكل ما هو غير مؤكد تسألك. يمكنك إيقاف هذا في أي وقت.";
@@ -3825,6 +3826,8 @@
 "settingsGeneralYourPanels" = "لوحاتك";
 "settingsGeneralYourPanelsOn" = "اللوحات التي صنعها لك نائب القبطان والتي أضفتها بنفسك. الإيقاف يزيلها كلها حتى تعيد تشغيلها.";
 "settingsGeneralYourPanelsSafeMode" = "أُوقفت بعد أن أُغلق التطبيق مرتين بُعيد بدئه. أعد تشغيلها عندما تكون مستعدًا.";
+"settingsHomeUpdateSearchLabel" = "تحديث حاسوب نائب القبطان";
+"settingsInboxDeleteSearchLabel" = "حذف ملاحظات صندوق وارد Infinitary";
 "settingsIntegrationsActionsLabel" = "إجراءات %1$@";
 "settingsIntegrationsAs" = "باسم %1$@";
 "settingsIntegrationsCheckNow" = "التحقق الآن";
@@ -4002,6 +4005,7 @@
 "settingsModelsSummaryDecisionsUnanswered" = "القرارات: بلا إجابة";
 "settingsModelsSummaryNew" = "جديدة: %1$@";
 "settingsModelsSummaryNotInUse" = "غير مستخدمة: %1$@";
+"settingsOutsideDataSearchLabel" = "حذف البيانات الخارجية";
 "settingsPanelsBottom" = "أسفل";
 "settingsPanelsCollapsed" = "مطوية";
 "settingsPanelsHeading" = "اللوحات";
@@ -4511,6 +4515,7 @@
 "settingsTwoHomes" = "يقول حاسوب آخر أيضًا إنه حاسوب نائب القبطان، بعد أن تولى بنفسه.";
 "settingsTwoHomesNamed" = "يقول %1$@ أيضًا إنه حاسوب نائب القبطان، بعد أن تولى بنفسه.";
 "settingsTwoHomesStay" = "يبقى هذا الـ Mac مع %1$@. أبقِ على واحد من الإعدادات ← الأجهزة على أي منهما، فيتوقف الآخر ويحتفظ بنسخة.";
+"settingsUpdateChannelSearchLabel" = "قناة التحديث";
 "settingsUsageAttributionRecorded" = "بعض السجلات أقدم من فصل النماذج بعضها عن بعض: تذكر النموذج المسجّل حينها، وقد تشمل مجاميع Claude الأقدم نماذج أخرى.";
 "settingsUsageAttributionRequested" = "الاسم هو النموذج الذي طلبه التطبيق؛ لم يذكر المزوّد أي نموذج أجاب.";
 "settingsUsageAttributionServed" = "الاسم كما ذكره المزوّد الذي أجاب.";

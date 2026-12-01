@@ -55,6 +55,7 @@ import { SignInRequiredError, signInRefusal } from "./forge";
 import { homeMoveHandlers } from "./homeMove/handlers";
 import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import type { HostCapabilities } from "./host";
+import { integrationSettingsHandlers } from "./integrations/settingsReadHandlers";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
 import { projectFilterOf } from "./orchestrator/projectFilter";
@@ -1331,7 +1332,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     ...homeMoveHandlers(options.homeMove),
     ...standbyHandlers(options.standbys),
     // Integrations (docs/integrations.md): Settings and app_change alike.
-    "inf:integrations:list": () => services.integrations.view(),
+    ...integrationSettingsHandlers(services),
     "inf:integrations:add": (server, how) =>
       services.integrations.add("mcp", server, how?.signIn === true),
     "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
@@ -1360,7 +1361,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:integrations:configure": (id, patch) => services.integrations.configure(id, patch),
     "inf:integrations:rule": (id, action, allowed) =>
       services.integrations.setRule(id, action, allowed),
-    "inf:integrations:places": () => services.integrations.places(),
     "inf:integrations:forget-place": (id, action, scope) =>
       services.integrations.forgetPlace(id, action, scope),
     "inf:integrations:remove": (id) => services.integrations.remove(id),

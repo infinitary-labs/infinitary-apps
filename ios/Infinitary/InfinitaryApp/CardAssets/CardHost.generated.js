@@ -77451,6 +77451,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A task and the work under it stop at a safe point and ask you before they spend more.`;
   }
+  function settingsCostLimitSearchWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حد الإنفاق الميزانية التكلفة`;
+      case "de":
+        return `Ausgabenlimit Budget Kostenobergrenze`;
+      case "es":
+        return `límite de gasto presupuesto coste`;
+      case "fr":
+        return `limite de dépenses budget coût`;
+      case "ja":
+        return `支出上限 予算 費用`;
+      case "ko":
+        return `지출 한도 예산 비용`;
+      case "pt-BR":
+        return `limite de gastos orçamento custo`;
+      case "zh-Hans":
+        return `支出限额 预算 费用`;
+      case "zh-Hant":
+        return `支出限額 預算 費用`;
+      case "en-XA":
+        return `[šþéñðîñĝ ļîɱîţ ƀûðĝéţ çöšţ çáþ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮spending limit budget cost cap‬`;
+    }
+    return `spending limit budget cost cap`;
+  }
   function settingsCostLimitSwitchLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -89576,6 +89603,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turned off after the app closed twice just after starting. Turn them back on when you are ready.`;
   }
+  function settingsHomeUpdateSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث حاسوب نائب القبطان`;
+      case "de":
+        return `Computer des ersten Offiziers aktualisieren`;
+      case "es":
+        return `Actualizar la computadora del primer oficial`;
+      case "fr":
+        return `Mettre à jour l’ordinateur du second`;
+      case "ja":
+        return `一等航海士のコンピューターを更新`;
+      case "ko":
+        return `일등항해사의 컴퓨터 업데이트`;
+      case "pt-BR":
+        return `Atualizar o computador do imediato`;
+      case "zh-Hans":
+        return `更新大副的电脑`;
+      case "zh-Hant":
+        return `更新大副的電腦`;
+      case "en-XA":
+        return `[Ûþðáţé ţĥé ƒîŕšţ ɱáţé’š çöɱþûţéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update the first mate’s computer‬`;
+    }
+    return `Update the first mate’s computer`;
+  }
+  function settingsInboxDeleteSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف ملاحظات صندوق وارد Infinitary`;
+      case "de":
+        return `Infinitary-Inbox-Notizen löschen`;
+      case "es":
+        return `Eliminar notas del buzón de Infinitary`;
+      case "fr":
+        return `Supprimer les notes de la boîte de réception Infinitary`;
+      case "ja":
+        return `Infinitary 受信箱のメモを削除`;
+      case "ko":
+        return `Infinitary 받은 편지함 메모 삭제`;
+      case "pt-BR":
+        return `Excluir notas da caixa de entrada do Infinitary`;
+      case "zh-Hans":
+        return `删除 Infinitary 收件箱笔记`;
+      case "zh-Hant":
+        return `刪除 Infinitary 收件匣筆記`;
+      case "en-XA":
+        return `[Ðéļéţé Îñƒîñîţáŕý Îñƀöẋ ñöţéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete Infinitary Inbox notes‬`;
+    }
+    return `Delete Infinitary Inbox notes`;
+  }
   function settingsIntegrationsActionCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -94523,6 +94604,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count}‮ not in use‬`;
     }
     return `${count} not in use`;
+  }
+  function settingsOutsideDataSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف البيانات الخارجية`;
+      case "de":
+        return `Externe Daten löschen`;
+      case "es":
+        return `Eliminar datos externos`;
+      case "fr":
+        return `Supprimer les données externes`;
+      case "ja":
+        return `外部データを削除`;
+      case "ko":
+        return `외부 데이터 삭제`;
+      case "pt-BR":
+        return `Excluir dados externos`;
+      case "zh-Hans":
+        return `删除外部数据`;
+      case "zh-Hant":
+        return `刪除外部資料`;
+      case "en-XA":
+        return `[Ðéļéţé öûţšîðé ðáţá ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete outside data‬`;
+    }
+    return `Delete outside data`;
   }
   function settingsPanelsBottom() {
     switch (currentLanguage()) {
@@ -109724,6 +109832,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This Mac stays with ‬${name}‮. Keep one in Settings → Devices on either of them; the other then stops and keeps a copy.‬`;
     }
     return `This Mac stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops and keeps a copy.`;
+  }
+  function settingsUpdateChannelSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قناة التحديث`;
+      case "de":
+        return `Update-Kanal`;
+      case "es":
+        return `Canal de actualizaciones`;
+      case "fr":
+        return `Canal de mise à jour`;
+      case "ja":
+        return `アップデートチャンネル`;
+      case "ko":
+        return `업데이트 채널`;
+      case "pt-BR":
+        return `Canal de atualização`;
+      case "zh-Hans":
+        return `更新渠道`;
+      case "zh-Hant":
+        return `更新通道`;
+      case "en-XA":
+        return `[Ûþðáţé çĥáññéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Update channel‬`;
+    }
+    return `Update channel`;
   }
   function settingsUsageAttributionRecorded() {
     switch (currentLanguage()) {
@@ -131052,6 +131187,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCostLimitDescriptionOff,
     settingsCostLimitDescriptionRecent,
     settingsCostLimitDescriptionUnread,
+    settingsCostLimitSearchWords,
     settingsCostLimitSwitchLabel,
     settingsCostLimitTitle,
     settingsDecisionUseInsideJobChoice,
@@ -131467,6 +131603,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
+    settingsHomeUpdateSearchLabel,
+    settingsInboxDeleteSearchLabel,
     settingsIntegrationsActionCount,
     settingsIntegrationsActionsLabel,
     settingsIntegrationsAs,
@@ -131645,6 +131783,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsModelsSummaryDecisionsUnanswered,
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
+    settingsOutsideDataSearchLabel,
     settingsPanelsBottom,
     settingsPanelsCollapsed,
     settingsPanelsHeading,
@@ -132168,6 +132307,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsTwoHomes,
     settingsTwoHomesNamed,
     settingsTwoHomesStay,
+    settingsUpdateChannelSearchLabel,
     settingsUsageAttributionRecorded,
     settingsUsageAttributionRequested,
     settingsUsageAttributionServed,
@@ -135205,6 +135345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCostLimitDescriptionOff": [],
     "settingsCostLimitDescriptionRecent": ["asked", "days", "limit", "tasks"],
     "settingsCostLimitDescriptionUnread": [],
+    "settingsCostLimitSearchWords": [],
     "settingsCostLimitSwitchLabel": [],
     "settingsCostLimitTitle": [],
     "settingsDecisionUseInsideJobChoice": [],
@@ -135620,6 +135761,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
+    "settingsHomeUpdateSearchLabel": [],
+    "settingsInboxDeleteSearchLabel": [],
     "settingsIntegrationsActionCount": ["count"],
     "settingsIntegrationsActionsLabel": ["name"],
     "settingsIntegrationsAs": ["account"],
@@ -135798,6 +135941,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsModelsSummaryDecisionsUnanswered": [],
     "settingsModelsSummaryNew": ["count"],
     "settingsModelsSummaryNotInUse": ["count"],
+    "settingsOutsideDataSearchLabel": [],
     "settingsPanelsBottom": [],
     "settingsPanelsCollapsed": [],
     "settingsPanelsHeading": [],
@@ -136321,6 +136465,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsTwoHomes": [],
     "settingsTwoHomesNamed": ["other"],
     "settingsTwoHomesStay": ["name"],
+    "settingsUpdateChannelSearchLabel": [],
     "settingsUsageAttributionRecorded": [],
     "settingsUsageAttributionRequested": [],
     "settingsUsageAttributionServed": [],

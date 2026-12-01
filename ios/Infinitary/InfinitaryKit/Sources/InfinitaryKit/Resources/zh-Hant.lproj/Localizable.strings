@@ -3421,6 +3421,7 @@
 "settingsCostLimitDescriptionOff" = "任務從不因費用停下來詢問。開啟後，任務會在花更多錢前先問過你。";
 "settingsCostLimitDescriptionRecent" = "當估計花費超過 %3$@（依設定 → 用量的估計）時，任務和它底下的工作會在安全的時間點停下並問你。在過去 %2$@ 天內，%4$@ 項任務中有 %1$@ 項會詢問。";
 "settingsCostLimitDescriptionUnread" = "任務和它底下的工作會在安全的時間點停下，先問過你再繼續花費。";
+"settingsCostLimitSearchWords" = "支出限額 預算 費用";
 "settingsCostLimitSwitchLabel" = "任務花更多錢前先問過你";
 "settingsCostLimitTitle" = "任務花費超過此金額前先問過你";
 "settingsDecisionUseInsideJobChoice" = "只有明確屬於那項工作的請求才會不經你答覆執行一次，並記在任務記錄裡。刪除、專案設定以及任何不確定的請求仍會詢問你。你可以隨時關閉。";
@@ -3825,6 +3826,8 @@
 "settingsGeneralYourPanels" = "你的面板";
 "settingsGeneralYourPanelsOn" = "你的大副為你製作的面板，以及你加入的面板。關閉後會把它們全部撤下，直到你重新開啟。";
 "settingsGeneralYourPanelsSafeMode" = "程式兩次在啟動後不久就關閉，所以已將它們關閉。準備好時再重新開啟。";
+"settingsHomeUpdateSearchLabel" = "更新大副的電腦";
+"settingsInboxDeleteSearchLabel" = "刪除 Infinitary 收件匣筆記";
 "settingsIntegrationsActionsLabel" = "%1$@ 的動作";
 "settingsIntegrationsAs" = "以 %1$@ 身分";
 "settingsIntegrationsCheckNow" = "立即檢查";
@@ -4002,6 +4005,7 @@
 "settingsModelsSummaryDecisionsUnanswered" = "決定：無人回覆";
 "settingsModelsSummaryNew" = "%1$@ 個新模型";
 "settingsModelsSummaryNotInUse" = "%1$@ 個未使用";
+"settingsOutsideDataSearchLabel" = "刪除外部資料";
 "settingsPanelsBottom" = "下方";
 "settingsPanelsCollapsed" = "已收合";
 "settingsPanelsHeading" = "面板";
@@ -4511,6 +4515,7 @@
 "settingsTwoHomes" = "另一台電腦在自己接手後，也說它是大副的電腦。";
 "settingsTwoHomesNamed" = "%1$@ 在自己接手後，也說它是大副的電腦。";
 "settingsTwoHomesStay" = "這台 Mac 繼續跟隨 %1$@。請在任一台的 設定 → 裝置 中保留一個；另一個隨後會停下並保留一份副本。";
+"settingsUpdateChannelSearchLabel" = "更新通道";
 "settingsUsageAttributionRecorded" = "部分紀錄早於模型分開記錄之前：它們寫的是當時記錄的模型，較早的 Claude 總計可能包含其他模型。";
 "settingsUsageAttributionRequested" = "依程式要求的模型命名；供應商沒有說明是哪個模型回應的。";
 "settingsUsageAttributionServed" = "由回應的供應商命名。";

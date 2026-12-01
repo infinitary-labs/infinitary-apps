@@ -4,6 +4,11 @@ What a client of the home is written against: `docs/contract.json`, every core r
 A paired view, the helper and a native app read the same file.
 How the connection carries it is `docs/connection.md`; how a device pairs is `docs/devices.md`.
 
+## Inbox presence
+
+`inf:integrations:inbox-present` reads whether the Inbox connection exists without listing or repairing other integrations.
+A view on an older home omits the Inbox search result until an integrations update supplies it.
+
 ## Shared card sightings
 
 `card-current-update-seen` adds optional `currentUpdateId` and `currentUpdateSeen` snapshot fields and a separate `inf:cards:seen-update(cardId, lifecycleId, updateId)` request.

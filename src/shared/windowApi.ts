@@ -1198,6 +1198,7 @@ export type FirstmateApi = {
    */
   integrations: {
     list: () => Promise<IntegrationsView>;
+    inboxPresent: () => Promise<boolean>;
     /**
      * Add an MCP server. With `signIn`, a server at an address that asks for
      * a sign-in opens its page in the person's browser (`IntegrationsView.signingIn`)

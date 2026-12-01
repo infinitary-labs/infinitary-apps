@@ -4,7 +4,6 @@ import {
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
   type IntegrationApprovalChoice,
-  type IntegrationEventView,
   type IntegrationKind,
   type IntegrationPlacesView,
   type IntegrationSettingsPatch,
@@ -34,11 +33,11 @@ import {
   type IntegrationCaller,
   type IntegrationConfirmed,
   type IntegrationConnection,
-  type IntegrationEventSpec,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type PanelCaller,
 } from "./binding";
+import { eventShown, eventView } from "./eventViews";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm } from "./keptAsks";
 import { FIRSTMATE_READER } from "./outsideReads";
 import {
@@ -150,6 +149,10 @@ export class IntegrationsService {
     return this.options.bindings.some(
       (binding) => binding.saved?.() ?? binding.connections().length > 0,
     );
+  }
+
+  hasInbox(): boolean {
+    return this.options.bindings.find((binding) => binding.kind === "inbox")?.present?.() ?? false;
   }
 
   view(): IntegrationsView {
@@ -1767,34 +1770,4 @@ Do not repeat this call; read ${name} to check what happened first.`
       refused: "invalid",
     };
   }
-}
-
-/** An event as Settings reads it. */
-function eventView(spec: IntegrationEventSpec): IntegrationEventView {
-  return {
-    name: spec.name,
-    label: spec.label,
-    every: spec.every,
-    ...(spec.filters
-      ? {
-          filters: spec.filters.map((field) => ({
-            name: field.name,
-            label: field.label,
-            ...(field.defaultValue !== undefined ? { defaultValue: field.defaultValue } : {}),
-          })),
-        }
-      : {}),
-  };
-}
-
-/** An event as the integrations tool shows it, with how a rule listens to it. */
-function eventShown(id: string, spec: IntegrationEventSpec): Record<string, unknown> {
-  return {
-    name: spec.name,
-    label: spec.label,
-    description: spec.description,
-    ...(spec.filters ? { filters: spec.filters } : {}),
-    looks: spec.every === 1 ? "every minute" : `every ${spec.every} minutes`,
-    listen: `schedule_prompt on_event "${id}/${spec.name}": it runs as new ones arrive, their summaries at {{events}} in its prompt or after it`,
-  };
 }

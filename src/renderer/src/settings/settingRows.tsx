@@ -78,6 +78,7 @@ export function SettingRow({
     <div
       data-setting={id}
       data-setting-row=""
+      tabIndex={id ? -1 : undefined}
       style={{
         display: "flex",
         alignItems: "center",

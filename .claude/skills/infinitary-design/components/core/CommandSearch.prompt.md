@@ -20,6 +20,7 @@ A command that cannot run now stays on the list: its words in `--fg-3`, and unde
 Choosing it runs nothing.
 No match leaves one quiet line, "No command matches", at `--text-sm` / `--fg-3`.
 A panel's own commands follow the app's, each panel's under its title: the title as the uppercase tracked micro label (`--text-xs`, weight 500, `--tracking-label`, `--fg-3`) above its rows, never a row itself, and typing the panel's title finds them.
+Individual settings also appear by their names and sections; choosing one opens its section and focuses that row without changing its value.
 Under the list one hint at `--text-xs` / `--fg-3`: "Arrow keys choose · Enter runs · Escape goes back".
 
 **The keys.** ↑ and ↓ move the chosen row, wrapping at either end; Enter runs it; Escape closes the search and nothing else; Tab stays in the field.

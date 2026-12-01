@@ -365,6 +365,13 @@ export const signInChannels = {
     request: z.tuple([]),
     response: integrationsViewSchema,
   },
+  "inf:integrations:inbox-present": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.boolean(),
+  },
   "inf:integrations:configure": {
     effect: "change",
     surface: "core",

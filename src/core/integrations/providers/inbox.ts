@@ -323,6 +323,7 @@ export class Inbox {
   binding(): IntegrationBinding {
     return {
       kind: "inbox",
+      present: () => this.kept,
       fence: INBOX_FENCE,
       // Switched off, the connection stays, paused, so the switch can turn it back on.
       connections: () =>

@@ -825,6 +825,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     integrations: {
       list: () => invoke("inf:integrations:list"),
+      inboxPresent: () => invoke("inf:integrations:inbox-present"),
       addMcp: (server, how) =>
         readableRequest("inf:integrations:add", () =>
           how

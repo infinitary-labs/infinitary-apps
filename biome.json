@@ -340,6 +340,7 @@
         "!src/core/claude/interruptWedge.integration.test.ts",
         "!src/core/claude/claudeClientExit.integration.test.ts",
         "!src/core/claude/claudeCli.test.ts",
+        "!src/core/claude/claudeTerminalToken.test.ts",
         "!src/core/claude/claudeFirstmateSeat.live.test.ts",
         "!src/core/claude/claudeFirstmateSession.integration.test.ts",
         "!src/core/claude/claudeLoginProbe.test.ts",

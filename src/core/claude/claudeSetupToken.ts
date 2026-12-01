@@ -14,10 +14,11 @@ import { type HostProgram, runHostProgram } from "../hostProgram";
  * its answer for a moment, and hands the value only to the code that starts
  * a client. Everything else sees a digest (`setupTokenDigest`).
  *
- * `claudeEnvFor` removes `CLAUDE_CODE_OAUTH_TOKEN` from every client's
- * environment on purpose: an ambient token would silently serve a login the
- * person never connected here. This is the one sanctioned way back in, and
- * it is per client: the session that asked for it gets it, nothing else.
+ * A run with no terminal has no `CLAUDE_CODE_OAUTH_TOKEN` of the person's
+ * own to take (`claudeEnvFor` keeps only the one their shell sets), and no
+ * shell to ask when a settings file names the folders. This is the way in
+ * for such a run, and it is per client: the session that asked for it gets
+ * it, nothing else, and it wins over a token the shell set.
  */
 
 /** The program that prints the token: an executable's full path, then its arguments. */

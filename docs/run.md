@@ -136,7 +136,7 @@ The file is one JSON object, read once as the run starts, relative to where the 
 - **`claudeQuotaFile`** and **`claudeQuotaCommand`** (optional, at most one) supply the Claude allowance from outside: a full path to a file the person keeps current, or a program (a list of its full path and then its arguments, run without a shell) that prints a reading (`configureClaudeQuotaSource`, `src/core/quota/claudeQuotaSource.ts`; `docs/quota.md`, "A reading from outside").
   Both hold the usage endpoint's own JSON.
   While one is set it answers for every Claude account on the computer in place of the endpoint, and a source that cannot be read leaves the row "unavailable" rather than falling back to the endpoint.
-- **No login shell is asked**: neither the search path's question as the core starts nor the last rung of Claude's locator (`primeClaudeExecutable`).
+- **No login shell is asked**: neither the search path's question as the core starts nor the last rung of Claude's locator (`primeClaudeExecutable`), so the run takes no Claude token from a terminal's startup file; a setup token is how such a run signs in.
   The run's output notes `[host-env] children search the settings path, <n> entries`.
 
 `path`, `claudeClient`, `claudeSetupTokenCommand`, `claudeQuotaFile` and `claudeQuotaCommand` are the only settings; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.

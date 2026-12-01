@@ -154,8 +154,13 @@ async function pooledPick(options: ReadPoolOptions = {}): Promise<PoolPick | und
 export async function poolQuotaReading(
   options: ReadPoolOptions = {},
 ): Promise<ProviderOutcome | undefined> {
-  if (!configured?.quota) return undefined;
-  return (await pooledPick(options))?.view?.outcome;
+  const quota = configured?.quota;
+  if (!quota) return undefined;
+  const picked = (await pooledPick(options))?.view;
+  if (picked) return picked.outcome;
+  // No token file is readable today; the snapshot still answers for the first account.
+  const first = configured?.tokens[0];
+  return first ? (await quota.view(first.account)).outcome : undefined;
 }
 
 /**

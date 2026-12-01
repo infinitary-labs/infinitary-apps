@@ -318,6 +318,37 @@ describe("the allowance row while a pool is named", () => {
     expect(vendor).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["missing", () => join(scratchDir("infinitary-token-pool-"), "gone.token"), undefined],
+    ["malformed", undefined, "not a setup token at all"],
+  ] as const)("never asks the vendor when every token file is %s", async (_kind, gone, text) => {
+    const file =
+      gone?.() ??
+      (() => {
+        const path = join(scratchDir("infinitary-token-pool-"), "bad.token");
+        writeFileSync(path, text ?? "");
+        return path;
+      })();
+    mkdirSync(join(file, ".."), { recursive: true });
+    configureClaudeTokenPool({
+      tokens: [{ account: "mel@example.com", file }],
+      quota: quotaOf({ "mel@example.com": left(35, 80) }),
+    });
+    const vendor = vi.fn(async () => ({ status: 200, json: {} }));
+    const resolve = vi.fn(async () => ({ apiKey: "k", usingOAuth: true }));
+    const fetchQuota = createQuotaFetcher({
+      auth: { accounts: () => [claudeAccount()], resolve },
+      http: vendor,
+      models: () => [],
+      now: () => NOW,
+      outsideReading: (now) => claudeOutsideReading(now),
+    });
+    const { snapshot } = await fetchQuota();
+    expect(snapshot.providers[0]).toMatchObject({ status: "ok", measuredAt: NOW });
+    expect(vendor).not.toHaveBeenCalled();
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
   it("leaves the reading from a file or a program to the source that names it when no pool is named", async () => {
     expect(await claudeOutsideReading(NOW)).toBeUndefined();
     configureClaudeQuotaSource({ file: join(scratchDir("infinitary-token-pool-"), "gone.json") });

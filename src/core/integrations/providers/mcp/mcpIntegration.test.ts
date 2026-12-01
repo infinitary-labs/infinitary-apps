@@ -763,6 +763,35 @@ describe("two additions that overlap (INF-948)", () => {
   });
 });
 
+// #187: read_resource's description names the server's resources, which
+// come and go without changing what the action does, so its Always allow
+// must outlive a change to that list as a tool's does.
+describe("a server whose resource list changes (#187)", () => {
+  it("keeps read_resource's Always allow", async () => {
+    const root = scratchDir("mcp-resource-list-");
+    const first = serviceIn(root);
+    const http = await serveNotesHttp("modern");
+    opened.push({ ...first, http });
+    const { id } = await first.service.add("mcp", { name: "Notes", runs: http.url });
+    first.service.setRule(id, "read_resource", true);
+    first.service.setRule(id, "list_notes", true);
+    await first.service.dispose();
+
+    // The list the server answers at its next start, as the binding saves it.
+    const file = join(root, "mcp.json");
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    saved.servers[0].resources.push({ uri: "notes://archive", name: "archive" });
+    writeFileSync(file, JSON.stringify(saved));
+
+    const later = serviceIn(root);
+    opened.push(later);
+    const rule = (action: string) =>
+      later.service.view().integrations[0]?.actions.find((one) => one.name === action)?.rule;
+    expect(rule("list_notes")).toBe("allow");
+    expect(rule("read_resource")).toBe("allow");
+  });
+});
+
 // INF-1408 and the captain's q7 on INF-775: trust the complete server list,
 // on addition and on growth, without changing existing identities or consent.
 describe.each(["legacy", "modern"] as const)("a large %s notes workspace", (era) => {

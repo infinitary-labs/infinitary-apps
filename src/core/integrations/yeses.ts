@@ -25,7 +25,7 @@ import type { IntegrationSettingsStore } from "./store";
 
 /** Bind a yes to what the tool says it does, including MCP's read-only mark. */
 export function actionSignature(spec: IntegrationActionSpec): string {
-  return JSON.stringify([spec.description, spec.effect]);
+  return JSON.stringify([spec.meaning ?? spec.description, spec.effect]);
 }
 
 /** What one yes would cover for this checked input. */

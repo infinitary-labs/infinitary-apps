@@ -265,6 +265,7 @@ A server with resources gains one more read, `read_resource`, which reads one by
 Its reads and changes follow the same per-action rule ("The rules").
 Every page of the tool and resource lists is kept, without a total-action row cutoff, on addition and refresh.
 Existing tools keep their action names and approval rules when the list grows; new actions start by asking.
+`read_resource`'s description names the server's resources, but its yes binds to what it does (the action's `meaning`), so a change to the resource list keeps its rule.
 The list is read again each time the program starts, and Check now starts it again.
 The servers, what each runs, its held network class and the lists it answered live in `userData/integrations/mcp.json`, 0600 in the same folder; what a server runs is never shown to the first mate or a crewmate.
 

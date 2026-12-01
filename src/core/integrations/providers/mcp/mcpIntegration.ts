@@ -1365,6 +1365,8 @@ function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
       label: "Read a resource",
       effect: "reads",
       description: `Read one of the server's resources by its address: ${named.join(", ")}${more > 0 ? `, and ${more} more` : ""}.`,
+      // i18n-exempt: what a yes binds to, never shown to a person
+      meaning: "Read one of the server's resources by its address.",
       input: z.strictObject({ uri: z.string().min(1).max(2048) }),
     });
   }

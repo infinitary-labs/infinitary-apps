@@ -62,6 +62,12 @@ export type IntegrationActionSpec = {
   effect: IntegrationEffect;
   /** What it does and how to call it, for the first mate and the crew. */
   description: string;
+  /**
+   * What a yes binds to in place of `description`, for an action whose
+   * description names things that come and go without changing what it does:
+   * an MCP server's `read_resource`, which names the server's resources.
+   */
+  meaning?: string;
   /** Its input, checked before the call; its JSON Schema is what `show` lists. */
   input: z.ZodType;
   /**

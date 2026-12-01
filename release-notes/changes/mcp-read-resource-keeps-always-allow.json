@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "mcp-read-resource-keeps-always-allow",
+      "kind": "fix",
+      "area": "settings",
+      "title": "An MCP server's Read a resource keeps Always allow",
+      "body": "When you set an MCP server's Read a resource to Always allow, it now stays that way when the server later lists different resources. Before, the next time the server started with a changed list, the setting went back to asking you and your tasks asked for approval again. A Read a resource set to Always allow before this update asks you once more; set it again and it stays.",
+      "noPicture": "Settings and the approval card look the same; only how long the Always allow lasts changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

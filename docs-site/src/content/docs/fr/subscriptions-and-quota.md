@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: 9e66bb8abc262a41
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -174,6 +174,7 @@ Une ligne qui monte signifie que les tâches demandent plus de travail qu’avan
 **Projets** et **Types** le restreignent au travail que vous voulez comparer.
 
 **Tâches récentes** liste ce qu’a utilisé chaque tâche.
+Avec **Trier**, affichez d’abord les plus récentes ou le coût estimé le plus élevé ; **Voir plus** ajoute dix tâches à la fois.
 
 Sous **Intelligence**, **Demander avant qu’une tâche dépense plus de** fixe un montant.
 Une tâche qui le dépasse s’arrête à un point sûr et vous demande sur une carte avant de dépenser davantage.

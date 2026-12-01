@@ -1172,6 +1172,7 @@ export class Batches {
       );
     const only = open.members.length === 1 ? (open.members[0] as BatchMember) : undefined;
     let sha: string | undefined;
+    let mergedHead: string | undefined;
     try {
       if (!this.atBatchAddress(repo, open)) return record;
       const answer = await forge.putIn(
@@ -1194,6 +1195,7 @@ export class Batches {
         return next;
       }
       sha = answer?.sha;
+      mergedHead = answer?.mergedHead;
     } catch (caught) {
       // A merge that left on a host whose merge names no version, with its
       // outcome unknown: kept, read on later passes, and never sent again.
@@ -1232,6 +1234,25 @@ export class Batches {
         this.options.note(BATCH_WORDS.refused(repo.name, this.label(repo, open), caught.message));
       }
       return held.record;
+    }
+    if (mergedHead !== open.head) {
+      // A successful write is not evidence that the approved version was delivered.
+      // Keep the existing read-only wait before a readback that can itself fail.
+      const waiting = this.save(repo.id, {
+        ...record,
+        open: { ...open, unconfirmed: { head: open.head } },
+      });
+      if (mergedHead !== undefined || !forge.pull || open.number === undefined) return waiting;
+      const delivered = await forge.pull(open.number);
+      if (
+        !this.atBatchAddress(repo, open) ||
+        delivered.number !== open.number ||
+        (delivered.branch && delivered.branch !== open.branch) ||
+        !delivered.merged ||
+        delivered.headSha !== open.head
+      )
+        return waiting;
+      sha = delivered.mergedSha ?? sha;
     }
     return this.finish(repo, record, forge, sha, way === "squash" ? sha : undefined);
   }

@@ -4,6 +4,8 @@ import { configureClaudeClient } from "@core/claude/claudeCli";
 import { configureClaudeSetupToken } from "@core/claude/claudeSetupToken";
 import { configureSettingsPath } from "@core/hostEnv";
 import { configureClaudeQuotaSource } from "@core/quota/claudeQuotaSource";
+import type { PoolToken } from "@core/claude/claudeTokenPool";
+import type { QuotaSourceSettings } from "@core/quota/quotaSourceAdapters";
 
 /**
  * The settings file a run names (`<app> run --settings <file>`, docs/run.md;
@@ -31,6 +33,11 @@ export type RunSettings = {
    */
   claudeQuotaFile?: string;
   claudeQuotaCommand?: readonly string[];
+  /**
+   * Several Claude setup tokens, each a file beside its account, and the one
+   * place their allowance is read from (`configureClaudeTokenPool`).
+   */
+  claudeTokenPool?: { tokens: readonly PoolToken[]; quota?: QuotaSourceSettings };
 };
 
 /** The settings, or why the file cannot be used, with the file's full path either way. */

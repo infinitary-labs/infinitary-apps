@@ -481,10 +481,12 @@ function spawnableExecutable(candidate: string): string | undefined {
 export const INFINITARY_ENTRYPOINT = "infinitary";
 
 /**
- * The environment a Claude client run sees: the machine's default login
- * (CLAUDE_CONFIG_DIR left unset, so the client uses the bare Keychain item)
- * and nothing ambient, on the host search path (`hostEnv.ts`) so every
- * shell the client runs for a crewmate sees what the person installed.
+ * The environment a Claude client run sees: the login the person's own
+ * `claude` runs on - their terminal's `CLAUDE_CODE_OAUTH_TOKEN` when it sets
+ * one, else the machine's default login (CLAUDE_CONFIG_DIR left unset, so the
+ * client uses the bare Keychain item) - and no other ambient credential, on
+ * the host search path (`hostEnv.ts`) so every shell the client runs for a
+ * crewmate sees what the person installed.
  * Setting the variable even to ~/.claude would suffix the service name and
  * miss the everyday login (docs/claude-client.md).
  */
@@ -496,15 +498,25 @@ export function claudeEnvFor(base: NodeJS.ProcessEnv = hostEnv()): NodeJS.Proces
   // CD-1=B: the vendor's own default login, never a per-account store.
   delete env.CLAUDE_CONFIG_DIR;
   // Ambient credentials would silently serve a key the user never connected
-  // here. The machine login, and a token command an organization or the
-  // person set up for Claude Code with the address it is sent to
-  // (`claudeAccess.ts`, handed over as settings, never as environment), are
-  // the only credential sources a run of ours may have.
+  // here. The login the person's own `claude` runs on (below), and a token
+  // command an organization or the person set up for Claude Code with the
+  // address it is sent to (`claudeAccess.ts`, handed over as settings, never
+  // as environment), are the only credential sources a run of ours may have.
   delete env.ANTHROPIC_API_KEY;
   delete env.ANTHROPIC_AUTH_TOKEN;
-  delete env.CLAUDE_CODE_OAUTH_TOKEN;
   delete env.CLAUDE_CODE_OAUTH_REFRESH_TOKEN;
   delete env.ANTHROPIC_BASE_URL;
+  // The token the person's terminal sets is what their plain `claude` reads
+  // instead of the Keychain, and the login their allowance and organization
+  // are on. An app a launcher starts (the Dock, launchd) carries no shell
+  // variables, so the one their interactive shell sets is taken from the
+  // capture (`captureLoginPath`, awaited as the core starts); a token the
+  // launch itself carries is what a terminal start has and wins.
+  const token =
+    base.CLAUDE_CODE_OAUTH_TOKEN?.trim() ||
+    loginPathCapture()?.claudeKeys?.CLAUDE_CODE_OAUTH_TOKEN?.trim();
+  if (token) env.CLAUDE_CODE_OAUTH_TOKEN = token;
+  else delete env.CLAUDE_CODE_OAUTH_TOKEN;
   return env;
 }
 

@@ -10,7 +10,7 @@ import { claudeEnvFor } from "./claudeCli";
 
 /**
  * The Claude client runs on the login the person's own `claude` runs on
- * (docs/claude-client.md, "The login the client uses"). Where a person's
+ * (docs/claude-client.md). Where a person's
  * terminal sets `CLAUDE_CODE_OAUTH_TOKEN`, that is the login the plain
  * client uses and it never reads the Keychain; an app opened from the Dock
  * or started by launchd carries no shell variables, so the client would fall

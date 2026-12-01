@@ -81,17 +81,57 @@ export function configureClaudeSetupToken(command: SetupTokenCommand | undefined
  * itself here, so this module never imports it): the pool answers which token
  * a launch uses, and a run names the program or the pool, never both.
  */
-export type SetupTokenPool = { read(): Promise<string | undefined> };
+export type SetupTokenPool = {
+  read(): Promise<string | undefined>;
+  /**
+   * The account is chosen, not picked: when this source reads no token the
+   * account is signed out (`setupTokenPinned`), never read from the
+   * subscription sign-in instead.
+   */
+  pinned?: boolean;
+};
 
 let pool: SetupTokenPool | undefined;
+/** The accounts a person keeps in Settings (`claudeAccounts.ts`); a run's settings file wins over them. */
+let app: SetupTokenPool | undefined;
+
+export function registerAppSetupTokens(next: SetupTokenPool | undefined): void {
+  app = next;
+}
+
+/**
+ * Whether the account is pinned to a token the app keeps: with a pin, a
+ * token that cannot be read means no account, never the sign-in another
+ * login holds (docs/claude-accounts.md).
+ */
+export function setupTokenPinned(): boolean {
+  if (pool || configured) return false;
+  return app?.pinned === true;
+}
+
+/** The token one program prints now, read the way a run's configured program is. */
+export async function readSetupTokenFrom(
+  command: SetupTokenCommand,
+  run: RunSetupTokenCommand = runCommand,
+): Promise<string | undefined> {
+  return run(command).then(
+    (printed) => parseSetupToken(printed),
+    () => undefined,
+  );
+}
 
 export function registerSetupTokenPool(next: SetupTokenPool | undefined): void {
   pool = next;
 }
 
+/** The program a run's settings file names, when it names one. */
+export function setupTokenProgram(): SetupTokenCommand | undefined {
+  return configured;
+}
+
 /** Whether a run named a program or a pool at all, which is when the account shows a setup token. */
 export function setupTokenConfigured(): boolean {
-  return configured !== undefined || pool !== undefined;
+  return configured !== undefined || pool !== undefined || app !== undefined;
 }
 
 export type ReadSetupTokenOptions = {
@@ -110,7 +150,7 @@ export async function readSetupToken(
 ): Promise<string | undefined> {
   if (pool) return pool.read();
   const command = configured;
-  if (!command) return undefined;
+  if (!command) return app?.read();
   const key = JSON.stringify(command);
   const now = (options.now ?? Date.now)();
   if (cache && cache.command === key && now - cache.at < SETUP_TOKEN_CACHE_MS) return cache.token;

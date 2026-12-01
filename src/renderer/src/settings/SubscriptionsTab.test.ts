@@ -538,11 +538,38 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
       ok,
       Date.now(),
     );
-    expect(view.stateText).toBe(
-      SUBSCRIPTIONS_WORDS.refusedHoldWhy("oauth_org_not_allowed, HTTP 403"),
-    );
-    expect(view.stateText).toContain("oauth_org_not_allowed");
+    // The typed refusal is said in words, and the allowance line that would blame "Extra usage off" is gone.
+    expect(view.stateText).toBe(m.claudeAccountsRefusalOrg());
+    expect(view.credits).toBeUndefined();
     expect(view.signIn).toBe(false);
+  });
+
+  it("quotes a refusal it has no words for", () => {
+    const view = rowView(
+      {
+        ...account,
+        cutOff: {
+          class: "refused",
+          since: 1,
+          evidence: { error: "some_new_refusal", status: 403 },
+        },
+      },
+      ok,
+      Date.now(),
+    );
+    expect(view.stateText).toBe(SUBSCRIPTIONS_WORDS.refusedHoldWhy("some_new_refusal, HTTP 403"));
+  });
+
+  it("says a billing refusal as billing, not as spent credits", () => {
+    const view = rowView(
+      {
+        ...account,
+        cutOff: { class: "refused", since: 1, evidence: { error: "billing_error", status: 402 } },
+      },
+      ok,
+      Date.now(),
+    );
+    expect(view.stateText).toBe(m.claudeAccountsRefusalBilling());
   });
 });
 

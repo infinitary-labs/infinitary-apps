@@ -15,6 +15,7 @@ import {
   headroomOf,
   pickPoolToken,
   poolQuotaReading,
+  runSettingsRows,
 } from "./claudeTokenPool";
 
 /**
@@ -353,5 +354,35 @@ describe("the allowance row while a pool is named", () => {
     expect(await claudeOutsideReading(NOW)).toBeUndefined();
     configureClaudeQuotaSource({ file: join(scratchDir("infinitary-token-pool-"), "gone.json") });
     expect((await claudeOutsideReading(NOW))?.reason).toBe("quota_source_failed");
+  });
+});
+
+describe("the rows a run's settings file gives Settings", () => {
+  afterEach(() => {
+    configureClaudeTokenPool(undefined);
+    configureClaudeSetupToken(undefined);
+  });
+
+  it("is one row for each pooled token, never merged, none pinned", async () => {
+    const files = tokenFiles();
+    configureClaudeTokenPool({
+      tokens: [
+        { account: "mel@example.com", file: files.mel },
+        { account: "shared@example.com", file: files.shared },
+      ],
+    });
+    const rows = await runSettingsRows();
+    expect(rows?.map((row) => row.name)).toEqual(["mel@example.com", "shared@example.com"]);
+    expect(rows?.every((row) => row.origin === "run-settings" && !row.pinned)).toBe(true);
+    expect(new Set(rows?.map((row) => row.id)).size).toBe(2);
+    expect(JSON.stringify(rows)).not.toContain(TOKENS.mel);
+  });
+
+  it("is one row for the program a run names, and none when it names nothing", async () => {
+    expect(await runSettingsRows()).toBeUndefined();
+    configureClaudeSetupToken(["/bin/token"]);
+    const rows = await runSettingsRows();
+    expect(rows).toHaveLength(1);
+    expect(rows?.[0]).toMatchObject({ source: "program", origin: "run-settings", pinned: true });
   });
 });

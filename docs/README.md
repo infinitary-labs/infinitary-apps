@@ -78,6 +78,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `ui-plugins.md`: the UI plugin system and the app's own panels.
 - `personal-panels.md`: writing panels: the library, skills, lint, build loop and switch.
 - `subscriptions-tab.md`: the Subscriptions tab and the honesty rules its rows keep.
+- `claude-accounts.md`: the Claude accounts a person adds, chooses and tells apart in Settings → Intelligence: setup tokens kept in protected secrets, the pin, spread, and a refusal said in words.
 - `usage.md`: Settings → Usage and the usage ledger's models and estimates.
 - `usage-report.md`: Infinitary's own usage report to a company's or a person's collector, one format per destination.
 - `freeze-recorder.md`: the freeze recorder, its watchdog thread and the freeze journey.

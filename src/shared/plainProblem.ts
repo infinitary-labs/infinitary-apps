@@ -5,6 +5,7 @@ import {
   type CutOffEvidence,
   cutOffReason,
   isAuthFailureMessage,
+  refusalKind,
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
 import { HERE } from "./deviceNames";
@@ -318,6 +319,9 @@ export function plainProblemSaid(
     return saidPart("feedModelCreditsRanOut");
   // A refusal names what the provider said, when it said something typed.
   if (typed?.cutOff?.class === "refused") {
+    const kind = refusalKind(typed.cutOff.evidence);
+    if (kind === "org") return saidPart("claudeAccountsRefusalOrg");
+    if (kind === "billing") return saidPart("claudeAccountsRefusalBilling");
     const why = cutOffReason(typed.cutOff.evidence);
     if (why) return saidPart("feedProviderRefusedSignIn", { reason: why });
   }

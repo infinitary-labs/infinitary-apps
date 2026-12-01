@@ -1,8 +1,15 @@
 import { readFile } from "node:fs/promises";
+import type { ClaudeAccountRow } from "@shared/claudeAccounts";
+import * as m from "@shared/i18n/messages.generated";
 import { readClaudeQuotaSource } from "../quota/claudeQuotaSource";
 import type { ProviderOutcome } from "../quota/outcome";
 import type { CachedQuota, QuotaView } from "../quota/quotaSource";
-import { parseSetupToken, registerSetupTokenPool, SETUP_TOKEN_CACHE_MS } from "./claudeSetupToken";
+import {
+  parseSetupToken,
+  registerSetupTokenPool,
+  SETUP_TOKEN_CACHE_MS,
+  setupTokenProgram,
+} from "./claudeSetupToken";
 
 /**
  * Several Claude setup tokens, one of which a turn runs on
@@ -19,7 +26,15 @@ import { parseSetupToken, registerSetupTokenPool, SETUP_TOKEN_CACHE_MS } from ".
  * this module logs at all.
  */
 
-export type PoolToken = { account: string; file: string };
+export type PoolToken = {
+  account: string;
+  file: string;
+  /**
+   * A token the app itself keeps (`claudeAccounts.ts`), read by its own
+   * function instead of from `file`; the pick ranks it like any other.
+   */
+  read?: () => Promise<string | undefined>;
+};
 
 export type TokenPool = {
   tokens: readonly PoolToken[];
@@ -35,6 +50,8 @@ export type PoolPick = {
 };
 
 export type ReadPoolOptions = {
+  /** Pick from this pool rather than the run's configured one (the app's spread mode). */
+  pool?: TokenPool;
   /** Reads one token file's text; a stand-in for tests. */
   readFile?: (path: string) => Promise<string>;
   now?: () => number;
@@ -81,11 +98,12 @@ function rank(headroom: number | undefined): number {
 }
 
 const readToken = async (
-  file: string,
+  entry: PoolToken,
   read: (path: string) => Promise<string>,
 ): Promise<string | undefined> => {
   try {
-    return parseSetupToken(await read(file));
+    if (entry.read) return await entry.read();
+    return parseSetupToken(await read(entry.file));
   } catch {
     // A file that is gone or unreadable is a token not in the pool today; the next one is tried.
     return undefined;
@@ -94,7 +112,7 @@ const readToken = async (
 
 /** The token a turn runs on, and the account it belongs to; undefined when none is readable. */
 export async function pickPoolToken(options: ReadPoolOptions = {}): Promise<PoolPick | undefined> {
-  const pool = configured;
+  const pool = options.pool ?? configured;
   if (!pool) return undefined;
   const read = options.readFile ?? ((path: string) => readFile(path, "utf8"));
   const found = (
@@ -102,7 +120,7 @@ export async function pickPoolToken(options: ReadPoolOptions = {}): Promise<Pool
       pool.tokens.map(async (entry, index) => ({
         entry,
         index,
-        token: await readToken(entry.file, read),
+        token: await readToken(entry, read),
       })),
     )
   ).flatMap((candidate) =>
@@ -173,4 +191,41 @@ export async function poolQuotaReading(
  */
 export async function claudeOutsideReading(now: number): Promise<ProviderOutcome | undefined> {
   return (await poolQuotaReading({ now: () => now })) ?? readClaudeQuotaSource({ now: () => now });
+}
+
+/**
+ * What a run's settings file names, as rows Settings lists and never edits
+ * (`claudeAccounts.ts`): one for each pooled token, or one for the program.
+ * Undefined when the run names none, so the person's own accounts are shown.
+ */
+export async function runSettingsRows(
+  options: ReadPoolOptions = {},
+): Promise<ClaudeAccountRow[] | undefined> {
+  if (configured) {
+    const picked = (await pooledPick(options))?.account;
+    const metered = configured.quota !== undefined;
+    return configured.tokens.map((entry) => ({
+      id: `run:${entry.account}`,
+      name: entry.account,
+      source: "file" as const,
+      origin: "run-settings" as const,
+      pinned: false,
+      inUse: picked === entry.account,
+      measured: metered,
+    }));
+  }
+  if (setupTokenProgram()) {
+    return [
+      {
+        id: "run:program",
+        name: m.claudeAccountsRunProgramName(),
+        source: "program",
+        origin: "run-settings",
+        pinned: true,
+        inUse: true,
+        measured: false,
+      },
+    ];
+  }
+  return undefined;
 }

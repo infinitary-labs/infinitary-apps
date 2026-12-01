@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  claudeAccountChangedSchema,
+  claudeAccountChangeSchema,
+  claudeAccountSavedSchema,
+  claudeAccountSaveSchema,
+  claudeAccountsViewSchema,
+} from "../claudeAccounts";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { workedOwnThemeSchema } from "../ownColorThemes";
@@ -334,6 +341,28 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: usageConnectionViewSchema,
+  },
+  // The Claude accounts the person keeps beside the sign-in (docs/claude-accounts.md).
+  "inf:settings:claude-accounts:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: claudeAccountsViewSchema,
+  },
+  "inf:settings:claude-accounts:save": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([claudeAccountSaveSchema]),
+    response: claudeAccountSavedSchema,
+  },
+  "inf:settings:claude-accounts:change": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([claudeAccountChangeSchema]),
+    response: claudeAccountChangedSchema,
   },
   // A view of this Mac follows the switch for its own notifications (docs/view.md).
   "inf:settings:notifications:get": {

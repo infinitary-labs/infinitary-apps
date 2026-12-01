@@ -1216,6 +1216,7 @@
   "settingsSecretsFinishForm": "열려 있는 비밀 정보 양식을 먼저 마치세요.",
   "settingsSecretsFinishFormOrChange": "열려 있는 비밀 정보 양식이나 진행 중인 변경을 먼저 마치세요.",
   "settingsSecretsHistoryExported": "기록을 내보냈어요.",
+  "settingsSecretsKeptClaudeAccount": "설정 → 지능에서 추가한 Claude 계정을 위해 보관 중이에요. 그곳에서 바꾸거나 지워 주세요.",
   "settingsSecretsKeptForProgram": "Infinitary는 연동에서 추가한 서버를 위해 이것을 보관하고, 서버가 시작할 때마다 묻지 않고 줍니다. 서버와 함께 추가한 것이 동의입니다. 잊게 하려면 연동에서 서버를 제거하세요.",
   "settingsSecretsKeptLeftOver": "이 헤더를 쓰는 보고 연결이 더 이상 없으므로 지워도 잃는 것이 없습니다.",
   "settingsSecretsKeptSignIn": "Infinitary는 연동에서 로그인한 계정을 위해 이것을 보관하고 묻지 않고 사용합니다. 로그인한 것이 동의입니다. 지우려면 연동에서 로그아웃하세요.",

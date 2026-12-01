@@ -1282,6 +1282,7 @@
   "settingsSecretsFinishForm": "Primero termina el formulario de secreto abierto.",
   "settingsSecretsFinishFormOrChange": "Primero termina el formulario de secreto abierto o el cambio actual.",
   "settingsSecretsHistoryExported": "Historial exportado.",
+  "settingsSecretsKeptClaudeAccount": "Guardado para una cuenta de Claude que añadiste en Configuración → Inteligencia. Cámbiala o quítala allí.",
   "settingsSecretsKeptForProgram": "Infinitary guarda esto para un servidor que agregaste en Integraciones y se lo da al servidor cada vez que se inicia, sin preguntar: agregarlo con el servidor fue tu consentimiento. Quita el servidor allí para olvidarlo.",
   "settingsSecretsKeptLeftOver": "Ninguna conexión de informes usa ya este encabezado, así que no se pierde nada si lo olvidas.",
   "settingsSecretsKeptSignIn": "Infinitary guarda esto para un inicio de sesión que hiciste en Integraciones y lo usa sin preguntar: iniciar sesión fue tu consentimiento. Cierra la sesión allí para quitarlo.",

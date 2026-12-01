@@ -376,8 +376,25 @@ describe("a paused seat's class, words and ledger (W1 S9)", () => {
         },
       }),
     );
+    // A typed refusal is said in words, with the code kept for support and a way out.
     expect(said.flagship.pauseSentence("acct", { class: "refused" })).toBe(
-      "Codex is not answering your first mate right now (oauth_org_not_allowed, HTTP 403, request req_011).",
+      "Codex refused this account: its organisation isn't allowed to use it (oauth_org_not_allowed, HTTP 403, request req_011). Choose another account in Settings → Intelligence.",
+    );
+    const billing = over(
+      account({
+        cutOff: { class: "refused", evidence: { error: "billing_error", status: 402 } },
+      }),
+    );
+    expect(billing.flagship.pauseSentence("acct", { class: "refused" })).toBe(
+      "Codex refused this account: its billing needs attention (billing_error, HTTP 402). Choose another account in Settings → Intelligence.",
+    );
+    const other = over(
+      account({
+        cutOff: { class: "refused", evidence: { error: "some_new_refusal", status: 403 } },
+      }),
+    );
+    expect(other.flagship.pauseSentence("acct", { class: "refused" })).toBe(
+      "Codex is not answering your first mate right now (some_new_refusal, HTTP 403).",
     );
     const silent = over(account({ cutOff: { class: "refused" } }));
     expect(silent.flagship.pauseSentence("acct", { class: "refused" })).toBe(

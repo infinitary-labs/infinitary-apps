@@ -1252,6 +1252,7 @@
   "settingsSecretsFinishForm": "Finish the open secret form first.",
   "settingsSecretsFinishFormOrChange": "Finish the open secret form or current change first.",
   "settingsSecretsHistoryExported": "History exported.",
+  "settingsSecretsKeptClaudeAccount": "Kept for a Claude account you added in Settings → Intelligence. Change or remove it there.",
   "settingsSecretsKeptForProgram": "Infinitary keeps this for a server you added in Integrations and gives it to the server each time it starts, without asking: adding it with the server was your consent. Remove the server there to forget it.",
   "settingsSecretsKeptLeftOver": "No reporting connection uses this header any more, so nothing is lost if you forget it.",
   "settingsSecretsKeptSignIn": "Infinitary keeps this for a sign-in you made in Integrations and uses it without asking: signing in was your consent. Sign out there to remove it.",

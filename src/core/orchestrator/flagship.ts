@@ -1,4 +1,9 @@
-import { type CutOffClass, type CutOffEvidence, cutOffReason } from "@shared/authFailure";
+import {
+  type CutOffClass,
+  type CutOffEvidence,
+  cutOffReason,
+  refusalKind,
+} from "@shared/authFailure";
 import { CLAUDE_ACCESS_PAUSED_SENTENCE, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -415,6 +420,13 @@ export class Flagship {
         const said = cutOffReason(this.options.vault.cutOff(accountId)?.evidence, {
           withRequestId: true,
         });
+        const kind = refusalKind(this.options.vault.cutOff(accountId)?.evidence);
+        // i18n-exempt: served to the model and the banner in English, like its sibling sentences.
+        if (kind === "org")
+          return `${provider} refused this account: its organisation isn't allowed to use it (${said}). Choose another account in Settings → Intelligence.`;
+        // i18n-exempt: the same English sentence for the model and the banner.
+        if (kind === "billing")
+          return `${provider} refused this account: its billing needs attention (${said}). Choose another account in Settings → Intelligence.`;
         return `${provider} is not answering your first mate right now${said ? ` (${said})` : ""}.`;
       }
       case "client":

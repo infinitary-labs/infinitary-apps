@@ -6924,6 +6924,60 @@ ${events}` : prompt;
     }
     return `Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.`;
   }
+  function claudeAccountsRefusalBilling() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Claude هذا الحساب: الفوترة تحتاج إلى انتباه.`;
+      case "de":
+        return `Claude hat dieses Konto abgelehnt: Die Abrechnung braucht Aufmerksamkeit.`;
+      case "es":
+        return `Claude rechazó esta cuenta: su facturación necesita atención.`;
+      case "fr":
+        return `Claude a refusé ce compte : sa facturation demande votre attention.`;
+      case "ja":
+        return `Claude がこのアカウントを拒否しました: 請求の確認が必要です。`;
+      case "ko":
+        return `Claude가 이 계정을 거부했어요: 결제 확인이 필요해요.`;
+      case "pt-BR":
+        return `O Claude recusou esta conta: o faturamento precisa de atenção.`;
+      case "zh-Hans":
+        return `Claude 拒绝了此账户:账单需要处理。`;
+      case "zh-Hant":
+        return `Claude 拒絕了此帳號:帳單需要處理。`;
+      case "en-XA":
+        return `[Çļáûðé ŕéƒûšéð ţĥîš áççöûñţ: îţš ƀîļļîñĝ ñééðš áţţéñţîöñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude refused this account: its billing needs attention.‬`;
+    }
+    return `Claude refused this account: its billing needs attention.`;
+  }
+  function claudeAccountsRefusalOrg() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Claude هذا الحساب: مؤسسته غير مسموح لها باستخدامه.`;
+      case "de":
+        return `Claude hat dieses Konto abgelehnt: Seine Organisation darf es nicht nutzen.`;
+      case "es":
+        return `Claude rechazó esta cuenta: su organización no tiene permiso para usarla.`;
+      case "fr":
+        return `Claude a refusé ce compte : son organisation n’est pas autorisée à l’utiliser.`;
+      case "ja":
+        return `Claude がこのアカウントを拒否しました: 所属組織は利用を許可されていません。`;
+      case "ko":
+        return `Claude가 이 계정을 거부했어요: 이 계정의 조직은 사용이 허용되지 않아요.`;
+      case "pt-BR":
+        return `O Claude recusou esta conta: a organização dela não tem permissão para usá-la.`;
+      case "zh-Hans":
+        return `Claude 拒绝了此账户:其所属组织不被允许使用。`;
+      case "zh-Hant":
+        return `Claude 拒絕了此帳號:其所屬組織不被允許使用。`;
+      case "en-XA":
+        return `[Çļáûðé ŕéƒûšéð ţĥîš áççöûñţ: îţš öŕĝáñîšáţîöñ îšñ'ţ áļļöŵéð ţö ûšé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude refused this account: its organisation isn't allowed to use it.‬`;
+    }
+    return `Claude refused this account: its organisation isn't allowed to use it.`;
+  }
   function devicesAwayRestarting() {
     switch (currentLanguage()) {
       case "ar":
@@ -16330,6 +16384,11 @@ ${events}` : prompt;
     ].filter((part) => part !== void 0);
     return parts.length > 0 ? parts.join(", ") : void 0;
   }
+  function refusalKind(evidence) {
+    if (evidence?.error === "oauth_org_not_allowed") return "org";
+    if (evidence?.error === "billing_error") return "billing";
+    return void 0;
+  }
   const CLAUDE_GATEWAY_SOURCES = ["organization", "claude-settings"];
   const CLAUDE_ACCESS_SOURCES = [...CLAUDE_GATEWAY_SOURCES, "setup-token"];
   const CLAUDE_ACCESS_LABEL = {
@@ -19340,7 +19399,9 @@ ${events}` : prompt;
     view.dot = "warn";
     view.dotLabel = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
     const said = hold.class === "refused" ? cutOffReason(hold.evidence) : void 0;
-    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : said ? SUBSCRIPTIONS_WORDS.refusedHoldWhy(said) : SUBSCRIPTIONS_WORDS.refusedHoldText;
+    const kind = hold.class === "refused" ? refusalKind(hold.evidence) : void 0;
+    if (kind) delete view.credits;
+    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : kind === "org" ? claudeAccountsRefusalOrg() : kind === "billing" ? claudeAccountsRefusalBilling() : said ? SUBSCRIPTIONS_WORDS.refusedHoldWhy(said) : SUBSCRIPTIONS_WORDS.refusedHoldText;
     view.stateTone = "danger";
     if (hold.class === "signed_out") {
       view.signIn = true;

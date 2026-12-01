@@ -20,6 +20,7 @@ import type {
 } from "@shared/usageConnection";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
+import type { ClaudeAccounts } from "./claude/claudeAccounts";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -193,6 +194,8 @@ export type CoreServices = {
       remove: () => Promise<UsageConnectionView>;
     };
   };
+  /** The Claude accounts a person keeps in Settings → Intelligence (docs/claude-accounts.md). */
+  claudeAccounts: ClaudeAccounts;
   /** Settings → Intelligence's cost limit row: the app's own limit and what it would have asked about (docs/usage.md). */
   costLimit: {
     view: () => AppCostLimitView;

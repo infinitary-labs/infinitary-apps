@@ -25,6 +25,7 @@ import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
 import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
+import { claudeAccountsFor } from "./claude/claudeAccountsFor";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { describeClaudeClient, primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
@@ -1722,6 +1723,7 @@ export async function createServices(
     observe,
     crewLive,
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    claudeAccounts: claudeAccountsFor({ vault, dir: paths.userData, keys: integrationKeys }),
     costLimit: {
       view: () => appCostLimitView(),
       set: (limit) => {

@@ -1222,6 +1222,7 @@
   "settingsSecretsFinishForm": "開いているシークレットのフォームを先に完了してください。",
   "settingsSecretsFinishFormOrChange": "開いているシークレットのフォームか、現在の変更を先に完了してください。",
   "settingsSecretsHistoryExported": "履歴を書き出しました。",
+  "settingsSecretsKeptClaudeAccount": "設定 → インテリジェンスで追加した Claude アカウントのために保管しています。変更や削除はそこで行ってください。",
   "settingsSecretsKeptForProgram": "Infinitary は連携で追加したサーバーのためにこれを保管し、サーバーが起動するたびに確認せずに渡します。サーバーと一緒に追加したことが同意です。忘れるには連携でサーバーを削除してください。",
   "settingsSecretsKeptLeftOver": "このヘッダーを使うレポート接続はもうないため、削除しても失われるものはありません。",
   "settingsSecretsKeptSignIn": "Infinitary は連携でサインインしたときのためにこれを保管し、確認せずに使います。サインインしたことが同意です。削除するには連携でサインアウトしてください。",

@@ -171,6 +171,17 @@ export function cutOffReason(
   return parts.length > 0 ? parts.join(", ") : undefined;
 }
 
+/**
+ * Which typed refusal Claude sent, so a banner, a feed line and a row can say
+ * it in words instead of quoting a code. Undefined when no typed refusal rode
+ * with the cut-off.
+ */
+export function refusalKind(evidence: CutOffEvidence | undefined): "org" | "billing" | undefined {
+  if (evidence?.error === "oauth_org_not_allowed") return "org";
+  if (evidence?.error === "billing_error") return "billing";
+  return undefined;
+}
+
 /** Bedrock's named refusal, never its HTTP status or message. */
 export function classifyBedrockCode(code: string | undefined): { error: string; cutOff?: CutOff } {
   switch (code) {
@@ -238,7 +249,10 @@ export type ClaudeOutcome =
 /** The typed errors that mean the sign-in is no longer accepted. */
 const SIGNED_OUT_ERRORS: ReadonlySet<string> = new Set(["authentication_failed"]);
 /** The typed errors that mean the provider declines this sign-in here. */
-const REFUSED_ERRORS: ReadonlySet<string> = new Set(["oauth_org_not_allowed", "billing_error"]);
+export const REFUSED_ERRORS: ReadonlySet<string> = new Set([
+  "oauth_org_not_allowed",
+  "billing_error",
+]);
 /** The loop stopped because it was cut short: a steer or an interrupt landed. */
 const ABORTED_REASONS: ReadonlySet<string> = new Set(["aborted_streaming", "aborted_tools"]);
 /**

@@ -30,6 +30,13 @@ import type {
   TurnImage,
 } from "./cards";
 import type { Idle, Presence, WindowControl, WindowState } from "./channels/shell";
+import type {
+  ClaudeAccountChange,
+  ClaudeAccountChanged,
+  ClaudeAccountSave,
+  ClaudeAccountSaved,
+  ClaudeAccountsView,
+} from "./claudeAccounts";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
@@ -962,6 +969,9 @@ export type FirstmateApi = {
     getCostLimit: () => Promise<AppCostLimitView>;
     setCostLimit: (limit: CostLimit) => Promise<AppCostLimitView>;
     /** The reporting connection the person adds (docs/usage-report.md). */
+    getClaudeAccounts: () => Promise<ClaudeAccountsView>;
+    saveClaudeAccount: (input: ClaudeAccountSave) => Promise<ClaudeAccountSaved>;
+    changeClaudeAccount: (change: ClaudeAccountChange) => Promise<ClaudeAccountChanged>;
     getUsageConnection: () => Promise<UsageConnectionView>;
     saveUsageConnection: (input: UsageConnectionSave) => Promise<UsageConnectionSaved>;
     removeUsageConnection: () => Promise<UsageConnectionView>;

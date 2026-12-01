@@ -292,7 +292,7 @@ describe("Macs nearby", () => {
   });
 });
 
-describe("Macs nearby under a name a person set (docs/devices.md, \"A name for a computer\")", () => {
+describe('Macs nearby under a name a person set (docs/devices.md, "A name for a computer")', () => {
   afterEach(() => configureMachineNames(undefined));
 
   async function heard() {

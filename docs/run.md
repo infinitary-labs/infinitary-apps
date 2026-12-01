@@ -124,12 +124,14 @@ The file is one JSON object, read once as the run starts, relative to where the 
 - **`path`** lists the folders where programs are, in the order they are searched, each a full path.
   Every child the core starts - a crewmate's shell, an install, git and Claude's client - searches the app's own git first, then these folders, then whatever the process path holds that they do not, so the system folders a starter sets stay behind them (`configureSettingsPath`, `src/core/hostEnv.ts`).
   Nothing is guessed: the installer folders the core adds to a shell's answer (`installerDirs`) count only when the file or the process path names them.
+- **`machineNames`** is optional: an object from a computer's name as shown today to the name to show instead, such as `{ "Kun’s Mac mini": "mini" }`.
+  Nothing changes without it (`docs/devices.md`, "A name for a computer").
 - **No login shell is asked**: neither the search path's question as the core starts nor the last rung of Claude's locator (`primeClaudeExecutable`).
   The run's output notes `[host-env] children search the settings path, <n> entries`.
 
-`path` is the only setting; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.
+`path` and `machineNames` are the only settings; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.
 A file it cannot use ends the run before its core starts: it says "Infinitary could not use the settings file <file>: <reason>." and "Fix the file, then run this again." on its error output, keeps both lines as its last stop for `status`, and exits 78 (`EX_CONFIG`), so a starter can tell a file to fix from another failed start (`RUN_SETTINGS_EXIT`, `src/main/runCommand.ts`).
-The reasons are a missing or unreadable file, a folder, text that is not JSON, anything but one object, a setting it does not know, no `path`, a `path` that is not a list of folders, and a folder that is not a full path or holds the separator (`readRunSettings`, `src/main/runSettings.ts`).
+The reasons are a missing or unreadable file, a folder, text that is not JSON, anything but one object, a setting it does not know, no `path`, a `path` that is not a list of folders, a folder that is not a full path or holds the separator, and `machineNames` that is not an object of names, or shows a computer as nothing or as something that is not a name, or shows two computers as one (`readRunSettings`, `src/main/runSettings.ts`).
 `--settings` with no file prints the usage and exits 2.
 The file is the starter's, as the account and the start are: the app never writes it, and it holds no sign-in, since Claude signs in only where someone is logged in ("Not yet").
 

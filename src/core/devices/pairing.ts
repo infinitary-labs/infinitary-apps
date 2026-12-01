@@ -65,6 +65,7 @@ import {
   writePrivate,
 } from "./identity";
 import type { Locality } from "./locality";
+import { shownMachineName } from "./machineNames";
 import {
   makeOwnKey,
   OWN_KEY_PLACED_FILE,
@@ -1697,6 +1698,8 @@ export class DevicePairing implements PairedDevices {
     const reachedOn = classified.network;
     return {
       ...view,
+      // The name a person set for it, if any: shown only, never saved in `entries`.
+      name: shownMachineName(view.name),
       ...(remoteLogin ? { remoteLogin } : {}),
       ...(packageUpdateAt && this.rememberedHost(packageUpdateAt) ? { packageUpdateAt } : {}),
       ...(said?.system ? { system: said.system } : {}),

@@ -10,6 +10,7 @@ import {
 import { AVAHI_BROWSE_ARGS, readAvahiLine } from "./avahi";
 import { asDeviceName } from "./computerName";
 import type { DnsSdRun } from "./dnsSd";
+import { shownMachineName } from "./machineNames";
 
 /**
  * Macs nearby (docs/devices.md, "Macs nearby"): while Settings -> Devices
@@ -138,7 +139,7 @@ export class NearbyMacs {
       if (!this.announced.has(name) && !this.previous.has(name)) continue;
       if (this.own?.has(at.toLowerCase())) continue;
       const shown = asDeviceName(name);
-      if (shown) macs.push({ name: shown, at });
+      if (shown) macs.push({ name: shownMachineName(shown), at });
     }
     return { state: this.state, user: this.user, macs: macs.slice(0, MOST) };
   }

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
+import { parseMachineNames } from "../core/devices/machineNames";
 
 /**
  * The settings file a run names (`<app> run --settings <file>`, docs/run.md;
@@ -9,17 +10,25 @@ import { delimiter, isAbsolute, resolve } from "node:path";
  * answer - and every child the core starts searches these folders first
  * (`configureSettingsPath`, src/core/hostEnv.ts). Whatever starts the
  * command owns the file, as it owns when and as whom the command runs.
+ *
+ * It may also name computers as the person wants them shown
+ * (`machineNames`, docs/devices.md, "A name for a computer"): opt in, so a
+ * file without it changes no name.
  */
 
-export type RunSettings = { path: readonly string[] };
+export type RunSettings = {
+  path: readonly string[];
+  /** A computer's name as shown today, and the name to show for it; absent unless the file sets some. */
+  machineNames?: ReadonlyMap<string, string>;
+};
 
 /** The settings, or why the file cannot be used, with the file's full path either way. */
 export type RunSettingsReading =
   | { ok: true; file: string; settings: RunSettings }
   | { ok: false; file: string; reason: string };
 
-/** The one setting a file may hold today; any other name is a mistake, never ignored. */
-const KNOWN = new Set(["path"]);
+/** The settings a file may hold; any other name is a mistake, never ignored. */
+const KNOWN = new Set(["path", "machineNames"]);
 
 /**
  * Reads the file `file` names, relative to `cwd` when it is not a full path.
@@ -64,5 +73,14 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
       return refuse(`"${entry}" in "path" is not a full folder path, such as /opt/homebrew/bin`);
     }
   }
-  return { ok: true, file: full, settings: { path: path as string[] } };
+  const { machineNames } = value as { machineNames?: unknown };
+  if (machineNames === undefined)
+    return { ok: true, file: full, settings: { path: path as string[] } };
+  const named = parseMachineNames(machineNames);
+  if (!named.ok) return refuse(named.reason);
+  return {
+    ok: true,
+    file: full,
+    settings: { path: path as string[], machineNames: named.names },
+  };
 }

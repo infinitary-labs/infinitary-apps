@@ -9,6 +9,7 @@ import type { LocalDoorRun } from "@core/connection/localDoor";
 import { ownComputerName } from "@core/devices/computerName";
 import { homeFinder } from "@core/devices/findHome";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { configureMachineNames } from "@core/devices/machineNames";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import { startInBackground } from "@core/helper/background";
 import { windowFromWork } from "@core/helper/fromWindow";
@@ -857,6 +858,8 @@ export async function startApp(
           return;
         }
         configureSettingsPath(reading.settings.path);
+        // Names a person chose to show for computers; none unless the file sets some.
+        configureMachineNames(reading.settings.machineNames);
       }
       // Electron quits on the first of these; a module loaded later that
       // listens itself (Pi's sign-in store, through signal-exit) would

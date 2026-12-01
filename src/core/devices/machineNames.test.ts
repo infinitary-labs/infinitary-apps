@@ -75,17 +75,17 @@ describe("the names a settings file sets", () => {
         return [label, reading.ok ? "used" : reading.reason];
       }),
     );
+    const NOT_A_NAME =
+      '"machineNames" shows "Mac mini" as a name that is too long or holds a character that is not text';
     expect(reasons).toEqual({
       "a list": '"machineNames" must be an object of names, such as { "Mac mini": "mini" }',
       "a string": '"machineNames" must be an object of names, such as { "Mac mini": "mini" }',
       "text for a computer": '"machineNames" must show "Mac mini" as text',
       "a name with nothing in it": '"machineNames" shows "Mac mini" as nothing',
       "a computer with no name": '"machineNames" names a computer with no name',
-      "a name too long": '"machineNames" shows "Mac mini" as a name over 64 characters',
-      "a name with a control character":
-        '"machineNames" shows "Mac mini" as a name with a character that is not text',
-      "a name with a direction mark":
-        '"machineNames" shows "Mac mini" as a name with a character that is not text',
+      "a name too long": NOT_A_NAME,
+      "a name with a control character": NOT_A_NAME,
+      "a name with a direction mark": NOT_A_NAME,
       "two computers shown the same": '"machineNames" shows two computers as "tailnet"',
       "one computer named twice": '"machineNames" names "Mac mini" twice',
     });

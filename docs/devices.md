@@ -747,6 +747,23 @@ The home has no identity for a computer beyond its keys, so each step below rest
 - **Joined again under a new key.**
   A computer whose data folder was deleted, or whose Infinitary was reinstalled, joins with a new key, so the home cannot prove it is the earlier entry; see "Joined again" below.
 
+## A name for a computer
+
+A computer is shown by the name it gave when it joined, which is its own name in System Settings, or on a Windows PC its network name.
+A person may choose another name to show for it, and nothing else gives one: with no setting every name is the one it has without this section, and no name is suggested, defaulted or looked up.
+
+- **The setting.**
+  A run's settings file (`docs/run.md`, "A settings file") holds `machineNames`, an object from a computer's name as it is shown today to the name to show instead.
+  The key matches that name exactly, as written, so `Kun’s Mac mini` with a curly quote is not `Kun's Mac mini`; a name that matches no computer changes nothing.
+  Each shown name is a device name (`deviceNameSchema`, `src/shared/devices.ts`), no two computers share one, and a file that breaks either rule is refused whole (`parseMachineNames`, `src/core/devices/machineNames.ts`).
+- **Shown, never saved.**
+  The list on disk, the name a computer joins under and the name it announces on the network keep what the computer called itself, so removing the setting brings every name back.
+  The shown name replaces it only where a view or a sentence is made: each computer's view (`DevicePairing.viewOf`), the Macs nearby (`NearbyMacs`), the name this computer gives itself in the welcome a controlling Mac reads (`homeName`, `src/core/connection/connection.ts`), and this computer's name where the first mate, files, placement, kept jobs and Where the captain is name it (`homeShownName`, `src/core/services.ts`) and in a join command.
+  Because a view carries the shown name, a name compared with another is compared as shown: a Mac nearby matches the computer added from it by the same shown name (`nearbyOnList`).
+- **A place it does not reach.**
+  A card or a placement snapshot written while a name is set keeps that name as text, as it keeps any name; it is not rewritten when the setting changes.
+  The first mate finds a computer by the name it was told, which is the shown name.
+
 ## Joined again
 
 A computer that runs work and joins again under a new key is a new entry, and its earlier one stays on the list out of reach, with its tasks and the projects that run on it.

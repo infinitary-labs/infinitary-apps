@@ -86,7 +86,7 @@ describe("a run's settings file", () => {
   });
 });
 
-describe("a run's names for computers (docs/devices.md, \"A name for a computer\")", () => {
+describe('a run\'s names for computers (docs/devices.md, "A name for a computer")', () => {
   it("sets no name unless the file does: the settings hold exactly what they held", () => {
     const { file } = settingsFile(JSON.stringify({ path: ["/usr/bin"] }));
     const reading = readRunSettings(file);
@@ -134,4 +134,3 @@ describe("a run's names for computers (docs/devices.md, \"A name for a computer\
     });
   });
 });
-

@@ -68,6 +68,7 @@ import { type FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
 import { firewallKeepsOut, windowsFirewallKeepsOut } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
+import { shownMachineName } from "./machineNames";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
 import { PhoneDoor } from "./phoneDoor";
@@ -429,7 +430,7 @@ export async function startHomeDevices(options: {
         text: joinCommand({
           for: request.command,
           link: invite.link,
-          homeName: await ownComputerName({ packaged, env: process.env }),
+          homeName: shownMachineName(await ownComputerName({ packaged, env: process.env })),
           launcher,
           // Another user on a Windows PC runs their own Infinitary from PowerShell.
           ...(hostPlatform() === "win32"

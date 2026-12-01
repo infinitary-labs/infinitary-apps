@@ -1680,7 +1680,7 @@ describe("device pairing", () => {
   });
 });
 
-describe("a computer's custom name (docs/devices.md, \"A name for a computer\")", () => {
+describe('a computer\'s custom name (docs/devices.md, "A name for a computer")', () => {
   afterEach(() => configureMachineNames(undefined));
 
   /** A Mac and a view on the list, under the names they joined with. */
@@ -1732,7 +1732,12 @@ describe("a computer's custom name (docs/devices.md, \"A name for a computer\")"
       onLeft: (device) => told.push(`left ${device.name}`),
     });
     configureMachineNames(new Map([["Kun’s Mac mini", "mini.tail1234"]]));
-    const joined = claimWith(pairing, pairing.invite({ kind: "mac" }).link, "mac", "Kun’s Mac mini");
+    const joined = claimWith(
+      pairing,
+      pairing.invite({ kind: "mac" }).link,
+      "mac",
+      "Kun’s Mac mini",
+    );
     expect(joined).toMatchObject({ ok: true });
     if (!joined.ok) return;
     pairing.leave(joined.grant.deviceId);

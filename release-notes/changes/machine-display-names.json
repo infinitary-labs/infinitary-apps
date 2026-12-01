@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "machine-display-names",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "A command-started Infinitary can show a computer by a name you choose",
+      "body": "A settings file a command can name now accepts a name to show for each computer. Where Infinitary says which computer something ran on, in Settings, the feed, the first mate's answers and the Macs it finds nearby, it uses the name you set. Nothing changes unless you set one: every computer keeps the name it has today, and taking the setting out brings those names back.",
+      "noPicture": "The setting is read by a command started in a terminal or at boot; the names it changes are text in views that look the same.",
+      "noDocsSite": "No page covers the run command's settings file.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

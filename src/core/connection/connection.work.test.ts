@@ -497,7 +497,7 @@ describe("the home's connection", () => {
   });
 });
 
-describe("the home's name in its welcome under a name a person set (docs/devices.md, \"A name for a computer\")", () => {
+describe('the home\'s name in its welcome under a name a person set (docs/devices.md, "A name for a computer")', () => {
   afterEach(() => configureMachineNames(undefined));
 
   it("says the name the computer calls itself until a person sets one, then the name set for it", async () => {

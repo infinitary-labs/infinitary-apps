@@ -64,6 +64,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
 import { copyStream, type FarBuild } from "../devices/farBuilds";
 import { createKeyIdentity } from "../devices/identity";
+import { shownMachineName } from "../devices/machineNames";
 import type { CoreActor } from "../dispatcher";
 import { listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
@@ -476,7 +477,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   const homeName = (): string | undefined => {
     try {
       const parsed = deviceNameSchema.safeParse(options.name?.());
-      return parsed.success ? parsed.data : undefined;
+      return parsed.success ? shownMachineName(parsed.data) : undefined;
     } catch {
       return undefined;
     }

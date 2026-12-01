@@ -113,6 +113,8 @@ export type PrOutcome = {
    * a later read asks the host how it ended.
    */
   mergeTask?: string;
+  /** A sent write lacks request-bound confirmation, so an open read cannot permit resend. */
+  unbound?: true;
 };
 
 /**
@@ -646,6 +648,7 @@ export class ChangeMerge {
         problem: message,
         ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
         ...(sent ? { dispatched: true } : {}),
+        ...(unbound ? { unbound: true as const } : {}),
         ...(unbound || (sent && forge.mergeNamesNoVersion && isTransientForgeFailure(caught))
           ? { noResend: true }
           : {}),

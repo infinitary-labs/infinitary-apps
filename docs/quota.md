@@ -87,6 +87,25 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - Claude's usage service is asked at most once per account every five minutes (`CLAUDE_ASK_INTERVAL_MS`), and ten minutes after a 429 whatever its retry-after says.
   Refreshes between asks resolve the store first and serve the last answer only for the same login; a person's Retry always asks.
 
+## A reading from outside
+
+A run's settings file can name where the Claude allowance comes from, in place of the usage endpoint (`claudeQuotaFile` or `claudeQuotaCommand`, `docs/run.md`, "A settings file"; `configureClaudeQuotaSource`, `src/core/quota/claudeQuotaSource.ts`).
+It is opt-in: with neither key set, nothing here applies and the sections above are the whole story.
+
+- **What it holds** is the usage endpoint's own answer, the same JSON: a `limits` list, or `five_hour` and `seven_day` objects, each with a used percent and a reset time.
+  One reader (`parseClaudeUsage`) serves both, so a source can be a saved copy of what the endpoint said or anything that prints the same numbers.
+  A file is read as it stands; a program is a full path and its arguments, run without a shell with the environment every child gets, for no longer than ten seconds and with no more than 256 KiB printed.
+- **While a source is named it answers for every Claude account on the computer**, and the endpoint is not asked: no credential is resolved for the reading, the five-minute ask interval and the 429 backoff do not apply, and the account is not marked as having answered.
+  A reading from outside proves nothing about the login, so it never clears a signed-out account (`noteAccepted` stays with the vendor's own answer); it does end a spent allowance when it shows more left, the same way a reading from the endpoint does (`AccountVault.noteReading`, "The cut-off on the account").
+- **A source that cannot answer is not papered over.**
+  A missing file, a failing or silent program, an answer too large and an answer with no recognizable window each make the row "unavailable" with a reason from our own words (`quota_source_failed`, `schema_unrecognized`), never the endpoint's reading and never a zero.
+  The program's own error text is dropped, because what it printed may be a credential.
+- **Its age is shown, not judged.**
+  A file's reading is measured when the file was last written, so the account row says "measured 3 days ago" for an old one, and the app picks no age past which it is too old; a program's answer is measured when it was asked.
+  An answer is kept for 15 seconds, and readers that arrive together share one read, so a burst of refreshes runs a program once.
+- **Reach.**
+  It is read by the home computer and by a headless `Infinitary run`; a computer that runs placed work reads its own login as before (`docs/helper.md`).
+
 ## Typed cut-offs
 
 Before a Claude value read, the child checks that the store is unlocked and reads that one item's access rules (`SecKeychainItemCopyAccess`, `src/main/host/darwinKeychain.ts`).
@@ -124,7 +143,7 @@ Every other failure (`overloaded`, `server_error`, `unknown`, `max_output_tokens
 A turn that answered is `ok` whatever its pushed reading said, and so is a turn the client cut short for a steer or an interrupt (`terminal_reason` `aborted_*`) with no API error behind it.
 When one turn carries several signals the sign-in wins, then a refusal, then a spent allowance.
 A backend declares which kind of failure it reports (`ControlProfile.failureSignals`: `typed` for Claude, `text` for Pi); a typed backend's failure without a class is never read as a sign-in.
-The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the plain fallback until it has its own) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
+The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the line that names what the provider said, `feedProviderRefusedSignIn`, or the plain fallback for a refusal that kept nothing typed) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
 A typed `signed_out` takes the crewmate's sign-in path (`CrewTurns.turnComplete`); `no_headroom` and `refused` take the provider-failure path, and the account's fact - or, for a hold on one model, that model's - then holds the lane (`docs/inbox.md`, "A lane on a withheld account").
 A Pi failure is prose, with one typed exception: xAI's `402` (credits spent) is read from where Pi's error puts the status, `xai API error (402): ...` or `402: ...`, never from its words, and only for xAI (`isOutOfCreditsRefusal`, with the session's provider; another provider's 402 can be about one oversized request).
 `piEvents` types it as `no_headroom` with no reset; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, and `ownAccounts` on a computer that runs work), from the limiting window of that sign-in's latest reading on the computer where the refusal happened.
@@ -178,9 +197,20 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   - `signed_out` clears when the store is written again, names another login, or the provider accepts that same login again.
     A dead login cannot renew itself, so a rewrite is a new sign-in (or a renewal that worked).
     A still-live login never rewrites itself, so a good allowance reading or a turn that succeeded on it clears the mark too (`AccountVault.noteAccepted`), and so does the row's Sign in once it ends, since a store the app cannot read shows no rewrite of the new login.
-    A refusal is not cleared by any of those.
-  - `refused` clears only on the captain's "Try Claude again" (`AccountVault.tryAgain`, which the seat's refused card calls through its `try-again` host op), another login, or another client version.
-    A live credential renews itself routinely, so a rewrite alone is not a changed login here - which also means signing in again to the same account and organisation does not clear a refusal; "Try Claude again" is the way back after a fix that keeps the same login.
+    A refusal is not cleared by a rewrite or by a good allowance reading (`noteAccepted`).
+  - `refused` clears on the captain's "Try Claude again" (`AccountVault.tryAgain`, which the seat's refused card calls through its `try-again` host op), on another login, on another client version, on the row's own sign-in (`AccountVault.signIn`, whether or not the login digest changed), and on a clean turn that began after the refusal was recorded (`AccountVault.noteServed`).
+    A live credential renews itself routinely, so a rewrite alone is not a changed login here; the sign-in and the clean turn are the proofs that the refusal was about a login that is gone ("A refusal and the sign-in it was about" below).
+- **A refusal and the sign-in it was about.**
+  A refusal is a verdict on the credential a request was made with, so it is held only against requests that began after the credential last changed.
+  Each sign-in is stamped on the account (`AccountRecord.signedInAt`): by `AccountVault.signIn`, and by `noteCredentialRead` when the store names another login.
+  A refusal carries the facts it was judged by (`CutOffEvidence`, `src/shared/authFailure.ts`): the typed error and HTTP status, the request id, the client's version, the session id, whether the session resumed, and when the failed turn began (`turnStartedAt`, the moment its prompt reached the client, after any wait for a sign-in lease; a one-shot's, when its query launched).
+  `AccountVault.noteCutOff` ignores a `signed_out` or `refused` whose `turnStartedAt` is before the account's `signedInAt`: a turn that was in flight while the captain signed in failed with the credential they replaced, and holding it would withhold every request on the new one.
+  A turn that began after the sign-in and is refused is held, with its evidence on the account (`AccountView.cutOff.evidence`).
+  `signIn` clears a standing `signed_out` or `refused`, and a clean turn that began at or after the refusal's `since` clears a standing `refused` (`noteServed`, wired from the Claude session's `onServed` in `services.ts` and the placed sessions in `helper/conversations.ts`); a clean turn that began before the refusal proves nothing about it.
+  A spent allowance (`no_headroom`) is neither ignored nor cleared by these: it belongs to the plan, not the sign-in.
+  The Settings row, the first mate's pause line (`FlagshipAgent.pauseSentence`, with the request id) and the feed line name what the provider said (`cutOffReason`: the error and status); an older saved refusal that kept no evidence reads in the plain words.
+  A rolling connection begun before a sign-in can carry its credential into a turn that starts after it; the rule stays "the turn began before the latest sign-in", so such a turn's refusal is held until the next sign-in or clean turn.
+  `tests/helpers/claudeSeatHarness.ts` and `src/core/claude/claudeRefusalRecovery.integration.test.ts` run the real boxed client against a stub that answers `oauth_org_not_allowed` and prove both rules end to end; `pnpm prove:refused-clears` runs the same flow as a command (`docs/claude-client.md`, "Proving a refusal clears"), and `scripts/canary-claude-shape.ts` is the opt-in live check of the app's launch shape on the person's real login ("The launch-shape canary" there).
 - **A changed login** (INF-1079).
   A person may switch the machine's Claude login outside the app when one runs out, and the account row stays the same, so the vault keeps the login its store last named on the row (`AccountRecord.login`, kept across a restart).
   Each health or allowance read passes its non-secret projection to `AccountVault.noteCredentialRead`; the vault compares that login and updates Claude's row label from the current identity.

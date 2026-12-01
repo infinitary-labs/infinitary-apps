@@ -524,6 +524,26 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
     expect(view.signIn).toBe(false);
     expect(view.meters).toHaveLength(1);
   });
+
+  it("names what the provider said on a refusal, when it said something", () => {
+    const view = rowView(
+      {
+        ...account,
+        cutOff: {
+          class: "refused",
+          since: 1,
+          evidence: { error: "oauth_org_not_allowed", status: 403, requestId: "req_011" },
+        },
+      },
+      ok,
+      Date.now(),
+    );
+    expect(view.stateText).toBe(
+      SUBSCRIPTIONS_WORDS.refusedHoldWhy("oauth_org_not_allowed, HTTP 403"),
+    );
+    expect(view.stateText).toContain("oauth_org_not_allowed");
+    expect(view.signIn).toBe(false);
+  });
 });
 
 /**
@@ -591,6 +611,26 @@ describe("Subscriptions rowView: Claude access set up for Claude Code", () => {
       Date.now(),
     );
     expect(view.sub).toBe(CLAUDE_ACCESS_LABEL["claude-settings"]);
+  });
+
+  it("names a setup token, says its allowance is not measured and offers Try again when it is refused", () => {
+    const setupToken: AccountView = { ...account, kind: "api_key", access: "setup-token" };
+    const unmeasured: QuotaProviderView = {
+      ...notMeasured,
+      detail: CLAUDE_ACCESS_ALLOWANCE_TEXT["setup-token"],
+    };
+    const view = rowView(setupToken, unmeasured, Date.now());
+    expect(view.sub).toBe(CLAUDE_ACCESS_LABEL["setup-token"]);
+    expect(view.meters).toHaveLength(0);
+    expect(view.stateText).toBe(CLAUDE_ACCESS_ALLOWANCE_TEXT["setup-token"]);
+
+    const refused = rowView(
+      { ...setupToken, cutOff: { class: "signed_out", since: 1 } },
+      unmeasured,
+      Date.now(),
+    );
+    expect(refused.stateText).toBe(CLAUDE_ACCESS_REFUSED_TEXT["setup-token"]);
+    expect(refused.signInLabel).toBe(CLAUDE_ACCESS_TRY_AGAIN_LABEL);
   });
 });
 

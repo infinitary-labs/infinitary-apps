@@ -2,6 +2,8 @@ import {
   CUT_OFF_CLASSES,
   type CutOff,
   type CutOffClass,
+  type CutOffEvidence,
+  cutOffReason,
   isAuthFailureMessage,
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
@@ -286,7 +288,7 @@ export function answeringAgainLine(failures: number): string {
 /** The fallback when no known shape matches: plain, and still true. */
 export const PLAIN_PROBLEM_FALLBACK = "something went wrong - try again";
 
-/** Each cut-off class's line. A refusal has no sentence of its own yet. */
+/** Each cut-off class's line. A refusal that said nothing typed keeps the plain fallback. */
 const CUT_OFF_LINES: Record<CutOffClass, string> = {
   signed_out: SIGN_IN_LINE,
   no_headroom: ALLOWANCE_LINE,
@@ -314,6 +316,11 @@ export function plainProblemSaid(
   // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
   if (typed?.cutOff?.class === "no_headroom" && typed.cutOff.model)
     return saidPart("feedModelCreditsRanOut");
+  // A refusal names what the provider said, when it said something typed.
+  if (typed?.cutOff?.class === "refused") {
+    const why = cutOffReason(typed.cutOff.evidence);
+    if (why) return saidPart("feedProviderRefusedSignIn", { reason: why });
+  }
   if (typed?.cutOff) return CUT_OFF_LINES[typed.cutOff.class];
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
@@ -398,23 +405,41 @@ export function typedFailureOf(
       class: cls,
       resetsAt,
       model,
+      evidence,
     } = cutOff as {
       class: CutOffClass;
       resetsAt?: unknown;
       model?: unknown;
+      evidence?: unknown;
     };
+    const said = evidenceOfData(evidence);
     const access = data.access;
     return {
       cutOff: {
         class: cls,
         ...(typeof resetsAt === "number" ? { resetsAt } : {}),
         ...(typeof model === "string" && model ? { model } : {}),
+        ...(said ? { evidence: said } : {}),
       },
-      ...(access === "organization" || access === "claude-settings" ? { access } : {}),
+      ...(access === "organization" || access === "claude-settings" || access === "setup-token"
+        ? { access }
+        : {}),
       ...(refused ? { refused } : {}),
     };
   }
   return refused ? { refused } : {};
+}
+
+/** What the provider said, read back from a saved cut-off: the typed error, status and request id only. */
+function evidenceOfData(value: unknown): CutOffEvidence | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { error, status, requestId } = value as Record<string, unknown>;
+  const said: CutOffEvidence = {
+    ...(typeof error === "string" && error ? { error } : {}),
+    ...(typeof status === "number" ? { status } : {}),
+    ...(typeof requestId === "string" && requestId ? { requestId } : {}),
+  };
+  return Object.keys(said).length > 0 ? said : undefined;
 }
 
 function refusedOf(value: unknown): { category?: string } | undefined {

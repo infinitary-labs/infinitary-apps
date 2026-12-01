@@ -1400,6 +1400,7 @@
   "settingsSubscriptionsRefreshing": "重新整理中...",
   "settingsSubscriptionsRefusedHoldLabel": "被拒",
   "settingsSubscriptionsRefusedHoldText": "這個登入正在被拒絕。",
+  "settingsSubscriptionsRefusedHoldWhy": "這個登入正在被拒絕：{reason}。",
   "settingsSubscriptionsRenameCancel": "取消",
   "settingsSubscriptionsRenamePlaceholder": "帳號名稱",
   "settingsSubscriptionsRenameSave": "儲存",

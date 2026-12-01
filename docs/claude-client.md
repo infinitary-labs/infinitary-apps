@@ -62,7 +62,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The Claude client is the one the person INSTALLED (F14, captain lock 2026-09-20: "assume / require the user has already installed claude code cli"): the app ships no copy and downloads none - `electron-builder.yml` `files` excludes the SDK's platform packages (one ~300 MB binary each), `tests/release-contract.test.ts` pins the exclusion and `scripts/verify-app.sh` fails a bundle that carries one.
   `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) finds the installed client at the installers' known homes (`~/.local/bin/claude` first, the native installer's symlink that survives its own updates, and `%APPDATA%\npm` on Windows), then on `PATH`, in each folder looking also for the client an `npm install -g` keeps under it (`node_modules/@anthropic-ai/claude-code/bin/claude.exe`), since on Windows npm's folder holds only launchers a spawn without a shell cannot start, then through one bounded login-shell lookup (`primeClaudeExecutable`) - never through the SDK's copy in `node_modules`.
   `checkClaudeClient` reads `claude --version` and holds it to the SDK's co-released client version, read off the SDK's own `manifest.json`; a missing or too-old client is stamped on the account's health as `client_missing` / `client_outdated` with the one sentence the row and the chip show (`src/shared/claudeClient.ts`) - the credential is still never a sign-out, but the account serves no model and a spawn refuses.
-  `INFINITARY_CLAUDE_CLI` overrides the path (a missing override path is "no client", never a fallback); `tests/e2e/launch.ts` gives EVERY e2e run `tests/e2e/mockClaudeClient.ts` unless the spec names its own, so a developer's real client is never spawned by a test.
+  `INFINITARY_CLAUDE_CLI` overrides the path (a missing override path is "no client", never a fallback); a run's settings file names the same override as `claudeClient` (`docs/run.md`, "A settings file"), since a service a starter runs gets none of the shell's variables, and the variable wins when both are set.
+  The locator's order is the variable, the settings file, the cached answer, the installers' known homes, `PATH`, then the login shell; the app's start logs the one line `[claude-client] launches use <path> (<which of them named it>)` (`describeClaudeClient`), so a launch that goes somewhere unexpected is read there first.
+  `tests/e2e/launch.ts` gives EVERY e2e run `tests/e2e/mockClaudeClient.ts` unless the spec names its own, so a developer's real client is never spawned by a test.
   A spec that asks for `claudeTurns` gets the stub's turn mode: a session that runs turns goes to the SDK's own co-released client from `node_modules`, boxed into the run's throwaway HOME with a dummy key and the mock provider's address (`docs/e2e-contracts.md` "Claude turns").
   That copy is the test harness's, never the app's.
   `verify.yml` installs today's native client and runs `claudeToolSurface.test.ts` against it; on a runner with no client that test lets the SDK spawn its own copy.
@@ -378,3 +380,58 @@ When neither tier sets a token command but one names an address, the subscriptio
 A computer with neither behaves as before.
 
 A company's Claude Code usage reporting set up in the person's own settings file or shell reaches its collector through the app's local receiver, never from the client directly (`docs/usage.md`, "A company's Claude Code setup").
+
+## A Claude setup token
+
+A run can sign a Claude account in from a setup token, the long-lived token `claude setup-token` makes for a Claude subscription, with no browser and no sign-in to redo.
+The person names the program that prints it in the run's settings file (`claudeSetupTokenCommand`, `docs/run.md`, "A settings file"), such as their Keychain's reader, so the token never sits in a file of ours, in the environment of the app or in a log.
+`src/core/claude/claudeSetupToken.ts` runs that program (a list with no shell, `hostEnv()` for its environment, ten seconds to answer, 8 KiB of output at most) and keeps what it printed for thirty seconds, since health is asked for often; a program that fails, times out or prints anything but one token reads as no token.
+
+The token reaches a client one way: `CLAUDE_CODE_OAUTH_TOKEN` in the environment of the client a session starts (`claudeSessionOptions`, the session deps' `setupToken`, read as each rolling or one-shot client starts).
+`claudeEnvFor` still removes that variable from every client's environment, so an ambient token never serves a login the person did not connect here; this is the one way back in, per client, and the session that asked for it gets it and nothing else.
+A line the client writes to its stderr has the token taken out before it is logged (`redactSetupToken`).
+Claude Code's own precedence applies in the client: a token command (`apiKeyHelper`) outranks the token, and the backend reads them in the same order.
+
+The account's access is then `setup-token` when no organization's or the person's own token command is set (`ClaudeAuthBackend`, `src/core/claude/claudeAuth.ts`), the same shape as "Access a company set up":
+
+- Connect, and the row's Try again, check the access and open no browser.
+- Health is healthy with the source `setup-token` and a stamp naming a digest of the token (`setupTokenDigest`, never the value), so a replaced token is a new sign-in that ends a refusal recorded under the old one.
+- The allowance is `not_measured`: the token's plan is not read, and the row says so.
+- A refusal says to replace the token where the program reads it, then press Try again (`CLAUDE_ACCESS_REFUSED_TEXT`, `claudeAccessRefusedText`).
+
+Only a settings tier can name the address requests go to (`CLAUDE_GATEWAY_SOURCES`); a setup token never does.
+It serves the computer the run is on: a computer a task is placed on, and the app's window with no run settings file, read none.
+Entering a token in Settings, and keeping one in the app's own protected secrets, are not built; the program the run names is the only source (`docs/secrets.md`, the Claude row).
+
+`src/core/claude/claudeSetupToken.test.ts` holds the program's reading, the token reaching a rolling and a one-shot client and no other, and `claudeAuth.test.ts` the account's access, stamp and order against a company's token command.
+
+## The launch-shape canary
+
+`scripts/canary-claude-shape.ts` answers the one question the app cannot answer from inside: does the provider accept a Claude login that works in plain `claude -p` when the request is made the way the app makes it?
+That shape is the app's own: `CLAUDE_CODE_ENTRYPOINT=infinitary`, no settings source, strict MCP config, a custom system prompt, the app's tools served in process and every permission bypassed (`claudeSessionOptions`, `claudeEnvFor`).
+
+```sh
+node scripts/canary-claude-shape.ts --use-my-real-claude-login [--model <id>]
+```
+
+**It uses the person's real Claude login** and bills one small request to that subscription: it opens the app's own Claude seat session on the computer's default login, sends "say ok" once, and prints the launch shape, the HTTP status, the typed error, the request id and the client's version.
+Exit 0 is a clean turn, 1 a turn the provider failed, 2 a bad argument.
+A refusal that the plain client does not get is the provider gating on the request's shape, and the printed request id is what to quote to Anthropic.
+Pointing `INFINITARY_CLAUDE_CLI` at a logging wrapper first (the app quit, or its run's settings file naming the wrapper as `claudeClient`) shows the request on the wire.
+
+It never runs on its own.
+Without the flag it does nothing; no `package.json` script, workflow, check or test starts it, and `tests/canary-claude-shape.test.ts` holds both facts without ever making the request.
+The scratch folder the seat session works in is deleted afterwards; the client keeps its own transcript of the one turn in its config folder, as it does for any session.
+
+## Proving a refusal clears
+
+`pnpm prove:refused-clears` (`scripts/prove-refused-clears.ts`, the flow in `scripts/refused-clears.ts`) shows the hold on a refused login ending, with no credential and no network.
+It runs the app's real account vault and real Claude seat session over the boxed client in a throwaway home, against a local stub of the Anthropic API that answers `oauth_org_not_allowed`, and checks in order:
+
+1. A turn the provider refuses puts the account under a refusal, and the account serves no model.
+2. Signing in again as the same account clears the refusal and the models are served.
+3. The next turn sends a request and ends clean.
+4. A turn that began before a sign-in and failed after it is not held; one that began after it is.
+
+It prints one PASS or FAIL line per step and exits 0 only when every step held.
+`tests/prove-refused-clears.integration.test.ts` runs the same flow, so the command stays true; the rules it shows are in `docs/quota.md`, "A refusal and the sign-in it was about".

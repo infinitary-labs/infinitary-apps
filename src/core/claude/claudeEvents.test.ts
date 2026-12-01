@@ -70,7 +70,10 @@ describe("fmEventsFromClaudeMessage, a turn's outcome", () => {
     );
     expect(outcome.failure).toEqual({
       error: "Failed to authenticate.",
-      cutOff: { class: "signed_out" },
+      cutOff: {
+        class: "signed_out",
+        evidence: { error: "authentication_failed", status: 401 },
+      },
     });
   });
 
@@ -80,12 +83,65 @@ describe("fmEventsFromClaudeMessage, a turn's outcome", () => {
         apiErrorMessage("oauth_org_not_allowed", "Your organization does not allow this."),
         successResult({ is_error: true, result: "Your organization does not allow this." }),
       ).failure?.cutOff,
-    ).toEqual({ class: "refused" });
+    ).toEqual({ class: "refused", evidence: { error: "oauth_org_not_allowed" } });
     // A 403 is also how a firewall refuses: no refusal without the client's word for one.
     expect(
       turn(successResult({ is_error: true, result: "API Error: 403", api_error_status: 403 }))
         .failure,
     ).toEqual({ error: "API Error: 403" });
+  });
+
+  it("keeps what the provider said with a refusal: the typed error, the status and the request id", () => {
+    const outcome = turn(
+      {
+        ...apiErrorMessage("oauth_org_not_allowed", "Your organization does not allow this."),
+        request_id: "req_011CZrefusal",
+      },
+      successResult({
+        is_error: true,
+        result: "Your organization does not allow this.",
+        api_error_status: 403,
+      }),
+    );
+    expect(outcome.failure?.cutOff).toEqual({
+      class: "refused",
+      evidence: { error: "oauth_org_not_allowed", status: 403, requestId: "req_011CZrefusal" },
+    });
+    // A subagent's request id is not the turn's own.
+    const sub = turn(
+      {
+        ...apiErrorMessage("oauth_org_not_allowed", "No."),
+        parent_tool_use_id: "toolu_1",
+        request_id: "req_sub",
+      },
+      {
+        ...apiErrorMessage("oauth_org_not_allowed", "No."),
+        request_id: "req_main",
+      },
+      successResult({ is_error: true, result: "No." }),
+    );
+    expect(sub.failure?.cutOff).toEqual({
+      class: "refused",
+      evidence: { error: "oauth_org_not_allowed", requestId: "req_main" },
+    });
+    // Another turn's id never rides on the next one.
+    const state = createNormalizerState();
+    fmEventsFromClaudeMessage(
+      { ...apiErrorMessage("overloaded", "busy"), request_id: "req_old" },
+      "task-1",
+      state,
+    );
+    fmEventsFromClaudeMessage(successResult({ is_error: true, result: "busy" }), "task-1", state);
+    fmEventsFromClaudeMessage(apiErrorMessage("oauth_org_not_allowed", "No."), "task-1", state);
+    const next = fmEventsFromClaudeMessage(
+      successResult({ is_error: true, result: "No." }),
+      "task-1",
+      state,
+    );
+    expect(next.failure?.cutOff).toEqual({
+      class: "refused",
+      evidence: { error: "oauth_org_not_allowed" },
+    });
   });
 
   it("reads a network block page the client labelled a sign-in failure as an ordinary failed turn", () => {

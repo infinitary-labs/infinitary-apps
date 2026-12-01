@@ -75,6 +75,20 @@ export type QuotaFetcherOptions = {
    */
   onAccepted?: (accountId: string, windows: QuotaWindowView[]) => void;
   /**
+   * A Claude allowance reading the person supplies from outside, in place of
+   * the usage endpoint's (`readClaudeQuotaSource`, docs/quota.md, "A reading
+   * from outside"): undefined when none is set, and then the endpoint is
+   * asked as before. When it answers, the credential is not resolved, the
+   * vendor is not asked and no ask interval applies.
+   */
+  outsideReading?: (now: number) => Promise<ProviderOutcome | undefined>;
+  /**
+   * An allowance reading came back ok, but not from the vendor accepting a
+   * credential: what `onAccepted` notes about the allowance, without the
+   * proof of a login that `onAccepted` also carries.
+   */
+  onReading?: (accountId: string, windows: QuotaWindowView[]) => void;
+  /**
    * The login the account's store names now (`AccountVault.loginSync`): an
    * answer asked under another login is not this account's any more, so it
    * is never served from the ledger, and one that lands after the login
@@ -161,7 +175,7 @@ async function fetchOneAccount(
     ...base,
     status: outcome.status,
     windows: outcome.windows,
-    ...(outcome.windows.length > 0 ? { measuredAt: now } : {}),
+    ...(outcome.windows.length > 0 ? { measuredAt: outcome.measuredAt ?? now } : {}),
     ...(outcome.credits ? { credits: outcome.credits } : {}),
     ...(outcome.savedResets ? { savedResets: outcome.savedResets } : {}),
     ...(outcome.plan ? { plan: outcome.plan } : {}),
@@ -170,6 +184,17 @@ async function fetchOneAccount(
     ...(outcome.reason ? { reason: outcome.reason } : {}),
     ...(outcome.retryAfter ? { retryAfter: outcome.retryAfter } : {}),
   });
+
+  // A reading the person supplies answers for Claude before any credential is
+  // touched: the endpoint is never asked while one is named, and a source that
+  // cannot answer is a row that says so, not the endpoint's reading in its place.
+  if (account.quotaId === "claude") {
+    const outside = await options.outsideReading?.(now);
+    if (outside) {
+      if (outside.status === "ok") options.onReading?.(account.accountId, outside.windows);
+      return view(outside);
+    }
+  }
 
   let managed: ManagedAuth | undefined;
   try {

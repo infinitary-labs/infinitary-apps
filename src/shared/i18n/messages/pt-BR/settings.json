@@ -1460,6 +1460,7 @@
   "settingsSubscriptionsRefreshing": "Atualizando...",
   "settingsSubscriptionsRefusedHoldLabel": "recusado",
   "settingsSubscriptionsRefusedHoldText": "Este login está sendo recusado.",
+  "settingsSubscriptionsRefusedHoldWhy": "Este login está sendo recusado: {reason}.",
   "settingsSubscriptionsRenameCancel": "Cancelar",
   "settingsSubscriptionsRenamePlaceholder": "Nome da conta",
   "settingsSubscriptionsRenameSave": "Salvar",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { machineLoginOutcomeSchema } from "./accounts";
+import { cutOffEvidenceSchema, machineLoginOutcomeSchema } from "./accounts";
 import { CUT_OFF_CLASSES } from "./authFailure";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
@@ -68,6 +68,8 @@ export const cutOffSchema = z.object({
   resetsAt: z.number().optional(),
   /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
   model: z.string().min(1).optional(),
+  /** What the provider said about the turn a `signed_out` or `refused` came from (`CutOffEvidence`). */
+  evidence: cutOffEvidenceSchema.optional(),
 });
 
 /**

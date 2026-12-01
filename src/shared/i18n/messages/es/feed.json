@@ -96,6 +96,7 @@
   "feedProjectRepositoryAdded": "{who}Proyecto {project} · se agregó {name}",
   "feedProjectSettings": "{who}Proyecto {name} · configuración: {delivery}, {merging}",
   "feedProjectSettingsCare": "{who}Proyecto {name} · configuración: {delivery}, {merging}, cuidado: {care}",
+  "feedProviderRefusedSignIn": "el proveedor está rechazando este inicio de sesión ({reason})",
   "feedPullOpened": "Abrió una solicitud de incorporación de cambios",
   "feedReleased": "Publicada fuera de esta tarea",
   "feedRemembered": "Primer oficial · recordó: {text}",

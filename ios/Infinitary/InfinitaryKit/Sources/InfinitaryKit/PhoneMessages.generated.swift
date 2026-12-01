@@ -6,6 +6,14 @@ import Foundation
 public enum PhoneMessages {
     public static func `accountsClaudeLoginUnreadable`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnreadable", [`here`]) }
     public static func `accountsClaudeLoginUnreadableReopen`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnreadableReopen", [`here`]) }
+    public static func `accountsClaudeSetupTokenAllowance`() -> String { PhoneWords.format("accountsClaudeSetupTokenAllowance", []) }
+    public static func `accountsClaudeSetupTokenCard`(`there`: String, `who`: String) -> String { PhoneWords.format("accountsClaudeSetupTokenCard", [`there`, `who`]) }
+    public static func `accountsClaudeSetupTokenInUse`() -> String { PhoneWords.format("accountsClaudeSetupTokenInUse", []) }
+    public static func `accountsClaudeSetupTokenLabel`() -> String { PhoneWords.format("accountsClaudeSetupTokenLabel", []) }
+    public static func `accountsClaudeSetupTokenPaused`() -> String { PhoneWords.format("accountsClaudeSetupTokenPaused", []) }
+    public static func `accountsClaudeSetupTokenRefused`() -> String { PhoneWords.format("accountsClaudeSetupTokenRefused", []) }
+    public static func `accountsClaudeSetupTokenRefusedLine`() -> String { PhoneWords.format("accountsClaudeSetupTokenRefusedLine", []) }
+    public static func `accountsClaudeSetupTokenRenew`() -> String { PhoneWords.format("accountsClaudeSetupTokenRenew", []) }
     public static func `accountsConnectAddAnother`(`provider`: String) -> String { PhoneWords.format("accountsConnectAddAnother", [`provider`]) }
     public static func `accountsConnectBrowser`() -> String { PhoneWords.format("accountsConnectBrowser", []) }
     public static func `accountsConnectCancel`() -> String { PhoneWords.format("accountsConnectCancel", []) }
@@ -1317,6 +1325,7 @@ public enum PhoneMessages {
     public static func `feedProjectRepositoryAdded`(`name`: String, `project`: String, `who`: String) -> String { PhoneWords.format("feedProjectRepositoryAdded", [`name`, `project`, `who`]) }
     public static func `feedProjectSettings`(`delivery`: String, `merging`: String, `name`: String, `who`: String) -> String { PhoneWords.format("feedProjectSettings", [`delivery`, `merging`, `name`, `who`]) }
     public static func `feedProjectSettingsCare`(`care`: String, `delivery`: String, `merging`: String, `name`: String, `who`: String) -> String { PhoneWords.format("feedProjectSettingsCare", [`care`, `delivery`, `merging`, `name`, `who`]) }
+    public static func `feedProviderRefusedSignIn`(`reason`: String) -> String { PhoneWords.format("feedProviderRefusedSignIn", [`reason`]) }
     public static func `feedPullOpened`() -> String { PhoneWords.format("feedPullOpened", []) }
     public static func `feedReleased`() -> String { PhoneWords.format("feedReleased", []) }
     public static func `feedRemembered`(`text`: String) -> String { PhoneWords.format("feedRemembered", [`text`]) }
@@ -4510,6 +4519,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsRefreshing`() -> String { PhoneWords.format("settingsSubscriptionsRefreshing", []) }
     public static func `settingsSubscriptionsRefusedHoldLabel`() -> String { PhoneWords.format("settingsSubscriptionsRefusedHoldLabel", []) }
     public static func `settingsSubscriptionsRefusedHoldText`() -> String { PhoneWords.format("settingsSubscriptionsRefusedHoldText", []) }
+    public static func `settingsSubscriptionsRefusedHoldWhy`(`reason`: String) -> String { PhoneWords.format("settingsSubscriptionsRefusedHoldWhy", [`reason`]) }
     public static func `settingsSubscriptionsRenameCancel`() -> String { PhoneWords.format("settingsSubscriptionsRenameCancel", []) }
     public static func `settingsSubscriptionsRenamePlaceholder`() -> String { PhoneWords.format("settingsSubscriptionsRenamePlaceholder", []) }
     public static func `settingsSubscriptionsRenameSave`() -> String { PhoneWords.format("settingsSubscriptionsRenameSave", []) }
@@ -5222,6 +5232,14 @@ extension PhoneWords {
     static let fills: [String: [String]] = [
         "accountsClaudeLoginUnreadable": ["here"],
         "accountsClaudeLoginUnreadableReopen": ["here"],
+        "accountsClaudeSetupTokenAllowance": [],
+        "accountsClaudeSetupTokenCard": ["there", "who"],
+        "accountsClaudeSetupTokenInUse": [],
+        "accountsClaudeSetupTokenLabel": [],
+        "accountsClaudeSetupTokenPaused": [],
+        "accountsClaudeSetupTokenRefused": [],
+        "accountsClaudeSetupTokenRefusedLine": [],
+        "accountsClaudeSetupTokenRenew": [],
         "accountsConnectAddAnother": ["provider"],
         "accountsConnectBrowser": [],
         "accountsConnectCancel": [],
@@ -6533,6 +6551,7 @@ extension PhoneWords {
         "feedProjectRepositoryAdded": ["name", "project", "who"],
         "feedProjectSettings": ["delivery", "merging", "name", "who"],
         "feedProjectSettingsCare": ["care", "delivery", "merging", "name", "who"],
+        "feedProviderRefusedSignIn": ["reason"],
         "feedPullOpened": [],
         "feedReleased": [],
         "feedRemembered": ["text"],
@@ -9726,6 +9745,7 @@ extension PhoneWords {
         "settingsSubscriptionsRefreshing": [],
         "settingsSubscriptionsRefusedHoldLabel": [],
         "settingsSubscriptionsRefusedHoldText": [],
+        "settingsSubscriptionsRefusedHoldWhy": ["reason"],
         "settingsSubscriptionsRenameCancel": [],
         "settingsSubscriptionsRenamePlaceholder": [],
         "settingsSubscriptionsRenameSave": [],

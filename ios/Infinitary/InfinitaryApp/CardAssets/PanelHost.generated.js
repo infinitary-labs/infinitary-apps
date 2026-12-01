@@ -6759,6 +6759,224 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary couldn't read the Claude login on ${here}, so it didn't start a new sign-in over it. Try again - if it keeps happening, quit Infinitary and open it again.`;
   }
+  function accountsClaudeSetupTokenAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرأ Infinitary الرصيد المرتبط برمز الإعداد.`;
+      case "de":
+        return `Infinitary liest das Kontingent hinter einem Setup-Token nicht.`;
+      case "es":
+        return `Infinitary no lee la asignación que hay detrás de un token de configuración.`;
+      case "fr":
+        return `Infinitary ne lit pas l’allocation associée à un jeton de configuration.`;
+      case "ja":
+        return `Infinitary はセットアップトークンの利用枠を読み取りません。`;
+      case "ko":
+        return `Infinitary는 설정 토큰에 연결된 사용 한도를 읽지 않아요.`;
+      case "pt-BR":
+        return `O Infinitary não lê a franquia por trás de um token de configuração.`;
+      case "zh-Hans":
+        return `Infinitary 不会读取设置令牌背后的额度。`;
+      case "zh-Hant":
+        return `Infinitary 不會讀取設定權杖背後的方案額度。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƀéĥîñð á šéţûþ ţöķéñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary doesn't read the allowance behind a setup token.‬`;
+    }
+    return `Infinitary doesn't read the allowance behind a setup token.`;
+  }
+  function accountsClaudeSetupTokenCard(input2) {
+    const there = input2.there;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستطع ${who} الوصول إلى Claude لأن Claude رفض رمز الإعداد${there}. استبدله، ثم اضغط «إعادة المحاولة» على Claude في الإعدادات → الذكاء.`;
+      case "de":
+        return `${who} konnte Claude nicht erreichen, weil Claude das Setup-Token abgelehnt hat${there}. Ersetze es und tippe dann in Einstellungen → Intelligenz bei Claude auf „Erneut versuchen“.`;
+      case "es":
+        return `${who} no pudo conectar con Claude porque Claude rechazó el token de configuración${there}. Reemplázalo y pulsa Volver a intentar en Claude, en Configuración → Inteligencia.`;
+      case "fr":
+        return `${who} n’a pas pu joindre Claude, car Claude a refusé le jeton de configuration${there}. Remplacez-le, puis appuyez sur Réessayer pour Claude dans Réglages → Intelligence.`;
+      case "ja":
+        return `Claude がセットアップトークンを拒否したため、${who} は Claude に接続できませんでした${there}。トークンを置き換えてから、設定 → インテリジェンスの Claude で「もう一度試す」を押してください。`;
+      case "ko":
+        return `Claude가 설정 토큰을 거부해서 ${who}이(가) Claude에 연결하지 못했어요${there}. 토큰을 교체한 뒤 설정 → 지능에서 Claude의 다시 시도를 눌러 주세요.`;
+      case "pt-BR":
+        return `${who} não conseguiu acessar o Claude porque o Claude recusou o token de configuração${there}. Substitua-o e clique em Tentar de novo no Claude, em Ajustes → Inteligência.`;
+      case "zh-Hans":
+        return `${who} 无法连接 Claude，因为 Claude 拒绝了设置令牌${there}。请替换它，然后在“设置 → 智能”中点按 Claude 的“重试”。`;
+      case "zh-Hant":
+        return `${who} 無法連線到 Claude，因為 Claude 拒絕了設定權杖${there}。請替換它，然後在「設定 → 智慧等級」中點一下 Claude 的「再試一次」。`;
+      case "en-XA":
+        return `[${who} çöûļð ñöţ ŕéáçĥ Çļáûðé ƀéçáûšé Çļáûðé ŕéƒûšéð ţĥé šéţûþ ţöķéñ${there}. Ŕéþļáçé îţ, ţĥéñ þŕéšš Ţŕý áĝáîñ öñ Çļáûðé îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ could not reach Claude because Claude refused the setup token‬${there}‮. Replace it, then press Try again on Claude in Settings → Intelligence.‬`;
+    }
+    return `${who} could not reach Claude because Claude refused the setup token${there}. Replace it, then press Try again on Claude in Settings → Intelligence.`;
+  }
+  function accountsClaudeSetupTokenInUse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري استخدام رمز إعداد Claude الذي مُنح لهذا التشغيل.`;
+      case "de":
+        return `Es wird das Claude-Setup-Token verwendet, das dieser Lauf erhalten hat.`;
+      case "es":
+        return `Se usa el token de configuración de Claude que recibió esta ejecución.`;
+      case "fr":
+        return `Le jeton de configuration Claude donné à cette exécution est utilisé.`;
+      case "ja":
+        return `この実行に渡された Claude のセットアップトークンを使用中です。`;
+      case "ko":
+        return `이번 실행에 주어진 Claude 설정 토큰을 쓰고 있어요.`;
+      case "pt-BR":
+        return `Usando o token de configuração do Claude dado a esta execução.`;
+      case "zh-Hans":
+        return `正在使用这次运行获得的 Claude 设置令牌。`;
+      case "zh-Hant":
+        return `正在使用這次執行取得的 Claude 設定權杖。`;
+      case "en-XA":
+        return `[Ûšîñĝ ţĥé Çļáûðé šéţûþ ţöķéñ ţĥîš ŕûñ ŵáš ĝîṽéñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Using the Claude setup token this run was given.‬`;
+    }
+    return `Using the Claude setup token this run was given.`;
+  }
+  function accountsClaudeSetupTokenLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عبر رمز إعداد Claude`;
+      case "de":
+        return `über ein Claude-Setup-Token`;
+      case "es":
+        return `con un token de configuración de Claude`;
+      case "fr":
+        return `avec un jeton de configuration Claude`;
+      case "ja":
+        return `Claude のセットアップトークン経由`;
+      case "ko":
+        return `Claude 설정 토큰 사용`;
+      case "pt-BR":
+        return `com um token de configuração do Claude`;
+      case "zh-Hans":
+        return `来自 Claude 设置令牌`;
+      case "zh-Hant":
+        return `來自 Claude 設定權杖`;
+      case "en-XA":
+        return `[ƒŕöɱ á Çļáûðé šéţûþ ţöķéñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮from a Claude setup token‬`;
+    }
+    return `from a Claude setup token`;
+  }
+  function accountsClaudeSetupTokenPaused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Claude رمز الإعداد.`;
+      case "de":
+        return `Claude hat das Setup-Token abgelehnt.`;
+      case "es":
+        return `Claude rechazó el token de configuración.`;
+      case "fr":
+        return `Claude a refusé le jeton de configuration.`;
+      case "ja":
+        return `Claude がセットアップトークンを拒否しました。`;
+      case "ko":
+        return `Claude가 설정 토큰을 거부했어요.`;
+      case "pt-BR":
+        return `O Claude recusou o token de configuração.`;
+      case "zh-Hans":
+        return `Claude 拒绝了设置令牌。`;
+      case "zh-Hant":
+        return `Claude 拒絕了設定權杖。`;
+      case "en-XA":
+        return `[Çļáûðé ŕéƒûšéð ţĥé šéţûþ ţöķéñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude refused the setup token.‬`;
+    }
+    return `Claude refused the setup token.`;
+  }
+  function accountsClaudeSetupTokenRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف العمل مؤقتًا لأن Claude رفض رمز الإعداد. استبدله في المكان الذي يقرأه منه أمر الرمز، ثم اضغط «إعادة المحاولة».`;
+      case "de":
+        return `Die Arbeit ist pausiert, weil Claude das Setup-Token abgelehnt hat. Ersetze es dort, wo der Token-Befehl es liest, und tippe dann auf „Erneut versuchen“.`;
+      case "es":
+        return `El trabajo está en pausa porque Claude rechazó el token de configuración. Reemplázalo donde lo lee el comando del token y pulsa Volver a intentar.`;
+      case "fr":
+        return `Le travail est en pause, car Claude a refusé le jeton de configuration. Remplacez-le là où la commande de jeton le lit, puis appuyez sur Réessayer.`;
+      case "ja":
+        return `Claude がセットアップトークンを拒否したため、作業は一時停止中です。トークンコマンドが読み取る場所でトークンを置き換えてから、「もう一度試す」を押してください。`;
+      case "ko":
+        return `Claude가 설정 토큰을 거부해서 작업이 일시 중지됐어요. 토큰 명령이 읽는 곳에서 토큰을 교체한 뒤 다시 시도를 눌러 주세요.`;
+      case "pt-BR":
+        return `O trabalho está em pausa porque o Claude recusou o token de configuração. Substitua-o onde o comando do token o lê e clique em Tentar de novo.`;
+      case "zh-Hans":
+        return `工作已暂停，因为 Claude 拒绝了设置令牌。请在令牌命令读取的地方替换它，然后点按“重试”。`;
+      case "zh-Hant":
+        return `工作已暫停，因為 Claude 拒絕了設定權杖。請在權杖指令讀取的地方替換它，然後點一下「再試一次」。`;
+      case "en-XA":
+        return `[Ŵöŕķ îš þáûšéð ƀéçáûšé Çļáûðé ŕéƒûšéð ţĥé šéţûþ ţöķéñ. Ŕéþļáçé îţ ŵĥéŕé ţĥé ţöķéñ çöɱɱáñð ŕéáðš îţ, ţĥéñ þŕéšš Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Work is paused because Claude refused the setup token. Replace it where the token command reads it, then press Try again.‬`;
+    }
+    return `Work is paused because Claude refused the setup token. Replace it where the token command reads it, then press Try again.`;
+  }
+  function accountsClaudeSetupTokenRefusedLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Claude رمز الإعداد - استبدله ثم اضغط «إعادة المحاولة»`;
+      case "de":
+        return `Claude hat das Setup-Token abgelehnt – ersetze es und tippe dann auf „Erneut versuchen“`;
+      case "es":
+        return `Claude rechazó el token de configuración: reemplázalo y pulsa Volver a intentar`;
+      case "fr":
+        return `Claude a refusé le jeton de configuration – remplacez-le, puis appuyez sur Réessayer`;
+      case "ja":
+        return `Claude がセットアップトークンを拒否しました - 置き換えてから「もう一度試す」を押してください`;
+      case "ko":
+        return `Claude가 설정 토큰을 거부했어요 - 교체한 뒤 다시 시도를 눌러 주세요`;
+      case "pt-BR":
+        return `o Claude recusou o token de configuração - substitua-o e clique em Tentar de novo`;
+      case "zh-Hans":
+        return `Claude 拒绝了设置令牌 - 请替换它，然后点按“重试”`;
+      case "zh-Hant":
+        return `Claude 拒絕了設定權杖 - 請替換它，然後點一下「再試一次」`;
+      case "en-XA":
+        return `[Çļáûðé ŕéƒûšéð ţĥé šéţûþ ţöķéñ - ŕéþļáçé îţ, ţĥéñ þŕéšš Ţŕý áĝáîñ ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude refused the setup token - replace it, then press Try again‬`;
+    }
+    return `Claude refused the setup token - replace it, then press Try again`;
+  }
+  function accountsClaudeSetupTokenRenew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدل رمز الإعداد ثم اختر «إعادة المحاولة».`;
+      case "de":
+        return `Ersetze das Setup-Token und wähle dann „Erneut versuchen“.`;
+      case "es":
+        return `Reemplaza el token de configuración y elige Volver a intentar.`;
+      case "fr":
+        return `Remplacez le jeton de configuration, puis choisissez Réessayer.`;
+      case "ja":
+        return `セットアップトークンを置き換えてから、「もう一度試す」を選んでください。`;
+      case "ko":
+        return `설정 토큰을 교체한 뒤 다시 시도를 선택해 주세요.`;
+      case "pt-BR":
+        return `Substitua o token de configuração e escolha Tentar de novo.`;
+      case "zh-Hans":
+        return `替换设置令牌，然后选择“重试”。`;
+      case "zh-Hant":
+        return `替換設定權杖，然後選擇「再試一次」。`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţĥé šéţûþ ţöķéñ, ţĥéñ çĥööšé Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace the setup token, then choose Try again.‬`;
+    }
+    return `Replace the setup token, then choose Try again.`;
+  }
   function accountsConnectAddAnother(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -42752,6 +42970,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${who}‮Project ‬${name}‮ · settings: ‬${delivery}‮, ‬${merging}‮, rigor: ‬${care}`;
     }
     return `${who}Project ${name} · settings: ${delivery}, ${merging}, rigor: ${care}`;
+  }
+  function feedProviderRefusedSignIn(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المزوّد يرفض تسجيل الدخول هذا (${reason})`;
+      case "de":
+        return `der Anbieter lehnt diese Anmeldung ab (${reason})`;
+      case "es":
+        return `el proveedor está rechazando este inicio de sesión (${reason})`;
+      case "fr":
+        return `le fournisseur refuse cette connexion (${reason})`;
+      case "ja":
+        return `プロバイダーがこのサインインを拒否しています（${reason}）`;
+      case "ko":
+        return `제공업체가 이 로그인을 거부하고 있어요 (${reason})`;
+      case "pt-BR":
+        return `o provedor está recusando este login (${reason})`;
+      case "zh-Hans":
+        return `提供方正在拒绝这个登录（${reason}）`;
+      case "zh-Hant":
+        return `提供方正在拒絕這個登入（${reason}）`;
+      case "en-XA":
+        return `[ţĥé þŕöṽîðéŕ îš ŕéƒûšîñĝ ţĥîš šîĝñ-îñ (${reason}) ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the provider is refusing this sign-in (‬${reason}‮)‬`;
+    }
+    return `the provider is refusing this sign-in (${reason})`;
   }
   function feedPullOpened() {
     switch (currentLanguage()) {
@@ -104671,6 +104917,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This sign-in is being refused.`;
   }
+  function settingsSubscriptionsRefusedHoldWhy(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُرفض تسجيل الدخول هذا: ${reason}.`;
+      case "de":
+        return `Diese Anmeldung wird abgelehnt: ${reason}.`;
+      case "es":
+        return `Este inicio de sesión está siendo rechazado: ${reason}.`;
+      case "fr":
+        return `Cette connexion est refusée : ${reason}.`;
+      case "ja":
+        return `このサインインは拒否されています（${reason}）。`;
+      case "ko":
+        return `이 로그인이 거부되고 있어요: ${reason}.`;
+      case "pt-BR":
+        return `Este login está sendo recusado: ${reason}.`;
+      case "zh-Hans":
+        return `这个登录正在被拒绝：${reason}。`;
+      case "zh-Hant":
+        return `這個登入正在被拒絕：${reason}。`;
+      case "en-XA":
+        return `[Ţĥîš šîĝñ-îñ îš ƀéîñĝ ŕéƒûšéð: ${reason}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This sign-in is being refused: ‬${reason}‮.‬`;
+    }
+    return `This sign-in is being refused: ${reason}.`;
+  }
   function settingsSubscriptionsRenameCancel() {
     switch (currentLanguage()) {
       case "ar":
@@ -125033,6 +125307,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const MESSAGES = {
     accountsClaudeLoginUnreadable,
     accountsClaudeLoginUnreadableReopen,
+    accountsClaudeSetupTokenAllowance,
+    accountsClaudeSetupTokenCard,
+    accountsClaudeSetupTokenInUse,
+    accountsClaudeSetupTokenLabel,
+    accountsClaudeSetupTokenPaused,
+    accountsClaudeSetupTokenRefused,
+    accountsClaudeSetupTokenRefusedLine,
+    accountsClaudeSetupTokenRenew,
     accountsConnectAddAnother,
     accountsConnectBrowser,
     accountsConnectCancel,
@@ -126248,6 +126530,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedProjectRepositoryAdded,
     feedProjectSettings,
     feedProjectSettingsCare,
+    feedProviderRefusedSignIn,
     feedPullOpened,
     feedReleased,
     feedRemembered,
@@ -128346,6 +128629,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsRefreshing,
     settingsSubscriptionsRefusedHoldLabel,
     settingsSubscriptionsRefusedHoldText,
+    settingsSubscriptionsRefusedHoldWhy,
     settingsSubscriptionsRenameCancel,
     settingsSubscriptionsRenamePlaceholder,
     settingsSubscriptionsRenameSave,
@@ -129055,6 +129339,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const MESSAGE_FILLS = {
     "accountsClaudeLoginUnreadable": ["here"],
     "accountsClaudeLoginUnreadableReopen": ["here"],
+    "accountsClaudeSetupTokenAllowance": [],
+    "accountsClaudeSetupTokenCard": ["there", "who"],
+    "accountsClaudeSetupTokenInUse": [],
+    "accountsClaudeSetupTokenLabel": [],
+    "accountsClaudeSetupTokenPaused": [],
+    "accountsClaudeSetupTokenRefused": [],
+    "accountsClaudeSetupTokenRefusedLine": [],
+    "accountsClaudeSetupTokenRenew": [],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectBrowser": [],
     "accountsConnectCancel": [],
@@ -130270,6 +130562,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedProjectRepositoryAdded": ["name", "project", "who"],
     "feedProjectSettings": ["delivery", "merging", "name", "who"],
     "feedProjectSettingsCare": ["care", "delivery", "merging", "name", "who"],
+    "feedProviderRefusedSignIn": ["reason"],
     "feedPullOpened": [],
     "feedReleased": [],
     "feedRemembered": ["text"],
@@ -132368,6 +132661,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsRefreshing": [],
     "settingsSubscriptionsRefusedHoldLabel": [],
     "settingsSubscriptionsRefusedHoldText": [],
+    "settingsSubscriptionsRefusedHoldWhy": ["reason"],
     "settingsSubscriptionsRenameCancel": [],
     "settingsSubscriptionsRenamePlaceholder": [],
     "settingsSubscriptionsRenameSave": [],
@@ -140421,9 +140715,19 @@ ${FRAME_KEYBOARD_SCRIPT}
     return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
   }
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
-  const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
+  const CLAUDE_GATEWAY_SOURCES = ["organization", "claude-settings"];
+  const CLAUDE_ACCESS_SOURCES = [...CLAUDE_GATEWAY_SOURCES, "setup-token"];
   const ACCOUNT_LABEL_MAX = 64;
   const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
+  const cutOffEvidenceSchema = object({
+    error: string().optional(),
+    status: number().optional(),
+    requestId: string().optional(),
+    clientVersion: string().optional(),
+    sessionId: string().optional(),
+    resumed: boolean().optional(),
+    turnStartedAt: number().optional()
+  });
   const accountViewSchema = object({
     id: string(),
     providerId: string(),
@@ -140474,7 +140778,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Who set the address a Claude subscription's requests go to, when Claude
      * Code's settings name an address and no token command. Absent otherwise.
      */
-    gateway: _enum(CLAUDE_ACCESS_SOURCES).optional(),
+    gateway: _enum(CLAUDE_GATEWAY_SOURCES).optional(),
     /**
      * The host an Amazon Bedrock account's requests are sent through, when its
      * sign-in saved an organization address. Absent when they go to AWS.
@@ -140497,7 +140801,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     cutOff: object({
       class: _enum(CUT_OFF_CLASSES),
       since: number(),
-      resetsAt: number().optional()
+      resetsAt: number().optional(),
+      evidence: cutOffEvidenceSchema.optional()
     }).optional()
   });
   const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
@@ -143993,7 +144298,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
-    model: string().min(1).optional()
+    model: string().min(1).optional(),
+    /** What the provider said about the turn a `signed_out` or `refused` came from (`CutOffEvidence`). */
+    evidence: cutOffEvidenceSchema.optional()
   });
   const taskStatusSchema$1 = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });

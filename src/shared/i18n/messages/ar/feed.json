@@ -102,6 +102,7 @@
   "feedProjectRepositoryAdded": "{who}المشروع {project} · أُضيف {name}",
   "feedProjectSettings": "{who}المشروع {name} · الإعدادات: {delivery}، {merging}",
   "feedProjectSettingsCare": "{who}المشروع {name} · الإعدادات: {delivery}، {merging}، العناية: {care}",
+  "feedProviderRefusedSignIn": "المزوّد يرفض تسجيل الدخول هذا ({reason})",
   "feedPullOpened": "فُتح طلب سحب",
   "feedReleased": "أُصدرت خارج هذه المهمة",
   "feedRemembered": "نائب القبطان · تذكّر: {text}",

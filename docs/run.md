@@ -118,18 +118,30 @@ Without one the run asks the person's login shell for its search path as its pro
 The file is one JSON object, read once as the run starts, relative to where the command runs when it is not a full path:
 
 ```json
-{ "path": ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"] }
+{
+  "path": ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"],
+  "claudeClient": "/Users/fm/.local/bin/claude"
+}
 ```
 
 - **`path`** lists the folders where programs are, in the order they are searched, each a full path.
   Every child the core starts - a crewmate's shell, an install, git and Claude's client - searches the app's own git first, then these folders, then whatever the process path holds that they do not, so the system folders a starter sets stay behind them (`configureSettingsPath`, `src/core/hostEnv.ts`).
   Nothing is guessed: the installer folders the core adds to a shell's answer (`installerDirs`) count only when the file or the process path names them.
+- **`claudeClient`** (optional) is the one Claude client every launch uses, a full path (`configureClaudeClient`, `src/core/claude/claudeCli.ts`).
+  A service a starter runs carries none of the shell's `INFINITARY_*` variables, so this is how a starter points the run's launches at one executable, such as a wrapper that logs the requests it forwards.
+  `INFINITARY_CLAUDE_CLI` in the run's own environment still wins over it, and a path that cannot be run is "no client", never a fallback to another one (`docs/claude-client.md`).
+  The run's output notes `[claude-client] launches use <path> (<how it was named or found>)` once the client is located, or why there is none.
+- **`claudeSetupTokenCommand`** (optional) is the program that prints a Claude setup token, a list of the program's full path and then its arguments, run without a shell (`configureClaudeSetupToken`, `src/core/claude/claudeSetupToken.ts`; `docs/claude-client.md`, "A Claude setup token").
+  A run that has one signs the Claude account in from that token, with no browser and no stored copy; a program that fails or prints anything but one token reads as no token, and the account reads its subscription sign-in as before.
+- **`claudeQuotaFile`** and **`claudeQuotaCommand`** (optional, at most one) supply the Claude allowance from outside: a full path to a file the person keeps current, or a program (a list of its full path and then its arguments, run without a shell) that prints a reading (`configureClaudeQuotaSource`, `src/core/quota/claudeQuotaSource.ts`; `docs/quota.md`, "A reading from outside").
+  Both hold the usage endpoint's own JSON.
+  While one is set it answers for every Claude account on the computer in place of the endpoint, and a source that cannot be read leaves the row "unavailable" rather than falling back to the endpoint.
 - **No login shell is asked**: neither the search path's question as the core starts nor the last rung of Claude's locator (`primeClaudeExecutable`).
   The run's output notes `[host-env] children search the settings path, <n> entries`.
 
-`path` is the only setting; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.
+`path`, `claudeClient`, `claudeSetupTokenCommand`, `claudeQuotaFile` and `claudeQuotaCommand` are the only settings; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.
 A file it cannot use ends the run before its core starts: it says "Infinitary could not use the settings file <file>: <reason>." and "Fix the file, then run this again." on its error output, keeps both lines as its last stop for `status`, and exits 78 (`EX_CONFIG`), so a starter can tell a file to fix from another failed start (`RUN_SETTINGS_EXIT`, `src/main/runCommand.ts`).
-The reasons are a missing or unreadable file, a folder, text that is not JSON, anything but one object, a setting it does not know, no `path`, a `path` that is not a list of folders, and a folder that is not a full path or holds the separator (`readRunSettings`, `src/main/runSettings.ts`).
+The reasons are a missing or unreadable file, a folder, text that is not JSON, anything but one object, a setting it does not know, no `path`, a `path` that is not a list of folders, a folder that is not a full path or holds the separator, a `claudeClient` that is not a full path a `claudeSetupTokenCommand` or `claudeQuotaCommand` that is not a list of strings whose first is a full path, a `claudeQuotaFile` that is not a full path and both quota keys at once (`readRunSettings`, `src/main/runSettings.ts`).
 `--settings` with no file prints the usage and exits 2.
 The file is the starter's, as the account and the start are: the app never writes it, and it holds no sign-in, since Claude signs in only where someone is logged in ("Not yet").
 

@@ -26,9 +26,10 @@ import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
 import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
-import { primeClaudeExecutable } from "./claude/claudeCli";
+import { describeClaudeClient, primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
+import { readSetupToken } from "./claude/claudeSetupToken";
 import { createClaudeSessionFactory } from "./claude/session";
 import { AutoSavedResets } from "./codex/autoSavedResets";
 import {
@@ -203,8 +204,13 @@ export async function createServices(
   // Learn where the machine's Claude Code is before anything asks (F14),
   // on the person's own search path once it is known, so the Claude chip
   // and the first health read never wait on it.
-  void loginPath.then(() => primeClaudeExecutable());
-  const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain });
+  void loginPath
+    .then(() => primeClaudeExecutable())
+    .then(() => console.info(`[claude-client] ${describeClaudeClient()}`));
+  const claudeBackend = new ClaudeAuthBackend({
+    keychain: host.keychain,
+    setupToken: () => readSetupToken(),
+  });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -621,9 +627,10 @@ export async function createServices(
         configDir: defaultClaudeConfigDir(),
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
-        onServed: (accountId) => vault.noteAccepted(accountId),
+        onServed: (accountId, startedAt) => vault.noteServed(accountId, startedAt),
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        setupToken: () => readSetupToken(),
         ...claudeReportingDeps(),
       }),
     ),

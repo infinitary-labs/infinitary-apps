@@ -1430,6 +1430,7 @@
   "settingsSubscriptionsRefreshing": "Aktualisieren …",
   "settingsSubscriptionsRefusedHoldLabel": "abgelehnt",
   "settingsSubscriptionsRefusedHoldText": "Diese Anmeldung wird abgelehnt.",
+  "settingsSubscriptionsRefusedHoldWhy": "Diese Anmeldung wird abgelehnt: {reason}.",
   "settingsSubscriptionsRenameCancel": "Abbrechen",
   "settingsSubscriptionsRenamePlaceholder": "Kontoname",
   "settingsSubscriptionsRenameSave": "Speichern",

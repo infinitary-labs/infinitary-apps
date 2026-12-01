@@ -987,7 +987,16 @@ describe("the Claude seat's turns", () => {
         type: "turn_failed",
         taskId: "firstmate",
         error: "Not logged in",
-        cutOff: { class: "signed_out" },
+        cutOff: {
+          class: "signed_out",
+          evidence: {
+            error: "authentication_failed",
+            status: 401,
+            resumed: false,
+            sessionId: expect.any(String),
+            turnStartedAt: expect.any(Number),
+          },
+        },
       },
       { type: "turn_end", taskId: "firstmate" },
       { type: "turn_closed" },

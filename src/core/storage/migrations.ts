@@ -13,6 +13,11 @@ import {
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
+import {
+  addCompositionParts,
+  addCompositionSnapshots,
+  addToolCallEvents,
+} from "./compositionMigrations";
 import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
@@ -1105,9 +1110,9 @@ export const MIGRATIONS: readonly Migration[] = [
         snapshot?: { candidates?: Record<string, unknown>[] };
       };
       const candidates = placement.snapshot?.candidates;
-      if (!Array.isArray(candidates)) continue;
+      if (!placement.snapshot || !Array.isArray(candidates)) continue;
       let changed = false;
-      placement.snapshot!.candidates = candidates.map((candidate) => {
+      placement.snapshot.candidates = candidates.map((candidate) => {
         if (!("connecting" in candidate)) return candidate;
         const { connecting, ...kept } = candidate;
         changed = true;
@@ -1667,6 +1672,14 @@ export const MIGRATIONS: readonly Migration[] = [
   // Plan chains saved before the careful review ticks take the tick reading
   // once (docs/saved-data-compatibility.md); its own comment says what and how to undo it.
   stampPlanChainTicks,
+  // Round 2 of the composition-truth plan: the completed tool-call rows,
+  // the per-launch composition snapshots, and the part texts those rows
+  // reference deduplicated by hash. Their migrations live in
+  // `compositionMigrations.ts` because this file is past its size warning
+  // line; dropping each table reverses it.
+  addToolCallEvents,
+  addCompositionSnapshots,
+  addCompositionParts,
 ];
 
 /**

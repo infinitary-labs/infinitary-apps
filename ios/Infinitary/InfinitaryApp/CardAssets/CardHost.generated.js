@@ -174341,10 +174341,12 @@ ${startersHtml()}`;
       let epoch = 0;
       let current;
       let hasValue = false;
+      let failedSince = false;
       const deliver = (value) => {
         epoch += 1;
         current = value;
         hasValue = true;
+        failedSince = false;
         const shown = this.api.present?.(readName, value) ?? value;
         each((listener) => listener.onValue(shown));
       };
@@ -174365,10 +174367,11 @@ ${startersHtml()}`;
             if (wantsWhole()) dirty = true;
             return;
           }
-          if (hasValue && sameValue?.(current, value)) return;
+          if (hasValue && !failedSince && sameValue?.(current, value)) return;
           deliver(value);
         }).catch((caught) => {
           if (!disposed) {
+            failedSince = true;
             const error2 = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught)

@@ -392,6 +392,29 @@ describe("ReadExecutor", () => {
     expect(late).toEqual([record("Fix search"), record("Fix search by key")]);
   });
 
+  it("delivers the first answer after a failed read even when it equals the value held before", async () => {
+    const { fake, read, emit } = api();
+    const record = { id: "t1", key: "SCR-1" };
+    read.mockResolvedValueOnce(record);
+    const values: unknown[] = [];
+    const errors: unknown[] = [];
+    new ReadExecutor(fake).subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => values.push(v), onError: (e) => errors.push(e) },
+    );
+    await flush();
+    read.mockRejectedValueOnce(new Error("link dropped"));
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(errors).toHaveLength(1);
+    // The core answers the same record again: the reader that holds an error needs it.
+    read.mockResolvedValueOnce({ ...record });
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(values).toEqual([record, record]);
+  });
+
   it("joins a reader that arrives mid-read to that read, and retries one that follows a failure", async () => {
     const { fake } = api();
     let settle: { resolve: (v: unknown) => void; reject: (e: Error) => void } | undefined;

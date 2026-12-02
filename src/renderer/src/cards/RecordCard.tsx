@@ -8,7 +8,7 @@ import { recordOffersCloseDone } from "@shared/recordCloseDone";
 import { recordProofDemo, recordProofPictures } from "@shared/recordProof";
 import { recordStartOf } from "@shared/recordStart";
 import { browserDriverOf } from "@shared/taskBrowser";
-import { taskFactsOf } from "@shared/taskFacts";
+import { type TaskFacts, taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
@@ -147,14 +147,13 @@ function useParentKey(id: string | null): string | undefined {
   const listed = id ? taskKeyIndex.keyOf(id) : undefined;
   const boardRead = taskKeyIndex.boardRead();
   const [parent, setParent] = useState<{ id: string; key: string }>();
-  useEffect(() => {
-    if (!id || !parentRecordWanted(id, listed, boardRead)) return;
-    return appReadExecutor().subscribe(
-      "tasks.detail",
-      { id },
-      { onValue: (value) => setParent({ id, key: (value as TaskDetail).key }), onError: () => {} },
-    );
-  }, [id, listed, boardRead]);
+  useEffect(
+    () =>
+      watchParentRecord(id, listed, boardRead, appReadExecutor(), (key) =>
+        setParent({ id: id as string, key }),
+      ),
+    [id, listed, boardRead],
+  );
   if (listed !== undefined) return listed;
   return parent && parent.id === id ? parent.key : undefined;
 }
@@ -187,6 +186,57 @@ function useBodyOutOfSight(
     return () => watch.disconnect();
   }, [body, watching, taskId]);
   return outOf === taskId;
+}
+
+/** Reads the parent's own record for its key where the task list does not hold it; returns what stops it. */
+export function watchParentRecord(
+  id: string | null,
+  listedKey: string | undefined,
+  boardRead: boolean,
+  executor: Pick<ReturnType<typeof appReadExecutor>, "subscribe">,
+  onKey: (key: string) => void,
+): (() => void) | undefined {
+  if (!id || !parentRecordWanted(id, listedKey, boardRead)) return undefined;
+  return executor.subscribe(
+    "tasks.detail",
+    { id },
+    { onValue: (value) => onKey((value as TaskDetail).key), onError: () => {} },
+  );
+}
+
+/**
+ * Activity's first row while the task is active and does its own work: the
+ * Now row Info draws, moving with each call. A closed task has none.
+ */
+export function ActivityNow({
+  detail,
+  now,
+  quiet,
+  taskId,
+  clock,
+  onOpenChange,
+}: {
+  detail: Pick<TaskDetail, "status">;
+  now: TaskFacts["now"];
+  quiet: boolean;
+  taskId: string;
+  clock: number;
+  onOpenChange: (url: string) => void;
+}) {
+  if (!activityNowShown(detail, quiet) || !now) return null;
+  return (
+    <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
+      <div className="fm-task-facts" data-task-facts="" data-record-now="">
+        <NowRow
+          now={now}
+          nowWords={(text) => <KeyedText text={text} own={taskId} />}
+          onOpenChange={onOpenChange}
+          clock={clock}
+          focusable
+        />
+      </div>
+    </div>
+  );
 }
 
 /** Whether Activity starts with the Now row: while the task is active, and does its own work. */
@@ -460,7 +510,8 @@ export function RecordCard({
             sentence, the relations and the goal with the captain's words
             folded under it, the project, Now, Progress and the browser, then
             the row of facts under a hairline, Why this model, and the frame's
-            one More row. Cards and Activity are the frame's alone. */}
+            one More row. Cards and Activity are the frame's, Activity under the
+            Now row below. */}
         {view === "info" && facts && shown && (
           <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
             <RecordAttention detail={shown} onOpenChange={openLink} />
@@ -514,20 +565,15 @@ export function RecordCard({
             </div>
           </div>
         )}
-        {/* Activity starts with the crewmate's current step while it works: the
-            Now row Info draws, moving with each call. A closed task has none. */}
-        {view === "activity" && facts && shown && activityNowShown(shown, quiet) && facts.now && (
-          <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
-            <div className="fm-task-facts" data-task-facts="" data-record-now="">
-              <NowRow
-                now={facts.now}
-                nowWords={(text) => <KeyedText text={text} own={taskId} />}
-                onOpenChange={openLink}
-                clock={minute}
-                focusable
-              />
-            </div>
-          </div>
+        {view === "activity" && facts && shown && (
+          <ActivityNow
+            detail={shown}
+            now={facts.now}
+            quiet={quiet}
+            taskId={taskId}
+            clock={minute}
+            onOpenChange={openLink}
+          />
         )}
         {/* The body frame reaches past the card's edges by the room its rows'
             hover tint takes, and pads it back (record.html), so the rows'

@@ -690,6 +690,7 @@ A home opens one for a task whose record names this computer (`task_execution.de
   A task the home says reaches its integrations has `infinitary-integrations-axi` on the same channel, and each list, show and call is asked of the home, whose sign-ins never come here (`docs/integrations.md`, "On a computer that runs work").
   A task the home sends `files` has `infinitary-files-axi` on the same channel, and each listing and copy is asked of the home, which delivers a copy into the task's hand-over folder here (`docs/files.md`).
   On Linux, the Pi shell tool keeps `/bin/bash` when runnable; otherwise it checks the work computer's search path for Bash in absolute directories, followed by `/usr/bin/bash` and `/run/current-system/sw/bin/bash`.
+  A search path directory in the task's working copy, or a link to a Bash in it, does not choose the interpreter.
   Task environment overrides still reach the command but do not choose Bash, and when no executable is found the tool reports exit 127 without starting the command or a background job.
   A long command in the crewmate's shell is a background job here, and its end crosses as a request.
   Each job keeps a row in its task's folder while it runs (`jobs.json`, written by `PlacedTasks`, the one writer there), this computer's stop marks the row of each job it kills, and a job that exits keeps its row, with its exit, until the home answers that end.

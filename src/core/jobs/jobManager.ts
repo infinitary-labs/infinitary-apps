@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { join, posix } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
@@ -136,13 +137,33 @@ export const NO_GIT_BASH =
 const NO_LINUX_BASH =
   "This command did not run: Bash is not installed or the work computer could not find it.";
 
-function linuxBash(path: string | undefined): string | undefined {
+function atOrUnder(root: string, path: string): boolean {
+  const rel = posix.relative(root, path);
+  return rel !== ".." && !rel.startsWith("../") && !posix.isAbsolute(rel);
+}
+
+function realPath(path: string): string | undefined {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return undefined;
+  }
+}
+
+function linuxBash(path: string | undefined, cwd: string): string | undefined {
   if (isExecutable("/bin/bash")) return "/bin/bash";
+  const root = realPath(cwd) ?? cwd;
   for (const dir of (path ?? "").split(posix.delimiter)) {
-    if (!posix.isAbsolute(dir)) continue;
+    if (!posix.isAbsolute(dir) || atOrUnder(cwd, dir) || atOrUnder(root, dir)) continue;
     // Keep the entry as spelled: normalizing `link/..` can change its target.
     const candidate = `${dir}${dir.endsWith("/") ? "" : "/"}bash`;
-    if (isExecutable(candidate)) return candidate;
+    if (!isExecutable(candidate)) continue;
+    // Neither a directory alias into the working copy nor a link to its Bash can select it.
+    const location = realPath(dir);
+    const target = realPath(candidate);
+    if (location && target && !atOrUnder(root, location) && !atOrUnder(root, target)) {
+      return candidate;
+    }
   }
   return ["/usr/bin/bash", "/run/current-system/sw/bin/bash"].find(isExecutable);
 }
@@ -231,7 +252,7 @@ export class JobManager {
     const bash = gitBash
       ? "/usr/bin/bash"
       : platform === "linux"
-        ? linuxBash(env.PATH)
+        ? linuxBash(env.PATH, input.cwd)
         : "/bin/bash";
     if (!bash) {
       return Promise.resolve({ kind: "done", exitCode: 127, output: NO_LINUX_BASH });

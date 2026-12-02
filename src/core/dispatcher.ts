@@ -328,9 +328,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:task:steer": async (taskId, text, more) => {
       if (!isFeedbackRequest(text))
         return services.supervisor.steer.steerFromCrewmateTab(taskId, text, more);
-      await services.firstmate.converse(
-        prepareComposerTurn({ text, taskId, ...(more?.images ? { images: more.images } : {}) }),
-      );
+      const { images, files } = more ?? {};
+      await services.firstmate.converse(prepareComposerTurn({ text, taskId, images, files }));
       return { ok: true as const };
     },
     "inf:task:interrupt": (taskId) => services.supervisor.steer.interruptFromCrewmateTab(taskId),
@@ -1272,7 +1271,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     "inf:accounts:sign-in": async (accountId) => {
-      await stoppable((bridge) => services.vault.signIn(accountId, bridge));
+      await stoppable((bridge) => services.vault.signIn(accountId, bridge)).finally(() =>
+        services.claudeSignInEnded(accountId),
+      );
       void services.servedModels.refresh(accountId);
       const view = (await services.vault.views()).find((entry) => entry.id === accountId);
       if (!view) throw new Error("The account is no longer registered.");

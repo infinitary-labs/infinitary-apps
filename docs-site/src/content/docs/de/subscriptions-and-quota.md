@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 16ae9fcd745b6f1b
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -149,6 +149,26 @@ Eine Anmeldung kann ablaufen.
 Dann sagt die Zeile des Kontos **erneut anmelden** und zeigt eine Schaltfläche **Anmelden**.
 Wähl sie und melde dich so an wie beim ersten Mal.
 Das erneuert dasselbe Konto, mit seiner Bezeichnung und seinen Einstellungen.
+
+## Kiro-Gateway {#kiro-gateway}
+
+Installiere auf dem Mac oder Linux-Computer, auf dem Kiro laufen soll, [Kiro CLI](https://kiro.dev/docs/cli/installation/) ab Version 2.22 und [uv](https://docs.astral.sh/uv/getting-started/installation/) und melde dich mit `kiro-cli login` an.
+Erstelle in deinem Passwortmanager einen Schlüssel und setze `KIRO_GATEWAY_API_KEY` in deinem Terminal auf diesen Wert.
+Starte das [Gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) in einem leeren Ordner und lass es laufen.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+Wähle unter **Konto hinzufügen** das **Kiro-Gateway**, prüfe die Adresse `http://127.0.0.1:8000/v1` und das Protokoll **Chat Completions**, füge den Schlüssel des Gateways ein und erlaube HTTP für diese Adresse.
+Wähle **Vom Server abrufen** und dann ein Modell, behalte den Denkaufwand des Modells bei und prüfe es mit **Speichern**.
+Dein erster Offizier kann mit einem AWS-Profil oder einem Bedrock-API-Schlüssel weiter ein Modell von Amazon Bedrock nutzen, während du Kiro auf der **Modelltafel** deiner Crew zuweist.
 
 ## Eigene API {#custom-api}
 

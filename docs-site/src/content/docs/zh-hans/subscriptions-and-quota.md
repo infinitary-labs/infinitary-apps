@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 16ae9fcd745b6f1b
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -149,6 +149,26 @@ Infinitary 也可以不等你点击就使用它们。
 过期时，账户所在的行会显示 **需重新登录**，并出现一个 **登录** 按钮。
 选择它，然后按第一次的方式登录。
 这会续用同一个账户，它的标签和选项都会保留。
+
+## Kiro 网关 {#kiro-gateway}
+
+在将要运行 Kiro 的 Mac 或 Linux 电脑上安装 2.22 或更高版本的 [Kiro CLI](https://kiro.dev/docs/cli/installation/) 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，然后用 `kiro-cli login` 登录。
+在密码管理器中创建一个密钥，并在终端中将 `KIRO_GATEWAY_API_KEY` 设为该密钥。
+从空文件夹启动[网关](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800)，并让它保持运行。
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+在**添加账户**下选择 **Kiro 网关**，确认地址为 `http://127.0.0.1:8000/v1`、协议为 **Chat Completions**，然后粘贴网关密钥并批准对此地址使用 HTTP。
+选择**从服务器获取**，选中一个模型，保留模型自己的推理设置，再选择**保存**以检查模型。
+你可以让大副继续通过专用的 AWS 配置文件或 Bedrock API 密钥使用 Amazon Bedrock 模型，并在**模型**看板上把 Kiro 分配给船员。
 
 ## 自定义 API {#custom-api}
 

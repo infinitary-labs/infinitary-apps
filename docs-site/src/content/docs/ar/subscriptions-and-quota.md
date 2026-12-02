@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 16ae9fcd745b6f1b
 title: الاشتراكات والرصيد
 description: كيف تضيف اشتراكاتك في الذكاء الاصطناعي، وتعرف كم بقي من رصيد باقتك، وماذا يفعل طاقمك حين ينفد.
 ---
@@ -149,6 +149,26 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 حين يحدث ذلك، يقول صف الحساب **سجّل الدخول مجددًا** ويعرض زر **تسجيل الدخول**.
 اختره وسجّل الدخول كما فعلت أول مرة.
 هذا يجدّد الحساب نفسه، مع الإبقاء على تسميته وخياراته.
+
+## بوابة Kiro {#kiro-gateway}
+
+على حاسوب Mac أو Linux الذي سيشغّل Kiro، ثبّت [Kiro CLI](https://kiro.dev/docs/cli/installation/) بالإصدار 2.22 أو أحدث و[uv](https://docs.astral.sh/uv/getting-started/installation/)، ثم سجّل الدخول باستخدام `kiro-cli login`.
+أنشئ مفتاحًا في مدير كلمات المرور واضبط `KIRO_GATEWAY_API_KEY` على قيمته في الطرفية.
+شغّل [البوابة](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) من مجلد فارغ واتركها تعمل.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+تحت **إضافة حساب**، اختر **بوابة Kiro**، وتحقق من أن العنوان هو `http://127.0.0.1:8000/v1` والبروتوكول هو **Chat Completions**، ثم الصق مفتاح البوابة ووافق على استخدام HTTP لهذا العنوان.
+اختر **الجلب من الخادم**، وحدد نموذجًا، واترك الاستدلال على إعداد النموذج نفسه، ثم اختر **حفظ** للتحقق منه.
+يمكنك إبقاء نائب القبطان على نموذج Amazon Bedrock باستخدام ملف تعريف AWS أو مفتاح API لـ Bedrock، وتخصيص Kiro للطاقم في **جدول النماذج**.
 
 ## API مخصصة {#custom-api}
 

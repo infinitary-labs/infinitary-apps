@@ -149,6 +149,26 @@ When it does, the account's row says **sign in again** and shows a **Sign in** b
 Choose it and sign in the way you did the first time.
 This renews the same account, with its label and choices kept.
 
+## Kiro gateway
+
+On the Mac or Linux computer that will run Kiro, install [Kiro CLI](https://kiro.dev/docs/cli/installation/) 2.22 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/), then sign in with `kiro-cli login`.
+Create a key in your password manager and set `KIRO_GATEWAY_API_KEY` to it in your terminal.
+Start the [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) from an empty directory and leave it running.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+Under **Add account**, choose **Kiro gateway**, check that the address is `http://127.0.0.1:8000/v1` and the protocol is **Chat Completions**, then paste the gateway key and approve HTTP for this address.
+Choose **Fetch from server**, select a model, leave reasoning at the model’s own setting and choose **Save** to check it.
+You can keep Amazon Bedrock as your first mate’s model with its own AWS profile or Bedrock API key and assign Kiro to your crew on the **Models** board.
+
 ## Custom API
 
 If your organization runs its own AI server, choose **Custom API** under **Add account**.

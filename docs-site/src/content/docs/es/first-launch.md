@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: bb9a62a4040e05cb
 title: Primer inicio
 description: Lo que Infinitary muestra la primera vez que lo abres, cómo elegir dónde vive tu primer oficial, cómo conectar una suscripción y cómo agregar tu primer proyecto.
 ---
@@ -40,7 +40,7 @@ Nada más funciona hasta que una suscripción pueda responder a tu primer oficia
 ## Conectar una suscripción {#connect-a-subscription}
 
 Elige **Esta computadora** para que tu primer oficial se quede aquí.
-Aparece un botón para cada proveedor que tu primer oficial puede usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock y API personalizada.
+Aparece un botón para cada proveedor que tu primer oficial puede usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, [Puerta de enlace de Kiro](/es/subscriptions-and-quota/#kiro-gateway) y API personalizada.
 
 1. Elige el botón de tu proveedor.
 2. Inicia sesión como te lo pida ese proveedor.

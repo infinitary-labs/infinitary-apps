@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: bb9a62a4040e05cb
 title: Der erste Start
 description: Was Infinitary beim ersten Öffnen zeigt, wie du wählst, wo dein erster Offizier lebt, wie du ein Abo verbindest und wie du dein erstes Projekt hinzufügst.
 ---
@@ -40,7 +40,7 @@ Nichts anderes funktioniert, bis ein Abo deinem ersten Offizier antworten kann.
 ## Ein Abo verbinden {#connect-a-subscription}
 
 Wähl **Dieser Computer**, damit dein erster Offizier hier bleibt.
-Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock und Eigene API.
+Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, [Kiro-Gateway](/de/subscriptions-and-quota/#kiro-gateway) und Eigene API.
 
 1. Wähl die Schaltfläche deines Anbieters.
 2. Melde dich so an, wie dieser Anbieter es verlangt.

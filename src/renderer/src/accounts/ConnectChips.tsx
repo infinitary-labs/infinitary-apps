@@ -17,7 +17,7 @@ import { Button, Input } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { CopyCodeButton, useCopyCode } from "./CopyCode";
-import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
+import { type CustomApiClient, CustomApiDialog, CustomApiForm } from "./CustomApiForm";
 import "./connectChips.css";
 
 /**
@@ -164,14 +164,12 @@ export type ProviderChipsProps = {
   /**
    * Where the accounts sign in: this Mac, or a computer that runs work,
    * which says Claude's words about that computer (docs/helper.md, "Its own
-   * sign-ins"). A computer's Custom API chip is `custom`, drawn by its group.
+   * sign-ins"). A computer's Kiro gateway and Custom API chips are `custom`: its
+   * client and place words, or the note why they are off (an older Firstmate
+   * there).
    */
   place?: "here" | "there";
-  /**
-   * A computer's Custom API chip. `onOpen` absent keeps it disabled, with
-   * `note` (an older Firstmate there).
-   */
-  custom?: { onOpen?: () => void; note?: string };
+  custom?: { client: CustomApiClient; place: { who: string; on: string } } | { note: string };
 };
 
 export function ProviderChips({
@@ -184,7 +182,14 @@ export function ProviderChips({
   place = "here",
   custom,
 }: ProviderChipsProps) {
-  const [customOpen, setCustomOpen] = useState(false);
+  // The dialog keeps the computer it opened for: typed fields, keys included,
+  // survive that computer leaving reach, which clears `custom`.
+  const [customOpen, setCustomOpen] = useState<{
+    kind: "custom" | "kiro";
+    remote?: { client: CustomApiClient; place: { who: string; on: string } };
+  } | null>(null);
+  const remote = custom && "client" in custom ? custom : undefined;
+  const customNote = custom && "note" in custom ? custom.note : undefined;
   const home = useFirstMatePlace();
   const groups = groupProviders(providers);
   const connected = new Map<string, AccountView>();
@@ -284,34 +289,41 @@ export function ProviderChips({
   return (
     <div className="fm-connect-chips" data-connect-chips={variant}>
       {groups.firstmate.map(chip)}
-      {place === "here" && (
-        <button
-          type="button"
-          className="fm-connect-chip"
-          data-connect-custom-api
-          onClick={() => setCustomOpen(true)}
-        >
-          {plusIcon}
-          <span>{m.accountsConnectCustomApi()}</span>
-        </button>
-      )}
-      {place === "there" && custom && (
-        <button
-          type="button"
-          className="fm-connect-chip"
-          data-connect-custom-api
-          disabled={!custom.onOpen}
-          title={custom.note}
-          onClick={() => custom.onOpen?.()}
-        >
-          {plusIcon}
-          <span>{m.accountsConnectCustomApi()}</span>
-          {custom.note && <span className="fm-connect-chip-note">{custom.note}</span>}
-        </button>
-      )}
+      {(place === "here" || custom) &&
+        // An older Firstmate there says once why both are off.
+        (customNote ? (["custom"] as const) : (["kiro", "custom"] as const)).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="fm-connect-chip"
+            data-connect-custom-api={kind === "custom" ? "" : undefined}
+            disabled={Boolean(customNote)}
+            title={customNote}
+            onClick={() => setCustomOpen({ kind, remote })}
+          >
+            {plusIcon}
+            <span>
+              {kind === "kiro" ? m.accountsConnectKiroGateway() : m.accountsConnectCustomApi()}
+            </span>
+            {customNote && <span className="fm-connect-chip-note">{customNote}</span>}
+          </button>
+        ))}
       {customOpen && (
-        <CustomApiDialog label={m.accountsCustomApiAddTitle()} onClose={() => setCustomOpen(false)}>
-          <CustomApiForm firstSetup={variant === "stage"} onClose={() => setCustomOpen(false)} />
+        <CustomApiDialog
+          label={
+            customOpen.remote
+              ? m.settingsDevicesSignInsCustomApi({ where: customOpen.remote.place.on })
+              : m.accountsCustomApiAddTitle()
+          }
+          onClose={() => setCustomOpen(null)}
+        >
+          <CustomApiForm
+            kiroGateway={customOpen.kind === "kiro"}
+            client={customOpen.remote?.client}
+            place={customOpen.remote?.place}
+            firstSetup={variant === "stage"}
+            onClose={() => setCustomOpen(null)}
+          />
         </CustomApiDialog>
       )}
       {groups.crew.length > 0 && (

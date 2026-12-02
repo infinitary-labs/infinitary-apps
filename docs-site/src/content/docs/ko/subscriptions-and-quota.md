@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 16ae9fcd745b6f1b
 title: 구독과 사용 한도
 description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼마나 남았는지 읽는 방법, 그리고 다 썼을 때 선원들이 하는 일이에요.
 ---
@@ -150,6 +150,26 @@ ChatGPT는 Codex 계정에 저장된 재설정을 줄 수 있어요.
 그러면 계정 줄에 **다시 로그인**이라고 표시되고 **로그인** 버튼이 보여요.
 버튼을 고르고 처음과 같은 방식으로 로그인하세요.
 라벨과 선택 사항은 그대로 둔 채 같은 계정을 새로 고쳐요.
+
+## Kiro 게이트웨이 {#kiro-gateway}
+
+Kiro를 실행할 Mac 또는 Linux 컴퓨터에 [Kiro CLI](https://kiro.dev/docs/cli/installation/) 2.22 이상과 [uv](https://docs.astral.sh/uv/getting-started/installation/)를 설치한 다음 `kiro-cli login`으로 로그인하세요.
+비밀번호 관리자에서 키를 만들고 터미널에서 `KIRO_GATEWAY_API_KEY`를 그 값으로 설정하세요.
+빈 폴더에서 [게이트웨이](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800)를 시작하고 실행 상태로 두세요.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+**계정 추가**에서 **Kiro 게이트웨이**를 고르고 주소가 `http://127.0.0.1:8000/v1`인지, 프로토콜이 **Chat Completions**인지 확인한 다음 게이트웨이 키를 붙여 넣고 이 주소에 HTTP 사용을 승인하세요.
+**서버에서 가져오기**를 누르고 모델을 고른 다음 추론을 모델 기본값으로 두고 **저장**을 눌러 모델을 확인하세요.
+일등항해사는 별도의 AWS 프로필이나 Bedrock API 키로 Amazon Bedrock 모델을 계속 쓰고, 선원들에게는 **모델** 보드에서 Kiro를 배정할 수 있어요.
 
 ## 사용자 지정 API {#custom-api}
 

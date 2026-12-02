@@ -34,6 +34,7 @@ import type { CustomFileDefinition } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { kiroGatewaySetupPage } from "@shared/sitePages";
 import { FirstmateChoice } from "./CustomApiFirstmate";
 import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
 import {
@@ -44,7 +45,6 @@ import {
 import { FormInput } from "./FormInput";
 
 type RowState = "run" | "ok" | "bad";
-const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
 type FormModel = {
   id: string;
   context: number;
@@ -181,6 +181,7 @@ export function CustomApiForm({
   original,
   fromFile,
   fromHome,
+  kiroGateway = false,
   firstSetup = false,
   onClose,
   onSaved,
@@ -188,6 +189,7 @@ export function CustomApiForm({
   place,
 }: {
   original?: CustomApiView;
+  kiroGateway?: boolean;
   /**
    * A connection the connection file defines, approved here: the file sets its
    * name, address, protocol, visible headers and models, so those stay locked,
@@ -219,13 +221,24 @@ export function CustomApiForm({
   // The first mate keeps its connections where it lives.
   const home = useFirstMatePlace();
   const who = place?.who ?? home.this;
+  const emptyModel = (): FormModel => ({
+    id: "",
+    context: 0,
+    output: 0,
+    uiId: crypto.randomUUID(),
+    ...(kiroGateway && { reasoningChoice: "own", profileChosen: true }),
+  });
   const [profiles, setProfiles] = useState<CustomCapabilityProfile[]>([]);
   const [profileFailure, setProfileFailure] = useState(false);
   const id = useId();
   const defined = (fromFile ?? fromHome)?.definition;
   const locked = Boolean(defined);
-  const [label, setLabel] = useState(defined?.label ?? original?.label ?? "");
-  const [baseUrl, setBase] = useState(defined?.baseUrl ?? original?.baseUrl ?? "");
+  const [label, setLabel] = useState(
+    defined?.label ?? original?.label ?? (kiroGateway ? m.accountsConnectKiroGateway() : ""),
+  );
+  const [baseUrl, setBase] = useState(
+    defined?.baseUrl ?? original?.baseUrl ?? (kiroGateway ? "http://127.0.0.1:8000/v1" : ""),
+  );
   const [protocol, setProtocol] = useState<CustomApiView["protocol"]>(
     defined?.protocol ?? original?.protocol ?? "openai-completions",
   );
@@ -965,6 +978,20 @@ export function CustomApiForm({
           />
           {fieldError("name")}
         </div>
+        {kiroGateway && (
+          <p className="fm-custom-hint">
+            <a
+              className="fm-custom-link"
+              href={kiroGatewaySetupPage()}
+              onClick={(event) => {
+                event.preventDefault();
+                void window.infinitary.app.openExternal(event.currentTarget.href).catch(() => {});
+              }}
+            >
+              {m.accountsCustomApiKiroSetup()}
+            </a>
+          </p>
+        )}
         <div className="fm-custom-field">
           <label htmlFor={`${id}-address`}>{m.accountsCustomApiAddressLabel()}</label>
           <FormInput

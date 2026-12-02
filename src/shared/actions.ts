@@ -55,6 +55,7 @@ import {
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
+import { personalLines } from "./personalActions";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
@@ -1548,17 +1549,7 @@ const actionLines = {
     done: (v) =>
       `copied ${v.source} as ${v.name} in your personal workspace; off until you turn it on`,
   },
-  "personal-resources": {
-    area: "intelligence",
-    tier: "asked",
-    change: "inf:settings:personal-resources:set",
-    current: "inf:settings:personal-resources:get",
-    value: z.strictObject({ enabled: z.boolean() }),
-    line: `Use each ${COMPUTER.one}'s own global instructions and skills for crewmates when asked. Crew rules govern delivery; personal instructions guide style and judgment. MCP and hooks stay off.`,
-    toRequest: (v) => [v.enabled],
-    readValue: enabledValue,
-    done: (v) => `global instructions and skills ${v.enabled ? "on" : "off"}`,
-  },
+  ...personalLines,
   ...appearanceLines,
   ...themeLines,
   "panel-collapse": {

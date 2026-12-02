@@ -6,6 +6,19 @@ The home persists it under `personal-resources` in SettingsStore and applies it 
 A running session keeps the choice it opened with; turning the switch off takes effect on the next session.
 The first mate and one-shot model calls do not read personal resources.
 
+## Turning a skill off
+
+Under that switch, Settings → Intelligence lists every skill the reader would offer, one row and one switch each, with a plugin's skills under the plugin's name; on means crewmates are offered it, and every skill starts on.
+The list is one Tab stop: the arrows, Home and End move between rows and Space switches the one with focus.
+SettingsStore keeps the turned-off skills under `personal-skills-hidden`, each as a skill folder's name or a plugin's id and the skill's name joined by a slash (`personalSkillKey`, `src/shared/personalSkills.ts`); absent or empty offers every skill.
+The `personal-skill` action lets the first mate change one when asked, through the `inf:settings:personal-skills:get` and `:set` channels, which read every skill offered with the main switch on, whatever is turned off.
+The reader leaves a turned-off skill out where it leaves out `infinitary-axi`, before the 256 cap, and takes the list as an argument, as it takes the project's skill names.
+A session carries the list it opened with (`personalSkillsHidden` on its spec), and Pi, Claude's open, Claude's reopen check and Antigravity all read it through `hiddenPersonalSkills`, so the reopen digest compares the same skills.
+A turned-off skill keeps holding its name, so a plugin's or a later plugin's skill it shadows stays out too, as the Settings list, which is built with nothing turned off, shows it.
+The set kept for other computers leaves a turned-off skill out, so its files are never staged or sent, and the set's version changes; the existing triggers send it once to each computer.
+The open order still carries only the `personalResources` boolean.
+A change applies from the next crewmate session; a running one keeps its list, and a reopened Claude conversation renews through the seam below.
+
 ## The home's files
 
 The shared reader `src/core/session/personalResources.ts` runs inside each backend on the computer that holds the session.
@@ -98,10 +111,12 @@ Its first prompt says why and points the crewmate at its task's record and earli
 ## Checks
 
 `personalResources.test.ts` covers discovery order, missing files, links, size caps, project name precedence and digest changes in disposable homes.
+It also covers a turned-off folder skill and plugin skill, before the cap and in the digest.
 It also covers plugins in disposable homes with a version 2 install record and a stand-in settings reader: on, off, unset with each default, blocked by the organization, an update's new folder with an unchanged digest, a plugin folder under `~/.claude/skills` and name precedence (`tests/helpers/claudePluginHome.ts` lays a plugin out as claude-security is).
 The Pi coding resource tests and Claude boxed-client integration tests inspect actual provider requests and skill loading, with personal hooks, environment and MCP kept out.
 They also serve a turned-on plugin read through the real settings reader: Pi lists its skill by its bare name with its folder named, and the boxed Claude client lists `<plugin>:<skill>`, loads it with `${CLAUDE_PLUGIN_ROOT}` naming a script that exists, and runs none of the plugin's hooks or MCP servers.
-`tests/e2e/personal-resources.spec.ts` turns on the switch by keyboard, checks a crewmate's served prompt and verifies the saved choice across a restart.
+`tests/e2e/personal-resources.spec.ts` turns on the switch by keyboard, checks a crewmate's served prompt and verifies the saved choice across a restart; it also turns one skill off by keyboard and checks a new crewmate's served request lacks it, still carries another, and the choice survives a restart.
+`personalCopy.test.ts` also checks a turned-off skill's files are left out of the set.
 Placed-session tests hold the flag's production sender and receiver to the same contract.
 `personalCopy.test.ts` covers keeping, replacing and refusing a set on a computer, and a plugin's files kept under its id with its other parts left out and one fingerprint on both sides.
 `personalSync.test.ts` checks a computer without `personal-plugins` is sent the set without plugin files, once.

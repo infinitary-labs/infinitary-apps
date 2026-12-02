@@ -107,6 +107,7 @@ import type {
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
+import type { PersonalSkillChange, PersonalSkillView } from "./personalSkills";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
 import type {
@@ -981,6 +982,9 @@ export type FirstmateApi = {
     setRunbook: (id: string, enabled: boolean) => Promise<RunbookView[]>;
     getPersonalResources: () => Promise<boolean>;
     setPersonalResources: (enabled: boolean) => Promise<boolean>;
+    /** Every personal skill crewmates are offered with the main switch on, and whether each is. */
+    getPersonalSkills: () => Promise<PersonalSkillView[]>;
+    setPersonalSkill: (change: PersonalSkillChange) => Promise<PersonalSkillView[]>;
     /** The app's own cost limit for each task (docs/usage.md, "The cost limit"). */
     getCostLimit: () => Promise<AppCostLimitView>;
     setCostLimit: (limit: CostLimit) => Promise<AppCostLimitView>;

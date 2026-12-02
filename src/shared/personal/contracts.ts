@@ -1148,6 +1148,7 @@ export type PanelChangeSetting =
   | "panel"
   | "panel-collapse"
   | "personal-resources"
+  | "personal-skill"
   | "private-site-remove"
   | "project-batch-answer"
   | "project-move"

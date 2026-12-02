@@ -1,12 +1,13 @@
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { personalSkillKey } from "@shared/personalSkills";
 import { describe, expect, it } from "vitest";
 import { installClaudePlugin, pluginSettings } from "../../../tests/helpers/claudePluginHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SKILL_TEXT } from "../axi/captainCommands";
 import { readEnabledClaudePlugins } from "../claude/claudePlugins";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
-import { PERSONAL_FILE_BYTES, personalResources } from "./personalResources";
+import { PERSONAL_FILE_BYTES, personalResources, personalSkillViews } from "./personalResources";
 
 function put(path: string, content: string) {
   mkdirSync(dirname(path), { recursive: true });
@@ -161,5 +162,116 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
       "rivets@skills-dir",
     ]);
     expect(await ids({ blockedMarketplaces: [{ source: "skills-dir" }] })).toEqual([]);
+  });
+});
+
+// A person chooses which personal skills crewmates are offered; a turned-off
+// skill is left out like infinitary-axi, before the cap.
+describe("the personal skills the person turned off", () => {
+  it("leaves a turned-off folder skill out of the list and the digest, before the 256 cap", () => {
+    const home = scratchDir("infinitary-personal-hidden-folder-");
+    for (const name of ["lavish", "vision"]) {
+      put(join(home, ".claude", "skills", name, "SKILL.md"), `${name} body`);
+    }
+    for (let i = 0; i < 255; i += 1) {
+      put(join(home, ".agents", "skills", `skill-${String(i).padStart(3, "0")}`, "SKILL.md"), "x");
+    }
+    const names = (hidden: string[]) =>
+      personalResources(home, new Set(), { enabled: undefined }, new Set(hidden)).skills.map(
+        (skill) => skill.name,
+      );
+    // 257 folders, 256 listed: turning one off lets the one the cap left out in.
+    expect(names([])).toHaveLength(256);
+    expect(names([])).not.toContain("vision");
+    expect(names(["skill-000"])).toHaveLength(256);
+    expect(names(["skill-000"])).toContain("vision");
+    expect(names(["skill-000"])).not.toContain("skill-000");
+    const small = scratchDir("infinitary-personal-hidden-small-");
+    for (const name of ["lavish", "vision"]) {
+      put(join(small, ".claude", "skills", name, "SKILL.md"), `${name} body`);
+    }
+    const kept = personalResources(small);
+    const without = personalResources(
+      small,
+      new Set(),
+      { enabled: undefined },
+      new Set(["vision"]),
+    );
+    expect(kept.skills.map((skill) => skill.name)).toEqual(["lavish", "vision"]);
+    expect(without.skills.map((skill) => skill.name)).toEqual(["lavish"]);
+    expect(without.digests.skills).not.toBe(kept.digests.skills);
+    const nothing = personalResources(small, new Set(), { enabled: undefined }, new Set());
+    expect(nothing.digests).toEqual(kept.digests);
+  });
+
+  it("leaves out a turned-off plugin skill by its plugin's id and name alone", () => {
+    const home = scratchDir("infinitary-personal-hidden-plugin-");
+    const security = installClaudePlugin(home, { name: "claude-security" });
+    const design = installClaudePlugin(home, { name: "frontend-design" });
+    put(join(home, ".claude", "skills", "claude-security", "SKILL.md"), "the person's own");
+    const source = {
+      enabled: {
+        plugins: { [security.id]: true, [design.id]: true },
+        skillsDir: true,
+      },
+    };
+    const names = (hidden: string[]) => {
+      const read = personalResources(home, new Set(), source, new Set(hidden));
+      return {
+        folders: read.skills.map((skill) => skill.name),
+        plugins: read.plugins.flatMap((plugin) =>
+          plugin.skills.map((skill) => `${plugin.id}/${skill.name}`),
+        ),
+      };
+    };
+    expect(names([personalSkillKey("frontend-design", design.id)])).toEqual({
+      folders: ["claude-security"],
+      plugins: [],
+    });
+    // A folder skill's own name never turns off a plugin's skill of that name, nor the reverse.
+    expect(names(["frontend-design"]).plugins).toEqual([`${design.id}/frontend-design`]);
+    expect(names([personalSkillKey("claude-security", security.id)]).folders).toEqual([
+      "claude-security",
+    ]);
+  });
+
+  it("keeps a turned-off skill holding its name, so the skill it shadows stays out", () => {
+    const home = scratchDir("infinitary-personal-hidden-shadow-");
+    const first = installClaudePlugin(home, { name: "claude-security", marketplace: "first" });
+    const second = installClaudePlugin(home, { name: "claude-security", marketplace: "second" });
+    put(join(home, ".claude", "skills", "claude-security", "SKILL.md"), "the person's own");
+    const source = {
+      enabled: { plugins: { [first.id]: true, [second.id]: true }, skillsDir: true },
+    };
+    const offered = (hidden: string[]) => {
+      const read = personalResources(home, new Set(), source, new Set(hidden));
+      return [
+        ...read.skills.map((skill) => skill.name),
+        ...read.plugins.flatMap((plugin) => plugin.skills.map(() => plugin.id)),
+      ];
+    };
+    // The folder skill shadows both plugins' copies, offered or not.
+    expect(offered([])).toEqual(["claude-security"]);
+    expect(offered(["claude-security"])).toEqual([]);
+    // With no folder skill, the first plugin's copy shadows the second's the same way.
+    rmSync(join(home, ".claude", "skills", "claude-security"), { recursive: true });
+    expect(offered([])).toEqual([first.id]);
+    expect(offered([personalSkillKey("claude-security", first.id)])).toEqual([]);
+  });
+
+  it("lists every skill with whether it is offered, whatever is turned off", () => {
+    const home = scratchDir("infinitary-personal-hidden-views-");
+    const design = installClaudePlugin(home, { name: "frontend-design" });
+    put(join(home, ".claude", "skills", "lavish", "SKILL.md"), "lavish body");
+    const source = { enabled: { plugins: { [design.id]: true }, skillsDir: true } };
+    const hidden = new Set(["lavish", personalSkillKey("frontend-design", design.id)]);
+    expect(personalSkillViews(home, source, hidden)).toEqual([
+      { name: "lavish", offered: false },
+      { name: "frontend-design", plugin: design.id, pluginName: "frontend-design", offered: false },
+    ]);
+    expect(personalSkillViews(home, source, new Set()).map((skill) => skill.offered)).toEqual([
+      true,
+      true,
+    ]);
   });
 });

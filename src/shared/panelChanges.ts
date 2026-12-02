@@ -115,6 +115,7 @@ export const PANEL_CHANGES = {
   runbook: true,
   "runbook-copy": true,
   "personal-resources": true,
+  "personal-skill": true,
   "window-wash": true,
   "window-size": true,
   "crew-model-names": true,

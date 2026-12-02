@@ -583,6 +583,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:personal-resources:set", () =>
           invoke("inf:settings:personal-resources:set", enabled),
         ),
+      getPersonalSkills: () => invoke("inf:settings:personal-skills:get"),
+      setPersonalSkill: (change) =>
+        readableRequest("inf:settings:personal-skills:set", () =>
+          invoke("inf:settings:personal-skills:set", change),
+        ),
       getSummaryPoint: () => invoke("inf:settings:summary-point:get"),
       setSummaryPoint: (point) => invoke("inf:settings:summary-point:set", point),
       getCostLimit: () => invoke("inf:settings:cost-limit:get"),

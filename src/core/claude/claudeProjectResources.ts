@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { folderLinkType } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import {
+  hiddenPersonalSkills,
   PERSONAL_RESOURCE_RULES,
   type PersonalResourceDigests,
   personalInstructionsText,
@@ -165,7 +166,10 @@ export const CLAUDE_PROJECT_SKILLS_DIR = "project-skills";
  * costs those skills, never the attach.
  */
 export async function claudeProjectResources(
-  spec: Pick<SessionSpec, "cwd" | "personalResources" | "personalRoot" | "runbookSkills">,
+  spec: Pick<
+    SessionSpec,
+    "cwd" | "personalResources" | "personalRoot" | "personalSkillsHidden" | "runbookSkills"
+  >,
   home: string | undefined,
   staged: string,
   note: (line: string) => void,
@@ -188,7 +192,12 @@ export async function claudeProjectResources(
   }
   const names = new Set(projectSkillFolders(spec.cwd).map((skill) => skill.name));
   const personal = spec.personalResources
-    ? personalResources(home, names, await personalPluginSource(spec.personalRoot))
+    ? personalResources(
+        home,
+        names,
+        await personalPluginSource(spec.personalRoot),
+        hiddenPersonalSkills(spec),
+      )
     : undefined;
   if (personal) {
     project.personalInstructions = personal.instructions

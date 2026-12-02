@@ -247,6 +247,8 @@ export class CrewSessions {
     // outside it would be offered and then refused.
     spec.personalResources =
       !spec.fenced && this.core.options.personalResourcesEnabled?.() === true;
+    const hidden = this.core.options.personalSkillsHidden?.() ?? [];
+    if (spec.personalResources && hidden.length > 0) spec.personalSkillsHidden = hidden;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) spec.compaction = () => summaryCompaction(summaryPoint());
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;

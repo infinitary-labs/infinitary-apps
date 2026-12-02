@@ -31,6 +31,8 @@ export class HomePersonalSet {
   constructor(
     private readonly options: {
       enabled: () => boolean;
+      /** The skills the person turned off (`personalSkillKey`); the set leaves them out. */
+      hidden?: () => readonly string[];
       saved: {
         get: () => { version: string; since: number } | undefined;
         set: (seen: { version: string; since: number }) => void;
@@ -54,10 +56,15 @@ export class HomePersonalSet {
    */
   async current(plugins = true): Promise<{ version: PersonalVersion }> {
     const enabled = await this.plugins();
-    const { version, files, left } = personalSetVersion(this.home(), this.digests, enabled);
+    const { version, files, left } = personalSetVersion(
+      this.home(),
+      this.digests,
+      enabled,
+      this.hidden(),
+    );
     const seen = this.seen(version, files, left);
     if (plugins) return { version: seen };
-    const part = personalSetVersion(this.home(), this.digests, undefined);
+    const part = personalSetVersion(this.home(), this.digests, undefined, this.hidden());
     return { version: { ...seen, version: part.version, files: part.files } };
   }
 
@@ -65,13 +72,13 @@ export class HomePersonalSet {
   async read(plugins = true): Promise<{ version: PersonalVersion; files: PersonalFile[] }> {
     if (!plugins) {
       const { since } = (await this.current()).version;
-      const { files } = personalSetFiles(this.home(), undefined);
+      const { files } = personalSetFiles(this.home(), undefined, this.hidden());
       return {
         version: { version: personalFingerprint(files), since, files: files.length },
         files,
       };
     }
-    const { files, left } = personalSetFiles(this.home(), await this.plugins());
+    const { files, left } = personalSetFiles(this.home(), await this.plugins(), this.hidden());
     return { version: this.seen(personalFingerprint(files), files.length, left), files };
   }
 
@@ -84,6 +91,10 @@ export class HomePersonalSet {
   private async plugins(): Promise<EnabledClaudePlugins | undefined> {
     this.pluginSetting = (await this.options.plugins?.()) ?? this.pluginSetting;
     return this.pluginSetting;
+  }
+
+  private hidden(): ReadonlySet<string> {
+    return new Set(this.options.hidden?.());
   }
 
   private home(): string {
@@ -107,6 +118,7 @@ export class HomePersonalSet {
 export function homePersonalSetOver(
   settings: {
     getPersonalResourcesEnabled(): boolean;
+    getPersonalSkillsHidden(): string[];
     getPersonalVersion(): { version: string; since: number } | undefined;
     setPersonalVersion(seen: { version: string; since: number }): void;
   },
@@ -120,6 +132,7 @@ export function homePersonalSetOver(
   return new HomePersonalSet({
     plugins: () => readEnabledClaudePlugins(),
     enabled: () => settings.getPersonalResourcesEnabled(),
+    hidden: () => settings.getPersonalSkillsHidden(),
     saved: {
       get: () => settings.getPersonalVersion(),
       set: (seen) => settings.setPersonalVersion(seen),

@@ -100,3 +100,63 @@ test("a person opts in by keyboard, new crew receives local resources and the ch
     await launched.close();
   }
 });
+
+// A person turns one personal skill off by keyboard; a new crewmate's served
+// request lacks it but carries another, and the choice survives a restart.
+test("a person turns one personal skill off by keyboard and new crew is no longer offered it", async () => {
+  const TURNED_OFF = "personal-local-bolts";
+  let launched = await launchApp({
+    withMockProvider: true,
+    prepareHome: personalResourcesHome(PERSONAL_MARKER, SKILL_NAME, TURNED_OFF),
+  });
+  const { userDataDir, homeDir } = launched;
+  const hidden = () =>
+    readSavedData(userDataDir, (db) => new SettingsStore(db).getPersonalSkillsHidden());
+  try {
+    const crewRequests = () =>
+      launched.mockProvider
+        ?.requestBodies()
+        .filter((body) => requestToolNames(body).includes("report")) ?? [];
+    await pressWindowKey(launched.app, ",", ["meta"]);
+    const intelligence = launched.page.locator('[role="tab"][id$="-tab-subscriptions"]');
+    await focusOn(intelligence);
+    await pressKey(intelligence, "Enter");
+    const main = settingRow(launched.page, "personal-resources").getByRole("switch");
+    await focusOn(main);
+    await pressKey(main, "Space");
+    await expect(main).toBeChecked();
+    const bolts = launched.page.locator(`[data-personal-skill="${TURNED_OFF}"]`);
+    await expect(bolts).toHaveAttribute("data-offered", "true");
+    await focusOn(bolts);
+    await pressKey(bolts, "Space");
+    await expect(bolts).toHaveAttribute("data-offered", "false");
+    expect(hidden()).toEqual([TURNED_OFF]);
+    await pressWindowKey(launched.app, "Escape");
+    const field = promptInput(launched.page);
+    await field.fill(`${SPAWN_PROMPT_MARKER} Skill switch example`);
+    await pressKey(field, "Enter");
+    await expect
+      .poll(() =>
+        crewRequests().some((body) => body.includes(PERSONAL_MARKER) && body.includes(SKILL_NAME)),
+      )
+      .toBe(true);
+    expect(crewRequests().every((body) => !body.includes(TURNED_OFF))).toBe(true);
+    await launched.close();
+    launched = await launchApp({ userDataDir, homeDir, withMockProvider: true });
+    await pressWindowKey(launched.app, ",", ["meta"]);
+    const reopened = launched.page.locator('[role="tab"][id$="-tab-subscriptions"]');
+    await focusOn(reopened);
+    await pressKey(reopened, "Enter");
+    await expect(launched.page.locator(`[data-personal-skill="${TURNED_OFF}"]`)).toHaveAttribute(
+      "data-offered",
+      "false",
+    );
+    await expect(launched.page.locator(`[data-personal-skill="${SKILL_NAME}"]`)).toHaveAttribute(
+      "data-offered",
+      "true",
+    );
+    expect(hidden()).toEqual([TURNED_OFF]);
+  } finally {
+    await launched.close();
+  }
+});

@@ -90,14 +90,17 @@ export function claudeCodeResourcesHome(
 export function personalResourcesHome(
   marker: string,
   skillName: string,
+  ...moreSkills: string[]
 ): (homeDir: string) => void {
   return (homeDir) => {
     writeFileSync(join(homeDir, "AGENTS.md"), marker);
-    const dir = join(homeDir, ".agents", "skills", skillName);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(
-      join(dir, "SKILL.md"),
-      `---\nname: ${skillName}\ndescription: Local rivet guidance.\n---\nCount rivets locally.\n`,
-    );
+    for (const name of [skillName, ...moreSkills]) {
+      const dir = join(homeDir, ".agents", "skills", name);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, "SKILL.md"),
+        `---\nname: ${name}\ndescription: Local rivet guidance.\n---\nCount rivets locally.\n`,
+      );
+    }
   };
 }

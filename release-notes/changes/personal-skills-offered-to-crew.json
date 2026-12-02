@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "personal-skills-offered-to-crew",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Choose which of your personal skills crewmates are offered",
+      "body": "With Global instructions and skills on, Settings → Intelligence now lists each of your skills, and the skills of your agent plugins under each plugin, with its own switch. Turn one off and new crewmate sessions are no longer offered it, on this computer and the others that run work, while your own agents keep it. Sessions already running keep the list they opened with.",
+      "picture": {
+        "dark": "personal-skills-offered-to-crew-dark.webp",
+        "light": "personal-skills-offered-to-crew-light.webp",
+        "alt": "Settings → Intelligence with Global instructions and skills on, with the heading Skills offered to crewmates above a Skill folders list, where brand-voice and meeting-notes are switched on and trip-planner is switched off"
+      },
+      "noDocsSite": "No docs site page describes the Global instructions and skills switch, so there is no page to update.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

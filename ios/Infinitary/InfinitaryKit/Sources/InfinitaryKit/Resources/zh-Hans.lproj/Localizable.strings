@@ -4151,6 +4151,13 @@
 "settingsPanelsTop" = "顶部";
 "settingsPanelsWaitsForKnowledge" = "有知识后显示";
 "settingsPanelsWaitsForRule" = "保存规则后显示";
+"settingsPersonalResourcesDoneOff" = "全局说明和技能已关闭";
+"settingsPersonalResourcesDoneOn" = "全局说明和技能已开启";
+"settingsPersonalSkillNotOffered" = "不再向船员提供 %1$@";
+"settingsPersonalSkillOffered" = "已向船员提供 %1$@";
+"settingsPersonalSkillsEmpty" = "没有找到个人技能。技能文件夹或智能体插件中的技能会显示在这里。";
+"settingsPersonalSkillsFolders" = "技能文件夹";
+"settingsPersonalSkillsLabel" = "提供给船员的技能";
 "settingsPhoneAccountsThere" = "登录保留在 %1$@ 上。请在那里添加、暂停或移除账户。";
 "settingsPhoneAutomationLead" = "按计划发给你的大副的提示。";
 "settingsPhoneAutomationsThere" = "要创建、更改或删除自动化，请在 %1$@ 上打开“设置” → “自动化”。";

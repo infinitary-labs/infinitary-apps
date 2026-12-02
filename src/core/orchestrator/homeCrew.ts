@@ -235,6 +235,7 @@ export function startHomeCrew({
     crewSpeed: (model) => slots.speed(model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
+    personalSkillsHidden: () => settings.getPersonalSkillsHidden(),
     summaryPoint: () => settings.getSummaryPoint(),
     personalVersion: async () => (await homePersonalSet.current()).version,
     runbooks,

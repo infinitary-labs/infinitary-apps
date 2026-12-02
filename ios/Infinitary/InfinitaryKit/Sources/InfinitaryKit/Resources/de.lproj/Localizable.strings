@@ -4151,6 +4151,13 @@
 "settingsPanelsTop" = "Oben";
 "settingsPanelsWaitsForKnowledge" = "Erscheint, sobald es Wissen gibt";
 "settingsPanelsWaitsForRule" = "Erscheint, sobald eine Regel gespeichert ist";
+"settingsPersonalResourcesDoneOff" = "globale Anweisungen und Skills aus";
+"settingsPersonalResourcesDoneOn" = "globale Anweisungen und Skills an";
+"settingsPersonalSkillNotOffered" = "%1$@ wird Crewmitgliedern nicht angeboten";
+"settingsPersonalSkillOffered" = "%1$@ wird Crewmitgliedern angeboten";
+"settingsPersonalSkillsEmpty" = "Keine persönlichen Skills gefunden. Skills aus deinen Skill-Ordnern oder Agenten-Plugins erscheinen hier.";
+"settingsPersonalSkillsFolders" = "Skill-Ordner";
+"settingsPersonalSkillsLabel" = "Skills, die Crewmitgliedern angeboten werden";
 "settingsPhoneAccountsThere" = "Anmeldungen bleiben auf %1$@. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.";
 "settingsPhoneAutomationLead" = "Nachrichten, die dein erster Offizier nach Zeitplan bekommt.";
 "settingsPhoneAutomationsThere" = "Um eine Automatisierung zu erstellen, zu ändern oder zu löschen, öffne Einstellungen → Automatisierung auf %1$@.";

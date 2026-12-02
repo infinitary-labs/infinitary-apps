@@ -98596,6 +98596,197 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shows when a rule is saved`;
   }
+  function settingsPersonalResourcesDoneOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليمات والمهارات العامة متوقفة`;
+      case "de":
+        return `globale Anweisungen und Skills aus`;
+      case "es":
+        return `instrucciones y habilidades globales desactivadas`;
+      case "fr":
+        return `instructions et compétences globales désactivées`;
+      case "ja":
+        return `全体の指示とスキルをオフにしました`;
+      case "ko":
+        return `전역 지침과 스킬 꺼짐`;
+      case "pt-BR":
+        return `instruções e habilidades globais desativadas`;
+      case "zh-Hans":
+        return `全局说明和技能已关闭`;
+      case "zh-Hant":
+        return `全域指示和技能已關閉`;
+      case "en-XA":
+        return `[ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš öƒƒ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮global instructions and skills off‬`;
+    }
+    return `global instructions and skills off`;
+  }
+  function settingsPersonalResourcesDoneOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليمات والمهارات العامة قيد التشغيل`;
+      case "de":
+        return `globale Anweisungen und Skills an`;
+      case "es":
+        return `instrucciones y habilidades globales activadas`;
+      case "fr":
+        return `instructions et compétences globales activées`;
+      case "ja":
+        return `全体の指示とスキルをオンにしました`;
+      case "ko":
+        return `전역 지침과 스킬 켜짐`;
+      case "pt-BR":
+        return `instruções e habilidades globais ativadas`;
+      case "zh-Hans":
+        return `全局说明和技能已开启`;
+      case "zh-Hant":
+        return `全域指示和技能已開啟`;
+      case "en-XA":
+        return `[ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš öñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮global instructions and skills on‬`;
+    }
+    return `global instructions and skills on`;
+  }
+  function settingsPersonalSkillNotOffered(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} غير متاح لأفراد الطاقم`;
+      case "de":
+        return `${name} wird Crewmitgliedern nicht angeboten`;
+      case "es":
+        return `${name} no se ofrece a los tripulantes`;
+      case "fr":
+        return `${name} n’est pas proposée aux équipiers`;
+      case "ja":
+        return `${name} を乗組員に提供しません`;
+      case "ko":
+        return `${name} 스킬을 선원에게 제공하지 않아요`;
+      case "pt-BR":
+        return `${name} não é oferecida aos tripulantes`;
+      case "zh-Hans":
+        return `不再向船员提供 ${name}`;
+      case "zh-Hant":
+        return `不再向船員提供 ${name}`;
+      case "en-XA":
+        return `[${name} ñöţ öƒƒéŕéð ţö çŕéŵɱáţéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ not offered to crewmates‬`;
+    }
+    return `${name} not offered to crewmates`;
+  }
+  function settingsPersonalSkillOffered(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} متاح لأفراد الطاقم`;
+      case "de":
+        return `${name} wird Crewmitgliedern angeboten`;
+      case "es":
+        return `${name} se ofrece a los tripulantes`;
+      case "fr":
+        return `${name} est proposée aux équipiers`;
+      case "ja":
+        return `${name} を乗組員に提供します`;
+      case "ko":
+        return `${name} 스킬을 선원에게 제공해요`;
+      case "pt-BR":
+        return `${name} é oferecida aos tripulantes`;
+      case "zh-Hans":
+        return `已向船员提供 ${name}`;
+      case "zh-Hant":
+        return `已向船員提供 ${name}`;
+      case "en-XA":
+        return `[${name} öƒƒéŕéð ţö çŕéŵɱáţéš ~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ offered to crewmates‬`;
+    }
+    return `${name} offered to crewmates`;
+  }
+  function settingsPersonalSkillsEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم العثور على مهارات شخصية. تظهر هنا المهارات الموجودة في مجلدات المهارات أو في إضافات الوكلاء.`;
+      case "de":
+        return `Keine persönlichen Skills gefunden. Skills aus deinen Skill-Ordnern oder Agenten-Plugins erscheinen hier.`;
+      case "es":
+        return `No se encontraron habilidades personales. Aquí aparecen las habilidades de tus carpetas de habilidades o de los plugins de agente.`;
+      case "fr":
+        return `Aucune compétence personnelle trouvée. Les compétences de vos dossiers de compétences ou de vos plugins d’agent apparaissent ici.`;
+      case "ja":
+        return `個人のスキルが見つかりません。スキルフォルダやエージェントプラグインのスキルがここに表示されます。`;
+      case "ko":
+        return `개인 스킬이 없어요. 스킬 폴더나 에이전트 플러그인에 있는 스킬이 여기에 나타나요.`;
+      case "pt-BR":
+        return `Nenhuma habilidade pessoal encontrada. As habilidades das suas pastas de habilidades ou dos plugins de agente aparecem aqui.`;
+      case "zh-Hans":
+        return `没有找到个人技能。技能文件夹或智能体插件中的技能会显示在这里。`;
+      case "zh-Hant":
+        return `找不到個人技能。技能資料夾或代理程式外掛中的技能會顯示在這裡。`;
+      case "en-XA":
+        return `[Ñö þéŕšöñáļ šķîļļš ƒöûñð. Šķîļļš îñ ýöûŕ šķîļļ ƒöļðéŕš öŕ áĝéñţ þļûĝîñš áþþéáŕ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No personal skills found. Skills in your skill folders or agent plugins appear here.‬`;
+    }
+    return `No personal skills found. Skills in your skill folders or agent plugins appear here.`;
+  }
+  function settingsPersonalSkillsFolders() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجلدات المهارات`;
+      case "de":
+        return `Skill-Ordner`;
+      case "es":
+        return `Carpetas de habilidades`;
+      case "fr":
+        return `Dossiers de compétences`;
+      case "ja":
+        return `スキルフォルダ`;
+      case "ko":
+        return `스킬 폴더`;
+      case "pt-BR":
+        return `Pastas de habilidades`;
+      case "zh-Hans":
+        return `技能文件夹`;
+      case "zh-Hant":
+        return `技能資料夾`;
+      case "en-XA":
+        return `[Šķîļļ ƒöļðéŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮Skill folders‬`;
+    }
+    return `Skill folders`;
+  }
+  function settingsPersonalSkillsLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهارات المتاحة لأفراد الطاقم`;
+      case "de":
+        return `Skills, die Crewmitgliedern angeboten werden`;
+      case "es":
+        return `Habilidades que se ofrecen a los tripulantes`;
+      case "fr":
+        return `Compétences proposées aux équipiers`;
+      case "ja":
+        return `乗組員に提供するスキル`;
+      case "ko":
+        return `선원에게 제공할 스킬`;
+      case "pt-BR":
+        return `Habilidades oferecidas aos tripulantes`;
+      case "zh-Hans":
+        return `提供给船员的技能`;
+      case "zh-Hant":
+        return `提供給船員的技能`;
+      case "en-XA":
+        return `[Šķîļļš öƒƒéŕéð ţö çŕéŵɱáţéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Skills offered to crewmates‬`;
+    }
+    return `Skills offered to crewmates`;
+  }
   function settingsPhoneAccountsThere(input2) {
     const home = input2.home;
     switch (currentLanguage()) {
@@ -136164,6 +136355,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsTop,
     settingsPanelsWaitsForKnowledge,
     settingsPanelsWaitsForRule,
+    settingsPersonalResourcesDoneOff,
+    settingsPersonalResourcesDoneOn,
+    settingsPersonalSkillNotOffered,
+    settingsPersonalSkillOffered,
+    settingsPersonalSkillsEmpty,
+    settingsPersonalSkillsFolders,
+    settingsPersonalSkillsLabel,
     settingsPhoneAccountsThere,
     settingsPhoneAutomationLead,
     settingsPhoneAutomationsThere,
@@ -140471,6 +140669,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsTop": [],
     "settingsPanelsWaitsForKnowledge": [],
     "settingsPanelsWaitsForRule": [],
+    "settingsPersonalResourcesDoneOff": [],
+    "settingsPersonalResourcesDoneOn": [],
+    "settingsPersonalSkillNotOffered": ["name"],
+    "settingsPersonalSkillOffered": ["name"],
+    "settingsPersonalSkillsEmpty": [],
+    "settingsPersonalSkillsFolders": [],
+    "settingsPersonalSkillsLabel": [],
     "settingsPhoneAccountsThere": ["home"],
     "settingsPhoneAutomationLead": [],
     "settingsPhoneAutomationsThere": ["home"],
@@ -148536,6 +148741,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,
+    "personal-skill": true,
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,

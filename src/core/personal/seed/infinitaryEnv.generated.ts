@@ -1467,6 +1467,7 @@ declare module "@infinitary/contracts" {
     | "panel"
     | "panel-collapse"
     | "personal-resources"
+    | "personal-skill"
     | "private-site-remove"
     | "project-batch-answer"
     | "project-move"

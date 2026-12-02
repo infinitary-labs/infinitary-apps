@@ -1318,16 +1318,6 @@ export class FirstmateAgent {
       failed && cutOff?.class === "signed_out" && this.seat.boundAccountId
         ? this.options.flagship?.accessOf(this.seat.boundAccountId)
         : undefined;
-    this.replyToLastMessage(
-      [...this.turn.read],
-      failed
-        ? plainProblem(
-            end.failure?.error,
-            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
-          )
-        : undefined,
-    );
-    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     if (!failed && threadAnswer) {
       for (const cardId of repliedUnder) {
         try {
@@ -1343,6 +1333,23 @@ export class FirstmateAgent {
     // The turn's end is the Firstmate's close-out: a card of its own it
     // answered since the captain's reply reaches the stage now.
     this.options.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    const retryReply =
+      !failed &&
+      !pausing &&
+      this.delivery.answerRetryBesideMessage(this.turn.read, this.turn.replyFacts.closing);
+    if (retryReply) this.options.broadcastEvent({ type: "firstmate_reply", ...retryReply });
+    else {
+      this.replyToLastMessage(
+        [...this.turn.read],
+        failed
+          ? plainProblem(
+              end.failure?.error,
+              cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
+            )
+          : undefined,
+      );
+    }
+    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     // Answer delivery: the normal capture above is done, so each message
     // this turn read is judged by what took effect after it.
     const unread = [...this.unreadAsks];
@@ -1510,7 +1517,7 @@ export class FirstmateAgent {
     const batch = choice
       ? [choice]
       : retry
-        ? [retry]
+        ? [this.delivery.retryDestination(retry)]
         : answer
           ? [answer]
           : pending.filter((row) => this.delivery.waitingOn(row).length === 0);

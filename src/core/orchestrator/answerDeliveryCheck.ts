@@ -1,4 +1,5 @@
 import { type Card, onStage, type PastCard } from "@shared/cards";
+import type { LastTurnReply } from "@shared/lastTurn";
 import { type AskRecord, askReceipt } from "../storage/askStore";
 import { FIRSTMATE_RECIPIENT, type InboxRow, type InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
@@ -15,6 +16,7 @@ import {
 } from "./answerDelivery";
 import type { AskEnding, AskThread } from "./askEnding";
 import { answerMissingWake } from "./captainWakes";
+import { replyLine, replyWords } from "./replyLine";
 
 /**
  * The inbox ref the answer-missing wake rides. The wake's once-name
@@ -36,6 +38,7 @@ export type AnswerDeliveryHost = {
   withdrawNotice?: (cardId: string, reason: string) => void;
   /** The title of a card the captain replied under, when it is still on the stack. */
   cardTitle: (cardId: string) => string | undefined;
+  pastCard?: (cardId: string) => PastCard | undefined;
   /**
    * The title of a closed card when its own author withdrew it before the
    * captain chose, which the notice names as its reason. Absent, it names none.
@@ -55,9 +58,10 @@ export type AnswerDeliveryHost = {
 export function cardLookups(cards: {
   snapshot: () => readonly Pick<Card, "id" | "title">[];
   past: (cardId: string) => PastCard | undefined;
-}): Pick<AnswerDeliveryHost, "cardTitle" | "withdrawnTitle"> {
+}): Pick<AnswerDeliveryHost, "cardTitle" | "pastCard" | "withdrawnTitle"> {
   return {
     cardTitle: (cardId) => cards.snapshot().find((card) => card.id === cardId)?.title,
+    pastCard: (id) => cards.past(id),
     withdrawnTitle: (cardId) => {
       const past = cards.past(cardId);
       return past?.ending.how === "author-withdrawal" ? past.title : undefined;
@@ -99,6 +103,50 @@ export class AnswerDeliveryCheck {
   /** The running turn is the one output-only retry: it may only show an answer. */
   get outputOnly(): boolean {
     return this.retryAsk !== undefined;
+  }
+
+  answerRetryBesideMessage(
+    read: ReadonlySet<string>,
+    closing: string | undefined,
+  ): (LastTurnReply & { askId: string }) | undefined {
+    const id = this.retryAsk;
+    if (!closing || this.host.observe || !id || !read.has(id)) return;
+    const thread = this.host.ending.thread(id);
+    if (!thread) return;
+    const { ask } = thread;
+    if (
+      ask.delivery !== "retrying" ||
+      ask.takenBackAt !== undefined ||
+      (ask.typedUnder && !this.closedReplyCard(ask.typedUnder.cardId)) ||
+      ask.noticeCardId ||
+      refusalOf(ask.deliveryFacts.entries) ||
+      this.host.ending.state(thread).kind !== "missing"
+    )
+      return;
+    const card = shownCardOf(ask.deliveryFacts.entries);
+    if (card && this.host.withdrawnTitle?.(card)) return;
+    const text = replyLine({ closing });
+    if (!text) return;
+    const words = replyWords({ closing });
+    const reply: LastTurnReply = { text, eligibility: "completed", ...(words ? { words } : {}) };
+    this.host.tasks.capture.answerWithReply(id, reply);
+    return { ...reply, askId: id };
+  }
+
+  private closedReplyCard(id: string): PastCard | undefined {
+    const card = this.host.pastCard?.(id);
+    return card?.ending.how === "chose" || card?.ending.how === "dismissed" ? card : undefined;
+  }
+
+  retryDestination(row: InboxRow): InboxRow {
+    const { facts } = row;
+    if (facts?.kind !== "answer-missing" || !facts.aboutCard) return row;
+    const card = this.closedReplyCard(facts.aboutCard.id);
+    if (!card) return row;
+    return {
+      ...row,
+      facts: { ...facts, aboutCard: { ...facts.aboutCard, title: card.title, closed: true } },
+    };
   }
 
   /**

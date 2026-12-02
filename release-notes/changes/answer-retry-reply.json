@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "answer-retry-reply",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "A recovered reply appears beside the message you sent",
+      "body": "When the app asks your first mate to finish answering and it replies in words, you can read the reply beside your original message. Previously you could see “Ask again” even after your first mate had replied.",
+      "noPicture": "The reply uses the existing conversation view.",
+      "docsSite": ["troubleshooting"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

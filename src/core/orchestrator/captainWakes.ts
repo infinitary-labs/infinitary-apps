@@ -274,7 +274,7 @@ export type CaptainFacts =
       excerpt: string;
       filedOn?: { id: string; title: string };
       /** The Firstmate card the message was a reply under, when it was. */
-      aboutCard?: { id: string; title: string; messageId?: number };
+      aboutCard?: { id: string; title: string; messageId?: number; closed?: true };
       /** Why the card was refused, when a refusal is typed. */
       refusal?: "crewmate-owns" | "card-refused";
       /** The card that owns the work, when a refused card named it. */
@@ -642,6 +642,9 @@ export const CREWMATE_TAB_STEER_LEAD = [
 export const ANSWER_MISSING_OPENING = "Nothing took effect after the captain's message";
 
 function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" }>): string {
+  if (facts.aboutCard?.closed) {
+    return `[fm-op] ${ANSWER_MISSING_OPENING}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}". The card "${facts.aboutCard.title}" (${facts.aboutCard.id}) is closed. Answer the original message in your final words, which appear beside it. Leave the card closed.`;
+  }
   const about = facts.aboutCard
     ? ` It was ${facts.aboutCard.messageId !== undefined ? `the captain's message ${facts.aboutCard.messageId}, ` : ""}a reply under your card "${facts.aboutCard.title}" (${facts.aboutCard.id}).`
     : facts.filedOn

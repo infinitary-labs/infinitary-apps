@@ -241,7 +241,7 @@ describe("FirstmateAgent taking back a message", () => {
     const first = newest(f);
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)?.id).toBe(`card-ask-${first.id}`));
 
     await f.agent.converse({

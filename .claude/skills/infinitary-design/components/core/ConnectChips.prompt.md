@@ -20,7 +20,7 @@ On the stage the aside is framed (`--line-1`, `--radius-m`, `--bg-1`, 560px); in
 Never the word "harness".
 
 Kiro gateway and Custom API are separate plus chips after the catalog providers, in that order, never renamed built-in providers.
-The Kiro gateway chip opens the Custom API form with its preset (the loopback address, Chat Completions, no key) and a text link to the setup guide in the current language; the link sits after the fields, so the form opens with focus on Name.
+The Kiro gateway chip opens the Custom API form with its preset (the loopback address, Chat Completions, no key) and a text link to the setup guide in the current language; the link sits after the Name field, so the form opens with focus on Name.
 On a computer that runs work the same two chips end the Add account row while that computer is in reach; the dialog stays open if that computer drops out of reach.
 While that computer has not yet spoken the orders, only the Custom API chip shows, disabled with "update Infinitary there first" once.
 All entry points open the same connection form, arranged from password Input, labeled select, small Buttons and fieldsets.

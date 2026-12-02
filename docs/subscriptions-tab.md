@@ -117,7 +117,7 @@ That computer reads the address, fetches the model list, checks each model and s
 The key and headers go there once, and this Mac keeps no copy.
 A saved connection shows in the group with each model's status, Edit and Disconnect, and never offers the first mate's own model.
 Its checked models join the one Models board tagged with the computer, start not in use, and only a task on that computer routes to a placed one.
-While that computer runs an older Infinitary, the chip stays and reads "update Infinitary there first".
+While that computer runs an older Infinitary, only the Custom API chip stays, disabled, and reads "update Infinitary there first".
 Its Claude chip says "install Claude Code there first" when Claude Code is not there.
 The sign-in runs there and is drawn in the aside under the group, headed "Sign in to Codex on Mac mini": a code to read with Open the link, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
 This computer keeps no copy." under a box that takes typing.

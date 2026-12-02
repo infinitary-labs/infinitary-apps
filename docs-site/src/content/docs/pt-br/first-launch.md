@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: cd4108d5c8a174d3
 title: Primeira abertura
 description: O que o Infinitary mostra na primeira vez que você o abre, como escolher onde seu imediato mora, como conectar uma assinatura e como adicionar seu primeiro projeto.
 ---
@@ -40,7 +40,7 @@ Nada mais funciona até que uma assinatura consiga responder ao seu imediato.
 ## Conectar uma assinatura {#connect-a-subscription}
 
 Escolha **Este computador** para manter seu imediato aqui.
-Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock e API personalizada.
+Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter, Amazon Bedrock e API personalizada.
 
 1. Escolha o botão do seu provedor.
 2. Faça login do jeito que esse provedor pedir.

@@ -22,6 +22,7 @@ const PI_PROVIDERS = [
   "kimi-coding",
   "github-copilot",
   "opencode-go",
+  "meta",
   "openrouter",
 ] as const;
 

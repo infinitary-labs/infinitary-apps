@@ -92,6 +92,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 Antigravity's allowance has no sensor: the program's own usage report is read every five minutes while a turn runs on it, and when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`), never while the account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance").
 Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like Claude's pushed windows (`pushedProviderViews`), marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
 
+Muse has no sensor either: no usage endpoint is known for a Muse sign-in, so the account's allowance stays unknown until its own sessions report one, and the row comes pushed (`pushedProviderViews`) with whatever readings those sessions recorded.
+Routing reads unknown quota as unknown, never zero: the slot alone admits Muse Spark 1.3 in the unknown band.
+
 ## Typed cut-offs
 
 Before a Claude value read, the child checks that the store is unlocked and reads that one item's access rules (`SecKeychainItemCopyAccess`, `src/main/host/darwinKeychain.ts`).

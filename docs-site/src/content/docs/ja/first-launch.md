@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: cd4108d5c8a174d3
 title: 初回起動
 description: Infinitary を初めて開いたときに表示されるもの、一等航海士が住む場所の選び方、サブスクリプションの接続方法、最初のプロジェクトの追加方法を説明します。
 ---
@@ -40,7 +40,7 @@ Infinitary を初めて開くと、ウインドウの中央で一等航海士が
 ## サブスクリプションを接続する {#connect-a-subscription}
 
 一等航海士をこのコンピューターに置くには、**このコンピューター** を選びます。
-一等航海士が使える各プロバイダーのボタンが表示されます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、カスタム API です。
+一等航海士が使える各プロバイダーのボタンが表示されます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Muse、OpenRouter、Amazon Bedrock、カスタム API です。
 
 1. プロバイダーのボタンを選びます。
 2. そのプロバイダーの求める方法でサインインします。

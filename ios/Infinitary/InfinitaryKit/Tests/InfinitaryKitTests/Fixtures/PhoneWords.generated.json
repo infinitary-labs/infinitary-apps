@@ -4266,7 +4266,7 @@
   {"said":{"m":"shellGateRecoveryTitle"},"words":"Set up your first mate on this computer"},
   {"said":{"m":"shellGateRunLine","a":{"computer":"‹computer›"}},"words":"Connect one for your first mate on ‹computer›. It signs in from here."},
   {"said":{"m":"shellGateStaysOn"},"words":"Pick a computer that stays on. Other computers need it awake."},
-  {"said":{"m":"shellGateStillNeeds"},"words":"Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in."},
+  {"said":{"m":"shellGateStillNeeds"},"words":"Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in."},
   {"said":{"m":"shellGateTitle"},"words":"Connect a subscription to begin"},
   {"said":{"m":"shellGateWhere"},"words":"Where should I live? Pick a computer that stays on as much as possible."},
   {"said":{"m":"shellKeyReminderHint"},"words":"press it once and this stops"},

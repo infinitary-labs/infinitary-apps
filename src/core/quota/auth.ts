@@ -95,6 +95,10 @@ export const QUOTA_PROVIDERS = (
     { quotaId: "copilot", label: "Copilot", sensed: true },
     // i18n-exempt: a product's own name
     { quotaId: "opencode-go", label: "OpenCode Go", sensed: true },
+    // No usage endpoint is known for a Muse sign-in, so no sensor polls
+    // it: the account row reads whatever allowance its own sessions report.
+    // i18n-exempt: a product's own name
+    { quotaId: "muse", label: "Muse", sensed: false },
     // Read from the program's own usage report, never with its sign-in
     // (docs/antigravity-client.md, "The allowance"), so no sensor polls it.
     // i18n-exempt: a product's own name

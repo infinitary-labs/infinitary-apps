@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: cd4108d5c8a174d3
 title: التشغيل الأول
 description: ما يعرضه Infinitary أول مرة تفتحه، وكيف تختار أين يقيم نائب القبطان، وكيف تربط اشتراكًا، وكيف تضيف مشروعك الأول.
 ---
@@ -40,7 +40,7 @@ description: ما يعرضه Infinitary أول مرة تفتحه، وكيف تخ
 ## ربط اشتراك {#connect-a-subscription}
 
 اختر **هذا الحاسوب** ليبقى نائب القبطان هنا.
-يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وOpenRouter وAmazon Bedrock وAPI مخصصة.
+يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وMuse وOpenRouter وAmazon Bedrock وAPI مخصصة.
 
 1. اختر زر مزوّدك.
 2. سجّل الدخول بالطريقة التي يطلبها ذلك المزوّد.

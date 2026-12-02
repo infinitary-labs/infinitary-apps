@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { emptyTranscript } from "@shared/crewTranscript";
 import { deviceRunsWork } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
-import type { KnownForgeHost } from "@shared/forge";
+import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
@@ -19,6 +19,7 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
+import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { buildProviderViews } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
@@ -102,7 +103,7 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
 import { startHomeCredits } from "./quota/homeCredits";
-import { claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
+import { claudeLoginFoldersOf, claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
@@ -150,6 +151,7 @@ import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { ProjectContributions } from "./workspace/projectContributions";
 import { RepoRegistry } from "./workspace/repoRegistry";
+import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
 import { WorkspaceService } from "./workspace/workspaceService";
 
 /**
@@ -226,6 +228,7 @@ export async function createServices(
   });
   await vault.warm();
   await loginPath;
+  const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
@@ -243,6 +246,10 @@ export async function createServices(
   // The person's own-server hosts the app knows (GitHub Enterprise), read from the sign-ins below.
   let knownForgeHosts: () => KnownForgeHost[] = () => [];
   const knownHosts = () => knownForgeHosts();
+  // Before any project's address is read: an ssh address through a host alias
+  // of this computer's SSH config lives on the forge the alias names, a known
+  // host included (docs/forge.md, "An SSH host alias").
+  installSshHostName(sshHostName, knownHosts);
   const runbookSource = resolveSelfSourceDir({
     isPackaged: host.app.packaged,
     resourcesPath: host.app.resourcesDir,
@@ -274,9 +281,12 @@ export async function createServices(
     settings,
     appDataDir: paths.userData,
     knownHosts,
+    readSshHosts: readSshHostNames,
     namingRule,
     batchesOffered: () => runbooks.offers().has(BATCHED_PULL_REQUESTS_OFFER),
   });
+  // Before the forges below stamp the projects already here.
+  await readProjectSshHosts(repos.list());
   // Before the runbook is kept on below: that start reads the project list,
   // and the registry would keep the answer it read before the runbook went on.
   runbooks.subscribe(() => repos.runbooksChanged());
@@ -454,8 +464,8 @@ export async function createServices(
     actions: (record) => crewActionsOf(record),
     said: (record) => crewSaidOf(record),
     transcript: {
-      of: (record, events, closed) =>
-        crewTranscripts?.of(record, events, closed) ?? emptyTranscript(record.id),
+      of: (record, events, closed, served) =>
+        crewTranscripts?.of(record, events, closed, served) ?? emptyTranscript(record.id),
       result: (record, ref) => crewTranscripts?.result(record, ref) ?? null,
       picture: (record, ref) => crewTranscripts?.picture(record, ref) ?? null,
     },
@@ -584,6 +594,7 @@ export async function createServices(
     quota,
     placedWork,
     ledger,
+    tasks,
     ticker,
   });
   const {
@@ -622,6 +633,8 @@ export async function createServices(
     claude: bounds.factory(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        configDirOf: (accountId) => claudeStoreDirOf(vault, accountId) ?? defaultClaudeConfigDir(),
+        loginFolders: claudeLoginFolders,
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),
@@ -1418,7 +1431,7 @@ export async function createServices(
     tasks: () => tasks.list(),
     kept: () => integrations.kept(),
     legacy: () => integrations.legacyCalls(),
-    claudeConfigDir: () => defaultClaudeConfigDir(),
+    claudeConfigDirs: claudeLoginFolders,
     firstmateClaudeSessions: () => {
       const current = settings.getFirstmateClaudeSession();
       return current ? [current] : [];
@@ -1473,6 +1486,17 @@ export async function createServices(
       now: ticker.now,
       broadcastEvent,
     });
+  // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
+  // an account connected before the update is asked for, and the offer to
+  // move work waiting on a spent Claude account to one with allowance.
+  const claudeCards = startClaudeAccountCards({
+    vault,
+    tasks,
+    accounts,
+    cards: supervisor.cards.hostCards,
+    ticker,
+  });
+  const syncClaudeCards = claudeCards.sync;
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.
@@ -1480,6 +1504,7 @@ export async function createServices(
     scheduleWorkPresentation();
     supervisor.reconcileCutOffs();
     firstmate.onCutOffChanged();
+    syncClaudeCards();
   });
   // A changed login (the machine's Claude login switched, say): what the old
   // login was refused or read is not this account's any more, so its saved
@@ -1532,6 +1557,7 @@ export async function createServices(
     if (snapshot) homeQuota.syncNeedsReauthCards(snapshot, supervisor.cards);
     creditsCards.readHere(snapshot);
     autoSavedResets.read();
+    syncClaudeCards();
     firstmate.onQuotaRefreshed();
     // A refresh may clear a quota-reset gate (R1).
     void supervisor.watch.sweepGates(ticker.now());
@@ -1652,6 +1678,7 @@ export async function createServices(
     auth,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
+    claudeSignInEnded: claudeCards.signInEnded,
     redeemSavedReset: (accountId, options) => {
       if (!savedResets) throw new Error("Infinitary is still starting.");
       return savedResets.use(accountId, options);

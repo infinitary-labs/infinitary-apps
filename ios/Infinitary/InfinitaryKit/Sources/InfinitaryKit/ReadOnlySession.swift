@@ -21,33 +21,6 @@ extension ActivityLine {
     }
 }
 
-/// Which side a reads-only phone updates (INF-1649): the older one, named in the line under the message box.
-public enum PhoneUpdate: Equatable, Sendable {
-    case phone, computer
-
-    /// The computer is older when its contract's major is below the phone's; otherwise the phone updates.
-    public static func side(phone: String, computer: String?) -> PhoneUpdate {
-        func major(_ version: String?) -> Int? { version?.split(separator: ".").first.flatMap { Int($0) } }
-        guard let mine = major(phone), let theirs = major(computer) else { return .phone }
-        return theirs < mine ? .computer : .phone
-    }
-
-    public var words: String {
-        switch self {
-        case .phone: return PhoneMessages.phoneSessionUpdatePhone()
-        case .computer: return PhoneMessages.phoneSessionUpdateComputer()
-        }
-    }
-
-    /// The line under the message box while the computer still hears this phone's words (`messages-while-reading`).
-    public var hearsWords: String {
-        switch self {
-        case .phone: return PhoneMessages.phoneSessionHearsThisPhone()
-        case .computer: return PhoneMessages.phoneSessionHearsComputer()
-        }
-    }
-}
-
 /// One card's arrival: a new card, or its author's answer to the captain's reply.
 public struct PhoneNotice: Equatable, Sendable {
     public let cardID: String
@@ -67,7 +40,10 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var pastCards: [PhoneCard] = []
     public var showCardID: String?
     @ObservationIgnored private var threadRevisions: [String: Int] = [:]
-    public private(set) var board: PhoneBoard?
+    public private(set) var board: PhoneBoard? {
+        // The board's first read, or a project losing its pill, can move the focus the conversation reads for.
+        didSet { readStripForFocus() }
+    }
     /// INF-2820 piece 2, the captain's "Its own, saved on the phone for each computer": the project last picked in the
     /// Filter sheet for this computer, kept on the phone by its pin; `projectFocus` is the one that holds.
     public var savedProjectFocus: String? {
@@ -76,6 +52,7 @@ public struct PhoneNotice: Equatable, Sendable {
             // A card pointed at stays on Home only until the focus changes (INF-2820 piece 3), so a return to the
             // earlier project holds it again.
             if savedProjectFocus != oldValue { letThrough = PhoneProjectFocus.LetThrough() }
+            readStripForFocus()
         }
     }
     /// The held cards the captain pointed at under the focus that holds now (`pointAt`).
@@ -86,6 +63,8 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var stripPage: [PhoneConversationRound]?
     /// The last turn as `stripPage` was read, which says which of its messages were sent since (`sentSince`).
     public private(set) var stripReadAt: PhoneLastTurn?
+    /// The project `stripPage` was read for (`conversationFocus`).
+    @ObservationIgnored private var stripFocus: String?
     /// Moves each time the newest rounds read differently, so an open Conversation reads its newest page again.
     public private(set) var conversationRevision = 0
     @ObservationIgnored private var stripReading: Task<Void, Never>?
@@ -581,10 +560,13 @@ public struct PhoneNotice: Equatable, Sendable {
         PhoneConversation.strip(turn: lastTurn, page: stripPage, readAt: stripReadAt)
     }
 
-    /// One page of the conversation, newest first, older than `before` when given.
-    public func readConversation(before: PhoneConversationRound? = nil, limit: Int) async throws -> PhoneConversationPage {
+    /// One page of the conversation, newest first, older than `before` when given; with `projectId`, only the rounds
+    /// about that project and those about no project (docs/project-focus.md).
+    public func readConversation(before: PhoneConversationRound? = nil, limit: Int,
+                                 projectId: String?) async throws -> PhoneConversationPage {
         var query: [String: Any] = ["limit": limit]
         if let before { query["before"] = ["at": before.at, "id": before.id] }
+        if let projectId { query["projectId"] = projectId }
         return try await request(.conversation, args: [query], as: PhoneConversationPage.self)
     }
 
@@ -594,14 +576,17 @@ public struct PhoneNotice: Equatable, Sendable {
         guard stripReading == nil else { stripOwed = true; return }
         let current = generation
         let turn = lastTurn
+        let focus = conversationFocus
         stripReading = Task { [weak self] in
             guard let self else { return }
             do {
-                let page = try await self.readConversation(limit: PhoneConversation.roundsAtRest).rounds
-                // A page read across a message sent meanwhile cannot say which messages it holds; the turn's change
-                // owes a read after this one.
-                if current == self.generation, PhoneConversation.sentSince(turn, self.lastTurn) == 0 {
+                let page = try await self.readConversation(limit: PhoneConversation.roundsAtRest, projectId: focus).rounds
+                // A page read across a message sent meanwhile cannot say which messages it holds, and one read for a
+                // focus since left is about another project; the turn's or the focus's change owes a read after it.
+                if current == self.generation, PhoneConversation.sentSince(turn, self.lastTurn) == 0,
+                   focus == self.conversationFocus {
                     self.stripReadAt = self.lastTurn
+                    self.stripFocus = focus
                     if page != self.stripPage { self.stripPage = page; self.conversationRevision += 1 }
                 }
             } catch PhoneError.refused, PhoneError.invalidReply {
@@ -610,6 +595,11 @@ public struct PhoneNotice: Equatable, Sendable {
             self.stripReading = nil
             if self.stripOwed { self.stripOwed = false; self.readStrip() }
         }
+    }
+
+    /// The strip's rounds again once the focus moved off the one they were read for.
+    private func readStripForFocus() {
+        if conversationFocus != stripFocus { readStrip() }
     }
 
     public func readPast(_ id: String) async throws {
@@ -635,7 +625,7 @@ public struct PhoneNotice: Equatable, Sendable {
         held = nil
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; threadRevisions = [:]; seenCards = []
-        stripPage = nil; stripReadAt = nil; conversationReadable = true
+        stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
         ledger.clear(); owedSightings = []; restorers = [:]; changeNotice = nil; takenBack = [:]; refold()
         notified = [:]; awaited = []; primed = false; workRevision += 1
         wakeReachWaiters()

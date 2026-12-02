@@ -138,8 +138,15 @@ const NO_LINUX_BASH =
   "This command did not run: Bash is not installed or the work computer could not find it.";
 
 function atOrUnder(root: string, path: string): boolean {
-  const rel = posix.relative(root, path);
-  return rel !== ".." && !rel.startsWith("../") && !posix.isAbsolute(rel);
+  return root === "/" || path === root || path.startsWith(`${root}/`);
+}
+
+function pathSpelling(path: string): string {
+  // Only the filesystem can resolve `..` after a symbolic link.
+  return `/${path
+    .split("/")
+    .filter((part) => part !== "" && part !== ".")
+    .join("/")}`;
 }
 
 function realPath(path: string): string | undefined {
@@ -152,10 +159,12 @@ function realPath(path: string): string | undefined {
 
 function linuxBash(path: string | undefined, cwd: string): string | undefined {
   if (isExecutable("/bin/bash")) return "/bin/bash";
-  const root = realPath(cwd) ?? cwd;
+  const spelledRoot = pathSpelling(posix.isAbsolute(cwd) ? cwd : `${process.cwd()}/${cwd}`);
+  const root = realPath(cwd) ?? spelledRoot;
   for (const dir of (path ?? "").split(posix.delimiter)) {
-    if (!posix.isAbsolute(dir) || atOrUnder(cwd, dir) || atOrUnder(root, dir)) continue;
-    // Keep the entry as spelled: normalizing `link/..` can change its target.
+    if (!posix.isAbsolute(dir)) continue;
+    const spelledDir = pathSpelling(dir);
+    if (atOrUnder(spelledRoot, spelledDir) || atOrUnder(root, spelledDir)) continue;
     const candidate = `${dir}${dir.endsWith("/") ? "" : "/"}bash`;
     if (!isExecutable(candidate)) continue;
     // Neither a directory alias into the working copy nor a link to its Bash can select it.

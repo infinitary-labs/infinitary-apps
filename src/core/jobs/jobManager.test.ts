@@ -688,6 +688,7 @@ describe("JobManager Linux Bash selection", () => {
       directoryAlias,
       executableAlias,
       join(cwd, "system-link"),
+      `${cwd}/./system-link//`,
       aliasToLinkOut,
     ]) {
       vi.stubEnv("PATH", `${dir}:${outside}`);
@@ -695,6 +696,24 @@ describe("JobManager Linux Bash selection", () => {
       expect(result, dir).toEqual({ kind: "done", exitCode: 0, output: "host-bash" });
       expect(vi.mocked(spawn).mock.lastCall?.[1]?.[3], dir).toBe(join(outside, "bash"));
     }
+  });
+
+  it("keeps an external Bash when resolving a link before its parent segment", async () => {
+    const fixture = scratchDir("infinitary-linux-bash-link-parent-");
+    const cwd = join(fixture, "repo");
+    mkdirSync(cwd);
+    const link = join(fixture, "link");
+    const pivot = join(fixture, "external", "pivot");
+    mkdirSync(pivot, { recursive: true });
+    symlinkSync(pivot, link);
+    candidate(join(fixture, "external", "repo", "bash"), "echo external-bash");
+    const search = `${link}/../repo`;
+    vi.stubEnv("PATH", search);
+
+    const result = await linuxJobs().run({ ownerId: "t1", cwd, command: "exit 0" });
+
+    expect(result).toEqual({ kind: "done", exitCode: 0, output: "external-bash" });
+    expect(vi.mocked(spawn).mock.lastCall?.[1]?.[3]).toBe(`${search}/bash`);
   });
 
   it("keeps /bin/bash ahead of a usable host PATH alternative", async () => {

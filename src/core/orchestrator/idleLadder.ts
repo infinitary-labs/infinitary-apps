@@ -22,6 +22,7 @@ import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
 import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
 import {
+  type BoundJob,
   CHECK_BACK_BOUND,
   checkBackBoundOnce,
   checkBackBoundWake,
@@ -45,7 +46,7 @@ import {
   stillDownOnce,
   stillDownWake,
 } from "./outageWakes";
-import { type IdleRule, type IdleTurn, idleTurn, type Witnesses } from "./reportSort";
+import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } from "./reportSort";
 import { wakeBuiltOn } from "./reportWakes";
 import { asksAbout } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
@@ -189,11 +190,14 @@ export type IdleLadderHost = {
     | undefined;
   hasRunningJobs?: (taskId: string) => boolean;
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
+  oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;
   openCards(): Iterable<Card>;
   /** A saved marked answer waits for explicit Done even after it was read. */
   answerNoteForTask?(taskId: string): Card | undefined;
   /** The task's open cards whose captain reply waits on their author, oldest first. */
   threadsAwaitingAuthor(taskId: string): WakeNote[];
+  /** A merge card of its task's own change, and whether its interim line is posted (`ownMergeThread`). */
+  ownMergeCard?(cardId: string): { interim: boolean } | undefined;
   /** A review task bypasses supervision; its builder is sorted like any task (INF-1876). */
   bypassesSupervision(taskId: string): boolean;
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, taskId?: string): void;
@@ -336,8 +340,10 @@ export class IdleLadder {
     const finishedCardUp = finished && this.ownCardFor(taskId);
     const proofUnread = record ? this.proofUnread(record) : undefined;
     const carefulUnreviewed = record ? this.carefulUnreviewed(record) : undefined;
+    const waiting = this.host.threadsAwaitingAuthor(taskId);
     return {
-      threadAwaitingAuthor: this.host.threadsAwaitingAuthor(taskId).length > 0,
+      threadAwaitingAuthor: waiting.length > 0,
+      ...(reworking(waiting, this.host.ownMergeCard) ? { threadReworking: true } : {}),
       decisionCardOpen: cardUp || gateCardUp || captainWait || browserWithCaptain,
       captainWait,
       answerReady,
@@ -715,7 +721,7 @@ export class IdleLadder {
   /** A background job of the task runs inside its bound (`JOB_BOUND_MS`). */
   jobInBound(taskId: string, now: number): boolean {
     if (this.host.hasRunningJobs?.(taskId) !== true) return false;
-    const job = this.host.oldestRunningJob?.(taskId);
+    const job = this.host.oldestBoundJob?.(taskId, now) ?? this.host.oldestRunningJob?.(taskId);
     return !job || now - job.startedAt < JOB_BOUND_MS;
   }
 
@@ -847,16 +853,11 @@ export class IdleLadder {
    */
   private checkJobBound(record: TaskRecord, now: number): void {
     if (this.host.hasRunningJobs?.(record.id) !== true) return;
-    const job = this.host.oldestRunningJob?.(record.id);
+    const job =
+      this.host.oldestBoundJob?.(record.id, now) ?? this.host.oldestRunningJob?.(record.id);
     if (!job || now - job.startedAt < JOB_BOUND_MS) return;
     if (this.host.inbox.woken(record.id, jobBoundOnce(job))) return;
-    // The command's excerpt spills to an overflow file: computed once, here,
-    // and carried as the fact.
-    const wake = jobBoundWake(
-      record,
-      { ...job, command: capWithOverflow(job.command, "job-bound-command") },
-      now,
-    );
+    const wake = jobBoundWake(record, job, now);
     this.host.recordSort(
       record.id,
       record.title,
@@ -1365,6 +1366,7 @@ export class IdleLadder {
       declaredStep(record),
       waiting,
       deliversAnswer(record),
+      waiting.some((card) => this.host.ownMergeCard?.(card.id) !== undefined),
     );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 1, count: 0, at: now });
     this.host.recordSort(

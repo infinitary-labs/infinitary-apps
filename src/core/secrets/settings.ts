@@ -4,6 +4,8 @@ import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { secretName as nameOf } from "@shared/secretNames";
 import {
+  type PairedCopyAnswer,
+  type PairedCopyInput,
   SAVED_DECISION_WORDS,
   SECRET_APPROVAL_CARD_WORDS,
   SECRET_ASK_CARD_WORDS,
@@ -46,7 +48,6 @@ import { answersForUse, withoutKept } from "./answersForUse";
 import {
   checkedFacts,
   type SecretAsk,
-  type SecretIdentities,
   secretAllowsWhere,
   secretApprovalBody,
   secretAskOf,
@@ -57,12 +58,13 @@ import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
 import { SecretAsks } from "./askToKeep";
 import type { ApprovalDevice, Authority, Rule } from "./authority";
 import type { BrokeredUse, SecretBroker } from "./brokers";
-import type { SecretClipboard } from "./clipboard";
+import { copyView, type SecretClipboard } from "./clipboard";
 import { SecretUsesElsewhere } from "./elsewhere";
 import {
   askingWindow,
   fromAnotherWindow,
   ONLY_IN_ITS_OWN_WINDOW,
+  PAIRED_SECRET_COPY,
   type SecretChangeElsewhere,
   SIGNED_SECRET_REMOVALS,
 } from "./fromAWindow";
@@ -86,6 +88,7 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
+import { identitiesOf, savedIdentities, withUse } from "./settingsUseView";
 import { UseCards } from "./useCards";
 
 export type SecretsSettingsOptions = {
@@ -456,7 +459,11 @@ export class SecretsSettings {
         }),
       ),
       phones: this.phoneSetups(),
-      ...this.copyView(allows === "here"),
+      ...copyView(
+        this.options.clipboard,
+        allows === "here",
+        fromAnotherWindow() ? null : this.copied,
+      ),
       allows,
       ...(removalMac ? { removalMac } : {}),
       ...(this.options.install ? { install: this.options.install } : {}),
@@ -465,24 +472,6 @@ export class SecretsSettings {
     // Recovery can replace the owner; other changes can invalidate its snapshot
     // while native status or metadata is being read.
     return this.owner === owner && this.viewEpoch === epoch ? snapshot : this.view();
-  }
-
-  private copyView(confirms: boolean): Pick<SecretsView, "copy" | "copied"> {
-    const clipboard = this.options.clipboard;
-    if (!clipboard) return {};
-    return {
-      copy: confirms ? "ready" : "no-confirmation",
-      // What this computer's clipboard holds is this computer's own window's to see.
-      ...(this.copied && !fromAnotherWindow()
-        ? {
-            copied: {
-              ref: this.copied.ref,
-              clears: this.copied.clears,
-              concealed: clipboard.concealed,
-            },
-          }
-        : {}),
-    };
   }
 
   /**
@@ -514,6 +503,16 @@ export class SecretsSettings {
     }
     if (result === "unknown") await this.clearCopy();
     this.message = SECRET_COPY_WORDS[result];
+  }
+
+  async pairedCopy(input: PairedCopyInput): Promise<PairedCopyAnswer> {
+    const paired = askingView();
+    if (!paired || !askingViewLists(PAIRED_SECRET_COPY)) return { state: "refused" };
+    const owner = await this.ready();
+    if (!owner) return { state: "unavailable" };
+    const answer = await owner.protected.pairedCopy(paired, input);
+    if (input.proof) this.options.changed();
+    return answer;
   }
 
   private forgetCopy(): void {
@@ -1750,34 +1749,4 @@ export class SecretsSettings {
   forgetHidden(ref: string): Promise<boolean> {
     return this.appServices.forgetHidden(ref);
   }
-}
-
-/** Secrets as a sentence tells them apart: name, place (empty when none) and reference. */
-function identitiesOf(
-  entries: readonly { ref: string; label: string; environment?: string }[],
-): SecretIdentities {
-  return entries.map(({ ref, label, environment }) => ({
-    ref,
-    label,
-    environment: environment ?? "",
-  }));
-}
-
-/** Every saved secret, to name a use's secrets among as Settings does; an unreadable list names none. */
-async function savedIdentities(owner: Owner): Promise<SecretIdentities> {
-  return identitiesOf(await owner.protected.metadata().catch(() => []));
-}
-
-/**
- * The use's own secrets as it prepared them, never a later replacement's name
- * or place, among every other saved secret.
- */
-function withUse(
-  saved: SecretIdentities,
-  secrets: readonly { ref: string; label: string; environment?: string }[],
-): SecretIdentities {
-  return [
-    ...identitiesOf(secrets),
-    ...saved.filter((one) => !secrets.some((secret) => secret.ref === one.ref)),
-  ];
 }

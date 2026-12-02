@@ -85,6 +85,12 @@ It follows the phone door's pattern (`docs/devices.md`, "A phone that joins by i
   It is a view, sent every push, and asks as the captain himself (`{ kind: "captain" }`, no `view`), the actor the window always had: every core request, what stays on the home (`reach: "home"`, a Secrets use's rehearsal included) too, but a computer's work, which is refused as asked only by a computer that runs work.
   Pages it would open open on the home (`docs/view.md`, "Pages it would open").
 
+## Copying a secret to a paired Mac
+
+`paired-secret-copy` sends a one-time challenge and returns the value only in the result to the requesting paired desktop main process after it signs and the home journals the copy.
+It is not a push, a renderer IPC channel, a local-door request, a phone request or a command surface.
+The requesting Mac writes the item to its own concealed clipboard and keeps only its clear time and secret reference in the window state (`docs/secrets.md`, "Copying a value").
+
 ## The handshake and the numbering
 
 A device's first frame is `hello`, carrying the contract version it speaks (`PROTOCOL_VERSION`), the version of Infinitary it runs (`appVersion`: a computer's work from `WORK_UPDATE_SINCE` on, the app open on another computer and the phone since `copy-versions`; `docs/devices.md`, "Each copy's version"), when it was connected before its cursor, for a `mac` what this connection is (`as`: `view` from its window, `work` from its work mode), for a view the oldest home major it can still change things on (`viewFloor`, its build's `VIEW_FLOOR`; `docs/contract.md`, "The version rule"), what the device is (`system` and `chip`, from protocol 2.15; `docs/devices.md`, "The shape"), which the home keeps beside its kind (`PairedDevices.noteSystem`), the spellings of channel names it reads (`spellings`, from protocol 8.2; below, "Two spellings"), the name of each contract change it has (`changes`, `docs/contract.md`, "Changes by name"), for a computer that runs work that went back from a copy an update brought, `failedUpdate` (`docs/helper.md`, "A copy that does not start"), and for a Linux computer that runs work from its system package with no copy of its own, `systemPackage` (`docs/devices.md`, "Updating").
@@ -241,7 +247,19 @@ A repeated `close()` waits behind the same drain, including one already underway
 HTTP requests do not extend this grace.
 
 The home pings every device every 30 seconds and drops one that has answered no ping since the previous one (see "Pacing and liveness").
-A frame may be up to `CONNECTION_MAX_FRAME_BYTES` (64 MiB), room for the largest turn the contract admits.
+A frame may be up to `CONNECTION_MAX_FRAME_BYTES` (64 MiB); a request longer than that goes as several (see "A request longer than a frame").
+
+### A request longer than a frame
+
+A message's whole set of pictures and its four pasted files can together run past one frame: 25 MB of pictures are about 33 MB as base64, and four 5 MB files of quotes and backslashes about 40 MB once JSON escapes them.
+A view whose home lists `message-picture-sets` sends such a request behind one Send as several frames (`src/core/connection/stagedText.ts`).
+Only a request that carries a message goes this way (`STAGED_CHANNELS`: `inf:converse`, `inf:cards:reply`, `inf:cards:act`, `inf:cards:note-done` and `inf:task:steer`).
+When the request's frame would pass `STAGE_ABOVE_BYTES` (half a frame), it first sends each string of at least 1 MiB in a `stage` frame of its own naming the request's id, `{"t":"stage","id":…,"key":…,"text":…}`, then the request marked `"staged":true` with `{"$staged": key}` in each one's place.
+The home keeps only a view's staged strings, for one request at a time and at most twice a frame and 64 of them; strings naming another request replace them, and a computer that runs work has none kept.
+The request with that id takes them whatever its outcome; only when it is marked and carries a message does the home put them back before reading it, each read once.
+A marked request naming a string that never arrived is refused, so nothing is sent; an unmarked request is read as it came, whatever its arguments hold.
+What a connection kept goes when it closes.
+A view refuses a request whose frame would still pass the limit itself, before sending anything, in words naming what to send less of, so the connection and every other request on it stay up; an older home gets that refusal.
 
 ### Holding for a move
 
@@ -325,7 +343,7 @@ The names are open strings: a client ignores one it does not know, and a newer h
 - `src/core/connection/outbox.test.ts`: the outbox's pieces, window and marks on their own, and the parts it sends a device that reads them; `frameParts.test.ts`: parts joined back into frames, and parts past their length refused; `connection.pacing.test.ts`, "pacing and liveness": a device receiving a long push through a slow link kept on one connection, one that stops reading still cut, and a long push sent in parts to a current device or an older one that lists `frame-parts`.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": the real core, two devices, a dropped one caught up exactly, and every no-argument read a view may ask parsed against its own schema after the wire.
 - `src/core/core.contract.test.ts`, "a client that knows only the published contract": `scripts/contract-client.ts`, which reads only `docs/contract.json`, answers a card and reads the feed over the connection, and the version rule's window from both sides (`docs/contract.md`).
-- `src/core/devices/homeLink.test.ts`: the device's own side as the app as a view runs it (`docs/view.md`): catching up, refusing while out of reach, Remove and Leave, a long push read whole from its parts; and a home and a device on two sides of the Infinitary rename, read on the wire.
+- `src/core/devices/homeLink.test.ts`: the device's own side as the app as a view runs it (`docs/view.md`): catching up, refusing while out of reach, Remove and Leave, a long push read whole from its parts, a message longer than a frame sent as several to a home that reads them and refused whole to one that does not, and strings sent ahead read only into the one marked request that names them, from a view; and a home and a device on two sides of the Infinitary rename, read on the wire.
 - `tests/helpers/connectionClient.ts`: a device written against the wire alone (`connectClient`), dialing with a real grant through the device's own side of pairing (`src/core/devices/dial.ts`), at any target, and able to change its upgrade for refusal tests.
 - `src/core/devices/dialAnswerEnd.test.ts`: a Firstmate fetch whose sink closes after the first piece, as tar's input does once tar has the whole app, still reads the home's answer to its end.
 - `src/core/devices/dialTarget.test.ts`: the same join and connection through a private socket, and a grant that reaches its home only through the home's SSH never dialing its address.

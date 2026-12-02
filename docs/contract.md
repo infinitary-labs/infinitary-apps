@@ -38,7 +38,7 @@ An older desktop draws such a card as a note whose one button closes it.
 | `signInOrders` | What a home asks a computer that runs work about its own sign-ins (`src/shared/signIns.ts`, `docs/helper.md` "Its own sign-ins"), from the version `since` names, published the same way; its sign-in where projects live (`inf:sign-ins:forge`, `inf:sign-ins:forge-out`) and Claude's pasted code from the version `forgesSince` names |
 | `browserOrders` | What a home asks a computer that runs work about its tasks' own browsers there (`src/shared/workBrowsers.ts`, `docs/task-browser.md` "On another computer"), from the version `since` names, published the same way |
 | `fileOrders` | What a home asks a computer that runs work for one of its files, for the files command (`src/shared/files.ts`, `docs/files.md`), on the current work major, published the same way |
-| `resourceOrders` | Read-only computer and task-process observations from the version `since` names, independent of conversations and sign-ins (`src/shared/resources.ts`) |
+| `resourceOrders` | Computer and task-process observations from the version `since` names, plus the consented file change service restart on supporting Macs (`src/shared/resources.ts`) |
 | `updateOrders` | The one order a home asks a computer that runs work whatever its version (`src/shared/workUpdate.ts`, `docs/devices.md` "Updating over the connection"), from the version `since` names, published the same way; its name and shape never change across majors |
 
 Channels the desktop shell answers itself (`surface: "host"`) are not published: no other client can ask them.
@@ -66,11 +66,16 @@ How the shapes are written:
 Every change to the contract adds one Markdown file to `src/shared/contract-changes/`, named for the change and never for a number; that folder's README says how to write one.
 
 - **Minor**: additive - a new request, a new push, a new optional field, a new capability, a new order.
-  Nothing a client already sends or reads changes meaning.
+  Nothing a client already sends or reads changes meaning, except for the narrow local MCP grant exception below.
   A minor change adds its file and moves no number, so two changes open at once each add a file of their own and merge cleanly.
 - **Major**: anything a client written against an older version could not survive - a request, push or field removed or renamed, a field made required, a new member of a closed set, a meaning changed.
   A major change replaces the folder's one major file, `major-<N>.md`, with `major-<N+1>.md`, removes every minor file, and sets `PROTOCOL_VERSION` to `<N+1>.0.0`.
   Its file says on a line of its own whether it broke views: `Views: keep.` or `Views: break.`
+
+The local MCP grant exception refuses a new Always allow grant from a Settings view that cannot send the displayed command revision with `inf:integrations:rule`.
+The refusal asks the person to update that view.
+Revoking a grant and changing approvals for integrations without editable local commands still work without a revision.
+The exception does not change the view floor.
 
 The minor stays where it is until the next major: major 10 keeps 10.1, the last minor typed before changes had names, and every later major stays at its first minor, 0.
 `src/core/connection/contractChanges.test.ts` holds `PROTOCOL_VERSION` to the version the folder allows, so two majors open at once both add the same file and conflict on purpose, and the one that merges second takes the next number.
@@ -182,7 +187,7 @@ A card's files for the captain (`docs/card-authoring.md`, "Files for the captain
 A preview's project fonts (`docs/card-authoring.md`, "Fonts by reference") travel by the `inf:cards:typeface` view read, which answers the home's own copy of a font by its minted name, and by the `inf:work:typeface` work request, which carries a kept font home before the card that names it.
 A card's data files (`docs/card-authoring.md`, "Data by reference"; added before major 16 as `card-data`) travel by the `inf:cards:data` view read, which answers the home's own copy of one as text by its minted name, and as a card's media by the `inf:work:media` work request before the card that names them.
 
-A saved story's `version` is 1 or 2: version 2 carries up to six typed `checked` facts beside folded `verification`, and a version-1 story stays readable and keeps its rendering (`docs/forge.md`, "Saved change stories").
+A saved story's `version` is 1 or 2: version 2 carries up to six typed `checked` facts beside folded `verification` and optional `cardSections`, filled from the staged story's `sections` (`docs/forge.md`, "A section"), and a version-1 story stays readable and keeps its rendering (`docs/forge.md`, "Saved change stories").
 `inf:work:prepare-change` stages a saved change story, and change publication and merge cards may carry its revision.
 `open_change`'s input (`inf:work:open-change`) takes an optional `around`: one exact passage of the words around a published story and what replaces it.
 A home before `STORY_AROUND_SINCE` would strip `around` and answer as if nothing was asked, so a computer that runs work refuses such a call to it and sends nothing.

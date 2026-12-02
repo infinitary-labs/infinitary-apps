@@ -36,7 +36,8 @@ A runbook that is off guides nobody, but it stays in the list, so you can turn i
 ## The built-in runbooks
 
 Most built-in runbooks start on.
-Five start off until you turn them on: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture** and **Formal verification**.
+Six start off until you turn them on: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture** and **Formal verification**.
+**Computer cleanup** starts off only on a new install: if you used Infinitary before, it keeps the setting you had.
 
 - **Common workflows**: how your first mate approaches planning, building, fixing and research.
 - **Delivery judgment**: how crewmates judge checks, repairs and when a change is ready to merge, for work that goes through a pull request.
@@ -70,6 +71,7 @@ Five start off until you turn them on: **Batched pull requests**, **Pull request
 - **Advanced architecture**: maps a project's parts and how they connect, and shows what a change moves on that map.
   It is an experiment.
 - **Formal verification**: when a change makes or changes a rule that must hold in every case, such as who may do what or which order things may happen in, a crewmate checks that rule against your project's real code, by default across many generated cases, or with a small model or a proof where those fit, and its merge card names the rule, how it was checked and what was left unchecked.
+  The card shows these in a block labeled Formal verification that says how strong each check was, such as tried 2,000 generated cases, not a proof, and says proved only for a real proof; the card's footer counts the rules checked.
   A change with no such rule costs one line in its report.
   It is an experiment.
 
@@ -94,6 +96,11 @@ It is listed under **Yours** and is on at once, unless you asked for it to start
 
 **Open folder** opens **Your runbooks folder** on your computer.
 A change to a runbook there reaches your first mate and crew the same way a switch does.
+
+A runbook can also add its own section to merge cards.
+It keeps a schema for what the crewmate gives, and a template each for the card and the pull request, in its own folder.
+Ask your first mate for one, such as "Make a runbook that adds a Screen reader section to merge cards, listing each page read aloud."
+The next merge card shows the section, with no update to Infinitary.
 
 ## Make a built-in runbook yours
 

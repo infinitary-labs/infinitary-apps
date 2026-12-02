@@ -117,7 +117,7 @@
     {
       "name": "antigravity",
       "path": "src/core/antigravity",
-      "about": "Crewmates through the installed Antigravity program",
+      "about": "Crewmates and the first mate through the installed Antigravity program",
       "group": "Models and accounts"
     },
     {
@@ -480,7 +480,7 @@
     {
       "from": "claude",
       "to": "placed",
-      "why": "finds the Claude client's processes"
+      "why": "finds the Claude client's processes and reads whether macOS file watches were interrupted"
     },
     {
       "from": "claude",
@@ -885,7 +885,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "prepares work on other computers"
+      "why": "places work on other computers and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1071,6 +1071,11 @@
       "from": "placed",
       "to": "models",
       "why": "narrows what a computer serves"
+    },
+    {
+      "from": "placed",
+      "to": "the system",
+      "why": "reads file change service footprint and asks macOS to authorize a sampled restart"
     },
     {
       "from": "placed",
@@ -1965,7 +1970,7 @@
     {
       "from": "antigravity",
       "to": "session",
-      "why": "opens crewmate sessions to the one session contract"
+      "why": "opens crewmate and first mate sessions to the one session contract"
     },
     {
       "from": "antigravity",
@@ -1985,7 +1990,7 @@
     {
       "from": "antigravity",
       "to": "Antigravity program",
-      "why": "runs crewmate conversations and serves them the app's tools"
+      "why": "runs crewmate and first mate conversations and serves them the app's tools"
     },
     {
       "from": "antigravity",
@@ -2024,6 +2029,67 @@
     }
   ],
   "machines": [
+    {
+      "name": "Mac file change service restart offer",
+      "in": "placed",
+      "states": ["offered", "administrator prompt", "checking", "unconfirmed", "recovered"],
+      "moves": [
+        {
+          "from": "offered",
+          "to": "administrator prompt",
+          "why": "the card is chosen on the affected Mac",
+          "by": "orchestrator"
+        },
+        {
+          "from": "administrator prompt",
+          "to": "offered",
+          "why": "the administrator cancels",
+          "by": "the system"
+        },
+        {
+          "from": "administrator prompt",
+          "to": "checking",
+          "why": "the diagnostic is saved and the stop is requested",
+          "by": "the system"
+        },
+        {
+          "from": "administrator prompt",
+          "to": "unconfirmed",
+          "why": "the command fails or the authorization window ends without acknowledgment",
+          "by": "placed"
+        },
+        {
+          "from": "checking",
+          "to": "unconfirmed",
+          "why": "no replacement is measured during the confirmation window",
+          "by": "placed"
+        },
+        {
+          "from": "unconfirmed",
+          "to": "administrator prompt",
+          "why": "the captain chooses to try again on the affected Mac",
+          "by": "orchestrator"
+        },
+        {
+          "from": "offered",
+          "to": "recovered",
+          "why": "a replacement appears after a restart outside the app",
+          "by": "placed"
+        },
+        {
+          "from": "checking",
+          "to": "recovered",
+          "why": "a replacement is measured",
+          "by": "placed"
+        },
+        {
+          "from": "unconfirmed",
+          "to": "recovered",
+          "why": "a replacement is measured later",
+          "by": "placed"
+        }
+      ]
+    },
     {
       "name": "a task",
       "in": "tasks",

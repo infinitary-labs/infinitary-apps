@@ -60,6 +60,7 @@ import type { RunBatchFacts } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
 import type { AccountServeability } from "./idleLadder";
 import type { PersonalBriefFacts } from "./intentBrief";
+import type { BoundJob } from "./jobWakes";
 import type { MainBranchReading } from "./mainCheckWake";
 import type { MergedStory } from "./mergedStory";
 import type { ProjectFilter } from "./projectFilter";
@@ -423,6 +424,18 @@ export type CrewSupervisorOptions = {
    */
   lineRun?: (taskId: string) => LoadRun | undefined;
   /**
+   * Tells the heavy-run line of a computer (its device id, or this-mac) that
+   * a move off it was asked or cancelled (ComputerLoads.confirm): `confirmed`
+   * says whether that line answered the changed order, and `applied`
+   * resolves once it answered that order or a later one (docs/heavy-runs.md,
+   * "A task that moves"). Absent in tests, where every change counts as
+   * applied at once.
+   */
+  moveChangedLine?: (computerId: string) => {
+    confirmed: Promise<boolean>;
+    applied: Promise<void>;
+  };
+  /**
    * A task's longest-running background job (the job registry's), for the
    * bound on jobs as proof of life (docs/report-sort.md). Absent means a
    * running job counts as moving however old it is (tests).
@@ -430,6 +443,7 @@ export type CrewSupervisorOptions = {
   oldestRunningJob?: (
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
+  oldestLineJob?: (taskId: string, now: number) => BoundJob | undefined;
   /** Kills a task's background jobs when the task ends (R2). */
   killJobs?: (taskId: string) => void;
   /** What a closed task left running here, stopped at its close (docs/leftover-programs.md). */

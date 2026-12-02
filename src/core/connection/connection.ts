@@ -73,9 +73,11 @@ import {
   CARD_NOTE_PLACES,
   cardPushFor,
   decisionsFor,
+  FSEVENTSD_RESOURCE_READING,
   legacyCardSnapshot,
   lookFor,
   MERGE_CARD_FILES,
+  PLAN_STEPS_IN_BODY,
   pastCardFor,
   SENT_FILES,
   SENT_PICTURES,
@@ -113,6 +115,7 @@ const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
 const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
+const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
 const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:secrets:shown",
@@ -126,6 +129,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
 import { Outbox } from "./outbox";
+import { holdStaged, readRequest } from "./stagedText";
 import { actionReadsFor, withoutUnreadActions } from "./taskAllow";
 import {
   COMPUTER_READINGS_LIVE,
@@ -184,6 +188,14 @@ function askerOf(
   version: string,
   phone: boolean,
 ): CoreActor | null {
+  if (
+    channel === "inf:secrets:paired-copy" &&
+    (role !== "view" ||
+      device === LOCAL_DEVICE ||
+      phone ||
+      !listsChange(changes, PAIRED_SECRET_COPY))
+  )
+    return null;
   // A client of the local door asks as the window on this computer always
   // has: everything but the work requests, as the captain himself.
   if (role === "view" && device === LOCAL_DEVICE)
@@ -697,6 +709,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // An older desktop reads a thread line strictly; a phone gets the pictures once it lists them.
         sent: listsChange(hello.changes, SENT_PICTURES),
         sentFiles: listsChange(hello.changes, SENT_FILES),
+        planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
+        fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
       };
       client.sharedCards =
         hello.system === "ios" || readsSharedCards(hello.protocolVersion, hello.changes);
@@ -817,8 +831,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     };
 
     const answer = async (client: Client, asked: Extract<ClientFrame, { t: "invoke" }>) => {
-      // Read in this home's own spelling, whichever the device wrote.
-      const frame = { ...asked, channel: ownChannel(asked.channel) };
+      // Read in this home's own spelling, whichever the device wrote, with each string sent ahead in place.
+      const { frame, refused } = readRequest(client, asked, ownChannel, CORE_CHANNELS);
       const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
         let text: string;
         try {
@@ -838,10 +852,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         send(client, text);
         if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
       };
-      if (!CORE_CHANNELS.has(frame.channel)) {
-        reply({ ok: false, error: `${frame.channel} is not a request this home answers.` });
-        return;
-      }
+      if (refused) return reply({ ok: false, error: refused });
       const channel = frame.channel as CoreInvokeChannel;
       const actor = client.role
         ? askerOf(client.device, client.role, channel, client.changes, client.speaks, client.phone)
@@ -967,6 +978,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           liveReads: false,
           answeredByCrewmate: false,
           sent: false,
+          planSteps: false,
         },
         sharedCards: false,
         actionReads: {
@@ -1072,6 +1084,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         } else if (!client.welcomed) cut(client, CONNECTION_CLOSE.protocol, "hello first");
         else if (frame.t === "leave") leave(client);
         else if (frame.t === "shown") client.catchUp?.shown(frame.ms);
+        else if (frame.t === "stage") holdStaged(client, client.role === "view", frame);
         else if (frame.t === "result") {
           // The answer to something the home asked; one it did not ask is ignored.
           const waiting = client.asked.get(Number(frame.id));

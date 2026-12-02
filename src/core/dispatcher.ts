@@ -240,6 +240,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       resuming: () => services.supervisor.updates.resumingAfterUpdate(),
     },
     () => host.relaunch?.(),
+    services.broadcastEvent,
   );
 
   /** The automation rules as last read: what an unreadable list answers with (docs/automation.md). */
@@ -349,7 +350,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:task:move": async (taskId, to, options) => {
       const done =
         to === null
-          ? services.supervisor.moves.cancelComputerMove(taskId, "captain")
+          ? await services.supervisor.moves.cancelComputerMove(taskId, "captain")
           : await services.supervisor.moves.requestComputerMove(
               taskId,
               to,
@@ -850,7 +851,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
 
-    "inf:update:install": () => services.updateChecker.install(),
+    "inf:update:install": (options) => services.updateChecker.install(options),
     ...dispatcherHomeUpdates(options),
     "inf:update:later": () =>
       services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
@@ -1264,6 +1265,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       void services.servedModels.refresh(record.id);
       // The gate may just have closed: the first time, that is the welcome.
       services.firstRun.reconcile();
+      // An account whose models are known without a catalog read, such as
+      // Antigravity's shipped list, changes the pickers now; no read will say so.
+      emit("inf:models:changed", { ok: true });
       return added;
     },
 
@@ -1357,9 +1361,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.integrationInbox.link();
       return services.integrations.changed();
     },
-    "inf:integrations:configure": (id, patch) => services.integrations.configure(id, patch),
-    "inf:integrations:rule": (id, action, allowed) =>
-      services.integrations.setRule(id, action, allowed),
+    "inf:integrations:configure": (id, patch) =>
+      "runs" in patch
+        ? services.integrations.editRuns(id, patch.runs, patch.expected)
+        : services.integrations.configure(id, patch),
+    "inf:integrations:rule": (id, action, allowed, expected) =>
+      services.integrations.setRule(id, action, allowed, expected),
     "inf:integrations:places": () => services.integrations.places(),
     "inf:integrations:forget-place": (id, action, scope) =>
       services.integrations.forgetPlace(id, action, scope),
@@ -1602,6 +1609,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // Its own queue still takes the readiness snapshot after the previous download.
   let voiceTail = Promise.resolve();
   let setupTail = Promise.resolve();
+  const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */
   const windowTails = new Map<string, Promise<void>>();
   // A work request is a device's own, about the conversation it holds; it
@@ -1659,8 +1667,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true };
     }
     if (channel === "inf:update:hold") {
-      const [step] = parseInvokeRequest("inf:update:hold", rawArgs);
-      return updateHold(step, viewer);
+      return updateHold(viewer, ...parseInvokeRequest("inf:update:hold", rawArgs));
     }
     if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
       const [said] = parseInvokeRequest(channel, rawArgs);
@@ -1730,6 +1737,23 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       )
     )
       return dispatch(channel, rawArgs, actor);
+    if (channel === "inf:integrations:configure" && Array.isArray(rawArgs)) {
+      const [id, patch] = rawArgs as unknown[];
+      if (typeof id === "string" && patch && typeof patch === "object" && "runs" in patch) {
+        const result = (commandTails.get(id) ?? Promise.resolve()).then(() =>
+          dispatch(channel, rawArgs, actor),
+        );
+        const settled = result.then(
+          () => undefined,
+          () => undefined,
+        );
+        commandTails.set(id, settled);
+        void settled.then(() => {
+          if (commandTails.get(id) === settled) commandTails.delete(id);
+        });
+        return result;
+      }
+    }
     if (channel === "inf:repos:setup") {
       const result = setupTail.then(() => dispatch(channel, rawArgs, actor));
       setupTail = result.then(

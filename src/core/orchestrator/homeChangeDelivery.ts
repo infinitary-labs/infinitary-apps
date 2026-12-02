@@ -56,10 +56,10 @@ export function startHomeChangeDelivery({
   accountForge: ConstructorParameters<typeof GithubGatewayService>[0]["accountForge"];
   /** The standing directions, whose heard captain-origin rows a kept write may name as its yes. */
   directions: Pick<StandingDirections, "standing">;
-  placed: Pick<PlacedSessions, "copies" | "bringBranchHome" | "checkedOut">;
+  placed: Pick<PlacedSessions, "copies" | "bringBranchHome" | "checkedOut" | "unpushed">;
   paths: AppPaths;
   namingRule: () => ReturnType<Runbooks["naming"]>;
-  runbooks: Pick<Runbooks, "mapPart" | "wakes" | "subscribe">;
+  runbooks: Pick<Runbooks, "mapPart" | "cardSection" | "wakes" | "subscribe">;
   ticker: Pick<Ticker, "now" | "register">;
   inbox: InboxStore;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
@@ -93,6 +93,7 @@ export function startHomeChangeDelivery({
     head: (taskId) => changeDelivery.publication.presentationHead(taskId),
     branch: (taskId) => changeDelivery.publication.presentationBranch(taskId),
     mapPart: () => runbooks.mapPart(),
+    cardSection: (taskId, id) => runbooks.cardSection(id, tasks.get(taskId)?.repoId ?? undefined),
     retakeFiles: homeStoryFileRetake(tasks, placed, (taskId) =>
       crewmateCardPicturesDir(paths, taskId),
     ),
@@ -144,6 +145,7 @@ export function startHomeChangeDelivery({
     commentsWatched: () => runbooks.wakes().has(PULL_REQUEST_COMMENTS_WAKE),
     bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
     checkedOut: (taskId) => placed.checkedOut(taskId),
+    unpushed: (taskId, pushed) => placed.unpushed(taskId, pushed),
     verifyValidationEvidence: (taskId) =>
       later.supervisor().reportIntake.verifyValidationEvidence(taskId),
     proofDir: (taskId) => crewmateCardPicturesDir(paths, taskId),

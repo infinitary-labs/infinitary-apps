@@ -17,7 +17,7 @@ import {
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
-import type { CheckedOut } from "@shared/workCopies";
+import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import {
   ComputerBehindError,
@@ -543,12 +543,22 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     name: string,
     file: string,
     into?: "handover",
+    sha256?: string,
   ): Promise<string> {
     if (statSync(file).size === 0 && !this.options.devices.takesCurrentWork(machine))
       throw new Error(
         "Update Infinitary on the work computer before it can receive an empty attached file.",
       );
-    return sendSourceFile(this.options.devices, machine, taskId, name, file, into);
+    return sendSourceFile(
+      this.options.devices,
+      machine,
+      taskId,
+      name,
+      file,
+      into,
+      undefined,
+      sha256,
+    );
   }
 
   takesHandover(machine: string): boolean {
@@ -637,6 +647,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   checkedOut(taskId: string): Promise<CheckedOut | null> {
     return this.copies.checkoutThere(taskId);
+  }
+
+  unpushed(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {
+    return this.copies.unpushedThere(taskId, pushed);
   }
 
   signInsOf(machine: string): Promise<ComputerSignIns | null> {

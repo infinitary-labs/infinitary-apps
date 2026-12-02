@@ -317,6 +317,14 @@ An older build reads a card's files with `origin` as unreadable, because its sch
 An older build refuses to show or republish a saved story with `files` for the same reason, so a change prepared with files waits for a build that knows the field, or for a new story revision without them.
 The format revision therefore stays at 1.
 
+## Sections on a story
+
+A saved change story may carry optional `cardSections` (`docs/forge.md`, "A section"): each section filled once when the story was saved, with its card markup, its pull request Markdown, its data and any foot words by language.
+The story is saved in the task's delivery JSON, so no migration adds it, and stories saved before it read the same.
+A task's delivery may also carry `servedSectionAsks`, the card sections its crewmate's served guidance asks for, each as the ids any one of which answers it; a task without it is never refused for a missing section.
+An older build refuses to show or republish a saved story with `cardSections`, because its schema is strict, so such a change waits for a build that knows the field, or for a new story revision without it.
+The format revision therefore stays at 1.
+
 ## Text files a card's choice sent
 
 What a card's field sent with a choice (`ChoiceCarriedRecord`) may carry an optional `sentFiles`: each text file by name, size and whether it was pasted (docs/composer.md, "Files you sent").
@@ -372,6 +380,13 @@ An older build reads a `version: 2` map as keys it could not read, as with the n
 
 Since the tmux preset the `version: 2` map may name `tmux` as its preset and carry an optional `prefix` chord, tmux's prefix once a person changed it; the version stays at 2, and a map without them reads as before.
 A build with presets but without tmux reads a map that holds either the same way as above: as keys it could not read, unchanged until a change there saves over it.
+
+## Computer cleanup on a profile from before it started off
+
+Computer cleanup starts off on a fresh install (`docs/runbooks.md`, "Built-ins"), so a profile that saved no switch for it reads it as off.
+A profile updated from a version before that gets `computer-cleanup: true` added to its `runbooks` settings row by the `computerCleanupStaysOn` migration (`src/core/storage/computerCleanupMigration.ts`), or a row holding only that when it had none, so it stays on; a saved `true` or `false` and every other switch are kept, and a row that is not a JSON object is left as it is.
+A new profile's fresh database skips it.
+An older build reads the row as before, but refuses the profile on its migration history ("Before services start"); removing that entry, or the row it added, undoes it.
 
 ## Grouping the crew animation by project
 
@@ -635,6 +650,11 @@ A task that ran on it, refused a resume while the provider was retired, resumes 
 Allowance readings pushed before the removal stay in `pushed_quota` and are shown with their age until the next reading replaces them.
 A build that still retires the id skips the account again, as before.
 
+The first mate can sit on an Antigravity account too (`docs/antigravity-client.md`, "The first mate's seat").
+Its conversation's id is a settings row of its own, `firstmate-antigravity-session`, beside the Claude seat's, and the program's agent file, tool server entry and conversation store live in the app's `firstmate/antigravity` folder.
+Forgetting the first mate clears both; nothing else writes them, and no migration or saved-data format revision is needed.
+An older build has no Antigravity seat, so it treats a first mate choice on that account as one it cannot seat, and it leaves the row and the folder untouched.
+
 ## What the team queue left saved
 
 Infinitary no longer ships or reads a team queue in a project (`docs/forge.md`, "A project that still carries the team queue's files"), and what earlier builds saved for it stays where it is.
@@ -770,3 +790,17 @@ To undo before any later writes, restore each rule's `event_name` to `task_relea
 The backfill does not reverse a dropped check: its status, close reason, timestamps, status line and resolved cards stay, and the check stays dropped.
 An older build refuses the upgraded profile until that database migration is undone ("Before services start").
 `releaseWaitMigration.test.ts` covers the moved rules, hold and moment, the paused delivered and queued watches with their history through a scheduler tick, a resumed delivered watch staying quiet on its tag, the retargeted, screened, recalled and orphaned watches left waiting, a key saved in lower case, the dropped check and its resolved card, the unchanged first release and the backfill rows; `holdRules.test.ts` ends a migrated hold once, on the tag, in the held task's conversation.
+
+## Plan chains saved before the careful review ticks
+
+A migration (`planChainTicks.ts`) carries each plan chain that `start_plan` has not filed and that a card without careful review ticks kept, so careful review is read from the ticks' `careful` answer alone (`docs/task-graph.md`, "An approved plan's chain").
+On a card the captain answered, what the readings before the ticks made of the answers becomes the card's `careful` answer and the chain records `rowTicks`: the first answer, not a part's condition, whose every value is a part id, and each part whose own condition's answer holds one of its `when.careful` values.
+A part's condition named `careful` moves aside to `careful-answer`, its answer with it, so the ticks' answer never decides whether a part is built.
+On an open card of two or more parts, its own careful checkbox list, the first checkbox group, not a part's condition, whose every value is a part id, is renamed `careful` and the chain records `rowTicks`.
+An open card that offers careful review as an option of a part's question (`when.careful`), or whose careful list would take the name of a part's condition named `careful`, cannot be carried: it is resolved as `obsolete`, and its task gets a status line saying the plan can be asked again with the ticks.
+A chain the readings before the ticks would read as no careful part is left as it is, since a chain without ticks reads none.
+
+`plan_chain_tick_backfill` keeps, keyed by the column and the task or card id with the migration time, each changed offer (`required_action_offer_json`), card answers (`answers_json`) and card body (`body`) as they were saved.
+To undo before any later writes, restore each from that table, drop the table and remove the migration's history row; a retired card stays resolved.
+An older build refuses the upgraded profile until that database migration is undone ("Before services start").
+`planChainTicks.test.ts` covers each kind of saved chain and the backfill rows, and `planCareful.test.ts` files a converted card's part at the Careful level through `start_plan`.

@@ -169,6 +169,17 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the client stops the command; the crewmate starts it again with a fresh limit",
     },
   },
+  "src/core/connection/stagedText.ts": {
+    STAGED_TEXT_MIN_BYTES: physical(
+      "a shorter string rides in the request's own frame; a longer one goes ahead in its own",
+    ),
+    STAGED_MAX_BYTES: physical(
+      "a string past it is dropped and its request refused, so nothing is sent; the view says to send it again",
+    ),
+    STAGED_MAX: physical(
+      "a string past it is dropped and its request refused, so nothing is sent; the view says to send it again",
+    ),
+  },
   "src/core/connection/journal.ts": {
     DEFAULT_JOURNAL_LIMITS: physical("the oldest pushes drop; a device behind them is told to reload"),
   },
@@ -610,9 +621,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CARD_QUESTION_LABEL_MAX: physical("clipped; the definition records the gap label-truncated"),
     CARD_QUESTIONS_MAX_BYTES: physical("definitions not sent, gap too-large; the answers still go"),
     REVISION_TARGETS_MAX: physical("past it the revision offers one Whole card target"),
-    TURN_IMAGES_MAX: physical("refused out loud: up to 4 per message; briefs name extras by path"),
+    TURN_IMAGES_MAX: physical(
+      "the first 4 ride with the words; a crewmate gets the rest in its hand-over folder, named by path, and the first mate a line saying how many more came",
+    ),
     TURN_IMAGE_MAX_BYTES: physical("refused out loud naming 5 MB; the picture is not added"),
     CARD_OBSERVATION_NOTE_MAX: physical("clipped in the observation; the card's resolution keeps the reason"),
+  },
+  "src/shared/pictureSets.ts": {
+    MESSAGE_PICTURES_MAX_BYTES: physical(
+      "pictures that do not fit are refused out loud naming 25 MB and not added; those held stay",
+    ),
   },
   "src/shared/composer.ts": {
     PASTE_FILE_MAX_BYTES: physical("refused in a notice beside the field; held files stay"),
@@ -817,11 +835,18 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     RENAMED_FROM_LIMIT: physical(
       "names past the 32 oldest are left out of the reading; the task's own branch, its first name, stays in it",
     ),
+    UNPUSHED_LIMIT: physical(
+      "commits past the newest 50 are left out of the reading; the tip and the count that holds Merge stay in it",
+    ),
   },
   "src/shared/workUpdate.ts": {
     // The same bound as the update's own password field (`src/shared/remoteLogin.ts`).
     PACKAGE_ORDER_PASSWORD_MAX: physical(
       "the update's password field takes no longer one; a longer password is refused by the order's schema",
+    ),
+    // The captain picked 30 minutes, and letting the update go at it, on the plan that bounded the save.
+    UPDATE_SAVE_LIMIT_MS: record(
+      "the update is let go as Update later lets it go; Update now updates at once, and the carry-on row resumes each cut turn",
     ),
   },
   "src/shared/writeAsk.ts": {
@@ -891,6 +916,12 @@ export const BASELINE: Record<string, Record<string, string>> = {
   },
   "src/shared/accounts.ts": {
     ACCOUNT_LABEL_MAX: "the rename field stops typing at 64; IPC refuses a longer label",
+  },
+  // INF-8259's approved plan: a story's sections stay a few, and a declared one's data stays small
+  // enough to save with the story.
+  "src/shared/cardSections.ts": {
+    CARD_SECTIONS_MAX: "story refused naming the bound; fold the rest into checked facts",
+    SECTION_DATA_MAX: "story refused in words naming 20,000; give less data or split it",
   },
   "src/shared/cards.ts": {
     LIVE_ATTACHMENT_LABEL_MAX: "card refused in words naming the bound; emit a shorter label",

@@ -1,5 +1,5 @@
 ---
-source: 58914135720b7fbc
+source: a8ceb0826cd4b7a4
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -37,7 +37,8 @@ Un manual desactivado no guía a nadie, pero se queda en la lista, para que pued
 ## Los manuales incluidos {#the-built-in-runbooks}
 
 La mayoría de los manuales incluidos empiezan activados.
-Cinco empiezan desactivados hasta que los activas: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture** y **Formal verification**.
+Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture** y **Formal verification**.
+**Computer cleanup** empieza desactivado solo en una instalación nueva: si ya usabas Infinitary, conserva el ajuste que tenías.
 
 - **Common workflows**: cómo aborda tu primer oficial la planificación, la construcción, las correcciones y la investigación.
 - **Delivery judgment**: cómo juzgan los tripulantes las comprobaciones, las reparaciones y cuándo un cambio está listo para fusionarse, en el trabajo que pasa por una solicitud de incorporación de cambios.
@@ -71,6 +72,7 @@ Cinco empiezan desactivados hasta que los activas: **Batched pull requests**, **
 - **Advanced architecture**: traza un mapa de las partes de un proyecto y de cómo se conectan, y muestra lo que un cambio mueve en ese mapa.
   Es un experimento.
 - **Formal verification**: cuando un cambio crea o modifica una regla que debe cumplirse en todos los casos, como quién puede hacer qué o en qué orden pueden ocurrir las cosas, un tripulante comprueba esa regla contra el código real de tu proyecto, por defecto en muchos casos generados, o con un modelo pequeño o una demostración cuando encajan, y su tarjeta de fusión nombra la regla, cómo se comprobó y qué quedó sin comprobar.
+  La tarjeta los muestra en un bloque titulado Formal verification que dice cuán fuerte fue cada comprobación, por ejemplo 2,000 casos generados probados, no es una demostración, y solo dice demostrado para una demostración real; el pie de la tarjeta cuenta las reglas comprobadas.
   Un cambio sin una regla así solo añade una línea a su informe.
   Es un experimento.
 
@@ -95,6 +97,11 @@ Aparece en **Tuyos** y se activa enseguida, a menos que pidieras que empezara de
 
 **Abrir carpeta** abre **Tu carpeta de manuales** en tu computadora.
 Un cambio en un manual de esa carpeta llega a tu primer oficial y a tu tripulación de la misma forma que un interruptor.
+
+Un manual también puede añadir su propia sección a las tarjetas de fusión.
+Guarda en su propia carpeta un esquema de lo que da el tripulante y una plantilla para la tarjeta y otra para la pull request.
+Pídele uno a tu primer oficial, por ejemplo: "Crea un manual que añada una sección Lector de pantalla a las tarjetas de fusión, con cada página leída en voz alta."
+La siguiente tarjeta de fusión muestra la sección, sin actualizar Infinitary.
 
 ## Hacer tuyo un manual incluido {#make-a-built-in-runbook-yours}
 

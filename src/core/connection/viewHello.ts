@@ -11,10 +11,12 @@ import {
   COMPUTER_UPDATING,
   CREW_GROUPING,
   DEVICE_ADDS_BY_ADDRESS,
+  MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
   SETTINGS_CURRENT,
   SYSTEM_PACKAGE_HELLO,
+  UPDATE_LET_GO_CHANGE,
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
@@ -101,6 +103,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
+    // A computer's update its save's limit let go, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, UPDATE_LET_GO_CHANGE) ? [] : ["updateLetGo"]),
     // A device's update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, COMPUTER_UPDATING) ? [] : ["updating"]),
     // A device's restart, which an older view's strict device list cannot read.
@@ -109,5 +113,6 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
     // A computer's package install order and its line, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
+    ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
   ];
 }

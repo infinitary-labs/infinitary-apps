@@ -83,7 +83,12 @@ import {
   startAtLoginFor,
 } from "./host/electronHost";
 import { createElectronKeychainFile, readElectronKeychainStatus } from "./host/electronKeychain";
-import { nativeApprover, nativeSecrets, nativeStandbyLock } from "./host/nativeSecrets";
+import {
+  nativeApprover,
+  nativeApproverForView,
+  nativeSecrets,
+  nativeStandbyLock,
+} from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
 import { broadcast, registerIpc } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
@@ -315,8 +320,8 @@ function createMainWindow(
       run: (action) => (action === "quit" ? app.quit() : win.close()),
     },
     (id) => keyReminders?.pressed(id, shell.keymap.bindings()),
+    () => keyReminders?.letterCommandRan(),
   );
-
   win.once("ready-to-show", () => {
     // E2E runs (isolated userData) stay hidden: the tests only need the
     // page, DOM, and IPC, and a flashing window disrupts the desktop.
@@ -1461,17 +1466,8 @@ export async function startApp(
           if (isAllowedOpenExternalUrl(url)) await host.openExternal(url);
         },
         ...(standInReturnHost ? { returnHost: standInReturnHost } : {}),
-        // A Mac viewing another computer may approve its Secrets uses with its
-        // own key and Touch ID (docs/secrets.md, "Remote decisions"). A start
-        // that brings its own Secrets custody and confirmation, as a check's
-        // does, approves with those, and with its own approval custody where
-        // it brings one, the one a move from here made its key in.
-        approver: () => {
-          const own = capabilities.secrets;
-          return own?.authentication
-            ? { custody: own.approver ?? own.custody, authentication: own.authentication }
-            : nativeApprover({ platform: hostPlatform(), choice: userDataChoice });
-        },
+        approver: () => nativeApproverForView(capabilities.secrets, userDataChoice),
+        ...(host.secrets?.clipboard ? { secretClipboard: host.secrets.clipboard } : {}),
         // A Windows PC that keeps a copy confirms Take over with its own
         // Windows Hello or Windows password, as its Secrets confirm a use; it
         // approves no other computer's Secrets uses (docs/devices.md, "Taking over").
@@ -1490,7 +1486,7 @@ export async function startApp(
           // that first mate to save its crew's work, and holds it saved meanwhile.
           ...(besideRun && host.macUpdates
             ? {
-                work: crewWorkHeldThere((step) => shell.dispatch("inf:update:hold", [step])),
+                work: crewWorkHeldThere((...args) => shell.dispatch("inf:update:hold", args)),
               }
             : {}),
         }),

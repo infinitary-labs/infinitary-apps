@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { plannerWithPlanCard } from "../../../tests/helpers/planCards";
+import { stampPlanChainTicks } from "../storage/planChainTicks";
 
 fakeCrewTimersEachTest();
 
@@ -28,7 +29,7 @@ const byTitle = (h: { tasks: { list(): { title: string; id: string }[] } }, titl
   h.tasks.list().find((row) => row.title === title);
 const shownBody = (h: Awaited<ReturnType<typeof plannerWithPlanCard>>) =>
   h.cardStore.listOpen().find((card) => card.taskId === h.taskId)?.body ?? "";
-/** The app's strip of when each part and step starts, at the start of a plan card's body. */
+/** The app's strip of when each part and step starts, after the plan's own words. */
 const section = (body: string) => body.slice(0, body.indexOf("</section>"));
 /** The English of each saved fact in a card body, in order. */
 const lines = (body: string) =>
@@ -54,10 +55,11 @@ describe("careful review on a plan card's part rows", () => {
       required_actions: [],
     });
     const rows = [
-      ...section(shownBody(h)).matchAll(/<li data-inf-plan-part="([^"]+)">([\s\S]*?)<\/li>/g),
+      ...section(shownBody(h)).matchAll(/<li data-inf-plan-part="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g),
     ];
     expect(rows.map((row) => row[1])).toEqual(["guard", "phone"]);
-    const [guard, phone] = rows.map((row) => row[2] ?? "");
+    // Each row's words, before the chart's track beside them.
+    const [guard, phone] = rows.map((row) => (row[2] ?? "").split('<span class="inf-gantt"')[0]);
     expect(guard).toContain('<input type="checkbox" name="careful" value="guard">');
     expect(lines(guard ?? "")).toEqual([
       "Starts when you approve this plan",
@@ -136,9 +138,10 @@ describe("careful review on a plan card's part rows", () => {
       );
   });
 
-  // A plan card saved between alphas 91 and 95 offered careful review in a part's own question
-  // (INF-7784's rule); it still files as its captain answered, though emit_card now refuses it.
-  it("files a saved card's part at Careful when its own question's answer holds one of its careful values", async () => {
+  // A plan card saved between alphas 91 and 98 offered careful review in a part's own question
+  // (INF-7784's rule); once its chain took the tick reading (INF-8230's conversion) it still files
+  // as its captain answered, though emit_card now refuses it.
+  it("files a converted saved card's part at Careful when its own question's answer holds one of its careful values", async () => {
     const PHONE = {
       id: "phone",
       title: "Show the chain on the phone",
@@ -175,6 +178,7 @@ describe("careful review on a plan card's part rows", () => {
       ],
     });
     await tick();
+    stampPlanChainTicks(h.db);
     const started = h.supervisor.startPlan(h.taskId);
     if ("refused" in started) throw new Error(started.refused);
     expect(started.careful).toEqual(["guard", "phone"]);
@@ -187,6 +191,7 @@ describe("careful review on a plan card's part rows", () => {
       answers: [{ name: "build-phone", values: ["build"], changed: true }],
     });
     await tick();
+    stampPlanChainTicks(h2.db);
     const plain = h2.supervisor.startPlan(h2.taskId);
     if ("refused" in plain) throw new Error(plain.refused);
     expect(plain.filed.map((entry) => entry.id)).toEqual(["guard", "phone"]);

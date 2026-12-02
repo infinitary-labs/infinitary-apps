@@ -249,6 +249,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Arrow dots locate other unread cards; the badge also keeps a shown
   // shared update new until its drawn sighting reaches the owner (INF-2022).
   const unread = unreadAround(shown, index, unreadCardIds);
+  const newPass = useShellStore((s) => s.newPass);
+  const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
+  const newLeft = newCardIndex(shown, index, unreadCardIds, newPass) >= 0;
   // How the pager's last move went, for the page number's slide; it counts
   // only for the entry that move brought up.
   const turned = useRef<{ to: string; dir: 1 | -1 | 0 } | null>(null);
@@ -357,6 +360,27 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (!id || id !== motion.current.selection) return;
     if (motion.current[part]) return;
     motion.current[part] = true;
+    if (part === "reveal") {
+      const visit = motion.current;
+      const entry = shellRef.current?.querySelector(':scope > [data-stage-entry="shown"]');
+      // A lone entrance and an unprepared replacement can still be moving in CSS
+      // when the stage's paired move is done (or there is no paired move).
+      const css = entry
+        ?.getAnimations()
+        .filter(
+          (animation) =>
+            (animation instanceof CSSAnimation || animation instanceof CSSTransition) &&
+            animation.playState !== "finished" &&
+            Number(animation.effect?.getComputedTiming().endTime) > 0,
+        );
+      const publish = () => {
+        if (motion.current === visit && entry?.isConnected)
+          useShellStore.setState({ readyCardId: id });
+      };
+      if (css?.length)
+        void Promise.allSettled(css.map((animation) => animation.finished)).then(publish);
+      else publish();
+    }
     if (motion.current.reveal && motion.current.height) setSettledSelection(id);
   };
   const noteMotionRef = useRef(noteMotion);
@@ -506,6 +530,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     shownKey !== undefined &&
     drawn.current.get(shownKey) === drawKey(card, view);
   useSeenReport(isHeldEntry(card) ? undefined : card, shownReady && stage.revealed);
+  // The same drawn reading tells "N new" this card was read (`newCardIndex`).
+  const drawnAtRest = shownReady && stage.revealed ? card : undefined;
+  useEffect(() => {
+    if (drawnAtRest) noteNewDrawn(drawnAtRest);
+  }, [drawnAtRest, noteNewDrawn]);
   // A prepared page that drew held comes forward like any prepared card
   // (stageMoves), once it is shown and drew again.
   const shownHeld =
@@ -618,6 +647,20 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const arriving = useRef<{ opened: string | null; stop: () => void; arrived: boolean } | null>(
     null,
   );
+  useLayoutEffect(() => {
+    const { readyCardId } = useShellStore.getState();
+    if (readyCardId !== null && (!visibleKey || readyCardId !== cardId))
+      useShellStore.setState({ readyCardId: null });
+  }, [visibleKey, cardId]);
+  useLayoutEffect(
+    () => () => {
+      // Strict Mode replays setup on the same refs. Revoke the old visit so a
+      // visible entry can publish again and a cancelled animation cannot.
+      motion.current = { ...motion.current, reveal: false };
+      useShellStore.setState({ readyCardId: null });
+    },
+    [],
+  );
   const selectionRef = useRef(cardId);
   selectionRef.current = cardId;
   useLayoutEffect(() => {
@@ -653,7 +696,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const key = leaving ?? emptied;
     if (!key || !shell) {
       if (!cardId) emptiedRef.current();
-      if (!revealFlight.current) noteMotionRef.current("reveal", cardId ?? null);
       return;
     }
     const incoming =
@@ -669,7 +711,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     };
     if (!drawing) {
       finish();
-      noteMotionRef.current("reveal", cardId ?? null);
       return;
     }
     const move = moves.current.get(key) ?? { kind: "swap" };
@@ -686,14 +727,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       drawing,
       incoming,
       finish,
-      comes
-        ? undefined
-        : () => {
+      incoming
+        ? () => {
             flight.arrived = true;
             if (arriving.current === flight) arriving.current = null;
             if (revealFlight.current === opened) revealFlight.current = null;
             noteMotionRef.current("reveal", opened);
-          },
+          }
+        : undefined,
     );
     return () => {
       // The incoming card finishes its own move after the drawing has gone,
@@ -708,6 +749,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       } else if (incoming && !flight.arrived) arriving.current = flight;
     };
   }, [leaving, emptied, cardId]);
+  // A cut or a return to a held drawing starts no incoming animation.
+  useLayoutEffect(() => {
+    if (visibleKey && !revealFlight.current) noteMotionRef.current("reveal", cardId ?? null);
+  }, [visibleKey, cardId]);
   // The next selection cuts short the incoming card of the one it leaves,
   // also once that card's drawing has gone, and releases the reveal's
   // ownership as above: a selection that starts no new move, such as a
@@ -950,7 +995,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   // "N new" is a jump: the stage crossfades and the number changes at once.
   const showNew = () => {
-    const to = newCardIndex(shown, index, unreadCardIds, useShellStore.getState().newShownIds);
+    const to = newCardIndex(shown, index, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
     turned.current = { to: entry.id, dir: 0 };
@@ -1087,6 +1132,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           unreadBefore={unread.before}
           unreadAfter={unread.after}
           unreadCurrent={card !== undefined && unreadCardIds.includes(card.id)}
+          newLeft={newLeft}
           width="100%"
           envelopeHeight={CARD_MAX_HEIGHT}
           onPrev={() => page(-1)}

@@ -246,6 +246,9 @@ It spends it again when it sees that focus moved from one frame to another: it r
 Each frame's bridge says the same way when a press begins in its own window (`pressed`), which the window's page does not hear either: the window counts the captain's presses, and a card he pointed at takes focus once it appears only if he began none since (`docs/keyboard.md`, "Cards and frames").
 The key reminder hears it too, and a press inside a frame takes a shown reminder away (`docs/keyboard.md`, "The key reminder").
 A frame's script that sends `pressed` itself can only keep a card from taking focus or take a key reminder away.
+A frame reports `typing` on focus changes using the same typing-control test as its unused key offers.
+The host reads it only from the focused frame's current document; no report counts as typing.
+This word changes only the **Continue writing** hint, never focus, a command, a native press witness or permissions.
 A panel's pointing asks its frame to answer a ping before that card decides (`FrameController.heard`), so a `pressed` the frame's process sent late, just after the pointing, still counts.
 Where the pointer never crossed the page, a script may still take focus back in the task right after its frame lost it; for the activation's lifespan after focus left a frame for another, focus that lands back in it while no click or key of the captain's holds the page goes back to the frame the captain moved to (`giveFocusBack`).
 The window's own gates read the captain's gesture through `windowGesture`, which keeps counting a spent one for as long as it would have lasted, so a press that brings focus back from a frame still counts as the captain's.
@@ -655,6 +658,8 @@ The captain chose "Its own code, in a page kept running while it is collapsed".
 Every panel of the one shape keeps its body mounted while its dock is collapsed (`SidePanelBinding.rail`, `SidePanelChrome` `keepBody`), so its page runs on, and `PanelProps.rail` (the panel itself, never a card view) carries `collapsed` and three calls (`panelRail.ts`):
 
 - `rail.summarize(parts | null)`: at most three parts of at most 32 characters, drawn by the app in the collapsed header as its own chrome (`[data-panel-summary]`), a `strong` part in the primary color as the Tasks panel's waiting count is.
+  The header draws whole parts only, in order, and leaves out whole each part that does not fit with every part after it; an `onRest` part it never draws (`SaidParts.tsx`).
+  While any part is left out the summary is a Tab stop, and resting on it or its focus reads every part whole in the app's own label; assistive technology reads every part from the page, where a part left out stays out of sight (`[data-left-out]`).
   One part may be a line instead (`PanelSummaryLine`: `line` of at most 500 characters, a `lead` of at most 32 such as a task key, and a `tone` from the feed's own five).
   The line takes the title's place while it shows (`SaidLine.tsx`, `[data-panel-summary-line]`), drawn as the activity feed draws a row: a dot in its tone, the lead in mono, the words cut with an ellipsis, the short parts after it at the right.
   The section keeps its title as its name, and the chevron still reads Expand and the title.

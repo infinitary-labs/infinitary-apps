@@ -30,6 +30,10 @@
     "many": "+{count} de líneas",
     "other": "+{count} líneas"
   },
+  "crewmateMoveCancelAsked": "Su mudanza a {to} se está cancelando; se queda en {from} cuando {from} confirme la cancelación",
+  "crewmateMoveCancelConfirmed": "{computer} confirmó la cancelación, así que se queda allí",
+  "crewmateMoveCancelled": "Su mudanza a {to} se canceló; se queda en {from}",
+  "crewmateMoveSourceConfirms": "{computer} confirme la mudanza",
   "crewmateMoveSourceSilent": "{computer} está conectado pero no responde, así que la mudanza no puede seguir allí",
   "crewmateNoOutput": "sin salida",
   "crewmateNoResult": "sin resultado",
@@ -38,6 +42,12 @@
   "crewmatePicture": "Una imagen con la que respondió la llamada del tripulante",
   "crewmatePictureLarger": "Ver más grande",
   "crewmatePictureSmaller": "Ver más pequeña",
+  "crewmatePicturesMissing": {
+    "plural": "count",
+    "one": "El mensaje para {crewmate} está guardado, pero {count} imagen después de las cuatro primeras no llegó a su carpeta. Vuelve a enviarla si hace falta.",
+    "many": "El mensaje para {crewmate} está guardado, pero {count} de imágenes después de las cuatro primeras no llegaron a su carpeta. Vuelve a enviarlas si hacen falta.",
+    "other": "El mensaje para {crewmate} está guardado, pero {count} imágenes después de las cuatro primeras no llegaron a su carpeta. Vuelve a enviarlas si hacen falta."
+  },
   "crewmatePlaceholderIdle": "Dile al tripulante qué hacer a continuación",
   "crewmatePlaceholderWorking": "Dile algo al tripulante; lo oirá en su siguiente paso",
   "crewmatePlan": "Plan",

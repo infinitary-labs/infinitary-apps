@@ -9,7 +9,14 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { softHoldWords } from "@shared/holds";
-import { type LoadDemand, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
+import {
+  LOAD_ORDER,
+  type LoadDemand,
+  type LoadRun,
+  type LoadSnapshot,
+  loadDemandSchema,
+  loadOrders,
+} from "@shared/load";
 import {
   RESOURCE_MAX_AGE_MS,
   RESOURCE_REFRESH_MS,
@@ -20,7 +27,7 @@ import { hostPlatform } from "../platform";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
-import { memoryMarginBytes, resourceCapacity } from "./resourceCapacity";
+import { memoryMarginBytes, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
@@ -39,6 +46,7 @@ const heldSchema = z.object({
    * Additive: a hold saved without it takes the time this code first reads it.
    */
   joined: z.number().int().nonnegative().optional(),
+  admitted: z.number().int().nonnegative().optional(),
 });
 type Held = z.infer<typeof heldSchema>;
 
@@ -49,6 +57,8 @@ export const JOURNAL_FILE = "journal.jsonl";
 /** The operating system's first process adopts a wrapper whose caller ended. */
 const ADOPTER_PID = 1;
 const CALLER_GONE = "The run's caller has ended, so the run left the line; nothing started.";
+// i18n-exempt: a journal line for reading later, never shown in the window
+const MOVING_WHY = "its task is moving to another computer";
 const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
@@ -153,6 +163,13 @@ export class LoadLine {
   private readonly journaledExits = new Set<string>();
   /** Waiting groups that left because their caller ended; a later claim from one is refused. */
   private readonly left = new Set<string>();
+  /**
+   * Holds whose wrapper may have been told to start: a claim answered running,
+   * or a running hold restored after a restart, which may have been answered
+   * before it. Admission alone saves `running` before any wrapper hears it, so
+   * a move still takes such a hold out of the line ("A task that moves").
+   */
+  private readonly granted = new Set<string>();
   private blocked: string | undefined;
   /** The run first in line and when it became first, on this host lifetime's monotonic clock. */
   private front: { id: string; since: number } | undefined;
@@ -173,6 +190,12 @@ export class LoadLine {
        */
       jobs?: LoadJobs;
       overridden?: (taskId: string) => boolean;
+      /**
+       * Whether the task's move off this computer waits for a safe pause: its
+       * waiting runs leave the line and its claims are refused, so the command
+       * holding the move ends. A running run keeps its place.
+       */
+      moving?: (taskId: string) => boolean;
       changed?: () => void;
       now?: () => number;
       /** Wall-clock time for journal lines and join times; admission keeps its monotonic clock. */
@@ -189,6 +212,7 @@ export class LoadLine {
     for (const held of this.held) {
       this.track(held);
       if (held.launch) this.verified.set(held.id, this.now());
+      if (held.state === "running") this.granted.add(held.id);
     }
     // Saved once, so a later restart counts the same wait instead of starting it again.
     if (!this.failure && this.held.some((held) => held.joined === undefined)) {
@@ -347,10 +371,10 @@ export class LoadLine {
     let waiting = 0;
     const wall = this.wallNow();
     // A wall clock set back reads as no wait yet, never a negative one.
-    const age = (held: Held) =>
-      held.joined === undefined ? {} : { ageMs: Math.max(0, Math.floor(wall - held.joined)) };
+    const elapsed = (at: number) => Math.max(0, Math.floor(wall - at));
+    const age = (held: Held) => (held.joined === undefined ? {} : { ageMs: elapsed(held.joined) });
     const unavailable = this.capacity();
-    const pressure = this.observation()?.value.memory.memoryPressure;
+    const memory = this.observation()?.value.memory;
     return {
       runs: this.held.map((held): LoadRun => {
         if (held.state === "running") {
@@ -361,11 +385,12 @@ export class LoadLine {
             state: held.state,
             ahead: 0,
             ...age(held),
+            ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
           };
         }
         const ahead = waiting++;
         const reason =
-          pressure === "warning" || pressure === "critical"
+          memory && pressureBlocksAdmission(memory)
             ? "pressure"
             : unavailable === null
               ? "unavailable"
@@ -414,10 +439,15 @@ export class LoadLine {
     const demand = loadDemandSchema.parse(input.demand);
     if (!Number.isSafeInteger(input.pid) || input.pid <= 0)
       throw new Error("The run has no process identity.");
+    // Before the table read, so an unreadable table cannot keep the wrapper waiting.
+    if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
     const rows = await (this.options.processes ?? readProcesses)();
     this.check();
     const row = rows?.find((row) => row.pid === input.pid);
     if (!row) {
+      // The move may have been asked during the read; a claim not yet told to start leaves.
+      if (rows === null && !input.parent && this.leavesForMove(taskId, input.pid))
+        throw this.moveRefusal();
       // An unavailable table does not prove that a previously verified caller
       // ended. Keep its place, but never hand out a saved admission without a
       // fresh identity check, even if observe() admitted it during this read.
@@ -451,6 +481,8 @@ export class LoadLine {
         );
       return this.runOf(parent.id);
     }
+    // Again with the group's birth stamp: the move may have been asked during the read.
+    if (this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
     const most = this.most();
     if (most !== undefined && demand.memoryBytes > most && !this.options.overridden?.(taskId))
       throw new Error(
@@ -520,7 +552,43 @@ export class LoadLine {
     this.watch();
     const held = this.held.find((held) => held.taskId === taskId && held.pid === row.pid);
     if (!held) throw new Error("The requesting process group has ended.");
-    return this.runOf(held.id);
+    const answer = this.runOf(held.id);
+    if (answer.state === "running") this.granted.add(held.id);
+    return answer;
+  }
+
+  /** Whether the task is moving and this group holds no run its wrapper may have been told to start. */
+  private leavesForMove(taskId: string, pid: number, started?: string): boolean {
+    return (
+      this.options.moving?.(taskId) === true &&
+      !this.held.some(
+        (held) =>
+          held.taskId === taskId &&
+          held.pid === pid &&
+          (started === undefined || held.started === started) &&
+          this.granted.has(held.id),
+      )
+    );
+  }
+
+  /** Takes every moving task's runs that no wrapper was told to start out of the line. */
+  private leaveForMoves(): void {
+    const leaving = this.held.filter(
+      (held) => !this.granted.has(held.id) && this.options.moving?.(held.taskId) === true,
+    );
+    if (leaving.length)
+      this.commit(
+        this.held.filter((held) => !leaving.includes(held)),
+        MOVING_WHY,
+      );
+  }
+
+  private moveRefusal(): Error {
+    this.leaveForMoves();
+    // The crewmate reads this through the wrapper: its move waits for this command to end.
+    return new Error(
+      "This task is moving to another computer, so this run left the line before it started; nothing ran. End this turn and run it again once the task continues there.",
+    );
   }
 
   private async receipt(
@@ -580,7 +648,9 @@ export class LoadLine {
   private runOf(id: string): LoadRun {
     const run = this.snapshot().runs.find((run) => run.id === id);
     if (!run) throw new Error("The requesting process group has ended.");
-    return run;
+    // Admission age belongs to observation; a claim can withhold admission from a hold the line already runs.
+    const { runningMs: _runningMs, ...claim } = run;
+    return claim;
   }
 
   private observation():
@@ -621,11 +691,7 @@ export class LoadLine {
     const current = this.observation();
     if (!current) return null;
     const { value: observation, ageMs } = current;
-    if (
-      observation.memory.memoryPressure === "warning" ||
-      observation.memory.memoryPressure === "critical"
-    )
-      return null;
+    if (pressureBlocksAdmission(observation.memory)) return null;
     return resourceCapacity({
       status: "fresh",
       observation,
@@ -652,6 +718,7 @@ export class LoadLine {
           "it declares more memory than this computer can ever give one run",
         );
     }
+    this.leaveForMoves();
     this.markFront();
     const remaining = this.capacity();
     const outside = this.outsideUsed();
@@ -757,7 +824,7 @@ export class LoadLine {
         remaining.memoryBytes -= held.demand.memoryBytes;
       }
       running++;
-      return { ...held, state: "running" };
+      return { ...held, state: "running", admitted: this.wallNow() };
     });
     this.commit(next);
     if (outside !== undefined)
@@ -789,6 +856,7 @@ export class LoadLine {
       this.roots.get(held.id)?.();
       this.roots.delete(held.id);
       this.verified.delete(held.id);
+      this.granted.delete(held.id);
       this.covered.delete(held.id);
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
@@ -902,4 +970,32 @@ function round(value: number): number {
 
 export function loadWaitWords(): string {
   return softHoldWords("load-line", "crewmate");
+}
+
+/**
+ * The line of a computer that runs work, which keeps the overrides and moving
+ * tasks its home sent in the last `inf:computer:load` order and answers that
+ * order with its line facts (src/core/helper/run.ts).
+ */
+export function workLoadLine(
+  options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving">,
+): { line: LoadLine; answer: (args: unknown) => LoadSnapshot } {
+  let overrides = new Set<string>();
+  let moving = new Set<string>();
+  const line = new LoadLine({
+    ...options,
+    overridden: (taskId) => overrides.has(taskId),
+    moving: (taskId) => moving.has(taskId),
+  });
+  return {
+    line,
+    answer: (args) => {
+      const [request] = loadOrders[LOAD_ORDER].request.parse(args);
+      overrides = new Set(request.overrides);
+      // A home without the moving list sends none: nothing moves off here for it.
+      moving = new Set(request.moving);
+      line.reconsider();
+      return line.snapshot();
+    },
+  };
 }

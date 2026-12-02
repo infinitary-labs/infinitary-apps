@@ -1,5 +1,5 @@
 ---
-source: f470393052d9fa40
+source: bb33c7b6d251582d
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -28,13 +28,32 @@ Claude 账户有所不同。
 它跟随你电脑上的 Claude Code 登录，所以它的行显示的是当前在那里登录的人。
 它没有 **重命名**，如果你切换 Claude Code 的登录，这一行也会随之改变。
 
+## 多个 Claude 订阅 {#more-than-one-claude-subscription}
+
+Infinitary 在每台电脑上使用一个 Claude 账户：那里的 Claude Code 登录的账户，也就是你终端里 Claude Code 使用的同一个登录。
+Claude 这一行会在名称下方写明 **这台电脑 上的 Claude 登录**。
+连接后，**添加账户** 下的 **Claude** 按钮会变暗，并显示 **每台电脑一个登录**。
+把指针停在上面，或用 Tab 移到它上面，就能看到正在使用哪个账户。
+
+要切换到另一个 Claude 账户，请在 Claude Code 中用 `/login` 登录该账户。
+Infinitary 会随之切换：Claude 这一行会在下次读取时显示新账户，按 **刷新** 则会立即显示。
+你不需要断开 Claude 再重新连接。
+
+要同时使用两个 Claude 账户，请让另一台电脑为你运行工作。
+每台运行工作的电脑，包括在这台电脑上以另一个用户身份运行的那台，都有自己的 Claude Code 登录，在那里运行的任务使用它的账户。
+请参阅[运行工作的电脑](/zh-hans/your-other-computers/#a-computer-that-runs-work)。
+
+每个 Claude 账户都必须是你自己的订阅。
+Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人使用为前提。
+
 ## 通过 Antigravity 使用 Google AI 套餐 {#your-google-ai-plan-through-antigravity}
 
 如果你的电脑上安装了 Google 的 Antigravity，**添加账户** 也会提供 **Antigravity**，让你的船员使用你 Google AI 套餐里的 Gemini 模型工作。
-你的大副不使用它。
+你的大副也可以用它工作：在 **大副模型** 里选一个 Gemini 模型。
+大副在 Antigravity 上运行时，不会自己读取 Gmail、日历或其他 Google 内容，因为 Antigravity 会保留自己的一份对话副本，**删除 Google 内容** 无法触及；你的船员仍然可以读取。
 登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
 登录由 Antigravity 自己的 Google 登录完成，所以 Infinitary 永远看不到你的密码或令牌，你可以连接一个 Antigravity 账户。
-船员用它工作时，它的额度每五分钟读取一次；你打开 **智能** 时也会读取。
+船员或大副用它工作时，它的额度每五分钟读取一次；你打开 **智能** 时也会读取。
 
 ## 查看你的套餐额度 {#read-your-plans-allowance}
 

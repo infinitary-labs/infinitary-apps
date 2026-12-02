@@ -13,6 +13,7 @@ import {
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
+import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
 import {
@@ -26,6 +27,7 @@ import { migrateAlwaysRoute } from "./migrateAlwaysRoute";
 import { migrateChanges } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
+import { stampPlanChainTicks } from "./planChainTicks";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
 import {
@@ -1661,6 +1663,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // writers; no published view reads either. Dropping the column and the
   // added `receipt` keys reverses it.
   addCardMessageFiles,
+  computerCleanupStaysOn,
+  // Plan chains saved before the careful review ticks take the tick reading
+  // once (docs/saved-data-compatibility.md); its own comment says what and how to undo it.
+  stampPlanChainTicks,
 ];
 
 /**

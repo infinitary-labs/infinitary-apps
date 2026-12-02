@@ -1,5 +1,5 @@
 ---
-source: f470393052d9fa40
+source: bb33c7b6d251582d
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -28,13 +28,32 @@ Uma conta do Claude é diferente.
 Ela segue o login do Claude Code no seu computador, então a linha dela mostra quem estiver com login feito ali no momento.
 Ela não tem **Renomear**, e se você trocar o login do Claude Code, a linha acompanha.
 
+## Mais de uma assinatura do Claude {#more-than-one-claude-subscription}
+
+O Infinitary usa uma conta do Claude em cada computador: aquela em que o Claude Code está com login feito ali, o mesmo login que o Claude Code usa no seu terminal.
+A linha do Claude diz isso, com **login do Claude em este computador** abaixo do nome.
+Depois de conectada, o botão **Claude** em **Adicionar conta** fica esmaecido e mostra **um login por computador**.
+Deixe o ponteiro sobre ele, ou chegue a ele com Tab, para ver qual conta está em uso.
+
+Para trocar para outra conta do Claude, faça login nela no Claude Code com `/login`.
+O Infinitary acompanha: a linha do Claude mostra a nova conta na próxima leitura, ou na hora quando você aperta **Atualizar**.
+Você não precisa desconectar o Claude e conectá-lo de novo.
+
+Para usar duas contas do Claude ao mesmo tempo, deixe outro computador rodar trabalho para você.
+Cada computador que roda trabalho, inclusive um que roda como outro usuário neste computador, tem seu próprio login do Claude Code, e uma tarefa que roda ali usa a conta dele.
+Veja [Um computador que roda trabalho](/pt-br/your-other-computers/#a-computer-that-runs-work).
+
+Cada conta do Claude precisa ser uma assinatura sua.
+Os termos da Anthropic não permitem compartilhar um login, e os limites dos planos dela pressupõem um uso comum e individual.
+
 ## Seu plano do Google AI pelo Antigravity {#your-google-ai-plan-through-antigravity}
 
 Se o Antigravity do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
-Seu imediato não o usa.
+Seu imediato também pode usá-lo: escolha um modelo Gemini em **Modelo do imediato**.
+Enquanto roda no Antigravity, seu imediato não lê Gmail, Agenda nem outro conteúdo do Google por conta própria, porque o Antigravity guarda a própria cópia da conversa, que **Excluir conteúdo do Google** não alcança; seus tripulantes continuam lendo.
 Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.
 O próprio login do Google do Antigravity faz sua entrada, então o Infinitary nunca vê sua senha nem seus tokens, e você pode conectar uma conta do Antigravity.
-A franquia dela é lida a cada cinco minutos enquanto um tripulante trabalha nela, e quando você abre **Inteligência**.
+A franquia dela é lida a cada cinco minutos enquanto sua tripulação ou seu imediato trabalham nela, e quando você abre **Inteligência**.
 
 ## Ver a franquia do seu plano {#read-your-plans-allowance}
 

@@ -1463,6 +1463,7 @@ export const shellEffectSchema = z.object({
   add: z.string().optional(),
   /** Settings -> Devices updates Firstmate on this computer, added by its address, on arrival. */
   update: z.string().optional(),
+  updateNow: z.string().optional(), // Update now; an older view only opens Devices.
   /** Settings -> General adds this private site for task browsers on arrival; the add checks it again. */
   privateSite: z.string().optional(),
   /** Settings -> Intelligence starts this sign-in on that computer on arrival. */
@@ -1655,7 +1656,7 @@ export const choiceCarriedRecordSchema = z.strictObject({
     .string()
     .max(64 * 1024)
     .optional(),
-  pictures: z.array(attachmentRefSchema).max(TURN_IMAGES_MAX).optional(),
+  pictures: z.array(attachmentRefSchema).optional(),
   /** The text files in `files` by name and size alone, drawn as rows; absent from a choice saved before. */
   sentFiles: sentLineFields.files,
 });

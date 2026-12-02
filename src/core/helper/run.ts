@@ -12,9 +12,15 @@ import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
-import { LOAD_ORDER, loadOrders } from "@shared/load";
+import { LOAD_ORDER } from "@shared/load";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
-import { DISK_ORDER, RESOURCE_ORDER, type ResourceMemory, resourceOrders } from "@shared/resources";
+import {
+  DISK_ORDER,
+  FSEVENTSD_RESTART_ORDER,
+  RESOURCE_ORDER,
+  type ResourceMemory,
+  resourceOrders,
+} from "@shared/resources";
 import { isSignInOrderChannel } from "@shared/signIns";
 import {
   HOME_GOODBYE_LIVE,
@@ -69,7 +75,9 @@ import type { HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { DiskDiscovery } from "../placed/diskVolumes";
-import { LoadLine } from "../placed/loadLine";
+import { fseventsdFixture, fseventsdSampler } from "../placed/fseventsdReading";
+import { requestFseventsdRestart } from "../placed/fseventsdRestart";
+import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
@@ -403,11 +411,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     );
   const place = homePlace(joined.grant, options.interfaces);
   const packaged = options.packaged ?? false;
-  const { placedClaudePolicy } = readStandIns(packaged, process.env);
-  let loadOverrides = new Set<string>();
-  const loadLine = new LoadLine({
+  const {
+    placedClaudePolicy,
+    isolatedResources,
+    fseventsdFixture: fileEventsFixture,
+    fseventsdFixturePrompt: fileEventsFixturePrompt,
+  } = readStandIns(packaged, process.env);
+  const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
-    overridden: (taskId) => loadOverrides.has(taskId),
   });
   // What this computer's finished tasks left (docs/leftover-programs.md,
   // "What a close leaves"), which the home lists and a cleanup look acts on.
@@ -419,6 +430,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   const resources = new ResourceSampler({
     memory: options.resourceMemory,
+    fseventsd: fileEventsFixture
+      ? fseventsdFixture(fileEventsFixture)
+      : isolatedResources
+        ? undefined
+        : fseventsdSampler(),
     processes: readProcesses,
     disk: {
       discovery: options.diskDiscovery,
@@ -1063,12 +1079,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           signingIn().then((held) => held.host.list()),
         );
       }
-      if (channel === LOAD_ORDER) {
-        const [request] = loadOrders[LOAD_ORDER].request.parse(args);
-        loadOverrides = new Set(request.overrides);
-        loadLine.reconsider();
-        return loadLine.snapshot();
-      }
+      if (channel === LOAD_ORDER) return answerLoad(args);
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);
         return leftBehind.list();
@@ -1082,6 +1093,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === DISK_ORDER) {
         const [receipt] = resourceOrders[DISK_ORDER].request.parse(args);
         return resources.readDisk(receipt);
+      }
+      if (channel === FSEVENTSD_RESTART_ORDER) {
+        if (isolatedResources && !fileEventsFixture) return "failed";
+        const [expected] = resourceOrders[FSEVENTSD_RESTART_ORDER].request.parse(args);
+        return requestFseventsdRestart(expected, fileEventsFixture, fileEventsFixturePrompt);
       }
       if (channel === RESOURCE_ORDER) {
         const [receipt] = resourceOrders[RESOURCE_ORDER].request.parse(args);

@@ -27,6 +27,10 @@
     "one": "+{count} line",
     "other": "+{count} lines"
   },
+  "crewmateMoveCancelAsked": "Its move to {to} is being cancelled; it stays on {from} once {from} confirms the cancel",
+  "crewmateMoveCancelConfirmed": "{computer} confirmed the cancel, so it stays there",
+  "crewmateMoveCancelled": "Its move to {to} was cancelled; it stays on {from}",
+  "crewmateMoveSourceConfirms": "{computer} confirms the move",
   "crewmateMoveSourceSilent": "{computer} is connected but does not answer, so the move cannot go on there",
   "crewmateNoOutput": "no output",
   "crewmateNoResult": "no result",
@@ -35,6 +39,11 @@
   "crewmatePicture": "A picture the crewmate's call answered with",
   "crewmatePictureLarger": "Show larger",
   "crewmatePictureSmaller": "Show smaller",
+  "crewmatePicturesMissing": {
+    "plural": "count",
+    "one": "The message to {crewmate} is kept, but {count} picture past the first four did not reach its folder. Send it again if it is needed.",
+    "other": "The message to {crewmate} is kept, but {count} pictures past the first four did not reach its folder. Send them again if they are needed."
+  },
   "crewmatePlaceholderIdle": "Tell the crewmate what to do next",
   "crewmatePlaceholderWorking": "Tell the crewmate something; it hears it at its next step",
   "crewmatePlan": "Plan",

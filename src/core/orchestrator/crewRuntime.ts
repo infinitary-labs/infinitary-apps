@@ -53,12 +53,13 @@ export type SteerDelivery =
  * What keeps a task's lane held (`CrewFacts.laneHold`), so a message kept
  * there is answered with the hold that keeps it: the task's account under
  * a cut-off, its computer out of reach, an update, a move to another
- * computer or a hand-over of files still crossing, or a cost limit, named
+ * computer or its cancel not yet confirmed, a hand-over of files still crossing, or a cost limit, named
  * with the task it stands on and the card whose answer releases it.
  */
 export type LaneHold =
   | { kind: "cost-limit"; holder: string; holderKey: string; limitUsd: number; cardId: string }
   | { kind: "move" }
+  | { kind: "move-cancel" }
   | { kind: "hand-over" }
   | { kind: "model"; cause: ModelWaitCause }
   | { kind: "account"; model?: string }
@@ -85,6 +86,12 @@ export type SteerSource = {
   files?: readonly SentFile[];
   /** How long the captain's own words are before their files' previews (`steerCrewmate`). */
   typedLength?: number;
+  /** The captain's messages a first mate steer names, accepted on the task as its row is recorded (`TaskCapture.acceptAsks`). */
+  named?: {
+    asks: readonly string[];
+    /** How many of their pictures' saved copies could not be read, said on its row as not arrived. */
+    gone?: number;
+  };
 };
 
 export const SUPERVISOR_STEER: SteerSource = {

@@ -2,7 +2,7 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@shared/work";
-import type { CheckedOut } from "@shared/workCopies";
+import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
 import type { ComputerPool } from "../routing/computerPool";
@@ -276,6 +276,8 @@ export type CrewMachines = {
   /**
    * Copy a source file to the task folder, returning its verified path
    * there; `handover` keeps it in the task's hand-over folder instead.
+   * `sha256`, when given, is the digest the delivered bytes must match,
+   * such as the one a message recorded when it kept the file.
    */
   sourceFile?(
     machine: string,
@@ -283,6 +285,7 @@ export type CrewMachines = {
     name: string,
     file: string,
     into?: "handover",
+    sha256?: string,
   ): Promise<string>;
   /**
    * Whether the computer takes files one task hands another
@@ -433,6 +436,11 @@ export type CrewMachines = {
    * whether it holds work left to commit.
    */
   checkedOut(taskId: string): Promise<CheckedOut | null>;
+  /**
+   * The commits the task's working copy there holds past `pushed`
+   * (INF-8206): undefined when none are, null when nobody can tell.
+   */
+  unpushed?(taskId: string, pushed: string): Promise<Unpushed | undefined | null>;
   /** The computers that run work on the list, by device id. */
   computers(): readonly string[];
   /** The computer's name, as Devices lists it. */

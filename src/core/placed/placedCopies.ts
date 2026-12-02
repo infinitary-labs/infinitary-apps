@@ -8,6 +8,7 @@ import { HERE } from "@shared/deviceNames";
 import { computerForgeName } from "@shared/deviceSetup";
 import type { FmEvent } from "@shared/events";
 import { forgeOf } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import type { AwayCopy } from "@shared/placement";
 import {
   PLACED_COPY_CHUNK_BYTES,
@@ -85,6 +86,8 @@ export type PlacedCopiesOptions = {
   folderMissing?: (repoId: string, taskId: string) => string;
   /** A project's saved address where it lives, cloned from while its folder here is missing. */
   projectOrigin?: (repoId: string) => string | null | undefined;
+  /** The project's working branch, when set; a local copy there starts on it. */
+  workingBranch?: (repoId: string) => string | null | undefined;
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects: () => readonly string[];
   /** A paired computer's name, as Devices lists it. */
@@ -113,6 +116,8 @@ const HAVE_MAX = 64;
 
 /** A working copy there reads its unpushed commits (`working-copy-unpushed.md`). */
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
+/** A placed start uses the project's working branch (`working-branch-prepare.md`). */
+const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
 
 export class PreparationUnknown extends Error {}
 export class PreparationFailed extends Error {}
@@ -181,6 +186,9 @@ export class PlacedCopies {
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
+    const from = repoId && !base ? this.options.workingBranch?.(repoId)?.trim() : undefined;
+    if (from && !this.takesWorkingBranch(deviceId))
+      throw new PreparationFailed(m.projectsWorkingBranchUpdate({ name, branch: from }));
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {
       answer = await this.ask(deviceId, "inf:working-copy:prepare", [
@@ -198,6 +206,7 @@ export class PlacedCopies {
           ...(base ? { base } : {}),
           ...(seed ? { seed } : {}),
           ...(branch ? { branch } : {}),
+          ...(from ? { workingBranch: from } : {}),
         },
       ]);
     } catch (caught) {
@@ -277,12 +286,16 @@ export class PlacedCopies {
         deviceId,
         FOLLOWS_PROJECT_ADDRESS,
       );
+    const from = this.takesWorkingBranch(deviceId)
+      ? this.options.workingBranch?.(record.repoId)?.trim()
+      : undefined;
     const answer = await this.ask(deviceId, "inf:working-copy:prepare", [
       {
         task: taskId,
         orderId: `follow-project:${randomUUID()}`,
         project: { origin: withoutSignIn(origin) },
         branch: record.branch,
+        ...(from ? { workingBranch: from } : {}),
       },
     ]);
     if ("refused" in answer)
@@ -292,6 +305,10 @@ export class PlacedCopies {
 
   private followsProjectAddress(deviceId: string): boolean {
     return listsChange(this.options.devices.version(deviceId)?.changes, FOLLOWS_PROJECT_ADDRESS);
+  }
+
+  private takesWorkingBranch(deviceId: string): boolean {
+    return listsChange(this.options.devices.version(deviceId)?.changes, WORKING_BRANCH_PREPARE);
   }
 
   /** Reads on the selected computer; never falls back to a stale branch at home. */
@@ -920,7 +937,16 @@ export class PlacedCopies {
               },
             }
           : input.repoId
-            ? { project: { local: input.repoId, base: await integrationBase(repoDir, input.head) } }
+            ? {
+                project: {
+                  local: input.repoId,
+                  base: await integrationBase(
+                    repoDir,
+                    input.head,
+                    this.options.workingBranch?.(input.repoId),
+                  ),
+                },
+              }
             : {}),
         ...(seed ? { seed } : {}),
         head: input.head,
@@ -1365,8 +1391,12 @@ async function bundledName(
 async function integrationBase(
   repoDir: string,
   head: string,
+  workingBranch?: string | null,
 ): Promise<{ branch: string; sha: string }> {
-  const branch = (await landingBranch(repoDir)) || "main";
+  const named = workingBranch?.trim();
+  const branch = named
+    ? await landingBranch(repoDir, named)
+    : (await landingBranch(repoDir)) || "main";
   const sha = await git(repoDir, ["merge-base", `refs/heads/${branch}`, head]).catch(() => head);
   return { branch, sha };
 }

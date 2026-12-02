@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: 458c58f92fdb7b2c
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -152,6 +152,13 @@ Wie auf deinem Computer warten Karten zu anderen Projekten außerhalb von **Übe
 ## Wie Änderungen in dein Projekt kommen {#how-changes-reach-your-project}
 
 Öffne ein Projekt unter **Einstellungen → Projekte**, um zu wählen, wie seine fertige Arbeit zusammengeführt wird.
+
+**Arbeitsbranch** nennt den Branch, von dem neue Arbeit startet, mit dem sie auf den neuesten Stand gebracht wird und auf den sie angeboten wird.
+Der Projektordner wird nach einer Zusammenführung auf diesem Branch auf den neuesten Stand gebracht.
+Ein gekoppelter Computer wird gebeten, sich zu aktualisieren, bevor neue Arbeit in diesem Projekt dort startet.
+Leer lassen heißt, den Standardbranch des Projekts zu verwenden.
+Ein Name, der dort kein Branch ist, wird abgelehnt, und die Arbeit startet nicht von einem anderen Branch.
+Ein Pull Request, den du auf einen anderen Branch zielst, bleibt dort gezielt.
 **Wohin Änderungen gehen** bietet:
 
 - **Pull Requests**: Jede Änderung wird als Pull Request auf GitHub, GitLab oder Bitbucket angeboten.

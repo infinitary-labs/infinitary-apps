@@ -13,14 +13,28 @@ import type { TaskDetail } from "@shared/tasks";
 import { presentTask } from "@shared/taskWaiting";
 import { taskWaitStatus } from "@shared/taskWaits";
 import { RIGOR_LABELS } from "@shared/vocabulary";
-import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { useProjectFact } from "../character/crew/useCrewBoard";
 import { ResponseCard } from "../design/cards/ResponseCard";
-import { RecordCell, TaskFactRows, TaskFactStrip, useMinute } from "../design/core/TaskFacts";
+import {
+  NowRow,
+  RecordCell,
+  TaskFactRows,
+  TaskFactStrip,
+  useMinute,
+} from "../design/core/TaskFacts";
 import { TaskResourceUse } from "../design/core/TaskResourceUse";
 import { recordTemplate } from "../plugins/builtin";
 import { BUILTIN_PLUGIN_ID } from "../plugins/builtin/manifest";
@@ -45,7 +59,7 @@ import { recordPillToneOf } from "./recordFooter";
 import { useStageRole } from "./SurfaceReveal";
 import { KeyedText } from "./TaskKey";
 import { TaskTabStrip } from "./TaskTabStrip";
-import { taskKeyGesture, useTaskLinks } from "./taskLinks";
+import { parentRecordWanted, taskKeyGesture, taskKeyIndex, useTaskLinks } from "./taskLinks";
 import { taskTabFactsOf } from "./taskTabs";
 
 /** The wire-less kind the built-in manifest dresses the record with. */
@@ -122,17 +136,26 @@ function deliveryWordsOf(detail: TaskDetail): string {
   ].join(" · ");
 }
 
-/** The key of the task `id` is part of, as its own record says it; undefined until read. */
+/**
+ * The key of the task `id` is part of: from the task list the window already
+ * holds, and from the parent's own record only where the list lacks it (a
+ * closed task older than the list reaches).
+ */
 function useParentKey(id: string | null): string | undefined {
+  useEffect(() => (id ? taskKeyIndex.hold() : undefined), [id]);
+  useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
+  const listed = id ? taskKeyIndex.keyOf(id) : undefined;
+  const boardRead = taskKeyIndex.boardRead();
   const [parent, setParent] = useState<{ id: string; key: string }>();
   useEffect(() => {
-    if (!id) return;
+    if (!id || !parentRecordWanted(id, listed, boardRead)) return;
     return appReadExecutor().subscribe(
       "tasks.detail",
       { id },
       { onValue: (value) => setParent({ id, key: (value as TaskDetail).key }), onError: () => {} },
     );
-  }, [id]);
+  }, [id, listed, boardRead]);
+  if (listed !== undefined) return listed;
   return parent && parent.id === id ? parent.key : undefined;
 }
 
@@ -164,6 +187,11 @@ function useBodyOutOfSight(
     return () => watch.disconnect();
   }, [body, watching, taskId]);
   return outOf === taskId;
+}
+
+/** Whether Activity starts with the Now row: while the task is active, and does its own work. */
+export function activityNowShown(detail: Pick<TaskDetail, "status">, quiet: boolean): boolean {
+  return detail.status === "active" && !quiet;
 }
 
 /** A shell-held task view on the shared surface, with host lifecycle controls. */
@@ -482,6 +510,21 @@ export function RecordCard({
                     {shown.cost && <RecordCost cost={shown.cost} />}
                   </>
                 }
+              />
+            </div>
+          </div>
+        )}
+        {/* Activity starts with the crewmate's current step while it works: the
+            Now row Info draws, moving with each call. A closed task has none. */}
+        {view === "activity" && facts && shown && activityNowShown(shown, quiet) && facts.now && (
+          <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
+            <div className="fm-task-facts" data-task-facts="" data-record-now="">
+              <NowRow
+                now={facts.now}
+                nowWords={(text) => <KeyedText text={text} own={taskId} />}
+                onOpenChange={openLink}
+                clock={minute}
+                focusable
               />
             </div>
           </div>

@@ -698,6 +698,16 @@ Before its first doing, Now is the task's own newest row but those, such as the 
 Who wrote a row is its kind, a typed fact; Now never reads a row's words to choose.
 The same Now follows `working` in the thread of a crewmate's card the captain replied under, once it is newer than the captain's line, and the record's read re-reads on each of the crewmate's calls so it moves with the work (`docs/card-threads.md`, "The waiting line").
 
+The record's Activity tab starts with the same Now row while the task is active (`activityNowShown` in `src/renderer/src/cards/RecordCard.tsx`), drawn by the one `NowRow` the Info tab uses (`src/renderer/src/design/core/TaskFacts.tsx`), so it shows the same words and age and moves with each call.
+A closed task's Activity has no Now row, and a backlog parent that runs no program leaves it out as Info does.
+
+## Reading the record once
+
+`tasks.detail` declares `shared: true` (`src/shared/reads.ts`), so every reader of one task's record shares one read and one held value: the record card, its page, the Crewmate tab, the crew hover, a card's thread and the browser view.
+A reader that joins later takes the held value with no read, and an answer that says the same as the held one (`sameValue`) is delivered to no one, so the card and its page do not redraw on a change elsewhere in the fleet.
+A part takes its parent's key from the task list the window already holds (`taskKeyIndex.keyOf`) and reads the parent's record only once the list has been read and lacks it (`parentRecordWanted`).
+The record still waits for its page before it appears (INF-510).
+
 ## Notes
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.

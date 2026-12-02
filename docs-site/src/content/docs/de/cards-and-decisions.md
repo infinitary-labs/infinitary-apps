@@ -1,5 +1,5 @@
 ---
-source: 456d5d01e45bac95
+source: 95fed0a76f0738c8
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
@@ -36,6 +36,14 @@ Eine Karte ist von einer von zwei Arten, die oben auf ihr steht:
   Sie bietet zwei oder drei Möglichkeiten, und die, die ihr Verfasser empfiehlt, ist die Hauptschaltfläche.
 
 Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um zu allen Möglichkeiten nein zu sagen.
+
+## Routineentscheidungen {#routine-choices}
+
+Unter **Einstellungen** im Bereich **Allgemein** kannst du festlegen, wie dein Erster Offizier umkehrbare Entscheidungen bei bereits genehmigter Arbeit trifft.
+Mit **Mich fragen** entscheidest du selbst.
+Mit **Wählen und anzeigen** wird die empfohlene Option sofort umgesetzt und auf einer Karte angezeigt.
+Antworte unter der Karte, um eine Änderung zu verlangen, oder schließe sie mit **Weiter**.
+Mit **Still wählen** wird die gleiche Option ohne Karte oder Benachrichtigung umgesetzt. Freigaben und erforderliche Fragen gehen weiterhin an dich.
 
 ## Eine Entscheidung beantworten {#answering-a-decision}
 

@@ -4521,6 +4521,11 @@ public enum PhoneMessages {
     public static func `settingsReasoningSaveFailed`() -> String { PhoneWords.format("settingsReasoningSaveFailed", []) }
     public static func `settingsReasoningSavedUnavailable`(`reasoning`: String) -> String { PhoneWords.format("settingsReasoningSavedUnavailable", [`reasoning`]) }
     public static func `settingsReasoningUnavailable`() -> String { PhoneWords.format("settingsReasoningUnavailable", []) }
+    public static func `settingsRoutineAsk`() -> String { PhoneWords.format("settingsRoutineAsk", []) }
+    public static func `settingsRoutineChoices`() -> String { PhoneWords.format("settingsRoutineChoices", []) }
+    public static func `settingsRoutineChoicesDescription`() -> String { PhoneWords.format("settingsRoutineChoicesDescription", []) }
+    public static func `settingsRoutineShow`() -> String { PhoneWords.format("settingsRoutineShow", []) }
+    public static func `settingsRoutineSilent`() -> String { PhoneWords.format("settingsRoutineSilent", []) }
     public static func `settingsRunbooksAsk`() -> String { PhoneWords.format("settingsRunbooksAsk", []) }
     public static func `settingsRunbooksBuiltIn`() -> String { PhoneWords.format("settingsRunbooksBuiltIn", []) }
     public static func `settingsRunbooksFolder`() -> String { PhoneWords.format("settingsRunbooksFolder", []) }
@@ -10029,6 +10034,11 @@ extension PhoneWords {
         "settingsReasoningSaveFailed": [],
         "settingsReasoningSavedUnavailable": ["reasoning"],
         "settingsReasoningUnavailable": [],
+        "settingsRoutineAsk": [],
+        "settingsRoutineChoices": [],
+        "settingsRoutineChoicesDescription": [],
+        "settingsRoutineShow": [],
+        "settingsRoutineSilent": [],
         "settingsRunbooksAsk": [],
         "settingsRunbooksBuiltIn": [],
         "settingsRunbooksFolder": [],

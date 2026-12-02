@@ -59,6 +59,7 @@ import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
 import { asksAbout, openReviewQuestions, reviewedTaskOf } from "./reviewCard";
+import { routineReceiptButton } from "./routineChoices";
 import { isRunCard, RunCards } from "./runCards";
 import { type MergeBehind, settleCardFacts } from "./settleCardFacts";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
@@ -509,20 +510,15 @@ export class CardService {
     this.setMinimized(card.id, true);
   }
 
-  /**
-   * A live note's own button (INF-2794): Done on the marked answer note of
-   * an active answer task closes that task as answered; Got it on any other
-   * note reads it. Returns which it was, or undefined for a card that is not
-   * a live note. Only Got it acknowledges the note to its author.
-   */
-  pressNote(card: Card, submission?: unknown): "done" | "got-it" | undefined {
+  pressNote(card: Card, submission?: unknown): "done" | "got-it" | "continue" | undefined {
     if (!this.cards.has(card.id) || cardPresentation(card) !== "note") return undefined;
     if (card.taskId && this.answerNoteForTask(card.taskId)?.id === card.id) {
       this.finishAnswer(card.taskId, submission);
       return "done";
     }
-    this.readNote(card, NOTE_GOT_IT_LABEL, submission, true);
-    return "got-it";
+    const receipt = routineReceiptButton(card);
+    this.readNote(card, receipt?.label ?? NOTE_GOT_IT_LABEL, submission, !receipt);
+    return receipt ? "continue" : "got-it";
   }
 
   /**
@@ -784,7 +780,10 @@ export class CardService {
       ...shown,
       corner: cardCornerOf(cardPresentation(shown)),
       ...(cardPresentation(shown) === "note"
-        ? { noteDone: noteDoneOf(record?.key, answer?.id === shown.id) }
+        ? {
+            noteDone:
+              routineReceiptButton(shown) ?? noteDoneOf(record?.key, answer?.id === shown.id),
+          }
         : {}),
       // A phone from before every note had its button still draws Done here.
       ...(answer?.id === shown.id && record

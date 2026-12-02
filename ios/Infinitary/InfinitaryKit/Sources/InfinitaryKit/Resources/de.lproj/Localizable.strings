@@ -4339,6 +4339,11 @@
 "settingsReasoningSaveFailed" = "Der Denkaufwand konnte nicht gespeichert werden. Deine vorherige Wahl wird weiter angezeigt. Versuch es noch einmal.";
 "settingsReasoningSavedUnavailable" = "%1$@ · gespeichert, nicht verfügbar";
 "settingsReasoningUnavailable" = "Denkaufwand-Optionen nicht verfügbar";
+"settingsRoutineAsk" = "Mich fragen";
+"settingsRoutineChoices" = "Routineentscheidungen";
+"settingsRoutineChoicesDescription" = "Dein Erster Offizier kann bei Routinearbeiten die empfohlene Option wählen. Freigaben und erforderliche Fragen gehen weiterhin an dich.";
+"settingsRoutineShow" = "Wählen und anzeigen";
+"settingsRoutineSilent" = "Still wählen";
 "settingsRunbooksAsk" = "Frag deinen ersten Offizier, in deinen eigenen Worten. Zum Beispiel:";
 "settingsRunbooksBuiltIn" = "Mitgeliefert";
 "settingsRunbooksFolder" = "Dein Leitfäden-Ordner";

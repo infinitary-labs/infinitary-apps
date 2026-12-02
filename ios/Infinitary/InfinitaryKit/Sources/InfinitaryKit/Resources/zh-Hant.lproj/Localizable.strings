@@ -4339,6 +4339,11 @@
 "settingsReasoningSaveFailed" = "無法儲存推理設定。仍顯示你先前的選擇。請再試一次。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 已儲存，無法使用";
 "settingsReasoningUnavailable" = "無法使用推理選項";
+"settingsRoutineAsk" = "詢問我";
+"settingsRoutineChoices" = "例行選擇";
+"settingsRoutineChoicesDescription" = "大副可以為例行工作選擇推薦選項。核准要求和必答問題仍會交給你。";
+"settingsRoutineShow" = "選擇後告訴我";
+"settingsRoutineSilent" = "靜默選擇";
 "settingsRunbooksAsk" = "用你自己的話問大副。例如：";
 "settingsRunbooksBuiltIn" = "內建";
 "settingsRunbooksFolder" = "你的作業手冊資料夾";

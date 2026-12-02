@@ -1,4 +1,5 @@
 import type { DeviceChip, DeviceSystem } from "./devices";
+import * as m from "./i18n/messages.generated.ts";
 import { type Said, saidPart } from "./i18n/said.ts";
 
 /**
@@ -80,6 +81,15 @@ export const COMPUTER = {
   Many: "Computers",
 } as const;
 
+/**
+ * Whether a system is a phone's: `ios` or `android` (docs/devices.md, "What
+ * a device is"). It lives here because `devices.ts` imports this module, so
+ * this one cannot import a value back; `devices.ts` re-exports it.
+ */
+export function isPhoneSystem(system: string | undefined): system is "ios" | "android" {
+  return system === "ios" || system === "android";
+}
+
 export type DeviceNoun = "computer" | "phone";
 
 /**
@@ -87,7 +97,7 @@ export type DeviceNoun = "computer" | "phone";
  * every computer is a computer, as is a device that never said its system.
  */
 export function deviceNoun(device: { system?: DeviceSystem | undefined }): DeviceNoun {
-  return device.system === "ios" ? "phone" : "computer";
+  return isPhoneSystem(device.system) ? "phone" : "computer";
 }
 
 /**
@@ -145,6 +155,9 @@ export const SYSTEM_WORDS: Record<DeviceSystem, string> = {
   linux: "Linux",
   windows: "Windows",
   ios: "iOS",
+  get android() {
+    return m.devicesSystemAndroid();
+  },
 };
 
 /**

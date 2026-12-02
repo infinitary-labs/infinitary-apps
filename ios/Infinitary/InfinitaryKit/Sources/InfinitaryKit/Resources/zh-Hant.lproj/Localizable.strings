@@ -1355,6 +1355,7 @@
 "devicesSourceTooOld" = "%1$@ 上的 Infinitary 太舊，無法建置這台電腦的程式碼。";
 "devicesSourceTooOldNext" = "請在那台電腦上安裝最新的 Infinitary 版本，然後再次選擇「對齊」。";
 "devicesSourceWentBack" = "%1$@ 已回到先前執行的副本，因為它用這台電腦的程式碼建置的版本沒有及時連上這台電腦。";
+"devicesSystemAndroid" = "Android";
 "devicesUpdateApp" = "更新應用程式";
 "devicesUpdateAppNamed" = "更新 %1$@ 上的應用程式";
 "devicesUpdateLater" = "稍後更新";

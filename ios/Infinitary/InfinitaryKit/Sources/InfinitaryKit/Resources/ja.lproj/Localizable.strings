@@ -1355,6 +1355,7 @@
 "devicesSourceTooOld" = "%1$@ の Infinitary は古すぎて、このコンピュータのコードをビルドできません。";
 "devicesSourceTooOldNext" = "そちらに最新の Infinitary リリースをインストールしてから、もう一度「合わせる」を選んでください。";
 "devicesSourceWentBack" = "%1$@ は以前のコピーに戻りました。このコンピュータのコードからのビルドが時間内にこのコンピュータに届かなかったためです。";
+"devicesSystemAndroid" = "Android";
 "devicesUpdateApp" = "アプリをアップデート";
 "devicesUpdateAppNamed" = "%1$@ のアプリをアップデート";
 "devicesUpdateLater" = "後でアップデート";

@@ -226,6 +226,7 @@
   "devicesSourceTooOld": "{device} の Infinitary は古すぎて、このコンピュータのコードをビルドできません。",
   "devicesSourceTooOldNext": "そちらに最新の Infinitary リリースをインストールしてから、もう一度「合わせる」を選んでください。",
   "devicesSourceWentBack": "{device} は以前のコピーに戻りました。このコンピュータのコードからのビルドが時間内にこのコンピュータに届かなかったためです。",
+  "devicesSystemAndroid": "Android",
   "devicesUpdateApp": "アプリをアップデート",
   "devicesUpdateAppNamed": "{device} のアプリをアップデート",
   "devicesUpdateLater": "後でアップデート",

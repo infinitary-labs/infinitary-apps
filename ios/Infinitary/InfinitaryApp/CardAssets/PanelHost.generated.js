@@ -45328,6 +45328,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} went back to the copy it ran before, because its build of this computer's code did not reach this computer in time.`;
   }
+  function devicesSystemAndroid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Android`;
+      case "de":
+        return `Android`;
+      case "es":
+        return `Android`;
+      case "fr":
+        return `Android`;
+      case "ja":
+        return `Android`;
+      case "ko":
+        return `Android`;
+      case "pt-BR":
+        return `Android`;
+      case "zh-Hans":
+        return `Android`;
+      case "zh-Hant":
+        return `Android`;
+      case "en-XA":
+        return `[Åñðŕöîð ~~~]`;
+      case "ar-XB":
+        return `‮Android‬`;
+    }
+    return `Android`;
+  }
   function devicesUpdateApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -138673,6 +138700,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesSourceTooOld,
     devicesSourceTooOldNext,
     devicesSourceWentBack,
+    devicesSystemAndroid,
     devicesUpdateApp,
     devicesUpdateAppNamed,
     devicesUpdateLater,
@@ -143119,6 +143147,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesSourceTooOld": ["device"],
     "devicesSourceTooOldNext": [],
     "devicesSourceWentBack": ["device"],
+    "devicesSystemAndroid": [],
     "devicesUpdateApp": [],
     "devicesUpdateAppNamed": ["device"],
     "devicesUpdateLater": [],
@@ -154094,7 +154123,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   strictObject({ deviceId: string().min(1).max(64) });
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   const deviceRoleSchema = _enum(["view", "work"]);
-  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios"]);
+  const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
   const PAIRING_LINK_PREFIX = "infinitary://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;

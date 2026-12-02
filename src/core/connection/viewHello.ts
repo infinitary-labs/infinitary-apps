@@ -1,4 +1,5 @@
 import { type FoldedInto16, hasSince16 } from "@shared/contractFeatures";
+import { isPhoneSystem } from "@shared/devices";
 import {
   AMBIENT_AWAY,
   AMBIENT_MUSIC,
@@ -66,7 +67,7 @@ export type ViewHello = { protocolVersion: string; system?: string; changes?: re
  * speaks, because it lists what it draws.
  */
 export function viewHas(hello: ViewHello, name: FoldedInto16): boolean {
-  return hello.system === "ios"
+  return isPhoneSystem(hello.system)
     ? (hello.changes?.includes(name) ?? false)
     : hasSince16(hello.protocolVersion, hello.changes, name);
 }
@@ -79,7 +80,7 @@ export function viewHas(hello: ViewHello, name: FoldedInto16): boolean {
 export type Unnumbered = "live" | "numbered" | "none";
 
 export function unnumberedFor(hello: ViewHello, name: FoldedInto16): Unnumbered {
-  if (hello.system === "ios") return "none";
+  if (isPhoneSystem(hello.system)) return "none";
   return viewHas(hello, name) ? "live" : "numbered";
 }
 

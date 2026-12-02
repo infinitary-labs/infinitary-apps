@@ -1090,6 +1090,7 @@ The captain installs Infinitary through TestFlight, not Xcode.
 Once a build is in internal testing, Apple emails each tester in the app's internal group an invitation.
 On the phone, the tester opens Apple's TestFlight app with the Apple Account in that group, accepts the invitation and installs Infinitary; automatic distribution offers each later build there too.
 The phone and Mac need a network route to one another and a Mac build that accepts `system: "ios"`.
+A Mac that also lists `android-system` in its welcome accepts `system: "android"` the same way, for a phone app that is not this one.
 Open **A phone** in the Mac app's Devices settings, scan or paste its link in the phone app, and confirm that Mac.
 The phone should show Home, Tasks and Activity in its top bar, its cards on Home, and the Mac's name with In reach on Settings' Your computer page.
 Type a message or use keyboard dictation, attach a library photo, and confirm the last turn on the Mac.

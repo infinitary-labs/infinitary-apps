@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 991f3edf4e7fc8b1
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -82,6 +82,7 @@ Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人�
 列表顶部的 **刷新** 会重新读取每项额度。
 Infinitary 不会读取 OpenRouter 或自定义 API 的额度，这一行会说明这一点。
 Amazon Bedrock 在你的 AWS 账户上按用量计费；它的行显示根据 Infinitary 记录的工作得出的本月估算。
+连接或重新连接 Amazon Bedrock 账户时，Infinitary 会检查哪些 Claude 模型可在所选 AWS 区域中应答，以及 GPT-6.2 Astra 是否也可用。
 
 ## 通过你所在组织使用 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 

@@ -21,6 +21,7 @@ import {
   lookupAll,
   readBedrockAddress,
 } from "./bedrockConnection";
+import { bedrockGpt } from "./bedrockGpt";
 import { AWS_PROFILE_NAME, bedrockProfileFailure } from "./bedrockProfile";
 
 const REGION = /^[a-z]{2}(?:-[a-z]+)+-\d+$/;
@@ -80,8 +81,8 @@ function refreshOnce(open: () => AssistantMessageEventStream, signal?: AbortSign
 
 export function bedrockModelInRegion(id: string, region: string): boolean {
   const match = CLAUDE.exec(id);
-  if (!match) return false;
-  const prefix = match[1];
+  if (!match && id !== bedrockGpt.id) return false;
+  const prefix = match ? match[1] : "global";
   if (!prefix) return true;
   if (region.startsWith("us-gov-") || region.startsWith("cn-")) return false;
   if (prefix === "global") return true;
@@ -156,7 +157,13 @@ export function bedrockAccountProvider(
   stock: Provider,
   { test, profileUnavailable, resolve = lookupAll, claudeSetup }: BedrockAccountOptions = {},
 ): Provider {
-  const getModels = () => stock.getModels().filter((model) => CLAUDE.test(model.id));
+  const getModels = () => {
+    const models = stock.getModels();
+    return [
+      ...models.filter((model) => CLAUDE.test(model.id)),
+      models.find((model) => model.id === bedrockGpt.id) ?? bedrockGpt,
+    ];
+  };
   const request = <
     T extends Model<string>,
     O extends { env?: Record<string, string>; signal?: AbortSignal; apiKey?: string },
@@ -328,8 +335,7 @@ export function bedrockAccountProvider(
             throw new Error("Enter a Bedrock API key.");
           interaction.notify({
             type: "progress",
-            message:
-              "Checking which Claude models your AWS sign-in can use. AWS may bill these small checks.",
+            message: m.bedrockSignInCheckingModels(),
           });
           const env = {
             AWS_REGION: region,
@@ -349,7 +355,12 @@ export function bedrockAccountProvider(
                 normalizeContext({
                   messages: [{ role: "user", content: "Hi", timestamp: Date.now() }],
                 }),
-                { apiKey: key, env, maxTokens: 1, signal: interaction.signal },
+                {
+                  apiKey: key,
+                  env,
+                  maxTokens: model.id === bedrockGpt.id ? 16 : 1,
+                  signal: interaction.signal,
+                },
               )
               .result();
             interaction.signal.throwIfAborted();
@@ -370,10 +381,7 @@ export function bedrockAccountProvider(
             else if (bedrockExpired(bedrockCode(result)))
               throw new Error("Check your AWS sign-in and try again.");
           }
-          if (!checked.length)
-            throw new Error(
-              "No Claude models answered in that AWS region. Check your AWS sign-in and model access.",
-            );
+          if (!checked.length) throw new Error(m.bedrockSignInNoModelsAnswered());
           return {
             type: "api_key",
             ...(key ? { key } : {}),

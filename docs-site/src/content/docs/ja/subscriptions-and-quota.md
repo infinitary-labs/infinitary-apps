@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 991f3edf4e7fc8b1
 title: サブスクリプションと利用枠
 description: AI サブスクリプションの追加方法、プランの利用枠の残りの見方、そして利用枠がなくなったときに乗組員がどうするかを説明します。
 ---
@@ -82,6 +82,7 @@ Antigravity で動いている間、一等航海士は Gmail、カレンダー�
 一覧の上部にある **更新** を押すと、すべての利用枠をもう一度読み取ります。
 OpenRouter とカスタム API の利用枠は Infinitary が読み取らず、行にもそう表示されます。
 Amazon Bedrock は AWS アカウントで使用量に応じて請求されます。その行には、Infinitary が記録した作業から推定した今月の金額が表示されます。
+Amazon Bedrock アカウントを接続または再接続すると、Infinitary は選択した AWS リージョンで利用できる Claude モデルと、GPT-6.2 Astra が応答できるかどうかを確認します。
 
 ## 組織を経由する Amazon Bedrock {#amazon-bedrock-through-your-organization}
 

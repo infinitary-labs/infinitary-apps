@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 991f3edf4e7fc8b1
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -82,6 +82,7 @@ Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
 **Actualiser**, en haut de la liste, relit chaque allocation.
 Infinitary ne lit pas d’allocation pour OpenRouter ni pour une API personnalisée, et la ligne le dit.
 Amazon Bedrock est facturé à l’usage sur votre compte AWS ; sa ligne affiche l’estimation de ce mois-ci d’après le travail qu’Infinitary a enregistré.
+Lorsque vous connectez ou reconnectez un compte Amazon Bedrock, Infinitary vérifie quels modèles Claude peuvent répondre dans la région AWS choisie et si GPT-6.2 Astra y est aussi disponible.
 
 ## Amazon Bedrock via votre organisation {#amazon-bedrock-through-your-organization}
 

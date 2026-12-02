@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { bedrockGpt } from "../../../src/core/pi/bedrockGpt";
 import { FIRSTMATE_PERSONA, KIND_CLASSIFIER_OPENING } from "../../../src/core/pi/piResources";
 import { STARTER_SLOTS } from "../../../src/shared/modelSlots";
 import { BEDROCK_PROVIDER_ID } from "../../../src/shared/providers";
@@ -224,7 +225,7 @@ export async function startBedrockStandIn() {
     };
     const receivedAt = Date.now();
     const model = decodeURIComponent(request.url?.split("/")[2] ?? "");
-    const check = payload.inferenceConfig?.maxTokens === 1;
+    const check = payload.inferenceConfig?.maxTokens === (model === bedrockGpt.id ? 16 : 1);
     const authorization = request.headers.authorization ?? "";
     const profileId = /^AWS4-HMAC-SHA256 Credential=([^/]+)\//.exec(authorization)?.[1];
     const region = /\/\d{8}\/([^/]+)\/bedrock\//.exec(authorization)?.[1];

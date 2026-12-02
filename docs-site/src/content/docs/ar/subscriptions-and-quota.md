@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 991f3edf4e7fc8b1
 title: الاشتراكات والرصيد
 description: كيف تضيف اشتراكاتك في الذكاء الاصطناعي، وتعرف كم بقي من رصيد باقتك، وماذا يفعل طاقمك حين ينفد.
 ---
@@ -82,6 +82,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 **تحديث**، في أعلى القائمة، يقرأ كل رصيد من جديد.
 لا يقرأ Infinitary الرصيد لـ OpenRouter أو لـ API مخصصة، ويذكر الصف ذلك.
 يُحاسَب Amazon Bedrock حسب الاستخدام على حسابك في AWS؛ ويعرض صفه تقدير هذا الشهر من العمل الذي سجّله Infinitary.
+عند ربط حساب Amazon Bedrock أو إعادة ربطه، يتحقق Infinitary من نماذج Claude التي يمكنها الإجابة في منطقة AWS المحددة، ومن إمكانية استخدام GPT-6.2 Astra فيها.
 
 ## Amazon Bedrock عبر مؤسستك {#amazon-bedrock-through-your-organization}
 

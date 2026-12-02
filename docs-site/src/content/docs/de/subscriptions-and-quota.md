@@ -1,5 +1,5 @@
 ---
-source: 3eade0cd514657b8
+source: 991f3edf4e7fc8b1
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -82,6 +82,7 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 **Aktualisieren** oben in der Liste liest jedes Kontingent erneut.
 Infinitary liest kein Kontingent für OpenRouter oder eine eigene API, und die Zeile sagt das.
 Amazon Bedrock wird nach Nutzung über dein AWS-Konto abgerechnet; seine Zeile zeigt die Schätzung dieses Monats aus der Arbeit, die Infinitary erfasst hat.
+Wenn du ein Amazon-Bedrock-Konto verbindest oder erneut verbindest, prüft Infinitary, welche Claude-Modelle in der ausgewählten AWS-Region antworten können und ob GPT-6.2 Astra dort verfügbar ist.
 
 ## Amazon Bedrock über deine Organisation {#amazon-bedrock-through-your-organization}
 

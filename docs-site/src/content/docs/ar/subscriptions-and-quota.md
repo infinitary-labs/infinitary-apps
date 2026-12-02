@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: الاشتراكات والرصيد
 description: كيف تضيف اشتراكاتك في الذكاء الاصطناعي، وتعرف كم بقي من رصيد باقتك، وماذا يفعل طاقمك حين ينفد.
 ---
@@ -146,7 +146,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 
 على حاسوب Mac أو Linux الذي سيشغّل Kiro، ثبّت [Kiro CLI](https://kiro.dev/docs/cli/installation/) بالإصدار 2.22 أو أحدث و[uv](https://docs.astral.sh/uv/getting-started/installation/)، ثم سجّل الدخول باستخدام `kiro-cli login`.
 أنشئ مفتاحًا في مدير كلمات المرور واضبط `KIRO_GATEWAY_API_KEY` على قيمته في الطرفية.
-شغّل [البوابة](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) من مجلد فارغ واتركها تعمل.
+شغّل [البوابة](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) من مجلد فارغ واتركها تعمل.
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -154,7 +154,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -146,7 +146,7 @@ Das erneuert dasselbe Konto, mit seiner Bezeichnung und seinen Einstellungen.
 
 Installiere auf dem Mac oder Linux-Computer, auf dem Kiro laufen soll, [Kiro CLI](https://kiro.dev/docs/cli/installation/) ab Version 2.22 und [uv](https://docs.astral.sh/uv/getting-started/installation/) und melde dich mit `kiro-cli login` an.
 Erstelle in deinem Passwortmanager einen Schlüssel und setze `KIRO_GATEWAY_API_KEY` in deinem Terminal auf diesen Wert.
-Starte das [Gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) in einem leeren Ordner und lass es laufen.
+Starte das [Gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) in einem leeren Ordner und lass es laufen.
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -154,7 +154,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

@@ -6,6 +6,8 @@ import {
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { ProviderChips } from "../../src/renderer/src/accounts/ConnectChips";
+import { deviceCustomClient } from "../../src/renderer/src/accounts/CustomApiForm";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { DeviceForgeRows } from "../../src/renderer/src/settings/DeviceForgeRows";
 import { DeviceSignInGroups } from "../../src/renderer/src/settings/DeviceSignIns";
@@ -342,6 +344,51 @@ test("an older home keeps accounts, allowance, custom connections and forge mana
     expect(bridge.requests("inf:devices:forge-sign-in")).toEqual([]);
     expect(group.textContent).toContain(REMOTE_SIGN_IN_UPDATE_NOTE);
     expect(bridge.unanswered).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});
+
+test("another computer's Kiro gateway dialog keeps what was typed when that computer leaves reach and returns", async () => {
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:custom:profiles": [],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  const place = { who: "Work computer", on: "on Work computer" };
+  const chips = (
+    custom: { client: ReturnType<typeof deviceCustomClient>; place: typeof place } | undefined,
+  ) => (
+    <ProviderChips
+      providers={[]}
+      accounts={[]}
+      busyProviderId={null}
+      onConnect={() => {}}
+      variant="foot"
+      place="there"
+      custom={custom}
+    />
+  );
+  const reachable = { client: deviceCustomClient("work"), place };
+  root.render(chips(reachable));
+  try {
+    await userEvent.click(button(await shown('[data-connect-chips="foot"]'), "Kiro gateway"));
+    const dialog = await shown('[role="dialog"]');
+    const name = dialog.querySelector("input") as HTMLInputElement;
+    await userEvent.clear(name);
+    await userEvent.type(name, "Typed before the drop");
+    root.render(chips(undefined));
+    await afterNextFrame();
+    expect(document.querySelector('[role="dialog"] input')).toBe(name);
+    expect(name.value).toBe("Typed before the drop");
+    root.render(chips(reachable));
+    await afterNextFrame();
+    expect(document.querySelector('[role="dialog"] input')).toBe(name);
+    expect(name.value).toBe("Typed before the drop");
   } finally {
     root.unmount();
     mount.remove();

@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -146,7 +146,7 @@ Esto renueva la misma cuenta, conservando su etiqueta y sus opciones.
 
 En la computadora Mac o Linux donde se ejecutará Kiro, instala [Kiro CLI](https://kiro.dev/docs/cli/installation/) 2.22 o posterior y [uv](https://docs.astral.sh/uv/getting-started/installation/), e inicia sesión con `kiro-cli login`.
 Crea una clave en tu gestor de contraseñas y asigna su valor a `KIRO_GATEWAY_API_KEY` en tu terminal.
-Inicia la [puerta de enlace](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) desde una carpeta vacía y déjala en ejecución.
+Inicia la [puerta de enlace](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) desde una carpeta vacía y déjala en ejecución.
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -154,7 +154,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

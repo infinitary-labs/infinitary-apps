@@ -955,20 +955,6 @@ export function CustomApiForm({
                 : m.accountsCustomApiAddTitle()}
       </h3>
       <p className="fm-custom-hint">{m.accountsCustomApiTrustHint({ who })}</p>
-      {kiroGateway && (
-        <p className="fm-custom-hint">
-          <a
-            className="fm-custom-link"
-            href={kiroGatewaySetupPage()}
-            onClick={(event) => {
-              event.preventDefault();
-              void window.infinitary.app.openExternal(event.currentTarget.href).catch(() => {});
-            }}
-          >
-            {m.accountsCustomApiKiroSetup()}
-          </a>
-        </p>
-      )}
       {locked && (
         <p className="fm-custom-hint" data-custom-from-file>
           {fromHome
@@ -992,6 +978,20 @@ export function CustomApiForm({
           />
           {fieldError("name")}
         </div>
+        {kiroGateway && (
+          <p className="fm-custom-hint">
+            <a
+              className="fm-custom-link"
+              href={kiroGatewaySetupPage()}
+              onClick={(event) => {
+                event.preventDefault();
+                void window.infinitary.app.openExternal(event.currentTarget.href).catch(() => {});
+              }}
+            >
+              {m.accountsCustomApiKiroSetup()}
+            </a>
+          </p>
+        )}
         <div className="fm-custom-field">
           <label htmlFor={`${id}-address`}>{m.accountsCustomApiAddressLabel()}</label>
           <FormInput

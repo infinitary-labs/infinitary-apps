@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -146,7 +146,7 @@ Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
 
 No Mac ou computador com Linux que vai executar o Kiro, instale a versão 2.22 ou posterior do [Kiro CLI](https://kiro.dev/docs/cli/installation/) e o [uv](https://docs.astral.sh/uv/getting-started/installation/) e entre com `kiro-cli login`.
 Crie uma chave no seu gerenciador de senhas e atribua esse valor a `KIRO_GATEWAY_API_KEY` no terminal.
-Inicie o [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) em uma pasta vazia e deixe-o em execução.
+Inicie o [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) em uma pasta vazia e deixe-o em execução.
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -154,7 +154,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

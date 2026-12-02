@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: 구독과 사용 한도
 description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼마나 남았는지 읽는 방법, 그리고 다 썼을 때 선원들이 하는 일이에요.
 ---
@@ -147,7 +147,7 @@ ChatGPT는 Codex 계정에 저장된 재설정을 줄 수 있어요.
 
 Kiro를 실행할 Mac 또는 Linux 컴퓨터에 [Kiro CLI](https://kiro.dev/docs/cli/installation/) 2.22 이상과 [uv](https://docs.astral.sh/uv/getting-started/installation/)를 설치한 다음 `kiro-cli login`으로 로그인하세요.
 비밀번호 관리자에서 키를 만들고 터미널에서 `KIRO_GATEWAY_API_KEY`를 그 값으로 설정하세요.
-빈 폴더에서 [게이트웨이](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2)를 시작하고 실행 상태로 두세요.
+빈 폴더에서 [게이트웨이](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800)를 시작하고 실행 상태로 두세요.
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -155,7 +155,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

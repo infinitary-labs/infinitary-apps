@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: 訂閱方案與額度
 description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少，以及額度用完時船員會怎麼做。
 ---
@@ -146,7 +146,7 @@ ChatGPT 可以給 Codex 帳號一些已儲存的重設。
 
 在要執行 Kiro 的 Mac 或 Linux 電腦上安裝 2.22 或更新版本的 [Kiro CLI](https://kiro.dev/docs/cli/installation/) 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，然後用 `kiro-cli login` 登入。
 在密碼管理器中建立金鑰，並在終端機中將 `KIRO_GATEWAY_API_KEY` 設為這把金鑰。
-從空資料夾啟動[閘道](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2)，並讓它持續執行。
+從空資料夾啟動[閘道](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800)，並讓它持續執行。
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -154,7 +154,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

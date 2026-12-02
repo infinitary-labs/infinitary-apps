@@ -161,7 +161,9 @@ export type ProviderChipsProps = {
   /**
    * Where the accounts sign in: this Mac, or a computer that runs work,
    * which says Claude's words about that computer (docs/helper.md, "Its own
-   * sign-ins"). A computer's Custom API chip is `custom`, drawn by its group.
+   * sign-ins"). A computer's Kiro gateway and Custom API chips are `custom`: its
+   * client and place words, or the note why they are off (an older Firstmate
+   * there).
    */
   place?: "here" | "there";
   custom?: { client: CustomApiClient; place: { who: string; on: string } } | { note: string };
@@ -177,7 +179,12 @@ export function ProviderChips({
   place = "here",
   custom,
 }: ProviderChipsProps) {
-  const [customOpen, setCustomOpen] = useState<"custom" | "kiro" | null>(null);
+  // The dialog keeps the computer it opened for: typed fields, keys included,
+  // survive that computer leaving reach, which clears `custom`.
+  const [customOpen, setCustomOpen] = useState<{
+    kind: "custom" | "kiro";
+    remote?: { client: CustomApiClient; place: { who: string; on: string } };
+  } | null>(null);
   const remote = custom && "client" in custom ? custom : undefined;
   const customNote = custom && "note" in custom ? custom.note : undefined;
   const home = useFirstMatePlace();
@@ -283,7 +290,8 @@ export function ProviderChips({
     <div className="fm-connect-chips" data-connect-chips={variant}>
       {groups.firstmate.map(chip)}
       {(place === "here" || custom) &&
-        (["kiro", "custom"] as const).map((kind) => (
+        // An older Firstmate there says once why both are off.
+        (customNote ? (["custom"] as const) : (["kiro", "custom"] as const)).map((kind) => (
           <button
             key={kind}
             type="button"
@@ -291,7 +299,7 @@ export function ProviderChips({
             data-connect-custom-api={kind === "custom" ? "" : undefined}
             disabled={Boolean(customNote)}
             title={customNote}
-            onClick={() => setCustomOpen(kind)}
+            onClick={() => setCustomOpen({ kind, remote })}
           >
             {plusIcon}
             <span>
@@ -300,19 +308,19 @@ export function ProviderChips({
             {customNote && <span className="fm-connect-chip-note">{customNote}</span>}
           </button>
         ))}
-      {customOpen && (place === "here" || remote) && (
+      {customOpen && (
         <CustomApiDialog
           label={
-            remote
-              ? m.settingsDevicesSignInsCustomApi({ where: remote.place.on })
+            customOpen.remote
+              ? m.settingsDevicesSignInsCustomApi({ where: customOpen.remote.place.on })
               : m.accountsCustomApiAddTitle()
           }
           onClose={() => setCustomOpen(null)}
         >
           <CustomApiForm
-            kiroGateway={customOpen === "kiro"}
-            client={remote?.client}
-            place={remote?.place}
+            kiroGateway={customOpen.kind === "kiro"}
+            client={customOpen.remote?.client}
+            place={customOpen.remote?.place}
             firstSetup={variant === "stage"}
             onClose={() => setCustomOpen(null)}
           />

@@ -111,8 +111,8 @@ A sign-in that fails shows its reason beside the row or chip it started from (`d
 Once a computer that runs work is on the list (`docs/helper.md`, "Its own sign-ins"), this Mac's accounts sit under the micro label `THIS COMPUTER`, and each computer gets a group of its own below them, as the design skill's `components/devices/SignInOnAMac` draws it (`settings/DeviceSignIns.tsx`).
 A group is labeled by the computer's own name, or `Running as Builder` for another macOS user on this Mac, says "Its own sign-ins.
 A task that runs on Mac mini uses only these.", and holds the same account rows, with the allowance that computer read, or "No sign-ins yet."
-Its "Add account" foot starts the sign-in on that computer, and ends with a Custom API chip while that computer is in reach.
-The chip opens the same Custom API form, titled for that computer, and every "this computer" in the form names it; a localhost address reads "On Mac mini".
+Its "Add account" foot starts the sign-in on that computer, and ends with a Kiro gateway chip and a Custom API chip while that computer is in reach.
+Either chip opens the same Custom API form (the Kiro gateway chip with its preset), titled for that computer, and every "this computer" in the form names it; a localhost address reads "On Mac mini".
 That computer reads the address, fetches the model list, checks each model and saves.
 The key and headers go there once, and this Mac keeps no copy.
 A saved connection shows in the group with each model's status, Edit and Disconnect, and never offers the first mate's own model.

@@ -36,6 +36,7 @@ test("Kiro gateway discovers and checks a model, while Amazon Bedrock offers its
   await expect(form.address).toHaveValue("http://127.0.0.1:8000/v1");
   await expect(form.protocol).toHaveValue("openai-completions");
   await expect(form.key).toHaveValue("");
+  await expect(form.name).toBeFocused();
   await expect(form.http).not.toBeChecked();
   const guide = form.form.getByRole("link", { name: "Set up the Kiro gateway", exact: true });
   await expect(guide).toHaveAttribute(
@@ -69,7 +70,7 @@ test("Kiro gateway discovers and checks a model, while Amazon Bedrock offers its
   );
   await form.form.getByRole("button", { name: "Cancelar", exact: true }).click();
   await page.evaluate(
-    (appearance) => window.infinitary.settings.setAppearance({ ...appearance, language: "en" }),
+    (appearance) => window.infinitary.settings.setAppearance(appearance),
     original,
   );
 

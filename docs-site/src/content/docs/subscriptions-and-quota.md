@@ -145,7 +145,7 @@ This renews the same account, with its label and choices kept.
 
 On the Mac or Linux computer that will run Kiro, install [Kiro CLI](https://kiro.dev/docs/cli/installation/) 2.22 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/), then sign in with `kiro-cli login`.
 Create a key in your password manager and set `KIRO_GATEWAY_API_KEY` to it in your terminal.
-Start the [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) from an empty directory and leave it running.
+Start the [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) from an empty directory and leave it running.
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -153,7 +153,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

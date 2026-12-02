@@ -1,5 +1,5 @@
 ---
-source: e9019cf31fb1521e
+source: 18b05d21bb7d52f9
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -146,7 +146,7 @@ Infinitary 也可以不等你点击就使用它们。
 
 在将要运行 Kiro 的 Mac 或 Linux 电脑上安装 2.22 或更高版本的 [Kiro CLI](https://kiro.dev/docs/cli/installation/) 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，然后用 `kiro-cli login` 登录。
 在密码管理器中创建一个密钥，并在终端中将 `KIRO_GATEWAY_API_KEY` 设为该密钥。
-从空文件夹启动[网关](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2)，并让它保持运行。
+从空文件夹启动[网关](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800)，并让它保持运行。
 
 ```sh
 KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
@@ -154,7 +154,7 @@ KIRO_GATEWAY_AGENT=kiro-gateway-harness \
 KIRO_GATEWAY_MCP_DISCOVERY=false \
 KIRO_GATEWAY_MODEL_FALLBACK=false \
 KIRO_GATEWAY_DELETE_SESSIONS=false \
-uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 

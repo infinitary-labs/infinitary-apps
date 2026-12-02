@@ -60,7 +60,9 @@ test("an ambiguous github card waits for known hosts and never starts an unregis
         (button) => button.textContent === "Make a key on github",
       ) as HTMLElement,
     );
-    expect(new URL(bridge.requests("inf:app:open-external")[0][0]).origin).toBe("https://github");
+    expect(new URL(bridge.requests("inf:app:open-external")[0]?.[0] ?? "").origin).toBe(
+      "https://github",
+    );
     expect(bridge.unanswered).toEqual([]);
   } finally {
     root.unmount();
@@ -101,7 +103,9 @@ test("a delayed host list preserves a known single-label GitHub Enterprise host"
         (button) => button.textContent === "Make a key on github",
       ) as HTMLElement,
     );
-    expect(new URL(bridge.requests("inf:app:open-external")[0][0]).origin).toBe("https://github");
+    expect(new URL(bridge.requests("inf:app:open-external")[0]?.[0] ?? "").origin).toBe(
+      "https://github",
+    );
     expect(bridge.requests("inf:forges:sign-in")).toEqual([]);
     expect(bridge.unanswered).toEqual([]);
   } finally {

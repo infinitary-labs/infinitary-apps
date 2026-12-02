@@ -4,12 +4,12 @@
       "id": "task-records-open-faster",
       "kind": "improvement",
       "area": "tasks",
-      "title": "A task's record opens faster and Activity shows what the crewmate is doing now",
-      "body": "Opening a task's record, or one of its parts, now reads the task once instead of several times, so it appears sooner while other work runs. While a crewmate works, Activity starts with its current step and how long ago it began.",
+      "title": "Activity shows what a crewmate is doing now, and records ask for less",
+      "body": "While a crewmate works, a task's Activity tab starts with its current step and how long ago it began. Opening a record, or one of its parts, now asks for the task once instead of several times.",
       "picture": {
         "dark": "task-records-open-faster-dark.webp",
         "light": "task-records-open-faster-light.webp",
-        "alt": "A task's record on the Activity tab, with a Now line above the list reading Steady as she goes and its age"
+        "alt": "A working task's record on the Activity tab, with a Now line above the list reading Running the focused tests and its age"
       },
       "noDocsSite": "The docs site does not describe Activity at the level of its top line, so no page tells anything untrue.",
       "provenance": { "origin": "change" }

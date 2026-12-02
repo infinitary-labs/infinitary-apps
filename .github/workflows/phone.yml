@@ -149,6 +149,11 @@ jobs:
     # The phone release's call, which passes its resolved source, runs it on GitHub's hosted Ubuntu. INF-5387's plan,
     # piece 1: a request's chooser takes the fast gate line the journeys' chooser takes, since a phone Mac waits on it.
     runs-on: ${{ inputs.source_commit != '' && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').gate || vars.LINUX_RUNNER && format('{0}-gate', vars.LINUX_RUNNER) || 'ubuntu-24.04' }}
+    # INF-7643: the chooser reads GitHub's record of the batch workflow's runs to find an earlier batch version a
+    # branch or its last pass is built on, as the branch check's change-base step does.
+    permissions:
+      actions: read
+      contents: read
     # INF-5387's plan, piece 2: the dealt jobs, each with its key, its name and its passes, and whether the first
     # failed job cancels the others. The chooser's parts, devices and passes stay in its summary and placement.
     # INF-7079's fix 1: `small`, a request dealt into one or two jobs, which waits in the small phone queue.
@@ -214,6 +219,7 @@ jobs:
         env:
           BASE_REF: ${{ inputs.base || 'origin/main' }}
           LAST_PASS: ${{ inputs.last_pass }}
+          BATCH_RUNS_TOKEN: ${{ github.token }}
           DEVICE: ${{ inputs.device }}
           AFFECTED: ${{ inputs.affected }}
           REQUESTED_PARTS: ${{ inputs.parts }}
@@ -402,7 +408,7 @@ jobs:
       - name: Fetch the build this check's first job shared
         if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && matrix.key != 'job-1' }}
         continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: phone-build-${{ github.run_attempt }}
           merge-multiple: true
@@ -553,10 +559,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      # One folder per dealt job's artifact; a pattern that matches none downloads nothing and passes.
+      # A folder per dealt job's artifact, or a lone job's straight in the folder; a pattern that matches none downloads
+      # nothing and passes.
       - name: Fetch the times each dealt job kept
         continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: phone-pass-times-*
           path: ${{ runner.temp }}/phone-pass-times
@@ -584,7 +591,7 @@ jobs:
       contents: read
     steps:
       # Each device job keeps its own phone-results (INF-2582, INF-2970's fix 1).
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: phone-results*
           merge-multiple: true

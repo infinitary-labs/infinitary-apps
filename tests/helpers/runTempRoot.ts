@@ -25,10 +25,11 @@ const RUNS_DIR_NAME = "infinitary-runs";
 /**
  * Caches third-party tools keep in TMPDIR under one fixed name, reused run
  * after run rather than accumulating: Node's module compile cache (pnpm
- * turns it on). They go with the root, unreported. Playwright's transform
- * cache is pointed back at its usual shared home instead (openRunTempRoot).
+ * turns it on) and jiti's source cache. They go with the root, unreported.
+ * Playwright's transform cache is pointed back at its usual shared home
+ * instead (openRunTempRoot).
  */
-const TOOL_CACHES = [/^node-compile-cache$/];
+const TOOL_CACHES = [/^node-compile-cache$/, /^jiti$/];
 
 export type RunTempRoot = {
   /** The private root this run's TMPDIR points at. */

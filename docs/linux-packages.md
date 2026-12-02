@@ -30,10 +30,10 @@ Its client, node-gyp, gives each of the server's IPv4 addresses a quarter of a s
 
 ## Local ARM64 development build
 
-Linux ARM64 has an opt-in local development build, not downloadable release packages.
-Automatic download, remote setup, and updates remain x64-only on Linux.
+Linux ARM64 has an opt-in local development build.
+Published Linux packages, their updates and the copy installed on a computer added by its address remain x64-only.
 
-On a native Linux ARM64 host with glibc, Node 24 or newer, the pinned pnpm, and a C compiler, run:
+On a native Linux ARM64 host with glibc, Node 24 or newer, the pinned pnpm and a C compiler, run:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -41,17 +41,16 @@ pnpm package:linux:arm64
 ```
 
 The command refuses any other host before building.
-It runs `pnpm build`, including its generation steps for messages, ONNX assets, self-source, and the development release-notes catalog.
+It runs `pnpm build`, including its generation steps for messages, ONNX assets, self-source and the development release-notes catalog.
 It clears the cached load supervisor first, so the build compiles that helper for the current host.
 It then runs electron-builder with `--linux dir --arm64 --publish never` and `electron-builder.linux-arm64-dev.yml`.
-The overlay inherits Linux's resources, native unpacking, Electron fuses, sandbox, and `npmRebuild: false`, and replaces its x64 payload exclusions with ARM64 exclusions.
+The overlay inherits Linux's resources, native unpacking, Electron fuses, sandbox and `npmRebuild: false`, and replaces its x64 payload exclusions with ARM64 exclusions.
 
 The unpacked app is `dist/linux-arm64-dev/linux-arm64-unpacked/infinitary-dev`.
 It has the development identity and keeps its state in `infinitary-dev`, separate from release installations.
-Run the executable manually as a regular user on a system with Electron's libraries, git, and a display or Xvfb.
-Chromium's sandbox requires working user namespaces or a correctly installed sandbox helper, as for the packages above.
-This directory installs no system dependencies, desktop entry, or polkit policy.
-It provides no ARM64 installer, update feed, or automatic remote setup.
+Run the executable manually as a regular user on a system with Electron's libraries, git and a display or Xvfb.
+Chromium's sandbox requires working user namespaces or a correctly installed sandbox helper ("The sandbox" below).
+This directory installs no system dependencies, desktop entry or polkit policy.
 
 ## The old program path
 

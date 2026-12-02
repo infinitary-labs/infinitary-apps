@@ -14,10 +14,6 @@ linux:
   target: dir
   files: null
   executableName: infinitary-dev
-  desktop:
-    entry:
-      Name: Infinitary Dev
-      StartupWMClass: infinitary-dev
 # electron-builder concatenates arrays. Clear linux.files above so the
 # inherited x64 exclusions cannot discard these ARM64 payloads.
 files:

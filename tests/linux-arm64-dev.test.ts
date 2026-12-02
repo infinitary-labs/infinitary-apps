@@ -7,20 +7,16 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { Configuration } from "electron-builder";
 import { beforeAll, describe, expect, it } from "vitest";
 import { packageLinuxArm64 } from "../scripts/package-linux-arm64.ts";
 import { packagedFlavor } from "../src/main/userDataDir";
-import { removeLater, scratchDir } from "./helpers/scratchDirs";
+import { scratchDir } from "./helpers/scratchDirs";
 
 const root = join(__dirname, "..");
 const require = createRequire(import.meta.url);
 const builder = createRequire(require.resolve("electron-builder/package.json"));
-// electron-builder initializes jiti even for YAML. Register its temp cache
-// with the test's existing cleanup owner.
-removeLater(join(tmpdir(), "jiti"));
 const { getConfig, validateConfiguration } = builder(
   "app-builder-lib/out/util/config/config.js",
 ) as {
@@ -88,10 +84,6 @@ describe("the native Linux ARM64 development build", () => {
     expect(config.linux?.target).toBe("dir");
     expect(config.linux?.files).toBeNull();
     expect(config.linux?.executableName).toBe("infinitary-dev");
-    expect(config.linux?.desktop?.entry).toMatchObject({
-      Name: "Infinitary Dev",
-      StartupWMClass: "infinitary-dev",
-    });
     expect(config.asar).toBe(true);
     expect(config.electronFuses).toEqual(release.electronFuses);
     expect(config.electronFuses).toMatchObject({

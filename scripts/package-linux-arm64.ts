@@ -40,7 +40,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       platform: process.platform,
       arch: process.arch,
       run: (args) => {
-        const result = spawnSync(program, [...prefix, ...args], { cwd: root, env: process.env, stdio: "inherit" });
+        const result = spawnSync(program, [...prefix, ...args], { cwd: root, stdio: "inherit" });
         if (result.error) throw result.error;
         return result.status ?? 1;
       },

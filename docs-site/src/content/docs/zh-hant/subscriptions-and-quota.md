@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: f470393052d9fa40
 title: 訂閱方案與額度
 description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少，以及額度用完時船員會怎麼做。
 ---
@@ -55,6 +55,7 @@ Claude 帳號不太一樣。
 清單頂端的 **重新整理** 會重新讀取每一項額度。
 Infinitary 不會讀取 OpenRouter 或自訂 API 的額度，那一列也會說明這件事。
 Amazon Bedrock 依用量向你的 AWS 帳號計費；它那一列會根據 Infinitary 記錄的工作，顯示本月的估計金額。
+連接或重新連接 Amazon Bedrock 帳號時，Infinitary 會檢查哪些 Claude 模型可在所選 AWS 區域中回應，以及 GPT-6.2 Astra 是否也可用。
 
 ## 透過你所屬組織使用 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 

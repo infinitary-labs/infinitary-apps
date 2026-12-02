@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: f470393052d9fa40
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -55,6 +55,7 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 **Actualizar**, en la parte superior de la lista, vuelve a leer todas las asignaciones.
 Infinitary no lee una asignación para OpenRouter ni para una API personalizada, y la fila lo dice.
 Amazon Bedrock se factura por uso en tu cuenta de AWS; su fila muestra la estimación de este mes a partir del trabajo que registró Infinitary.
+Al conectar o volver a conectar una cuenta de Amazon Bedrock, Infinitary comprueba qué modelos de Claude pueden responder en la región de AWS seleccionada y si GPT-6.2 Astra también está disponible allí.
 
 ## Amazon Bedrock a través de tu organización {#amazon-bedrock-through-your-organization}
 

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "bedrock-gpt-astra",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Use GPT-6.2 Astra with Amazon Bedrock",
+      "body": "Connect or reconnect your Amazon Bedrock account to check access to GPT-6.2 Astra in your AWS region. If it answers, you can select it for your first mate and crewmates.",
+      "noPicture": "The existing Amazon Bedrock account sign-in and model picker show the additional model.",
+      "docsSite": [
+        "subscriptions-and-quota"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: f470393052d9fa40
 title: 구독과 사용 한도
 description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼마나 남았는지 읽는 방법, 그리고 다 썼을 때 선원들이 하는 일이에요.
 ---
@@ -55,6 +55,7 @@ Antigravity 자체의 Google 로그인으로 로그인하므로 Infinitary는 �
 목록 맨 위의 **새로 고침**은 모든 사용 한도를 다시 읽어요.
 Infinitary는 OpenRouter나 사용자 지정 API의 사용 한도를 읽지 않고, 그 줄에 그렇다고 표시해요.
 Amazon Bedrock은 AWS 계정에 사용한 만큼 청구되며, 그 줄에는 Infinitary가 기록한 작업으로 계산한 이번 달 추정치가 보여요.
+Amazon Bedrock 계정을 연결하거나 다시 연결하면 Infinitary가 선택한 AWS 리전에서 응답할 수 있는 Claude 모델과 GPT-6.2 Astra의 사용 가능 여부를 확인합니다.
 
 ## 조직을 거치는 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 

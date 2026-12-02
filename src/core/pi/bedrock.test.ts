@@ -108,9 +108,12 @@ it.each(["streamSimple", "stream"] as const)(
   },
 );
 
-it("checks only Claude models and matching cross-region offerings (INF-3451)", () => {
+it("checks supported models only in their AWS regions (INF-3451)", () => {
   expect(bedrockModelInRegion("us.anthropic.claude-sonnet-5-5", "us-west-2")).toBe(true);
   expect(bedrockModelInRegion("eu.anthropic.claude-sonnet-5-5", "us-west-2")).toBe(false);
+  expect(bedrockModelInRegion("global.openai.gpt-6.2-astra", "us-east-1")).toBe(true);
+  expect(bedrockModelInRegion("global.openai.gpt-6.2-astra", "cn-north-1")).toBe(false);
+  expect(bedrockModelInRegion("global.openai.gpt-6.2-astra", "us-gov-west-1")).toBe(false);
   expect(bedrockModelInRegion("us.amazon.nova-pro-v1:0", "us-west-2")).toBe(false);
 });
 

@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: f470393052d9fa40
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -55,6 +55,7 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 **Atualizar**, no topo da lista, lê todas as franquias de novo.
 O Infinitary não lê a franquia do OpenRouter nem de uma API personalizada, e a linha avisa isso.
 O Amazon Bedrock é cobrado pelo uso na sua conta da AWS; a linha dele mostra a estimativa deste mês a partir do trabalho que o Infinitary registrou.
+Ao conectar ou reconectar uma conta do Amazon Bedrock, o Infinitary verifica quais modelos Claude podem responder na região da AWS escolhida e se o GPT-6.2 Astra também está disponível nela.
 
 ## Amazon Bedrock pela sua organização {#amazon-bedrock-through-your-organization}
 

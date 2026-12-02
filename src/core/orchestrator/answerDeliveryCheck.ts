@@ -95,6 +95,7 @@ export type DeliveryTurnEnd = {
 export class AnswerDeliveryCheck {
   private adopted = new Set<string>();
   private retryAsk: string | undefined;
+  private retryRefusedWork = false;
   /** The running turn reads an answer a captain's message waits on. */
   private answerTurn = false;
 
@@ -110,7 +111,7 @@ export class AnswerDeliveryCheck {
     closing: string | undefined,
   ): (LastTurnReply & { askId: string }) | undefined {
     const id = this.retryAsk;
-    if (!closing || this.host.observe || !id || !read.has(id)) return;
+    if (!closing || this.host.observe || this.retryRefusedWork || !id || !read.has(id)) return;
     const thread = this.host.ending.thread(id);
     if (!thread) return;
     const { ask } = thread;
@@ -156,6 +157,12 @@ export class AnswerDeliveryCheck {
    */
   get servedAlone(): boolean {
     return this.outputOnly || this.answerTurn;
+  }
+
+  refuseWorkDuringRetry(): boolean {
+    if (!this.outputOnly) return false;
+    this.retryRefusedWork = true;
+    return true;
   }
 
   /**
@@ -295,6 +302,7 @@ export class AnswerDeliveryCheck {
   clear(): void {
     this.adopted.clear();
     this.retryAsk = undefined;
+    this.retryRefusedWork = false;
     this.answerTurn = false;
   }
 

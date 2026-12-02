@@ -3,6 +3,7 @@ import { ANSWER_NOTICE_TITLE } from "../../src/core/orchestrator/answerDelivery"
 import { ANSWER_MISSING_OPENING } from "../../src/core/orchestrator/captainWakes";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
+import { mateBubble } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import {
   ANSWER_PROMPT_MARKER,
@@ -16,6 +17,7 @@ import {
 } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { latestServedTurn } from "./providerRequest";
+import { answerRetryWords, ORIGINAL_ANSWER, ORIGINAL_QUESTION } from "./scenarios/answerRetryWords";
 
 /**
  * Answer delivery (docs/task-capture.md "Answer delivery"): for each captain
@@ -127,6 +129,33 @@ test("a retry that shows nothing raises one notice quoting only the captain's wo
     await barrier(page, "all good");
     expect(retriesServed(app)).toBe(before);
     expect(await notices(page)).toEqual([]);
+  } finally {
+    await app.close();
+  }
+});
+
+test("a retry finishing after a second message shows its reply beside the original message", async () => {
+  const app = await launchApp({ withMockProvider: true, scenarios: [answerRetryWords] });
+  try {
+    await say(app.page, ORIGINAL_QUESTION);
+    await expect.poll(() => app.mockProvider?.heldThreadAnswers(), { timeout: 30_000 }).toBe(1);
+    const second = `${REACT_PROMPT_MARKER}: thank you`;
+    await say(app.page, second);
+    await expect
+      .poll(() =>
+        app.page.evaluate(async () => (await window.infinitary.conversation.lastTurn())?.you),
+      )
+      .toBe(second);
+    app.mockProvider?.releaseThreadAnswer();
+    await expect(mateBubble(app.page, "older")).toContainText(ORIGINAL_ANSWER, { timeout: 30_000 });
+    await waitForFirstmateIdle(app.page);
+    const saved = await app.page.evaluate(() => window.infinitary.conversation.lastTurn());
+    expect(saved?.previous).toMatchObject({
+      you: ORIGINAL_QUESTION,
+      reply: { text: ORIGINAL_ANSWER },
+    });
+    expect(saved?.reply?.text).not.toBe(ORIGINAL_ANSWER);
+    expect(await notices(app.page)).toEqual([]);
   } finally {
     await app.close();
   }

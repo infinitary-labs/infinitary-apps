@@ -131,6 +131,14 @@
                   "type": "boolean",
                   "const": true
                 },
+                "canKeepCopy": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "keepsOwnCopy": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "packageKind": {
                   "type": "string",
                   "enum": [
@@ -2649,6 +2657,25 @@
                     "data"
                   ],
                   "additionalProperties": false
+                }
+              },
+              "files": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
                 }
               }
             }
@@ -9241,6 +9268,10 @@
                 }
               ]
             },
+            "keepsOwnCopy": {
+              "type": "boolean",
+              "const": true
+            },
             "packageOrder": {
               "type": "boolean",
               "const": true
@@ -9794,6 +9825,10 @@
                     "const": "maybe"
                   }
                 ]
+              },
+              "keepsOwnCopy": {
+                "type": "boolean",
+                "const": true
               },
               "packageOrder": {
                 "type": "boolean",
@@ -10849,6 +10884,10 @@
                     "const": "maybe"
                   }
                 ]
+              },
+              "keepsOwnCopy": {
+                "type": "boolean",
+                "const": true
               },
               "packageOrder": {
                 "type": "boolean",
@@ -12141,6 +12180,10 @@
               }
             ]
           },
+          "keepsOwnCopy": {
+            "type": "boolean",
+            "const": true
+          },
           "packageOrder": {
             "type": "boolean",
             "const": true
@@ -12659,6 +12702,10 @@
               }
             ]
           },
+          "keepsOwnCopy": {
+            "type": "boolean",
+            "const": true
+          },
           "packageOrder": {
             "type": "boolean",
             "const": true
@@ -13135,6 +13182,10 @@
                 "const": "maybe"
               }
             ]
+          },
+          "keepsOwnCopy": {
+            "type": "boolean",
+            "const": true
           },
           "packageOrder": {
             "type": "boolean",
@@ -13964,6 +14015,10 @@
                     "const": "maybe"
                   }
                 ]
+              },
+              "keepsOwnCopy": {
+                "type": "boolean",
+                "const": true
               },
               "packageOrder": {
                 "type": "boolean",
@@ -16000,6 +16055,13 @@
                           "plan": {
                             "type": "string"
                           },
+                          "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -16036,6 +16098,10 @@
                               },
                               "resetsAt": {
                                 "type": "number"
+                              },
+                              "credits": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -20953,6 +21019,7 @@
                               "continue-task",
                               "backlog-task",
                               "move-task",
+                              "switch-claude-account",
                               "stop-task",
                               "start-task",
                               "ask-again",
@@ -22478,6 +22545,7 @@
                                 "continue-task",
                                 "backlog-task",
                                 "move-task",
+                                "switch-claude-account",
                                 "stop-task",
                                 "start-task",
                                 "ask-again",
@@ -35295,6 +35363,13 @@
             "plan": {
               "type": "string"
             },
+            "claudeLogin": {
+              "type": "string",
+              "enum": [
+                "own-folder",
+                "terminal"
+              ]
+            },
             "access": {
               "type": "string",
               "enum": [
@@ -35331,6 +35406,10 @@
                 },
                 "resetsAt": {
                   "type": "number"
+                },
+                "credits": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -35436,6 +35515,13 @@
           "plan": {
             "type": "string"
           },
+          "claudeLogin": {
+            "type": "string",
+            "enum": [
+              "own-folder",
+              "terminal"
+            ]
+          },
           "access": {
             "type": "string",
             "enum": [
@@ -35472,6 +35558,10 @@
               },
               "resetsAt": {
                 "type": "number"
+              },
+              "credits": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -35555,6 +35645,13 @@
           "plan": {
             "type": "string"
           },
+          "claudeLogin": {
+            "type": "string",
+            "enum": [
+              "own-folder",
+              "terminal"
+            ]
+          },
           "access": {
             "type": "string",
             "enum": [
@@ -35591,6 +35688,10 @@
               },
               "resetsAt": {
                 "type": "number"
+              },
+              "credits": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -96923,6 +97024,7 @@
                                     "continue-task",
                                     "backlog-task",
                                     "move-task",
+                                    "switch-claude-account",
                                     "stop-task",
                                     "start-task",
                                     "ask-again",
@@ -108914,6 +109016,12 @@
                                 },
                                 "textSha256": {
                                   "type": "string"
+                                },
+                                "entry": {
+                                  "type": "string"
+                                },
+                                "order": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -110640,6 +110748,13 @@
                     "plan": {
                       "type": "string"
                     },
+                    "claudeLogin": {
+                      "type": "string",
+                      "enum": [
+                        "own-folder",
+                        "terminal"
+                      ]
+                    },
                     "access": {
                       "type": "string",
                       "enum": [
@@ -110676,6 +110791,10 @@
                         },
                         "resetsAt": {
                           "type": "number"
+                        },
+                        "credits": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -115105,6 +115224,7 @@
                               "continue-task",
                               "backlog-task",
                               "move-task",
+                              "switch-claude-account",
                               "stop-task",
                               "start-task",
                               "ask-again",
@@ -126453,6 +126573,10 @@
                 }
               ]
             },
+            "keepsOwnCopy": {
+              "type": "boolean",
+              "const": true
+            },
             "packageOrder": {
               "type": "boolean",
               "const": true
@@ -127831,6 +127955,13 @@
                           "plan": {
                             "type": "string"
                           },
+                          "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -127867,6 +127998,10 @@
                               },
                               "resetsAt": {
                                 "type": "number"
+                              },
+                              "credits": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -129676,6 +129811,13 @@
                           "plan": {
                             "type": "string"
                           },
+                          "claudeLogin": {
+                            "type": "string",
+                            "enum": [
+                              "own-folder",
+                              "terminal"
+                            ]
+                          },
                           "access": {
                             "type": "string",
                             "enum": [
@@ -129712,6 +129854,10 @@
                               },
                               "resetsAt": {
                                 "type": "number"
+                              },
+                              "credits": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -134069,6 +134215,13 @@
                   "plan": {
                     "type": "string"
                   },
+                  "claudeLogin": {
+                    "type": "string",
+                    "enum": [
+                      "own-folder",
+                      "terminal"
+                    ]
+                  },
                   "access": {
                     "type": "string",
                     "enum": [
@@ -134105,6 +134258,10 @@
                       },
                       "resetsAt": {
                         "type": "number"
+                      },
+                      "credits": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -143883,6 +144040,22 @@
               ]
             }
           ]
+        }
+      }
+    }
+  },
+  "packageCopyOrders": {
+    "change": "package-kept-copy",
+    "requests": {
+      "inf:package:copy-check": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "boolean"
         }
       }
     }

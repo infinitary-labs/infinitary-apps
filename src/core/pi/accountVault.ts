@@ -63,7 +63,7 @@ import {
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
-import { MachineLogins } from "./machineLogins";
+import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { type ModelHold, ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
@@ -180,6 +180,8 @@ export type AccountCutOff = {
   since: number;
   /** When a spent allowance returns, epoch ms (`no_headroom` only). */
   resetsAt?: number;
+  /** The refusal asked for usage credits (`refused` only, `CutOff.credits`). */
+  credits?: true;
   /**
    * The lowest percent left the sensor read since a spent allowance was
    * observed (`noteCutOff`, then `noteReading`): a later reading that shows
@@ -375,6 +377,7 @@ export class AccountVault {
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
           ...(status.identity?.label ? { identity: status.identity.label } : {}),
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
+          ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
           ...(status.access ? { access: status.access } : {}),
           ...(status.gateway ? { gateway: status.gateway } : {}),
           ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
@@ -385,6 +388,7 @@ export class AccountVault {
                   class: cutOff.class,
                   since: cutOff.since,
                   ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+                  ...(cutOff.credits === true ? { credits: true as const } : {}),
                 },
               }
             : {}),
@@ -431,6 +435,7 @@ export class AccountVault {
         type,
         bridge,
         ...(enterpriseHost ? { enterpriseHost } : {}),
+        ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
       const record: AccountRecord = {
         id,
@@ -704,6 +709,9 @@ export class AccountVault {
         type,
         bridge,
         again: true,
+        ...claudeLoginContext(account.providerId, accountId, this.liveAccounts(), (a) =>
+          this.refFor(a),
+        ),
         ...(account.providerId === BEDROCK_PROVIDER_ID
           ? {
               onRelatedRechecked: async (siblingId: string) => {
@@ -879,6 +887,7 @@ export class AccountVault {
       ...(cutOff.class === "no_headroom" && seen?.leftPercent !== undefined
         ? { leftPercent: seen.leftPercent }
         : {}),
+      ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
       stamp: {},
     };
     this.saveRegistry();
@@ -922,17 +931,23 @@ export class AccountVault {
     return this.lastStatus.get(accountId)?.access;
   }
 
+  /** A work seat or a personal plan, as the account's own client last said (`identity.side`). */
+  planSideSync(accountId: string): "work" | "personal" | undefined {
+    return this.lastStatus.get(accountId)?.identity?.side;
+  }
+
   /** Who the account's own client last said is signed in (an email), when it says. */
   identitySync(accountId: string): string | undefined {
     return this.lastStatus.get(accountId)?.identity?.label;
   }
 
+  organizationSync(accountId: string): string | undefined {
+    return this.lastStatus.get(accountId)?.identity?.organization;
+  }
+
   /**
-   * A fresh credential read (health or allowance) names the current store.
-   * No token crosses this seam. Refusal facts keep their persisted stamps;
-   * Claude's row follows the current identity, not the old saved label:
-   * on access set up for Claude Code that identity is the access, never
-   * the subscription's email it carried before.
+   * A fresh credential read (health or allowance) names the current store; no token crosses here.
+   * Refusals keep their stamps; Claude's row follows the current identity, never an old label.
    */
   noteCredentialRead(
     accountId: string,
@@ -1772,6 +1787,7 @@ function withReadableCutOff(account: AccountRecord): AccountRecord {
     typeof cutOff.since === "number" &&
     (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
     (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
+    (cutOff.credits === undefined || cutOff.credits === true) &&
     cutOff.stamp !== null &&
     typeof cutOff.stamp === "object";
   if (!known) return rest;

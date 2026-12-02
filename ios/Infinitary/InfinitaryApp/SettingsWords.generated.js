@@ -11588,6 +11588,60 @@ ${events}` : prompt;
     }
     return `Sign in with Claude on ${here}.`;
   }
+  function settingsSubscriptionsClaudeOwnLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول لـ Infinitary فقط`;
+      case "de":
+        return `nur für Infinitary angemeldet`;
+      case "es":
+        return `sesión iniciada solo para Infinitary`;
+      case "fr":
+        return `connecté pour Infinitary uniquement`;
+      case "ja":
+        return `Infinitary 専用にサインイン済み`;
+      case "ko":
+        return `Infinitary 전용으로 로그인됨`;
+      case "pt-BR":
+        return `conectado só para o Infinitary`;
+      case "zh-Hans":
+        return `仅为 Infinitary 登录`;
+      case "zh-Hant":
+        return `僅為 Infinitary 登入`;
+      case "en-XA":
+        return `[šîĝñéð îñ ƒöŕ Îñƒîñîţáŕý öñļý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮signed in for Infinitary only‬`;
+    }
+    return `signed in for Infinitary only`;
+  }
+  function settingsSubscriptionsClaudeTerminalLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول Claude في الطرفية لديك`;
+      case "de":
+        return `die Claude-Anmeldung deines Terminals`;
+      case "es":
+        return `el inicio de sesión de Claude de tu terminal`;
+      case "fr":
+        return `la connexion Claude de votre terminal`;
+      case "ja":
+        return `ターミナルの Claude サインイン`;
+      case "ko":
+        return `터미널의 Claude 로그인`;
+      case "pt-BR":
+        return `o login do Claude do seu terminal`;
+      case "zh-Hans":
+        return `你终端里的 Claude 登录`;
+      case "zh-Hant":
+        return `你終端機裡的 Claude 登入`;
+      case "en-XA":
+        return `[ţĥé Çļáûðé šîĝñ-îñ ýöûŕ ţéŕɱîñáļ ûšéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the Claude sign-in your terminal uses‬`;
+    }
+    return `the Claude sign-in your terminal uses`;
+  }
   function settingsSubscriptionsCreditsClaudeAvailable() {
     switch (currentLanguage()) {
       case "ar":
@@ -11968,6 +12022,60 @@ ${events}` : prompt;
         return `‮keeps going on credits‬`;
     }
     return `keeps going on credits`;
+  }
+  function settingsSubscriptionsCreditsRefusedHoldLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج إلى اعتمادات`;
+      case "de":
+        return `braucht Guthaben`;
+      case "es":
+        return `necesita créditos`;
+      case "fr":
+        return `crédits requis`;
+      case "ja":
+        return `クレジットが必要`;
+      case "ko":
+        return `크레딧 필요`;
+      case "pt-BR":
+        return `precisa de créditos`;
+      case "zh-Hans":
+        return `需要点数`;
+      case "zh-Hant":
+        return `需要點數`;
+      case "en-XA":
+        return `[ñééðš çŕéðîţš ~~~~~]`;
+      case "ar-XB":
+        return `‮needs credits‬`;
+    }
+    return `needs credits`;
+  }
+  function settingsSubscriptionsCreditsRefusedHoldText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد الاعتمادات لتسجيل الدخول هذا غير كافٍ.`;
+      case "de":
+        return `Das Guthaben dieser Anmeldung reicht nicht aus.`;
+      case "es":
+        return `El saldo de créditos de este inicio de sesión es insuficiente.`;
+      case "fr":
+        return `Le solde de crédits de cette connexion est insuffisant.`;
+      case "ja":
+        return `このサインインのクレジット残高が足りません。`;
+      case "ko":
+        return `이 로그인의 크레딧 잔액이 부족해요.`;
+      case "pt-BR":
+        return `O saldo de créditos deste login está baixo demais.`;
+      case "zh-Hans":
+        return `这个登录的点数余额不足。`;
+      case "zh-Hant":
+        return `這個登入的點數餘額不足。`;
+      case "en-XA":
+        return `[Ţĥîš šîĝñ-îñ'š çŕéðîţ ƀáļáñçé îš ţöö ļöŵ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This sign-in's credit balance is too low.‬`;
+    }
+    return `This sign-in's credit balance is too low.`;
   }
   function settingsSubscriptionsCreditsWhere(input) {
     const site = input.site;
@@ -15973,6 +16081,8 @@ ${events}` : prompt;
      * `system-package-hello` is sent the list without it.
      */
     systemPackage: union([literal(true), literal("maybe")]).optional(),
+    /** The joined Linux worker runs the AppImage kept for its home. */
+    keepsOwnCopy: literal(true).optional(),
     /**
      * Its system package takes the package install order over its connection
      * (`package-install-order`; docs/devices.md, "Updating a package over the
@@ -16825,6 +16935,13 @@ ${events}` : prompt;
     /** The plan the provider reports ("Max", "Pro"), when it reports one. */
     plan: string().optional(),
     /**
+     * Which login a Claude subscription on this computer uses: its own Claude
+     * Code folder, signed in for Infinitary only, or the Terminal's login an
+     * account connected before each kept its own folder still uses
+     * (docs/claude-client.md). Absent for other accounts.
+     */
+    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
      * Where a Claude account's access comes from when it is not a
      * subscription sign-in: a token command set up for Claude Code by an
      * organization, or in the person's own Claude Code settings
@@ -16854,11 +16971,13 @@ ${events}` : prompt;
      * (epoch ms). A computer that runs work tells its home this with its
      * sign-ins, so a task there waits as one on the home's own accounts does
      * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
+     * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
      */
     cutOff: object({
       class: _enum(CUT_OFF_CLASSES),
       since: number(),
-      resetsAt: number().optional()
+      resetsAt: number().optional(),
+      credits: literal(true).optional()
     }).optional()
   });
   function standingCutOff(account, now) {
@@ -19645,6 +19764,13 @@ ${events}` : prompt;
     get refusedHoldText() {
       return settingsSubscriptionsRefusedHoldText();
     },
+    /** The row while the provider refuses for want of usage credits. */
+    get creditsRefusedHoldLabel() {
+      return settingsSubscriptionsCreditsRefusedHoldLabel();
+    },
+    get creditsRefusedHoldText() {
+      return settingsSubscriptionsCreditsRefusedHoldText();
+    },
     /** The tag on the one row whose account Firstmate runs on, and its tooltip. */
     get firstmateAccountTag() {
       return settingsSubscriptionsFirstmateAccountTag();
@@ -19722,6 +19848,10 @@ ${events}` : prompt;
     const value = Number(balance);
     return balance.trim() !== "" && Number.isFinite(value) ? formatNumber(value, { maximumFractionDigits: 2 }) : balance;
   }
+  const CLAUDE_LOGIN_WORDS = {
+    "own-folder": settingsSubscriptionsClaudeOwnLogin,
+    terminal: settingsSubscriptionsClaudeTerminalLogin
+  };
   function kindCopy(kind) {
     return kind === "api_key" ? API_KEY_LABEL : settingsSubscriptionsKindSubscription();
   }
@@ -19801,6 +19931,7 @@ ${events}` : prompt;
     const sub = account.access ? CLAUDE_ACCESS_LABEL[account.access] : [
       plan ?? kindCopy(account.kind),
       identity,
+      account.claudeLogin ? CLAUDE_LOGIN_WORDS[account.claudeLogin]() : void 0,
       account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : void 0,
       account.sentThrough ? settingsSubscriptionsSentThrough({ host: account.sentThrough }) : void 0
     ].filter(Boolean).join(" · ");
@@ -19883,8 +20014,8 @@ ${events}` : prompt;
     if (!account.enabled || !account.connected) return view;
     if (hold?.class !== "signed_out" && hold?.class !== "refused") return view;
     view.dot = "warn";
-    view.dotLabel = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
-    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : SUBSCRIPTIONS_WORDS.refusedHoldText;
+    view.dotLabel = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
+    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText : SUBSCRIPTIONS_WORDS.refusedHoldText;
     view.stateTone = "danger";
     if (hold.class === "signed_out") {
       view.signIn = true;

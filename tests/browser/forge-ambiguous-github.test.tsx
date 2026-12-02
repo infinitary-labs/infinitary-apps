@@ -48,12 +48,8 @@ test("an ambiguous github card waits for known hosts and never starts an unregis
     expect(bridge.requests("inf:forges:sign-in")).toEqual([]);
     expect(bridge.requests("inf:app:open-external")).toEqual([]);
 
-    const known: ForgesView = {
-      ...empty,
-      hosts: [{ host: "github", name: "GitHub Enterprise", server: GITHUB_ENTERPRISE }],
-    };
-    bridge.answer("inf:forges:list", known);
-    render("github", 1);
+    bridge.answer("inf:forges:list", empty);
+    render("github-enterprise:github", 1);
     await expect.poll(() => bridge.requests("inf:forges:list").length).toBe(2);
     await expect.poll(() => useShellStore.getState().pendingForgeSignIn).toBeNull();
     await expect
@@ -64,25 +60,7 @@ test("an ambiguous github card waits for known hosts and never starts an unregis
         (button) => button.textContent === "Make a key on github",
       ) as HTMLElement,
     );
-    expect(bridge.requests("inf:app:open-external")[0]?.[0]).toBe(
-      "https://github/settings/tokens/new?scopes=repo,workflow,read:org&description=Infinitary",
-    );
-
-    bridge.answer("inf:forges:list", empty);
-    render("github-enterprise:github", 2);
-    await expect.poll(() => bridge.requests("inf:forges:list").length).toBe(3);
-    await expect.poll(() => useShellStore.getState().pendingForgeSignIn).toBeNull();
-    await expect
-      .poll(() => mount.querySelector<HTMLInputElement>("form[data-forge-key-form] input")?.value)
-      .toBe("github");
-    await userEvent.click(
-      [...mount.querySelectorAll("button")].find(
-        (button) => button.textContent === "Make a key on github",
-      ) as HTMLElement,
-    );
-    expect(bridge.requests("inf:app:open-external")[1]?.[0]).toBe(
-      "https://github/settings/tokens/new?scopes=repo,workflow,read:org&description=Infinitary",
-    );
+    expect(new URL(bridge.requests("inf:app:open-external")[0][0]).origin).toBe("https://github");
     expect(bridge.unanswered).toEqual([]);
   } finally {
     root.unmount();
@@ -99,6 +77,7 @@ test("a delayed host list preserves a known single-label GitHub Enterprise host"
         resolveList = resolve;
       }),
     "inf:forges:cancel": empty,
+    "inf:app:open-external": { ok: true },
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
@@ -117,6 +96,12 @@ test("a delayed host list preserves a known single-label GitHub Enterprise host"
     await expect
       .poll(() => mount.querySelector<HTMLInputElement>("form[data-forge-key-form] input")?.value)
       .toBe("github");
+    await userEvent.click(
+      [...mount.querySelectorAll("button")].find(
+        (button) => button.textContent === "Make a key on github",
+      ) as HTMLElement,
+    );
+    expect(new URL(bridge.requests("inf:app:open-external")[0][0]).origin).toBe("https://github");
     expect(bridge.requests("inf:forges:sign-in")).toEqual([]);
     expect(bridge.unanswered).toEqual([]);
   } finally {

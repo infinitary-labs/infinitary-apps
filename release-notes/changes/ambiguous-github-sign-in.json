@@ -6,7 +6,11 @@
       "area": "settings",
       "title": "GitHub sign-in cards no longer open the wrong form",
       "body": "When a sign-in card names an unknown GitHub host ambiguously, Integrations stays open so you can choose the right sign-in yourself.",
-      "noPicture": "The existing Integrations view stays open instead of displaying an unintended sign-in form.",
+      "picture": {
+        "dark": "ambiguous-github-sign-in-dark.webp",
+        "light": "ambiguous-github-sign-in-light.webp",
+        "alt": "Integrations shows a connected GitHub and the GitHub Enterprise option without opening a key form"
+      },
       "provenance": { "origin": "change" }
     }
   ]

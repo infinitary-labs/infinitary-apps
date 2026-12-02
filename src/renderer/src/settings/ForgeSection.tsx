@@ -141,9 +141,7 @@ export function useForgeHostSignIn() {
     setKeyForm(form);
   }, []);
 
-  // A card's "Sign in to GitHub" lands here with the sign-in to start, so
-  // the code - or, for a host on the person's own server, its key form - is
-  // on screen when the section opens.
+  // An unmatched bare github does not identify which GitHub host the card meant.
   useEffect(() => {
     if (!pending || !loaded || pending === "github.com" || pending === "google") return;
     useShellStore.getState().clearPendingForgeSignIn();

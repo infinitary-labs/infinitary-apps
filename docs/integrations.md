@@ -461,6 +461,8 @@ GitLab paths are relative to `/api/v4`; Enterprise paths are relative to its RES
 The GitLab chip opens the existing browser registration guide or key alternative; GitHub Enterprise opens its existing key form.
 A signed-in host's form opens below its row, while a new host's form opens below the chips.
 Older host sign-in cards still name the host in `signIn`; a new `integration-add` handoff can name a kind and host before the forge knows that server, carried as a typed `gitlab:<host>` or `github-enterprise:<host>` arrival.
+An older card whose `signIn` is exactly `github` and matches neither a known host nor a sign-in opens Integrations without a form or an automatic sign-in; the person chooses an existing entry point.
+The section waits for the host view before deciding, and an explicitly typed `github-enterprise:github` keeps its host even when not yet known.
 Add project's signed-out host selector offers Sign in to that host, opening Integrations with its form ready; signed-in hosts keep their project listing in Projects.
 Project cloning, change requests, checks and merges continue through the project forge, unchanged.
 These kinds declare no Automation events, and their sign-ins stay with the project forge.

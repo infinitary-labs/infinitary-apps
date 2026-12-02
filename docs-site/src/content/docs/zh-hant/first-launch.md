@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: bb9a62a4040e05cb
 title: 第一次啟動
 description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副住在哪裡、如何連結訂閱方案，以及如何加入你的第一個專案。
 ---
@@ -40,7 +40,7 @@ description: 第一次打開 Infinitary 時會看到什麼、如何選擇大副�
 ## 連結訂閱方案 {#connect-a-subscription}
 
 選擇 **這台電腦**，讓大副留在這裡。
-接著會出現大副可以使用的每個供應商的按鈕：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock 和自訂 API。
+接著會出現大副可以使用的每個供應商的按鈕：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、[Kiro 閘道](/zh-hant/subscriptions-and-quota/#kiro-gateway) 和自訂 API。
 
 1. 選擇你的供應商按鈕。
 2. 依照那個供應商的要求登入。

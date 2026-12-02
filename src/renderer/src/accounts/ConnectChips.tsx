@@ -17,7 +17,7 @@ import { Button, Input } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
 import { useFirstMateName, useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { CopyCodeButton, useCopyCode } from "./CopyCode";
-import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
+import { type CustomApiClient, CustomApiDialog, CustomApiForm } from "./CustomApiForm";
 import "./connectChips.css";
 
 /**
@@ -164,11 +164,7 @@ export type ProviderChipsProps = {
    * sign-ins"). A computer's Custom API chip is `custom`, drawn by its group.
    */
   place?: "here" | "there";
-  /**
-   * A computer's Custom API chip. `onOpen` absent keeps it disabled, with
-   * `note` (an older Firstmate there).
-   */
-  custom?: { onOpen?: () => void; note?: string };
+  custom?: { client: CustomApiClient; place: { who: string; on: string } } | { note: string };
 };
 
 export function ProviderChips({
@@ -181,7 +177,9 @@ export function ProviderChips({
   place = "here",
   custom,
 }: ProviderChipsProps) {
-  const [customOpen, setCustomOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState<"custom" | "kiro" | null>(null);
+  const remote = custom && "client" in custom ? custom : undefined;
+  const customNote = custom && "note" in custom ? custom.note : undefined;
   const home = useFirstMatePlace();
   const firstMateName = useFirstMateName();
   const groups = groupProviders(providers);
@@ -284,34 +282,40 @@ export function ProviderChips({
   return (
     <div className="fm-connect-chips" data-connect-chips={variant}>
       {groups.firstmate.map(chip)}
-      {place === "here" && (
-        <button
-          type="button"
-          className="fm-connect-chip"
-          data-connect-custom-api
-          onClick={() => setCustomOpen(true)}
+      {(place === "here" || custom) &&
+        (["kiro", "custom"] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="fm-connect-chip"
+            data-connect-custom-api={kind === "custom" ? "" : undefined}
+            disabled={Boolean(customNote)}
+            title={customNote}
+            onClick={() => setCustomOpen(kind)}
+          >
+            {plusIcon}
+            <span>
+              {kind === "kiro" ? m.accountsConnectKiroGateway() : m.accountsConnectCustomApi()}
+            </span>
+            {customNote && <span className="fm-connect-chip-note">{customNote}</span>}
+          </button>
+        ))}
+      {customOpen && (place === "here" || remote) && (
+        <CustomApiDialog
+          label={
+            remote
+              ? m.settingsDevicesSignInsCustomApi({ where: remote.place.on })
+              : m.accountsCustomApiAddTitle()
+          }
+          onClose={() => setCustomOpen(null)}
         >
-          {plusIcon}
-          <span>{m.accountsConnectCustomApi()}</span>
-        </button>
-      )}
-      {place === "there" && custom && (
-        <button
-          type="button"
-          className="fm-connect-chip"
-          data-connect-custom-api
-          disabled={!custom.onOpen}
-          title={custom.note}
-          onClick={() => custom.onOpen?.()}
-        >
-          {plusIcon}
-          <span>{m.accountsConnectCustomApi()}</span>
-          {custom.note && <span className="fm-connect-chip-note">{custom.note}</span>}
-        </button>
-      )}
-      {customOpen && (
-        <CustomApiDialog label={m.accountsCustomApiAddTitle()} onClose={() => setCustomOpen(false)}>
-          <CustomApiForm firstSetup={variant === "stage"} onClose={() => setCustomOpen(false)} />
+          <CustomApiForm
+            kiroGateway={customOpen === "kiro"}
+            client={remote?.client}
+            place={remote?.place}
+            firstSetup={variant === "stage"}
+            onClose={() => setCustomOpen(null)}
+          />
         </CustomApiDialog>
       )}
       {groups.crew.length > 0 && (

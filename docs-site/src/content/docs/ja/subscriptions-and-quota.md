@@ -1,5 +1,5 @@
 ---
-source: 3ff1247190fde004
+source: e9019cf31fb1521e
 title: サブスクリプションと利用枠
 description: AI サブスクリプションの追加方法、プランの利用枠の残りの見方、そして利用枠がなくなったときに乗組員がどうするかを説明します。
 ---
@@ -142,6 +142,26 @@ ChatGPT は、Codex アカウントに保存済みのリセットを付与する
 そのときは、アカウントの行に **もう一度サインイン** と表示され、**サインイン** ボタンが現れます。
 ボタンを押し、最初と同じ方法でサインインします。
 これで同じアカウントが更新され、ラベルと選んだ設定はそのまま残ります。
+
+## Kiro ゲートウェイ {#kiro-gateway}
+
+Kiro を実行する Mac または Linux コンピューターに、バージョン 2.22 以降の [Kiro CLI](https://kiro.dev/docs/cli/installation/) と [uv](https://docs.astral.sh/uv/getting-started/installation/) をインストールし、`kiro-cli login` でサインインします。
+パスワードマネージャーでキーを作成し、ターミナルの `KIRO_GATEWAY_API_KEY` にその値を設定します。
+空のフォルダーから [ゲートウェイ](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) を起動し、実行したままにします。
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+**アカウントを追加** で **Kiro ゲートウェイ** を選び、アドレスが `http://127.0.0.1:8000/v1`、プロトコルが **Chat Completions** であることを確認してから、ゲートウェイのキーを貼り付け、このアドレスでの HTTP の使用を承認します。
+**サーバーから取得** を選んでモデルを選択し、推論はモデルの既定値のまま **保存** を押してモデルを確認します。
+一等航海士は専用の AWS プロファイルまたは Bedrock API キーで Amazon Bedrock のモデルを使い続け、乗組員には **モデル** ボードで Kiro を割り当てられます。
 
 ## カスタム API {#custom-api}
 

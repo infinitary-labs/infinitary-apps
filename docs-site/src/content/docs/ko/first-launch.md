@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: bb9a62a4040e05cb
 title: 처음 실행하기
 description: Infinitary를 처음 열면 무엇이 보이는지, 일등항해사가 살 곳을 고르는 방법, 구독을 연결하는 방법, 그리고 첫 프로젝트를 추가하는 방법이에요.
 ---
@@ -40,7 +40,7 @@ Infinitary를 처음 열면 창 가운데에서 일등항해사가 인사해요.
 ## 구독 연결하기 {#connect-a-subscription}
 
 일등항해사를 여기에 두려면 **이 컴퓨터**를 고르세요.
-일등항해사가 쓸 수 있는 제공자마다 버튼이 나타나요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, 사용자 지정 API예요.
+일등항해사가 쓸 수 있는 제공자마다 버튼이 나타나요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, [Kiro 게이트웨이](/ko/subscriptions-and-quota/#kiro-gateway), 사용자 지정 API예요.
 
 1. 제공자의 버튼을 고르세요.
 2. 그 제공자가 요청하는 방식으로 로그인하세요.

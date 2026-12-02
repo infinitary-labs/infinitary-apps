@@ -138,6 +138,9 @@ Custom API connection management stays available under its own existing capabili
 ## Custom API connections
 
 The separate Custom API chip opens the same bounded aside as first setup.
+The Kiro gateway chip opens it with the loopback address `http://127.0.0.1:8000/v1`, Chat Completions and the model's own reasoning setting.
+The person runs the gateway on the computer that owns the connection and enters the gateway's key in the form.
+They approve HTTP, fetch models and save to check tool calls as for any custom API.
 Connection rows expose checked models (typed, or chosen from the server's own list with its limits), explicit first mate/crew use and existing Pause/Resume/confirmed Disconnect actions.
 HTTP connections show an Unencrypted tag.
 The existing setup offers organization and public HTTP/HTTPS, requires separate HTTP risk approval (stronger for public addresses), and allows organization no-key servers.

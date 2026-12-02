@@ -8033,6 +8033,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copy your key from the ${site} after you subscribe to ${provider}.`;
   }
+  function accountsConnectKiroGateway() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بوابة Kiro`;
+      case "de":
+        return `Kiro-Gateway`;
+      case "es":
+        return `Puerta de enlace de Kiro`;
+      case "fr":
+        return `Passerelle Kiro`;
+      case "ja":
+        return `Kiro ゲートウェイ`;
+      case "ko":
+        return `Kiro 게이트웨이`;
+      case "pt-BR":
+        return `Gateway do Kiro`;
+      case "zh-Hans":
+        return `Kiro 网关`;
+      case "zh-Hant":
+        return `Kiro 閘道`;
+      case "en-XA":
+        return `[Ķîŕö ĝáţéŵáý ~~~~]`;
+      case "ar-XB":
+        return `‮Kiro gateway‬`;
+    }
+    return `Kiro gateway`;
+  }
   function accountsConnectNotSignedIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -11987,6 +12014,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The server refused this key.‬`;
     }
     return `The server refused this key.`;
+  }
+  function accountsCustomApiKiroSetup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعداد بوابة Kiro`;
+      case "de":
+        return `Kiro-Gateway einrichten`;
+      case "es":
+        return `Configurar la puerta de enlace de Kiro`;
+      case "fr":
+        return `Configurer la passerelle Kiro`;
+      case "ja":
+        return `Kiro ゲートウェイを設定`;
+      case "ko":
+        return `Kiro 게이트웨이 설정`;
+      case "pt-BR":
+        return `Configurar o gateway do Kiro`;
+      case "zh-Hans":
+        return `设置 Kiro 网关`;
+      case "zh-Hant":
+        return `設定 Kiro 閘道`;
+      case "en-XA":
+        return `[Šéţ ûþ ţĥé Ķîŕö ĝáţéŵáý ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set up the Kiro gateway‬`;
+    }
+    return `Set up the Kiro gateway`;
   }
   function accountsCustomApiLimits() {
     switch (currentLanguage()) {
@@ -131867,6 +131921,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectHow,
     accountsConnectInstallClaudeThere,
     accountsConnectKeyWhere,
+    accountsConnectKiroGateway,
     accountsConnectNotSignedIn,
     accountsConnectNotSignedInYet,
     accountsConnectOpenSignIn,
@@ -132009,6 +132064,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiKeyNeeded,
     accountsCustomApiKeyOptional,
     accountsCustomApiKeyRefused,
+    accountsCustomApiKiroSetup,
     accountsCustomApiLimits,
     accountsCustomApiListFailed,
     accountsCustomApiListed,
@@ -136129,6 +136185,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectHow": ["provider"],
     "accountsConnectInstallClaudeThere": [],
     "accountsConnectKeyWhere": ["provider", "site"],
+    "accountsConnectKiroGateway": [],
     "accountsConnectNotSignedIn": [],
     "accountsConnectNotSignedInYet": ["here", "provider"],
     "accountsConnectOpenSignIn": [],
@@ -136271,6 +136328,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiKeyNeeded": [],
     "accountsCustomApiKeyOptional": [],
     "accountsCustomApiKeyRefused": [],
+    "accountsCustomApiKiroSetup": [],
     "accountsCustomApiLimits": [],
     "accountsCustomApiListFailed": [],
     "accountsCustomApiListed": ["count"],

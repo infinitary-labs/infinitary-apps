@@ -1,5 +1,5 @@
 ---
-source: 3ff1247190fde004
+source: e9019cf31fb1521e
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -141,6 +141,26 @@ Um login pode expirar.
 Quando isso acontece, a linha da conta diz **faça login de novo** e mostra um botão **Fazer login**.
 Escolha-o e faça login do mesmo jeito que da primeira vez.
 Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
+
+## Gateway do Kiro {#kiro-gateway}
+
+No Mac ou computador com Linux que vai executar o Kiro, instale a versão 2.22 ou posterior do [Kiro CLI](https://kiro.dev/docs/cli/installation/) e o [uv](https://docs.astral.sh/uv/getting-started/installation/) e entre com `kiro-cli login`.
+Crie uma chave no seu gerenciador de senhas e atribua esse valor a `KIRO_GATEWAY_API_KEY` no terminal.
+Inicie o [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/v0.1.2) em uma pasta vazia e deixe-o em execução.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@v0.1.2 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+Em **Adicionar conta**, escolha **Gateway do Kiro**, confira se o endereço é `http://127.0.0.1:8000/v1` e o protocolo é **Chat Completions**, cole a chave do gateway e autorize o uso de HTTP nesse endereço.
+Escolha **Buscar no servidor**, selecione um modelo, mantenha a configuração de raciocínio do próprio modelo e escolha **Salvar** para verificá-lo.
+Seu imediato pode continuar usando um modelo do Amazon Bedrock com um perfil da AWS ou uma chave de API do Bedrock enquanto você atribui o Kiro à sua tripulação no quadro **Modelos**.
 
 ## API personalizada {#custom-api}
 

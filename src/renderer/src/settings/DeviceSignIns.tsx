@@ -22,7 +22,7 @@ import {
   ProviderChips,
 } from "../accounts/ConnectChips";
 import { RemoteCustomConnection, useHomeCustomDefinitions } from "../accounts/CustomApiConnections";
-import { CustomApiDialog, CustomApiForm, deviceCustomClient } from "../accounts/CustomApiForm";
+import { deviceCustomClient } from "../accounts/CustomApiForm";
 import "../accounts/customApi.css";
 import { useShellStore } from "../app/store";
 import type { RowMenuItem } from "../design";
@@ -137,7 +137,6 @@ export function DeviceSignInGroups({
     groups.some((device) => device.signIns?.custom?.some((view) => view.home)),
   );
   const [choice, setChoice] = useState<{ deviceId: string; provider: ProviderView } | null>(null);
-  const [customFor, setCustomFor] = useState<string | null>(null);
 
   useEffect(() => {
     onGroups?.(groups.length > 0);
@@ -427,7 +426,7 @@ export function DeviceSignInGroups({
                     custom={
                       device.reach === "in-reach"
                         ? device.customApi
-                          ? { onOpen: () => setCustomFor(device.deviceId) }
+                          ? { client: customClient, place: placeWords }
                           : { note: CONNECT_CHIP_NOTES.updateThere }
                         : undefined
                     }
@@ -444,18 +443,6 @@ export function DeviceSignInGroups({
               )}
               {aside(undefined)}
             </div>
-            {customFor === device.deviceId && (
-              <CustomApiDialog
-                label={m.settingsDevicesSignInsCustomApi({ where: place.where })}
-                onClose={() => setCustomFor(null)}
-              >
-                <CustomApiForm
-                  client={customClient}
-                  place={placeWords}
-                  onClose={() => setCustomFor(null)}
-                />
-              </CustomApiDialog>
-            )}
           </section>
         );
       })}

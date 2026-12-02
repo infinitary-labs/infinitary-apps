@@ -1,5 +1,5 @@
 ---
-source: 5d928a0d387810c0
+source: 8a641c67589063f7
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -32,6 +32,14 @@ Um cartão é de um entre dois tipos, indicado no topo:
   Ela oferece duas ou três escolhas, e a que o autor recomenda é o botão principal.
 
 A maioria das decisões também tem um botão discreto, **Recusar**, para dizer não a todas as escolhas.
+
+## Escolhas de rotina {#routine-choices}
+
+Em **Configurações**, na seção **Geral**, você decide como lidar com escolhas reversíveis em trabalhos que já autorizou.
+Com **Perguntar a mim**, todas as decisões continuam com você.
+**Escolher e mostrar** inicia a opção recomendada de imediato e mostra a escolha em uma nota.
+Responda na nota para pedir uma alteração ou pressione **Continuar** para dispensá-la.
+**Escolher em silêncio** faz a mesma escolha sem cartão nem notificação. Aprovações e perguntas obrigatórias ainda chegam até você.
 
 ## Responder a uma decisão {#answering-a-decision}
 

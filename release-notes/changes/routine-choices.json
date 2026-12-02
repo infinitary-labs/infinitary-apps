@@ -1,0 +1,4 @@
+{
+  "entries": [{"id": "routine-choices", "kind": "feature", "area": "cards", "title": "Choose how your first mate handles routine decisions", "body": "In General settings, keep deciding yourself, let your first mate choose and show you the result, or let it choose quietly. Required questions and approvals still reach you.", "noPicture": "The new preference uses the existing settings selector and the existing note card.", "docsSite": ["cards-and-decisions"], "provenance": {"origin": "change"}}],
+  "exclusions": []
+}

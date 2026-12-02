@@ -4308,6 +4308,11 @@
 "settingsReasoningSaveFailed" = "No se pudo guardar el razonamiento. Se sigue mostrando tu elección anterior. Inténtalo de nuevo.";
 "settingsReasoningSavedUnavailable" = "%1$@ · guardado, no disponible";
 "settingsReasoningUnavailable" = "Opciones de razonamiento no disponibles";
+"settingsRoutineAsk" = "Preguntarme";
+"settingsRoutineChoices" = "Decisiones rutinarias";
+"settingsRoutineChoicesDescription" = "Tu primer oficial puede elegir la opción recomendada para el trabajo rutinario. Seguirás recibiendo las aprobaciones y las preguntas obligatorias.";
+"settingsRoutineShow" = "Elegir y mostrarme";
+"settingsRoutineSilent" = "Elegir en silencio";
 "settingsRunbooksAsk" = "Pídeselo al primer oficial con tus propias palabras. Por ejemplo:";
 "settingsRunbooksBuiltIn" = "Incluidos";
 "settingsRunbooksFolder" = "Tu carpeta de manuales";

@@ -1076,6 +1076,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.settings.getDictation();
     },
     ...plainSettingsChannels(services),
+    "inf:settings:routine-choices:get": () => services.settings.getRoutineChoices(),
+    "inf:settings:routine-choices:set": (mode) => services.settings.setRoutineChoices(mode),
     "inf:settings:notifications:get": () => services.settings.getNotificationsEnabled(),
 
     "inf:settings:notifications:set": (enabled) => {

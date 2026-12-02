@@ -1,0 +1,1 @@
+Settings reads and saves the routine choice preference with `inf:settings:routine-choices:get` and `inf:settings:routine-choices:set`. A work computer can mark the recommended action of an ordinary decision `routine`. An older home ignores the mark and leaves the choice to the captain.

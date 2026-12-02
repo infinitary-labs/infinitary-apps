@@ -81391,6 +81391,51 @@
         ]
       }
     },
+    "inf:settings:routine-choices:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "string",
+        "enum": [
+          "ask",
+          "show",
+          "silent"
+        ]
+      }
+    },
+    "inf:settings:routine-choices:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "ask",
+              "show",
+              "silent"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "string",
+        "enum": [
+          "ask",
+          "show",
+          "silent"
+        ]
+      }
+    },
     "inf:settings:notifications:get": {
       "effect": "read",
       "reach": "views",
@@ -96615,6 +96660,9 @@
                         },
                         "label": {
                           "type": "string"
+                        },
+                        "routine": {
+                          "type": "boolean"
                         },
                         "default": {
                           "type": "boolean"

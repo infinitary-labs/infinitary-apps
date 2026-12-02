@@ -4308,6 +4308,11 @@
 "settingsReasoningSaveFailed" = "Could not save reasoning. Your previous choice is still shown. Try again.";
 "settingsReasoningSavedUnavailable" = "%1$@ · saved, unavailable";
 "settingsReasoningUnavailable" = "Reasoning choices unavailable";
+"settingsRoutineAsk" = "Ask me";
+"settingsRoutineChoices" = "Routine choices";
+"settingsRoutineChoicesDescription" = "Let your first mate pick the recommended option for routine work. Approvals and required questions still come to you.";
+"settingsRoutineShow" = "Choose and show me";
+"settingsRoutineSilent" = "Choose silently";
 "settingsRunbooksAsk" = "Ask the first mate, in your own words. For example:";
 "settingsRunbooksBuiltIn" = "Built in";
 "settingsRunbooksFolder" = "Your runbooks folder";

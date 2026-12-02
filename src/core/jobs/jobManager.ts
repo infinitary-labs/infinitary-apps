@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
@@ -13,6 +13,7 @@ import { hostPlatform } from "../platform";
 import type { TaskShell } from "../session/session";
 import type { AppDatabase } from "../storage/db";
 import { type InterruptedJob, JobStore } from "../storage/jobStore";
+import { isExecutable } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
 
 /**
@@ -131,6 +132,21 @@ export type JobManagerOptions = {
 export const NO_GIT_BASH =
   "This command did not run: crewmates' commands on Windows run in Git Bash, so install Git for Windows (https://gitforwindows.org) and run it again.";
 
+// i18n-exempt: Bash tool refusal served to the model, not UI copy.
+const NO_LINUX_BASH =
+  "This command did not run: Bash is not installed or the work computer could not find it.";
+
+function linuxBash(path: string | undefined): string | undefined {
+  if (isExecutable("/bin/bash")) return "/bin/bash";
+  for (const dir of (path ?? "").split(posix.delimiter)) {
+    if (!posix.isAbsolute(dir)) continue;
+    // Keep the entry as spelled: normalizing `link/..` can change its target.
+    const candidate = `${dir}${dir.endsWith("/") ? "" : "/"}bash`;
+    if (isExecutable(candidate)) return candidate;
+  }
+  return ["/usr/bin/bash", "/run/current-system/sw/bin/bash"].find(isExecutable);
+}
+
 export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
   /**
@@ -200,30 +216,33 @@ export class JobManager {
     // The command itself is bash's, word for word, so its errors quote it.
     // Windows has no /bin/sh: Git Bash joins the output there, then becomes
     // its own bash, and with none to run in the command answers at once.
-    const windows = (this.options.platform ?? hostPlatform()) === "win32";
+    const platform = this.options.platform ?? hostPlatform();
+    const windows = platform === "win32";
     const gitBash = windows ? (this.options.windowsBash ?? windowsBash)() : undefined;
     if (windows && !gitBash) {
       return Promise.resolve({ kind: "done", exitCode: 127, output: NO_GIT_BASH });
     }
+    const env = hostEnv({
+      [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
+      [SHELL_STARTED_ENV]: String(shellStartedAt),
+      [SHELL_ID_ENV]: shellId,
+    });
+    // The task's overrides belong to the command, not the interpreter lookup.
+    const bash = gitBash
+      ? "/usr/bin/bash"
+      : platform === "linux"
+        ? linuxBash(env.PATH)
+        : "/bin/bash";
+    if (!bash) {
+      return Promise.resolve({ kind: "done", exitCode: 127, output: NO_LINUX_BASH });
+    }
     const sh = gitBash ?? "/bin/sh";
-    const bash = gitBash ? "/usr/bin/bash" : "/bin/bash";
     const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];
     const command =
       this.options.belowUi === false ? { file: sh, args: shell } : atUtilityQos(sh, shell);
     const child = spawn(command.file, command.args, {
       cwd: input.cwd,
-      // The person's search path, so node, pnpm and gh are there from a Dock
-      // launch, the session's own shell over it, and the cap this command
-      // answers within, counted from this start, which a task command keeps
-      // to (docs/axi-commands.md). Pi's own timer below counts from the spawn.
-      env: withTaskShell(
-        hostEnv({
-          [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
-          [SHELL_STARTED_ENV]: String(shellStartedAt),
-          [SHELL_ID_ENV]: shellId,
-        }),
-        input.shell,
-      ),
+      env: withTaskShell(env, input.shell),
       // Its own process group, so killing a job kills what it spawned. On
       // Windows, detached keeps it out of the job the app's process library
       // puts its other children in, which ends them when the app exits, so

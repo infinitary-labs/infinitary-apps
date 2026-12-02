@@ -158,6 +158,7 @@ export function useForgeHostSignIn() {
       return;
     }
     const known = [...view.hosts, ...view.signIns].find((entry) => entry.host === pending);
+    if (pending === "github" && !known) return;
     // A sign-in through GitHub CLI is signed in again in GitHub CLI; its row says so.
     if (view.signIns.some((entry) => entry.host === pending && entry.way === "cli")) return;
     if (view.hosts.some((entry) => entry.host === pending && !entry.server)) signIn(pending);

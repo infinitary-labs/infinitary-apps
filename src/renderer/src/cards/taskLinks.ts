@@ -166,6 +166,10 @@ export const taskKeyIndex = {
     for (const task of earlier.values()) if (task.id === id) return task.key;
     return undefined;
   },
+  /** Whether the board has been read, so a key it lacks is one it does not list. */
+  boardRead(): boolean {
+    return boardSeen;
+  },
   waitingOn(cardId: string): TaskView | undefined {
     return boardByCard.get(cardId);
   },
@@ -264,4 +268,18 @@ export function taskKeyGesture(
     },
     card: { left: card.left, top: card.top, right: card.right, bottom: card.bottom },
   });
+}
+
+/**
+ * Whether a part's record must read its parent's own record for the
+ * parent's key: only once the board has been read and does not list the
+ * parent, such as a closed task older than the board's reach. Before the
+ * board is read the key may still arrive from it, so nothing is read.
+ */
+export function parentRecordWanted(
+  parentId: string | null,
+  listedKey: string | undefined,
+  boardRead: boolean,
+): boolean {
+  return parentId !== null && listedKey === undefined && boardRead;
 }

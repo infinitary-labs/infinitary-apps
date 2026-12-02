@@ -341,6 +341,57 @@ describe("ReadExecutor", () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  // The record card, its page and the Crewmate tab each read one task's
+  // record; one read serves them all, and an unchanged answer is not news.
+  it("shares one read of a task's record among its readers and skips an answer that says the same", async () => {
+    const { fake, read, set, emit } = api();
+    const record = (title: string) => ({ id: "t1", key: "SCR-1", title });
+    set(record("Fix search"));
+    const executor = new ReadExecutor(fake);
+    const card: unknown[] = [];
+    const page: unknown[] = [];
+    executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => card.push(v), onError: () => {} },
+    );
+    executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => page.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(card).toEqual([record("Fix search")]);
+    expect(page).toEqual([record("Fix search")]);
+    // A reader that joins later takes the held value with no read of its own.
+    const late: unknown[] = [];
+    executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => late.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(late).toEqual([record("Fix search")]);
+    // Another task is its own read.
+    executor.subscribe("tasks.detail", { id: "t2" }, { onValue: () => {}, onError: () => {} });
+    await flush();
+    expect(read).toHaveBeenCalledTimes(2);
+    // A change elsewhere re-reads once for all, and the same answer reaches no one.
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(card).toHaveLength(1);
+    expect(page).toHaveLength(1);
+    // A changed record reaches every reader once.
+    set(record("Fix search by key"));
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(card).toEqual([record("Fix search"), record("Fix search by key")]);
+    expect(page).toEqual([record("Fix search"), record("Fix search by key")]);
+    expect(late).toEqual([record("Fix search"), record("Fix search by key")]);
+  });
+
   it("joins a reader that arrives mid-read to that read, and retries one that follows a failure", async () => {
     const { fake } = api();
     let settle: { resolve: (v: unknown) => void; reject: (e: Error) => void } | undefined;

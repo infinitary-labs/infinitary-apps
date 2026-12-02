@@ -67,7 +67,7 @@ type AnyEntry = ReadEntry<never, z.ZodType>;
 type Source = { join: (listener: ReadListener, asksLess?: boolean) => () => void };
 
 export class ReadExecutor {
-  /** The running pushed reads, by name and request, while any reader holds one. */
+  /** The running shared reads, by name and request, while any reader holds one. */
   private readonly shared = new Map<string, Source>();
 
   constructor(
@@ -112,7 +112,7 @@ export class ReadExecutor {
     const asksLess = narrows?.asksLess(args) ?? false;
     const whole = asksLess ? entry.args.parse({}) : args;
     const key =
-      invalidate.valueFromPush || invalidate.deltaFromPush
+      invalidate.valueFromPush || invalidate.deltaFromPush || invalidate.shared
         ? `${name}\u0000${JSON.stringify(entry.toRequest(whole as never, grant))}`
         : undefined;
     let source = key === undefined ? undefined : this.shared.get(key);

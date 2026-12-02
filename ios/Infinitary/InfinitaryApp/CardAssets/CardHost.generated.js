@@ -174059,6 +174059,12 @@ ${startersHtml()}`;
       toRequest: (args) => [args.id],
       invalidate: {
         presentation: true,
+        // The card, its page, the Crewmate tab and every hover on one task read
+        // it together; each would otherwise make a whole-record read of its own.
+        shared: true,
+        // An answer that says the same thing is not delivered again, so the
+        // card and its page do not redraw on a change elsewhere in the fleet.
+        sameValue: (current, next2) => JSON.stringify(current) === JSON.stringify(next2),
         // A card closing or leaving changes the record's Cards row too.
         pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
         // Its own browser's fact moves on every command the crewmate runs,
@@ -174278,7 +174284,7 @@ ${startersHtml()}`;
     }
     api;
     catalog;
-    /** The running pushed reads, by name and request, while any reader holds one. */
+    /** The running shared reads, by name and request, while any reader holds one. */
     shared = /* @__PURE__ */ new Map();
     /**
      * Starts one subscription. Throws synchronously when the read is not in
@@ -174300,7 +174306,7 @@ ${startersHtml()}`;
       const { narrows } = entry2;
       const asksLess = narrows?.asksLess(args) ?? false;
       const whole = asksLess ? entry2.args.parse({}) : args;
-      const key = invalidate.valueFromPush || invalidate.deltaFromPush ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
+      const key = invalidate.valueFromPush || invalidate.deltaFromPush || invalidate.shared ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
       let source = key === void 0 ? void 0 : this.shared.get(key);
       if (!source) {
         source = this.open(readName, entry2, whole, grant, () => {

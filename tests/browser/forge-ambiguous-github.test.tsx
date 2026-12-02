@@ -54,6 +54,8 @@ test("an ambiguous github card waits for known hosts and never starts an unregis
     };
     bridge.answer("inf:forges:list", known);
     render("github", 1);
+    await expect.poll(() => bridge.requests("inf:forges:list").length).toBe(2);
+    await expect.poll(() => useShellStore.getState().pendingForgeSignIn).toBeNull();
     await expect
       .poll(() => mount.querySelector<HTMLInputElement>("form[data-forge-key-form] input")?.value)
       .toBe("github");
@@ -68,6 +70,8 @@ test("an ambiguous github card waits for known hosts and never starts an unregis
 
     bridge.answer("inf:forges:list", empty);
     render("github-enterprise:github", 2);
+    await expect.poll(() => bridge.requests("inf:forges:list").length).toBe(3);
+    await expect.poll(() => useShellStore.getState().pendingForgeSignIn).toBeNull();
     await expect
       .poll(() => mount.querySelector<HTMLInputElement>("form[data-forge-key-form] input")?.value)
       .toBe("github");

@@ -1297,11 +1297,6 @@ export class FirstmateAgent {
     const tookIn = this.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();
-    // The closing words are the line under every card reply this turn read -
-    // its own about card, and one the captain sent while it ran - unless it
-    // already wrote there. They name no captain message, so they answer
-    // none: a handoff stays open (the captain's choice), and an answer is an
-    // emit_card reply naming the message.
     const threadAnswer = (this.turn.closingText ?? "").trim();
     const repliedUnder = new Set(
       [this.turn.aboutCardId, ...tookIn.map((steer) => steer.aboutCardId)].filter(

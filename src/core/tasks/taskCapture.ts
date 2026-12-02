@@ -433,7 +433,6 @@ export class TaskCapture {
     this.writer.write(() => this.writer.asks.setAccepted(askId, cardId, at))();
   }
 
-  /** This message is answered, on a card or by a reaction: final. */
   markAnswered(askId: string, cardId: string | null): void {
     const at = this.writer.now();
     this.writer.write(() => this.writer.asks.setAnswered(askId, cardId, at))();

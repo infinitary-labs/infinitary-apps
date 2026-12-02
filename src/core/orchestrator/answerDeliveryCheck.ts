@@ -118,7 +118,7 @@ export class AnswerDeliveryCheck {
     if (
       ask.delivery !== "retrying" ||
       ask.takenBackAt !== undefined ||
-      (ask.typedUnder && !this.closedReplyCard(ask.typedUnder.cardId)) ||
+      (ask.typedUnder && !this.host.pastCard?.(ask.typedUnder.cardId)) ||
       ask.noticeCardId ||
       refusalOf(ask.deliveryFacts.entries) ||
       this.host.ending.state(thread).kind !== "missing"
@@ -134,19 +134,21 @@ export class AnswerDeliveryCheck {
     return { ...reply, askId: id };
   }
 
-  private closedReplyCard(id: string): PastCard | undefined {
-    const card = this.host.pastCard?.(id);
-    return card?.ending.how === "chose" || card?.ending.how === "dismissed" ? card : undefined;
-  }
-
   retryDestination(row: InboxRow): InboxRow {
     const { facts } = row;
     if (facts?.kind !== "answer-missing" || !facts.aboutCard) return row;
-    const card = this.closedReplyCard(facts.aboutCard.id);
+    const card = this.host.pastCard?.(facts.aboutCard.id);
     if (!card) return row;
+    const ask = this.host.tasks.capture.getAsk(facts.askId);
+    const shown = ask && shownCardOf(ask.deliveryFacts.entries);
+    const withdrawn = shown ? this.host.withdrawnTitle?.(shown) : undefined;
     return {
       ...row,
-      facts: { ...facts, aboutCard: { ...facts.aboutCard, title: card.title, closed: true } },
+      facts: {
+        ...facts,
+        aboutCard: { ...facts.aboutCard, title: card.title, closed: true },
+        ...(withdrawn ? { withdrawnAnswer: withdrawn } : {}),
+      },
     };
   }
 

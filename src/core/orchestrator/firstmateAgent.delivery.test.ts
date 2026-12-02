@@ -99,35 +99,39 @@ describe("FirstmateAgent answer delivery", () => {
     );
   });
 
-  it("answers the originating message after the captain closed its crewmate card", async () => {
-    const cardId = "card-crew-handoff";
-    const f = setup({
-      silent: true,
-      seedTasks: [{ id: "handoff", title: "Record handoff", status: "idle" }],
-      seedCards: [crewCard(cardId, "handoff", "Handoff recorded", "Review notes.")],
-    });
-    f.supervisor.pressNote(cardId);
-    expect(f.supervisor.cards.past(cardId)).toBeDefined();
-    await f.agent.converse({
-      text: "Was an extra update sent?",
-      aboutCardId: cardId,
-      aboutLine: 60,
-    });
-    await finish(f, "");
-    await drained(f.session, 2);
-    const answer = "No extra update was sent.";
-    await finish(f, answer);
-    expect(f.tasks.capture.listAsks()[0]).toMatchObject({
-      typedUnder: { cardId, line: 60 },
-      delivery: "covered",
-      answeredAt: expect.any(Number),
-    });
-    expect(f.tasks.capture.lastTurn()?.reply?.text).toBe(answer);
-    expect(f.session.prompts[1]).toContain("Answer the original message in your final words");
-    expect(f.session.prompts[1]).not.toContain("in that card's thread");
-    expect(f.supervisor.cards.past(cardId)?.messages).toEqual([]);
-    expect(noticeOf(f)).toBeUndefined();
-  });
+  it.each(["chose", "task-retired"] as const)(
+    "answers the original message after its card ended as %s",
+    async (ending) => {
+      const cardId = "card-crew-handoff";
+      const f = setup({
+        silent: true,
+        seedTasks: [{ id: "handoff", title: "Record handoff", status: "idle" }],
+        seedCards: [crewCard(cardId, "handoff", "Handoff recorded", "Review notes.")],
+      });
+      if (ending === "chose") f.supervisor.pressNote(cardId);
+      else f.supervisor.cards.retireTaskCards("handoff", "Review finished");
+      expect(f.supervisor.cards.past(cardId)?.ending.how).toBe(ending);
+      await f.agent.converse({
+        text: "Was an extra update sent?",
+        aboutCardId: cardId,
+        aboutLine: 60,
+      });
+      await finish(f, "");
+      await drained(f.session, 2);
+      const answer = "No extra update was sent.";
+      await finish(f, answer);
+      expect(f.tasks.capture.listAsks()[0]).toMatchObject({
+        typedUnder: { cardId, line: 60 },
+        delivery: "covered",
+        answeredAt: expect.any(Number),
+      });
+      expect(f.tasks.capture.lastTurn()?.reply?.text).toBe(answer);
+      expect(f.session.prompts[1]).toContain("Answer the original message in your final words");
+      expect(f.session.prompts[1]).not.toContain("in that card's thread");
+      expect(f.supervisor.cards.past(cardId)?.messages).toEqual([]);
+      expect(noticeOf(f)).toBeUndefined();
+    },
+  );
 
   // INF-1108: the first mate's held integration call raises the app's own
   // approval card, so the message it answered is covered by that card.

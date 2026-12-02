@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "linux-arm64-dev-build",
+      "reason": "Adds an opt-in local Linux ARM64 development build. Published packages and consumer-facing release behavior do not change."
+    }
+  ]
+}

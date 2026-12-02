@@ -121449,29 +121449,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellGateStillNeeds() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.`;
+        return `لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو Muse أو OpenRouter بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.`;
       case "de":
-        return `Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.`;
+        return `Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.`;
       case "es":
-        return `Tu primer oficial todavía necesita una cuenta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.`;
+        return `Tu primer oficial todavía necesita una cuenta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.`;
       case "fr":
-        return `Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, ou Amazon Bedrock avec votre connexion AWS.`;
+        return `Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter avec une clé API, ou Amazon Bedrock avec votre connexion AWS.`;
       case "ja":
-        return `一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS でサインインする Amazon Bedrock を接続してください。`;
+        return `一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Muse、API キーを使う OpenRouter、または AWS でサインインする Amazon Bedrock を接続してください。`;
       case "ko":
-        return `일등항해사에게 아직 응답하는 계정이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 사용하는 OpenRouter 또는 AWS로 로그인하는 Amazon Bedrock을 연결하세요.`;
+        return `일등항해사에게 아직 응답하는 계정이 필요해요. Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, API 키를 사용하는 OpenRouter 또는 AWS로 로그인하는 Amazon Bedrock을 연결하세요.`;
       case "pt-BR":
-        return `Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API ou Amazon Bedrock com seu login da AWS.`;
+        return `Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter com uma chave de API ou Amazon Bedrock com seu login da AWS.`;
       case "zh-Hans":
-        return `你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter，或使用 AWS 登录的 Amazon Bedrock。`;
+        return `你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Muse、使用 API 密钥的 OpenRouter，或使用 AWS 登录的 Amazon Bedrock。`;
       case "zh-Hant":
-        return `你的大副還需要一個能回應的帳號：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 金鑰的 OpenRouter，或使用 AWS 登入的 Amazon Bedrock。`;
+        return `你的大副還需要一個能回應的帳號：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Muse、使用 API 金鑰的 OpenRouter，或使用 AWS 登入的 Amazon Bedrock。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé šţîļļ ñééðš áñ áççöûñţ ţĥáţ áñšŵéŕš: Çöðéẋ, Ĝŕöķ, Çļáûðé, Ķîɱî Çöðé, Çöþîļöţ, ÖþéñÇöðé Ĝö, ÖþéñŔöûţéŕ ŵîţĥ áñ ÅÞÎ ķéý, öŕ Åɱážöñ Ɓéðŕöçķ ŵîţĥ ýöûŕ ÅŴŠ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţîļļ ñééðš áñ áççöûñţ ţĥáţ áñšŵéŕš: Çöðéẋ, Ĝŕöķ, Çļáûðé, Ķîɱî Çöðé, Çöþîļöţ, ÖþéñÇöðé Ĝö, Ṁûšé, ÖþéñŔöûţéŕ ŵîţĥ áñ ÅÞÎ ķéý, öŕ Åɱážöñ Ɓéðŕöçķ ŵîţĥ ýöûŕ ÅŴŠ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.‬`;
+        return `‮Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.‬`;
     }
-    return `Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.`;
+    return `Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, Muse, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.`;
   }
   function shellGateTitle() {
     switch (currentLanguage()) {

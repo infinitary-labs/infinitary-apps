@@ -15,7 +15,7 @@ import {
 import { isSensedProvider, QUOTA_TO_PI_PROVIDER, quotaSnapshotViewSchema } from "./quota";
 
 describe("PROVIDER_CATALOG", () => {
-  it("offers Amazon Bedrock as a distinct built-in provider alongside the existing eight", () => {
+  it("offers Amazon Bedrock as a distinct built-in provider alongside the existing nine", () => {
     expect(PROVIDER_CATALOG.map((entry) => entry.id)).toEqual([
       "openai-codex",
       "xai",
@@ -23,6 +23,7 @@ describe("PROVIDER_CATALOG", () => {
       "kimi-coding",
       "github-copilot",
       "opencode-go",
+      "meta",
       ANTIGRAVITY_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
@@ -35,6 +36,7 @@ describe("PROVIDER_CATALOG", () => {
       "Kimi Code",
       "Copilot",
       "OpenCode Go",
+      "Muse",
       "Antigravity",
       "OpenRouter",
       "Amazon Bedrock",
@@ -125,6 +127,7 @@ describe("quota mapping", () => {
     expect(QUOTA_TO_PI_PROVIDER.cursor).toBeUndefined();
     expect(QUOTA_TO_PI_PROVIDER.copilot).toBe("github-copilot");
     expect(QUOTA_TO_PI_PROVIDER.kimi).toBe("kimi-coding");
+    expect(QUOTA_TO_PI_PROVIDER.muse).toBe("meta");
   });
 
   it("marks only sensed providers as having an allowance reader", () => {
@@ -133,6 +136,9 @@ describe("quota mapping", () => {
     expect(isSensedProvider(CLAUDE_PROVIDER_ID)).toBe(true);
     expect(isSensedProvider("kimi-coding")).toBe(true);
     expect(isSensedProvider("github-copilot")).toBe(true);
+    // Mapped, but QUOTA_PROVIDERS leaves it unsensed: its row comes pushed
+    // from the account's own sessions, never from a sensor poll.
+    expect(isSensedProvider("meta")).toBe(true);
     expect(isSensedProvider("cursor")).toBe(false);
     expect(isSensedProvider("openrouter")).toBe(false);
     expect(isSensedProvider("mystery")).toBe(false);

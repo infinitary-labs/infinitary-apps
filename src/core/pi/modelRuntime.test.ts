@@ -317,6 +317,64 @@ describe("OpenCode Go's key", () => {
   });
 });
 
+/**
+ * A Muse account comes only from the person's own sign-in: the device-code
+ * subscription or a pasted Meta Model API key. Pi's Meta key auth falls
+ * back to META_API_KEY when nothing is stored, so a variable set on the
+ * computer must sign nothing in, the storedKeyOnly shape every offered Pi
+ * key provider gets in `keepKeysInTheStore`.
+ */
+describe("Muse's key", () => {
+  const VARIABLE = "META_API_KEY";
+  let saved: string | undefined;
+
+  function storeWith(entries: Record<string, unknown>) {
+    const dir = scratchDir("infinitary-model-runtime-muse-");
+    mkdirSync(dir, { recursive: true });
+    const authPath = join(dir, "auth.json");
+    writeFileSync(authPath, JSON.stringify(entries), { mode: 0o600 });
+    return { authPath, modelsPath: join(dir, "models.json") };
+  }
+
+  function servesMuse(runtime: Awaited<ReturnType<typeof createModelRuntime>>): boolean {
+    return runtime.getAvailableSnapshot().some((model) => model.provider === "meta");
+  }
+
+  afterEach(() => {
+    if (saved === undefined) delete process.env[VARIABLE];
+    else process.env[VARIABLE] = saved;
+  });
+
+  it("signs in no account, and lends no other account its models, from a key in the environment", async () => {
+    saved = process.env[VARIABLE];
+    process.env[VARIABLE] = "[REDACTED]";
+    const catalogBaseUrl = await startCatalog(({ status }) => status(500, "offline"));
+
+    const signedOut = await createModelRuntime({ ...storeWith({}), catalogBaseUrl });
+    expect(signedOut.hasConfiguredAuth("meta")).toBe(false);
+    expect(await signedOut.getAuth("meta")).toBeUndefined();
+    expect(servesMuse(signedOut)).toBe(false);
+
+    const grok = await createModelRuntime({ ...signedInStore(), catalogBaseUrl });
+    expect(grok.getAvailableSnapshot().some((model) => model.provider === "xai")).toBe(true);
+    expect(servesMuse(grok)).toBe(false);
+  });
+
+  it("answers with the account's own stored key, the environment's set or not", async () => {
+    saved = process.env[VARIABLE];
+    process.env[VARIABLE] = "[REDACTED]";
+    const catalogBaseUrl = await startCatalog(({ status }) => status(500, "offline"));
+    const runtime = await createModelRuntime({
+      ...storeWith({ meta: { type: "api_key", key: "[REDACTED]" } }),
+      catalogBaseUrl,
+    });
+    expect(runtime.hasConfiguredAuth("meta")).toBe(true);
+    expect((await runtime.getAuth("meta"))?.auth.apiKey).toBe("[REDACTED]");
+    expect(runtime.getModel("meta", "muse-spark-1.3")).toBeDefined();
+    expect(servesMuse(runtime)).toBe(true);
+  });
+});
+
 describe("GitHub Copilot's own list", () => {
   // Pi narrows Copilot to the model ids it stored at sign-in
   // (docs/model-lists.md), and the account lists only those at every moment.

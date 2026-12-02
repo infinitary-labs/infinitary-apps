@@ -167,6 +167,12 @@ export const STARTER_SLOTS: StarterMap = {
     "gpt-6-luna": ["low"],
     "claude-haiku-5-5": ["low"],
   },
+  // Muse starts with its flagship only: Muse Spark 1.3 high, and nothing
+  // in premium for a new provider. The Contributor and Wonder rows stay
+  // reachable by name through the listing rule below.
+  meta: {
+    "muse-spark-1.3": ["high"],
+  },
 };
 
 /**
@@ -198,6 +204,9 @@ export const TRACKED_FAMILIES: Readonly<
   "github-copilot": "every",
   // OpenCode Go serves many makers' families too.
   "opencode-go": "every",
+  // Muse serves the Spark and Wonder families; each generation's newest row
+  // is listed, as elsewhere.
+  meta: "every",
   // OpenRouter lists 388 ids from 47 vendors. Its own `~…-latest` aliases
   // already follow each family's newest generation, so the rows are those
   // aliases for the families Infinitary itself serves.

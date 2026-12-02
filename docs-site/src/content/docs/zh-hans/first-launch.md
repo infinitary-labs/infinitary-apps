@@ -1,5 +1,5 @@
 ---
-source: 439edc08b24b7b0a
+source: cd4108d5c8a174d3
 title: 首次启动
 description: 你第一次打开 Infinitary 时会看到什么，如何选择大副住在哪里，如何连接订阅，以及如何添加你的第一个项目。
 ---
@@ -40,7 +40,7 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 ## 连接订阅 {#connect-a-subscription}
 
 选择“**这台电脑**”，让大副留在这里。
-随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock 和自定义 API。
+随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、Muse、OpenRouter、Amazon Bedrock 和自定义 API。
 
 1. 点击你的服务商的按钮。
 2. 按该服务商的要求登录。

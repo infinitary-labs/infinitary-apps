@@ -90,7 +90,13 @@ OpenCode Go signs in only with a pasted key (`keySignIn` in `src/shared/provider
 Pi offers it no browser sign-in, so its chip asks no browser-or-key question and goes straight to Pi's key prompt, a secret field.
 Under the prompt a line says the key is on the OpenCode Console (`accountsConnectKeyWhere`, naming `keySignIn.site`).
 The key comes only from the account's own store: an `OPENCODE_API_KEY` in the computer's environment signs nothing in.
-The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
+The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY`, `COPILOT_GITHUB_TOKEN` or `META_API_KEY` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
+
+## Both ways in
+
+Muse offers both ways in - a Muse subscription through Pi's device code, or a pasted Meta Model API key - so its chip asks which first, the xai shape (`connectMethods` and `asksFirst` in `src/renderer/src/accounts/ConnectChips.tsx`: with neither `codeSignIn` nor `keySignIn` in the catalog entry, two auth types mean the person picks).
+The browser path signs the Muse subscription in with a device code; the key path takes the pasted key, read from the account's own store like every other key sign-in above.
+Its allowance is unknown either way: no usage endpoint is known, so the row comes pushed from the account's own sessions (`docs/quota.md`).
 
 ## A code sign-in
 

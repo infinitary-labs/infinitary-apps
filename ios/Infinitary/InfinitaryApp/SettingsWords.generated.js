@@ -14933,6 +14933,19 @@ ${events}` : prompt;
       // i18n-exempt: a product's own page name
     },
     {
+      // Meta offers both ways in: a Muse subscription through Pi's device
+      // code, or a pasted Meta Model API key. With neither codeSignIn nor
+      // keySignIn the chip asks which first, the xai pattern, and the account
+      // row reads whatever allowance the account's own sessions report, since
+      // no usage endpoint is known.
+      id: "meta",
+      name: "Muse",
+      // i18n-exempt: a product's own name
+      tier: "subscription",
+      backend: "pi",
+      roles: ["firstmate", "crewmate"]
+    },
+    {
       // Google's own installed Antigravity program, in its mode for other
       // apps, on the person's own sign-in (INF-3776, INF-7957): crewmates and
       // the first mate's seat, and the sign-in says what Google's terms and
@@ -17331,6 +17344,8 @@ ${events}` : prompt;
     copilot: "github-copilot",
     // Its own name in both worlds: "opencode" is Pi's id for OpenCode Zen.
     "opencode-go": "opencode-go",
+    // Pi's id for Meta's provider is the vendor, not the product family.
+    muse: "meta",
     antigravity: "google-antigravity"
   };
   function allowanceProviderOf(provider) {

@@ -47,7 +47,7 @@ import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
-import { createQueue, SIGN_IN_CHANNELS } from "./dispatcher/queues";
+import { createQueue, createTrailSlots, SIGN_IN_CHANNELS, SIGN_IN_ENDS } from "./dispatcher/queues";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
 import type { CoreEventSink } from "./events";
@@ -253,13 +253,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   /**
    * What the Scheduler says of a change to a rule this dispatcher runs: the
    * words of its trail, in place of a feed line of the Scheduler's own
-   * (docs/automation.md, "Where it shows"). Only a catalog change sets it,
-   * and those run one at a time (`catalogTail`).
+   * (docs/automation.md, "Where it shows"). It belongs to the change that
+   * set it: a sign-in on its own queue says nothing into another change's slot.
    */
-  const automation: { said: string | undefined } = { said: undefined };
-  const say = (text: string) => {
-    automation.said = text;
-  };
+  const { automation, say } = createTrailSlots();
 
   /**
    * Pending login prompts: the auth bridge parks a resolver here while the
@@ -1611,8 +1608,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // Its own queue still takes the readiness snapshot after the previous download.
   const voiceQueue = createQueue();
   const setupQueue = createQueue();
-  // A sign-in waits on a person for minutes, so it holds only other sign-ins,
-  // never the Settings change made meanwhile (a Decisions key, a slot pick).
+  // A sign-in waits on a person, so it holds only other sign-ins (`SIGN_IN_CHANNELS`).
   const signInQueue = createQueue();
   const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */
@@ -1727,6 +1723,17 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   return outer;
 
   function route<C extends Exclude<CoreInvokeChannel, WorkInvokeChannel>>(
+    channel: C,
+    rawArgs: unknown,
+    actor?: ActionActor,
+  ): Promise<InvokeResponse<C>> {
+    // A removal waits out the sign-ins before it, then joins the Settings queue.
+    return SIGN_IN_ENDS.has(channel)
+      ? signInQueue(async () => undefined).then(() => ordered(channel, rawArgs, actor))
+      : ordered(channel, rawArgs, actor);
+  }
+
+  function ordered<C extends Exclude<CoreInvokeChannel, WorkInvokeChannel>>(
     channel: C,
     rawArgs: unknown,
     actor?: ActionActor,

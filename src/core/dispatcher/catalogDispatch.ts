@@ -95,8 +95,8 @@ export function createCatalogDispatch({
   handlers: CoreHandlers;
   runOf: ReturnType<typeof createActionTrail>["runOf"];
   trail: ReturnType<typeof createActionTrail>["trail"];
-  /** Runs one change with its own slot for what the Scheduler says of it (the automation handlers fill it). */
-  automation: { within<T>(slot: { said?: string }, work: () => Promise<T>): Promise<T> };
+  /** What the Scheduler said of this change, set by the automation handlers. */
+  automation: { said: string | undefined };
   /** The windows the first mate asks their own Settings (`../viewWindows.ts`). */
   viewWindows: ViewWindows;
 }) {
@@ -323,8 +323,8 @@ export function createCatalogDispatch({
         .filter((field) => !field.includes("=") && (!sets || sets.includes(field)))
         .map((field) => ({ field, was: base[field] }));
     }
-    const slot: { said?: string } = {};
-    const result = (await automation.within(slot, () => call(channel, args))) as InvokeResponse<C>;
+    if (names.length) automation.said = undefined;
+    const result = (await call(channel, args)) as InvokeResponse<C>;
     // Every line's trail reads the window's own value from just before, so
     // an edit made there since the first mate read it is no line of its own.
     if (windowBefore !== undefined) for (const name of names) before.set(name, windowBefore);
@@ -505,7 +505,7 @@ export function createCatalogDispatch({
         }
       } else if (ACTIONS[name].area === "automation") {
         // The Scheduler's own words of the change, as its trail.
-        if (slot.said) trail(name, { text: slot.said }, actor);
+        if (automation.said) trail(name, { text: automation.said }, actor);
       } else if (name === "show-card") {
         // The captain's own click on the Cards row is not news; Firstmate's
         // pointing is, as one feed line and never a card.

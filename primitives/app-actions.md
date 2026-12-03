@@ -61,9 +61,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
   The first mate refuses that click from any paired window, an older one or a phone included, so the card stays up wherever it was sent from.
   A computer card is offered only where its row shows the act, read by the row's own checks (`src/shared/deviceActs.ts`).
 - Catalog writes are ordered, so overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
-  A sign-in step or saved reset waits on a person, so those run on their own queue (`SIGN_IN_CHANNELS`) and never hold a Settings write such as a Decisions key.
-  A removal (`SIGN_IN_ENDS`) waits out the sign-ins before it, then joins the catalog order, so no sign-in writes a credential after the removal.
-  What the Scheduler says of an Automation change rides the slot of the change that set it (`createTrailSlots`), never a slot shared across queues.
+  The Decisions writes (`DECISION_CHANNELS`: a model's key, its pick and its uses) keep their own order beside it, so an account sign-in a person has left unfinished never holds Turn on Jev; credential operations stay in arrival order on the catalog queue.
 
 ## Authority
 

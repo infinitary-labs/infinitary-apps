@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motionEase, motionToken } from "../motion";
 import { Button } from "./Button";
@@ -41,6 +41,10 @@ export function ConsentDialog({
   const factsId = useId();
   // Focus starts on the first field, or on Not now: Enter alone never agrees.
   useModalKeys(root, pending ? () => undefined : onClose);
+  // The act's button is disabled now: keep focus in the dialog rather than lose it to the page.
+  useEffect(() => {
+    if (pending) root.current?.focus();
+  }, [pending]);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -76,6 +80,7 @@ export function ConsentDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={factsId}
+        tabIndex={-1}
         style={{
           width: "min(calc(5 * var(--space-9)), 100%)",
           maxHeight: "calc(100dvh - 2 * var(--space-4))",
@@ -87,6 +92,7 @@ export function ConsentDialog({
           boxShadow: "var(--shadow-2)",
           padding: "var(--space-5)",
           textAlign: "start",
+          outline: "none",
         }}
       >
         <form

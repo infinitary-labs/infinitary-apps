@@ -8,8 +8,8 @@ import { ViewWindows } from "../viewWindows";
 import { createActionTrail } from "./actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./catalogDispatch";
 
-// Review of the Jev key fix: a Decisions write beside an Automation change must
-// not clear the words the Scheduler said of it before its Activity line reads them.
+// The Scheduler has already supplied its words when the Decisions write runs; that
+// write must leave them in place for the Automation change's Activity line.
 it("keeps an Automation change's Activity words when a Decisions write runs beside it", async () => {
   vi.stubEnv("PI_OFFLINE", "1");
   const userData = scratchDir("catalog-trail-");

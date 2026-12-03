@@ -9,11 +9,11 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import type { MergeReview } from "../../src/shared/mergeReview";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
-import { cardBody, cardBodyElement } from "./frames";
+import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { pressPointer } from "./layout";
-import { cardReply, shownCard, stageAtRest } from "./stack";
-import { focusOn } from "./windowKeys";
+import { shownCard, stageAtRest } from "./stack";
+import { runFromSearch } from "./windowKeys";
 
 const TASK = "settings-review";
 const PULL = {
@@ -123,8 +123,8 @@ for (const { state, delivery, reference, opens } of cases) {
       await pressPointer(page, links);
       await expect.poll(opened).toEqual([opens]);
 
-      await focusOn(cardReply(page).field);
-      await focusOn(cardBodyElement(page, title));
+      await runFromSearch(app, page, "focus.card-body");
+      await expect(card.locator("[data-card-body]")).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(links).toBeFocused();
       await page.keyboard.press("Enter");

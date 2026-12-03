@@ -54,10 +54,11 @@ function pullRequestLine(delivery: TaskRecord["delivery"]): string {
         ),
       ));
   const reference = escapeCardText((sameRequest ? changeLabel : undefined) ?? `#${number}`);
-  const label = `${saidMark(said("recordDeliveryPullRequest"))} <span class="inf-mono" style="color:inherit">${reference}</span>`;
-  return sameRequest && prUrl && isSafeCardHref(prUrl)
-    ? `<p><a href="${escapeCardText(prUrl)}">${label}</a></p>`
-    : `<p>${label}</p>`;
+  const link =
+    sameRequest && prUrl && isSafeCardHref(prUrl)
+      ? `<a class="inf-mono" href="${escapeCardText(prUrl)}">${reference}</a>`
+      : `<span class="inf-mono">${reference}</span>`;
+  return `<p>${saidMark(said("recordDeliveryPullRequest"))} ${link}</p>`;
 }
 
 /**

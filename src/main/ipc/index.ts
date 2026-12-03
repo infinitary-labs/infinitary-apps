@@ -77,6 +77,15 @@ export function broadcast<C extends PushChannel>(channel: C, payload: PushPayloa
 
 function send<C extends PushChannel>(channel: C, payload: PushPayload<C>): void {
   for (const win of pushWindows()) win.webContents.send(channel, payload);
+  for (const listener of [...pushListeners]) listener(channel, payload);
+}
+
+const pushListeners = new Set<(channel: PushChannel, payload: unknown) => void>();
+
+/** Hears every push the windows hear (the web view's pages, docs/web-view.md); returns how to stop. */
+export function onPush(listener: (channel: PushChannel, payload: unknown) => void): () => void {
+  pushListeners.add(listener);
+  return () => pushListeners.delete(listener);
 }
 
 export type IpcOptions = {

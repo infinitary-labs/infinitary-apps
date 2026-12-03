@@ -548,6 +548,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/workspace/worktreePool.ts": {
     MAX_IDLE_AGE_MS: physical("the idle slot is retired; the next task builds a fresh copy"),
   },
+  "src/main/webView/webView.ts": {
+    MAX_CLIENTS: physical("a ninth page is refused with a 503; close one and open it again"),
+    MAX_FRAME_BYTES: physical("a larger frame closes that page's socket; send a smaller request"),
+  },
   "src/main/frames/frameMounts.ts": {
     FRAME_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
     CARD_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),

@@ -1,5 +1,5 @@
 ---
-source: fc04b02944198693
+source: e7f699e2aa969579
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -84,7 +84,8 @@ Infinitary lässt dich **Gebündelte Pull Requests** nicht ausschalten, solange 
 ## Einen Leitfaden lesen {#read-a-runbook}
 
 Drück neben einem mitgelieferten Leitfaden auf **Ansehen**.
-Es öffnet eine schreibgeschützte Kopie des Ordners des Leitfadens auf deinem Computer.
+Es zeigt die Dateien des Leitfadens schreibgeschützt in den Einstellungen, und ein Leitfaden mit mehreren Dateien listet sie zur Auswahl auf.
+Drück stattdessen auf **Im Ordner zeigen**, um seinen Ordner auf deinem Computer zu öffnen.
 Um zu ändern, wie ein mitgelieferter Leitfaden arbeitet, bitte deinen ersten Offizier, ihn zu deinem eigenen zu machen, wie unten beschrieben.
 
 ## Eigene erstellen {#make-your-own}
@@ -144,7 +145,7 @@ Ein Leitfaden unter **Deine**, den Infinitary nicht lesen kann, zeigt den Grund,
 ## Von einem anderen Computer {#from-another-computer}
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, ändern die Schalter die Leitfäden dort, wo dein erster Offizier lebt.
-**Ansehen** und **Ordner öffnen** funktionieren nur auf diesem Computer, und die Ordnerzeile nennt ihn.
+**Ansehen** zeigt den Leitfaden von diesem Computer, während **Im Ordner zeigen** und **Ordner öffnen** nur dort funktionieren, und die Ordnerzeile nennt ihn.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Die Tastatur nutzen {#use-the-keyboard}

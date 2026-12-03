@@ -4511,11 +4511,14 @@
 "settingsRunbookTestingDescription" = "Testanleitung für Planung und Codeänderungen in einem Projekt.";
 "settingsRunbookTestingName" = "Testregeln";
 "settingsRunbooksAsk" = "Frag deinen ersten Offizier, in deinen eigenen Worten. Zum Beispiel:";
+"settingsRunbooksBack" = "Zurück zu den Leitfäden";
 "settingsRunbooksBuiltIn" = "Mitgeliefert";
 "settingsRunbooksExampleAdd" = "Füge den Leitfaden aus einer Webadresse oder einem Ordner hinzu, den jemand geteilt hat.";
 "settingsRunbooksExampleCopy" = "Kopiere %1$@ und sorge dafür, dass immer vor dem Bauen geplant wird.";
 "settingsRunbooksExampleShort" = "Erstelle einen Leitfaden, der dem ersten Offizier sagt, dass ich kurze Antworten mag.";
 "settingsRunbooksExampleSkill" = "Gib jedem Crewmitglied einen Skill, Release Notes in einfachen Worten zu schreiben.";
+"settingsRunbooksFileNotShown" = "Diese Datei kann hier nicht angezeigt werden. Mit „Im Ordner zeigen“ siehst du sie.";
+"settingsRunbooksFiles" = "Dateien in diesem Leitfaden";
 "settingsRunbooksFolder" = "Dein Leitfäden-Ordner";
 "settingsRunbooksFolderHere" = "Hier liegen die Leitfäden, die dein erster Offizier für dich erstellt oder kopiert.";
 "settingsRunbooksFolderRemote" = "Dein Leitfäden-Ordner liegt auf %1$@. Öffne und lies die Leitfäden dort.";
@@ -4523,6 +4526,9 @@
 "settingsRunbooksOpenFailed" = "Dieser Ordner konnte nicht geöffnet werden. Bitte versuch es noch einmal.";
 "settingsRunbooksOpenFolder" = "Ordner öffnen";
 "settingsRunbooksPanels" = "Solange er an ist, zeigt er %1$@ auf deinen Leisten.";
+"settingsRunbooksReadFailed" = "Dieser Leitfaden konnte nicht gelesen werden. Bitte versuch es noch einmal.";
+"settingsRunbooksReading" = "Dieser Leitfaden wird gelesen …";
+"settingsRunbooksShowInFolder" = "Im Ordner zeigen";
 "settingsRunbooksView" = "Ansehen";
 "settingsRunbooksViewLabel" = "%1$@ ansehen";
 "settingsRunbooksYours" = "Deine";

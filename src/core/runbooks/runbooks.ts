@@ -12,11 +12,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import {
   crewSectionsOf,
   type NamingRule,
   type RunbookFacts,
+  type RunbookFiles,
   type RunbookManifest,
   type RunbookOffer,
   type RunbookSection,
@@ -37,6 +38,11 @@ type Entry = {
   dir: string;
   source: "builtin" | "installed" | "personal";
 };
+
+/** The viewer's bounds: a runbook is guidance, so these are far past what one holds. */
+export const RUNBOOK_FILES_MAX = 200;
+export const RUNBOOK_FILE_TEXT_MAX = 256 * 1024;
+const RUNBOOK_TEXT_FILES = new Set([".md", ".txt", ".json", ".html", ".css", ".svg"]);
 
 const MAP_PART_FILE = "skills/advanced-architecture/parts/map.html";
 
@@ -245,6 +251,39 @@ export class Runbooks {
       rmSync(parent, { recursive: true, force: true });
       throw error;
     }
+  }
+  /**
+   * Every plain file of one runbook for the in-app viewer, read where it lives and
+   * never written: a picture, a file past `RUNBOOK_FILE_TEXT_MAX` and anything past
+   * `RUNBOOK_FILES_MAX` come without text. A folder that cannot be read is not here.
+   */
+  files(id: string): RunbookFiles {
+    const entry = this.entries.find(({ manifest }) => manifest.id === id);
+    if (!entry) throw new Error("This runbook is not available.");
+    const files: RunbookFiles["files"] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir).sort()) {
+        if (files.length >= RUNBOOK_FILES_MAX) return;
+        const path = join(dir, name);
+        const stat = lstatSync(path);
+        if (stat.isDirectory()) walk(path);
+        else if (stat.isFile()) {
+          const shown = RUNBOOK_TEXT_FILES.has(extname(name).toLowerCase());
+          files.push({
+            path: relative(entry.dir, path).split(sep).join("/"),
+            text: shown && stat.size <= RUNBOOK_FILE_TEXT_MAX ? readFileSync(path, "utf8") : null,
+          });
+        }
+      }
+    };
+    walk(entry.dir);
+    // The manifest reads last: the guidance is what a person came for.
+    files.sort(
+      (a, b) =>
+        Number(a.path === "runbook.json") - Number(b.path === "runbook.json") ||
+        a.path.localeCompare(b.path),
+    );
+    return { id, name: entry.manifest.name, files };
   }
   private personalFolders(strict = false): string[] {
     const root = this.personalRoot;

@@ -577,6 +577,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           invoke("inf:settings:dictation:set", setting),
         ),
       getRunbooks: () => invoke("inf:settings:runbooks:get"),
+      readRunbook: (id) => invoke("inf:settings:runbooks:files", id),
       openRunbooksFolder: () => invoke("inf:app:open-runbook-folder", { kind: "personal" }),
       viewRunbook: (id) => invoke("inf:app:open-runbook-folder", { kind: "builtin", id }),
       setRunbook: (id, enabled) =>

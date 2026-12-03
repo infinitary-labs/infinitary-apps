@@ -4511,11 +4511,14 @@
 "settingsRunbookTestingDescription" = "Conseils de test pour planifier et modifier le code d’un projet.";
 "settingsRunbookTestingName" = "Règles de test";
 "settingsRunbooksAsk" = "Demandez au second, avec vos propres mots. Par exemple :";
+"settingsRunbooksBack" = "Retour aux procédures";
 "settingsRunbooksBuiltIn" = "Intégrées";
 "settingsRunbooksExampleAdd" = "Ajoute la procédure d’une adresse web ou d’un dossier que quelqu’un a partagé.";
 "settingsRunbooksExampleCopy" = "Copie %1$@ et fais en sorte qu’on planifie toujours avant de construire.";
 "settingsRunbooksExampleShort" = "Crée une procédure qui dit au second que je préfère les réponses courtes.";
 "settingsRunbooksExampleSkill" = "Donne à chaque équipier une compétence pour rédiger des notes de version en mots simples.";
+"settingsRunbooksFileNotShown" = "Ce fichier ne peut pas être affiché ici. Utilisez Afficher dans le dossier pour le voir.";
+"settingsRunbooksFiles" = "Fichiers de cette procédure";
 "settingsRunbooksFolder" = "Votre dossier de procédures";
 "settingsRunbooksFolderHere" = "Les procédures que le second crée ou copie pour vous se trouvent ici.";
 "settingsRunbooksFolderRemote" = "Votre dossier de procédures est sur %1$@. Ouvrez et consultez les procédures là-bas.";
@@ -4523,6 +4526,9 @@
 "settingsRunbooksOpenFailed" = "Impossible d’ouvrir ce dossier. Veuillez réessayer.";
 "settingsRunbooksOpenFolder" = "Ouvrir le dossier";
 "settingsRunbooksPanels" = "Tant qu’elle est activée, elle affiche %1$@ dans vos colonnes.";
+"settingsRunbooksReadFailed" = "Impossible de lire cette procédure. Veuillez réessayer.";
+"settingsRunbooksReading" = "Lecture de cette procédure…";
+"settingsRunbooksShowInFolder" = "Afficher dans le dossier";
 "settingsRunbooksView" = "Voir";
 "settingsRunbooksViewLabel" = "Voir %1$@";
 "settingsRunbooksYours" = "Les vôtres";

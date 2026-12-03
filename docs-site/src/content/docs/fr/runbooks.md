@@ -1,5 +1,5 @@
 ---
-source: fc04b02944198693
+source: e7f699e2aa969579
 title: Procédures
 description: Les consignes écrites que suivent votre second et votre équipage pour certains types de travail, et comment les activer ou les désactiver, les lire, créer les vôtres ou en ajouter.
 ---
@@ -84,7 +84,8 @@ Infinitary ne vous laisse pas désactiver **Demandes de tirage groupées** tant 
 ## Lire une procédure {#read-a-runbook}
 
 Appuyez sur **Voir** à côté d’une procédure intégrée.
-Cela ouvre une copie en lecture seule du dossier de la procédure sur votre ordinateur.
+Cela affiche les fichiers de la procédure dans les réglages, en lecture seule, et une procédure à plusieurs fichiers les liste pour que vous en choisissiez un.
+Appuyez sur **Afficher dans le dossier** pour ouvrir son dossier sur votre ordinateur.
 Pour changer le fonctionnement d’une procédure intégrée, demandez à votre second d’en faire la vôtre, comme ci-dessous.
 
 ## Créer les vôtres {#make-your-own}
@@ -144,7 +145,7 @@ Une procédure de **Les vôtres** qu’Infinitary ne peut pas lire en indique la
 ## Depuis un autre ordinateur {#from-another-computer}
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, les interrupteurs changent les procédures là où vit votre second.
-**Voir** et **Ouvrir le dossier** ne fonctionnent que sur cet ordinateur, et la ligne du dossier le nomme.
+**Voir** affiche la procédure depuis cet ordinateur, alors que **Afficher dans le dossier** et **Ouvrir le dossier** ne fonctionnent que là, et la ligne du dossier le nomme.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 ## Utiliser le clavier {#use-the-keyboard}

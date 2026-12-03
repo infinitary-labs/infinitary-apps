@@ -8,12 +8,13 @@ import {
   runbookName,
   runbookPanelTitles,
 } from "@shared/runbookWords";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
+import { RunbookViewer } from "./RunbookViewer";
 import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
@@ -24,6 +25,8 @@ export function RunbooksTab() {
   const folderKeys = useCommandKeys("runbooks.open-folder");
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<RunbookView | null>(null);
+  const viewed = useRef<string | null>(null);
   useEffect(() => {
     void saved.refresh();
   }, [saved.refresh]);
@@ -39,6 +42,14 @@ export function RunbooksTab() {
       setOpening(null);
     }
   };
+  // Closing the viewer returns to the View button that opened it.
+  useEffect(() => {
+    if (viewing || !viewed.current) return;
+    document
+      .querySelector<HTMLElement>(`[data-setting="runbook-${viewed.current}"] button`)
+      ?.focus();
+    viewed.current = null;
+  }, [viewing]);
   const row = (book: RunbookView) => {
     const name = runbookName(book);
     return (
@@ -60,19 +71,18 @@ export function RunbooksTab() {
         control={
           book.error ? null : (
             <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
-              {book.source === "builtin" && !remote && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  note={RUNBOOK_VIEW_NOTE}
-                  aria-label={m.settingsRunbooksViewLabel({ name })}
-                  pending={opening === book.id}
-                  disabled={opening !== null}
-                  onClick={() => void open(book.id)}
-                >
-                  {m.settingsRunbooksView()}
-                </Button>
-              )}
+              <Button
+                size="sm"
+                variant="secondary"
+                note={RUNBOOK_VIEW_NOTE}
+                aria-label={m.settingsRunbooksViewLabel({ name })}
+                onClick={() => {
+                  viewed.current = book.id;
+                  setViewing(book);
+                }}
+              >
+                {m.settingsRunbooksView()}
+              </Button>
               <Switch
                 aria-label={name}
                 checked={book.enabled}
@@ -89,6 +99,23 @@ export function RunbooksTab() {
   };
   const builtins = (saved.value ?? []).filter((book) => book.source === "builtin");
   const yours = (saved.value ?? []).filter((book) => book.source !== "builtin");
+  if (viewing) {
+    // Only this computer opens folders, and only a built-in's copy or the personal folder.
+    const showInFolder =
+      remote || viewing.source === "installed"
+        ? undefined
+        : () => void open(viewing.source === "builtin" ? viewing.id : undefined);
+    return (
+      <div data-runbooks>
+        <RunbookViewer
+          id={viewing.id}
+          onBack={() => setViewing(null)}
+          onShowInFolder={showInFolder}
+        />
+        <SettingError error={error} surface="runbooks" />
+      </div>
+    );
+  }
   return (
     <div data-runbooks>
       <section aria-label={m.settingsRunbooksBuiltIn()}>

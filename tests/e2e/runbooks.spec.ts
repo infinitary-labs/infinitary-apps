@@ -181,6 +181,15 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     await expect(at.page.locator("[data-icon-label]")).toBeVisible();
     await expect(at.page.locator("[data-icon-label]")).toHaveText(RUNBOOK_VIEW_NOTE);
     await pressKey(button, "Enter");
+    // View reads the runbook in the window; no folder opens until Show in folder is chosen.
+    const viewer = at.page.locator("[data-runbook-viewer]");
+    await expect(viewer).toBeVisible();
+    await expect(viewer.getByRole("button", { name: "Back to runbooks" })).toBeFocused();
+    expect(await paths()).toHaveLength(0);
+    const guidance = readFileSync(join(root, workflows.id, workflows.firstmate ?? ""), "utf8");
+    const heading = /^#+\s+(.+)$/m.exec(guidance)?.[1];
+    if (heading) await expect(viewer.getByText(heading, { exact: false }).first()).toBeVisible();
+    await pressKey(viewer.getByRole("button", { name: "Show in folder" }), "Enter");
     await expect.poll(paths).toHaveLength(1);
     opened.push(...(await paths()));
     const view = opened[0];
@@ -190,10 +199,13 @@ test("open Runbooks and its folders by keyboard without exposing built-ins for e
     expect(readFileSync(join(view, workflows.firstmate ?? ""), "utf8")).toBe(
       readFileSync(join(root, workflows.id, workflows.firstmate ?? ""), "utf8"),
     );
-    // The main-process recorder sees the request before React clears the pending state.
-    // Wait for the operation's control, not just request arrival, before moving focus.
-    await expect(button).toBeEnabled();
+    // Escape closes the viewer and the View button it came from takes focus back.
+    await pressKey(viewer.getByRole("button", { name: "Show in folder" }), "Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(button).toBeFocused();
     const folder = settingRow(at.page, "runbooks-folder").getByRole("button");
+    // The main-process recorder sees the request before React clears the pending state.
+    await expect(folder).toBeEnabled();
     await pressKey(folder, "Enter");
     await expect.poll(paths).toHaveLength(2);
     expect((await paths())[1]).toBe(join(at.userDataDir, "fleet/personal/runbooks"));

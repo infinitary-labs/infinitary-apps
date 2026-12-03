@@ -109823,6 +109823,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Ask the first mate, in your own words. For example:`;
   }
+  function settingsRunbooksBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العودة إلى أدلة التشغيل`;
+      case "de":
+        return `Zurück zu den Leitfäden`;
+      case "es":
+        return `Volver a los manuales`;
+      case "fr":
+        return `Retour aux procédures`;
+      case "ja":
+        return `ランブック一覧に戻る`;
+      case "ko":
+        return `런북 목록으로 돌아가기`;
+      case "pt-BR":
+        return `Voltar aos manuais`;
+      case "zh-Hans":
+        return `返回操作手册`;
+      case "zh-Hant":
+        return `返回作業手冊`;
+      case "en-XA":
+        return `[Ɓáçķ ţö ŕûñƀööķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Back to runbooks‬`;
+    }
+    return `Back to runbooks`;
+  }
   function settingsRunbooksBuiltIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -109958,6 +109985,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Give every crewmate a skill for writing release notes in plain words.‬`;
     }
     return `Give every crewmate a skill for writing release notes in plain words.`;
+  }
+  function settingsRunbooksFileNotShown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن عرض هذا الملف هنا. استخدم «إظهار في المجلد» لرؤيته.`;
+      case "de":
+        return `Diese Datei kann hier nicht angezeigt werden. Mit „Im Ordner zeigen“ siehst du sie.`;
+      case "es":
+        return `Este archivo no se puede mostrar aquí. Usa Mostrar en la carpeta para verlo.`;
+      case "fr":
+        return `Ce fichier ne peut pas être affiché ici. Utilisez Afficher dans le dossier pour le voir.`;
+      case "ja":
+        return `このファイルはここでは表示できません。「フォルダで表示」で確認できます。`;
+      case "ko":
+        return `이 파일은 여기에서 보여 줄 수 없어요. 폴더에서 보기로 확인해 보세요.`;
+      case "pt-BR":
+        return `Este arquivo não pode ser mostrado aqui. Use Mostrar na pasta para vê-lo.`;
+      case "zh-Hans":
+        return `这个文件无法在这里显示。请用“在文件夹中显示”查看。`;
+      case "zh-Hant":
+        return `這個檔案無法在這裡顯示。請用「在資料夾中顯示」查看。`;
+      case "en-XA":
+        return `[Ţĥîš ƒîļé çáññöţ ƀé šĥöŵñ ĥéŕé. Ûšé Šĥöŵ îñ ƒöļðéŕ ţö šéé îţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This file cannot be shown here. Use Show in folder to see it.‬`;
+    }
+    return `This file cannot be shown here. Use Show in folder to see it.`;
+  }
+  function settingsRunbooksFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات دليل التشغيل هذا`;
+      case "de":
+        return `Dateien in diesem Leitfaden`;
+      case "es":
+        return `Archivos de este manual`;
+      case "fr":
+        return `Fichiers de cette procédure`;
+      case "ja":
+        return `このランブックのファイル`;
+      case "ko":
+        return `이 런북의 파일`;
+      case "pt-BR":
+        return `Arquivos deste manual`;
+      case "zh-Hans":
+        return `这本操作手册的文件`;
+      case "zh-Hant":
+        return `這本作業手冊的檔案`;
+      case "en-XA":
+        return `[Ƒîļéš îñ ţĥîš ŕûñƀööķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Files in this runbook‬`;
+    }
+    return `Files in this runbook`;
   }
   function settingsRunbooksFolder() {
     switch (currentLanguage()) {
@@ -110149,6 +110230,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮While it is on, it shows ‬${panels}‮ on your rails.‬`;
     }
     return `While it is on, it shows ${panels} on your rails.`;
+  }
+  function settingsRunbooksReadFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة دليل التشغيل هذا. حاول مرة أخرى.`;
+      case "de":
+        return `Dieser Leitfaden konnte nicht gelesen werden. Bitte versuch es noch einmal.`;
+      case "es":
+        return `No se pudo leer este manual. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible de lire cette procédure. Veuillez réessayer.`;
+      case "ja":
+        return `このランブックを読み込めませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 런북을 읽을 수 없었어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível ler este manual. Tente de novo.`;
+      case "zh-Hans":
+        return `无法读取这本操作手册。请再试一次。`;
+      case "zh-Hant":
+        return `無法讀取這本作業手冊。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáð ţĥîš ŕûñƀööķ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not read this runbook. Please try again.‬`;
+    }
+    return `Could not read this runbook. Please try again.`;
+  }
+  function settingsRunbooksReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ قراءة دليل التشغيل هذا…`;
+      case "de":
+        return `Dieser Leitfaden wird gelesen …`;
+      case "es":
+        return `Leyendo este manual…`;
+      case "fr":
+        return `Lecture de cette procédure…`;
+      case "ja":
+        return `このランブックを読み込んでいます…`;
+      case "ko":
+        return `이 런북을 읽는 중…`;
+      case "pt-BR":
+        return `Lendo este manual…`;
+      case "zh-Hans":
+        return `正在读取这本操作手册…`;
+      case "zh-Hant":
+        return `正在讀取這本作業手冊…`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ţĥîš ŕûñƀööķ… ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading this runbook…‬`;
+    }
+    return `Reading this runbook…`;
+  }
+  function settingsRunbooksShowInFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار في المجلد`;
+      case "de":
+        return `Im Ordner zeigen`;
+      case "es":
+        return `Mostrar en la carpeta`;
+      case "fr":
+        return `Afficher dans le dossier`;
+      case "ja":
+        return `フォルダで表示`;
+      case "ko":
+        return `폴더에서 보기`;
+      case "pt-BR":
+        return `Mostrar na pasta`;
+      case "zh-Hans":
+        return `在文件夹中显示`;
+      case "zh-Hant":
+        return `在資料夾中顯示`;
+      case "en-XA":
+        return `[Šĥöŵ îñ ƒöļðéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Show in folder‬`;
+    }
+    return `Show in folder`;
   }
   function settingsRunbooksView() {
     switch (currentLanguage()) {
@@ -141825,11 +141987,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookTestingDescription,
     settingsRunbookTestingName,
     settingsRunbooksAsk,
+    settingsRunbooksBack,
     settingsRunbooksBuiltIn,
     settingsRunbooksExampleAdd,
     settingsRunbooksExampleCopy,
     settingsRunbooksExampleShort,
     settingsRunbooksExampleSkill,
+    settingsRunbooksFileNotShown,
+    settingsRunbooksFiles,
     settingsRunbooksFolder,
     settingsRunbooksFolderHere,
     settingsRunbooksFolderRemote,
@@ -141837,6 +142002,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksOpenFailed,
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
+    settingsRunbooksReadFailed,
+    settingsRunbooksReading,
+    settingsRunbooksShowInFolder,
     settingsRunbooksView,
     settingsRunbooksViewLabel,
     settingsRunbooksYours,
@@ -146306,11 +146474,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookTestingDescription": [],
     "settingsRunbookTestingName": [],
     "settingsRunbooksAsk": [],
+    "settingsRunbooksBack": [],
     "settingsRunbooksBuiltIn": [],
     "settingsRunbooksExampleAdd": [],
     "settingsRunbooksExampleCopy": ["name"],
     "settingsRunbooksExampleShort": [],
     "settingsRunbooksExampleSkill": [],
+    "settingsRunbooksFileNotShown": [],
+    "settingsRunbooksFiles": [],
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
     "settingsRunbooksFolderRemote": ["computer"],
@@ -146318,6 +146489,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksOpenFailed": [],
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
+    "settingsRunbooksReadFailed": [],
+    "settingsRunbooksReading": [],
+    "settingsRunbooksShowInFolder": [],
     "settingsRunbooksView": [],
     "settingsRunbooksViewLabel": ["name"],
     "settingsRunbooksYours": [],

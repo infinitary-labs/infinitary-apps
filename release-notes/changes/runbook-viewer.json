@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "runbook-viewer",
+      "kind": "feature",
+      "title": "Read a runbook right in Settings",
+      "body": "The View button beside a runbook now shows its files inside Settings, so you can read what it tells your first mate and crew without leaving the app. A runbook with several files lists them to pick from. Show in folder is still there when you want the folder itself, and View now works from a computer that controls another one.",
+      "area": "settings",
+      "noPicture": "The viewer is a new screen, and its pull request carries pictures of it in both themes; the release hero pair is taken when the batch is assembled.",
+      "docsSite": ["runbooks"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -35,7 +35,6 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
 import { formatList } from "@shared/i18n/format";
 import { englishOf, type Said, said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
-import * as m from "@shared/i18n/messages.generated";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
   type ProjectFileChange,

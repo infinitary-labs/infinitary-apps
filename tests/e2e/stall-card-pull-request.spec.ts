@@ -117,7 +117,7 @@ for (const { state, delivery, reference, opens } of cases) {
       });
       const opened = () =>
         app.evaluate(
-          () => (globalThis as { openedStallRequestUrls: string[] }).openedStallRequestUrls,
+          () => (globalThis as { openedStallRequestUrls?: string[] }).openedStallRequestUrls ?? [],
         );
       await stageAtRest(page);
       await pressPointer(page, links);

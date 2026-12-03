@@ -21,7 +21,6 @@ import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
-import { createTrailSlots } from "./dispatcher/queues";
 import { HOME_MOVE_WORDS } from "./homeMove/words";
 import { type Core, startCore } from "./index";
 import { panelChange } from "./personal/panelChange";
@@ -1049,7 +1048,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       services: core.services,
       handlers,
       ...createActionTrail(core.services, {}),
-      automation: createTrailSlots().automation,
+      automation: { said: undefined },
       viewWindows: new ViewWindows({ liveToView: () => false }),
     });
     const act = async (action: ActionName, channel: CoreInvokeChannel, args: unknown[]) => {

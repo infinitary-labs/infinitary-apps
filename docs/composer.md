@@ -241,7 +241,9 @@ A round is one thing the captain did and what came back: a message and the reply
 - A message takes pictures up to 25 MB together, 5 MB each, with no count of its own (`MESSAGE_PICTURES_MAX_BYTES`, `src/shared/pictureSets.ts`).
   The first four (`TURN_IMAGES_MAX`, the most one model request carries) ride with the words; a crewmate gets the rest as copies in its task's hand-over folder, named by path, and the first mate a line saying how many more came and that starting or steering a crewmate from the message gives it every picture (`docs/task-capture.md`, "Pictures stay with the task").
   The same budget holds for the main message, a card reply, a card choice's field, an overlay draft and a Crewmate tab line, in each one's schema and in the window; a marked picture counts against it once it is drawn, at the send.
-  A picture that does not fit is refused out loud, naming 25 MB, and those already held stay.
+  On desktop, the notice for a picture over 5 MB says it was not attached and names the per-picture limit.
+  The separate aggregate notice names 25 MB when a picture does not fit alongside the others.
+  In either case the draft and any pictures already held stay.
   A view hands its home more than four only while the home's welcome lists `message-picture-sets` (`src/shared/contract-changes/message-picture-sets.md`), which the view's backend reads into `thisMac.pictureSets`; before that a view keeps the count of four and says so, and every send checks its whole set again against the home it reaches then, a marked picture's once it is drawn, keeping the draft when it does not fit.
   The iPhone and iPad app follows the same rule: its message box, a card's field and a task's steer box take pictures up to the budget from a home whose welcome lists the change, and four from any other (`PhonePictureBudget`; `docs/ios.md`, "Talk and tasks").
   A message whose pictures and files together run past one connection frame still goes behind one Send (`docs/connection.md`, "A request longer than a frame").

@@ -11,6 +11,7 @@
     "many": "{count} lignes",
     "other": "{count} lignes"
   },
+  "composerPictureTooBig": "Image non jointe. La limite est de {max} Mo par image.",
   "composerPicturesBudget": "Un message porte jusqu’à {max} Mo d’images au total.",
   "composerReplacesLast": "Remplace votre dernier message",
   "composerTooLargeForHome": "Ce message est trop long pour partir d’un coup vers l’autre ordinateur. Joignez-y moins d’images ou des fichiers plus courts, ou mettez à jour Infinitary là-bas.",

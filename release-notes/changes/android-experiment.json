@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-experiment",
+      "reason": "Adds an unsupported Android app as an experiment in its own folder; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-tests-ci",
+      "reason": "Adds unit tests and a CI job for the unsupported Android experiment; no person using Infinitary notices them."
+    }
+  ]
+}

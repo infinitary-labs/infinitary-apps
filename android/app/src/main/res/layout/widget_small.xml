@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small: one tap target, the first waiting card or Home. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/plate" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_bg" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+        <ImageView android:id="@+id/mate" android:layout_width="match_parent" android:layout_height="72dp" android:scaleType="fitCenter" android:visibility="gone" android:contentDescription="@string/phoneCharacterFirstMate" />
+        <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="34sp" android:fontFamily="sans-serif-light" android:includeFontPadding="false" />
+        <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
+        <TextView android:id="@+id/card_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textSize="14sp" android:maxLines="3" android:ellipsize="end" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/working" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:textSize="10sp" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/when_" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="10sp" android:fontFamily="monospace" android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-attachments",
+      "reason": "Gives the unsupported Android experiment the iPhone's photos and notes on a card; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

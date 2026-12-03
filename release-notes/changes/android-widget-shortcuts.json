@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-widget-shortcuts",
+      "reason": "A Home Screen widget and launcher shortcuts for the unsupported Android experiment; no person using Infinitary notices it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-reconnect",
+      "reason": "Reconnect and catch-up for the unsupported Android experiment; no person using Infinitary notices it."
+    }
+  ]
+}

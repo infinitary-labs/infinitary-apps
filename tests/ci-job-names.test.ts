@@ -245,6 +245,18 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
+  // The Android app's build and unit tests (docs/android.md, "Its tests").
+  {
+    file: "android.yml",
+    trigger: "Pull request",
+    scenario: { github: { event_name: "pull_request" } },
+  },
+  { file: "android.yml", trigger: "Branch push", scenario: { github: { event_name: "push" } } },
+  {
+    file: "android.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
   {
     file: "size-warning.yml",
     trigger: "Main push",

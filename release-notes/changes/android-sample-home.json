@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-sample-home",
+      "reason": "Gives the unsupported Android experiment the iPhone's local sample home; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large: up to three waiting cards, up to three working tasks and the message box. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/plate" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_bg" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="34sp" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/place" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="10sp" android:fontFamily="monospace" android:maxLines="1" />
+        </LinearLayout>
+        <ImageView android:id="@+id/mate" android:layout_width="match_parent" android:layout_height="96dp" android:scaleType="fitCenter" android:visibility="gone" android:contentDescription="@string/phoneCharacterFirstMate" android:layout_marginTop="6dp" />
+        <LinearLayout android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
+        <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="10sp" android:fontFamily="monospace" android:maxLines="1" />
+        <FrameLayout android:id="@+id/divider" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" />
+        <TextView android:id="@+id/working" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="10sp" android:fontFamily="monospace" android:maxLines="1" />
+        <LinearLayout android:id="@+id/tasks" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <FrameLayout android:id="@+id/message" android:layout_width="match_parent" android:layout_height="40dp">
+            <ImageView android:id="@+id/message_plate" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitXY" android:src="@drawable/widget_capsule" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/message_hint" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="14sp" android:maxLines="1" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

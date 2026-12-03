@@ -1121,8 +1121,8 @@ function StatusLine({ version, children }: { version: string; children: ReactNod
       data-thread-status=""
       style={{
         flex: "none",
-        // The entrance can paint below the row, but must not add to the card's scrollable height.
-        overflow: "clip",
+        // Exclude the entrance from scrollable height without cutting off long status text.
+        overflowY: "clip",
         minHeight: held > 0 ? `max(${STATUS_LINE}, ${held}px)` : STATUS_LINE,
       }}
     >

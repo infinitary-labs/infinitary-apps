@@ -323,7 +323,8 @@ export function createCatalogDispatch({
         .filter((field) => !field.includes("=") && (!sets || sets.includes(field)))
         .map((field) => ({ field, was: base[field] }));
     }
-    if (names.length) automation.said = undefined;
+    // Only an Automation change reads it; a Decisions write beside it must not clear it.
+    if (names.some((name) => ACTIONS[name].area === "automation")) automation.said = undefined;
     const result = (await call(channel, args)) as InvokeResponse<C>;
     // Every line's trail reads the window's own value from just before, so
     // an edit made there since the first mate read it is no line of its own.

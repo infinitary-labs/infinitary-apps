@@ -1,5 +1,5 @@
-import * as m from "@shared/i18n/messages.generated";
 import { type ForgesView, GITHUB_ENTERPRISE } from "@shared/forges";
+import * as m from "@shared/i18n/messages.generated";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";

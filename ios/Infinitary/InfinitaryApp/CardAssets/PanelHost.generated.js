@@ -149446,7 +149446,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * its row first (docs/quota.md; the contract change `auto-saved-resets`).
      */
     useSavedResets: string().optional(),
-    /** The host whose sign-in Settings -> Projects starts on arrival. */
+    /** The host for Settings -> Projects/Integrations to handle on arrival. */
     signIn: string().optional(),
     /** Settings -> Devices makes a link, or a command, on arrival. */
     make: deviceMakeSchema.optional(),

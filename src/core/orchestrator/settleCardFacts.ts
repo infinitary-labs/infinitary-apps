@@ -32,7 +32,6 @@ import {
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
-import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
@@ -635,7 +634,7 @@ export class SettleFacts {
       ref(
         "lines",
         changeLinesShortWords(lines.added, lines.deleted) +
-          ("files" in lines ? ` · ${m.cardFilesAll({ count: lines.files })}` : ""),
+          ("files" in lines ? ` · ${saidMark(said("cardFilesAll", { count: lines.files }))}` : ""),
         changeLinesWords(lines.added, lines.deleted),
       );
     }

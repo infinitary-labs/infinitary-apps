@@ -89,7 +89,7 @@ export type WatchedCheck = { name: string; state: string; manual?: boolean };
 
 /**
  * What one read of a watched change found (`ChangeChecks.readWatched`).
- * Every reading but a failed read is already recorded on the task; a
+ * Every reading but a failed or superseded read is already recorded on the task; a
  * failed read says so when it was (`recorded`).
  */
 export type WatchedReading =
@@ -117,6 +117,7 @@ export type WatchedReading =
       checks: WatchedCheck[];
     }
   | { kind: "gone" }
+  | { kind: "superseded" }
   | {
       kind: "failed";
       transient: boolean;
@@ -432,7 +433,8 @@ export class CheckWatcher {
    * this pass's mark, and a later write to it is what the next pass reads.
    */
   private readRecorded(taskId: string, read: WatchedReading): void {
-    if (read.kind !== "failed" || read.recorded === true) this.refreshAfter.delete(taskId);
+    if (read.kind !== "superseded" && (read.kind !== "failed" || read.recorded === true))
+      this.refreshAfter.delete(taskId);
   }
 
   private forwardedObservation(taskId: string, id: string | undefined): void {
@@ -591,6 +593,8 @@ export class CheckWatcher {
         );
       case "gone":
         return this.end(taskId, current, { outcome: "gone" });
+      case "superseded":
+        return this.readAgain(taskId, watch, current, now);
       case "failed":
         // A host hiccup is not a verdict: read again, inside the bound.
         if (read.transient && inBound)

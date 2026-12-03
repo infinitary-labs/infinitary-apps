@@ -1281,6 +1281,15 @@ function HomeDevicesTab({
           .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
       }}
       onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
+      onSetRelay={(at) =>
+        window.infinitary.devices.setRelay(at).then(
+          (answer) => {
+            setAddresses(answer);
+            return true;
+          },
+          () => false,
+        )
+      }
     />
   );
 }

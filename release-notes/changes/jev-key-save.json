@@ -4,9 +4,13 @@
       "id": "jev-key-save",
       "kind": "fix",
       "area": "settings",
-      "title": "Turning on Jev saves its key even while a sign-in is waiting",
-      "body": "Turn on Jev no longer closes without saving your key when an account sign-in is still waiting for you, and the Decisions list stays usable. The dialog now stays open until the key is saved.",
-      "noPicture": "A fix to a save that never finished; the dialog looks the same.",
+      "title": "Turning on Jev saves its key even while a sign-in is unfinished",
+      "body": "Turn on Jev no longer waits behind an account sign-in you have not finished, such as Codex. While the key is saving, the dialog stays open and says so, and you cannot close it halfway. If the save is refused, the dialog closes and the reason shows at the bottom of Intelligence.",
+      "picture": {
+        "dark": "jev-key-save-dark.webp",
+        "light": "jev-key-save-light.webp",
+        "alt": "The Turn on Jev dialog while its key is saving, with the key field empty and the line Saving the key"
+      },
       "provenance": { "origin": "change" }
     }
   ],

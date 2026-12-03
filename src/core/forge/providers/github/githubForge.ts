@@ -867,7 +867,7 @@ export class GitHubForge implements Forge {
         ? await this.review(number)
         : undefined;
     const diff = pullDiffSchema.safeParse({
-      base: pull.base.sha,
+      target: pull.base.sha,
       added: pull.additions,
       deleted: pull.deletions,
       files: pull.changed_files,

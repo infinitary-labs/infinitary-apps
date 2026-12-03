@@ -495,6 +495,8 @@ export type TaskDelivery = {
   unpushed?: { pushed: string; head: string; commits: string[] };
   /** The upstream GitHub request's own comparison, never a local measurement. */
   upstreamLines?: UpstreamChangeLines;
+  /** A later-started contribution read supersedes earlier responses, even without totals. */
+  contributionRead?: { id: string; kind: import("@shared/forge").ForgeKind };
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by
    * the host from git at `head` against its starting commit `base`; outside

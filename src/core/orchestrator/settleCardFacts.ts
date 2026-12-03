@@ -32,6 +32,7 @@ import {
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
+import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
@@ -627,13 +628,14 @@ export class SettleFacts {
     }
     // GitHub contributions never substitute a local comparison for the numbered request's totals.
     const localLines = record.delivery?.changeLines;
-    const lines = usesGitHubContributionLines(record.delivery, repo?.host?.kind)
+    const lines = usesGitHubContributionLines(record.delivery, record.branch ?? undefined)
       ? contributionLinesAt(record.delivery, offered)
       : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
       ref(
         "lines",
-        changeLinesShortWords(lines.added, lines.deleted),
+        changeLinesShortWords(lines.added, lines.deleted) +
+          ("files" in lines ? ` · ${m.cardFilesAll({ count: lines.files })}` : ""),
         changeLinesWords(lines.added, lines.deleted),
       );
     }
@@ -768,7 +770,7 @@ export class SettleFacts {
       });
     })()
       .catch(() => {
-        // An unreadable change keeps no reading: the strip shows no Lines cell.
+        // A failed local read leaves any matching upstream reading independent.
       })
       .finally(() => {
         this.readingLines.delete(record.id);

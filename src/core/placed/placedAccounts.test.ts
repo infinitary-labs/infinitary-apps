@@ -46,6 +46,7 @@ import { joinHome } from "../helper/join";
 import { PlacedTasks } from "../helper/placedTasks";
 import { type HelperRun, startHelper } from "../helper/run";
 import { SessionHost } from "../helper/sessionHost";
+import { startSignIns } from "../helper/signIns";
 import { WorkingCopies } from "../helper/workingCopies";
 import { absentKeychain } from "../host";
 import { jobExitWake } from "../jobs/jobManager";
@@ -358,6 +359,7 @@ function startHome(options: {
     events,
     wakes,
     cards: () => cards,
+    readComputerSignIns: (deviceId: string) => devices.ask(deviceId, "inf:sign-ins:list", []),
     listen: async () => {
       connection = startConnection({
         dispatch,
@@ -387,6 +389,7 @@ async function world(options: {
   computerFactories: (dir: string) => ConstructorParameters<typeof SessionHost>[0]["factories"];
   /** The computer's own sign-ins, in its data folder once it joined. */
   computerVault: (dataDir: string) => Promise<NonNullable<ComputerVault>>;
+  signIns?: NonNullable<Parameters<typeof startHelper>[0]["signIns"]>;
   accounts?: AccountAttachment;
   bind?: (accountId: string | undefined, providerId?: string) => Promise<SessionBinding>;
 }) {
@@ -455,6 +458,7 @@ async function world(options: {
     dataDir,
     say: () => {},
     retryMs: [20],
+    ...(options.signIns ? { signIns: options.signIns } : {}),
     conversations: async ({ dataDir: dir, ask }) => {
       const copies = new WorkingCopies(dir, { pool: false });
       const host = new SessionHost({
@@ -539,6 +543,22 @@ describe("a task on another computer, on that computer's own sign-in", () => {
         computerAccountId = account.id;
         return { vault: computerVault };
       },
+      // Otherwise the helper opens the seeded registry again with the production backends
+      // and starts a catalog read on the runner's installed Claude client.
+      signIns: (options) =>
+        startSignIns({
+          ...options,
+          accounts: async () => {
+            if (!computerVault) throw new Error("The computer kept no sign-ins.");
+            return {
+              vault: computerVault,
+              providers: () => [],
+              allowance: () => null,
+              readAllowance: async () => null,
+              close: () => {},
+            };
+          },
+        }),
       computerFactories: (dir) => ({
         claude: createClaudeSessionFactory({
           configDir: join(dir, "claude-config"),
@@ -564,6 +584,9 @@ describe("a task on another computer, on that computer's own sign-in", () => {
   it("signed out there: that computer's Claude account holds it, and this Mac's still serves", async () => {
     const at = await claudeWorld();
     const { home } = at;
+    await expect(home.readComputerSignIns(at.deviceId)).resolves.toMatchObject({
+      accounts: [{ id: at.computerAccount, providerId: CLAUDE_PROVIDER_ID, connected: true }],
+    });
     const before = servingHere(home.vault, at.thisMacAccount);
     expect(before).toMatchObject({ cutOff: null, serves: true, firstmateEligible: true });
     expect(before.claudeModels).toBeGreaterThan(0);

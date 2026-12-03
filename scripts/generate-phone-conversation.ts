@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 
@@ -129,7 +129,8 @@ try {
     back.capture.takeBack("ask-edit");
     // The kept copies go to a folder of the run's own, whose place the reading never names but a preview's pointer does.
     const kept = mkdtempSync(join(tmpdir(), "phone-conversation-"));
-    initOverflowDir(join(kept, "overflow"));
+    const overflow = join(kept, "overflow");
+    initOverflowDir(overflow);
     initAttachmentsDir(join(kept, "attachments"));
     const sentDb = freshDatabase();
     const sentTasks = new TaskService({ db: sentDb, strict: true, now: () => clock });
@@ -219,8 +220,11 @@ try {
     // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
     const stable = new Map<string, string>();
     const files = new Map<string, string>();
-    const text = `${JSON.stringify(reading, null, 2)}\n`
-      .replaceAll(kept, "/kept")
+    // Replace the native directory before JSON escapes Windows separators.
+    const overflowPrefix = `${overflow}${sep}`;
+    const portablePaths = (_key: string, value: unknown) =>
+      typeof value === "string" ? value.replaceAll(overflowPrefix, "/kept/overflow/") : value;
+    const text = `${JSON.stringify(reading, portablePaths, 2)}\n`
       .replace(/(\/kept\/overflow\/[a-z-]+-)([0-9a-f]{8})\.txt/g, (_, name, id) => {
         if (!files.has(id)) files.set(id, String(files.size + 1).padStart(8, "0"));
         return `${name}${files.get(id)}.txt`;

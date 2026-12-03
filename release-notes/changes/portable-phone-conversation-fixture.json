@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "portable-phone-conversation-fixture",
+      "reason": "Fixes Windows path handling in a test fixture generator without changing the app or the committed fixture."
+    }
+  ]
+}

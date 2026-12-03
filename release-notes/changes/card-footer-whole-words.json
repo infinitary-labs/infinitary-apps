@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "card-footer-whole-words",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Card buttons no longer break a word in two",
+      "body": "A decision with three choices could squeeze its buttons until a word split across lines, such as Leave waitin over g, most often on Windows and Linux, where each button shows a Ctrl key. A button label now wraps only between words, and on the narrowest card Chat moves below the choices to make room.",
+      "picture": {
+        "dark": "card-footer-whole-words-dark.webp",
+        "light": "card-footer-whole-words-light.webp",
+        "alt": "A Windows decision card with three choices whose labels Remind me tomorrow, Leave waiting and Open browser and sign in wrap only between words"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

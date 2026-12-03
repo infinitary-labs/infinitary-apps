@@ -473,15 +473,19 @@ export function StackedCard({
           (group, index, all) => (
             // Each group stays on one row: a narrow card moves the choices
             // down together, never the default alone (design skill
-            // ResponseCard footer rule). Under an open thread's field the
-            // column is too narrow for that, so a group wraps there, the
-            // default staying last at the trailing edge, and no label breaks.
+            // ResponseCard footer rule). A label wraps only between words:
+            // each button starts at its longest word and grows up to its
+            // whole label, so the group breaks a row, Chat moving down first,
+            // only when the buttons cannot keep every word whole beside each
+            // other (Ctrl+1 keys on a narrow card). Under an open thread's
+            // field the column is too narrow for one row, so a group wraps
+            // there, the default staying last at the trailing edge.
             <div
               key={group.key}
               style={{
                 display: "flex",
                 gap: "var(--space-2)",
-                flexWrap: choicesIn ? "wrap" : "nowrap",
+                flexWrap: "wrap",
                 justifyContent: "flex-end",
                 minWidth: 0,
                 maxWidth: "100%",
@@ -509,11 +513,11 @@ export function StackedCard({
                     keys={choiceKey?.keys}
                     variant={footerVariant(action)}
                     style={{
-                      minWidth: choicesIn ? undefined : 0,
-                      maxWidth: "100%",
-                      flexShrink: 1,
+                      ...(choicesIn
+                        ? { maxWidth: "100%", flexShrink: 1 }
+                        : { flex: "1 1 min-content", maxWidth: "max-content" }),
                       whiteSpace: "normal",
-                      overflowWrap: choicesIn ? "break-word" : "anywhere",
+                      overflowWrap: "break-word",
                       ...(unanswered && action.default
                         ? {
                             background: "var(--bg-2)",

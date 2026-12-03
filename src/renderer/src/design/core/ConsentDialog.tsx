@@ -10,13 +10,15 @@ import { useModalKeys } from "./modalKeys";
  * charged (design skill `components/core/ConsentDialog.prompt.md`): a title,
  * the rows that say what is agreed to, an optional field, and Not now beside
  * the act. Escape and Not now close it having changed nothing; only the act
- * calls `onAct`.
+ * calls `onAct`. Once the act is under way (`pending`) neither closes it,
+ * because what they promise, nothing changed, no longer holds.
  */
 export function ConsentDialog({
   title,
   facts,
   act,
   actDisabled = false,
+  pending = false,
   onAct,
   onClose,
   children,
@@ -27,6 +29,8 @@ export function ConsentDialog({
   /** The act's verb on the primary button: "Turn on", "Allow". */
   act: string;
   actDisabled?: boolean;
+  /** The act was taken and its answer has not come: Not now and Escape stop working. */
+  pending?: boolean;
   onAct: () => void;
   onClose: () => void;
   /** A field the act needs, under the rows. */
@@ -36,7 +40,7 @@ export function ConsentDialog({
   const titleId = useId();
   const factsId = useId();
   // Focus starts on the first field, or on Not now: Enter alone never agrees.
-  useModalKeys(root, onClose);
+  useModalKeys(root, pending ? () => undefined : onClose);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -144,7 +148,7 @@ export function ConsentDialog({
           </dl>
           {children}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
-            <Button variant="ghost" size="sm" onClick={onClose}>
+            <Button variant="ghost" size="sm" onClick={onClose} disabled={pending}>
               {m.uiConsentNotNow()}
             </Button>
             <Button type="submit" variant="primary" size="sm" disabled={actDisabled}>

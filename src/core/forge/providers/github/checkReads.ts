@@ -18,6 +18,8 @@ type CheckRunJson = {
   check_suite?: { id: number } | null;
   app?: { slug?: string };
   pull_requests?: { number: number }[];
+  /** For a GitHub Actions job, the page of its workflow run and job. */
+  details_url?: string | null;
   started_at?: string | null;
   completed_at?: string | null;
 };
@@ -71,6 +73,9 @@ type BranchRequest = {
   head: { ref: string; sha?: string; repo?: RunRepository | null };
 };
 
+/** Unlisted runs read at once by their ids. */
+const AT_ONCE = 5;
+
 function repositoryMatch(
   run: RunRepository | null | undefined,
   request: RunRepository | null | undefined,
@@ -110,6 +115,7 @@ export class GitHubChecks {
     // both that gap and the checks a later run decides. Preserve a refused side list's
     // reason with the partial facts; existing sign-in/transient boundaries stay intact.
     let workflowRuns: { total_count?: number; workflow_runs?: SuiteRunJson[] } | null = null;
+    let unlisted: SuiteRunJson[] = [];
     let problem: string | undefined;
     // i18n-exempt: served to the crew in a check reading, as the reasons below are
     const unattributed = `${this.options.place} did not identify the pull request for some workflow runs.`;
@@ -118,32 +124,23 @@ export class GitHubChecks {
       workflowRuns = (await this.options.read(
         `${this.options.repoPath}/actions/runs?head_sha=${sha}&per_page=100`,
       )) as { total_count?: number; workflow_runs?: SuiteRunJson[] };
-      const ownership = await this.scopeWorkflows(change, head, workflowRuns.workflow_runs ?? []);
+      const listed = workflowRuns.workflow_runs ?? [];
+      if (change.number !== undefined)
+        ({ runs: unlisted, problem } = await this.readUnlistedRuns(runs.items, listed));
+      const ownership = await this.scopeWorkflows(change, head, [...listed, ...unlisted]);
       scoped = ownership.runs;
-      if (ownership.ambiguous) problem = unattributed;
+      if (ownership.ambiguous) problem ??= ownership.problem ?? unattributed;
     } catch (caught) {
-      // F25: a passing network error is not a lasting refusal, with or without cancellations.
-      if (
-        isSignInForgeFailure(caught) ||
-        isTransientForgeFailure(caught) ||
-        allowanceResetOf(caught) !== undefined
-      )
-        throw caught;
-      const why = caught instanceof Error ? caught.message : String(caught);
-      // i18n-exempt: the forge gateway diagnostic retained verbatim for tool reads
-      problem =
-        caught instanceof ForgeError && caught.failure === "permission"
-          ? `${this.options.place} refused access to the remaining checks. ${why}`
-          : `${this.options.place} could not provide all check runs: ${why}`;
+      problem = this.refusal(caught);
     }
-    const workflows = workflowRuns?.workflow_runs ?? [];
-    const listedSuites = new Set(workflows.map((run) => run.check_suite_id));
+    const listed = workflowRuns?.workflow_runs ?? [];
+    const knownSuites = new Set([...listed, ...unlisted].map((run) => run.check_suite_id));
     const scopedSuites = new Set(scoped.map((run) => run.check_suite_id));
     const jobs =
       change.number === undefined
         ? runs.items
         : runs.items.filter((job) => {
-            if (job.check_suite && listedSuites.has(job.check_suite.id))
+            if (job.check_suite && knownSuites.has(job.check_suite.id))
               return scopedSuites.has(job.check_suite.id);
             if (job.pull_requests?.length)
               return job.pull_requests.some((pull) => pull.number === change.number);
@@ -190,8 +187,73 @@ export class GitHubChecks {
         runs.complete &&
         statuses.complete &&
         workflowRuns !== null &&
-        (workflowRuns.total_count ?? workflows.length) <= workflows.length,
+        (workflowRuns.total_count ?? listed.length) <= listed.length,
     };
+  }
+
+  /**
+   * Why a side read was refused, kept with the partial facts. A missing
+   * sign-in, a passing network error (F25, with or without cancellations) or
+   * a spent allowance is not a lasting refusal, so it still throws.
+   */
+  private refusal(caught: unknown): string {
+    if (
+      isSignInForgeFailure(caught) ||
+      isTransientForgeFailure(caught) ||
+      allowanceResetOf(caught) !== undefined
+    )
+      throw caught;
+    const why = caught instanceof Error ? caught.message : String(caught);
+    // i18n-exempt: the forge gateway diagnostic retained verbatim for tool reads
+    return caught instanceof ForgeError && caught.failure === "permission"
+      ? `${this.options.place} refused access to the remaining checks. ${why}`
+      : `${this.options.place} could not provide all check runs: ${why}`;
+  }
+
+  /**
+   * GitHub's list of a version's runs can lag behind the checks those runs
+   * already posted there, for many minutes after they finish, and GitHub can
+   * leave the pull request links of a run and its checks empty, such as a
+   * fork's: such a check could not be attributed, and the reading stayed
+   * incomplete. A run read by its id counts only when it holds the check's
+   * suite. A refused read leaves its check unattributed and the reading
+   * incomplete, and keeps every other run.
+   */
+  private async readUnlistedRuns(
+    checks: CheckRunJson[],
+    listed: SuiteRunJson[],
+  ): Promise<{ runs: SuiteRunJson[]; problem?: string }> {
+    const listedSuites = new Set(listed.map((run) => run.check_suite_id));
+    const runOfSuite = new Map<number, number>();
+    for (const check of checks) {
+      const suite = check.check_suite?.id;
+      if (suite === undefined || listedSuites.has(suite) || runOfSuite.has(suite)) continue;
+      if (check.pull_requests?.length || check.app?.slug !== "github-actions") continue;
+      const id = /\/actions\/runs\/([0-9]+)(?:[/?#]|$)/.exec(check.details_url ?? "")?.[1];
+      if (id) runOfSuite.set(suite, Number(id));
+    }
+    const lookups = [...runOfSuite];
+    const runs: SuiteRunJson[] = [];
+    let problem: string | undefined;
+    for (let start = 0; start < lookups.length; start += AT_ONCE) {
+      const group = await Promise.all(
+        lookups.slice(start, start + AT_ONCE).map(async ([suite, id]) => {
+          try {
+            const run = (await this.options.read(
+              `${this.options.repoPath}/actions/runs/${id}`,
+            )) as SuiteRunJson;
+            return run.check_suite_id === suite ? [run] : [];
+          } catch (caught) {
+            // Classified before the first refusal is kept: a later failure that throws must still throw.
+            const refused = this.refusal(caught);
+            problem ??= refused;
+            return [];
+          }
+        }),
+      );
+      runs.push(...group.flat());
+    }
+    return { runs, ...(problem ? { problem } : {}) };
   }
 
   /**
@@ -202,9 +264,15 @@ export class GitHubChecks {
    * the app itself pushed, so the run its push started counts as much as its
    * request's (docs/forge.md, "Batches of your own"). A branch's own checks,
    * read with no number, keep every run at its version. GitHub can omit the PR
-   * links even for same-repository Actions runs.
+   * links even for same-repository Actions runs. A refused read of the
+   * requests an unlinked run needs leaves those runs unattributed and keeps
+   * the runs already matched by their links.
    */
-  private async scopeWorkflows(change: ForgeChange, head: string, runs: SuiteRunJson[]) {
+  private async scopeWorkflows(
+    change: ForgeChange,
+    head: string,
+    runs: SuiteRunJson[],
+  ): Promise<{ runs: SuiteRunJson[]; ambiguous: boolean; problem?: string }> {
     if (change.number === undefined) return { runs, ambiguous: false };
     const { source } = this.options;
     const sameSource = (repo: string | undefined) => repo?.toLowerCase() === source.toLowerCase();
@@ -260,9 +328,14 @@ export class GitHubChecks {
     }
     if (unlinked.length) {
       const branch = encodeURIComponent(`${owner}:${change.branch}`);
-      const requests = (await this.options.read(
-        `${this.options.repoPath}/pulls?head=${branch}&state=all&per_page=100`,
-      )) as BranchRequest[];
+      let requests: BranchRequest[];
+      try {
+        requests = (await this.options.read(
+          `${this.options.repoPath}/pulls?head=${branch}&state=all&per_page=100`,
+        )) as BranchRequest[];
+      } catch (caught) {
+        return { runs: matched, ambiguous: true, problem: this.refusal(caught) };
+      }
       // Include closed requests at this commit: a source branch can target two bases.
       const candidates = requests.filter(
         (pull) =>

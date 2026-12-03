@@ -267,6 +267,7 @@ A phone always sends it, since a first join can read no version: the welcome com
 A phone reads a `malformed` answer to its pair request as a Mac that needs updating, and says so.
 
 A pairing link may carry optional `also` addresses, and a device its optional `reachedOn`.
+A home's relay (`home-relay`, `docs/relay.md`) adds `inf:devices:relay:set`, an optional `relay` where devices find this computer, in the welcome and in `inf:home:routes`, and a device's optional `throughRelay`; a view that does not list the change is sent none of them.
 Where devices find this computer (`inf:devices:addresses`) may carry its optional network `name` and an optional `firewall`, a Linux home's firewall that may keep its devices out, or `windowsFirewall`, a Windows home's (`docs/devices.md`, "A home's firewall").
 
 `inf:devices:update` takes an optional password and may answer the same password question Add returns.

@@ -1,8 +1,19 @@
+import { createHash } from "node:crypto";
 import type { DeviceUser, PairRefusal } from "@shared/connection";
 import { HERE } from "@shared/deviceNames";
 import { type DeviceKind, type DeviceSystem, isPhone, systemRunsWork } from "@shared/devices";
 
 /** What pairing decides from what a device said, with no files or links in it (`./pairing.ts`). */
+
+/** A link's code as pairing keeps it: its SHA-256, never the code. */
+export const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+
+/** Runs `run` once after `ms`, keeping no process alive; answers its cancel. */
+export function defaultSchedule(ms: number, run: () => void): () => void {
+  const timer = setTimeout(run, ms);
+  timer.unref();
+  return () => clearTimeout(timer);
+}
 
 export const REASONS: Record<PairRefusal, string> = {
   malformed: "The request to join is not one this home reads.",

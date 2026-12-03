@@ -30,6 +30,9 @@ How a device pairs, and the keys both sides prove themselves with, is `docs/devi
   A wildcard, a public address and a link-local one are refused.
   What a pairing link advertises is pairing's own value (`docs/devices.md`, "Where devices find this Mac"), read each time listening is reconciled; when the set changes, the connection stops and listens anew, so connected devices come back and reload.
   Pairing follows this Mac's network and tells its listeners when an address moves, so the connection listens where this Mac is now rather than where it was.
+- **Through the relay its person runs, when one is set.**
+  While it listens for devices and pairing names a relay, it also keeps a way out to that relay, proving the key it shows devices, and each device the relay joins reaches the same TLS listener as a device that dials an address (`docs/relay.md`).
+  Nothing is opened on this computer for it, and with nothing paired no way out is kept.
 - **It says where it listens.**
   `listening()` answers each address it listens at as `host:port`, and `onListening` hears that answer each time it changes - a new listening run at another address, the first link or pairing, the last one gone; a new run at the same addresses says nothing.
   Settings -> Devices reads it, through `WorkDevices`, to say a computer still looks for this Mac at its old address (`docs/devices.md`, "Finding the home again").
@@ -49,7 +52,9 @@ Every refusal happens on the upgrade, before the device can send a frame:
 | Asks for another path | 404 |
 | Is not admitted by the pairing seam, or its device's pairing went while it was asked | 401 |
 
-The pairing seam is `any()`, `subscribe(listener)`, `identity()` (the home's TLS key and certificate), `admit(request)` (the paired device the upgrade request's TLS socket proves to be, or null), `holds(deviceId)` and `claim(body, request)` (a device using its link at `/pair`).
+A link is used only where the home listens: `/pair` on a socket the relay joined is 404 (`docs/relay.md`, "The computer's side").
+
+The pairing seam is `any()`, `subscribe(listener)`, `identity()` (the home's TLS key and certificate), `admit(request, how)` (the paired device the upgrade request's TLS socket proves to be, or null; `how.relayed` says the relay joined that socket), `holds(deviceId)`, `claim(body, request)` (a device using its link at `/pair`) and `relay` (the relay pairing names, and where the way out to it stands).
 Pairing decides how a device proves itself; the connection never reads a secret from an address.
 A change to what is paired reaches the connection before the change returns: every connected device whose `holds` no longer answers true is closed in that same call (`unpaired`), or, when its hello lists `removal-notice`, told so in that call and closed once it closes itself or the grace passes ("Closing"), and a frame from a device no longer held is dropped and the device closed.
 
@@ -97,7 +102,7 @@ The requesting Mac writes the item to its own concealed clipboard and keeps only
 A device's first frame is `hello`, carrying the contract version it speaks (`PROTOCOL_VERSION`), the version of Infinitary it runs (`appVersion`: a computer's work from `WORK_UPDATE_SINCE` on, the app open on another computer and the phone since `copy-versions`; `docs/devices.md`, "Each copy's version"), when it was connected before its cursor, for a `mac` what this connection is (`as`: `view` from its window, `work` from its work mode), for a view the oldest home major it can still change things on (`viewFloor`, its build's `VIEW_FLOOR`; `docs/contract.md`, "The version rule"), what the device is (`system` and `chip`, from protocol 2.15; `docs/devices.md`, "The shape"), which the home keeps beside its kind (`PairedDevices.noteSystem`), the spellings of channel names it reads (`spellings`, from protocol 8.2; below, "Two spellings"), the name of each contract change it has (`changes`, and in `laterChanges` each name added after the 256 every older build reads; `docs/contract.md`, "Changes by name" and "Two lists of names"), for a computer that runs work that went back from a copy an update brought, `failedUpdate` (`docs/helper.md`, "A copy that does not start"), and for a Linux computer that runs work from its system package with no copy of its own, `systemPackage` (`docs/devices.md`, "Updating").
 A system or chip this version has no word for is a later major's, so its hello is closed as `protocol`; a device on a system the record has no word for leaves the field out.
 Absent, a connection is what its kind is, and a `mac`'s is its work; a hello whose `as` its kind may not be is closed as `protocol`.
-The home answers `welcome` with its own contract version, its journal's `epoch` and newest `seq`, what the version rule lets the device ask (`access`, below), its own `name` when it can read it (`computerName`, `src/core/devices/computerName.ts`; a view says the Mac it controls by it), the spellings of channel names it reads (`spellings`), the name of each contract change it has (`changes` and `laterChanges`, read as one list), and how the device catches up:
+The home answers `welcome` with its own contract version, its journal's `epoch` and newest `seq`, the relay it keeps a way out to (`relay`, `docs/relay.md`), what the version rule lets the device ask (`access`, below), its own `name` when it can read it (`computerName`, `src/core/devices/computerName.ts`; a view says the Mac it controls by it), the spellings of channel names it reads (`spellings`), the name of each contract change it has (`changes` and `laterChanges`, read as one list), and how the device catches up:
 
 - `replay`: the pushes the device missed follow the welcome, in order, before anything else (below, "Catching up").
 - `reload`: the device reads its state again through ordinary requests.
@@ -160,7 +165,7 @@ It starts at the phone's hello and says:
 - why: no place held (a first connection), the home restarted (another epoch, a restart or a pause in listening), kept updates too short (a place older than the journal keeps), a place ahead of the home, missed updates heavier or lighter than a reload, or a reload not weighed yet in this run;
 - the bytes the home wrote for the catch-up: the welcome and the replay, or the welcome and its answers to the reads in `RELOAD_READS`, each read's first answer after the welcome;
 - how many updates it missed and what they weigh as a replay sends them, or that they are no longer kept, and the reload weight they were measured against, or that it is not weighed yet;
-- the route its socket came from: the same network as one of this computer's own, a private network service's shared range, this computer itself (a relay here, say) or another route, never the address;
+- the route its socket came from: the same network as one of this computer's own, a private network service's shared range, this computer's relay (`docs/relay.md`), this computer itself or another route, never the address;
 - the time from its hello until the phone acknowledged every byte of the catch-up (`Outbox.whenAnswered`), or until it went before acknowledging it all;
 - the time from its hello until its catch-up showed, by the phone's own clock, when the phone said it;
 - the app version its hello said.
@@ -317,7 +322,7 @@ A computer that stops reading is cut by the heartbeat.
 
 A device reaches the home through one function, `pinnedSocket` (`src/core/devices/dial.ts`), and every dial goes through it: the check before a join, using a link, finding the home again, every connection after, and getting Infinitary from the home (`fetchFirstmate`).
 Where a dial physically goes is apart from who must answer it.
-The target (`DialTarget`) is an address, `host:port`, or a Unix-domain socket on the device's own Mac.
+The target (`DialTarget`) is an address, `host:port`, a Unix-domain socket on the device's own Mac, or a relay that joins the dial to the home whose pin it names (`docs/relay.md`, "On a device").
 The authority is the home's pin and the device's own key, checked the same way whichever the target is: TLS 1.3, both certificates, no session resumed, and the pin checked before a byte of a request is written.
 A socket gets no shortcut, as loopback gets none.
 On macOS a dial to another computer's address goes through the system's own nc (`docs/devices.md`, "Through macOS's own nc"); a socket is dialed directly, since it is no dial to the network.
@@ -356,4 +361,5 @@ The names are open strings: a client ignores one it does not know, and a newer h
 - `tests/helpers/connectionClient.ts`: a device written against the wire alone (`connectClient`), dialing with a real grant through the device's own side of pairing (`src/core/devices/dial.ts`), at any target, and able to change its upgrade for refusal tests.
 - `src/core/devices/dialAnswerEnd.test.ts`: a Firstmate fetch whose sink closes after the first piece, as tar's input does once tar has the whole app, still reads the home's answer to its end.
 - `src/core/devices/dialTarget.test.ts`: the same join and connection through a private socket, and a grant that reaches its home only through the home's SSH never dialing its address.
+- `src/core/connection/connection.relay.test.ts`: the same connection through a relay, which copies only ciphertext, and every impostor refused there (`docs/relay.md`, "Tests").
 - `src/core/devices/dialQuiet.test.ts`: a pairing whose home takes the request and never answers, and a fetch of Infinitary whose home stops sending part way, each ended after its quiet stretch with its own words, the part that came left unfinished.

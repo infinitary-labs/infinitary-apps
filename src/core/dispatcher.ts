@@ -46,6 +46,7 @@ import { automationHistoryOf } from "./dispatcher/automationHistory";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { deviceWayHandlers } from "./dispatcher/deviceWayHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -546,10 +547,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       ),
     // Macs nearby while "By its address" is open (docs/devices.md, "Macs nearby").
     "inf:devices:nearby": (watching) => services.nearbyMacs.ask(watching),
-    // Devices reads where devices find this computer: a Linux home looks at
-    // its firewall again first (docs/devices.md, "A home's firewall").
-    "inf:devices:addresses": () => services.devices.addressesAfterLook(),
-    "inf:devices:address:set": (address) => services.devices.setAddress(address),
+    ...deviceWayHandlers(services),
     // Where a project's next task starts (docs/helper.md, "Runs on"): only a
     // computer that runs work on the list, or null for this Mac.
     "inf:devices:runs-on": (repoId, deviceId) => {

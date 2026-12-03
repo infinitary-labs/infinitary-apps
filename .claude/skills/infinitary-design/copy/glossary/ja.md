@@ -157,6 +157,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | redacted (decision records) | 個人情報を伏せた | Plain phrase; 墨消し and リダクト read as jargon. |
 | Reduce motion (macOS) | 視差効果を減らす | macOS's own Japanese setting name, used only in the path to it. |
 | relay (Infinitary's push relay) | Infinitary の中継サーバー | It passes sealed notifications and notes it cannot read; a sealed note is 「封をしたメッセージ」. |
+| relay (one a person runs, which their devices reach this computer through) | 中継サーバー | It carries only the devices' encrypted connection. |
 | Remote Login (macOS) | リモートログイン | macOS's own Japanese name in Sharing, quoted as 「リモートログイン」 in sentences. |
 | Remove (a device) | 削除 | At the computer where the first mate lives. |
 | repair (the task repairing a held batch) | 修復 | 「{key} が修復しています」 for the task at work; the change it makes stays 修正. |

@@ -350,6 +350,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:devices:address:set", () =>
           invoke("inf:devices:address:set", address),
         ),
+      setRelay: (at) => invoke("inf:devices:relay:set", at),
       runsOn: (repoId, deviceId) =>
         readableRequest("inf:devices:runs-on", () =>
           invoke("inf:devices:runs-on", repoId, deviceId),

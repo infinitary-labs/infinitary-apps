@@ -230,9 +230,10 @@ export type HomeLinkOptions = {
   /**
    * The addresses the home offered and the one that answered, once a welcome
    * makes them differ from the grant's (docs/devices.md, "Finding the home
-   * again"): the next dial tries them, and the device keeps them on its grant.
+   * again"): the next dial tries them, and the device keeps them on its grant;
+   * with the relay the home keeps a way out to, dialed last (docs/relay.md).
    */
-  onRoutes?: (routes: { at: string; also: string[] }) => void;
+  onRoutes?: (routes: { at: string; also: string[]; relay?: string }) => void;
   /**
    * Every push the home numbers, in order, replayed ones included:
    * `replayed` for one a welcome sent again because the device missed it.
@@ -735,7 +736,8 @@ export class HomeLink {
         } else if (frame.t === "live" && ownChannel(frame.channel) === HOME_ROUTES_LIVE) {
           // Where the home's copies would answer, as its welcome would say now.
           const routes = homeRoutesSchema.safeParse(frame.payload);
-          if (routes.success && this.open === socket) this.followRoutes(routes.data.addresses);
+          if (routes.success && this.open === socket)
+            this.followRoutes(routes.data.addresses, routes.data.relay);
         } else if (frame.t === "live") {
           try {
             this.options.onLive?.(ownChannel(frame.channel), frame.payload);
@@ -798,7 +800,7 @@ export class HomeLink {
     this.welcomes += 1;
     this.heardNumber(frame.homeNumber ?? FIRST_HOME_NUMBER);
     this.heardTakeOverOf(frame);
-    this.followRoutes(frame.addresses);
+    this.followRoutes(frame.addresses, frame.relay);
     const second = this.secondToTell;
     if (second && (frame.changes ?? []).includes(STANDBY_TAKE_OVER_CHANGE)) {
       this.secondToTell = null;
@@ -851,14 +853,25 @@ export class HomeLink {
 
   /**
    * Keeps every address the home offers in this welcome, after the one that
-   * answered, so the next dial finds it wherever it is still listening.
+   * answered, so the next dial finds it wherever it is still listening, and
+   * the relay it says it keeps a way out to, or none (docs/relay.md).
    */
-  private followRoutes(offered: readonly string[] | undefined): void {
+  private followRoutes(offered: readonly string[] | undefined, relay?: string): void {
     const routes = grantRoutes(this.grant, this.reachedAt, offered);
-    if (!routes) return;
-    this.grant = { ...this.grant, at: routes.at, also: routes.also };
+    const keeps = this.grant.via === "ssh" ? undefined : relay;
+    if (!routes && this.grant.relay === keeps) return;
+    const { relay: _was, ...grant } = this.grant;
+    this.grant = {
+      ...grant,
+      ...(routes ? { at: routes.at, also: routes.also } : {}),
+      ...(keeps ? { relay: keeps } : {}),
+    };
     try {
-      this.options.onRoutes?.(routes);
+      this.options.onRoutes?.({
+        at: this.grant.at,
+        also: [...(this.grant.also ?? [])],
+        ...(keeps ? { relay: keeps } : {}),
+      });
     } catch {
       // Kept for this run all the same; the next welcome tells it again.
     }

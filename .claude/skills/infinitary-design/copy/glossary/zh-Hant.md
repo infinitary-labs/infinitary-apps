@@ -150,6 +150,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | recovery key | 復原金鑰 | Taiwan writes 復原, not 恢復. |
 | redacted (decision records) | 去識別化 | Taiwan's word for records with personal details stripped. |
 | relay (Infinitary's push relay) | Infinitary 的中繼服務 | It passes sealed notifications and notes it cannot read; a sealed note is 封好的信. |
+| relay (one a person runs, which their devices reach this computer through) | 中繼服務 | "你的中繼服務"; it carries only the devices' encrypted connection. |
 | Remote Login (macOS's own name) | 遠端登入 | macOS's own Taiwan name in Sharing, quoted as「遠端登入」in sentences. |
 | Remove (a device) | 移除 | Standard. |
 | repair (the task repairing a held batch) | 修復 | 「{key} 正在修復」 for the task at work; the change it makes stays 修正. |

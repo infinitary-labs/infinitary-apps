@@ -50,6 +50,13 @@ const HOME_FILE = "home.json";
  * (docs/devices.md, "Finding the home again").
  */
 export const HOME_ADDRESSES_FILE = "home-addresses.json";
+/**
+ * The relay the home keeps a way out to (docs/relay.md), as its newest
+ * welcome said, in a file of its own beside the grant for the same reason:
+ * `{ "version": 1, "deviceId", "relay": "host:port" }`, absent while the
+ * home keeps none.
+ */
+export const HOME_RELAY_FILE = "home-relay.json";
 const LEFT_FILE = "left.json";
 /** What this computer saved as the home after the copy that took over from it (docs/devices.md, "An old home that returns"). */
 const STEPPED_DOWN_FILE = "stepped-down.json";
@@ -107,8 +114,8 @@ export type OwnLook = { appearance: Appearance; layout: Layout; keyboard?: unkno
 
 const joinedSchema = z.strictObject({
   version: z.literal(1),
-  // Never with `also`, which `HOME_ADDRESSES_FILE` keeps.
-  grant: deviceGrantSchema.omit({ also: true }),
+  // Never with `also` or `relay`, which `HOME_ADDRESSES_FILE` and `HOME_RELAY_FILE` keep.
+  grant: deviceGrantSchema.omit({ also: true, relay: true }),
   /** The other Mac's own name, from its welcome; null until it has said it. */
   name: z.string().min(1).max(128).nullable(),
   joinedAt: z.number().int().nonnegative(),
@@ -120,6 +127,13 @@ const addressesSchema = z.strictObject({
   /** The grant these addresses lead to; another grant's are none. */
   deviceId: z.string().min(1).max(64),
   also: z.array(dialAddressSchema).min(1).max(PAIRING_LINK_ALSO_MAX),
+});
+
+const relaySchema = z.strictObject({
+  version: z.literal(1),
+  /** The grant this relay leads to; another grant's is none. */
+  deviceId: z.string().min(1).max(64),
+  relay: dialAddressSchema,
 });
 
 const leftSchema = z.strictObject({
@@ -165,8 +179,15 @@ export class JoinedHome {
       );
       return null;
     }
-    const also = joined.grant.via === "ssh" ? null : this.readAddresses(joined.grant.deviceId);
-    return also ? { ...joined, grant: { ...joined.grant, also } } : joined;
+    if (joined.grant.via === "ssh") return joined;
+    const also = this.readAddresses(joined.grant.deviceId);
+    const relay = this.readRelay(joined.grant.deviceId);
+    return also || relay
+      ? {
+          ...joined,
+          grant: { ...joined.grant, ...(also ? { also } : {}), ...(relay ? { relay } : {}) },
+        }
+      : joined;
   }
 
   /**
@@ -204,12 +225,27 @@ export class JoinedHome {
     }
   }
 
+  /** The relay this grant keeps; none when unread, unreadable or another grant's. */
+  private readRelay(deviceId: string): string | null {
+    const path = join(this.dir, HOME_RELAY_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      const read = relaySchema.parse(JSON.parse(readFileSync(path, "utf8")));
+      return read.deviceId === deviceId ? read.relay : null;
+    } catch {
+      return null;
+    }
+  }
+
   private writeHome(joined: Joined): void {
-    const { also, ...grant } = joined.grant;
+    const { also, relay, ...grant } = joined.grant;
     this.write(HOME_FILE, { ...joined, grant });
     if (also && also.length > 0 && grant.via !== "ssh")
       this.write(HOME_ADDRESSES_FILE, { version: 1, deviceId: grant.deviceId, also });
     else rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
+    if (relay && grant.via !== "ssh")
+      this.write(HOME_RELAY_FILE, { version: 1, deviceId: grant.deviceId, relay });
+    else rmSync(join(this.dir, HOME_RELAY_FILE), { force: true });
   }
 
   /**
@@ -289,17 +325,22 @@ export class JoinedHome {
    * there first, then the others, from now on. A grant that reaches its home
    * only through the home's SSH keeps no address of its own to try.
    */
-  routes(at: string, also: readonly string[]): void {
+  routes(at: string, also: readonly string[], relay?: string): void {
     const joined = this.read();
     if (!joined || joined.grant.via === "ssh") return;
     const kept = joined.grant.also ?? [];
     if (
       joined.grant.at === at &&
       kept.length === also.length &&
-      kept.every((each, index) => also[index] === each)
+      kept.every((each, index) => also[index] === each) &&
+      joined.grant.relay === relay
     )
       return;
-    this.writeHome({ ...joined, grant: { ...joined.grant, at, also: [...also] } });
+    const { relay: _was, ...grant } = joined.grant;
+    this.writeHome({
+      ...joined,
+      grant: { ...grant, at, also: [...also], ...(relay ? { relay } : {}) },
+    });
   }
 
   /** The other Mac said its own name; kept so it is said while that Mac is out of reach. */
@@ -344,6 +385,7 @@ export class JoinedHome {
   leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string): void {
     rmSync(join(this.dir, HOME_FILE), { force: true });
     rmSync(join(this.dir, HOME_ADDRESSES_FILE), { force: true });
+    rmSync(join(this.dir, HOME_RELAY_FILE), { force: true });
     rmSync(join(this.dir, LOOK_FILE), { force: true });
     rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
     rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });

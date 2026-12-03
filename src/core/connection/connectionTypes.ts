@@ -14,6 +14,7 @@ import type { LiveToViewArgs } from "./heldAsks";
 import type { HomeSource } from "./homeSource";
 import type { JournalLimits } from "./journal";
 import type { LocalDoorRun } from "./localDoor";
+import type { RelayLinkOptions, RelayLinkState } from "./relayLink";
 
 /**
  * A device the pairing seam vouches for (docs/devices.md): a `mac` both
@@ -87,8 +88,26 @@ export type PairedDevices = {
    * certificate it was shown.
    */
   abandoned?(address: string | undefined, servedCert: string): void;
-  /** The paired device a connection request proves to be, or null to refuse it. */
-  admit(request: IncomingMessage): PairedDevice | null | Promise<PairedDevice | null>;
+  /**
+   * The paired device a connection request proves to be, or null to refuse
+   * it. `relayed` says the relay joined its socket (docs/relay.md), so the
+   * socket's own addresses are the relay's and this computer's way out to
+   * it, never where the device dialed.
+   */
+  admit(
+    request: IncomingMessage,
+    how?: { relayed?: boolean },
+  ): PairedDevice | null | Promise<PairedDevice | null>;
+  /**
+   * The relay this computer keeps a way out to while devices are listened
+   * for (docs/relay.md): `at()` is it, `host:port`, or null while it is
+   * off, which a welcome and `inf:home:routes` tell every device; `heard`
+   * hears where that way out stands, null while none is kept.
+   */
+  relay?: {
+    at(): string | null;
+    heard(state: RelayLinkState | null): void;
+  };
   /** Whether a device admitted earlier is still paired. */
   holds(deviceId: string): boolean;
   /** A device uses its link: the parsed JSON body of `POST /pair`, and the request it came on. */
@@ -250,6 +269,11 @@ export type ConnectionOptions = {
    * Absent where no command runs it.
    */
   localDoorRun?: LocalDoorRun;
+  /**
+   * The waits of this computer's way out to its relay (docs/relay.md),
+   * shorter in a test than the app's own.
+   */
+  relayWaits?: Pick<RelayLinkOptions, "retryMs" | "lineMs" | "pingMs">;
   /**
    * The captain's own command at the local door (docs/axi-commands.md,
    * "Infinitary from your terminal"): a POST on `COMMAND_PATH` carrying the

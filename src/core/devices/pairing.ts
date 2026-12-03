@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID, verify, X509Certificate } from "node:crypto";
+import { randomBytes, randomUUID, verify, X509Certificate } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
@@ -110,7 +110,8 @@ import {
   WHEN_BACK_FILE,
   whenBackFileSchema,
 } from "./pairingRecords";
-import { joinedKind, REASONS, reachedOn, sameUser } from "./pairingRules";
+import { PairingRelay } from "./pairingRelay";
+import { defaultSchedule, hash, joinedKind, REASONS, reachedOn, sameUser } from "./pairingRules";
 
 /**
  * Pairing (docs/devices.md): the one writer over `userData/devices/`, and
@@ -134,14 +135,6 @@ const FIREWALL_LOOK_MS = 10_000;
 
 /** How long Devices' read of where devices find this computer waits for a look at the firewall. */
 const FIREWALL_ANSWER_WAIT_MS = 2_000;
-
-const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-
-function defaultSchedule(ms: number, run: () => void): () => void {
-  const timer = setTimeout(run, ms);
-  timer.unref();
-  return () => clearTimeout(timer);
-}
 
 export class DevicePairing implements PairedDevices {
   private readonly dir: string;
@@ -226,6 +219,13 @@ export class DevicePairing implements PairedDevices {
   /** Stops following this Mac's network, while pairing follows it. */
   private following: (() => void) | null = null;
   private home: KeyIdentity | null = null;
+  /** The relay devices reach this computer through from any network (docs/relay.md). */
+  readonly relay = new PairingRelay({
+    dir: () => this.dir,
+    write: (file, value) => this.writeFile(file, value),
+    changed: () => this.changed(),
+    onProblem: (text) => this.onProblem(text),
+  });
 
   constructor(options: DevicePairingOptions) {
     this.dir = options.dir;
@@ -420,6 +420,7 @@ export class DevicePairing implements PairedDevices {
           : { firewall }
         : {}),
       ...(this.addsByAddress ? {} : { addsByAddress: false as const }),
+      ...this.relay.view(),
     };
   }
 
@@ -1275,30 +1276,32 @@ export class DevicePairing implements PairedDevices {
   }
 
   /** The device whose key the request's TLS socket showed, or null. */
-  admit(request: IncomingMessage): PairedDevice | null {
+  admit(request: IncomingMessage, how?: { relayed?: boolean }): PairedDevice | null {
     if (this.unreadable) return null;
     const devicePin = peerPin(request.socket);
     if (!devicePin) return null;
     const entry = this.entries.find((candidate) => candidate.keyPin === devicePin);
     if (entry) {
-      this.noteReached(entry.id, reachedOn(request.socket));
-      if (request.headers.upgrade?.toLowerCase() === "websocket") {
-        const peer = request.socket.remoteAddress?.replace(/^::ffff:/, "");
-        if (
-          peer &&
-          !this.sshRecords.has(entry.id) &&
-          reachedNetwork(peer) &&
-          !this.dialsFromThisMac(peer)
-        )
-          this.updatePeers.set(entry.id, peer);
-        else this.updatePeers.delete(entry.id);
+      if (!this.relay.came(entry.id, how?.relayed === true)) {
+        this.noteReached(entry.id, reachedOn(request.socket));
+        if (request.headers.upgrade?.toLowerCase() === "websocket") {
+          const peer = request.socket.remoteAddress?.replace(/^::ffff:/, "");
+          if (
+            peer &&
+            !this.sshRecords.has(entry.id) &&
+            reachedNetwork(peer) &&
+            !this.dialsFromThisMac(peer)
+          )
+            this.updatePeers.set(entry.id, peer);
+          else this.updatePeers.delete(entry.id);
+        }
+        if (entry.onThisMac === undefined)
+          this.dialsHere.set(
+            entry.id,
+            this.sshRecords.get(entry.id)?.connection !== "ssh" &&
+              this.dialsFromThisMac(request.socket.remoteAddress),
+          );
       }
-      if (entry.onThisMac === undefined)
-        this.dialsHere.set(
-          entry.id,
-          this.sshRecords.get(entry.id)?.connection !== "ssh" &&
-            this.dialsFromThisMac(request.socket.remoteAddress),
-        );
       return {
         id: entry.id,
         kind: entry.kind,
@@ -1703,6 +1706,7 @@ export class DevicePairing implements PairedDevices {
       ...(said?.chip ? { chip: said.chip } : {}),
       ...(said?.automaticStartup ? { automaticStartup: said.automaticStartup } : {}),
       ...(reachedOn ? { reachedOn } : {}),
+      ...(this.relay.throughRelay(entry.id) ? { throughRelay: true as const } : {}),
     };
   }
 

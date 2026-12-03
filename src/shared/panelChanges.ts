@@ -49,6 +49,7 @@ export const PANEL_CHANGES = {
   "device-update": ["other-computer", "Installs a new version on another computer"],
   "device-sign-in": ["credential", "Signs another computer in to a subscription"],
   "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],
+  "device-relay": ["consent", "Sends every device's connection through a server the captain chose"],
   theme: true,
   font: true,
   panel: true,

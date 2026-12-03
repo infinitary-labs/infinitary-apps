@@ -1,0 +1,302 @@
+import { request as httpsRequest } from "node:https";
+import { createServer, connect as dialTcp, type Server, type Socket } from "node:net";
+import { createServer as createTlsServer, type Server as TlsServer } from "node:tls";
+import { CONNECTION_PATH, PAIR_PATH } from "@shared/connection";
+import { parsePairingLink } from "@shared/devices";
+import { PROTOCOL_VERSION } from "@shared/ipc";
+import { HOME_ROUTES_LIVE } from "@shared/standby";
+import { afterEach, describe, expect, it } from "vitest";
+import { WebSocket } from "ws";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { connectClient } from "../../../tests/helpers/connectionClient";
+import { home } from "../../../tests/helpers/connectionHome";
+import {
+  claimLink,
+  dialHome,
+  HomeKeyMismatchError,
+  homeSocketUrl,
+  pinnedSocket,
+} from "../devices/dial";
+import { createKeyIdentity } from "../devices/identity";
+import { type Relay, startRelay } from "./relayServer";
+import { readLines, relayLine } from "./relayWire";
+
+/**
+ * The relay end to end (docs/relay.md): the real pairing and connection over
+ * a scratch folder, a relay on loopback, and a device written against the
+ * wire alone. The home keeps its way out to the relay only while a relay is
+ * set and something is paired; a device none of whose addresses answers
+ * controls the home through it with the same pinned TLS; the relay copies
+ * only ciphertext; and every impostor is refused as it is anywhere else.
+ */
+
+const WAITS = { retryMs: [20], lineMs: 2_000, pingMs: 60_000 };
+
+const stops: (() => Promise<void> | void)[] = [];
+afterEach(async () => {
+  for (const stop of stops.splice(0).reverse()) await stop();
+});
+
+async function relay(
+  port = 0,
+  tap?: (from: "device" | "home", bytes: Buffer) => void,
+): Promise<Relay> {
+  const made = await startRelay({
+    host: "127.0.0.1",
+    port,
+    log: () => {},
+    ...(tap ? { tap } : {}),
+  });
+  stops.push(() => made.close());
+  return made;
+}
+
+/** A port nothing listens on: an address of the home's that does not answer from where the device is. */
+async function nowhere(): Promise<string> {
+  return `127.0.0.1:${await claimedPort()}`;
+}
+
+const until = (check: () => boolean) =>
+  expect.poll(check, { timeout: 8_000, interval: 10 }).toBe(true);
+
+/** What the home answers an upgrade on a socket already pinned to it. */
+function upgradeStatus(socket: Socket, at: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(homeSocketUrl(at, CONNECTION_PATH), {
+      createConnection: () => socket,
+    });
+    ws.once("unexpected-response", (_request, response) => {
+      resolve(response.statusCode ?? 0);
+      ws.terminate();
+    });
+    ws.once("open", () => {
+      resolve(101);
+      ws.terminate();
+    });
+    ws.once("error", reject);
+  });
+}
+
+describe("the relay", () => {
+  it("is kept only while a relay is set and something is paired, and says where it stands", async () => {
+    const first = await relay();
+    const at = await home({ relayWaits: WAITS });
+    at.pairing.relay.set(first.at);
+    // Nothing is paired: there is nothing to reach, so no way out is kept.
+    expect(at.pairing.addresses().relay).toEqual({ at: first.at, state: "idle" });
+    await at.connection.settled();
+    expect(first.homes()).toEqual([]);
+
+    const grant = await at.join("view");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+    expect(first.homes()).toEqual([grant.homeKey]);
+
+    // The relay goes away and comes back at the same address: the home finds it again by itself.
+    await first.close();
+    await until(() => at.pairing.addresses().relay?.state === "unreachable");
+    const again = await relay(first.port);
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+    expect(again.homes()).toEqual([grant.homeKey]);
+
+    // Turned off, the way out goes, and where devices find this computer names no relay.
+    at.pairing.relay.set(null);
+    await at.connection.settled();
+    expect(at.pairing.addresses().relay).toBeUndefined();
+    await until(() => again.homes().length === 0);
+  });
+
+  it("lets a computer none of whose addresses answers control the home through it, carrying only ciphertext", async () => {
+    const carried: { from: "device" | "home"; bytes: Buffer }[] = [];
+    const through = await relay(0, (from, bytes) => carried.push({ from, bytes }));
+    const at = await home({ relayWaits: WAITS });
+    at.pairing.relay.set(through.at);
+    const grant = await at.join("view");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+
+    // At home, the welcome names the relay, which the device keeps beside its addresses.
+    const atHome = await connectClient(grant);
+    expect(atHome.welcome.relay).toBe(through.at);
+    await atHome.close();
+    expect(carried).toEqual([]);
+
+    // Away: none of its addresses answers, so the relay is the way in.
+    const away = { ...grant, at: await nowhere(), relay: through.at };
+    const device = await connectClient(away, { dial: { relay: null } });
+    expect(device.welcome).toMatchObject({ t: "welcome", catchUp: "reload", access: "full" });
+    const health = await device.invoke("inf:app:healthcheck", []);
+    expect(health.capabilities).toEqual(["connection"]);
+    // The captain's words cross as on the home's own network; the stand-in core refuses them.
+    await expect(device.invoke("inf:converse", ["Merge the harbour fix"])).rejects.toThrow(
+      "malformed request",
+    );
+    expect(at.asked.map(({ channel, actor }) => ({ channel, actor }))).toEqual([
+      {
+        channel: "inf:app:healthcheck",
+        actor: { kind: "captain", view: grant.deviceId, viewVersion: PROTOCOL_VERSION },
+      },
+      {
+        channel: "inf:converse",
+        actor: { kind: "captain", view: grant.deviceId, viewVersion: PROTOCOL_VERSION },
+      },
+    ]);
+    // Settings -> Devices says it came through the relay; where it dialed is still where it last did at home.
+    const listed = at.pairing.list().find((entry) => entry.id === grant.deviceId);
+    expect(listed?.throughRelay).toBe(true);
+    await device.close();
+
+    // What the relay copied is TLS records alone: a handshake first, then
+    // application data, and not one byte of a frame, a path, a channel or a word.
+    const fromDevice = Buffer.concat(
+      carried.filter((c) => c.from === "device").map((c) => c.bytes),
+    );
+    const fromHome = Buffer.concat(carried.filter((c) => c.from === "home").map((c) => c.bytes));
+    expect(fromDevice.length).toBeGreaterThan(0);
+    expect(fromHome.length).toBeGreaterThan(0);
+    expect(fromDevice[0]).toBe(0x16);
+    expect(fromHome[0]).toBe(0x16);
+    for (const plain of [
+      "harbour",
+      "healthcheck",
+      "hello",
+      "welcome",
+      "inf:",
+      CONNECTION_PATH,
+      "Upgrade",
+      grant.deviceId,
+    ]) {
+      expect(fromDevice.includes(plain)).toBe(false);
+      expect(fromHome.includes(plain)).toBe(false);
+    }
+    // Neither certificate crosses in the clear either: TLS 1.3 encrypts both.
+    const own = grant.cert.split("\n").slice(1, 3).join("");
+    expect(fromDevice.includes(Buffer.from(own, "base64").subarray(0, 24))).toBe(false);
+  });
+
+  it("refuses a key the home does not hold, a computer that is not the home, and a link, as anywhere", async () => {
+    const through = await relay();
+    const at = await home({ relayWaits: WAITS });
+    at.pairing.relay.set(through.at);
+    const grant = await at.join("view");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+    const away = { ...grant, at: await nowhere(), relay: through.at };
+
+    // A device whose key is not on the list reaches the home through the relay and is refused there.
+    const stranger = createKeyIdentity("Stranger");
+    const strangerSocket = await pinnedSocket({ relay: through.at }, grant.homeKey, stranger, {
+      relay: null,
+    });
+    expect(await upgradeStatus(strangerSocket, grant.at)).toBe(401);
+
+    // A link is used only where the home listens, never through the relay: the
+    // request is not found there, and the link stays open for its own use.
+    const { link } = at.pairing.invite({ kind: "view", at: at.at });
+    await at.connection.settled();
+    const linkSocket = await pinnedSocket(
+      { relay: through.at },
+      grant.homeKey,
+      createKeyIdentity("Joiner"),
+      { relay: null },
+    );
+    const status = await new Promise<number>((resolve, reject) => {
+      const body = JSON.stringify({
+        code: parsePairingLink(link).code,
+        kind: "view",
+        name: "Joiner",
+      });
+      const asked = httpsRequest(
+        {
+          host: "127.0.0.1",
+          port: Number(grant.at.split(":")[1]),
+          method: "POST",
+          path: PAIR_PATH,
+          headers: { "content-type": "application/json", "content-length": body.length },
+          createConnection: () => linkSocket,
+        },
+        (response) => {
+          response.resume();
+          resolve(response.statusCode ?? 0);
+        },
+      );
+      asked.once("error", reject);
+      asked.end(body);
+    });
+    expect(status).toBe(404);
+    await expect(claimLink(link, { kind: "view", name: "Joiner" })).resolves.toMatchObject({
+      kind: "view",
+    });
+
+    // A relay that joins the device to another computer: the pin is checked
+    // before a byte of a request, so the device refuses it, as at an address.
+    const impostor = await anotherComputer();
+    const crooked = await crookedRelay(impostor.port);
+    await expect(dialHome({ ...away, relay: crooked }, { relay: null })).rejects.toBeInstanceOf(
+      HomeKeyMismatchError,
+    );
+    expect(impostor.dialed()).toBe(1);
+  });
+
+  it("tells every connected device where the relay is when it changes", async () => {
+    const through = await relay();
+    const at = await home({ relayWaits: WAITS });
+    const grant = await at.join("view");
+    const device = await connectClient(grant);
+    expect(device.welcome.relay).toBeUndefined();
+
+    at.pairing.relay.set(through.at);
+    await until(() =>
+      device.lives.some(
+        (live) =>
+          live.channel === HOME_ROUTES_LIVE &&
+          (live.payload as { relay?: string }).relay === through.at,
+      ),
+    );
+    at.pairing.relay.set(null);
+    await until(() => {
+      const last = device.lives.at(-1);
+      return (
+        last?.channel === HOME_ROUTES_LIVE &&
+        (last.payload as { relay?: string }).relay === undefined
+      );
+    });
+    await device.close();
+  });
+});
+
+/** Another computer with a key of its own, at an address. */
+async function anotherComputer(): Promise<{ port: number; dialed: () => number }> {
+  const other = createKeyIdentity("Another computer");
+  let dialed = 0;
+  const server: TlsServer = createTlsServer(
+    { key: other.key, cert: other.cert, minVersion: "TLSv1.3" },
+    (socket) => socket.on("error", () => {}),
+  );
+  server.on("connection", () => {
+    dialed += 1;
+  });
+  server.on("tlsClientError", () => {});
+  const port = await claimedPort();
+  await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+  stops.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  return { port, dialed: () => dialed };
+}
+
+/** A relay that says yes to any device and joins it to the computer at `port`, whoever that is. */
+async function crookedRelay(port: number): Promise<string> {
+  const server: Server = createServer((device) => {
+    device.on("error", () => {});
+    void readLines(device, () => true).then(
+      () => {
+        device.write(relayLine({ said: "ok" }));
+        const to = dialTcp(port, "127.0.0.1");
+        to.on("error", () => device.destroy());
+        device.pipe(to).pipe(device);
+        device.resume();
+      },
+      () => device.destroy(),
+    );
+  });
+  const listening = await claimedPort();
+  await new Promise<void>((resolve) => server.listen(listening, "127.0.0.1", resolve));
+  stops.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  return `127.0.0.1:${listening}`;
+}

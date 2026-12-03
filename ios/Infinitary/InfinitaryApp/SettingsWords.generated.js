@@ -16173,6 +16173,12 @@ ${events}` : prompt;
      * reached this computer itself.
      */
     reachedOn: _enum(["local", "private"]).optional(),
+    /**
+     * Its newest connection in this run came through this computer's relay
+     * (`home-relay`, docs/relay.md). A view that does not list the change is
+     * sent the list without it.
+     */
+    throughRelay: literal(true).optional(),
     /** How many tasks run there now. */
     tasks: number().int().nonnegative().optional(),
     /** The projects whose Runs on names it. */
@@ -16268,6 +16274,19 @@ ${events}` : prompt;
     blockRule: boolean(),
     blockAll: boolean()
   });
+  const relayRefusalSchema = _enum([
+    "malformed",
+    "away",
+    "busy",
+    "unproven",
+    "not-allowed",
+    "late"
+  ]);
+  const deviceRelaySchema = strictObject({
+    at: dialAddressSchema,
+    state: _enum(["idle", "connecting", "ready", "unreachable", "refused"]),
+    refused: relayRefusalSchema.optional()
+  });
   strictObject({
     addresses: array(
       strictObject({ address: string().min(1).max(64), network: deviceAddressNetworkSchema })
@@ -16284,7 +16303,13 @@ ${events}` : prompt;
      * PC): + A computer offers the link and the command instead of the address
      * form. Absent where it can.
      */
-    addsByAddress: literal(false).optional()
+    addsByAddress: literal(false).optional(),
+    /**
+     * The relay this computer's devices reach it through from any network
+     * (`home-relay`, docs/relay.md); absent while none is set. A view that
+     * does not list the change is sent the answer without it.
+     */
+    relay: deviceRelaySchema.optional()
   });
   strictObject({
     /** The address that answered last, dialed first. */
@@ -16297,6 +16322,12 @@ ${events}` : prompt;
      * older version must still read: `JoinedHome` keeps them beside it.
      */
     also: array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+    /**
+     * The relay the home keeps a way out to, as its newest welcome said
+     * (docs/relay.md), dialed after every address. Kept beside the grant
+     * with `also`, never in the grant's own file.
+     */
+    relay: dialAddressSchema.optional(),
     /** The home's pin. */
     homeKey: keyTextSchema,
     deviceId: string().min(1).max(64),

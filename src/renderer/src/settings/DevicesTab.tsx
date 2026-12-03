@@ -1037,6 +1037,15 @@ function HomeDevicesTab() {
       onAskChangeAddress={setChanging}
       onChangeAddress={(id, address) => void changeAddress(id, address)}
       onCopyWay={(what) => void make(what, true)}
+      onSetRelay={(at) =>
+        window.infinitary.devices.setRelay(at).then(
+          (answer) => {
+            setAddresses(answer);
+            return true;
+          },
+          () => false,
+        )
+      }
     />
   );
 }

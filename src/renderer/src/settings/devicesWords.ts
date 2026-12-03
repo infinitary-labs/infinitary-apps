@@ -8,6 +8,7 @@ import {
   automaticStartupOf,
   automaticStartupWords,
   awayWord,
+  type DeviceRelay,
   type DeviceView,
   deviceConnecting,
   deviceLabel,
@@ -84,6 +85,9 @@ export const WAYS_WORDS = {
   get reachedPrivate() {
     return m.settingsDevicesWaysReachedPrivate();
   },
+  get reachedRelay() {
+    return m.settingsDevicesWaysReachedRelay();
+  },
   get noNetwork() {
     return m.settingsDevicesWaysNoNetwork();
   },
@@ -91,6 +95,75 @@ export const WAYS_WORDS = {
 
 export function wayCount(count: number): string {
   return m.settingsDevicesWayCount({ count });
+}
+
+/** The relay's question in Over the internet (docs/relay.md, "Settings -> Devices"). */
+export const RELAY_WORDS = {
+  get use() {
+    return m.settingsDevicesRelayUse();
+  },
+  get addressLabel() {
+    return m.settingsDevicesRelayAddressLabel();
+  },
+  get addressHint() {
+    return m.settingsDevicesRelayAddressHint();
+  },
+  get turnOn() {
+    return m.settingsDevicesRelayTurnOn();
+  },
+  get turnOff() {
+    return m.settingsDevicesRelayTurnOff();
+  },
+  get notAddress() {
+    return m.settingsDevicesRelayNotAddress();
+  },
+  get notSaved() {
+    return m.settingsDevicesRelayNotSaved();
+  },
+} as const;
+
+/**
+ * What Over the internet reads (design skill `components/devices/DevicesTab`,
+ * "Over the internet"): off, or the relay's line, its dot and its state on
+ * the right, which counts the devices that came through it while it is ready.
+ */
+export function relayWayWords(
+  relay: DeviceRelay | undefined,
+  through: number,
+): { line: string; state: string; dot?: "ok" | "warn"; tone?: "busy" | "warn" } {
+  if (!relay) return { line: WAYS_WORDS.internetLine, state: WAYS_WORDS.off };
+  switch (relay.state) {
+    case "ready":
+      return through > 0
+        ? { line: m.settingsDevicesRelayReady(), state: wayCount(through), dot: "ok", tone: "busy" }
+        : { line: m.settingsDevicesRelayReady(), state: WAYS_WORDS.ready, dot: "ok" };
+    case "idle":
+      return { line: m.settingsDevicesRelayIdle(), state: m.settingsDevicesRelayStateIdle() };
+    case "connecting":
+      return {
+        line: m.settingsDevicesRelayConnecting(),
+        state: m.settingsDevicesRelayStateConnecting(),
+      };
+    case "unreachable":
+      return {
+        line: m.settingsDevicesRelayUnreachable(),
+        state: m.settingsDevicesRelayStateUnreachable(),
+        dot: "warn",
+        tone: "warn",
+      };
+    case "refused":
+      return {
+        line:
+          relay.refused === "busy"
+            ? m.settingsDevicesRelayFull()
+            : relay.refused === "not-allowed"
+              ? m.settingsDevicesRelayNotAllowed()
+              : m.settingsDevicesRelayRefused(),
+        state: m.settingsDevicesRelayStateRefused(),
+        dot: "warn",
+        tone: "warn",
+      };
+  }
 }
 
 /** The phone panel uses the same Mac link; its presentation stays local to Settings. */
@@ -304,8 +377,9 @@ export function deviceIdentity(device: DeviceView, now: number): string {
   }
   // A Mac added by its address is named by it (components/devices/DevicesTab).
   if (device.remoteLogin) return `${whatDevice(device)} · ${device.remoteLogin}${version}`;
-  const reached =
-    device.reachedOn === "local"
+  const reached = device.throughRelay
+    ? WAYS_WORDS.reachedRelay
+    : device.reachedOn === "local"
       ? WAYS_WORDS.reachedLocal
       : device.reachedOn === "private"
         ? WAYS_WORDS.reachedPrivate

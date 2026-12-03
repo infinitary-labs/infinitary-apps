@@ -782,6 +782,12 @@ export const deviceViewSchema = z.strictObject({
    * reached this computer itself.
    */
   reachedOn: z.enum(["local", "private"]).optional(),
+  /**
+   * Its newest connection in this run came through this computer's relay
+   * (`home-relay`, docs/relay.md). A view that does not list the change is
+   * sent the list without it.
+   */
+  throughRelay: z.literal(true).optional(),
   /** How many tasks run there now. */
   tasks: z.number().int().nonnegative().optional(),
   /** The projects whose Runs on names it. */
@@ -1014,6 +1020,36 @@ export function firewallWords(firewall: HomeFirewall): { lines: [string, string]
 }
 
 /**
+ * Why a relay turned this computer away (docs/relay.md, "The wire"): it
+ * could not read what was sent (`malformed`), is full (`busy`), the key
+ * proof failed (`unproven`), or its person lets other computers alone use it
+ * (`not-allowed`). `away` and `late` are a device's refusals, never this
+ * computer's.
+ */
+export const relayRefusalSchema = z.enum([
+  "malformed",
+  "away",
+  "busy",
+  "unproven",
+  "not-allowed",
+  "late",
+]);
+export type RelayRefusal = z.infer<typeof relayRefusalSchema>;
+
+/**
+ * The relay this computer's devices reach it through, and where this
+ * computer's way out to it stands (docs/relay.md): `idle` while nothing is
+ * paired, so none is kept; `connecting`; `ready`; `unreachable`, trying
+ * again; `refused`, with the relay's word, trying again less often.
+ */
+export const deviceRelaySchema = z.strictObject({
+  at: dialAddressSchema,
+  state: z.enum(["idle", "connecting", "ready", "unreachable", "refused"]),
+  refused: relayRefusalSchema.optional(),
+});
+export type DeviceRelay = z.infer<typeof deviceRelaySchema>;
+
+/**
  * Where devices find this Mac: its own private addresses right now, bridges
  * left out. `chosen` stays null: a saved choice is read no more, and the
  * field remains so an older client still reads the answer. `current` is the
@@ -1038,6 +1074,12 @@ export const deviceAddressesSchema = z.strictObject({
    * form. Absent where it can.
    */
   addsByAddress: z.literal(false).optional(),
+  /**
+   * The relay this computer's devices reach it through from any network
+   * (`home-relay`, docs/relay.md); absent while none is set. A view that
+   * does not list the change is sent the answer without it.
+   */
+  relay: deviceRelaySchema.optional(),
 });
 export type DeviceAddresses = z.infer<typeof deviceAddressesSchema>;
 
@@ -1060,6 +1102,12 @@ export const deviceGrantSchema = z.strictObject({
    * older version must still read: `JoinedHome` keeps them beside it.
    */
   also: z.array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+  /**
+   * The relay the home keeps a way out to, as its newest welcome said
+   * (docs/relay.md), dialed after every address. Kept beside the grant
+   * with `also`, never in the grant's own file.
+   */
+  relay: dialAddressSchema.optional(),
   /** The home's pin. */
   homeKey: keyTextSchema,
   deviceId: z.string().min(1).max(64),

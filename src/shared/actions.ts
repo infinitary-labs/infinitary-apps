@@ -31,6 +31,7 @@ import {
   userDisplayName,
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
+import { deviceWayLines } from "./deviceWayActions";
 import { type DictationKey, type DictationSettings, dictationKeySchema } from "./dictation";
 import { FONT_SLOTS, type FontChoices, type FontSlot, fontFamilySchema } from "./fonts";
 import { hostOfAddress, kindByName } from "./forge";
@@ -920,14 +921,7 @@ const actionLines = {
       };
     },
   },
-  "device-address": guidance(
-    "general",
-    "hands",
-    `A link carries every address ${HERE.this} has. There is nothing to choose in Settings → Devices.`,
-    ["inf:devices:address:set"],
-    "devices",
-    `changed where devices find ${HERE.this}`,
-  ),
+  ...deviceWayLines,
   font: {
     fields: ["fonts"],
     area: "appearance",

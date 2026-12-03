@@ -453,7 +453,7 @@ export class ViewBackend {
       // Every address that Mac offers, kept for the next time this Mac starts.
       onRoutes: (routes) => {
         try {
-          this.joined.routes(routes.at, routes.also);
+          this.joined.routes(routes.at, routes.also, routes.relay);
         } catch (error) {
           console.warn(`[view] could not keep where the other computer listens: ${String(error)}`);
         }

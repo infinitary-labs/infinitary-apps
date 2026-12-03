@@ -85,6 +85,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "device-update": { unreadable: "names" },
   "device-sign-in": { unreadable: "names" },
   "device-address": { unreadable: "act" },
+  "device-relay": { unreadable: "act" },
   "device-change-address": { unreadable: "names" },
   "device-forge-sign-in": { unreadable: "names" },
   "home-move": { unreadable: "names" },

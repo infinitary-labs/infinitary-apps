@@ -12,6 +12,7 @@ import { APP_STORE_PAGE } from "@shared/sitePages";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { RelayWay } from "./DevicesRelay";
 import type { DevicesTabViewProps, LinkPanel, PhoneStep } from "./devicesState";
 import {
   type DevicePanelMake,
@@ -74,7 +75,13 @@ function wayState(count: number, on: boolean): { text: string; tone?: "busy" } {
   return { text: WAYS_WORDS.ready };
 }
 
-export function WaysSection({ addresses, devices, busy, onCopyWay }: DevicesTabViewProps) {
+export function WaysSection({
+  addresses,
+  devices,
+  busy,
+  onCopyWay,
+  onSetRelay,
+}: DevicesTabViewProps) {
   const here = useHereAs();
   if (!addresses) return null;
   const local = addresses.addresses.filter((entry) => entry.network === "local");
@@ -136,13 +143,7 @@ export function WaysSection({ addresses, devices, busy, onCopyWay }: DevicesTabV
           {priv.length > 0 && privateRow}
           {localRow}
           {priv.length === 0 && privateRow}
-          <WayRow
-            on={false}
-            title={WAYS_WORDS.internet}
-            line={here(WAYS_WORDS.internetLine)}
-            state={wayState(0, false)}
-            way="internet"
-          />
+          <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
           <div className="fm-devices-ways-foot">
             <p>{WAYS_WORDS.foot}</p>
             <div className="fm-devices-ways-actions">

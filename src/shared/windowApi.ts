@@ -632,6 +632,8 @@ export type FirstmateApi = {
     onAddresses: (listener: (addresses: DeviceAddresses) => void) => () => void;
     /** One of this Mac's own private addresses, or null to take the first. */
     setAddress: (address: string | null) => Promise<DeviceAddresses>;
+    /** The relay devices reach this computer through from any network, `host:port`, or null for none (docs/relay.md). */
+    setRelay: (at: string | null) => Promise<DeviceAddresses>;
     /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */
     runsOn: (repoId: string, deviceId: string | null) => Promise<RepoView>;
     /** What this app is on its Mac: the one holding Firstmate, or controlling another. */

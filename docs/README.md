@@ -99,6 +99,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 
 - `devices.md`: pairing, device keys and the threat review.
 - `connection.md`: the connection paired devices use.
+- `relay.md`: the relay a person runs so paired devices reach the first mate's computer from any network, carrying only ciphertext.
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `run.md`: Infinitary started by a command with no window.

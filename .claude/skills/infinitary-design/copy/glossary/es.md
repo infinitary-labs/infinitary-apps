@@ -142,6 +142,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | rebase merges, merge commits (the host's settings) | fusiones con cambio de base (rebase), confirmaciones de fusión | Named only as the settings where the project lives, following GitHub's Spanish docs, with "rebase" beside it because that settings page is in English; the app's own action stays "poner al día". |
 | rebase, conflict (never said) | poner al día | One English line says "conflicts"; it reads "choca con trabajo más reciente". |
 | relay (Infinitary's push relay) | relé de Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "nota sellada". |
+| relay (one a person runs, which their devices reach this computer through) | relé | "tu relé"; it carries only the devices' encrypted connection. |
 | Remote Login (macOS's own name) | Sesión remota | macOS's own Spanish name in Sharing. |
 | Remove (a device) | Quitar | |
 | repair (the task repairing a held batch) | reparación | "{key} lo está reparando" for the task at work; the change it makes stays corrección. |

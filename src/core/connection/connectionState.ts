@@ -1,3 +1,4 @@
+import type { Server } from "node:https";
 import type { Server as NetServer } from "node:net";
 import type { Spelling } from "@shared/codeNames";
 import type { ContractAccess } from "@shared/contractFeatures";
@@ -89,6 +90,8 @@ export type Client = {
 export type Run = {
   /** The listeners devices dial, while anything is paired. */
   servers: NetServer[];
+  /** The TLS listener showing this home's own key, which the relay's sockets reach (docs/relay.md). */
+  own: Server | null;
   /** The addresses it was asked to listen on, as asked; empty while nothing is paired. */
   chosen: string;
   addresses: string[];

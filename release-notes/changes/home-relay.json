@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "home-relay",
+      "kind": "feature",
+      "title": "Reach your first mate from any network through a relay you run",
+      "body": "Settings → Devices can now send your other computers through a relay you run on a server of your own, under Over the internet. Your first mate's computer keeps a connection to the relay, so nothing on it is opened to the internet, and a computer you added uses the relay only when none of this computer's own addresses answers. The relay carries only their encrypted connection and holds no key to open it: it sees when they connect and how much they send, never what. Joining still happens on your own network, and the relay stays off until you turn it on.",
+      "area": "devices",
+      "picture": {
+        "dark": "home-relay-dark.png",
+        "light": "home-relay-light.png",
+        "alt": "Settings, Devices, with Over the internet naming a relay at relay.example.com:47624, ready, with one computer that came through it and Turn off beside it"
+      },
+      "docsSite": [
+        "your-other-computers",
+        "what-leaves-your-computer"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

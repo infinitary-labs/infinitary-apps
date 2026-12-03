@@ -46,8 +46,14 @@ export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
 export const COMPUTER_UPDATING = contractChange("computer-updating");
 /** A computer the home follows the restart of reads restarting (`computer-restarting.md`). */
 export const COMPUTER_RESTARTING = contractChange("computer-restarting");
+/** A home's relay, and the devices that came through it (`home-relay.md`). */
+export const HOME_RELAY = contractChange("home-relay");
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
-const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
+const ADDRESS_CHANNELS = new Set([
+  "inf:devices:addresses",
+  "inf:devices:address:set",
+  "inf:devices:relay:set",
+]);
 
 /** A view that can edit a local MCP command reads the row’s capability flag. */
 export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
@@ -73,6 +79,7 @@ const DEVICE_FIELDS = [
   "packageLine",
   "packageLineUbuntu",
   "updateLetGo",
+  "throughRelay",
 ];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
@@ -256,11 +263,13 @@ export function threadLinesFor(
  * of the look it is pushed or answered when its hello does not list that
  * name; a view keeps its own look and never needs the home's. Where
  * devices find a home is read as strictly, so a Windows home's
- * `addsByAddress` (`device-adds-by-address`) is left out the same way, and
+ * `addsByAddress` (`device-adds-by-address`) and a home's `relay`
+ * (`home-relay`) are left out the same way, and
  * so are a device's `updateWork` (`work-update-saving`), `updating`
  * (`computer-updating`), `restarting` (`computer-restarting`) and
  * `systemPackage` (`system-package-hello`), `packageOrder`, `packageLine`
- * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
+ * and `packageLineUbuntu` (`package-install-order`) and `throughRelay` (`home-relay`) on the
+ * device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
  * whose answer then saves as Update does.
  */

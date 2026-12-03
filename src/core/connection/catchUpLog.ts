@@ -32,10 +32,18 @@ export type CatchUpWhy =
 /**
  * How the phone reached the home, read off its socket and never written as
  * an address: from a network this computer is on, through a private network
- * service's shared range (such as Tailscale), from this computer itself (a
- * relay here, or a test), or by any other route.
+ * service's shared range (such as Tailscale), through this computer's relay
+ * (docs/relay.md), from this computer itself (a test), or by any other route.
  */
-export type CatchUpRoute = "same-network" | "private-network" | "this-computer" | "another-route";
+export type CatchUpRoute =
+  | "same-network"
+  | "private-network"
+  | "relay"
+  | "this-computer"
+  | "another-route";
+
+/** What a socket the relay joined says in place of its remote address, which is the relay's. */
+export const RELAYED_REMOTE = "relay";
 
 export type PhoneCatchUp = {
   kind: "replay" | "reload";
@@ -86,6 +94,7 @@ export function routeOf(
   interfaces: NodeJS.Dict<NetworkInterfaceInfo[]> = networkInterfaces(),
 ): CatchUpRoute {
   if (!remote) return "another-route";
+  if (remote === RELAYED_REMOTE) return "relay";
   const plain = remote
     .toLowerCase()
     .replace(/%.*$/, "")

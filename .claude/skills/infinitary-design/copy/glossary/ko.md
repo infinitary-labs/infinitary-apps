@@ -149,6 +149,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | rebase, conflict | (not used) | 최신 상태로 맞추다 and 겹치다 instead |
 | record (a Usage record) | 기록 | "{priced} of {records} records priced" is 기록 {records}개 중 {priced}개에 가격 있음 |
 | relay (Infinitary's push relay) | Infinitary 중계 서버 | It passes sealed notifications and notes it cannot read; a sealed note is 봉인된 메모. |
+| relay (one a person runs, which their devices reach this computer through) | 중계 서버 | It carries only the devices' encrypted connection. |
 | release / released | 릴리스 / 릴리스됨 | |
 | Remote Login (macOS's own name) | 원격 로그인 | macOS's own Korean name in Sharing. |
 | remote, origin, upstream | (not used) | 프로젝트가 있는 곳 instead |

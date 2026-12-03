@@ -11,6 +11,7 @@ import {
   COMPUTER_UPDATING,
   CREW_GROUPING,
   DEVICE_ADDS_BY_ADDRESS,
+  HOME_RELAY,
   MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
@@ -116,5 +117,7 @@ export function unreadLook(hello: ViewHello): string[] {
     // A computer's package install order and its line, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
+    // A home's relay and the devices that came through it, which an older view reads strictly.
+    ...(listsChange(hello.changes, HOME_RELAY) ? [] : ["relay", "throughRelay"]),
   ];
 }

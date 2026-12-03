@@ -1,5 +1,5 @@
 ---
-source: 1230ce77da2ae376
+source: b114b06d757086dd
 title: Lo que sale de tu computadora
 description: Lo que envía Infinitary, adónde va, y el único interruptor que nos envía algo a nosotros.
 ---
@@ -30,7 +30,11 @@ Cuando un tripulante prepara una copia de trabajo o hace su tarea, puede obtener
 
 Las computadoras y los teléfonos que agregas hablan con la computadora donde vive tu primer oficial.
 Configuración → **Dispositivos** dice cómo la encuentran.
-**Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
+Infinitary no abre esta computadora a internet.
+
+Si activas en **Por internet** un relé que tú ejecutas, esta computadora mantiene una conexión con él, y tus otras computadoras lo usan cuando están lejos.
+El relé ve desde qué dirección se conecta cada una, cuándo se conecta y cuánto envía, nunca qué: la conexión va cifrada de extremo a extremo.
+Consulta [Un relé que ejecutas](/es/your-other-computers/#a-relay-you-run).
 
 Un inicio de sesión que escribes para otra computadora va a esa computadora una vez.
 La computadora donde vive tu primer oficial no guarda ninguna copia.

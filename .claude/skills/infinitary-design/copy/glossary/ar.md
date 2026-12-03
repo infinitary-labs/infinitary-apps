@@ -158,6 +158,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | rebase merges, merge commits (the host's settings) | الدمج بإعادة التأسيس (rebase)، إيداعات الدمج | Named only as the settings where the project lives, with "rebase" beside it because that settings page is in English; the app's own action stays "تحديثه بآخر التغييرات". |
 | record (a Usage record) | سجل | Plural "سجلات". |
 | relay (Infinitary's push relay) | مرحّل Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "رسالة مختومة". |
+| relay (one a person runs, which their devices reach this computer through) | مرحّل | "مرحّلك"; it carries only the devices' encrypted connection. |
 | release | إصدار | "أُصدرت" for "Released"; "نسخة" is a version of the work. |
 | Remote Login (macOS's own name) | «تسجيل الدخول عن بُعد» | macOS's own Arabic name in Sharing. |
 | Remove (a device) | إزالة | |

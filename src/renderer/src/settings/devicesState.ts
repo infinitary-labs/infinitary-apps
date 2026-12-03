@@ -489,4 +489,9 @@ export type DevicesTabViewProps = {
   onChangeAddress: (deviceId: string, address: string) => void;
   /** Copy a link or a command from the ways section: makes one, copies it, opens the panel. */
   onCopyWay: (what: "link" | "command") => void;
+  /**
+   * Sets the relay devices reach this computer through, or turns it off with
+   * null (docs/relay.md); resolves false when the computer refused it.
+   */
+  onSetRelay?: (at: string | null) => Promise<boolean>;
 };

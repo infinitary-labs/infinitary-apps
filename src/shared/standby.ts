@@ -480,6 +480,8 @@ export const HOME_ROUTES_LIVE = "inf:home:routes";
 
 export const homeRoutesSchema = z.object({
   addresses: z.array(dialAddressSchema),
+  /** The relay the home keeps a way out to (`home-relay`); absent while it keeps none. */
+  relay: dialAddressSchema.optional(),
   /** Each computer that keeps a copy, told to a phone (`standby-phone`); a device from before ignores it. */
   standbys: phoneStandbysSchema.optional(),
 });

@@ -1,5 +1,5 @@
 ---
-source: 1230ce77da2ae376
+source: b114b06d757086dd
 title: O que sai do seu computador
 description: O que o Infinitary envia, para onde vai e o único botão que envia algo para nós.
 ---
@@ -30,7 +30,11 @@ Quando um tripulante prepara uma cópia de trabalho ou faz a tarefa dele, ele po
 
 Os computadores e celulares que você adiciona conversam com o computador onde seu imediato mora.
 Ajustes → **Dispositivos** diz como eles o encontram.
-**Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
+O Infinitary não abre este computador para a internet.
+
+Se você ativar em **Pela internet** um retransmissor que você roda, este computador mantém uma conexão com ele, e seus outros computadores o usam quando estão longe.
+O retransmissor vê de que endereço cada um se conecta, quando se conecta e quanto envia, nunca o quê: a conexão fica criptografada de ponta a ponta.
+Veja [Um retransmissor que você roda](/pt-br/your-other-computers/#a-relay-you-run).
 
 Um login que você digita para outro computador vai para esse computador uma vez.
 O computador onde seu imediato mora não guarda nenhuma cópia.

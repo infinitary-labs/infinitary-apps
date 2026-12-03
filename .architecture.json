@@ -127,6 +127,10 @@
       "about": "Infinitary's service that hands sealed cards to Apple, which wakes the phone"
     },
     {
+      "name": "your relay",
+      "about": "A relay a person runs on a server of their own, which carries their paired devices' encrypted connections from any network"
+    },
+    {
       "name": "usage collectors",
       "about": "The OpenTelemetry collectors a company or a person points the usage report at"
     }
@@ -311,6 +315,11 @@
       "from": "core",
       "to": "push relay",
       "why": "posts each new card sealed for a paired phone"
+    },
+    {
+      "from": "core",
+      "to": "your relay",
+      "why": "keeps a way out to it, proving its own key, so paired devices reach it from any network"
     },
     {
       "from": "core",

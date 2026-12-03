@@ -1081,9 +1081,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onRoutes: (routes) => {
       const kept = joinedHome.read()?.grant;
       if (!kept || !routesFor(kept)) return;
-      dialing = { ...dialing, at: routes.at, also: routes.also };
+      const { relay: _was, ...grant } = dialing;
+      dialing = {
+        ...grant,
+        at: routes.at,
+        also: routes.also,
+        ...(routes.relay ? { relay: routes.relay } : {}),
+      };
       try {
-        joinedHome.routes(routes.at, routes.also);
+        joinedHome.routes(routes.at, routes.also, routes.relay);
       } catch (error) {
         log(`could not keep where the home listens: ${String(error)}`);
       }

@@ -1,5 +1,5 @@
 ---
-source: e3adaab4360bb2a0
+source: b9f96dc49d1b7517
 title: Deine anderen Computer
 description: Füge deine anderen Computer hinzu, damit du deinen ersten Offizier von jedem aus steuern kannst, sie die Arbeit deiner Projekte ausführen lassen kannst und eine Kopie behältst, die übernehmen kann.
 ---
@@ -189,8 +189,21 @@ Zusammenführungen, Pushes und Nutzungen eines Geheimnisses warten, bis du wähl
 
 ## Wie Computer einander finden {#how-computers-find-each-other}
 
-Einstellungen → **Geräte** zeigt **Wie andere Geräte diesen Computer finden**: **In diesem Netzwerk** und **In deinem privaten Netzwerk**.
-**Über das Internet** lautet „Nie. Infinitary öffnet diesen Computer nicht zum Internet.“
-Um deinen ersten Offizier von anderswo zu steuern, bring beide Computer in dasselbe private Netzwerk.
+Einstellungen → **Geräte** zeigt **Wie andere Geräte diesen Computer finden**: **In diesem Netzwerk**, **In deinem privaten Netzwerk** und **Über das Internet**.
+Um deinen ersten Offizier von anderswo zu steuern, bring beide Computer in dasselbe private Netzwerk, oder verwende ein Relay, das du selbst betreibst.
+
+### Ein Relay, das du betreibst {#a-relay-you-run}
+
+Ein Relay ist ein kleines Programm, das du auf einem eigenen Server betreibst, mit Node 24 oder neuer: `node scripts/relay.ts`, aus einer Kopie des Quellcodes von Infinitary.
+Wähl unter **Über das Internet** **Relay verwenden**, gib seine Adresse und seinen Port ein, etwa `relay.example.com:47624`, und wähl **Einschalten**.
+Dieser Computer hält dann eine Verbindung zum Relay, sodass auf diesem Computer nichts für das Internet geöffnet wird.
+Jeder Computer, den du hinzugefügt hast, erfährt vom Relay, wenn er sich das nächste Mal hier verbindet, und nutzt es nur, wenn keine eigene Adresse dieses Computers antwortet.
+Darüber steuert dieser Computer deinen ersten Offizier genau so wie zu Hause.
+Die Zeile sagt, wann das Relay bereit ist und wie viele Geräte darüber kamen, und bei jedem dieser Geräte steht **über dein Relay erreicht**.
+**Ausschalten** beendet die Nutzung.
+
+Das Relay trägt nur die verschlüsselte Verbindung deiner Geräte zu diesem Computer und hat keinen Schlüssel, der sie öffnen könnte.
+Beitreten geht weiterhin nur dort, wo dieser Computer lauscht: Ein Link oder ein Code funktioniert nie über das Relay.
+Infinitary auf iPhone und iPad nutzt noch kein Relay.
 
 Siehe auch [iPhone und iPad](/de/iphone-and-ipad/) und [Fehlerbehebung](/de/troubleshooting/).

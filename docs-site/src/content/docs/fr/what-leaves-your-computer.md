@@ -1,5 +1,5 @@
 ---
-source: 1230ce77da2ae376
+source: b114b06d757086dd
 title: Ce qui quitte votre ordinateur
 description: Ce qu’envoie Infinitary, où cela va, et le seul interrupteur qui nous envoie quoi que ce soit.
 ---
@@ -30,7 +30,11 @@ Quand un équipier prépare une copie de travail ou fait sa tâche, il peut réc
 
 Les ordinateurs et téléphones que vous ajoutez communiquent avec l’ordinateur où vit votre second.
 Réglages → **Appareils** indique comment ils le trouvent.
-**Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
+Infinitary n’ouvre pas cet ordinateur à Internet.
+
+Si vous activez sous **Par Internet** un relais que vous faites tourner, cet ordinateur garde une connexion avec lui, et vos autres ordinateurs l’utilisent quand ils sont loin.
+Le relais voit l’adresse depuis laquelle chacun se connecte, quand il se connecte et combien il envoie, jamais quoi : la connexion reste chiffrée de bout en bout.
+Voir [Un relais que vous faites tourner](/fr/your-other-computers/#a-relay-you-run).
 
 Une connexion que vous saisissez pour un autre ordinateur va une fois à cet ordinateur.
 L’ordinateur où vit votre second n’en garde aucune copie.

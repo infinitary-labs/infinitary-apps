@@ -1,5 +1,5 @@
 ---
-source: e3adaab4360bb2a0
+source: b9f96dc49d1b7517
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---
@@ -189,8 +189,21 @@ Les fusions, les envois et les utilisations de secret attendent votre choix, et 
 
 ## Comment les ordinateurs se trouvent {#how-computers-find-each-other}
 
-Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet ordinateur** : **Sur ce réseau** et **Sur votre réseau privé**.
-**Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
-Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé.
+Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet ordinateur** : **Sur ce réseau**, **Sur votre réseau privé** et **Par Internet**.
+Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé, ou utilisez un relais que vous faites tourner.
+
+### Un relais que vous faites tourner {#a-relay-you-run}
+
+Un relais est un petit programme que vous faites tourner sur votre propre serveur, avec Node 24 ou plus récent : `node scripts/relay.ts`, depuis une copie du code source d’Infinitary.
+Sous **Par Internet**, choisissez **Utiliser un relais**, saisissez son adresse et son port, par exemple `relay.example.com:47624`, puis choisissez **Activer**.
+Cet ordinateur garde alors une connexion au relais : rien sur cet ordinateur n’est ouvert à Internet.
+Chaque ordinateur que vous avez ajouté apprend l’existence du relais la prochaine fois qu’il se connecte ici, et ne l’utilise que si aucune adresse de cet ordinateur ne répond.
+Par ce relais, cet ordinateur pilote votre second exactement comme à la maison.
+La ligne indique quand le relais est prêt et combien d’appareils sont passés par lui, et chacun de ces appareils indique **joint par votre relais**.
+**Désactiver** cesse de l’utiliser.
+
+Le relais ne transporte que la connexion chiffrée de vos appareils vers cet ordinateur, et ne détient aucune clé qui pourrait l’ouvrir.
+Rejoindre se fait toujours là où cet ordinateur écoute : un lien ou un code ne fonctionne jamais par le relais.
+Infinitary sur iPhone et iPad n’utilise pas encore de relais.
 
 Voir aussi [iPhone et iPad](/fr/iphone-and-ipad/) et [Dépannage](/fr/troubleshooting/).

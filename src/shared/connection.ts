@@ -559,6 +559,12 @@ export const homeFrameSchema = z.union([
     /** Authenticated routing alternatives; absent on an older home. */
     addresses: z.array(dialAddressSchema).optional(),
     /**
+     * The relay the home keeps a way out to (`home-relay`, docs/relay.md),
+     * which the device dials after every address it has. Absent while the
+     * home keeps none, and on a home from before.
+     */
+    relay: dialAddressSchema.optional(),
+    /**
      * Which home of its record this is: 1 until the first mate moves to
      * another computer, then one more at each move (`home-move`,
      * docs/devices.md "Moving the first mate"). A device that heard a higher

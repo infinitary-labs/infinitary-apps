@@ -20,6 +20,7 @@ import {
   deviceInviteSchema,
   deviceRemoveWhenSchema,
   deviceViewSchema,
+  dialAddressSchema,
   joinOutcomeSchema,
   PAIRING_LINK_ALSO_MAX,
   thisMacSchema,
@@ -453,6 +454,16 @@ export const deviceChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().min(1).max(64).nullable()]),
+    response: deviceAddressesSchema,
+  },
+  // The relay this computer's devices reach it through from any network
+  // (docs/relay.md), `host:port`, or null to turn it off: the captain's own
+  // choice in Settings -> Devices. Answers where devices find this computer.
+  "inf:devices:relay:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([dialAddressSchema.nullable()]),
     response: deviceAddressesSchema,
   },
   // Where a project's next task starts (docs/helper.md, "Runs on"): a paired

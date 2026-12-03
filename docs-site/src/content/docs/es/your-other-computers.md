@@ -1,5 +1,5 @@
 ---
-source: e3adaab4360bb2a0
+source: b9f96dc49d1b7517
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
@@ -189,8 +189,21 @@ Las fusiones, las inserciones y los usos de un secreto esperan hasta que elijas,
 
 ## Cómo se encuentran las computadoras {#how-computers-find-each-other}
 
-Configuración → **Dispositivos** muestra **Cómo encuentran esta computadora otros dispositivos**: **En esta red** y **En tu red privada**.
-**Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
-Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en la misma red privada.
+Configuración → **Dispositivos** muestra **Cómo encuentran esta computadora otros dispositivos**: **En esta red**, **En tu red privada** y **Por internet**.
+Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en la misma red privada o usa un relé que tú ejecutes.
+
+### Un relé que ejecutas {#a-relay-you-run}
+
+Un relé es un programa pequeño que ejecutas en un servidor propio, con Node 24 o posterior: `node scripts/relay.ts`, desde una copia del código fuente de Infinitary.
+En **Por internet**, elige **Usar un relé**, escribe su dirección y su puerto, por ejemplo `relay.example.com:47624`, y elige **Activar**.
+Esta computadora mantiene entonces una conexión con el relé, así que nada en esta computadora se abre a internet.
+Cada computadora que agregaste se entera del relé la próxima vez que se conecta aquí, y lo usa solo cuando no responde ninguna dirección propia de esta computadora.
+A través de él, esa computadora controla a tu primer oficial igual que en casa.
+La fila dice cuándo el relé está disponible y cuántos dispositivos llegaron por él, y cada uno de esos dispositivos dice **se conecta por tu relé**.
+**Desactivar** deja de usarlo.
+
+El relé solo lleva la conexión cifrada de tus dispositivos con esta computadora y no tiene ninguna clave que pueda abrirla.
+Unirse sigue ocurriendo donde esta computadora escucha: un enlace o un código nunca funciona a través del relé.
+Infinitary en iPhone y iPad todavía no usa un relé.
 
 Consulta también [iPhone y iPad](/es/iphone-and-ipad/) y [Solución de problemas](/es/troubleshooting/).

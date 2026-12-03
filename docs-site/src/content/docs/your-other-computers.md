@@ -188,8 +188,21 @@ Merges, pushes and uses of a secret wait until you choose, and the one you do no
 
 ## How computers find each other
 
-Settings → **Devices** shows **How other devices find this computer**: **On this network** and **On your private network**.
-**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
-To control your first mate from somewhere else, put both computers on the same private network.
+Settings → **Devices** shows **How other devices find this computer**: **On this network**, **On your private network** and **Over the internet**.
+To control your first mate from somewhere else, put both computers on the same private network, or use a relay you run.
+
+### A relay you run
+
+A relay is a small program you run on a server of your own, with Node 24 or later: `node scripts/relay.ts`, from a copy of Infinitary's source.
+Under **Over the internet**, choose **Use a relay**, type its address and port, such as `relay.example.com:47624`, and choose **Turn on**.
+This computer then keeps a connection to the relay, so nothing on this computer is opened to the internet.
+Each computer you added hears about the relay the next time it connects here, and uses it only when none of this computer's own addresses answers.
+Through it, that computer controls your first mate exactly as it does at home.
+The row says when the relay is ready and how many devices came through it, and each of those devices says **reached through your relay**.
+**Turn off** stops using it.
+
+The relay carries only your devices' encrypted connection to this computer, and holds no key that could open it.
+Joining still happens where this computer listens: a link or a code never works through the relay.
+Infinitary on iPhone and iPad does not use a relay yet.
 
 See also [iPhone and iPad](/iphone-and-ipad/) and [Troubleshooting](/troubleshooting/).

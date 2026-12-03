@@ -29,7 +29,11 @@ When a crewmate prepares a working copy or does its task, it may fetch what your
 
 The computers and phones you add talk to the computer where your first mate lives.
 Settings → **Devices** says how they find it.
-**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+Infinitary does not open this computer to the internet.
+
+If you turn on a relay you run under **Over the internet**, this computer keeps a connection to it, and your other computers use it when they are away.
+The relay sees the address each one connects from, when it connects and how much it sends, never what: the connection stays encrypted from end to end.
+See [A relay you run](/your-other-computers/#a-relay-you-run).
 
 A sign-in you type for another computer goes to that computer once.
 The computer where your first mate lives keeps no copy.

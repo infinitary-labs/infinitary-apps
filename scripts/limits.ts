@@ -189,6 +189,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer credential order is refused before it is written, and the update says it could not update",
     ),
   },
+  // The relay a person runs on a small server of their own (docs/relay.md, "Who may use a relay").
+  "src/core/connection/relayServer.ts": {
+    RELAY_LIMITS: physical(
+      "a small server's sockets and memory; past them the relay says busy and the device dials again later, and its person raises them in startRelay",
+    ),
+  },
+  "src/core/connection/relayWire.ts": {
+    RELAY_LINE_MAX: physical("the wire's longest line before the join; a longer one is malformed and closed"),
+  },
   "src/core/decisions/correctionSources.ts": {
     // The captain chose today's sizes on INF-4527: "at most about 1,800 words, up to 600 of them from the card".
     CORRECTION_EXCERPT_BYTE_LIMIT: {

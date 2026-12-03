@@ -78,12 +78,13 @@ export const requestWriteEffectSchema = z.object({
 export type RequestWriteEffect = z.infer<typeof requestWriteEffectSchema>;
 
 /**
- * The shell opens Settings, on the named section. `signIn` names a host
- * whose sign-in Settings -> Projects starts on arrival (git integration
- * PR 1.2), so the code is already on screen when the section opens.
- * `make` and `remove` are what Settings -> Devices does on arrival
- * (docs/devices.md, "Asking the first mate"): make a link or a command there,
- * which the card never holds, or remove the device with that id. `signInOn` names a
+ * The shell opens Settings on the named section. `signIn` names a host for
+ * Settings -> Projects/Integrations to handle on arrival; that section may
+ * start a sign-in or show a form, while unmatched bare `github` only opens
+ * Integrations. `make` and `remove` are what Settings -> Devices does on
+ * arrival (docs/devices.md, "Asking the first mate"): make a link or a
+ * command there, which the card never holds, or remove the device with that
+ * id. `signInOn` names a
  * computer that runs work and a subscription whose sign-in Settings ->
  * Intelligence starts there on arrival (docs/helper.md, "Its own
  * sign-ins"). Only the host's own cards carry `devices` or `signInOn`; no

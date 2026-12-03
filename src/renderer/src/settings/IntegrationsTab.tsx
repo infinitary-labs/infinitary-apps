@@ -383,10 +383,11 @@ export function IntegrationsTab() {
     });
   }, [mcpArrival, loaded, openMcpForm]);
 
-  // A card's "Sign in to GitHub" lands here with the sign-in to start, so
-  // the code is on screen when the tab opens; a card's Google sign-in opens
-  // Google's notice, or its setup while no client of the person's is kept,
-  // and the notice's accept opens Google's page.
+  // A card's host value routes here for this tab to handle. github.com starts
+  // its device flow unless the sign-in belongs to GitHub CLI; other hosts can
+  // show a form instead. An unmatched bare github only opens Integrations and
+  // does not start sign-in (ForgeSection handles that arrival). Google's
+  // notice or setup appears here, and accepting the notice opens Google's page.
   useEffect(() => {
     if (!loaded || (pending !== "github.com" && pending !== "google")) return;
     if (pending === INTEGRATIONS_SIGN_IN_HOST) {

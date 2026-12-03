@@ -131,8 +131,9 @@ type ShellCore = {
    */
   pendingUseSavedResets: string | null;
   /**
-   * A sign-in where projects live to start on arrival (git integration PR
-   * 1.2): Projects starts the host's sign-in, so the code is on screen.
+   * The host for Settings -> Projects/Integrations to handle on arrival;
+   * the section may start sign-in or show a form. Unmatched bare `github`
+   * only opens Integrations.
    */
   pendingForgeSignIn: string | null;
   /**

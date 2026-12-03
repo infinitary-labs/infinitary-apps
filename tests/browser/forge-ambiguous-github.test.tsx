@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import { type ForgesView, GITHUB_ENTERPRISE } from "@shared/forges";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
@@ -57,7 +58,7 @@ test("an ambiguous github card waits for known hosts and never starts an unregis
       .toBe("github");
     await userEvent.click(
       [...mount.querySelectorAll("button")].find(
-        (button) => button.textContent === "Make a key on github",
+        (button) => button.textContent === m.settingsForgeMakeKey({ host: "github" }),
       ) as HTMLElement,
     );
     expect(new URL(bridge.requests("inf:app:open-external")[0]?.[0] ?? "").origin).toBe(
@@ -100,7 +101,7 @@ test("a delayed host list preserves a known single-label GitHub Enterprise host"
       .toBe("github");
     await userEvent.click(
       [...mount.querySelectorAll("button")].find(
-        (button) => button.textContent === "Make a key on github",
+        (button) => button.textContent === m.settingsForgeMakeKey({ host: "github" }),
       ) as HTMLElement,
     );
     expect(new URL(bridge.requests("inf:app:open-external")[0]?.[0] ?? "").origin).toBe(

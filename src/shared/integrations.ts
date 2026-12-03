@@ -710,9 +710,9 @@ export function integrationHostArrival(
 }
 
 /**
- * Whether a card's `signIn` names a sign-in Settings -> Integrations starts
- * on arrival: GitHub's by its host, or a kind that signs in in the browser
- * by its own name (`google`).
+ * Whether a card's `signIn` identifies an integration host to handle on
+ * arrival. Settings -> Integrations decides whether that means starting a
+ * sign-in or showing a form; an unmatched bare `github` only opens the view.
  */
 export function isIntegrationSignIn(signIn: string | null | undefined): boolean {
   return (

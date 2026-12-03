@@ -168,10 +168,9 @@ export function DeviceForgeRows({ onAny }: { onAny?: (any: boolean) => void } = 
     [devices],
   );
 
-  // The host's card for a computer that needs its own sign-in lands here,
-  // in Settings -> Integrations, with that sign-in to start, so the code -
-  // or, for GitLab or GitHub Enterprise, its form - is on screen when the
-  // tab opens (docs/forge.md, "A computer's own sign-in").
+  // The host's card routes here for the other computer's integration row to
+  // handle. That row may start a supported sign-in or show its key form
+  // (docs/forge.md, "A computer's own sign-in").
   const pending = useShellStore((s) => s.pendingDeviceForgeSignIn);
   useEffect(() => {
     if (!pending) return;

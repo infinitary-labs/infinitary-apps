@@ -326,6 +326,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_GIF_DEMO_BYTES: physical("refused in words naming 8 MB; shorten it or make it smaller"),
     MAX_CODES: outside("none needed: the GIF format's own bound"),
   },
+  "src/core/runbooks/runbooks.ts": {
+    RUNBOOK_FILES_MAX: physical("the viewer lists the first 200 files; open the rest from the folder"),
+    RUNBOOK_FILE_TEXT_MAX: physical("a file past 256 KB is listed without its text; open it from the folder"),
+  },
   "src/core/helper/route.ts": {
     SOCKET_PATH_MAX_BYTES: outside("refused (no-socket); the folder is made under /tmp to fit"),
   },

@@ -4613,11 +4613,14 @@
 "settingsRunbookTestingDescription" = "إرشادات الاختبار لتخطيط تغييرات الشيفرة في المشروع.";
 "settingsRunbookTestingName" = "قواعد الاختبار";
 "settingsRunbooksAsk" = "اطلب من نائب القبطان بكلماتك الخاصة. مثلًا:";
+"settingsRunbooksBack" = "العودة إلى أدلة التشغيل";
 "settingsRunbooksBuiltIn" = "مدمجة";
 "settingsRunbooksExampleAdd" = "أضف دليل التشغيل الموجود في عنوان ويب أو مجلد شاركه أحدهم.";
 "settingsRunbooksExampleCopy" = "انسخ %1$@ واجعله يخطط دائمًا قبل البناء.";
 "settingsRunbooksExampleShort" = "اصنع دليل تشغيل يخبر نائب القبطان بأنني أفضّل الإجابات القصيرة.";
 "settingsRunbooksExampleSkill" = "امنح كل فرد في الطاقم مهارة لكتابة ملاحظات الإصدار بكلمات بسيطة.";
+"settingsRunbooksFileNotShown" = "لا يمكن عرض هذا الملف هنا. استخدم «إظهار في المجلد» لرؤيته.";
+"settingsRunbooksFiles" = "ملفات دليل التشغيل هذا";
 "settingsRunbooksFolder" = "مجلد أدلة التشغيل الخاص بك";
 "settingsRunbooksFolderHere" = "هنا توجد أدلة التشغيل التي يصنعها لك نائب القبطان أو ينسخها لك.";
 "settingsRunbooksFolderRemote" = "مجلد أدلة التشغيل الخاص بك موجود على %1$@. افتح أدلة التشغيل واعرضها هناك.";
@@ -4625,6 +4628,9 @@
 "settingsRunbooksOpenFailed" = "تعذّر فتح هذا المجلد. حاول مرة أخرى.";
 "settingsRunbooksOpenFolder" = "فتح المجلد";
 "settingsRunbooksPanels" = "أثناء تشغيله، يعرض %1$@ على أشرطتك.";
+"settingsRunbooksReadFailed" = "تعذّرت قراءة دليل التشغيل هذا. حاول مرة أخرى.";
+"settingsRunbooksReading" = "جارٍ قراءة دليل التشغيل هذا…";
+"settingsRunbooksShowInFolder" = "إظهار في المجلد";
 "settingsRunbooksView" = "عرض";
 "settingsRunbooksViewLabel" = "عرض %1$@";
 "settingsRunbooksYours" = "أدلتك";

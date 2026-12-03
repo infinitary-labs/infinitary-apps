@@ -4613,11 +4613,14 @@
 "settingsRunbookTestingDescription" = "Testing guidance for planning and code changes on a project.";
 "settingsRunbookTestingName" = "Testing rules";
 "settingsRunbooksAsk" = "Ask the first mate, in your own words. For example:";
+"settingsRunbooksBack" = "Back to runbooks";
 "settingsRunbooksBuiltIn" = "Built in";
 "settingsRunbooksExampleAdd" = "Add the runbook at a web address or folder someone shared.";
 "settingsRunbooksExampleCopy" = "Copy %1$@ and make it always plan before building.";
 "settingsRunbooksExampleShort" = "Make a runbook that tells the first mate I prefer short answers.";
 "settingsRunbooksExampleSkill" = "Give every crewmate a skill for writing release notes in plain words.";
+"settingsRunbooksFileNotShown" = "This file cannot be shown here. Use Show in folder to see it.";
+"settingsRunbooksFiles" = "Files in this runbook";
 "settingsRunbooksFolder" = "Your runbooks folder";
 "settingsRunbooksFolderHere" = "Runbooks the first mate makes or copies for you live here.";
 "settingsRunbooksFolderRemote" = "Your runbooks folder is on %1$@. Open and view runbooks there.";
@@ -4625,6 +4628,9 @@
 "settingsRunbooksOpenFailed" = "Could not open this folder. Please try again.";
 "settingsRunbooksOpenFolder" = "Open folder";
 "settingsRunbooksPanels" = "While it is on, it shows %1$@ on your rails.";
+"settingsRunbooksReadFailed" = "Could not read this runbook. Please try again.";
+"settingsRunbooksReading" = "Reading this runbook…";
+"settingsRunbooksShowInFolder" = "Show in folder";
 "settingsRunbooksView" = "View";
 "settingsRunbooksViewLabel" = "View %1$@";
 "settingsRunbooksYours" = "Yours";

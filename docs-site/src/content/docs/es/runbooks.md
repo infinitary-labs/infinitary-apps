@@ -1,5 +1,5 @@
 ---
-source: 5fd224ac58250390
+source: 0e4d8e3fadce69d8
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -84,7 +84,8 @@ Infinitary no te deja desactivar **Batched pull requests** mientras un proyecto 
 ## Leer un manual {#read-a-runbook}
 
 Presiona **Ver** junto a un manual incluido.
-Abre una copia de solo lectura de la carpeta del manual en tu computadora.
+Muestra los archivos del manual en Ajustes, solo para leer, y un manual con varios archivos los lista para que elijas uno.
+Presiona **Mostrar en la carpeta** para abrir su carpeta en tu computadora.
 Para cambiar cómo funciona un manual incluido, pide a tu primer oficial que lo haga tuyo, como se explica abajo.
 
 ## Crea los tuyos {#make-your-own}
@@ -144,7 +145,7 @@ Un manual de **Tuyos** que Infinitary no puede leer muestra por qué, sin interr
 ## Desde otra computadora {#from-another-computer}
 
 En una computadora que controla a tu primer oficial desde otro lugar, los interruptores cambian los manuales donde vive tu primer oficial.
-**Ver** y **Abrir carpeta** solo funcionan en esa computadora, y la fila de la carpeta la nombra.
+**Ver** muestra el manual desde esa computadora, mientras que **Mostrar en la carpeta** y **Abrir carpeta** solo funcionan allí, y la fila de la carpeta la nombra.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## Usar el teclado {#use-the-keyboard}

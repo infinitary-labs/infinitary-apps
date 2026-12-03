@@ -28,7 +28,12 @@ import { openDatabase, openInMemoryDatabase } from "../storage/db";
 import { MIGRATIONS } from "../storage/migrations";
 import { SettingsStore } from "../storage/settingsStore";
 import { requireNamed } from "../workspace/naming";
-import { BUILTIN_RUNBOOK_ORDER, Runbooks, stageRunbookSkills } from "./runbooks";
+import {
+  BUILTIN_RUNBOOK_ORDER,
+  RUNBOOK_FILE_TEXT_MAX,
+  Runbooks,
+  stageRunbookSkills,
+} from "./runbooks";
 
 const root = join(__dirname, "../../../resources/runbooks");
 const code: RunbookFacts = {
@@ -114,6 +119,44 @@ describe("runbooks over existing prompt and skill doors", () => {
     } finally {
       for (const dir of copied) chmodSync(dir, 0o700);
     }
+  });
+  it("reads a runbook's real files for the viewer, the manifest last, without writing anything", () => {
+    const { books, settings } = fixture();
+    const states = settings.getRunbookStates();
+    const read = books.files("delivery");
+    expect(read.name).toBe(books.list().find((book) => book.id === "delivery")?.name);
+    expect(read.files.map((file) => file.path)).toEqual(["crew.md", "runbook.json"]);
+    for (const file of read.files)
+      expect(file.text).toBe(readFileSync(join(root, "delivery", file.path), "utf8"));
+    expect(settings.getRunbookStates()).toEqual(states);
+    expect(() => books.files("../delivery")).toThrow("not available");
+    expect(() => books.files("unknown")).toThrow("not available");
+  });
+  it("shows a personal runbook's text and leaves a picture and a huge file without text", () => {
+    const { settings } = fixture();
+    const personal = join(scratchDir("inf-files-runbook-"), "runbooks");
+    const books = new Runbooks(root, settings, () => [], personal);
+    books.personalFolder();
+    const dir = join(personal, "mine");
+    cpSync(join(root, "delivery"), dir, { recursive: true });
+    const path = join(dir, "runbook.json");
+    writeFileSync(
+      path,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(path, "utf8")),
+        id: "mine",
+        author: "You",
+        version: "1.0.0",
+      }),
+    );
+    writeFileSync(join(dir, "notes.txt"), "x".repeat(RUNBOOK_FILE_TEXT_MAX + 1));
+    writeFileSync(join(dir, "picture.png"), Buffer.from([137, 80, 78, 71]));
+    const files = Object.fromEntries(
+      books.files("mine").files.map((file) => [file.path, file.text]),
+    );
+    expect(files["crew.md"]).toBe(readFileSync(join(dir, "crew.md"), "utf8"));
+    expect(files["notes.txt"]).toBeNull();
+    expect(files["picture.png"]).toBeNull();
   });
   it("lists an unreadable personal folder with a reason, then serves its repaired real guidance", () => {
     const { settings } = fixture();

@@ -18,8 +18,8 @@ Built in lists the bundled runbooks; Yours lists installed and personal ones, in
 Each valid row has its manifest's name and description, a keyboard-operable switch and save feedback.
 A built-in row and its panel titles show catalog words in the window's language (`runbookName`, `runbookDescription` and `runbookPanelTitles`, `src/shared/runbookWords.ts`), whose English `src/shared/runbookWords.test.ts` holds equal to each built-in's manifest; an installed or personal runbook, a copy of a built-in included, shows its own manifest's words.
 Runbook rows carry optional source and error fields (`runbookViewSchema`, `src/shared/runbooks.ts`).
-A built-in's View button opens a fresh read-only copy in a private temporary folder, never the signed app's own files.
-Its label on pointer rest or keyboard focus tells the person to ask the first mate to customize it.
+Every valid row's View button opens the runbook's files inside the tab ("Viewing a runbook"); its label on pointer rest or keyboard focus tells the person to ask the first mate to customize it.
+Show in folder, a secondary button in the viewer, opens a fresh read-only copy of a built-in in a private temporary folder, never the signed app's own files, or the personal runbooks folder for a personal runbook; an added runbook has none.
 Open folder creates the personal runbooks folder if needed and opens it through a local host request using `shell.openPath`; that request accepts only a built-in identity or the personal folder, never an arbitrary path.
 Only the computer holding the first mate's folders opens them; a controlling computer's folder row instead names that computer.
 Open Runbooks and Open your runbooks folder are commands without default keys.
@@ -34,6 +34,15 @@ They are joined in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workf
 Runbooks are outside the first mate's hard fixed-context budget; the model's physical context window still applies.
 A switch affects the first mate's next idle boundary and newly opened crew conversations, not a prompt already running.
 No procedure is refused for exceeding the core budget.
+
+## Viewing a runbook
+
+`inf:settings:runbooks:files` (`Runbooks.files`) answers one runbook's plain files by id, read where the runbook lives and never written, so a view of another computer reads the first mate's own runbooks.
+Each file carries its path and its text; a picture, a file past `RUNBOOK_FILE_TEXT_MAX` and any file past `RUNBOOK_FILES_MAX` come without text, and the viewer says so.
+The manifest is listed last, since the guidance is what a person came for.
+`RunbookViewer` (`src/renderer/src/settings/RunbookViewer.tsx`) replaces the tab's list while it is open: Back, or Escape, returns to the list with focus on the View button it came from; a runbook with several files lists them as buttons to pick from.
+A Markdown file draws as text through `runbookBlocks` (`runbookText.ts`): headings, paragraphs, lists, fenced code, `code` and **bold** runs, and nothing becomes markup, so a runbook can put only words on the page; any other file shows as written.
+Show in folder is offered only on the computer that holds the first mate's folders.
 
 ## Reading a runbook's crew part
 

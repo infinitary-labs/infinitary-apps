@@ -125,6 +125,18 @@ export const runbookViewSchema = z.strictObject({
   panels: z.array(z.strictObject({ id: z.string(), title: z.string() })).optional(),
 });
 export type RunbookView = z.infer<typeof runbookViewSchema>;
+
+/**
+ * What the in-app viewer shows of one runbook (docs/runbooks.md, "Viewing a
+ * runbook"): each file's path inside the folder and its text, or no text for a
+ * picture or a file too large to show, which the viewer says it leaves out.
+ */
+export const runbookFilesSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  files: z.array(z.strictObject({ path: z.string(), text: z.string().nullable() })),
+});
+export type RunbookFiles = z.infer<typeof runbookFilesSchema>;
 export const runbookStateSchema = z.record(z.string(), z.boolean());
 
 /**

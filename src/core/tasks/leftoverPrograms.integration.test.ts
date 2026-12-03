@@ -17,6 +17,12 @@ import { PlacedTasks } from "../helper/placedTasks";
 import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { TaskRecord } from "../storage/taskRecords";
+import {
+  isGroupOwnedByTask,
+  isProcessOwnedByTask,
+  recordTaskOwnership,
+  recordTaskGroup,
+} from "./leftoverPrograms";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
 import { LeftoverPrograms, leftBehindHere, placedLeftovers } from "./leftoverPrograms";
 import { legacyStateOf } from "./seedTask";
@@ -439,7 +445,8 @@ class GuardWorld {
     await new Promise((resolve) => setTimeout(resolve, 2_100));
     const startedAt = Date.now();
     const owned = await this.program("exec sleep 303", "owned", true);
-    this.release = processRoots.addGroup(owned, "task-open", "declared");
+    // Use the new recordTaskGroup API to track ownership
+    this.release = recordTaskGroup(owned, "task-open", "declared");
     const left = await this.program("exec sleep 304", "left");
     return { before, owned, left, startedAt };
   }
@@ -769,6 +776,51 @@ describe("a job the captain asked to keep", () => {
       expect(unsaid.removed).toEqual([{ label: BACKUP.label, outcome: "ran" }]);
     } finally {
       killAll(pids);
+    }
+  });
+});
+
+/**
+ * Test the new task ownership tracking functionality that's part of the
+ * approved cleanup plan (INA-9's approved plan, piece 2).
+ * This verifies that tasks can track ownership of processes and groups,
+ * enabling proper cleanup when tasks reach Done.
+ */
+describe("task ownership tracking for cleanup", () => {
+  it("identifies task members using both process and group ownership", async () => {
+    const task1 = "task-owned-1";
+    const task2 = "task-owned-2";
+    const processPid = process.pid + 10000;
+    const groupPid = 66666;
+
+    try {
+      // Track a process as owned by task1
+      const releaseProcess = recordTaskOwnership(processPid, task1);
+      // Track a group as owned by task1
+      const releaseGroup = recordTaskGroup(groupPid, task1, "Mon Jan 01 2024 00:00:00 GMT+0000");
+
+      // Verify direct process ownership
+      expect(isProcessOwnedByTask(processPid, task1)).toBe(true);
+      expect(isProcessOwnedByTask(processPid, task2)).toBe(false);
+
+      // Verify group ownership
+      expect(isGroupOwnedByTask(groupPid, task1, "Mon Jan 01 2024 00:00:00 GMT+0000")).toBe(true);
+      expect(isGroupOwnedByTask(groupPid, task1, "Tue Jan 02 2024 00:00:00 GMT+0000")).toBe(false);
+      expect(isGroupOwnedByTask(groupPid, task2, "Mon Jan 01 2024 00:00:00 GMT+0000")).toBe(false);
+
+      // Test that release works
+      releaseProcess();
+      expect(isProcessOwnedByTask(processPid, task1)).toBe(false);
+
+      releaseGroup();
+      expect(isGroupOwnedByTask(groupPid, task1, "Mon Jan 01 2024 00:00:00 GMT+0000")).toBe(false);
+    } finally {
+      // Clean up any residual ownership records (this is idempotent)
+      try {
+        processRoots.add(process.pid, "cleanup").call();
+      } catch {
+        // Already cleaned up
+      }
     }
   });
 });

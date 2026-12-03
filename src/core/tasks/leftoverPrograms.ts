@@ -15,10 +15,11 @@ import {
 import { hostEnv } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
-import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
+import { endHolder, findFolderHolders, type FolderHolder, type HolderOptions } from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { removeAll } from "../removeWhole";
+import { procPids, readProcesses } from "../placed/processResources";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type KeptJobs, keptJobsAt } from "./keptJobs";
 import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBehind";
@@ -37,6 +38,73 @@ import { TEMP_DIR_NAME } from "./taskTemp";
 
 /** How long one registered stop may run before it is ended and counted as not finished. */
 export const STOP_TIME_MS = 60_000;
+
+/**
+ * A program that is task-owned: its PID, birth time, and the task that launched it.
+ * Used to identify task members during cleanup without relying on folder attribution alone.
+ */
+export type TaskOwnedProcess = {
+  pid: number;
+  started: string;
+  taskId: string;
+};
+
+/**
+ * Options for task ownership tracking during process launch.
+ */
+export type TaskOwnershipOptions = {
+  /** The task ID that owns the process. */
+  taskId: string;
+  /** Whether to protect this process from being cleaned up by other tasks. */
+  protect?: boolean;
+};
+
+/**
+ * Record a process as belonging to a task, returning a cleanup function.
+ * The returned function removes the record; it is safe to call multiple times.
+ */
+export function recordTaskOwnership(pid: number, taskId: string, protect = false): () => void {
+  return processRoots.add(pid, taskId, protect);
+}
+
+/**
+ * Record a process group as belonging to a task.
+ * Groups outlive their leaders, so a reused group PID in another task is not this owner.
+ */
+export function recordTaskGroup(groupPid: number, taskId: string, started: string): () => void {
+  return processRoots.addGroup(groupPid, taskId, started);
+}
+
+/**
+ * Get all task-owned processes known to this process.
+ */
+export function getTaskOwnedProcesses(): Map<number, string> {
+  return processRoots.read();
+}
+
+/**
+ * Get all task-owned process groups known to this process.
+ */
+export function getTaskOwnedGroups(): Map<number, { owner: string; started: string }> {
+  return processRoots.readGroups();
+}
+
+/**
+ * Check if a process is owned by a specific task.
+ */
+export function isProcessOwnedByTask(pid: number, taskId: string): boolean {
+  const owners = processRoots.read();
+  return owners.get(pid) === taskId;
+}
+
+/**
+ * Check if a process group is owned by a specific task.
+ */
+export function isGroupOwnedByTask(group: number, taskId: string, started: string): boolean {
+  const groups = processRoots.readGroups();
+  const claim = groups.get(group);
+  return claim !== undefined && claim.owner === taskId && claim.started === started;
+}
 
 export type LeftoverSweep = {
   /** The task's own folder, which keeps its stops. */
@@ -222,14 +290,32 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
 /**
  * A program in a group another live task declared (a heavy run,
  * `LoadLine`) is that task's, never this one's leftover.
+ * 
+ * This function checks both:
+ * 1. Process ownership via `recordTaskOwnership` (direct task launch tracking)
+ * 2. Process group ownership via `recordTaskGroup` (heavy run tracking)
  */
 export function ownedByOtherTask(
   taskId: string,
   isLive: (owner: string) => boolean,
 ): HolderOptions["ownedElsewhere"] {
   return (row) => {
-    const group = processRoots.readGroups().get(row.group);
-    return group !== undefined && group.owner !== taskId && isLive(group.owner);
+    // First check direct process ownership (task launched this process directly)
+    const owners = processRoots.read();
+    const owner = owners.get(row.pid);
+    if (owner !== undefined && owner !== taskId) {
+      return isLive(owner);
+    }
+    
+    // Then check process group ownership (task launched a group that contains this process)
+    const groups = processRoots.readGroups();
+    const group = groups.get(row.group);
+    if (group !== undefined && group.owner !== taskId && isLive(group.owner)) {
+      return true;
+    }
+    
+    // Process is not owned by another live task
+    return false;
   };
 }
 

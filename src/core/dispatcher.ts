@@ -667,6 +667,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // its firewall again first (docs/devices.md, "A home's firewall").
     "inf:devices:addresses": () => services.devices.addressesAfterLook(),
     "inf:devices:address:set": (address) => services.devices.setAddress(address),
+    // The relay devices reach this computer through from any network, or none;
+    // the connection keeps or lets go its way out at once.
+    "inf:devices:relay:set": (at) => {
+      services.devices.relay.set(at);
+      return services.devices.addresses();
+    },
     "inf:devices:added-address:remove": (address) => services.devices.removeAddedAddress(address),
     // Answered below, where the window that gave it is known.
     "inf:devices:added-address:add": () => {

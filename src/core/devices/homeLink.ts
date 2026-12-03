@@ -153,6 +153,9 @@ export type HomeLinkState = {
   readonly twoHomes?: { readonly name: string | null };
 };
 
+/** Where a grant dials its home: where it answered, the other addresses, and its relay or null. */
+export type RoutesSaid = { at: string; also: string[]; relay: string | null };
+
 /** What one welcome said that a device keeps on its grant (`HomeLinkOptions.onWelcome`). */
 export type WelcomeSaid = {
   /**
@@ -161,7 +164,7 @@ export type WelcomeSaid = {
    * not, so a device whose earlier write failed keeps them now. Null for a
    * grant that reaches its home only through the home's SSH.
    */
-  readonly routes: { at: string; also: string[] } | null;
+  readonly routes: RoutesSaid | null;
   /** The home's own name; null when this welcome did not say it. */
   readonly name: string | null;
   /** Whether the device runs on the home's own Mac; null when this welcome did not say it. */
@@ -278,9 +281,10 @@ export type HomeLinkOptions = {
    * makes them differ from the grant's (docs/devices.md, "Finding the home
    * again"), or a move's, or the home's own between welcomes: the next dial
    * tries them, and the device keeps them on its grant. A device with
-   * `onWelcome` hears a welcome's there instead.
+   * `onWelcome` hears a welcome's there instead. `relay` is the relay the
+   * home keeps a way out to, dialed last (docs/relay.md), or null for none.
    */
-  onRoutes?: (routes: { at: string; also: string[] }) => void;
+  onRoutes?: (routes: RoutesSaid) => void;
   /**
    * What each welcome said that the device keeps, told once per welcome
    * before the state it changes. Given, a welcome's routes come only here,
@@ -853,7 +857,8 @@ export class HomeLink {
         } else if (frame.t === "live" && ownChannel(frame.channel) === HOME_ROUTES_LIVE) {
           // Where the home's copies would answer, as its welcome would say now.
           const routes = homeRoutesSchema.safeParse(frame.payload);
-          if (routes.success && this.open === socket) this.followRoutes(routes.data.addresses);
+          if (routes.success && this.open === socket)
+            this.followRoutes(routes.data.addresses, routes.data.relay);
         } else if (frame.t === "live") {
           try {
             this.options.onLive?.(ownChannel(frame.channel), frame.payload);
@@ -984,20 +989,34 @@ export class HomeLink {
 
   /**
    * Keeps every address the home offers, after the one that answered, so
-   * the next dial finds it wherever it is still listening: the routes, when
-   * they changed.
+   * the next dial finds it wherever it is still listening, and the relay it
+   * says it keeps a way out to, or none (docs/relay.md): the routes, when
+   * either changed.
    */
   private takeRoutes(
     offered: readonly string[] | undefined,
-  ): { at: string; also: string[] } | null {
+    relay: string | undefined,
+  ): RoutesSaid | null {
     const routes = grantRoutes(this.grant, this.reachedAt, offered);
-    if (routes) this.grant = { ...this.grant, at: routes.at, also: routes.also };
-    return routes;
+    const keeps = this.grant.via === "ssh" ? undefined : relay;
+    if (!routes && this.grant.relay === keeps) return null;
+    const { relay: _was, ...grant } = this.grant;
+    this.grant = {
+      ...grant,
+      ...(routes ? { at: routes.at, also: routes.also } : {}),
+      ...(keeps ? { relay: keeps } : {}),
+    };
+    return this.routesNow();
   }
 
-  /** The home's addresses, said between welcomes, told to the device when they changed. */
-  private followRoutes(offered: readonly string[] | undefined): void {
-    const routes = this.takeRoutes(offered);
+  /** Where the grant dials now, as `onRoutes` and `onWelcome` tell it. */
+  private routesNow(): RoutesSaid {
+    return { at: this.grant.at, also: [...(this.grant.also ?? [])], relay: this.grant.relay ?? null };
+  }
+
+  /** The home's addresses and relay, said between welcomes, told to the device when they changed. */
+  private followRoutes(offered: readonly string[] | undefined, relay: string | undefined): void {
+    const routes = this.takeRoutes(offered, relay);
     if (!routes) return;
     try {
       this.options.onRoutes?.(routes);
@@ -1008,14 +1027,11 @@ export class HomeLink {
 
   /** A welcome's addresses taken, and what it said that the device keeps told to it. */
   private followWelcome(frame: Extract<HomeFrame, { t: "welcome" }>): void {
-    const routes = this.takeRoutes(frame.addresses);
+    const routes = this.takeRoutes(frame.addresses, frame.relay);
     try {
       if (this.options.onWelcome)
         this.options.onWelcome({
-          routes:
-            this.grant.via === "ssh"
-              ? null
-              : { at: this.grant.at, also: [...(this.grant.also ?? [])] },
+          routes: this.grant.via === "ssh" ? null : this.routesNow(),
           name: frame.name ?? null,
           onHomeMac: frame.onHomeMac ?? null,
         });
@@ -1183,7 +1199,7 @@ export class HomeLink {
       this.grant = { ...this.grant, at, also };
       this.reachedAt = at;
       try {
-        this.options.onRoutes?.({ at, also });
+        this.options.onRoutes?.(this.routesNow());
       } catch {
         // As for a welcome's routes.
       }

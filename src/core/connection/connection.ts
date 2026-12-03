@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { Server } from "node:https";
 import type { Server as NetServer, Socket } from "node:net";
 import type { Duplex } from "node:stream";
 import {
@@ -99,7 +100,7 @@ import {
   threadAnswerFor,
   withoutFileKinds,
 } from "./cardCompatibility";
-import { describeCatchUp, watchCatchUp } from "./catchUpLog";
+import { describeCatchUp, RELAYED_REMOTE, watchCatchUp } from "./catchUpLog";
 import type { Client, Run } from "./connectionState";
 import type {
   ConnectionOptions,
@@ -134,6 +135,7 @@ import { answerPair } from "./pairRequest";
 import { phoneNamed, phoneNamedPush } from "./phoneNamed";
 import { reposFor } from "./projectFileCompatibility";
 import { socketRoute } from "./remoteRoute";
+import { relayRoute } from "./relayRoute";
 import { readBody } from "./requestBody";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import {
@@ -389,6 +391,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   const speaks = options.speaks ?? OWN_SPELLING;
   let run: Run | null = null;
   let closed = false;
+  // The way out to this computer's relay (docs/relay.md), while devices are
+  // listened for and the policy leaves some kind open over the network: a
+  // relayed device always arrives from elsewhere.
+  const relay = relayRoute({
+    devices,
+    own: () => (closed || networkOff() ? null : (run?.own ?? null)),
+    routes: () => void sendRoutes(),
+    onProblem,
+    ...(options.relayWaits ? { waits: options.relayWaits } : {}),
+  });
   let tail = Promise.resolve();
   let nextAsk = FIRST_REQUEST_ID;
   /** Why changes wait while the first mate moves to another computer; null otherwise. */
@@ -495,6 +507,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // The local door keeps a run going while nothing is paired.
     if (closed || (!paired && !local)) {
       await stop(closed ? CONNECTION_CLOSE.closing : CONNECTION_CLOSE.unpaired);
+      relay.follow();
       return;
     }
     let listed: { key: string; addresses: string[] } = { key: "", addresses: [] };
@@ -520,6 +533,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     if (!run) run = await start(listed);
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut, localYes);
     controlOff.tellOwnAbilities(run?.clients ?? [], devices);
+    relay.follow();
   };
   const reconcile = () => {
     tail = tail
@@ -917,6 +931,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
               : {}),
           ...(devices.homeNumber ? { homeNumber: devices.homeNumber() } : {}),
           ...(takeOverId ? { takeOver: takeOverId } : {}),
+          // The relay this home keeps a way out to (docs/relay.md), which the
+          // device dials after every address it has.
+          ...(relay.at() ? { relay: relay.at() } : {}),
           ...(client.phone && devices.phoneStandbys ? { standbys: devices.phoneStandbys() } : {}),
           // A computer that runs work takes new work only on this home's own
           // major (docs/helper.md); a view is never sent work.
@@ -1318,15 +1335,29 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     };
     const pair = (request: IncomingMessage, response: ServerResponse) =>
       answerPair(request, response, { devices, readBody, answerJson, onProblem });
+    // A computer on the list is heard by its key, and a key the relay joined
+    // never names where that computer dialed.
+    const admitHere = (request: IncomingMessage) =>
+      devices.admit(request, { relayed: relay.via(request.socket) });
     const fetchApp = (request: IncomingMessage, response: ServerResponse) =>
-      answerApp(request, response, { devices, options, readBody, answerJson, tellSent, onProblem });
+      answerApp(request, response, {
+        devices: {
+          opened: (body, asked) => (devices.opened ? devices.opened(body, asked) : "unknown"),
+          admit: admitHere,
+        },
+        options,
+        readBody,
+        answerJson,
+        tellSent,
+        onProblem,
+      });
     // A computer this home asks to build its source gets the committed tree
     // at the commit it runs, with its own key (docs/devices.md, "Matching
     // the home's build"): one gzipped tar made as it is sent, counted as an
     // update's copy is. Never the uncommitted edits, nor another commit.
     const fetchSource = (request: IncomingMessage, response: ServerResponse) =>
       answerSource(request, response, {
-        admit: (asked) => devices.admit(asked),
+        admit: admitHere,
         readBody,
         answerJson,
         source: options.source,
@@ -1360,9 +1391,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         });
         return;
       }
+      const relayedHere = relay.via(request.socket);
       let device: PairedDevice | null;
       try {
-        device = await devices.admit(request);
+        device = await devices.admit(request, { relayed: relayedHere });
       } catch {
         device = null;
       }
@@ -1375,8 +1407,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           request.socket,
           admitted,
           false,
-          request.socket.remoteAddress,
-          socketRoute(request.socket),
+          relayedHere ? RELAYED_REMOTE : request.socket.remoteAddress,
+          // The relay's own address may be this computer's, yet the device is elsewhere.
+          relayedHere ? "network" : socketRoute(request.socket),
         ),
       );
     };
@@ -1421,7 +1454,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         request: (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
           if (door && path === COMMAND_PATH && options.command) command(request, response, door);
-          else if (!door && path === PAIR_PATH) void pair(request, response);
+          // A link is used only where this home listens: never through the relay.
+          else if (!door && path === PAIR_PATH && !relay.via(request.socket))
+            void pair(request, response);
           else if (!door && path === FETCH_APP_PATH) void fetchApp(request, response);
           else if (!door && path === FETCH_SOURCE_PATH) void fetchSource(request, response);
           else
@@ -1481,6 +1516,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
 
     const started: Run = {
       servers: [],
+      own: null,
       chosen: "",
       addresses: [],
       local: localPart,
@@ -1490,6 +1526,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       listen: async (want) => {
         const was = started.servers;
         started.servers = [];
+        started.own = null;
         started.addresses = [];
         started.chosen = want.key;
         for (const server of was) server.close();
@@ -1498,6 +1535,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           for (const client of clients)
             if (!client.local) cut(client, CONNECTION_CLOSE.closing, "closing");
         const servers: NetServer[] = [];
+        let own: Server | null = null;
         const bound: string[] = [];
         let port = options.port ?? CONNECTION_PORT;
         const epoch = remoteEpoch;
@@ -1513,6 +1551,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
               started.chosen = "";
               return;
             }
+            own ??= made.tls;
             port = made.port;
             bound.push(`${address.includes(":") ? `[${address}]` : address}:${port}`);
           }
@@ -1524,6 +1563,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           return;
         }
         started.servers = servers;
+        started.own = own;
         started.addresses = bound;
       },
     };
@@ -1633,6 +1673,18 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       Promise.all(sent),
       new Promise((resolve) => setTimeout(resolve, 2_000).unref?.()),
     ]);
+  };
+
+  // Where this home answers now, as a welcome says it, to every connected device.
+  const sendRoutes = () => {
+    const addresses = devices.welcomeTargets?.(true) ?? devices.offerTargets?.(true) ?? [];
+    const standbys = devices.phoneStandbys?.();
+    const at = relay.at();
+    return liveToAll(HOME_ROUTES_LIVE, (client: Client) => ({
+      addresses,
+      ...(at ? { relay: at } : {}),
+      ...(client.phone && standbys ? { standbys } : {}),
+    }));
   };
 
   return {
@@ -1761,14 +1813,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
       return windows.length > 0;
     },
-    routes: () => {
-      const addresses = devices.welcomeTargets?.(true) ?? devices.offerTargets?.(true) ?? [];
-      const standbys = devices.phoneStandbys?.();
-      return liveToAll(HOME_ROUTES_LIVE, (client: Client) => ({
-        addresses,
-        ...(client.phone && standbys ? { standbys } : {}),
-      }));
-    },
+    routes: sendRoutes,
     settled: () => tail,
     acceptSocket: (socket: Socket) => {
       const target = run?.servers[0];

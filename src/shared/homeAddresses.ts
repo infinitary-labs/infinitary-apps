@@ -123,6 +123,36 @@ export function firewallWords(firewall: HomeFirewall): { lines: [string, string]
 }
 
 /**
+ * Why a relay turned this computer away (docs/relay.md, "The wire"): it
+ * could not read what was sent (`malformed`), is full (`busy`), the key
+ * proof failed (`unproven`), or its person lets other computers alone use it
+ * (`not-allowed`). `away` and `late` are a device's refusals, never this
+ * computer's.
+ */
+export const relayRefusalSchema = z.enum([
+  "malformed",
+  "away",
+  "busy",
+  "unproven",
+  "not-allowed",
+  "late",
+]);
+export type RelayRefusal = z.infer<typeof relayRefusalSchema>;
+
+/**
+ * The relay this computer's devices reach it through, and where this
+ * computer's way out to it stands (docs/relay.md): `idle` while nothing is
+ * paired, so none is kept; `connecting`; `ready`; `unreachable`, trying
+ * again; `refused`, with the relay's word, trying again less often.
+ */
+export const deviceRelaySchema = z.strictObject({
+  at: dialAddressSchema,
+  state: z.enum(["idle", "connecting", "ready", "unreachable", "refused"]),
+  refused: relayRefusalSchema.optional(),
+});
+export type DeviceRelay = z.infer<typeof deviceRelaySchema>;
+
+/**
  * Where devices find this Mac: its own private addresses right now, bridges
  * left out. `chosen` stays null: a saved choice is read no more, and the
  * field remains so an older client still reads the answer. `current` is the
@@ -165,6 +195,12 @@ export const deviceAddressesSchema = z.strictObject({
     )
     .max(ADDED_ADDRESSES_MAX)
     .optional(),
+  /**
+   * The relay this computer's devices reach it through from any network
+   * (`home-relay`, docs/relay.md); absent while none is set. A view that
+   * does not list the change is sent the answer without it.
+   */
+  relay: deviceRelaySchema.optional(),
 });
 export type DeviceAddresses = z.infer<typeof deviceAddressesSchema>;
 export type AddedAddress = NonNullable<DeviceAddresses["added"]>[number];

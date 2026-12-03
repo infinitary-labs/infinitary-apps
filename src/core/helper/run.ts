@@ -848,9 +848,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onRoutes: (routes) => {
       const kept = joinedHome.read()?.grant;
       if (!kept || !routesFor(kept)) return;
-      dialing = { ...dialing, at: routes.at, also: routes.also };
+      const { relay: _was, ...grant } = dialing;
+      dialing = {
+        ...grant,
+        at: routes.at,
+        also: routes.also,
+        ...(routes.relay ? { relay: routes.relay } : {}),
+      };
       try {
-        joinedHome.routes(routes.at, routes.also);
+        joinedHome.routes(routes.at, routes.also, routes.relay);
       } catch (error) {
         log(`could not keep where the home listens: ${String(error)}`);
       }
@@ -864,7 +870,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onWelcome: (said) => {
       const kept = joinedHome.read()?.grant;
       const routes = said.routes && kept && routesFor(kept) ? said.routes : null;
-      if (routes) dialing = { ...dialing, at: routes.at, also: routes.also };
+      if (routes) {
+        const { relay: _was, ...grant } = dialing;
+        dialing = {
+          ...grant,
+          at: routes.at,
+          also: routes.also,
+          ...(routes.relay ? { relay: routes.relay } : {}),
+        };
+      }
       if (said.name) name = said.name;
       if (said.onHomeMac !== null) onHomeMac = said.onHomeMac;
       try {

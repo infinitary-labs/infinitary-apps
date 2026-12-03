@@ -61,6 +61,7 @@ export const PANEL_CHANGES = {
     // i18n-exempt: inventory reason read by panel-changes check, never shown
     "Joins or leaves the person's Tailscale network; requires the captain's click in Settings -> Devices",
   ],
+  "device-relay": ["consent", "Sends every device's connection through a server the captain chose"],
   theme: true,
   font: true,
   panel: true,

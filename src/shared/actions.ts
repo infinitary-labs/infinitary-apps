@@ -767,6 +767,16 @@ const actionLines = {
     // i18n-exempt: activity trail line matching sibling device-* actions
     `removed an address a window gave ${HERE.this}`,
   ),
+  "device-relay": guidance(
+    "general",
+    "hands",
+    // i18n-exempt: served to the first mate, a model, never shown
+    `Devices reach ${HERE.this} from any network only through a relay the captain runs on a server of their own, which carries only their encrypted connection. The captain sets or turns it off in Settings → Devices, under Over the internet; offer that, never choose a relay.`,
+    ["inf:devices:relay:set"],
+    "devices",
+    // i18n-exempt: activity trail line matching sibling device-* actions
+    `changed the relay devices reach ${HERE.this} through`,
+  ),
   "device-tailscale": {
     area: "general",
     tier: "hands",

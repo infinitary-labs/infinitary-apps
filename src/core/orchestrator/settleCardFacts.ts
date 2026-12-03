@@ -42,6 +42,7 @@ import {
   saidPart,
   saidWords,
 } from "@shared/i18n/said";
+import * as m from "@shared/i18n/messages.generated";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
   type ProjectFileChange,
@@ -763,16 +764,19 @@ export class SettleFacts {
     // GitHub contributions never substitute a local comparison for the numbered request's totals.
     // Generated local files stay separate so regeneration cannot swell the written-line count.
     const localLines = factsDelivery?.changeLines;
-    const lines = usesGitHubContributionLines(factsDelivery, repo?.host?.kind)
+    const lines = usesGitHubContributionLines(factsDelivery, scoped?.branch ?? record.branch ?? undefined)
       ? contributionLinesAt(factsDelivery, offered)
       : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
       const made = "generated" in lines ? lines.generated : undefined;
+      const shortWords =
+        changeLinesShortWords(lines.added, lines.deleted) +
+        ("files" in lines ? ` · ${saidMark(said("cardFilesAll", { count: lines.files }))}` : "");
       ref(
         "lines",
         made
-          ? `${changeLinesShortWords(lines.added, lines.deleted)} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
-          : changeLinesShortWords(lines.added, lines.deleted),
+          ? `${shortWords} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          : shortWords,
         made
           ? `${changeLinesWords(lines.added, lines.deleted)} · ${englishOf(said("settleLinesGeneratedRest", { lines: changeLinesWords(made.added, made.deleted) }))}`
           : changeLinesWords(lines.added, lines.deleted),
@@ -1030,7 +1034,7 @@ export class SettleFacts {
       });
     })()
       .catch(() => {
-        // An unreadable change keeps no reading: the strip shows no Lines cell.
+        // A failed local read leaves any matching upstream reading independent.
       })
       .finally(() => {
         this.readingLines.delete(record.id);

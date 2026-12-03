@@ -1355,7 +1355,6 @@
 "devicesSourceTooOld" = "%1$@ tem um Infinitary antigo demais para fazer o build do código deste computador.";
 "devicesSourceTooOldNext" = "Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.";
 "devicesSourceWentBack" = "%1$@ voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.";
-"devicesSystemAndroid" = "Android";
 "devicesUpdateApp" = "Atualizar app";
 "devicesUpdateAppNamed" = "Atualizar o app em %1$@";
 "devicesUpdateLater" = "Atualizar mais tarde";

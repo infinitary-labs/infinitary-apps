@@ -1355,7 +1355,6 @@
 "devicesSourceTooOld" = "%1$@ tiene un Infinitary demasiado antiguo para compilar el código de este ordenador.";
 "devicesSourceTooOldNext" = "Instala allí la versión más reciente de Infinitary y vuelve a elegir Igualar.";
 "devicesSourceWentBack" = "%1$@ volvió a la copia que usaba antes, porque su compilación del código de este ordenador no llegó a tiempo a este ordenador.";
-"devicesSystemAndroid" = "Android";
 "devicesUpdateApp" = "Actualizar app";
 "devicesUpdateAppNamed" = "Actualizar la app en %1$@";
 "devicesUpdateLater" = "Actualizar más tarde";

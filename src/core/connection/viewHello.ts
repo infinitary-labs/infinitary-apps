@@ -7,6 +7,7 @@ import {
   AMBIENT_OWN_STYLES_UNCAPPED,
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
+  ANDROID_SYSTEM,
   COLOR_THEME,
   COMPUTER_RESTARTING,
   COMPUTER_UPDATING,
@@ -117,5 +118,7 @@ export function unreadLook(hello: ViewHello): string[] {
     // A computer's package install order and its line, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
+    // An Android phone's system word, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
   ];
 }

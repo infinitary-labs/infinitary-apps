@@ -1355,7 +1355,6 @@
 "devicesSourceTooOld" = "إصدار Infinitary على %1$@ أقدم من أن يبني شيفرة هذا الحاسوب.";
 "devicesSourceTooOldNext" = "ثبّت أحدث إصدار من Infinitary هناك، ثم اختر «مطابقة» مرة أخرى.";
 "devicesSourceWentBack" = "عاد %1$@ إلى النسخة التي كان يشغّلها من قبل، لأن بناءه لشيفرة هذا الحاسوب لم يصل إلى هذا الحاسوب في الوقت المحدد.";
-"devicesSystemAndroid" = "Android";
 "devicesUpdateApp" = "تحديث التطبيق";
 "devicesUpdateAppNamed" = "تحديث التطبيق على %1$@";
 "devicesUpdateLater" = "التحديث لاحقًا";

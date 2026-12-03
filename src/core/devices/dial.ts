@@ -397,7 +397,7 @@ type PairingDevice = {
   found?: FoundTools;
   /** Firstmate at its own first launch, with its window, rather than its work mode. */
   window?: true;
-  /** The system it runs; a phone (`ios`) joins as a view whichever link it used (docs/devices.md, "Joining"). */
+  /** The system it runs; a phone (`ios` or `android`) joins as a view whichever link it used (docs/devices.md, "Joining"). */
   system?: DeviceSystem;
 };
 

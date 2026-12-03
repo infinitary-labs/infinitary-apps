@@ -496,7 +496,7 @@ export class StandbyPeers {
 
   /**
    * Whether the copy's record lists a phone with this key's pin: a device
-   * on the list whose hello said `ios` (`devices/systems.json`).
+   * on the list whose hello said `ios` or `android` (`devices/systems.json`).
    */
   private listsPhone(pin: string | null): boolean {
     if (!pin) return false;

@@ -45328,33 +45328,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} went back to the copy it ran before, because its build of this computer's code did not reach this computer in time.`;
   }
-  function devicesSystemAndroid() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `Android`;
-      case "de":
-        return `Android`;
-      case "es":
-        return `Android`;
-      case "fr":
-        return `Android`;
-      case "ja":
-        return `Android`;
-      case "ko":
-        return `Android`;
-      case "pt-BR":
-        return `Android`;
-      case "zh-Hans":
-        return `Android`;
-      case "zh-Hant":
-        return `Android`;
-      case "en-XA":
-        return `[Åñðŕöîð ~~~]`;
-      case "ar-XB":
-        return `‮Android‬`;
-    }
-    return `Android`;
-  }
   function devicesUpdateApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -138700,7 +138673,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesSourceTooOld,
     devicesSourceTooOldNext,
     devicesSourceWentBack,
-    devicesSystemAndroid,
     devicesUpdateApp,
     devicesUpdateAppNamed,
     devicesUpdateLater,
@@ -143147,7 +143119,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesSourceTooOld": ["device"],
     "devicesSourceTooOldNext": [],
     "devicesSourceWentBack": ["device"],
-    "devicesSystemAndroid": [],
     "devicesUpdateApp": [],
     "devicesUpdateAppNamed": ["device"],
     "devicesUpdateLater": [],
@@ -159685,7 +159656,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     window: literal(true).optional(),
     /**
      * The system the device runs (docs/devices.md, "What a device is").
-     * A phone (`ios`) joins as a `view` whichever link it used, so it is never
+     * A phone (`ios` or `android`) joins as a `view` whichever link it used, so it is never
      * a computer that runs work (docs/devices.md, "Joining").
      */
     system: deviceSystemSchema.optional()

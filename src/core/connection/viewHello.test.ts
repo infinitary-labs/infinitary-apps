@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { unnumberedFor, viewHas } from "./viewHello";
+import { lookFor } from "./cardCompatibility";
+import { unnumberedFor, unreadLook, viewHas } from "./viewHello";
 
-// SCR-30 piece 4: a view that says `android` gets the rules a phone gets
+// A view that says `android` gets the rules a phone gets
 // (`ios`): it has only what its hello lists, and no unnumbered push.
 describe("a view's hello that says android", () => {
   const android = { protocolVersion: "16.0.0", system: "android", changes: ["card-files"] };
@@ -19,5 +20,30 @@ describe("a view's hello that says android", () => {
     expect(unnumberedFor(android, "computer-readings-live")).toBe("none");
     expect(unnumberedFor(ios, "computer-readings-live")).toBe("none");
     expect(unnumberedFor(mac, "computer-readings-live")).toBe("live");
+  });
+});
+
+// A view reads the device list's system word strictly, so a view whose hello
+// does not list `android-system` reads `ios` for an Android phone instead.
+describe("a device list sent to a view that may not know android", () => {
+  const pixel = { id: "d-pixel", name: "Kun's Pixel", kind: "view", system: "android" };
+  const mac = { id: "d-mac", name: "Studio Mac", kind: "work", system: "macos" };
+  const older = { protocolVersion: "16.0.0", system: "macos", changes: ["card-files"] };
+  const newer = { ...older, changes: ["card-files", "android-system"] };
+
+  it("says ios for an android phone to a view that does not list android-system", () => {
+    const unread = unreadLook(older);
+    expect(unread).toContain("androidSystem");
+    expect(lookFor("inf:devices", [pixel, mac], unread)).toEqual([
+      { ...pixel, system: "ios" },
+      mac,
+    ]);
+    expect(lookFor("inf:devices:push", pixel, unread)).toEqual({ ...pixel, system: "ios" });
+  });
+
+  it("leaves android as it is for a view that lists android-system", () => {
+    const unread = unreadLook(newer);
+    expect(unread).not.toContain("androidSystem");
+    expect(lookFor("inf:devices", [pixel, mac], unread)).toEqual([pixel, mac]);
   });
 });

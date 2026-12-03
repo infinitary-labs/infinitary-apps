@@ -1,5 +1,4 @@
 import type { DeviceChip, DeviceSystem } from "./devices";
-import * as m from "./i18n/messages.generated.ts";
 import { type Said, saidPart } from "./i18n/said.ts";
 
 /**
@@ -155,9 +154,8 @@ export const SYSTEM_WORDS: Record<DeviceSystem, string> = {
   linux: "Linux",
   windows: "Windows",
   ios: "iOS",
-  get android() {
-    return m.devicesSystemAndroid();
-  },
+  // i18n-exempt: a product name
+  android: "Android",
 };
 
 /**

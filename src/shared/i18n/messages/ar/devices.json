@@ -241,7 +241,6 @@
   "devicesSourceTooOld": "إصدار Infinitary على {device} أقدم من أن يبني شيفرة هذا الحاسوب.",
   "devicesSourceTooOldNext": "ثبّت أحدث إصدار من Infinitary هناك، ثم اختر «مطابقة» مرة أخرى.",
   "devicesSourceWentBack": "عاد {device} إلى النسخة التي كان يشغّلها من قبل، لأن بناءه لشيفرة هذا الحاسوب لم يصل إلى هذا الحاسوب في الوقت المحدد.",
-  "devicesSystemAndroid": "Android",
   "devicesUpdateApp": "تحديث التطبيق",
   "devicesUpdateAppNamed": "تحديث التطبيق على {device}",
   "devicesUpdateLater": "التحديث لاحقًا",

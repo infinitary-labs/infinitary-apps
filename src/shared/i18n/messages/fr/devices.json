@@ -232,7 +232,6 @@
   "devicesSourceTooOld": "{device} a un Infinitary trop ancien pour compiler le code de cet ordinateur.",
   "devicesSourceTooOldNext": "Installez la dernière version d’Infinitary là-bas, puis choisissez à nouveau Aligner.",
   "devicesSourceWentBack": "{device} est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.",
-  "devicesSystemAndroid": "Android",
   "devicesUpdateApp": "Mettre à jour l’app",
   "devicesUpdateAppNamed": "Mettre à jour l’app sur {device}",
   "devicesUpdateLater": "Mettre à jour plus tard",

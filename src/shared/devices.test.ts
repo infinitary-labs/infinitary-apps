@@ -230,7 +230,7 @@ describe("a computer's away word served to a model", () => {
   });
 });
 
-// SCR-30 piece 4: an Android phone is a phone, as an iPhone is.
+// An Android phone is a phone, as an iPhone is.
 describe("an Android phone (android-system)", () => {
   it("is a system a device may say, a phone that only controls", () => {
     expect(deviceSystemSchema.safeParse("android").success).toBe(true);

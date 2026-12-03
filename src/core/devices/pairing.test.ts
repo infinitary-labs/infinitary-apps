@@ -386,7 +386,7 @@ describe("device pairing", () => {
     });
   });
 
-  // SCR-30 piece 4: an Android phone joins as a phone does.
+  // An Android phone joins as a phone does.
   it("joins an Android phone as a view that never runs work, listed as android", () => {
     const { pairing } = pairingAt();
     const claim = pairing.claim(
@@ -402,6 +402,17 @@ describe("device pairing", () => {
     expect(pairing.list().map(({ name, kind, system }) => ({ name, kind, system }))).toEqual([
       { name: "Kun's Pixel", kind: "view", system: "android" },
     ]);
+  });
+
+  it("refuses an Android phone's claim of a kind its link was not made for, and lists nothing", () => {
+    const { pairing } = pairingAt();
+    const link = pairing.invite({ kind: "work" }).link;
+    const claim = pairing.claim(
+      { code: parsePairingLink(link).code, kind: "view", name: "Kun's Pixel", system: "android" },
+      shown(createKeyIdentity("Pixel")),
+    );
+    expect(claim).toMatchObject({ ok: false, refused: "kind" });
+    expect(pairing.list()).toEqual([]);
   });
 
   // INF-64 piece 1: a phone joins as a view whichever link it used, so it is never under Runs on.

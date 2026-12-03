@@ -277,6 +277,7 @@ export function DecisionsGroup({
           facts={rows(decisionConsent(row))}
           act={DECISION_USES_WORDS.turnOn}
           actDisabled={!keyDraft.trim() || keySaving}
+          pending={keySaving}
           onClose={closeConsent}
           onAct={() => {
             const key = keyDraft.trim();
@@ -286,6 +287,7 @@ export function DecisionsGroup({
             // keeps them apart - a key is not a pick - so the dialog that
             // means "use Jev" says both.
             setKeySaving(true);
+            setKeyDraft("");
             void onSetDecisionKey(row.id, key)
               .then((saved) => {
                 if (!saved) return;
@@ -311,10 +313,13 @@ export function DecisionsGroup({
               aria-label={m.settingsDecisionsKeyLabel({ model: row.name })}
               placeholder={m.settingsDecisionsKeyPlaceholder({ vendor: row.vendor })}
               value={keyDraft}
+              disabled={keySaving}
               onChange={(event) => setKeyDraft(event.target.value)}
             />
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
-              {m.settingsDecisionsKeysFrom({ url: row.keysUrl })}
+            <span role="status" style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+              {keySaving
+                ? m.settingsDecisionsKeySaving()
+                : m.settingsDecisionsKeysFrom({ url: row.keysUrl })}
             </span>
           </div>
         </ConsentDialog>

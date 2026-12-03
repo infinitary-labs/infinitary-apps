@@ -189,12 +189,14 @@ const isolatedUnit = [
   "src/core/orchestrator/crewSteer.frameEnvelope.test.ts",
 ];
 
-// The in-memory cohorts share one group, so one count: a worker per core but
-// one, and no more than the computer's memory holds (scripts/job-cores.ts).
+// The in-memory cohorts share one group, so one count: up to four
+// workers as capped (scripts/job-cores.ts). INF-8655: cap at four workers
+// so one test run uses at most about six processes total (1 coordinator +
+// 4 workers + 1 esbuild service).
 const inMemory = inMemoryWorkers({ cores: jobCores(), memoryBytes: jobMemory() });
-// Real git, pnpm and child processes: eight on Mac, or fewer for a job sized
-// smaller, four elsewhere, and no more than the computer's memory holds with
-// the programs each file starts (scripts/job-cores.ts).
+// Real git, pnpm and child processes: four workers, as capped, and no more
+// than the computer's memory holds with the programs each file starts
+// (scripts/job-cores.ts).
 const withPrograms = integrationWorkers({
   platform: process.platform,
   cores: jobCores(process.env, 8),

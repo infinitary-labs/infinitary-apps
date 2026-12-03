@@ -271,8 +271,8 @@ export const FAR_LINUX_JOURNEYS = [
   "run-work-ssh.spec.ts",
 ];
 
-/** Shared by execution and INF-658's measured Mac placement. */
-export const E2E_MAX_WORKERS = 10;
+/** Shared by execution and INF-658's measured Mac placement. INF-8655: cap at four workers so one test run uses at most about six processes total (1 coordinator + 4 workers + 1 esbuild service). */
+export const E2E_MAX_WORKERS = 4;
 
 export const E2E_PROJECTS = [
   // Focused stylesheet composition, outside user-journey specs.

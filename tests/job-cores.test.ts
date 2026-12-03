@@ -36,15 +36,17 @@ describe("inMemoryWorkers", () => {
   // one started ten in-memory workers there, and one died in the middle of
   // src/core/placed/pressureLeftovers.test.ts; the same files with ten workers
   // peaked at 11.2 GiB on a Mac. The guest's own readings stand in for the computer.
+  // INF-8655: cap at four workers so one test run uses at most about six processes
+  // total (1 coordinator + 4 workers + 1 esbuild service).
   it("starts no more workers than the computer's memory holds beside Vitest's own process", () => {
     const workers = inMemoryWorkers(GUEST);
     expect((workers + 1) * TEST_PROCESS_MEMORY_BYTES).toBeLessThanOrEqual(GUEST.memoryBytes);
-    expect(workers).toBeLessThan(GUEST.cores - 1);
+    expect(workers).toBeLessThan(Math.min(GUEST.cores - 1, 4));
     expect(workers).toBeGreaterThan(1);
   });
 
-  it("keeps a worker per core but one where memory is no bound", () => {
-    expect(inMemoryWorkers(MAC_MINI)).toBe(13);
+  it("keeps four where memory is no bound", () => {
+    expect(inMemoryWorkers(MAC_MINI)).toBe(4);
   });
 });
 
@@ -55,6 +57,8 @@ describe("integrationWorkers", () => {
   // SIGKILL, most likely the kernel's out-of-memory killer, ended Vitest's
   // process in a branch check's reach run. The place's own readings stand in
   // for the computer.
+  // INF-8655: cap at four workers so one test run uses at most about six processes
+  // total (1 coordinator + 4 workers + 1 esbuild service).
   it("starts no more workers than a 2-core, 8 GB place's memory holds beside Vitest's own process", () => {
     const workers = integrationWorkers({ platform: "linux", ...PC_PLACE });
     expect((workers + 1) * TEST_PROCESS_MEMORY_BYTES).toBeLessThanOrEqual(PC_PLACE.memoryBytes);
@@ -68,9 +72,9 @@ describe("integrationWorkers", () => {
     expect(workers).toBeLessThan(4);
   });
 
-  it("keeps eight on a Mac, the job's named size, and four elsewhere where memory is no bound", () => {
-    expect(integrationWorkers({ platform: "darwin", ...MAC_MINI })).toBe(8);
-    expect(integrationWorkers({ platform: "darwin", ...MAC_MINI, cores: 6 })).toBe(6);
+  it("keeps four where memory is no bound, regardless of platform", () => {
+    expect(integrationWorkers({ platform: "darwin", ...MAC_MINI })).toBe(4);
+    expect(integrationWorkers({ platform: "darwin", ...MAC_MINI, cores: 6 })).toBe(4);
     expect(integrationWorkers({ platform: "linux", cores: 4, memoryBytes: 16 * 1024 ** 3 })).toBe(
       4,
     );
@@ -86,6 +90,8 @@ describe("ciJourneyWorkers", () => {
   // started ten workers there, which need 15.5 GiB at the measured share each.
   // The guest ran out of memory, and knowledge-gate.spec.ts and
   // device-sign-ins.spec.ts failed waiting on frames and timers that stalled.
+  // INF-8655: cap at four workers so one test run uses at most about six processes
+  // total (1 coordinator + 4 workers + 1 esbuild service).
   it("starts no more journey workers than the job's memory holds beside the runner", () => {
     const workers = ciJourneyWorkers({ ...GUEST, most: E2E_MAX_WORKERS });
     const needs = (count: number) => journeyRunNeeds(count).memoryMib * 1024 ** 2;
@@ -94,9 +100,7 @@ describe("ciJourneyWorkers", () => {
     expect(workers).toBeLessThan(Math.min(E2E_MAX_WORKERS, GUEST.cores));
   });
 
-  it("keeps a worker per core up to the most where memory is no bound", () => {
-    expect(ciJourneyWorkers({ ...MAC_MINI, most: E2E_MAX_WORKERS })).toBe(
-      Math.min(E2E_MAX_WORKERS, MAC_MINI.cores),
-    );
+  it("keeps four where memory is no bound", () => {
+    expect(ciJourneyWorkers({ ...MAC_MINI, most: E2E_MAX_WORKERS })).toBe(E2E_MAX_WORKERS);
   });
 });

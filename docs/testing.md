@@ -295,7 +295,7 @@ A type-only import and a dynamic `import()` are not followed: Node erases the fi
 ## E2E scheduling and launch diagnostics
 
 The renderer and application lanes (`tests/e2e/lanes.ts`, `playwright.config.ts`) share two workers locally unless the caller passes `--workers`.
-CI starts one worker per core, at most ten and always one, and no more than the job's memory holds at 1.5 GiB a worker beside 0.5 GiB for the runner (`ciJourneyWorkers` in `scripts/heavy-run-place.ts`, INF-5216).
+CI starts four workers, at most four and always one, and no more than the job's memory holds at 1.5 GiB a worker beside 0.5 GiB for the runner (`ciJourneyWorkers` in `scripts/heavy-run-place.ts`, INF-5216). INF-8655: cap at four workers so one test run uses at most about six processes total (1 coordinator + 4 workers + 1 esbuild service).
 Cores are the job's size when the Mac mini's placement service names one and the whole machine otherwise, and memory is the machine's or the smaller limit its control group sets (`scripts/job-cores.ts`, "Each Mac job's kind and size").
 That share is the estimate a local run declares ("A local heavy run's place"), not a bound on what a journey can use, so it lowers a small machine's memory pressure without ruling it out.
 The full Mac check (`verify.yml`) runs its journeys in four jobs (INF-2779, INF-2987, INF-6249): two desktop journeys jobs each run a group of the one-worker desktop lane, alone on a Mac of its own, and the styles, renderer and application lanes are split between the parallel journeys job and the native tests, replay and package job.

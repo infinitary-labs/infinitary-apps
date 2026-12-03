@@ -404,11 +404,11 @@ describe("device pairing", () => {
     ]);
   });
 
-  it("refuses an Android phone's claim of a kind its link was not made for, and lists nothing", () => {
+  it("refuses an Android phone's claim to run work, as for an iPhone, and lists nothing", () => {
     const { pairing } = pairingAt();
     const link = pairing.invite({ kind: "work" }).link;
     const claim = pairing.claim(
-      { code: parsePairingLink(link).code, kind: "view", name: "Kun's Pixel", system: "android" },
+      { code: parsePairingLink(link).code, kind: "work", name: "Kun's Pixel", system: "android" },
       shown(createKeyIdentity("Pixel")),
     );
     expect(claim).toMatchObject({ ok: false, refused: "kind" });

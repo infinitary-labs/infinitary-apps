@@ -1,4 +1,9 @@
+import { type DeviceView, deviceViewSchema } from "@shared/devices";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { connectClient } from "../../../tests/helpers/connectionClient";
+import { home } from "../../../tests/helpers/connectionHome";
+import type { CoreDispatch } from "../dispatcher";
 import { lookFor } from "./cardCompatibility";
 import { unnumberedFor, unreadLook, viewHas } from "./viewHello";
 
@@ -46,4 +51,37 @@ describe("a device list sent to a view that may not know android", () => {
     expect(unread).not.toContain("androidSystem");
     expect(lookFor("inf:devices", [pixel, mac], unread)).toEqual([pixel, mac]);
   });
+});
+
+it("answers and pushes an android phone as ios to a connected view that does not list android-system", async () => {
+  const pixel: DeviceView = {
+    id: "pixel",
+    kind: "view",
+    name: "Kun's Pixel",
+    pairedAt: 1_000,
+    inReach: true,
+    system: "android",
+  };
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:devices:list") return [pixel];
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: [] });
+  const current = await connectClient(grant, { changes: ["android-system"] });
+  const olderList = z.array(
+    deviceViewSchema.extend({ system: z.enum(["macos", "linux", "windows", "ios"]).optional() }),
+  );
+  expect(olderList.parse(await older.invoke("inf:devices:list", []))).toEqual([
+    { ...pixel, system: "ios" },
+  ]);
+  expect(await current.invoke("inf:devices:list", [])).toEqual([pixel]);
+  at.events.emit("inf:devices", [pixel]);
+  const pushed = await older.push((push) => push.channel === "inf:devices");
+  expect(olderList.parse(pushed.payload)).toEqual([{ ...pixel, system: "ios" }]);
+  expect((await current.push((push) => push.channel === "inf:devices")).payload).toEqual([pixel]);
+  await older.close();
+  await current.close();
 });

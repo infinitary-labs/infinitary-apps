@@ -23,7 +23,7 @@ export const closingNoteFrameCases = {
   prefixedAddress: {
     sentence: "Read xhttps://example.org/docs and https://example.com.",
     links: [{ label: "docs", url: "javascript:alert(1)" }],
-    body: "<p>Read x<span data-inf-no-link>https://example.org/docs</span> and https://example.com.</p>",
+    body: "<p>Read <span data-inf-no-link>xhttps://example.org/docs</span> and https://example.com.</p>",
   },
   partialEntry: {
     sentence: "See c-abcdef-other and c-abcdef.",
@@ -39,6 +39,16 @@ export const closingNoteFrameCases = {
     sentence: "Read https://example.org/docs/guide and https://example.com.",
     links: [{ label: "docs", url: "https://example.com/docs" }],
     body: '<p>Read <span data-inf-no-link>https://example.org/</span><a class="inf-mono" href="https://example.com/docs">docs</a><span data-inf-no-link>/guide</span> and https://example.com.</p>',
+  },
+  composedRejected: {
+    sentence: "Read note-https://example.org/https://example.com and https://example.net.",
+    links: [{ label: "note-", url: "javascript:alert(1)" }],
+    body: "<p>Read <span data-inf-no-link>note-https://example.org/https://example.com</span> and https://example.net.</p>",
+  },
+  composedAuthored: {
+    sentence: "Read note-https://example.org/https://example.com and https://example.net.",
+    links: [{ label: "note-", url: "https://example.com/note" }],
+    body: '<p>Read <a class="inf-mono" href="https://example.com/note">note-</a><span data-inf-no-link>https://example.org/https://example.com</span> and https://example.net.</p>',
   },
   phone: {
     sentence: "Read https://example.com, see INF-12 and https://example.org.",

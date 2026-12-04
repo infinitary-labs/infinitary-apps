@@ -16,8 +16,10 @@ test("closing notes preserve task, knowledge and ordinary address links around r
     partialEntry,
     partialKey,
     linkedAddress,
+    composedRejected,
+    composedAuthored,
   } = closingNoteFrameCases;
-  const html = `<div id="unsafe">${unsafe.body}</div><div id="ordinary">${ordinary.body}</div><div id="rejected-key">${rejectedKey.body}</div><div id="partial-address">${partialAddress.body}</div><div id="prefixed-address">${prefixedAddress.body}</div><div id="partial-entry">${partialEntry.body}</div><div id="partial-key">${partialKey.body}</div><div id="linked-address">${linkedAddress.body}</div>`;
+  const html = `<div id="unsafe">${unsafe.body}</div><div id="ordinary">${ordinary.body}</div><div id="rejected-key">${rejectedKey.body}</div><div id="partial-address">${partialAddress.body}</div><div id="prefixed-address">${prefixedAddress.body}</div><div id="partial-entry">${partialEntry.body}</div><div id="partial-key">${partialKey.body}</div><div id="linked-address">${linkedAddress.body}</div><div id="composed-rejected">${composedRejected.body}</div><div id="composed-authored">${composedAuthored.body}</div>`;
   const frame = document.createElement("iframe");
   frame.name = "closing-note";
   frame.setAttribute("sandbox", "allow-scripts");
@@ -60,7 +62,7 @@ test("closing notes preserve task, knowledge and ordinary address links around r
       const node = document.getElementById(id);
       return { text: node.textContent, addresses: [...node.querySelectorAll('a[data-inf-address]')].map(a => a.getAttribute('href')), tasks: [...node.querySelectorAll('a[data-inf-task]')].map(a => a.textContent), entries: [...node.querySelectorAll('a[data-inf-entry]')].map(a => a.textContent) };
     };
-    return { unsafe: summary('unsafe'), ordinary: summary('ordinary'), rejectedKey: summary('rejected-key'), partialAddress: summary('partial-address'), prefixedAddress: summary('prefixed-address'), partialEntry: summary('partial-entry'), partialKey: summary('partial-key'), linkedAddress: { ...summary('linked-address'), authored: [...document.querySelectorAll('#linked-address a:not([data-inf-address])')].map(a => a.getAttribute('href')) } };
+    return { unsafe: summary('unsafe'), ordinary: summary('ordinary'), rejectedKey: summary('rejected-key'), partialAddress: summary('partial-address'), prefixedAddress: summary('prefixed-address'), partialEntry: summary('partial-entry'), partialKey: summary('partial-key'), composedRejected: summary('composed-rejected'), composedAuthored: { ...summary('composed-authored'), authored: [...document.querySelectorAll('#composed-authored a:not([data-inf-address])')].map(a => a.getAttribute('href')) }, linkedAddress: { ...summary('linked-address'), authored: [...document.querySelectorAll('#linked-address a:not([data-inf-address])')].map(a => a.getAttribute('href')) } };
   }`,
     );
   await expect.poll(read).toEqual({
@@ -100,6 +102,19 @@ test("closing notes preserve task, knowledge and ordinary address links around r
       addresses: [],
       tasks: ["INF-12"],
       entries: [],
+    },
+    composedRejected: {
+      text: "Read note-https://example.org/https://example.com and https://example.net.",
+      addresses: ["https://example.net"],
+      tasks: [],
+      entries: [],
+    },
+    composedAuthored: {
+      text: "Read note-https://example.org/https://example.com and https://example.net.",
+      addresses: ["https://example.net"],
+      tasks: [],
+      entries: [],
+      authored: ["https://example.com/note"],
     },
     linkedAddress: {
       text: "Read https://example.org/docs/guide and https://example.com.",

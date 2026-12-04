@@ -60,9 +60,9 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
   const blocked: { start: number; end: number }[] = occurrences.filter(
     (occurrence) => !linked.has(occurrence),
   );
-  // The frame links each text node separately, so a split token must not become a shorter link.
+  // Overlapping original tokens share one boundary: splitting either must not create a shorter link.
+  const tokens: { start: number; end: number }[] = [];
   for (const pattern of [URL_IN_TEXT, "[A-Za-z0-9_-]+"]) {
-    let boundary = 0;
     for (const match of sentence.matchAll(new RegExp(pattern, "gi"))) {
       const start = match.index ?? 0;
       const end =
@@ -70,9 +70,22 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
         (pattern === URL_IN_TEXT
           ? trimTrailingUrlPunctuation(match[0]).url.length
           : match[0].length);
-      while (boundary < boundaries.length && (boundaries[boundary] ?? end) <= start) boundary++;
-      if ((boundaries[boundary] ?? end) < end) blocked.push({ start, end });
+      tokens.push({ start, end });
     }
+  }
+  const joined = tokens
+    .sort((a, b) => a.start - b.start)
+    .reduce<{ start: number; end: number }[]>((merged, token) => {
+      const last = merged.at(-1);
+      if (last && token.start < last.end) last.end = Math.max(last.end, token.end);
+      else merged.push({ ...token });
+      return merged;
+    }, []);
+  let boundary = 0;
+  for (const token of joined) {
+    while (boundary < boundaries.length && (boundaries[boundary] ?? token.end) <= token.start)
+      boundary++;
+    if ((boundaries[boundary] ?? token.end) < token.end) blocked.push(token);
   }
   const ranges = blocked
     .sort((a, b) => a.start - b.start)

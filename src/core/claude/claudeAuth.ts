@@ -44,7 +44,7 @@ import {
   type ReadClaudeStoreOptions,
   readClaudeStore,
 } from "./claudeQuota";
-import { setupTokenDigest, setupTokenPinned } from "./claudeSetupToken";
+import { setupTokenDigest } from "./claudeSetupToken";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 
 /**
@@ -670,10 +670,6 @@ export class ClaudeAuthBackend implements AccountBackend {
     const client = await this.client();
     const version = client.state === "missing" ? undefined : client.version;
     const { access, gateway } = await this.readAccess();
-    // An account pinned to a token the app keeps is that token or nothing:
-    // one that cannot be read now (its file is gone, Secrets is locked) is
-    // reported, never answered by the sign-in this computer happens to hold.
-    if (!access && setupTokenPinned()) return { state: "unsigned" };
     // A token command set up for Claude Code is what the client signs in
     // with, ahead of any subscription in the store: the store is not read,
     // and the access's digest is the login a refusal is recorded under. An

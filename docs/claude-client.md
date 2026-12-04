@@ -408,8 +408,8 @@ The account's access is then `setup-token` when no organization's or the person'
 - A refusal says to replace the token where the program reads it, then press Try again (`CLAUDE_ACCESS_REFUSED_TEXT`, `claudeAccessRefusedText`).
 
 Only a settings tier can name the address requests go to (`CLAUDE_GATEWAY_SOURCES`); a setup token never does.
-It serves the computer the run is on: a computer a task is placed on reads none.
-The app's window with no run settings file reads the account a person chose in Settings → Intelligence, whose token lives in the app's own protected secrets or is read from a file or program they named (`docs/claude-accounts.md`); a run's settings file, when it names a program or a pool, wins over it.
+It serves the computer the run is on: a computer a task is placed on, and the app's window with no run settings file, read none.
+Entering a token in Settings, and keeping one in the app's own protected secrets, are not built; the program the run names is the only source (`docs/secrets.md`, the Claude row).
 
 `src/core/claude/claudeSetupToken.test.ts` holds the program's reading, the token reaching a rolling and a one-shot client and no other, and `claudeAuth.test.ts` the account's access, stamp and order against a company's token command.
 

@@ -55,7 +55,6 @@ const isolatedUnit = [
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
   "src/core/claude/claudeAuth.test.ts",
-  "src/core/claude/claudeAuthPinned.test.ts",
   "src/core/claude/claudeClassifierSession.test.ts",
   "src/core/claude/claudeFirstmateSession.test.ts",
   "src/core/claude/claudeModelCatalog.test.ts",
@@ -64,7 +63,6 @@ const isolatedUnit = [
   "src/core/claude/claudeSession.contract.test.ts",
   "src/core/claude/claudeSession.record.test.ts",
   "src/core/claude/claudeSession.test.ts",
-  "src/core/claude/claudeSetupToken.test.ts",
   "src/core/claude/claudeStoreLease.test.ts",
   // Reads which Claude Code plugins are on through the Claude SDK's reader.
   "src/core/pi/codingSession.projectResources.test.ts",

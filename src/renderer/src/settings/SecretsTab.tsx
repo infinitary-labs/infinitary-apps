@@ -12,7 +12,6 @@ import {
   SECRETS_RECOVERY_WORDS,
   SECRETS_WORDS,
   type SecretAction,
-  type SecretConsumer,
   type SecretEntryInput,
   type SecretsView,
   secretEntryInputSchema,
@@ -27,7 +26,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { openClaudeAccounts, openIntegrations, openUsageConnection } from "../app/shellCommands";
+import { openIntegrations, openUsageConnection } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -633,7 +632,7 @@ function SecretRow({
           {entry.kept && entry.unnamed ? (
             <LeftOver entry={entry} asking={asking} canWrite={canWrite} />
           ) : entry.kept && entry.consumer ? (
-            <KeptForConnection consumer={entry.consumer} />
+            <KeptForConnection />
           ) : entry.kept ? (
             <Kept
               forProgram={entry.forProgram === true}
@@ -777,19 +776,12 @@ function Kept({ forProgram, copy }: { forProgram: boolean; copy: React.ReactNode
  * the connection in Settings → Intelligence was the consent, and it is
  * changed or removed there.
  */
-function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
+function KeptForConnection() {
   return (
-    <div className="fm-secrets-kept" data-secrets-kept={consumer}>
-      <p className="fm-secrets-kept-note">
-        {consumer === "claude-account"
-          ? m.settingsSecretsKeptClaudeAccount()
-          : m.settingsSecretsKeptUsageReport()}
-      </p>
+    <div className="fm-secrets-kept" data-secrets-kept="usage-report">
+      <p className="fm-secrets-kept-note">{m.settingsSecretsKeptUsageReport()}</p>
       <div className="fm-secrets-actions">
-        <Button
-          variant="secondary"
-          onClick={consumer === "claude-account" ? openClaudeAccounts : openUsageConnection}
-        >
+        <Button variant="secondary" onClick={openUsageConnection}>
           {m.settingsSecretsManageInIntelligence()}
         </Button>
       </div>

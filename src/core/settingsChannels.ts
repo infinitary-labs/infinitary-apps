@@ -15,14 +15,7 @@ import { modelLookup } from "./pi/modelRuntime";
 export function plainSettingsChannels(
   services: Pick<
     CoreServices,
-    | "runbooks"
-    | "costLimit"
-    | "settings"
-    | "usage"
-    | "auth"
-    | "availableModels"
-    | "slots"
-    | "claudeAccounts"
+    "runbooks" | "costLimit" | "settings" | "usage" | "auth" | "availableModels" | "slots"
   > &
     Partial<Pick<CoreServices, "placed">>,
 ) {
@@ -42,13 +35,6 @@ export function plainSettingsChannels(
     "inf:settings:cost-limit:get": () => services.costLimit.view(),
     "inf:settings:cost-limit:set": (limit: Parameters<CoreServices["costLimit"]["set"]>[0]) =>
       services.costLimit.set(limit),
-    "inf:settings:claude-accounts:get": () => services.claudeAccounts.view(),
-    "inf:settings:claude-accounts:save": (
-      input: Parameters<CoreServices["claudeAccounts"]["save"]>[0],
-    ) => services.claudeAccounts.save(input),
-    "inf:settings:claude-accounts:change": (
-      change: Parameters<CoreServices["claudeAccounts"]["change"]>[0],
-    ) => services.claudeAccounts.change(change),
     "inf:settings:usage-connection:get": () => services.usage.connection.view(),
     "inf:settings:usage-connection:save": (
       input: Parameters<CoreServices["usage"]["connection"]["save"]>[0],

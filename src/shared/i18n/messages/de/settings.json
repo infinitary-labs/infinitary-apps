@@ -1252,7 +1252,6 @@
   "settingsSecretsFinishForm": "Schließ zuerst das offene Formular für das Geheimnis ab.",
   "settingsSecretsFinishFormOrChange": "Schließ zuerst das offene Formular für das Geheimnis oder die laufende Änderung ab.",
   "settingsSecretsHistoryExported": "Verlauf exportiert.",
-  "settingsSecretsKeptClaudeAccount": "Aufbewahrt für ein Claude-Konto, das du in Einstellungen → Intelligenz hinzugefügt hast. Ändere oder entferne es dort.",
   "settingsSecretsKeptForProgram": "Infinitary bewahrt dies für einen Server auf, den du in Integrationen hinzugefügt hast, und gibt es dem Server bei jedem Start ohne Rückfrage: Es mit dem Server hinzuzufügen war deine Zustimmung. Entferne den Server dort, um es zu vergessen.",
   "settingsSecretsKeptLeftOver": "Keine Berichtsverbindung nutzt diesen Header mehr, also geht nichts verloren, wenn du ihn vergisst.",
   "settingsSecretsKeptSignIn": "Infinitary bewahrt dies für eine Anmeldung auf, die du in Integrationen vorgenommen hast, und nutzt es ohne Rückfrage: Die Anmeldung war deine Zustimmung. Melde dich dort ab, um es zu entfernen.",

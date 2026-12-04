@@ -1372,7 +1372,6 @@
   "settingsSecretsFinishForm": "أكمل نموذج السر المفتوح أولًا.",
   "settingsSecretsFinishFormOrChange": "أكمل نموذج السر المفتوح أو التغيير الجاري أولًا.",
   "settingsSecretsHistoryExported": "صُدِّر السجل.",
-  "settingsSecretsKeptClaudeAccount": "محفوظ لحساب Claude أضفته في الإعدادات → الذكاء. غيّره أو أزله هناك.",
   "settingsSecretsKeptForProgram": "يحتفظ Infinitary بهذا لخادم أضفته في التكاملات ويعطيه للخادم في كل مرة يبدأ فيها دون أن يسألك: إضافته مع الخادم كانت موافقتك. أزل الخادم هناك لنسيانه.",
   "settingsSecretsKeptLeftOver": "لم يعد أي اتصال تقارير يستخدم هذه الترويسة، فلن تفقد شيئًا إن نسيتها.",
   "settingsSecretsKeptSignIn": "يحتفظ Infinitary بهذا لتسجيل دخول أجريته في التكاملات ويستخدمه دون أن يسألك: تسجيل الدخول كان موافقتك. سجّل الخروج هناك لإزالته.",

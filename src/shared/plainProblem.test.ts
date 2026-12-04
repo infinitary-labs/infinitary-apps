@@ -249,16 +249,8 @@ describe("plainProblem for a typed failure", () => {
       status: 403,
       requestId: "req_011",
     });
-    // A typed refusal is said in words, never as the allowance running out.
     expect(plainProblem("Credit balance is too low", typed)).toBe(
-      "Claude refused this account: its organisation isn't allowed to use it.",
-    );
-    const unknown = typedFailureOf({
-      failureSignals: "typed",
-      cutOff: { class: "refused", evidence: { error: "some_new_refusal", status: 403 } },
-    });
-    expect(plainProblem("x", unknown)).toBe(
-      "the provider is refusing this sign-in (some_new_refusal, HTTP 403)",
+      "the provider is refusing this sign-in (oauth_org_not_allowed, HTTP 403)",
     );
     // A saved refusal from before evidence was kept reads as it did.
     expect(

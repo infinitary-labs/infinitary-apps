@@ -56,6 +56,7 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
   let cursor = 0;
   let result = "";
   for (const link of safe) {
+    // i18n-exempt: This markup contains only the supplied sentence and label.
     result += `${escapeCardText(sentence.slice(cursor, link.start))}<a class="inf-mono" href="${escapeCardText(link.url)}">${escapeCardText(link.label)}</a>`;
     cursor = link.end;
   }

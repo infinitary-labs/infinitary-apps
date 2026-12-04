@@ -1402,11 +1402,12 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
 });
 
 /**
- * The ask: cards name each computer by the name its person chose. These cases
- * send cards through the real crewmate and first mate emit paths with the
- * computer lists wired in, as the app wires them.
+ * The ask: cards name each computer by the name its person chose. This case
+ * sends cards through the real crewmate emit path with the computer lists
+ * wired in, as the app wires them; the first mate's path is tested in
+ * firstmateAgent.cardHeldStart.test.ts.
  */
-describe("a card that names a renamed computer, through the real emit paths", () => {
+describe("a card that names a renamed computer, through the real crewmate emit path", () => {
   const machines = workComputer("mini-device", "kim-desk", {
     ownWordOf: () => "Kim's Mac mini",
   });

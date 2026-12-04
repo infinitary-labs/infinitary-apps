@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { readMergeCardOp } from "@shared/mergeCardOps";
 import { TaskService } from "../tasks/taskService";
 import { deferredMerge } from "./deferredMerge";
 
@@ -15,11 +16,11 @@ export function retireDiscardConfirmations(
   for (const card of [...cards.values()]) {
     if (card.author !== "host" || (taskIds && card.taskId && !taskIds.includes(card.taskId)))
       continue;
-    const action = card.actions.find(
-      (entry) => entry.effect?.kind === "host" && entry.effect.op === "confirm-merge-discard",
-    );
-    if (action?.effect?.kind !== "host") continue;
-    const target = discardTarget(action.effect.arg);
+    const action = card.actions
+      .map((entry) => readMergeCardOp(entry.effect))
+      .find((op) => op?.kind === "confirm");
+    if (!action || action.kind !== "confirm") continue;
+    const target = discardTarget(action.binding);
     const current = target && cards.get(target.card);
     const displayed = target && stack.shown(target.card);
     if (
@@ -28,7 +29,7 @@ export function retireDiscardConfirmations(
       displayed &&
       current.offerId === displayed.offerId &&
       current.lifecycleId === displayed.lifecycleId &&
-      discardBinding(displayed, target.action, tasks) === action.effect.arg
+      discardBinding(displayed, target.action, tasks) === action.binding
     )
       continue;
     stack.takeDown(card.id, "superseded");

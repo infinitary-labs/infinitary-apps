@@ -33,6 +33,7 @@ import {
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
 import { cardWordsMark, englishOf, said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
+import { mergeCardEffect } from "@shared/mergeCardOps";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
   type ProjectFileChange,
@@ -237,7 +238,7 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
           label: englishOf(said("mergeShowWhenCurrent")),
           variant: "primary",
           default: true,
-          effect: { kind: "host", op: "defer-merge-until-current" },
+          effect: mergeCardEffect({ kind: "defer" }),
         },
       ],
     };

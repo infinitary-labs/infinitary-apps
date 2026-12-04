@@ -244,6 +244,7 @@ export class CardService {
           });
       }
     }
+    this.releases.reconcileTask();
     this.unsubscribeTasks = host.tasks.onChange(({ taskIds }) => {
       this.refreshSettleFacts(taskIds);
       this.recheckAfterChange();
@@ -281,6 +282,7 @@ export class CardService {
   refreshSettleFacts(taskIds?: readonly string[]): void {
     this.host.tasks.readProjection(() => this.refreshSettleFactsInProjection(taskIds));
     retireDiscardConfirmations(this.cards, this.host.tasks, taskIds, this);
+    this.releases.reconcileTask(taskIds);
   }
 
   /**

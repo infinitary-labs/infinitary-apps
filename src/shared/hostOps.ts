@@ -52,9 +52,6 @@ export const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic" as const;
 export const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic" as const;
 
 export const HOST_OPS = [
-  "confirm-merge-discard",
-  "cancel-merge-discard",
-  "defer-merge-until-current",
   FSEVENTSD_RESTART_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_AUTO_OFF_OP,

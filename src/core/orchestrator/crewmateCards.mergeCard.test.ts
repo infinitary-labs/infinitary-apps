@@ -660,6 +660,9 @@ describe("a merge card behind its change (INF-4031)", () => {
       "defer-merge-until-current",
     ]);
     expect(held?.body).toContain("data-facts");
+    expect(() => at.supervisor.cardActions.act(at.cardId, "merge")).toThrow();
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
     expect(heard(at.crewmate)).toContain(
       `Your merge card ${at.cardId} shows ${HEAD.slice(0, 7)}, and the pull request is at ${PUSHED.slice(0, 7)} now.`,
     );
@@ -695,6 +698,24 @@ describe("a merge card behind its change (INF-4031)", () => {
     await tick();
     expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBe(true);
     expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+    const confirm = at.publish(3, newer, true);
+    await tick();
+    expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBe(true);
+    confirm?.();
+    await tick();
+    await tick();
+    const latest = at.supervisor.cards.get(at.cardId);
+    expect(latest?.lifecycleId).toBeDefined();
+    expect(at.cardStore.lastAvailableOffer(at.cardId, latest!.lifecycleId!)).not.toBe(
+      latest?.offerId,
+    );
+    expect(latest?.minimized).toBe(true);
+    at.crewmate.finishPrompt();
+    await tick();
+    expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
   });
 
   it("returns the same deferred card when the current story is released", async () => {
@@ -712,6 +733,79 @@ describe("a merge card behind its change (INF-4031)", () => {
     expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
     expect(at.tasks.get(at.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
     expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+  });
+
+  it("returns a deferred current offer when unpushed facts clear, once", async () => {
+    const at = await ready();
+    await at.call({ id: "merge-meter" });
+    at.crewmate.finishPrompt();
+    await tick();
+    const card = at.cards().find((entry) => entry.title === "The meter reads true");
+    expect(card).toBeDefined();
+    if (!card) throw new Error("Missing merge card");
+    seedDelivery(at.tasks, at.taskId, {
+      unpushed: { pushed: HEAD, head: PUSHED, commits: [PUSHED] },
+    });
+    await tick();
+    at.supervisor.cardActions.act(card.id, "defer-merge-until-current");
+    at.tasks.delivery.recordChangeEvidence(at.taskId, { unpushed: undefined });
+    await tick();
+    expect(at.cards().find((entry) => entry.id === card.id)?.minimized).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+    at.supervisor.cards.setMinimized(card.id, true);
+    seedDelivery(at.tasks, at.taskId, { ci: "green" });
+    await tick();
+    expect(at.cards().find((entry) => entry.id === card.id)?.minimized).toBe(true);
+    expect(at.cardStore.chosenAction(card.id)).toBeUndefined();
+  });
+
+  it("returns a current deferred offer released by host restart", async () => {
+    const at = await pushedPast();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.supervisor.cardActions.act(at.cardId, "defer-merge-until-current");
+    await at.supervisor.steer.steerCrewmate(at.taskId, "Update the merge card.");
+    await tick();
+    at.publish(2, PUSHED);
+    await at.specs[0]?.onCard?.({
+      id: "merge-meter",
+      title: "The meter reads true",
+      body: "",
+      presentationRevision: 2,
+      actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
+      requiredActions: [],
+    });
+    expect(at.supervisor.cards.get(at.cardId)?.minimized).toBe(true);
+    await at.supervisor.disposeAll();
+    const tasks = new TaskService({ db: at.db, strict: true });
+    const restarted = reboot(
+      { paths: at.paths, db: at.db, workspace: at.workspace },
+      async () => fakeCrewmate(),
+      { tasks },
+    );
+    expect(restarted.cards.get(at.cardId)?.minimized).toBeUndefined();
+    expect(tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+    await restarted.disposeAll();
+  });
+
+  it("cancels the deferred wait when the task closes", async () => {
+    const at = await pushedPast();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.supervisor.cardActions.act(at.cardId, "defer-merge-until-current");
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toHaveLength(1);
+    await at.supervisor.settling.closing.closeTask(at.taskId, {
+      status: "done",
+      reason: "finished",
+      actor: "firstmate",
+      text: "The task is finished.",
+    });
+    await tick();
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+    expect(at.supervisor.cards.get(at.cardId)).toBeUndefined();
+    expect(() => at.publish(2, PUSHED)).toThrow("A closed task cannot publish another story.");
+    expect(at.supervisor.cards.get(at.cardId)).toBeUndefined();
   });
 
   it("keeps a deferred wait through restart and ends it on manual show", async () => {

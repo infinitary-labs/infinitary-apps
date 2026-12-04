@@ -23394,9 +23394,6 @@
                           "op": {
                             "type": "string",
                             "enum": [
-                              "confirm-merge-discard",
-                              "cancel-merge-discard",
-                              "defer-merge-until-current",
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
                               "turn-off-fseventsd-automatic",
@@ -24928,9 +24925,6 @@
                             "op": {
                               "type": "string",
                               "enum": [
-                                "confirm-merge-discard",
-                                "cancel-merge-discard",
-                                "defer-merge-until-current",
                                 "restart-fseventsd",
                                 "restart-fseventsd-automatic",
                                 "turn-off-fseventsd-automatic",
@@ -102505,9 +102499,6 @@
                                 "op": {
                                   "type": "string",
                                   "enum": [
-                                    "confirm-merge-discard",
-                                    "cancel-merge-discard",
-                                    "defer-merge-until-current",
                                     "restart-fseventsd",
                                     "restart-fseventsd-automatic",
                                     "turn-off-fseventsd-automatic",
@@ -120789,9 +120780,6 @@
                           "op": {
                             "type": "string",
                             "enum": [
-                              "confirm-merge-discard",
-                              "cancel-merge-discard",
-                              "defer-merge-until-current",
                               "restart-fseventsd",
                               "restart-fseventsd-automatic",
                               "turn-off-fseventsd-automatic",

@@ -34,6 +34,7 @@ import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import { notAllowedAsks } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
+import { mergeCardEffect, readMergeCardOp } from "@shared/mergeCardOps";
 import { heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS } from "@shared/secrets";
@@ -147,18 +148,14 @@ export class CardActions {
       });
     const binding = discardBinding(card, actionId, this.core.options.tasks);
     if (!binding || !card.taskId) throw new CardChoiceUnavailableError("action-changed");
-    const existing = this.core.cards
-      .snapshot()
-      .find(
-        (entry) =>
-          entry.author === "host" &&
-          entry.actions.some(
-            (action) =>
-              action.effect?.kind === "host" &&
-              action.effect.op === "confirm-merge-discard" &&
-              action.effect.arg === binding,
-          ),
-      );
+    const existing = this.core.cards.snapshot().find(
+      (entry) =>
+        entry.author === "host" &&
+        entry.actions.some((action) => {
+          const op = readMergeCardOp(action.effect);
+          return op?.kind === "confirm" && op.binding === binding;
+        }),
+    );
     if (existing) {
       this.core.cards.showOpenCard(existing.id);
       return;
@@ -185,14 +182,14 @@ export class CardActions {
           label: englishOf(confirm),
           variant: "danger",
           danger: true,
-          effect: { kind: "host", op: "confirm-merge-discard", arg: binding },
+          effect: mergeCardEffect({ kind: "confirm", binding }),
         },
         {
           id: "cancel-discard",
           label: englishOf(cancel),
           variant: "primary",
           default: true,
-          effect: { kind: "host", op: "cancel-merge-discard", arg: binding },
+          effect: mergeCardEffect({ kind: "cancel", binding }),
         },
       ],
     });
@@ -520,7 +517,8 @@ export class CardActions {
       if (holdsMerge(behind)) throw new CardChoiceUnavailableError("merge-behind", behind);
       throw new CardChoiceUnavailableError("undeclared");
     }
-    if (chosen.effect?.kind === "host" && chosen.effect.op === "defer-merge-until-current") {
+    const mergeOp = readMergeCardOp(chosen.effect);
+    if (mergeOp?.kind === "defer") {
       const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
       if (
         source !== "chrome" ||
@@ -539,10 +537,7 @@ export class CardActions {
       return { staysOpen: true, refusal: m.mergeShowWhenCurrent() };
     }
     let discardConfirmation: { card: string; action: string } | undefined;
-    if (
-      chosen.effect?.kind === "host" &&
-      (chosen.effect.op === "confirm-merge-discard" || chosen.effect.op === "cancel-merge-discard")
-    ) {
+    if (mergeOp?.kind === "confirm" || mergeOp?.kind === "cancel") {
       if (
         source !== "chrome" ||
         card.author !== "host" ||
@@ -558,7 +553,7 @@ export class CardActions {
           gesture.data.lifecycleId !== card.lifecycleId)
       )
         throw new CardChoiceUnavailableError("action-changed");
-      discardConfirmation = discardTarget(chosen.effect.arg);
+      discardConfirmation = discardTarget(mergeOp.binding);
       const original = discardConfirmation && this.core.cards.shown(discardConfirmation.card);
       const current = discardConfirmation && this.core.cards.get(discardConfirmation.card);
       if (
@@ -568,7 +563,7 @@ export class CardActions {
         original.offerId !== current.offerId ||
         original.lifecycleId !== current.lifecycleId ||
         discardBinding(original, discardConfirmation.action, this.core.options.tasks) !==
-          chosen.effect.arg
+          mergeOp.binding
       ) {
         this.core.cards.takeDown(card.id, "superseded");
         if (current && !deferredMerge(current, this.core.options.tasks))
@@ -1235,7 +1230,7 @@ export class CardActions {
         };
       case "host":
         if (discardConfirmation) {
-          if (effect.op === "cancel-merge-discard") {
+          if (mergeOp?.kind === "cancel") {
             this.core.cards.showOpenCard(discardConfirmation.card);
             return {};
           }

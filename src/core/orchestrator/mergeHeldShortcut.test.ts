@@ -35,7 +35,10 @@ describe("held merge shortcut (issue #467)", () => {
       }),
     );
     expect(held.actions.some((action) => action.effect?.kind === "merge")).toBe(false);
-    expect(held.actions.find((action) => action.default)?.id).toBe("defer-merge-until-current");
+    expect(held.actions.find((action) => action.default)).toMatchObject({
+      id: "defer-merge-until-current",
+      effect: { kind: "host", op: "keep-delivery" },
+    });
     expect(held.actions.some((action) => action.declines)).toBe(false);
   });
 

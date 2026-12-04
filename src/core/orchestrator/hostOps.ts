@@ -205,9 +205,6 @@ export class HostOps {
         this.eventScreen?.(effect.arg);
         return {};
       case "answer-run-card":
-      case "confirm-merge-discard":
-      case "cancel-merge-discard":
-      case "defer-merge-until-current":
         // These choices require the card and are handled by CardActions.
         return {};
       case "confirm-required-action": {

@@ -154950,9 +154950,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic";
   const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic";
   const HOST_OPS = [
-    "confirm-merge-discard",
-    "cancel-merge-discard",
-    "defer-merge-until-current",
     FSEVENTSD_RESTART_OP,
     FSEVENTSD_AUTO_RESTART_OP,
     FSEVENTSD_AUTO_OFF_OP,

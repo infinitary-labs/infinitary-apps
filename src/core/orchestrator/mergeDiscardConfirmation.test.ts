@@ -16,7 +16,8 @@ fakeCrewTimersEachTest();
 
 async function readyMerge() {
   const crewmate = fakeCrewmate();
-  const harness = setup(crewmate);
+  const closePullRequest = vi.fn(async () => ({ ok: true, text: "Pull request closed" }));
+  const harness = setup(crewmate, { closePullRequest });
   const { taskId } = await harness.supervisor.intake.commission({
     title: "Drop it",
     intent: intentOf("done work"),
@@ -34,7 +35,7 @@ async function readyMerge() {
   await tick();
   const original = harness.cards().find((card) => card.title === "The change is ready");
   expect(original).toBeDefined();
-  return { ...harness, taskId, original: original! };
+  return { ...harness, taskId, original: original!, closePullRequest };
 }
 
 function confirmation(cards: ReturnType<typeof setup>["cards"], taskId: string) {
@@ -89,25 +90,72 @@ describe("merge-card discard confirmation (issue #467)", () => {
     expect(workspace.removeTaskWorktree).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects stale submitted gestures before either press", async () => {
-    const { supervisor, workspace, cards, taskId, original } = await readyMerge();
-    const stale = {
-      id: "gesture-stale",
-      lifecycleId: original.lifecycleId,
-      offerId: "previous-offer",
-    };
-    expect(() =>
-      supervisor.cardActions.act(original.id, "discard", "chrome", undefined, stale),
-    ).toThrow();
-    expect(confirmation(cards, taskId)).toBeUndefined();
+  it("closes a direct pull request only after a fresh confirmation", async () => {
+    const { supervisor, closePullRequest, cards, taskId, original } = await readyMerge();
+    vi.spyOn(supervisor.facts, "taskDelivery").mockReturnValue("direct-pr");
     supervisor.cardActions.act(original.id, "discard");
     await tick();
+    expect(closePullRequest).not.toHaveBeenCalled();
+    supervisor.cardActions.act(confirmation(cards, taskId)!.id, "cancel-discard");
+    await tick();
+    expect(closePullRequest).not.toHaveBeenCalled();
+    supervisor.cardActions.act(original.id, "discard");
+    await tick();
+    expect(closePullRequest).not.toHaveBeenCalled();
+    supervisor.cardActions.act(confirmation(cards, taskId)!.id, "confirm-discard");
+    await tick();
+    expect(closePullRequest).toHaveBeenCalledOnce();
+    expect(closePullRequest).toHaveBeenCalledWith(taskId);
+  });
+
+  it("rejects stale submitted gestures before either press", async () => {
+    const { supervisor, workspace, cards, taskId, original } = await readyMerge();
+    const valid = {
+      id: "gesture-current",
+      lifecycleId: original.lifecycleId,
+      offerId: original.offerId,
+    };
+    const wrong = [
+      { ...valid, lifecycleId: "previous-lifecycle" },
+      { ...valid, offerId: "previous-offer" },
+      { ...valid, remounted: true },
+    ];
+    const refusal =
+      "This action changed or still waits for other work. Read its current card before confirming.";
+    for (const gesture of wrong)
+      expect(() =>
+        supervisor.cardActions.act(original.id, "discard", "chrome", undefined, gesture),
+      ).toThrow(refusal);
+    expect(confirmation(cards, taskId)).toBeUndefined();
+    expect(
+      supervisor.cardActions.act(original.id, "discard", "chrome", undefined, valid),
+    ).toMatchObject({ staysOpen: true });
+    await tick();
     const question = confirmation(cards, taskId)!;
-    expect(() =>
-      supervisor.cardActions.act(question.id, "confirm-discard", "chrome", undefined, stale),
-    ).toThrow();
+    const confirmationGesture = {
+      id: "gesture-confirmation",
+      lifecycleId: question.lifecycleId,
+      offerId: question.offerId,
+    };
+    for (const gesture of [
+      { ...confirmationGesture, lifecycleId: "previous-lifecycle" },
+      { ...confirmationGesture, offerId: "previous-offer" },
+      { ...confirmationGesture, remounted: true },
+    ])
+      expect(() =>
+        supervisor.cardActions.act(question.id, "confirm-discard", "chrome", undefined, gesture),
+      ).toThrow(refusal);
     expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
     expect(supervisor.cards.get(question.id)).toBeDefined();
+    supervisor.cardActions.act(
+      question.id,
+      "confirm-discard",
+      "chrome",
+      undefined,
+      confirmationGesture,
+    );
+    await tick();
+    expect(workspace.removeTaskWorktree).toHaveBeenCalledTimes(1);
   });
 
   it("rejects frame attempts to discard or confirm", async () => {
@@ -134,7 +182,7 @@ describe("merge-card discard confirmation (issue #467)", () => {
   });
 
   it("refuses a confirmation after the change moves away and back", async () => {
-    const { supervisor, workspace, tasks, cards, taskId, original } = await readyMerge();
+    const { supervisor, workspace, tasks, cards, cardStore, taskId, original } = await readyMerge();
     const head = "a4880805827478f502d7f2daa64687885bbb2085";
     const parent = "b4425fc66ec3cef230f3f52730a2e57b10510511";
     seedDelivery(tasks, taskId, { headSha: head });
@@ -145,8 +193,13 @@ describe("merge-card discard confirmation (issue #467)", () => {
     seedDelivery(tasks, taskId, { headSha: parent });
     vi.advanceTimersByTime(1);
     seedDelivery(tasks, taskId, { headSha: head });
-    expect(() => supervisor.cardActions.act(question.id, "confirm-discard")).toThrow();
+    expect(() => supervisor.cardActions.act(question.id, "confirm-discard")).toThrow(
+      "This action changed or still waits for other work. Read its current card before confirming.",
+    );
     expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
+    expect(cardStore.chosenAction(question.id)).toBe("superseded");
+    expect(cardStore.chosenAction(original.id)).toBeUndefined();
+    expect(tasks.get(taskId)?.status).not.toBe("dropped");
   });
 
   it("admits the same fresh confirmation after a host restart", async () => {
@@ -186,8 +239,13 @@ describe("merge-card discard confirmation (issue #467)", () => {
     seedDelivery(tasks, h.taskId, {
       headSha: "a4880805827478f502d7f2daa64687885bbb2085",
     });
-    expect(() => restarted.cardActions.act(question.id, "confirm-discard")).toThrow();
+    expect(() => restarted.cardActions.act(question.id, "confirm-discard")).toThrow(
+      "This action changed or still waits for other work. Read its current card before confirming.",
+    );
     expect(h.workspace.removeTaskWorktree).not.toHaveBeenCalled();
+    expect(h.cardStore.chosenAction(question.id)).toBe("superseded");
+    expect(h.cardStore.chosenAction(h.original.id)).toBeUndefined();
+    expect(tasks.get(h.taskId)?.status).not.toBe("dropped");
     await restarted.disposeAll();
   });
 

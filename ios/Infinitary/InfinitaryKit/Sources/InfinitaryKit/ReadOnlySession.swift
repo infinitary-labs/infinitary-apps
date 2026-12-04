@@ -137,6 +137,7 @@ public struct PhoneNotice: Equatable, Sendable {
     /// The home reads a skipped question's answer marked skipped (`card-answer-skipped`, INF-4425); one that does not reads
     /// answers strictly, so a click and a reply leave the mark out there.
     public private(set) var homeReadsSkips = false
+    public private(set) var homeConfirmsMergeDiscard = false
     /// INF-5608 piece 2: the home takes a card button's press that carries the field's photos and queued notes
     /// (`choice-attachments`); against one that does not, the buttons wait while either waits, as the Mac's do.
     public private(set) var homeTakesChoiceAttachments = false
@@ -1449,6 +1450,7 @@ public struct PhoneNotice: Equatable, Sendable {
             homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
+            homeConfirmsMergeDiscard = homeChanges.contains("card-nonsettling-receipt")
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)

@@ -95,6 +95,30 @@ export class CardRelease {
     this.broadcastReleased(released);
   }
 
+  reconcileTask(taskIds?: readonly string[]): void {
+    for (const card of this.cards.values())
+      if (!taskIds || (card.taskId && taskIds.includes(card.taskId))) this.reconcileDeferred(card);
+  }
+
+  reconcileDeferred(card: Card): boolean {
+    if (
+      !card.minimized ||
+      card.awaiting ||
+      !card.lifecycleId ||
+      !card.offerId ||
+      !deferredMerge(card, this.host.tasks) ||
+      this.host.cardStore.lastAvailableOffer(card.id, card.lifecycleId) !== card.offerId ||
+      this.host.mergeBehind?.(card) !== null
+    )
+      return false;
+    const { minimized: _aside, ...back } = card;
+    this.host.tasks.together(() => {
+      this.ops.saveCard(back);
+      setDeferredMerge(card, this.host.tasks, false);
+    });
+    return true;
+  }
+
   /** Keep an ordinary put-aside until the writing author's turn ends. */
   backAtTurnEnd(cardId: string): void {
     const card = this.cards.get(cardId);
@@ -153,17 +177,7 @@ export class CardRelease {
     } else return moved;
     this.stage.release(card, "shown");
     const current = this.cards.get(card.id);
-    if (
-      written &&
-      current?.minimized &&
-      !current.awaiting &&
-      deferredMerge(current, this.host.tasks) &&
-      this.host.mergeBehind?.(current) === null
-    ) {
-      setDeferredMerge(current, this.host.tasks, false);
-      const { minimized: _aside, ...back } = current;
-      this.ops.saveCard(back);
-    }
+    if (written && current) this.reconcileDeferred(current);
     return true;
   }
 

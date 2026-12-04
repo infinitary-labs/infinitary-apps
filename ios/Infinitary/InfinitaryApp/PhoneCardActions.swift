@@ -72,10 +72,14 @@ extension PhoneCardPane {
         }
         let id = action["id"].text
         let effect = action["effect"]
-        let mergeCard = card.value["actions"].list.contains { candidate in
-            candidate["effect"]["kind"].text == "merge" || candidate["effect"]["op"].text == "defer-merge-until-current"
+        let mergeCard = card.value["body"].text.contains("data-inf-merge-held") || card.value["actions"].list.contains { candidate in
+            candidate["effect"]["kind"].text == "merge" || candidate["id"].text == "defer-merge-until-current"
         }
-        let nonSettling = effect["op"].text == "defer-merge-until-current" ||
+        if mergeCard && effect["kind"].text == "settle" && effect["mode"].text == "discard" && !session.homeConfirmsMergeDiscard {
+            side.refused = PhoneMessages.phoneSessionUpdateComputer()
+            return
+        }
+        let nonSettling = (id == "defer-merge-until-current" && effect["op"].text == "keep-delivery") ||
             (mergeCard && effect["kind"].text == "settle" && effect["mode"].text == "discard")
         perform {
             pending = id

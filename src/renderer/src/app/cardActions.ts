@@ -30,6 +30,7 @@ import {
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
+import { heldMerges } from "@shared/mergeHeld";
 import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { isPreparing } from "../attachments/intake";
@@ -360,6 +361,37 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       const chosen = get()
         .cards.find((card) => card.id === cardId)
         ?.actions.find((action) => action.id === actionId);
+      if (
+        isView(thisMac) &&
+        chosen?.effect?.kind === "settle" &&
+        chosen.effect.mode === "discard" &&
+        (offered.actions.some((action) => action.effect?.kind === "merge") ||
+          !!heldMerges(offered.body)?.length)
+      ) {
+        let supported = false;
+        try {
+          supported =
+            (await window.infinitary.app.healthcheck()).changes?.includes(
+              "card-nonsettling-receipt",
+            ) ?? false;
+        } catch {
+          supported = false;
+        }
+        if (!supported) {
+          set((s) => ({
+            cardActionErrors: {
+              ...s.cardActionErrors,
+              [cardId]: m.shellCardSearchUpdateThere({ mac: thisMac.name }),
+            },
+          }));
+          return;
+        }
+        if (
+          get().pendingCardActions[cardId] ||
+          get().cards.find((card) => card.id === cardId) !== offered
+        )
+          return;
+      }
       const there = isView(thisMac) && chosen ? doneThereWords(thisMac, chosen) : null;
       if (there) {
         // The task's browser page stays on the other computer, and a first

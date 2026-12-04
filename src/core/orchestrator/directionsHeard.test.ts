@@ -264,6 +264,92 @@ describe("only a heard current revision is a yes", () => {
     }
   });
 
+  it("keeps authority isolated by identity, scope, and interrupted wording", async () => {
+    const h = setup({ silent: true });
+    const knowledge = h.knowledge as KnowledgeService;
+    bindDirections(h.agent, knowledge);
+    await h.agent.converse("Allow the staging check without asking.");
+    expect(
+      await direction(
+        h,
+        {
+          op: "add",
+          id: "confirmed-staging",
+          text: "Allow the staging check without asking.",
+          from: "turn",
+        },
+        "The captain gave the instruction.",
+      ),
+    ).not.toContain(DIRECTION_REFUSED);
+    expect(
+      await direction(
+        h,
+        {
+          op: "add",
+          id: "separate-staging",
+          text: "Allow the staging check without asking.",
+        },
+        "A separate instruction was recorded.",
+      ),
+    ).not.toContain(DIRECTION_REFUSED);
+    expect(readDirection(knowledge, "separate-staging").heard).toBeUndefined();
+    const invalid = await direction(
+      h,
+      {
+        op: "revise",
+        id: "confirmed-staging",
+        text: "Allow the staging check without asking.",
+        scope: "another-project",
+        from: "nonexistent-card",
+      },
+      "A different scope and source were requested.",
+    );
+    expect(invalid).toContain(DIRECTION_REFUSED);
+    expect(readDirection(knowledge, "confirmed-staging").revision).toBe(1);
+    const wrongScope = await direction(
+      h,
+      {
+        op: "revise",
+        id: "confirmed-staging",
+        text: "Allow the staging check without asking.",
+        scope: "another-project",
+      },
+      "The requested scope differs.",
+    );
+    expect(wrongScope).toContain("scope");
+    expect(readDirection(knowledge, "confirmed-staging").revision).toBe(1);
+    await direction(
+      h,
+      {
+        op: "revise",
+        id: "confirmed-staging",
+        text: "Allow the release check without asking.",
+      },
+      "The wording changed.",
+    );
+    await direction(
+      h,
+      {
+        op: "revise",
+        id: "confirmed-staging",
+        text: "Allow the staging check without asking.",
+      },
+      "The earlier wording returned.",
+    );
+    expect(readDirection(knowledge, "confirmed-staging").heard).toBeUndefined();
+    await direction(h, { op: "retire", id: "confirmed-staging" }, "The instruction ended.");
+    await direction(
+      h,
+      {
+        op: "revise",
+        id: "confirmed-staging",
+        text: "Allow the staging check without asking.",
+      },
+      "The instruction returned.",
+    );
+    expect(readDirection(knowledge, "confirmed-staging").heard).toBeUndefined();
+  });
+
   it("restores retained exact evidence on an unchanged re-save without rewriting its history", () => {
     const dir = join(scratchDir("infinitary-lost-heard-"), "knowledge");
     const projects = {

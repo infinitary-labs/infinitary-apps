@@ -15,17 +15,21 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { cardBody } from "./frames";
 import { askFirstmate } from "./lastTurn";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { openModelsBoard } from "./modelsBoard";
 import { seedProject } from "./projectSeed";
 import { readKnowledgeData } from "./savedData";
 import {
   CORRECTION_CAPTION,
+  CORRECTION_CHANGE,
+  CORRECTION_CHANGED,
   CORRECTION_CREW,
   CORRECTION_EXPLICIT,
+  CORRECTION_FRAME_PROBE,
   CORRECTION_PROJECT,
   CORRECTION_RESAVE,
+  CORRECTION_RETIRE,
   CORRECTION_REVISED,
   CORRECTION_REWORD,
   CORRECTION_RULE,
@@ -83,11 +87,12 @@ function directions(dir: string): { id: string; scope: string; text: string; rev
     db.prepare("SELECT id, scope, text, revision FROM directions").all(),
   ) as { id: string; scope: string; text: string; revision: number }[];
 }
-const seen = (): CorrectionRetentionSeen => ({ questions: [], saved: [], crew: [] });
+const seen = (): CorrectionRetentionSeen => ({ questions: [], saved: [], crew: [], approvals: [] });
 async function open(dir: string, readings: CorrectionRetentionSeen): Promise<LaunchedApp> {
   return launchApp({
     userDataDir: dir,
     withMockProvider: true,
+    env: { ...SHORT_TICK, INFINITARY_INBOX_GRACE_MS: "2000" },
     scenarios: [correctionRetention(readings)],
   });
 }
@@ -130,6 +135,7 @@ test("a wording reply and restart keep one exact project direction through the k
       CORRECTION_OFFER_WORDS.title,
     );
     expect(restored).toBe(original);
+    readings.holdSelected = true;
     await pressKey(
       shownEntry(running.page).getByRole("button", {
         name: CORRECTION_OFFER_WORDS.keep,
@@ -137,8 +143,13 @@ test("a wording reply and restart keep one exact project direction through the k
       }),
       "Enter",
     );
+    await expect.poll(() => readings.heldSelected ?? 0).toBeGreaterThan(0);
+    expect(directions(dir)).toEqual([]);
+    await running.close();
+    readings.holdSelected = false;
+    running = await open(dir, readings);
     await expect
-      .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })))
+      .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })), { timeout: 30_000 })
       .toEqual([{ scope: CORRECTION_PROJECT.id, text: CORRECTION_REVISED }]);
     await expect.poll(() => readings.saved.length).toBeGreaterThan(0);
     const stored = directions(dir);
@@ -169,15 +180,86 @@ test("a wording reply and restart keep one exact project direction through the k
       direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
     });
     await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
-    await expect.poll(() => readings.crew.length, { timeout: 45_000 }).toBeGreaterThanOrEqual(1);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(1);
     await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Orchard ${CORRECTION_CREW}`);
-    await expect.poll(() => readings.crew.length, { timeout: 45_000 }).toBeGreaterThanOrEqual(2);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(2);
     const harbor = readings.crew.find((body) => body.includes(`Harbor ${CORRECTION_CREW}`));
     const orchard = readings.crew.find((body) => body.includes(`Orchard ${CORRECTION_CREW}`));
     expect(harbor).toContain(CORRECTION_REVISED);
     expect(harbor).toContain(original);
     expect(orchard).not.toContain(CORRECTION_REVISED);
     expect(orchard).not.toContain(original);
+    expect(readings.approvals.find((row) => row.project === "Harbor")?.result).toContain(
+      "approved from the captain's direction",
+    );
+    expect(readings.approvals.find((row) => row.project === "Orchard")?.result).toContain(
+      "No current consent",
+    );
+    const approvalRecords = await running.page.evaluate(async (marker) => {
+      const board = await window.infinitary.tasks.board();
+      const rows = board.tasks.filter((task) => task.title.includes(marker));
+      return Promise.all(
+        rows.map(async (task) => ({
+          title: task.title,
+          detail: await window.infinitary.tasks.detail(task.id),
+        })),
+      );
+    }, CORRECTION_CREW);
+    expect(
+      JSON.stringify(approvalRecords.find((row) => row.title.startsWith("Harbor"))?.detail),
+    ).toContain("local-review-approval");
+    expect(
+      JSON.stringify(approvalRecords.find((row) => row.title.startsWith("Orchard"))?.detail),
+    ).not.toContain("local-review-approval");
+    await askFirstmate(running.page, CORRECTION_CHANGE);
+    await expect.poll(() => directions(dir)[0]?.revision).toBe((stored[0]?.revision ?? 0) + 2);
+    const changed = await savedDirection();
+    expect(changed).toMatchObject({ state: "ready", direction: { text: CORRECTION_CHANGED } });
+    if (changed.state !== "ready") throw new Error("The changed direction is missing.");
+    expect(changed.direction.heard).toBeUndefined();
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(3);
+    expect(readings.approvals.at(-1)?.result).toContain("No current consent");
+    await askFirstmate(running.page, CORRECTION_RETIRE);
+    await expect.poll(() => directions(dir)[0]?.revision).toBe((stored[0]?.revision ?? 0) + 3);
+    const retired = await savedDirection();
+    expect(retired).toMatchObject({ state: "ready", direction: { retired: true } });
+    if (retired.state !== "ready") throw new Error("The retired direction is missing.");
+    expect(retired.direction.heard).toBeUndefined();
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(4);
+    expect(readings.approvals.at(-1)?.result).toContain("No current consent");
+  } finally {
+    await running.close();
+  }
+});
+
+test("a card script cannot confirm a project instruction", async () => {
+  const dir = seed(true);
+  const readings = seen();
+  const running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    await cardBody(running.page, CORRECTION_OFFER_WORDS.title)
+      .locator("body")
+      .evaluate(() => {
+        void (
+          window as unknown as { inf: { action: (id: string) => Promise<unknown> } }
+        ).inf.action("keep-project");
+      });
+    await askFirstmate(running.page, CORRECTION_FRAME_PROBE);
+    await expect.poll(() => readings.frameProbe).toBeTruthy();
+    expect(readings.frameProbe).toContain("choice-pending");
+    expect(directions(dir)).toEqual([]);
   } finally {
     await running.close();
   }
@@ -230,6 +312,9 @@ test("an explicit keep request retains the existing writer while automatic reply
         window.infinitary.plugins.read("knowledge.direction", { id: "explicit-correction-rule" }),
       ),
     ).toMatchObject({ state: "ready", direction: { heard: { from: "turn" } } });
+    const beforeUnrelatedMessage = directions(dir);
+    await askFirstmate(running.page, "Summarize the current review.");
+    expect(directions(dir)).toEqual(beforeUnrelatedMessage);
     expect(readings.questions).toEqual([]);
     expect(
       await running.page.evaluate(

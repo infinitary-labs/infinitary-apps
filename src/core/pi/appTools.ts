@@ -50,6 +50,7 @@ export type AppToolsDelegate = {
   heard?: (
     change: DirectionCitation & { op: string; id?: string; text?: string; scope?: string },
   ) => { ok: true; heard?: KnowledgeDirectionHeard } | { ok: false; text: string };
+  correctionCard?: (cardId: string) => boolean;
   correctionHeard?: (change: {
     op: string;
     id?: string;
@@ -77,6 +78,15 @@ function heardOf(
     scope?: string;
     expectedRevision?: number;
   };
+  if (change.from && delegate.correctionCard?.(change.from.trim())) {
+    const heard = change.task === undefined ? delegate.correctionHeard?.(change) : undefined;
+    return heard
+      ? { ok: true, heard }
+      : {
+          ok: false,
+          text: "Direction refused: the correction source does not confirm this exact save.",
+        };
+  }
   if (change.from === undefined && change.task === undefined)
     return { ok: true, heard: delegate.correctionHeard?.(change) };
   return delegate.heard

@@ -119,7 +119,7 @@ export const SCHEDULED_CITES_DIRECTION =
 // i18n-exempt: a refusal served to the first mate, never shown to a person
 export const DIRECTION_REFUSED = "Direction refused: nothing was saved.";
 // i18n-exempt: a refusal served to the first mate, never shown to a person
-const DIRECTION_CITES = `Cite turn for words the captain typed this turn, a card's id for the captain's reply or click there, or ${CREWMATE_TAB_VIA} or ${STANDING_WORDS_FROM} with task naming the task; or leave from out to save it on your own judgment, not heard.`;
+const DIRECTION_CITES = `Cite turn for words the captain typed this turn, a card's id for the captain's reply or click there, or ${CREWMATE_TAB_VIA} or ${STANDING_WORDS_FROM} with task naming the task; or leave from out to save it on your own judgment without fresh evidence; an unchanged active direction may retain its checked source.`;
 
 /** Why a direction change's citation is refused, after `DIRECTION_REFUSED`. */
 // i18n-exempt: refusals served to the first mate, never shown to a person
@@ -129,7 +129,7 @@ const DIRECTION_WHY = {
   choiceOnly:
     "This turn carries the captain's choice on a card, not words they typed: cite that card's id as from, so its check reads what they picked.",
   scheduled:
-    "A scheduled wake carries no words of the captain's, so it cites none; leave from out to save it on your own judgment, not heard.",
+    "A scheduled wake carries no words of the captain's, so it cites none; without a citation only an unchanged active direction can retain its checked source.",
   mergeClick:
     "The captain's click on a merge is consent to that merge, never words about a direction.",
   taskNeeded: (cited: string) => `${cited} names a task's words: give task as its key.`,

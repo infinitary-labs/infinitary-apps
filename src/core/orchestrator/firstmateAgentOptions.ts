@@ -160,6 +160,7 @@ export type FirstmateAgentOptions = {
   /** Synchronous acceptance witness; applies to main input and card-thread turns alike. */
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;
+  correctionCard?: (cardId: string) => boolean;
   correctionHeard?: (
     readInbox: ReadonlySet<number>,
     change: { op: string; id?: string; text?: string; scope?: string; expectedRevision?: number },

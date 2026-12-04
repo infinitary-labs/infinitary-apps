@@ -1,3 +1,4 @@
+import type { KnowledgeDirectionChange } from "@shared/knowledge";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -5,7 +6,9 @@ import {
   intentOf,
   setup,
 } from "../../../tests/helpers/crewHarness";
+import { heardFromActor } from "../dispatcher/catalogDispatch";
 import { KnowledgeService } from "../knowledge/knowledgeService";
+import { createAppTools } from "../pi/appTools";
 import { ActivityStore } from "../storage/activityStore";
 import { DecisionStore } from "../storage/decisionStore";
 import { FIRSTMATE_RECIPIENT, INBOX_DEDUPE_WINDOW_MS } from "../storage/inboxStore";
@@ -138,6 +141,41 @@ function selectedHeard(h: Awaited<ReturnType<typeof fixture>>, offer: typeof h.o
   expect(heard).toMatchObject({ from: "card", card: offer.cardId });
   if (!heard) throw new Error("The selected offer lacks checked provenance.");
   return heard;
+}
+
+function directionTool(h: Awaited<ReturnType<typeof fixture>>, read: Set<number>) {
+  const tools = createAppTools({
+    actor: () => ({ kind: "firstmate", wake: "captain" }),
+    correctionCard: (id) => h.cases.offering(id),
+    correctionHeard: (change) => h.cases.heardFor(read, change),
+    heard: () => ({ ok: true, heard: { from: "card", card: h.offer.cardId } }),
+    dispatch: async (channel, args, actor) => {
+      if (channel === "inf:knowledge:directions")
+        return h.knowledge.directions.page({ scope: "all" }) as never;
+      if (channel !== "inf:knowledge:direction:set")
+        throw new Error(`Unexpected channel ${channel}`);
+      const [change] = heardFromActor(
+        channel,
+        args as [KnowledgeDirectionChange],
+        actor?.kind === "firstmate" ? actor : { kind: "captain" },
+      );
+      return h.knowledge.directions.change(change) as never;
+    },
+  });
+  const change = tools.find((tool) => tool.name === "app_change");
+  if (!change) throw new Error("The direction action is missing.");
+  return (text: string) =>
+    change.run({
+      action: "direction",
+      evidence: "Keep the displayed project instruction.",
+      value: {
+        op: "add",
+        id: h.offer.directionId,
+        scope: h.offer.projectId,
+        text,
+        from: h.offer.cardId,
+      },
+    });
 }
 
 describe("independent correction offers", () => {
@@ -299,6 +337,8 @@ describe("independent correction offers", () => {
     h.supervisor.cardActions.replyToCard(
       h.offer.cardId,
       "Keep that exact wording for this project.",
+      undefined,
+      { id: "written-keep-1", offerId: h.offer.cardOfferId },
     );
     const written = h.cardStore
       .observations(h.offer.cardId)
@@ -323,7 +363,15 @@ describe("independent correction offers", () => {
 
   it("does not carry an earlier written keep onto newly proposed wording", async () => {
     const h = await fixture();
-    h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep this exact project instruction.");
+    h.supervisor.cardActions.replyToCard(
+      h.offer.cardId,
+      "Keep this exact project instruction.",
+      undefined,
+      {
+        id: "written-keep-2",
+        offerId: h.offer.cardOfferId,
+      },
+    );
     const observed = h.cardStore
       .observations(h.offer.cardId)
       .findLast((entry) => h.cardStore.captainInput(entry.id) !== undefined);
@@ -431,6 +479,254 @@ describe("independent correction offers", () => {
     });
     h.cases.saved(saved.direction.id);
     expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
+  });
+
+  it("routes explicit correction citations through the exact-offer guard", async () => {
+    const h = await fixture();
+    const read = new Set<number>();
+    const write = directionTool(h, read);
+    const savedId = h.offer.directionId.replace(/^d:/, "");
+    expect((await write(h.offer.text)).text).toContain("Direction refused");
+    expect(h.knowledge.directions.read({ id: savedId })).toMatchObject({ state: "missing" });
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!wake) throw new Error("The selected correction wake is missing.");
+    h.inbox.markDelivered([wake.id]);
+    read.add(wake.id);
+    expect((await write("An unrelated project instruction.")).text).toContain("Direction refused");
+    expect(h.knowledge.directions.read({ id: savedId })).toMatchObject({ state: "missing" });
+    expect((await write(h.offer.text)).text).not.toContain("Direction refused");
+    expect(h.knowledge.directions.read({ id: savedId })).toMatchObject({
+      state: "ready",
+      direction: { text: h.offer.text, heard: { from: "card", card: h.offer.cardId } },
+    });
+  });
+
+  it("does not use a selected wake after the offer changes before saving", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!wake) throw new Error("The selected correction wake is missing.");
+    h.inbox.markDelivered([wake.id]);
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      text: "Ask before adding any scope to future reviews.",
+    });
+    expect(
+      h.cases.heardFor(new Set([wake.id]), {
+        op: "add",
+        id: h.offer.directionId,
+        scope: h.offer.projectId,
+        text: "Ask before adding any scope to future reviews.",
+      }),
+    ).toBeUndefined();
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "choice-pending",
+    });
+    const write = directionTool(h, new Set([wake.id]));
+    expect((await write("Ask before adding any scope to future reviews.")).text).toContain(
+      "Direction refused",
+    );
+    expect(
+      h.knowledge.directions.read({ id: h.offer.directionId.replace(/^d:/, "") }),
+    ).toMatchObject({
+      state: "missing",
+    });
+  });
+
+  it("binds a written Keep to the offer displayed when it was sent", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep the wording shown.", undefined, {
+      id: "displayed-written-keep",
+      offerId: h.offer.cardOfferId,
+    });
+    const written = h.cardStore
+      .observations(h.offer.cardId)
+      .findLast((entry) => h.cardStore.captainInput(entry.id) !== undefined);
+    const messageId = h.supervisor.cards.thread(h.offer.cardId).messages.at(-1)?.id;
+    if (!written || messageId === undefined) throw new Error("The written Keep is missing.");
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      text: "Ask before adding any scope to future reviews.",
+      reply: "I changed the proposed wording.",
+      answersMessage: messageId,
+    });
+    expect(
+      await h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: written.id }),
+    ).toMatchObject({ status: "not-kept" });
+    expect(h.consumer.input(h.inputId)?.offer?.text).toBe(h.text);
+    expect(selectedHeard(h, h.offer)).toMatchObject({ from: "card", card: h.offer.cardId });
+    const read = new Set(h.inbox.inFlight(FIRSTMATE_RECIPIENT).map((wake) => wake.id));
+    const write = directionTool(h, read);
+    expect((await write("Ask before adding any scope to future reviews.")).text).toContain(
+      "Direction refused",
+    );
+    expect((await write(h.text)).text).not.toContain("Direction refused");
+    expect(
+      h.knowledge.directions.read({ id: h.offer.directionId.replace(/^d:/, "") }),
+    ).toMatchObject({
+      state: "ready",
+      direction: { text: h.text, heard: { from: "card", card: h.offer.cardId } },
+    });
+  });
+
+  it("recovers a selected but unwritten offer after the inbox restart sweep", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!wake) throw new Error("The selected correction wake is missing.");
+    h.inbox.markDelivered([wake.id]);
+    h.inbox.resetInFlight();
+    const restarted = new CorrectionCases(h.options);
+    expect(await restarted.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+    });
+    h.inbox.markDelivered([wake.id]);
+    const heard = restarted.heardFor(new Set([wake.id]), {
+      op: "add",
+      id: h.offer.directionId,
+      text: h.offer.text,
+      scope: h.offer.projectId,
+    });
+    expect(heard).toMatchObject({ from: "card", card: h.offer.cardId });
+    const saved = h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      text: h.offer.text,
+      scope: h.offer.projectId,
+      reason: "The captain kept the displayed instruction.",
+      heard,
+    });
+    restarted.saved(saved.direction.id);
+    expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
+  });
+
+  it("does not treat a card script's Keep as a captain confirmation", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "frame");
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "choice-pending",
+    });
+    const writes = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .filter(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    expect(writes).toEqual([]);
+    expect(
+      h.knowledge.directions.read({ id: h.offer.directionId.replace(/^d:/, "") }),
+    ).toMatchObject({
+      state: "missing",
+    });
+  });
+
+  it("refuses a Keep whose recorded display identifies another offer", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome", undefined, {
+      id: "mismatch-keep-1",
+      offerId: "another-displayed-offer",
+    });
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!wake) throw new Error("The selected correction wake is missing.");
+    h.inbox.markDelivered([wake.id]);
+    expect(
+      h.cases.heardFor(new Set([wake.id]), {
+        op: "add",
+        id: h.offer.directionId,
+        text: h.offer.text,
+        scope: h.offer.projectId,
+      }),
+    ).toBeUndefined();
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "choice-pending",
+    });
+  });
+
+  it("recovers an exact previously saved unheard Keep without rewriting its history", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const earlier = h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      scope: h.offer.projectId,
+      text: h.offer.text,
+      reason: "The prior save omitted its checked source.",
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+      expectedRevision: earlier.direction.revision,
+    });
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!wake) throw new Error("The selected correction wake is missing.");
+    h.inbox.markDelivered([wake.id]);
+    const heard = h.cases.heardFor(new Set([wake.id]), {
+      op: "revise",
+      id: h.offer.directionId,
+      text: h.offer.text,
+      expectedRevision: earlier.direction.revision,
+    });
+    expect(heard).toMatchObject({ from: "card", card: h.offer.cardId });
+    const saved = h.knowledge.directions.change({
+      op: "revise",
+      id: h.offer.directionId,
+      text: h.offer.text,
+      expectedRevision: earlier.direction.revision,
+      reason: "Restore the confirmed source.",
+      heard,
+    });
+    h.cases.saved(saved.direction.id);
+    expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
+    const read = h.knowledge.directions.read({ id: saved.direction.id });
+    expect(read).toMatchObject({
+      state: "ready",
+      direction: {
+        history: [{ revision: 2, heard: { from: "card", card: h.offer.cardId } }, { revision: 1 }],
+      },
+    });
+    if (read.state !== "ready") throw new Error("The recovered direction is missing.");
+    expect(read.direction.history[1]?.heard).toBeUndefined();
   });
 
   it("never confirms a newer revision against an older replacement choice", async () => {

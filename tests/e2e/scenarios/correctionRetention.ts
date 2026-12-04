@@ -1,4 +1,5 @@
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
+import { parseServedInput } from "@shared/servedFrame";
 import { renderAdapterState } from "../../../src/core/decisions/decisionModel";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer, ScenarioRequest } from "../mockProvider";
@@ -21,6 +22,10 @@ export const CORRECTION_EXPLICIT = `Keep this instruction for Harbor: ${CORRECTI
 export const CORRECTION_DELIVERED = "I will ask before adding scope to the current review.";
 export const CORRECTION_RESAVE = "Save the same project instruction again";
 export const CORRECTION_CREW = "check the saved review instruction";
+export const CORRECTION_FRAME_PROBE = "Check whether the card script kept the instruction";
+export const CORRECTION_CHANGE = "Change the saved review instruction";
+export const CORRECTION_RETIRE = "Retire the saved review instruction";
+export const CORRECTION_CHANGED = "Ask before adding any scope to future reviews.";
 
 type Offer = { id: string; text: string; scope: string; expectedRevision?: number };
 type Packet = {
@@ -37,6 +42,10 @@ export type CorrectionRetentionSeen = {
   questions: string[];
   saved: string[];
   crew: string[];
+  approvals: { project: string; result: string }[];
+  holdSelected?: boolean;
+  heldSelected?: number;
+  frameProbe?: string;
   inputId?: number;
   offer?: Offer;
 };
@@ -69,12 +78,89 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
       }
       if (!isFirstmate) {
         if (!body.includes(CORRECTION_CREW)) return undefined;
-        seen.crew.push(body);
-        return { text: "Checked the project instructions." };
+        const { results } = sinceLastUser(body);
+        const project = body.includes(`Harbor ${CORRECTION_CREW}`) ? "Harbor" : "Orchard";
+        if (results.length === 0) {
+          seen.crew.push(body);
+          return call("bash", { command: "git rev-parse HEAD" });
+        }
+        const head = results[0]?.match(/[a-f0-9]{40}/)?.[0];
+        if (!head) return { text: "The disposable project version is missing." };
+        if (results.length === 1)
+          return call("report", {
+            text: "The disposable check needs the saved project instruction.",
+            validation: {
+              kind: "plan",
+              previousRevision: 0,
+              reason: "Check the saved instruction's project reach.",
+              scenarios: [
+                {
+                  id: "local-review",
+                  source: "The project instruction",
+                  importance: "required",
+                  action: "Run the local review check",
+                  expected: "The project instruction applies only here.",
+                  adverse: "Another project cannot use this confirmation.",
+                  environment: "Disposable project",
+                  signal: "The approval record",
+                  boundary: "The local validation permission reader",
+                  resources: "A disposable local project",
+                  cost: "No external effect",
+                },
+              ],
+            },
+          });
+        if (results.length === 2) {
+          const saved = decoded(seen.saved.at(-1));
+          if (typeof saved?.id !== "string") return { text: "The saved direction is missing." };
+          return call("report", {
+            text: "Check whether the saved instruction covers this project.",
+            validation: {
+              kind: "request",
+              request: {
+                kind: "check",
+                id: "local-review-approval",
+                head,
+                scenario: "local-review",
+                allowance: `d:${saved.id}`,
+              },
+            },
+          });
+        }
+        seen.approvals.push({ project, result: results.at(-1) ?? "" });
+        return { text: "Checked the local approval record." };
       }
       const { user, results } = sinceLastUser(body);
-      if (user.includes(CORRECTION_CREW)) return undefined;
-      if (user.includes(CORRECTION_RESAVE)) {
+      const captainText =
+        parseServedInput(user)?.findLast(
+          (part) => part.kind === "user" && part.origin === "captain",
+        )?.body ?? "";
+      if (captainText.includes(CORRECTION_CREW)) return undefined;
+      if (captainText.includes(CORRECTION_FRAME_PROBE)) {
+        if (seen.inputId === undefined) return { text: "No source case is available." };
+        if (!results.length)
+          return call("correction_case", { op: "recover", inputId: seen.inputId });
+        seen.frameProbe = results.at(-1);
+        return { text: "Checked the card script's action." };
+      }
+      if (captainText.includes(CORRECTION_CHANGE) || captainText.includes(CORRECTION_RETIRE)) {
+        if (results.length) return { text: "Updated the project instruction." };
+        const saved = decoded(seen.saved.at(-1));
+        if (typeof saved?.id !== "string" || typeof saved.revision !== "number")
+          return { text: "The saved instruction is missing." };
+        const retire = captainText.includes(CORRECTION_RETIRE);
+        return call("app_change", {
+          action: "direction",
+          value: {
+            op: retire ? "retire" : "revise",
+            id: saved.id,
+            expectedRevision: saved.revision + (retire ? 2 : 1),
+            ...(!retire ? { text: CORRECTION_CHANGED } : {}),
+          },
+          evidence: "The project instruction changed.",
+        });
+      }
+      if (captainText.includes(CORRECTION_RESAVE)) {
         if (results.length) return { text: "Saved the same instruction again." };
         const saved = decoded(seen.saved.at(-1));
         if (typeof saved?.id !== "string" || typeof saved.revision !== "number")
@@ -146,6 +232,10 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
         };
       }
       if (result?.status === "not-kept" && packet?.offer) {
+        if (seen.holdSelected) {
+          seen.heldSelected = (seen.heldSelected ?? 0) + 1;
+          return { held: true };
+        }
         writing = true;
         const offer = packet.offer;
         return call("app_change", {

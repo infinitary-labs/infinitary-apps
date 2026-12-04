@@ -22,6 +22,7 @@ export const correctionOfferSchema = z.object({
   declineActionId: z.string(),
   expectedRevision: z.number().int().optional(),
   savedRevision: z.number().int().optional(),
+  repairRevision: z.number().int().optional(),
 });
 export type CorrectionOffer = z.infer<typeof correctionOfferSchema>;
 export const correctionInputSchema = z.object({
@@ -40,6 +41,7 @@ export type CorrectionReview = {
   source: CorrectionSource;
   saved?: true;
   selected?: true;
+  selectedId?: string;
   /** The one more ask after a turn on the first ended without the save landing. */
   retry?: true;
 };

@@ -1,5 +1,5 @@
 import type { Options, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { checkCatalog } from "../models/catalogChecks";
 import {
   type ClaudeModelRow,
@@ -249,11 +249,7 @@ describe("reading the catalog from the client", () => {
     expect(seen.closed).toBe(1);
   });
 
-  afterEach(() => vi.unstubAllEnvs());
-
   it("opens the session under the production credential boundary", async () => {
-    // The person's own terminal may set a token; this one starts with none.
-    vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
     const { factory, seen } = fakeQuery(LIVE_ROWS);
     await readClaudeModelCatalog({ factory });
     const env = seen.options?.env ?? {};

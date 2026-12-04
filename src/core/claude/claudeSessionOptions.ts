@@ -118,9 +118,9 @@ function claudeSessionEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 }
 
 /**
- * The one place a setup token enters a client's environment. It is laid over
- * whatever `claudeEnvFor` left - the token the person's terminal sets, or
- * none - so a token this session was given is the login it runs on.
+ * The one place a setup token enters a client's environment. `claudeEnvFor`
+ * has already removed any ambient one, so what is here is the token this
+ * session was given and nothing else.
  */
 function setupTokenEnv(token: string | undefined): NodeJS.ProcessEnv {
   return token ? { CLAUDE_CODE_OAUTH_TOKEN: token } : {};

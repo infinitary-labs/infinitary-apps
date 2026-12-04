@@ -397,7 +397,7 @@ describe("claudeEnvFor", () => {
     },
   );
 
-  it("leaves CLAUDE_CONFIG_DIR unset so the client uses the machine login, keeps the token the person's terminal sets, and strips every other ambient credential", () => {
+  it("leaves CLAUDE_CONFIG_DIR unset so the client uses the machine login, and strips ambient credentials", () => {
     const env = claudeEnvFor({
       PATH: "/usr/bin",
       ANTHROPIC_API_KEY: "ambient",
@@ -410,11 +410,10 @@ describe("claudeEnvFor", () => {
 
     expect(env.CLAUDE_CONFIG_DIR).toBeUndefined();
     expect(env.PATH).toBe("/usr/bin");
-    // The login the person's own `claude` runs on (claudeTerminalToken.test.ts).
-    expect(env.CLAUDE_CODE_OAUTH_TOKEN).toBe("ambient");
     for (const key of [
       "ANTHROPIC_API_KEY",
       "ANTHROPIC_AUTH_TOKEN",
+      "CLAUDE_CODE_OAUTH_TOKEN",
       "CLAUDE_CODE_OAUTH_REFRESH_TOKEN",
       "ANTHROPIC_BASE_URL",
     ]) {

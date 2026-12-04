@@ -234,10 +234,8 @@ export async function createServices(
     log: (line) => console.warn(`[models] ${line}`),
     info: (line) => console.info(`[models] ${line}`),
   });
-  // Before the first account read: the Claude client's status runs on the
-  // token the person's shell sets (`claudeEnvFor`), which this ask finds.
-  await loginPath;
   await vault.warm();
+  await loginPath;
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,

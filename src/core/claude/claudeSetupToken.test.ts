@@ -29,8 +29,8 @@ import { createClaudeSessionFactory } from "./session";
  * A Claude setup token (docs/claude-client.md, "A Claude setup token"): the
  * program that prints it, what its answer is checked against, how long it is
  * kept, and that a session hands it to its own client alone - as the
- * client's `CLAUDE_CODE_OAUTH_TOKEN` - which wins over the one the person's
- * terminal sets (claudeTerminalToken.test.ts).
+ * client's `CLAUDE_CODE_OAUTH_TOKEN` - while an ambient one still never
+ * reaches any client.
  */
 
 const TOKEN = "sk-ant-oat01-setup-token-not-a-real-token-0123456789";
@@ -39,14 +39,11 @@ const COMMAND = ["/usr/bin/security", "find-generic-password", "-w"] as const;
 
 beforeEach(() => {
   resetStoreLeasesForTest();
-  // The person's own terminal may set one; these tests start with none.
-  vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
 });
 
 afterEach(async () => {
   configureClaudeSetupToken(undefined);
   vi.restoreAllMocks();
-  vi.unstubAllEnvs();
   await scriptedRecordsFlushed();
 });
 
@@ -163,7 +160,7 @@ describe("a session's client and the setup token", () => {
     session.dispose();
   });
 
-  it("hands a one-shot's client the token too, over an ambient one", async () => {
+  it("hands a one-shot's client the token too, and keeps an ambient one out", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: (_message, emit) =>
         emit({
@@ -199,9 +196,8 @@ describe("a session's client and the setup token", () => {
 
     const without = await depsFor().open(spec);
     await without.prompt("Which way?");
-    // No token was given: the client keeps the ambient one, the login the
-    // person's terminal runs on.
-    expect(harness().options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBe("ambient");
+    // No token was given: the ambient one is removed, as for every client.
+    expect(harness().options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     without.dispose();
     resetStoreLeasesForTest();
 

@@ -9,7 +9,7 @@
       "picture": {
         "dark": "card-footer-whole-words-dark.webp",
         "light": "card-footer-whole-words-light.webp",
-        "alt": "A Windows decision card with three choices whose labels Remind me tomorrow, Leave waiting and Open browser and sign in wrap only between words"
+        "alt": "A decision card with three choices and Ctrl keys whose labels Remind me tomorrow, Leave waiting and Open browser and sign in wrap only between words"
       },
       "provenance": {
         "origin": "change"

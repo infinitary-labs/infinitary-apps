@@ -23,7 +23,9 @@ import { APP_WINDOW, openWindow } from "./window";
  * default take a row without one (the captain's choice of that fallback over
  * a split word). A label whose one word is wider than the row breaks that
  * word inside its button rather than leave the card. A focused choice keeps
- * its focus while the row reflows.
+ * its focus while the row reflows, each choice keeps its key wherever it is
+ * drawn (the captain's choice: a resize never changes what a key presses),
+ * and Tab follows the drawn rows.
  */
 
 /** A test's name as a card names it: one word, with no place to break, wider than the narrowest card's row. */
@@ -156,10 +158,34 @@ function splitWords(): string[] {
     .map(({ word, label }) => `${word} in ${label}`);
 }
 
-/** Whether the test name, where the card shows it, is broken over more than one line. */
-function testNameBroken(): boolean | undefined {
+/** Whether the test name is drawn whole in its label and broken over more than one line. */
+function testNameBroken(): boolean {
   const name = wordLines().find(({ word }) => word === TEST_NAME);
-  return name && name.lines > 1;
+  return name !== undefined && name.lines > 1;
+}
+
+/** Each footer choice's label with the key drawn in its button. */
+function keysDrawn(): Record<string, string> {
+  return Object.fromEntries(
+    labels().map(({ button, text }) => [
+      text.textContent ?? "",
+      button.querySelector("[data-button-key]")?.textContent ?? "",
+    ]),
+  );
+}
+
+/**
+ * The keys a card's choices show: Ctrl+1 the default, then Ctrl+2 and Ctrl+3
+ * from the right edge leftward as the card lists them (docs/keyboard.md),
+ * which puts the last listed choice nearest the default.
+ */
+function keysListed(card: (typeof CARDS)[number]): Record<string, string> {
+  const [first, middle, last] = card.actions;
+  return {
+    [first?.label ?? ""]: "Ctrl+1",
+    [last?.label ?? ""]: "Ctrl+2",
+    [middle?.label ?? ""]: "Ctrl+3",
+  };
 }
 
 /**
@@ -240,33 +266,48 @@ async function windowWith() {
   await openWindow(bridge);
 }
 
-/** Shows `title`'s card at rest and returns what its footer breaks. */
-async function broken(title: string, at: string) {
-  await showCard(title);
-  await bodyDrawn(title);
+/** Shows `card` at rest and returns what its footer breaks and the keys it draws. */
+async function broken(card: (typeof CARDS)[number], at: string) {
+  await showCard(card.title);
+  await bodyDrawn(card.title);
   await document.fonts.ready;
   await stageAtRest();
-  const name = testNameBroken();
   return {
-    at: `${title} at the ${at}`,
+    at: `${card.title} at the ${at}`,
     split: splitWords(),
     spilled: spilled(),
     past: pastTheCard(),
     beside: besideDefault(),
-    ...(name === undefined ? {} : { testNameBroken: name }),
+    keys: keysDrawn(),
+    ...(card.id === "footer-words-test" ? { testNameBroken: testNameBroken() } : {}),
   };
 }
 
-/** What a footer that breaks nothing reads: `beside` as the card expects, or any company. */
-function whole(reading: Awaited<ReturnType<typeof broken>>, beside: string[] | undefined) {
+/**
+ * What a footer that breaks nothing reads at `width`: the company BESIDE
+ * expects, or any; its keys as listed; and, on its card, the test name broken.
+ */
+function whole(
+  reading: Awaited<ReturnType<typeof broken>>,
+  card: (typeof CARDS)[number],
+  width: "usual" | "narrowest",
+) {
+  const beside = BESIDE[card.id]?.[width];
   return {
     at: reading.at,
     split: [],
     spilled: [],
     past: [],
     beside: beside ?? (reading.beside.length > 0 ? reading.beside : ["another choice"]),
-    ...(reading.testNameBroken === undefined ? {} : { testNameBroken: true }),
+    keys: keysListed(card),
+    ...(card.id === "footer-words-test" ? { testNameBroken: true } : {}),
   };
+}
+
+/** The label of the footer choice holding the focus, if one does. */
+function focusedLabel(): string | undefined {
+  const focused = labels().find(({ button }) => button === document.activeElement);
+  return focused?.text.textContent ?? undefined;
 }
 
 /** Takes the shown card to the narrowest width with its right edge's Home key; a card keeps its own dragged width. */
@@ -279,19 +320,15 @@ async function narrowest() {
   await expect.poll(() => layer.getBoundingClientRect().width).toBeCloseTo(CARD_DRAG_MIN, 0);
 }
 
-test("on Windows a three-choice decision keeps each footer word whole inside its button and its default beside a choice where one fits, at the usual card, a smaller window and the narrowest, and a focused choice keeps its focus as the row reflows", async () => {
+test("on Windows a three-choice decision keeps each footer word whole inside its button and its default beside a choice where one fits, at the usual card, a smaller window and the narrowest; as the row reflows each choice keeps its key, a focused choice its focus, and Tab follows the drawn rows", async () => {
   await windowWith();
   for (const card of CARDS) {
-    const usual = await broken(card.title, "usual card");
-    const keys = document.querySelectorAll(
-      `${SHOWN_ENTRY} [data-card-actions] [data-card-choice] [data-button-key]`,
-    );
-    expect([...keys].map((key) => key.textContent)).toEqual(["Ctrl+3", "Ctrl+2", "Ctrl+1"]);
-    expect(usual).toEqual(whole(usual, BESIDE[card.id]?.usual));
+    const usual = await broken(card, "usual card");
+    expect(usual).toEqual(whole(usual, card, "usual"));
 
     await page.viewport(960, 640);
-    const smaller = await broken(card.title, "usual card in a 960 by 640 window");
-    expect(smaller).toEqual(whole(smaller, BESIDE[card.id]?.usual));
+    const smaller = await broken(card, "usual card in a 960 by 640 window");
+    expect(smaller).toEqual(whole(smaller, card, "usual"));
 
     if (card.id === "footer-words-installer") {
       // A window this narrow gives the card less room than the narrowest
@@ -306,12 +343,30 @@ test("on Windows a three-choice decision keeps each footer word whole inside its
       expect({
         same: recommended() === focused,
         focused: document.activeElement === focused,
-      }).toEqual({ same: true, focused: true });
+        keys: keysDrawn(),
+      }).toEqual({ same: true, focused: true, keys: keysListed(card) });
+
+      // The drawn rows: Skip on the first; Open the log, then the default, on the second.
+      labels()
+        .find(({ text }) => text.textContent === "Skip installer_signing_check")
+        ?.button.focus();
+      const tabbed = [focusedLabel()];
+      for (const shift of [false, false, true, true]) {
+        await userEvent.tab({ shift });
+        tabbed.push(focusedLabel());
+      }
+      expect(tabbed).toEqual([
+        "Skip installer_signing_check",
+        "Open the log",
+        "Rerun installer_signing_check",
+        "Open the log",
+        "Skip installer_signing_check",
+      ]);
     }
     await page.viewport(APP_WINDOW.width, APP_WINDOW.height);
 
     await narrowest();
-    const least = await broken(card.title, "narrowest card");
-    expect(least).toEqual(whole(least, BESIDE[card.id]?.narrowest));
+    const least = await broken(card, "narrowest card");
+    expect(least).toEqual(whole(least, card, "narrowest"));
   }
 });

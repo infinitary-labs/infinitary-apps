@@ -7,7 +7,11 @@
       "docsSite": ["knowledge"],
       "title": "Confirmed directions stay confirmed",
       "body": "When you keep an instruction for a project, Knowledge now shows that your first mate heard it from you. Saving the same instruction again keeps that confirmation, so your crew does not need to ask again. Changing or retiring the instruction does not carry the old confirmation forward.",
-      "noPicture": "Hero pictures are pending the post-review capture.",
+      "picture": {
+        "dark": "confirmed-standing-directions-dark.webp",
+        "light": "confirmed-standing-directions-light.webp",
+        "alt": "A project instruction in Knowledge shows that it was heard on the Keep this for future work card."
+      },
       "provenance": { "origin": "change" }
     }
   ],

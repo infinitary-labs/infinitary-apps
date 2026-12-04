@@ -1,0 +1,26 @@
+extends: ./electron-builder.linux.yml
+appId: com.getinfinitary.infinitary.dev
+productName: infinitary-dev
+directories:
+  output: dist/linux-arm64-dev
+extraMetadata:
+  infinitaryBuildFlavor: dev
+  desktopName: infinitary-dev.desktop
+publish: null
+mac:
+  identity: null
+  sign: null
+linux:
+  target: dir
+  files: null
+  executableName: infinitary-dev
+# electron-builder concatenates arrays. Clear linux.files above so the
+# inherited x64 exclusions cannot discard these ARM64 payloads.
+files:
+  - "!node_modules/onnxruntime-node/bin/napi-v6/!(linux)/**"
+  - "!node_modules/onnxruntime-node/bin/napi-v6/linux/!(arm64)/**"
+  - "!node_modules/@koromix/!(koffi-linux-arm64)/**"
+  - "!node_modules/@koromix/koffi-linux-arm64/musl_arm64/**"
+  - "!node_modules/better-sqlite3/prebuilds/!(linux-arm64.node)"
+  - "!node_modules/@earendil-works/pi-tui/native/!(linux)/**"
+  - "!node_modules/@earendil-works/pi-tui/native/linux/prebuilds/!(linux-arm64)/**"

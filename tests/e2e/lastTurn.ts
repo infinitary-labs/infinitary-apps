@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { AskDelivery } from "../../src/core/orchestrator/answerDelivery";
 import { atRest } from "./layout";
@@ -155,9 +156,12 @@ export async function askFirstmate(page: Page, text: string, timeout = 30_000): 
     .toBe("answered");
   const app = appOf(page);
   if (!app) throw new Error("askFirstmate needs a page the launcher started");
-  const userDataDir = await readInMain(() =>
+  const windowDataDir = await readInMain(() =>
     app.evaluate(({ app: electron }) => electron.getPath("userData")),
   );
+  const thisMac = await page.evaluate(() => window.infinitary.devices.thisMac());
+  const userDataDir =
+    thisMac.role === "home" && thisMac.byCommand ? dirname(windowDataDir) : windowDataDir;
   await expect
     .poll(
       async () => {

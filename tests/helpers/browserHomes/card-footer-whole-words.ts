@@ -10,6 +10,8 @@ type Decision = { id: string; title: string; body: string; actions: CardAction[]
 export const asked: HomeRead[] = [
   ["inf:cards:thread", ["footer-words-sign-in"]],
   ["inf:cards:thread", ["footer-words-plan"]],
+  ["inf:cards:thread", ["footer-words-update"]],
+  ["inf:cards:thread", ["footer-words-test"]],
 ];
 
 /**

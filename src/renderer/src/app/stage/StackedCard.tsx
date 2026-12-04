@@ -80,6 +80,7 @@ import {
 import { withoutKey } from "../stack";
 import { useShellStore } from "../store";
 import { factStripOf } from "./entryView";
+import { FOOTER_ROW_BUTTON, footerRow } from "./footerRow";
 
 /**
  * The footer's queue group (inline decisions, contract 4.22): how many of
@@ -473,13 +474,11 @@ export function StackedCard({
           (group, index, all) => (
             // Each group stays on one row: a narrow card moves the choices
             // down together, never the default alone (design skill
-            // ResponseCard footer rule). A label wraps only between words:
-            // each button starts at its longest word and grows up to its
-            // whole label, so the group breaks a row, Chat moving down first,
-            // only when the buttons cannot keep every word whole beside each
-            // other (Ctrl+1 keys on a narrow card). Under an open thread's
-            // field the column is too narrow for one row, so a group wraps
-            // there, the default staying last at the trailing edge.
+            // ResponseCard footer rule). Under an open thread's field the
+            // column is too narrow for that, so a group wraps there, the
+            // default staying last at the trailing edge, and no label breaks.
+            // Elsewhere a group breaks a row only when its buttons cannot
+            // keep every word whole beside each other (./footerRow).
             <div
               key={group.key}
               style={{
@@ -491,7 +490,7 @@ export function StackedCard({
                 maxWidth: "100%",
               }}
             >
-              {group.actions.map((action) => {
+              {footerRow(group.actions, !choicesIn, (action) => {
                 const at = choiceIndex.get(action.id);
                 const choiceKey = at === undefined ? undefined : choiceKeys[at];
                 const answering =
@@ -515,7 +514,7 @@ export function StackedCard({
                     style={{
                       ...(choicesIn
                         ? { maxWidth: "100%", flexShrink: 1 }
-                        : { flex: "1 1 min-content", maxWidth: "max-content" }),
+                        : FOOTER_ROW_BUTTON),
                       whiteSpace: "normal",
                       overflowWrap: "break-word",
                       ...(unanswered && action.default

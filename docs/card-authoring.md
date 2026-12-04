@@ -965,6 +965,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   In a card too short for both, the field gives way before the body: the middle keeps one `--space-4` of room so the body stays in sight (a frame out of sight never draws), and the field's row shrinks and scrolls (`ResponseCard`).
 - **Chat.**
   A quiet ghost button with a speech bubble, `Chat` (`CARD_CHAT_LABEL`), sits at the right edge of the button row after the default, or alone on a card with no buttons.
+  When the choices leave it no room, as with Ctrl+1 keys on the narrowest card, it moves to its own row below them, still at the right edge.
   It shows ⏎ as its key, because Enter in the field does the same; it takes no number key, so ⌘1 stays on the default.
   It lights once the field holds something to send; with nothing typed it puts the caret in the field.
   It never closes the card.

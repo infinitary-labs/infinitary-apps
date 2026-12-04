@@ -16,10 +16,20 @@ import { APP_WINDOW, openWindow } from "./window";
  * buttons, wider than a Mac's ⌘ keys, so three choices beside Chat do not
  * fit a regular card at their whole width; at the narrowest card they do
  * not fit even one word per line. A label may wrap between its words, and
- * every button stays inside the card.
+ * every button stays inside the card. When the choices take a second row,
+ * the default keeps another choice beside it (design skill ResponseCard
+ * footer rule), and a label whose one word is wider than the row breaks that
+ * word rather than leave the card.
  */
 
-/** The reported card, and a plan decision whose own declining choice makes three. */
+/** A test's name as a card names it: one word, with no place to break, wider than the narrowest card's row. */
+const TEST_NAME = "test_card_footer_keeps_whole_words_on_the_narrowest_windows_card";
+
+/**
+ * The reported card; a plan decision whose own declining choice makes three;
+ * one whose default's long word leaves no room for all three on one row; and
+ * one whose default names a test.
+ */
 const CARDS = [
   {
     id: "footer-words-sign-in",
@@ -39,6 +49,26 @@ const CARDS = [
       { id: "approve", label: "Approve and build", default: true },
       { id: "defer", label: "Save and defer" },
       { id: "abandon", label: "Abandon", declines: true },
+    ],
+  },
+  {
+    id: "footer-words-update",
+    title: "The update did not finish",
+    body: "<p>The download stopped halfway through the update.</p>",
+    actions: [
+      { id: "open", label: "Open troubleshooting", default: true },
+      { id: "later", label: "Try again later" },
+      { id: "skip", label: "Skip it", declines: true },
+    ],
+  },
+  {
+    id: "footer-words-test",
+    title: "One test failed twice",
+    body: "<p>The same test failed on both runs of the check.</p>",
+    actions: [
+      { id: "rerun", label: `Rerun ${TEST_NAME}`, default: true },
+      { id: "keep", label: "Keep it as it is" },
+      { id: "drop", label: "Drop it", declines: true },
     ],
   },
 ];
@@ -67,7 +97,7 @@ function splitWords(): string[] {
       const lines = new Set(
         [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)),
       );
-      return lines.size > 1 ? [`${word[0]} in ${text.textContent}`] : [];
+      return lines.size > 1 && word[0] !== TEST_NAME ? [`${word[0]} in ${text.textContent}`] : [];
     });
   });
 }
@@ -84,7 +114,18 @@ function pastTheCard(): string[] {
     .map((button) => button.textContent ?? "");
 }
 
-test("on Windows a three-choice decision keeps each footer word whole, at the usual card and the narrowest", async () => {
+/** Whether the shown card's default shares its line with another of its choices. */
+function defaultAlone(): boolean {
+  const choices = [
+    ...document.querySelectorAll(`${SHOWN_ENTRY} [data-card-actions] button[data-card-choice]`),
+  ];
+  const line = (button: Element) => Math.round(button.getBoundingClientRect().top);
+  const recommended = choices.find((button) => button.hasAttribute("data-card-action-default"));
+  if (!recommended) throw new Error("The shown card drew no default");
+  return !choices.some((button) => button !== recommended && line(button) === line(recommended));
+}
+
+test("on Windows a three-choice decision keeps each footer word whole and its default beside a choice, at the usual card and the narrowest", async () => {
   const home = subscribed(await seededHome({ cards: CARDS }));
   // The keys main installs on Windows: Ctrl, not ⌘.
   const keymap = new InstalledKeymap(
@@ -109,7 +150,12 @@ test("on Windows a three-choice decision keeps each footer word whole, at the us
     await bodyDrawn(title);
     await document.fonts.ready;
     await stageAtRest();
-    return { at: `${title} at the ${at} card`, split: splitWords(), past: pastTheCard() };
+    return {
+      at: `${title} at the ${at} card`,
+      split: splitWords(),
+      past: pastTheCard(),
+      alone: defaultAlone(),
+    };
   }
 
   for (const card of CARDS) {
@@ -118,7 +164,7 @@ test("on Windows a three-choice decision keeps each footer word whole, at the us
       `${SHOWN_ENTRY} [data-card-actions] [data-card-choice] [data-button-key]`,
     );
     expect([...keys].map((key) => key.textContent)).toEqual(["Ctrl+3", "Ctrl+2", "Ctrl+1"]);
-    expect(usual).toEqual({ at: usual.at, split: [], past: [] });
+    expect(usual).toEqual({ at: usual.at, split: [], past: [], alone: false });
 
     // A card keeps its own dragged width; the right edge's Home key takes it to the narrowest.
     const edge = document.querySelector<HTMLElement>('[data-card-layer] [data-card-edge="right"]');
@@ -128,6 +174,6 @@ test("on Windows a three-choice decision keeps each footer word whole, at the us
     const layer = document.querySelector("[data-card-layer]") as Element;
     await expect.poll(() => layer.getBoundingClientRect().width).toBeCloseTo(CARD_DRAG_MIN, 0);
     const narrowest = await broken(card.title, "narrowest");
-    expect(narrowest).toEqual({ at: narrowest.at, split: [], past: [] });
+    expect(narrowest).toEqual({ at: narrowest.at, split: [], past: [], alone: false });
   }
 });

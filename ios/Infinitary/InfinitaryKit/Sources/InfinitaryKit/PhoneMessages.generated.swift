@@ -363,6 +363,7 @@ public enum PhoneMessages {
     public static func `automationKeptReproduceStart`(`rule`: String) -> String { PhoneWords.format("automationKeptReproduceStart", [`rule`]) }
     public static func `automationLooksFailing`(`since`: String) -> String { PhoneWords.format("automationLooksFailing", [`since`]) }
     public static func `automationLooksFailingAnswer`(`reason`: String) -> String { PhoneWords.format("automationLooksFailingAnswer", [`reason`]) }
+    public static func `automationNotesCarried`(`rule`: String) -> String { PhoneWords.format("automationNotesCarried", [`rule`]) }
     public static func `automationPanelActiveCount`(`count`: Int) -> String { PhoneWords.format("automationPanelActiveCount", [`count`]) }
     public static func `automationPanelEmpty`() -> String { PhoneWords.format("automationPanelEmpty", []) }
     public static func `automationPanelKeptCount`(`count`: Int) -> String { PhoneWords.format("automationPanelKeptCount", [`count`]) }
@@ -569,12 +570,14 @@ public enum PhoneMessages {
     public static func `cardBrowserAddress`() -> String { PhoneWords.format("cardBrowserAddress", []) }
     public static func `cardBrowserAddressFailed`() -> String { PhoneWords.format("cardBrowserAddressFailed", []) }
     public static func `cardBrowserAddressListener`(`site`: String) -> String { PhoneWords.format("cardBrowserAddressListener", [`site`]) }
+    public static func `cardBrowserAddressNoHttps`(`site`: String) -> String { PhoneWords.format("cardBrowserAddressNoHttps", [`site`]) }
     public static func `cardBrowserAddressPrivate`(`site`: String) -> String { PhoneWords.format("cardBrowserAddressPrivate", [`site`]) }
     public static func `cardBrowserAddressUpdate`() -> String { PhoneWords.format("cardBrowserAddressUpdate", []) }
     public static func `cardBrowserAddressWords`() -> String { PhoneWords.format("cardBrowserAddressWords", []) }
     public static func `cardBrowserBack`() -> String { PhoneWords.format("cardBrowserBack", []) }
     public static func `cardBrowserBackToCard`() -> String { PhoneWords.format("cardBrowserBackToCard", []) }
     public static func `cardBrowserBlockedInsecure`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedInsecure", [`site`]) }
+    public static func `cardBrowserBlockedInsecureHeld`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedInsecureHeld", [`site`]) }
     public static func `cardBrowserBlockedLocal`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedLocal", [`site`]) }
     public static func `cardBrowserBlockedLocalHeld`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedLocalHeld", [`site`]) }
     public static func `cardBrowserBlockedPrivate`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedPrivate", [`site`]) }
@@ -584,11 +587,14 @@ public enum PhoneMessages {
     public static func `cardBrowserFit`() -> String { PhoneWords.format("cardBrowserFit", []) }
     public static func `cardBrowserForward`() -> String { PhoneWords.format("cardBrowserForward", []) }
     public static func `cardBrowserHandFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserHandFailed", [`place`]) }
+    public static func `cardBrowserHttpUpdate`() -> String { PhoneWords.format("cardBrowserHttpUpdate", []) }
     public static func `cardBrowserManage`() -> String { PhoneWords.format("cardBrowserManage", []) }
     public static func `cardBrowserMore`() -> String { PhoneWords.format("cardBrowserMore", []) }
     public static func `cardBrowserNone`(`place`: String) -> String { PhoneWords.format("cardBrowserNone", [`place`]) }
+    public static func `cardBrowserNotSecure`() -> String { PhoneWords.format("cardBrowserNotSecure", []) }
     public static func `cardBrowserOpenAgainCaption`() -> String { PhoneWords.format("cardBrowserOpenAgainCaption", []) }
     public static func `cardBrowserOpenFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserOpenFailed", [`place`]) }
+    public static func `cardBrowserOpenOverHttp`() -> String { PhoneWords.format("cardBrowserOpenOverHttp", []) }
     public static func `cardBrowserPageWatching`(`site`: String) -> String { PhoneWords.format("cardBrowserPageWatching", [`site`]) }
     public static func `cardBrowserPageYours`(`site`: String) -> String { PhoneWords.format("cardBrowserPageYours", [`site`]) }
     public static func `cardBrowserPageYoursOff`(`off`: String, `site`: String) -> String { PhoneWords.format("cardBrowserPageYoursOff", [`off`, `site`]) }
@@ -983,6 +989,8 @@ public enum PhoneMessages {
     public static func `commandCardsThreadNewWords`() -> String { PhoneWords.format("commandCardsThreadNewWords", []) }
     public static func `commandCardsThreadWords`() -> String { PhoneWords.format("commandCardsThreadWords", []) }
     public static func `commandCardsUnansweredQuestion`() -> String { PhoneWords.format("commandCardsUnansweredQuestion", []) }
+    public static func `commandCardsView`() -> String { PhoneWords.format("commandCardsView", []) }
+    public static func `commandCardsViewWords`() -> String { PhoneWords.format("commandCardsViewWords", []) }
     public static func `commandCommandsSearch`() -> String { PhoneWords.format("commandCommandsSearch", []) }
     public static func `commandComputersNext`() -> String { PhoneWords.format("commandComputersNext", []) }
     public static func `commandComputersPrevious`() -> String { PhoneWords.format("commandComputersPrevious", []) }
@@ -3151,10 +3159,12 @@ public enum PhoneMessages {
     public static func `planNeedPartApproved`(`part`: String) -> String { PhoneWords.format("planNeedPartApproved", [`part`]) }
     public static func `planNeedPartDone`(`part`: String) -> String { PhoneWords.format("planNeedPartDone", [`part`]) }
     public static func `planNeedPartMerged`(`part`: String) -> String { PhoneWords.format("planNeedPartMerged", [`part`]) }
+    public static func `planNeedPartMergedFor`(`part`: String, `why`: String) -> String { PhoneWords.format("planNeedPartMergedFor", [`part`, `why`]) }
     public static func `planNeedStepDone`(`title`: String) -> String { PhoneWords.format("planNeedStepDone", [`title`]) }
     public static func `planNeedTaskApproved`(`key`: String, `title`: String) -> String { PhoneWords.format("planNeedTaskApproved", [`key`, `title`]) }
     public static func `planNeedTaskDone`(`key`: String, `title`: String) -> String { PhoneWords.format("planNeedTaskDone", [`key`, `title`]) }
     public static func `planNeedTaskMerged`(`key`: String, `title`: String) -> String { PhoneWords.format("planNeedTaskMerged", [`key`, `title`]) }
+    public static func `planNeedTaskMergedFor`(`key`: String, `title`: String, `why`: String) -> String { PhoneWords.format("planNeedTaskMergedFor", [`key`, `title`, `why`]) }
     public static func `planPartCareful`(`part`: String) -> String { PhoneWords.format("planPartCareful", [`part`]) }
     public static func `planPartOnlyIf`(`choice`: String) -> String { PhoneWords.format("planPartOnlyIf", [`choice`]) }
     public static func `planPartPlansFirst`() -> String { PhoneWords.format("planPartPlansFirst", []) }
@@ -5624,6 +5634,12 @@ public enum PhoneMessages {
     public static func `uiCardKindDecision`() -> String { PhoneWords.format("uiCardKindDecision", []) }
     public static func `uiCardKindNote`() -> String { PhoneWords.format("uiCardKindNote", []) }
     public static func `uiCardKindTask`() -> String { PhoneWords.format("uiCardKindTask", []) }
+    public static func `uiCardListAside`(`count`: Int) -> String { PhoneWords.format("uiCardListAside", [`count`]) }
+    public static func `uiCardListBack`() -> String { PhoneWords.format("uiCardListBack", []) }
+    public static func `uiCardListCount`(`count`: Int) -> String { PhoneWords.format("uiCardListCount", [`count`]) }
+    public static func `uiCardListLabel`() -> String { PhoneWords.format("uiCardListLabel", []) }
+    public static func `uiCardListShow`() -> String { PhoneWords.format("uiCardListShow", []) }
+    public static func `uiCardListStack`() -> String { PhoneWords.format("uiCardListStack", []) }
     public static func `uiCardMaximize`() -> String { PhoneWords.format("uiCardMaximize", []) }
     public static func `uiCardNextQuestion`() -> String { PhoneWords.format("uiCardNextQuestion", []) }
     public static func `uiCardPreviousQuestion`() -> String { PhoneWords.format("uiCardPreviousQuestion", []) }
@@ -5755,6 +5771,7 @@ public enum PhoneMessages {
     public static func `updateWindowsNoCopy`(`page`: String) -> String { PhoneWords.format("updateWindowsNoCopy", [`page`]) }
     public static func `updateWindowsShutdownTimeout`() -> String { PhoneWords.format("updateWindowsShutdownTimeout", []) }
     public static func `viewBrowserAddressUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserAddressUpdateThere", [`mac`]) }
+    public static func `viewBrowserHttpUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserHttpUpdateThere", [`mac`]) }
     public static func `viewFromHomeOnly`(`mac`: String) -> String { PhoneWords.format("viewFromHomeOnly", [`mac`]) }
     public static func `viewFromHomeOnlyThere`() -> String { PhoneWords.format("viewFromHomeOnlyThere", []) }
     public static func `viewGoogleUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewGoogleUpdateThere", [`mac`]) }
@@ -6192,6 +6209,7 @@ extension PhoneWords {
         "automationKeptReproduceStart": ["rule"],
         "automationLooksFailing": ["since"],
         "automationLooksFailingAnswer": ["reason"],
+        "automationNotesCarried": ["rule"],
         "automationPanelActiveCount": ["count"],
         "automationPanelEmpty": [],
         "automationPanelKeptCount": ["count"],
@@ -6398,12 +6416,14 @@ extension PhoneWords {
         "cardBrowserAddress": [],
         "cardBrowserAddressFailed": [],
         "cardBrowserAddressListener": ["site"],
+        "cardBrowserAddressNoHttps": ["site"],
         "cardBrowserAddressPrivate": ["site"],
         "cardBrowserAddressUpdate": [],
         "cardBrowserAddressWords": [],
         "cardBrowserBack": [],
         "cardBrowserBackToCard": [],
         "cardBrowserBlockedInsecure": ["site"],
+        "cardBrowserBlockedInsecureHeld": ["site"],
         "cardBrowserBlockedLocal": ["site"],
         "cardBrowserBlockedLocalHeld": ["site"],
         "cardBrowserBlockedPrivate": ["site"],
@@ -6413,11 +6433,14 @@ extension PhoneWords {
         "cardBrowserFit": [],
         "cardBrowserForward": [],
         "cardBrowserHandFailed": ["place"],
+        "cardBrowserHttpUpdate": [],
         "cardBrowserManage": [],
         "cardBrowserMore": [],
         "cardBrowserNone": ["place"],
+        "cardBrowserNotSecure": [],
         "cardBrowserOpenAgainCaption": [],
         "cardBrowserOpenFailed": ["place"],
+        "cardBrowserOpenOverHttp": [],
         "cardBrowserPageWatching": ["site"],
         "cardBrowserPageYours": ["site"],
         "cardBrowserPageYoursOff": ["off", "site"],
@@ -6812,6 +6835,8 @@ extension PhoneWords {
         "commandCardsThreadNewWords": [],
         "commandCardsThreadWords": [],
         "commandCardsUnansweredQuestion": [],
+        "commandCardsView": [],
+        "commandCardsViewWords": [],
         "commandCommandsSearch": [],
         "commandComputersNext": [],
         "commandComputersPrevious": [],
@@ -8980,10 +9005,12 @@ extension PhoneWords {
         "planNeedPartApproved": ["part"],
         "planNeedPartDone": ["part"],
         "planNeedPartMerged": ["part"],
+        "planNeedPartMergedFor": ["part", "why"],
         "planNeedStepDone": ["title"],
         "planNeedTaskApproved": ["key", "title"],
         "planNeedTaskDone": ["key", "title"],
         "planNeedTaskMerged": ["key", "title"],
+        "planNeedTaskMergedFor": ["key", "title", "why"],
         "planPartCareful": ["part"],
         "planPartOnlyIf": ["choice"],
         "planPartPlansFirst": [],
@@ -11453,6 +11480,12 @@ extension PhoneWords {
         "uiCardKindDecision": [],
         "uiCardKindNote": [],
         "uiCardKindTask": [],
+        "uiCardListAside": ["count"],
+        "uiCardListBack": [],
+        "uiCardListCount": ["count"],
+        "uiCardListLabel": [],
+        "uiCardListShow": [],
+        "uiCardListStack": [],
         "uiCardMaximize": [],
         "uiCardNextQuestion": [],
         "uiCardPreviousQuestion": [],
@@ -11584,6 +11617,7 @@ extension PhoneWords {
         "updateWindowsNoCopy": ["page"],
         "updateWindowsShutdownTimeout": [],
         "viewBrowserAddressUpdateThere": ["mac"],
+        "viewBrowserHttpUpdateThere": ["mac"],
         "viewFromHomeOnly": ["mac"],
         "viewFromHomeOnlyThere": [],
         "viewGoogleUpdateThere": ["mac"],
@@ -11858,6 +11892,8 @@ extension PhoneWords {
         "shellProjectMoreCount": "count",
         "taskLeftoversEvidenceAnd": "count",
         "taskLeftoversOthers": "count",
+        "uiCardListAside": "count",
+        "uiCardListCount": "count",
         "uiCardStackNew": "count",
         "uiTaskFactsFoldedDone": "count",
         "uiTaskFactsFoldedMore": "count",

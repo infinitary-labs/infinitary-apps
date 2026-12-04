@@ -16835,6 +16835,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The newest answer: ${reason}`;
   }
+  function automationNotesCarried(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّرت ملاحظات الأتمتة "${rule}" بعد أن سُلّمت لهذه المهمة؛ والأسطر التي أضافتها ولا تحويها الملاحظات الأحدث تذهب إلى المهمة التالية التي تخدمها`;
+      case "de":
+        return `Die Notizen der Automatisierung "${rule}" haben sich geändert, nachdem diese Aufgabe sie bekommen hat; die Zeilen, die sie hinzugefügt hat und die den neueren Notizen fehlen, gehen an die nächste Aufgabe dieser Automatisierung`;
+      case "es":
+        return `Las notas de la automatización "${rule}" cambiaron después de entregarse a esta tarea; las líneas que añadió y que faltan en las notas más nuevas pasan a la siguiente tarea de esa automatización`;
+      case "fr":
+        return `Les notes de l’automatisation "${rule}" ont changé après leur remise à cette tâche ; les lignes qu’elle a ajoutées et qui manquent aux notes plus récentes passent à la prochaine tâche de cette automatisation`;
+      case "ja":
+        return `自動化「${rule}」のメモは、このタスクに渡されたあとで変わりました。このタスクが加えた行のうち新しいメモにないものは、この自動化の次のタスクに渡されます`;
+      case "ko":
+        return `자동화 "${rule}"의 메모가 이 작업에 넘어간 뒤에 바뀌었어요. 이 작업이 더한 줄 중 새 메모에 없는 줄은 이 자동화의 다음 작업에 넘어가요`;
+      case "pt-BR":
+        return `As notas da automação "${rule}" mudaram depois de serem entregues a esta tarefa; as linhas que ela acrescentou e que faltam nas notas mais novas vão para a próxima tarefa dessa automação`;
+      case "zh-Hans":
+        return `自动化“${rule}”的笔记在交给这项任务之后有了变化；这项任务新增而较新笔记里没有的行，会交给这个自动化的下一项任务`;
+      case "zh-Hant":
+        return `自動化「${rule}」的筆記在交給這項任務之後有了變化；這項任務新增而較新筆記裡沒有的行，會交給這個自動化的下一項任務`;
+      case "en-XA":
+        return `[Ţĥé ñöţéš öƒ ţĥé áûţöɱáţîöñ "${rule}" çĥáñĝéð áƒţéŕ ţĥîš ţášķ ŵáš ĥáñðéð ţĥéɱ; ţĥé ļîñéš îţ áððéð ţĥáţ ţĥé ñéŵéŕ ñöţéš ļáçķ ĝö ţö ţĥé ñéẋţ ţášķ šéŕṽîñĝ îţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The notes of the automation "‬${rule}‮" changed after this task was handed them; the lines it added that the newer notes lack go to the next task serving it‬`;
+    }
+    return `The notes of the automation "${rule}" changed after this task was handed them; the lines it added that the newer notes lack go to the next task serving it`;
+  }
   function automationRunAlsoSkipped(input2) {
     const count = input2.count;
     switch (currentLanguage()) {
@@ -19684,6 +19712,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary did not open ${site}: that is where a server listens. Type localhost and its port instead.`;
   }
+  function cardBrowserAddressNoHttps(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُجب ‏${site} عبر https. عبر http العادي، يمكن لأي أحد على الشبكة بينكما قراءة الصفحة أو تغييرها.`;
+      case "de":
+        return `${site} hat über https nicht geantwortet. Über einfaches http kann jeder im Netzwerk dazwischen die Seite lesen oder ändern.`;
+      case "es":
+        return `${site} no respondió por https. Por http simple, cualquiera en la red intermedia puede leer o cambiar la página.`;
+      case "fr":
+        return `${site} n’a pas répondu en https. En http simple, n’importe qui sur le réseau entre les deux peut lire ou modifier la page.`;
+      case "ja":
+        return `${site} は https で応答しませんでした。暗号化されていない http では、途中のネットワークにいる誰でもページを読んだり変えたりできます。`;
+      case "ko":
+        return `${site}이(가) https로 응답하지 않았어요. 일반 http에서는 중간 네트워크의 누구나 페이지를 읽거나 바꿀 수 있어요.`;
+      case "pt-BR":
+        return `${site} não respondeu por https. Por http simples, qualquer pessoa na rede no meio do caminho pode ler ou mudar a página.`;
+      case "zh-Hans":
+        return `${site} 没有通过 https 响应。通过普通 http，中间网络上的任何人都能读取或更改这个页面。`;
+      case "zh-Hant":
+        return `${site} 沒有透過 https 回應。透過一般 http，中間網路上的任何人都能讀取或變更這個頁面。`;
+      case "en-XA":
+        return `[${site} ðîð ñöţ áñšŵéŕ öṽéŕ ĥţţþš. Öṽéŕ þļáîñ ĥţţþ, áñýöñé öñ ţĥé ñéţŵöŕķ ƀéţŵééñ çáñ ŕéáð öŕ çĥáñĝé ţĥé þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ did not answer over https. Over plain http, anyone on the network between can read or change the page.‬`;
+    }
+    return `${site} did not answer over https. Over plain http, anyone on the network between can read or change the page.`;
+  }
   function cardBrowserAddressPrivate(input2) {
     const site = input2.site;
     switch (currentLanguage()) {
@@ -19847,6 +19903,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary blocked ‬${site}‮: task browsers open websites over https only.‬`;
     }
     return `Infinitary blocked ${site}: task browsers open websites over https only.`;
+  }
+  function cardBrowserBlockedInsecureHeld(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حظر Infinitary ‏${site}، وهو موقع عبر http العادي، يمكن لأي أحد على الشبكة بينكما قراءته أو تغييره.`;
+      case "de":
+        return `Infinitary hat ${site} blockiert, eine Website über einfaches http, die jeder im Netzwerk dazwischen lesen oder ändern kann.`;
+      case "es":
+        return `Infinitary bloqueó ${site}, un sitio web por http simple, que cualquiera en la red intermedia puede leer o cambiar.`;
+      case "fr":
+        return `Infinitary a bloqué ${site}, un site web en http simple, que n’importe qui sur le réseau entre les deux peut lire ou modifier.`;
+      case "ja":
+        return `Infinitary が ${site} をブロックしました。暗号化されていない http のウェブサイトで、途中のネットワークにいる誰でも読んだり変えたりできます。`;
+      case "ko":
+        return `Infinitary가 ${site}을(를) 차단했어요. 일반 http 웹사이트라서 중간 네트워크의 누구나 읽거나 바꿀 수 있어요.`;
+      case "pt-BR":
+        return `O Infinitary bloqueou ${site}, um site por http simples, que qualquer pessoa na rede no meio do caminho pode ler ou mudar.`;
+      case "zh-Hans":
+        return `Infinitary 已阻止 ${site}，这是一个通过普通 http 访问的网站，中间网络上的任何人都能读取或更改它。`;
+      case "zh-Hant":
+        return `Infinitary 已封鎖 ${site}，這是透過一般 http 連線的網站，中間網路上的任何人都能讀取或變更它。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ƀļöçķéð ${site}, á ŵéƀšîţé öṽéŕ þļáîñ ĥţţþ, ŵĥîçĥ áñýöñé öñ ţĥé ñéţŵöŕķ ƀéţŵééñ çáñ ŕéáð öŕ çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary blocked ‬${site}‮, a website over plain http, which anyone on the network between can read or change.‬`;
+    }
+    return `Infinitary blocked ${site}, a website over plain http, which anyone on the network between can read or change.`;
   }
   function cardBrowserBlockedLocal(input2) {
     const site = input2.site;
@@ -20097,6 +20181,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${place} could not hand the browser over right now.`;
   }
+  function cardBrowserHttpUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج Infinitary على الكمبيوتر الذي يعمل عليه هذا المتصفح إلى تحديث قبل أن يتمكن من فتح موقع عبر http.`;
+      case "de":
+        return `Infinitary auf dem Computer, auf dem dieser Browser läuft, braucht ein Update, bevor es eine Seite über http öffnen kann.`;
+      case "es":
+        return `Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de poder abrir un sitio por http.`;
+      case "fr":
+        return `Infinitary sur l’ordinateur où tourne ce navigateur doit être mis à jour avant de pouvoir ouvrir un site en http.`;
+      case "ja":
+        return `http でサイトを開くには、このブラウザが動いているコンピュータの Infinitary をアップデートする必要があります。`;
+      case "ko":
+        return `http로 사이트를 열려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.`;
+      case "pt-BR":
+        return `O Infinitary no computador em que este navegador roda precisa de uma atualização antes de poder abrir um site por http.`;
+      case "zh-Hans":
+        return `运行这个浏览器的电脑上的 Infinitary 需要更新，才能通过 http 打开网站。`;
+      case "zh-Hant":
+        return `執行這個瀏覽器的電腦上的 Infinitary 需要更新，才能透過 http 開啟網站。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ţĥé çöɱþûţéŕ ţĥîš ƀŕöŵšéŕ ŕûñš öñ ñééðš áñ ûþðáţé ƀéƒöŕé îţ çáñ öþéñ á šîţé öṽéŕ ĥţţþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on the computer this browser runs on needs an update before it can open a site over http.‬`;
+    }
+    return `Infinitary on the computer this browser runs on needs an update before it can open a site over http.`;
+  }
   function cardBrowserManage() {
     switch (currentLanguage()) {
       case "ar":
@@ -20179,6 +20290,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This task has no browser on ${place}.`;
   }
+  function cardBrowserNotSecure() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير آمن`;
+      case "de":
+        return `Nicht sicher`;
+      case "es":
+        return `No seguro`;
+      case "fr":
+        return `Non sécurisé`;
+      case "ja":
+        return `保護されていない通信`;
+      case "ko":
+        return `안전하지 않음`;
+      case "pt-BR":
+        return `Não seguro`;
+      case "zh-Hans":
+        return `不安全`;
+      case "zh-Hant":
+        return `不安全`;
+      case "en-XA":
+        return `[Ñöţ šéçûŕé ~~~~]`;
+      case "ar-XB":
+        return `‮Not secure‬`;
+    }
+    return `Not secure`;
+  }
   function cardBrowserOpenAgainCaption() {
     switch (currentLanguage()) {
       case "ar":
@@ -20233,6 +20371,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${place}‮ could not open a browser for this task right now.‬`;
     }
     return `${place} could not open a browser for this task right now.`;
+  }
+  function cardBrowserOpenOverHttp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح عبر http`;
+      case "de":
+        return `Über http öffnen`;
+      case "es":
+        return `Abrir por http`;
+      case "fr":
+        return `Ouvrir en http`;
+      case "ja":
+        return `http で開く`;
+      case "ko":
+        return `http로 열기`;
+      case "pt-BR":
+        return `Abrir por http`;
+      case "zh-Hans":
+        return `通过 http 打开`;
+      case "zh-Hant":
+        return `透過 http 開啟`;
+      case "en-XA":
+        return `[Öþéñ öṽéŕ ĥţţþ ~~~~~]`;
+      case "ar-XB":
+        return `‮Open over http‬`;
+    }
+    return `Open over http`;
   }
   function cardBrowserPageWatching(input2) {
     const site = input2.site;
@@ -32673,6 +32838,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Go to the next unanswered question‬`;
     }
     return `Go to the next unanswered question`;
+  }
+  function commandCardsView() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التبديل بين كومة البطاقات وقائمة البطاقات`;
+      case "de":
+        return `Zwischen Kartenstapel und Kartenliste wechseln`;
+      case "es":
+        return `Cambiar entre la pila de tarjetas y la lista de tarjetas`;
+      case "fr":
+        return `Basculer entre la pile de cartes et la liste de cartes`;
+      case "ja":
+        return `カードのスタックとリストを切り替える`;
+      case "ko":
+        return `카드 스택과 카드 목록 사이 전환`;
+      case "pt-BR":
+        return `Alternar entre a pilha de cartões e a lista de cartões`;
+      case "zh-Hans":
+        return `在卡片堆和卡片列表之间切换`;
+      case "zh-Hant":
+        return `在卡片堆和卡片清單之間切換`;
+      case "en-XA":
+        return `[Šŵîţçĥ ƀéţŵééñ ţĥé çáŕð šţáçķ áñð ţĥé çáŕð ļîšţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch between the card stack and the card list‬`;
+    }
+    return `Switch between the card stack and the card list`;
+  }
+  function commandCardsViewWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, صندوق الوارد, كومة, عرض, صفوف`;
+      case "de":
+        return `Liste, Posteingang, Stapel, Ansicht, Zeilen`;
+      case "es":
+        return `lista, bandeja de entrada, pila, vista, filas`;
+      case "fr":
+        return `liste, boîte de réception, pile, vue, lignes`;
+      case "ja":
+        return `リスト, 受信トレイ, スタック, 表示, 行`;
+      case "ko":
+        return `목록, 받은편지함, 스택, 보기, 행`;
+      case "pt-BR":
+        return `lista, caixa de entrada, pilha, visualização, linhas`;
+      case "zh-Hans":
+        return `列表, 收件箱, 卡片堆, 视图, 行`;
+      case "zh-Hant":
+        return `清單, 收件匣, 卡片堆, 檢視, 列`;
+      case "en-XA":
+        return `[ļîšţ, îñƀöẋ, šţáçķ, ṽîéŵ, ŕöŵš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, inbox, stack, view, rows‬`;
+    }
+    return `list, inbox, stack, view, rows`;
   }
   function commandCommandsSearch() {
     switch (currentLanguage()) {
@@ -63379,6 +63598,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `part ${part} merges`;
   }
+  function planNeedPartMergedFor(input2) {
+    const part = input2.part;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دمج الجزء ${part} (من أجل ${why})`;
+      case "de":
+        return `Teil ${part} zusammengeführt ist (für ${why})`;
+      case "es":
+        return `la parte ${part} se fusione (para ${why})`;
+      case "fr":
+        return `la partie ${part} est fusionnée (pour ${why})`;
+      case "ja":
+        return `パート${part}がマージされる（${why}のため）`;
+      case "ko":
+        return `${part}번 부분이 병합되면 (${why}을(를) 위해)`;
+      case "pt-BR":
+        return `a parte ${part} for mesclada (para ${why})`;
+      case "zh-Hans":
+        return `第 ${part} 部分合并（为了${why}）`;
+      case "zh-Hant":
+        return `第 ${part} 部分合併（為了${why}）`;
+      case "en-XA":
+        return `[þáŕţ ${part} ɱéŕĝéš, ƒöŕ ${why} ~~~~~~]`;
+      case "ar-XB":
+        return `‮part ‬${part}‮ merges, for ‬${why}`;
+    }
+    return `part ${part} merges, for ${why}`;
+  }
   function planNeedStepDone(input2) {
     const title = input2.title;
     switch (currentLanguage()) {
@@ -63493,6 +63741,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ “‬${title}‮” merges‬`;
     }
     return `${key} “${title}” merges`;
+  }
+  function planNeedTaskMergedFor(input2) {
+    const key = input2.key;
+    const title = input2.title;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دمج ${key} «${title}» (من أجل ${why})`;
+      case "de":
+        return `${key} „${title}“ zusammengeführt ist (für ${why})`;
+      case "es":
+        return `${key} «${title}» se fusione (para ${why})`;
+      case "fr":
+        return `${key} « ${title} » est fusionnée (pour ${why})`;
+      case "ja":
+        return `${key}「${title}」がマージされる（${why}のため）`;
+      case "ko":
+        return `${key} ‘${title}’이(가) 병합되면 (${why}을(를) 위해)`;
+      case "pt-BR":
+        return `${key} “${title}” for mesclada (para ${why})`;
+      case "zh-Hans":
+        return `${key}“${title}”合并（为了${why}）`;
+      case "zh-Hant":
+        return `${key}「${title}」合併（為了${why}）`;
+      case "en-XA":
+        return `[${key} “${title}” ɱéŕĝéš, ƒöŕ ${why} ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ “‬${title}‮” merges, for ‬${why}`;
+    }
+    return `${key} “${title}” merges, for ${why}`;
   }
   function planPartCareful(input2) {
     const part = input2.part;
@@ -135857,6 +136135,302 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task`;
   }
+  function uiCardListAside(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} موضوعة جانبًا`;
+          case "one":
+            return `${count} موضوعة جانبًا`;
+          case "two":
+            return `${count} موضوعتان جانبًا`;
+          case "few":
+            return `${count} موضوعة جانبًا`;
+          case "many":
+            return `${count} موضوعة جانبًا`;
+          default:
+            return `${count} موضوعة جانبًا`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} beiseitegelegt`;
+          default:
+            return `${count} beiseitegelegt`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} apartada`;
+          case "many":
+            return `${count} apartadas`;
+          default:
+            return `${count} apartadas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} mise de côté`;
+          case "many":
+            return `${count} mises de côté`;
+          default:
+            return `${count} mises de côté`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `脇に置いたカード ${count}枚`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `치워 둔 카드 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} deixado de lado`;
+          case "many":
+            return `${count} deixados de lado`;
+          default:
+            return `${count} deixados de lado`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已搁置 ${count} 张`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已擱置 ${count} 張`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} þûţ ášîðé ~~~~]`;
+          default:
+            return `[${count} þûţ ášîðé ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ put aside‬`;
+          default:
+            return `${count}‮ put aside‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} put aside`;
+      default:
+        return `${count} put aside`;
+    }
+  }
+  function uiCardListBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العودة إلى القائمة`;
+      case "de":
+        return `Zurück zur Liste`;
+      case "es":
+        return `Volver a la lista`;
+      case "fr":
+        return `Revenir à la liste`;
+      case "ja":
+        return `リストに戻る`;
+      case "ko":
+        return `목록으로 돌아가기`;
+      case "pt-BR":
+        return `Voltar à lista`;
+      case "zh-Hans":
+        return `返回列表`;
+      case "zh-Hant":
+        return `返回清單`;
+      case "en-XA":
+        return `[Ɓáçķ ţö ļîšţ ~~~~]`;
+      case "ar-XB":
+        return `‮Back to list‬`;
+    }
+    return `Back to list`;
+  }
+  function uiCardListCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} بطاقة`;
+          case "one":
+            return `بطاقة واحدة`;
+          case "two":
+            return `بطاقتان`;
+          case "few":
+            return `${count} بطاقات`;
+          case "many":
+            return `${count} بطاقة`;
+          default:
+            return `${count} بطاقة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Karte`;
+          default:
+            return `${count} Karten`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} tarjeta`;
+          case "many":
+            return `${count} tarjetas`;
+          default:
+            return `${count} tarjetas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} carte`;
+          case "many":
+            return `${count} cartes`;
+          default:
+            return `${count} cartes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}枚のカード`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `카드 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} cartão`;
+          case "many":
+            return `${count} cartões`;
+          default:
+            return `${count} cartões`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 张卡片`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 張卡片`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} çáŕð ~~]`;
+          default:
+            return `[${count} çáŕðš ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ card‬`;
+          default:
+            return `${count}‮ cards‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} card`;
+      default:
+        return `${count} cards`;
+    }
+  }
+  function uiCardListLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقات تنتظرك`;
+      case "de":
+        return `Karten, die auf dich warten`;
+      case "es":
+        return `Tarjetas que te esperan`;
+      case "fr":
+        return `Cartes qui vous attendent`;
+      case "ja":
+        return `対応を待つカード`;
+      case "ko":
+        return `기다리는 카드`;
+      case "pt-BR":
+        return `Cartões esperando por você`;
+      case "zh-Hans":
+        return `等你处理的卡片`;
+      case "zh-Hant":
+        return `等你處理的卡片`;
+      case "en-XA":
+        return `[Çáŕðš ŵáîţîñĝ öñ ýöû ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cards waiting on you‬`;
+    }
+    return `Cards waiting on you`;
+  }
+  function uiCardListShow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القائمة`;
+      case "de":
+        return `Liste`;
+      case "es":
+        return `Lista`;
+      case "fr":
+        return `Liste`;
+      case "ja":
+        return `リスト`;
+      case "ko":
+        return `목록`;
+      case "pt-BR":
+        return `Lista`;
+      case "zh-Hans":
+        return `列表`;
+      case "zh-Hant":
+        return `清單`;
+      case "en-XA":
+        return `[Ļîšţ ~~]`;
+      case "ar-XB":
+        return `‮List‬`;
+    }
+    return `List`;
+  }
+  function uiCardListStack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكومة`;
+      case "de":
+        return `Stapel`;
+      case "es":
+        return `Pila`;
+      case "fr":
+        return `Pile`;
+      case "ja":
+        return `スタック`;
+      case "ko":
+        return `스택`;
+      case "pt-BR":
+        return `Pilha`;
+      case "zh-Hans":
+        return `卡片堆`;
+      case "zh-Hant":
+        return `卡片堆`;
+      case "en-XA":
+        return `[Šţáçķ ~~]`;
+      case "ar-XB":
+        return `‮Stack‬`;
+    }
+    return `Stack`;
+  }
   function uiCardMaximize() {
     switch (currentLanguage()) {
       case "ar":
@@ -139984,6 +140558,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update Infinitary on ${mac} before typing an address here.`;
   }
+  function viewBrowserHttpUpdateThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${mac} قبل فتح موقع عبر http هنا.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${mac}, bevor du hier eine Seite über http öffnest.`;
+      case "es":
+        return `Actualiza Infinitary en ${mac} antes de abrir un sitio por http aquí.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur ${mac} avant d’ouvrir un site en http ici.`;
+      case "ja":
+        return `ここで http のサイトを開くには、${mac} の Infinitary をアップデートしてください。`;
+      case "ko":
+        return `여기서 http로 사이트를 열려면 ${mac}의 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${mac} antes de abrir um site por http aqui.`;
+      case "zh-Hans":
+        return `请先更新 ${mac} 上的 Infinitary，才能在这里通过 http 打开网站。`;
+      case "zh-Hant":
+        return `請先更新 ${mac} 上的 Infinitary，才能在這裡透過 http 開啟網站。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${mac} ƀéƒöŕé öþéñîñĝ á šîţé öṽéŕ ĥţţþ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${mac}‮ before opening a site over http here.‬`;
+    }
+    return `Update Infinitary on ${mac} before opening a site over http here.`;
+  }
   function viewFromHomeOnly(input2) {
     const mac = input2.mac;
     switch (currentLanguage()) {
@@ -142358,6 +142960,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationKeptReproduceStart,
     automationLooksFailing,
     automationLooksFailingAnswer,
+    automationNotesCarried,
     automationRunAlsoSkipped,
     automationRunFound,
     automationRunSkipped,
@@ -142447,12 +143050,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserAddress,
     cardBrowserAddressFailed,
     cardBrowserAddressListener,
+    cardBrowserAddressNoHttps,
     cardBrowserAddressPrivate,
     cardBrowserAddressUpdate,
     cardBrowserAddressWords,
     cardBrowserBack,
     cardBrowserBackToCard,
     cardBrowserBlockedInsecure,
+    cardBrowserBlockedInsecureHeld,
     cardBrowserBlockedLocal,
     cardBrowserBlockedLocalHeld,
     cardBrowserBlockedPrivate,
@@ -142462,11 +143067,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserFit,
     cardBrowserForward,
     cardBrowserHandFailed,
+    cardBrowserHttpUpdate,
     cardBrowserManage,
     cardBrowserMore,
     cardBrowserNone,
+    cardBrowserNotSecure,
     cardBrowserOpenAgainCaption,
     cardBrowserOpenFailed,
+    cardBrowserOpenOverHttp,
     cardBrowserPageWatching,
     cardBrowserPageYours,
     cardBrowserPageYoursOff,
@@ -142861,6 +143469,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsThreadNewWords,
     commandCardsThreadWords,
     commandCardsUnansweredQuestion,
+    commandCardsView,
+    commandCardsViewWords,
     commandCommandsSearch,
     commandComputersNext,
     commandComputersPrevious,
@@ -143929,10 +144539,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedPartApproved,
     planNeedPartDone,
     planNeedPartMerged,
+    planNeedPartMergedFor,
     planNeedStepDone,
     planNeedTaskApproved,
     planNeedTaskDone,
     planNeedTaskMerged,
+    planNeedTaskMergedFor,
     planPartCareful,
     planPartOnlyIf,
     planPartPlansFirst,
@@ -146402,6 +147014,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardKindDecision,
     uiCardKindNote,
     uiCardKindTask,
+    uiCardListAside,
+    uiCardListBack,
+    uiCardListCount,
+    uiCardListLabel,
+    uiCardListShow,
+    uiCardListStack,
     uiCardMaximize,
     uiCardNextQuestion,
     uiCardPreviousQuestion,
@@ -146533,6 +147151,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateWindowsNoCopy,
     updateWindowsShutdownTimeout,
     viewBrowserAddressUpdateThere,
+    viewBrowserHttpUpdateThere,
     viewFromHomeOnly,
     viewFromHomeOnlyThere,
     viewGoogleUpdateThere,
@@ -146966,6 +147585,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationKeptReproduceStart": ["rule"],
     "automationLooksFailing": ["since"],
     "automationLooksFailingAnswer": ["reason"],
+    "automationNotesCarried": ["rule"],
     "automationRunAlsoSkipped": ["count"],
     "automationRunFound": ["words"],
     "automationRunSkipped": ["count", "date"],
@@ -147055,12 +147675,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserAddress": [],
     "cardBrowserAddressFailed": [],
     "cardBrowserAddressListener": ["site"],
+    "cardBrowserAddressNoHttps": ["site"],
     "cardBrowserAddressPrivate": ["site"],
     "cardBrowserAddressUpdate": [],
     "cardBrowserAddressWords": [],
     "cardBrowserBack": [],
     "cardBrowserBackToCard": [],
     "cardBrowserBlockedInsecure": ["site"],
+    "cardBrowserBlockedInsecureHeld": ["site"],
     "cardBrowserBlockedLocal": ["site"],
     "cardBrowserBlockedLocalHeld": ["site"],
     "cardBrowserBlockedPrivate": ["site"],
@@ -147070,11 +147692,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserFit": [],
     "cardBrowserForward": [],
     "cardBrowserHandFailed": ["place"],
+    "cardBrowserHttpUpdate": [],
     "cardBrowserManage": [],
     "cardBrowserMore": [],
     "cardBrowserNone": ["place"],
+    "cardBrowserNotSecure": [],
     "cardBrowserOpenAgainCaption": [],
     "cardBrowserOpenFailed": ["place"],
+    "cardBrowserOpenOverHttp": [],
     "cardBrowserPageWatching": ["site"],
     "cardBrowserPageYours": ["site"],
     "cardBrowserPageYoursOff": ["off", "site"],
@@ -147469,6 +148094,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsThreadNewWords": [],
     "commandCardsThreadWords": [],
     "commandCardsUnansweredQuestion": [],
+    "commandCardsView": [],
+    "commandCardsViewWords": [],
     "commandCommandsSearch": [],
     "commandComputersNext": [],
     "commandComputersPrevious": [],
@@ -148537,10 +149164,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedPartApproved": ["part"],
     "planNeedPartDone": ["part"],
     "planNeedPartMerged": ["part"],
+    "planNeedPartMergedFor": ["part", "why"],
     "planNeedStepDone": ["title"],
     "planNeedTaskApproved": ["key", "title"],
     "planNeedTaskDone": ["key", "title"],
     "planNeedTaskMerged": ["key", "title"],
+    "planNeedTaskMergedFor": ["key", "title", "why"],
     "planPartCareful": ["part"],
     "planPartOnlyIf": ["choice"],
     "planPartPlansFirst": [],
@@ -151010,6 +151639,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardKindDecision": [],
     "uiCardKindNote": [],
     "uiCardKindTask": [],
+    "uiCardListAside": ["count"],
+    "uiCardListBack": [],
+    "uiCardListCount": ["count"],
+    "uiCardListLabel": [],
+    "uiCardListShow": [],
+    "uiCardListStack": [],
     "uiCardMaximize": [],
     "uiCardNextQuestion": [],
     "uiCardPreviousQuestion": [],
@@ -151141,6 +151776,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateWindowsNoCopy": ["page"],
     "updateWindowsShutdownTimeout": [],
     "viewBrowserAddressUpdateThere": ["mac"],
+    "viewBrowserHttpUpdateThere": ["mac"],
     "viewFromHomeOnly": ["mac"],
     "viewFromHomeOnlyThere": [],
     "viewGoogleUpdateThere": ["mac"],
@@ -154622,9 +155258,37 @@ ${FRAME_TAG_SCRIPT}
       if (!control.disabled) control.disabled = true;
     });
   }
+  function checkAllRows(all) {
+    var scope = all.closest("fieldset") || document;
+    return Array.prototype.filter.call(
+      scope.querySelectorAll('input[type="checkbox"][name]:not([data-inf-check-all]):not([data-inf-write-in])'),
+      function (row) { return !row.disabled; }
+    );
+  }
+  // Rows change one by one, by a pick or a draft's fill, so the box follows them.
+  function showCheckAll() {
+    document.querySelectorAll("input[data-inf-check-all]").forEach(function (all) {
+      var rows = checkAllRows(all);
+      var on = rows.length > 0 && rows.every(function (row) { return row.checked; });
+      if (all.checked !== on) all.checked = on;
+    });
+  }
+  // A checkbox's input comes before its change, and the watch that follows
+  // it shows the box from its rows: the rows follow the box first.
+  function checkAll(event) {
+    var all = event.target;
+    if (form.filling || form.locked || !all || !all.matches || !all.matches("input[data-inf-check-all]")) return;
+    var on = all.checked;
+    checkAllRows(all).forEach(function (row) {
+      if (row.checked === on) return;
+      row.checked = on;
+      row.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
   function dressForm() {
     tagRecommendations();
     offerWriteIns();
+    showCheckAll();
   }
   function startForm() {
     dressForm();
@@ -154646,6 +155310,7 @@ ${FRAME_TAG_SCRIPT}
         keepDefaults(target);
         form.touched[target.name] = true;
       };
+      document.addEventListener("input", checkAll, true);
       document.addEventListener("input", touch, true);
       // The captain's words in a preview's field outrank a setting waiting on them.
       document.addEventListener("input", function (event) {
@@ -156392,7 +157057,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-1kKt+yfC6lQDtiSo9tJgzbqDQEiCBIo1Skc4O3kIgro=";
+  const FRAME_BRIDGE_SHA256 = "sha256-18F1uAjuk8ASK2C0hWyy7X8+w+9FIFTYbqKAilRD140=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -156947,6 +157612,21 @@ ${FRAME_KEYBOARD_SCRIPT}
         { key: "]", meta: true, alt: true, shift: true },
         { key: "}", meta: true, alt: true, shift: true }
       ]
+    },
+    // The list view of the main stage (docs/renderer.md, "The list view"),
+    // shared by every window; the key is the switch beside the pager's.
+    "cards.view": {
+      get label() {
+        return commandCardsView();
+      },
+      get searchWords() {
+        return searchWords(commandCardsViewWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "u", meta: true, shift: true }]
     },
     "cards.minimize": {
       get label() {
@@ -169768,7 +170448,15 @@ ${startersHtml()}`;
      * What the captain typed or pasted in the address field, as typed: the
      * page's computer reads it. Like a paste, it fits one connection frame.
      */
-    object({ kind: literal("open"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) })
+    object({ kind: literal("open"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
+    /**
+     * The captain's Open over http on the line under the row
+     * (docs/task-browser.md, "Open over http"): what they typed whose https did
+     * not answer, or the plain-http address the page rests on. The page's
+     * computer reads it again and allows its origin over http until Return
+     * control or a stop.
+     */
+    object({ kind: literal("http"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) })
   ]);
   const taskBrowserHandleSchema = object({
     session: string().min(1).max(64),
@@ -169784,7 +170472,11 @@ ${startersHtml()}`;
       copied: string().max(TASK_BROWSER_PASTE_MAX).optional(),
       menu: literal(true).optional()
     }),
-    object({ ok: literal(false), text: string() })
+    /**
+     * `http`: a typed address whose https did not answer, so the line may offer
+     * Open over http for it (docs/task-browser.md, "Open over http").
+     */
+    object({ ok: literal(false), text: string(), http: literal(true).optional() })
   ]);
   _enum(["copy", "paste", "select-all"]);
   const TASK_BROWSER_PLACES_MAX = 400;

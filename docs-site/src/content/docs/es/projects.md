@@ -1,5 +1,5 @@
 ---
-source: 094c188eba624425
+source: d4ae89fa695cebc2
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---
@@ -175,6 +175,13 @@ Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salv
 Está activado para un proyecto nuevo, así que el trabajo terminado espera tu palabra.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
 
+**Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
+**Preguntarme**, la opción predeterminada, te espera en cada tarjeta.
+**Elegir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo elegido; responde debajo para cambiar el rumbo.
+**Elegir en silencio** hace lo mismo sin nota, y guarda cada elección en **Actividad** y en la tarea.
+Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
+Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
+
 **Cuidado** define con qué minuciosidad se comprueba el trabajo: **Rápido**, **Predeterminado** o **Cuidadoso**.
 La descripción de una solicitud de incorporación de cambios contiene la historia del cambio sin líneas ocultas.
 En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión solo cuando las comprobaciones del proyecto leen uno.
@@ -203,7 +210,7 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado** y **Exigir comprob
 - En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
 - Un cambio que fusionaste tú surte efecto enseguida.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
-- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar** y el límite de coste se quedan en Configuración.
+- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
 
 ## Quitar un proyecto {#remove-a-project}
 

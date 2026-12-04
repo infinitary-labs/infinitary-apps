@@ -1675,6 +1675,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // A repository's settings from its own files (docs/project-files.md); its own comment says what and how to undo it.
   addProjectFileSettingsColumn,
   addNotesCarried,
+  // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
+  (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
 ];
 
 /**

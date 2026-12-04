@@ -18,6 +18,7 @@ import {
   contributionOriginMatches,
   contributionRouteSchema,
 } from "@shared/contributions";
+import { decisionCardsOf } from "@shared/decisionCards";
 import { type ForgeKind, forgeOf, type KnownForgeHost } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
@@ -151,6 +152,7 @@ type Row = {
   no_checks_json?: string | null;
   batch_gap_minutes?: number | null;
   contributor_disclosure?: string | null;
+  decision_cards?: string | null;
   file_settings_json?: string | null;
 };
 
@@ -161,7 +163,7 @@ type Into = { key?: string | undefined; project?: string | undefined };
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, decision_cards";
 
 function fromRow(
   row: Row,
@@ -200,6 +202,7 @@ function fromRow(
     ...(row.contributor_disclosure != null
       ? { contributorDisclosure: row.contributor_disclosure }
       : {}),
+    decisionCards: decisionCardsOf(row.decision_cards),
   };
 }
 
@@ -281,6 +284,7 @@ export function saveNewRepo(
     host: repoHostFrom(forgeOf(spec.origin, knownHosts)),
     delivery: spec.delivery,
     autonomy: spec.autonomy ?? false,
+    decisionCards: "ask",
     rigor: spec.rigor === undefined ? "standard" : spec.rigor,
     runsOn:
       spec.runsOn === undefined
@@ -906,6 +910,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET contributor_disclosure = ? WHERE id = ?")
             .run(changes.contributorDisclosure, id);
+        if (changes.decisionCards !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET decision_cards = ? WHERE id = ?")
+            .run(changes.decisionCards, id);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);

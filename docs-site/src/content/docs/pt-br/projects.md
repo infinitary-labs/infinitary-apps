@@ -1,5 +1,5 @@
 ---
-source: 094c188eba624425
+source: d4ae89fa695cebc2
 title: Projetos
 description: Como adicionar um projeto ao Infinitary, reunir vários repositórios em um só, criar etiquetas para ele, focar a janela em um deles, escolher como as mudanças dele são mescladas e removê-lo.
 ---
@@ -175,6 +175,13 @@ As verificações dele ainda em andamento onde o projeto fica são canceladas, e
 Ele vem ligado em um projeto novo, então o trabalho terminado espera a sua palavra.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
 
+**Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
+**Me perguntar**, o padrão, espera por você em cada cartão.
+**Escolher automaticamente** aceita na hora a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi escolhido; responda embaixo dela para mudar o rumo.
+**Escolher em silêncio** faz o mesmo sem nota, e guarda cada escolha em **Atividade** e na tarefa.
+Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.
+Para definir só em uma tarefa, peça ao seu imediato.
+
 **Cuidado** define o quanto o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.
 No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de revisão só quando as verificações do projeto leem um.
@@ -203,7 +210,7 @@ Um repositório pode definir seu próprio **Escopo**, **Cuidado** e **Exigir ver
 - Num projeto de vários repositórios, cada arquivo define só o próprio repositório.
 - Uma alteração que você mesmo mesclou vale na hora.
   Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
-- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar** e o limite de custo ficam em Ajustes.
+- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar**, **Cartões de decisão** e o limite de custo ficam em Ajustes.
 
 ## Remover um projeto {#remove-a-project}
 

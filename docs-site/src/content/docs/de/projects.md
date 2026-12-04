@@ -1,5 +1,5 @@
 ---
-source: 094c188eba624425
+source: d4ae89fa695cebc2
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -175,6 +175,13 @@ Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebroc
 Bei einem neuen Projekt ist es an, damit fertige Arbeit auf dein Wort wartet.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 
+**Entscheidungskarten** legt fest, wer in diesem Repository die Entscheidungskarten eines Crewmitglieds beantwortet.
+**Mich fragen**, die Voreinstellung, wartet bei jeder Karte auf dich.
+**Automatisch wählen** übernimmt sofort die vorgeschlagene Wahl und die empfohlenen Antworten jeder Karte, und ein Hinweis zeigt, was gewählt wurde; antworte darunter, um umzusteuern.
+**Still wählen** macht dasselbe ohne Hinweis und hält jede Wahl in **Aktivität** und bei der Aufgabe fest.
+Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.
+Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
+
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
 Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit einem Prüfnachweis, wenn die Überprüfungen des Projekts einen lesen.
@@ -203,7 +210,7 @@ Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überpr�
 - In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
 - Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
   Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
-- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen** und das Kostenlimit bleiben in den Einstellungen.
+- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

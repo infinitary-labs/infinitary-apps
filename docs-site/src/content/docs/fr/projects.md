@@ -1,5 +1,5 @@
 ---
-source: 094c188eba624425
+source: d4ae89fa695cebc2
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -175,6 +175,13 @@ Ses vérifications encore en cours là où se trouve le projet sont annulées, s
 Il est activé pour un nouveau projet, si bien que le travail terminé attend votre feu vert.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 
+**Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
+**Me demander**, le réglage par défaut, vous attend sur chaque carte.
+**Choisir automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été choisi ; répondez dessous pour changer de cap.
+**Choisir discrètement** fait de même sans note, et garde chaque choix dans **Activité** et sur la tâche.
+La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.
+Pour le régler sur une seule tâche, demandez à votre second.
+
 **Soin** règle le degré de vérification du travail : **Rapide**, **Par défaut** ou **Minutieux**.
 La description d’une demande de tirage contient l’histoire du changement, sans lignes cachées.
 Sur GitHub, un changement **Minutieux** la termine par une fiche de revue seulement quand les vérifications du projet en lisent une.
@@ -203,7 +210,7 @@ Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger le
 - Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
 - Une modification que tu as fusionnée toi-même s’applique tout de suite.
   Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
-- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner** et la limite de coût restent dans les Réglages.
+- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
 
 ## Retirer un projet {#remove-a-project}
 

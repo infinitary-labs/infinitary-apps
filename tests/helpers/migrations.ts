@@ -192,8 +192,10 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** The settings a repository's own file applied (docs/project-files.md, "Settings"), the newest project column, undone first. */
-export const REVERSE_PROJECT_FILE_SETTINGS = "ALTER TABLE repos DROP COLUMN file_settings_json;\n";
+/** Who answers a repository's decision cards (docs/fleet.md, "Decision cards"), the newest project column, undone first. */
+export const REVERSE_PROJECT_DECISION_CARDS = "ALTER TABLE repos DROP COLUMN decision_cards;\n";
+/** The settings a repository's own file applied (docs/project-files.md, "Settings"), undone after the later decision cards. */
+export const REVERSE_PROJECT_FILE_SETTINGS = `${REVERSE_PROJECT_DECISION_CARDS}ALTER TABLE repos DROP COLUMN file_settings_json;\n`;
 /** A project's line saying a crewmate wrote it (docs/forge.md, "Disclosing AI assistance"), undone after the later file settings. */
 export const REVERSE_PROJECT_CONTRIBUTOR_DISCLOSURE = `${REVERSE_PROJECT_FILE_SETTINGS}ALTER TABLE repos DROP COLUMN contributor_disclosure;\n`;
 /** A batched project's batch gap (docs/forge.md, "The batch gap"), undone after the later disclosure line. */

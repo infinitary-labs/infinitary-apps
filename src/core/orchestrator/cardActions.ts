@@ -193,6 +193,7 @@ export class CardActions {
         },
       ],
     });
+    this.core.cards.showOpenCard(id);
   }
 
   constructor(private readonly core: CrewCore) {

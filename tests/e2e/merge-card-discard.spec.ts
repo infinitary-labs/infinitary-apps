@@ -100,7 +100,7 @@ test("cancel keeps a proposed change open and confirmation closes it once", asyn
     expect(closes()).toHaveLength(0);
     await expect
       .poll(() => app.page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))
-      .toMatchObject({ status: "idle" });
+      .toMatchObject({ status: "active" });
     expect(existsSync(worktreeDir)).toBe(true);
     expect(
       readSavedData(userDataDir, (saved) =>

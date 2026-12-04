@@ -19,6 +19,7 @@ import {
   closingNoteLink,
   FEEDBACK_SENTENCE,
   FEEDBACK_URL,
+  REJECTED_ADDRESS_SENTENCE,
 } from "./scenarios/closingNoteLink";
 import { expectNoCard, showCard, shownCard, shownEntry } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
@@ -250,7 +251,7 @@ test("a rejected address stays plain in the rendered closing note", async () => 
     const title = closingNoteTitle(task.key, "finished");
     await expect(shownCard(app.page, title)).toBeVisible();
     const body = cardBody(app.page, title);
-    await expect(body.locator("body")).toHaveText("Read https://example.com for the report.");
+    await expect(body.locator("body")).toHaveText(REJECTED_ADDRESS_SENTENCE);
     await expect(body.getByRole("link")).toHaveCount(0);
   } finally {
     await app.close();

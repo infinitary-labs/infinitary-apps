@@ -985,6 +985,9 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/shared/composer.ts": {
     PASTE_FILES_MAX: "refused in a notice: up to 4 files; send, then add the rest",
   },
+  "src/shared/channels/shell.ts": {
+    OPEN_EXTERNAL_URL_MAX: "open request refused at IPC; a longer closing reference stays plain",
+  },
   "src/shared/customApi.ts": {
     CUSTOM_API_MAX_HEADERS: "Add header hides at 20; Save refuses more, words name no count",
   },

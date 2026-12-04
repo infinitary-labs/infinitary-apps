@@ -6,6 +6,7 @@ export const CLOSE_MALFORMED = "Finish the feedback despite a malformed referenc
 export const CLOSE_RELEASED = "Close the released feedback report";
 export const CLOSE_UNSAFE_ADDRESS = "Finish the feedback with a rejected address";
 export const FEEDBACK_SENTENCE = "Published feedback in issue #491.";
+export const REJECTED_ADDRESS_SENTENCE = "Read https://example.com for the report.";
 export const FEEDBACK_URL = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
 
 export const closingNoteLink: Scenario =
@@ -33,9 +34,7 @@ export const closingNoteLink: Scenario =
             mode: "done",
             why: released ? "released" : "finished",
             evidence: `Published at ${FEEDBACK_URL}`,
-            closing_sentence: unsafeAddress
-              ? "Read https://example.com for the report."
-              : FEEDBACK_SENTENCE,
+            closing_sentence: unsafeAddress ? REJECTED_ADDRESS_SENTENCE : FEEDBACK_SENTENCE,
             closing_links: unsafeAddress
               ? [{ label: "https://example.com", url: "javascript:alert(1)" }]
               : malformed

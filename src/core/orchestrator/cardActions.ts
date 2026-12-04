@@ -1180,7 +1180,10 @@ export class CardActions {
     const tasks = this.core.options.tasks;
     const record = tasks.get(card.taskId);
     if (!record) return false;
-    const setting = tasks.decisionCardsOf(record);
+    // A reviewer's finding asks about the reviewed task, so that task's own
+    // setting decides it, its override included.
+    const reviewed = reviewedTaskOf(card, tasks);
+    const setting = tasks.decisionCardsOf((reviewed && tasks.get(reviewed)) || record);
     const chosen = automaticChoice(card, {
       setting,
       task: {
@@ -1201,6 +1204,7 @@ export class CardActions {
     const evidence: CardInteractionEvidence = {
       source: "host",
       ...(context ? { context } : { contextGap: "task-missing" }),
+      ...(record.repoId ? { automatic: { ...chosen.mark, repoId: record.repoId } } : {}),
     };
     const action = chosen.action;
     const answers = chosen.answers.length ? chosen.answers : undefined;

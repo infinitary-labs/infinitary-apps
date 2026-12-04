@@ -7,8 +7,17 @@ import { closingNoteFrameCases } from "../helpers/closingNoteFrameFixture";
 
 // The approved closing-note plan keeps ordinary navigation while rejected reference destinations stay plain.
 test("closing notes preserve task, knowledge and ordinary address links around rejected references", async () => {
-  const { unsafe, ordinary, rejectedKey } = closingNoteFrameCases;
-  const html = `<div id="unsafe">${unsafe.body}</div><div id="ordinary">${ordinary.body}</div><div id="rejected-key">${rejectedKey.body}</div>`;
+  const {
+    unsafe,
+    ordinary,
+    rejectedKey,
+    partialAddress,
+    prefixedAddress,
+    partialEntry,
+    partialKey,
+    linkedAddress,
+  } = closingNoteFrameCases;
+  const html = `<div id="unsafe">${unsafe.body}</div><div id="ordinary">${ordinary.body}</div><div id="rejected-key">${rejectedKey.body}</div><div id="partial-address">${partialAddress.body}</div><div id="prefixed-address">${prefixedAddress.body}</div><div id="partial-entry">${partialEntry.body}</div><div id="partial-key">${partialKey.body}</div><div id="linked-address">${linkedAddress.body}</div>`;
   const frame = document.createElement("iframe");
   frame.name = "closing-note";
   frame.setAttribute("sandbox", "allow-scripts");
@@ -19,7 +28,7 @@ test("closing notes preserve task, knowledge and ordinary address links around r
       "*",
     );
     frame.contentWindow?.postMessage(
-      { fm: FRAME_BRIDGE_VERSION, type: "tasks", keys: ["INF-12", "INF-13"] },
+      { fm: FRAME_BRIDGE_VERSION, type: "tasks", keys: ["INF-12", "INF-13", "INF-123"] },
       "*",
     );
     frame.contentWindow?.postMessage(
@@ -51,7 +60,7 @@ test("closing notes preserve task, knowledge and ordinary address links around r
       const node = document.getElementById(id);
       return { text: node.textContent, addresses: [...node.querySelectorAll('a[data-inf-address]')].map(a => a.getAttribute('href')), tasks: [...node.querySelectorAll('a[data-inf-task]')].map(a => a.textContent), entries: [...node.querySelectorAll('a[data-inf-entry]')].map(a => a.textContent) };
     };
-    return { unsafe: summary('unsafe'), ordinary: summary('ordinary'), rejectedKey: summary('rejected-key') };
+    return { unsafe: summary('unsafe'), ordinary: summary('ordinary'), rejectedKey: summary('rejected-key'), partialAddress: summary('partial-address'), prefixedAddress: summary('prefixed-address'), partialEntry: summary('partial-entry'), partialKey: summary('partial-key'), linkedAddress: { ...summary('linked-address'), authored: [...document.querySelectorAll('#linked-address a:not([data-inf-address])')].map(a => a.getAttribute('href')) } };
   }`,
     );
   await expect.poll(read).toEqual({
@@ -68,5 +77,36 @@ test("closing notes preserve task, knowledge and ordinary address links around r
       entries: ["c-abcdef"],
     },
     rejectedKey: { text: "See INF-13 and INF-12.", addresses: [], tasks: ["INF-12"], entries: [] },
+    partialAddress: {
+      text: "Read https://example.org/docs and https://example.com.",
+      addresses: ["https://example.com"],
+      tasks: [],
+      entries: [],
+    },
+    prefixedAddress: {
+      text: "Read xhttps://example.org/docs and https://example.com.",
+      addresses: ["https://example.com"],
+      tasks: [],
+      entries: [],
+    },
+    partialEntry: {
+      text: "See c-abcdef-other and c-abcdef.",
+      addresses: [],
+      tasks: [],
+      entries: ["c-abcdef"],
+    },
+    partialKey: {
+      text: "See INF-123-456 and INF-12.",
+      addresses: [],
+      tasks: ["INF-12"],
+      entries: [],
+    },
+    linkedAddress: {
+      text: "Read https://example.org/docs/guide and https://example.com.",
+      addresses: ["https://example.com"],
+      tasks: [],
+      entries: [],
+      authored: ["https://example.com/docs"],
+    },
   });
 });

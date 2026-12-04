@@ -1,6 +1,6 @@
 import { OPEN_EXTERNAL_URL_MAX } from "@shared/channels/shell";
 import type { ClosingLink } from "@shared/closingLinks";
-import { isSafeCardHref } from "@shared/linkify";
+import { isSafeCardHref, trimTrailingUrlPunctuation, URL_IN_TEXT } from "@shared/linkify";
 import { escapeCardText } from "./cardText";
 
 export function closingSentenceBody(sentence: string, links: ClosingLink[] = []): string {
@@ -56,30 +56,61 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
     )
     .sort((a, b) => a.start - b.start);
   const linked = new Set(safe);
-  const rejected = occurrences
-    .filter((occurrence) => !linked.has(occurrence))
+  const boundaries = occurrences.flatMap(({ start, end }) => [start, end]).sort((a, b) => a - b);
+  const blocked: { start: number; end: number }[] = occurrences.filter(
+    (occurrence) => !linked.has(occurrence),
+  );
+  // The frame links each text node separately, so a split token must not become a shorter link.
+  for (const pattern of [URL_IN_TEXT, "[A-Za-z0-9_-]+"]) {
+    let boundary = 0;
+    for (const match of sentence.matchAll(new RegExp(pattern, "gi"))) {
+      const start = match.index ?? 0;
+      const end =
+        start +
+        (pattern === URL_IN_TEXT
+          ? trimTrailingUrlPunctuation(match[0]).url.length
+          : match[0].length);
+      while (boundary < boundaries.length && (boundaries[boundary] ?? end) <= start) boundary++;
+      if ((boundaries[boundary] ?? end) < end) blocked.push({ start, end });
+    }
+  }
+  const ranges = blocked
     .sort((a, b) => a.start - b.start)
-    .reduce<{ start: number; end: number }[]>((ranges, occurrence) => {
-      const last = ranges.at(-1);
+    .reduce<{ start: number; end: number }[]>((merged, occurrence) => {
+      const last = merged.at(-1);
       if (last && occurrence.start <= last.end) last.end = Math.max(last.end, occurrence.end);
-      else ranges.push({ start: occurrence.start, end: occurrence.end });
-      return ranges;
+      else merged.push({ start: occurrence.start, end: occurrence.end });
+      return merged;
     }, []);
-  const segments = [
-    ...safe.map((link) => ({ ...link, kind: "link" as const })),
-    ...rejected.map((range) => ({ ...range, kind: "plain" as const })),
-  ].sort((a, b) => a.start - b.start);
+  let rangeIndex = 0;
+  const plain = (start: number, end: number) => {
+    let result = "";
+    let cursor = start;
+    while (rangeIndex < ranges.length) {
+      const range = ranges[rangeIndex];
+      if (!range || range.start >= end) break;
+      if (range.end <= cursor) {
+        rangeIndex++;
+        continue;
+      }
+      const from = Math.max(cursor, range.start);
+      const to = Math.min(end, range.end);
+      result += escapeCardText(sentence.slice(cursor, from));
+      // i18n-exempt: The span contains only the supplied sentence.
+      result += `<span data-inf-no-link>${escapeCardText(sentence.slice(from, to))}</span>`;
+      cursor = to;
+      if (range.end <= end) rangeIndex++;
+      else break;
+    }
+    return result + escapeCardText(sentence.slice(cursor, end));
+  };
   let cursor = 0;
   let result = "";
-  for (const segment of segments) {
-    result += escapeCardText(sentence.slice(cursor, segment.start));
-    const text = escapeCardText(sentence.slice(segment.start, segment.end));
-    // i18n-exempt: This markup contains only the supplied sentence and label.
-    result +=
-      segment.kind === "link"
-        ? `<a class="inf-mono" href="${escapeCardText(segment.url)}">${text}</a>`
-        : `<span data-inf-no-link>${text}</span>`;
-    cursor = segment.end;
+  for (const link of safe) {
+    result += plain(cursor, link.start);
+    // i18n-exempt: The link contains only the supplied sentence and URL.
+    result += `<a class="inf-mono" href="${escapeCardText(link.url)}">${escapeCardText(link.label)}</a>`;
+    cursor = link.end;
   }
-  return `<p>${result}${escapeCardText(sentence.slice(cursor))}</p>`;
+  return `<p>${result}${plain(cursor, sentence.length)}</p>`;
 }

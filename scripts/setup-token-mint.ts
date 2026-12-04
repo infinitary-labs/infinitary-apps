@@ -65,6 +65,11 @@ export function tokenDigest(token: string): string {
   return createHash("sha256").update(`setup-token\0${token}`).digest("hex").slice(0, 16);
 }
 
+/** Whether a value is one setup token, by the shape the app reads a token file by (`parseSetupToken`). */
+export function isSetupTokenShape(token: string): boolean {
+  return TOKEN_SHAPE.test(token);
+}
+
 export function checkAccountName(account: string): void {
   if (!ACCOUNT_NAME.test(account)) {
     throw new MintError(
@@ -75,7 +80,7 @@ export function checkAccountName(account: string): void {
 }
 
 /** Writes the file beside its final name, then renames it in: no reader ever sees a half-written token. */
-async function writePrivate(file: string, text: string): Promise<void> {
+export async function writePrivate(file: string, text: string): Promise<void> {
   const staging = `${file}.${randomBytes(6).toString("hex")}.tmp`;
   try {
     await writeFile(staging, text, { mode: 0o600, flag: "wx" });

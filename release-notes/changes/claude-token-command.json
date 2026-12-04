@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-token-command",
+      "reason": "A command-line way for a first mate to add, list, check, remove and send Claude setup tokens in the token folder (scripts/claude-token.ts); a repo script that adds nothing a person sees in the app."
+    }
+  ]
+}

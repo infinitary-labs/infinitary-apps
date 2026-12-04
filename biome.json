@@ -486,6 +486,7 @@
         "!src/main/personWord.integration.test.ts",
         "!src/main/ownDisplay.integration.test.ts",
         "!tests/serviceManagerStandIn.test.ts",
+        "!tests/claude-token-remote.test.ts",
         "!src/core/helper/fromHome.test.ts",
         "!src/core/devices/hostKey.test.ts",
         "!src/core/devices/joinCommand.test.ts",

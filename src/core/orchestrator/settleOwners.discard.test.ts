@@ -527,6 +527,40 @@ describe("CrewSupervisor", () => {
       expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toContain(merged);
     });
 
+    it("retains declared closing links when a finished carrier's outcome is held", async () => {
+      const h = await carriedWork();
+      h.tasks.capture.attachAsk(h.ask.id, h.carrier.id, "tool:spawn_crewmate");
+      const sentence = "Published feedback in issue #491.";
+      const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+      await h.supervisor.settling.closing.withClosingSentence(
+        h.carrier.id,
+        sentence,
+        () =>
+          h.supervisor.settling.closing.closeTask(h.carrier.id, {
+            status: "done",
+            reason: "finished",
+            actor: "firstmate",
+            data: { completionEvidence: url },
+          }),
+        [{ label: "#491", url }],
+      );
+      await tick();
+      expect(left(h.cards(), h.carrier.id)).toEqual([]);
+      expect(
+        h.tasks.timeline(h.carrier.id).find((event) => event.data?.closingSentence === sentence)
+          ?.data,
+      ).toMatchObject({ closingLinks: [{ label: "#491", url }], completionEvidence: url });
+      await h.supervisor.settling.done.close(h.taskId, {
+        why: "carried_on",
+        carriedBy: h.carrier.key,
+      });
+      await tick();
+      expect(left(h.cards(), h.carrier.id)).toEqual([closingNoteTitle(h.carrier.key, "finished")]);
+      expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toBe(
+        `<p>Published feedback in issue <a class="inf-mono" href="${url}">#491</a>.</p>`,
+      );
+    });
+
     it("closes unstarted work named by update_task drop with replaced_by as done, not dropped", async () => {
       const crewmate = fakeCrewmate();
       const { supervisor, tasks } = setup(crewmate);

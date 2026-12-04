@@ -1,4 +1,5 @@
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
+import { closingLinksOf } from "@shared/closingLinks";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { taskResultResponse } from "./answerTaskResponse";
@@ -109,6 +110,12 @@ export class DeclaredCloses {
     const sentence =
       typeof close.data?.closingSentence === "string" ? close.data.closingSentence : undefined;
     const actor = close.actor === "captain" || close.actor === "firstmate" ? close.actor : "host";
-    this.closing.placeOutcome(carrier, carrier.closedReason, actor, sentence);
+    this.closing.placeOutcome(
+      carrier,
+      carrier.closedReason,
+      actor,
+      sentence,
+      closingLinksOf(close.data?.closingLinks),
+    );
   }
 }

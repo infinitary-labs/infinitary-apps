@@ -110,12 +110,14 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
     taskId: string,
     closingSentence: string | undefined,
     close: () => Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }>,
+    closingLinks?: { label: string; url: string }[],
   ): Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }> => {
     const result = closingSentence
       ? await supervisor.settling.closing.withClosingSentence(
           host.options.tasks.resolve(taskId)?.id ?? taskId,
           closingSentence,
           close,
+          closingLinks,
         )
       : await close();
     const status = host.options.tasks.get(taskId)?.status;
@@ -343,7 +345,9 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
           ...(captainWords ? { captainWords } : {}),
           ...(input.dropWaiting?.length ? { dropWaiting: input.dropWaiting } : {}),
         });
-      const { ok, ...result } = await settled(record.id, input.closingSentence, close);
+      const links =
+        input.why === "finished" || input.why === "released" ? input.closingLinks : undefined;
+      const { ok, ...result } = await settled(record.id, input.closingSentence, close, links);
       if (ok) host.asks.attach(record.id, "settle_task");
       return result;
     },

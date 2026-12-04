@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-current-offer",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A merge card can return when its change is up to date",
+      "body": "When a newer change makes a merge card outdated, choose Show when up to date to bring it back when the latest version is ready. Discard now asks for a separate confirmation, so you can cancel without discarding the work.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

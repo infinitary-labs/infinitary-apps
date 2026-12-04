@@ -2121,6 +2121,7 @@ public enum PhoneMessages {
     public static func `mergeReviewChangesRunbookUnnamed`() -> String { PhoneWords.format("mergeReviewChangesRunbookUnnamed", []) }
     public static func `mergeSetByFirstMate`() -> String { PhoneWords.format("mergeSetByFirstMate", []) }
     public static func `mergeSetInProject`() -> String { PhoneWords.format("mergeSetInProject", []) }
+    public static func `mergeShowWhenCurrent`() -> String { PhoneWords.format("mergeShowWhenCurrent", []) }
     public static func `mergeWaitsForReview`() -> String { PhoneWords.format("mergeWaitsForReview", []) }
     public static func `mergedAt`(`at`: String) -> String { PhoneWords.format("mergedAt", [`at`]) }
     public static func `mergedChangeNewerOn`(`change`: String, `place`: String) -> String { PhoneWords.format("mergedChangeNewerOn", [`change`, `place`]) }
@@ -7990,6 +7991,7 @@ extension PhoneWords {
         "mergeReviewChangesRunbookUnnamed": [],
         "mergeSetByFirstMate": [],
         "mergeSetInProject": [],
+        "mergeShowWhenCurrent": [],
         "mergeWaitsForReview": [],
         "mergedAt": ["at"],
         "mergedChangeNewerOn": ["change", "place"],

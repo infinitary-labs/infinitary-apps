@@ -107,11 +107,12 @@ It does this before the lint, so the lint reads the card the captain will actual
 The crewmate is told to declare no labels, so its `emit_card` schema asks for none on either backend; every other action the host keeps needs a label of its own, and one without words refuses the card (`labeledActions`).
 The first mate's schema still asks every action for a label, because no host words its buttons.
 
-Two things the host deliberately does not take over.
-`confirm` on the discard is a claim about what the BODY says, not a fact the host holds, and setting it would destroy unlanded work without the captain choosing; left off, a destructive discard returns the structured `unlanded-work` refusal and its ways out, which is the captain's confirmation.
-And a non-settle action the author declared - its own deferral, a question it wants answered alongside - survives untouched: a card carries exactly the actions its author declares beside the completion pair.
+A merge card's Discard first opens a host-owned confirmation bound to the current card and change; Cancel leaves the original card and its draft intact, and only a fresh confirmation runs the existing discard owner.
+A discard outside a merge card keeps the existing unlanded-work refusal and its ways out.
+A non-settle action the author declared - its own deferral, a question it wants answered alongside - survives untouched beside the completion pair.
 
 There is still no keep button; putting this merge card aside starts no author turn and keeps the task, working copy and any PR open.
+While the card is behind its change, Show when up to date replaces Merge in its primary slot and puts the card aside until its latest current offer is released; it approves no merge.
 Clicking a settle action never comes back as a steer: the host runs it and reports the outcome to the first mate, which re-settles or raises a decision when the outcome is a refusal.
 Do not put settle effects on intermediate questions, and if a merge card is already open reuse its `emit_card` id so it updates in place.
 

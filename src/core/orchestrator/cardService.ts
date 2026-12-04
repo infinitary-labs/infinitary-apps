@@ -52,6 +52,8 @@ import {
   type ThreadActivity,
   type ThreadOwed,
 } from "./cardThreads";
+import { deferredMerge, setDeferredMerge } from "./deferredMerge";
+import { retireDiscardConfirmations } from "./discardConfirmation";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
@@ -278,6 +280,7 @@ export class CardService {
    */
   refreshSettleFacts(taskIds?: readonly string[]): void {
     this.host.tasks.readProjection(() => this.refreshSettleFactsInProjection(taskIds));
+    retireDiscardConfirmations(this.cards, this.host.tasks, taskIds, this);
   }
 
   /**
@@ -1041,9 +1044,13 @@ export class CardService {
         : undefined;
     const answered = question !== undefined && answersMessage === question.id;
     const settles = answered || (!interim && !asking);
-    if (who === "firstmate" && settles && !contributed) this.setMinimized(cardId, false);
-    if (who === "crewmate" && settles && !contributed) this.backAtTurnEnd(cardId);
-    if (answered && contributed) this.setMinimized(cardId, false);
+    const deferred = this.cards.get(cardId);
+    if (
+      ((who === "firstmate" && settles && !contributed) || (answered && contributed)) &&
+      !(deferred && deferredMerge(deferred, this.host.tasks))
+    )
+      this.setMinimized(cardId, false);
+    if (who === "crewmate" && settles && !contributed) this.releases.backAtTurnEnd(cardId);
     const card = this.cards.get(cardId);
     // The captain writes about the version the stage shows him; an author,
     // or the host's line for its revision, about the newest one it wrote.
@@ -1385,6 +1392,7 @@ export class CardService {
    */
   setMinimized(cardId: string, minimized: boolean): void {
     const card = this.cards.get(cardId);
+    if (card && !minimized) setDeferredMerge(card, this.host.tasks, false);
     if (!card || Boolean(card.minimized || this.stage.of(card).aside) === minimized) return;
     this.stage.release(card, "aside");
     if (Boolean(card.minimized) !== minimized) {
@@ -1394,19 +1402,6 @@ export class CardService {
     }
     this.scheduleBroadcast();
     this.flushBroadcast();
-  }
-
-  /**
-   * A crewmate wrote on a card the captain put aside: the saved card is no
-   * longer aside, so a restart - a close-out - brings it back, while the
-   * stage keeps it aside until that crewmate's turn ends (INF-926).
-   */
-  private backAtTurnEnd(cardId: string): void {
-    const card = this.cards.get(cardId);
-    if (!card?.minimized) return;
-    const { minimized: _aside, ...rest } = card;
-    this.saveCard(rest);
-    this.stage.hold(rest, { aside: true });
   }
 
   /** Publish a newly reopened card before asking either the local or paired view to focus it. */
@@ -1509,6 +1504,8 @@ export class CardService {
   }
 
   private drop(id: string): void {
+    const card = this.cards.get(id);
+    if (card) setDeferredMerge(card, this.host.tasks, false);
     this.cards.delete(id);
     this.stage.leave(id);
   }

@@ -484,6 +484,8 @@ export type TaskDelivery = {
   headSha?: string;
   /** Changes whenever the change identity moves while a discard confirmation may exist. */
   discardChangeToken?: string;
+  /** Merge cards put aside until their current offer is released. */
+  deferredMergeCards?: { cardId: string; lifecycleId: string }[];
   /**
    * Commits on the task's branch in its working copy that `pushed`, the
    * `headSha` read beside it, does not hold (INF-7438): `head` is the

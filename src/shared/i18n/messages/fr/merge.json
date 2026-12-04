@@ -21,5 +21,6 @@
   "mergeReviewChangesRunbookUnnamed": "Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.",
   "mergeSetByFirstMate": "Défini par votre second pour cette tâche.",
   "mergeSetInProject": "Défini dans les réglages de ce projet.",
+  "mergeShowWhenCurrent": "Afficher une fois à jour",
   "mergeWaitsForReview": "Cette fusion attend que vous répondiez à la revue :"
 }

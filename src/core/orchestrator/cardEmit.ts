@@ -27,6 +27,7 @@ import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
 import { revisionLinks } from "./cardNavigation";
 import type { CardServiceHost, CardStack } from "./cardStackTypes";
 import type { CardThreads } from "./cardThreads";
+import { deferredMerge } from "./deferredMerge";
 import { waitingCardWords } from "./idleWakes";
 import type { PutOffs } from "./putOffs";
 import { emittedSettleFacts } from "./settleCardFacts";
@@ -505,11 +506,13 @@ export class CardEmits {
       // does one still waiting on its author after the captain's reply,
       // whoever its author is. The Firstmate's own revision of any other
       // card on the stage redraws at once. One the captain put aside stays
-      // aside while its reply leaves their question waiting (INF-1623).
+      // aside while its reply leaves their question waiting (INF-1623), or
+      // while it waits for a current merge offer.
       const stillAsked =
         waiting &&
         named.facts.answersMessage !== this.host.cardStore.newestCaptainMessage(resolved)?.id;
-      const aside = existing.minimized === true && stillAsked;
+      const aside =
+        existing.minimized === true && (stillAsked || deferredMerge(existing, this.host.tasks));
       const stamped = this.stack.evidence.stamp({
         ...revised,
         ...(aside ? { minimized: true as const } : {}),

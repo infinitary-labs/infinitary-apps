@@ -634,7 +634,10 @@ describe("a held merge card's line", () => {
     expect(card.body).toContain(m.mergeHeldPushed());
     expect(card.body).not.toContain(m.mergeHeldUnpushed());
     expect(card.body).toContain(why);
-    expect(card.actions).toEqual(held.actions);
+    expect(card.actions.map((action) => action.id)).toEqual([
+      ...held.actions.map((action) => action.id),
+      "defer-merge-until-current",
+    ]);
     expect(settled(null, card).actions).toEqual([merge, ...held.actions]);
   });
 });

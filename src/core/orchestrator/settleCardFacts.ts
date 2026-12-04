@@ -32,7 +32,7 @@ import {
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
-import { said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
+import { cardWordsMark, englishOf, said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import {
   type ProjectFileChange,
@@ -137,6 +137,7 @@ export function holdsMerge(behind: MergeBehind | null | undefined): behind is Me
 export function heldLine(
   why: "pushed" | "other" | "earlier" | "unpushed",
   merges: Card["actions"],
+  existingBody?: string,
 ): string {
   const kept = escapeCardText(JSON.stringify(merges));
   const words = said(
@@ -148,7 +149,7 @@ export function heldLine(
           ? "mergeHeldUnpushed"
           : "mergeHeldOther",
   );
-  return `<p class="inf-panel" ${MERGE_HELD_MARK}="${kept}">${saidMark(words, "strong")}</p>`;
+  return `<p class="inf-panel" ${MERGE_HELD_MARK}="${kept}">${saidMark(words, "strong")}${cardWordsMark([said("mergeShowWhenCurrent")], existingBody)}</p>`;
 }
 
 /**
@@ -199,14 +200,19 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
     card = {
       ...card,
       body: card.body.replace(HELD_LINE, ""),
-      actions: [...back.filter((action) => !ids.has(action.id)), ...card.actions],
+      actions: [
+        ...back.filter((action) => !ids.has(action.id)),
+        ...card.actions.filter((action) => action.id !== "defer-merge-until-current"),
+      ],
     };
   } else if (line && holdsMerge(behind)) {
     // The line follows its reason while it holds (INF-8206's review): a
     // card held for unpushed commits says a newer version was pushed once
     // the push lands, never that the commits still need pushing.
     const why = behind.why === "story" ? "pushed" : behind.why;
-    const body = card.body.replace(HELD_LINE, () => heldLine(why, heldMerges(card.body) ?? []));
+    const body = card.body.replace(HELD_LINE, () =>
+      heldLine(why, heldMerges(card.body) ?? [], card.body),
+    );
     if (body !== card.body) card = { ...card, body };
   } else if (holdsMerge(behind) && card.actions.some(merges)) {
     const taken = card.actions.filter(merges);
@@ -214,8 +220,26 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
       ...card,
       body: line
         ? card.body
-        : `${heldLine(behind.why === "story" ? "pushed" : behind.why, taken)}${card.body}`,
+        : `${heldLine(behind.why === "story" ? "pushed" : behind.why, taken, card.body)}${card.body}`,
       actions: card.actions.filter((action) => !merges(action) && action.passes !== "checks"),
+    };
+  }
+  if (
+    holdsMerge(behind) &&
+    !card.actions.some((action) => action.id === "defer-merge-until-current")
+  ) {
+    card = {
+      ...card,
+      actions: [
+        ...card.actions,
+        {
+          id: "defer-merge-until-current",
+          label: englishOf(said("mergeShowWhenCurrent")),
+          variant: "primary",
+          default: true,
+          effect: { kind: "host", op: "defer-merge-until-current" },
+        },
+      ],
     };
   }
   // The review's open questions follow the record like the strip: a merge

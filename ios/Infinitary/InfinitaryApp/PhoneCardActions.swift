@@ -71,6 +71,12 @@ extension PhoneCardPane {
             return
         }
         let id = action["id"].text
+        let effect = action["effect"]
+        let mergeCard = card.value["actions"].list.contains { candidate in
+            candidate["effect"]["kind"].text == "merge" || candidate["effect"]["op"].text == "defer-merge-until-current"
+        }
+        let nonSettling = effect["op"].text == "defer-merge-until-current" ||
+            (mergeCard && effect["kind"].text == "settle" && effect["mode"].text == "discard")
         perform {
             pending = id
             defer { pending = nil }
@@ -86,12 +92,14 @@ extension PhoneCardPane {
             // INF-5608 piece 2: the field's photos and queued notes go in the same press to a computer that takes them.
             let held = carry.holds ? PhoneCardHeld() : PhoneCardHeld(photos: photos, notes: notes)
             // INF-2553: the card leaves at the tap with its words; a refusal brings it back to its place with them.
-            if replyWords == words { reply = "" }
-            held.take(from: $photos, $notes)
+            if !nonSettling {
+                if replyWords == words { reply = "" }
+                held.take(from: $photos, $notes)
+            }
             let sent = await send(.choose(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .act,
                 [.string(card.id), action["id"], .string("chrome"), .object(held.value(answers: answers)),
                  card.submission(reading: reading, fresh: snapshot.fresh)],
-                restore: held.restoring(words: words, $reply, $photos, $notes))
+                restore: nonSettling ? nil : held.restoring(words: words, $reply, $photos, $notes), predict: !nonSettling)
             if sent { host.chosen = true; onSent() }
         }
     }
@@ -178,11 +186,10 @@ extension PhoneCardPane {
         }
     }
 
-    /// Sends one change through the session's intent layer, which shows it now and says why when it is taken back,
-    /// so the pane itself says nothing more; true once the computer accepted it.
+    /// A non-settling receipt restores the field and must not mark the card chosen.
     func send(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
-                      restore: (@MainActor () -> Void)? = nil) async -> Bool {
-        do { if channel != .reply { CharacterCues.pressed(card.id) }; try await session.change(kind, channel, args, restore: restore); return true } catch { return false }
+                      restore: (@MainActor () -> Void)? = nil, predict: Bool = true) async -> Bool {
+        do { if channel != .reply { CharacterCues.pressed(card.id) }; let result = try await session.change(kind, channel, args, restore: restore, predict: predict); return !result["staysOpen"].flag } catch { if !predict { side.refused = error.localizedDescription }; return false }
     }
 
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {

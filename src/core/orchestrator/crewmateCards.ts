@@ -1293,12 +1293,9 @@ export class CrewmateCards {
    * Now a crewmate declares the merge and nothing else: the host reads the
    * posture and writes the pair.
    *
-   * `confirm` is deliberately NOT host-set. It means "the body already says
-   * this branch has unlanded commits or uncommitted edits", which is a claim
-   * about the body, not a fact the host holds - and setting it would discard
-   * real work without the captain choosing. Left off, a discard that would
-   * destroy something returns the structured `unlanded-work` refusal and its
-   * ways out, which is the captain's confirmation (WI-12).
+   * `confirm` is not host-set: it is a claim about the author's body.
+   * A merge card's Discard has a separate host confirmation before the
+   * existing discard owner decides whether unlanded work can be removed.
    *
    * The crewmate declares the merge without a label, as it is told
    * (FI3-249): every action the host keeps as declared needs words of its

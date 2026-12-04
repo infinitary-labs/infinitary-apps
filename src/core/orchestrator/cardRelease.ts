@@ -11,6 +11,7 @@ import type { CardEvidence } from "./cardEvidence";
 import type { CardAuthorRef, CardServiceHost, CloseOut } from "./cardStackTypes";
 import type { CardStage } from "./cardStage";
 import { authorKey } from "./cardThreads";
+import { deferredMerge, setDeferredMerge } from "./deferredMerge";
 import type { ReworkVerdict } from "./reworkHold";
 
 /** What the release owner asks of the stack that composes it. */
@@ -94,6 +95,15 @@ export class CardRelease {
     this.broadcastReleased(released);
   }
 
+  /** Keep an ordinary put-aside until the writing author's turn ends. */
+  backAtTurnEnd(cardId: string): void {
+    const card = this.cards.get(cardId);
+    if (!card?.minimized || deferredMerge(card, this.host.tasks)) return;
+    const { minimized: _aside, ...rest } = card;
+    this.ops.saveCard(rest);
+    this.stage.hold(rest, { aside: true });
+  }
+
   /**
    * Release what a card holds for a close-out: its revisions reach the
    * record's offers, and the stage moves from the version it held to the
@@ -120,7 +130,7 @@ export class CardRelease {
     // revision or an answer - waited here, so he never saw it: it comes
     // back with it, the same as a write on a card already aside (INF-1472).
     const written = wrote || shown !== undefined || answer;
-    if (card.minimized && !card.awaiting && written) {
+    if (card.minimized && !card.awaiting && written && !deferredMerge(card, this.host.tasks)) {
       const { minimized: _aside, ...back } = card;
       this.ops.saveCard(back);
       card = back;
@@ -142,6 +152,18 @@ export class CardRelease {
       );
     } else return moved;
     this.stage.release(card, "shown");
+    const current = this.cards.get(card.id);
+    if (
+      written &&
+      current?.minimized &&
+      !current.awaiting &&
+      deferredMerge(current, this.host.tasks) &&
+      this.host.mergeBehind?.(current) === null
+    ) {
+      setDeferredMerge(current, this.host.tasks, false);
+      const { minimized: _aside, ...back } = current;
+      this.ops.saveCard(back);
+    }
     return true;
   }
 

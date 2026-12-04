@@ -346,12 +346,21 @@ export class TaskWriter {
     if ("delivery" in patch || "branch" in patch) {
       const before = this.mustGet(id);
       const delivery = patch.delivery === undefined ? before.delivery : patch.delivery;
-      const identity = (branch: typeof before.branch, change: typeof before.delivery) => JSON.stringify({
-        branch, pr: change?.prNumber, url: change?.prUrl, head: change?.headSha,
-        unpushed: change?.unpushed, target: change?.checkTarget,
-      });
-      if (delivery !== null && before.delivery?.discardChangeToken &&
-          identity(before.branch, before.delivery) !== identity(patch.branch ?? before.branch, delivery)) {
+      const identity = (branch: typeof before.branch, change: typeof before.delivery) =>
+        JSON.stringify({
+          branch,
+          pr: change?.prNumber,
+          url: change?.prUrl,
+          head: change?.headSha,
+          unpushed: change?.unpushed,
+          target: change?.checkTarget,
+        });
+      if (
+        delivery !== null &&
+        before.delivery?.discardChangeToken &&
+        identity(before.branch, before.delivery) !==
+          identity(patch.branch ?? before.branch, delivery)
+      ) {
         patch = { ...patch, delivery: { ...delivery, discardChangeToken: randomUUID() } };
       }
     }

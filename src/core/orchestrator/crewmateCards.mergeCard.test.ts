@@ -9,7 +9,6 @@
 
 import { createHash } from "node:crypto";
 import { BATCH_STATUS_WORDS } from "@shared/batches";
-import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { type Card, MERGE_HELD_MARK, mergeEffectOf } from "@shared/cards";
 import type { ChangePresentation, MergeCardRequest } from "@shared/changePresentation";
 import { describe, expect, it, vi } from "vitest";
@@ -19,6 +18,7 @@ import {
   fakeCrewTimersEachTest,
   intentOf,
   METER_RISK,
+  reboot,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
@@ -30,6 +30,7 @@ import {
   presentationContentHash,
   presentationMarkdown,
 } from "../forge";
+import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
 import { coveredNextStep } from "./mergeAuthorization";
 import type { MergeCardWalk } from "./mergeCardSteps";
@@ -654,11 +655,9 @@ describe("a merge card behind its change (INF-4031)", () => {
     expect(merges(held)).toEqual([]);
     expect(held?.body).toContain(MERGE_HELD_MARK);
     expect(held?.body).toContain("A newer version was pushed after this card went up.");
-    // Every other choice stays, with the app's Decline now that no merge is
-    // the card's own way out, and the strip still follows the record.
     expect(held?.actions.map((action) => action.id)).toEqual([
       ...at.choices.filter((id) => id !== "merge"),
-      DECLINE_ACTION_ID,
+      "defer-merge-until-current",
     ]);
     expect(held?.body).toContain("data-facts");
     expect(heard(at.crewmate)).toContain(
@@ -668,6 +667,72 @@ describe("a merge card behind its change (INF-4031)", () => {
     seedDelivery(at.tasks, at.taskId, { ci: "green" });
     await tick();
     expect(heard(at.crewmate).split("Your merge card").length - 1).toBe(1);
+  });
+
+  it("keeps a deferred merge aside through an intermediate author release", async () => {
+    const at = await pushedPast();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.supervisor.cardActions.act(at.cardId, "defer-merge-until-current");
+    await tick();
+    expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBe(true);
+    const newer = "a4880805827478f502d7f2daa64687885bbb2085";
+    const redraw = vi.spyOn(at.supervisor.crewmateCards, "redrawBehind").mockReturnValue(true);
+    await at.supervisor.steer.steerCrewmate(at.taskId, "Update the merge card.");
+    await tick();
+    at.publish(2, PUSHED);
+    await at.specs[0]?.onCard?.({
+      id: "merge-meter",
+      title: "The meter reads true",
+      body: "",
+      presentationRevision: 2,
+      actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
+      requiredActions: [],
+    });
+    seedDelivery(at.tasks, at.taskId, { headSha: newer });
+    redraw.mockRestore();
+    at.crewmate.finishPrompt();
+    await tick();
+    expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBe(true);
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+  });
+
+  it("returns the same deferred card when the current story is released", async () => {
+    const at = await pushedPast();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.supervisor.cardActions.act(at.cardId, "defer-merge-until-current");
+    expect(at.tasks.get(at.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
+    at.publish(2, PUSHED);
+    await tick();
+    await tick();
+    const card = at.cards().find((entry) => entry.id === at.cardId);
+    expect(card?.minimized).toBeUndefined();
+    expect(merges(card)).toHaveLength(1);
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+  });
+
+  it("keeps a deferred wait through restart and ends it on manual show", async () => {
+    const at = await pushedPast();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.supervisor.cardActions.act(at.cardId, "defer-merge-until-current");
+    await at.supervisor.disposeAll();
+    const tasks = new TaskService({ db: at.db, strict: true });
+    const restarted = reboot(
+      { paths: at.paths, db: at.db, workspace: at.workspace },
+      async () => fakeCrewmate(),
+      { tasks },
+    );
+    expect(tasks.get(at.taskId)?.delivery?.deferredMergeCards).toHaveLength(1);
+    expect(restarted.cards.get(at.cardId)?.minimized).toBe(true);
+    restarted.cards.setMinimized(at.cardId, false);
+    expect(tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+    expect(restarted.cards.get(at.cardId)?.minimized).toBeUndefined();
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+    await restarted.disposeAll();
   });
 
   it("redraws the same card once a story is published at the new version, and keeps the click", async () => {

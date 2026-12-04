@@ -1936,6 +1936,7 @@
   {"said":{"m":"mergeReviewChangesRunbookUnnamed"},"words":"A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks."},
   {"said":{"m":"mergeSetByFirstMate"},"words":"Set by your first mate for this task."},
   {"said":{"m":"mergeSetInProject"},"words":"Set in this project's settings."},
+  {"said":{"m":"mergeShowWhenCurrent"},"words":"Show when up to date"},
   {"said":{"m":"mergeWaitsForReview"},"words":"This merge waits until you answer the review:"},
   {"said":{"m":"mergedAt","a":{"at":"‹at›"}},"words":"Merged at ‹at›"},
   {"said":{"m":"mergedChangeNewerOn","a":{"change":"‹change›","place":"‹place›"}},"words":"Merged ‹change› on ‹place›, with a push made after the approved version"},

@@ -21,5 +21,6 @@
   "mergeReviewChangesRunbookUnnamed": "レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。",
   "mergeSetByFirstMate": "このタスクのために一等航海士が設定しました。",
   "mergeSetInProject": "このプロジェクトの設定で決まっています。",
+  "mergeShowWhenCurrent": "最新になったら表示",
   "mergeWaitsForReview": "このマージは、レビューへのあなたの回答を待っています："
 }

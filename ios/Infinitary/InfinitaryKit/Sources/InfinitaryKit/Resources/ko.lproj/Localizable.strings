@@ -2031,6 +2031,7 @@
 "mergeReviewChangesRunbookUnnamed" = "검토자가 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.";
 "mergeSetByFirstMate" = "일등항해사가 이 작업에 맞춰 정했어요.";
 "mergeSetInProject" = "이 프로젝트의 설정에서 정했어요.";
+"mergeShowWhenCurrent" = "최신 상태가 되면 표시";
 "mergeWaitsForReview" = "이 병합은 검토에 대한 답을 기다려요:";
 "mergedAt" = "%1$@에 병합됨";
 "mergedChangeNewerOn" = "%2$@에서 %1$@ 병합됨, 승인된 버전 이후의 푸시가 포함됨";

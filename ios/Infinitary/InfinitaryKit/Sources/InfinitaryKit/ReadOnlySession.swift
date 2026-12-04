@@ -727,13 +727,13 @@ public struct PhoneNotice: Equatable, Sendable {
     /// queued or sent again.
     @discardableResult
     public func change(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
-                       restore: (@MainActor () -> Void)? = nil) async throws -> PhoneJSON {
-        let id = begin(kind, restore)
-        do {
+                       restore: (@MainActor () -> Void)? = nil, predict: Bool = true) async throws -> PhoneJSON {
+        if !predict { let result = try await ask(channel, args); if !result["staysOpen"].flag, let refusal = result["refusal"].text { throw PhoneRequestError(refusal) }; return result }
+        let id = begin(kind, restore); do {
             let result = try await ask(channel, args)
+            if result["staysOpen"].flag { ledger.drop(id); restorers.removeValue(forKey: id)?(); refold(); return result }
             if let refusal = result["refusal"].text { refuse(id, refusal); throw PhoneRequestError(refusal) }
-            accept(id)
-            if channel == .act { noteUsage(.cardAnswered) }
+            accept(id); if channel == .act { noteUsage(.cardAnswered) }
             return result
         } catch { settle(id, after: error); throw error }
     }

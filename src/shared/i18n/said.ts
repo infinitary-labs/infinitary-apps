@@ -255,8 +255,23 @@ export const CARD_WORDS_MARK = "data-inf-card-words";
  * (`wordedCardText`, and the phone's `PhoneWords.cardText`); a reader that
  * does not shows the English.
  */
-export function cardWordsMark(facts: readonly Said[]): string {
-  return `<template ${CARD_WORDS_MARK}="${escapeHtml(JSON.stringify(facts.map(saidLine)))}"></template>`;
+export function cardWordsMark(facts: readonly Said[], existingBody?: string): string {
+  const lines = facts.map(saidLine);
+  const raw = existingBody && CARD_WORDS.exec(existingBody)?.[1];
+  if (raw) {
+    try {
+      const existing = cardWordsSchema.safeParse(JSON.parse(unescapeHtml(raw)));
+      if (existing.success) {
+        for (const line of existing.data) {
+          if (!lines.some((entry) => entry.text === line.text)) lines.push(line);
+        }
+      }
+    } catch {
+      // An invalid author-supplied mark must not prevent the host action from being shown.
+      return cardWordsMark(facts);
+    }
+  }
+  return `<template ${CARD_WORDS_MARK}="${escapeHtml(JSON.stringify(lines))}"></template>`;
 }
 
 const CARD_WORDS = new RegExp(`${CARD_WORDS_MARK}="([^"]*)"`);

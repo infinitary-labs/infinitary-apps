@@ -21,5 +21,6 @@
   "mergeReviewChangesRunbookUnnamed": "Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.",
   "mergeSetByFirstMate": "Von deinem ersten Offizier für diese Aufgabe festgelegt.",
   "mergeSetInProject": "In den Einstellungen dieses Projekts festgelegt.",
+  "mergeShowWhenCurrent": "Bei aktuellem Stand anzeigen",
   "mergeWaitsForReview": "Das Zusammenführen wartet auf deine Antworten zu diesen Review-Fragen:"
 }

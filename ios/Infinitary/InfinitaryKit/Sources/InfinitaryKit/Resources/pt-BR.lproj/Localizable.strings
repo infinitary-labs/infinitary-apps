@@ -2031,6 +2031,7 @@
 "mergeReviewChangesRunbookUnnamed" = "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeSetByFirstMate" = "Definido pelo seu imediato para esta tarefa.";
 "mergeSetInProject" = "Definido nos ajustes deste projeto.";
+"mergeShowWhenCurrent" = "Mostrar quando estiver atualizado";
 "mergeWaitsForReview" = "Esta mesclagem espera você responder à revisão:";
 "mergedAt" = "Mesclada às %1$@";
 "mergedChangeNewerOn" = "%1$@ mesclada no %2$@, com um envio feito depois da versão aprovada";

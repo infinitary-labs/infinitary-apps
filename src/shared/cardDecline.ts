@@ -12,7 +12,11 @@ import { type Card, type CardAction, cardPresentation, mergeEffectOf } from "./c
 export function appDeclineOf(card: Pick<Card, "author" | "actions">): CardAction | undefined {
   if (cardPresentation(card) !== "decision") return undefined;
   const ownWayOut = card.actions.some(
-    (action) => action.declines || action.id === DECLINE_ACTION_ID || mergeEffectOf(action),
+    (action) =>
+      action.declines ||
+      action.id === DECLINE_ACTION_ID ||
+      mergeEffectOf(action) ||
+      (action.effect?.kind === "host" && action.effect.op === "defer-merge-until-current"),
   );
   if (ownWayOut) return undefined;
   return { id: DECLINE_ACTION_ID, label: DECLINE_LABEL, variant: "ghost", declines: true };

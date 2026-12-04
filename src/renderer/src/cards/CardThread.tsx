@@ -1113,35 +1113,44 @@ function StatusLine({ version, children }: { version: string; children: ReactNod
   const ref = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState(0);
   const width = useRef(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new version is the trigger.
-  useLayoutEffect(() => setHeld(0), [version]);
-  // The row's layout height, never its drawn box, which its entrance moves.
-  useLayoutEffect(() => {
-    const row = ref.current?.firstElementChild;
-    const tall = row instanceof HTMLElement ? row.offsetHeight : 0;
-    setHeld((was) => Math.max(was, tall));
-  });
-  useEffect(() => {
+  const measure = useCallback((reset = false) => {
     const node = ref.current;
-    if (!node) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const now = entry?.contentRect.width ?? 0;
-      if (width.current > 0 && Math.abs(now - width.current) > 0.5) setHeld(0);
-      width.current = now;
-    });
-    observer.observe(node);
-    const resized = () => setHeld(0);
+    const list = node?.parentElement;
+    if (!node || !list) return;
+    // A scrollbar changes the row's width without resizing the thread.
+    const now = list.offsetWidth;
+    const resized = now !== width.current;
+    width.current = now;
+    const row = node.firstElementChild;
+    // Its entrance moves the drawn box but not the laid-out height.
+    const tall = row ? Number.parseFloat(getComputedStyle(row).height) || 0 : 0;
+    setHeld((was) => (reset || resized ? tall : Math.max(was, tall)));
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new version starts a new height hold.
+  useLayoutEffect(() => measure(true), [measure, version]);
+  useLayoutEffect(() => measure());
+  useEffect(() => {
+    const list = ref.current?.parentElement;
+    if (!list) return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(list, { box: "border-box" });
+    const resized = () => measure(true);
     window.addEventListener("resize", resized);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", resized);
     };
-  }, []);
+  }, [measure]);
   return (
     <div
       ref={ref}
       data-thread-status=""
-      style={{ flex: "none", minHeight: held > 0 ? `max(${STATUS_LINE}, ${held}px)` : STATUS_LINE }}
+      style={{
+        flex: "none",
+        // Exclude the entrance from scrollable height without cutting off long status text.
+        overflowY: "clip",
+        minHeight: held > 0 ? `max(${STATUS_LINE}, ${held}px)` : STATUS_LINE,
+      }}
     >
       {children}
     </div>

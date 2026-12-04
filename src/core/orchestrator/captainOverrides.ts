@@ -798,12 +798,12 @@ export class CaptainOverrides {
     return words ? { ok: true, ...words } : { ok: false, missing: "silent", card: card.title };
   }
 
-  freshReplyAfterEnd(cardId: string): boolean {
+  freshReplyAfterEnd(cardId: string, line: number): boolean {
     const card = this.host.cards.get(cardId) ?? this.host.cards.stored(cardId);
     const ending = this.host.cards.past(cardId)?.ending;
     if (!card || !ending) return false;
     const words = this.captainWordsOnCard(card);
-    return words?.line !== undefined && words.at > ending.at;
+    return words?.line === line && words.at > ending.at;
   }
 
   /**

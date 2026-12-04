@@ -787,10 +787,14 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
       correctionCard: (cardId) =>
         (host.options.correctionCard?.(cardId) ?? false) &&
         !(
-          host.turn.typed &&
-          host.turn.aboutCardId === cardId &&
           host.options.correctionPending?.(cardId) === false &&
-          supervisor.overrides.freshReplyAfterEnd(cardId)
+          [...host.turn.read].some((askId) => {
+            const typed = host.options.tasks.capture.getAsk(askId)?.typedUnder;
+            return (
+              typed?.cardId === cardId &&
+              supervisor.overrides.freshReplyAfterEnd(cardId, typed.line)
+            );
+          })
         ),
       correctionHeard: (change) => host.options.correctionHeard?.(host.turn.readInbox, change),
       // The host builds the card from the line's offer, never the

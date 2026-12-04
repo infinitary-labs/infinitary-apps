@@ -99,7 +99,8 @@ async function fixture(pending = false, oldReply = false) {
     h.supervisor.cardActions.replyToCard(offer.cardId, "Ask before changing release scope.");
     await tick();
   }
-  if (!pending) await cases.handle({ op: "ignore", inputId });
+  if (pending) h.supervisor.cards.close(offer.cardId, { kind: "firstmate" });
+  else await cases.handle({ op: "ignore", inputId });
   vi.advanceTimersByTime(5);
   const write = async (id: string) => {
     const result = await toolsOf(h.specs)
@@ -188,8 +189,13 @@ it("accepts a parked card reply only when the next turn reads it", async () => {
 
 it("does not use a freshly read reply while the ended correction case is pending", async () => {
   const h = await fixture(true);
+  expect(h.supervisor.cards.past(h.offer.cardId)?.ending).toBeDefined();
+  expect(h.cases.pendingCard(h.offer.cardId)).toBe(true);
   h.supervisor.cardActions.replyToCard(h.offer.cardId, "Ask before changing release scope.");
   await tick();
+  const line = h.supervisor.cards.thread(h.offer.cardId).messages.at(-1)?.id;
+  if (line === undefined) throw new Error("The fresh reply is missing.");
+  expect(h.supervisor.overrides.freshReplyAfterEnd(h.offer.cardId, line)).toBe(true);
   expect(await h.write("pending-reply")).toContain("Direction refused");
   expect(h.knowledge.directions.read({ id: "pending-reply" })).toEqual({ state: "missing" });
 });

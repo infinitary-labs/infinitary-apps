@@ -12,6 +12,7 @@ export const asked: HomeRead[] = [
   ["inf:cards:thread", ["footer-words-plan"]],
   ["inf:cards:thread", ["footer-words-update"]],
   ["inf:cards:thread", ["footer-words-test"]],
+  ["inf:cards:thread", ["footer-words-installer"]],
 ];
 
 /**

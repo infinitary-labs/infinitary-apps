@@ -80,7 +80,7 @@ import {
 import { withoutKey } from "../stack";
 import { useShellStore } from "../store";
 import { factStripOf } from "./entryView";
-import { FOOTER_ROW_BUTTON, footerRow } from "./footerRow";
+import { FooterGroup } from "./footerRow";
 
 /**
  * The footer's queue group (inline decisions, contract 4.22): how many of
@@ -472,25 +472,12 @@ export function StackedCard({
         )}
         {(groups.length > 0 ? groups : [{ key: "choices", actions: [] }]).map(
           (group, index, all) => (
-            // Each group stays on one row: a narrow card moves the choices
-            // down together, never the default alone (design skill
-            // ResponseCard footer rule). Under an open thread's field the
-            // column is too narrow for that, so a group wraps there, the
-            // default staying last at the trailing edge, and no label breaks.
-            // Elsewhere a group breaks a row only when its buttons cannot
-            // keep every word whole beside each other (./footerRow).
-            <div
+            // Each group's row, its line breaks and its default's company (./footerRow).
+            <FooterGroup
               key={group.key}
-              style={{
-                display: "flex",
-                gap: "var(--space-2)",
-                flexWrap: "wrap",
-                justifyContent: "flex-end",
-                minWidth: 0,
-                maxWidth: "100%",
-              }}
-            >
-              {footerRow(group.actions, !choicesIn, (action) => {
+              actions={group.actions}
+              flowing={!choicesIn}
+              draw={(action, fit) => {
                 const at = choiceIndex.get(action.id);
                 const choiceKey = at === undefined ? undefined : choiceKeys[at];
                 const answering =
@@ -512,9 +499,10 @@ export function StackedCard({
                     keys={choiceKey?.keys}
                     variant={footerVariant(action)}
                     style={{
-                      ...(choicesIn ? { maxWidth: "100%", flexShrink: 1 } : FOOTER_ROW_BUTTON),
+                      ...(choicesIn
+                        ? { maxWidth: "100%", flexShrink: 1, overflowWrap: "break-word" }
+                        : fit),
                       whiteSpace: "normal",
-                      overflowWrap: "break-word",
                       ...(unanswered && action.default
                         ? {
                             background: "var(--bg-2)",
@@ -553,7 +541,8 @@ export function StackedCard({
                     {wordedCardText(action.label, card.body)}
                   </Button>
                 );
-              })}
+              }}
+            >
               {noteDone && (
                 <Button
                   variant="primary"
@@ -603,7 +592,7 @@ export function StackedCard({
               {index === all.length - 1 && reply !== undefined && chatOpens === undefined && (
                 <ChatButton cardId={card.id} collect={collect} />
               )}
-            </div>
+            </FooterGroup>
           ),
         )}
       </>

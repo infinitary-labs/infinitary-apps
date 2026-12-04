@@ -222,7 +222,8 @@ export function StackedCard({
     useCommandKeys(CARD_CHOICE_COMMANDS[3]),
   ];
   // ⌘1 is the default wherever it sits; the rest count leftward from the
-  // right edge (docs/keyboard.md).
+  // right edge in the footer's listed order, and a choice a narrow row draws
+  // beside the default keeps its key (docs/keyboard.md).
   const choiceIndex = useMemo(
     () => new Map(choiceOrder(card.actions).map((action, at) => [action.id, at])),
     [card.actions],

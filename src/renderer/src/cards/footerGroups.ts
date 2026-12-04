@@ -38,8 +38,11 @@ export function footerVariant(
 /**
  * A footer's actions in the order its choice keys press them
  * (docs/keyboard.md): the default first, at ⌘1 wherever it is drawn, then
- * the rest from the right edge leftward, so the recommended step is always
- * the same key. A footer with no default starts at its rightmost button.
+ * the rest from the right edge leftward as the groups list them, so the
+ * recommended step is always the same key. A footer with no default starts
+ * at its rightmost listed button. A choice a narrow row draws beside the
+ * default (app/stage/footerRow) keeps its place here, so a resize never
+ * changes what a key presses.
  */
 export function choiceOrder<A extends Pick<CardAction, "variant" | "default">>(
   actions: readonly A[],

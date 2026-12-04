@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { scratchDir } from "../helpers/scratchDirs";
+import { baseEnv } from "../helpers/standInGh";
 import { seedMockModelCatalog } from "./accountFixtures";
 import { endCommands, run, runEnv } from "./commandRun";
 import { seedGitHubSignIn, startGitHubStub } from "./githubStub";
@@ -13,19 +14,22 @@ import { SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
-import { ADVANCE_OFFER, deferredOfferOrder } from "./scenarios/deferredOfferOrder";
+import { ADVANCE_OFFER, deferredOfferOrder, PUBLISH_LATEST } from "./scenarios/deferredOfferOrder";
 import { DESTINATION_STORY_MARKER, DESTINATION_STORY_TITLE } from "./scenarios/destinationStory";
 import { shownCard } from "./stack";
 import { pressWindowKey } from "./windowKeys";
 
 // INA-4: a released intermediate offer must not return or approve a newer head.
-test("a deferred merge card stays away when an intermediate revision is released", async () => {
+test("a deferred merge card waits for the latest released offer", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("deferred-order-");
   const repo = join(userDataDir, "meterlab");
   const bare = join(userDataDir, "remote.git");
   const origin = "https://github.example.com/octo/meterlab.git";
-  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString().trim();
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { env: baseEnv(userDataDir), stdio: "pipe" })
+      .toString()
+      .trim();
   git("init", "--initial-branch=main", repo);
   git("-C", repo, "config", "user.name", "Test");
   git("-C", repo, "config", "user.email", "test@localhost");
@@ -138,6 +142,52 @@ test("a deferred merge card stays away when an intermediate revision is released
       ),
     ).toMatchObject({ chosen_action: null });
     expect(task()?.delivery?.headSha).toBe(latest);
+    expect(task()?.delivery?.mergeAuthorization).toBeUndefined();
+    expect(task()?.delivery?.mergeClick).toBeUndefined();
+    expect(github.requests().filter((request) => request.includes("/merge"))).toHaveLength(0);
+
+    const minimizedTransitions = [true];
+    await page.exposeFunction("recordDeferredState", (minimized: boolean) => {
+      if (minimizedTransitions.at(-1) !== minimized) minimizedTransitions.push(minimized);
+    });
+    await page.evaluate((id) => {
+      window.infinitary.cards.onCards((cards) => {
+        const current = cards.find((entry) => entry.id === id);
+        if (current)
+          void (
+            window as unknown as { recordDeferredState: (minimized: boolean) => Promise<void> }
+          ).recordDeferredState(current.minimized === true);
+      });
+    }, original.id);
+    await promptInput(page).fill(PUBLISH_LATEST);
+    await promptInput(page).press("Enter");
+    await expect
+      .poll(
+        () =>
+          task()?.delivery?.completionOffers?.find((offer) => offer.headSha === latest)?.offerId,
+        { timeout: 90_000 },
+      )
+      .toBeTruthy();
+    const latestOffer = task()?.delivery?.completionOffers?.find(
+      (offer) => offer.headSha === latest,
+    )?.offerId;
+    await expect(card).toBeVisible({ timeout: 90_000 });
+    const returned = (await page.evaluate(() => window.infinitary.cards.list())).filter(
+      (entry) => entry.id === original.id,
+    );
+    expect(returned).toHaveLength(1);
+    expect(returned[0]).toMatchObject({ lifecycleId: original.lifecycleId, offerId: latestOffer });
+    expect(returned[0]?.minimized).not.toBe(true);
+    await expect.poll(() => minimizedTransitions).toEqual([true, false]);
+    await expect(
+      card.getByRole("button", { name: "Merge the pull request", exact: true }),
+    ).toBeVisible();
+    expect(task()?.delivery?.deferredMergeCards ?? []).toHaveLength(0);
+    expect(
+      readSavedData(userDataDir, (saved) =>
+        saved.prepare("SELECT chosen_action FROM cards WHERE id = ?").get(original.id),
+      ),
+    ).toMatchObject({ chosen_action: null });
     expect(task()?.delivery?.mergeAuthorization).toBeUndefined();
     expect(task()?.delivery?.mergeClick).toBeUndefined();
     expect(github.requests().filter((request) => request.includes("/merge"))).toHaveLength(0);

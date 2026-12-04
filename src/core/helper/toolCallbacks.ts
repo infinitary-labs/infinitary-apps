@@ -8,6 +8,7 @@ import {
   parseCardMediaFileName,
   parseCardTypefaceFileName,
 } from "@shared/cardPictures";
+import type { StagedChangePresentation } from "@shared/changePresentation";
 import { wireRepairImpact } from "@shared/checkRepair";
 import { changesStoryAround, keepsCardTypefaces } from "@shared/contractFeatures";
 import { HOME } from "@shared/deviceNames";
@@ -72,10 +73,42 @@ export type ToolCallbackOptions = {
 };
 
 const toolTextSchema = workRequests["inf:work:close-card"].response;
+/** A reword of a waiting write (`github-write-replaces.md`). */
+const GITHUB_WRITE_REPLACES = contractChange("github-write-replaces");
+const PLACED_REPLACES_REFUSAL =
+  // i18n-exempt: served to the crewmate as a tool answer
+  "Refused: the home app is too old to reword a waiting write, so nothing was kept or sent. Update Infinitary on the home computer, or leave the write as it is.";
 const tasksAnswerSchema = workRequests["inf:work:tasks"].response;
 
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
+
+/** A story's files for its merge card (`merge-card-files.md`). */
+const MERGE_CARD_FILES = contractChange("merge-card-files");
+
+/** A story's card sections (`story-sections.md`). */
+const STORY_SECTIONS = contractChange("story-sections");
+
+/** A plan card's parts past an older home's count (`plan-parts-uncapped.md`). */
+const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
+/** What a home without `plan-parts-uncapped` reads of one plan card: its strict schema refuses more. */
+const OLDER_HOME_PLAN_PARTS_MAX = 12;
+
+/**
+ * An older home's strict story schema refuses a story with files or card
+ * sections whole, so such a story is refused here, before anything is sent.
+ */
+function olderHomeStoryRefusal(
+  story: StagedChangePresentation | undefined,
+  homeChanges: readonly string[] | null,
+): string | undefined {
+  if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
+    // i18n-exempt: served to the crewmate as a tool answer
+    return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;
+  if (!story?.files?.length || listsChange(homeChanges, MERGE_CARD_FILES)) return undefined;
+  // i18n-exempt: served to the crewmate as a tool answer
+  return `Refused: ${HOME.the} runs an older Infinitary whose merge card cannot carry files. Nothing was sent; prepare the story without files, or report the gap to the first mate.`;
+}
 
 /**
  * The callbacks a crewmate's tools run on here: each asks the home, after
@@ -140,6 +173,14 @@ export function toolCallbacks(
           ) {
             throw new Error(
               `Card sound refused: ${HOME.the} runs an older Infinitary that cannot play a card's sound clips; say it in words until it is updated.`,
+            );
+          }
+          if (
+            (card.planParts?.length ?? 0) > OLDER_HOME_PLAN_PARTS_MAX &&
+            !listsChange(options.homeChanges?.() ?? null, PLAN_PARTS_UNCAPPED)
+          ) {
+            throw new Error(
+              `Card refused: ${HOME.the} runs an older Infinitary that files at most ${OLDER_HOME_PLAN_PARTS_MAX} parts of one plan, and this card declares ${card.planParts?.length}. Declare at most ${OLDER_HOME_PLAN_PARTS_MAX} parts here and the rest on a later plan card, or wait until it is updated.`,
             );
           }
           await sendCardSounds(media, card.body, signal);
@@ -302,30 +343,41 @@ export function toolCallbacks(
     },
     onGithubWrite: (input, signal) => {
       if (input.file !== undefined) return Promise.resolve(PLACED_RELEASE_FILE_REFUSAL);
+      if (
+        input.replaces !== undefined &&
+        !listsChange(options.homeChanges?.() ?? null, GITHUB_WRITE_REPLACES)
+      )
+        return Promise.resolve(PLACED_REPLACES_REFUSAL);
       return ask("inf:work:github-write", { input }, signal);
     },
     // The home opens, checks and merges with its own sign-in, once it has
     // brought the branch home; an artifact is written here before it answers.
-    onPrepareChange: (story, toolSignal) =>
-      asks.withDeadline(
+    onPrepareChange: (story, toolSignal) => {
+      const refused = olderHomeStoryRefusal(story, options.homeChanges?.() ?? null);
+      if (refused) return Promise.resolve(refused);
+      return asks.withDeadline(
         "inf:work:prepare-change",
         (signal) =>
           carryStory(media, story, signal, () =>
             text("inf:work:prepare-change", { input: story }, signal),
           ),
         toolSignal,
-      ),
+      );
+    },
     // show_merge_card walks the steps at the home, which work admission
     // puts on this major; the story's pictures travel first.
-    onShowMergeCard: (input, toolSignal) =>
-      asks.withDeadline(
+    onShowMergeCard: (input, toolSignal) => {
+      const refused = olderHomeStoryRefusal(input.story, options.homeChanges?.() ?? null);
+      if (refused) return Promise.resolve(refused);
+      return asks.withDeadline(
         "inf:work:show-merge-card",
         (signal) =>
           carryStory(media, input.story, signal, () =>
             text("inf:work:show-merge-card", { input }, signal),
           ),
         toolSignal,
-      ),
+      );
+    },
     onOpenChange: async (input, signal) => {
       // An older home would drop around and answer as if nothing was asked.
       const home = options.homeVersion?.() ?? null;

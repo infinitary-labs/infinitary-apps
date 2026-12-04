@@ -12,16 +12,25 @@ import { type PlacementWait, placementPremiumModelWait } from "@shared/placement
 import type { InterruptEventData, TASK_CARD_VIA } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair, levelDefaultReasoning } from "@shared/routingPolicy";
+import { contractChange } from "../connection/contractChanges";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
+import { parseAccountKey } from "../placed/placedAccounts";
 import { sameModel } from "../placed/placedSpecs";
-import { namedPremiumUnasked } from "../program/programScript";
+import { namedPremiumUnasked, programCaptainModel } from "../program/programScript";
+import { keepsThere } from "../routing/computerPool";
 import type { PiModelRef } from "../routing/routingEngine";
 import { crewRunbookText } from "../runbooks/runbooks";
 import { summaryCompaction } from "../session/compaction";
 import { OpenReads } from "../session/openReads";
-import { LOCAL_MACHINE_ID, type ModelSession, type SessionSpec } from "../session/session";
+import {
+  LOCAL_MACHINE_ID,
+  type ModelSession,
+  recordNameOf,
+  type SessionEvent,
+  type SessionSpec,
+} from "../session/session";
 import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import {
@@ -34,6 +43,7 @@ import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
 import { withCommitName } from "../workspace/commitName";
 import type { CrewCore } from "./crewCore";
+import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -48,6 +58,9 @@ import { CrewTurn } from "./crewTurn";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
+
+/** A story's card sections (`story-sections.md`). */
+const STORY_SECTIONS = contractChange("story-sections");
 
 /**
  * A crewmate's session and its conversation (docs/architecture.md section 2):
@@ -64,6 +77,14 @@ import { conversationRestartWake } from "./turnWakes";
 function distinctFrom(token: string | undefined, from: string): boolean {
   return token !== undefined && token !== from && basename(token) !== basename(from);
 }
+
+/**
+ * How long a Claude crewmate waits with nothing running before its client
+ * process lets go (`letGoIdleClients`). Over 14 days of crewmate waits
+ * between turns (median 5.3 minutes), 5 minutes let go of 84% of the
+ * waiting time, and the provider's cache outlasts it.
+ */
+export const IDLE_CLIENT_MS = 5 * 60 * 1000;
 
 export class CrewSessions {
   /** Each task's conversation opening here now (`resumeTask`), which a plain resume joins. */
@@ -94,10 +115,12 @@ export class CrewSessions {
   premiumUnasked(taskId: string): string | undefined {
     const record = this.core.options.tasks.get(taskId);
     const shape = record?.shape;
+    const program = record?.parentId ? this.core.options.tasks.get(record.parentId) : undefined;
     return namedPremiumUnasked(
       this.core.options.router,
       { model: shape?.program_part?.model, override_model_id: shape?.override_model_id?.trim() },
-      record?.parentId ? this.core.options.tasks.get(record.parentId) : undefined,
+      program,
+      programCaptainModel(this.core.options.tasks, program),
     );
   }
 
@@ -153,6 +176,7 @@ export class CrewSessions {
             crewmate.model?.provider ?? this.core.options.router?.servedProvider(task.id),
             accountId,
             crewmate.model ?? (servedModel ? parseOfferingKey(servedModel) : undefined),
+            task.id,
           );
     const factories =
       crewmate.machineId === LOCAL_MACHINE_ID
@@ -196,6 +220,18 @@ export class CrewSessions {
         this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
           servedWakes: served.wakes,
         });
+      // A card section is asked of a crewmate only where its prepare_change
+      // can give it: a computer before the sections' change refuses the field.
+      const sectionAsks =
+        crewmate.machineId === LOCAL_MACHINE_ID ||
+        this.core.options.machines?.listsChange?.(crewmate.machineId, STORY_SECTIONS)
+          ? served.sectionAsks
+          : [];
+      const told = this.core.options.tasks.get(task.id)?.delivery?.servedSectionAsks ?? [];
+      if (JSON.stringify(told) !== JSON.stringify(sectionAsks))
+        this.core.options.tasks.delivery.recordChangeEvidence(task.id, {
+          servedSectionAsks: sectionAsks,
+        });
     }
     const spec = this.core.options.sessionSpec
       ? this.core.options.sessionSpec(briefed, binding)
@@ -231,8 +267,8 @@ export class CrewSessions {
     const session = await factory.open(spec);
     if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId);
     // Unopenable: the backend could not take the recorded conversation, or
-    // it was asked to and opened another one instead, as a Claude client
-    // with no transcript for it does.
+    // it was asked to and opened another one instead - a Claude client with
+    // no transcript for it, an Antigravity program that could not reopen it.
     // A Pi token is the file Pi opens, so a Pi session never opens another.
     const asked = spec.shape.turns === "rolling" ? spec.shape.record.resume : undefined;
     const opened = crewmateResumeToken(session.resume());
@@ -295,12 +331,12 @@ export class CrewSessions {
       machine === LOCAL_MACHINE_ID
         ? { sessions: crewmateSessionsDir(this.core.options.paths, task.id) }
         : this.core.options.machines?.folders(machine, task.id);
-    // A Claude token is not a path. Its durable copy belongs to the computer
+    // A Claude or Antigravity token is not a path. Its durable copy belongs to the computer
     // running the session, not to this computer's copy of the transcript.
     const file = isAbsolute(token)
       ? token
       : folders
-        ? join(folders.sessions, `${token}.jsonl`)
+        ? join(folders.sessions, `${recordNameOf(token)}.jsonl`)
         : undefined;
     if (!file) return;
     const model = session.modelRef();
@@ -386,18 +422,7 @@ export class CrewSessions {
       .filter((event) => event.kind === "briefed")
       .at(-1);
     const brief = briefed ? this.core.options.tasks.servedBrief(briefed) : undefined;
-    // A Pi conversation's token is its file; a Claude one's names the
-    // app's copy in the task's sessions folder.
-    const named = (dir: string) =>
-      isAbsolute(restart.from) ? restart.from : join(dir, `${restart.from}.jsonl`);
-    let earlier: string | undefined;
-    if (machine === LOCAL_MACHINE_ID) {
-      const path = named(crewmateSessionsDir(this.core.options.paths, taskId));
-      if (existsSync(path)) earlier = path;
-    } else {
-      const folders = this.core.options.machines?.folders(machine, taskId);
-      if (folders) earlier = named(folders.sessions);
-    }
+    const earlier = this.savedConversation(taskId, machine, restart.from);
     this.core.options.inbox.enqueueWake(
       taskId,
       conversationRestartWake({
@@ -409,6 +434,89 @@ export class CrewSessions {
       "agent",
       taskId,
     );
+  }
+
+  /**
+   * What a turn of the task tells of a fold, or undefined when there is none
+   * to tell: a fold heard and not yet read, or, on a computer that cannot
+   * say it folded, the possibility on every turn after the conversation's first.
+   */
+  foldToTell(task: TaskRuntime): string | undefined {
+    const told = foldTold({
+      fold: task.fold,
+      conversation: task.session?.sessionId,
+      foldsHeard: this.core.facts.foldsHeard(task.id),
+      turnedIn: task.turnedIn,
+    });
+    if (!told) return undefined;
+    const token = this.core.options.tasks.get(task.id)?.sessionFile;
+    const saved = token
+      ? this.savedConversation(task.id, this.core.facts.machineOf(task.id), token)
+      : undefined;
+    return foldRecoveryText({ told, taskKey: task.key || task.id, ...(saved ? { saved } : {}) });
+  }
+
+  /**
+   * The fold line `foldToTell` gives once the task's conversation opens, for
+   * a task with none open: the open resumes the conversation its record
+   * names, which has had turns and owes the fold no input told it
+   * (`openResumed`), unless a waiting restart opens it fresh. A weighing of
+   * the order that would carry a line counts it, as that order holds it.
+   */
+  foldToTellOnOpen(taskId: string): string | undefined {
+    const record = this.core.options.tasks.get(taskId);
+    const token = record?.sessionFile;
+    if (!record || !token || this.waitingRestart(record)) return undefined;
+    const told = foldTold({
+      fold:
+        this.core.options.tasks.turns.untoldFold(taskId) === token
+          ? { conversation: token }
+          : undefined,
+      conversation: token,
+      foldsHeard: this.core.facts.foldsHeard(taskId),
+      turnedIn: token,
+    });
+    if (!told) return undefined;
+    const saved = this.savedConversation(taskId, this.core.facts.machineOf(taskId), token);
+    return foldRecoveryText({ told, taskKey: record.key || taskId, ...(saved ? { saved } : {}) });
+  }
+
+  /**
+   * What the conversation holds of its folds after one of its session's
+   * events (`crewFolds.ts`). A fold is kept on the task record by the
+   * conversation's resume token until an input telling it is read, so a
+   * reopen still tells it; one in a turn that goes on, or whose backend
+   * cannot say, is steered into that turn at once.
+   */
+  hearFold(task: TaskRuntime, event: SessionEvent): void {
+    const before = task.fold;
+    task.fold = heardFold(before, event, task.session?.sessionId);
+    if (task.fold === before) return;
+    const token = this.core.options.tasks.get(task.id)?.sessionFile;
+    if (event.type === "context_compacted") {
+      if (token) this.core.options.tasks.turns.holdFold(task.id, token);
+      if (event.turn !== undefined) this.core.steer.steerFold(task);
+    } else if (!task.fold) {
+      task.foldSteer = undefined;
+      if (token) this.core.options.tasks.turns.foldTold(task.id, token);
+    }
+  }
+
+  /**
+   * Where the conversation `token` names is saved on the computer it runs
+   * on, when that is known: on this Mac only once the file is there.
+   */
+  savedConversation(taskId: string, machine: string, token: string): string | undefined {
+    // A Pi conversation's token is its file; a Claude or Antigravity one's
+    // names the app's record in the task's sessions folder.
+    const named = (dir: string) =>
+      isAbsolute(token) ? token : join(dir, `${recordNameOf(token)}.jsonl`);
+    if (machine === LOCAL_MACHINE_ID) {
+      const path = named(crewmateSessionsDir(this.core.options.paths, taskId));
+      return existsSync(path) ? path : undefined;
+    }
+    const folders = this.core.options.machines?.folders(machine, taskId);
+    return folders ? named(folders.sessions) : undefined;
   }
 
   /**
@@ -465,7 +573,7 @@ export class CrewSessions {
 
   /**
    * Delivers one file into a task's hand-over folder on the computer it
-   * runs on, verified and 0600, named by its sha256 and its own name
+   * runs on, verified against `sha256` and 0600, named by it and its own name
    * (`handoverFileName`): a copy here, or the source-file order there.
    * Answers its kept name and its path there.
    */
@@ -484,12 +592,16 @@ export class CrewSessions {
           path,
           join(crewmateTempDir(this.core.options.paths, taskId), HANDOVER_IN_DIR_NAME),
           file,
+          sha256,
         ),
       };
     const machines = this.core.options.machines;
     if (!machines?.sourceFile)
       throw new Error("The work computer cannot receive this message’s attachments.");
-    return { file, path: await machines.sourceFile(machine, taskId, file, path, "handover") };
+    return {
+      file,
+      path: await machines.sourceFile(machine, taskId, file, path, "handover", sha256),
+    };
   }
 
   /**
@@ -793,11 +905,16 @@ export class CrewSessions {
     const rerouted = routedAgain;
     const target = move ?? rerouted;
     // A task on a computer that runs work binds that computer's own
-    // account again there; no account of this Mac's is chosen for it.
+    // account again there, the one it last ran on while that one is still
+    // healthy (`keepsThere`); no account of this Mac's is chosen for it.
+    const servedThere =
+      !target && machine !== LOCAL_MACHINE_ID
+        ? await this.keptThere(machine, record.id, chosen ?? record.model ?? undefined)
+        : undefined;
     const selecting = target
       ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }
       : machine !== LOCAL_MACHINE_ID
-        ? { changed: false }
+        ? { ...(servedThere ? { accountId: servedThere } : {}), changed: false }
         : custom
           ? { accountId: record.accountId ?? undefined, changed: false }
           : (this.core.options.accounts?.reselectForResume(record.id, record.accountId) ?? {
@@ -992,6 +1109,17 @@ export class CrewSessions {
       throw new Error("This task's crewmate was let go while its conversation opened.");
     }
     task.session = session;
+    // A reopened conversation, not a renewed one, has had turns, and still
+    // owes the fold the record says no input told it.
+    if (
+      !fresh &&
+      record.sessionFile &&
+      crewmateResumeToken(session.resume()) === record.sessionFile
+    ) {
+      task.turnedIn = session.sessionId;
+      if (this.core.options.tasks.turns.untoldFold(record.id) === record.sessionFile)
+        task.fold = { conversation: session.sessionId };
+    }
     this.endIfLetGo(task);
     this.acceptOpened(session);
     this.core.moves.openedThere(record.id);
@@ -1146,9 +1274,10 @@ export class CrewSessions {
     // A start that runs behind the first mate's answer (INF-3060) has no
     // crewmate to stop until it has run: the stop or cancel waits for it,
     // then reaches the crewmate it started, or the record it left.
-    const behind = this.core.starts.startingBehind(
-      this.core.options.tasks.resolve(taskId)?.id ?? taskId,
-    );
+    const id = this.core.options.tasks.resolve(taskId)?.id ?? taskId;
+    // What an earlier send let through waits for Start or the next send (`CrewFacts.admit`).
+    this.core.facts.revokeSends(id);
+    const behind = this.core.starts.startingBehind(id);
     if (behind && !this.core.tasks.get(taskId)) await behind.catch(() => undefined);
     const task = this.core.tasks.get(taskId);
     // A stop or a cancel reaches the crewmate: its spark flies first.
@@ -1307,6 +1436,7 @@ export class CrewSessions {
     const unread = task.turn.running
       ? this.core.turns.undeliveredSteerRows(task)
       : [...task.turn.rows];
+    if (task.session?.hasUnreadPrompt?.()) unread.push(...task.turn.promptRows());
     const rows = task.turn.takeRows();
     if (rows.length > 0) {
       this.core.options.inbox.ack(rows.filter((id) => !unread.includes(id)));
@@ -1404,8 +1534,9 @@ export class CrewSessions {
     // each conversation is written down before the new copy reads it.
     if (session?.isStreaming() || (session && this.core.updates.savedHere())) {
       const unsubscribe = session.subscribe((event) => {
-        if ((event.type === "turn_end" || event.type === "tool_end") && event.usage) {
-          this.core.turns.recordUsage(runtime, event.usage);
+        if (event.type === "turn_end" || event.type === "tool_end") {
+          if (event.usage) this.core.turns.recordUsage(runtime, event.usage);
+          if (event.observed) this.core.turns.recordUsage(runtime, event.observed, true);
         }
       });
       const released: Promise<void> = session
@@ -1443,6 +1574,50 @@ export class CrewSessions {
     );
   }
 
+  /**
+   * The idle tick (docs/claude-client.md, "A waiting client lets go"): a
+   * Claude crewmate that has waited `IDLE_CLIENT_MS` with nothing of its
+   * task running lets its client process go, and the crewmate stays - its
+   * runtime, its conversation and what it was told - so its next message
+   * reattaches the same conversation. Kept while a turn, an opening, a
+   * move or a settle runs, while its client runs background work, while a
+   * job of the task's runs in the app's runner and while a message waits
+   * on its lane (a steer queued for the next turn is one of its rows). It
+   * counts from the later of the turn's end and its last event: a turn can
+   * settle well after its last event. Where the client runs on a computer
+   * that runs work, that computer decides again from its live session
+   * (`letGoIdle`).
+   */
+  letGoIdleClients(now: number): void {
+    for (const runtime of this.core.tasks.values()) {
+      if (!this.idleClient(runtime, now)) continue;
+      const session = runtime.session as ModelSession;
+      runtime.clientLetGo = true;
+      const letGo = session.letGoIdle ? session.letGoIdle() : session.detach().then(() => true);
+      void letGo
+        .then((done) => {
+          if (done) console.info(`[crew] let ${runtime.id}'s waiting client go`);
+          // Kept there: the tick asks again once the computer's work is over.
+          else if (this.core.tasks.get(runtime.id) === runtime) runtime.clientLetGo = undefined;
+        })
+        .catch((caught: unknown) => {
+          runtime.clientLetGo = undefined;
+          console.warn(`[crew] could not let ${runtime.id}'s waiting client go:`, caught);
+        });
+    }
+  }
+
+  private idleClient(runtime: TaskRuntime, now: number): boolean {
+    const session = runtime.session;
+    if (!session || runtime.clientLetGo || runtime.backend !== "claude") return false;
+    if (now - Math.max(runtime.lastEventAt, runtime.turnEndedAt ?? 0) < IDLE_CLIENT_MS)
+      return false;
+    if (this.conversationBusy(runtime.id) || (runtime.clientJobs ?? 0) > 0) return false;
+    const options = this.core.options;
+    if (options.hasRunningJobs?.(runtime.id) === true) return false;
+    return options.inbox.deliverable(runtime.id, INBOX_ATTEMPT_MAX).length === 0;
+  }
+
   /** A live crewmate holds its conversation's files. */
   conversationHeld(taskId: string): boolean {
     return this.core.tasks.has(taskId) || this.core.moves.isMoving(taskId);
@@ -1461,6 +1636,23 @@ export class CrewSessions {
     this.core.tasks.delete(taskId);
     await runtime.session?.closed().catch(() => {});
     return true;
+  }
+
+  /**
+   * The computer's own account a task last ran on there, when a resume on
+   * `model` ("provider/id") keeps it (`keepsThere`).
+   */
+  private async keptThere(
+    machine: string,
+    taskId: string,
+    model: string | undefined,
+  ): Promise<string | undefined> {
+    const machines = this.core.options.machines;
+    const key = machines?.accountOf(machine, taskId);
+    const accountId = key ? parseAccountKey(key)?.accountId : undefined;
+    if (!machines || !accountId || !model) return undefined;
+    const signIns = await machines.signInsOf(machine).catch(() => null);
+    return keepsThere(signIns, accountId, parseOfferingKey(model)) ? accountId : undefined;
   }
 
   /** Candidate credentials may replace a connection only between matching turns. */

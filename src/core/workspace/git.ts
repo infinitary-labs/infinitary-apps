@@ -1,6 +1,9 @@
+import { spawn } from "node:child_process";
+import { createWriteStream } from "node:fs";
 import { appendFile, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { cutText } from "@shared/textCut";
-import { RENAMED_FROM_LIMIT } from "@shared/workCopies";
+import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { bundledGit, gitHelperResetParameters, hostEnv } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
 import { runGitProcess } from "./gitProcess";
@@ -28,6 +31,28 @@ export const APP_GIT_IDENTITY = [
  * falls back to the last fetched commit, and a batch's pass reads again.
  */
 export const REMOTE_TIMEOUT_MS = 30 * 1000;
+
+/** Nearest recorded version the head builds on, excluding the head itself. */
+export async function nearestAncestor(
+  repoDir: string,
+  head: string,
+  versions: readonly string[],
+): Promise<string | undefined> {
+  const contains = (ancestor: string, descendant: string) =>
+    git(repoDir, ["merge-base", "--is-ancestor", ancestor, descendant]).then(
+      () => true,
+      () => false,
+    );
+  let nearest: string | undefined;
+  for (const version of versions)
+    if (
+      version !== head &&
+      (await contains(version, head)) &&
+      (nearest === undefined || (await contains(nearest, version)))
+    )
+      nearest = version;
+  return nearest;
+}
 
 /**
  * Thin git runner for the work substrate. Always explicit about the repo via
@@ -320,6 +345,38 @@ async function runGit(
   return options.trim === false ? stdout : stdout.trim();
 }
 
+/**
+ * Writes one blob's bytes into `to`, a new file at 0600, streamed rather than
+ * read into memory as `git()` reads its output: a merge card's file may be
+ * up to 1 GB (docs/forge.md, "Files on a merge card").
+ */
+export async function writeGitBlob(repoDir: string, object: string, to: string): Promise<void> {
+  const app = bundledGit();
+  const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, "cat-file", "blob", object]);
+  const child = spawn(command.file, command.args, {
+    env: { ...hostEnv(), ...app?.env },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const stderr: Buffer[] = [];
+  child.stderr.on("data", (chunk: Buffer) => stderr.push(chunk));
+  const exited = new Promise<number | null>((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", resolve);
+  });
+  try {
+    await pipeline(child.stdout, createWriteStream(to, { flags: "wx", mode: 0o600 }));
+  } catch (caught) {
+    child.kill("SIGTERM");
+    await exited.catch(() => {});
+    throw caught;
+  }
+  const code = await exited;
+  if (code !== 0)
+    throw Object.assign(new Error(`git cat-file blob ${object} failed`), {
+      stderr: Buffer.concat(stderr).toString("utf8"),
+    });
+}
+
 /** A git failure's first meaningful line, for a timeline-sized reason. */
 export function gitFailure(caught: unknown): string {
   const failure = caught as { stderr?: string; message?: string };
@@ -356,6 +413,27 @@ export async function checkoutOf(
     head,
     dirty: lines.some((line) => !line.startsWith("# ")),
   };
+}
+
+/**
+ * The commits `head` holds past `pushed` in a working copy (INF-7438): the
+ * newest `UNPUSHED_LIMIT` of them. Undefined when nothing is ahead, and
+ * when `pushed` is not in that working copy, since then nothing says the
+ * tip is ahead of it.
+ */
+export async function unpushedPast(
+  cwd: string,
+  pushed: string,
+  head: string,
+): Promise<Unpushed | undefined> {
+  if (head === pushed) return undefined;
+  const listed = await git(cwd, [
+    "rev-list",
+    `--max-count=${UNPUSHED_LIMIT}`,
+    `${pushed}..${head}`,
+  ]).catch(() => "");
+  const commits = listed.split("\n").filter(Boolean);
+  return commits.length > 0 ? { head, commits } : undefined;
 }
 
 /**

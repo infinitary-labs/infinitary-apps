@@ -38,6 +38,8 @@ export type ReadPoolOptions = {
   /** Reads one token file's text; a stand-in for tests. */
   readFile?: (path: string) => Promise<string>;
   now?: () => number;
+  /** A pool to pick from in place of the configured one; the token folder's own. */
+  pool?: TokenPool;
 };
 
 let configured: TokenPool | undefined;
@@ -94,7 +96,7 @@ const readToken = async (
 
 /** The token a turn runs on, and the account it belongs to; undefined when none is readable. */
 export async function pickPoolToken(options: ReadPoolOptions = {}): Promise<PoolPick | undefined> {
-  const pool = configured;
+  const pool = options.pool ?? configured;
   if (!pool) return undefined;
   const read = options.readFile ?? ((path: string) => readFile(path, "utf8"));
   const found = (

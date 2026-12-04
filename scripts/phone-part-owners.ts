@@ -34,7 +34,13 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/zh-Hant.lproj/",
     "ios/Infinitary/InfinitaryApp/InfinitaryApp.swift",
     "ios/Infinitary/InfinitaryApp/MessageComposer.swift",
+    // What every part's message box, card field and steer box takes from the photo picker, and its chips.
+    "ios/Infinitary/InfinitaryApp/PhonePhotoPicking.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePictureBudget.swift",
     "ios/Infinitary/InfinitaryApp/PhoneConversationSheet.swift",
+    // The rows under the captain's words in the conversation every part's strip opens, and on its cards.
+    "ios/Infinitary/InfinitaryApp/PhoneSentRows.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSent.swift",
     // The conversation's rounds every part's strip reads (ReadOnlySession.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneConversation.swift",
     // Which newest message the revert icon and Edit may name on every part's strip (MessageComposer.swift).
@@ -87,6 +93,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Package.swift",
     // The version its hello tells its computer, which every part's connection says.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneAppVersion.swift",
+    // The change names its computer's welcome lists, which the session reads at each welcome.
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneChangeNames.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneContract.generated.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDiagnostics.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneFormats.swift",
@@ -97,6 +105,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneLook.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMessages.generated.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRecordRules.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneUpdate.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWords.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession.swift",
     // INF-5445 piece 2: every card's draft, which the session reads at each welcome and every card on Home writes.
@@ -143,6 +152,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.
   { parts: ["sample"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSample.swift"] },
+  // INF-7521's plan, parts 2 and 3: the sent-rows part's pictures and pastes on the test home.
+  { parts: ["sent-rows"], files: ["tests/helpers/phoneSentRows.ts"] },
   // INF-2820 pieces 2 and 3: the project-filter parts' three projects on the test home, and south-pier's later cards.
   { parts: ["project-filter", "project-filter-cards"], files: ["tests/helpers/phoneProjectFilter.ts"] },
   // INF-7282's plan: the cards-secret-bring part's brings on the test home, and the rest part's Secrets approvals
@@ -156,6 +167,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-revised-scroll"], files: ["tests/helpers/phoneRevisedCard.ts"] },
   // INF-7472: the scene-drift part's crew and cards on the test home.
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
+  // The cards-run part's automation run card on the test home.
+  { parts: ["cards-run"], files: ["tests/helpers/phoneRunCard.ts"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
@@ -192,6 +205,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
   // A card's sound strip: the cards-media part plays, pauses and leaves a clip.
   { parts: ["cards-media"], files: ["ios/Infinitary/InfinitaryApp/CardSoundStrip.swift"] },
+  // INF-7850 part 2: a card's file rows and their Open, read, checks and copy, which the cards-files part opens.
+  { parts: ["cards-files"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneCardFileRows.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardFiles.swift",
+    "tests/helpers/phoneCardFiles.ts",
+  ] },
   { parts: family("rest"), files: [
     "ios/Infinitary/InfinitaryApp/CharacterCatalog.swift",
     "ios/Infinitary/InfinitaryApp/CharacterCinch.swift",
@@ -296,7 +315,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("pick"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneMenuTapProbe.swift",
   ] },
-  { parts: [...family("talk"), "tasks-rest"], files: [
+  { parts: family("task"), files: ["tests/helpers/phoneTaskFixtures.ts"] },
+  { parts: [...family("talk"), "tasks-rest", ...family("task")], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",

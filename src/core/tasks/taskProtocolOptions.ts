@@ -38,6 +38,8 @@ export type TaskProtocolOptions = {
   cards: {
     listOpen(): Card[];
     answerNoteForTask?(taskId: string): Card | undefined;
+    /** The card the views draw in this one's place, a run card listing it (`CardService.shownAs`). */
+    shownAs?(cardId: string): string;
     snapshot(): Card[];
     /** Every card a task showed, newest first (the record's Cards row); `extraIds` are ones its timeline names. */
     forTask?(taskId: string, extraIds: readonly string[]): TaskCardRow[];
@@ -60,7 +62,12 @@ export type TaskProtocolOptions = {
    * (`CrewTranscripts`; docs/task-card-tabs.md, "The Crewmate tab").
    */
   transcript?: {
-    of(record: TaskRecord, events: readonly TaskEvent[], closed: boolean): CrewTranscript;
+    of(
+      record: TaskRecord,
+      events: readonly TaskEvent[],
+      closed: boolean,
+      servedBrief: (receipt: TaskEvent) => string,
+    ): CrewTranscript;
     result(record: TaskRecord, ref: string): CrewResultText | null;
     picture(record: TaskRecord, ref: string): CrewPicture | null;
   };

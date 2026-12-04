@@ -41,6 +41,7 @@ import {
   type WindowChannel,
 } from "@shared/windowAsks";
 import { addedPrivateSite } from "../browser/privateSites";
+import { keepSeveralTimes } from "../connection/automationCompatibility";
 import type { CoreServices } from "../coreServices";
 import { unstepped } from "../freeze/passSteps";
 import { appPanelGatesOf } from "../personal/appPanelsServed";
@@ -141,10 +142,16 @@ export function createCatalogDispatch({
           : Promise.resolve(
               (services.step ?? unstepped)(
                 `handler:${asked}`,
-                () =>
-                  (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
+                () => {
+                  // Judged on the rule as it stands, in the same step as the change.
+                  if (asked === channel)
+                    keepSeveralTimes(channel, callArgs, actor, (id) =>
+                      services.scheduler.saved(id),
+                    );
+                  return (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
                     ...callArgs,
-                  ),
+                  );
+                },
                 { tally: true },
               ),
             );
@@ -381,6 +388,8 @@ export function createCatalogDispatch({
           ? `Changed ${repo.name}: ${descriptions.join("; ")}.`
           : undefined;
         trail(name, { repo, ...(description ? { description } : {}) }, actor);
+      } else if (name === "project-file-apply") {
+        trail(name, { repo: result }, actor);
       } else if (name === "project-name" || name === "project-move") {
         trail(name, result as Record<string, unknown>, actor);
       } else if (name === "project-batch-answer") {

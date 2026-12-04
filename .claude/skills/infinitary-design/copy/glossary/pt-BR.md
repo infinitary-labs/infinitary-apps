@@ -47,6 +47,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | connection file | arquivo de conexões | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | conversa | Also used for a card's thread. |
 | cost limit | limite de custo | A project's estimated-dollar cap, never the plan's allowance ("franquia"). |
+| could not start (the Tasks count) | início falhou | "2 inícios falharam": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | créditos | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | tripulação | |
 | crew's browser (a task's own browser) | navegador da tripulação | |
@@ -88,6 +89,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | issue (where the project lives) | issue | As GitHub's Portuguese docs keep it; feminine: "Abrir a issue". |
 | join (the phone joins a computer) | conectar-se a |  |
 | key (an integration's key) | chave | "chave do Linear", "chave de API". |
+| keyring (a Linux secret store's) | chaveiro | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
 | land, ship (avoided) | mesclar | |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |

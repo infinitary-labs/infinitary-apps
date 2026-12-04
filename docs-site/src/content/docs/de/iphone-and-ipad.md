@@ -1,7 +1,7 @@
 ---
-source: 178b915998d87e85
+source: 30c80dd96979cd70
 title: iPhone und iPad
-description: Fordere eine private TestFlight-Einladung für Infinitary auf iPhone und iPad an und verbinde dich dann mit deinem Computer, um Karten zu lesen und Nachrichten zu senden.
+description: Hol dir Infinitary für iPhone und iPad im App Store und verbinde dich dann mit deinem Computer, um Karten zu lesen und Nachrichten zu senden.
 ---
 
 Infinitary auf iPhone und iPad zeigt den ersten Offizier auf deinem Computer.
@@ -12,17 +12,22 @@ Es braucht iOS 18 oder neuer.
 
 ## So bekommst du es {#getting-it}
 
-Infinitary für iPhone und iPad ist in einem privaten TestFlight.
-[Schreib eine E-Mail an help@getinfinitary.com, um eine Einladung anzufordern](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Hol dir Infinitary für iPhone und iPad im [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Um neue Versionen früher auszuprobieren, [schreib eine E-Mail an help@getinfinitary.com, um bei TestFlight mitzumachen](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Mit deinem Computer verbinden {#join-your-computer}
 
 1. Öffne auf deinem Computer Einstellungen → **Geräte** und drück auf **+ Ein Telefon**.
-   Es erscheint ein Code zum Scannen, mit seinem Link daneben.
+   Ist noch kein Telefon verbunden, zeigt er zuerst einen Code, der den App Store öffnet: Scanne ihn mit der Kamera deines Telefons, um Infinitary zu holen.
+   Drück dann auf **Ich habe die App**, und es erscheint ein Code zum Scannen, mit seinem Link daneben.
 2. Öffne Infinitary auf deinem Telefon.
    Es begrüßt dich mit drei Wegen hinein: **Code scannen**, **Link einfügen** und **Über die Adresse verbinden**.
 3. Wähl **Code scannen** und richte deine Kamera auf den Code auf deinem Computer.
 4. Prüf den Namen des Computers und drück dann auf **Mit {Name} verbinden**, mit dem Namen deines Computers.
+
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Eine Demo: Unter Einstellungen, Geräte zeigt der Computer zuerst den App-Store-Code und dann den Code zum Verbinden. Das Telefon fügt den Link zum Verbinden ein und beantwortet eine Karte, die auch vom Computer verschwindet."></video>
+
+Die Demo zeigt ein Telefon, das sich mit **Link einfügen** verbindet und dann eine Karte vom Computer beantwortet.
 
 Der Code funktioniert einmal, zehn Minuten lang.
 Wenn die Kamera nicht erlaubt ist, füg stattdessen den Link ein.
@@ -62,6 +67,14 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 
 Wenn deine Panels eingeschaltet sind, zeigt ein vierter Tab, **Panels**, sie untereinander.
 
+## Dateien einer Karte öffnen {#open-a-cards-files}
+
+Wenn dir ein Crewmitglied Dateien auf einer Karte gibt, steht jede unter der Karte mit Namen, Größe und **Öffnen**.
+Bei fünf Dateien oder mehr zeigt die Karte die ersten drei; **Alle anzeigen** listet den Rest.
+**Öffnen** holt die Datei von deinem Computer und zeigt, wie viel schon angekommen ist, mit **Abbrechen** zum Stoppen.
+Dann öffnet sich die Datei in der Vorschau deines Telefons, wo **Teilen** sie an eine andere App, an Dateien oder, bei einem Bild oder Video, an Fotos gibt.
+Dein Telefon behält die Datei nur, solange die Vorschau sie zeigt.
+
 ## Die eigene Darstellung deines Telefons {#your-phones-own-theme}
 
 Einstellungen → Erscheinungsbild → **Darstellung** gilt nur für dein iPhone oder iPad.
@@ -89,6 +102,8 @@ Sie kehrt auch zurück, wenn das Fenster breit genug wird.
 
 Das Nachrichtenfeld sitzt am Fuß von **Übersicht**.
 Tipp, oder nutz das Diktieren deiner Tastatur, und hänge Fotos aus deiner Mediathek an.
+Eine Nachricht nimmt Fotos bis zu 25 MB zusammen; von einem Computer mit einer älteren Version von Infinitary nimmt sie vier.
+Im Protokoll einer Aufgabe nimmt auch das Feld am Fuß ihres Tabs **Crewmitglied** Fotos und sendet sie auch ohne Text.
 Deine letzten Nachrichten und die Antworten deines ersten Offiziers erscheinen über dem Feld.
 
 ## Infinitary auf deinem Home-Bildschirm {#infinitary-on-your-home-screen}

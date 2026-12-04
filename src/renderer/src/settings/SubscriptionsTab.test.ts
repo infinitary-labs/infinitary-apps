@@ -227,6 +227,21 @@ describe("Subscriptions rowView: the machine has no Claude Code (F14)", () => {
   });
 });
 
+// The approved plan: each Claude row says which login it uses, so a person
+// can tell an account signed in for Infinitary only from one still on the
+// Terminal's login (docs/claude-client.md).
+describe("Subscriptions rowView: which login a Claude row uses", () => {
+  it("names an own folder's login and the Terminal's after the plan and email", () => {
+    const own = { ...account, plan: "Max", identity: "alex@example.com" };
+    expect(rowView({ ...own, claudeLogin: "own-folder" }, undefined, 0).sub).toBe(
+      "Max · alex@example.com · signed in for Infinitary only",
+    );
+    expect(rowView({ ...own, claudeLogin: "terminal" }, undefined, 0).sub).toBe(
+      "Max · alex@example.com · the Claude sign-in your terminal uses",
+    );
+  });
+});
+
 describe("Subscriptions rowView: Claude first-run", () => {
   const unsigned: AccountView = { ...account, connected: false };
 
@@ -525,24 +540,20 @@ describe("Subscriptions rowView: a withholding cut-off", () => {
     expect(view.meters).toHaveLength(1);
   });
 
-  it("names what the provider said on a refusal, when it said something", () => {
+  // INF-8330: Claude's "Credit balance is too low" read as "This sign-in is
+  // being refused." beside "Extra usage off", naming neither credits nor
+  // extra usage.
+  it("names a credits refusal as credits, not as a refused sign-in", () => {
     const view = rowView(
-      {
-        ...account,
-        cutOff: {
-          class: "refused",
-          since: 1,
-          evidence: { error: "oauth_org_not_allowed", status: 403, requestId: "req_011" },
-        },
-      },
+      { ...account, cutOff: { class: "refused", since: 1, credits: true } },
       ok,
       Date.now(),
     );
-    expect(view.stateText).toBe(
-      SUBSCRIPTIONS_WORDS.refusedHoldWhy("oauth_org_not_allowed, HTTP 403"),
-    );
-    expect(view.stateText).toContain("oauth_org_not_allowed");
+    expect(view.dotLabel).toBe("needs credits");
+    expect(view.stateText).toBe("This sign-in's credit balance is too low.");
+    expect(view.stateTone).toBe("danger");
     expect(view.signIn).toBe(false);
+    expect(view.meters).toHaveLength(1);
   });
 });
 
@@ -611,26 +622,6 @@ describe("Subscriptions rowView: Claude access set up for Claude Code", () => {
       Date.now(),
     );
     expect(view.sub).toBe(CLAUDE_ACCESS_LABEL["claude-settings"]);
-  });
-
-  it("names a setup token, says its allowance is not measured and offers Try again when it is refused", () => {
-    const setupToken: AccountView = { ...account, kind: "api_key", access: "setup-token" };
-    const unmeasured: QuotaProviderView = {
-      ...notMeasured,
-      detail: CLAUDE_ACCESS_ALLOWANCE_TEXT["setup-token"],
-    };
-    const view = rowView(setupToken, unmeasured, Date.now());
-    expect(view.sub).toBe(CLAUDE_ACCESS_LABEL["setup-token"]);
-    expect(view.meters).toHaveLength(0);
-    expect(view.stateText).toBe(CLAUDE_ACCESS_ALLOWANCE_TEXT["setup-token"]);
-
-    const refused = rowView(
-      { ...setupToken, cutOff: { class: "signed_out", since: 1 } },
-      unmeasured,
-      Date.now(),
-    );
-    expect(refused.stateText).toBe(CLAUDE_ACCESS_REFUSED_TEXT["setup-token"]);
-    expect(refused.signInLabel).toBe(CLAUDE_ACCESS_TRY_AGAIN_LABEL);
   });
 });
 

@@ -1,6 +1,6 @@
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
@@ -250,8 +250,106 @@ it("still reports a prompt acknowledgement arriving after idle", async () => {
   try {
     await session.prompt(text);
     await session.detach();
-    expect(events).toContainEqual({ type: "input_read", textSha256: sha256(text) });
+    expect(events).toContainEqual({
+      type: "input_read",
+      textSha256: sha256(text),
+      entry: expect.stringMatching(/^id:./),
+    });
   } finally {
+    session.dispose();
+    await session.closed();
+  }
+});
+
+// A prompt the client acknowledges only once the next turn started is still read, by the order its
+// owner gave it, so its rows are noted where it was saved, never on the newer prompt.
+it("reports a prompt's acknowledgement arriving after the next prompt started, by its order", async () => {
+  const { sha256 } = await import("./claudeSessionRecord");
+  const uuids: string[] = [];
+  const { factory } = scriptedClaudeQuery({
+    onInput: (message, emit) => {
+      uuids.push(String(message.uuid));
+      emit({ type: "system", subtype: "session_state_changed", state: "running" });
+      if (uuids.length === 2) {
+        emit({ type: "user", isReplay: true, uuid: uuids[0], message: message.message });
+        emit({ type: "user", isReplay: true, uuid: uuids[1], message: message.message });
+      }
+      emit({ type: "result", subtype: "success", is_error: false, result: "Done." });
+      emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+    },
+  });
+  const session = await scriptedClaudeFactory({
+    configDir: "/accounts/later-acknowledgement",
+    query: factory,
+  }).open(codingSpec({ binding: { backend: "claude", accountId: "claude" }, cwd: "/worktree" }));
+  const events: SessionEvent[] = [];
+  session.subscribe((event) => events.push(event));
+  try {
+    await session.prompt("Do it.", undefined, "order-first");
+    await session.prompt("Do it.", undefined, "order-second");
+    expect(events.filter((event) => event.type === "input_read")).toEqual([
+      {
+        type: "input_read",
+        textSha256: sha256("Do it."),
+        entry: `id:${uuids[0]}`,
+        order: "order-first",
+      },
+      {
+        type: "input_read",
+        textSha256: sha256("Do it."),
+        entry: `id:${uuids[1]}`,
+        order: "order-second",
+      },
+    ]);
+  } finally {
+    session.dispose();
+    await session.closed();
+  }
+});
+
+// The racing prompt must not be sent again if the SDK puts its replay immediately after idle.
+it("keeps a joined prompt read when its replay follows idle", async () => {
+  const guidance = "Check the navigation too.";
+  let continueWork: (() => void) | undefined;
+  let finishWork: (() => void) | undefined;
+  const { factory } = scriptedClaudeQuery({
+    onInput: (message, emit) => {
+      if (message.message.content !== guidance) {
+        continueWork = () =>
+          emit({ type: "system", subtype: "session_state_changed", state: "running" });
+        finishWork = () =>
+          emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+        continueWork();
+        emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
+      }
+      emit({ type: "result", subtype: "success", is_error: false, result: "The checks passed." });
+      emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+      if (message.message.content === guidance) {
+        continueWork?.();
+        emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
+      }
+    },
+  });
+  const session = await scriptedClaudeFactory({
+    configDir: "/accounts/joined-late-ack",
+    query: factory,
+  }).open(codingSpec({ binding: { backend: "claude", accountId: "claude" }, cwd: "/worktree" }));
+  const starts: boolean[] = [];
+  let settled = false;
+  session.subscribe((event) => {
+    if (event.type === "continuation_started") starts.push(settled);
+  });
+  try {
+    await session.prompt("Check the footer.");
+    continueWork?.();
+    await vi.waitFor(() => expect(session.isStreaming()).toBe(true));
+    expect(session.promptOrJoin).toBeDefined();
+    const disposition = await session.promptOrJoin?.(guidance);
+    settled = true;
+    expect(disposition).toBeUndefined();
+    await vi.waitFor(() => expect(starts).toEqual([false, true]));
+  } finally {
+    finishWork?.();
     session.dispose();
     await session.closed();
   }
@@ -382,213 +480,4 @@ it("announces a failed first-mate result before its queued usage boundary", asyn
     session.dispose();
     await session.closed();
   }
-});
-
-/**
- * Intent: a refusal is told with what the provider said and the facts a
- * later reader needs to judge it - the typed error, the status and the
- * request id, the client's version, the session, whether the client resumed
- * it, and when the turn began - and a clean turn says when it began, so the
- * account can tell a refusal from before a sign-in from one after it
- * (docs/quota.md, "Typed cut-offs"). The scripted client says what the real
- * one measured: running, the init message, the typed error, the result.
- */
-describe("a turn's outcome, told with the facts a refusal is judged by", () => {
-  const ACCOUNT = "acct_claude_evidence";
-  const running = { type: "system", subtype: "session_state_changed", state: "running" };
-  const idle = { type: "system", subtype: "session_state_changed", state: "idle" };
-  const init = (version: string) => ({
-    type: "system",
-    subtype: "init",
-    claude_code_version: version,
-    model: "claude-opus-5-5",
-    session_id: "from-the-client",
-  });
-  const refusal = {
-    type: "assistant",
-    parent_tool_use_id: null,
-    message: { content: [] },
-    error: "oauth_org_not_allowed",
-    request_id: "req_011CZevidence",
-  };
-  const refusedResult = {
-    type: "result",
-    subtype: "success",
-    is_error: true,
-    api_error_status: 403,
-    result: "OAuth authentication is currently not allowed for this organization.",
-    total_cost_usd: 0,
-    modelUsage: {},
-  };
-  const cleanResult = {
-    type: "result",
-    subtype: "success",
-    is_error: false,
-    result: "Aye.",
-    total_cost_usd: 0,
-    modelUsage: {},
-  };
-
-  function clockAt(start: number) {
-    const clock = { now: start };
-    return {
-      clock,
-      deps: { clock: { now: () => clock.now, register: () => () => {} } },
-    };
-  }
-
-  it("carries the typed error, the request id, the client, the session and when the turn began on a refusal", async () => {
-    const { clock, deps } = clockAt(1_000);
-    const { factory } = scriptedClaudeQuery({
-      onInput: (message, emit) => {
-        emit(running);
-        emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
-        emit(init("2.1.300"));
-        // The refusal comes a while after the turn began.
-        clock.now = 9_000;
-        emit(refusal);
-        emit(refusedResult);
-        emit(idle);
-      },
-    });
-    const session = await scriptedClaudeFactory({
-      configDir: scratchDir("infinitary-claude-evidence-"),
-      query: factory,
-      ...deps,
-    }).open(codingSpec({ binding: { backend: "claude", accountId: ACCOUNT }, cwd: "/worktree" }));
-    const events: SessionEvent[] = [];
-    session.subscribe((event) => events.push(event));
-    try {
-      await session.prompt("Start the work.");
-      const failed = events.filter((event) => event.type === "turn_failed");
-      expect(failed).toHaveLength(1);
-      expect(failed[0]).toMatchObject({
-        cutOff: {
-          class: "refused",
-          evidence: {
-            error: "oauth_org_not_allowed",
-            status: 403,
-            requestId: "req_011CZevidence",
-            clientVersion: "2.1.300",
-            sessionId: session.sessionId,
-            resumed: false,
-            turnStartedAt: 1_000,
-          },
-        },
-      });
-    } finally {
-      session.dispose();
-      await session.closed();
-    }
-  });
-
-  it("says a client that resumed the session resumed it", async () => {
-    const configDir = scratchDir("infinitary-claude-evidence-resume-");
-    const recordDir = scratchDir("infinitary-claude-evidence-record-");
-    const cwd = "/worktree";
-    const recorded = "5d7e3a52-5f1c-4c7e-9d3a-2f6b8e1c4a91";
-    const line = `${JSON.stringify({ type: "assistant", uuid: "a1", message: { model: "claude-opus-5-5", content: [] } })}\n`;
-    const project = join(configDir, "projects", encodeClaudeProjectDir(cwd));
-    mkdirSync(project, { recursive: true });
-    writeFileSync(join(project, `${recorded}.jsonl`), line);
-    writeFileSync(join(recordDir, `${recorded}.jsonl`), line);
-    const { clock, deps } = clockAt(2_000);
-    const { factory } = scriptedClaudeQuery({
-      onInput: (message, emit) => {
-        emit(running);
-        emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
-        clock.now = 2_500;
-        emit(refusal);
-        emit(refusedResult);
-        emit(idle);
-      },
-    });
-    const session = await scriptedClaudeFactory({ configDir, query: factory, ...deps }).open(
-      codingSpec({
-        binding: { backend: "claude", accountId: ACCOUNT },
-        cwd,
-        recordDir,
-        resume: { backend: "claude", sessionId: recorded },
-      }),
-    );
-    const events: SessionEvent[] = [];
-    session.subscribe((event) => events.push(event));
-    try {
-      await session.prompt("Carry on.");
-      expect(events.find((event) => event.type === "turn_failed")).toMatchObject({
-        cutOff: { class: "refused", evidence: { resumed: true, turnStartedAt: 2_000 } },
-      });
-    } finally {
-      session.dispose();
-      await session.closed();
-    }
-  });
-
-  it("tells a clean turn's start to whoever hears the account was served", async () => {
-    const { clock, deps } = clockAt(3_000);
-    const served: [string, number | undefined][] = [];
-    const { factory } = scriptedClaudeQuery({
-      onInput: (message, emit) => {
-        emit(running);
-        emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
-        clock.now = 3_800;
-        emit(cleanResult);
-        emit(idle);
-      },
-    });
-    const session = await scriptedClaudeFactory({
-      configDir: scratchDir("infinitary-claude-evidence-served-"),
-      query: factory,
-      onServed: (accountId, startedAt) => served.push([accountId, startedAt]),
-      ...deps,
-    }).open(codingSpec({ binding: { backend: "claude", accountId: ACCOUNT }, cwd: "/worktree" }));
-    try {
-      await session.prompt("Start the work.");
-      expect(served).toEqual([[ACCOUNT, 3_000]]);
-    } finally {
-      session.dispose();
-      await session.closed();
-    }
-  });
-
-  it("puts no evidence on a spent allowance: its reset is the fact", async () => {
-    const { deps } = clockAt(4_000);
-    const { factory } = scriptedClaudeQuery({
-      onInput: (message, emit) => {
-        emit(running);
-        emit({ type: "user", isReplay: true, uuid: message.uuid, message: message.message });
-        emit({
-          type: "rate_limit_event",
-          rate_limit_info: {
-            status: "rejected",
-            resetsAt: 1_800_000_000,
-            rateLimitType: "five_hour",
-          },
-        });
-        emit({ type: "assistant", message: { content: [] }, error: "rate_limit" });
-        emit({ ...refusedResult, api_error_status: 429, result: "You've hit your limit." });
-        emit(idle);
-      },
-    });
-    const session = await scriptedClaudeFactory({
-      configDir: scratchDir("infinitary-claude-evidence-spent-"),
-      query: factory,
-      ...deps,
-    }).open(codingSpec({ binding: { backend: "claude", accountId: ACCOUNT }, cwd: "/worktree" }));
-    const events: SessionEvent[] = [];
-    session.subscribe((event) => events.push(event));
-    try {
-      await session.prompt("Start the work.");
-      expect(events.find((event) => event.type === "turn_failed")).toMatchObject({
-        cutOff: { class: "no_headroom", resetsAt: 1_800_000_000_000 },
-      });
-      const failed = events.find((event) => event.type === "turn_failed");
-      expect(failed && "cutOff" in failed ? failed.cutOff : undefined).not.toHaveProperty(
-        "evidence",
-      );
-    } finally {
-      session.dispose();
-      await session.closed();
-    }
-  });
 });

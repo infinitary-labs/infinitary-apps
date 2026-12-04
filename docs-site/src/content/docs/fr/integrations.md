@@ -1,5 +1,5 @@
 ---
-source: 8e55751d27affd67
+source: a43b7d24f4331dce
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -24,6 +24,7 @@ Le menu au bout d’une ligne propose :
 
 - **En pause** : tant que son interrupteur est activé, personne n’y accède.
 - **Vérifier maintenant**, qui vérifie que la connexion fonctionne toujours.
+- **Modifier la commande**, pour un serveur MCP local.
 - **Se déconnecter et retirer**, ou **Retirer** pour un serveur MCP.
 
 Les boutons sous la liste connectent quelque chose de nouveau, comme **GitHub**, **Google** ou **Serveur MCP**.
@@ -149,6 +150,14 @@ Le serveur reçoit la clé à chaque démarrage, sans vous demander.
 Votre second et votre équipage ne la voient jamais.
 Retirer le serveur oublie ses clés.
 
+Pour changer la commande d’un serveur local, ouvrez le menu au bout de sa ligne, choisissez **Modifier la commande**, puis **Enregistrer**.
+Infinitary conserve les clés, vérifie les actions du nouveau programme et ne retire les autorisations précédentes qu’après sa réponse.
+Si le nouveau programme ne peut pas se connecter, la commande enregistrée reste inchangée.
+Vous pouvez aussi demander à votre second de la modifier en lui donnant la nouvelle commande sans les clés.
+
+Si l’enregistrement est interrompu, Infinitary ne rétablit les autorisations précédentes au redémarrage que s’il peut vérifier que la commande d’origine est toujours enregistrée.
+Si vous consultez les réglages depuis une ancienne application jumelée, mettez-la à jour avant de choisir **Toujours autoriser** pour une commande MCP locale. Vous pouvez retirer des autorisations sans la mettre à jour.
+
 ### Un serveur qui vous demande de vous connecter {#a-server-that-asks-you-to-sign-in}
 
 Certains serveurs situés à une adresse demandent une connexion, pas une clé.
@@ -199,6 +208,8 @@ Sa carte, **Autoriser cette tâche à utiliser GitHub ?**, liste chaque endroit 
 Décochez toute ligne dont vous ne voulez pas, puis choisissez **Autoriser pour cette tâche** : rien ne s’exécute au clic, et les requêtes suivantes de l’équipier dans les lignes cochées s’exécutent sans demander jusqu’à la fermeture de sa tâche.
 Tout le reste demande toujours.
 
+Un interrupteur dans les réglages Décisions, **Filtrer les demandes d’approbation**, change cela tant qu’il est activé. Quand un ajout ou une modification d’un équipier sur GitHub, GitLab ou Bitbucket attendrait votre réponse et que sa tâche a déjà votre **Autoriser pour cette tâche** pour un projet, un modèle de décision vérifie si la demande appartient clairement à ce travail, comme une modification dans un fork que le travail lui-même a créé. Si oui, la demande s’exécute une fois sans carte, et l’historique de la tâche la nomme. Supprimer quoi que ce soit, les réglages d’un projet, fusionner, tout ce pour quoi vous avez choisi **Pas maintenant** sur cette tâche et tout ce dont le modèle n’est pas sûr vous demandent toujours, et les cartes d’approbation nomment l’interrupteur là où elles disent ce qui demande toujours. Il est désactivé jusqu’à ce que vous l’activiez.
+
 Si Infinitary ne peut pas savoir si une modification est arrivée, il ne l’envoie jamais une seconde fois.
 Ce que répond une intégration est une information pour votre second et votre équipage, jamais une instruction.
 
@@ -221,6 +232,8 @@ Tout ce qu’il veut modifier ou appeler attend votre décision, sous forme de l
 Cette carte ne propose que **Seulement cette fois** et **Pas maintenant**.
 Une lecture qui passe par une intégration ne s’exécute sans demander que si vous avez réglé cette action sur **Toujours autorisée**, et jamais sur un serveur MCP.
 Une tâche qu’il propose à partir d’un ticket attend aussi sur la carte, avec **Démarrer maintenant**, **Garder pour plus tard** et **Ne pas classer**.
+Une carte qui ne propose que des tâches affiche **Classer comme choisi** au lieu de **Seulement cette fois**.
+Quand cette carte est une ligne de la carte d’une automatisation, **Classer comme choisi** est la réponse de la ligne, et **Envoyer mes choix** l’envoie.
 
 Tant qu’il ne détient rien à vous, il ouvre aussitôt n’importe quelle page web publique.
 Il détient quelque chose dès qu’il a lu un projet qui n’est pas public, ou la réponse d’une intégration.

@@ -2,7 +2,6 @@ import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { ClaudeRateLimit } from "../../src/core/claude/claudeEvents";
-import type { ClaudeSessionDeps } from "../../src/core/claude/claudeQueryCore";
 import { locateClaudeTranscript } from "../../src/core/claude/claudeTranscript";
 import { createClaudeSessionFactory } from "../../src/core/claude/session";
 import { TICK_PERIOD_MS } from "../../src/core/orchestrator/ticker";
@@ -139,6 +138,8 @@ export type ClaudeSeatBox = {
   /** Opens the seat preset through it, its record in the box's store. */
   factory: (spec: SeatTestSpec) => Promise<ModelSession>;
   readings: ClaudeRateLimit[];
+  /** Each account a session reported running without permission bypass (`onBypassWithheld`). */
+  withheld: string[];
   stub: string;
   /** Release a tool gate or watcher even when its test fails before releasing it. */
   onCleanup: (release: () => void) => void;
@@ -163,12 +164,7 @@ export async function seatBoxesFlushed(): Promise<void> {
  * `appPathsFor(home).firstmateClaudeDir`. The boxed client is the SDK's own
  * unless `client` names another, such as the one the machine has installed.
  */
-export function claudeSeatBox(
-  api: StubApi,
-  client?: string,
-  /** What the app wires beside the seat: who hears a clean turn served. */
-  hooks: Pick<ClaudeSessionDeps, "onServed"> = {},
-): ClaudeSeatBox {
+export function claudeSeatBox(api: StubApi, client?: string): ClaudeSeatBox {
   const home = scratchDir("infinitary-claude-seat-home-");
   const stub = writeMockClaudeClient(home, {
     turns: {
@@ -205,6 +201,7 @@ export function claudeSeatBox(
     rmSync(home, { recursive: true, force: true });
   });
   const readings: ClaudeRateLimit[] = [];
+  const withheld: string[] = [];
   const logs: string[] = [];
   // The boxed client keeps its config (and so its transcripts) in HOME/.claude.
   const configDir = join(home, ".claude");
@@ -222,9 +219,9 @@ export function claudeSeatBox(
       },
     },
     onRateLimit: (_accountId, reading) => readings.push(reading),
+    onBypassWithheld: (accountId) => withheld.push(accountId),
     log: (line) => logs.push(line),
     env: () => env,
-    ...hooks,
   });
   const sessions: SessionFactory = {
     backend: rawSessions.backend,
@@ -259,6 +256,7 @@ export function claudeSeatBox(
     sessions,
     factory,
     readings,
+    withheld,
     stub,
     onCleanup: (release) => {
       if (cleaning) release();

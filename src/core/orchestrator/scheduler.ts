@@ -1,32 +1,47 @@
 import { randomUUID } from "node:crypto";
 import {
   type AutomationEventItem,
+  type AutomationStandingStarts,
   eventsWords,
   fillScheduleDetails,
   RULE_NOTES_MAX_CHARS,
   ruleNotesTooLong,
+  standingStartsKept,
 } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
-import { formatDateTime } from "@shared/i18n/format";
 import type { DecisionRecord } from "@shared/provenance";
 import { cutText } from "@shared/textCut";
 import { scanKnowledgeThreat } from "../knowledge/threatScan";
 import type { InboxRow } from "../storage/inboxStore";
-import {
-  MIN_INTERVAL_MINUTES,
-  type RecordedRun,
-  type RuleNotesVersion,
-  type RuleState,
-  type RunCancelReason,
-  type ScheduleRecord,
-  type ScheduleSpec,
-  type ScheduleStore,
+import type {
+  RecordedRun,
+  RuleNotesVersion,
+  RuleSource,
+  RuleState,
+  RunCancelReason,
+  ScheduleRecord,
+  ScheduleSpec,
+  ScheduleStore,
 } from "../storage/scheduleStore";
-import { isTimeZone, localTimeZone, nextZonedFire } from "./calendar";
+import { localTimeZone } from "./calendar";
+import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
+import { type RunView, runView } from "./scheduleRunView";
+import {
+  checkTimes,
+  computeNextFire,
+  missedOccurrences,
+  normalized,
+  resumeFire,
+  scheduleText,
+  timeZoneOf,
+  validate,
+} from "./scheduleTimes";
 import type { Ticker } from "./ticker";
 import type { TypedWake, WakeFacts } from "./wakes";
+
+export { computeNextFire, missedOccurrences, resumeFire, scheduleText, timeZoneOf };
 
 /**
  * The cron side of the shared substrate (R3): due schedules wake the
@@ -122,11 +137,6 @@ export type SchedulerEvents = {
   ): Promise<EventLook>;
 };
 
-/** A run as the history shows it: where its delivery stands now. */
-export type RunView = RecordedRun & {
-  state: "waiting" | "retrying" | "handled" | "cancelled" | "screened" | "sent";
-};
-
 export type SchedulerOptions = {
   store: ScheduleStore;
   /**
@@ -187,18 +197,27 @@ export type SchedulerOptions = {
    */
   enabled?: (record: ScheduleRecord) => void;
   /**
-   * The automation a task was filed or started while answering, and when
-   * (the task's saved origin, INF-2326): a turn that handled several runs
-   * links each only to the tasks its own rule started in that turn
+   * The automation run a task's work came from, and when it was saved
+   * (`TaskCapture.automationStart`, INF-2326): a turn that handled several
+   * runs links each only to the tasks its own run led to in that turn
    * (docs/automation.md, "Deliveries"). Absent, no task has one.
    */
-  startedBy?: (taskId: string) => { ruleId: string; at: number } | undefined;
+  startedBy?: (taskId: string) => { ruleId: string; run?: number; at: number } | undefined;
   /**
    * The beat due now for the rule the heartbeat wake brings
    * (docs/automation.md, "The heartbeat"), or undefined when none is.
    * Absent, that rule never runs.
    */
   heartbeat?: (now: number) => HeartbeatBeat | undefined;
+  /** A repository by id, for the wake of a rule its project file declares. */
+  repositoryOf?: (repoId: string) => { name: string } | undefined;
+  /**
+   * Whether a project file rule that came due may run now: its repository's
+   * files were read since it came due (docs/project-files.md, "Reading the
+   * files"). Asking starts that read when it is missing, and a false answer
+   * leaves the rule due for a later tick. Absent, every such rule runs.
+   */
+  fileRuleReady?: (record: ScheduleRecord) => boolean;
 };
 
 const TICK_MS = 60 * 1000;
@@ -245,20 +264,12 @@ export type RuleChanges = {
   spec?: ScheduleSpec;
   prompt?: string;
   projectId?: string | null;
+  /**
+   * Its standing answers to offers to start work, replacing the ones it had;
+   * undefined keeps them. They change no revision: a run waiting keeps going.
+   */
+  standingStarts?: AutomationStandingStarts;
 };
-
-const WEEKDAY_NAMES = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-] as const;
-
-/** Most occurrences a catch-up counts one by one before it stops counting. */
-const MISSED_COUNT_CAP = 10_000;
 
 /** Whether a rule looks at the event it found: the same connection, its integration not paused. */
 function looksAt(
@@ -273,7 +284,7 @@ function listenerKey(spec: { integration: string; event: string }): string {
   return `${spec.integration}\u0000${spec.event}`;
 }
 
-function label(record: Pick<ScheduleRecord, "name" | "prompt">): string {
+export function label(record: Pick<ScheduleRecord, "name" | "prompt">): string {
   return record.name ?? cutText(record.prompt, PROMPT_EXCERPT);
 }
 
@@ -308,122 +319,6 @@ export const automationWords = {
  * Settings → Automation and the first mate) takes them instead.
  */
 export type SaysChange = { say?: (text: string) => void };
-
-function validate(spec: ScheduleSpec, prompt: string, now: number): void {
-  if (!prompt) throw new Error("The schedule needs a prompt.");
-  if (spec.kind === "every" && spec.minutes < MIN_INTERVAL_MINUTES) {
-    throw new Error(`Recurring schedules run at most every ${MIN_INTERVAL_MINUTES} minutes.`);
-  }
-  if (
-    (spec.kind === "daily" || spec.kind === "weekly") &&
-    (spec.hour < 0 || spec.hour > 23 || spec.minute < 0 || spec.minute > 59)
-  ) {
-    throw new Error("daily_at needs a valid HH:MM time.");
-  }
-  if (
-    spec.kind === "weekly" &&
-    (spec.days.length === 0 ||
-      spec.days.some((day) => !Number.isInteger(day) || day < 0 || day > 6))
-  ) {
-    throw new Error("Pick at least one day of the week.");
-  }
-  if ((spec.kind === "daily" || spec.kind === "weekly") && spec.timeZone !== undefined) {
-    if (!isTimeZone(spec.timeZone)) {
-      throw new Error(
-        `"${spec.timeZone}" is not a time zone. Use a name such as America/Los_Angeles.`,
-      );
-    }
-  }
-  if (spec.kind === "once" && spec.at <= now) {
-    throw new Error("A one-shot schedule needs a future time.");
-  }
-}
-
-/** The same schedule written one way: a weekly rule's days sorted, each once. */
-function normalized(spec: ScheduleSpec): ScheduleSpec {
-  return spec.kind === "weekly"
-    ? { ...spec, days: [...new Set(spec.days)].sort((a, b) => a - b) }
-    : spec;
-}
-
-/** Occurrences beyond the one that fires, folded in because `now` is late. */
-export function missedOccurrences(spec: ScheduleSpec, due: number, now: number): number {
-  if (spec.kind === "once" || spec.kind === "event") return 0;
-  if (spec.kind === "every") return Math.max(0, Math.floor((now - due) / (spec.minutes * 60_000)));
-  // A calendar's days are not all the same length: count them one by one.
-  let missed = 0;
-  for (let at = computeNextFire(spec, due); at <= now && missed < MISSED_COUNT_CAP; missed++) {
-    at = computeNextFire(spec, at);
-  }
-  return missed;
-}
-
-/** The zone a rule's times are read in: its own, or this computer's for one that keeps none. */
-export function timeZoneOf(spec: ScheduleSpec): string {
-  return (spec.kind === "daily" || spec.kind === "weekly") && spec.timeZone
-    ? spec.timeZone
-    : localTimeZone();
-}
-
-/** Pure: the first occurrence after `now`, an interval staying on its anchor. */
-export function resumeFire(spec: ScheduleSpec, anchor: number, now: number): number {
-  if (spec.kind === "every") {
-    const period = spec.minutes * 60_000;
-    return anchor > now ? anchor : anchor + (Math.floor((now - anchor) / period) + 1) * period;
-  }
-  return computeNextFire(spec, now);
-}
-
-/** Pure: the next fire strictly after `from`. */
-export function computeNextFire(spec: ScheduleSpec, from: number): number {
-  switch (spec.kind) {
-    case "every":
-      return from + spec.minutes * 60_000;
-    case "weekly":
-      return nextZonedFire(from, spec.hour, spec.minute, spec.timeZone, spec.days);
-    case "daily": {
-      if (spec.timeZone) return nextZonedFire(from, spec.hour, spec.minute, spec.timeZone);
-      // Made before time zones: this computer's clock, as it always was.
-      const next = new Date(from);
-      next.setHours(spec.hour, spec.minute, 0, 0);
-      if (next.getTime() <= from) {
-        next.setDate(next.getDate() + 1);
-      }
-      return next.getTime();
-    }
-    case "once":
-      return spec.at;
-    case "event":
-      // An event rule has no time of its own: it looks on its cadence.
-      return from;
-  }
-}
-
-/** The schedule phrased for the feed and the context block. */
-export function scheduleText(spec: ScheduleSpec): string {
-  switch (spec.kind) {
-    case "every":
-      return `every ${spec.minutes} minutes`;
-    case "daily":
-      return `every day at ${clockText(spec.hour, spec.minute)}${spec.timeZone ? ` (${spec.timeZone})` : ""}`;
-    case "weekly":
-      return `every ${weekdaysText(spec.days)} at ${clockText(spec.hour, spec.minute)} (${spec.timeZone})`;
-    case "once":
-      return `once at ${formatDateTime(spec.at)}`;
-    case "event":
-      return `on each ${spec.event} from ${spec.integration}${spec.waitsFor ? `, only if "${spec.waitsFor}"` : ""}`;
-  }
-}
-
-function clockText(hour: number, minute: number): string {
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
-
-/** "Sunday", "Monday and Thursday", "Monday, Wednesday and Friday". */
-function weekdaysText(days: readonly number[]): string {
-  const names = [...new Set(days)].sort((a, b) => a - b).map((day) => WEEKDAY_NAMES[day] ?? "");
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join("");
-}
 
 export class Scheduler {
   private unregister: (() => void) | undefined;
@@ -480,6 +375,7 @@ export class Scheduler {
         continue;
       }
       if (record.state !== "enabled" || record.nextFire > now) continue;
+      if (record.source && this.options.fileRuleReady?.(record) === false) continue;
       if (record.brought) {
         this.beat(record, now, options.catchUp === true);
         continue;
@@ -507,12 +403,13 @@ export class Scheduler {
           catchUp,
           missed,
           prompt,
+          ...(record.source ? { sourceCommit: record.source.commit } : {}),
         },
         next,
         now,
         (run) =>
           this.deliver(record, run, now, () =>
-            wakeOf(record, { prompt, catchUp, missed, run }, project),
+            wakeOf(record, { prompt, catchUp, missed, run }, project, this.repositoryOf(record)),
           ),
       );
     }
@@ -1024,7 +921,7 @@ export class Scheduler {
    * delivery it served and acknowledged is handled, linked to the tasks and
    * cards the turn touched - less the tasks the turn's other messages were
    * about - and the turn's closing words as what the run found. A turn that
-   * handled several runs links each only to the tasks its own rule filed or
+   * handled several runs links each only to the tasks its own run filed or
    * started in that turn, so two runs never list the same work. A delivery
    * released for a retry keeps waiting.
    */
@@ -1042,18 +939,22 @@ export class Scheduler {
       return run?.delivery === "waiting" ? [run] : [];
     });
     const touched = record.disposition.tasks.filter((task) => !about.has(task));
-    const tasksOf = (scheduleId: string): string[] =>
-      runs.length < 2
-        ? touched
-        : touched.filter((task) => {
-            const started = this.options.startedBy?.(task);
-            return started?.ruleId === scheduleId && started.at >= record.startedAt;
-          });
+    const tasksOf = (run: RecordedRun): string[] =>
+      touched.filter((task) => {
+        const started = this.options.startedBy?.(task);
+        // A task that keeps its run belongs to that run alone, even in a
+        // turn that served one run; one saved before runs were kept with
+        // their origin names its rule alone, and is matched by when it began.
+        if (started?.run !== undefined)
+          return started.ruleId === run.scheduleId && started.run === run.id;
+        if (runs.length < 2) return true;
+        return started?.ruleId === run.scheduleId && started.at >= record.startedAt;
+      });
     for (const run of runs) {
       this.options.store.settle(run.id, {
         delivery: "handled",
         at: record.endedAt,
-        tasks: tasksOf(run.scheduleId),
+        tasks: tasksOf(run),
         cards: record.disposition.cards,
         ...(found ? { found } : {}),
       });
@@ -1124,6 +1025,7 @@ export class Scheduler {
       record,
       { prompt, catchUp: true, missed: total, run: run.id, waited: true },
       project,
+      this.repositoryOf(record),
     );
     return this.options.store.foldFire(
       run.id,
@@ -1179,7 +1081,12 @@ export class Scheduler {
     captainRequested = false,
     name?: string,
     projectId?: string,
-    options: { draft?: boolean; card?: string; task?: string } & SaysChange = {},
+    options: {
+      draft?: boolean;
+      card?: string;
+      task?: string;
+      standingStarts?: AutomationStandingStarts;
+    } & SaysChange = {},
   ): ScheduleRecord {
     const { spec, connection } = this.checkEvent(normalized(given));
     const trimmed = prompt.trim();
@@ -1201,6 +1108,7 @@ export class Scheduler {
       captainRequested,
       ...(name?.trim() ? { name: name.trim() } : {}),
       ...(projectId ? { projectId } : {}),
+      ...standingStartsKept(options.standingStarts),
       state: draft ? "draft" : "enabled",
       revision: 1,
       ...(connection ? { connection } : {}),
@@ -1229,6 +1137,8 @@ export class Scheduler {
   ): ScheduleRecord {
     const record = this.require(id);
     if (record.brought) throw new Error(BROUGHT_RULE_REFUSAL);
+    const refusal = record.source && fileRuleRefusal(record, changes);
+    if (refusal) throw new Error(refusal);
     const now = this.now();
     const checked = changes.spec ? this.checkEvent(normalized(changes.spec)) : undefined;
     const spec = checked?.spec ?? record.spec;
@@ -1254,11 +1164,11 @@ export class Scheduler {
     // What the rule waits for is read like its prompt: a new revision that
     // keeps the rule's place, never a new schedule.
     const rescheduled =
-      JSON.stringify(unscreened(spec)) !== JSON.stringify(unscreened(record.spec)) ||
+      specKey(unscreened(spec)) !== specKey(unscreened(record.spec)) ||
       connection !== record.connection;
     const edited =
       rescheduled ||
-      JSON.stringify(spec) !== JSON.stringify(record.spec) ||
+      specKey(spec) !== specKey(record.spec) ||
       prompt !== record.prompt ||
       projectId !== record.projectId;
     const state: RuleState =
@@ -1281,6 +1191,7 @@ export class Scheduler {
       captainRequested: true,
       ...(name ? { name } : {}),
       ...(projectId ? { projectId } : {}),
+      ...standingStartsKept(changes.standingStarts ?? record.standingStarts),
       state,
       revision: edited ? record.revision + 1 : record.revision,
       // An event rule keeps its place while it runs on as it was; turned
@@ -1291,6 +1202,7 @@ export class Scheduler {
       ...(connection ? { connection } : {}),
       ...(record.card ? { card: record.card } : {}),
       ...(record.task ? { task: record.task } : {}),
+      ...(record.source ? { source: record.source } : {}),
     };
     const recalled = edited ? this.recall(id, "edited") : 0;
     this.options.store.save(next);
@@ -1364,18 +1276,29 @@ export class Scheduler {
     return count;
   }
 
-  /** The next dates a schedule would run, for the preview: no effect at all. */
-  preview(spec: ScheduleSpec, count = PREVIEW_COUNT): number[] {
+  /**
+   * The next dates a schedule would run, for the preview: no effect at all; it throws for times a save
+   * refuses. A running or paused interval `rule` whose schedule this keeps (`update`'s `rescheduled`)
+   * starts at its own next run, the one a save keeps and Resume finds; the rest count from now, as saved.
+   */
+  preview(spec: ScheduleSpec, options: { rule?: string } = {}): number[] {
     const now = this.now();
     if (spec.kind === "event") return [];
     if (spec.kind === "once") return spec.at > now ? [spec.at] : [];
-    const dates: number[] = [];
-    let from = now;
-    for (let i = 0; i < count; i++) {
-      from = computeNextFire(spec, from);
-      dates.push(from);
-    }
+    // Times a save would refuse are refused here with the same words, so
+    // Setup says what to fix instead of showing no dates.
+    if (spec.kind === "daily" || spec.kind === "weekly") checkTimes(spec);
+    const kept =
+      spec.kind === "every" && options.rule ? this.options.store.get(options.rule) : null;
+    const keeps = kept && kept.state !== "draft" && kept.state !== "completed";
+    const same = keeps && specKey(unscreened(spec)) === specKey(unscreened(kept.spec));
+    const dates = [same ? resumeFire(spec, kept.nextFire, now) : computeNextFire(spec, now)];
+    while (dates.length < PREVIEW_COUNT) dates.push(computeNextFire(spec, dates.at(-1) ?? now));
     return dates;
+  }
+
+  lastFiredAt(id: string): number | undefined {
+    return this.options.store.lastFiredAt(id);
   }
 
   /**
@@ -1384,15 +1307,7 @@ export class Scheduler {
    */
   history(id: string): RunView[] {
     const inbox = this.options.inbox;
-    return this.options.store.runs(id).map((run) => {
-      if (run.delivery === null) return { ...run, state: "sent" };
-      if (run.delivery !== "waiting") return { ...run, state: run.delivery };
-      const row = inbox && run.inboxId !== null ? inbox.get(run.inboxId) : undefined;
-      const retrying =
-        row !== undefined &&
-        (row.failures > 0 || row.cuts > 0 || (row.deliveredAt === null && row.attempts > 0));
-      return { ...run, state: retrying ? "retrying" : "waiting" };
-    });
+    return this.options.store.runs(id).map((run) => runView(run, inbox));
   }
 
   /**
@@ -1404,6 +1319,12 @@ export class Scheduler {
     const record = this.options.store.get(id);
     if (!record) return false;
     if (record.brought) throw new Error(BROUGHT_RULE_REFUSAL);
+    if (record.source) throw new Error(fileRuleRefusal(record, { delete: true }) as string);
+    return this.remove(record, options);
+  }
+
+  private remove(record: ScheduleRecord, options: SaysChange): boolean {
+    const id = record.id;
     const inbox = this.options.inbox;
     if (inbox) {
       inbox.withdraw(
@@ -1522,6 +1443,11 @@ export class Scheduler {
     return this.require(id);
   }
 
+  /** The saved rule, or undefined when there is none, for a check that leaves the refusal to the change. */
+  saved(id: string): ScheduleRecord | undefined {
+    return this.options.store.get(id);
+  }
+
   /** A rule's newest notes version, an empty one when they were cleared, or undefined when it has none. */
   notes(id: string): RuleNotesVersion | undefined {
     return this.options.store.notes(id);
@@ -1594,6 +1520,123 @@ export class Scheduler {
     return moved;
   }
 
+  /**
+   * A rule a repository's project file declares, first read
+   * (docs/project-files.md): saved turned off with no captain behind it, so
+   * it runs only once the captain turns it on.
+   */
+  adoptFileRule(
+    source: RuleSource,
+    rule: { name: string; spec: ScheduleSpec; prompt: string },
+    projectId: string | undefined,
+  ): ScheduleRecord {
+    const now = this.now();
+    validate(rule.spec, rule.prompt, now);
+    const record: ScheduleRecord = {
+      id: randomUUID().slice(0, 8),
+      spec: rule.spec,
+      prompt: rule.prompt,
+      nextFire: computeNextFire(rule.spec, now),
+      createdAt: now,
+      captainRequested: false,
+      name: rule.name,
+      ...(projectId ? { projectId } : {}),
+      state: "draft",
+      revision: 1,
+      source,
+    };
+    this.options.store.insert(record);
+    this.announce(automationWords.created(true, rule.spec, rule.prompt), {});
+    return record;
+  }
+
+  /**
+   * A file rule takes its file's text at `commit` (docs/project-files.md,
+   * "Which text runs"): changed text reaches a rule that is on or paused
+   * only with `captain`, the caller's word that the captain approved it by
+   * their own merge or their Apply; a draft follows its file. The check
+   * sits here, at the rules' one writer, so a read that decided from an
+   * older look at a rule never runs unapproved text. Changed text is a new
+   * revision and takes back unsent deliveries; `captain` stamps the
+   * captain's authority, and nothing here turns a rule on.
+   */
+  applyFileRule(
+    id: string,
+    rule: { name: string; spec: ScheduleSpec; prompt: string },
+    commit: string,
+    options: { captain?: boolean; projectId?: string } = {},
+  ): ScheduleRecord {
+    const record = this.require(id);
+    if (!record.source) throw new Error("That automation is not from a project file.");
+    const now = this.now();
+    const rescheduled = specKey(rule.spec) !== specKey(record.spec);
+    const edited = rescheduled || rule.prompt !== record.prompt || rule.name !== record.name;
+    if (edited && record.state !== "draft" && options.captain !== true)
+      throw new Error("A rule that is on takes new text only with the captain's approval.");
+    if (edited) validate(rule.spec, rule.prompt, now);
+    const projectId = options.projectId ?? record.projectId;
+    const next: ScheduleRecord = {
+      ...record,
+      spec: rule.spec,
+      prompt: rule.prompt,
+      name: rule.name,
+      ...(projectId ? { projectId } : {}),
+      captainRequested: record.captainRequested === true || options.captain === true,
+      revision: edited ? record.revision + 1 : record.revision,
+      nextFire: rescheduled ? computeNextFire(rule.spec, now) : record.nextFire,
+      source: { ...record.source, commit },
+    };
+    if (!projectId) delete next.projectId;
+    if (edited) this.recall(id, "edited");
+    this.options.store.save(next);
+    if (edited && record.state !== "draft")
+      this.announce(automationWords.saved(false, rule.spec, rule.prompt), {});
+    return next;
+  }
+
+  /**
+   * A file rule whose repository left the app, or whose file left the
+   * default branch with the captain's approval, goes with its history.
+   */
+  retireFileRule(id: string): boolean {
+    const record = this.options.store.get(id);
+    return record?.source ? this.remove(record, {}) : false;
+  }
+
+  /** The rules project files declare: one repository's, or every one's. */
+  fileRules(repoId?: string): ScheduleRecord[] {
+    return repoId === undefined
+      ? this.options.store.list().filter((record) => record.source)
+      : this.options.store.fromRepository(repoId);
+  }
+
+  /**
+   * Every rule a repository's file declares joins the project the
+   * repository is in now (a move, docs/fleet.md). It arrives turned off
+   * with no captain behind it, as a rule joining a project does, and keeps
+   * its history; its unsent deliveries are taken back.
+   */
+  followRepository(repoId: string, projectId: string | undefined): number {
+    let moved = 0;
+    for (const record of this.options.store.fromRepository(repoId)) {
+      if (record.projectId === projectId) continue;
+      const { projectId: _was, ...rest } = record;
+      if (record.state !== "draft") this.recall(record.id, "paused");
+      const off: ScheduleRecord = { ...rest, state: "draft", captainRequested: false };
+      this.options.store.save(projectId ? { ...off, projectId } : off);
+      moved += 1;
+    }
+    return moved;
+  }
+
+  private repositoryOf(record: ScheduleRecord) {
+    const source = record.source;
+    const repository = source && this.options.repositoryOf?.(source.repoId);
+    return source && repository
+      ? { name: repository.name, file: `.infinitary/rules/${source.key}.md`, commit: source.commit }
+      : undefined;
+  }
+
   /** Every rule, whatever its state: what Automation shows. */
   rules(): ScheduleRecord[] {
     return this.options.store.list();
@@ -1622,6 +1665,7 @@ function wakeOf(
     events?: { integration: string; label: string; count: number; onlyIf?: string };
   },
   project: { key: string; name: string } | undefined,
+  repository?: { name: string; file: string; commit: string },
 ): TypedWake {
   const facts: WakeFacts = {
     kind: "scheduled",
@@ -1634,8 +1678,21 @@ function wakeOf(
     run: run.run,
     rule: { id: record.id, ...(record.name ? { name: record.name } : {}) },
     ...(project ? { project } : {}),
+    ...(repository ? { repository } : {}),
   };
   return { facts };
+}
+
+/**
+ * A schedule as text that is the same for the same schedule whatever order
+ * its keys came in: a saved rule and an edit of it build theirs differently.
+ */
+function specKey(spec: ScheduleSpec): string {
+  return JSON.stringify(spec, (_key, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : value,
+  );
 }
 
 /** A spec without what an event rule waits for: the schedule alone. */

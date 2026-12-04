@@ -24,6 +24,12 @@ export type ForgeWriteAsk = {
   place: string;
   /** Whose sign-in sends it: the project's own host, or the github.com sign-in. */
   via: "project" | "account";
+  /**
+   * It addresses the task's own repository where the project lives, as the
+   * host's route reads its path, not merely through its sign-in: only such a
+   * write may offer a standing yes (docs/forge.md, "A yes that still stands").
+   */
+  own?: true;
   method: "POST" | "PATCH" | "PUT" | "DELETE";
   /** The relative path as the host's policy spelled it, with its query. */
   path: string;
@@ -44,6 +50,13 @@ export type ForgeWriteAsk = {
    * write, which its crewmate asks for on a card of its own.
    */
   card?: string;
+  /**
+   * How many times a reword replaced this ask's words (`withWriteAsk`). The
+   * reword keeps the ask's id, so its row's Allow box keeps its name and an
+   * untick holds in every version; the card marks the revision it drew, so
+   * a click on older words takes nothing.
+   */
+  revision?: number;
   /**
    * The captain's yes the crewmate named as its allowance, which still stood
    * when it was sent without a click (`docs/forge.md`, "A write that asks"):
@@ -88,9 +101,11 @@ export type BuildRowStart = "reproduce" | "plan";
 /**
  * An unsafe data reader's `file_followup` naming the open issue it answers
  * (docs/agents-reach.md, "A reader's Build rows"): kept on its task's
- * approval card as a Build row, never filed at once. The captain's click
- * files the brief exactly as the row showed it, starts it on Start now,
- * or files nothing.
+ * approval card as a Build row, unless the standing answer of the rule
+ * whose run started the reader files it at once (docs/automation.md,
+ * "Standing answers to offers to start work"). The captain's click files
+ * the brief exactly as the row showed it, starts it on Start now, or files
+ * nothing.
  */
 export type BuildRowAsk = {
   id: string;
@@ -132,6 +147,25 @@ export function buildRowChoiceOf(
   return (BUILD_ROW_CHOICES as readonly string[]).includes(value ?? "")
     ? (value as BuildRowChoice)
     : "start";
+}
+
+/**
+ * A Build row's From now on tick, on a reader an enabled automation's run
+ * started: ticked with Start now or Keep for later, the click also keeps
+ * that pick as the rule's standing answer for the row's kind
+ * (docs/automation.md, "Standing answers to offers to start work").
+ */
+export const BUILD_ROW_ALWAYS_FIELD = "inf-build-always-";
+export function buildRowAlwaysFieldOf(askId: string): string {
+  return `${BUILD_ROW_ALWAYS_FIELD}${askId}`;
+}
+export function buildRowAlwaysOf(
+  answers: readonly { name: string; values: readonly string[] }[] | undefined,
+  askId: string,
+): boolean {
+  return (
+    answers?.find((answer) => answer.name === buildRowAlwaysFieldOf(askId))?.values[0] === "always"
+  );
 }
 
 /** What a feedback write is, beside its exact call: its kind, title, the issue it comments on and whose account sends it. */
@@ -217,7 +251,11 @@ export type IntegrationAsk = {
    * and the state the same call takes back with the captain's pick. Its
    * card offers one button per choice, each sending that pick once.
    * `asker` names the service that asks (Gmail); it and `question` are
-   * absent on a question kept before the card named them.
+   * absent on a question kept before the card named them. `step` names the
+   * call the place asks about, by its own name (get_message), when that
+   * call only reads, as a step of an action that changes or sends something.
+   * `ran` is words for the crew naming what the action already changed
+   * before the place asked, which every outcome of this ask repeats.
    */
   confirm?: {
     message: string;
@@ -225,6 +263,8 @@ export type IntegrationAsk = {
     options: { value: string; label: string }[];
     state: string;
     asker?: string;
+    step?: string;
+    ran?: string;
   };
   at: number;
   sentAt?: number;
@@ -292,8 +332,52 @@ export type IntegrationAllowance = {
   /** The action's rule mark when it was chosen (`IntegrationSettingsStore.ruleMarks`). */
   mark: string;
   at: number;
+  /** The approval card the captain said yes on, shared by every row a grouped or asked-ahead card lists. */
   card: string;
+  /** The ask whose row that yes answered; absent on older allowances, whose card named the row. */
+  ask?: string;
+  /**
+   * The crewmate's reason on the card the captain said yes on, which a
+   * decision model reads as the job's reason (INF-7339 piece 6); absent on
+   * older allowances and an ask kept without one.
+   */
+  reason?: string;
 };
+
+/**
+ * A connection and action the captain turned down a crewmate's ask of on a
+ * task (`WriteAskOutcome` `declined`), kept until the task closes: a
+ * decision model never screens that connection and action for the task
+ * (INF-7339 piece 6). One is kept per connection and action, the newest.
+ */
+export type IntegrationDecline = { connection: string; action: string; at: number };
+
+/**
+ * A task's write asks and turn-downs once this outcome is kept on its ask:
+ * only a crewmate's integration ask the captain declined adds a turn-down,
+ * so the turn-down outlasts the ask leaving the capped list (`WRITE_ASK_CAP`).
+ */
+export function withWriteAskOutcome(
+  delivery: { integrationDeclines?: readonly IntegrationDecline[] } | null | undefined,
+  asks: readonly WriteAsk[],
+  askId: string,
+  outcome: WriteAskOutcome,
+  at: number,
+): { writeAsks: WriteAsk[]; integrationDeclines?: IntegrationDecline[] } {
+  const writeAsks = asks.map((kept) => (kept.id === askId ? { ...kept, outcome } : kept));
+  const ask = asks.find((one) => one.id === askId);
+  if (outcome.kind !== "refused" || outcome.declined !== true) return { writeAsks };
+  if (ask?.kind !== "integration" || ask.by !== undefined || ask.connection === undefined)
+    return { writeAsks };
+  const { connection, action } = ask;
+  const integrationDeclines = [
+    ...(delivery?.integrationDeclines ?? []).filter(
+      (one) => one.connection !== connection || one.action !== action,
+    ),
+    { connection, action, at },
+  ];
+  return { writeAsks, integrationDeclines };
+}
 
 /**
  * Whether an allowance covers a task's waiting ask (INF-2993): the same
@@ -327,6 +411,13 @@ export type WriteAskOutcome =
        * Nothing ran yet, so the asker waits for it and never calls again.
        */
       confirming?: string;
+      /**
+       * The captain turned it down: Not now, or a row left unticked. A
+       * crewmate's integration ask turned down this way keeps its task from
+       * having that connection and action screened by a decision model
+       * (`TaskRecord.delivery.integrationDeclines`).
+       */
+      declined?: true;
     }
   /** A Build row's task was filed, and started on Start now. */
   | {
@@ -340,14 +431,137 @@ export type WriteAskOutcome =
     };
 
 /**
- * How many asks a task keeps, newest first. Past it the oldest answered ask
- * drops first, and a waiting one only when none answered is left; a waiting
- * ask that drops is refused at once (INF-2993 piece 2).
+ * How many rows one approval card shows. An ask that finds its task's newest
+ * card full starts the next card, which comes up once the captain answers
+ * the one before (`IntegrationAsks`). A task keeps every waiting ask: past
+ * this many kept asks only the oldest answered ones drop.
  */
 export const WRITE_ASK_CAP = 8;
 
-/** What the crewmate hears of a waiting ask the cap dropped. */
-export const DROPPED_ASK_WHY = `more than ${WRITE_ASK_CAP} asks waited on this task, so the app dropped this one, the oldest, before the captain answered it. Nothing ran; ask again if it is still needed.`;
+/**
+ * Whether `old` is a kept ask the reword `ask` may replace
+ * (`GithubWriteInput.replaces`): an unsafe data reader's write still waiting
+ * on its approval card, and the same call to the same place whose JSON
+ * changes only its words (`WORDING_FIELDS`). A release file, a /feedback
+ * report or a validation effect is never reworded.
+ */
+export function replaceableAsk(old: WriteAsk, ask: WriteAsk): old is ForgeWriteAsk {
+  if (!isForgeWrite(old) || !isForgeWrite(ask)) return false;
+  return (
+    old.sentAt === undefined &&
+    old.card !== undefined &&
+    old.file === undefined &&
+    old.feedback === undefined &&
+    old.validationEffect === undefined &&
+    old.kind === ask.kind &&
+    old.host === ask.host &&
+    old.via === ask.via &&
+    old.method === ask.method &&
+    callPath(old.path) === callPath(ask.path) &&
+    sameButWording(old.body, ask.body)
+  );
+}
+
+/** The JSON fields a reword may change: what an issue, pull request or comment says. */
+const WORDING_FIELDS: ReadonlySet<string> = new Set(["body", "title"]);
+
+function sameButWording(old: string | undefined, next: string | undefined): boolean {
+  const before = jsonObject(old);
+  const after = jsonObject(next);
+  if (!before || !after) return false;
+  const keys = Object.keys(before);
+  if (keys.length !== Object.keys(after).length) return false;
+  return keys.every(
+    (key) =>
+      key in after &&
+      (WORDING_FIELDS.has(key)
+        ? typeof after[key] === "string"
+        : JSON.stringify(before[key]) === JSON.stringify(after[key])),
+  );
+}
+
+function jsonObject(text: string | undefined): Record<string, unknown> | undefined {
+  try {
+    const value: unknown = JSON.parse(text ?? "");
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isForgeWrite(ask: WriteAsk): ask is ForgeWriteAsk {
+  return ask.kind !== "integration" && ask.kind !== "web" && ask.kind !== "build";
+}
+
+function callPath(path: string): string {
+  return path.replace(/^\/+/, "").replace(/\/+(?=\?|$)/, "");
+}
+
+/**
+ * Each waiting ask a refusal names, marked taken with that refusal as its
+ * outcome, so neither a stop nor a later click sends it; an ask already
+ * taken or no longer kept is left as it is.
+ */
+export function refuseWaiting(
+  asks: readonly WriteAsk[],
+  refusals: readonly { askId: string; why: string }[],
+  at: number,
+): { asks: WriteAsk[]; refused: { ask: WriteAsk; why: string }[] } {
+  const whys = new Map(refusals.map((one) => [one.askId, one.why]));
+  const refused: { ask: WriteAsk; why: string }[] = [];
+  const next = asks.map((kept) => {
+    const why = whys.get(kept.id);
+    if (why === undefined || kept.sentAt !== undefined) return kept;
+    const taken = { ...kept, sentAt: at, outcome: { kind: "refused" as const, why } };
+    refused.push({ ask: taken, why });
+    return taken;
+  });
+  return { asks: next, refused };
+}
+
+/**
+ * A task's kept asks with one more, newest first. Past `WRITE_ASK_CAP` kept
+ * asks the oldest answered ones drop; a waiting ask never drops, since the
+ * captain has not answered it. With `replaces`, the captain asked to reword
+ * that waiting write: the new words take its place under its id - its spot
+ * in the list, its time and its card - with the next `revision`, and the old
+ * words are never sent. Undefined when `replaces` names no write it may
+ * replace.
+ */
+export function withWriteAsk(
+  asks: readonly WriteAsk[],
+  ask: WriteAsk,
+  replaces?: string,
+): WriteAsk[] | undefined {
+  const found = replaces === undefined ? undefined : asks.find((one) => one.id === replaces);
+  const old = found && replaceableAsk(found, ask) ? found : undefined;
+  if (replaces !== undefined && !old) return undefined;
+  const next = old
+    ? asks.map((one) =>
+        one === old
+          ? ({
+              ...ask,
+              id: old.id,
+              at: old.at,
+              card: old.card,
+              revision: (old.revision ?? 0) + 1,
+            } as WriteAsk)
+          : one,
+      )
+    : [ask, ...asks.filter((one) => one.id !== ask.id)];
+  for (let index = next.length - 1; index >= 0 && next.length > WRITE_ASK_CAP; index--) {
+    if ((next[index] as WriteAsk).sentAt !== undefined) next.splice(index, 1);
+  }
+  return next;
+}
+
+/** What the crewmate hears when `replaces` names no waiting write of its task. */
+export function replacesRefusal(askId: string): string {
+  // i18n-exempt: served to the crewmate as a tool answer
+  return `replaces names ask ${askId}, which is no write of this task still waiting on its approval card with the same method, path and place and the same JSON but its body or title, so nothing was kept or sent.`;
+}
 
 /** What a refusal says about a send the captain's click already took: it is never sent again. */
 export const NEVER_SENT_AGAIN = "never sent again";

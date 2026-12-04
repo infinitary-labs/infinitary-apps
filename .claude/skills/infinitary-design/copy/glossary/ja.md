@@ -51,6 +51,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | connection (between concepts) | つながり | Plain word for a graph link. |
 | connection file | 接続ファイル | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 会話 | Replaces session and transcript. |
+| could not start (the Tasks count) | 開始できず | 「1件が開始できず」: short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | クレジット | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 乗組員 | The native ship word reads warmer than クルー and works for one or many. |
 | crewmate | 乗組員 | Same word as crew; 担当の乗組員 when it means the crewmate assigned to a task. |
@@ -100,6 +101,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | issue (where the project lives) | Issue | As GitHub's Japanese pages keep it. |
 | join (the phone joins a computer) | 接続する | 「{computer} に接続しますか？」 |
 | key (an integration's key) | キー | 「Linear キー」; never シークレット or トークン. |
+| keyring (a Linux secret store's) | キーリング | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (the panel) | ナレッジ | The panel's name; 知識 reads as schooling. |
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
@@ -161,6 +163,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | report | 報告 | 「報告：{summary}」. |
 | repository (one of a project's) | リポジトリ | 「リポジトリを追加」「2 個のリポジトリ」. Names one of a project's repositories, or GitHub's own; what work belongs to stays プロジェクト. |
 | reset (Infinitary on this computer) | リセット | Settings → General's row that deletes everything the app keeps on this computer; distinct from 消去, which clears tasks only. |
+| review (the reviewer's pass) | レビュー | 「慎重なレビュー」 for a careful review; the rigor level stays 慎重. |
 | revision (of a record) | 改訂 | 「改訂 {revision}」. |
 | rigor (the level) | 慎重さ | 「慎重さ：{care}」 replaces "{care} rigor". |
 | Runbooks | ランブック | Settings section name. |

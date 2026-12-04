@@ -13,11 +13,12 @@ import {
   cardReaderWritesLead,
   integrationsConfirmKeeps,
   integrationsConfirmNotNow,
+  integrationsConfirmStepLine,
+  integrationsConfirmStepTitle,
   integrationsConfirmTitle,
 } from "@shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS, integrationApprovalsTitle } from "@shared/integrations";
 import {
-  DROPPED_ASK_WHY,
   type ForgeWriteAsk,
   type IntegrationAsk,
   type WebReadAsk,
@@ -29,12 +30,18 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reboot,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import { TaskService } from "../tasks/taskService";
+import { CardChoiceUnavailableError } from "./cardActions";
+import { escapeCardText } from "./cardText";
 import { WRITE_ANSWERED_LEAD } from "./deliveryWakes";
 import type { WriteAskSent } from "./githubGateway";
+import { integrationAheadCard } from "./integrationAheadCard";
 import { integrationApprovalCard } from "./integrationApprovalCard";
 import { renderWake } from "./wakes";
 
@@ -223,7 +230,7 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
       '<dl class="inf-asks-buttons" data-inf-ask-reach><dt>Only this time</dt><dd>This one request</dd><dt>Allow for this task</dt><dd>Any add or change in this project</dd><dt>Always allow</dt><dd>Every use of this action, from any task, until removed in Settings</dd></dl>',
     );
     expect(body).toContain(
-      '<p class="inf-grants-note" data-inf-ask-still>Deleting anything in it still asks.</p>',
+      '<p class="inf-grants-note" data-inf-ask-still>Deleting anything in it still asks. ',
     );
     // The method and the exact call show only once the fold opens.
     expect(body).toMatch(
@@ -462,9 +469,9 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
 });
 
 // INF-2993 piece 2, the captain's pick "Every ask that arrives while the card
-// waits": a crewmate's asks to one connection share its waiting card. On the
-// run that prompted it eight asks waited at once, exactly the cap; a ninth
-// drops the oldest waiting ask, which leaves the card and is refused at once.
+// waits": a crewmate's asks to one connection share its waiting card.
+// INF-7712's approved plan, part 5: "A ninth waits in a fold and shows after
+// an answer."
 describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", () => {
   const ask = (n: number): IntegrationAsk => ({
     id: `pr-${n}`,
@@ -491,8 +498,9 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
   // rows, and takes the same choices and the same muted line."
   it("names under its rows what the task's yes leaves asking", () => {
     const task = { id: "task-1", title: "Prove the queue" };
+    // Its first sentence; the next, on what a decision model may run, is owned below.
     const still = (listed: IntegrationAsk[]) =>
-      /<p class="inf-grants-note" data-inf-ask-still>([^<]*)<\/p>/.exec(
+      /<p class="inf-grants-note" data-inf-ask-still>([^.<]*\.)/.exec(
         integrationApprovalCard(listed, task).body ?? "",
       )?.[1];
     expect(still([ask(1), ask(2)])).toBe("Deleting anything in it still asks.");
@@ -516,36 +524,385 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
     expect(still([ask(1), removal])).toBe("Anything else still asks.");
   });
 
-  it("drops the oldest waiting ask from the card past the cap and tells the crewmate it never ran", async () => {
+  // INF-7339 piece 6, review findings scope-of-approval-copy and
+  // pending-card-screening-copy: a forge's card says a decision model may run
+  // an add or change that belongs to the job while Screen approval requests is
+  // on, in words that stay true while the card waits and the switch changes.
+  it("qualifies what still asks on every forge card, naming the switch it depends on", () => {
+    const task = { id: "task-1", title: "Prove the queue" };
+    const still = (card: { body?: string }) =>
+      /<p class="inf-grants-note" data-inf-ask-still>([^<]*)<\/p>/.exec(card.body ?? "")?.[1];
+    const screened =
+      "With Screen approval requests on, a decision model may also run an add or change in another project when it plainly belongs to a job you allowed this task.";
+    expect(still(integrationApprovalCard(ask(1), task))).toBe(
+      `Deleting anything in it still asks. ${screened}`,
+    );
+    expect(still(integrationApprovalCard([ask(1), ask(2)], task))).toBe(
+      `Deleting anything in it still asks. ${screened}`,
+    );
+    expect(
+      still(integrationAheadCard([{ ...ask(1), ahead: { signature: "s", request: 1 } }], task)),
+    ).toBe(
+      `Your yes covers the ticked lines until this task closes. Anything else still asks. ${screened}`,
+    );
+  });
+
+  it("keeps a ninth waiting ask on a card of its own behind the fold, and brings that card up before the click's writes finish", async () => {
     const crewmate = fakeCrewmate();
-    const h = setup(crewmate);
+    const sent: string[] = [];
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const h = setup(crewmate, {
+      sendTakenIntegrationAsk: async (_taskId, taken) => {
+        if (!("ask" in taken))
+          return {
+            ok: false,
+            call: "",
+            place: "",
+            outcome: { kind: "refused", why: taken.refused },
+          };
+        await held;
+        sent.push(taken.ask.id);
+        return {
+          ok: true,
+          ask: taken.ask,
+          call: "write",
+          place: "GitHub",
+          outcome: { kind: "ran" },
+        };
+      },
+    });
     const { taskId } = await h.supervisor.intake.commission({
       title: "Ship the queue's GitHub part",
       intent: intentOf("ship the queue's GitHub part"),
     });
     await tick();
-    for (let n = 1; n <= WRITE_ASK_CAP; n++) {
-      const kept = ask(n);
-      expect(h.tasks.delivery.keepWriteAsk(taskId, kept)).toEqual([]);
-      h.supervisor.integrationAsks.askIntegration(taskId, kept);
-    }
+    // Every ask arrives in the same millisecond, so only arrival orders them.
+    const arrive = (n: number) => {
+      const kept = { ...ask(n), at: 1 };
+      h.tasks.delivery.keepWriteAsk(taskId, kept);
+      return h.supervisor.integrationAsks.askIntegration(taskId, kept);
+    };
+    for (let n = 1; n <= WRITE_ASK_CAP; n++) arrive(n);
     await endTurn(crewmate, taskId, "The pull requests wait on the captain's click.");
     const prompts = crewmate.promptCalls.length;
     const card = () => h.supervisor.cards.get("integration-ask-pr-1");
-    expect(card()?.body).toContain('data-inf-ask-row="pr-1"');
+    const rows = (id: string) =>
+      [...(h.supervisor.cards.get(id)?.body ?? "").matchAll(/data-inf-ask-row="([^"]+)"/g)].map(
+        (match) => match[1],
+      );
+    const firstPage = Array.from({ length: WRITE_ASK_CAP }, (_, n) => `pr-${n + 1}`);
+    const ninth = `pr-${WRITE_ASK_CAP + 1}`;
+    const keptCard = (id: string) =>
+      h.tasks.get(taskId)?.delivery?.writeAsks?.find((kept) => kept.id === id)?.card;
 
-    const ninth = ask(WRITE_ASK_CAP + 1);
-    const dropped = h.tasks.delivery.keepWriteAsk(taskId, ninth);
-    expect(dropped.map((one) => one.id)).toEqual(["pr-1"]);
-    expect(h.supervisor.integrationAsks.askIntegration(taskId, ninth, dropped)).toBe(true);
+    expect(arrive(WRITE_ASK_CAP + 1)).toBe(true);
     await tick();
 
     expect(card()?.title).toBe(integrationApprovalsTitle(WRITE_ASK_CAP, "GitHub"));
-    expect(card()?.body).not.toContain('data-inf-ask-row="pr-1"');
-    expect(card()?.body).toContain(`data-inf-ask-row="pr-${WRITE_ASK_CAP + 1}"`);
-    const heard = crewmate.promptCalls.slice(prompts).join("\n");
-    expect(heard).toContain("ask pr-1");
-    expect(heard).toContain(DROPPED_ASK_WHY);
+    expect(rows("integration-ask-pr-1")).toEqual(firstPage);
+    expect(card()?.body).toContain('data-inf-asks-more="1"');
+    // The ninth names its own card, so no click on the first card covers it.
+    expect(keptCard(ninth)).toBe(`integration-ask-${ninth}`);
+    expect(h.supervisor.cards.get(`integration-ask-${ninth}`)).toBeUndefined();
+    expect(crewmate.promptCalls.slice(prompts).join("\n")).not.toContain("ask pr-1");
+
+    h.supervisor.cardActions.act(
+      "integration-ask-pr-1",
+      "once",
+      "chrome",
+      { answers: [] },
+      {
+        id: "gesture-0001",
+        offerId: h.supervisor.cards.get("integration-ask-pr-1")?.offerId,
+      },
+    );
+    await tick();
+
+    expect(sent).toEqual([]);
+    expect(h.supervisor.cards.get(`integration-ask-${ninth}`)?.body).toContain(
+      `throwaway pull request ${WRITE_ASK_CAP + 1} for`,
+    );
+    expect(arrive(WRITE_ASK_CAP + 2)).toBe(true);
+    await tick();
+    expect(rows(`integration-ask-${ninth}`)).toEqual([ninth, `pr-${WRITE_ASK_CAP + 2}`]);
+    expect(h.supervisor.cards.get(`integration-ask-pr-${WRITE_ASK_CAP + 2}`)).toBeUndefined();
+
+    release();
+    await tick();
+    await tick();
+    expect(sent).toEqual(firstPage);
+    expect(rows(`integration-ask-${ninth}`)).toEqual([ninth, `pr-${WRITE_ASK_CAP + 2}`]);
+  });
+
+  async function nineWaiting() {
+    const crewmate = fakeCrewmate();
+    const sent: string[] = [];
+    const h = setup(crewmate, {
+      sendTakenIntegrationAsk: async (_taskId, taken) => {
+        if ("ask" in taken) sent.push(taken.ask.id);
+        return "ask" in taken
+          ? { ok: true, ask: taken.ask, call: "write", place: "GitHub", outcome: { kind: "ran" } }
+          : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } };
+      },
+    });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Ship the queue's GitHub part",
+      intent: intentOf("ship the queue's GitHub part"),
+    });
+    await tick();
+    const arrive = (n: number) => {
+      h.tasks.delivery.keepWriteAsk(taskId, ask(n));
+      return h.supervisor.integrationAsks.askIntegration(taskId, ask(n));
+    };
+    for (let n = 1; n <= WRITE_ASK_CAP + 1; n++) arrive(n);
+    await tick();
+    const rows = (cards: { get: (id: string) => { body: string } | undefined }, id: string) =>
+      [...(cards.get(id)?.body ?? "").matchAll(/data-inf-ask-row="([^"]+)"/g)].map(
+        (match) => match[1],
+      );
+    return { h, crewmate, sent, taskId, arrive, rows, ninth: `pr-${WRITE_ASK_CAP + 1}` };
+  }
+
+  it("brings the waiting card up at start when the app stopped after a click took the card before it", async () => {
+    const { h, sent, taskId, ninth } = await nineWaiting();
+    // The click's take committed, then the app stopped before the next card came up.
+    for (let n = 1; n <= WRITE_ASK_CAP; n++) h.tasks.delivery.takeWriteAsk(taskId, `pr-${n}`);
+    h.supervisor.cards.takeDown("integration-ask-pr-1", "answered");
+    expect(h.cardStore.get(`integration-ask-${ninth}`)).toBeUndefined();
+
+    const replayed: string[] = [];
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      {
+        sendTakenIntegrationAsk: async (_taskId, taken) => {
+          replayed.push("ask" in taken ? taken.ask.id : "refused");
+          return { ok: false, call: "", place: "", outcome: { kind: "refused", why: "unused" } };
+        },
+      },
+    );
+    restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+    await tick();
+
+    const card = restarted.cards.get(`integration-ask-${ninth}`);
+    expect(card?.body).toContain(`throwaway pull request ${WRITE_ASK_CAP + 1} for`);
+    expect(card?.body).not.toContain("data-inf-asks-more");
+    expect(restarted.cards.get("integration-ask-pr-1")).toBeUndefined();
+    expect(sent).toEqual([]);
+    expect(replayed).toEqual([]);
+    await restarted.disposeAll();
+  });
+
+  it("refuses a click on a one-row card no ask names any more, rather than taking its button's ask", async () => {
+    const { h, sent, taskId, ninth } = await nineWaiting();
+    for (let n = 1; n <= WRITE_ASK_CAP; n++) h.tasks.delivery.takeWriteAsk(taskId, `pr-${n}`);
+    h.supervisor.cards.takeDown("integration-ask-pr-1", "answered");
+    h.supervisor.integrationAsks.showWaiting(taskId);
+    await tick();
+    expect(h.supervisor.cards.get(`integration-ask-${ninth}`)).toBeDefined();
+    // The ninth now names another card, as a stop before its old card was drawn again leaves it.
+    h.tasks.delivery.listWriteAsk(taskId, ninth, "integration-ask-elsewhere");
+
+    expect(() =>
+      h.supervisor.cardActions.act(`integration-ask-${ninth}`, "once", "chrome", undefined, {
+        id: "gesture-0001",
+        offerId: h.supervisor.cards.get(`integration-ask-${ninth}`)?.offerId,
+      }),
+    ).toThrow(CardChoiceUnavailableError);
+    await tick();
+
+    expect(sent).toEqual([]);
+    expect(
+      h.tasks.get(taskId)?.delivery?.writeAsks?.find((one) => one.id === ninth)?.sentAt,
+    ).toBeUndefined();
+  });
+
+  it("names a card at start for an ask the app kept before it stopped, and shows it there", async () => {
+    const { h, taskId, ninth } = await nineWaiting();
+    // Kept, then the app stopped before the ask named its card.
+    h.tasks.delivery.keepWriteAsk(taskId, ask(WRITE_ASK_CAP + 2));
+    h.supervisor.cards.takeDown("integration-ask-pr-1", "answered");
+    for (let n = 1; n <= WRITE_ASK_CAP; n++) h.tasks.delivery.takeWriteAsk(taskId, `pr-${n}`);
+
+    const restarted = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, async () =>
+      fakeCrewmate(),
+    );
+    restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+    await tick();
+
+    const body = restarted.cards.get(`integration-ask-${ninth}`)?.body ?? "";
+    expect([...body.matchAll(/data-inf-ask-row="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      ninth,
+      `pr-${WRITE_ASK_CAP + 2}`,
+    ]);
+    await restarted.disposeAll();
+  });
+
+  it("brings the next card up once its crewmate withdraws the card before it, whose asks never run", async () => {
+    const { h, sent, taskId, arrive, rows, ninth } = await nineWaiting();
+
+    h.supervisor.closeCard("integration-ask-pr-1", { kind: "crewmate", taskId }, "Not needed.");
+    await tick();
+
+    const alone = h.supervisor.cards.get(`integration-ask-${ninth}`)?.body;
+    expect(alone).toContain(`throwaway pull request ${WRITE_ASK_CAP + 1} for`);
+    expect(alone).not.toContain("data-inf-asks-more");
+    expect(arrive(WRITE_ASK_CAP + 2)).toBe(true);
+    await tick();
+    expect(rows(h.supervisor.cards, `integration-ask-${ninth}`)).toEqual([
+      ninth,
+      `pr-${WRITE_ASK_CAP + 2}`,
+    ]);
+    expect(h.supervisor.cards.get("integration-ask-pr-1")).toBeUndefined();
+
+    h.supervisor.cardActions.act(
+      `integration-ask-${ninth}`,
+      "once",
+      "chrome",
+      { answers: [] },
+      {
+        id: "gesture-0001",
+        offerId: h.supervisor.cards.get(`integration-ask-${ninth}`)?.offerId,
+      },
+    );
+    await tick();
+    await tick();
+    expect(sent).toEqual([ninth, `pr-${WRITE_ASK_CAP + 2}`]);
+    expect(h.supervisor.cards.get("integration-ask-pr-1")).toBeUndefined();
+  });
+
+  // Review INF-7935: a Not now kept its turn-downs only once the click's
+  // writes ran, so a stop first, or the capped list dropping the taken rows
+  // first, lost them and a decision model could screen what the captain
+  // declined (INF-7339 piece 6). Review INF-7941: the turn-downs commit or
+  // roll back with the card's own resolution, and are written once.
+  it("keeps every row's turn-down in the write that resolves a Not now, past a stop and the capped list", async () => {
+    const crewmate = fakeCrewmate();
+    const send = vi.fn(() => new Promise<never>(() => {}));
+    const h = setup(crewmate, { sendTakenIntegrationAsk: send });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Ship the queue's GitHub part",
+      intent: intentOf("ship the queue's GitHub part"),
+    });
+    await tick();
+    const issue: IntegrationAsk = {
+      ...ask(3),
+      action: "comment",
+      label: "Comment on GitHub",
+      signature: '["comment","changes"]',
+    };
+    for (const kept of [ask(1), ask(2), issue]) {
+      h.tasks.delivery.keepWriteAsk(taskId, kept);
+      h.supervisor.integrationAsks.askIntegration(taskId, kept);
+    }
+    await endTurn(crewmate, taskId, "The pull requests wait on the captain's click.");
+    expect(
+      [
+        ...(h.supervisor.cards.get("integration-ask-pr-1")?.body ?? "").matchAll(
+          /data-inf-ask-row="([^"]+)"/g,
+        ),
+      ].map((match) => match[1]),
+    ).toEqual(["pr-1", "pr-2", "pr-3"]);
+    const offerId = h.supervisor.cards.get("integration-ask-pr-1")?.offerId;
+    const declines = (tasks: Pick<TaskService, "get"> = h.tasks) =>
+      (tasks.get(taskId)?.delivery?.integrationDeclines ?? []).map(
+        ({ connection, action }) => `${connection} ${action}`,
+      );
+    const outcomes = () =>
+      h.tasks.get(taskId)?.delivery?.writeAsks?.map((kept) => [kept.id, kept.outcome]);
+
+    // The last row's turn-down fails to save: the two before it, and the
+    // card's resolution, go back with it.
+    const record = h.tasks.delivery.recordWriteAskOutcome.bind(h.tasks.delivery);
+    const failing = vi
+      .spyOn(h.tasks.delivery, "recordWriteAskOutcome")
+      .mockImplementation((task, id, outcome) => {
+        record(task, id, outcome);
+        if (id === "pr-3") throw new Error("disk I/O error");
+      });
+    expect(() =>
+      h.supervisor.cardActions.act(
+        "integration-ask-pr-1",
+        "deny",
+        "chrome",
+        { answers: [] },
+        { id: "gesture-0001", offerId },
+      ),
+    ).toThrow("disk I/O error");
+    failing.mockRestore();
+    expect(declines()).toEqual([]);
+    expect(outcomes()).toEqual([
+      ["pr-3", undefined],
+      ["pr-2", undefined],
+      ["pr-1", undefined],
+    ]);
+    // The card is still waiting: its saved resolution rolled back with the turn-downs.
+    const saved = new CardStore(h.db);
+    expect(saved.resolutionOf("integration-ask-pr-1")).toBeUndefined();
+    expect(h.supervisor.cards.get("integration-ask-pr-1")?.offerId).toBe(offerId);
+
+    h.supervisor.cardActions.act(
+      "integration-ask-pr-1",
+      "deny",
+      "chrome",
+      { answers: [] },
+      { id: "gesture-0002", offerId },
+    );
+
+    // Read before any await: what the click's own write committed.
+    expect(saved.resolutionOf("integration-ask-pr-1")?.action).toBe("deny");
+    expect(declines().sort()).toEqual(["c-github comment", "c-github write"]);
+    expect(outcomes()).toEqual([
+      ["pr-3", { kind: "refused", why: "The captain chose Not now. Nothing ran.", declined: true }],
+      ["pr-2", { kind: "refused", why: "The captain chose Not now. Nothing ran.", declined: true }],
+      ["pr-1", { kind: "refused", why: "The captain chose Not now. Nothing ran.", declined: true }],
+    ]);
+    await tick();
+    await tick();
+    expect(send).not.toHaveBeenCalled();
+    const heard = [
+      ...crewmate.promptCalls,
+      ...crewmate.steer.mock.calls.map(([text]) => String(text)),
+    ].join("\n");
+    // The crewmate hears every row once, in the card's order.
+    expect(
+      [
+        ...heard.matchAll(/click on ask (pr-\d) \((\w+)\) sent nothing: (.+?)(?= To ask again)/g),
+      ].map((match) => match.slice(1).join(" ")),
+    ).toEqual([
+      "pr-1 write The captain chose Not now. Nothing ran.",
+      "pr-2 write The captain chose Not now. Nothing ran.",
+      "pr-3 comment The captain chose Not now. Nothing ran.",
+    ]);
+
+    // A full list of newer asks drops all three answered rows.
+    for (let n = 10; n < 10 + WRITE_ASK_CAP; n++) h.tasks.delivery.keepWriteAsk(taskId, ask(n));
+    const left = h.tasks.get(taskId)?.delivery?.writeAsks?.map((kept) => kept.id) ?? [];
+    for (const row of ["pr-1", "pr-2", "pr-3"]) expect(left).not.toContain(row);
+    const reopened = new TaskService({ db: h.db, strict: true });
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      { tasks: reopened },
+    );
+    restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+    await tick();
+    expect(declines(reopened).sort()).toEqual(["c-github comment", "c-github write"]);
+    await restarted.disposeAll();
+  });
+
+  it("counts the asks waiting behind a card left with one row", () => {
+    const card = integrationApprovalCard(
+      ask(1),
+      { id: "task-1", title: "Prove the queue" },
+      {
+        more: 2,
+      },
+    );
+    expect(card.body).toContain('data-inf-asks-more="2"');
   });
 });
 
@@ -679,7 +1036,10 @@ describe("a reader's web pages on its approval card", () => {
       INTEGRATION_APPROVAL_WORDS.once,
     ]);
 
-    h.supervisor.cardActions.act(cardId, "once");
+    h.supervisor.cardActions.act(cardId, "once", "chrome", undefined, {
+      id: "gesture-0001",
+      offerId: h.supervisor.cards.get(cardId)?.offerId,
+    });
     await tick();
     await tick();
     // Oldest first, each once: this stand-in answers only the page.
@@ -788,7 +1148,16 @@ describe("a place's own question on its confirmation card", () => {
     expect(sent).toEqual([]);
 
     const tool = card?.actions.find((action) => action.label === "Always allow this tool");
-    h.supervisor.cardActions.act(cardId, tool?.id ?? "", "chrome", { answers: [] });
+    h.supervisor.cardActions.act(
+      cardId,
+      tool?.id ?? "",
+      "chrome",
+      { answers: [] },
+      {
+        id: "gesture-0001",
+        offerId: h.supervisor.cards.get(cardId)?.offerId,
+      },
+    );
     await tick();
     await tick();
     expect(sent).toEqual([{ askId: confirm.id, choice: "once", picked: "ALLOW_TOOL_ALWAYS" }]);
@@ -848,6 +1217,60 @@ describe("a place's own question on its confirmation card", () => {
     ]);
   });
 
+  // Review INF-8386: Sheets asked before naming a new sheet's tabs, after Drive made
+  // the file. The crewmate's Not now never reaches the service, so the card's own
+  // turn-down must still tell the crew the sheet exists, or it may make a second one.
+  it("tells the crewmate what already ran when the captain says Not now to a question asked partway through", async () => {
+    const crewmate = fakeCrewmate();
+    const send = vi.fn();
+    const h = setup(crewmate, { sendTakenIntegrationAsk: send });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Track lens rentals",
+      intent: intentOf("track lens rentals"),
+    });
+    await tick();
+    const ran =
+      "Before Google asked, this action already ran Google Drive create_file (id 1sheetLens7), which no answer undoes.";
+    const tabs: IntegrationAsk = {
+      ...ask("ia-tabs", 2),
+      action: "create_spreadsheet",
+      label: "Make a Google Sheet",
+      effect: "changes",
+      reason: "Track the lens rentals.",
+      input: JSON.stringify({ title: "Lens rental", tabs: ["Lenses"] }),
+      confirm: {
+        message: "**Update** the spreadsheet Lens rental?",
+        options: [{ value: "ALLOW_ONCE", label: "Allow once" }],
+        state: '{"tool":"update_spreadsheet"}',
+        asker: "Google Sheets",
+        ran,
+      },
+    };
+    h.tasks.delivery.keepWriteAsk(taskId, tabs);
+    h.supervisor.integrationAsks.askIntegration(taskId, tabs);
+    await endTurn(crewmate, taskId, "Google's question waits on the captain.");
+
+    const cardId = `integration-ask-${tabs.id}`;
+    const notNow = h.supervisor.cards.get(cardId)?.actions.find((action) => action.declines);
+    h.supervisor.cardActions.act(cardId, notNow?.id ?? "", "chrome", { answers: [] });
+    await tick();
+    await tick();
+
+    expect(send).not.toHaveBeenCalled();
+    expect(
+      h.tasks.get(taskId)?.delivery?.writeAsks?.find((kept) => kept.id === tabs.id)?.outcome,
+    ).toEqual({
+      kind: "refused",
+      why: `The captain chose Not now. Nothing ran. ${ran}`,
+      declined: true,
+    });
+    const heard = [
+      ...crewmate.promptCalls,
+      ...crewmate.steer.mock.calls.map(([text]) => String(text)),
+    ].join("\n");
+    expect(heard).toContain(ran);
+  });
+
   // INF-7092's approved spec: "Not now goes when Google offers Don't allow
   // ... It stays only for a question without a deny choice."
   it("keeps Not now only for a question with no Don't allow, and names the place on a question kept before its asker", () => {
@@ -874,5 +1297,54 @@ describe("a place's own question on its confirmation card", () => {
       [integrationsConfirmNotNow(), "deny", undefined, false, true],
       ["Allow once", "once", "ALLOW_ONCE", true, false],
     ]);
+  });
+
+  // INF-8374: every card in the captain's chain read Gmail asks before “Send a message”,
+  // including those where Google asked only to read the mail being answered. The task
+  // asked that such a card name what Google asks to run.
+  it("names the read Google asks about as a step of the action, not as the send", () => {
+    const step = {
+      ...question,
+      message: "**Read** this email?",
+      question: "Allow Infinitary to use get_message for this email?",
+      step: "get_message",
+    };
+    const card = integrationApprovalCard(
+      { ...ask("ia-read", 2), confirm: step },
+      { id: "task-1", title: "Answer Lena" },
+    );
+    expect(card.title).toBe(
+      integrationsConfirmStepTitle({
+        asker: "Gmail",
+        step: "get_message",
+        action: "Send an email",
+      }),
+    );
+    expect(card.title).not.toBe(
+      integrationsConfirmTitle({ asker: "Gmail", action: "Send an email" }),
+    );
+    expect(card.body).toContain(
+      escapeCardText(
+        integrationsConfirmStepLine({
+          asker: "Gmail",
+          step: "get_message",
+          action: "Send an email",
+        }),
+      ),
+    );
+    // The same question about the send itself keeps the action's title and no step line.
+    const own = integrationApprovalCard(
+      { ...ask("ia-send", 3), confirm: question },
+      { id: "task-1", title: "Answer Lena" },
+    );
+    expect(own.body).not.toContain(
+      escapeCardText(
+        integrationsConfirmStepLine({
+          asker: "Gmail",
+          step: "get_message",
+          action: "Send an email",
+        }),
+      ),
+    );
   });
 });

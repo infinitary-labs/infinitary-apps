@@ -2,8 +2,6 @@ import {
   CUT_OFF_CLASSES,
   type CutOff,
   type CutOffClass,
-  type CutOffEvidence,
-  cutOffReason,
   isAuthFailureMessage,
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
@@ -93,6 +91,8 @@ export type TypedFailure = {
   cutOff?: CutOff;
   access?: ClaudeAccessSource;
   refused?: { category?: string };
+  /** A Claude Code policy turned permission bypass off (docs/claude-client.md, "A policy that turns bypass off"). */
+  bypassWithheld?: true;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -288,7 +288,7 @@ export function answeringAgainLine(failures: number): string {
 /** The fallback when no known shape matches: plain, and still true. */
 export const PLAIN_PROBLEM_FALLBACK = "something went wrong - try again";
 
-/** Each cut-off class's line. A refusal that said nothing typed keeps the plain fallback. */
+/** Each cut-off class's line. A refusal has no sentence of its own yet. */
 const CUT_OFF_LINES: Record<CutOffClass, string> = {
   signed_out: SIGN_IN_LINE,
   no_headroom: ALLOWANCE_LINE,
@@ -311,16 +311,12 @@ export function plainProblemSaid(
   error: string | undefined,
   typed?: TypedFailure,
 ): string | SaidPart {
+  if (typed?.bypassWithheld) return saidPart("feedClaudeBypassWithheld");
   if (typed?.cutOff?.class === "signed_out" && typed.access)
     return CLAUDE_ACCESS_REFUSED_LINE[typed.access];
   // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
   if (typed?.cutOff?.class === "no_headroom" && typed.cutOff.model)
     return saidPart("feedModelCreditsRanOut");
-  // A refusal names what the provider said, when it said something typed.
-  if (typed?.cutOff?.class === "refused") {
-    const why = cutOffReason(typed.cutOff.evidence);
-    if (why) return saidPart("feedProviderRefusedSignIn", { reason: why });
-  }
   if (typed?.cutOff) return CUT_OFF_LINES[typed.cutOff.class];
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
@@ -348,7 +344,7 @@ const PROVIDER_REFUSAL =
  * `plainProblem`'s words.
  */
 export function crewProblem(error: string | undefined, typed?: TypedFailure): string {
-  if (typed?.refused && !typed.cutOff) return PROVIDER_REFUSED_LINE;
+  if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblem(error, typed);
   if (line === CONVERSATION_FULL_LINE) return CREW_CONVERSATION_FULL_LINE;
   return line === PLAIN_PROBLEM_FALLBACK && !typed?.cutOff && PROVIDER_REFUSAL.test(error ?? "")
@@ -387,6 +383,23 @@ export function modelRefusalWords(refused: { category?: string }): string {
 }
 
 /**
+ * The words a crewmate's failed turn counts toward its lane being stuck
+ * (docs/inbox.md, "Stuck at its provider"), or none for a failure that keeps
+ * the honest retry: a policy that turned permission bypass off, which
+ * refuses every turn alike until someone changes it and so is stuck at once
+ * (docs/claude-client.md, "A policy that turns bypass off"); a model's typed
+ * refusal; or a request refused as malformed.
+ */
+export function turnRefusalWords(
+  error: string,
+  typed: { refused?: { category?: string } | undefined; bypassWithheld?: true | undefined },
+): string | undefined {
+  if (typed.bypassWithheld) return "permission_mode:bypass_withheld";
+  if (typed.refused) return modelRefusalWords(typed.refused);
+  return isProviderRefusal(error) ? refusalWords(error) : undefined;
+}
+
+/**
  * The typed failure a timeline event recorded (`TaskService.turns.recordTurnFailure`),
  * or undefined for a failure recorded as prose.
  */
@@ -394,6 +407,7 @@ export function typedFailureOf(
   data: Record<string, unknown> | null | undefined,
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
+  if (data.bypassWithheld === true) return { bypassWithheld: true };
   const refused = refusedOf(data.refused);
   const cutOff = data.cutOff;
   if (
@@ -405,21 +419,17 @@ export function typedFailureOf(
       class: cls,
       resetsAt,
       model,
-      evidence,
     } = cutOff as {
       class: CutOffClass;
       resetsAt?: unknown;
       model?: unknown;
-      evidence?: unknown;
     };
-    const said = evidenceOfData(evidence);
     const access = data.access;
     return {
       cutOff: {
         class: cls,
         ...(typeof resetsAt === "number" ? { resetsAt } : {}),
         ...(typeof model === "string" && model ? { model } : {}),
-        ...(said ? { evidence: said } : {}),
       },
       ...(access === "organization" || access === "claude-settings" || access === "setup-token"
         ? { access }
@@ -428,18 +438,6 @@ export function typedFailureOf(
     };
   }
   return refused ? { refused } : {};
-}
-
-/** What the provider said, read back from a saved cut-off: the typed error, status and request id only. */
-function evidenceOfData(value: unknown): CutOffEvidence | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const { error, status, requestId } = value as Record<string, unknown>;
-  const said: CutOffEvidence = {
-    ...(typeof error === "string" && error ? { error } : {}),
-    ...(typeof status === "number" ? { status } : {}),
-    ...(typeof requestId === "string" && requestId ? { requestId } : {}),
-  };
-  return Object.keys(said).length > 0 ? said : undefined;
 }
 
 function refusedOf(value: unknown): { category?: string } | undefined {

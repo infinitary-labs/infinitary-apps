@@ -19,6 +19,7 @@ import {
 } from "@shared/decisions";
 import {
   DECISION_APPROVAL_VERSION,
+  type DecisionUseId,
   type DecisionUseRequest,
   type DecisionUseView,
 } from "@shared/decisionUses";
@@ -341,7 +342,7 @@ export function DecisionsGroup({
         }
         facts={[
           ...(approval ? rows(approval.consent) : []),
-          ...(use.disclosure ? rows(use.disclosure.text) : []),
+          ...(use.disclosure ? rows(disclosureOf(use, use.disclosure.text)) : []),
         ]}
         act={approval ? DECISION_USES_WORDS.allow : DECISION_USES_WORDS.turnOn}
         onClose={closeConsent}
@@ -617,17 +618,77 @@ function DecisionAnswerer({
   );
 }
 
-/** A use's name in the person's language, where the catalog holds it. */
-function nameOf(use: Pick<DecisionUseView, "id" | "name">): string {
-  if (use.id === "saved-reset") return m.settingsDecisionUseSavedResetName();
-  if (use.id === "tags") return m.settingsDecisionUseTagsName();
-  return use.name;
+/**
+ * Each use's words in the person's language (docs/decision-models.md, "The
+ * uses"). The home's view carries the English (`DECISION_USES`), which a
+ * use this window does not know yet still shows.
+ */
+const USE_WORDS: Record<
+  DecisionUseId,
+  { name: () => string; reads: () => string; disclosure?: () => readonly string[] }
+> = {
+  kind: { name: m.settingsDecisionUseKindName, reads: m.settingsDecisionUseKindReads },
+  "reply-checks": {
+    name: m.settingsDecisionUseReplyChecksName,
+    reads: m.settingsDecisionUseReplyChecksReads,
+  },
+  computer: {
+    name: m.settingsDecisionUseComputerName,
+    reads: m.settingsDecisionUseComputerReads,
+  },
+  reviewer: {
+    name: m.settingsDecisionUseReviewerName,
+    reads: m.settingsDecisionUseReviewerReads,
+  },
+  "event-screen": {
+    name: m.settingsDecisionUseEventScreenName,
+    reads: m.settingsDecisionUseEventScreenReads,
+    disclosure: () => [
+      m.settingsDecisionUseEventScreenShared(),
+      m.settingsDecisionUseEventScreenChoice(),
+      m.settingsDecisionUseEventScreenCost(),
+    ],
+  },
+  "card-reader": {
+    name: m.settingsDecisionUseCardReaderName,
+    reads: m.settingsDecisionUseCardReaderReads,
+    disclosure: () => [
+      m.settingsDecisionUseCardReaderShared(),
+      m.settingsDecisionUseCardReaderChoice(),
+      m.settingsDecisionUseCardReaderCost(),
+    ],
+  },
+  "saved-reset": {
+    name: m.settingsDecisionUseSavedResetName,
+    reads: m.settingsDecisionUseSavedResetReads,
+  },
+  tags: { name: m.settingsDecisionUseTagsName, reads: m.settingsDecisionUseTagsReads },
+  "inside-job": {
+    name: m.settingsDecisionUseInsideJobName,
+    reads: m.settingsDecisionUseInsideJobReads,
+    disclosure: () => [
+      m.settingsDecisionUseInsideJobShared(),
+      m.settingsDecisionUseInsideJobChoice(),
+      m.settingsDecisionUseInsideJobCost(),
+    ],
+  },
+};
+
+function wordsOf(id: string) {
+  return Object.hasOwn(USE_WORDS, id) ? USE_WORDS[id as DecisionUseId] : undefined;
 }
 
-/** What a use reads, in the person's language where the catalog holds it. */
+function nameOf(use: Pick<DecisionUseView, "id" | "name">): string {
+  return wordsOf(use.id)?.name() ?? use.name;
+}
+
 function readsOf(use: Pick<DecisionUseView, "id" | "reads">): string {
-  if (use.id === "kind") return m.settingsDecisionUseKindReads();
-  if (use.id === "saved-reset") return m.settingsDecisionUseSavedResetReads();
-  if (use.id === "tags") return m.settingsDecisionUseTagsReads();
-  return use.reads;
+  return wordsOf(use.id)?.reads() ?? use.reads;
+}
+
+function disclosureOf(
+  use: Pick<DecisionUseView, "id">,
+  text: readonly string[],
+): readonly string[] {
+  return wordsOf(use.id)?.disclosure?.() ?? text;
 }

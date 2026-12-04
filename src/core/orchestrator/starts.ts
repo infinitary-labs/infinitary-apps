@@ -10,10 +10,10 @@ import { TASK_CARD_VIA } from "@shared/provenance";
 import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
 import {
+  assignedToFirstmate,
   isFolderRepair,
   isFolderWork,
   isPullRepair,
-  isReleaseCheck,
   levelDefaultReasoning,
   type WorkShape,
 } from "@shared/routingPolicy";
@@ -35,10 +35,12 @@ import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
+import { isBuildRowShape } from "./buildRows";
 import { briefCarriesPictures, type CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { CrewTurn } from "./crewTurn";
+import { handToFirstmate } from "./firstmateHandoff";
 import type { RunningJob } from "./idleLadder";
 import { levelGateEnd } from "./intake";
 import {
@@ -169,6 +171,15 @@ export class CrewStarts {
   private readonly behind = new Map<string, Promise<void>>();
   /** Hand-overs waiting for a task's next start to run (`nextStart`). */
   private readonly awaitingStart = new Map<string, Array<() => void>>();
+  /**
+   * Starts the captain asked for that were accepted and wait to reach a
+   * crewmate, such as for room on a computer or after a start that went
+   * back in line: the brief makes a mark the host set the captain's answer
+   * again, and until then the task stays the crew's (INF-7712 part 1); only
+   * that brief's write uses one up. Lost on restart, as a pending Start is;
+   * the task then stays the crew's.
+   */
+  private readonly captainStarts = new Set<string>();
   /**
    * Each start that went back in line after losing a computer it needs:
    * the step it lost it at and that computer, which its next start waits
@@ -348,6 +359,8 @@ export class CrewStarts {
     /** Pictures the brief carries beyond those the task's messages keep (`TaskIntake.commission`). */
     messageFiles?: readonly MessageFile[];
     attachments?: readonly AttachmentRef[];
+    /** A start the captain asked for: its brief makes a mark the host set theirs (`captainStarts`). */
+    captainStart?: boolean;
   }): Promise<{ taskId: string; crewmate: string }> {
     const { taskId, title, brief } = spec;
     if (spec.repoId) await this.core.hostOps.projectChange?.inspect(spec.repoId);
@@ -402,6 +415,7 @@ export class CrewStarts {
     let cwd: string | undefined;
     let elsewhere: PlacedCopy | undefined;
     let minted: BriefPart[];
+    let briefRowId: number;
     let pictures: Awaited<ReturnType<CrewBrief["briefPictures"]>>;
     // Where the start is, so a start that loses a computer names the step (INF-5142 part 4).
     let step: StartStep = "checks";
@@ -708,6 +722,35 @@ export class CrewStarts {
       );
       if (this.core.tasks.get(taskId) !== task)
         throw new Error("The task closed while its source work was being copied.");
+      // The brief rides the durable inbox as the task's first row (captain
+      // refinement on review): the first turn gets the same retry ladder and
+      // boot re-presentation as every later steer. Queued rows keep their
+      // brief in tasks.prompt while gated; this row is minted only here, at
+      // dispatch, so nothing is bookkept twice. Active repo notes append
+      // here, origin-labeled (stage 0 / Q5).
+      // The captain's pictures ride the row by reference, so a retried or
+      // re-presented first turn still carries them (docs/inbox.md).
+      // Who the answer is for is decided, worded and saved in the one write
+      // that hands the brief to the inbox: a captain's start clears the
+      // host's mark only there (`TaskCapture.commitBrief`). A failed write
+      // rolls back and is a failed start like any other here.
+      const ready = minted;
+      briefRowId = this.core.options.tasks.capture.commitBrief(
+        taskId,
+        spec.captainStart === true,
+        (crewAnswer) => {
+          minted = this.core.briefs.withAudience(taskId, ready, crewAnswer);
+          const rowId = this.core.options.inbox.enqueue(
+            taskId,
+            pictures.riding.length > 0
+              ? withAttachmentsKept(briefText(minted), pictures.riding)
+              : briefText(minted),
+          );
+          this.core.options.inbox.markDelivered([rowId]);
+          return rowId;
+        },
+      );
+      this.captainStarts.delete(taskId);
       personal?.beginLiveTask(taskId);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
@@ -834,21 +877,6 @@ export class CrewStarts {
       crewmate,
     });
     this.core.facts.broadcastCrewCounts();
-    // The brief rides the durable inbox as the task's first row (captain
-    // refinement on review): the first turn gets the same retry ladder and
-    // boot re-presentation as every later steer. Queued rows keep their
-    // brief in tasks.prompt while gated; this row is minted only here, at
-    // dispatch, so nothing is bookkept twice. Active repo notes append
-    // here, origin-labeled (stage 0 / Q5).
-    // The captain's pictures ride the row by reference, so a retried or
-    // re-presented first turn still carries them (docs/inbox.md).
-    const briefRowId = this.core.options.inbox.enqueue(
-      taskId,
-      pictures.riding.length > 0
-        ? withAttachmentsKept(briefText(minted), pictures.riding)
-        : briefText(minted),
-    );
-    this.core.options.inbox.markDelivered([briefRowId]);
     void this.core.turns.prepareFirstTurn(task, minted, [briefRowId], pictures.images);
     return { taskId, crewmate };
   }
@@ -952,8 +980,6 @@ export class CrewStarts {
           ? renderIntentBrief(record.intent, undefined, undefined, where)
           : record.prompt;
       }
-      if (isReleaseCheck(shape.in_place))
-        return this.core.inPlaceWork.releaseChecks.brief(repo, shape.in_place);
       return isPullRepair(shape.in_place)
         ? renderPullRepairBrief({ ...shape.in_place, ...where })
         : this.core.inPlaceWork.folderRepairBrief(repo, shape.in_place);
@@ -1172,6 +1198,9 @@ export class CrewStarts {
       this.core.programs.run(taskId);
       return;
     }
+    // The ready sweep's start, or any other, on a task assigned to the first mate.
+    if (assignedToFirstmate(record))
+      return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
@@ -1393,10 +1422,14 @@ export class CrewStarts {
         )
       )
         return;
+      // Kept until its brief is written (`startTask`): any failure before
+      // that, the project's checks included, leaves it for the next start.
+      const captainStart = this.captainStarts.has(taskId);
       const start = await this.startTask({
         taskId,
         title: record.title,
         brief: this.queuedBrief(record, shape),
+        ...(captainStart ? { captainStart } : {}),
         repoId: record.repoId,
         routed,
         placementAccount: selected?.accountId,
@@ -1529,6 +1562,8 @@ export class CrewStarts {
       panel?: string;
       /** The captain's Start that skips the first mate's directions. */
       direct?: boolean;
+      /** The first mate starts it because a message of the captain's asked. */
+      captainAsked?: boolean;
     } = {},
   ): Promise<string> {
     const audience = options.audience ?? "tool";
@@ -1556,6 +1591,7 @@ export class CrewStarts {
       from?: typeof TASK_CARD_VIA;
       panel?: string;
       direct?: boolean;
+      captainAsked?: boolean;
     },
   ): Promise<string> {
     const audience = options.audience;
@@ -1570,6 +1606,14 @@ export class CrewStarts {
       );
     const refused = this.core.hostOps.startRefusal(record, audience, handle);
     if (refused) return refused;
+    // A task assigned to the first mate is handed to it at once: its Start
+    // asks the first mate to do the work itself, so no directions turn waits
+    // in between and no crewmate begins.
+    if (assignedToFirstmate(record)) {
+      this.core.hostOps.pendingStarts.delete(record.id);
+      const by = audience === "captain" ? "captain" : "firstmate";
+      return handToFirstmate(this.core, record, { by, from, panel }, handle);
+    }
     // The captain's Start goes to the Firstmate first, so his standing
     // directions apply before a crewmate begins. The Firstmate's own
     // start_now on that pending Start is the same press, finished.
@@ -1586,6 +1630,8 @@ export class CrewStarts {
       return `${handle} is starting. Your first mate applies your standing directions first.`;
     }
     const asCaptain = audience === "captain" || pending !== undefined;
+    // A refused or deferred start above changes nothing (INF-7712 part 1).
+    if (asCaptain || options.captainAsked) this.captainStarts.add(record.id);
     // Publish before classification and routing, so both surfaces leave
     // Backlog while that work is still going. A known refusal above never
     // publishes. startOnRequest may already hold `starting`; this is the
@@ -1634,6 +1680,8 @@ export class CrewStarts {
     taskRef: string,
     audience: "tool" | "captain" = "tool",
     panel?: string,
+    // A message of the captain's asked for it, as `startQueuedNow`'s.
+    captainAsked = false,
   ): { ok: false; text: string } | { ok: true; task: TaskRecord; started: Promise<string> } {
     const old = this.core.intake.resolveTaskRef(taskRef, "task");
     const refusal = this.core.options.tasks.starts.startAgainRefusal(old.id);
@@ -1648,10 +1696,9 @@ export class CrewStarts {
         : {}),
     });
     if (old.shape?.policies) shape.policies = { ...old.shape.policies, revision: 0 };
-    // The outside issue is the work's, not the attempt's; a Build row's kind
-    // and typed result are the captain's pick on the row, which no ask restates.
-    if (old.shape?.issue) shape.issue = old.shape.issue;
-    if (old.shape?.kind_source === "firstmate:build-row") {
+    // A Build row's kind and typed result are the captain's pick on the row,
+    // which no ask restates.
+    if (isBuildRowShape(old.shape)) {
       shape.kind = old.shape.kind;
       shape.kind_source = old.shape.kind_source;
       if (old.shape.deliverable) shape.deliverable = old.shape.deliverable;
@@ -1667,7 +1714,9 @@ export class CrewStarts {
     this.core.hostOps.starting.add(fresh.id);
     const started = this.core.settling.closing
       .finishWorkspaceRetirement(old.id)
-      .then(() => this.startQueuedNow(fresh.id, { audience }))
+      .then(() =>
+        this.startQueuedNow(fresh.id, { audience, ...(captainAsked ? { captainAsked } : {}) }),
+      )
       .finally(() => this.core.hostOps.starting.delete(fresh.id));
     return { ok: true, task: fresh, started };
   }
@@ -1675,16 +1724,20 @@ export class CrewStarts {
   /**
    * A queued task whose wait can never end (its blocker was dropped) is one
    * wake to the Firstmate, not a card and not a hold: its tools already
-   * express every way out. The wake is deduped by content on the task's
-   * ref while it stands, so the tick does not repeat it.
+   * express every way out. The ordinary wake dedupe expires after an ack;
+   * the edge's once-name lasts as long as this wait does.
    */
   wakeDeadGate(record: TaskRecord, dead: TaskRecord): void {
+    const generation = this.core.options.tasks.graph.deadWaitGeneration(record.id, dead.id);
+    if (!generation) return;
     this.core.hooks().notifyOp(
       {
+        once: `dead-gate:${dead.id}:${generation}`,
         facts: {
           kind: "dead-gate",
           task: { id: record.id, key: record.key || record.id, title: record.title },
           blocker: { id: dead.id, key: dead.key || dead.id, title: dead.title },
+          edgeGeneration: generation,
           closed: dead.closedReason ?? "dropped",
         },
       },

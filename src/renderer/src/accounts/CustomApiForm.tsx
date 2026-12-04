@@ -3,18 +3,17 @@ import {
   type CustomApiAddress,
   type CustomApiConnectInput,
   type CustomApiConnectResult,
-  type CustomApiFailureCategory,
   type CustomApiReview,
   type CustomApiView,
   type CustomCapabilityProfile,
   type CustomListedModel,
   type CustomNetworkMode,
+  type CustomStatedReasoning,
   customDefaultCacheRetention,
   customExactProfile,
   customNetworkLabel,
   customUnprofiledRetentions,
 } from "@shared/customApi";
-import { randomId } from "@shared/randomId";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useShellStore } from "../app/store";
@@ -30,23 +29,48 @@ import {
   placeCustomApiFailure,
 } from "./customApiFailures";
 import "./customApi.css";
-import type { CustomFileDefinition } from "@shared/customApiFile";
+import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
-import { formatList } from "@shared/i18n/format";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { FirstmateChoice } from "./CustomApiFirstmate";
+import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
+import { CustomListedModels } from "./CustomModelPicker";
 import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
+import {
+  CustomReasoningDetail,
+  CustomReasoningPicker,
+  canFindCustomReasoning,
+} from "./CustomReasoningStatus";
+import {
+  checkedFromSource,
+  fileModelFacts,
+  homeAnchorId,
+  homeCheckedFirst,
+  homeChecks,
+} from "./customDefinedLines";
+import { checkForSave } from "./customSaveChecks";
+import { asPrepared, RemoveFailing, useSavePlan } from "./customSavePlan";
 import { FormInput } from "./FormInput";
 
 type RowState = "run" | "ok" | "bad";
-const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: randomId() });
-type FormModel = {
+const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
+export type FormModel = {
   id: string;
   context: number;
   output: number;
   uiId: string;
   state?: RowState;
+  /**
+   * A check that still stands saw it reason with no reasoning setting sent.
+   * Dropped once the line or the connection's checked settings change.
+   */
+  reasonsOnItsOwn?: boolean;
+  /** Its check that counts is the first mate's computer's; shown only while the line is Checked. */
+  checkedOnHome?: boolean;
   reasoningProfile?: string;
+  reasoningChoice?: "find" | "own";
+  statedReasoning?: CustomStatedReasoning;
   /** A person chose this line's profile, or it was saved: an exact ID match never replaces it. */
   profileChosen?: boolean;
   cacheRetention?: "none" | "short" | "long";
@@ -70,7 +94,7 @@ const emptyHeader = () => ({
   value: "",
   secret: true,
   saved: false,
-  uiId: randomId(),
+  uiId: crypto.randomUUID(),
 });
 type FormHeader = ReturnType<typeof emptyHeader>;
 type Field = "name" | "address" | "http" | "key" | "headers" | "certificates" | "models" | "save";
@@ -125,10 +149,10 @@ const aroundPart = (text: string): [string, string] => {
 };
 
 /**
- * Add and Edit, in one dialog at every entry point. Save checks everything:
- * it reads the address's network, reaches the server, fills blank sizes from
- * its model list and tests each model, then saves checked. A failure stays on
- * the form beside the field at fault. No key or header enters the shell store.
+ * Add and Edit, in one dialog at every entry point. Save reads the address's
+ * network, reaches the server, fills blank sizes from its model list, tests
+ * each model whose check no longer counts and saves. A failure stays on the
+ * form beside the field at fault. No key or header enters the shell store.
  */
 /** The calls the form makes. This Mac's client is the default; a computer's forwards there. */
 export type CustomApiClient = {
@@ -188,7 +212,7 @@ export function CustomApiForm({
    * `place` names: its account id there and what it says now, locked as a
    * file's are, while that computer types its own key and secret values.
    */
-  fromHome?: { name: string; definition: CustomFileDefinition };
+  fromHome?: { name: string; definition: CustomHomeConnection };
   /** First setup asks which model Firstmate answers with once the connection is saved. */
   firstSetup?: boolean;
   onClose: () => void;
@@ -273,22 +297,38 @@ export function CustomApiForm({
     if (target) focusWithRing(target);
   }, [headers, id]);
   const [models, setModels] = useState<FormModel[]>(
-    defined?.models.map(
-      ({ id, context, output, reasoningProfile, cacheRetention, name, cost }) => ({
-        reasoningProfile,
-        name,
-        prices: priceText(cost),
-        profileChosen: true,
-        cacheRetention,
-        id,
-        context,
-        output,
-        uiId: randomId(),
-      }),
-    ) ??
+    defined?.models.map((line) => ({
+      reasoningProfile: line.reasoningProfile,
+      statedReasoning: line.statedReasoning,
+      name: line.name,
+      prices: priceText(line.cost),
+      profileChosen: true,
+      cacheRetention: line.cacheRetention,
+      id: line.id,
+      context: line.context,
+      output: line.output,
+      uiId: crypto.randomUUID(),
+      // Status and tag together, from the check the home still holds for this line.
+      ...checkedFromSource(original, line),
+    })) ??
       original?.models.map(
-        ({ id, context, output, checked, reasoningProfile, cacheRetention, name, cost }) => ({
+        ({
+          id,
+          context,
+          output,
+          checked,
+          reasonsOnItsOwn,
+          checkedOnHome,
           reasoningProfile,
+          reasoningChoice,
+          statedReasoning,
+          cacheRetention,
+          name,
+          cost,
+        }) => ({
+          reasoningProfile,
+          reasoningChoice,
+          statedReasoning,
           name,
           prices: priceText(cost),
           profileChosen: true,
@@ -296,8 +336,8 @@ export function CustomApiForm({
           id,
           context,
           output,
-          uiId: randomId(),
-          ...(checked ? { state: "ok" as const } : {}),
+          uiId: crypto.randomUUID(),
+          ...(checked ? { state: "ok" as const, reasonsOnItsOwn, checkedOnHome } : {}),
         }),
       ) ??
       [],
@@ -323,6 +363,7 @@ export function CustomApiForm({
   }, [models.length, id]);
   const [listed, setListed] = useState<CustomListedModel[]>();
   const [noList, setNoList] = useState(false);
+  const addedIds = new Set(models.map((model) => model.id.trim()));
   const [line, setLine] = useState<CustomApiAddress>(
     original ? { destination: original.baseUrl, network: original.mode } : {},
   );
@@ -349,6 +390,8 @@ export function CustomApiForm({
   const draftId = useRef<string | undefined>(undefined);
   // Cancelled or gone: a draft that answers after that is let go, never saved.
   const closed = useRef(false);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const savePlan = useSavePlan(label, models, busy);
 
   useEffect(() => {
     closed.current = false;
@@ -398,6 +441,19 @@ export function CustomApiForm({
   const edited = (...fields: Field[]) => {
     setPausedDraft(undefined);
     setSummary("");
+    // The name is no part of a check. A line's own edit drops that line's tag and
+    // Checked status (changeModel); any other field was sent with every check, so
+    // every line's go.
+    if (!fields.length || fields.some((field) => field !== "name" && field !== "models"))
+      setModels((rows) =>
+        rows.some((row) => row.reasonsOnItsOwn || row.state === "ok")
+          ? rows.map((row) =>
+              row.state === "ok" || row.reasonsOnItsOwn
+                ? { ...row, state: undefined, reasonsOnItsOwn: undefined }
+                : row,
+            )
+          : rows,
+      );
     if (fields.length)
       setErrors((current) => {
         const next = { ...current };
@@ -430,7 +486,19 @@ export function CustomApiForm({
     setModels((current) =>
       current.map((model) =>
         model.uiId === uiId
-          ? withExactProfile({ ...model, ...change, state: undefined }, protocol, profiles)
+          ? withExactProfile(
+              {
+                ...model,
+                ...(change.id !== undefined && change.id.trim() !== model.id.trim()
+                  ? { statedReasoning: undefined }
+                  : {}),
+                ...change,
+                state: undefined,
+                reasonsOnItsOwn: undefined,
+              },
+              protocol,
+              profiles,
+            )
           : model,
       ),
     );
@@ -442,6 +510,33 @@ export function CustomApiForm({
     setModels((current) =>
       current.map((model) => (model.uiId === uiId ? { ...model, ...change } : model)),
     );
+  };
+  /** Each listed model as a new line, with the sizes the server states. */
+  const addListed = (entries: CustomListedModel[]) => {
+    edited("models");
+    setModels((current) => [
+      ...current,
+      ...entries.map((entry) =>
+        withExactProfile(
+          {
+            ...emptyModel(),
+            id: entry.id,
+            context: entry.context ?? 0,
+            output: entry.output ?? 0,
+          },
+          protocol,
+          profiles,
+        ),
+      ),
+    ]);
+  };
+  const removeListed = (modelId: string) => {
+    edited("models");
+    const gone = models.filter((model) => model.id.trim() === modelId).map((row) => row.uiId);
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([uiId]) => !gone.includes(uiId))),
+    );
+    setModels((current) => current.filter((model) => !gone.includes(model.uiId)));
   };
   const cancel = () => {
     closed.current = true;
@@ -484,22 +579,50 @@ export function CustomApiForm({
       storageApproved: protocol === "openai-responses" && approved("storage"),
       models: rows
         .filter((model) => model.id.trim())
-        .map(({ id, context, output, reasoningProfile, cacheRetention, name, prices }) => {
-          const cost = typedCost(prices);
-          return {
-            id: id.trim(),
+        .map(
+          ({
+            id,
             context,
             output,
             reasoningProfile,
+            reasoningChoice,
+            statedReasoning,
             cacheRetention,
-            ...(name?.trim() ? { name: name.trim() } : {}),
-            ...(cost && cost !== "invalid" ? { cost } : {}),
-            ...fileModelFacts(defined, id.trim()),
-          };
-        }),
+            name,
+            prices,
+          }) => {
+            const cost = typedCost(prices);
+            return {
+              id: id.trim(),
+              context,
+              output,
+              reasoningProfile,
+              reasoningChoice:
+                !defined && !reasoningProfile
+                  ? (reasoningChoice ??
+                    (canFindCustomReasoning({ id, statedReasoning }, profiles, protocol)
+                      ? "find"
+                      : undefined))
+                  : undefined,
+              ...(statedReasoning ? { statedReasoning } : {}),
+              cacheRetention,
+              ...(name?.trim() ? { name: name.trim() } : {}),
+              ...(cost && cost !== "invalid" ? { cost } : {}),
+              ...fileModelFacts(defined, id.trim()),
+            };
+          },
+        ),
       ...(defined?.compaction ? { compaction: defined.compaction } : {}),
       ...(fromFile ? { file: fromFile.name } : {}),
-      ...(fromHome ? { home: fromHome.name } : {}),
+      ...(fromHome
+        ? {
+            home: fromHome.name,
+            // Use, or Approve again of one the home's change holds; an Edit there checks every model.
+            ...(!original || (original.home && original.home.state !== "current")
+              ? { homeChecks: homeChecks(fromHome.definition) }
+              : {}),
+          }
+        : {}),
       ...(draftId.current ? { sourceDraftId: draftId.current } : {}),
       ...(original?.accountId ? { replaceAccountId: original.accountId } : {}),
     };
@@ -590,6 +713,7 @@ export function CustomApiForm({
         }
         const result = await api.connect(connectInput(models, read.destination));
         if (!keep(result.view)) return;
+        if (result.view) savePlan.prepared();
         if (result.failure) {
           const placed = placeCustomApiFailure(result.failure.category, {
             address: read.destination,
@@ -682,6 +806,7 @@ export function CustomApiForm({
         }
         const result = await api.connect(connectInput(models, read.destination));
         if (!keep(result.view)) return;
+        if (result.view) savePlan.prepared();
         failedDraft = result.view?.draftId;
         if (result.listed) setListed(result.listed);
         const context: Omit<FailureContext, "stage"> = {
@@ -713,58 +838,79 @@ export function CustomApiForm({
           found.save = m.accountsCustomApiPrepareFailed();
           return stop();
         }
-        let current = filled(models, view);
-        const mark = (uiId: string, state: RowState) => {
-          current = current.map((row) => (row.uiId === uiId ? { ...row, state } : row));
+        let current = asPrepared(filled(models, view), view);
+        const mark = (uiId: string, state: RowState, checked?: CustomApiView["models"][number]) => {
+          current = current.map((row) =>
+            row.uiId === uiId
+              ? {
+                  ...row,
+                  state,
+                  reasonsOnItsOwn: checked?.reasonsOnItsOwn,
+                  checkedOnHome: checked?.checkedOnHome,
+                  ...(checked
+                    ? {
+                        statedReasoning: checked.statedReasoning,
+                        reasoningChoice: checked.reasoningChoice,
+                      }
+                    : {}),
+                }
+              : row,
+          );
           setModels(current);
         };
         setModels(current);
-        const testable = current.filter((row) => row.id.trim());
+        const testable = homeCheckedFirst(current, fromHome?.definition);
         let tested = false;
-        for (const [index, row] of testable.entries()) {
+        const toCheck: typeof testable = [];
+        for (const row of testable) {
           if (!row.context || !row.output) {
             rows[row.uiId] = { text: sizesUnknown(), at: "sizes" };
             mark(row.uiId, "bad");
             continue;
           }
           tested = true;
-          const modelId = row.id.trim();
-          // A saved check that still counts, such as after a name or price edit, is not sent again.
-          if (view.models.find((model) => model.id === modelId)?.checked) {
-            mark(row.uiId, "ok");
-            continue;
-          }
-          mark(row.uiId, "run");
+          // A check that still counts, such as one on a line this edit left alone, is not sent again.
+          const saved = view.models.find((model) => model.id === row.id.trim());
+          if (saved?.checked) mark(row.uiId, "ok", saved);
+          else toCheck.push(row);
+        }
+        const counted = (done: number) =>
           setProgress(
-            m.accountsCustomApiCheckingModel({
-              model: modelId,
-              index: String(index + 1),
-              total: String(testable.length),
+            m.accountsCustomApiCheckingCount({
+              done: formatNumber(done),
+              total: formatNumber(toCheck.length),
             }),
           );
-          const checked = await api.check(view.draftId, modelId);
-          const after = checked.models.find((model) => model.id === modelId);
-          if (after?.checked) {
-            mark(row.uiId, "ok");
-            continue;
-          }
-          mark(row.uiId, "bad");
-          const category: CustomApiFailureCategory = after?.category ?? "malformed";
-          const placed = placeCustomApiFailure(category, {
-            ...context,
-            stage: "check",
-            model: modelId,
-            ...(after?.status !== undefined ? { status: after.status } : {}),
-            ...(after?.reason ? { reason: after.reason } : {}),
-          });
-          if (placed.at === "row")
-            rows[row.uiId] = { text: placed.text, at: category === "limits" ? "sizes" : "model" };
-          else {
-            // The address or the key is at fault, so the other models would fail the same way.
-            show(placed, found);
-            break;
-          }
-        }
+        if (toCheck.length) counted(0);
+        let stopped = false;
+        await checkForSave(
+          toCheck,
+          view,
+          api.check,
+          context,
+          {
+            running: (row) => mark(row.uiId, "run"),
+            passed: (row, after) => mark(row.uiId, "ok", after),
+            failed: (row, category, placed) => {
+              mark(row.uiId, "bad");
+              if (placed.at === "row")
+                rows[row.uiId] = {
+                  text: placed.text,
+                  at: category === "limits" ? "sizes" : "model",
+                };
+              // Checks still in flight when one stops may fail the same way; the first says why.
+              else if (!stopped) {
+                stopped = true;
+                show(placed, found);
+              }
+            },
+            counted,
+          },
+          toCheck[0] !== undefined && toCheck[0].id.trim() === homeAnchorId(fromHome?.definition),
+        );
+        // A check stopped before its last try leaves its line as it was before Save.
+        current = current.map(({ state, ...row }) => (state === "run" ? row : { ...row, state }));
+        setModels(current);
         // Nothing could be tested, and the list did not answer at this path either.
         if (!tested && noListHint) show(noListHint, found);
         if (Object.keys(found).length || Object.keys(rows).length) return stop();
@@ -817,6 +963,19 @@ export function CustomApiForm({
       : []),
     m.accountsCustomApiSentTest(),
   ];
+  const failing = models.filter((model) => model.state === "bad");
+  // Offered whenever no field is marked: a failure a field owns, such as the key, is not fixed
+  // by removing a line.
+  const lineFailure = Object.keys(errors).every((field) => field === "save");
+  const removeFailing = () => {
+    const kept = (uiId: string) => !failing.some((model) => model.uiId === uiId);
+    edited("models");
+    setRowErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([at]) => kept(at))),
+    );
+    setModels((current) => current.filter((model) => kept(model.uiId)));
+    if (saveButton.current) focusWithRing(saveButton.current);
+  };
   const footHint = progress || m.accountsCustomApiFootHint({ sent: formatList(sent) });
   const [sendsBefore, sendsAfter] = aroundPart(
     m.accountsCustomApiSendsTo({ destination: PART_MARK }),
@@ -1085,7 +1244,9 @@ export function CustomApiForm({
                       {
                         ...row,
                         reasoningProfile: undefined,
-                        profileChosen: false,
+                        reasoningChoice: row.reasoningChoice === "own" ? "own" : undefined,
+                        statedReasoning: undefined,
+                        profileChosen: row.reasoningChoice === "own",
                         cacheRetention: customDefaultCacheRetention(next),
                         state: undefined,
                       },
@@ -1324,51 +1485,13 @@ export function CustomApiForm({
               </p>
             )}
             {listed && (
-              <div className="fm-custom-avail" data-custom-listed-models>
-                <p className="fm-custom-hint">
-                  {listed.length
-                    ? m.accountsCustomApiListed({ count: listed.length })
-                    : m.accountsCustomApiListedNone()}
-                </p>
-                {listed.map((entry) => {
-                  const added = models.some((model) => model.id.trim() === entry.id);
-                  return (
-                    <button
-                      type="button"
-                      key={entry.id}
-                      className="fm-custom-pick"
-                      data-custom-listed={entry.id}
-                      aria-pressed={added}
-                      disabled={added || entry.notChat || busy !== "" || locked}
-                      onClick={() => {
-                        edited("models");
-                        setModels((current) => [
-                          ...current,
-                          withExactProfile(
-                            {
-                              ...emptyModel(),
-                              id: entry.id,
-                              context: entry.context ?? 0,
-                              output: entry.output ?? 0,
-                            },
-                            protocol,
-                            profiles,
-                          ),
-                        ]);
-                      }}
-                    >
-                      {entry.notChat ? "" : added ? "✓ " : "+ "}
-                      {entry.id}
-                      {entry.notChat && (
-                        <span className="fm-custom-pick-note">
-                          {" · "}
-                          {m.accountsCustomApiNotChat()}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <CustomListedModels
+                listed={listed}
+                added={addedIds}
+                disabled={busy !== "" || locked}
+                onAdd={addListed}
+                onRemove={removeListed}
+              />
             )}
             {models.length ? (
               <div className="fm-custom-rows">
@@ -1466,42 +1589,21 @@ export function CustomApiForm({
                         </IconButton>
                       )}
                       <div className="fm-custom-capabilities">
-                        <label className="fm-custom-field">
-                          <span>{m.accountsCustomApiReasoning()}</span>
-                          <select
-                            aria-label={m.accountsCustomApiReasoningFor({ name })}
-                            disabled={locked}
-                            value={model.reasoningProfile ?? ""}
-                            onChange={(event) =>
-                              changeModel(model.uiId, {
-                                reasoningProfile: event.target.value || undefined,
-                                profileChosen: true,
-                                cacheRetention: customDefaultCacheRetention(protocol),
-                              })
-                            }
-                          >
-                            <option value="">
-                              {fileModelFacts(defined, model.id.trim()).statedReasoning
-                                ? m.accountsCustomApiFileReasoning()
-                                : m.accountsCustomApiReasoningOff()}
-                            </option>
-                            {profiles
-                              .filter((profile) => profile.protocol === protocol)
-                              .map((profile) => (
-                                <option key={profile.id} value={profile.id}>
-                                  {profile.label}
-                                </option>
-                              ))}
-                            {model.reasoningProfile &&
-                              !profiles.some(
-                                (profile) => profile.id === model.reasoningProfile,
-                              ) && (
-                                <option value={model.reasoningProfile}>
-                                  {model.reasoningProfile}
-                                </option>
-                              )}
-                          </select>
-                        </label>
+                        <CustomReasoningPicker
+                          name={name}
+                          model={model}
+                          profiles={profiles}
+                          protocol={protocol}
+                          locked={locked}
+                          onPick={(choice) =>
+                            changeModel(model.uiId, {
+                              ...choice,
+                              profileChosen: true,
+                              statedReasoning: undefined,
+                              cacheRetention: customDefaultCacheRetention(protocol),
+                            })
+                          }
+                        />
                         <label className="fm-custom-field">
                           <span>{m.accountsCustomApiCache()}</span>
                           <select
@@ -1535,7 +1637,21 @@ export function CustomApiForm({
                             ))}
                           </select>
                         </label>
-                        <p className="fm-custom-hint">{m.accountsCustomApiCapabilityHint()}</p>
+                        <p className="fm-custom-hint">
+                          {!defined &&
+                          !model.reasoningProfile &&
+                          model.reasoningChoice !== "own" &&
+                          (model.statedReasoning?.discovered ||
+                            canFindCustomReasoning(model, profiles, protocol))
+                            ? m.accountsCustomApiFindReasoningHint()
+                            : m.accountsCustomApiCapabilityHint()}
+                        </p>
+                        {model.state === "ok" && (
+                          <CustomReasoningDetail way={model.statedReasoning?.discovered} />
+                        )}
+                        {model.state === "ok" && model.checkedOnHome && (
+                          <CustomCheckedOnHome home={home.this} />
+                        )}
                         {profileFailure && (
                           <p role="alert" className="fm-custom-hint">
                             {m.accountsCustomApiProfilesFailed()}
@@ -1592,6 +1708,9 @@ export function CustomApiForm({
             </p>
           )}
           {summary && <span>{summary}</span>}
+          {summary && failing.length > 0 && lineFailure && !busy && !locked && (
+            <RemoveFailing count={failing.length} onPress={removeFailing} />
+          )}
           {pausedDraft && !sameAddressEdit && (
             <button
               type="button"
@@ -1618,6 +1737,7 @@ export function CustomApiForm({
           {m.accountsCustomApiCancel()}
         </Button>
         <Button
+          ref={saveButton}
           variant="primary"
           size="sm"
           pending={busy === "save"}
@@ -1628,18 +1748,13 @@ export function CustomApiForm({
           {m.accountsCustomApiSave()}
         </Button>
       </div>
+      {savePlan.text && busy !== "save" && (
+        <p className="fm-custom-hint fm-custom-save-plan" data-custom-save-plan>
+          {savePlan.text}
+        </p>
+      )}
     </section>
   );
-}
-
-/** What the file states for a model beyond the form's own fields. */
-function fileModelFacts(defined: CustomFileDefinition | undefined, modelId: string) {
-  const stated = defined?.models.find((model) => model.id === modelId);
-  return {
-    ...(stated?.input ? { input: stated.input } : {}),
-    ...(stated?.statedReasoning ? { statedReasoning: stated.statedReasoning } : {}),
-    ...(stated?.compaction ? { compaction: stated.compaction } : {}),
-  };
 }
 
 /** The same bounded, focus-contained aside at every entry point: first setup, Add and Edit. */

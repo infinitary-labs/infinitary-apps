@@ -18,21 +18,6 @@ export const ACCOUNT_LABEL_MAX = 64;
 export const credentialKindSchema = z.enum(["subscription_oauth", "api_key"]);
 export type CredentialKind = z.infer<typeof credentialKindSchema>;
 
-/**
- * What the provider and the client said about the turn a cut-off came from
- * (`CutOffEvidence`, `src/shared/authFailure.ts`): typed facts only, so a
- * card can name the real reason and a refusal can be told from a stale one.
- */
-export const cutOffEvidenceSchema = z.object({
-  error: z.string().optional(),
-  status: z.number().optional(),
-  requestId: z.string().optional(),
-  clientVersion: z.string().optional(),
-  sessionId: z.string().optional(),
-  resumed: z.boolean().optional(),
-  turnStartedAt: z.number().optional(),
-});
-
 export const accountViewSchema = z.object({
   id: z.string(),
   providerId: z.string(),
@@ -73,6 +58,20 @@ export const accountViewSchema = z.object({
   /** The plan the provider reports ("Max", "Pro"), when it reports one. */
   plan: z.string().optional(),
   /**
+   * Which login a Claude subscription on this computer uses: its own Claude
+   * Code folder, signed in for Infinitary only, or the Terminal's login an
+   * account connected before each kept its own folder still uses
+   * (docs/claude-client.md). Absent for other accounts.
+   */
+  claudeLogin: z.enum(["own-folder", "terminal"]).optional(),
+  /**
+   * Whether a Claude subscription's plan is a work seat (Team or Enterprise)
+   * or a personal plan, as the account's own client last said
+   * (docs/claude-client.md, "Work and personal plans"). Absent while it has
+   * not said, and for other accounts.
+   */
+  planSide: z.enum(["work", "personal"]).optional(),
+  /**
    * Where a Claude account's access comes from when it is not a
    * subscription sign-in: a token command set up for Claude Code by an
    * organization, or in the person's own Claude Code settings
@@ -102,13 +101,14 @@ export const accountViewSchema = z.object({
    * (epoch ms). A computer that runs work tells its home this with its
    * sign-ins, so a task there waits as one on the home's own accounts does
    * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
+   * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
    */
   cutOff: z
     .object({
       class: z.enum(CUT_OFF_CLASSES),
       since: z.number(),
       resetsAt: z.number().optional(),
-      evidence: cutOffEvidenceSchema.optional(),
+      credits: z.literal(true).optional(),
     })
     .optional(),
 });

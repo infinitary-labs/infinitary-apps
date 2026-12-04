@@ -290,9 +290,6 @@ export function servedByStub(request: StubRequest): ServedRequest {
   };
 }
 
-/** The typed error a backend's refusal carries with its cut-off, by the status the provider sent. */
-const TYPED_REFUSAL = { 401: "authentication_failed", 403: "oauth_org_not_allowed" } as const;
-
 function recorder(session: ModelSession): SessionEvent[] {
   const events: SessionEvent[] = [];
   session.subscribe((event) => events.push(event));
@@ -628,10 +625,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const failure = failed[0] as Extract<SessionEvent, { type: "turn_failed" }>;
           // A typed backend classifies it; a text backend's words carry it.
           if (world.factory.controlProfile.failureSignals === "typed") {
-            expect(failure.cutOff).toEqual({
-              class: cutOff,
-              evidence: expect.objectContaining({ error: TYPED_REFUSAL[status] }),
-            });
+            expect(failure.cutOff).toEqual({ class: cutOff });
           } else {
             expect(isAuthFailureMessage(failure.error)).toBe(true);
           }
@@ -820,10 +814,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const failed = failures(events);
           expect(failed).toHaveLength(1);
           if (world.factory.controlProfile.failureSignals === "typed") {
-            expect(failed[0]?.cutOff).toEqual({
-              class: cutOff,
-              evidence: expect.objectContaining({ error: TYPED_REFUSAL[status] }),
-            });
+            expect(failed[0]?.cutOff).toEqual({ class: cutOff });
           } else {
             expect(isAuthFailureMessage(failed[0]?.error ?? "")).toBe(true);
           }
@@ -1001,6 +992,26 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(session.isStreaming()).toBe(false);
         });
 
+        // A home ties each read to the send it gave, by order, even across the link to a computer
+        // that runs work, so two sends of the same words never trade pictures.
+        it("names the order and saved entry of each prompt and steer it reads", async () => {
+          const gate = gated();
+          world.answer({ tool: CONTRACT_TOOL, answer: "left" });
+          const session = await open(crewmateOn(world, { tools: [gate.tool] }));
+          const events = recorder(session);
+          const prompting = session.prompt(QUESTION, undefined, "order-prompt");
+          await gate.entered;
+          await session.steer("Mind the right side too.", undefined, "order-steer");
+          await world.holds(session, "Mind the right side too.");
+          gate.open();
+          await prompting;
+          const reads = events.flatMap((event) => (event.type === "input_read" ? [event] : []));
+          expect(reads.map((read) => read.order)).toEqual(["order-prompt", "order-steer"]);
+          const entries = reads.map((read) => read.entry);
+          expect(entries.every((entry) => typeof entry === "string")).toBe(true);
+          expect(new Set(entries).size).toBe(2);
+        });
+
         it("gives back a steer no turn took in, once", async () => {
           world.answer({ text: "left" });
           const session = await open(crewmateOn(world));
@@ -1154,10 +1165,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
             expect(failed).toHaveLength(1);
             expect(failed[0]?.taskId).toBe(CREWMATE_TASK);
             if (world.factory.controlProfile.failureSignals === "typed") {
-              expect(failed[0]?.cutOff).toEqual({
-                class: cutOff,
-                evidence: expect.objectContaining({ error: TYPED_REFUSAL[status] }),
-              });
+              expect(failed[0]?.cutOff).toEqual({ class: cutOff });
             } else {
               expect(isAuthFailureMessage(failed[0]?.error ?? "")).toBe(true);
             }

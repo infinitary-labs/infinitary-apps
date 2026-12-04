@@ -1,5 +1,4 @@
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { CutOff, CutOffEvidence } from "@shared/authFailure";
 import type { FmEvent } from "@shared/events";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
@@ -56,10 +55,23 @@ export const CLAUDE_MODEL_PROVIDER = "anthropic-claude";
 
 export type ClaudeSessionDeps = {
   /**
-   * The machine's default Claude config root: the store the lease guards,
-   * and where the client keeps a rolling session's own transcript.
+   * The terminal's own Claude config folder (`~/.claude`): the folder an
+   * account without one of its own runs in.
    */
   configDir: string;
+  /**
+   * The config folder an account's sessions run in: the store the lease
+   * guards, the folder CLAUDE_CONFIG_DIR names for its client, and where the
+   * client keeps a rolling session's own transcript. Absent, every account
+   * runs in `configDir`.
+   */
+  configDirOf?: (accountId: string) => string;
+  /**
+   * Every Claude login folder on this computer - each account's own and the
+   * Terminal's - where a resumed conversation's transcript may have been
+   * left when it last ran on another account. Absent, none is searched.
+   */
+  loginFolders?: () => string[];
   /** Whether managed settings permit app-local cost exports; absence keeps terminal accounting. */
   costReportingAllowed?: () => Promise<boolean>;
   /**
@@ -84,11 +96,13 @@ export type ClaudeSessionDeps = {
   /** A plan-window reading the client pushed, for the account's quota. */
   onRateLimit?: (accountId: string, reading: ClaudeRateLimit) => void;
   /**
-   * A turn succeeded on this account: the provider accepted its login.
-   * `startedAt` is when the turn began (epoch ms), so a hearer can tell a
-   * turn that began before a sign-in from one after it.
+   * The client reported a permission mode other than bypass at start: a
+   * Claude Code policy turned bypass off for this account's sessions
+   * (`ClaudeRollingSession.notePermissionMode`).
    */
-  onServed?: (accountId: string, startedAt?: number) => void;
+  onBypassWithheld?: (accountId: string) => void;
+  /** A turn succeeded on this account: the provider accepted its login. */
+  onServed?: (accountId: string) => void;
   /** The client's own stderr, and the session's notes about the client. */
   log?: (line: string) => void;
   /** The environment the client is found in and run from; production reads the host's. */
@@ -112,6 +126,10 @@ export type ClaudeSessionDeps = {
   setupToken?: () => Promise<string | undefined>;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
+
+export function configDirFor(deps: ClaudeSessionDeps, accountId: string): string {
+  return deps.configDirOf?.(accountId) ?? deps.configDir;
+}
 
 export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {
   return deps.log ?? ((line) => console.warn(`[claude] ${line}`));
@@ -215,25 +233,6 @@ export function userMessage(
   };
 }
 
-/**
- * A failed turn's cut-off, told with the facts the session holds about the
- * turn and the client that ran it: when the turn began, the session and
- * whether the client resumed it, the client's version. A cut-off whose way
- * back is the clock (a spent allowance) carries no evidence, so it is
- * returned as it came.
- */
-export function withTurnFacts(
-  cutOff: CutOff | undefined,
-  facts: Pick<CutOffEvidence, "turnStartedAt" | "sessionId" | "resumed" | "clientVersion">,
-): CutOff | undefined {
-  if (!cutOff?.evidence) return cutOff;
-  const told: CutOffEvidence = { ...cutOff.evidence };
-  for (const [key, value] of Object.entries(facts)) {
-    if (value !== undefined) (told as Record<string, unknown>)[key] = value;
-  }
-  return { ...cutOff, evidence: told };
-}
-
 /** How an interrupted turn settles, mirroring the Pi seam's rejection. */
 export const INTERRUPTED_MESSAGE = "The turn was interrupted.";
 
@@ -290,7 +289,7 @@ export abstract class ClaudeQueryCore<E extends { type: string }> {
     }
   }
 
-  private apply(message: unknown): void {
+  protected apply(message: unknown): void {
     this.normalizer.model = this.modelRef()?.id;
     const result = this.normalized(
       fmEventsFromClaudeMessage(message, this.taskId, this.normalizer),

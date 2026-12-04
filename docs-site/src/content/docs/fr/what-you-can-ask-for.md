@@ -1,5 +1,5 @@
 ---
-source: 3d8b9c2dd886b2fa
+source: 16b2c5123e362abc
 title: Ce que vous pouvez demander
 description: Les types de demandes que prennent en charge votre second et votre équipage, avec un exemple de chacune et ce qui vous revient.
 ---
@@ -36,6 +36,7 @@ Voir [Cartes et décisions](/fr/cards-and-decisions/).
 
 Un équipier lit votre projet et apporte le plan sur une carte.
 Il ne pose que les questions qu’il vous revient de trancher, et dit ce qu’il a décidé lui-même.
+Avant que la carte n’apparaisse, il confronte le plan à ce que fait déjà votre projet, au travail terminé ou en cours et à vos choix précédents, et replie ce qu’il a trouvé dans une partie nommée « Comment cela s’intègre ».
 **Approuver et construire** lance le travail, et **Garder pour plus tard** conserve le plan pour la suite.
 
 Demandez un prototype ou une maquette, et la carte contient un aperçu que vous pouvez essayer et ajuster avant que rien ne soit construit.
@@ -89,7 +90,8 @@ Il joue d’abord au jeu, puis apporte une note avec une image et un bouton **Ou
 
 « Mon ordinateur est lent. Peux-tu vérifier ce que les tâches terminées ont laissé en marche ? »
 
-Quand un ordinateur signale qu’il est surchargé, votre second propose cet examen sur une carte.
+Quand un ordinateur signale qu’il est surchargé, votre second propose cet examen sur une carte tant que la procédure **Nettoyage de l’ordinateur** est activée.
+Elle est désactivée au départ sur une nouvelle installation, et vous pouvez l’activer dans [Procédures](/fr/runbooks/).
 L’examen ne fait que lire.
 Il liste ce que chaque tâche terminée a laissé en marche, ainsi que les autres programmes avec ce que coûterait leur arrêt.
 Il n’arrête que ceux que vous choisissez, et il utilise l’allocation de votre forfait.

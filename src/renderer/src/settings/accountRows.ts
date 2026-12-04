@@ -1,5 +1,4 @@
 import { type AccountView, standingCutOff } from "@shared/accounts";
-import { cutOffReason } from "@shared/authFailure";
 import {
   CLAUDE_ACCESS_LABEL,
   CLAUDE_ACCESS_REFUSED_TEXT,
@@ -41,6 +40,12 @@ import {
  * and words (docs/ios.md, "Settings pages in the computer's words") and
  * `SubscriptionsTab.tsx` only draws what this answers.
  */
+
+/** Which login a Claude subscription's row says it uses (`AccountView.claudeLogin`). */
+const CLAUDE_LOGIN_WORDS = {
+  "own-folder": m.settingsSubscriptionsClaudeOwnLogin,
+  terminal: m.settingsSubscriptionsClaudeTerminalLogin,
+} as const;
 
 function kindCopy(kind: AccountView["kind"]): string {
   return kind === "api_key" ? API_KEY_LABEL : m.settingsSubscriptionsKindSubscription();
@@ -231,6 +236,10 @@ export function rowView(
     : [
         plan ?? kindCopy(account.kind),
         identity,
+        // A row signed out names no login; its state says what to do instead.
+        account.claudeLogin && account.connected
+          ? CLAUDE_LOGIN_WORDS[account.claudeLogin]()
+          : undefined,
         account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : undefined,
         account.sentThrough
           ? m.settingsSubscriptionsSentThrough({ host: account.sentThrough })
@@ -361,13 +370,14 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
   view.dotLabel =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel
-      : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
-  const said = hold.class === "refused" ? cutOffReason(hold.evidence) : undefined;
+      : hold.credits
+        ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel
+        : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
   view.stateText =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldText
-      : said
-        ? SUBSCRIPTIONS_WORDS.refusedHoldWhy(said)
+      : hold.credits
+        ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText
         : SUBSCRIPTIONS_WORDS.refusedHoldText;
   view.stateTone = "danger";
   if (hold.class === "signed_out") {

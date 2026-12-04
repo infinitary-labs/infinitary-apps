@@ -10,11 +10,11 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { AccountView, CredentialKind } from "@shared/accounts";
+import type { AccountView } from "@shared/accounts";
 import {
+  CUT_OFF_CLASSES,
   type CutOff,
   type CutOffClass,
-  type CutOffEvidence,
   isLapsedRefresh,
 } from "@shared/authFailure";
 import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
@@ -30,7 +30,6 @@ import type {
   CustomFileDefinition,
   CustomHomeDefinition,
 } from "@shared/customApiFile";
-import { HERE } from "@shared/deviceNames";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -63,16 +62,10 @@ import {
   servesModels,
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
-import {
-  beganBeforeSignIn,
-  CUT_OFF_RANK,
-  cutOffEndedBy,
-  cutOffLearns,
-  readableEvidence,
-  withReadableCutOff,
-} from "./accountCutOffRecord";
+import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
-import { type ModelHold, ModelHoldBook } from "./modelHolds";
+import { claudeLoginContext, MachineLogins } from "./machineLogins";
+import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
@@ -112,104 +105,7 @@ const REGISTRY_VERSION = 1;
  */
 const STATUS_TTL_MS = 30_000;
 
-export type AccountRecord = {
-  id: string;
-  providerId: string;
-  kind: CredentialKind;
-  label: string;
-  enabled: boolean;
-  createdAt: number;
-  lastConnectedAt?: number;
-  /**
-   * When the account last signed in afresh (epoch ms), by `signIn` or a changed
-   * login (`noteLogin`); a refusal from a turn begun before it is not held.
-   */
-  signedInAt?: number;
-  /** Round-robin cursor for selection among unknown-quota accounts. */
-  lastSelectedAt?: number;
-  /**
-   * The login its store last named (`CredentialStamp.login`), for a backend
-   * that can say: a different one later is a changed login (`onLoginChange`).
-   */
-  login?: string;
-  /**
-   * A typed cut-off standing on this account (`noteCutOff`). Absent on a row
-   * written before it existed, which is simply no cut-off.
-   */
-  cutOff?: AccountCutOff;
-  /** One model's spent allowances (`./modelHolds`); absent is none, as on an older row. */
-  modelHolds?: Record<string, ModelHold>;
-  /**
-   * Keep going on credits (docs/quota.md): once the allowance is spent, the
-   * account keeps serving on its provider's credits. Absent is off, as on a
-   * row written before it existed.
-   */
-  keepGoingOnCredits?: boolean;
-  /**
-   * Use saved resets on their own (docs/quota.md "Saved resets on their
-   * own"): with work waiting on the account's spent Codex allowance,
-   * Infinitary may use one of its saved resets without a click. Absent is
-   * off, as on a row written before it existed.
-   */
-  useSavedResets?: boolean;
-  /**
-   * The captain tried a spent allowance anyway (`tryPastSpent`): the
-   * account goes by its provider's answers, not its allowance reading,
-   * until the provider refuses it again or the store names another login.
-   * The client can answer on a login the store does not name, such as a
-   * token its launcher passes, and only the provider sees that one.
-   */
-  goesByAnswers?: boolean;
-  /**
-   * The attempt to use one of the account's saved Codex resets that Codex
-   * has not answered clearly yet (docs/codex-client.md): its key is sent
-   * again on the next try, so a lost answer never uses a second reset.
-   */
-  savedResetAttempt?: { key: string; creditId?: string };
-};
-
-/**
- * A cut-off recorded on an account (the cut-off contract, docs/quota.md
- * "Typed cut-offs"): the class a session observed, when, and the stamp -
- * the login and client it was seen under - so it clears only when a fact
- * changes, never on a timer:
- *
- * - `no_headroom` at `resetsAt`;
- * - `signed_out` when the store's credential is written again (a new
- *   sign-in; a dead login cannot renew itself), names another login, or the
- *   provider accepts that same login again (`noteAccepted`: a good allowance
- *   reading, a turn that succeeded, or the row's Sign in);
- * - `refused` when the store names another login, the client's version
- *   changes, the captain signs in again as the account (`signIn`) or says
- *   "Try Claude again" (`tryAgain`), or a turn that began after it was
- *   seen ends clean (`noteServed`). A live credential renews itself
- *   routinely, so a rewrite alone is not a changed login for a refusal.
- *
- * A `signed_out` or `refused` carries the turn's evidence (`CutOffEvidence`).
- *
- * A stamp part the note could not see is adopted from the next read that
- * does, never counted as a change.
- */
-export type AccountCutOff = {
-  class: CutOffClass;
-  /** When it was observed, epoch ms. */
-  since: number;
-  /** When a spent allowance returns, epoch ms (`no_headroom` only). */
-  resetsAt?: number;
-  /**
-   * The lowest percent left the sensor read since a spent allowance was
-   * observed (`noteCutOff`, then `noteReading`): a later reading that shows
-   * more ends the hold early, as after a top-up or a reset the vendor gave
-   * back before the one it named.
-   */
-  leftPercent?: number;
-  /** What the provider and the client said about the turn this came from (`signed_out`, `refused`). */
-  evidence?: CutOffEvidence;
-  stamp: CredentialStamp;
-};
-
-/** What the sensor showed when a spent allowance was held (`noteCutOff`). */
-export type HoldSeen = { leftPercent?: number; creditsLeft?: number };
+export type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 
 type Registry = {
   version: number;
@@ -277,6 +173,8 @@ export class AccountVault {
   private readonly healthInFlight = new Map<string, Promise<CredentialHealth>>();
   /** Pi accounts whose last credential read the provider refused the refresh token for. */
   private readonly lapsedRefresh = new Set<string>();
+  /** `acceptedMark`'s counts, in memory: a restart starts every account at zero. */
+  private readonly acceptedMarks = new Map<string, number>();
 
   private readonly pi: PiAccountBackend;
   private readonly now: () => number;
@@ -292,8 +190,8 @@ export class AccountVault {
   private readonly loginListeners = new Set<(accountId: string) => void>();
   /** A failed sign-in's second sweep, once its backend's own work settles. */
   private readonly sweeping = new Set<Promise<void>>();
-  /** A Claude sign-in that has passed the account check and not settled. */
-  private claudeLoginInFlight = false;
+  /** The sign-in running now for each provider that keeps one login. */
+  private readonly machineLogins = new MachineLogins();
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
   /** Each connection's checks a connection file edit asked for, in order. */
@@ -393,6 +291,8 @@ export class AccountVault {
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
           ...(status.identity?.label ? { identity: status.identity.label } : {}),
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
+          ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
+          ...(status.identity?.side ? { planSide: status.identity.side } : {}),
           ...(status.access ? { access: status.access } : {}),
           ...(status.gateway ? { gateway: status.gateway } : {}),
           ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
@@ -403,7 +303,7 @@ export class AccountVault {
                   class: cutOff.class,
                   since: cutOff.since,
                   ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
-                  ...(cutOff.evidence ? { evidence: cutOff.evidence } : {}),
+                  ...(cutOff.credits === true ? { credits: true as const } : {}),
                 },
               }
             : {}),
@@ -432,19 +332,11 @@ export class AccountVault {
         : githubEnterpriseHost(options.enterpriseHost);
     if (options.enterpriseHost !== undefined && !enterpriseHost)
       throw new Error(CODE_STEP_WORDS.badEnterprise);
-    if (providerId === CLAUDE_PROVIDER_ID && this.list(providerId).length > 0) {
-      throw new Error(`Claude uses the login already on ${HERE.this}.`);
-    }
+    this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
     // Set before any await, so a second click cannot start another login
     // while this one still holds the client. The button's own busy flag
     // lives in the mounted tab and does not survive leaving it.
-    const claude = providerId === CLAUDE_PROVIDER_ID;
-    if (claude) {
-      if (this.claudeLoginInFlight) {
-        throw new Error(`A Claude sign-in is already in progress on ${HERE.this}.`);
-      }
-      this.claudeLoginInFlight = true;
-    }
+    const releaseLogin = this.machineLogins.claim(providerId);
     let backend: AccountBackend | undefined;
     let id: string | undefined;
     try {
@@ -458,6 +350,7 @@ export class AccountVault {
         type,
         bridge,
         ...(enterpriseHost ? { enterpriseHost } : {}),
+        ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
       const record: AccountRecord = {
         id,
@@ -493,7 +386,7 @@ export class AccountVault {
       }
       throw caught;
     } finally {
-      if (claude) this.claudeLoginInFlight = false;
+      releaseLogin?.();
     }
   }
 
@@ -709,24 +602,17 @@ export class AccountVault {
    * provider flow as `add`, same bridge tagging, but the registry row, its
    * label, its pin and its siblings all stay exactly where they are - only
    * the store's contents change, and only the harness writes them. The
-   * backend hears it is a sign-in again (`again`), so it runs the
-   * provider's own login rather than using the refused one once more.
+   * backend hears `again` and `another`: it does not reuse a refused login
+   * (Antigravity asks its program live first, docs/antigravity-client.md).
    */
-  async signIn(accountId: string, bridge: AuthInteractionBridge): Promise<void> {
+  async signIn(accountId: string, bridge: AuthInteractionBridge, another = false): Promise<void> {
     const account = this.requireAccount(accountId);
     if (isCustomApiProvider(account.providerId))
       throw new Error("Review or replace this connection's key in Intelligence.");
     const backend = this.requireBackend(account.providerId);
     const type = account.kind === "api_key" ? "api_key" : "oauth";
-    // Sign in runs the vendor's own login over the one it holds, so a
-    // second press while the first is open would start a second login.
-    const claude = account.providerId === CLAUDE_PROVIDER_ID;
-    if (claude) {
-      if (this.claudeLoginInFlight) {
-        throw new Error(`A Claude sign-in is already in progress on ${HERE.this}.`);
-      }
-      this.claudeLoginInFlight = true;
-    }
+    // A second press while this login is open would start a second login.
+    const releaseLogin = this.machineLogins.claim(account.providerId);
     let release: (() => void) | undefined;
     try {
       // The seat is released once the fresh read is in, so its next turn
@@ -737,6 +623,10 @@ export class AccountVault {
         type,
         bridge,
         again: true,
+        another,
+        ...claudeLoginContext(account.providerId, accountId, this.liveAccounts(), (a) =>
+          this.refFor(a),
+        ),
         ...(account.providerId === BEDROCK_PROVIDER_ID
           ? {
               onRelatedRechecked: async (siblingId: string) => {
@@ -752,23 +642,20 @@ export class AccountVault {
             }
           : {}),
       });
-      const signedInAt = this.now();
-      account.lastConnectedAt = signedInAt;
+      account.lastConnectedAt = Date.now();
       this.registry.accounts = this.registry.accounts.map((entry) =>
-        entry.id === accountId ? { ...entry, lastConnectedAt: signedInAt, signedInAt } : entry,
+        entry.id === accountId ? { ...entry, lastConnectedAt: account.lastConnectedAt } : entry,
       );
       this.saveRegistry();
-      // The captain's Sign in is itself the way back from a lost sign-in
-      // (a store the app cannot read has no new write time to show one) and
-      // from a refusal (the same account leaves the login digest as it was).
-      // A spent allowance is no credential problem and waits for its reset.
-      const standing = this.cutOff(accountId)?.class;
-      if (standing === "signed_out" || standing === "refused") this.clearCutOff(accountId);
+      // A sign-out waiting on a new write time may not see one: a store the
+      // app cannot read now has none to compare. The captain's Sign in is
+      // itself the way back. A refusal is not.
+      if (this.cutOff(accountId)?.class === "signed_out") this.clearCutOff(accountId);
       // The next read must see the fresh credential, not the cached rejection.
       await this.status(accountId, { refresh: true });
     } finally {
       release?.();
-      if (claude) this.claudeLoginInFlight = false;
+      releaseLogin?.();
     }
   }
 
@@ -885,21 +772,21 @@ export class AccountVault {
       this.modelHolds.hold(accountId, cutOff.model, { ...seen, resetsAt: cutOff.resetsAt });
       return;
     }
-    // A turn that began before the latest sign-in ran on the login it
-    // replaced: its refusal or lost sign-in says nothing about the login now.
-    if (cutOff.class !== "no_headroom" && beganBeforeSignIn(account, cutOff.evidence)) return;
     // A cut-off with a looser way back never replaces a stricter one that
     // stands: a refusal outlives a later lost sign-in or spent allowance
     // (a turn already in flight settling after it), or a clock or a routine
     // rewrite would clear it.
     const standing = this.cutOff(accountId);
     if (standing && CUT_OFF_RANK[cutOff.class] < CUT_OFF_RANK[standing.class]) return;
-    // The same cut-off seen again already stands; it learns a reset or evidence.
-    const evidence = cutOff.class === "no_headroom" ? undefined : readableEvidence(cutOff.evidence);
+    // The same cut-off seen again is the fact that already stands; only a
+    // spent allowance learns its reset.
     if (standing?.class === cutOff.class) {
-      const learns = cutOffLearns(standing, cutOff.resetsAt, evidence);
-      if (account.cutOff && Object.keys(learns).length > 0) {
-        account.cutOff = { ...account.cutOff, ...learns };
+      if (
+        account.cutOff &&
+        cutOff.resetsAt !== undefined &&
+        cutOff.resetsAt !== standing.resetsAt
+      ) {
+        account.cutOff = { ...account.cutOff, resetsAt: cutOff.resetsAt };
         this.saveRegistry();
       }
       return;
@@ -915,7 +802,7 @@ export class AccountVault {
       ...(cutOff.class === "no_headroom" && seen?.leftPercent !== undefined
         ? { leftPercent: seen.leftPercent }
         : {}),
-      ...(evidence ? { evidence } : {}),
+      ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
       stamp: {},
     };
     this.saveRegistry();
@@ -951,12 +838,14 @@ export class AccountVault {
     return this.registry.accounts.find((entry) => entry.id === accountId)?.login;
   }
 
-  /**
-   * Where a Claude account's access comes from when it is not a
-   * subscription, as its backend last said (`CredentialHealth.access`).
-   */
+  /** Where an account's access comes from when not a subscription (`CredentialHealth.access`). */
   accessSync(accountId: string): ClaudeAccessSource | undefined {
     return this.lastStatus.get(accountId)?.access;
+  }
+
+  /** A work seat or a personal plan, as the account's own client last said (`identity.side`). */
+  planSideSync(accountId: string): "work" | "personal" | undefined {
+    return this.lastStatus.get(accountId)?.identity?.side;
   }
 
   /** Who the account's own client last said is signed in (an email), when it says. */
@@ -964,12 +853,13 @@ export class AccountVault {
     return this.lastStatus.get(accountId)?.identity?.label;
   }
 
+  organizationSync(accountId: string): string | undefined {
+    return this.lastStatus.get(accountId)?.identity?.organization;
+  }
+
   /**
-   * A fresh credential read (health or allowance) names the current store.
-   * No token crosses this seam. Refusal facts keep their persisted stamps;
-   * Claude's row follows the current identity, not the old saved label:
-   * on access set up for Claude Code that identity is the access, never
-   * the subscription's email it carried before.
+   * A fresh credential read (health or allowance) names the current store; no token crosses here.
+   * Refusals keep their stamps; Claude's row follows the current identity, never an old label.
    */
   noteCredentialRead(
     accountId: string,
@@ -1000,7 +890,7 @@ export class AccountVault {
       this.clearCutOff(accountId);
       return undefined;
     }
-    return structuredClone(standing);
+    return { ...standing, stamp: { ...standing.stamp } };
   }
 
   /**
@@ -1035,25 +925,38 @@ export class AccountVault {
    * sign-out stood.
    */
   noteAccepted(accountId: string): boolean {
+    this.acceptedMarks.set(accountId, this.acceptedMark(accountId) + 1);
     if (this.cutOff(accountId)?.class !== "signed_out") return false;
     this.clearCutOff(accountId);
     return true;
   }
 
   /**
-   * A turn ended clean: it ends a lost sign-in, as `noteAccepted` does, and
-   * a refusal only if the turn began at or after the refusal was seen. A
-   * spent allowance waits for its reset. Answers whether a cut-off ended.
+   * How many times this run the provider accepted the account's login
+   * (`noteAccepted`): a turn served on it, a good allowance reading or its
+   * Sign in. The quota sensor holds a rejected Claude sign-in until this
+   * moves, among other facts (docs/quota.md, "A rejected sign-in is held").
    */
-  noteServed(accountId: string, turnStartedAt?: number): boolean {
-    const standing = this.cutOff(accountId);
-    const ends =
-      standing?.class === "signed_out" ||
-      (standing?.class === "refused" &&
-        turnStartedAt !== undefined &&
-        turnStartedAt >= standing.since);
-    if (ends) this.clearCutOff(accountId);
-    return ends;
+  acceptedMark(accountId: string): number {
+    return this.acceptedMarks.get(accountId) ?? 0;
+  }
+
+  /** The allowance wait saved on the account's row, if one stands. */
+  quotaWait(accountId: string): QuotaWait | undefined {
+    const wait = this.registry.accounts.find((entry) => entry.id === accountId)?.quotaWait;
+    return wait ? { ...wait } : undefined;
+  }
+
+  /** Save, replace or end the account's allowance wait; an unchanged one writes nothing. */
+  setQuotaWait(accountId: string, wait: QuotaWait | undefined): void {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (!account) return;
+    const saved = account.quotaWait;
+    if (!wait && !saved) return;
+    if (wait && saved?.until === wait.until && saved.login === wait.login) return;
+    if (wait) account.quotaWait = { ...wait };
+    else delete account.quotaWait;
+    this.saveRegistry();
   }
 
   /**
@@ -1599,7 +1502,15 @@ export class AccountVault {
     const standing = this.cutOff(accountId);
     if (!account?.cutOff || !standing) return;
     const seen = stamp ?? {};
-    if (cutOffEndedBy(standing, seen)) {
+    const changed = (part: keyof CredentialStamp) =>
+      standing.stamp[part] !== undefined &&
+      seen[part] !== undefined &&
+      seen[part] !== standing.stamp[part];
+    const cleared =
+      (standing.class === "no_headroom" && changed("login")) ||
+      (standing.class === "signed_out" && (changed("login") || changed("written"))) ||
+      (standing.class === "refused" && (changed("login") || changed("client")));
+    if (cleared) {
       this.clearCutOff(accountId);
       return;
     }
@@ -1624,7 +1535,7 @@ export class AccountVault {
     // The new login's reading is its own: nothing tried on the old one stands.
     if (changed) {
       delete account.goesByAnswers;
-      account.signedInAt = this.now();
+      delete account.quotaWait;
     }
     this.saveRegistry();
     if (!changed) return false;
@@ -1796,4 +1707,38 @@ export class AccountVault {
     });
     chmodSync(this.registryPath(), 0o600);
   }
+}
+
+/**
+ * How strict each cut-off's way back is: a refusal clears only on the
+ * captain's word or a changed login or client, a lost sign-in also on a
+ * rewritten store, a spent allowance at a time. A looser one never replaces
+ * a stricter one that stands.
+ */
+const CUT_OFF_RANK: Record<CutOffClass, number> = { no_headroom: 0, signed_out: 1, refused: 2 };
+
+/**
+ * A row as read from disk, its cut-off kept only in a shape this build
+ * knows. A row from before the field has none, which is no cut-off.
+ */
+function withReadableCutOff(account: AccountRecord): AccountRecord {
+  const { cutOff, ...rest } = account;
+  if (cutOff === undefined) return account;
+  const known =
+    cutOff !== null &&
+    typeof cutOff === "object" &&
+    CUT_OFF_CLASSES.includes(cutOff.class) &&
+    typeof cutOff.since === "number" &&
+    (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
+    (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
+    (cutOff.credits === undefined || cutOff.credits === true) &&
+    cutOff.stamp !== null &&
+    typeof cutOff.stamp === "object";
+  if (!known) return rest;
+  const stamp: CredentialStamp = {};
+  for (const part of ["login", "written", "client"] as const) {
+    const value = cutOff.stamp[part];
+    if (typeof value === "string") stamp[part] = value;
+  }
+  return { ...rest, cutOff: { ...cutOff, stamp } };
 }

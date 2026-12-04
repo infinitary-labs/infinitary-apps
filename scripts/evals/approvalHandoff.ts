@@ -33,6 +33,10 @@ export type EvalTask = {
   committed?: Record<string, string>;
   /** The task whose committed branch this one starts from. */
   branchFrom?: string;
+  /** How a done task closed, when it is not an answer: merged work, as a delivered change closes. */
+  closedReason?: "merged";
+  /** Kept out of the prompt's isolated records, so a model finds it only by reading the task record. */
+  unlisted?: true;
   internalStep?: boolean;
   autonomy: false;
   blocked_by: string[];
@@ -72,6 +76,8 @@ export type ApprovalCase = {
   taskIndexOnly?: boolean;
   /** Register a disposable project its tasks belong to, as a person's plans do, without commits. */
   project?: boolean;
+  /** The disposable project's name, when its served words name the project; "meter" when absent. */
+  projectName?: string;
   /** More disposable projects by name beside it, for parts filed in another project. */
   projects?: string[];
   firstmateThread?: { title: string; body: string; reply: string };

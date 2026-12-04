@@ -1,5 +1,5 @@
 ---
-source: 3d8b9c2dd886b2fa
+source: 16b2c5123e362abc
 title: Lo que puedes pedir
 description: Los tipos de pedidos que asumen tu primer oficial y tu tripulación, con un ejemplo de cada uno y lo que vuelve.
 ---
@@ -36,6 +36,7 @@ Consulta [Tarjetas y decisiones](/es/cards-and-decisions/).
 
 Un tripulante lee tu proyecto y trae el plan como una tarjeta.
 Solo pregunta las decisiones que te corresponde tomar, y dice lo que decidió por sí mismo.
+Antes de que aparezca la tarjeta, compara el plan con lo que tu proyecto ya hace, con el trabajo terminado o en curso y con tus decisiones anteriores, y pliega lo que encontró en una parte llamada «Cómo encaja».
 **Aprobar y construir** empieza el trabajo, y **Guardar y aplazar** guarda el plan para más adelante.
 
 Pide un prototipo o una maqueta, y la tarjeta contiene una vista previa que puedes probar y ajustar antes de que se construya nada.
@@ -89,7 +90,8 @@ Primero juega al juego, y luego trae una nota con una imagen y un botón **Abrir
 
 «Mi computadora va lenta. ¿Puedes revisar qué dejaron en marcha las tareas terminadas?»
 
-Cuando una computadora avisa que está sobrecargada, tu primer oficial ofrece esta revisión en una tarjeta.
+Cuando una computadora avisa que está sobrecargada, tu primer oficial ofrece esta revisión en una tarjeta mientras el manual **Computer cleanup** esté activado.
+Empieza desactivado en una instalación nueva, y puedes activarlo en [Manuales](/es/runbooks/).
 La revisión solo lee.
 Enumera lo que cada tarea terminada dejó en marcha, y otros programas con lo que costaría detenerlos.
 Solo detiene los que eliges, y usa la asignación de tu plan.

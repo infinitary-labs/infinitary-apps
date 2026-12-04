@@ -1071,7 +1071,13 @@ export class ChangeMerge {
     if (!own) return undefined;
     const forge = this.options.forgeFor(own);
     if (!forge.pull) return undefined;
-    const pull = await this.context.pullOf(forge, prNumber);
+    const pull = await this.checks.readContributionMerge(
+      record,
+      forge,
+      { number: prNumber, origin: own.origin },
+      () => this.context.pullOf(forge, prNumber),
+    );
+    if (!pull) return undefined;
     // A merge the host took and had not confirmed, still open: the host's
     // own word on that merge says whether it failed.
     if (mergeTask && forge.mergeTaskRefused && pull.state === "open" && !pull.merged) {

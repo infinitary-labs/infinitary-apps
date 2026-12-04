@@ -42,6 +42,7 @@ import {
 } from "@shared/projectFiles";
 import { codeOwnerHandles, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import { contributionLinesAt, usesGitHubContributionLines } from "@shared/upstreamChangeLines";
 import {
   BATCH_CHECK_WORDS,
   CHECK_WORDS,
@@ -624,26 +625,29 @@ export class SettleFacts {
       );
       ref("change", link ? `<a href="${link}">${label}</a>` : label);
     }
-    // What the whole offered change adds and deletes (INF-820), read from
-    // git by the host, beside the change it measures: the signed counts in
-    // the open, the words on rest. Shown only while it was read at the
-    // version on offer; an unread change shows nothing, never a zero.
-    const lines = record.delivery?.changeLines;
+    // GitHub contributions never substitute a local comparison for the numbered request's totals.
+    const localLines = record.delivery?.changeLines;
+    const lines = usesGitHubContributionLines(record.delivery, record.branch ?? undefined)
+      ? contributionLinesAt(record.delivery, offered)
+      : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
       ref(
         "lines",
-        changeLinesShortWords(lines.added, lines.deleted),
+        changeLinesShortWords(lines.added, lines.deleted) +
+          ("files" in lines ? ` · ${saidMark(said("cardFilesAll", { count: lines.files }))}` : ""),
         changeLinesWords(lines.added, lines.deleted),
       );
     }
     // What merging changes in the repository's own rules (docs/project-files.md,
     // "On a merge card"), from the paths the same reading found.
     const filesLine =
-      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+      part === "whole" &&
+      localLines?.projectFiles &&
+      (offered === undefined || localLines.head === offered)
         ? this.projectFilesLine(
             record.repoId ?? undefined,
-            lines.projectFiles,
-            lines.projectSettings ?? [],
+            localLines.projectFiles,
+            localLines.projectSettings ?? [],
           )
         : "";
     this.readChangeLines(record);
@@ -765,7 +769,7 @@ export class SettleFacts {
       });
     })()
       .catch(() => {
-        // An unreadable change keeps no reading: the strip shows no Lines cell.
+        // A failed local read leaves any matching upstream reading independent.
       })
       .finally(() => {
         this.readingLines.delete(record.id);

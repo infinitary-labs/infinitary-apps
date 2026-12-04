@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "linux-crewmate-bash",
+      "kind": "fix",
+      "title": "Crewmates can run commands on NixOS",
+      "body": "Crewmates can find Bash on Linux even when it is not in the usual location. If Bash is unavailable, the command explains why it did not run.",
+      "area": "crewmates",
+      "noPicture": "This fixes command execution and does not change any view.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

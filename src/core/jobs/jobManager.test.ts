@@ -1,9 +1,14 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
+import {
+  captureLoginPath,
+  configureSettingsPath,
+  hostEnv,
+  resetLoginPathForTests,
+} from "../hostEnv";
 import { plantProgram, writeLoginShellStub } from "../loginShellStub";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir } from "../overflow";
@@ -11,6 +16,16 @@ import { windowsBash } from "../pi/windowsBash";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { type JobExit, JobManager, jobExitWake, NO_GIT_BASH } from "./jobManager";
+
+const fixedBash = vi.hoisted(() => new Map<string, boolean>());
+vi.mock("../userBin", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../userBin")>();
+  return {
+    ...real,
+    isExecutable: (path: string) => fixedBash.get(path) ?? real.isExecutable(path),
+  };
+});
+vi.mock("node:child_process", { spy: true });
 
 // A command JobManager runs below the UI carries the real utility clamp and
 // says so in its own environment, so the clamp test below can tell it apart
@@ -566,5 +581,252 @@ describe("a crewmate's shell from a Dock launch (the person's search path)", () 
     const { jobs } = manager();
     const outcome = await jobs.run({ ownerId: "t1", command: "node --version", cwd: "/tmp" });
     expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "v99.0.0-planted" });
+  });
+});
+
+describe("JobManager Linux Bash selection", () => {
+  beforeEach(() => {
+    configureSettingsPath([]);
+    vi.stubEnv("PATH", "");
+    for (const path of ["/bin/bash", "/usr/bin/bash", "/run/current-system/sw/bin/bash"]) {
+      fixedBash.set(path, false);
+    }
+    vi.mocked(spawn).mockClear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetLoginPathForTests();
+    fixedBash.clear();
+  });
+
+  function candidate(path: string, body: string, mode = 0o755): void {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `#!/bin/sh\n${body}\n`, { mode });
+  }
+
+  function linuxJobs() {
+    return new JobManager({ onExit: vi.fn(), platform: "linux", belowUi: false });
+  }
+
+  it("selects the first executable absolute host PATH entry and still passes the task environment", async () => {
+    const fixture = scratchDir("infinitary-linux-bash-path-");
+    const cwd = join(fixture, "work");
+    mkdirSync(cwd);
+    const relativeEntry = join(fixture, "relative");
+    candidate(join(relativeEntry, "bash"), "echo relative-bash");
+    const overlay = join(fixture, "task bin");
+    candidate(join(overlay, "bash"), "echo task-bash");
+    const broken = join(fixture, "broken");
+    mkdirSync(broken);
+    symlinkSync(join(fixture, "absent"), join(broken, "bash"));
+    const directory = join(fixture, "directory");
+    mkdirSync(join(directory, "bash"), { recursive: true });
+    const nonexec = join(fixture, "nonexec");
+    candidate(join(nonexec, "bash"), "echo nonexecutable-bash", 0o644);
+    const usable = join(fixture, "host bin");
+    mkdirSync(usable);
+    const target = join(fixture, "target");
+    candidate(target, `printf "%s\\n" "$1" "$2" "\${PATH%%:*}" "$MARK"`);
+    symlinkSync(target, join(usable, "bash"));
+    const later = join(fixture, "later");
+    candidate(join(later, "bash"), "echo later-bash");
+    vi.stubEnv(
+      "PATH",
+      [
+        "",
+        ".",
+        relative(process.cwd(), relativeEntry),
+        broken,
+        directory,
+        nonexec,
+        usable,
+        later,
+      ].join(":"),
+    );
+
+    const command = 'printf "%s\\n" "a b"';
+    const result = await linuxJobs().run({
+      ownerId: "t1",
+      cwd,
+      command,
+      shell: { path: [overlay], env: { MARK: "task environment" } },
+    });
+
+    expect(result).toEqual({
+      kind: "done",
+      exitCode: 0,
+      output: ["-c", command, overlay, "task environment"].join("\n"),
+    });
+  });
+
+  it("does not let the worktree or a link into it select Bash", async () => {
+    const fixture = scratchDir("infinitary-linux-bash-worktree-");
+    const work = join(fixture, "repo");
+    const cwd = join(fixture, "task");
+    const inside = join(work, "bin");
+    const outside = join(fixture, "repo-tools");
+    candidate(join(inside, "bash"), "echo repository-bash");
+    candidate(join(outside, "bash"), "echo host-bash");
+    symlinkSync(work, cwd);
+    const directoryAlias = join(fixture, "alias");
+    symlinkSync(inside, directoryAlias);
+    const executableAlias = join(fixture, "alias-bin");
+    mkdirSync(executableAlias);
+    symlinkSync(join(inside, "bash"), join(executableAlias, "bash"));
+    const insideLinkOut = join(work, "system-link");
+    symlinkSync(outside, insideLinkOut);
+    const realDirectoryWithLinkOut = join(work, "link-out");
+    mkdirSync(realDirectoryWithLinkOut);
+    symlinkSync(join(outside, "bash"), join(realDirectoryWithLinkOut, "bash"));
+    const aliasToLinkOut = join(fixture, "alias-out");
+    symlinkSync(realDirectoryWithLinkOut, aliasToLinkOut);
+
+    for (const dir of [
+      join(cwd, "bin"),
+      inside,
+      directoryAlias,
+      executableAlias,
+      join(cwd, "system-link"),
+      `${cwd}/./system-link//`,
+      aliasToLinkOut,
+    ]) {
+      vi.stubEnv("PATH", `${dir}:${outside}`);
+      const result = await linuxJobs().run({ ownerId: "t1", cwd, command: "exit 0" });
+      expect(result, dir).toEqual({ kind: "done", exitCode: 0, output: "host-bash" });
+      expect(vi.mocked(spawn).mock.lastCall?.[1]?.[3], dir).toBe(join(outside, "bash"));
+    }
+  });
+
+  it("keeps an external Bash when resolving a link before its parent segment", async () => {
+    const fixture = scratchDir("infinitary-linux-bash-link-parent-");
+    const cwd = join(fixture, "repo");
+    mkdirSync(cwd);
+    const link = join(fixture, "link");
+    const pivot = join(fixture, "external", "pivot");
+    mkdirSync(pivot, { recursive: true });
+    symlinkSync(pivot, link);
+    candidate(join(fixture, "external", "repo", "bash"), "echo external-bash");
+    const search = `${link}/../repo`;
+    vi.stubEnv("PATH", search);
+
+    const result = await linuxJobs().run({ ownerId: "t1", cwd, command: "exit 0" });
+
+    expect(result).toEqual({ kind: "done", exitCode: 0, output: "external-bash" });
+    expect(vi.mocked(spawn).mock.lastCall?.[1]?.[3]).toBe(`${search}/bash`);
+  });
+
+  it("keeps /bin/bash ahead of a usable host PATH alternative", async () => {
+    const fixture = scratchDir("infinitary-linux-bash-legacy-");
+    const cwd = join(fixture, "work");
+    mkdirSync(cwd);
+    const hostBin = join(fixture, "host");
+    candidate(join(hostBin, "bash"), "echo alternate-bash; exit 99");
+    vi.stubEnv("PATH", hostBin);
+    fixedBash.set("/bin/bash", true);
+
+    const result = await linuxJobs().run({ ownerId: "t1", cwd, command: `printf '%s' "$BASH"` });
+
+    expect(vi.mocked(spawn).mock.lastCall?.[1]?.[3]).toBe("/bin/bash");
+    if (existsSync("/bin/bash")) {
+      expect(result).toEqual({ kind: "done", exitCode: 0, output: "/bin/bash" });
+    }
+  });
+
+  it.each([
+    ["/usr/bin/bash", ["/usr/bin/bash", "/run/current-system/sw/bin/bash"]],
+    ["/run/current-system/sw/bin/bash", ["/run/current-system/sw/bin/bash"]],
+  ])(
+    "passes %s to the outer shell when it is the first fixed fallback available",
+    async (path, usable) => {
+      const cwd = scratchDir("infinitary-linux-bash-fixed-");
+      for (const file of usable) fixedBash.set(file, true);
+
+      await linuxJobs().run({ ownerId: "t1", cwd, command: "exit 0" });
+
+      const launches = vi.mocked(spawn).mock.calls.map(([file, args, options]) => ({
+        file,
+        args,
+        cwd: options?.cwd,
+        detached: options?.detached,
+      }));
+      expect(launches).toEqual([
+        {
+          file: "/bin/sh",
+          args: ["-c", 'exec "$@" 2>&1', "sh", path, "-c", "exit 0"],
+          cwd,
+          detached: true,
+        },
+      ]);
+    },
+  );
+
+  it("returns an immediate missing-Bash result without spawning even when asked to run in the background", async () => {
+    const cwd = scratchDir("infinitary-linux-bash-absent-");
+    const onExit = vi.fn();
+    const onChange = vi.fn();
+    const rows = { add: vi.fn(), remove: vi.fn(), markStoppedByQuit: vi.fn() };
+    const jobs = new JobManager({ onExit, onChange, rows, platform: "linux", belowUi: false });
+
+    const result = await jobs.run({
+      ownerId: "t1",
+      cwd,
+      command: "echo ran > marker",
+      background: true,
+    });
+
+    expect(result).toEqual({
+      kind: "done",
+      exitCode: 127,
+      output: expect.stringMatching(/did not run: Bash/),
+    });
+    expect(vi.mocked(spawn).mock.calls.length).toBe(0);
+    expect(existsSync(join(cwd, "marker"))).toBe(false);
+    expect(jobs.runningCount()).toBe(0);
+    expect(rows.add).not.toHaveBeenCalled();
+    expect(onExit).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("does not relaunch when the selected Bash cannot start or the user command exits 127", async () => {
+    const fixture = scratchDir("infinitary-linux-bash-no-retry-");
+    const cwd = join(fixture, "work");
+    mkdirSync(cwd);
+    const systemBash = execFileSync(
+      "/bin/sh",
+      ["-c", "PATH=/bin:/usr/bin:/run/current-system/sw/bin command -v bash"],
+      { env: hostEnv(), encoding: "utf8" },
+    ).trim();
+    const bad = join(fixture, "bad", "bash");
+    mkdirSync(dirname(bad));
+    writeFileSync(bad, "#!/dev/null/infinitary-test-interpreter\n", { mode: 0o755 });
+    const good = join(fixture, "good", "bash");
+    mkdirSync(dirname(good));
+    symlinkSync(systemBash, good);
+    const backup = join(fixture, "backup", "bash");
+    mkdirSync(dirname(backup));
+    symlinkSync(systemBash, backup);
+    vi.stubEnv("PATH", [dirname(bad), dirname(good)].join(":"));
+    const jobs = linuxJobs();
+    const input = {
+      ownerId: "t1",
+      cwd,
+      command: `items=("a b" c); printf "%s\\n" "\${items[0]}" >> marker; exit 127`,
+    };
+
+    const failed = await jobs.run(input);
+    expect(failed).toEqual({
+      kind: "done",
+      exitCode: expect.any(Number),
+      output: expect.stringContaining(bad),
+    });
+    expect(failed).not.toMatchObject({ exitCode: 0 });
+    expect(existsSync(join(cwd, "marker"))).toBe(false);
+    expect(vi.mocked(spawn).mock.calls.length).toBe(1);
+
+    vi.stubEnv("PATH", [dirname(good), dirname(backup)].join(":"));
+    expect(await jobs.run(input)).toEqual({ kind: "done", exitCode: 127, output: "" });
+    expect(readFileSync(join(cwd, "marker"), "utf8")).toBe("a b\n");
+    expect(vi.mocked(spawn).mock.calls.length).toBe(2);
   });
 });

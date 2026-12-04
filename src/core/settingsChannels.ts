@@ -15,7 +15,14 @@ import { modelLookup } from "./pi/modelRuntime";
 export function plainSettingsChannels(
   services: Pick<
     CoreServices,
-    "runbooks" | "costLimit" | "settings" | "usage" | "auth" | "availableModels" | "slots"
+    | "runbooks"
+    | "costLimit"
+    | "settings"
+    | "usage"
+    | "auth"
+    | "availableModels"
+    | "slots"
+    | "claudeTokens"
   > &
     Partial<Pick<CoreServices, "placed">>,
 ) {
@@ -41,6 +48,13 @@ export function plainSettingsChannels(
       input: Parameters<CoreServices["usage"]["connection"]["save"]>[0],
     ) => services.usage.connection.save(input),
     "inf:settings:usage-connection:remove": () => services.usage.connection.remove(),
+    "inf:settings:claude-tokens:get": () => services.claudeTokens.view(),
+    "inf:settings:claude-tokens:change": (
+      change: Parameters<CoreServices["claudeTokens"]["change"]>[0],
+    ) => services.claudeTokens.change(change),
+    "inf:settings:claude-tokens:mint": (
+      request: Parameters<CoreServices["claudeTokens"]["mint"]>[0],
+    ) => services.claudeTokens.mint(request),
     "inf:settings:summary-point:get": () => summaryPointView(services),
     "inf:settings:summary-point:set": (point: SummaryPoint) => {
       services.settings.setSummaryPoint(point);

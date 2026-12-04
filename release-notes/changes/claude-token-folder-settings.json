@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "claude-token-folder-settings",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "See and manage your Claude setup tokens in Settings",
+      "body": "Settings → Intelligence now shows the folder of Claude setup tokens the app signs in with: each account with a fingerprint and whether it is in use, and any file passed over with the plain reason. It says when a launch would use a terminal token or Claude's browser sign-in instead, lets you pin an account, make an open token file private, and add a token by opening the sign-in address it shows.",
+      "noPicture": "A list of text rows in Settings; the pull request's visual evidence shows it.",
+      "noDocsSite": "No docs site page covers where Claude tokens are kept.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

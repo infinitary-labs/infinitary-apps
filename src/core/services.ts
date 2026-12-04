@@ -31,6 +31,7 @@ import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { readSetupToken } from "./claude/claudeSetupToken";
 import { adoptDefaultTokenFolder } from "./claude/claudeTokenFolder";
+import { claudeTokenFoldersFor } from "./claude/claudeTokenFolders";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import type { CoreServices } from "./coreServices";
@@ -1715,6 +1716,8 @@ export async function createServices(
     observe,
     crewLive,
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    // The folder of Claude setup tokens in Settings → Intelligence (docs/claude-client.md).
+    claudeTokens: claudeTokenFoldersFor({ dir: paths.userData }),
     costLimit: {
       view: () => appCostLimitView(),
       set: (limit) => {

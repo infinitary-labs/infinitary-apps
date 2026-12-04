@@ -85206,6 +85206,1342 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${zone} · this computer`;
   }
+  function settingsClaudeTokensAccountName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم الحساب`;
+      case "de":
+        return `Kontoname`;
+      case "es":
+        return `Nombre de la cuenta`;
+      case "fr":
+        return `Nom du compte`;
+      case "ja":
+        return `アカウント名`;
+      case "ko":
+        return `계정 이름`;
+      case "pt-BR":
+        return `Nome da conta`;
+      case "zh-Hans":
+        return `账户名`;
+      case "zh-Hant":
+        return `帳號名稱`;
+      case "en-XA":
+        return `[Åççöûñţ ñáɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Account name‬`;
+    }
+    return `Account name`;
+  }
+  function settingsClaudeTokensAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة رمز`;
+      case "de":
+        return `Token hinzufügen`;
+      case "es":
+        return `Añadir un token`;
+      case "fr":
+        return `Ajouter un jeton`;
+      case "ja":
+        return `トークンを追加`;
+      case "ko":
+        return `토큰 추가`;
+      case "pt-BR":
+        return `Adicionar um token`;
+      case "zh-Hans":
+        return `添加令牌`;
+      case "zh-Hant":
+        return `新增權杖`;
+      case "en-XA":
+        return `[Åðð á ţöķéñ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a token‬`;
+    }
+    return `Add a token`;
+  }
+  function settingsClaudeTokensAddUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحتاج إضافة رمز إلى عميل Claude على هذا الكمبيوتر.`;
+      case "de":
+        return `Zum Hinzufügen eines Tokens braucht dieser Computer den Claude-Client.`;
+      case "es":
+        return `Para añadir un token hace falta el cliente de Claude en este ordenador.`;
+      case "fr":
+        return `Ajouter un jeton demande le client Claude sur cet ordinateur.`;
+      case "ja":
+        return `トークンの追加には、このコンピュータに Claude クライアントが必要です。`;
+      case "ko":
+        return `토큰을 추가하려면 이 컴퓨터에 Claude 클라이언트가 필요합니다.`;
+      case "pt-BR":
+        return `Adicionar um token exige o cliente do Claude neste computador.`;
+      case "zh-Hans":
+        return `添加令牌需要这台电脑上有 Claude 客户端。`;
+      case "zh-Hant":
+        return `新增權杖需要這台電腦上有 Claude 用戶端。`;
+      case "en-XA":
+        return `[Åððîñĝ á ţöķéñ ñééðš ţĥé Çļáûðé çļîéñţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Adding a token needs the Claude client on this computer.‬`;
+    }
+    return `Adding a token needs the Claude client on this computer.`;
+  }
+  function settingsClaudeTokensAdded(input2) {
+    const account = input2.account;
+    const digest = input2.digest;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إضافة ${account}. البصمة ${digest}.`;
+      case "de":
+        return `${account} hinzugefügt. Fingerabdruck ${digest}.`;
+      case "es":
+        return `${account} añadida. Huella ${digest}.`;
+      case "fr":
+        return `${account} ajouté. Empreinte ${digest}.`;
+      case "ja":
+        return `${account} を追加しました。フィンガープリント ${digest}。`;
+      case "ko":
+        return `${account}을(를) 추가했습니다. 지문 ${digest}.`;
+      case "pt-BR":
+        return `${account} adicionada. Impressão digital ${digest}.`;
+      case "zh-Hans":
+        return `已添加 ${account}。指纹 ${digest}。`;
+      case "zh-Hant":
+        return `已新增 ${account}。指紋 ${digest}。`;
+      case "en-XA":
+        return `[Åððéð ${account}. Ƒîñĝéŕþŕîñţ ${digest}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Added ‬${account}‮. Fingerprint ‬${digest}‮.‬`;
+    }
+    return `Added ${account}. Fingerprint ${digest}.`;
+  }
+  function settingsClaudeTokensCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsClaudeTokensClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق`;
+      case "de":
+        return `Schließen`;
+      case "es":
+        return `Cerrar`;
+      case "fr":
+        return `Fermer`;
+      case "ja":
+        return `閉じる`;
+      case "ko":
+        return `닫기`;
+      case "pt-BR":
+        return `Fechar`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Çļöšé ~~]`;
+      case "ar-XB":
+        return `‮Close‬`;
+    }
+    return `Close`;
+  }
+  function settingsClaudeTokensCodeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرمز من الصفحة، إن عرضت واحدًا`;
+      case "de":
+        return `Code von der Seite, falls sie einen anzeigt`;
+      case "es":
+        return `Código de la página, si muestra uno`;
+      case "fr":
+        return `Code de la page, s’il y en a un`;
+      case "ja":
+        return `ページにコードが表示された場合はそのコード`;
+      case "ko":
+        return `페이지에 코드가 표시되면 그 코드`;
+      case "pt-BR":
+        return `Código da página, se ela mostrar um`;
+      case "zh-Hans":
+        return `页面显示的代码（如果有）`;
+      case "zh-Hant":
+        return `頁面顯示的代碼（如果有）`;
+      case "en-XA":
+        return `[Çöðé ƒŕöɱ ţĥé þáĝé, îƒ îţ šĥöŵš öñé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Code from the page, if it shows one‬`;
+    }
+    return `Code from the page, if it shows one`;
+  }
+  function settingsClaudeTokensDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل ملف رمز في هذا المجلد يستخدمه Claude بالفعل، قبل أي رمز مضبوط في الطرفية. لا حاجة إلى استيراد أي شيء.`;
+      case "de":
+        return `Jede Token-Datei in diesem Ordner wird von Claude bereits verwendet, vor jedem im Terminal gesetzten Token. Es muss nichts importiert werden.`;
+      case "es":
+        return `Claude ya usa cada archivo de token de esta carpeta, antes que cualquier token definido en una terminal. No hay nada que importar.`;
+      case "fr":
+        return `Claude utilise déjà chaque fichier de jeton de ce dossier, avant tout jeton défini dans un terminal. Rien à importer.`;
+      case "ja":
+        return `このフォルダのトークンファイルは、ターミナルで設定されたトークンより先に、すでに Claude が使っています。取り込みは不要です。`;
+      case "ko":
+        return `이 폴더의 모든 토큰 파일은 터미널에 설정된 토큰보다 먼저 Claude가 이미 사용하고 있습니다. 가져올 것은 없습니다.`;
+      case "pt-BR":
+        return `O Claude já usa cada arquivo de token desta pasta, antes de qualquer token definido em um terminal. Não há nada para importar.`;
+      case "zh-Hans":
+        return `此文件夹中的每个令牌文件都已由 Claude 使用，优先于终端中设置的任何令牌。无需导入。`;
+      case "zh-Hant":
+        return `此資料夾中的每個權杖檔案都已由 Claude 使用，優先於終端機中設定的任何權杖。無需匯入。`;
+      case "en-XA":
+        return `[Éṽéŕý ţöķéñ ƒîļé îñ ţĥîš ƒöļðéŕ îš áļŕéáðý îñ ûšé ƀý Çļáûðé, áĥéáð öƒ áñý ţöķéñ šéţ îñ á ţéŕɱîñáļ. Ñöţĥîñĝ ñééðš îɱþöŕţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every token file in this folder is already in use by Claude, ahead of any token set in a terminal. Nothing needs importing.‬`;
+    }
+    return `Every token file in this folder is already in use by Claude, ahead of any token set in a terminal. Nothing needs importing.`;
+  }
+  function settingsClaudeTokensDigest(input2) {
+    const digest = input2.digest;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البصمة ${digest}`;
+      case "de":
+        return `Fingerabdruck ${digest}`;
+      case "es":
+        return `Huella ${digest}`;
+      case "fr":
+        return `Empreinte ${digest}`;
+      case "ja":
+        return `フィンガープリント ${digest}`;
+      case "ko":
+        return `지문 ${digest}`;
+      case "pt-BR":
+        return `Impressão digital ${digest}`;
+      case "zh-Hans":
+        return `指纹 ${digest}`;
+      case "zh-Hant":
+        return `指紋 ${digest}`;
+      case "en-XA":
+        return `[Ƒîñĝéŕþŕîñţ ${digest} ~~~~]`;
+      case "ar-XB":
+        return `‮Fingerprint ‬${digest}`;
+    }
+    return `Fingerprint ${digest}`;
+  }
+  function settingsClaudeTokensFolder(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجلد: ${path}`;
+      case "de":
+        return `Ordner: ${path}`;
+      case "es":
+        return `Carpeta: ${path}`;
+      case "fr":
+        return `Dossier : ${path}`;
+      case "ja":
+        return `フォルダ: ${path}`;
+      case "ko":
+        return `폴더: ${path}`;
+      case "pt-BR":
+        return `Pasta: ${path}`;
+      case "zh-Hans":
+        return `文件夹：${path}`;
+      case "zh-Hant":
+        return `資料夾：${path}`;
+      case "en-XA":
+        return `[Ƒöļðéŕ: ${path} ~~~]`;
+      case "ar-XB":
+        return `‮Folder: ‬${path}`;
+    }
+    return `Folder: ${path}`;
+  }
+  function settingsClaudeTokensFolderMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجلد غير موجود بعد. إضافة رمز تنشئه.`;
+      case "de":
+        return `Der Ordner existiert noch nicht. Beim Hinzufügen eines Tokens wird er angelegt.`;
+      case "es":
+        return `La carpeta aún no existe. Al añadir un token se crea.`;
+      case "fr":
+        return `Le dossier n’existe pas encore. Ajouter un jeton le crée.`;
+      case "ja":
+        return `フォルダがまだありません。トークンを追加すると作成されます。`;
+      case "ko":
+        return `폴더가 아직 없습니다. 토큰을 추가하면 만들어집니다.`;
+      case "pt-BR":
+        return `A pasta ainda não existe. Adicionar um token a cria.`;
+      case "zh-Hans":
+        return `文件夹还不存在。添加令牌时会创建它。`;
+      case "zh-Hant":
+        return `資料夾尚未存在。新增權杖時會建立它。`;
+      case "en-XA":
+        return `[Ţĥé ƒöļðéŕ îš ñöţ ţĥéŕé ýéţ. Åððîñĝ á ţöķéñ çŕéáţéš îţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The folder is not there yet. Adding a token creates it.‬`;
+    }
+    return `The folder is not there yet. Adding a token creates it.`;
+  }
+  function settingsClaudeTokensFolderRunSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محدد في إعدادات التشغيل لديك.`;
+      case "de":
+        return `In deinen Ausführungseinstellungen festgelegt.`;
+      case "es":
+        return `Indicada en tus ajustes de ejecución.`;
+      case "fr":
+        return `Indiqué dans vos réglages d’exécution.`;
+      case "ja":
+        return `実行設定で指定されています。`;
+      case "ko":
+        return `실행 설정에 지정되어 있습니다.`;
+      case "pt-BR":
+        return `Indicada nas suas configurações de execução.`;
+      case "zh-Hans":
+        return `由你的运行设置指定。`;
+      case "zh-Hant":
+        return `由你的執行設定指定。`;
+      case "en-XA":
+        return `[Ñáɱéð îñ ýöûŕ ŕûñ šéţţîñĝš. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Named in your run settings.‬`;
+    }
+    return `Named in your run settings.`;
+  }
+  function settingsClaudeTokensInUse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد الاستخدام`;
+      case "de":
+        return `In Verwendung`;
+      case "es":
+        return `En uso`;
+      case "fr":
+        return `Utilisé`;
+      case "ja":
+        return `使用中`;
+      case "ko":
+        return `사용 중`;
+      case "pt-BR":
+        return `Em uso`;
+      case "zh-Hans":
+        return `使用中`;
+      case "zh-Hant":
+        return `使用中`;
+      case "en-XA":
+        return `[Îñ ûšé ~~]`;
+      case "ar-XB":
+        return `‮In use‬`;
+    }
+    return `In use`;
+  }
+  function settingsClaudeTokensMakePrivate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جعله خاصًا`;
+      case "de":
+        return `Privat machen`;
+      case "es":
+        return `Hacer privado`;
+      case "fr":
+        return `Rendre privé`;
+      case "ja":
+        return `非公開にする`;
+      case "ko":
+        return `비공개로 만들기`;
+      case "pt-BR":
+        return `Tornar privado`;
+      case "zh-Hans":
+        return `设为私有`;
+      case "zh-Hant":
+        return `設為私人`;
+      case "en-XA":
+        return `[Ṁáķé þŕîṽáţé ~~~~]`;
+      case "ar-XB":
+        return `‮Make private‬`;
+    }
+    return `Make private`;
+  }
+  function settingsClaudeTokensMakePrivateFor(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جعل ${name} خاصًا`;
+      case "de":
+        return `${name} privat machen`;
+      case "es":
+        return `Hacer privado ${name}`;
+      case "fr":
+        return `Rendre ${name} privé`;
+      case "ja":
+        return `${name} を非公開にする`;
+      case "ko":
+        return `${name} 비공개로 만들기`;
+      case "pt-BR":
+        return `Tornar ${name} privado`;
+      case "zh-Hans":
+        return `将 ${name} 设为私有`;
+      case "zh-Hant":
+        return `將 ${name} 設為私人`;
+      case "en-XA":
+        return `[Ṁáķé ${name} þŕîṽáţé ~~~~~]`;
+      case "ar-XB":
+        return `‮Make ‬${name}‮ private‬`;
+    }
+    return `Make ${name} private`;
+  }
+  function settingsClaudeTokensNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد رموز في المجلد بعد.`;
+      case "de":
+        return `Noch keine Tokens im Ordner.`;
+      case "es":
+        return `Aún no hay tokens en la carpeta.`;
+      case "fr":
+        return `Aucun jeton dans le dossier pour l’instant.`;
+      case "ja":
+        return `フォルダにトークンはまだありません。`;
+      case "ko":
+        return `폴더에 아직 토큰이 없습니다.`;
+      case "pt-BR":
+        return `Ainda não há tokens na pasta.`;
+      case "zh-Hans":
+        return `文件夹中还没有令牌。`;
+      case "zh-Hant":
+        return `資料夾中還沒有權杖。`;
+      case "en-XA":
+        return `[Ñö ţöķéñš îñ ţĥé ƒöļðéŕ ýéţ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No tokens in the folder yet.‬`;
+    }
+    return `No tokens in the folder yet.`;
+  }
+  function settingsClaudeTokensOpenPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح صفحة تسجيل الدخول`;
+      case "de":
+        return `Anmeldeseite öffnen`;
+      case "es":
+        return `Abrir la página de inicio de sesión`;
+      case "fr":
+        return `Ouvrir la page de connexion`;
+      case "ja":
+        return `サインインページを開く`;
+      case "ko":
+        return `로그인 페이지 열기`;
+      case "pt-BR":
+        return `Abrir a página de login`;
+      case "zh-Hans":
+        return `打开登录页面`;
+      case "zh-Hant":
+        return `開啟登入頁面`;
+      case "en-XA":
+        return `[Öþéñ šîĝñ-îñ þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Open sign-in page‬`;
+    }
+    return `Open sign-in page`;
+  }
+  function settingsClaudeTokensPassedBadName(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}: يجب أن يكون الاسم اسم حساب يليه .token.`;
+      case "de":
+        return `${name}: Der Name muss ein Kontoname gefolgt von .token sein.`;
+      case "es":
+        return `${name}: el nombre debe ser un nombre de cuenta seguido de .token.`;
+      case "fr":
+        return `${name} : le nom doit être un nom de compte suivi de .token.`;
+      case "ja":
+        return `${name}: 名前はアカウント名に .token を付けたものにしてください。`;
+      case "ko":
+        return `${name}: 이름은 계정 이름 뒤에 .token이 붙어야 합니다.`;
+      case "pt-BR":
+        return `${name}: o nome deve ser um nome de conta seguido de .token.`;
+      case "zh-Hans":
+        return `${name}：名称必须是账户名后加 .token。`;
+      case "zh-Hant":
+        return `${name}：名稱必須是帳號名稱加上 .token。`;
+      case "en-XA":
+        return `[${name}: ţĥé ñáɱé ɱûšţ ƀé áñ áççöûñţ ñáɱé ƒöļļöŵéð ƀý .ţöķéñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮: the name must be an account name followed by .token.‬`;
+    }
+    return `${name}: the name must be an account name followed by .token.`;
+  }
+  function settingsClaudeTokensPassedLink(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}: هو رابط، ولا تُستخدم إلا الملفات العادية.`;
+      case "de":
+        return `${name}: Es ist ein Link, und nur normale Dateien werden verwendet.`;
+      case "es":
+        return `${name}: es un enlace, y solo se usan archivos normales.`;
+      case "fr":
+        return `${name} : c’est un lien, et seuls les fichiers ordinaires sont utilisés.`;
+      case "ja":
+        return `${name}: リンクです。通常のファイルだけが使われます。`;
+      case "ko":
+        return `${name}: 링크이며, 일반 파일만 사용됩니다.`;
+      case "pt-BR":
+        return `${name}: é um link, e só arquivos comuns são usados.`;
+      case "zh-Hans":
+        return `${name}：它是链接，只使用普通文件。`;
+      case "zh-Hant":
+        return `${name}：它是連結，只會使用一般檔案。`;
+      case "en-XA":
+        return `[${name}: îţ îš á ļîñķ, áñð öñļý þļáîñ ƒîļéš áŕé ûšéð. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮: it is a link, and only plain files are used.‬`;
+    }
+    return `${name}: it is a link, and only plain files are used.`;
+  }
+  function settingsClaudeTokensPassedNotFile(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}: ليس ملفًا عاديًا.`;
+      case "de":
+        return `${name}: Es ist keine normale Datei.`;
+      case "es":
+        return `${name}: no es un archivo normal.`;
+      case "fr":
+        return `${name} : ce n’est pas un fichier ordinaire.`;
+      case "ja":
+        return `${name}: 通常のファイルではありません。`;
+      case "ko":
+        return `${name}: 일반 파일이 아닙니다.`;
+      case "pt-BR":
+        return `${name}: não é um arquivo comum.`;
+      case "zh-Hans":
+        return `${name}：它不是普通文件。`;
+      case "zh-Hant":
+        return `${name}：它不是一般檔案。`;
+      case "en-XA":
+        return `[${name}: îţ îš ñöţ á þļáîñ ƒîļé. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮: it is not a plain file.‬`;
+    }
+    return `${name}: it is not a plain file.`;
+  }
+  function settingsClaudeTokensPassedNotOwn(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}: يعود إلى مستخدم آخر.`;
+      case "de":
+        return `${name}: Sie gehört einem anderen Benutzer.`;
+      case "es":
+        return `${name}: pertenece a otro usuario.`;
+      case "fr":
+        return `${name} : il appartient à un autre utilisateur.`;
+      case "ja":
+        return `${name}: 別のユーザーのものです。`;
+      case "ko":
+        return `${name}: 다른 사용자의 파일입니다.`;
+      case "pt-BR":
+        return `${name}: pertence a outro usuário.`;
+      case "zh-Hans":
+        return `${name}：它属于另一个用户。`;
+      case "zh-Hant":
+        return `${name}：它屬於另一位使用者。`;
+      case "en-XA":
+        return `[${name}: îţ ƀéļöñĝš ţö áñöţĥéŕ ûšéŕ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮: it belongs to another user.‬`;
+    }
+    return `${name}: it belongs to another user.`;
+  }
+  function settingsClaudeTokensPassedOpen(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}: يمكن للآخرين قراءته.`;
+      case "de":
+        return `${name}: Andere können sie lesen.`;
+      case "es":
+        return `${name}: otras personas pueden leerlo.`;
+      case "fr":
+        return `${name} : d’autres personnes peuvent le lire.`;
+      case "ja":
+        return `${name}: 他のユーザーが読み取れます。`;
+      case "ko":
+        return `${name}: 다른 사람이 읽을 수 있습니다.`;
+      case "pt-BR":
+        return `${name}: outras pessoas podem lê-lo.`;
+      case "zh-Hans":
+        return `${name}：其他人可以读取它。`;
+      case "zh-Hant":
+        return `${name}：其他人可以讀取它。`;
+      case "en-XA":
+        return `[${name}: öţĥéŕ þéöþļé çáñ ŕéáð îţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮: other people can read it.‬`;
+    }
+    return `${name}: other people can read it.`;
+  }
+  function settingsClaudeTokensPassedTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات تم تجاوزها`;
+      case "de":
+        return `Übergangen`;
+      case "es":
+        return `Omitidos`;
+      case "fr":
+        return `Ignorés`;
+      case "ja":
+        return `スキップしたファイル`;
+      case "ko":
+        return `건너뛴 파일`;
+      case "pt-BR":
+        return `Ignorados`;
+      case "zh-Hans":
+        return `已跳过`;
+      case "zh-Hant":
+        return `已略過`;
+      case "en-XA":
+        return `[Þáššéð öṽéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Passed over‬`;
+    }
+    return `Passed over`;
+  }
+  function settingsClaudeTokensPin(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تثبيت ${account}`;
+      case "de":
+        return `${account} anheften`;
+      case "es":
+        return `Fijar ${account}`;
+      case "fr":
+        return `Épingler ${account}`;
+      case "ja":
+        return `${account} を固定`;
+      case "ko":
+        return `${account} 고정`;
+      case "pt-BR":
+        return `Fixar ${account}`;
+      case "zh-Hans":
+        return `固定 ${account}`;
+      case "zh-Hant":
+        return `固定 ${account}`;
+      case "en-XA":
+        return `[Þîñ ${account} ~~]`;
+      case "ar-XB":
+        return `‮Pin ‬${account}`;
+    }
+    return `Pin ${account}`;
+  }
+  function settingsClaudeTokensPinned() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مثبّت`;
+      case "de":
+        return `Angeheftet`;
+      case "es":
+        return `Fijado`;
+      case "fr":
+        return `Épinglé`;
+      case "ja":
+        return `固定済み`;
+      case "ko":
+        return `고정됨`;
+      case "pt-BR":
+        return `Fixado`;
+      case "zh-Hans":
+        return `已固定`;
+      case "zh-Hant":
+        return `已固定`;
+      case "en-XA":
+        return `[Þîññéð ~~]`;
+      case "ar-XB":
+        return `‮Pinned‬`;
+    }
+    return `Pinned`;
+  }
+  function settingsClaudeTokensPinnedUnusable(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب ${account} مثبّت لكن ليس لديه رمز صالح، لذا يخدم حساب آخر.`;
+      case "de":
+        return `${account} ist angeheftet, hat aber kein nutzbares Token, daher übernimmt ein anderes Konto.`;
+      case "es":
+        return `${account} está fijada pero no tiene un token utilizable, así que sirve otra cuenta.`;
+      case "fr":
+        return `${account} est épinglé mais n’a pas de jeton utilisable, donc un autre compte sert.`;
+      case "ja":
+        return `${account} は固定されていますが使えるトークンがないため、別のアカウントが使われます。`;
+      case "ko":
+        return `${account}이(가) 고정되어 있지만 사용할 수 있는 토큰이 없어 다른 계정이 사용됩니다.`;
+      case "pt-BR":
+        return `${account} está fixada, mas não tem token utilizável, então outra conta atende.`;
+      case "zh-Hans":
+        return `${account} 已固定，但没有可用的令牌，所以由其他账户提供服务。`;
+      case "zh-Hant":
+        return `${account} 已固定，但沒有可用的權杖，所以由其他帳號提供服務。`;
+      case "en-XA":
+        return `[${account} îš þîññéð ƀûţ ĥáš ñö ûšáƀļé ţöķéñ, šö áñöţĥéŕ áççöûñţ šéŕṽéš. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${account}‮ is pinned but has no usable token, so another account serves.‬`;
+    }
+    return `${account} is pinned but has no usable token, so another account serves.`;
+  }
+  function settingsClaudeTokensProblemBusy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتم إضافة رمز آخر. انتظر حتى ينتهي.`;
+      case "de":
+        return `Gerade wird ein anderes Token hinzugefügt. Warte, bis es fertig ist.`;
+      case "es":
+        return `Se está añadiendo otro token. Espera a que termine.`;
+      case "fr":
+        return `Un autre jeton est en cours d’ajout. Attendez qu’il se termine.`;
+      case "ja":
+        return `別のトークンを追加中です。完了するまでお待ちください。`;
+      case "ko":
+        return `다른 토큰을 추가하는 중입니다. 끝날 때까지 기다려 주세요.`;
+      case "pt-BR":
+        return `Outro token está sendo adicionado. Aguarde terminar.`;
+      case "zh-Hans":
+        return `正在添加另一个令牌。请等它完成。`;
+      case "zh-Hant":
+        return `正在新增另一個權杖。請等它完成。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ ţöķéñ îš ƀéîñĝ áððéð. Ŵáîţ ƒöŕ îţ ţö ƒîñîšĥ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another token is being added. Wait for it to finish.‬`;
+    }
+    return `Another token is being added. Wait for it to finish.`;
+  }
+  function settingsClaudeTokensProblemCancelled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُلغي تسجيل الدخول.`;
+      case "de":
+        return `Die Anmeldung wurde abgebrochen.`;
+      case "es":
+        return `Se canceló el inicio de sesión.`;
+      case "fr":
+        return `La connexion a été annulée.`;
+      case "ja":
+        return `サインインはキャンセルされました。`;
+      case "ko":
+        return `로그인이 취소되었습니다.`;
+      case "pt-BR":
+        return `O login foi cancelado.`;
+      case "zh-Hans":
+        return `登录已取消。`;
+      case "zh-Hant":
+        return `登入已取消。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñ-îñ ŵáš çáñçéļļéð. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The sign-in was cancelled.‬`;
+    }
+    return `The sign-in was cancelled.`;
+  }
+  function settingsClaudeTokensProblemClient() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تشغيل عميل Claude.`;
+      case "de":
+        return `Der Claude-Client konnte nicht gestartet werden.`;
+      case "es":
+        return `No se pudo iniciar el cliente de Claude.`;
+      case "fr":
+        return `Le client Claude n’a pas pu démarrer.`;
+      case "ja":
+        return `Claude クライアントを起動できませんでした。`;
+      case "ko":
+        return `Claude 클라이언트를 시작할 수 없습니다.`;
+      case "pt-BR":
+        return `O cliente do Claude não pôde iniciar.`;
+      case "zh-Hans":
+        return `无法启动 Claude 客户端。`;
+      case "zh-Hant":
+        return `無法啟動 Claude 用戶端。`;
+      case "en-XA":
+        return `[Ţĥé Çļáûðé çļîéñţ çöûļð ñöţ šţáŕţ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Claude client could not start.‬`;
+    }
+    return `The Claude client could not start.`;
+  }
+  function settingsClaudeTokensProblemEnded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى عميل Claude دون أن يعطي رمزًا.`;
+      case "de":
+        return `Der Claude-Client wurde beendet, ohne ein Token zu liefern.`;
+      case "es":
+        return `El cliente de Claude terminó sin dar un token.`;
+      case "fr":
+        return `Le client Claude s’est arrêté sans fournir de jeton.`;
+      case "ja":
+        return `Claude クライアントがトークンを出さずに終了しました。`;
+      case "ko":
+        return `Claude 클라이언트가 토큰을 주지 않고 종료되었습니다.`;
+      case "pt-BR":
+        return `O cliente do Claude terminou sem fornecer um token.`;
+      case "zh-Hans":
+        return `Claude 客户端结束了，但没有给出令牌。`;
+      case "zh-Hant":
+        return `Claude 用戶端結束了，但沒有給出權杖。`;
+      case "en-XA":
+        return `[Ţĥé Çļáûðé çļîéñţ éñðéð ŵîţĥöûţ ĝîṽîñĝ á ţöķéñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Claude client ended without giving a token.‬`;
+    }
+    return `The Claude client ended without giving a token.`;
+  }
+  function settingsClaudeTokensProblemExists() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوجد رمز لهذا الحساب بالفعل.`;
+      case "de":
+        return `Für dieses Konto gibt es schon ein Token.`;
+      case "es":
+        return `Ya hay un token para esa cuenta.`;
+      case "fr":
+        return `Un jeton existe déjà pour ce compte.`;
+      case "ja":
+        return `そのアカウントのトークンはすでにあります。`;
+      case "ko":
+        return `해당 계정의 토큰이 이미 있습니다.`;
+      case "pt-BR":
+        return `Já existe um token para essa conta.`;
+      case "zh-Hans":
+        return `该账户的令牌已存在。`;
+      case "zh-Hant":
+        return `該帳號的權杖已存在。`;
+      case "en-XA":
+        return `[Å ţöķéñ ƒöŕ ţĥáţ áççöûñţ îš áļŕéáðý ţĥéŕé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A token for that account is already there.‬`;
+    }
+    return `A token for that account is already there.`;
+  }
+  function settingsClaudeTokensProblemName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم من 1 إلى 128 حرفًا أو رقمًا أو الأحرف . _ @ + - ، على أن يبدأ بحرف أو رقم.`;
+      case "de":
+        return `Verwende 1 bis 128 Buchstaben, Ziffern und die Zeichen . _ @ + -, beginnend mit einem Buchstaben oder einer Ziffer.`;
+      case "es":
+        return `Usa de 1 a 128 letras, dígitos y caracteres . _ @ + -, empezando por una letra o un dígito.`;
+      case "fr":
+        return `Utilisez de 1 à 128 lettres, chiffres et caractères . _ @ + -, en commençant par une lettre ou un chiffre.`;
+      case "ja":
+        return `先頭を英数字にして、英数字と . _ @ + - を1〜128文字で入力してください。`;
+      case "ko":
+        return `영문자나 숫자로 시작하는 1~128자의 영문자, 숫자, . _ @ + - 문자를 사용하세요.`;
+      case "pt-BR":
+        return `Use de 1 a 128 letras, dígitos e caracteres . _ @ + -, começando com uma letra ou dígito.`;
+      case "zh-Hans":
+        return `请使用 1 到 128 个字母、数字以及 . _ @ + - 字符，以字母或数字开头。`;
+      case "zh-Hant":
+        return `請使用 1 到 128 個字母、數字以及 . _ @ + - 字元，並以字母或數字開頭。`;
+      case "en-XA":
+        return `[Ûšé 1 ţö 128 ļéţţéŕš, ðîĝîţš áñð . _ @ + - çĥáŕáçţéŕš, šţáŕţîñĝ ŵîţĥ á ļéţţéŕ öŕ ðîĝîţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use 1 to 128 letters, digits and . _ @ + - characters, starting with a letter or digit.‬`;
+    }
+    return `Use 1 to 128 letters, digits and . _ @ + - characters, starting with a letter or digit.`;
+  }
+  function settingsClaudeTokensProblemNoClient() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعثر على عميل Claude على هذا الكمبيوتر.`;
+      case "de":
+        return `Der Claude-Client wurde auf diesem Computer nicht gefunden.`;
+      case "es":
+        return `No se encontró el cliente de Claude en este ordenador.`;
+      case "fr":
+        return `Le client Claude est introuvable sur cet ordinateur.`;
+      case "ja":
+        return `このコンピュータで Claude クライアントが見つかりません。`;
+      case "ko":
+        return `이 컴퓨터에서 Claude 클라이언트를 찾을 수 없습니다.`;
+      case "pt-BR":
+        return `O cliente do Claude não foi encontrado neste computador.`;
+      case "zh-Hans":
+        return `这台电脑上找不到 Claude 客户端。`;
+      case "zh-Hant":
+        return `這台電腦上找不到 Claude 用戶端。`;
+      case "en-XA":
+        return `[Ţĥé Çļáûðé çļîéñţ ŵáš ñöţ ƒöûñð öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Claude client was not found on this computer.‬`;
+    }
+    return `The Claude client was not found on this computer.`;
+  }
+  function settingsClaudeTokensProblemOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إضافة الرمز.`;
+      case "de":
+        return `Das Token konnte nicht hinzugefügt werden.`;
+      case "es":
+        return `No se pudo añadir el token.`;
+      case "fr":
+        return `Le jeton n’a pas pu être ajouté.`;
+      case "ja":
+        return `トークンを追加できませんでした。`;
+      case "ko":
+        return `토큰을 추가할 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível adicionar o token.`;
+      case "zh-Hans":
+        return `无法添加令牌。`;
+      case "zh-Hant":
+        return `無法新增權杖。`;
+      case "en-XA":
+        return `[Ţĥé ţöķéñ çöûļð ñöţ ƀé áððéð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The token could not be added.‬`;
+    }
+    return `The token could not be added.`;
+  }
+  function settingsClaudeTokensProblemTimeout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت مهلة تسجيل الدخول.`;
+      case "de":
+        return `Die Anmeldung ist abgelaufen.`;
+      case "es":
+        return `El inicio de sesión caducó.`;
+      case "fr":
+        return `La connexion a expiré.`;
+      case "ja":
+        return `サインインがタイムアウトしました。`;
+      case "ko":
+        return `로그인 시간이 초과되었습니다.`;
+      case "pt-BR":
+        return `O login expirou.`;
+      case "zh-Hans":
+        return `登录超时。`;
+      case "zh-Hant":
+        return `登入逾時。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñ-îñ ţîɱéð öûţ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The sign-in timed out.‬`;
+    }
+    return `The sign-in timed out.`;
+  }
+  function settingsClaudeTokensProblemUnsupported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة رمز غير مدعومة على هذا الكمبيوتر.`;
+      case "de":
+        return `Das Hinzufügen eines Tokens wird auf diesem Computer nicht unterstützt.`;
+      case "es":
+        return `Añadir un token no es compatible con este ordenador.`;
+      case "fr":
+        return `L’ajout d’un jeton n’est pas pris en charge sur cet ordinateur.`;
+      case "ja":
+        return `このコンピュータではトークンの追加に対応していません。`;
+      case "ko":
+        return `이 컴퓨터에서는 토큰 추가를 지원하지 않습니다.`;
+      case "pt-BR":
+        return `Adicionar um token não é compatível com este computador.`;
+      case "zh-Hans":
+        return `这台电脑不支持添加令牌。`;
+      case "zh-Hant":
+        return `這台電腦不支援新增權杖。`;
+      case "en-XA":
+        return `[Åððîñĝ á ţöķéñ îš ñöţ šûþþöŕţéð öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Adding a token is not supported on this computer.‬`;
+    }
+    return `Adding a token is not supported on this computer.`;
+  }
+  function settingsClaudeTokensProblemWrite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ الرمز في المجلد.`;
+      case "de":
+        return `Das Token konnte nicht im Ordner gespeichert werden.`;
+      case "es":
+        return `No se pudo guardar el token en la carpeta.`;
+      case "fr":
+        return `Le jeton n’a pas pu être enregistré dans le dossier.`;
+      case "ja":
+        return `トークンをフォルダに保存できませんでした。`;
+      case "ko":
+        return `토큰을 폴더에 저장할 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível salvar o token na pasta.`;
+      case "zh-Hans":
+        return `无法把令牌保存到文件夹。`;
+      case "zh-Hant":
+        return `無法將權杖儲存到資料夾。`;
+      case "en-XA":
+        return `[Ţĥé ţöķéñ çöûļð ñöţ ƀé šáṽéð ţö ţĥé ƒöļðéŕ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The token could not be saved to the folder.‬`;
+    }
+    return `The token could not be saved to the folder.`;
+  }
+  function settingsClaudeTokensRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُطبَّق التغيير: الملف أو الحساب لم يعد موجودًا.`;
+      case "de":
+        return `Die Änderung wurde nicht angewendet: Die Datei oder das Konto ist nicht mehr da.`;
+      case "es":
+        return `El cambio no se aplicó: el archivo o la cuenta ya no existe.`;
+      case "fr":
+        return `La modification n’a pas été appliquée : le fichier ou le compte n’existe plus.`;
+      case "ja":
+        return `変更は適用されませんでした。ファイルまたはアカウントがなくなっています。`;
+      case "ko":
+        return `변경이 적용되지 않았습니다. 파일이나 계정이 더 이상 없습니다.`;
+      case "pt-BR":
+        return `A alteração não foi aplicada: o arquivo ou a conta não existe mais.`;
+      case "zh-Hans":
+        return `更改未生效：文件或账户已不存在。`;
+      case "zh-Hant":
+        return `變更未生效：檔案或帳號已不存在。`;
+      case "en-XA":
+        return `[Ţĥáţ çĥáñĝé ðîð ñöţ áþþļý: ţĥé ƒîļé öŕ áççöûñţ îš ĝöñé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That change did not apply: the file or account is gone.‬`;
+    }
+    return `That change did not apply: the file or account is gone.`;
+  }
+  function settingsClaudeTokensReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال الرمز الموجود`;
+      case "de":
+        return `Vorhandenes Token ersetzen`;
+      case "es":
+        return `Reemplazar el token existente`;
+      case "fr":
+        return `Remplacer le jeton existant`;
+      case "ja":
+        return `既存のトークンを置き換える`;
+      case "ko":
+        return `기존 토큰 바꾸기`;
+      case "pt-BR":
+        return `Substituir o token existente`;
+      case "zh-Hans":
+        return `替换现有令牌`;
+      case "zh-Hant":
+        return `取代現有權杖`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţĥé éẋîšţîñĝ ţöķéñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace the existing token‬`;
+    }
+    return `Replace the existing token`;
+  }
+  function settingsClaudeTokensRouteRunSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لبرنامج الرموز أو مجموعتها في إعدادات التشغيل الأولوية، لذا لا يُستخدم هذا المجلد.`;
+      case "de":
+        return `Ein Token-Programm oder -Pool in deinen Ausführungseinstellungen hat Vorrang, daher wird dieser Ordner nicht verwendet.`;
+      case "es":
+        return `Un programa o grupo de tokens de tus ajustes de ejecución tiene prioridad, así que esta carpeta no se usa.`;
+      case "fr":
+        return `Un programme ou un groupe de jetons de vos réglages d’exécution passe en premier, donc ce dossier n’est pas utilisé.`;
+      case "ja":
+        return `実行設定のトークンプログラムまたはプールが優先されるため、このフォルダは使われません。`;
+      case "ko":
+        return `실행 설정의 토큰 프로그램이나 풀이 먼저이므로 이 폴더는 사용되지 않습니다.`;
+      case "pt-BR":
+        return `Um programa ou conjunto de tokens nas suas configurações de execução vem primeiro, então esta pasta não é usada.`;
+      case "zh-Hans":
+        return `你的运行设置中的令牌程序或令牌池优先，所以不使用此文件夹。`;
+      case "zh-Hant":
+        return `你的執行設定中的權杖程式或權杖池優先，所以不使用此資料夾。`;
+      case "en-XA":
+        return `[Å ţöķéñ þŕöĝŕáɱ öŕ þööļ îñ ýöûŕ ŕûñ šéţţîñĝš çöɱéš ƒîŕšţ, šö ţĥîš ƒöļðéŕ îš ñöţ ûšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A token program or pool in your run settings comes first, so this folder is not used.‬`;
+    }
+    return `A token program or pool in your run settings comes first, so this folder is not used.`;
+  }
+  function settingsClaudeTokensRouteSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد هنا رمز صالح للاستخدام، لذا سيستخدم التشغيل التالي تسجيل الدخول عبر متصفح Claude نفسه. أضف رمزًا لاستخدام المجلد بدلًا من ذلك.`;
+      case "de":
+        return `Hier ist kein Token nutzbar, daher verwendet der nächste Start die eigene Browser-Anmeldung von Claude. Füge ein Token hinzu, um stattdessen den Ordner zu nutzen.`;
+      case "es":
+        return `Ningún token de aquí es utilizable, así que el próximo inicio usa el inicio de sesión del navegador de Claude. Añade un token para usar la carpeta.`;
+      case "fr":
+        return `Aucun jeton ici n’est utilisable, donc le prochain lancement utilise la connexion par navigateur de Claude. Ajoutez un jeton pour utiliser le dossier.`;
+      case "ja":
+        return `ここに使えるトークンがないため、次回の起動では Claude 自身のブラウザサインインを使います。フォルダを使うにはトークンを追加してください。`;
+      case "ko":
+        return `여기에는 사용할 수 있는 토큰이 없어 다음 실행에서는 Claude 자체의 브라우저 로그인을 사용합니다. 폴더를 쓰려면 토큰을 추가하세요.`;
+      case "pt-BR":
+        return `Nenhum token aqui é utilizável, então a próxima execução usa o login pelo navegador do próprio Claude. Adicione um token para usar a pasta.`;
+      case "zh-Hans":
+        return `这里没有可用的令牌，所以下次启动会使用 Claude 自带的浏览器登录。添加令牌即可改用此文件夹。`;
+      case "zh-Hant":
+        return `這裡沒有可用的權杖，所以下次啟動會使用 Claude 本身的瀏覽器登入。新增權杖即可改用此資料夾。`;
+      case "en-XA":
+        return `[Ñö ţöķéñ ĥéŕé îš ûšáƀļé, šö ţĥé ñéẋţ ļáûñçĥ ûšéš Çļáûðé’š öŵñ ƀŕöŵšéŕ šîĝñ-îñ. Åðð á ţöķéñ ţö ûšé ţĥé ƒöļðéŕ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No token here is usable, so the next launch uses Claude’s own browser sign-in. Add a token to use the folder instead.‬`;
+    }
+    return `No token here is usable, so the next launch uses Claude’s own browser sign-in. Add a token to use the folder instead.`;
+  }
+  function settingsClaudeTokensSendCode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال الرمز`;
+      case "de":
+        return `Code senden`;
+      case "es":
+        return `Enviar código`;
+      case "fr":
+        return `Envoyer le code`;
+      case "ja":
+        return `コードを送信`;
+      case "ko":
+        return `코드 보내기`;
+      case "pt-BR":
+        return `Enviar código`;
+      case "zh-Hans":
+        return `发送代码`;
+      case "zh-Hant":
+        return `傳送代碼`;
+      case "en-XA":
+        return `[Šéñð çöðé ~~~]`;
+      case "ar-XB":
+        return `‮Send code‬`;
+    }
+    return `Send code`;
+  }
+  function settingsClaudeTokensStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء تسجيل الدخول`;
+      case "de":
+        return `Anmeldung starten`;
+      case "es":
+        return `Iniciar sesión`;
+      case "fr":
+        return `Démarrer la connexion`;
+      case "ja":
+        return `サインインを開始`;
+      case "ko":
+        return `로그인 시작`;
+      case "pt-BR":
+        return `Iniciar login`;
+      case "zh-Hans":
+        return `开始登录`;
+      case "zh-Hant":
+        return `開始登入`;
+      case "en-XA":
+        return `[Šţáŕţ šîĝñ-îñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Start sign-in‬`;
+    }
+    return `Start sign-in`;
+  }
+  function settingsClaudeTokensStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تشغيل Claude…`;
+      case "de":
+        return `Claude wird gestartet …`;
+      case "es":
+        return `Iniciando Claude…`;
+      case "fr":
+        return `Démarrage de Claude…`;
+      case "ja":
+        return `Claude を起動しています…`;
+      case "ko":
+        return `Claude를 시작하는 중…`;
+      case "pt-BR":
+        return `Iniciando o Claude…`;
+      case "zh-Hans":
+        return `正在启动 Claude…`;
+      case "zh-Hant":
+        return `正在啟動 Claude…`;
+      case "en-XA":
+        return `[Šţáŕţîñĝ Çļáûðé… ~~~~~~]`;
+      case "ar-XB":
+        return `‮Starting Claude…‬`;
+    }
+    return `Starting Claude…`;
+  }
+  function settingsClaudeTokensTerminal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرمز المضبوط في الطرفية يُتجاهل. يستخدم التطبيق هذا المجلد.`;
+      case "de":
+        return `Ein im Terminal gesetztes Token wird ignoriert. Die App nutzt diesen Ordner.`;
+      case "es":
+        return `Un token definido en la terminal se ignora. La app usa esta carpeta.`;
+      case "fr":
+        return `Un jeton défini dans le terminal est ignoré. L’app utilise ce dossier.`;
+      case "ja":
+        return `ターミナルで設定されたトークンは無視されます。アプリはこのフォルダを使います。`;
+      case "ko":
+        return `터미널에 설정된 토큰은 무시됩니다. 앱은 이 폴더를 사용합니다.`;
+      case "pt-BR":
+        return `Um token definido no terminal é ignorado. O app usa esta pasta.`;
+      case "zh-Hans":
+        return `终端中设置的令牌会被忽略。应用使用此文件夹。`;
+      case "zh-Hant":
+        return `終端機中設定的權杖會被忽略。App 使用此資料夾。`;
+      case "en-XA":
+        return `[Å ţöķéñ šéţ îñ ţĥé ţéŕɱîñáļ îš îĝñöŕéð. Ţĥé áþþ ûšéš ţĥîš ƒöļðéŕ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A token set in the terminal is ignored. The app uses this folder.‬`;
+    }
+    return `A token set in the terminal is ignored. The app uses this folder.`;
+  }
+  function settingsClaudeTokensTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رموز إعداد Claude`;
+      case "de":
+        return `Claude-Setup-Tokens`;
+      case "es":
+        return `Tokens de configuración de Claude`;
+      case "fr":
+        return `Jetons de configuration Claude`;
+      case "ja":
+        return `Claude セットアップトークン`;
+      case "ko":
+        return `Claude 설정 토큰`;
+      case "pt-BR":
+        return `Tokens de configuração do Claude`;
+      case "zh-Hans":
+        return `Claude 设置令牌`;
+      case "zh-Hant":
+        return `Claude 設定權杖`;
+      case "en-XA":
+        return `[Çļáûðé šéţûþ ţöķéñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude setup tokens‬`;
+    }
+    return `Claude setup tokens`;
+  }
+  function settingsClaudeTokensUnpin(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء تثبيت ${account}`;
+      case "de":
+        return `${account} lösen`;
+      case "es":
+        return `Desfijar ${account}`;
+      case "fr":
+        return `Désépingler ${account}`;
+      case "ja":
+        return `${account} の固定を解除`;
+      case "ko":
+        return `${account} 고정 해제`;
+      case "pt-BR":
+        return `Desafixar ${account}`;
+      case "zh-Hans":
+        return `取消固定 ${account}`;
+      case "zh-Hant":
+        return `取消固定 ${account}`;
+      case "en-XA":
+        return `[Ûñþîñ ${account} ~~]`;
+      case "ar-XB":
+        return `‮Unpin ‬${account}`;
+    }
+    return `Unpin ${account}`;
+  }
+  function settingsClaudeTokensUnusable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير صالح للاستخدام`;
+      case "de":
+        return `Nicht nutzbar`;
+      case "es":
+        return `No utilizable`;
+      case "fr":
+        return `Inutilisable`;
+      case "ja":
+        return `使用不可`;
+      case "ko":
+        return `사용할 수 없음`;
+      case "pt-BR":
+        return `Inutilizável`;
+      case "zh-Hans":
+        return `不可用`;
+      case "zh-Hant":
+        return `無法使用`;
+      case "en-XA":
+        return `[Ñöţ ûšáƀļé ~~~~]`;
+      case "ar-XB":
+        return `‮Not usable‬`;
+    }
+    return `Not usable`;
+  }
+  function settingsClaudeTokensWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح هذا العنوان وسجّل الدخول. لا يرى التطبيق كلمة المرور أبدًا.`;
+      case "de":
+        return `Öffne diese Adresse und melde dich an. Die App sieht dein Passwort nie.`;
+      case "es":
+        return `Abre esta dirección e inicia sesión. La app nunca ve tu contraseña.`;
+      case "fr":
+        return `Ouvrez cette adresse et connectez-vous. L’app ne voit jamais votre mot de passe.`;
+      case "ja":
+        return `このアドレスを開いてサインインしてください。アプリがパスワードを見ることはありません。`;
+      case "ko":
+        return `이 주소를 열고 로그인하세요. 앱은 비밀번호를 보지 않습니다.`;
+      case "pt-BR":
+        return `Abra este endereço e entre. O app nunca vê sua senha.`;
+      case "zh-Hans":
+        return `打开此地址并登录。应用从不会看到你的密码。`;
+      case "zh-Hant":
+        return `開啟此網址並登入。App 絕不會看到你的密碼。`;
+      case "en-XA":
+        return `[Öþéñ ţĥîš áððŕéšš áñð šîĝñ îñ. Ţĥé áþþ ñéṽéŕ šééš ýöûŕ þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open this address and sign in. The app never sees your password.‬`;
+    }
+    return `Open this address and sign in. The app never sees your password.`;
+  }
   function settingsCommandStartAtLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -145452,6 +146788,55 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationZoneNote,
     settingsAutomationZoneNoteThere,
     settingsAutomationZoneThisComputer,
+    settingsClaudeTokensAccountName,
+    settingsClaudeTokensAdd,
+    settingsClaudeTokensAddUnavailable,
+    settingsClaudeTokensAdded,
+    settingsClaudeTokensCancel,
+    settingsClaudeTokensClose,
+    settingsClaudeTokensCodeLabel,
+    settingsClaudeTokensDescription,
+    settingsClaudeTokensDigest,
+    settingsClaudeTokensFolder,
+    settingsClaudeTokensFolderMissing,
+    settingsClaudeTokensFolderRunSettings,
+    settingsClaudeTokensInUse,
+    settingsClaudeTokensMakePrivate,
+    settingsClaudeTokensMakePrivateFor,
+    settingsClaudeTokensNone,
+    settingsClaudeTokensOpenPage,
+    settingsClaudeTokensPassedBadName,
+    settingsClaudeTokensPassedLink,
+    settingsClaudeTokensPassedNotFile,
+    settingsClaudeTokensPassedNotOwn,
+    settingsClaudeTokensPassedOpen,
+    settingsClaudeTokensPassedTitle,
+    settingsClaudeTokensPin,
+    settingsClaudeTokensPinned,
+    settingsClaudeTokensPinnedUnusable,
+    settingsClaudeTokensProblemBusy,
+    settingsClaudeTokensProblemCancelled,
+    settingsClaudeTokensProblemClient,
+    settingsClaudeTokensProblemEnded,
+    settingsClaudeTokensProblemExists,
+    settingsClaudeTokensProblemName,
+    settingsClaudeTokensProblemNoClient,
+    settingsClaudeTokensProblemOther,
+    settingsClaudeTokensProblemTimeout,
+    settingsClaudeTokensProblemUnsupported,
+    settingsClaudeTokensProblemWrite,
+    settingsClaudeTokensRefused,
+    settingsClaudeTokensReplace,
+    settingsClaudeTokensRouteRunSettings,
+    settingsClaudeTokensRouteSignIn,
+    settingsClaudeTokensSendCode,
+    settingsClaudeTokensStart,
+    settingsClaudeTokensStarting,
+    settingsClaudeTokensTerminal,
+    settingsClaudeTokensTitle,
+    settingsClaudeTokensUnpin,
+    settingsClaudeTokensUnusable,
+    settingsClaudeTokensWaiting,
     settingsCommandStartAtLogin,
     settingsCommandStop,
     settingsCommandStopConfirm,
@@ -150077,6 +151462,55 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationZoneNote": [],
     "settingsAutomationZoneNoteThere": ["where"],
     "settingsAutomationZoneThisComputer": ["zone"],
+    "settingsClaudeTokensAccountName": [],
+    "settingsClaudeTokensAdd": [],
+    "settingsClaudeTokensAddUnavailable": [],
+    "settingsClaudeTokensAdded": ["account", "digest"],
+    "settingsClaudeTokensCancel": [],
+    "settingsClaudeTokensClose": [],
+    "settingsClaudeTokensCodeLabel": [],
+    "settingsClaudeTokensDescription": [],
+    "settingsClaudeTokensDigest": ["digest"],
+    "settingsClaudeTokensFolder": ["path"],
+    "settingsClaudeTokensFolderMissing": [],
+    "settingsClaudeTokensFolderRunSettings": [],
+    "settingsClaudeTokensInUse": [],
+    "settingsClaudeTokensMakePrivate": [],
+    "settingsClaudeTokensMakePrivateFor": ["name"],
+    "settingsClaudeTokensNone": [],
+    "settingsClaudeTokensOpenPage": [],
+    "settingsClaudeTokensPassedBadName": ["name"],
+    "settingsClaudeTokensPassedLink": ["name"],
+    "settingsClaudeTokensPassedNotFile": ["name"],
+    "settingsClaudeTokensPassedNotOwn": ["name"],
+    "settingsClaudeTokensPassedOpen": ["name"],
+    "settingsClaudeTokensPassedTitle": [],
+    "settingsClaudeTokensPin": ["account"],
+    "settingsClaudeTokensPinned": [],
+    "settingsClaudeTokensPinnedUnusable": ["account"],
+    "settingsClaudeTokensProblemBusy": [],
+    "settingsClaudeTokensProblemCancelled": [],
+    "settingsClaudeTokensProblemClient": [],
+    "settingsClaudeTokensProblemEnded": [],
+    "settingsClaudeTokensProblemExists": [],
+    "settingsClaudeTokensProblemName": [],
+    "settingsClaudeTokensProblemNoClient": [],
+    "settingsClaudeTokensProblemOther": [],
+    "settingsClaudeTokensProblemTimeout": [],
+    "settingsClaudeTokensProblemUnsupported": [],
+    "settingsClaudeTokensProblemWrite": [],
+    "settingsClaudeTokensRefused": [],
+    "settingsClaudeTokensReplace": [],
+    "settingsClaudeTokensRouteRunSettings": [],
+    "settingsClaudeTokensRouteSignIn": [],
+    "settingsClaudeTokensSendCode": [],
+    "settingsClaudeTokensStart": [],
+    "settingsClaudeTokensStarting": [],
+    "settingsClaudeTokensTerminal": [],
+    "settingsClaudeTokensTitle": [],
+    "settingsClaudeTokensUnpin": ["account"],
+    "settingsClaudeTokensUnusable": [],
+    "settingsClaudeTokensWaiting": [],
     "settingsCommandStartAtLogin": [],
     "settingsCommandStop": [],
     "settingsCommandStopConfirm": [],

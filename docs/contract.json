@@ -84669,6 +84669,558 @@
         ]
       }
     },
+    "inf:settings:claude-tokens:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "folderSource": {
+            "type": "string",
+            "enum": [
+              "default",
+              "run-settings"
+            ]
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": "string"
+                },
+                "health": {
+                  "type": "string",
+                  "enum": [
+                    "usable",
+                    "unusable"
+                  ]
+                },
+                "inUse": {
+                  "type": "boolean"
+                },
+                "pinned": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "account",
+                "health",
+                "inUse",
+                "pinned"
+              ]
+            }
+          },
+          "passedOver": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "not-own",
+                    "link",
+                    "not-file",
+                    "bad-name"
+                  ]
+                },
+                "fixable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "reason",
+                "fixable"
+              ]
+            }
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "folder",
+              "run-settings",
+              "sign-in"
+            ]
+          },
+          "pinned": {
+            "type": "string"
+          },
+          "pinnedUnusable": {
+            "type": "boolean"
+          },
+          "terminalTokenSet": {
+            "type": "boolean"
+          },
+          "canAdd": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "folder",
+          "folderSource",
+          "exists",
+          "tokens",
+          "passedOver",
+          "route",
+          "pinnedUnusable",
+          "terminalTokenSet",
+          "canAdd"
+        ]
+      }
+    },
+    "inf:settings:claude-tokens:change": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "pin"
+                  },
+                  "account": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "account"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "fix"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ]
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "object",
+            "properties": {
+              "folder": {
+                "type": "string"
+              },
+              "folderSource": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "run-settings"
+                ]
+              },
+              "exists": {
+                "type": "boolean"
+              },
+              "tokens": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "usable",
+                        "unusable"
+                      ]
+                    },
+                    "inUse": {
+                      "type": "boolean"
+                    },
+                    "pinned": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "health",
+                    "inUse",
+                    "pinned"
+                  ]
+                }
+              },
+              "passedOver": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "not-own",
+                        "link",
+                        "not-file",
+                        "bad-name"
+                      ]
+                    },
+                    "fixable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "reason",
+                    "fixable"
+                  ]
+                }
+              },
+              "route": {
+                "type": "string",
+                "enum": [
+                  "folder",
+                  "run-settings",
+                  "sign-in"
+                ]
+              },
+              "pinned": {
+                "type": "string"
+              },
+              "pinnedUnusable": {
+                "type": "boolean"
+              },
+              "terminalTokenSet": {
+                "type": "boolean"
+              },
+              "canAdd": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "folder",
+              "folderSource",
+              "exists",
+              "tokens",
+              "passedOver",
+              "route",
+              "pinnedUnusable",
+              "terminalTokenSet",
+              "canAdd"
+            ]
+          },
+          "refused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "view",
+          "refused"
+        ]
+      }
+    },
+    "inf:settings:claude-tokens:mint": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "start"
+                  },
+                  "account": {
+                    "type": "string"
+                  },
+                  "replace": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "account",
+                  "replace"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "poll"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "code"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "code"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "cancel"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "mint": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "account": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "starting",
+                  "waiting",
+                  "done",
+                  "failed"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "problem": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "exists",
+                  "busy",
+                  "no-client",
+                  "unsupported",
+                  "timeout",
+                  "client",
+                  "ended",
+                  "write",
+                  "cancelled",
+                  "other"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "account",
+              "state"
+            ]
+          },
+          "view": {
+            "type": "object",
+            "properties": {
+              "folder": {
+                "type": "string"
+              },
+              "folderSource": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "run-settings"
+                ]
+              },
+              "exists": {
+                "type": "boolean"
+              },
+              "tokens": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "usable",
+                        "unusable"
+                      ]
+                    },
+                    "inUse": {
+                      "type": "boolean"
+                    },
+                    "pinned": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "health",
+                    "inUse",
+                    "pinned"
+                  ]
+                }
+              },
+              "passedOver": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "not-own",
+                        "link",
+                        "not-file",
+                        "bad-name"
+                      ]
+                    },
+                    "fixable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "reason",
+                    "fixable"
+                  ]
+                }
+              },
+              "route": {
+                "type": "string",
+                "enum": [
+                  "folder",
+                  "run-settings",
+                  "sign-in"
+                ]
+              },
+              "pinned": {
+                "type": "string"
+              },
+              "pinnedUnusable": {
+                "type": "boolean"
+              },
+              "terminalTokenSet": {
+                "type": "boolean"
+              },
+              "canAdd": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "folder",
+              "folderSource",
+              "exists",
+              "tokens",
+              "passedOver",
+              "route",
+              "pinnedUnusable",
+              "terminalTokenSet",
+              "canAdd"
+            ]
+          }
+        },
+        "required": [
+          "view"
+        ]
+      }
+    },
     "inf:settings:notifications:get": {
       "effect": "read",
       "reach": "views",

@@ -40,6 +40,7 @@ import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot, Switch } from "../d
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
 import { clockOf, offersKeepGoing, rowView } from "./accountRows";
+import { ClaudeTokenFolderSection } from "./ClaudeTokenFolderSection";
 import { CostLimitRow } from "./CostLimitRow";
 import { DeviceSignInGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
@@ -1500,6 +1501,7 @@ export function SubscriptionsTab() {
         }
         additionalSettings={
           <>
+            <ClaudeTokenFolderSection />
             <CostLimitRow />
             <UsageConnectionRow />
             <SummaryPointRow />

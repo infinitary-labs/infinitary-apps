@@ -21,8 +21,17 @@ export type TokenSource = {
   mint(handlers: { onUrl: (url: string) => void }): Promise<string>;
 };
 
+/** What a mint failed on, so a caller can say it in its own words without reading the message. */
+export type MintFailure = "name" | "token" | "write" | "client" | "timeout" | "ended" | "other";
+
 /** A failure that says only what failed, never what the client printed. */
-export class MintError extends Error {}
+export class MintError extends Error {
+  readonly kind: MintFailure;
+  constructor(message: string, kind: MintFailure = "other") {
+    super(message);
+    this.kind = kind;
+  }
+}
 
 // The two shapes below are claudeSetupToken.ts's, copied because a script runs under plain node.
 const TOKEN_SHAPE = /^[A-Za-z0-9._~+/=-]{20,2048}$/;
@@ -60,6 +69,7 @@ export function checkAccountName(account: string): void {
   if (!ACCOUNT_NAME.test(account)) {
     throw new MintError(
       "the account name must be 1 to 128 letters, digits and . _ @ + - characters, starting with a letter or digit",
+      "name",
     );
   }
 }
@@ -73,14 +83,14 @@ async function writePrivate(file: string, text: string): Promise<void> {
     await rename(staging, file);
   } catch {
     await rm(staging, { force: true });
-    throw new MintError(`could not write ${file}`);
+    throw new MintError(`could not write ${file}`, "write");
   }
 }
 
 /** Keeps the token in `<poolDir>/<account>.token`, mode 600 in a folder of mode 700; returns the file. */
 export async function storeToken(poolDir: string, account: string, token: string): Promise<string> {
   checkAccountName(account);
-  if (!TOKEN_SHAPE.test(token)) throw new MintError("the client printed no usable token");
+  if (!TOKEN_SHAPE.test(token)) throw new MintError("the client printed no usable token", "token");
   await mkdir(poolDir, { recursive: true, mode: 0o700 });
   const file = join(poolDir, `${account}.token`);
   await writePrivate(file, `${token}\n`);

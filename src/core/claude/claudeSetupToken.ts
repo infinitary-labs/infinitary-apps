@@ -110,6 +110,16 @@ export function registerSetupTokenPool(next: SetupTokenPool | undefined): void {
   pool = next;
 }
 
+/**
+ * Which route the next token read takes, in the order `readSetupToken` tries
+ * them: a run's program, a run's pool, the folder, or none registered.
+ */
+export function setupTokenRoute(): "program" | "pool" | "folder" | "none" {
+  if (pool) return "pool";
+  if (configured) return "program";
+  return folder ? "folder" : "none";
+}
+
 /** Whether a run named a program or a pool at all, which is when the account shows a setup token. */
 export function setupTokenConfigured(): boolean {
   return configured !== undefined || pool !== undefined;

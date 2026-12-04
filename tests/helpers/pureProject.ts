@@ -1,4 +1,5 @@
 import { afterAll, afterEach, expect } from "vitest";
+import { leakedEnvironment } from "./leakedEnvironment";
 
 // Shared-code unit and contract/math tests are allowed to reuse module loading, not mutate
 // process state. Report changed names only: environment values can be secrets.
@@ -6,8 +7,7 @@ const environment = { ...process.env };
 const globals = { Date, dateNow: Date.now, random: Math.random, setTimeout, setInterval };
 
 function assertNoLeaks() {
-  const names = new Set([...Object.keys(environment), ...Object.keys(process.env)]);
-  expect([...names].filter((name) => process.env[name] !== environment[name])).toEqual([]);
+  expect(leakedEnvironment(environment, process.env)).toEqual([]);
   expect(globalThis.Date).toBe(globals.Date);
   expect(Date.now).toBe(globals.dateNow);
   expect(Math.random).toBe(globals.random);

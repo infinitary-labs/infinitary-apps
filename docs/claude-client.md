@@ -539,14 +539,37 @@ A person who already keeps setup tokens on this Mac needs no step in the app for
   The folder is listed again on every pick, so an added, replaced or removed token is in use within thirty seconds (`SETUP_TOKEN_CACHE_MS`).
   Nothing needs a restart.
 - **Which token a launch uses.**
-  In order: a run's `claudeSetupTokenCommand` or `claudeTokenPool`; the account chosen in Settings; this folder; then the token the person's terminal sets.
-  The folder comes before the terminal's token so that a Dock launch, where the interactive-shell ask times out, never lands on a stale Keychain login by default.
-  With no allowance source the first readable token in name order is used.
+  In order: a run's `claudeSetupTokenCommand` or `claudeTokenPool`; then this folder, the account pinned in Settings first, then the first readable token in name order; and Claude's own browser sign-in when none is usable.
+  A token the person's terminal sets (`CLAUDE_CODE_OAUTH_TOKEN`) is never used: `claudeEnvFor` strips it, so a Dock launch never lands on a stale login by default.
 - **What is said.**
   When the shell ask times out the log says so in plain words and that the folder is used instead (`TERMINAL_TIMEOUT_NOTE`, `src/core/hostEnv.ts`).
   The folder logs how many tokens it holds and how many files it passed over, never a name or a value.
 
 `src/core/claude/claudeTokenFolder.test.ts` holds the scan, the order and the pinned account; every token in it is made up.
+
+### The Settings section
+
+Settings → Intelligence shows the folder (`ClaudeTokenFolderSection`, `src/renderer/src/settings/`), read through `inf:settings:claude-tokens:get` (`describeTokenFolder`, `claudeTokenFolder.ts`).
+
+- **What it shows.**
+  The folder's full path, and whether a run's settings named it.
+  Each token by account with a fingerprint (`setupTokenDigest`: equal tokens, equal fingerprints, nothing of the value), its health, an In use badge on the token the next launch picks and a Pinned badge on the pinned account.
+  Each file passed over with its plain reason: open to others, owned by another user, a link, not a plain file, or a hidden name ending in `.token`; a `.bak`, `.new` or `.meta` copy is left unsaid.
+  A file open to others has a Make private button, which sets mode 600; nothing else is ever changed.
+- **What it says.**
+  When no token is usable the next launch uses Claude's browser sign-in, and the section says so and to add a token.
+  When a run's token program or pool comes first, it says the folder is not used.
+  When the app's environment sets a terminal token, it says that token is ignored.
+  When the pinned account has no usable token, it says another account serves.
+- **Pinning.**
+  The pin is an account name in `claude-token-pin.json` in the app's data folder (`claudeTokenFolders.ts`); it moves that account first in the folder's order, and a pin on a missing account is refused.
+- **The guided add.**
+  It runs the same mint as `scripts/mint-setup-token.ts` (`mintAccount`, `realSource`) through `inf:settings:claude-tokens:mint`, one add at a time, never on Windows.
+  The section shows the sign-in address for the person to open themselves, takes the code the page shows if it shows one, and hands it to the client; the app handles no password.
+  The token goes from the client to `<account>.token`, mode 600; a job's state carries only the address, a fingerprint and a plain problem.
+  Leaving the section cancels a sign-in still running.
+
+`src/core/claude/claudeTokenFolders.test.ts` runs the view, the pin, the fix and the add against a stand-in client in scratch folders.
 
 ## The launch-shape canary
 

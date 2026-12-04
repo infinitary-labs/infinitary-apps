@@ -89,6 +89,16 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
     "Stops reporting and forgets the connection's kept headers on the captain's click in Settings",
   ],
+  "inf:settings:claude-tokens:change": [
+    "destructive",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Pins a Claude setup token account or makes an open token file private on the captain's click in Settings; no token value passes through",
+  ],
+  "inf:settings:claude-tokens:mint": [
+    "credential",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Starts a real Claude sign-in for a new setup token on the captain's click in Settings; never a first mate operation, since the sign-in is the captain's own",
+  ],
   "inf:converse": ["not-a-setting", "Conversation, not an app setting"],
   "inf:conversation:take-back": ["not-a-setting", "Conversation, not an app setting"],
   "inf:projects:suggest-tags": [

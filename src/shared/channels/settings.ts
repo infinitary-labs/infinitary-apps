@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  claudeTokenChangedSchema,
+  claudeTokenChangeSchema,
+  claudeTokenFolderViewSchema,
+  claudeTokenMintAnswerSchema,
+  claudeTokenMintRequestSchema,
+} from "../claudeTokenFolder";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { workedOwnThemeSchema } from "../ownColorThemes";
@@ -341,6 +348,28 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: usageConnectionViewSchema,
+  },
+  // The folder of Claude setup tokens (docs/claude-client.md, "A folder of setup tokens").
+  "inf:settings:claude-tokens:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: claudeTokenFolderViewSchema,
+  },
+  "inf:settings:claude-tokens:change": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([claudeTokenChangeSchema]),
+    response: claudeTokenChangedSchema,
+  },
+  "inf:settings:claude-tokens:mint": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([claudeTokenMintRequestSchema]),
+    response: claudeTokenMintAnswerSchema,
   },
   // A view of this Mac follows the switch for its own notifications (docs/view.md).
   "inf:settings:notifications:get": {

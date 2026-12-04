@@ -106,6 +106,7 @@ export type DeviceAccountRowProps = {
    * on"); `off` dims it while that computer's Infinitary cannot take it yet.
    */
   useOn: UseOnOffer;
+  deviceId: string;
   /**
    * Rename, Pause or Resume, and Prefer for crew work there, each saved on
    * that computer (docs/helper.md, "Its own sign-ins"). `updateNote` says
@@ -321,6 +322,7 @@ export function DeviceSignInGroups({
                   <div key={account.id}>
                     {renderRow({
                       account,
+                      deviceId: device.deviceId,
                       place: place.who,
                       providerName: providerName(account.providerId),
                       ...(row ? { quotaRow: row } : {}),

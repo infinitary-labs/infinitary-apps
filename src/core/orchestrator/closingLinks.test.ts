@@ -2,6 +2,7 @@ import { shellChannels } from "@shared/channels/shell";
 import { closingLinksOf } from "@shared/closingLinks";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
+import { closingNoteFrameCases } from "../../../tests/helpers/closingNoteFrameFixture";
 
 const { findAll, textContent } = DomUtils;
 
@@ -9,6 +10,11 @@ import { closingSentenceBody } from "./closingLinks";
 
 // The approved closing-note plan: only a whole, unique, explicitly declared safe page links.
 describe("closing note references", () => {
+  it("emits the exact scoped markup used by the desktop and phone frame checks", () => {
+    for (const sample of Object.values(closingNoteFrameCases)) {
+      expect(closingSentenceBody(sample.sentence, sample.links)).toBe(sample.body);
+    }
+  });
   it("preserves text and links only uniquely declared safe labels across bounded cases", () => {
     const sentence = "Read issue #491 & issue #492.";
     const page = "https://github.com/infinitary-labs/infinitary-apps/issues/491";

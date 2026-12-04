@@ -55,12 +55,31 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
         ),
     )
     .sort((a, b) => a.start - b.start);
+  const linked = new Set(safe);
+  const rejected = occurrences
+    .filter((occurrence) => !linked.has(occurrence))
+    .sort((a, b) => a.start - b.start)
+    .reduce<{ start: number; end: number }[]>((ranges, occurrence) => {
+      const last = ranges.at(-1);
+      if (last && occurrence.start <= last.end) last.end = Math.max(last.end, occurrence.end);
+      else ranges.push({ start: occurrence.start, end: occurrence.end });
+      return ranges;
+    }, []);
+  const segments = [
+    ...safe.map((link) => ({ ...link, kind: "link" as const })),
+    ...rejected.map((range) => ({ ...range, kind: "plain" as const })),
+  ].sort((a, b) => a.start - b.start);
   let cursor = 0;
   let result = "";
-  for (const link of safe) {
+  for (const segment of segments) {
+    result += escapeCardText(sentence.slice(cursor, segment.start));
+    const text = escapeCardText(sentence.slice(segment.start, segment.end));
     // i18n-exempt: This markup contains only the supplied sentence and label.
-    result += `${escapeCardText(sentence.slice(cursor, link.start))}<a class="inf-mono" href="${escapeCardText(link.url)}">${escapeCardText(link.label)}</a>`;
-    cursor = link.end;
+    result +=
+      segment.kind === "link"
+        ? `<a class="inf-mono" href="${escapeCardText(segment.url)}">${text}</a>`
+        : `<span data-inf-no-link>${text}</span>`;
+    cursor = segment.end;
   }
-  return `<p data-inf-no-link>${result}${escapeCardText(sentence.slice(cursor))}</p>`;
+  return `<p>${result}${escapeCardText(sentence.slice(cursor))}</p>`;
 }

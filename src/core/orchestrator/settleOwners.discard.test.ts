@@ -557,7 +557,7 @@ describe("CrewSupervisor", () => {
       await tick();
       expect(left(h.cards(), h.carrier.id)).toEqual([closingNoteTitle(h.carrier.key, "finished")]);
       expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toBe(
-        `<p data-inf-no-link>Published feedback in issue <a class="inf-mono" href="${url}">#491</a>.</p>`,
+        `<p>Published feedback in issue <a class="inf-mono" href="${url}">#491</a>.</p>`,
       );
     });
 

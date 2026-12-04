@@ -676,13 +676,8 @@ function anythingElseRefusal(body: string): string | undefined {
 }
 
 /**
- * The shape rules both boundaries share (WI-11). Returns the corrective
- * refusal, or undefined when the card passes.
- */
-/**
- * A typed fact the host holds: a computer the captain renamed (to its
- * Tailscale name, such as mini0) still has the name its system gave it, such
- * as "Trillium's Mac mini (2)". The captain asked cards to use the chosen
+ * A typed fact the host holds: a computer its person renamed still has the
+ * name its system gave it, such as "Sam's Mac mini (2)". Cards use the chosen
  * name only, so each such old name is refused in a card's words
  * (docs/card-authoring.md, "The shape lint").
  */
@@ -762,9 +757,13 @@ function retiredComputerRefusal(
   );
   if (found === undefined) return undefined;
   // i18n-exempt: served to a model, not shown to a person
-  return `the card names a computer "${found.old}", the name its system gave it; the captain chose "${found.chosen}" for it (its Tailscale name), so write "${found.chosen}" wherever the card names the computer, in titles, button labels and picture alt text too.`;
+  return `the card names a computer "${found.old}", the name its system gave it; the captain chose "${found.chosen}" for it, so write "${found.chosen}" wherever the card names the computer, in titles, button labels and picture alt text too.`;
 }
 
+/**
+ * The shape rules both boundaries share (WI-11). Returns the corrective
+ * refusal, or undefined when the card passes.
+ */
 export function lintCardShape(
   card: ShapedCard,
   retired: RetiredComputerNames = [],

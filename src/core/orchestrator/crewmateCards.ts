@@ -1479,6 +1479,11 @@ export class CrewmateCards {
     return policies !== null && !policies.autonomy.value && policies.rigor.value !== "reviewed";
   }
 
+  /** The names the captain's renamed computers had before, which no card may use. */
+  retiredComputerNames(): RetiredComputerNames {
+    return retiredComputerNames(this.options.machines, this.options.homeNames?.());
+  }
+
   /**
    * Whether a task's own crewmate is still the one that emits its completion
    * card (contract v3.6, captain lock 3; audit 4.4b row 9). True while the
@@ -1488,11 +1493,6 @@ export class CrewmateCards {
    * write. Once that card exists the window closes: a settle refusal's ways
    * out are then a legitimate Firstmate card on the same task.
    */
-  /** The names the captain's renamed computers had before, which no card may use. */
-  retiredComputerNames(): RetiredComputerNames {
-    return retiredComputerNames(this.options.machines, this.options.homeNames?.());
-  }
-
   crewmateOwesCompletion(taskId: string): boolean {
     const record = this.options.tasks.get(taskId);
     if (record?.status !== "active" || record.kind !== "work") return false;

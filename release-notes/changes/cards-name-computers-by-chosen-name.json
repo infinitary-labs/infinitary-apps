@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "cards",
       "title": "Cards name your computers by the names you chose",
-      "body": "A card that names one of your computers now uses the name you gave it, such as mini0, and never the longer name its system gave it, such as Trillium's Mac mini (2). A card that uses the old name is sent back to be rewritten before you see it.",
+      "body": "A card that names one of your computers now uses the name you gave it, such as Kitchen Mac, and never the name its system gave it, such as Sam's Mac mini (2). This covers the computer your first mate runs on too. A card that uses the old name is sent back to be rewritten before you see it.",
       "noPicture": "The change is the words a card uses for a computer, which no single view shows.",
       "noDocsSite": "No docs site page describes how cards word a computer's name.",
       "provenance": { "origin": "change" }

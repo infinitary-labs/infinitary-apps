@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "safe-rebuild-script",
+      "reason": "A rebuild script and its page for the people who build the app locally; it changes nothing a person using the app sees."
+    }
+  ]
+}

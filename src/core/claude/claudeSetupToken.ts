@@ -100,6 +100,18 @@ export function registerAppSetupTokens(next: SetupTokenPool | undefined): void {
 }
 
 /**
+ * The tokens a person already keeps in a folder on this Mac
+ * (`claudeTokenFolder.ts`): read when nothing above names a token, and before
+ * any token their shell sets, so the account never depends on a shell that
+ * did not answer.
+ */
+let folder: SetupTokenPool | undefined;
+
+export function registerFolderSetupTokens(next: SetupTokenPool | undefined): void {
+  folder = next;
+}
+
+/**
  * Whether the account is pinned to a token the app keeps: with a pin, a
  * token that cannot be read means no account, never the sign-in another
  * login holds (docs/claude-accounts.md).
@@ -150,7 +162,11 @@ export async function readSetupToken(
 ): Promise<string | undefined> {
   if (pool) return pool.read();
   const command = configured;
-  if (!command) return app?.read();
+  if (!command) {
+    const own = await app?.read();
+    if (own !== undefined || app?.pinned === true) return own;
+    return folder?.read();
+  }
   const key = JSON.stringify(command);
   const now = (options.now ?? Date.now)();
   if (cache && cache.command === key && now - cache.at < SETUP_TOKEN_CACHE_MS) return cache.token;

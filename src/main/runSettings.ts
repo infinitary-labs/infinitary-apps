@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
 import { configureClaudeClient } from "@core/claude/claudeCli";
 import { configureClaudeSetupToken } from "@core/claude/claudeSetupToken";
+import { configureClaudeTokenFolder } from "@core/claude/claudeTokenFolder";
 import { configureClaudeTokenPool, type PoolToken } from "@core/claude/claudeTokenPool";
 import { configureSettingsPath } from "@core/hostEnv";
 import { configureClaudeQuotaSource } from "@core/quota/claudeQuotaSource";
@@ -40,6 +41,12 @@ export type RunSettings = {
    * the place of `claudeSetupTokenCommand`: a run names the one or the other.
    */
   claudeTokenPool?: { tokens: readonly PoolToken[]; quota?: QuotaSourceSettings };
+  /**
+   * The folder whose `<account>.token` files are the run's setup tokens
+   * (`configureClaudeTokenFolder`), in place of the default folder in the
+   * person's home. A program or a pool, when named, wins over it.
+   */
+  claudeTokenFolder?: string;
 };
 
 /** The settings, or why the file cannot be used, with the file's full path either way. */
@@ -55,6 +62,7 @@ const KNOWN = new Set([
   "claudeQuotaFile",
   "claudeQuotaCommand",
   "claudeTokenPool",
+  "claudeTokenFolder",
 ]);
 
 /**
@@ -166,6 +174,16 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
     pool = poolRefusal;
     if (claudeSetupTokenCommand !== undefined) return refuse(POOL_REFUSALS.withCommand);
   }
+  const { claudeTokenFolder } = value as { claudeTokenFolder?: unknown };
+  if (
+    claudeTokenFolder !== undefined &&
+    !(typeof claudeTokenFolder === "string" && isAbsolute(claudeTokenFolder))
+  ) {
+    // i18n-exempt: the refusal is logged for the person who wrote the settings file, naming its keys.
+    return refuse(
+      `"claudeTokenFolder" must be a full path to a folder, such as /Users/fm/.config/claude-tokens`,
+    );
+  }
   return {
     ok: true,
     file: full,
@@ -180,6 +198,9 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
         ? { claudeQuotaCommand: claudeQuotaCommand as string[] }
         : {}),
       ...(pool !== undefined ? { claudeTokenPool: pool } : {}),
+      ...(claudeTokenFolder !== undefined
+        ? { claudeTokenFolder: claudeTokenFolder as string }
+        : {}),
     },
   };
 }
@@ -279,6 +300,7 @@ export function applyRunSettings(settings: RunSettings): void {
         }
       : undefined,
   );
+  configureClaudeTokenFolder(settings.claudeTokenFolder);
   configureClaudeQuotaSource(
     settings.claudeQuotaFile !== undefined
       ? { file: settings.claudeQuotaFile }

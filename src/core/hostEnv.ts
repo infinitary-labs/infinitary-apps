@@ -64,6 +64,7 @@ export function captureLoginPath(env: NodeJS.ProcessEnv = process.env): Promise<
     captured = result;
     capturing = undefined;
     console.info(`[host-env] ${describeCapture(result)}`);
+    if (result.interactiveMiss === "timeout") console.info(`[host-env] ${TERMINAL_TIMEOUT_NOTE}`);
     return result;
   });
   return capturing;
@@ -125,6 +126,15 @@ async function runCapture(env: NodeJS.ProcessEnv): Promise<LoginPathCapture> {
   }
   return { source: "process", entries: [], interactiveMiss: first.miss, loginMiss: second.miss };
 }
+
+/**
+ * Said once when the person's interactive shell did not answer in time: what
+ * that costs and what stands in. The token their terminal sets is then not
+ * known, and the account is the token folder's (`claudeTokenFolder.ts`).
+ */
+// i18n-exempt: a log line a developer reads, never shown in the app.
+export const TERMINAL_TIMEOUT_NOTE =
+  "the terminal did not answer in time, so the Claude token it sets is not known; Claude runs on the token folder instead";
 
 /** The one log line a capture leaves, after `[host-env] `. */
 export function describeCapture(result: LoginPathCapture): string {

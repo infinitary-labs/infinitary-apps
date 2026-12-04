@@ -80,6 +80,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `personal-panels.md`: writing panels: the library, skills, lint, build loop and switch.
 - `subscriptions-tab.md`: the Subscriptions tab and the honesty rules its rows keep.
 - `claude-accounts.md`: the Claude accounts a person adds, chooses and tells apart in Settings → Intelligence: setup tokens kept in protected secrets, the pin, spread, and a refusal said in words.
+- `agent-authentication.md`: how an agent mints a Claude setup token for the pool (`scripts/mint-setup-token.ts`) while the person signs in in the browser, and the runbook for it.
 - `usage.md`: Settings → Usage and the usage ledger's models and estimates.
 - `usage-report.md`: Infinitary's own usage report to a company's or a person's collector, one format per destination.
 - `freeze-recorder.md`: the freeze recorder, its watchdog thread and the freeze journey.
@@ -103,6 +104,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `run.md`: Infinitary started by a command with no window.
+- `setup-remote.md`: setting up a Mac over ssh with `scripts/setup-remote.sh`: install a build, keep a pool of setup tokens, launch and verify.
 - `phone-push.md`: card pushes to a phone, and what Infinitary's relay receives.
 - `ios.md`: the native iPhone and iPad reader, its checks and TestFlight.
 
@@ -122,6 +124,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `release-notes.md`: the release notes ledger, version tracking and the startup note.
 - `alpha.md`: alpha, stable and public downloads, cutting an alpha and promoting one.
 - `local-code-signing.md`: local code signing on macOS.
+- `rebuild.md`: the one command that rebuilds and installs the local app, snapshots the profile first and checks its config survived.
 - `mac-installation.md`: installing and updating Infinitary on a Mac.
 - `windows.md`: the Windows installer and its checks.
 - `windows-private-files.md`: private files on Windows.

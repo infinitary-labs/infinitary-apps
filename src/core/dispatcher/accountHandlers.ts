@@ -11,6 +11,8 @@ type AccountHandlers = {
     | "inf:accounts:pin"
     | "inf:accounts:allowance-reader"
     | "inf:accounts:allowance-reader-check"
+    | "inf:accounts:reader-offers"
+    | "inf:accounts:reader-offer"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
@@ -60,6 +62,11 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
       return { ok: true as const };
     },
     "inf:accounts:allowance-reader-check": (command, deviceId) => at(deviceId).checkReader(command),
+    "inf:accounts:reader-offers": () => services.settings.readerOffers(),
+    "inf:accounts:reader-offer": (accountId, state) => {
+      services.settings.setReaderOffer(accountId, state, Date.now());
+      return { ok: true as const };
+    },
     "inf:accounts:pin": async (providerId, accountId, deviceId) => {
       await at(deviceId).set({ kind: "pin", providerId, accountId });
       return { ok: true as const };

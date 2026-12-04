@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { ACCOUNT_LABEL_MAX, accountViewSchema } from "../accounts";
-import { allowanceReaderCheckSchema, allowanceReaderCommandSchema } from "../allowanceReader";
+import {
+  allowanceReaderCheckSchema,
+  allowanceReaderCommandSchema,
+  readerOfferStateSchema,
+  readerOffersSchema,
+} from "../allowanceReader";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -256,6 +261,23 @@ export const signInChannels = {
     reach: "views",
     request: z.tuple([allowanceReaderCommandSchema, DEVICE]),
     response: allowanceReaderCheckSchema,
+  },
+  // The first mate's offers to have a crewmate write an account's allowance
+  // reader (docs/quota.md, "Offering a reader"), by account id, kept at the
+  // home: the first mate's own record of what it offered and the answer.
+  "inf:accounts:reader-offers": {
+    effect: "read",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([]),
+    response: readerOffersSchema,
+  },
+  "inf:accounts:reader-offer": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.string().min(1).max(256), readerOfferStateSchema]),
+    response: okSchema,
   },
   // Uses one of a Codex account's saved resets through the Codex CLI the
   // person installed (docs/codex-client.md, `use-saved-reset`): with

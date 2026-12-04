@@ -11,6 +11,7 @@
   "updateLetGoLimit": "The update was let go: {tasks} still ran after {minutes} minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart.",
   "updateLetGoLimitUnnamed": "The update was let go: work still ran after {minutes} minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.",
   "updateNow": "Update now",
+  "updateOffByBuild": "Updates are off in this build. Infinitary changes only when you rebuild it and install it yourself.",
   "updateSavingUntil": "If work still runs at {time}, the update is let go and waits for you.",
   "updateSourceAhead": "This copy has commits that {branch} does not have, so it cannot move forward.",
   "updateSourceAlreadyUpdating": "This copy is already updating.",

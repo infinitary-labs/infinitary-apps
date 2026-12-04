@@ -59,6 +59,13 @@ export type HostAppInfo = {
    * version that last opened the record.
    */
   readonly sourceOnOwnData?: boolean;
+  /**
+   * This packaged build was stamped to take no update from the public release
+   * feed (src/shared/userDataFolders.ts `UPDATES_OFF_KEY`): it never reads,
+   * downloads or installs one, and changes only when the person installs a
+   * build of their own.
+   */
+  readonly updatesOff?: boolean;
 };
 
 /** Native notification display. The core decides WHEN; the host decides HOW. */

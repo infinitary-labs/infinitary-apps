@@ -3270,6 +3270,7 @@
 "refuseThisCardIsWorking" = "このカードは処理中です";
 "refuseThisCardTakesNoReply" = "このカードは返信を受け付けません";
 "refuseThisIsTheOnlyCard" = "カードはこれだけです";
+"refuseUpdatesAreOffInThisBuild" = "このビルドではアップデートが無効です";
 "resetCommandDone" = "Infinitary をリセットしました。次に開くとようこそ画面が表示されます。";
 "resetCommandHelp" = "本人であることを確認すると、Infinitary がここに保存しているものをすべて削除します。";
 "resetCommandKept" = "確認されなかったため、何もリセットしていません。";
@@ -5486,6 +5487,7 @@
 "updateLetGoLimit" = "アップデートを見送りました。%1$@ 分たっても %2$@ が実行中で、作業はそのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。";
 "updateLetGoLimitUnnamed" = "アップデートを見送りました。%1$@ 分たっても作業が実行中で、そのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。";
 "updateNow" = "今すぐアップデート";
+"updateOffByBuild" = "このビルドではアップデートが無効です。Infinitary が変わるのは、あなた自身が再ビルドしてインストールしたときだけです。";
 "updateSavingUntil" = "%1$@ になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。";
 "updateSourceAhead" = "このコピーには %1$@ にないコミットがあるため、先へ進められません。";
 "updateSourceAlreadyUpdating" = "このコピーはすでにアップデート中です。";

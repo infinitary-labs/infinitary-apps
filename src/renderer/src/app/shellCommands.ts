@@ -683,6 +683,7 @@ function windowFacts(s: ShellState): WindowFacts {
     })(),
     updateAvailable: useUpdateState.getState().status?.updateAvailable ?? false,
     checksUpdates: checksUpdates(useUpdateState.getState().status),
+    updatesOff: useUpdateState.getState().status?.off === true,
     savingForUpdate: savingForUpdate(useUpdateState.getState().status),
     letGoUpdate: letGoUpdate(useUpdateState.getState().status),
     computers: {

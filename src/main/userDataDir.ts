@@ -6,6 +6,7 @@ import {
   BUILD_FLAVOR_KEY,
   type BuildFlavor,
   OLDER_BUILD_FLAVOR_KEY,
+  UPDATES_OFF_KEY,
   userDataFolderOf,
 } from "@shared/userDataFolders";
 
@@ -121,6 +122,20 @@ export function packagedFlavor(readAppPackageJson: () => string): BuildFlavor {
     }
   } catch {}
   return "release";
+}
+
+/**
+ * Whether a packaged build was stamped to take no update from the public
+ * release feed (`UPDATES_OFF_KEY`). Anything but the exact word `off` leaves
+ * updates as they were.
+ */
+export function packagedUpdatesOff(readAppPackageJson: () => string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(readAppPackageJson());
+    return !!parsed && typeof parsed === "object" && Reflect.get(parsed, UPDATES_OFF_KEY) === "off";
+  } catch {
+    return false;
+  }
 }
 
 export function readPackageJsonAt(appPath: string): () => string {

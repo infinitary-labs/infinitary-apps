@@ -58,5 +58,6 @@
   "refuseThisCardIsPlayingNoSound": "Esta tarjeta no está reproduciendo ningún sonido",
   "refuseThisCardIsWorking": "Esta tarjeta está trabajando",
   "refuseThisCardTakesNoReply": "Esta tarjeta no admite respuesta",
-  "refuseThisIsTheOnlyCard": "Esta es la única tarjeta"
+  "refuseThisIsTheOnlyCard": "Esta es la única tarjeta",
+  "refuseUpdatesAreOffInThisBuild": "Las actualizaciones están desactivadas en esta compilación"
 }

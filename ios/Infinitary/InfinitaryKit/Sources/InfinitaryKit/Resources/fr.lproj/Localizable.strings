@@ -3270,6 +3270,7 @@
 "refuseThisCardIsWorking" = "Cette carte est en cours de traitement";
 "refuseThisCardTakesNoReply" = "Cette carte n’accepte pas de réponse";
 "refuseThisIsTheOnlyCard" = "C’est la seule carte";
+"refuseUpdatesAreOffInThisBuild" = "Les mises à jour sont désactivées dans cette version";
 "resetCommandDone" = "Infinitary est réinitialisé. Il s’ouvrira sur l’écran d’accueil la prochaine fois.";
 "resetCommandHelp" = "Supprime tout ce qu’Infinitary garde ici, une fois que vous avez confirmé que c’est bien vous.";
 "resetCommandKept" = "Vous n’avez pas confirmé, rien n’a donc été réinitialisé.";
@@ -5486,6 +5487,7 @@
 "updateLetGoLimit" = "La mise à jour a été abandonnée : %2$@ tournait encore après %1$@ minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.";
 "updateLetGoLimitUnnamed" = "La mise à jour a été abandonnée : du travail tournait encore après %1$@ minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.";
 "updateNow" = "Mettre à jour maintenant";
+"updateOffByBuild" = "Les mises à jour sont désactivées dans cette version. Infinitary ne change que lorsque vous la recompilez et l’installez vous-même.";
 "updateSavingUntil" = "Si du travail tourne encore à %1$@, la mise à jour est abandonnée et vous attend.";
 "updateSourceAhead" = "Cette copie a des commits que %1$@ n’a pas ; elle ne peut donc pas avancer.";
 "updateSourceAlreadyUpdating" = "Cette copie est déjà en cours de mise à jour.";

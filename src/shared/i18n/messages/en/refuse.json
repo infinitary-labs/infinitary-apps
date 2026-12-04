@@ -58,5 +58,6 @@
   "refuseThisCardIsPlayingNoSound": "This card is not playing a sound",
   "refuseThisCardIsWorking": "This card is working",
   "refuseThisCardTakesNoReply": "This card takes no reply",
-  "refuseThisIsTheOnlyCard": "This is the only card"
+  "refuseThisIsTheOnlyCard": "This is the only card",
+  "refuseUpdatesAreOffInThisBuild": "Updates are off in this build"
 }

@@ -11,6 +11,7 @@
   "updateLetGoLimit": "Das Update wurde zurückgestellt: {tasks} lief nach {minutes} Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.",
   "updateLetGoLimitUnnamed": "Das Update wurde zurückgestellt: Nach {minutes} Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.",
   "updateNow": "Jetzt aktualisieren",
+  "updateOffByBuild": "Updates sind in diesem Build ausgeschaltet. Infinitary ändert sich nur, wenn du es selbst neu baust und installierst.",
   "updateSavingUntil": "Läuft um {time} noch Arbeit, wird das Update zurückgestellt und wartet auf dich.",
   "updateSourceAhead": "Diese Kopie hat Commits, die {branch} nicht hat, und kann daher nicht vorrücken.",
   "updateSourceAlreadyUpdating": "Diese Kopie wird bereits aktualisiert.",

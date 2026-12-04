@@ -1,5 +1,6 @@
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
 import { settingFrom } from "@shared/envSettings";
+import * as m from "@shared/i18n/messages.generated";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
 import type {
   UpdateChannel,
@@ -604,7 +605,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
 export type InstalledUpdateCheckerOptions = {
   macDriver?: MacUpdateDriver;
   app: Pick<HostAppInfo, "version" | "packaged" | "userDataDir"> &
-    Partial<Pick<HostAppInfo, "platform" | "resourcesDir">>;
+    Partial<Pick<HostAppInfo, "platform" | "resourcesDir" | "updatesOff">>;
   openExternal: (url: string) => void | Promise<void>;
   /**
    * Quits and starts the app again, from `execPath` when an AppImage was
@@ -684,6 +685,29 @@ export function createInstalledUpdateChecker(
       ...(options.endForInstaller ? { end: options.endForInstaller } : {}),
       openExternal: options.openExternal,
     });
+  // A build made to take no update from the public feed (docs/alpha.md, "A
+  // build that takes no updates"): nothing below runs, so no feed is read, no
+  // download starts and nothing installs. Only a packaged build is ever stamped.
+  if (app.packaged && app.updatesOff) {
+    const words = m.updateOffByBuild();
+    const status: UpdateStatus = {
+      currentVersion,
+      channel: resolveUpdateChannel(app.userDataDir, currentVersion),
+      latestVersion: null,
+      updateAvailable: false,
+      releaseUrl: null,
+      upgradeCommand: "",
+      off: true,
+    };
+    return {
+      getStatus: async () => status,
+      checkNow: async () => status,
+      setChannel: async () => status,
+      openReleasePage: async () => {},
+      install: async () => ({ ok: false, problem: words }),
+      follow: async () => cannotFollow("installation", words),
+    };
+  }
   const installation = options.macDriver?.installation;
   const cannotUpdate =
     installation?.kind === "unknown" ? UPDATE_PROBLEMS.unknownInstallation : null;

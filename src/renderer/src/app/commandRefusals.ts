@@ -127,6 +127,8 @@ export type WindowFacts = {
   updateAvailable?: boolean;
   /** Check for updates is on the Version row (UpdateCheck.tsx). */
   checksUpdates?: boolean;
+  /** This build was made to take no update, so Check for updates says why it cannot (UpdateCheck.tsx). */
+  updatesOff?: boolean;
   /** An update is saving the crew's work, so Update later can let it go. */
   savingForUpdate?: boolean;
   /** An update was let go at its save's limit, so Update now can take it. */
@@ -482,7 +484,11 @@ const REFUSALS: Readonly<
   "updates.now": (_s, facts) => (facts.letGoUpdate ? null : m.refuseNoUpdateWasLetGo()),
   // From anywhere, Settings included: it goes to General and checks there.
   "updates.check": (_s, facts) =>
-    facts.checksUpdates ? null : m.refuseInfinitaryCouldNotConfirmHowThisCopy(),
+    facts.checksUpdates
+      ? null
+      : facts.updatesOff
+        ? m.refuseUpdatesAreOffInThisBuild()
+        : m.refuseInfinitaryCouldNotConfirmHowThisCopy(),
   // From anywhere, Settings included: only where the first mate's computer answers its update from here.
   "updates.home": (s) =>
     isView(s.thisMac) && s.thisMac.homeUpdates ? null : m.refuseNoUpdateIsAvailable(),

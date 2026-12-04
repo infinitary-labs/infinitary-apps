@@ -3270,6 +3270,7 @@
 "refuseThisCardIsWorking" = "Este cartão está trabalhando";
 "refuseThisCardTakesNoReply" = "Este cartão não aceita resposta";
 "refuseThisIsTheOnlyCard" = "Este é o único cartão";
+"refuseUpdatesAreOffInThisBuild" = "As atualizações estão desativadas nesta versão";
 "resetCommandDone" = "O Infinitary foi redefinido. Na próxima vez, ele abre na tela de boas-vindas.";
 "resetCommandHelp" = "Apaga tudo o que o Infinitary guarda aqui, depois que você confirmar que é você.";
 "resetCommandKept" = "Você não confirmou, então nada foi redefinido.";
@@ -5486,6 +5487,7 @@
 "updateLetGoLimit" = "A atualização foi deixada de lado: %2$@ ainda rodava depois de %1$@ minutos, e seu trabalho continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.";
 "updateLetGoLimitUnnamed" = "A atualização foi deixada de lado: havia trabalho rodando depois de %1$@ minutos, e ele continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.";
 "updateNow" = "Atualizar agora";
+"updateOffByBuild" = "As atualizações estão desativadas nesta versão. O Infinitary só muda quando você a recompila e a instala por conta própria.";
 "updateSavingUntil" = "Se ainda houver trabalho rodando às %1$@, a atualização é deixada de lado e espera por você.";
 "updateSourceAhead" = "Esta cópia tem commits que o %1$@ não tem, então não pode avançar.";
 "updateSourceAlreadyUpdating" = "Esta cópia já está sendo atualizada.";

@@ -11,6 +11,7 @@
   "updateLetGoLimit": "업데이트를 미뤘어요. {minutes}분이 지나도 {tasks}이 실행 중이었고, 작업은 계속되고 있어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 다시 시작한 뒤에 이어져요.",
   "updateLetGoLimitUnnamed": "업데이트를 미뤘어요. {minutes}분이 지나도 작업이 실행 중이었고, 계속되고 있어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 다시 시작한 뒤에 이어져요.",
   "updateNow": "지금 업데이트",
+  "updateOffByBuild": "이 빌드에서는 업데이트가 꺼져 있어요. Infinitary는 직접 다시 빌드해 설치할 때만 바뀝니다.",
   "updateSavingUntil": "{time}에도 작업이 실행 중이면 업데이트는 미뤄지고 당신을 기다려요.",
   "updateSourceAhead": "이 사본에는 {branch}에 없는 커밋이 있어 앞으로 옮길 수 없어요.",
   "updateSourceAlreadyUpdating": "이 사본은 이미 업데이트 중이에요.",

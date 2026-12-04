@@ -11,6 +11,7 @@
   "updateLetGoLimit": "La mise à jour a été abandonnée : {tasks} tournait encore après {minutes} minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.",
   "updateLetGoLimitUnnamed": "La mise à jour a été abandonnée : du travail tournait encore après {minutes} minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.",
   "updateNow": "Mettre à jour maintenant",
+  "updateOffByBuild": "Les mises à jour sont désactivées dans cette version. Infinitary ne change que lorsque vous la recompilez et l’installez vous-même.",
   "updateSavingUntil": "Si du travail tourne encore à {time}, la mise à jour est abandonnée et vous attend.",
   "updateSourceAhead": "Cette copie a des commits que {branch} n’a pas ; elle ne peut donc pas avancer.",
   "updateSourceAlreadyUpdating": "Cette copie est déjà en cours de mise à jour.",

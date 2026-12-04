@@ -58,5 +58,6 @@
   "refuseThisCardIsPlayingNoSound": "このカードはサウンドを再生していません",
   "refuseThisCardIsWorking": "このカードは処理中です",
   "refuseThisCardTakesNoReply": "このカードは返信を受け付けません",
-  "refuseThisIsTheOnlyCard": "カードはこれだけです"
+  "refuseThisIsTheOnlyCard": "カードはこれだけです",
+  "refuseUpdatesAreOffInThisBuild": "このビルドではアップデートが無効です"
 }

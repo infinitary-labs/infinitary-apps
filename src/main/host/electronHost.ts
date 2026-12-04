@@ -7,7 +7,7 @@ import { app, clipboard, dialog, Notification, shell } from "electron";
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { createMediaProbe, createTypefaceProbe } from "../mediaProbe";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
-import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
+import { packagedFlavor, packagedUpdatesOff, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
@@ -189,6 +189,9 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     setAsideProcessPath,
     openWindow,
   } = options;
+  // A build stamped to take no update from the release feed (docs/alpha.md,
+  // "A build that takes no updates"); a run from source is never stamped.
+  const updatesOff = app.isPackaged && packagedUpdatesOff(readPackageJsonAt(app.getAppPath()));
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
   const secretClipboard = options.secrets
     ? (options.secrets.clipboard ?? (!isolatedUserDataDir ? platformSecretClipboard() : undefined))
@@ -219,6 +222,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
         options.flavor ??
         (app.isPackaged ? packagedFlavor(readPackageJsonAt(app.getAppPath())) : "dev"),
       ...(options.sourceOnOwnData ? { sourceOnOwnData: true } : {}),
+      ...(updatesOff ? { updatesOff: true } : {}),
     },
     ...(options.frameLib ? { frameLib: options.frameLib } : {}),
     openExternal: (url) => shell.openExternal(url),
@@ -227,6 +231,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     app.isPackaged &&
     !isolatedUserDataDir &&
     packagedFlavor(readPackageJsonAt(app.getAppPath())) === "release" &&
+    !updatesOff &&
     options.prepareUpdateRestart
       ? { macUpdates: createMacUpdateDriver(options.prepareUpdateRestart) }
       : {}),

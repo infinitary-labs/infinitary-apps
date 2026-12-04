@@ -8,8 +8,13 @@ productName: Infinitary Dev
 # keeps its state in <appData>/infinitary-dev like `pnpm dev` does and
 # never opens the installed release's <appData>/infinitary
 # (src/shared/userDataFolders.ts, src/main/userDataDir.ts).
+#
+# It also stamps `infinitaryUpdates: off`: a copy the person builds takes no
+# update from the public release feed, so it only changes when they rebuild and
+# install it themselves (docs/alpha.md, "A build that takes no updates").
 extraMetadata:
   infinitaryBuildFlavor: dev
+  infinitaryUpdates: "off"
 mac:
   # The electron fuses are flipped after Electron's own linker signature, so
   # the binary must be re-signed or Apple Silicon SIGKILLs it at exec. That

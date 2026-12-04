@@ -160,6 +160,13 @@ export const openEffectSchema = z.object({
   privateSite: z.string().min(1).max(253).optional(),
   signInOn: signInOnSchema.optional(),
   forgeSignInOn: forgeSignInOnSchema.optional(),
+  /**
+   * With `item` `reader:<account id>`: the command the account's allowance
+   * reader sheet opens filled in with, for the person to review; only their
+   * Save sets it (docs/quota.md, "Offering a reader").
+   */
+  // The sheet's own limit (`ALLOWANCE_READER_COMMAND_MAX`); this file loads in plain Node.
+  readerCommand: z.string().min(1).max(4096).optional(),
   ...settingsPlaceShape,
 });
 export type OpenEffect = z.infer<typeof openEffectSchema>;

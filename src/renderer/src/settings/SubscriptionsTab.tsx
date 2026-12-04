@@ -1,4 +1,5 @@
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
+import { readerSheetAccount } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { isCustomApiProvider } from "@shared/customApi";
 import { hereAs } from "@shared/deviceNames";
@@ -42,6 +43,7 @@ import { useRestLabel } from "../design/core/restLabel";
 import {
   AllowanceReaderSheet,
   offersReader,
+  openReaderSheet,
   type ReaderSheetActions,
   readerItem,
   useReaderSheet,
@@ -477,6 +479,8 @@ export function AccountRow({
   reader?: ReaderSheetActions;
 }) {
   const readerOpen = useReaderSheet((state) => state.open === account.id);
+  const readerDraft = useReaderSheet((state) => (state.open === account.id ? state.draft : undefined));
+  const readerFill = useReaderSheet((state) => state.fill);
   const [renameValue, setRenameValue] = useState(account.label);
   const [resetArmed, setResetArmed] = useState(false);
   useEffect(() => {
@@ -770,7 +774,15 @@ export function AccountRow({
           </Button>
         </div>
       )}
-      {readerOpen && reader && <AllowanceReaderSheet account={account} actions={reader} />}
+      {readerOpen && reader && (
+        // Each fill redraws the sheet, so a card's command replaces whatever the sheet showed.
+        <AllowanceReaderSheet
+          key={readerFill}
+          account={account}
+          actions={reader}
+          {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
+        />
+      )}
     </>
   );
 }
@@ -1101,6 +1113,18 @@ export function SubscriptionsTab() {
     useShellStore.getState().clearPendingUseSavedReset();
     applySavedReset(account);
   }, [pendingUseSavedReset, accounts, applySavedReset]);
+
+  // An account's reader sheet a card or the first mate named (`reader:<id>`):
+  // it opens under that account's row, here or on a computer that runs work,
+  // keeping a draft a card's button already put in it.
+  const readerArrival = useShellStore((s) =>
+    s.settingsItem?.section === "subscriptions" ? readerSheetAccount(s.settingsItem.item) : undefined,
+  );
+  useEffect(() => {
+    if (readerArrival === undefined) return;
+    useShellStore.getState().clearSettingsItem();
+    if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
+  }, [readerArrival]);
 
   const pendingRestoreAccountId = useShellStore((s) => s.pendingRestoreAccountId);
   useEffect(() => {

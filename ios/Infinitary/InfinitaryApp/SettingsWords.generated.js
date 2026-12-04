@@ -18030,6 +18030,10 @@ ${events}` : prompt;
     }),
     object({ ok: literal(false), reason: _enum(ALLOWANCE_READER_FAILURES) })
   ]);
+  const READER_OFFER_STATES = ["offered", "started", "declined"];
+  const readerOfferStateSchema = _enum(READER_OFFER_STATES);
+  const readerOfferSchema = object({ state: readerOfferStateSchema, at: number() });
+  record(string(), readerOfferSchema);
   const customFileWarningSchema = _enum([
     /** `apiKey`: the key is typed on each computer instead. */
     "key",

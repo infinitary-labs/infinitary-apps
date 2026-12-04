@@ -1470,6 +1470,8 @@ export const shellEffectSchema = z.object({
   signInOn: signInOnSchema.optional(),
   /** Settings -> Projects starts that computer's own sign-in where projects live on arrival. */
   forgeSignInOn: forgeSignInOnSchema.optional(),
+  /** Settings -> Intelligence fills the reader sheet `item` names with this command, saving nothing. */
+  readerCommand: z.string().optional(),
   ...settingsPlaceShape,
 });
 export type ShellEffect = z.infer<typeof shellEffectSchema>;

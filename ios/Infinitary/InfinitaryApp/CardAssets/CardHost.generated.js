@@ -154377,6 +154377,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     privateSite: string().min(1).max(253).optional(),
     signInOn: signInOnSchema.optional(),
     forgeSignInOn: forgeSignInOnSchema.optional(),
+    /**
+     * With `item` `reader:<account id>`: the command the account's allowance
+     * reader sheet opens filled in with, for the person to review; only their
+     * Save sets it (docs/quota.md, "Offering a reader").
+     */
+    // The sheet's own limit (`ALLOWANCE_READER_COMMAND_MAX`); this file loads in plain Node.
+    readerCommand: string().min(1).max(4096).optional(),
     ...settingsPlaceShape
   });
   const TASK_LIFECYCLE_OPS = [
@@ -155381,6 +155388,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     signInOn: signInOnSchema.optional(),
     /** Settings -> Projects starts that computer's own sign-in where projects live on arrival. */
     forgeSignInOn: forgeSignInOnSchema.optional(),
+    /** Settings -> Intelligence fills the reader sheet `item` names with this command, saving nothing. */
+    readerCommand: string().optional(),
     ...settingsPlaceShape
   });
   const cardDisplaySchema = strictObject({
@@ -161168,6 +161177,10 @@ ${FRAME_KEYBOARD_SCRIPT}
       "Lets work spend an account's saved resets with no click"
     ],
     "account-disconnect": ["credential", "Forgets an account's sign-in"],
+    "allowance-reader-offer": [
+      "not-a-setting",
+      "The first mate's own record of its offer to have a crewmate write a reader, not a setting"
+    ],
     "projects-folder": true,
     "custom-connection-file": true,
     "project-batch-answer": true,
@@ -168791,6 +168804,10 @@ ${startersHtml()}`;
     }),
     object({ ok: literal(false), reason: _enum(ALLOWANCE_READER_FAILURES) })
   ]);
+  const READER_OFFER_STATES = ["offered", "started", "declined"];
+  const readerOfferStateSchema = _enum(READER_OFFER_STATES);
+  const readerOfferSchema = object({ state: readerOfferStateSchema, at: number() });
+  record(string(), readerOfferSchema);
   const customNetworkModeSchema = _enum(["public", "private", "local"]);
   const customApiAnswerSchema = object({
     address: string().max(64),

@@ -1097,6 +1097,7 @@ export class CardActions {
             ...(effect.forgeSignInOn ? { forgeSignInOn: effect.forgeSignInOn } : {}),
             ...(effect.section ? { section: effect.section } : {}),
             ...(effect.item ? { item: effect.item } : {}),
+            ...(effect.readerCommand ? { readerCommand: effect.readerCommand } : {}),
             ...(effect.phone ? { phone: effect.phone } : {}),
           },
         };

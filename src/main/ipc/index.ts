@@ -33,7 +33,7 @@ import {
   shell as systemShell,
   type WebContents,
 } from "electron";
-import { showBrowserMenu } from "../browserMenu";
+import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FrameMountRegistry } from "../frames/frameMounts";
 import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
@@ -210,8 +210,8 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:keyboard:keymap", rendererSource, () => shell.keymap.current());
   handleInvoke("inf:keyboard:save", rendererSource, (_event, keymap) => shell.keymap.save(keymap));
   handleInvoke("inf:keyboard:reminders", rendererSource, () => keyReminders.current());
-  handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, on) =>
-    keyReminders.setOn(on),
+  handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, next) =>
+    keyReminders.change(next),
   );
   handleInvoke("inf:overlay:settings", rendererSource, () => cardOverlay.controller.current());
   handleInvoke("inf:overlay:settings:set", rendererSource, (_event, next) => cardOverlay.set(next));
@@ -265,6 +265,10 @@ export function registerIpc(options: IpcOptions): void {
   );
   handleInvoke("inf:keyboard:offer", rendererSource, (event, press, frame) => {
     offerWindowKey(event.sender, press, frame);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:keyboard:letter-ran", rendererSource, () => {
+    keyReminders.letterCommandRan();
     return { ok: true as const };
   });
   handleInvoke("inf:keyboard:record", rendererSource, (event, recording) => {
@@ -335,6 +339,8 @@ export function registerIpc(options: IpcOptions): void {
   });
   // A right click a task's page left to the browser: the asking window's own menu.
   handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
+  // The card's Copy beside Annotate: the asking window's own copy command.
+  handleInvoke("inf:window:copy", rendererSource, (event) => copyInWindow(event.sender));
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };

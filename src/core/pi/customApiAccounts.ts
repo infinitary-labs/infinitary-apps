@@ -15,9 +15,10 @@ import {
   customApiConnectInputSchema,
   customApiInputSchema,
   customDefaultCacheRetention,
+  customExactProfile,
   withListedLimits,
 } from "@shared/customApi";
-import type { CustomFileDefinition } from "@shared/customApiFile";
+import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import type { AccountRef } from "../accounts/accountBackend";
 import {
   approvedCustomApiCertificates,
@@ -27,6 +28,7 @@ import {
   type CustomConnectionCandidate,
   type CustomModelProof,
   checkCustomApiModel,
+  customHomeProof,
   customModelProofMatches,
   listCustomApiModels,
 } from "./customApiCheck";
@@ -59,7 +61,7 @@ import {
   createCustomApiTransport,
   readCustomApiDestination,
 } from "./customApiTransport";
-import { setCustomCompaction } from "./customCompaction";
+import { setCustomCacheRetention, setCustomCompaction } from "./customCompaction";
 import { createModelRuntime } from "./modelRuntime";
 
 // This owner alone may read/write a custom key or secret header. Pi receives only an in-memory
@@ -79,7 +81,26 @@ type Draft = Stored & {
   running: boolean;
   failures: Map<string, CustomApiError>;
   checking?: string;
+  /**
+   * The checks an unchanged Save set aside to check every model again. Fetch
+   * prepares a draft too, so until this draft runs a check, the next Save from
+   * it builds on these; once it has, a check that failed or never ran here
+   * must not count again on its old proof.
+   */
+  setAside?: Pick<Stored, "credentialRevision" | "storageRevision" | "proofs">;
+  /**
+   * Use or Approve again from the first mate's computer's connection: the
+   * lines whose check counts there, by model, and the models this
+   * computer's own list named when this draft read it (`borrowHomeChecks`).
+   */
+  home?: {
+    checks: Map<string, HomeChecked>;
+    listed?: ReadonlySet<string>;
+    /** Models this computer's own check failed on, in this Save or the one it retries. */
+    refused: ReadonlySet<string>;
+  };
 };
+type HomeChecked = NonNullable<CustomApiConnectInput["homeChecks"]>[number];
 type Live = {
   stored: Stored;
   ref: AccountRef;
@@ -177,12 +198,15 @@ export class CustomApiAccountOwner {
     let draft: Draft;
     try {
       const { mode, exception } = await this.networkFor(input);
-      const { addressException, ...rest } = input;
-      const view = this.prepare({
-        ...rest,
-        mode,
-        ...(exception && addressException !== undefined ? { addressException } : {}),
-      });
+      const { addressException, homeChecks, ...rest } = input;
+      const view = this.prepare(
+        {
+          ...rest,
+          mode,
+          ...(exception && addressException !== undefined ? { addressException } : {}),
+        },
+        homeChecks,
+      );
       draft = this.requireDraft(view.draftId ?? "");
     } catch (error) {
       return { failure: failureOf(error, "address") };
@@ -190,8 +214,9 @@ export class CustomApiAccountOwner {
     try {
       const listed = await this.discover(draft.id);
       if (this.drafts.get(draft.id) !== draft) throw new CustomApiError("cancelled");
-      // A fresh draft has no proof yet, so its limits may still be filled in.
+      // Only a blank limit is filled, and a line with a blank limit holds no check that counts.
       draft.input.models = withListedLimits(draft.input.models, listed);
+      if (draft.home) draft.home.listed = new Set(listed.map((entry) => entry.id));
       return { view: this.viewStored(draft, false, undefined, draft), listed };
     } catch (error) {
       if (this.drafts.get(draft.id) !== draft) return { failure: failureOf(error, "list") };
@@ -251,7 +276,12 @@ export class CustomApiAccountOwner {
     }
   }
 
-  prepare(raw: CustomApiInput): CustomApiView {
+  /**
+   * `homeChecks`, only with `home`, are the first mate's computer's checks
+   * of its lines; `connect` reads the server's list after this, which alone
+   * lets one stand in here.
+   */
+  prepare(raw: CustomApiInput, homeChecks?: readonly HomeChecked[]): CustomApiView {
     const input = customApiInputSchema.parse(raw);
     input.baseUrl = normalizeCustomApiBase(input.baseUrl, input.mode).baseUrl;
     if (input.approvedDestination !== input.baseUrl) throw new CustomApiError("destination");
@@ -319,19 +349,58 @@ export class CustomApiAccountOwner {
       }
     }
     const catalog = this.catalog();
-    // An edit that changes nothing but model names and prices keeps the saved
-    // checks, since neither reaches the server. Any other Save, one with no
-    // change included, checks every model again: Save is how a person retries
-    // a refused or timed-out check.
-    const kept =
-      original && input.replaceAccountId && onlyNamesOrPrices(original.stored.input, input)
-        ? original.stored
-        : undefined;
+    // What this Save builds on: the draft it retries, else the connection it
+    // edits, and only at the same address. Its checks are the ones that may
+    // still count.
+    const basis: Stored | undefined =
+      source && sameAddress(source.input)
+        ? source.setAside
+          ? { ...source, ...source.setAside }
+          : source
+        : original && input.replaceAccountId
+          ? original.stored
+          : undefined;
+    if (!input.file && !input.home) {
+      for (const model of input.models) {
+        if (!model.statedReasoning?.discovered) continue;
+        // Reasoning a check discovered comes back only as that check found it.
+        const saved =
+          basis && basis.input.protocol === input.protocol
+            ? basis.input.models.find((entry) => entry.id === model.id)
+            : undefined;
+        if (JSON.stringify(saved?.statedReasoning) !== JSON.stringify(model.statedReasoning))
+          delete model.statedReasoning;
+      }
+    }
+    const proofs: Record<string, CustomModelProof> = {};
+    for (const model of input.models) {
+      const before = basis?.input.models.find((entry) => entry.id === model.id);
+      const proof = basis?.proofs[model.id];
+      // The fingerprint leaves out a line's reasoning choice and a stated
+      // picture setting that still sends one, so a line that changed what it
+      // checks drops its proof here; customModelProofMatches decides the rest.
+      if (
+        basis &&
+        before &&
+        proof &&
+        checkedLine(basis.input.protocol, before) === checkedLine(input.protocol, model)
+      )
+        proofs[model.id] = proof;
+    }
+    // A revision stands for one key or one storage consent: it carries over
+    // only while that stays as it was, so a check made under an earlier one
+    // never counts for a new key, token command, secret value or storage choice.
     const draft: Draft = {
       input,
-      credentialRevision: kept?.credentialRevision ?? revision(),
-      storageRevision: kept?.storageRevision ?? revision(),
-      proofs: kept ? { ...kept.proofs } : {},
+      credentialRevision:
+        basis && credentialOf(basis.input) === credentialOf(input)
+          ? basis.credentialRevision
+          : revision(),
+      storageRevision:
+        basis && basis.input.allowStorageDefault === input.allowStorageDefault
+          ? basis.storageRevision
+          : revision(),
+      proofs,
       capabilities: Object.fromEntries(
         input.models.flatMap((model) => {
           const snapshot = capabilitiesOf(input.protocol, model, catalog);
@@ -345,7 +414,32 @@ export class CustomApiAccountOwner {
       abort: new AbortController(),
       failures: new Map(),
       running: false,
+      // Only Use, or Approve again of a connection held since the home changed
+      // it: an Edit there, or its retry, checks every model as before.
+      ...(input.home && homeChecks?.length && (!original || held(original))
+        ? {
+            home: {
+              checks: new Map(homeChecks.map((line) => [line.id, line])),
+              refused: new Set([
+                ...(source?.failures.keys() ?? []),
+                ...(source?.home?.refused ?? []),
+              ]),
+            },
+          }
+        : {}),
     };
+    // A Save that changes nothing on a connection whose every check counts
+    // checks every model again: Save is how a person retries a check.
+    if (basis && this.allChecked(draft) && namedLinesOf(basis.input) === namedLinesOf(input)) {
+      draft.setAside = {
+        credentialRevision: draft.credentialRevision,
+        storageRevision: draft.storageRevision,
+        proofs: draft.proofs,
+      };
+      draft.credentialRevision = revision();
+      draft.storageRevision = revision();
+      draft.proofs = {};
+    }
     if (source) this.cancel(source.id);
     input.sourceDraftId = undefined;
     this.drafts.set(draft.id, draft);
@@ -357,12 +451,33 @@ export class CustomApiAccountOwner {
     if (draft.running) throw new Error("A connection check is already running.");
     draft.running = true;
     draft.checking = modelId;
+    draft.setAside = undefined;
     draft.failures.delete(modelId);
     try {
-      const proof = await checkCustomApiModel(this.candidate(draft, modelId), draft.abort.signal);
+      const candidate = this.candidate(draft, modelId);
+      const model = draft.input.models.find((entry) => entry.id === modelId);
+      const findReasoning =
+        model?.reasoningChoice === "find" &&
+        !candidate.capabilities &&
+        !draft.input.file &&
+        !draft.input.home &&
+        !customExactProfile(customCapabilityProfiles(this.catalog()), candidate.protocol, modelId);
+      const { discoveredReasoning, ...proof } = await checkCustomApiModel(
+        { ...candidate, findReasoning },
+        draft.abort.signal,
+      );
       if (this.drafts.get(draftId) !== draft || draft.abort.signal.aborted)
         throw new CustomApiError("cancelled");
+      if (model && discoveredReasoning) {
+        model.statedReasoning = discoveredReasoning;
+        draft.capabilities ??= {};
+        draft.capabilities[modelId] = customStatedCapabilities(
+          candidate.protocol,
+          discoveredReasoning,
+        );
+      }
       draft.proofs[modelId] = proof;
+      if (modelId === homeAnchor(draft)) this.borrowHomeChecks(draft, modelId);
     } catch (error) {
       if (draft.abort.signal.aborted) throw new CustomApiError("cancelled");
       const safe = error instanceof CustomApiError ? error : new CustomApiError("malformed");
@@ -372,6 +487,36 @@ export class CustomApiAccountOwner {
       draft.checking = undefined;
     }
     return this.viewStored(draft, false, undefined, draft);
+  }
+
+  /**
+   * Once the first model the first mate's computer checked passed its own
+   * check here, with this computer's key, every other model whose check
+   * counts there, whose line here is the one checked there and that this
+   * computer's list named takes that check, bound to this computer's
+   * fingerprint. Any other model is checked here as it would be without.
+   */
+  private borrowHomeChecks(draft: Draft, anchor: string): void {
+    const home = draft.home;
+    if (!home?.listed) return;
+    for (const model of draft.input.models) {
+      const checked = home.checks.get(model.id);
+      if (
+        model.id === anchor ||
+        !checked ||
+        !home.listed.has(model.id) ||
+        home.refused.has(model.id) ||
+        draft.failures.has(model.id) ||
+        sentLine(draft.input.protocol, checked) !== sentLine(draft.input.protocol, model) ||
+        this.proofMatches(draft, model.id)
+      )
+        continue;
+      try {
+        draft.proofs[model.id] = customHomeProof(this.candidate(draft, model.id), checked);
+      } catch {
+        /* A line whose candidate this computer refuses is checked here. */
+      }
+    }
   }
 
   async discover(draftId: string): Promise<CustomListedModel[]> {
@@ -568,7 +713,7 @@ export class CustomApiAccountOwner {
    */
   applyDefinition(
     accountId: string,
-    definition: CustomFileDefinition | undefined,
+    definition: CustomHomeConnection | undefined,
   ): { applied: boolean; recheck: string[] } {
     const live = this.live.get(accountId);
     if (!live || live.closed || !this.source(accountId)) return { applied: false, recheck: [] };
@@ -584,7 +729,9 @@ export class CustomApiAccountOwner {
     const catalog = this.catalog();
     const capabilities: Record<string, CustomCapabilities> = {};
     const models: CustomApiInput["models"] = [];
-    for (const stated of definition.models) {
+    // What the home's own check says counted only on Use or Approve again;
+    // a later change is checked here.
+    for (const { homeCheck: _, ...stated } of definition.models) {
       const saved = input.models.find((model) => model.id === stated.id);
       // A limit the file leaves out keeps the one the server's list gave on approval.
       const model = {
@@ -664,6 +811,7 @@ export class CustomApiAccountOwner {
     if (!live) return;
     live.closed = true;
     setCustomCompaction(live.ref.providerId, []);
+    setCustomCacheRetention(live.ref.providerId, []);
     live.rechecking?.abort();
     live.transport?.close();
     live.stored.input.key = "";
@@ -717,6 +865,13 @@ export class CustomApiAccountOwner {
     setCustomCompaction(
       live.ref.providerId,
       input.models.map((model) => [model.id, { ...input.compaction, ...model.compaction }]),
+    );
+    setCustomCacheRetention(
+      live.ref.providerId,
+      input.models.map((model) => [
+        model.id,
+        model.cacheRetention ?? customDefaultCacheRetention(input.protocol),
+      ]),
     );
     runtime.registerProvider(live.ref.providerId, {
       api: input.protocol,
@@ -887,6 +1042,10 @@ export class CustomApiAccountOwner {
           ...model,
           checked,
           readsPictures: checked && stored.proofs[model.id]?.readsPictures === true,
+          reasonsOnItsOwn: checked && stored.proofs[model.id]?.reasonsOnItsOwn === true,
+          ...(checked && stored.proofs[model.id]?.checkedOn === "home"
+            ? { checkedOnHome: true }
+            : {}),
           state:
             draft?.checking === model.id
               ? "checking"
@@ -928,37 +1087,68 @@ export class CustomApiAccountOwner {
     }
   }
 }
-/** True when the edit changed some model's name or prices and nothing else a check or request reads. */
-function onlyNamesOrPrices(saved: CustomApiInput, next: CustomApiInput): boolean {
-  const checked = (input: CustomApiInput) =>
-    JSON.stringify([
-      input.key,
-      input.noKey,
-      input.tokenCommand ?? null,
-      input.headers.map(({ name, value, secret }) => [name, value, secret]),
-      input.protocol,
-      input.allowStorageDefault,
-      input.models.map((model) => [
-        model.id,
-        model.context,
-        model.output,
-        model.reasoningProfile ?? null,
-        model.cacheRetention ?? customDefaultCacheRetention(input.protocol),
-        model.input ?? null,
-        model.statedReasoning ?? null,
-      ]),
-    ]);
-  // Compaction is the session's own budget, sent nowhere, so it joins names and prices.
-  const described = (input: CustomApiInput) =>
-    JSON.stringify([
-      input.compaction ?? null,
-      input.models.map(({ name, cost, compaction }) => [
-        name ?? null,
-        cost ?? null,
-        compaction ?? null,
-      ]),
-    ]);
-  return checked(saved) === checked(next) && described(saved) !== described(next);
+/**
+ * The credential a check was sent with: the key, the no-key choice, the token
+ * command and every secret header's value. A visible header is part of the
+ * fingerprint itself.
+ */
+function credentialOf(input: CustomApiInput): string {
+  return JSON.stringify([
+    input.key,
+    input.noKey,
+    input.tokenCommand ?? null,
+    input.headers
+      .filter((header) => header.secret)
+      .map((header) => [header.name.toLowerCase(), header.value])
+      .sort(([a = ""], [b = ""]) => a.localeCompare(b)),
+  ]);
+}
+/** What a model line sends in its check: its sizes, reasoning, cache and pictures. */
+function checkedLine(
+  protocol: CustomApiInput["protocol"],
+  model: CustomApiInput["models"][number],
+): string {
+  return JSON.stringify([
+    model.id,
+    model.context,
+    model.output,
+    model.reasoningProfile ?? null,
+    model.reasoningChoice === "own" ? "own" : null,
+    model.cacheRetention ?? customDefaultCacheRetention(protocol),
+    model.input ?? null,
+    model.statedReasoning ?? null,
+  ]);
+}
+/**
+ * What a line from the first mate's computer's connection sends in its check
+ * on a computer that runs work: its line as `checkedLine` reads it, but for
+ * the reasoning choice, since a connection from the home never looks for
+ * reasoning there, whatever choice the home saved.
+ */
+function sentLine(
+  protocol: CustomApiInput["protocol"],
+  model: CustomApiInput["models"][number],
+): string {
+  return checkedLine(protocol, { ...model, reasoningChoice: undefined });
+}
+/** The first model of a draft from the home's connection whose check counts there. */
+function homeAnchor(draft: Draft): string | undefined {
+  const home = draft.home;
+  if (!home || !draft.input.home) return undefined;
+  return draft.input.models.find((model) => home.checks.has(model.id))?.id;
+}
+/** The connection's name, compaction and every model line with its name and prices. */
+function namedLinesOf(input: CustomApiInput): string {
+  return JSON.stringify([
+    input.label,
+    input.compaction ?? null,
+    input.models.map((model) => [
+      checkedLine(input.protocol, model),
+      model.name ?? null,
+      model.cost ?? null,
+      model.compaction ?? null,
+    ]),
+  ]);
 }
 /** A capability snapshot for a model line: its catalog profile's, the file's stated reasoning, or none. */
 function capabilitiesOf(

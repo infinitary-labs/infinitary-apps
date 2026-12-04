@@ -1,5 +1,5 @@
 ---
-source: f152dcd8b0d392d5
+source: 4b4693e0c19eb812
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -25,8 +25,46 @@ Quando o login não diz o nome da conta, abre-se uma caixa para você digitar um
 Para mudá-lo depois, abra o menu da conta e escolha **Renomear**.
 
 Uma conta do Claude é diferente.
-Ela segue o login do Claude Code no seu computador, então a linha dela mostra quem estiver com login feito ali no momento.
-Ela não tem **Renomear**, e se você trocar o login do Claude Code, a linha acompanha.
+Cada uma entra pelo próprio login do Claude Code no seu navegador, em uma pasta do Claude Code só dela na sua pasta pessoal, ao lado da pasta do Claude Code, então você pode adicionar mais de uma.
+A linha dela mostra quem está com login feito e o plano, e ela não tem **Renomear**.
+A linha também diz qual login ela usa: um só para o Infinitary ou o login do Claude do seu terminal.
+Os limites de uma assinatura pressupõem o uso comum por uma pessoa.
+Cada uma precisa ser sua própria assinatura do Claude, e a mesma conta do Claude não pode ser adicionada duas vezes.
+Uma conta do Claude adicionada antes disso continua usando o login do Claude do seu Terminal até entrar de novo; um cartão pede esse login, e o login do seu Terminal continua como está.
+Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.
+
+Quando uma conta do Claude esgota a franquia no meio de uma tarefa, essa tarefa espera a franquia ser redefinida.
+Se outra conta do Claude tiver franquia, seu imediato oferece em um cartão mover o trabalho em espera para lá, e a conversa continua.
+Uma vaga de trabalho, como um plano Claude Team ou Enterprise, e um plano pessoal ficam separados: sua tripulação nunca passa de um para o outro sozinha.
+
+## Mais de uma assinatura do Claude {#more-than-one-claude-subscription}
+
+Neste computador, adicione uma conta do Claude para cada assinatura do Claude que você tem: cada uma faz login em uma pasta própria, como explicado acima, e assim sua tripulação pode usá-las lado a lado.
+
+Um computador que roda trabalho para você guarda as contas do Claude dele do mesmo jeito.
+Abaixo desse computador em **Ajustes → Inteligência**, aperte **Claude** em **Adicionar conta**, abra o link, faça login no Claude no seu navegador e cole na caixa o código que o Claude mostra: ele vai para esse computador uma vez só.
+Cada conta guarda o login dela em uma pasta própria ali, e assim o login do Claude que um terminal ali usa continua como está.
+Para adicionar outra assinatura do Claude ali, aperte **Adicionar outra conta do Claude** e faça login do mesmo jeito.
+O trabalho que roda nesse computador usa as contas do Claude dele: primeiro a conta marcada com **Preferir para o trabalho da tripulação**, depois a que tiver mais franquia para gastar.
+**Desconectar** faz logout da pasta dessa conta ali.
+
+Uma conta do Claude conectada ali antes disso mantém o login do terminal, com **login do Claude em** e o nome desse computador abaixo do nome.
+Para dar a ela uma pasta própria, use **Desconectar** e adicione-a de novo.
+Veja [Um computador que roda trabalho](/pt-br/your-other-computers/#a-computer-that-runs-work).
+
+Cada conta do Claude precisa ser uma assinatura sua.
+Os termos da Anthropic não permitem compartilhar um login, e os limites dos planos dela pressupõem um uso comum e individual.
+
+## Seu plano do Google AI pelo Antigravity {#your-google-ai-plan-through-antigravity}
+
+Se o Antigravity do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
+Seu imediato também pode usá-lo: escolha um modelo Gemini em **Modelo do imediato**.
+Enquanto roda no Antigravity, seu imediato não lê Gmail, Agenda nem outro conteúdo do Google por conta própria, porque o Antigravity guarda a própria cópia da conversa, que **Excluir conteúdo do Google** não alcança; seus tripulantes continuam lendo.
+Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.
+O próprio login do Google do Antigravity faz sua entrada, então o Infinitary nunca vê sua senha nem seus tokens, e você pode conectar uma conta do Antigravity.
+Se o Antigravity já estiver com login no seu computador, **Fazer login com o Google** usa esse login sem abrir a página do Google, e a conta mostra seu plano, como Antigravity Starter Quota.
+Para usar outra conta do Google, escolha **Fazer login com outra conta do Google** no menu da conta; isso também troca a conta que o Antigravity usa no seu terminal.
+A franquia dela é lida a cada cinco minutos enquanto sua tripulação ou seu imediato trabalham nela, e quando você abre **Inteligência**.
 
 ## Ver a franquia do seu plano {#read-your-plans-allowance}
 
@@ -119,8 +157,18 @@ Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
 
 Se a sua organização tem o próprio servidor de IA, escolha **API personalizada** em **Adicionar conta**.
 Dê a ela um nome, o endereço do servidor, uma chave se ele precisar e os modelos a usar.
+**Buscar no servidor** lista os modelos do servidor: digite em **Filtrar modelos** para estreitar a lista, pressione um modelo para adicioná-lo ou pressione de novo para retirá-lo, ou pressione **Adicionar N exibidos** para adicionar cada modelo de chat que a lista mostra.
 **Salvar** verifica cada modelo antes que sua tripulação possa usá-lo.
 Depois, você escolhe no quadro **Modelos** se sua tripulação usa esses modelos.
+
+### Raciocínio no seu próprio servidor {#reasoning-on-your-own-server}
+
+Se nenhum **Perfil de raciocínio** servir, deixe **Detectar ao verificar** selecionado para que Salvar procure uma configuração que o servidor respeite.
+Salvar só mantém uma configuração após observar uma mudança no raciocínio e verificar os níveis disponíveis. Pode enviar até quatro solicitações curtas de detecção por modelo, que um servidor pago pode cobrar.
+Quando encontra uma configuração, a linha mostra **Segue seu nível de raciocínio** ou **Raciocínio ativo em todos os níveis** se o servidor tiver apenas uma chave.
+Escolha **Padrão do modelo · nada é enviado** para pular a detecção. Nesse caso, ou se nada for encontrado, o Infinitary não envia configuração de raciocínio.
+O quadro **Modelos** mostra então o raciocínio dele como **Padrão do modelo**: o modelo raciocina, ou não, conforme o servidor decide.
+Se **Salvar** vir o modelo raciocinar mesmo assim, a linha dele mostra **Raciocina por conta própria**.
 
 ### Conexões de um arquivo {#connections-from-a-file}
 
@@ -140,7 +188,8 @@ Uma conexão que sai do arquivo é pausada, nunca excluída.
 ### Nos seus outros computadores {#on-your-other-computers}
 
 Quando outro computador roda trabalho para você, a linha de uma conexão personalizada oferece **Usar**, com o nome desse computador.
-Você digita a chave própria desse computador, e ele verifica cada modelo e guarda a chave ele mesmo; este computador não guarda nenhuma cópia.
+Você digita a chave própria desse computador, e ele guarda a chave ele mesmo; este computador não guarda nenhuma cópia.
+Com essa chave ele verifica o primeiro modelo que este computador já verificou e depois reaproveita as verificações deste computador para os outros modelos que a própria lista de modelos dele nomeia; qualquer outro modelo ele verifica sozinho.
 Mudanças feitas depois na conexão também chegam lá.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 

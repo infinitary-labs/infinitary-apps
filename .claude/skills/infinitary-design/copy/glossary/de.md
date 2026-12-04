@@ -52,6 +52,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | concept / finding | Begriff / Erkenntnis | As the card references already say |
 | connection file | Verbindungsdatei | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | Unterhaltung | Replaces session and transcript. |
+| could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
 | credits (a provider's, paid past the allowance) | Guthaben | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | Crew | Common in German; "Besatzung" reads stiffer. |
 | crewmate | Crewmitglied | Neuter, so "sein Crewmitglied", "es". |
@@ -97,6 +98,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | issue (where the project lives) | Issue | As GitHub's German pages keep it. |
 | join (the phone joins a computer) | sich mit … verbinden | "Mit {computer} verbinden?", "Erneut verbinden"; reads more naturally than "beitreten". |
 | key (an integration's key) | Schlüssel | "Linear-Schlüssel", "API-Schlüssel". |
+| keyring (a Linux secret store's) | Schlüsselbund | The store's own container for secrets, as GNOME Keyring names it. |
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |

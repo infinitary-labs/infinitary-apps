@@ -1,4 +1,4 @@
-import { REFUSED_ERRORS } from "@shared/authFailure";
+import { CREDITS_REFUSED_ERRORS, REFUSED_ERRORS } from "@shared/authFailure";
 import type { ClaudeProbe } from "./claudeAccounts";
 import { type RunClaude, runClaude } from "./claudeCli";
 
@@ -52,7 +52,9 @@ export function readProbe(stdout: string, stderr: string, token: string): Claude
     result = undefined;
   }
   if (result && result.is_error !== true) return { ok: true };
-  const typed = [...REFUSED_ERRORS].find((error) => text.includes(error));
+  const typed = [...REFUSED_ERRORS, ...CREDITS_REFUSED_ERRORS].find((error) =>
+    text.includes(error),
+  );
   const status = result?.api_error_status;
   if (typed) {
     return { ok: false, kind: "refused", said: typed + (status ? `, HTTP ${status}` : "") };

@@ -129,6 +129,11 @@ export type CrewStatusEntry = {
    * its next turn, `inside github_read 13h 46m; 1 steer unread 12h`.
    */
   waiting?: string;
+  /**
+   * Its heavy run waiting in a computer's line: where, how long and how many
+   * runs wait ahead of it, `waiting 1h 16m in this computer's heavy-run line, 2 ahead`.
+   */
+  line?: string;
   /** How long ago its crewmate last reported (INF-1244): `1h 26m ago`. */
   reported?: string;
   /**
@@ -175,6 +180,8 @@ export type CrewStatusEntry = {
     calls?: { tool: string; since: number; step?: string }[];
     steersUnread?: number;
     steersSince?: number;
+    /** When its waiting heavy run joined its computer's line, on this computer's clock. */
+    line?: { since: number; computer: string; ahead: number };
   };
 };
 
@@ -335,7 +342,7 @@ export function closingSentenceMissing(mode: string): string {
 
 /** What `internal_step` means, shared by spawn_crewmate and create_task. */
 export const INTERNAL_STEP_DESCRIPTION =
-  "True when the captain did not ask for this work: a sequence step, a helper another task needs, a crewmate's request, or work you start unasked. Its drop or finish puts no note up; a merge or release still does. A step's answer goes to the next step, and once that step has started you close it with settle_task done, why answered. Omit it when the captain asked for this result - by message, card choice or schedule: that stays theirs to close.";
+  "True when the captain did not ask for this work: a sequence step, a helper another task needs, a crewmate's request, or work you start unasked. Its drop or finish puts no note up; a merge or release still does. A step's answer goes to the next step, and once that step has started you close it with settle_task done, why answered. Omit it when the captain asked for this result - by message or card choice: that stays theirs to close. Work you file answering an automation, or a report or notice of work one led to, with no words of theirs, is marked for you; pass false only for a run's one answer to them, such as a briefing.";
 
 /**
  * What `basis` means, shared by spawn_crewmate and create_task: a planned
@@ -555,6 +562,8 @@ export function heldSteerText(taskId: string, hold?: LaneHold): string {
     }
     case "move":
       return `Task ${taskId} is moving to another computer, ${kept} once it has moved and its conversation is open there. ${tail}`;
+    case "move-cancel":
+      return `Task ${taskId}'s move to another computer is being cancelled, ${kept} once the computer it stays on confirms the cancel. ${tail}`;
     case "hand-over":
       return `Task ${taskId} is still receiving files handed over to it, ${kept} right after them. ${tail}`;
     case "model":
@@ -961,7 +970,8 @@ export function createCrewTools(delegate: CrewDelegate) {
     label: "Move task",
     description:
       "Moves started work to another work computer or this Mac at a safe pause: " +
-      "its crewmate's turn and commands finish first. It keeps " +
+      "its crewmate's turn and running commands finish first, and a heavy run still waiting in its " +
+      "computer's line leaves it, for its crewmate to run again there. It keeps " +
       "its key, branch, uncommitted work, files and record, and continues in a new conversation " +
       "there on the same model. Only on the captain's ask, never to balance load. cancel stops a " +
       "move before crossing starts. Files git ignores stay behind and go with the old copy unless keep names them. " +
@@ -1077,7 +1087,9 @@ function shapeAskFrom(params: {
     ...(params.placement_requirements
       ? { placement_requirements: params.placement_requirements }
       : {}),
-    ...(params.internal_step ? { internal_step: true } : {}),
+    // Read by presence: `false` is the first mate keeping an automation's
+    // task the captain's own answer (INF-7712 part 1).
+    ...(params.internal_step !== undefined ? { internal_step: params.internal_step } : {}),
     ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
     ...(params.in_folder ? { in_folder: true } : {}),
     ...(reviewOf ? { review_of: reviewOf } : {}),

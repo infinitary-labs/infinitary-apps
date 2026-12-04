@@ -44,7 +44,7 @@ A mono line too long for the row wraps between its parts; only a part wider than
 Out of reach, the status reads "out of reach since 14:02"; a user who has not logged in since a restart reads "not logged in since this computer restarted" (`RunsOn.prompt.md` has their feed lines).
 A phone or a Mac that only controls reads "seen just now" while it answers.
 The box's foot is the `ConnectChips` row shape: the micro label `ADD` and three chips, "+ A computer", "+ A phone" and "+ Running as another user".
-A phone opens the scan-code panel described in `PhoneView.prompt.md`, including the current TestFlight-only availability.
+A phone opens the two-step scan-code panel described in `PhoneView.prompt.md`: a code for the App Store listing, then the pairing code.
 Every build shows all three chips, installed and development alike.
 
 **The row** (INF-5506's approved plan: "the calmest row, and each of these actions takes one more click to reach").
@@ -334,13 +334,29 @@ While it still takes work its dot stays `ok`, and its status is its tasks or "id
 One that takes no new work adds "It takes no new work until it is updated." and the strip turns `--warn`; its dot is `warn`, and its status "no new work" in `--warn`.
 The strip's button is a small secondary "Match", older or newer, since it brings that computer to whatever this computer runs; its accessible name is "Match Mac mini to this computer".
 When this computer runs Infinitary from its code, the strip reads "Runs another build than this computer, which runs its code at commit 1a2b3c4.", and Match has that Mac get the committed code, build it and start from it, the row following each step: "Mac mini is getting this computer's code.", "Mac mini is installing what this computer's code needs.", "Mac mini is building this computer's code."
-On Match from the row or the card, try the connection update first, then the saved address or current connection’s candidate if the worker needs a package update.
-The app's update by itself tries only the connection, and raises the card as soon as the worker comes back unchanged from that update without being sent a copy.
+Match from the row or the card takes one of three routes for a joined Linux worker, by what its work says.
+One whose work says it runs Infinitary's Ubuntu package and takes its install order over the connection reads "It runs Infinitary's Ubuntu package.
+Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login."
+Its Match asks the password in the inset under its row, with the words of Remote Login's update password question, before anything there is paused; a wrong password is said above an empty field.
+A worker that takes no install order and that Remote Login does not reach shows, in its address inset, the line that updates its package by hand in mono, with a small secondary "Copy line" that reads "Copied" for a moment.
+Over the line it reads "This line updates it there by hand:" when its work names its package kind, such as an rpm, whose line it is; an older worker that names no kind gets Infinitary's Ubuntu package's line as a guess, under "If it runs Infinitary's Ubuntu package, this line updates it there by hand:".
+One whose work says it keeps no copy of its own skips the connection update and goes to the package route at once, over the saved address or the current connection’s candidate; its strip adds "It keeps no copy of Infinitary for this connection to replace.
+If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login.
+Remote Login may ask for the password of its account there.
+Otherwise, update Infinitary on that computer."
+An older one that does not say tries the connection update first, then that package route if no copy of its own changed; its strip adds "Its older Infinitary does not say how it was installed.
+If it keeps a copy of its own, Match replaces that copy over this connection.
+If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04 with an Intel or AMD chip, Match updates that package over Remote Login instead.
+Remote Login may ask for the password of its account there.
+Otherwise, update Infinitary on that computer."
+Any other joined Linux worker tries the connection update first, then that package route if it needs a package update.
+The app never updates either of the first two by itself: their card goes up at once, with nothing paused there.
+A strip whose Match makes the command adds neither sentence: the command is its route.
 Show any address, confirmation or approval question in an inset directly under that worker’s row.
 Keep that worker selected while the request is in progress or has an unanswered question, including when Match came from a card.
 Answering the last question or canceling the update question releases selection.
 Adding a computer is still an aside under the Add controls.
-The app updates it by itself as it connects, and raises a card for it when it cannot (`UpdateNudge.prompt.md`), so the row is not the only place it is said.
+The app updates it by itself as it connects, except those two joined Linux workers, and raises a card for it when it does not (`UpdateNudge.prompt.md`), so the row is not the only place it is said.
 It brings the computer to this computer's version (`AddAMac.prompt.md`, "Updating any other computer"): over Remote Login for a computer added by its address, or for a joined Ubuntu package worker using a verified update address after the person's own Match, and otherwise over your network.
 A computer whose version of Infinitary is too old to update from here makes the command for it instead: the command panel for another computer, or for running as another user, which run there once finds this computer again on this computer's version.
 Out of reach, a row says nothing of its version: this computer cannot tell it.

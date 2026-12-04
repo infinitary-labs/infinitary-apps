@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { cardWord } from "@shared/cards";
 import {
   type AskedResponsePolicy,
   type CrewResponse,
@@ -16,7 +17,6 @@ import {
   validationRevision,
 } from "@shared/liveValidation";
 import { fencedListReminder } from "@shared/outsideData";
-import { formatDurationShort } from "@shared/quotaSignals";
 import { keptRecoveryWaySchema, workWaitSchema } from "@shared/recovery";
 import { deliveryFor } from "@shared/repos";
 import { type PlanItem, readPlanItems } from "@shared/taskPlan";
@@ -43,6 +43,7 @@ import { checkedOutHead } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { type PersonalBriefFacts, renderFollowupBrief } from "./intentBrief";
+import { checkBackReceipt } from "./jobWakes";
 import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { carryPassedReview } from "./reviewCarry";
@@ -476,7 +477,7 @@ export class ReportIntake {
       throw new Error(CREWMATE_ANSWER_ASK);
     }
     const heldSummary = summary?.replace(/\s+/g, " ").trim();
-    const { recordedReleases, linked, responseReceipts } = this.options.tasks.atomic(
+    const { linked, responseReceipts } = this.options.tasks.atomic(
       () => ({
         // Saved now, counted at the turn's end (INF-3165): a turn the
         // provider fails after this call keeps the words on the record, and
@@ -493,9 +494,6 @@ export class ReportIntake {
             responseText,
           ),
         ),
-        recordedReleases: declaration?.firstRelease
-          ? this.options.tasks.delivery.recordFirstRelease(task.id, declaration.firstRelease)
-          : undefined,
         linked: this.linkReportedWaits(task, declaration?.waitsOn),
       }),
       () => {},
@@ -512,10 +510,6 @@ export class ReportIntake {
           (response) =>
             `Saved response ${response.responseId}; first mate notification ${response.handledAt !== null ? "already handled (delivery handling, not correctness)" : response.deliveredAt !== null ? "delivered to its session; handling still pending" : "queued immediately (not yet confirmed delivered or handled)"}. Later reports do not replace it.`,
         ),
-      );
-    if (recordedReleases !== undefined)
-      receipt.push(
-        `Recorded ${recordedReleases} first-release attribution(s); existing attributions kept unless explicitly corrected.`,
       );
     if (declaration?.wait) {
       receipt.push(
@@ -538,18 +532,10 @@ export class ReportIntake {
         `waits_on named ${review}, your task's own review, so no wait was recorded on it: a question its reviewer asks the captain is your task's wait on the captain, so declare waiting_on_captain naming that card.`,
       );
     if (declaration?.checkBack) {
-      const minutes = formatDurationShort(declaration.checkBack.minutes * 60_000);
-      // A check-back owns a wait only while a job runs (INF-1644 R1); with
-      // nothing running, a crewmate waiting for time starts a background
-      // sleep, which the app counts as its job and whose end wakes it (INF-2133).
       const running =
         this.options.hasRunningJobs?.(task.id) === true ||
         this.host.clientJobStart(task.id) !== undefined;
-      receipt.push(
-        running
-          ? `When this turn ends, the app wakes you in ${minutes} with your running job's facts, unless a turn starts before then.`
-          : `Nothing of yours is running, so this check-back alone wakes nothing and the task reads as stopped when this turn ends. To wait ${minutes} for time to pass, start a background sleep for that long before this turn ends: it counts as your running job, and its end wakes you.`,
-      );
+      receipt.push(checkBackReceipt(declaration.checkBack.minutes, running));
     }
     if (declaration?.needsFirstmate) {
       receipt.push(
@@ -563,7 +549,7 @@ export class ReportIntake {
       );
     } else if (declaration?.finished && this.host.cards.answerNoteForTask(task.id)) {
       receipt.push(
-        "Your saved answer still waits for the captain's Done on its note or record. This report does not close it or wake the first mate; putting it away is not an acknowledgement.",
+        "Your saved answer still waits for the captain's Done on its note or record. This report does not close it, and the first mate reads a finish once, not after every reply; putting it away is not an acknowledgement.",
       );
     } else if (
       declaration?.finished &&
@@ -574,11 +560,14 @@ export class ReportIntake {
       // INF-1879: an open card, including one put away, still owns its explicit ending.
       // Its reviewer's question card (INF-5004) keeps the task open, while
       // who reads the report is the review's to route, so it promises none.
-      const reviewers = this.host.cards
-        .openCardsFor(task.id)
-        .some((card) => Boolean(card.taskId) && card.taskId !== task.id);
+      const open = this.host.cards.openCardsFor(task.id);
+      const reviewers = open.some((card) => Boolean(card.taskId) && card.taskId !== task.id);
+      // An open decision keeps the report on the captain's turn with no
+      // wake (row 1), so only a note promises the first mate's one read.
+      const decision = open.some((card) => cardWord(card) === "decision");
+      // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
       receipt.push(
-        `${reviewers ? "A card about your task is still open, so finished does not close your task while it is up." : "A card of yours is still open, so finished does not wake the first mate while it is up."} ${ORDINARY_NOTE_READ_ACK} When the captain reads your note, the first mate is woken to close your task and no new turn starts for you. A decision waits for its choice; Done receipts a marked answer note or its record.`,
+        `${reviewers ? "A card about your task is still open, so finished does not close your task while it is up." : decision ? "A card of yours is still open, so finished does not close your task while it is up." : "A card of yours is still open, so finished does not close your task while it is up; the first mate reads a finish once, not after every reply."} ${ORDINARY_NOTE_READ_ACK} When the captain reads your note, the first mate is woken to close your task and no new turn starts for you. A decision waits for its choice; Done receipts a marked answer note or its record.`,
       );
     } else if (declaration?.finished) {
       receipt.push("The first mate hears it when this turn ends and closes your task.");
@@ -676,7 +665,7 @@ export class ReportIntake {
     }
     if (declared?.checkBack && (wait || declared.finished)) {
       throw new Error(
-        "Report refused: check_back is for work of your own still running; pass it without waiting_on_captain or finished.",
+        "Report refused: check_back is your own next look at work you carry on; pass it without waiting_on_captain or finished.",
       );
     }
     const ask = declared?.needsFirstmate?.replace(/\s+/g, " ").trim();
@@ -712,7 +701,6 @@ export class ReportIntake {
       ...(recoveryWays ? { recoveryWays } : {}),
       ...(ask ? { needsFirstmate: kept(ask) } : {}),
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
-      ...(declared?.firstRelease ? { firstRelease: declared.firstRelease } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),
     };
@@ -880,7 +868,8 @@ export class ReportIntake {
    * piece 1): a result that does not fit, or none where a shape stands, is
    * refused naming the first failing field, so the crewmate reports again.
    * A report that hands the turn to the captain or the first mate, or names
-   * a check-back on work still running (INF-2037), is taken without one. A
+   * a check-back, its own next look at work not done yet (INF-2037), is
+   * taken without one. A
    * task with no shape keeps whatever object it was given.
    */
   private checkResult(
@@ -968,14 +957,12 @@ function checkBackOf(
   if (!back) return undefined;
   if (!Number.isFinite(back.minutes) || back.minutes <= 0) {
     throw new Error(
-      "Report refused: check_back minutes must be a number above 0 - how long until you look at the job again.",
+      "Report refused: check_back minutes must be a number above 0 - how long until you look again.",
     );
   }
   const waitingFor = back.waitingFor.replace(/\s+/g, " ").trim();
   if (!waitingFor) {
-    throw new Error(
-      "Report refused: check_back needs waiting_for - what the running job is doing.",
-    );
+    throw new Error("Report refused: check_back needs waiting_for - what you wait for.");
   }
   return { minutes: back.minutes, waitingFor: cutText(waitingFor, 300) };
 }

@@ -1,5 +1,5 @@
 ---
-source: f4faaf50fedf3046
+source: 45d40eff87505e7d
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -20,7 +20,7 @@ Vous pouvez aussi demander à votre second de changer un réglage pour vous, par
 | **Général** | L’ouverture à la connexion, les notifications, la dictée, vos panneaux, le Partage et la version que vous utilisez | [Ci-dessous](#general) |
 | **Apparence** | La taille, les cartes, le thème, les polices, la langue et la musique d’ambiance | [Ci-dessous](#appearance) |
 | **Panneaux** | L’emplacement de chaque panneau sur les côtés de la fenêtre, et ceux qui s’affichent | [Panneaux](/fr/panels/#arrange-your-panels) |
-| **Clavier** | Votre jeu de touches, et les touches de chaque commande | [Clavier](/fr/keyboard/) |
+| **Clavier** | Votre jeu de touches, et les touches de chaque commande et **Afficher la touche lorsque le champ de saisie n’a pas le focus** | [Clavier](/fr/keyboard/) |
 | **Projets** | Vos projets et, pour chacun, son soin, sa façon de fusionner et l’endroit où il s’exécute | [Projets](/fr/projects/) |
 | **Intelligence** | Vos abonnements d’IA, le modèle de votre second, les modèles qu’utilise votre équipage et une limite de dépenses | [Abonnements et allocation](/fr/subscriptions-and-quota/) |
 | **Procédures** | Les consignes que suit votre second pour certains types de travail, y compris les vôtres | [Procédures](/fr/runbooks/) |
@@ -70,7 +70,7 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
-  0 % est la valeur par défaut.
+  40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
@@ -101,7 +101,7 @@ Elle suit l’équipage, et sonne quand quelque chose vous attend.
 Elle est désactivée jusqu’à ce que vous l’activiez.
 
 - **Style** choisit la musique, parmi dix styles de quatre genres : **Espace**, **Pirates**, **Marine** et **Île**.
-  Il commence sur **Sommeil cryogénique**.
+  Il commence sur **Infinitary**.
 - **Votre propre musique** comporte **Décrire la vôtre**, qui commence un message pour votre second.
   Décrivez la musique que vous voulez, et votre second l’écrit comme un style, listé sous **Les vôtres** dans **Style**.
   **Supprimer** s’affiche tant que l’un de vos propres styles est choisi, et le retire de la liste.

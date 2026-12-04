@@ -5,6 +5,7 @@ import {
   type DeviceView,
   deviceLabel,
   deviceRunsWork,
+  isPhone,
 } from "@shared/devices";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -55,6 +56,8 @@ import {
   type DevicesTabViewProps,
   joinedNoticeClears,
   type LinkPanel,
+  type PackageLineShown,
+  type PhoneStep,
   type ReachRefusal,
   reachRefusalAfter,
   reachRefusalOf,
@@ -163,21 +166,27 @@ function canEditAddress(device: DeviceView): boolean {
 function HomeDevicesTab() {
   const fromView = useShellStore((s) => isView(s.thisMac));
   const [joinedUbuntuUpdate, setJoinedUbuntuUpdate] = useState(false);
+  const [homeTakesPackagePassword, setHomeTakesPackagePassword] = useState(false);
   useEffect(() => {
     if (!fromView) return;
     let live = true;
     void window.infinitary.app
       .healthcheck()
       .then((home) => {
-        if (live) setJoinedUbuntuUpdate(home.changes?.includes("joined-ubuntu-update") ?? false);
+        if (!live) return;
+        setJoinedUbuntuUpdate(home.changes?.includes("joined-ubuntu-update") ?? false);
+        setHomeTakesPackagePassword(home.changes?.includes("package-install-order") ?? false);
       })
       .catch(() => {});
     return () => {
       live = false;
       setJoinedUbuntuUpdate(false);
+      setHomeTakesPackagePassword(false);
     };
   }, [fromView]);
   const canUpdateByPackageAddress = !fromView || joinedUbuntuUpdate;
+  // An older home's update options are strict: it is never sent `connection`.
+  const canSendPackagePassword = !fromView || homeTakesPackagePassword;
   const [devices, setDevices] = useState<DeviceView[]>([]);
   const [signIns, setSignIns] = useState<DeviceSignIns[]>([]);
   const [addresses, setAddresses] = useState<DeviceAddresses | null>(null);
@@ -225,6 +234,7 @@ function HomeDevicesTab() {
   const [workerDraft, setWorkerDraft] = useState("");
   const [workerPort, setWorkerPort] = useState("");
   const [workerRefusal, setWorkerRefusal] = useState<readonly string[] | null>(null);
+  const [workerLine, setWorkerLine] = useState<PackageLineShown | null>(null);
   const workerTry = useRef(0);
   const keepWorkerTyped = useCallback((address: string) => {
     const parts = addressParts(address);
@@ -261,6 +271,7 @@ function HomeDevicesTab() {
     workerTry.current += 1;
     setWorkerAsking(false);
     setWorkerRefusal(null);
+    setWorkerLine(null);
     setWorkerConfirming(null);
     setWorkerPasswording(null);
     setPackageUpdate(null);
@@ -386,6 +397,20 @@ function HomeDevicesTab() {
       }
     },
     [show],
+  );
+
+  // The phone panel's steps (components/devices/PhoneView): joining makes
+  // the link; going back to getting the app stops the link it showed, so a
+  // later join starts a fresh clock.
+  const phoneStep = useCallback(
+    async (step: PhoneStep) => {
+      if (step === "join") return make("phone");
+      const open = usePanel.getState().panel;
+      usePanel.getState().showApp();
+      if (open?.state === "open")
+        await window.infinitary.devices.stop(open.invite.id).catch(() => {});
+    },
+    [make],
   );
 
   const remove = useCallback(
@@ -547,8 +572,15 @@ function HomeDevicesTab() {
     };
   }, [reveal, revealUnderWay, outcome]);
 
+  /**
+   * Computers whose update the person started with Update now: each reply
+   * that update asks for - an address, this computer's key, a password -
+   * carries `now` too, until it ends.
+   */
+  const updatingNow = useRef(new Set<string>());
   const update = useCallback(
-    async (deviceId: string, options: RemoteLoginUpdateOptions = {}, worker?: DeviceView) => {
+    async (deviceId: string, asked: RemoteLoginUpdateOptions = {}, worker?: DeviceView) => {
+      const options = updatingNow.current.has(deviceId) ? { ...asked, now: true as const } : asked;
       setProblem(null);
       // Only the worker's package flow carries an address or a worker; an
       // ordinary update keeps its question in the aside.
@@ -570,6 +602,7 @@ function HomeDevicesTab() {
       setups.updateFrom(deviceId);
       try {
         const answer = await window.infinitary.devices.update(deviceId, options);
+        if (!("asks" in answer)) updatingNow.current.delete(deviceId);
         if (mine !== undefined && mine !== workerTry.current) return;
         if ("refused" in answer) {
           // An install or restart that may already have run keeps its warning,
@@ -589,6 +622,11 @@ function HomeDevicesTab() {
           setWorkerConfirming(null);
           setWorkerPasswording(null);
           setWorkerRefusal(answer.lines?.length ? answer.lines : null);
+          setWorkerLine(
+            answer.line
+              ? { line: answer.line, ...(answer.lineUbuntu ? { ubuntu: true } : {}) }
+              : null,
+          );
           keepWorkerTyped(answer.address ?? "");
           setPackageUpdate(worker);
           setWorkerAsking(true);
@@ -619,6 +657,7 @@ function HomeDevicesTab() {
         }
         if (options.address || worker) setPackageUpdate(null);
       } catch (caught) {
+        updatingNow.current.delete(deviceId);
         if (mine !== undefined && mine !== workerTry.current) return;
         const words = caught instanceof Error ? caught.message : m.settingsDevicesUpdateFailed();
         if (options.address) {
@@ -757,8 +796,11 @@ function HomeDevicesTab() {
     [refresh],
   );
 
+  // Update and Update now take the same way to the computer; Update now's `now` rides each reply.
   const beginUpdate = useCallback(
-    (device: DeviceView) => {
+    (device: DeviceView, now?: true) => {
+      if (now) updatingNow.current.add(device.id);
+      else updatingNow.current.delete(device.id);
       // Another user here already runs this computer’s installed app.
       const runsThisApp = device.onThisMac === true && device.user !== undefined;
       if (device.otherVersion?.updateBy === "command")
@@ -769,10 +811,14 @@ function HomeDevicesTab() {
         !device.remoteLogin &&
         !runsThisApp
       )
-        void update(device.id, { packageFallback: true }, device);
+        void update(
+          device.id,
+          { packageFallback: true, ...(canSendPackagePassword ? { connection: true } : {}) },
+          device,
+        );
       else void update(device.id);
     },
-    [canUpdateByPackageAddress, make, update],
+    [canSendPackagePassword, canUpdateByPackageAddress, make, update],
   );
 
   // A card's button lands here with what to do: make a link or a command,
@@ -790,7 +836,7 @@ function HomeDevicesTab() {
       shell.clearPendingDeviceArrival();
       return true;
     };
-    if ("make" in arrival) {
+    if ("make" in arrival && arrival.make !== "phone") {
       if (takeArrival()) void make(arrival.make);
       return;
     }
@@ -805,18 +851,30 @@ function HomeDevicesTab() {
       return;
     }
     if ("update" in arrival) {
+      const now = arrival.now ? (true as const) : undefined;
       void window.infinitary.devices.list().then(
         (listed) => {
           if (!takeArrival()) return;
           setSelected(arrival.update);
           const worker = listed.find((device) => device.id === arrival.update);
-          if (worker) beginUpdate(worker);
-          else void update(arrival.update);
+          if (worker) beginUpdate(worker, now);
+          else void update(arrival.update, now ? { now } : {});
         },
         () => {
           if (!takeArrival()) return;
           setSelected(arrival.update);
-          void update(arrival.update);
+          void update(arrival.update, now ? { now } : {});
+        },
+      );
+    } else if ("make" in arrival) {
+      // The phone card follows + A phone's rule: a first phone gets the app
+      // before its link exists.
+      void window.infinitary.devices.list().then(
+        (listed) => {
+          if (takeArrival()) void phoneStep(listed.some(isPhone) ? "join" : "app");
+        },
+        () => {
+          if (takeArrival()) void phoneStep("app");
         },
       );
     } else {
@@ -841,6 +899,7 @@ function HomeDevicesTab() {
   }, [
     arrival,
     make,
+    phoneStep,
     remove,
     addAt,
     openAddressForm,
@@ -899,6 +958,7 @@ function HomeDevicesTab() {
       workerAddressDraft={workerDraft}
       workerPortDraft={workerPort}
       workerAddressRefusal={workerRefusal}
+      workerLine={workerLine}
       onWorkerAddressDraft={setWorkerDraft}
       onWorkerPortDraft={setWorkerPort}
       onCancelWorkerUpdate={cancelWorkerUpdate}
@@ -931,7 +991,18 @@ function HomeDevicesTab() {
         setAskingAddress(true);
       }}
       onPassword={(question, password) => {
-        if (packageUpdate && question === workerPasswording)
+        if (packageUpdate && question === workerPasswording && question.connection)
+          void update(
+            packageUpdate.id,
+            {
+              password,
+              packageFallback: true,
+              connection: true,
+              ...(question.continues ? { continues: question.continues } : {}),
+            },
+            packageUpdate,
+          );
+        else if (packageUpdate && question === workerPasswording)
           void update(packageUpdate.id, { password, address: question.address });
         else if (question.for === "update" && question.deviceId)
           void update(question.deviceId, { password });
@@ -946,6 +1017,7 @@ function HomeDevicesTab() {
       onLeaveAndAdd={(address) => void addAt(address, { leave: true })}
       onCancelLeave={() => setLeaving(null)}
       onMake={(what) => void make(what)}
+      onPhoneStep={(step) => void phoneStep(step)}
       onStop={() => void stop()}
       onDone={clear}
       onAskRemove={setRemoving}
@@ -958,6 +1030,10 @@ function HomeDevicesTab() {
       onFixWork={(id) => void fixWork(id)}
       onUpdateApp={(id) => void updateApp(id)}
       onUpdateLater={(id) => void updateLater(id)}
+      onUpdateNow={(id) => {
+        const device = devices.find((entry) => entry.id === id);
+        if (device) beginUpdate(device, true);
+      }}
       onRestart={(id) => void restart(id)}
       onAskChangeAddress={setChanging}
       onChangeAddress={(id, address) => void changeAddress(id, address)}
@@ -1269,7 +1345,7 @@ export function DevicesTabView(
             className="fm-connect-chip"
             data-device-add="phone"
             disabled={busy === "link" || !!packageOwner}
-            onClick={() => props.onMake("phone")}
+            onClick={() => props.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
           >
             {plusIcon}
             <span>{m.settingsDevicesAddPhone()}</span>

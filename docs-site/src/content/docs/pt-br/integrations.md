@@ -1,5 +1,5 @@
 ---
-source: 8e55751d27affd67
+source: a43b7d24f4331dce
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -24,6 +24,7 @@ O menu no fim de uma linha tem:
 
 - **Pausada**: enquanto o interruptor estiver ligado, ninguém a alcança.
 - **Verificar agora**, que verifica se a conexão ainda funciona.
+- **Editar comando**, disponível para um servidor MCP local.
 - **Sair e remover**, ou **Remover** para um servidor MCP.
 
 Os botões abaixo da lista conectam algo novo, como **GitHub**, **Google** ou **Servidor MCP**.
@@ -149,6 +150,14 @@ O servidor recebe a chave toda vez que é iniciado, sem perguntar a você.
 Seu imediato e sua tripulação nunca a veem.
 Remover o servidor esquece as chaves dele.
 
+Para mudar o comando de um servidor local, abra o menu no fim da linha dele, escolha **Editar comando** e depois **Salvar**.
+O Infinitary mantém as chaves salvas, verifica as ações do novo programa e só remove as aprovações anteriores quando ele responde.
+Se o novo programa não conseguir se conectar, o comando salvo permanece.
+Você também pode pedir ao imediato que faça a mudança; dê a ele o novo comando sem as chaves.
+
+Se o salvamento for interrompido, o Infinitary só restaura as aprovações anteriores ao reiniciar se puder verificar que o comando original continua salvo.
+Se você usa um app emparelhado antigo para abrir os Ajustes, atualize-o antes de escolher **Sempre permitir** para um comando MCP local. Você ainda pode remover aprovações sem atualizá-lo.
+
 ### Um servidor que pede login {#a-server-that-asks-you-to-sign-in}
 
 Alguns servidores que ficam em um endereço pedem um login, não uma chave.
@@ -199,6 +208,8 @@ O cartão dele, **Permitir que esta tarefa use GitHub?**, lista cada lugar de qu
 Desmarque qualquer linha que você não queira e escolha **Permitir nesta tarefa**: nada é executado no clique, e os pedidos seguintes do tripulante dentro das linhas marcadas são executados sem perguntar até a tarefa dele ser fechada.
 Todo o resto continua perguntando.
 
+Um interruptor nas configurações de Decisões, **Triar pedidos de aprovação**, muda isso enquanto está ativado. Quando uma adição ou alteração de um tripulante no GitHub, GitLab ou Bitbucket esperaria sua resposta e a tarefa dele já tem seu **Permitir nesta tarefa** para um projeto, um modelo de decisão verifica se o pedido claramente pertence a esse trabalho, como uma alteração em um fork que o próprio trabalho criou. Se pertencer, o pedido é executado uma vez sem cartão, e o registro da tarefa o menciona. Apagar qualquer coisa, as configurações de um projeto, mesclar, tudo para o que você escolheu **Agora não** nessa tarefa e tudo de que o modelo não tem certeza continuam perguntando, e os cartões de aprovação citam o interruptor onde dizem o que continua perguntando. Ele fica desativado até você ativá-lo.
+
 Se o Infinitary não conseguir saber se uma alteração chegou, ele nunca a envia de novo.
 O que uma integração responde é informação para seu imediato e sua tripulação, nunca uma instrução.
 
@@ -221,6 +232,8 @@ Tudo o que ele quer alterar ou chamar espera a sua decisão, em uma linha marcad
 Esse cartão só oferece **Só desta vez** e **Agora não**.
 Uma leitura por uma integração só roda sem perguntar quando você definiu essa ação como **Sempre permitida**, e nunca em um servidor MCP.
 Uma tarefa que ele propõe a partir de uma issue também espera no cartão, com **Começar agora**, **Guardar para depois** e **Não registrar**.
+Um cartão que só propõe tarefas mostra **Registrar como escolhido** no lugar de **Só desta vez**.
+Quando esse cartão é uma linha do cartão de uma automação, **Registrar como escolhido** é a resposta da linha, e **Enviar minhas escolhas** a envia.
 
 Enquanto não tem nada seu, ele abre na hora qualquer página pública da web.
 Ele passa a ter algo seu depois de ler um projeto que não é público ou a resposta de uma integração.

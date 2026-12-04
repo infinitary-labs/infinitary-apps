@@ -3,6 +3,7 @@ import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from 
 import type {
   AutomationList,
   AutomationNotes,
+  AutomationPreviewOptions,
   AutomationRule,
   AutomationSave,
   AutomationSpec,
@@ -85,10 +86,10 @@ import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
 import type {
   IntegrationAddHow,
+  IntegrationConfigure,
   IntegrationKind,
   IntegrationMcpAdd,
   IntegrationPlacesView,
-  IntegrationSettingsPatch,
   IntegrationSignInConsent,
   IntegrationsView,
 } from "./integrations";
@@ -155,7 +156,7 @@ import type {
 } from "./repos";
 import type { ResetAnswer, ResetScope } from "./reset";
 import type { ComputerResourcesView } from "./resources";
-import type { RunbookView } from "./runbooks";
+import type { RunbookFiles, RunbookView } from "./runbooks";
 import type { KeptOutsideData, OutsideDataDeleted } from "./savedOutsideData";
 import type { SavedResetResult, UseSavedResetOptions } from "./savedResets";
 import type { SecretBringAnswer, SecretBringInput } from "./secretBring";
@@ -197,7 +198,13 @@ import type {
   TaskBoardRead,
   TaskDetail,
 } from "./tasks";
-import type { PresenceSettings, UpdateChannel, UpdateInstallResult, UpdateStatus } from "./update";
+import type {
+  PresenceSettings,
+  UpdateChannel,
+  UpdateInstallOptions,
+  UpdateInstallResult,
+  UpdateStatus,
+} from "./update";
 import type {
   UsageConnectionSave,
   UsageConnectionSaved,
@@ -284,6 +291,8 @@ export type FirstmateApi = {
      * into the window, which hears it as its own paste.
      */
     browserMenu: () => Promise<BrowserMenuPick | null>;
+    /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
+    copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;
@@ -370,8 +379,15 @@ export type FirstmateApi = {
     steer: (
       taskId: string,
       text: string,
-      /** The notes on the task's running page and their marked pictures, which leave with the line. */
-      more?: { notes?: CardNote[]; images?: TurnImage[] },
+      /**
+       * The notes on the task's running page with their marked pictures, and the pictures and
+       * text files given to the box, which leave with the line.
+       */
+      more?: {
+        notes?: CardNote[];
+        images?: TurnImage[];
+        files?: { text: string; name?: string }[];
+      },
     ) => Promise<CrewSendResult>;
     /** ⌃C or Stop in the Crewmate tab: his interrupt of the crewmate's running turn. */
     interrupt: (taskId: string) => Promise<CrewSendResult>;
@@ -379,7 +395,10 @@ export type FirstmateApi = {
   automation: {
     list: () => Promise<AutomationList>;
     /** The next dates a schedule would run; nothing is sent or changed. */
-    preview: (spec: AutomationSpec) => Promise<{ dates: number[] }>;
+    preview: (
+      spec: AutomationSpec,
+      options?: AutomationPreviewOptions,
+    ) => Promise<{ dates: number[] }>;
     /** Save a new rule (no id) or an edit; refused with a readable reason. */
     save: (rule: AutomationSave) => Promise<AutomationRule>;
     /** Pause, or resume at the next future occurrence. */
@@ -423,7 +442,10 @@ export type FirstmateApi = {
      * focus is: the catalog's, or a panel's by its id.
      */
     onCommand: (
-      listener: (heard: { command: ShellCommandId | PanelCommandId }) => void,
+      listener: (heard: {
+        command: ShellCommandId | PanelCommandId;
+        letter?: true | undefined;
+      }) => void,
     ) => () => void;
     /** A movement command's key for the frame named, which the page hands to it while it holds focus. */
     onMove: (
@@ -442,13 +464,16 @@ export type FirstmateApi = {
     setPanels: (panels: PanelCommand[]) => Promise<KeymapSnapshot>;
     /** Offers an unused key from the native focused document, never a command. */
     offer: (press: import("./keyboard").KeyPress, frame?: string) => Promise<{ ok: true }>;
+    letterCommandRan: () => Promise<{ ok: true }>;
     /** Records keys in Keyboard settings: the window's keys pass to it until it stops. */
     record: (recording: boolean) => Promise<{ ok: true }>;
     onRecorded: (listener: (key: RecordedKey) => void) => () => void;
     /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
     reminders: () => Promise<import("./keyReminders").KeyReminders>;
     onReminders: (listener: (value: import("./keyReminders").KeyReminders) => void) => () => void;
-    setReminders: (on: boolean) => Promise<import("./keyReminders").KeyReminders>;
+    setReminders: (
+      change: import("./keyReminders").KeyReminderChange,
+    ) => Promise<import("./keyReminders").KeyReminders>;
     /** The two-key shortcuts that may finish the first key the window took, or null once it stopped waiting. */
     onNext: (
       listener: (next: readonly import("./keyboard").NextKey[] | null) => void,
@@ -539,6 +564,8 @@ export type FirstmateApi = {
      * out of reach is removed `when-back` or `now`, as the captain chose.
      */
     remove: (deviceId: string, when?: DeviceRemoveWhen) => Promise<DeviceView>;
+    /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
+    rename: (target: string, name: string | null) => Promise<{ ok: true }>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
     keep: (deviceId: string) => Promise<DeviceView>;
     /**
@@ -939,6 +966,8 @@ export type FirstmateApi = {
   quota: {
     snapshot: () => Promise<QuotaSnapshotView | null>;
     refresh: () => Promise<QuotaSnapshotView | null>;
+    /** Subscriptions opened: an allowance read only on a press is read now. */
+    opened: () => Promise<QuotaSnapshotView | null>;
     models: () => Promise<ModelsCatalogView | null>;
     onSnapshot: (listener: (snapshot: QuotaSnapshotView) => void) => () => void;
   };
@@ -960,6 +989,8 @@ export type FirstmateApi = {
     getDictation: () => Promise<DictationSettings>;
     setDictation: (setting: DictationSettings) => Promise<DictationSettings>;
     getRunbooks: () => Promise<RunbookView[]>;
+    /** A runbook's files for the viewer, read-only (docs/runbooks.md, "Viewing a runbook"). */
+    readRunbook: (id: string) => Promise<RunbookFiles>;
     openRunbooksFolder: () => Promise<{ ok: true }>;
     viewRunbook: (id: string) => Promise<{ ok: true }>;
     setRunbook: (id: string, enabled: boolean) => Promise<RunbookView[]>;
@@ -1046,7 +1077,8 @@ export type FirstmateApi = {
     check: () => Promise<UpdateStatus>;
     setChannel: (channel: UpdateChannel) => Promise<UpdateStatus>;
     openReleasePage: () => Promise<{ ok: true }>;
-    install: () => Promise<UpdateInstallResult>;
+    /** `now`, Update now: running work is cut rather than waited for. */
+    install: (options?: UpdateInstallOptions) => Promise<UpdateInstallResult>;
     /** Update later: lets an update go while it saves the crew's work. */
     later: () => Promise<UpdateStatus>;
     /** A paired view started this computer's update (`inf:update:asked`): its name. */
@@ -1064,7 +1096,7 @@ export type FirstmateApi = {
      */
     home: {
       status: () => Promise<HomeUpdate>;
-      install: () => Promise<HomeUpdate>;
+      install: (options?: UpdateInstallOptions) => Promise<HomeUpdate>;
       later: () => Promise<HomeUpdate>;
     };
   };
@@ -1144,8 +1176,11 @@ export type FirstmateApi = {
       type: "oauth" | "api_key",
       options?: { enterpriseHost: string },
     ) => Promise<AccountView>;
-    /** Sign an existing account in again, into its own store; nothing else moves. */
-    signIn: (accountId: string) => Promise<AccountView>;
+    /**
+     * Sign an existing account in again, into its own store; nothing else
+     * moves. `another` signs in with another account of the provider's.
+     */
+    signIn: (accountId: string, options?: { another: true }) => Promise<AccountView>;
     remove: (accountId: string) => Promise<{ ok: true }>;
     /** With `deviceId`, rename, pause and prefer act on that computer that runs work's own account. */
     rename: (accountId: string, label: string, deviceId?: string) => Promise<{ ok: true }>;
@@ -1237,8 +1272,13 @@ export type FirstmateApi = {
     signInReturn: (id: string, address: string) => Promise<{ status: number; page: string }>;
     /** Link the inbox's command into /usr/local/bin, where that is free and writable. */
     linkInbox: () => Promise<IntegrationsView>;
-    configure: (id: string, patch: IntegrationSettingsPatch) => Promise<IntegrationsView>;
-    rule: (id: string, action: string, allowed: boolean) => Promise<IntegrationsView>;
+    configure: (id: string, patch: IntegrationConfigure) => Promise<IntegrationsView>;
+    rule: (
+      id: string,
+      action: string,
+      allowed: boolean,
+      expected?: string,
+    ) => Promise<IntegrationsView>;
     /** Always allow here's saved places and open tasks' yeses (INF-7339 piece 2). */
     places: () => Promise<IntegrationPlacesView>;
     /** The captain's Remove on one saved place; the next call there asks. */

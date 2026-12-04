@@ -1,5 +1,5 @@
 ---
-source: f4faaf50fedf3046
+source: 45d40eff87505e7d
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -20,7 +20,7 @@ Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu änd
 | **Allgemein** | Start bei Anmeldung, Benachrichtigungen, Diktat, deine Panels, Teilen und die Version, die du nutzt | [Unten](#general) |
 | **Erscheinungsbild** | Größe, Karten, Design, Schriften, Sprache und Ambient-Musik | [Unten](#appearance) |
 | **Panels** | Wo jedes Panel an den Seiten des Fensters sitzt und welche angezeigt werden | [Panels](/de/panels/#arrange-your-panels) |
-| **Tastatur** | Deine Tastenbelegung und die Tasten für jeden Befehl | [Tastatur](/de/keyboard/) |
+| **Tastatur** | Deine Tastenbelegung und die Tasten für jeden Befehl und **Tastenhinweis anzeigen, wenn das Eingabefeld nicht im Fokus ist** | [Tastatur](/de/keyboard/) |
 | **Projekte** | Deine Projekte und für jedes seine Sorgfalt, wie es zusammenführt und wo es läuft | [Projekte](/de/projects/) |
 | **Intelligenz** | Deine KI-Abos, das Modell deines ersten Offiziers, die Modelle deiner Crew und ein Ausgabenlimit | [Abos und Kontingent](/de/subscriptions-and-quota/) |
 | **Leitfäden** | Anleitung, der dein erster Offizier bei bestimmten Arten von Arbeit folgt, auch deine eigene | [Leitfäden](/de/runbooks/) |
@@ -70,7 +70,7 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
   Auch die Befehlssuche und dein erster Offizier können es umschalten.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
-  0 % ist die Standardeinstellung.
+  40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.
@@ -101,7 +101,7 @@ Sie folgt der Crew und läutet, wenn etwas auf dich wartet.
 Sie ist aus, bis du sie einschaltest.
 
 - **Stil** wählt die Musik aus zehn Stilen in vier Arten: **Weltraum**, **Piraten**, **Seefahrt** und **Insel**.
-  Am Anfang steht er auf **Kälteschlaf**.
+  Am Anfang steht er auf **Infinitary**.
 - **Deine eigene Musik** hat **Eigene beschreiben**, das eine Nachricht an deinen ersten Offizier beginnt.
   Beschreib die Musik, die du möchtest, und dein erster Offizier schreibt sie als Stil, aufgeführt unter **Deine** in **Stil**.
   **Entfernen** erscheint, solange einer deiner eigenen Stile gewählt ist, und nimmt ihn von der Liste.

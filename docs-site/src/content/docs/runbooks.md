@@ -36,7 +36,8 @@ A runbook that is off guides nobody, but it stays in the list, so you can turn i
 ## The built-in runbooks
 
 Most built-in runbooks start on.
-Five start off until you turn them on: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Advanced architecture** and **Formal verification**.
+Six start off until you turn them on: **Batched pull requests**, **Pull request comments**, **Heartbeat**, **Computer cleanup**, **Advanced architecture** and **Formal verification**.
+**Computer cleanup** starts off only on a new install: if you used Infinitary before, it keeps the setting you had.
 
 - **Common workflows**: how your first mate approaches planning, building, fixing and research.
 - **Delivery judgment**: how crewmates judge checks, repairs and when a change is ready to merge, for work that goes through a pull request.
@@ -52,6 +53,7 @@ Five start off until you turn them on: **Batched pull requests**, **Pull request
   See [What you can ask for](/what-you-can-ask-for/#a-subject-learned-across-days).
 - **Batched pull requests**: merges your approved changes together as one batch pull request, so their checks run once.
   Turn it on to choose batched pull requests for a project in Settings → **Projects**.
+  Its **Batches** panel can start, pause, resume and stop a project's batches.
   See [Projects](/projects/#how-changes-reach-your-project).
 - **Pull request comments**: a crewmate answers comments on its pull request until it merges.
   It makes clear fixes by itself, and brings unclear ones to you as a choice.
@@ -62,6 +64,8 @@ Five start off until you turn them on: **Batched pull requests**, **Pull request
   It brings an automation you can pause in Settings → **Automation**, and turning the runbook off removes it.
 - **Computer cleanup**: a look that only reads, after you agree, and a card to choose which leftovers to stop.
   See [What you can ask for](/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
+  While it is on, Infinitary also watches macOS's file change service on each Mac and shows a card when it uses too much memory, which offers **Restart and keep it in check**; while it is off, Infinitary does not check that service at all.
+  Turning it off offers a card to remove the automatic restart from each Mac where it is on.
 - **Moving secrets in**: how a crewmate moves secrets from another tool into **Secrets** without any agent seeing a value.
   A crewmate reads it only during such a move.
   See [Secrets](/secrets/).
@@ -70,6 +74,7 @@ Five start off until you turn them on: **Batched pull requests**, **Pull request
 - **Advanced architecture**: maps a project's parts and how they connect, and shows what a change moves on that map.
   It is an experiment.
 - **Formal verification**: when a change makes or changes a rule that must hold in every case, such as who may do what or which order things may happen in, a crewmate checks that rule against your project's real code, by default across many generated cases, or with a small model or a proof where those fit, and its merge card names the rule, how it was checked and what was left unchecked.
+  The card shows these in a block labeled Formal verification that lists each rule as a row led by how it was checked, such as Property test, 2,000 cases tried, and says Proof only for a real proof; press a row to see what the check found, each point not checked has its own Not checked row, and the card's footer counts the rules checked.
   A change with no such rule costs one line in its report.
   It is an experiment.
 
@@ -78,7 +83,8 @@ Infinitary does not let you turn **Batched pull requests** off while a project u
 ## Read a runbook
 
 Press **View** beside a built-in runbook.
-It opens a read-only copy of the runbook's folder on your computer.
+It shows the runbook's files in Settings, read-only, and a runbook with several files lists them to pick from.
+Press **Show in folder** to open its folder on your computer instead.
 To change how a built-in runbook works, ask your first mate to make it yours, as below.
 
 ## Make your own
@@ -94,6 +100,15 @@ It is listed under **Yours** and is on at once, unless you asked for it to start
 
 **Open folder** opens **Your runbooks folder** on your computer.
 A change to a runbook there reaches your first mate and crew the same way a switch does.
+
+A runbook can also add its own section to merge cards.
+It keeps a schema for what the crewmate gives, and a template each for the card and the pull request, in its own folder.
+Ask your first mate for one, such as "Make a runbook that adds a Screen reader section to merge cards, listing each page read aloud."
+The next merge card shows the section, with no update to Infinitary.
+A runbook can redraw the merge card's Live validation table the same way, such as "Make a runbook that shows Live validation as one line per scenario."
+Infinitary fills it from its own record of what was checked live, so the crewmate never writes it.
+It can redraw the list of checks under Checked and the How it was checked fold too, such as "Make a runbook that shows the checks as a table."
+The crewmate still writes the checks it ran, and Infinitary draws them through the runbook's templates.
 
 ## Make a built-in runbook yours
 
@@ -129,7 +144,7 @@ A runbook in **Yours** that Infinitary cannot read shows why, with no switch, an
 ## From another computer
 
 On a computer that controls your first mate from elsewhere, the switches change the runbooks where your first mate lives.
-**View** and **Open folder** work only on that computer, and the folder row names it.
+**View** shows the runbook from that computer, while **Show in folder** and **Open folder** work only there, and the folder row names it.
 See [Your other computers](/your-other-computers/).
 
 ## Use the keyboard

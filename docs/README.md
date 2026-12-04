@@ -45,6 +45,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `task-browser.md`: a task's own browser, which its crewmate drives.
 - `files.md`: files on another computer, the files command and how a copy travels.
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
+- `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
 - `macos-privacy.md`: macOS's question about other apps' data and the privacy watch.
 
@@ -92,6 +93,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `claude-client.md`: the Claude client the person installed, and how it is found, checked and run.
 - `claude-model-probe.md`: the live Claude model-catalog probe.
 - `claude-renew-probe.md`: Claude's idle refresh request.
+- `antigravity-client.md`: crewmates and the first mate on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.
 
@@ -128,7 +130,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `windows.md`: the Windows installer and its checks.
 - `windows-private-files.md`: private files on Windows.
 - `windows-feasibility.md`: observations from the Windows feasibility work.
-- `linux-packages.md`: Linux packages, their recipes and clean-system checks.
+- `linux-packages.md`: Linux packages, their recipes and clean-system checks, and the disposable WSL 2 computer a check can request, on GitHub or on a PC of your own.
 - `docs-site.md`: the public docs site, how it is built, checked and published.
 - `google-verification.md`: how Google's data moves through the app, and what it does against a message written to mislead an agent.
 

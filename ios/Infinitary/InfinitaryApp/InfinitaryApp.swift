@@ -25,6 +25,8 @@ import SwiftUI
         }
         #endif
         _appearance = State(initialValue: PhoneAppearance())
+        // A card file's copy lives only while its viewer shows it; one the app was closed over goes here.
+        PhoneCardFileStore.shared.sweep()
     }
 
     var body: some Scene {
@@ -348,6 +350,7 @@ struct PhoneView: View {
             .environment(\.phoneOpenSettings) { place in settings = PhoneSettingsOpening(place: place) }
             .environment(\.phoneOpenComputer) { settings = PhoneSettingsOpening(place: nil, computer: true) }
             .environment(\.phoneOpenFilter) { filtering = true }
+            .environment(\.phoneSentSession, session)
             .environment(\.phoneGlanceOpening, model.glanceOpening)
             .environment(\.phonePushAsking, pushes?.asking == true)
             // The sample's made-up work never reaches the Home Screen widgets, which keep saying no computer is joined.

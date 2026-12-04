@@ -14,7 +14,110 @@ import {
   type WordsCases,
 } from "../../../tests/helpers/wakeWords";
 
+import { readerSavedAnswer } from "./readerData";
+
+const diskWriter = {
+  kind: "task-file" as const,
+  taskId: TASK.id,
+  root: "temp" as const,
+  program: "ffmpeg",
+  sizeBytes: 1_073_741_824,
+  path: "preview.mp4",
+  growthBytesPerMinute: 268_435_456,
+  readsItToo: false,
+};
+
+const diskWarning = {
+  kind: "disk-filling" as const,
+  computerId: null,
+  label: "This computer",
+  warningId: "disk-warning:home:1796077244000",
+  volumes: [
+    {
+      id: 1,
+      freeBytes: 10 * 1024 ** 3,
+      totalBytes: 256 * 1024 ** 3,
+      state: "low" as const,
+      location: { kind: "task-root" as const, taskId: TASK.id, root: "temp" as const },
+      growth: [diskWriter],
+    },
+  ],
+};
+
 const CASES: WordsCases<FirstmateNoticeWakeKind> = {
+  "disk-filling": [
+    {
+      name: "the approved disk watch routes owned growth to the crew and limits captain cards",
+      wake: { facts: diskWarning },
+      words: [
+        "[fm-op] Disk warning disk-warning:home:1796077244000. Nothing was stopped or deleted. Space returns only when nothing holds the file open. Work starts and places as usual.",
+        "For an open task's writer, use steer_crewmate at once. Name the task-relative file or measured folder, size, program and growth where known. Ask the crewmate to verify the writer, stop what writes it, and remove or empty the file unless the task needs it. Folder growth is a lead, not proof of a particular writer. Do not delete or stop anything yourself.",
+        "Show at most one card for this warning ID, and only if the writer belongs to no task, the data is wanted, or no crewmate can act. For an unowned writer or a low disk with no identified writer, offer Computer cleanup's read-only disk look on this computer when the runbook is enabled; start it only on yes.",
+        readerSavedAnswer(
+          diskWarning.warningId,
+          '{"kind":"disk-filling","computerId":null,"label":"This computer","warningId":"disk-warning:home:1796077244000","volumes":[{"id":1,"freeBytes":10737418240,"totalBytes":274877906944,"state":"low","location":{"kind":"task-root","taskId":"479823ee","root":"temp"},"growth":[{"kind":"task-file","taskId":"479823ee","root":"temp","program":"ffmpeg","sizeBytes":1073741824,"path":"preview.mp4","growthBytesPerMinute":268435456,"readsItToo":false}]}]}',
+        ),
+      ].join("\n"),
+    },
+  ],
+  "disk-writer-confirmed": [
+    {
+      name: "the review choice steers a later writer under the same warning without a new card allowance",
+      wake: {
+        facts: {
+          kind: "disk-writer-confirmed",
+          computerId: null,
+          label: "This computer",
+          warningId: diskWarning.warningId,
+          writer: diskWriter,
+        },
+      },
+      words: [
+        "[fm-op] A task writer was confirmed after disk warning disk-warning:home:1796077244000. This is the same warning, not another one.",
+        "Use steer_crewmate now. Give the task-relative file, size, program and growth. Ask the crewmate to verify the writer, stop what writes it, and remove or empty the file unless the task needs it. Do not stop or delete anything yourself. Do not add an Activity line or a new card allowance for this update.",
+        readerSavedAnswer(
+          diskWarning.warningId,
+          '{"kind":"disk-writer-confirmed","computerId":null,"label":"This computer","warningId":"disk-warning:home:1796077244000","writer":{"kind":"task-file","taskId":"479823ee","root":"temp","program":"ffmpeg","sizeBytes":1073741824,"path":"preview.mp4","growthBytesPerMinute":268435456,"readsItToo":false}}',
+        ),
+      ].join("\n"),
+    },
+  ],
+  "disk-warning-ended": [
+    {
+      name: "the approved disk watch ends without a new card",
+      wake: {
+        facts: {
+          kind: "disk-warning-ended",
+          computerId: null,
+          label: "This computer",
+          warningId: "disk-warning:home:1796077244000",
+        },
+      },
+      words:
+        "[fm-op] Disk warning disk-warning:home:1796077244000 ended after 30 minutes without low space or filling. Show no card. Take down any unanswered offer for this warning.",
+    },
+  ],
+  "fseventsd-high-footprint": [
+    {
+      name: "the measured file change service footprint",
+      wake: {
+        facts: {
+          kind: "fseventsd-high-footprint",
+          computerId: "work-mac",
+          label: "Work Mac",
+          daemon: {
+            pid: 4487,
+            started: 1795464000000,
+            footprintBytes: 80530636800,
+            compressedBytes: 67645734912,
+            cpuPercent: 51,
+          },
+        },
+      },
+      words:
+        '[fm-op] fseventsd is using more than 1 GB on Work Mac. Its measured footprint includes compressed memory, and its CPU is reported as a percent of one core. This notice is sent once per daemon instance. Nothing has been stopped. Facts: {"kind":"fseventsd-high-footprint","computerId":"work-mac","label":"Work Mac","daemon":{"pid":4487,"started":1795464000000,"footprintBytes":80530636800,"compressedBytes":67645734912,"cpuPercent":51}}.',
+    },
+  ],
   "resource-pressure": [
     {
       name: "a critical computer",
@@ -60,7 +163,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] Mac mini reports warning memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":"mac-mini","label":"Mac mini","pressure":"warning","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"tasks":[],"other":{"residentBytes":20548157440,"processCount":936},"processCount":936,"swapUsedBytes":13448972861}. Task use is attributed only to known process trees; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown. This is memory warning memory-warning:mac-mini:1794574800000, begun 2026-11-13T13:00:00.000Z, and it is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.',
+        '[fm-op] Mac mini reports warning memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: {"kind":"resource-pressure","computerId":"mac-mini","label":"Mac mini","pressure":"warning","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"tasks":[],"other":{"residentBytes":20548157440,"processCount":936},"processCount":936,"swapUsedBytes":13448972861}. Task use is attributed only to known process trees; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown. This is memory warning memory-warning:mac-mini:1794574800000: the computer has read warning or critical since 2026-11-13T13:00:00.000Z without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.',
     },
   ],
   "memory-warning-ended": [
@@ -122,6 +225,43 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words: `[fm-op] On Mac mini, a run of finished task INF-2413 still counts as running in the heavy-run line while 2 other runs wait there. Nothing was stopped. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Facts: {"kind":"line-blocked","computerId":"mac-mini","label":"Mac mini","run":{"taskId":"479823ee","key":"INF-2413","id":"6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10","demand":{"cpu":4,"memoryBytes":8589934592}},"waiting":2,"leftBehind":{"stops":[{"task":"479823ee","key":"INF-2413","id":"s1","label":"Stop the test machine","outcome":"timed-out"}],"programs":[],"runs":[{"task":"479823ee","key":"INF-2413","id":"6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10","state":"running","demand":{"cpu":4,"memoryBytes":8589934592}}]}}. What finished tasks left is the app's record, not a reading of memory use.`,
+    },
+  ],
+  "line-wait": [
+    {
+      name: "the approved long-wait notice offers a captain-only move without stopping work",
+      wake: {
+        facts: {
+          kind: "line-wait",
+          computerId: "mac-mini",
+          label: "Mac mini",
+          run: {
+            id: "6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10",
+            taskId: TASK.id,
+            demand: { cpu: 4, memoryBytes: 8_589_934_592 },
+            state: "waiting",
+            ahead: 1,
+            reason: "line",
+            ageMs: 1_800_000,
+            key: "INF-2413",
+            taskState: "open",
+          },
+          running: [],
+          moveDestinations: [{ computerId: null, label: "This computer" }],
+          destinations: [
+            {
+              computerId: null,
+              label: "This computer",
+              room: { cpu: 8, memoryBytes: 16_000_000_000 },
+            },
+          ],
+        },
+      },
+      words: [
+        "[fm-op] On Mac mini, a heavy run of task INF-2413 has waited 30 minutes. Nothing was stopped. Never kill, pause or slow running work in response to this notice.",
+        "Offer the captain one card to move the waiting task to a computer listed under moveDestinations. Call move_task only on the captain's ask.",
+        'Facts: {"kind":"line-wait","computerId":"mac-mini","label":"Mac mini","run":{"id":"6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10","taskId":"479823ee","demand":{"cpu":4,"memoryBytes":8589934592},"state":"waiting","ahead":1,"reason":"line","ageMs":1800000,"key":"INF-2413","taskState":"open"},"running":[],"moveDestinations":[{"computerId":null,"label":"This computer"}],"destinations":[{"computerId":null,"label":"This computer","room":{"cpu":8,"memoryBytes":16000000000}}]}',
+      ].join("\n"),
     },
   ],
   "freeze-recorded": [

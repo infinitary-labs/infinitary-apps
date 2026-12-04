@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import type { DecisionModels } from "../decisions/decisionModel";
@@ -31,6 +32,7 @@ import type { RecordReader } from "../recordReads/recordReader";
 import type { DecisionKindClassifier } from "../routing/decisionKindClassifier";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
+import { waitingApart } from "../routing/projectSide";
 import { quotaGateCleared, quotaGateRefValid } from "../routing/quotaGate";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretBrings } from "../secrets/bring";
@@ -215,7 +217,7 @@ export function startHomeCrew({
   const readerWeb = new ReaderWebService({
     tasks,
     projectVisibility: (taskId) => githubGateway.projectVisibility(taskId),
-    presentAsk: (taskId, ask, dropped) => supervisor.integrationAsks.askForge(taskId, ask, dropped),
+    presentAsk: (taskId, ask) => supervisor.integrationAsks.askForge(taskId, ask),
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
@@ -273,6 +275,13 @@ export function startHomeCrew({
       accessOf: (accountId) => vault.accessSync(accountId),
       servingState: () => accounts.servingState(),
       serves: (accountId, model) => accounts.servesNow(accountId, model),
+      waitingApart: (from) =>
+        waitingApart(
+          tasks.listOpen(),
+          (taskId, account) => accounts.waitsApartOn(taskId, account),
+          from,
+        ).map((record) => record.id),
+      cross: (taskId, accountId) => accounts.cross(taskId, accountId),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
@@ -303,7 +312,22 @@ export function startHomeCrew({
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
+    lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
+    moveChangedLine: (computerId) =>
+      computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
     oldestRunningJob: (taskId) => jobs.oldestRunningJob(taskId),
+    oldestLineJob: (taskId, now) => {
+      const computerId = tasks.get(taskId)?.deviceId ?? null;
+      return computerLoads.oldestLineJob(
+        taskId,
+        {
+          id: computerId,
+          // i18n-exempt: computer name in the instruction served to the first mate
+          label: computerId === null ? "this computer" : placed.nameOf(computerId),
+        },
+        now,
+      );
+    },
     // Every whose-turn sort is one `sort` row in the decision ledger, with
     // its rule and the wake's typed facts (S7c, R4.4; P6). The wake rides
     // the store's transaction, so a decision and its effect still commit
@@ -430,8 +454,9 @@ export function startHomeCrew({
       emit("inf:cards:thread", thread);
     },
   });
-  githubGateway.presentReaderAsksWith((taskId, ask, dropped) =>
-    supervisor.integrationAsks.askForge(taskId, ask, dropped),
+  githubGateway.presentReaderAsksWith(
+    (taskId, ask) => supervisor.integrationAsks.askForge(taskId, ask),
+    (taskId, askId) => supervisor.integrationAsks.waitsOnCard(taskId, askId),
   );
   return supervisor;
 }

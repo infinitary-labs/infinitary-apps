@@ -262,6 +262,36 @@ describe("Flagship", () => {
     expect(flagship.sibling("acct_a")).toEqual({ id: "acct_b", label: "Work #2" });
   });
 
+  // The captain's claude-seat-mix answer: the seat never moves by itself
+  // between a work seat and a personal plan.
+  it("never moves the seat by itself to a sibling on the other side, work or personal", () => {
+    const sides: Record<string, "work" | "personal"> = {
+      acct_a: "personal",
+      acct_b: "work",
+      acct_c: "personal",
+    };
+    const vault = {
+      ...vaultOf([
+        { id: "acct_a", providerId: "openai-codex", label: "Own Max", enabled: true },
+        { id: "acct_b", providerId: "openai-codex", label: "Work seat", enabled: true },
+        { id: "acct_c", providerId: "openai-codex", label: "Own Pro", enabled: true },
+      ]),
+      planSideSync: (accountId: string) => sides[accountId],
+    };
+    const quota = (c: number) => ({
+      latest: () =>
+        snapshot([
+          { accountId: "acct_a", percent: 0 },
+          { accountId: "acct_b", percent: 90 },
+          { accountId: "acct_c", percent: c },
+        ]),
+    });
+    const flagship = (c: number) =>
+      new Flagship({ vault, settings: settingsOf("acct_a"), quota: quota(c), baseRuntime });
+    expect(flagship(20).sibling("acct_a")).toEqual({ id: "acct_c", label: "Own Pro" });
+    expect(flagship(0).sibling("acct_a", "measured")).toBeUndefined();
+  });
+
   it("offers another provider for rung 2 only when one has measured headroom", () => {
     const flagship = new Flagship({
       vault: vaultOf([
@@ -621,6 +651,50 @@ describe("a Claude account seats the Firstmate on the machine's login (W1 S12)",
 });
 
 // INF-4104 piece 2: Keep going on credits, as the first mate's seat reads it.
+describe("an Antigravity account seats the Firstmate through the installed program", () => {
+  // Intent: the captain's ask to fully support a Google AI plan through
+  // Antigravity, the first mate's seat included.
+  const antigravity = (overrides: Partial<FakeAccount> = {}): FakeAccount => ({
+    id: "acct_google",
+    providerId: "google-antigravity",
+    label: "Google AI Pro",
+    enabled: true,
+    connected: true,
+    via: "antigravity-login",
+    ...overrides,
+  });
+
+  function flagshipOver(pool: FakeAccount[]) {
+    const settings = settingsOf();
+    const vault = vaultOf(pool);
+    return {
+      settings,
+      vault,
+      flagship: new Flagship({ vault, settings, quota: { latest: () => undefined }, baseRuntime }),
+    };
+  }
+
+  it("is eligible on the program's own sign-in alone, and binds the seat without a runtime", async () => {
+    const { flagship, settings, vault } = flagshipOver([antigravity()]);
+    expect(flagship.isEligible("acct_google")).toBe(true);
+    expect(await flagship.resolveBinding("google-antigravity")).toEqual({
+      backend: "antigravity",
+      accountId: "acct_google",
+    });
+    expect(settings.getFirstmateAccount()).toBe("acct_google");
+    expect(vault.runtimes).toEqual([]);
+    // Another binding than the program's sign-in is not the one its seat stands on.
+    expect(
+      flagshipOver([antigravity({ via: "pi-runtime" })]).flagship.isEligible("acct_google"),
+    ).toBe(false);
+    expect(
+      flagshipOver([antigravity({ withheld: "client_missing" })]).flagship.isEligible(
+        "acct_google",
+      ),
+    ).toBe(false);
+  });
+});
+
 describe("a seat whose allowance is spent but whose provider has credits", () => {
   const credited = (keepGoingOnCredits: boolean, cutOff?: FakeAccount["cutOff"]) =>
     new Flagship({

@@ -25,7 +25,7 @@
 
 <h3 align="center">Your own AI studio.</h3>
 
-https://github.com/user-attachments/assets/8e9d9590-8bfc-4252-a956-6d2e5ac9cbd1
+https://github.com/user-attachments/assets/f15c3a82-bd19-441c-b503-4f00987e46d9
 
 Run agents at extreme velocity. The endgame harness for the most ambitious minds.
 
@@ -80,7 +80,7 @@ What you need:
 - At least one AI subscription or API key. For Claude, install Claude Code first; Infinitary uses your copy.
 - Ideally a computer that stays on. The first mate works while that computer is awake, and your other devices reach it there.
 
-Infinitary for iPhone and iPad is in private TestFlight; the [downloads page](https://getinfinitary.com/downloads/#ios) says how to ask for an invitation.
+Infinitary for iPhone and iPad is on the [App Store](https://apps.apple.com/app/infinitary/id6838484382).
 
 ## What leaves your computer
 

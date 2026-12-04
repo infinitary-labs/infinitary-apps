@@ -27,19 +27,25 @@ import {
   askReceipt,
 } from "../storage/askStore";
 import { readConversation } from "../storage/conversationRead";
+import { steerReceipt } from "../storage/sentFiles";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
 import type { TaskCoverageFields, TaskRecord } from "../storage/taskRecords";
 import { AskThreads, CARRIED_VIA, type ThreadCoverage } from "./askThreads";
 import {
+  type AutomationOrigin,
+  automationLead,
+  HOST_MARK_KEY,
   ORIGIN_NOTE_KEY,
   originAbout,
   originNoteText,
+  RUN_NOTE_KEY,
   type SavedOrigin,
   savedOriginOf,
+  savedRunOf,
   type TaskOriginLine,
 } from "./taskOrigin";
 import type { TaskService } from "./taskService";
-import type { TaskWriter } from "./taskWriter";
+import { type TaskWriter, withShapeKey } from "./taskWriter";
 
 export type OpenAskInput = {
   /** The turn id. */
@@ -127,12 +133,13 @@ export class TaskCapture {
     return this.writer.asks.get(id);
   }
 
-  /** The view's ask receipt; the saved event and exact model history remain untouched. */
-  eventReceipt(event: Pick<TaskEvent, "kind" | "text" | "data" | "ref">): string {
+  /** The view's ask or steer receipt; the saved event and exact model history remain untouched. */
+  eventReceipt(event: Pick<TaskEvent, "kind" | "text" | "data" | "ref" | "actor">): string {
+    if (event.kind === "steered") return steerReceipt(event);
     if (event.kind !== "ask") return event.text;
     const id = typeof event.data?.askId === "string" ? event.data.askId : event.ref;
     const ask = id ? this.getAsk(id) : undefined;
-    return ask ? askReceipt({ text: event.text, deliveryFacts: ask.deliveryFacts }) : event.text;
+    return ask ? askReceipt({ ...ask, text: event.text }) : event.text;
   }
 
   /** Asks whose turn has not closed - the host's turn scope. */
@@ -224,17 +231,142 @@ export class TaskCapture {
   }
 
   /**
-   * The automation this task was filed or started while answering, and when
-   * that was saved: what an automation run's history reads to keep only the
-   * tasks its own rule started (docs/automation.md, "Deliveries").
+   * The automation run this task's work came from, and when that was saved:
+   * what an automation run's history reads to keep only the tasks its own
+   * run led to (docs/automation.md, "Deliveries").
    */
-  automationStart(id: string): { ruleId: string; at: number } | undefined {
+  automationStart(id: string): { ruleId: string; run?: number; at: number } | undefined {
+    const saved = this.savedRun(id);
+    return saved
+      ? {
+          ruleId: saved.run.ruleId,
+          ...(saved.run.run !== undefined ? { run: saved.run.run } : {}),
+          at: saved.at,
+        }
+      : undefined;
+  }
+
+  /**
+   * The tasks whose `automationStart` names this run, in one seek of the
+   * saved run notes and program parents: never every task's timeline.
+   */
+  tasksOfRun(ruleId: string, run: number): string[] {
+    return this.writer.events.runTaskIds(ruleId, run, this.writer.store.shapes.exists());
+  }
+
+  /** The automation run this task's work came from and when that was saved, in one read. */
+  automationRunKept(id: string): { run: AutomationOrigin; at: number } | undefined {
+    return this.savedRun(id);
+  }
+
+  /**
+   * The automation run this task's work came from (`RUN_NOTE_KEY`):
+   * provenance, never who its answer is for.
+   */
+  automationRun(id: string): AutomationOrigin | undefined {
+    return this.savedRun(id)?.run;
+  }
+
+  /**
+   * The one lookup rule notes, a run's history and the lead share. A
+   * program's part, which the program files with no note, comes from its
+   * program's run.
+   */
+  private savedRun(id: string): { run: AutomationOrigin; at: number } | undefined {
     for (const event of this.writer.events.listFor(id)) {
-      const saved = savedOriginOf(event);
-      if (saved)
-        return saved.kind === "automation" ? { ruleId: saved.ruleId, at: event.at } : undefined;
+      const run = savedRunOf(event);
+      if (run) return { run, at: event.at };
     }
-    return undefined;
+    const record = this.writer.store.get(id);
+    return record?.shape?.program_part && record.parentId
+      ? this.savedRun(record.parentId)
+      : undefined;
+  }
+
+  /**
+   * Start again's fresh row keeps the run its dropped task kept, and the
+   * host's mark stays the host's: saved on the fresh row when Start again
+   * files it, never read back through a `replaced-by` link, which a carrier
+   * an existing task closed into also has.
+   */
+  carryStartAgain(fromId: string, toId: string): void {
+    this.writer.write(() => {
+      const run = this.automationRun(fromId);
+      const marked = this.hostMarked(fromId);
+      // The host marks only work it saved an origin for (`saveOrigin`).
+      const origin = this.savedOrigin(fromId) ?? run;
+      if (!origin || (!run && !marked)) return;
+      const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
+      this.writer.addEvent({
+        taskId: toId,
+        at: this.writer.now(),
+        actor: "host",
+        kind: "note",
+        text: originNoteText(origin, reporter?.key || reporter?.title),
+        data: {
+          ...(run ? { [RUN_NOTE_KEY]: run } : {}),
+          ...(marked ? { [HOST_MARK_KEY]: true } : {}),
+        },
+        feed: false,
+      });
+    })();
+  }
+
+  /**
+   * Whether the host set this task's current `internal_step` from an
+   * automation's origin: the newest line about the mark decides, so an
+   * explicit `update_task` edit after the host's mark makes it the first
+   * mate's declaration.
+   */
+  hostMarked(id: string): boolean {
+    const events = this.writer.events.listFor(id);
+    for (let index = events.length - 1; index >= 0; index--) {
+      const event = events[index];
+      if (event?.kind !== "note") continue;
+      if (event.data?.[HOST_MARK_KEY] === true) return true;
+      const changes = event.data?.changes as { internalStep?: unknown } | undefined;
+      if (changes?.internalStep !== undefined) return false;
+    }
+    return false;
+  }
+
+  /**
+   * A crewmate's first brief enters its inbox (`enqueue`) in the write that
+   * decides who its answer is for, so the row and the brief always agree. A
+   * captain's start, by message or by its Start, clears a mark the host set
+   * from an automation's origin, so its answer is theirs again (INF-7712
+   * part 1); the first mate's own declaration stays, and the run stays kept.
+   * A brief that never enters the inbox leaves the row as it was.
+   */
+  commitBrief<T>(id: string, captainStart: boolean, enqueue: (crewAnswer: boolean) => T): T {
+    return this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      const marked = record?.shape?.internal_step === true;
+      const clear = captainStart && marked && this.hostMarked(id);
+      if (clear && record?.shape)
+        this.writer.patch(id, { shape: withShapeKey(record.shape, "internal_step", undefined) });
+      return enqueue(marked && !clear);
+    })();
+  }
+
+  /** The automation this task's work leads back to with no words of the captain's on the way (`automationLead`). */
+  automationLead(id: string): AutomationOrigin | undefined {
+    return automationLead(
+      { events: (taskId) => this.writer.events.listOriginEvents(taskId) },
+      id,
+      (taskId) => this.automationRun(taskId),
+    );
+  }
+
+  /**
+   * The automation work filed while answering `origin` leads back to: the
+   * automation itself, or the one a word-less report's task leads back to.
+   */
+  automationLeadOf(origin: SavedOrigin): AutomationOrigin | undefined {
+    if (origin.kind === "automation") return origin;
+    return origin.kind === "report" && !origin.words
+      ? this.automationLead(origin.taskId)
+      : undefined;
   }
 
   /** The task whose crewmate's report this task's work came from, when it saved one (INF-2326). */
@@ -252,18 +384,24 @@ export class TaskCapture {
    * report the first mate answered by filing or starting it. The first one
    * saved stands; a later one adds nothing.
    */
-  saveOrigin(taskId: string, origin: SavedOrigin): boolean {
+  saveOrigin(taskId: string, origin: SavedOrigin, hostMarked?: boolean): boolean {
     const run = this.writer.write((): boolean => {
       this.writer.mustGet(taskId);
       if (this.writer.events.listFor(taskId).some((event) => savedOriginOf(event))) return false;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
+      // A report's work keeps the run its reporter came from beside it.
+      const run = origin.kind === "report" ? this.automationRun(origin.taskId) : undefined;
       this.writer.addEvent({
         taskId,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
         text: originNoteText(origin, reporter?.key || reporter?.title),
-        data: { [ORIGIN_NOTE_KEY]: origin },
+        data: {
+          [ORIGIN_NOTE_KEY]: origin,
+          ...(run ? { [RUN_NOTE_KEY]: run } : {}),
+          ...(hostMarked ? { [HOST_MARK_KEY]: true } : {}),
+        },
         feed: false,
       });
       return true;
@@ -397,7 +535,9 @@ export class TaskCapture {
           const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
           return carried.success ? (carried.data.pictures ?? []) : [];
         }
-        return event.kind === "ask" && event.ref
+        // A message only a refused steer attached is about the task, but its
+        // pictures were never sent there.
+        return event.kind === "ask" && event.ref && event.data?.refused !== true
           ? (this.writer.asks.get(event.ref)?.attachments ?? [])
           : [];
       })
@@ -634,6 +774,7 @@ export class TaskCapture {
     via: AskAttachedVia,
     starts?: boolean,
     tie?: boolean,
+    refused?: boolean,
   ): boolean {
     const at = this.writer.now();
     const run = this.writer.write((): boolean => {
@@ -666,6 +807,7 @@ export class TaskCapture {
           // that did (`taskOrigin.ts`, `startedBy`).
           ...(starts === undefined ? {} : { starts }),
           ...(tie ? { tie: true } : {}),
+          ...(refused ? { refused: true } : {}),
           ...(ask.images.length > 0 ? { images: ask.images.length } : {}),
         },
         ref: askId,
@@ -674,6 +816,22 @@ export class TaskCapture {
       return true;
     });
     return run();
+  }
+
+  /**
+   * A steer naming these messages was recorded on the task: a refused mark
+   * an earlier steer's attachment left clears, so their pictures join the
+   * task's (`pictures`). Only an accepted steer clears it; another tool's
+   * attachment, made before its own checks, never does.
+   */
+  acceptAsks(taskId: string, askIds: readonly string[]): void {
+    const run = this.writer.write(() => {
+      for (const askId of askIds) {
+        const event = this.writer.events.askEvent(taskId, askId);
+        if (event?.data?.refused === true) this.writer.events.clearAskRefused(event.id);
+      }
+    });
+    run();
   }
 
   /**

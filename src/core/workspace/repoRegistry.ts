@@ -99,6 +99,12 @@ export type RepoRegistryOptions = {
    * own server").
    */
   knownHosts?: () => readonly KnownForgeHost[];
+  /**
+   * Reads the SSH config's host for each address's alias before a project's
+   * host is stamped or shown (`readSshHostNames`, `docs/forge.md`, "An SSH
+   * host alias"); absent, an alias reads as the reading already installed says.
+   */
+  readSshHosts?: (origins: readonly (string | null | undefined)[]) => Promise<void>;
   /** The active naming runbook's rule, which names a new project's first commit; absent or null, none is on. */
   namingRule?: () => NamingRule | null;
   /**
@@ -428,7 +434,8 @@ export class RepoRegistry {
    * A host on the person's own server became known (a key sign-in kept, or
    * the app's start): each project there stamped a plain Git host is
    * stamped the kind it runs - GitHub for a GitHub Enterprise host, or a
-   * `.ghe.com` host known by its name. Nothing is ever stamped back: a
+   * `.ghe.com` host known by its name, or the forge an ssh address's host
+   * alias names (`installSshHostName`). Nothing is ever stamped back: a
    * sign-out leaves the host what it is, the way a github.com project stays
    * GitHub. Says how many projects moved.
    */
@@ -530,8 +537,10 @@ export class RepoRegistry {
             .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND kind = 'project'`)
             .get(origin) as Row | undefined)
         : undefined;
-    const lives = (origin: string | null) =>
-      repoHostFrom(forgeOf(origin, this.options.knownHosts?.() ?? []));
+    const lives = async (origin: string | null) => {
+      await this.options.readSshHosts?.([origin]);
+      return repoHostFrom(forgeOf(origin, this.options.knownHosts?.() ?? []));
+    };
     if (spec.kind === "clone") {
       const origin = spec.origin.trim();
       if (!origin) throw new Error("clone needs a remote URL in origin.");
@@ -543,13 +552,19 @@ export class RepoRegistry {
         return {
           name: left.name,
           origin: left.origin,
-          host: lives(left.origin),
+          host: await lives(left.origin),
           startsGit: false,
           leftFolder: left.path,
           ...this.chosenPlace(spec),
         };
       const name = this.uniqueName(spec.name ?? nameFromOrigin(origin), parent);
-      return { name, origin, host: lives(origin), startsGit: false, ...this.chosenPlace(spec) };
+      return {
+        name,
+        origin,
+        host: await lives(origin),
+        startsGit: false,
+        ...this.chosenPlace(spec),
+      };
     }
     if (spec.kind === "init") {
       const name = spec.name.trim();
@@ -574,6 +589,8 @@ export class RepoRegistry {
     const left = this.inFleetRoot(abs);
     const here = left ? this.ownerOf(left) : this.atPath(abs);
     if (here) return { existing: here };
+    const top = await this.insideCheckout(left ?? abs);
+    if (top) return { existing: top };
     const startsGit = !(await isGitRepo(abs));
     const origin = startsGit
       ? null
@@ -585,7 +602,7 @@ export class RepoRegistry {
     return {
       name: this.uniqueName(spec.name ?? basename(abs), undefined, left && realPath(left)),
       origin,
-      host: lives(origin),
+      host: await lives(origin),
       startsGit,
       ...(left ? { leftFolder: left } : {}),
       ...this.chosenPlace(spec),
@@ -865,6 +882,9 @@ export class RepoRegistry {
 
   /** Also check git for a new folder or address; failure never clears a saved address. */
   async checkDetails(id: string, changes: RepoPolicyPatch): Promise<void> {
+    // Before checkConfigure, which judges the deliveries against the host the
+    // new address lives on, and configure, which stamps it.
+    if (changes.origin !== undefined) await this.options.readSshHosts?.([changes.origin]);
     const repo = this.checkConfigure(id, changes);
     const path = changes.path ?? repo.path;
     if (changes.path !== undefined) {
@@ -872,7 +892,7 @@ export class RepoRegistry {
         !(await isGitRepo(path)) ||
         realpathSync(await git(path, ["rev-parse", "--show-toplevel"])) !== realpathSync(path)
       )
-        throw new Error("Choose the git project's main folder, not a folder inside it.");
+        throw insideCheckoutRefusal();
     }
     if (changes.origin !== undefined) {
       if (changes.origin?.includes("://")) {
@@ -933,7 +953,9 @@ export class RepoRegistry {
       // Who was told to rebuild on an open batch stays until that task closes.
       !record.rebuilds?.length &&
       // The batches that ended in the last day stay for the Batches panel (docs/forge.md, "The Batches panel").
-      !record.finished?.length;
+      !record.finished?.length &&
+      // The captain's pause holds with nothing in line, so the next approval waits too.
+      !record.paused;
     const json = empty ? null : JSON.stringify(batchRecordSchema.parse(record));
     if (json === (repo.batch ? JSON.stringify(repo.batch) : null)) return repo;
     this.db.prepare("UPDATE repos SET batch_json = ? WHERE id = ?").run(json, id);
@@ -1136,7 +1158,7 @@ export class RepoRegistry {
       const index = join(this.fleetRoot, left.name);
       if (left.path !== index) linkFolder(left.path, index);
       const createdInitialCommit = await this.ensureInitialCommit(left.path);
-      const repo = this.insert({
+      const repo = await this.insertReading({
         name: left.name,
         path: left.path,
         setupKind: "clone",
@@ -1159,7 +1181,7 @@ export class RepoRegistry {
     // An empty remote clones with an unborn HEAD; seed it like init so task
     // worktrees can branch.
     const createdInitialCommit = await this.ensureInitialCommit(target);
-    const repo = this.insert({
+    const repo = await this.insertReading({
       name: repoName,
       path: target,
       setupKind: "clone",
@@ -1213,6 +1235,8 @@ export class RepoRegistry {
     const left = this.inFleetRoot(abs);
     const existing = left ? this.ownerOf(left) : this.atPath(abs);
     if (existing) return { repo: existing, created: false };
+    const top = await this.insideCheckout(left ?? abs);
+    if (top) return { repo: top, created: false };
     const place = this.placeOf(into);
     const path = left ?? abs;
 
@@ -1227,7 +1251,7 @@ export class RepoRegistry {
     // repo, the data stays put. A folder already in the fleet root indexes
     // itself under its own name.
     if (path !== join(this.fleetRoot, repoName)) linkFolder(path, join(this.fleetRoot, repoName));
-    const repo = this.insert({
+    const repo = await this.insertReading({
       name: repoName,
       path,
       setupKind: "adopt",
@@ -1259,6 +1283,22 @@ export class RepoRegistry {
     if (!roots.includes(dirname(abs)) || name === PERSONAL_WORKSPACE_NAME || !isRealFolder(abs))
       throw new Error(`${abs} is already inside the fleet root; it needs no adoption.`);
     return join(this.fleetRoot, name);
+  }
+
+  /**
+   * The project registered at the top of the git checkout a folder sits
+   * inside (INF-8428). A task's working copy is always the whole repository,
+   * so a folder below the top is never a project of its own: it answers the
+   * project at the top, or is refused when none is registered there.
+   * Undefined for a folder that is the top of its own repository, or in none.
+   */
+  private async insideCheckout(path: string): Promise<RepoView | undefined> {
+    if (!(await isGitRepo(path))) return undefined;
+    const top = await git(path, ["rev-parse", "--show-toplevel"]);
+    if (realPath(top) === realPath(path)) return undefined;
+    const owner = this.ownerOf(top);
+    if (!owner) throw insideCheckoutRefusal();
+    return owner;
   }
 
   /** The registered repository at exactly `path`. */
@@ -1308,6 +1348,12 @@ export class RepoRegistry {
         if (remote && sameProject(remote, origin, known)) return { name, path, origin: remote };
       }
     }
+  }
+
+  /** `insert`, once the SSH config's host for the origin's alias is read. */
+  private async insertReading(spec: Parameters<RepoRegistry["insert"]>[0]): Promise<RepoView> {
+    await this.options.readSshHosts?.([spec.origin]);
+    return this.insert(spec);
   }
 
   private insert(spec: {
@@ -1437,6 +1483,11 @@ function exists(path: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Why a folder inside a git checkout, below its top, is refused as a project's folder. */
+function insideCheckoutRefusal(): Error {
+  return new Error("Choose the git project's main folder, not a folder inside it.");
 }
 
 /** The remote a folder's own git repository names as origin; undefined inside another repository. */

@@ -104,8 +104,8 @@ export function claudeCompactionSettings(compaction: SessionCompaction | undefin
 }
 
 /** A person's client switches must not disable or enlarge the app's compaction budget. */
-function claudeSessionEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const env = claudeEnvFor(base);
+function claudeSessionEnv(base?: NodeJS.ProcessEnv, configDir?: string): NodeJS.ProcessEnv {
+  const env = claudeEnvFor(base, configDir);
   for (const key of [
     "DISABLE_COMPACT",
     "DISABLE_AUTO_COMPACT",
@@ -166,6 +166,8 @@ type ClaudeSessionOptionsInput = {
   spec: SessionSpec;
   /** The host environment; the client's own is derived from it. */
   env: NodeJS.ProcessEnv;
+  /** The account's config folder, which the client's environment names (`claudeEnvFor`). */
+  configDir?: string;
   executable: string | undefined;
   stderr: (data: string) => void;
   /**
@@ -201,8 +203,21 @@ type ClaudeSessionOptionsInput = {
     project?: ClaudeProjectResources;
     /** Asked before each tool call the client would run: the safe stop's gate (`stopSafely`). */
     toolGate?: HookCallback;
+    /** A resume's shell folder put back before its first command (`shellFolderRestore`). */
+    shellFolder?: HookCallback;
   };
 };
+
+/**
+ * The allow rule for every tool on the app's own server. Bypass already lets
+ * them run; a Claude Code policy that turns bypass off
+ * (`permissions.disableBypassPermissionsMode`) drops the session to ask-first
+ * mode, where only an allow rule lets a call run without a yes nobody can
+ * give (docs/claude-client.md, "A policy that turns bypass off"). A policy
+ * that accepts only its own rules (`allowManagedPermissionRulesOnly`) still
+ * ignores it.
+ */
+export const CLAUDE_TOOL_SERVER_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
 
 /**
  * The app's in-process server for the spec's tools, served always-load, with
@@ -217,7 +232,8 @@ function toolServer(
 
 /**
  * The hooks a session's query carries: the safe stop's gate when it has one,
- * and, for a session serving the app's tools, the full name back for a call
+ * a resume's shell folder restore when it has one, and, for a session
+ * serving the app's tools, the full name back for a call
  * of one by its own name (`claudeToolNameHint`). The client asks the app's
  * own hooks even with `disableAllHooks`, which a staged skill sets: that
  * switch turns off the hooks settings and skills declare.
@@ -226,8 +242,13 @@ function sessionHooks(
   tools: readonly BoundTool[],
   toolGate?: HookCallback,
   fence?: HookCallback,
+  shellFolder?: HookCallback,
 ): Pick<Options, "hooks"> {
-  const gates = [...(fence ? [fence] : []), ...(toolGate ? [toolGate] : [])];
+  const gates = [
+    ...(fence ? [fence] : []),
+    ...(toolGate ? [toolGate] : []),
+    ...(shellFolder ? [shellFolder] : []),
+  ];
   const hooks: NonNullable<Options["hooks"]> = {
     ...(gates.length > 0 ? { PreToolUse: [{ hooks: gates }] } : {}),
     ...(tools.length > 0 ? { PostToolBatch: [{ hooks: [claudeToolNameHint(tools)] }] } : {}),
@@ -282,13 +303,13 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...(coding && hostPlatform() !== "win32" ? { owner: spec.owner } : {}),
         ...(input.exit ? { exit: input.exit } : {}),
       }),
-      // The machine's default login or the terminal's token, nothing else
+      // The account's own login or the terminal's token, nothing else
       // ambient, none of the
       // person's Claude notes, plus the session state events the settle rule
       // reads, the output bound, for the seat none of the client's per-turn
       // extras, and for a coding session the longest command time limit.
       env: {
-        ...claudeSessionEnv(input.env),
+        ...claudeSessionEnv(input.env, input.configDir),
         ...CLAUDE_SESSION_ENV,
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
@@ -343,6 +364,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
               spec.tools,
               coding ? undefined : CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
             ),
+            allowedTools: [CLAUDE_TOOL_SERVER_RULE],
           }
         : {}),
       // Only the app's tool server: nothing of the person's mounts.
@@ -391,6 +413,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         spec.tools,
         attachment.toolGate,
         fenced ? claudeFenceHook(spec.cwd) : undefined,
+        attachment.shellFolder,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }
@@ -409,10 +432,10 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       stderr: input.stderr,
       ...(input.exit ? { exit: input.exit } : {}),
     }),
-    // The machine's default login or the terminal's token, nothing else
+    // The account's own login or the terminal's token, nothing else
     // ambient, none of the person's Claude notes, plus the output bound.
     env: {
-      ...claudeSessionEnv(input.env),
+      ...claudeSessionEnv(input.env, input.configDir),
       ...CLAUDE_SESSION_ENV,
       // A one-shot without an explicit bound uses the client's allowance,
       // never an answer-only cap inherited from the shell (INF-1451).
@@ -433,6 +456,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     ...(spec.tools.length > 0
       ? {
           mcpServers: toolServer(spec.tools),
+          allowedTools: [CLAUDE_TOOL_SERVER_RULE],
           permissionMode: "bypassPermissions" as const,
           allowDangerouslySkipPermissions: true,
         }

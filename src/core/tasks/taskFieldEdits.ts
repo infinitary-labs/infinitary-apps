@@ -1,6 +1,6 @@
 import { fixedHoldWords } from "@shared/holds";
 import { placementRequirementsSchema } from "@shared/placement";
-import { reasoningWord } from "@shared/reasoning";
+import { reasoningWordInEnglish } from "@shared/reasoning";
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import {
   POLICY_DELIVERY_WORDS,
@@ -29,7 +29,13 @@ export type TaskFieldEditContext = {
   projects: ProjectStore;
   service: Pick<
     TaskService,
-    "moveToProject" | "moveWithinProject" | "resolve" | "setParent" | "policiesOf" | "isClosed"
+    | "moveToProject"
+    | "moveWithinProject"
+    | "resolve"
+    | "setParent"
+    | "policiesOf"
+    | "isClosed"
+    | "capture"
   >;
 };
 
@@ -293,7 +299,12 @@ export function updateTaskFields(
       changes.push(patch.resultSchema ? "result shape set" : "result shape cleared");
     }
     if (patch.internalStep !== undefined) {
-      if (patch.internalStep !== (record.shape?.internal_step === true)) {
+      // Marking a step the host marked records the first mate's own
+      // declaration, which a captain's later Start keeps (`hostMarked`).
+      if (
+        patch.internalStep !== (record.shape?.internal_step === true) ||
+        (patch.internalStep && service.capture.hostMarked(id))
+      ) {
         update.shape = withShapeKey(
           update.shape ?? record.shape,
           "internal_step",
@@ -419,7 +430,7 @@ export function updateTaskFields(
       if (reasoning !== current?.override_reasoning) {
         update.shape = withShapeKey(current, "override_reasoning", reasoning || undefined);
         const words = reasoning
-          ? `reasoning ${reasoningWord({ level: reasoning }).toLowerCase()}`
+          ? `reasoning ${reasoningWordInEnglish({ level: reasoning }).toLowerCase()}`
           : "reasoning follows Models";
         changes.push(`${words}${from}`);
       }

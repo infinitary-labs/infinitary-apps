@@ -36,6 +36,7 @@ export function withReadableCutOff(account: AccountRecord): AccountRecord {
     typeof cutOff.since === "number" &&
     (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
     (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
+    (cutOff.credits === undefined || cutOff.credits === true) &&
     cutOff.stamp !== null &&
     typeof cutOff.stamp === "object";
   if (!known) return rest;

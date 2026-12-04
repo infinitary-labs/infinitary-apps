@@ -98,9 +98,12 @@ describe("classifyClaudeSignal", () => {
       },
     ],
     [
-      "a billing refusal",
+      // The client types Anthropic's "Credit balance is too low" as
+      // `billing_error` and nothing else (INF-8330): a credits refusal,
+      // not a refused sign-in.
+      "a credits refusal",
       { ...failedResult, assistantError: "billing_error" },
-      { kind: "cut-off", cutOff: { class: "refused", evidence: { error: "billing_error" } } },
+      { kind: "cut-off", cutOff: { class: "refused", credits: true } },
     ],
     [
       "a spent allowance with its reset",

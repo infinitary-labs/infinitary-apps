@@ -1,5 +1,5 @@
 ---
-source: f4faaf50fedf3046
+source: 45d40eff87505e7d
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -20,7 +20,7 @@ También puedes pedirle a tu primer oficial que cambie una opción por ti, como 
 | **General** | Abrir al iniciar sesión, notificaciones, dictado, tus paneles, Compartir y la versión que usas | [Abajo](#general) |
 | **Apariencia** | Tamaño, tarjetas, tema, fuentes, idioma y música ambiental | [Abajo](#appearance) |
 | **Paneles** | Dónde va cada panel en los costados de la ventana, y cuáles se muestran | [Paneles](/es/panels/#arrange-your-panels) |
-| **Teclado** | Tu conjunto de teclas, y las teclas de cada comando | [Teclado](/es/keyboard/) |
+| **Teclado** | Tu conjunto de teclas, y las teclas de cada comando y **Mostrar la tecla cuando el campo de entrada no tiene el foco** | [Teclado](/es/keyboard/) |
 | **Proyectos** | Tus proyectos, y para cada uno su cuidado, cómo se fusiona y dónde se ejecuta | [Proyectos](/es/projects/) |
 | **Inteligencia** | Tus suscripciones de IA, el modelo de tu primer oficial, los modelos que usa tu tripulación y un límite de gasto | [Suscripciones y asignación](/es/subscriptions-and-quota/) |
 | **Manuales** | La guía que sigue tu primer oficial para tipos de trabajo, incluida la tuya | [Manuales](/es/runbooks/) |
@@ -70,7 +70,7 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
-  0 % es el valor predeterminado.
+  40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.
@@ -101,7 +101,7 @@ Sigue a la tripulación, y suena cuando algo te espera.
 Está desactivada hasta que la activas.
 
 - **Estilo** elige la música, entre diez estilos de cuatro tipos: **Espacio**, **Piratas**, **Náutico** e **Isla**.
-  Empieza en **Sueño criogénico**.
+  Empieza en **Infinitary**.
 - **Tu propia música** tiene **Describe la tuya**, que empieza un mensaje para tu primer oficial.
   Describe la música que quieres, y tu primer oficial la escribe como un estilo, en la lista **Tuyos** de **Estilo**.
   **Quitar** aparece mientras está elegido uno de tus propios estilos, y lo saca de la lista.

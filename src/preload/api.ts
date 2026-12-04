@@ -155,6 +155,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       controlWindow: (control) => invoke("inf:window:control", control),
       windowState: () => invoke("inf:window:state"),
       browserMenu: () => invoke("inf:window:browser-menu"),
+      copy: () => invoke("inf:window:copy"),
       onWindowState: (listener) => subscribe("inf:window:state", listener),
       presence: () => invoke("inf:window:presence"),
       onPresence: (listener) => subscribe("inf:window:presence", listener),
@@ -204,14 +205,19 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           ? invoke("inf:task:move", taskId, to, options)
           : invoke("inf:task:move", taskId, to),
       steer: (taskId, text, more) =>
-        more
-          ? invoke("inf:task:steer", taskId, text, more)
-          : invoke("inf:task:steer", taskId, text),
+        readableRequest("inf:task:steer", () =>
+          more
+            ? invoke("inf:task:steer", taskId, text, more)
+            : invoke("inf:task:steer", taskId, text),
+        ),
       interrupt: (taskId) => invoke("inf:task:interrupt", taskId),
     },
     automation: {
       list: () => invoke("inf:automation:list"),
-      preview: (spec) => invoke("inf:automation:preview", spec),
+      preview: (spec, options) =>
+        options
+          ? invoke("inf:automation:preview", spec, options)
+          : invoke("inf:automation:preview", spec),
       save: (rule) =>
         readableRequest("inf:automation:save", () => invoke("inf:automation:save", rule)),
       setState: (id, change) =>
@@ -267,6 +273,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           })),
         ),
       offer: (press, frame) => invoke("inf:keyboard:offer", press, frame),
+      letterCommandRan: () => invoke("inf:keyboard:letter-ran"),
       record: (recording) => invoke("inf:keyboard:record", recording),
       onRecorded: (listener) => subscribe("inf:keyboard:recorded", listener),
       reminders: () => invoke("inf:keyboard:reminders"),
@@ -306,6 +313,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       remove: (deviceId, when) =>
         readableRequest("inf:devices:remove", () => invoke("inf:devices:remove", deviceId, when)),
+      rename: (target, name) =>
+        readableRequest("inf:devices:rename", () => invoke("inf:devices:rename", target, name)),
       keep: (deviceId) => invoke("inf:devices:keep", deviceId),
       updateLater: (deviceId) => invoke("inf:devices:update-later", deviceId),
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
@@ -539,6 +548,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     quota: {
       snapshot: () => invoke("inf:quota:snapshot"),
       refresh: () => readableRequest("inf:quota:refresh", () => invoke("inf:quota:refresh")),
+      opened: () => invoke("inf:quota:opened"),
       models: () => invoke("inf:quota:models"),
       onSnapshot: (listener) => subscribe("inf:quota", listener),
     },
@@ -567,6 +577,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           invoke("inf:settings:dictation:set", setting),
         ),
       getRunbooks: () => invoke("inf:settings:runbooks:get"),
+      readRunbook: (id) => invoke("inf:settings:runbooks:files", id),
       openRunbooksFolder: () => invoke("inf:app:open-runbook-folder", { kind: "personal" }),
       viewRunbook: (id) => invoke("inf:app:open-runbook-folder", { kind: "builtin", id }),
       setRunbook: (id, enabled) =>
@@ -665,13 +676,15 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setChannel: (channel) =>
         readableRequest("inf:update:channel", () => invoke("inf:update:channel", channel)),
       openReleasePage: () => invoke("inf:update:open-release"),
-      install: () => invoke("inf:update:install"),
+      install: (options) => invoke("inf:update:install", options),
       later: () => invoke("inf:update:later"),
       onAsked: (listener) => subscribe("inf:update:asked", listener),
       unsent: (holds) => invoke("inf:update:unsent", holds),
       home: {
         status: () => invoke("inf:home-update:status"),
-        install: () => invoke("inf:home-update:install"),
+        // Bare when not Update now, as every major's home reads it (`READ_ONLY_ASKS`).
+        install: (options) =>
+          options ? invoke("inf:home-update:install", options) : invoke("inf:home-update:install"),
         later: () => invoke("inf:home-update:later"),
       },
     },
@@ -756,8 +769,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:accounts:add", () =>
           invoke("inf:accounts:add", providerId, type, options),
         ),
-      signIn: (accountId) =>
-        readableRequest("inf:accounts:sign-in", () => invoke("inf:accounts:sign-in", accountId)),
+      signIn: (accountId, options) =>
+        readableRequest("inf:accounts:sign-in", () =>
+          options
+            ? invoke("inf:accounts:sign-in", accountId, options)
+            : invoke("inf:accounts:sign-in", accountId),
+        ),
       remove: (accountId) =>
         readableRequest("inf:accounts:remove", () => invoke("inf:accounts:remove", accountId)),
       rename: (accountId, label, deviceId) =>
@@ -844,8 +861,14 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       cancelSignIn: () => invoke("inf:integrations:sign-in-cancel"),
       signInReturn: (id, address) => invoke("inf:integrations:sign-in-return", { id, address }),
       linkInbox: () => invoke("inf:integrations:inbox-link"),
-      configure: (id, patch) => invoke("inf:integrations:configure", id, patch),
-      rule: (id, action, allowed) => invoke("inf:integrations:rule", id, action, allowed),
+      configure: (id, patch) =>
+        readableRequest("inf:integrations:configure", () =>
+          invoke("inf:integrations:configure", id, patch),
+        ),
+      rule: (id, action, allowed, expected) =>
+        expected === undefined
+          ? invoke("inf:integrations:rule", id, action, allowed)
+          : invoke("inf:integrations:rule", id, action, allowed, expected),
       places: () => invoke("inf:integrations:places"),
       forgetPlace: (id, action, scope) =>
         invoke("inf:integrations:forget-place", id, action, scope),

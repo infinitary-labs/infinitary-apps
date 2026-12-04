@@ -55,6 +55,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "A phone's signed decision on one exact use, or its refusal; never a first mate operation",
   ],
+  "inf:secrets:paired-copy": [
+    "credential",
+    "The enrolled Mac requests and signs one exact clipboard copy after its own Touch ID; no agent or renderer receives the value",
+  ],
   "inf:secrets:keep": [
     "credential",
     "The captain's typed values on an ask card the app drew, sent with its one-time pass; never a first mate operation or an agent-authored form",
@@ -65,7 +69,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:quota:opened": [
     "not-a-setting",
-    "An older window opening Subscriptions, answered with the snapshot the home holds; the asked refresh-usage reads every allowance",
+    "The person opening Subscriptions, which reads an allowance read only on a press; the asked refresh-usage reads it all",
   ],
   "inf:automation:kept-forget": [
     "destructive",
@@ -529,6 +533,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     device: ["destructive", "The computer a forget ends"],
     paired: ["credential", "The phone the captain approves on"],
     pass: ["credential", "The pass code the captain types"],
+    proof: [
+      "consent",
+      "The approving Mac’s signature binds the captain’s confirmation to one removal",
+    ],
   },
   "inf:devices:invite": {
     phone: [
@@ -645,11 +653,16 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "A key a panel's page offers, resolved only against a native press in that focused frame",
   ],
+  "inf:keyboard:letter-ran": ["window", "The window confirms it ran a single-letter shortcut"],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
   "inf:window:browser-menu": [
     "window",
     "The window's own Copy, Paste and Select all for a right click on a task's page; only the person's pick acts",
+  ],
+  "inf:window:copy": [
+    "window",
+    "The card's Copy beside Annotate: the window's own copy command on the words the person selected",
   ],
   "inf:overlay:settings:set": [
     "window",

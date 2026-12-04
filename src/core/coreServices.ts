@@ -3,6 +3,7 @@ import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
 import type { ProviderView } from "@shared/providers";
+import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
 import type {
   UsageQuery,
@@ -251,6 +252,8 @@ export type CoreServices = {
    * connection's pairing seam. Nothing is on disk until the first link.
    */
   devices: DevicePairing;
+  /** This computer's own name, as its system gives it, under any name the person chose (`PairingNames.own`). */
+  ownComputerName: string;
   /**
    * The wait before a merge, a push, a secret use or a computer's kept
    * events, which the copies on other computers follow while they run
@@ -374,6 +377,11 @@ export type CoreServices = {
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean, deviceId?: string) => Promise<void>;
   /**
+   * A row's sign-in ended, done or not: a Claude account it left on the
+   * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).
+   */
+  claudeSignInEnded: (accountId: string) => void;
+  /**
    * Uses one of a Codex account's saved resets (docs/codex-client.md) and
    * says what it came to in the feed; with `deviceId` on that computer that
    * runs work. With a bridge, Codex may sign in to the account through it.
@@ -395,6 +403,12 @@ export type CoreServices = {
   ) => Promise<void>;
   /** Whether Codex keeps a sign-in for this Mac's own account, so a use needs no browser. */
   codexSignedIn: (accountId: string) => boolean;
+  /**
+   * The person opened Subscriptions: the allowances read only on a press
+   * are read now, and the snapshot comes back (docs/quota.md). Absent reads
+   * nothing.
+   */
+  allowanceOpened?: () => Promise<QuotaSnapshotView | undefined>;
   settings: SettingsStore;
   /**
    * The Notifications switch changed (Settings -> General): a phone

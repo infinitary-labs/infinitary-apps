@@ -21,7 +21,7 @@ import {
 import { checkChangeInputSchema } from "./checkRepair";
 import { crewResponseSchema } from "./crewResponses";
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
-import { cutOffSchema, fmEventSchema } from "./events";
+import { cutOffSchema, fmEventSchema, turnFailedSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { closeOrder } from "./leftoverPrograms";
 import { keptValidationInputSchema } from "./liveValidation";
@@ -39,9 +39,9 @@ import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema, requiredActionsSchema } from "./requiredActions";
 import { runbookSkillFilesSchema } from "./runbooks";
 import { sourceIdentitySchema } from "./selfSource";
+import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
 import { placedCompactionSchema } from "./summaryPoint";
 import { heldSignInSchema, taskBrowserFactSchema, taskBrowserFrameSchema } from "./taskBrowser";
-import { firstReleaseReportSchema } from "./taskRelease";
 import { toolObservationSchema } from "./toolCompletion";
 import {
   bundledRefSchema,
@@ -50,6 +50,7 @@ import {
   dispatchBaseSchema,
   keptWorkSchema,
   readableRefSchema,
+  unpushedSchema,
 } from "./workCopies";
 import { asked, commitSchema, placedTaskIdSchema, workingCopyBaseSchema } from "./workIdentity";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
@@ -347,7 +348,7 @@ export const placedEventSchema = z.union([
      */
     z.object({ type: z.literal("context_compacted") }),
     z.object({ type: z.literal("request_started") }),
-    z.object({ type: z.literal("input_read"), textSha256: z.string() }),
+    inputReadEventSchema,
     z.object({ type: z.literal("continuation_started") }),
     z.object({
       type: z.literal("continuation_ended"),
@@ -379,6 +380,9 @@ export const placedEventSchema = z.union([
       /** A failed turn its model never took, stopped by an update's save: its words go again. */
       unstarted: z.literal(true).optional(),
       undelivered: z.array(z.string()),
+      promptUnread: z.literal(true).optional(),
+      orderId: workOrderIdSchema.optional(),
+      failure: turnFailedSchema.optional(),
       state: placedStateSchema.optional(),
     }),
   ]),
@@ -496,6 +500,8 @@ export const placedCardSchema = z.object({
   sql: cardViewsSchema.optional(),
   /** The ordinary action whose click the home keeps as the captain's yes, and what it covers (docs/delivery-rigor.md, "What the captain already allowed"). */
   allows: z.object({ action: z.string(), covers: z.string() }).optional(),
+  /** The standing yes beside a kept write's send, and its direction's words (docs/forge.md, "A yes that still stands"). */
+  standing: z.object({ covers: z.string() }).optional(),
 });
 
 const cardRefusalReasonSchema = z.enum(["checks", "ci-cap", "review", "shape", "other"]);
@@ -601,7 +607,6 @@ export const workRequests = {
       declared: z
         .object({
           responses: z.array(crewResponseSchema).optional(),
-          firstRelease: firstReleaseReportSchema.optional(),
           validation: keptValidationInputSchema.optional(),
           workWait: workWaitSchema.optional(),
           recoveryWays: z.array(keptRecoveryWaySchema).optional(),
@@ -731,6 +736,8 @@ export const workRequests = {
         body: z.string().optional(),
         validationEffect: z.string().optional(),
         allowance: z.string().optional(),
+        // A reword of a waiting write (`github-write-replaces.md`).
+        replaces: z.string().optional(),
       }),
     }),
     response: toolTextSchema,
@@ -1074,6 +1081,8 @@ export const workRequests = {
             })
             .optional(),
         }),
+        // Room came free there while a task waited for it (`browser-slot-free.md`).
+        z.object({ kind: z.literal("slot-free"), once: z.string().min(1).max(512) }),
         z.object({
           kind: z.literal("sign-in"),
           site: z.string().min(1),
@@ -1121,6 +1130,12 @@ export const placedRosterTaskSchema = z.object({
   /** The newest event number it has written. */
   seq: z.number().int().nonnegative(),
   state: placedStateSchema.optional(),
+  /**
+   * The computer's own account its conversation was last bound to there, also
+   * while none is open; absent when it was bound to none, or from a computer
+   * older than this (`claude-login-on-account-rows.md`).
+   */
+  accountId: z.string().min(1).max(256).optional(),
   /** Its working copy is there, not yet retired (`inf:working-copy:retire`). */
   workingCopy: z.boolean().optional(),
 });
@@ -1265,7 +1280,7 @@ export const workOrders = {
     effect: "change",
     request: ordered({
       text: z.string(),
-      images: z.array(sessionImageSchema).max(16).optional(),
+      images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
       compaction: placedCompactionSchema.optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
@@ -1275,14 +1290,17 @@ export const workOrders = {
     effect: "change",
     request: ordered({
       text: z.string(),
-      images: z.array(sessionImageSchema).max(16).optional(),
+      images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
     }),
     response: z.object({ delivered: z.boolean() }),
   },
   "inf:session:abort": {
     effect: "change",
-    request: ordered({ failure: z.string().optional() }),
-    response: doneSchema,
+    request: ordered({
+      failure: z.string().optional(),
+      promptOrderId: workOrderIdSchema.optional(),
+    }),
+    response: doneSchema.extend({ promptUnread: z.boolean().optional() }),
   },
   /**
    * The quiet watchdog's ask (INF-2603, major 15): each of
@@ -1303,11 +1321,16 @@ export const workOrders = {
         .max(100),
     }),
   },
-  /** Lets go of the live client at an idle boundary; the next prompt reattaches. */
+  /**
+   * Lets go of the live client at an idle boundary; the next prompt
+   * reattaches. `idle` lets go only while nothing of the conversation runs,
+   * its client's own background work included, and `letGo` answers whether
+   * no client runs for it now (`idle-let-go.md`).
+   */
   "inf:session:detach": {
     effect: "change",
-    request: ordered({}),
-    response: doneSchema,
+    request: ordered({ idle: z.literal(true).optional() }),
+    response: z.object({ ok: z.literal(true), letGo: z.boolean().optional() }),
   },
   /** Ends the conversation for good; its stops run there first (`closeOrder`, docs/leftover-programs.md). */
   "inf:session:close": {
@@ -1543,11 +1566,13 @@ export const workOrders = {
         headSha: commitSchema.optional(),
         /** The approved version a part started on (`built_on`), read from while the head builds on it. */
         builtOn: commitSchema.optional(),
+        /** Recorded batch commits to consider as the starting point for line counts only. */
+        batchBases: z.array(commitSchema).optional(),
       }),
     ]),
     response: z.object({
       headSha: commitSchema,
-      /** The approved version the changed files and lines were read from; absent when read from the default branch. */
+      /** The approved version the changed files were read from; absent when read from the default branch. */
       builtOn: commitSchema.optional(),
       /**
        * The default branch read in place of the clone's `origin`'s, as a full
@@ -1585,7 +1610,11 @@ export const workOrders = {
   /** Whether the working copy holds edits or commits that never merged. */
   "inf:working-copy:status": {
     effect: "read",
-    request: z.tuple([z.object({ task: placedTaskIdSchema })]),
+    /**
+     * `pushed`: the version where the project lives, which the answer's
+     * `unpushed` is read against; absent asks nothing of it.
+     */
+    request: z.tuple([z.object({ task: placedTaskIdSchema, pushed: commitSchema.optional() })]),
     response: z.object({
       present: z.boolean(),
       dirty: z.boolean(),
@@ -1598,6 +1627,12 @@ export const workOrders = {
       origin: z.string().max(4096).nullable().optional(),
       /** Its checkout; absent from a computer on an older contract, and when no copy is there. */
       checkedOut: checkedOutSchema.optional(),
+      /**
+       * The commits its checkout holds past `pushed`; absent when none are,
+       * when `pushed` is not in the working copy or was not asked, and from
+       * a computer on an older contract.
+       */
+      unpushed: unpushedSchema.optional(),
     }),
   },
   /**

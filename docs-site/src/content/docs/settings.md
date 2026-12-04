@@ -19,7 +19,7 @@ You can also ask your first mate to change a setting for you, such as "switch to
 | **General** | Start at login, notifications, dictation, your panels, Sharing, and the version you run | [Below](#general) |
 | **Appearance** | Size, cards, theme, fonts, language and ambient music | [Below](#appearance) |
 | **Panels** | Where each panel sits on the sides of the window, and which ones show | [Panels](/panels/#arrange-your-panels) |
-| **Keyboard** | Your set of keys, and the keys for each command | [Keyboard](/keyboard/) |
+| **Keyboard** | Your set of keys, keys for each command, and **Show key hint when input is out of focus** | [Keyboard](/keyboard/) |
 | **Projects** | Your projects, and for each one its rigor, how it merges and where it runs | [Projects](/projects/) |
 | **Intelligence** | Your AI subscriptions, your first mate's model, the models your crew uses and a spending limit | [Subscriptions and allowance](/subscriptions-and-quota/) |
 | **Runbooks** | Guidance your first mate follows for kinds of work, including your own | [Runbooks](/runbooks/) |
@@ -69,7 +69,7 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   It is off by default, and shows while you have two projects or more.
   Command search and your first mate can switch it too.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
-  0% is the default.
+  40% is the default, which keeps words readable over a bright desktop.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.
@@ -100,7 +100,7 @@ It follows the crew, and chimes when something waits for you.
 It is off until you turn it on.
 
 - **Style** chooses the music, from ten styles in four kinds: **Space**, **Pirate**, **Nautical** and **Island**.
-  It starts on **Cold sleep**.
+  It starts on **Infinitary**.
 - **Your own music** has **Describe your own**, which starts a message to your first mate.
   Describe the music you want, and your first mate writes it as a style, listed under **Yours** in **Style**.
   **Remove** shows while one of your own styles is chosen, and takes it off the list.

@@ -1,7 +1,8 @@
 import type { AppDatabase } from "./db";
-import { UNRESOLVED_SEND } from "./taskDeliveryStore";
+import { RUN_INDEXES } from "./runTasks";
+import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
-import { ORIGIN_EVENT } from "./taskEventStore";
+import { ORIGIN_EVENT, STOP_LINE } from "./taskEventStore";
 import { EVERY_STATUS, MISSING_INVARIANTS } from "./taskInvariants";
 
 /**
@@ -27,7 +28,10 @@ import { EVERY_STATUS, MISSING_INVARIANTS } from "./taskInvariants";
  * never the permission-bearing history that has no override, and the
  * unresolved-send index only the approval records holding a merge whose
  * outcome was never read back, which every merge send and the minute pass
- * read, closed tasks included (INF-5193).
+ * read, closed tasks included (INF-5193). The unfiled-chain index holds
+ * only the plans whose declared chain was neither filed nor reminded,
+ * which the gate sweep's reminder seeks (`listUnfiledPlans`), never every
+ * finished task by status.
  * The required-action index seeks the rows holding a required-action
  * record, which a merged close matches its own requirements against
  * instead of composing every task (INF-4224).
@@ -65,6 +69,10 @@ import { EVERY_STATUS, MISSING_INVARIANTS } from "./taskInvariants";
  * moves up to the newest task whenever nothing is owed, and the
  * decision model's rows waiting to be asked again (tagWork.ts), at each
  * task filed, moved or reworded, instead of walking every task.
+ * The run indexes seek the tasks one automation run started by the run
+ * their notes name, and a task's run notes in order, which a rule's round
+ * reads for each Build row a standing answer files, instead of building
+ * every task and reading every timeline (`runTaskIds`, INF-8306 part 1).
  * `migrate` (db.ts) creates them once a database reaches the newest migration.
  */
 export function createQueryIndexes(db: AppDatabase): void {
@@ -98,12 +106,19 @@ export function createQueryIndexes(db: AppDatabase): void {
       AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.restartOutcome') END = 'object';
     CREATE INDEX IF NOT EXISTS task_events_origin ON task_events (task_id, at, id)
       WHERE ${ORIGIN_EVENT};
+    CREATE INDEX IF NOT EXISTS task_events_stop_line ON task_events (task_id, at DESC, id DESC)
+      WHERE ${STOP_LINE};
+    ${RUN_INDEXES}
+    CREATE INDEX IF NOT EXISTS schedule_runs_last_fire
+      ON schedule_runs (schedule_id, id DESC, fired_at);
     CREATE INDEX IF NOT EXISTS task_events_leftovers ON task_events (
       json_extract(data_json, '$.leftoversComputerId'), at, id
     ) WHERE kind = 'note'
       AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.leftoversUnresolved') END = 1;
     CREATE INDEX IF NOT EXISTS task_permissions_unresolved_send
       ON task_permissions ((${UNRESOLVED_SEND}), task_id) WHERE (${UNRESOLVED_SEND}) = 1;
+    CREATE INDEX IF NOT EXISTS task_permissions_unfiled_chain
+      ON task_permissions ((${UNFILED_CHAIN}), task_id) WHERE (${UNFILED_CHAIN}) = 1;
     CREATE INDEX IF NOT EXISTS tasks_specification ON tasks (specification_id);
     CREATE INDEX IF NOT EXISTS tasks_branch ON tasks (branch);
     CREATE INDEX IF NOT EXISTS tasks_created_at ON tasks (created_at);

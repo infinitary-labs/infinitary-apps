@@ -45,7 +45,15 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  // Sets Node's process-wide TLS key exchange default.
+  "src/main/hybridKeyExchange.test.ts",
   "src/core/selfSource/resolveAsync.test.ts",
+  // Stands in for a runtime without ML-KEM by mocking node:crypto, which a
+  // shared worker may already hold through another file's import.
+  "src/core/standby/noKem.test.ts",
+  // Stands in for a failing disk by mocking node:fs and ./identity, which a
+  // shared worker may already hold through another file's import.
+  "src/core/devices/joinedHome.test.ts",
   "tests/classifier-clock.test.ts",
   "src/core/secrets/journalDeletion.test.ts",
   "src/core/axi/cli.test.ts",
@@ -55,9 +63,16 @@ const isolatedUnit = [
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
   "src/core/claude/claudeAuth.test.ts",
+  "src/core/claude/claudeAuthAccess.test.ts",
   "src/core/claude/claudeAuthPinned.test.ts",
+  "tests/canary-claude-shape.test.ts",
   "src/core/claude/claudeClassifierSession.test.ts",
   "src/core/claude/claudeFirstmateSession.test.ts",
+  // Importing the Claude SDK writes a process environment variable.
+  "src/core/claude/claudeFolderMove.test.ts",
+  // Importing the Claude SDK writes a process environment variable.
+  "src/core/claude/claudeFileEvents.test.ts",
+  "src/core/claude/claudeIdleReattach.test.ts",
   "src/core/claude/claudeModelCatalog.test.ts",
   // Importing the Claude SDK writes a process environment variable.
   "src/core/claude/claudeRollingSession.test.ts",
@@ -74,6 +89,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHost.test.ts",
   "src/core/helper/sessionHostCardFiles.test.ts",
   "src/core/helper/sessionHostDeadlines.test.ts",
+  "src/core/helper/sessionHost.idleLetGo.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
@@ -171,6 +187,8 @@ const isolatedUnit = [
   "src/core/files/fileReach.test.ts",
   // Its hash mock must reach StandbyPeers even if another test loaded it unmocked.
   "src/core/standby/peers.test.ts",
+  // Its smaller frame must reach the modules that weigh orders, which other files load unmocked.
+  "src/core/orchestrator/crewSteer.frameEnvelope.test.ts",
 ];
 
 // The in-memory cohorts share one group, so one count: a worker per core but

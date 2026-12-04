@@ -18,7 +18,7 @@ import {
   personalPanelsSchema,
   shellPreferencesSchema,
 } from "../preferences";
-import { runbookViewSchema } from "../runbooks";
+import { runbookFilesSchema, runbookViewSchema } from "../runbooks";
 import {
   phoneDiagnosticSchema,
   sharingAskAnswerSchema,
@@ -262,6 +262,13 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: z.array(runbookViewSchema),
+  },
+  "inf:settings:runbooks:files": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string()]),
+    response: runbookFilesSchema,
   },
   "inf:settings:runbooks:copy": {
     effect: "change",

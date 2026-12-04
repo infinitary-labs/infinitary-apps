@@ -1,7 +1,7 @@
 ---
-source: 178b915998d87e85
+source: 30c80dd96979cd70
 title: iPhone y iPad
-description: Pide una invitación privada de TestFlight para Infinitary en iPhone y iPad, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
+description: Consigue Infinitary para iPhone y iPad en el App Store, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
 ---
 
 Infinitary en iPhone y iPad muestra el primer oficial de tu computadora.
@@ -12,17 +12,22 @@ Necesita iOS 18 o posterior.
 
 ## Cómo conseguirlo {#getting-it}
 
-Infinitary para iPhone y iPad está en TestFlight privado.
-[Escribe a help@getinfinitary.com para pedir una invitación](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
+Consigue Infinitary para iPhone y iPad en el [App Store](https://apps.apple.com/app/infinitary/id6838484382).
+Para probar las versiones nuevas antes, [escribe a help@getinfinitary.com para unirte a TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Unirse a tu computadora {#join-your-computer}
 
 1. En tu computadora, abre Configuración → **Dispositivos** y presiona **+ Un teléfono**.
-   Aparece un código para escanear, con su enlace al lado.
+   Si todavía no se ha unido ningún teléfono, primero muestra un código que abre el App Store: escanéalo con la cámara de tu teléfono para conseguir Infinitary.
+   Luego presiona **Ya tengo la app** y aparece un código para escanear, con su enlace al lado.
 2. Abre Infinitary en tu teléfono.
    Te da la bienvenida con tres formas de entrar: **Escanea el código**, **Pega su enlace** y **Unirse por su dirección**.
 3. Elige **Escanea el código** y apunta la cámara al código de tu computadora.
 4. Comprueba el nombre de la computadora y luego presiona **Unirse a** y ese nombre.
+
+<video src="/videos/join-your-computer.mp4" poster="/videos/join-your-computer.webp" width="1920" height="1080" controls preload="none" playsinline aria-label="Una demo: en Configuración, Dispositivos, la computadora muestra primero el código del App Store y luego el código para unirse. El teléfono pega el enlace para unirse y responde una tarjeta, que desaparece también de la computadora."></video>
+
+La demo muestra un teléfono que se une con **Pega su enlace** y luego responde una tarjeta de la computadora.
 
 El código funciona una vez, durante diez minutos.
 Si la cámara no está permitida, pega el enlace.
@@ -62,6 +67,14 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 
 Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muestra uno debajo de otro.
 
+## Abrir los archivos de una tarjeta {#open-a-cards-files}
+
+Cuando un tripulante te entrega archivos en una tarjeta, cada uno aparece bajo la tarjeta con su nombre, su tamaño y **Abrir**.
+Con cinco archivos o más, la tarjeta muestra los tres primeros; **Mostrar todo** lista el resto.
+**Abrir** trae el archivo desde tu computadora y muestra cuánto ha llegado, con **Cancelar** para detenerlo.
+Después el archivo se abre en el visor de tu teléfono, donde **Compartir** lo envía a otra app, a Archivos o, si es una imagen o un video, a Fotos.
+Tu teléfono guarda el archivo solo mientras el visor lo muestra.
+
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 
 Configuración → Apariencia → **Tema** en tu iPhone o iPad es solo suyo.
@@ -89,6 +102,8 @@ También vuelve cuando la ventana se ensancha lo suficiente.
 
 El cuadro de mensaje está al pie de **Inicio**.
 Escribe, o usa el dictado de tu propio teclado, y adjunta fotos de tu biblioteca.
+Un mensaje lleva fotos de hasta 25 MB en total; desde una computadora con una versión anterior de Infinitary, lleva cuatro.
+En el registro de una tarea, el cuadro al pie de su pestaña **Tripulante** también lleva fotos y las envía aunque no escribas nada.
 Tus últimos mensajes y las respuestas de tu primer oficial se muestran encima del cuadro.
 
 ## Infinitary en tu pantalla de inicio {#infinitary-on-your-home-screen}

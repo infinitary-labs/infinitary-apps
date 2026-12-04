@@ -1,5 +1,5 @@
 ---
-source: 3d8b9c2dd886b2fa
+source: 16b2c5123e362abc
 title: Worum du bitten kannst
 description: Die Arten von Aufträgen, die dein erster Offizier und deine Crew übernehmen, mit je einem Beispiel und dem, was zurückkommt.
 ---
@@ -36,6 +36,7 @@ Siehe [Karten und Entscheidungen](/de/cards-and-decisions/).
 
 Ein Crewmitglied liest dein Projekt und bringt den Plan als Karte.
 Es fragt nur nach den Entscheidungen, die deine sind, und sagt, was es selbst entschieden hat.
+Bevor die Karte erscheint, prüft es den Plan gegen das, was dein Projekt schon tut, gegen fertige oder laufende Arbeit und gegen deine früheren Entscheidungen, und klappt das Ergebnis in einen Teil namens „Wie das passt“ ein.
 **Freigeben und bauen** startet die Arbeit, und **Speichern und zurückstellen** hebt den Plan für später auf.
 
 Bitte um einen Prototyp oder einen Entwurf, und die Karte enthält eine Vorschau, die du ausprobieren und anpassen kannst, bevor etwas gebaut wird.
@@ -89,7 +90,8 @@ Es spielt das Spiel zuerst selbst und bringt dann eine Notiz mit einem Bild und 
 
 „Mein Computer ist langsam. Kannst du nachsehen, was fertige Aufgaben noch laufen lassen?“
 
-Wenn ein Computer warnt, dass er überlastet ist, bietet dein erster Offizier diesen Blick auf einer Karte an.
+Wenn ein Computer warnt, dass er überlastet ist, bietet dein erster Offizier diesen Blick auf einer Karte an, solange der Leitfaden **Computer aufräumen** eingeschaltet ist.
+Bei einer neuen Installation ist er anfangs aus, und du kannst ihn unter [Leitfäden](/de/runbooks/) einschalten.
 Der Blick liest nur.
 Er listet auf, was jede fertige Aufgabe noch laufen lässt, und andere Programme, mit dem, was ihr Beenden kosten würde.
 Er stoppt nur die, die du auswählst, und er verbraucht das Kontingent deines Tarifs.

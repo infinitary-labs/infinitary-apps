@@ -86,6 +86,11 @@ Press **+ Running as another user** to make its command.
 
 Removing a computer that runs work brings its unmerged work back first.
 
+A joined Linux computer that runs Infinitary from a package can update by itself if it can run a copy without turning off the sandbox.
+Devices then says it runs a copy of Infinitary of its own.
+The package and the `infinitary` command stay at their installed version; removing the computer deletes the copy and leaves the package.
+A computer that cannot keep its own copy still needs a click and the account password to update the Ubuntu package.
+
 **Restart Infinitary** on a computer's row starts Infinitary there again, as quitting and opening it would, with nothing changed there.
 Its crew's work is saved first, for at most a minute, and **Restart later** lets the restart go while it saves.
 A computer you added by its address restarts over your SSH, which works even when Infinitary there is stuck.
@@ -95,6 +100,12 @@ Your first mate knows which of your computers it reaches with your SSH key: thos
 A computer where Infinitary had to let its own key in with a password is not among them.
 On one of them, it uses Settings actions such as updating or restarting first.
 For a step no action covers, such as reading a log there, it starts a task on the computer where it lives, which does that one step over your SSH and leaves everything else there alone.
+
+## Disk space on a computer that runs work
+
+Activity warns once when a disk is filling fast enough to run out within two hours or has less than 20 GiB free, even while the crew is idle.
+Your first mate contacts the crewmate whose task is writing the file, or asks you when the crew cannot handle it.
+A warning does not stop work or prevent new tasks from starting.
 
 ## Move a task to another computer
 

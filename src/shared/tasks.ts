@@ -357,6 +357,12 @@ export const computerMoveViewSchema = z.object({
    * holds, such as a move off a computer out of reach.
    */
   messages: z.enum(["wait", "reach"]).optional(),
+  /**
+   * The move was cancelled and the computer it stays on (`from`) has not
+   * confirmed the cancel yet; messages to it wait until it has. Absent
+   * otherwise.
+   */
+  cancelling: z.literal(true).optional(),
 });
 export type ComputerMoveView = z.infer<typeof computerMoveViewSchema>;
 
@@ -403,6 +409,13 @@ export const taskViewSchema = z.object({
    * home, so the stage draws a constellation only for a program.
    */
   program: z.literal(true).optional(),
+  /**
+   * The task is assigned to the first mate (`WorkShape.doer`): `handed` once
+   * a start or its filing handed it over (docs/task-graph.md, "A task
+   * assigned to the first mate"), `assigned` before. Absent on every other
+   * task, and on an older home, so the board draws such a task as any other.
+   */
+  firstmate: z.enum(["assigned", "handed"]).optional(),
   /** Where it runs, in words, when another computer runs it; absent on this Mac. */
   place: taskPlaceSchema.optional(),
   /**

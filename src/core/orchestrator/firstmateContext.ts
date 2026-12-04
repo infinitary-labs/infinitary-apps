@@ -14,6 +14,7 @@ import { pastCardEndingWords } from "@shared/pastCard";
 import { catalogEntry } from "@shared/providers";
 import { PREMIUM_SLOT, SLOTS, type Slot, servedModelKey, servedProviderOf } from "@shared/quota";
 import { opensPullRequest, type RepoView } from "@shared/repos";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
@@ -40,6 +41,7 @@ import type { CardResolution } from "../storage/cardStore";
 import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
+import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { cardEmitter } from "./cardEmit";
 import { firstmateSignOffRefusal } from "./cardSignOff";
@@ -331,7 +333,16 @@ export class FirstmateContext {
       : "no task";
     const mark = this.readerMark(card);
     const label = card.actions.find((entry) => entry.id === action)?.label ?? action;
-    const what = action === "close" ? "dismissed" : `chose "${mark(label)}"`;
+    // A captain's "close" is only ever a live note's own button (INF-2794):
+    // Done on a saved answer, which closes its task answered, or Got it on
+    // any other note. Putting a card aside resolves nothing (INF-8358).
+    // i18n-exempt: the first mate's context line, never shown to a person
+    const what =
+      action === "close"
+        ? card.answering === true && task?.closedReason === "answered"
+          ? "marked the answer Done"
+          : "read the note (Got it)"
+        : `chose "${mark(label)}"`;
     // A choice the captain's own command made says so, as a panel's click names its panel.
     const from = through ? `${FROM_THE_COMMAND}, ` : "";
     const line = `- card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}" ${about}: ${what}, ${from}${ageText(now - resolvedAt)}`;
@@ -576,7 +587,7 @@ export class FirstmateContext {
     // INF-1137 friction 2: guidance belongs to this conversation, not the
     // fixed instructions every unrelated turn pays for.
     const requiredActionGuide = requiredActionTask
-      ? `; required captain action task_id ${requiredActionTask}. Answer with emit_card using this same id, task_id and reply; the host preserves instructions and controls. For failure, read the output, arrange repair through the crew and keep repair status in this thread. Never confirm for the captain.`
+      ? `; required captain action task_id ${requiredActionTask}. Answer with emit_card using this same id, task_id and reply; the host preserves instructions and controls. For failure, read the output, arrange repair through the crew and keep repair status in this thread. On the captain’s ask, or when another task does this work, use update_task drop with a reason; name that task with replaced_by. Never confirm for the captain.`
       : "";
     // A host card naming the first mate as its answerer: every host card
     // but a crewmate's ask and one taking no reply (`withHostAnswerer`).
@@ -704,6 +715,10 @@ export class FirstmateContext {
       ),
       computer_versions: whole(computerVersions),
       backlog: whole(this.renderBacklog()),
+      // Every task assigned to the first mate stays listed until it closes
+      // it (part 1 of INF-8221's plan, and the captain's "build it" on it):
+      // whole in each new conversation and after each fold, then as it changes.
+      firstmate_tasks: rows(this.firstmateTaskRows()),
       open_cards: rows(this.openCardRows()),
       open_asks: whole(this.renderOpenAsks().open_asks),
       introduction: whole(
@@ -1030,6 +1045,12 @@ export class FirstmateContext {
                   ].join("; "),
                 }
               : {}),
+            ...(times.line
+              ? {
+                  // i18n-exempt: served to the first mate, which reads English
+                  line_wait: `waiting since ${iso(times.line.since)} in ${times.line.computer}'s heavy-run line, ${times.line.ahead} ahead`,
+                }
+              : {}),
             ...(times.reportedAt !== undefined ? { reported_at: iso(times.reportedAt) } : {}),
             ...(times.checkBackUntil !== undefined
               ? { check_back: `${iso(times.checkBackUntil)}: ${times.checkBackFor ?? ""}` }
@@ -1044,6 +1065,50 @@ export class FirstmateContext {
   }
 
   /**
+   * The live tasks assigned to the first mate (`WorkShape.doer`), oldest
+   * first: whether each is in its hands, waits on other tasks or waits for a
+   * start, and, for one a merge filed, the change it came from. Its since is
+   * a time, not an age, so a row changes only when the task does.
+   */
+  private firstmateTaskRows(): { id: string; value: unknown }[] {
+    const tasks = this.options.tasks;
+    return liveFirstmateTasks(tasks).map((record) => {
+      const step = record.delivery?.firstmateStep;
+      const origin = step ? tasks.get(step.origin) : undefined;
+      const waits = tasks.graph
+        .blockers(record.id)
+        .filter((blocker) => !TaskService.blockerCleared(blocker))
+        .map((blocker) => blocker.key || blocker.id);
+      return {
+        id: record.id,
+        value: {
+          task: record.key || record.id,
+          task_id: record.id,
+          title: this.taskTitle(record),
+          goal: record.goal ?? "",
+          // i18n-exempt: served to the first mate, never shown to a person
+          state: tasks.starts.handedToFirstmate(record.id)
+            ? "yours now: it was handed to you"
+            : waits.length > 0
+              ? "waits for its blocked_by tasks; it is handed to you when they close"
+              : record.startPolicy === "when-ready"
+                ? "handed to you at the next sweep"
+                : "unstarted: update_task start_now or the captain's Start hands it to you",
+          ...(waits.length ? { blocked_by: waits } : {}),
+          ...(step
+            ? {
+                after_merge_of: origin ? origin.key || origin.id : step.origin,
+                ...(step.why ? { why: step.why } : {}),
+              }
+            : {}),
+          since: new Date(record.createdAt).toISOString(),
+          close: FIRSTMATE_TASK_CLOSE_WORDS,
+        },
+      };
+    });
+  }
+
+  /**
    * The backlog (INF-1712): unstarted work, counted per project. The rows
    * are read with the tasks tool; a count is never a reason to start one.
    */
@@ -1052,6 +1117,8 @@ export class FirstmateContext {
     const byProject = new Map<string, TaskRecord[]>();
     for (const record of tasks.listLive()) {
       if (record.status !== "open") continue;
+      // A task assigned to the first mate is listed in its own section, never crew work.
+      if (assignedToFirstmate(record)) continue;
       byProject.set(record.projectId, [...(byProject.get(record.projectId) ?? []), record]);
     }
     if (byProject.size === 0) return undefined;

@@ -8,7 +8,7 @@ import { HERE } from "@shared/deviceNames";
 import { computerPresenceOf, deviceRunsWork } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { isFeedbackRequest } from "@shared/feedback";
-import { forgeOf, forgePlace } from "@shared/forge";
+import { forgeOf } from "@shared/forge";
 import {
   type CoreInvokeChannel,
   HOME_CAPABILITIES,
@@ -31,8 +31,7 @@ import { resolveWorkComputer } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView } from "./askedFromAView";
 import { automationNotesOf, automationRuleOf, automationRulesOf } from "./automationViews";
-import { batchesView } from "./batches/view";
-import { batchTaskSources } from "./batches/viewSources";
+import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
@@ -43,9 +42,11 @@ import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
+import { automationHistoryOf } from "./dispatcher/automationHistory";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
+import { deviceCustomHandlers } from "./dispatcher/deviceCustomHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
@@ -58,7 +59,12 @@ import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import type { OwnWindow } from "./ownWindow";
-import { appPanelGatesOf, appPanelsFor, appPanelVersion } from "./personal/appPanelsServed";
+import {
+  appPanelChangeGrant,
+  appPanelGatesOf,
+  appPanelsFor,
+  appPanelVersion,
+} from "./personal/appPanelsServed";
 import { panelChange } from "./personal/panelChange";
 import { readPanelGraph } from "./personal/panelGraph";
 import {
@@ -75,7 +81,6 @@ import { plainSettingsChannels } from "./settingsChannels";
 import { SIGN_IN_RETURN_WORDS, type SignInReturns } from "./signInReturns";
 import { standbyHandlers } from "./standby/handlers";
 import type { Standbys } from "./standby/wiring";
-import { eventCounts } from "./storage/scheduleStore";
 import { readStartAtLogin, recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { ProjectKeyRefusal } from "./tasks/projectKey";
 import { recentFeed } from "./tasks/taskFeed";
@@ -240,6 +245,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       resuming: () => services.supervisor.updates.resumingAfterUpdate(),
     },
     () => host.relaunch?.(),
+    services.broadcastEvent,
   );
 
   /** The automation rules as last read: what an unreadable list answers with (docs/automation.md). */
@@ -327,9 +333,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:task:steer": async (taskId, text, more) => {
       if (!isFeedbackRequest(text))
         return services.supervisor.steer.steerFromCrewmateTab(taskId, text, more);
-      await services.firstmate.converse(
-        prepareComposerTurn({ text, taskId, ...(more?.images ? { images: more.images } : {}) }),
-      );
+      const { images, files } = more ?? {};
+      await services.firstmate.converse(prepareComposerTurn({ text, taskId, images, files }));
       return { ok: true as const };
     },
     "inf:task:interrupt": (taskId) => services.supervisor.steer.interruptFromCrewmateTab(taskId),
@@ -349,7 +354,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:task:move": async (taskId, to, options) => {
       const done =
         to === null
-          ? services.supervisor.moves.cancelComputerMove(taskId, "captain")
+          ? await services.supervisor.moves.cancelComputerMove(taskId, "captain")
           : await services.supervisor.moves.requestComputerMove(
               taskId,
               to,
@@ -416,15 +421,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:repos:move": (repoIds, target, expected) =>
       moveRepositories(services, repoIds, target, expected),
     "inf:repos:batch-answer": (repoId, answer) => services.batches.answerOrThrow(repoId, answer),
-    "inf:batches:list": () =>
-      batchesView({
-        repos: services.repos.list(),
-        projectOf: (repoId) => services.repos.projectOf(repoId)?.id,
-        place: (repo) => forgePlace(forgeOf(repo.origin)) ?? undefined,
-        reading: (repoId) => services.batches.checksReading(repoId),
-        ...batchTaskSources(services.tasks),
-        now: Date.now(),
-      }),
+    "inf:repos:batch-control": (repoId, control) =>
+      services.batches.controlOrThrow(repoId, control),
+    "inf:batches:list": () => batchesViewOf(services),
     "inf:repos:configure": async (repoId, changes) => {
       if (changes.contributionDestination !== undefined) {
         const { contributionDestination, ...rest } = changes;
@@ -484,6 +483,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:list": () => services.computers.list(),
     "inf:devices:invite": (request) => services.inviteDevice(request),
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
+    "inf:devices:rename": (target, name) =>
+      services.devices.rename(target, name, services.ownComputerName),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
     "inf:devices:fold": () => Promise.reject(new Error("Only a Mac's own window folds its entry.")),
     "inf:devices:keep": (deviceId) => services.computers.keep(deviceId),
@@ -595,25 +596,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:forge-sign-in-browser": (...a) => services.deviceSignIns.forgeBrowser(...a),
     "inf:devices:forge-sign-out": (deviceId, host) =>
       services.deviceSignIns.signOutForge(deviceId, host),
-    // The key rides connect once and is parsed out of the answer before it returns.
-    "inf:devices:custom:address": (deviceId, baseUrl) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-address", [baseUrl]),
-    "inf:devices:custom:profiles": (deviceId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-profiles", []),
-    "inf:devices:custom:review": (deviceId, baseUrl, mode, pem) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-review", [baseUrl, mode, pem]),
-    "inf:devices:custom:connect": (deviceId, input) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-connect", [input]),
-    "inf:devices:custom:check": (deviceId, draftId, modelId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-check", [draftId, modelId]),
-    "inf:devices:custom:discover": (deviceId, draftId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-discover", [draftId]),
-    "inf:devices:custom:cancel": (deviceId, draftId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-cancel", [draftId]),
-    "inf:devices:custom:save": (deviceId, draftId, paused) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-save", [draftId, paused]),
-    "inf:devices:custom:recheck": (deviceId, accountId) =>
-      services.deviceSignIns.custom(deviceId, "inf:sign-ins:custom-recheck", [accountId]),
+    ...deviceCustomHandlers(services),
 
     "inf:cards:list": () => services.supervisor.cards.ended.stack(),
 
@@ -850,7 +833,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
 
-    "inf:update:install": () => services.updateChecker.install(),
+    "inf:update:install": (options) => services.updateChecker.install(options),
     ...dispatcherHomeUpdates(options),
     "inf:update:later": () =>
       services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
@@ -1016,9 +999,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return snapshot ?? null;
     },
 
-    // An older window opening Subscriptions; nothing is read only on that
-    // press any more, so it answers the snapshot.
-    "inf:quota:opened": () => services.quota.latest() ?? null,
+    // Opening Subscriptions reads the allowances only a press reads.
+    "inf:quota:opened": async () =>
+      (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
 
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 
@@ -1264,11 +1247,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       void services.servedModels.refresh(record.id);
       // The gate may just have closed: the first time, that is the welcome.
       services.firstRun.reconcile();
+      // An account whose models are known without a catalog read, such as
+      // Antigravity's shipped list, changes the pickers now; no read will say so.
+      emit("inf:models:changed", { ok: true });
       return added;
     },
 
-    "inf:accounts:sign-in": async (accountId) => {
-      await stoppable((bridge) => services.vault.signIn(accountId, bridge));
+    "inf:accounts:sign-in": async (accountId, options) => {
+      await stoppable((bridge) =>
+        services.vault.signIn(accountId, bridge, options?.another === true),
+      ).finally(() => services.claudeSignInEnded(accountId));
       void services.servedModels.refresh(accountId);
       const view = (await services.vault.views()).find((entry) => entry.id === accountId);
       if (!view) throw new Error("The account is no longer registered.");
@@ -1357,9 +1345,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.integrationInbox.link();
       return services.integrations.changed();
     },
-    "inf:integrations:configure": (id, patch) => services.integrations.configure(id, patch),
-    "inf:integrations:rule": (id, action, allowed) =>
-      services.integrations.setRule(id, action, allowed),
+    "inf:integrations:configure": (id, patch) =>
+      "runs" in patch
+        ? services.integrations.editRuns(id, patch.runs, patch.expected)
+        : services.integrations.configure(id, patch),
+    "inf:integrations:rule": (id, action, allowed, expected) =>
+      services.integrations.setRule(id, action, allowed, expected),
     "inf:integrations:places": () => services.integrations.places(),
     "inf:integrations:forget-place": (id, action, scope) =>
       services.integrations.forgetPlace(id, action, scope),
@@ -1445,37 +1436,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         return { state: "unavailable" as const, reason: AUTOMATION_UNREADABLE, rules: lastRules };
       }
     },
-    "inf:automation:history": (id) => {
-      // What a delivery led to, as it is now: a task by its key, a card by
-      // its title, and whether that card is still up.
-      const shown = new Map(services.supervisor.cards.snapshot().map((card) => [card.id, card]));
-      return services.scheduler.history(id).map((run) => ({
-        id: run.id,
-        revision: run.revision,
-        plannedAt: run.plannedAt,
-        firedAt: run.firedAt,
-        catchUp: run.catchUp,
-        missed: run.missed,
-        ...eventCounts(run.events),
-        prompt: run.prompt,
-        // A screened run reads as never sent, with no reason; `screened` says why.
-        delivery: run.state === "screened" ? "cancelled" : run.state,
-        settledAt: run.settledAt,
-        ...(run.cancelReason ? { cancelReason: run.cancelReason } : {}),
-        tasks: run.tasks.flatMap((taskId) => {
-          const task = services.tasks.get(taskId);
-          return task ? [{ id: task.id, key: task.key, title: task.title }] : [];
-        }),
-        cards: run.cards.flatMap((cardId): { id: string; title: string; open: boolean }[] => {
-          const open = shown.get(cardId);
-          if (open) return [{ id: cardId, title: open.title, open: true }];
-          const past = services.supervisor.cards.past(cardId);
-          return past ? [{ id: cardId, title: past.title, open: false }] : [];
-        }),
-        ...(run.found ? { found: run.found } : {}),
-      }));
-    },
-    "inf:automation:preview": (spec) => ({ dates: services.scheduler.preview(spec) }),
+    "inf:automation:history": (id) => automationHistoryOf(services, id),
+    "inf:automation:preview": (spec, options) => ({
+      dates: services.scheduler.preview(spec, options),
+    }),
     // A new rule is a draft until the review's Turn on (`enable`).
     // A linked rule taking its place in an event again answers once its
     // first look did, as it stands then (docs/automation.md, "A rule that
@@ -1490,11 +1454,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
               prompt: rule.prompt,
               projectId: rule.projectId ?? null,
               ...(rule.reconnect === true ? { reconnect: true } : {}),
+              ...(rule.standingStarts ? { standingStarts: rule.standingStarts } : {}),
             },
             { enable: rule.enable === true, say },
           )
         : services.scheduler.create(rule.spec, rule.prompt, true, rule.name, rule.projectId, {
             draft: rule.enable !== true,
+            ...(rule.standingStarts ? { standingStarts: rule.standingStarts } : {}),
             say,
           });
       return automationRuleOf(services, await services.scheduler.armed(record));
@@ -1603,7 +1569,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:settings:change": (extensionId, action, value) =>
       panelChange(
         outer,
-        (id, name) => services.personal.changeGrant(id, name),
+        (id, name) =>
+          appPanelChangeGrant(appPanelGatesOf(services), id, name) ??
+          services.personal.changeGrant(id, name),
         extensionId,
         action,
         value,
@@ -1629,6 +1597,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // Its own queue still takes the readiness snapshot after the previous download.
   let voiceTail = Promise.resolve();
   let setupTail = Promise.resolve();
+  const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */
   const windowTails = new Map<string, Promise<void>>();
   // A work request is a device's own, about the conversation it holds; it
@@ -1686,8 +1655,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true };
     }
     if (channel === "inf:update:hold") {
-      const [step] = parseInvokeRequest("inf:update:hold", rawArgs);
-      return updateHold(step, viewer);
+      return updateHold(viewer, ...parseInvokeRequest("inf:update:hold", rawArgs));
     }
     if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
       const [said] = parseInvokeRequest(channel, rawArgs);
@@ -1757,6 +1725,23 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       )
     )
       return dispatch(channel, rawArgs, actor);
+    if (channel === "inf:integrations:configure" && Array.isArray(rawArgs)) {
+      const [id, patch] = rawArgs as unknown[];
+      if (typeof id === "string" && patch && typeof patch === "object" && "runs" in patch) {
+        const result = (commandTails.get(id) ?? Promise.resolve()).then(() =>
+          dispatch(channel, rawArgs, actor),
+        );
+        const settled = result.then(
+          () => undefined,
+          () => undefined,
+        );
+        commandTails.set(id, settled);
+        void settled.then(() => {
+          if (commandTails.get(id) === settled) commandTails.delete(id);
+        });
+        return result;
+      }
+    }
     if (channel === "inf:repos:setup") {
       const result = setupTail.then(() => dispatch(channel, rawArgs, actor));
       setupTail = result.then(

@@ -29,13 +29,17 @@ export {
   INFINITARY_COMMAND,
   INTEGRATIONS_COMMAND,
 } from "./commandWords";
+export { withRan } from "./keptAsks";
 export {
   ClaudeFiles,
   conversationFiles,
+  type DueFile,
   type DueKind,
   dueIn,
   dueRule,
+  keptWrites,
   rewrite as rewriteOutsideData,
+  rewriteDue as rewriteDueOutsideData,
   textFilesUnder,
 } from "./outsideDataFiles";
 export { FIRSTMATE_READER, OutsideReads } from "./outsideReads";
@@ -83,6 +87,7 @@ export {
   IntegrationsService,
   type IntegrationsServiceOptions,
   isIntegrationAnswer,
+  NOT_NOW_WHY,
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./service";

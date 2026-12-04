@@ -12,11 +12,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import {
   crewSectionsOf,
   type NamingRule,
   type RunbookFacts,
+  type RunbookFiles,
   type RunbookManifest,
   type RunbookOffer,
   type RunbookSection,
@@ -29,6 +30,7 @@ import {
 } from "../../shared/runbooks";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
+import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { checkRunbookFiles } from "./runbookFiles";
 
 type Entry = {
@@ -36,6 +38,11 @@ type Entry = {
   dir: string;
   source: "builtin" | "installed" | "personal";
 };
+
+/** The viewer's bounds: a runbook is guidance, so these are far past what one holds. */
+export const RUNBOOK_FILES_MAX = 200;
+export const RUNBOOK_FILE_TEXT_MAX = 256 * 1024;
+const RUNBOOK_TEXT_FILES = new Set([".md", ".txt", ".json", ".html", ".css", ".svg"]);
 
 const MAP_PART_FILE = "skills/advanced-architecture/parts/map.html";
 
@@ -116,6 +123,8 @@ export class Runbooks {
         const manifest = runbookManifestSchema.parse(
           JSON.parse(readFileSync(join(dir, "runbook.json"), "utf8")),
         );
+        // A built-in's sections are checked once here: a bad one fails every test that starts the app.
+        readCardSections(dir, manifest);
         return { manifest, dir, source: "builtin" as const };
       });
     const order = new Map<string, number>(BUILTIN_RUNBOOK_ORDER.map((id, index) => [id, index]));
@@ -242,6 +251,39 @@ export class Runbooks {
       rmSync(parent, { recursive: true, force: true });
       throw error;
     }
+  }
+  /**
+   * Every plain file of one runbook for the in-app viewer, read where it lives and
+   * never written: a picture, a file past `RUNBOOK_FILE_TEXT_MAX` and anything past
+   * `RUNBOOK_FILES_MAX` come without text. A folder that cannot be read is not here.
+   */
+  files(id: string): RunbookFiles {
+    const entry = this.entries.find(({ manifest }) => manifest.id === id);
+    if (!entry) throw new Error("This runbook is not available.");
+    const files: RunbookFiles["files"] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir).sort()) {
+        if (files.length >= RUNBOOK_FILES_MAX) return;
+        const path = join(dir, name);
+        const stat = lstatSync(path);
+        if (stat.isDirectory()) walk(path);
+        else if (stat.isFile()) {
+          const shown = RUNBOOK_TEXT_FILES.has(extname(name).toLowerCase());
+          files.push({
+            path: relative(entry.dir, path).split(sep).join("/"),
+            text: shown && stat.size <= RUNBOOK_FILE_TEXT_MAX ? readFileSync(path, "utf8") : null,
+          });
+        }
+      }
+    };
+    walk(entry.dir);
+    // The manifest reads last: the guidance is what a person came for.
+    files.sort(
+      (a, b) =>
+        Number(a.path === "runbook.json") - Number(b.path === "runbook.json") ||
+        a.path.localeCompare(b.path),
+    );
+    return { id, name: entry.manifest.name, files };
   }
   private personalFolders(strict = false): string[] {
     const root = this.personalRoot;
@@ -387,8 +429,18 @@ export class Runbooks {
     sha: string;
     /** The host wakes asked for by the runbooks whose crew sections the facts select. */
     wakes: string[];
+    /** The card sections the selected crew sections ask for, each as the ids any one of which answers it. */
+    sectionAsks: string[][];
   } {
     const active = this.active(facts.project);
+    const asks = active.flatMap((entry) =>
+      crewSectionsOf(entry.manifest).flatMap((section) =>
+        runbookMatches(section.when, facts)
+          ? (section.asks ?? []).map((ask) => (typeof ask === "string" ? [ask] : ask))
+          : [],
+      ),
+    );
+    const sectionAsks = [...new Map(asks.map((ask) => [ask.join("\n"), ask])).values()];
     const wakes = active.flatMap((entry) =>
       crewSectionsOf(entry.manifest).some((section) => runbookMatches(section.when, facts))
         ? (entry.manifest.wakes ?? [])
@@ -404,6 +456,7 @@ export class Runbooks {
       skills,
       sha: createHash("sha256").update(JSON.stringify({ text, skills })).digest("hex"),
       wakes: [...new Set(wakes)],
+      sectionAsks,
     };
   }
   /**
@@ -445,6 +498,30 @@ export class Runbooks {
   wakes(): Set<string> {
     return new Set(this.active().flatMap((entry) => entry.manifest.wakes ?? []));
   }
+  /**
+   * The card section a runbook that is on declares under this id for the
+   * project (docs/runbooks.md, "Card sections"), read now, so an edited
+   * runbook fills the next story; undefined when none does or its files
+   * cannot be read.
+   */
+  cardSection(
+    id: string,
+    project?: string,
+  ): (CardSectionDefinition & { rank: number }) | undefined {
+    for (const [rank, entry] of this.active(project).entries()) {
+      if (!entry.manifest.cardSections?.some((section) => section.id === id)) continue;
+      try {
+        const found = readCardSections(entry.dir, entry.manifest).find(
+          (section) => section.declaration.id === id,
+        );
+        return found && { ...found, rank };
+      } catch (error) {
+        console.warn(`Could not read the card sections of runbook ${entry.manifest.id}`, error);
+        return undefined;
+      }
+    }
+    return undefined;
+  }
   naming(): NamingRule | null {
     return this.active().find((entry) => entry.manifest.naming)?.manifest.naming ?? null;
   }
@@ -474,6 +551,8 @@ const OFFER_NAMES: Record<RunbookOffer, string> = {
   "batched-pull-requests": "batched pull requests",
   // i18n-exempt: no project chooses a disk look, so `offerInUse` never names it
   "cleanup-look": "a look for disk space to free",
+  // i18n-exempt: no project chooses the watch, so `offerInUse` never names it
+  "fseventsd-watch": "the file change service watch",
 };
 
 /** Why a runbook stays on: the projects named still use what it offers. */

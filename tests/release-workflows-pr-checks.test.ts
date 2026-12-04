@@ -1,8 +1,11 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { laneOf } from "../scripts/journey-budget.ts";
 import vitestConfig from "../vitest.config";
 import {
@@ -24,8 +27,13 @@ import { scratchDir } from "./helpers/scratchDirs";
 // Preserve the original release-contract budget; discovery keeps its explicit budget.
 vi.setConfig({ testTimeout: 10_000 });
 
-/** The branch check's three jobs, in ci.yml's order. */
-const BRANCH_CHECK = ["code-checks", "reached-tests", "build"];
+/**
+ * The branch check's jobs, in ci.yml's order: the three of INF-5577's review
+ * and the browser tests beside them (INF-7808's velocity review, the
+ * captain's pick "Run every browser test in its own job, beside the branch
+ * check's other jobs").
+ */
+const BRANCH_CHECK = ["code-checks", "reached-tests", "browser-tests", "build"];
 
 /**
  * INF-5493: the job that runs the parts past the first of a wide change's
@@ -110,8 +118,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     expect(headroom[0]?.["continue-on-error"]).toBeFalsy();
     // INF-2915's plan: the paths step decides the build, the browser tests
     // and the critical path (scripts/pr-paths.ts).
-    // The tests job reads its browser verdict and the build job its build
-    // verdict, each from its own run of the step.
+    // The browser tests job reads its browser verdict and the build job its
+    // build verdict, each from its own run of the step.
     const pathSteps = gate.filter((step) => step.id === "paths");
     expect(pathSteps.map((step) => step.run)).toEqual(
       Array(2).fill('node scripts/pr-paths.ts --base "$CHANGE_BASE"'),
@@ -161,12 +169,15 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       expect(gate.indexOf(tools ?? {})).toBeGreaterThan(-1);
     }
     // INF-2505, gated by INF-2915's plan: the browser project in the build
-    // check, after installing the Chromium it draws in, which a later part's
-    // browser files draw in too.
+    // check, after installing the Chromium it draws in, which the browser
+    // files the tests a change reaches and its later parts run draw in too.
     const chromium = gate.filter((step) => step.uses === "./.github/actions/browser-chromium");
     const browser = gate.find((step) => step.run === "pnpm test --project browser");
-    expect(chromium).toHaveLength(2);
-    expect(browser).toBeDefined();
+    expect(chromium).toHaveLength(3);
+    expect(ci.jobs["browser-tests"]?.steps).toContain(browser);
+    expect(ci.jobs["browser-tests"]?.steps.indexOf(chromium[2] ?? {})).toBeLessThan(
+      ci.jobs["browser-tests"]?.steps.indexOf(browser ?? {}) ?? -1,
+    );
     // INF-2915's plan: the build skips on a light version, and the critical
     // path runs inside the build check on the app it built.
     // The adherence lint runs on a request, as in main's check, never on a
@@ -218,7 +229,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     );
     // Each job sets up and installs on its own; the code checks job alone
     // runs the typecheck and the lint.
-    expect(setup).toHaveLength(5 * (BRANCH_CHECK.length + 1) + 2);
+    // The browser gate also sets up the hosted cache after it selects an install.
+    expect(setup).toHaveLength(5 * (BRANCH_CHECK.length + 1) + 3);
     gated.push(...setup);
     for (const [id, job] of Object.entries(ci.jobs)) {
       // INF-5493: the later parts alone wait, for the code checks' count of
@@ -247,7 +259,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       );
       const fullSweep = id === "unit-tests" || id === "integration-tests" || id === "probe-tests";
       // A request reaches no change's tests; its sweep runs them all.
-      const runs = fullSweep ? !change : id === PARTS || id !== "reached-tests" || change;
+      const runs = fullSweep
+        ? !change
+        : id === PARTS || !["reached-tests", "browser-tests"].includes(id) || change;
       expect(eligible.evaluate().coerceString(), id).toBe(String(runs));
       // A no-op success would not solve the problem: keep the real gate and
       // fail on any gate step's failure, without step-level skips beyond the
@@ -304,7 +318,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
                 phoneFlag?.run,
                 install,
               ]
-            : [paths?.run, install],
+            : id === "reached-tests"
+              ? [install]
+              : [paths?.run, install],
       );
     const checks = machines
       .flatMap(({ runs }) => runs.slice(runs.indexOf(install) + 1))
@@ -326,12 +342,12 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           : ["pnpm lint:adherence"]),
       ].toSorted(),
     );
-    // The browser project runs once: in a change's gate, and in a requested
-    // sweep's unit-tests, whose gate runs none.
+    // The browser project runs once: in a change's browser tests job, and in
+    // a requested sweep's unit-tests, whose gate runs none.
     const browserRuns = machines.flatMap(({ id, runs }) =>
       runs.filter((run) => /^pnpm test .*--project browser\b/.test(run)).map(() => id),
     );
-    expect(browserRuns).toEqual([change ? "reached-tests" : "unit-tests"]);
+    expect(browserRuns).toEqual([change ? "browser-tests" : "unit-tests"]);
     // Each job says what started it and what it checks (scripts/ci-job-names.mjs).
     const trigger = { pull_request: "Pull request", push: "Branch push" }[eventName];
     expect(
@@ -341,6 +357,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         ? [
             ["code-checks", `${trigger} · Code checks (Linux)`],
             ["reached-tests", `${trigger} · Tests a change reaches (Linux)`],
+            ["browser-tests", `${trigger} · Browser tests (Linux)`],
             ["build", `${trigger} · Build and critical path (Linux)`],
           ]
         : [
@@ -382,6 +399,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           workflowValue(step.if, {
             github: { event_name: "push" },
             inputs: {},
+            runner: { environment: "github-hosted" },
             steps: {
               base: { outputs: { batch: held } },
               paths: { outputs: {} },
@@ -550,6 +568,29 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     ).toHaveLength(1);
   });
 
+  it.each([
+    ["github-hosted", "false", false],
+    ["github-hosted", "true", true],
+    ["self-hosted", "true", false],
+  ])("caches the browser install on %s with browser=%s: %s", (environment, browser, expected) => {
+    // The X parser's new lock exposed a cold-cache failure when the browser install skips.
+    const steps = loadCi().jobs["browser-tests"]?.steps ?? [];
+    const contexts = {
+      steps: { paths: { outputs: { browser } }, base: { outputs: { batch: "" } } },
+      runner: { environment },
+    };
+    const cacheSteps = steps.filter((step) => {
+      const cache = step.with?.cache;
+      return (
+        typeof cache === "string" &&
+        (cache === "pnpm" ||
+          (cache.includes("${{") && workflowValue(cache, contexts) === "pnpm")) &&
+        workflowValue(step.if ?? "true", contexts) === true
+      );
+    });
+    expect(cacheSteps).toHaveLength(expected ? 1 : 0);
+  });
+
   // DOP-66 fix 1: the rebuilt shell PC image owns the pnpm store;
   // hosted runners still need setup-node's cache. DOP-251's plan: a job
   // LINUX_QUEUES sends to a self-hosted queue, such as the Mac mini's Linux
@@ -578,7 +619,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         if (!job.steps?.some((step) => step.run?.startsWith("pnpm install"))) continue;
         const setup = job.steps.find((step) => step.uses?.startsWith("actions/setup-node@"));
         const cache = setup?.with?.cache;
-        // A literal cache belongs to a Mac job, which runs on its own rules.
+        // This scan covers cache expressions on the first Node setup only.
+        // The browser job's separate cache step has its own cases above.
         if (typeof cache !== "string" || !cache.includes("${{")) continue;
         installs.push(`${file}:${id}`);
         const contexts = { vars, runner: { environment }, matrix: { lane: "linux-checks" } };
@@ -626,7 +668,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const shardsOf = new Map<string, string[]>();
     for (const { name, runs } of jobs) {
       for (const run of runs) {
-        const [tool, script, ...args] = run.split(/\s+/);
+        // verify.yml's test groups keep their log for main's confirm.
+        const kept = run.replace(/ 2>&1 \| tee "\$RUNNER_TEMP\/linux-tests\.log"$/, "");
+        const [tool, script, ...args] = kept.split(/\s+/);
         if (tool !== "pnpm" || script !== "test") continue;
         const selected: string[] = [];
         let shard = "whole";
@@ -724,15 +768,104 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
  * ("we simply rely on them being covered by the batch's checks run") has the
  * step name that version as its `batch` output, which every later step skips
  * on. The real step's script runs against a scratch clone whose origin holds
- * main and two batch branches, as a pushed branch's full checkout fetches
- * them.
+ * main and the batch branches, as the full checkout of a pushed branch or a
+ * request naming branch_check fetches them, and a stand-in for GitHub's list
+ * of the batch workflow's runs and each run's jobs.
  */
 describe("the change's base (ci.yml)", () => {
-  // The three jobs share one composite action; its script is what runs.
+  // The four jobs of the branch check share one composite action; its script
+  // is what runs.
   const action = loadYamlFile(".github/actions/change-base/action.yml") as {
     runs: { steps: { run?: string }[] };
   };
   const step = action.runs.steps[0];
+  const repository = "infinitary-labs/infinitary-apps";
+
+  /**
+   * A batch-pull-request.yml run as GitHub lists it, with the fields the step
+   * reads, and the jobs GitHub lists for it.
+   */
+  type Run = {
+    id: number;
+    head_sha: string;
+    head_branch: string;
+    head_repository: { full_name: string };
+  };
+  type Job = { name: string; conclusion: string };
+  let nextRun = 46_190_936_933;
+  // A run whose batch job started lists its called workflow's jobs under the
+  // batch job's name, whatever each one's conclusion; one whose `if` refused
+  // it lists that job alone, skipped, as runs 46190936933 and 46107047379
+  // read.
+  const ranJobs: Job[] = [
+    { name: "Merge batch · Batch checks / Merge batch · Read the batch", conclusion: "success" },
+    {
+      name: "Merge batch · Batch checks / Merge batch · Watch for a stop",
+      conclusion: "cancelled",
+    },
+  ];
+  const skippedJobs: Job[] = [{ name: "Merge batch · Batch checks", conclusion: "skipped" }];
+  // A run cancelled before its called workflow's jobs were listed.
+  const wrapperOnlyJobs: Job[] = [{ name: "Merge batch · Batch checks", conclusion: "cancelled" }];
+  /** The step's line when it read the runs, which no failed read writes. */
+  const read = (named: number, started: number) =>
+    new RegExp(
+      `Read \\d+ batch workflow runs since [\\d-]+: ${named} from a batch branch named a commit of this branch, and ${started} of those started`,
+    );
+  const batchRun = (
+    sha: string,
+    { branch = "infinitary-batch/94722bef", from = repository, jobs = ranJobs } = {},
+  ) => ({
+    run: {
+      id: nextRun++,
+      head_sha: sha,
+      head_branch: branch,
+      head_repository: { full_name: from },
+    },
+    jobs,
+  });
+
+  /**
+   * GitHub's runs list and each run's jobs, answered from the runs given,
+   * failing with the status given, or answering so slowly that a byte
+   * arrives every tenth of a second and the answer never ends; it records
+   * each path it was asked for.
+   */
+  async function standIn(
+    answer: { runs: { run: Run; jobs: Job[] }[] } | { status: number } | { slow: true },
+  ) {
+    const asked: { path: string; authorization?: string }[] = [];
+    const server = createServer((request, response) => {
+      const path = request.url ?? "";
+      asked.push({ path, authorization: request.headers.authorization });
+      if ("status" in answer) {
+        response.writeHead(answer.status).end();
+        return;
+      }
+      if ("slow" in answer) {
+        response.writeHead(200, { "content-type": "application/json" });
+        const drip = setInterval(() => response.write(" "), 100);
+        response.on("close", () => clearInterval(drip));
+        return;
+      }
+      const jobsOf = /\/actions\/runs\/(\d+)\/jobs\?/.exec(path);
+      const body = jobsOf
+        ? { jobs: answer.runs.find(({ run }) => String(run.id) === jobsOf[1])?.jobs ?? [] }
+        : { total_count: answer.runs.length, workflow_runs: answer.runs.map(({ run }) => run) };
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify(body));
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+    onTestFinished(
+      () =>
+        new Promise<void>((done) => {
+          server.closeAllConnections();
+          server.close(() => done());
+        }),
+    );
+    return { url: `http://127.0.0.1:${port}`, asked };
+  }
 
   function scratch() {
     const dir = scratchDir("infinitary-change-base-");
@@ -759,31 +892,54 @@ describe("the change's base (ci.yml)", () => {
     execFileSync("git", ["clone", "-q", join(dir, "origin.git"), work], { env });
     git("checkout", "-q", "-b", "main");
     /**
-     * Pushes and fetches as the checkout does, then runs the step at HEAD:
-     * the base it hands later steps, and the batch version it names, if any.
+     * Pushes and fetches as the checkout does, then runs the step at HEAD for
+     * the event given: the base it hands later steps, the batch or practice
+     * version it names, if any, and what it wrote to its log.
      */
-    const changeBase = () => {
+    const changeBase = async (
+      api: { url: string } = { url: "http://127.0.0.1:9" },
+      event = "push",
+      deadlineSeconds = "20",
+      { originAnswers = true } = {},
+    ) => {
       git("push", "-q", "--force", "--all", "origin");
       git("fetch", "-q", "--prune", "origin");
+      // A remote that stops answering after the checkout fetched it.
+      if (!originAnswers) git("remote", "set-url", "origin", join(dir, "gone.git"));
       const files = {
         GITHUB_ENV: join(dir, "github-env"),
         GITHUB_OUTPUT: join(dir, "github-output"),
       };
       for (const file of Object.values(files)) writeFileSync(file, "");
-      execFileSync("bash", ["-e", "-c", step?.run ?? "false"], {
-        cwd: work,
-        env: { ...env, FROM: "origin/main", ...files },
-        stdio: ["ignore", "ignore", "inherit"],
-      });
+      // GitHub runs a composite step's `shell: bash` as this command.
+      const { stdout, stderr } = await promisify(execFile)(
+        "bash",
+        ["--noprofile", "--norc", "-eo", "pipefail", "-c", step?.run ?? "false"],
+        {
+          cwd: work,
+          env: {
+            ...env,
+            FROM: event === "pull_request" ? "HEAD^1" : "origin/main",
+            EVENT: event,
+            BATCH_RUNS_TOKEN: "token-of-this-run",
+            GITHUB_API_URL: api.url,
+            GITHUB_REPOSITORY: repository,
+            GITHUB_ACTION_PATH: join(root, ".github/actions/change-base"),
+            BATCH_RUNS_DEADLINE_SECONDS: deadlineSeconds,
+            ...files,
+          },
+        },
+      ).finally(() => git("remote", "set-url", "origin", join(dir, "origin.git")));
       return {
         env: readFileSync(files.GITHUB_ENV, "utf8").trim(),
         output: readFileSync(files.GITHUB_OUTPUT, "utf8").trim(),
+        log: stdout + stderr,
       };
     };
     return { git, commit, changeBase };
   }
 
-  it("starts a held batch's repair at the batch's version, and keeps it there on a later push", () => {
+  it("starts a held batch's repair at the batch's version, and keeps it there on a later push", async () => {
     const { git, commit, changeBase } = scratch();
     commit("main.txt");
     git("checkout", "-q", "-b", "infinitary-batch/7");
@@ -794,12 +950,12 @@ describe("the change's base (ci.yml)", () => {
     git("checkout", "-q", "-b", "inf/repair-held", held);
     commit("repair.txt");
     const repair = { env: `CHANGE_BASE=${held}`, output: `batch=${held}` };
-    expect(changeBase()).toEqual(repair);
+    expect(await changeBase()).toMatchObject(repair);
     commit("repair-again.txt");
-    expect(changeBase()).toEqual(repair);
+    expect(await changeBase()).toMatchObject(repair);
   });
 
-  it("starts at the newest batch version the branch is built on", () => {
+  it("starts at the newest batch version the branch is built on", async () => {
     const { git, commit, changeBase } = scratch();
     commit("main.txt");
     git("checkout", "-q", "-b", "infinitary-batch/older");
@@ -808,22 +964,318 @@ describe("the change's base (ci.yml)", () => {
     const newer = commit("change-2.txt");
     git("checkout", "-q", "-b", "inf/repair-newer");
     commit("repair.txt");
-    expect(changeBase()).toEqual({ env: `CHANGE_BASE=${newer}`, output: `batch=${newer}` });
+    expect(await changeBase()).toMatchObject({
+      env: `CHANGE_BASE=${newer}`,
+      output: `batch=${newer}`,
+    });
   });
 
-  it("starts an ordinary branch where it left main, beside a batch it is not built on", () => {
+  it("starts an ordinary branch where it left main, beside a batch it is not built on", async () => {
     const { git, commit, changeBase } = scratch();
     const left = commit("main.txt");
     git("checkout", "-q", "-b", "infinitary-batch/7");
-    commit("change-1.txt");
+    const version = commit("change-1.txt");
     git("checkout", "-q", "main");
     git("checkout", "-q", "-b", "inf/ordinary");
     commit("ordinary.txt");
     git("checkout", "-q", "main");
     commit("main-later.txt");
     git("checkout", "-q", "inf/ordinary");
+    // The batch's runs name its version, which the branch does not hold.
+    const api = await standIn({ runs: [batchRun(version)] });
     // It names no batch version, so its check runs every step.
-    expect(changeBase()).toEqual({ env: `CHANGE_BASE=${left}`, output: "" });
+    expect(await changeBase(api)).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    // GitHub was asked once, with this run's token, for the batch workflow's
+    // pull request runs since the day before the branch left main.
+    expect(api.asked).toHaveLength(1);
+    const asked = new URL(api.asked[0]?.path ?? "", api.url);
+    expect(asked.pathname).toBe(
+      `/repos/${repository}/actions/workflows/batch-pull-request.yml/runs`,
+    );
+    expect(asked.searchParams.get("event")).toBe("pull_request");
+    const day = git("show", "-s", "--format=%cs", left);
+    const dayBefore = new Date(Date.parse(`${day}T00:00:00Z`) - 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    expect(asked.searchParams.get("created")).toBe(`>=${dayBefore}`);
+    expect(api.asked[0]?.authorization).toBe("Bearer token-of-this-run");
+  });
+
+  // INF-7820's audit, addition 5, the captain's pick: "Recognize a branch
+  // built on an earlier version of a batch, so it is not blamed for its
+  // batch-mates' changes." Six branch checks on five branches failed on their
+  // batch-mates' changes after the batch they were built on moved on.
+  it("starts at an earlier batch version after the batch is combined again onto a newer main", async () => {
+    const { git, commit, changeBase } = scratch();
+    commit("main.txt");
+    git("checkout", "-q", "-b", "infinitary-batch/94722bef");
+    commit("change-1.txt");
+    const earlier = commit("change-2.txt");
+    git("checkout", "-q", "-b", "inf/repair-earlier");
+    commit("repair.txt");
+    // The app combines the batch again on main's newer version: the same
+    // changes under new commits, and the earlier version is no branch's.
+    git("checkout", "-q", "main");
+    const later = commit("main-later.txt");
+    git("checkout", "-q", "-B", "infinitary-batch/94722bef", later);
+    commit("change-1.txt");
+    const current = commit("change-2.txt");
+    git("checkout", "-q", "inf/repair-earlier");
+    const api = await standIn({ runs: [batchRun(current), batchRun(earlier)] });
+    expect(await changeBase(api)).toMatchObject({
+      env: `CHANGE_BASE=${earlier}`,
+      output: `batch=${earlier}`,
+    });
+  });
+
+  it("starts at an earlier batch version after the batch merged with new hashes", async () => {
+    const { git, commit, changeBase } = scratch();
+    commit("main.txt");
+    git("checkout", "-q", "-b", "infinitary-batch/94722bef");
+    const change = commit("change-1.txt");
+    git("push", "-q", "origin", "infinitary-batch/94722bef");
+    git("checkout", "-q", "-b", "inf/repair-merged");
+    commit("repair.txt");
+    // A rebase merge writes the change again on main, and the app deletes
+    // the batch branch.
+    git("checkout", "-q", "main");
+    commit("main-later.txt");
+    git("cherry-pick", change);
+    git("branch", "-q", "-D", "infinitary-batch/94722bef");
+    git("push", "-q", "origin", "--delete", "infinitary-batch/94722bef");
+    git("checkout", "-q", "inf/repair-merged");
+    const api = await standIn({ runs: [batchRun(change)] });
+    expect(await changeBase(api)).toMatchObject({
+      env: `CHANGE_BASE=${change}`,
+      output: `batch=${change}`,
+    });
+  });
+
+  it("starts at the version under a batch's regenerated commit", async () => {
+    const { git, commit, changeBase } = scratch();
+    commit("main.txt");
+    git("checkout", "-q", "-b", "infinitary-batch/94722bef");
+    const earlier = commit("change-1.txt");
+    git("checkout", "-q", "-b", "inf/repair-regenerated");
+    commit("repair.txt");
+    // The batch's checks push the regenerated files on top with the run's
+    // own token, which starts no run of its own.
+    git("checkout", "-q", "infinitary-batch/94722bef");
+    commit("regenerated.txt");
+    git("checkout", "-q", "inf/repair-regenerated");
+    const api = await standIn({ runs: [batchRun(earlier)] });
+    expect(await changeBase(api)).toMatchObject({
+      env: `CHANGE_BASE=${earlier}`,
+      output: `batch=${earlier}`,
+    });
+  });
+
+  it("counts only runs from this repository's own batch branches", async () => {
+    const { git, commit, changeBase } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "inf/built-on-others");
+    const fork = commit("fork-version.txt");
+    const task = commit("task-version.txt");
+    commit("own.txt");
+    // A fork's branch may take the batch prefix, and a task branch's pull
+    // request runs the same workflow; neither is a batch version.
+    const api = await standIn({
+      runs: [
+        batchRun(fork, { from: "contributor/infinitary-apps" }),
+        batchRun(task, { branch: "inf/copy-on-select-setting-10dc" }),
+      ],
+    });
+    expect(await changeBase(api)).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+  });
+
+  it("counts no run whose batch job did not start", async () => {
+    const { git, commit, changeBase } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "inf/built-on-a-refused-run");
+    const refused = commit("refused-version.txt");
+    commit("own.txt");
+    // A branch of this repository under the batch prefix whose pull request
+    // targets another branch starts the workflow, and its batch job skips.
+    const api = await standIn({ runs: [batchRun(refused, { jobs: skippedJobs })] });
+    const result = await changeBase(api);
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    // The runs and the run's jobs were read, so the refusal is no failed read.
+    expect(result.log).toMatch(read(1, 0));
+    expect(api.asked.some(({ path }) => path.includes("/jobs?"))).toBe(true);
+  });
+
+  it("counts no run cancelled before its batch workflow's jobs were listed", async () => {
+    const { git, commit, changeBase } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "inf/built-on-a-wrapper-run");
+    const wrapper = commit("wrapper-version.txt");
+    commit("own.txt");
+    const api = await standIn({ runs: [batchRun(wrapper, { jobs: wrapperOnlyJobs })] });
+    const result = await changeBase(api);
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    expect(result.log).toMatch(read(1, 0));
+  });
+
+  it("counts no earlier batch version merged in from the side", async () => {
+    const { git, commit, changeBase } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "infinitary-batch/94722bef");
+    const earlier = commit("change-1.txt");
+    git("checkout", "-q", "-B", "infinitary-batch/94722bef", left);
+    commit("change-1-again.txt");
+    git("checkout", "-q", "-b", "inf/merged-a-batch", left);
+    commit("own.txt");
+    // The branch is built on main and merges the earlier version in, so the
+    // version is its second parent's, never the branch's own line.
+    git("merge", "-q", "--no-ff", "-m", "merge", earlier);
+    const api = await standIn({ runs: [batchRun(earlier)] });
+    const result = await changeBase(api);
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    // The runs were read; the version is simply not on the branch's own line.
+    expect(result.log).toMatch(read(0, 0));
+  });
+
+  /**
+   * The practice combine writes each change ahead in line onto the version
+   * given as a commit of its own, keeps no branch, and publishes the result
+   * at a practice ref for the change told to rebuild on it (docs/forge.md, "A
+   * change rebuilt while it waits").
+   */
+  function practiceOn(
+    { git, commit }: ReturnType<typeof scratch>,
+    onto: string,
+    carried: string[],
+    ref = "refs/infinitary/practice/725b77f7",
+  ) {
+    git("checkout", "-q", "--detach", onto);
+    let version = onto;
+    for (const change of carried) version = commit(change);
+    git("push", "-q", "origin", `${version}:${ref}`);
+    return version;
+  }
+
+  // INF-8389: a change told to rebuild on a practice version was measured
+  // from main, so its branch check failed the size headroom on a file only
+  // the changes it carried grew, and listed every one of their release notes.
+  it("starts a branch rebuilt on a practice version at that version, and keeps it there on a later push", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase } = repo;
+    const left = commit("main.txt");
+    const practice = practiceOn(repo, left, ["change-ahead-1.txt", "change-ahead-2.txt"]);
+    git("checkout", "-q", "main");
+    commit("main-later.txt");
+    git("checkout", "-q", "-b", "inf/rebuilt-on-practice", practice);
+    commit("own.txt");
+    const rebuilt = { env: `CHANGE_BASE=${practice}`, output: `batch=${practice}` };
+    const result = await changeBase();
+    expect(result).toMatchObject(rebuilt);
+    expect(result.log).toContain(
+      `::notice title=Checked in the batch::This branch is built on the practice version ${practice}, which carries the changes ahead of it in line`,
+    );
+    commit("own-again.txt");
+    expect(await changeBase()).toMatchObject(rebuilt);
+  });
+
+  it("starts a branch rebuilt on a practice version over an open batch at the practice version", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase } = repo;
+    commit("main.txt");
+    git("checkout", "-q", "-b", "infinitary-batch/f6cd5837");
+    const batch = commit("change-in-batch.txt");
+    const practice = practiceOn(repo, batch, ["change-ahead.txt"]);
+    git("checkout", "-q", "-b", "inf/rebuilt-over-batch", practice);
+    commit("own.txt");
+    expect(await changeBase()).toMatchObject({
+      env: `CHANGE_BASE=${practice}`,
+      output: `batch=${practice}`,
+    });
+  });
+
+  it("starts a branch where it left main beside a practice version told to another change", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase } = repo;
+    const left = commit("main.txt");
+    practiceOn(repo, left, ["change-ahead.txt"]);
+    git("checkout", "-q", "-b", "inf/ordinary", left);
+    commit("own.txt");
+    expect(await changeBase()).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+  });
+
+  // A failed listing must not end the step, which every job of the check
+  // waits on; the branch then runs every step, as with unread batch runs.
+  it("runs every step when the practice versions cannot be listed", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase } = repo;
+    const left = commit("main.txt");
+    const practice = practiceOn(repo, left, ["change-ahead.txt"]);
+    git("checkout", "-q", "-b", "inf/unlisted", practice);
+    commit("own.txt");
+    const result = await changeBase(undefined, "push", "20", { originAnswers: false });
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    expect(result.log).toContain("::warning title=Practice versions unread::");
+  });
+
+  it("never asks a pull request for practice versions, whose commits a fork may carry", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase } = repo;
+    const left = commit("main.txt");
+    const practice = practiceOn(repo, left, ["change-ahead.txt"]);
+    git("checkout", "-q", "-b", "inf/pull-request", practice);
+    commit("own.txt");
+    // A pull request's merge commit, whose first parent is its base.
+    git("checkout", "-q", "main");
+    git("merge", "-q", "--no-ff", "-m", "merge", "inf/pull-request");
+    expect(await changeBase(undefined, "pull_request")).toMatchObject({
+      env: `CHANGE_BASE=${left}`,
+      output: "",
+    });
+  });
+
+  it("never asks a pull request's runs, whose commits a fork may carry", async () => {
+    const { git, commit, changeBase } = scratch();
+    commit("main.txt");
+    git("checkout", "-q", "-b", "inf/pull-request");
+    const version = commit("change-1.txt");
+    commit("own.txt");
+    // A pull request's merge commit, whose first parent is its base.
+    git("checkout", "-q", "main");
+    commit("main-later.txt");
+    const base = git("rev-parse", "HEAD");
+    git("merge", "-q", "--no-ff", "-m", "merge", "inf/pull-request");
+    const api = await standIn({ runs: [batchRun(version)] });
+    expect(await changeBase(api, "pull_request")).toMatchObject({
+      env: `CHANGE_BASE=${base}`,
+      output: "",
+    });
+    expect(api.asked).toEqual([]);
+  });
+
+  it("runs every step when GitHub's runs cannot be read", async () => {
+    const { git, commit, changeBase } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "inf/unread");
+    commit("own.txt");
+    const api = await standIn({ status: 403 });
+    const result = await changeBase(api);
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    expect(result.log).toContain("::warning title=Batch versions unread::");
+  });
+
+  // INF-7820's addition 5 adds no time, and every job of the check waits on
+  // this step, so a read still arriving at the deadline is abandoned.
+  it("runs every step when GitHub's answer outlasts the deadline", async () => {
+    const { git, commit, changeBase } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "inf/slow");
+    commit("own.txt");
+    const api = await standIn({ slow: true });
+    const started = Date.now();
+    const result = await changeBase(api, "push", "1");
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(result).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
+    expect(result.log).toContain(
+      "::warning title=Batch versions unread::Could not read the batch runs (no answer within 1 seconds)",
+    );
   });
 });
 

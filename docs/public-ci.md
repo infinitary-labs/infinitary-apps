@@ -15,7 +15,9 @@ A fork's pull request never starts it, even when its branch looks like an intern
 
 The project's own Linux jobs run on GitHub's hosted Ubuntu, which costs nothing a minute in a public project and leaves the project's own machines to the Mac, Windows and signing work.
 The branch check each push of a task branch starts runs there too (INF-6330's plan): on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places, so those places no longer hold it.
-Leave the repository variables `LINUX_RUNNER` and `RELEASE_LINUX_PACKAGES_RUNNER` unset on the destination, and set `LINUX_QUEUES` to `{}`: every Linux job then falls back to `ubuntu-24.04` (`docs/testing.md`, "Each Linux job's kind").
+Leave the repository variables `LINUX_RUNNER` and `RELEASE_LINUX_PACKAGES_RUNNER` unset on the destination, and set `LINUX_QUEUES` to `{"watch":"shell-pc-linux"}`: every Linux job but one then falls back to `ubuntu-24.04` (`docs/testing.md`, "Each Linux job's kind").
+The one exception is the swept batch's watch, which only reads the batch's run for about 40 minutes: it takes one of the PC's Linux places, so it holds none of GitHub's Linux machines the batch's own checks queue for ("The swept batch" in `docs/testing.md`).
+Only the project's own batch branches reach it, never an outside fork's.
 An outside contributor's pull request takes hosted Ubuntu before any variable, so no variable can send it to the project's own machines ("Outside contributors").
 The existing private project keeps its variables until it is archived, since GitHub bills its hosted minutes.
 The Windows installer's unsigned build runs on hosted `windows-2025` whenever `WINDOWS_RUNNER` is unset (`docs/windows.md`, "The checks"); leave it unset.
@@ -235,7 +237,7 @@ Place credentials in the environment of their consumers, not in repository- or o
 | `mac-installer-signing` | Developer ID certificate and password and the App Store Connect values used by signed installer verification |
 | `ios-release` | App Store Connect values used for TestFlight readiness, upload, availability and external testing |
 | `docs-site` | Docs site publishing credentials |
-| `release-announcement` | The Discord webhook that announces each stable (`docs/alpha.md`, "Announcing a stable") |
+| `release-announcement` | The Discord webhook and the X OAuth client ID and secret, rotating refresh token and repository-scoped Environments write token (`docs/alpha.md`, "Announcing a stable") |
 
 The signed installer workflow (`mac-installer.yml`) declares no credentials, and `release.yml` and `verify.yml` call it with `secrets: inherit`: a called workflow reads its job environment's credentials only when its caller hands its secrets on.
 The old private project retains its existing secrets and release routes until cutover; its signed installer checks read the same `mac-installer-signing` environment.
@@ -278,3 +280,18 @@ Fix tasks go through the swept batch like any change, never as a pull request me
 Merging: a fix merges on its own once all checks pass, unless the change affects actual product behavior; then it asks the captain first.
 The first mate sets that task's autonomy on and cites the standing direction.
 The rule changes no GitHub setting.
+
+#### Electron patch releases
+
+Dependabot raises no alert when Electron ships a patch release carrying Chromium or V8 security backports, so the same daily run also compares Electron itself.
+
+1. It reads the `electron` version in `package.json` on `main`, an exact version such as `43.8.7`.
+2. It lists Electron's release tags of that major through the GitHub sign-in (`GET /repos/electron/electron/git/matching-refs/tags/v43.`).
+   Every stable Electron release is tagged there and published to npm under the same version; the first mate reaches GitHub, not npm.
+3. It keeps the stable tags, skipping `-alpha`, `-beta` and `-nightly`, and takes the highest by numeric minor and patch.
+4. When `package.json` is behind that version and no open task already updates Electron, it files one task, branch `inf/update-electron`, to move Electron to it.
+   When an open Electron update task has not pushed yet, it steers that task to the newer version instead.
+
+The Electron update is its own task, never folded into the security alert fix, because a new `electron` version changes the shipped app and runs the signed installer check (`docs/alpha.md`, `signedInstallerChanges`).
+It runs at Default care and asks the captain before merging, since it changes the app every person runs.
+A new major is a separate decision and is never started from this check.

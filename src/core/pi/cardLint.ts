@@ -686,7 +686,7 @@ function anythingElseRefusal(body: string): string | undefined {
  * name only, so each such old name is refused in a card's words
  * (docs/card-authoring.md, "The shape lint").
  */
-export type RetiredComputerNames = readonly string[];
+export type RetiredComputerNames = readonly { old: string; chosen: string }[];
 
 export function retiredComputerNames(
   machines:
@@ -694,19 +694,25 @@ export function retiredComputerNames(
         computers(): readonly string[];
         nameOf(machine: string): string;
         ownWordOf?(machine: string): string | undefined;
+        placeOf?(machine: string): { where: string };
       }
     | undefined,
 ): RetiredComputerNames {
   if (!machines) return [];
   const chosen = machines.computers().map((machine) => spoken(machines.nameOf(machine)));
-  const retired = machines
-    .computers()
-    .map((machine) => machines.ownWordOf?.(machine))
-    .filter((word): word is string => word !== undefined && word.trim().length >= 3)
-    .map((word) => word.trim());
-  // A name the person chose for another computer, or one that sits inside
-  // a chosen name, is a current name and never a retired one.
-  return retired.filter((word) => !chosen.some((name) => name.includes(spoken(word))));
+  const retired: { old: string; chosen: string }[] = [];
+  for (const machine of machines.computers()) {
+    // Another user on this Mac has no system name of its own: its word is
+    // the user's, which can be any everyday word, so it is never refused.
+    if (machines.placeOf?.(machine).where.startsWith("as ")) continue;
+    const old = machines.ownWordOf?.(machine)?.trim();
+    if (old === undefined || old.length < 3) continue;
+    // A name the person chose for another computer, or one that sits inside
+    // a chosen name, is a current name and never a retired one.
+    if (chosen.some((name) => name.includes(spoken(old)))) continue;
+    retired.push({ old, chosen: machines.nameOf(machine) });
+  }
+  return retired;
 }
 
 /** Words lowered, curly apostrophes made straight and spaces collapsed, so a name matches however the card spells it. */
@@ -718,18 +724,40 @@ function spoken(text: string): string {
     .trim();
 }
 
+type AttributedNode = DomNode & { attribs?: Record<string, string> };
+
+/** Every word a person reads in a card: title, button labels, body text and the alt, aria-label and title of its elements. */
+function cardWords(card: ShapedCard): string {
+  const words: string[] = [card.title, ...card.actions.map((action) => action.label)];
+  const walk = (node: AttributedNode): void => {
+    for (const name of ["alt", "aria-label", "title"]) {
+      const value = node.attribs?.[name];
+      if (value) words.push(value);
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  const root = parseDocument(card.body) as AttributedNode;
+  walk(root);
+  words.push((root.children ?? []).map(textOf).join(" "));
+  return spoken(words.join(" \n "));
+}
+
 function retiredComputerRefusal(
   card: ShapedCard,
   retired: RetiredComputerNames,
 ): string | undefined {
   if (retired.length === 0) return undefined;
-  const words = spoken(
-    `${card.title} ${((parseDocument(card.body) as DomNode).children ?? []).map(textOf).join(" ")}`,
+  const words = cardWords(card);
+  // Whole words only: "Mac mini" must not match inside a longer name.
+  const found = retired.find(({ old }) =>
+    new RegExp(
+      `(?<![\\p{L}\\p{N}])${spoken(old).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
+      "u",
+    ).test(words),
   );
-  const found = retired.find((name) => words.includes(spoken(name)));
   if (found === undefined) return undefined;
   // i18n-exempt: served to a model, not shown to a person
-  return `the card names a computer "${found}", the name its system gave it; the captain chose another name for it (the Tailscale name, such as mini0), so write that name wherever the card names the computer.`;
+  return `the card names a computer "${found.old}", the name its system gave it; the captain chose "${found.chosen}" for it (its Tailscale name), so write "${found.chosen}" wherever the card names the computer, in titles, button labels and picture alt text too.`;
 }
 
 export function lintCardShape(

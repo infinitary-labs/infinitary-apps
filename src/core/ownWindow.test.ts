@@ -114,12 +114,31 @@ describe("this computer's window, as a first mate a command started asks it", ()
       const window = connection();
       own.here(window.viewer, true);
       const capture = own.ask({ kind: "capture-panel", panelId: "shaky", theme: "dark" });
-      const failure = expect(capture).rejects.toThrow(OWN_WINDOW_WORDS.captureTimedOut);
+      let captureOutcome: unknown;
+      void capture.then(
+        (answer) => {
+          captureOutcome = answer;
+        },
+        (error) => {
+          captureOutcome = error;
+        },
+      );
       const picker = own.ask({ kind: "choose-files", multiple: false });
+      let pickerOutcome: unknown;
+      void picker.then(
+        (answer) => {
+          pickerOutcome = answer;
+        },
+        (error) => {
+          pickerOutcome = error;
+        },
+      );
       await vi.advanceTimersByTimeAsync(PANEL_CAPTURE_REPLY_LIMIT_MS);
-      await failure;
+      expect(captureOutcome).toEqual(new Error(OWN_WINDOW_WORDS.captureTimedOut));
+      expect(pickerOutcome).toBeUndefined();
       own.answer(sent[1]?.id ?? "", { kind: "choose-files", paths: [] });
-      await expect(picker).resolves.toEqual({ kind: "choose-files", paths: [] });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(pickerOutcome).toEqual({ kind: "choose-files", paths: [] });
     } finally {
       vi.useRealTimers();
     }

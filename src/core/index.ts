@@ -93,7 +93,6 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
             ? {
                 capture: {
                   capturePanel: async ({ panelId, theme }) => {
-                    if (!ownWindow.canCapturePanel()) return null;
                     const { picture } = await ownWindow.ask({
                       kind: "capture-panel",
                       panelId,

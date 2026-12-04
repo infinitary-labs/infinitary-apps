@@ -7,6 +7,8 @@ import {
 } from "@shared/ownWindow";
 import type { BrowserViewer } from "./browser/browserViews";
 
+export const PANEL_CAPTURE_REPLY_LIMIT_MS = 60_000;
+
 type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
 type Waiting = {
@@ -56,10 +58,6 @@ export class OwnWindow {
     return this.window !== null;
   }
 
-  canCapturePanel(): boolean {
-    return this.window !== null && this.capturePanel;
-  }
-
   /** Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not. */
   async ask<K extends Kind>(ask: Extract<OwnWindowAsk, { kind: K }>): Promise<AnswerOf<K>> {
     const window = this.window;
@@ -68,9 +66,34 @@ export class OwnWindow {
       throw new Error(OWN_WINDOW_WORDS.captureUnavailable);
     const id = randomUUID();
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
-      this.waiting.set(id, { kind: ask.kind, window, resolve, reject });
+      const timer =
+        ask.kind === "capture-panel"
+          ? setTimeout(() => {
+              this.waiting.delete(id);
+              reject(new Error(OWN_WINDOW_WORDS.captureTimedOut));
+            }, PANEL_CAPTURE_REPLY_LIMIT_MS)
+          : undefined;
+      timer?.unref?.();
+      this.waiting.set(id, {
+        kind: ask.kind,
+        window,
+        resolve: (answer) => {
+          if (timer) clearTimeout(timer);
+          resolve(answer);
+        },
+        reject: (error) => {
+          if (timer) clearTimeout(timer);
+          reject(error);
+        },
+      });
     });
-    this.send({ id, ask });
+    try {
+      this.send({ id, ask });
+    } catch (error) {
+      const waiting = this.waiting.get(id);
+      this.waiting.delete(id);
+      waiting?.reject(error instanceof Error ? error : new Error(String(error)));
+    }
     const answer = await answered;
     if (answer.kind === "failed") throw new Error(answer.message);
     return answer as AnswerOf<K>;

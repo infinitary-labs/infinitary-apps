@@ -24,6 +24,7 @@ import {
   type OwnWindowAnswer,
   type OwnWindowAsk,
   ownWindowAskedSchema,
+  ownWindowFailure,
 } from "@shared/ownWindow";
 import { MESSAGE_PICTURES_MAX_BYTES } from "@shared/pictureSets";
 import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferences";
@@ -806,7 +807,7 @@ export class BesideWindow {
       } else
         answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
-      answer = { kind: "failed", message: (error as Error).message };
+      answer = ownWindowFailure(error);
     }
     await this.window.dispatch("inf:own-window:answer", [id, answer]).catch(() => {
       // The first mate left: its ask ended with the connection.

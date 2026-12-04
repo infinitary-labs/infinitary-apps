@@ -67,6 +67,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "a run on main fails and starts one trim task, holding nothing; raise the number in a change that says why",
     },
   },
+  "src/core/ownWindow.ts": {
+    PANEL_CAPTURE_REPLY_LIMIT_MS: physical("the capture ends with a timeout error; an interactive file picker has no deadline"),
+  },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
   "src/core/tasks/reportEntry.ts": {
     DELIVERED_ASK_LIMIT: {

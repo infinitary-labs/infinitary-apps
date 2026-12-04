@@ -58,6 +58,14 @@ export const ownWindowAnswerSchema = z.discriminatedUnion("kind", [
 ]);
 export type OwnWindowAnswer = z.infer<typeof ownWindowAnswerSchema>;
 
+export function ownWindowFailure(error: unknown): Extract<OwnWindowAnswer, { kind: "failed" }> {
+  const message = error instanceof Error ? error.message : String(error);
+  const answer = { kind: "failed" as const, message };
+  if (ownWindowAnswerSchema.safeParse(answer).success) return answer;
+  // i18n-exempt: a failure returned to the calling tool
+  return { kind: "failed", message: "Infinitary's window could not complete the request." };
+}
+
 /** One ask on its way to the window (`inf:own-window:ask`); the answer names its id. */
 export const ownWindowAskedSchema = z.strictObject({
   id: z.string().min(1).max(64),
@@ -81,4 +89,6 @@ export const OWN_WINDOW_WORDS = {
     "Infinitary's window on this computer closed before it answered. Open it, then try again.",
   // i18n-exempt: the crew's tool receives this refusal, never a window
   captureUnavailable: "Infinitary's window cannot capture a panel.",
+  // i18n-exempt: the crew's tool receives this refusal, never a window
+  captureTimedOut: "Infinitary's window did not answer the panel capture in time.",
 } as const;

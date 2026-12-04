@@ -1,0 +1,11 @@
+{
+  "placeAs": "jako {user}",
+  "placeHere": "tady",
+  "placeOn": "na počítači {computer}",
+  "placeOnOther": "na druhém počítači",
+  "placeOther": "Druhý počítač",
+  "placePremiumModelWait": "Čeká: model {model}, určený pro tento úkol, je teď na úrovni Prémiová a o prémiovou úroveň nebylo požádáno. Rozpracovaná práce zůstává tam, kde začala.",
+  "placeRunningAs": "Běží jako {user}",
+  "placeTaskWait": "„{title}“: {wait}",
+  "placeThisComputer": "tento počítač"
+}

@@ -1,5 +1,5 @@
 ---
-source: aa8baa5db4faf530
+source: 43625b0ea3eabccd
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -97,7 +97,7 @@ Cada uma oferece a fonte própria do Infinitary, **Fonte deste computador** ou u
 
 **Idioma** define as palavras que o Infinitary mostra e o idioma em que seu imediato e sua tripulação escrevem para você.
 Inglês é o padrão.
-Os outros são chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português do Brasil e árabe, cada um com o nome no próprio idioma.
+Os outros são chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português do Brasil, tcheco e árabe, cada um com o nome no próprio idioma.
 Algumas partes do Infinitary ainda aparecem em inglês.
 
 ### Som {#sound}

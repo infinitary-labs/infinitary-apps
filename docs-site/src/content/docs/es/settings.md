@@ -1,5 +1,5 @@
 ---
-source: aa8baa5db4faf530
+source: 43625b0ea3eabccd
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -97,7 +97,7 @@ Cada una ofrece la fuente propia de Infinitary, **Fuente de esta computadora**, 
 
 **Idioma** define las palabras que muestra Infinitary, y el idioma en el que te escriben tu primer oficial y tu tripulación.
 El inglés es el predeterminado.
-Los demás son chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués como se escribe en Brasil y árabe, cada uno nombrado en su propio idioma.
+Los demás son chino simplificado, chino tradicional, japonés, coreano, español, francés, alemán, portugués como se escribe en Brasil, checo y árabe, cada uno nombrado en su propio idioma.
 Algunas partes de Infinitary todavía se muestran en inglés.
 
 ### Sonido {#sound}

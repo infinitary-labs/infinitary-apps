@@ -1,0 +1,12 @@
+{
+  "pastEndingAnOption": "jedna z možností",
+  "pastEndingAuthorWithdrawal": "Staženo autorem",
+  "pastEndingCrewmateChose": "Volba člena posádky: {label}",
+  "pastEndingDismissed": "Zavřeno bez volby",
+  "pastEndingDuplicate": "Zavřeno jako duplicita",
+  "pastEndingFirstmateChose": "Volba vašeho prvního důstojníka: {label}",
+  "pastEndingHostWithdrawal": "Odebráno aplikací",
+  "pastEndingTaskRetired": "Odebráno po skončení úkolu",
+  "pastEndingUnknown": "Zavřeno",
+  "pastEndingYouChose": "Vaše volba: {label}"
+}

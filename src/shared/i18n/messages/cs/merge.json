@@ -1,0 +1,20 @@
+{
+  "mergeButtonAfterFixing": "Sloučit po opravě chyb",
+  "mergeButtonBatch": "Sloučit v další dávce",
+  "mergeButtonBranch": "Sloučit větev",
+  "mergeButtonOnceApproved": "Sloučit po schválení",
+  "mergeButtonPullRequest": "Sloučit pull request",
+  "mergeButtonWhenChecksPass": "Sloučit, až kontroly projdou",
+  "mergeContinues": "Úkol po tomto sloučení pokračuje.",
+  "mergeHeldEarlier": "Tuto kartu zobrazila starší verze aplikace Infinitary. Sloučení bude znovu možné, až se karta zobrazí znovu. Samotná změna zůstala stejná.",
+  "mergeHeldOther": "Po zobrazení této karty se aktuální změnou tohoto úkolu stal jiný pull request. Sloučení bude znovu možné, až ho karta zobrazí.",
+  "mergeHeldPushed": "Po zobrazení této karty byla pushnuta novější verze. Sloučení bude znovu možné, až karta zobrazí novější verzi.",
+  "mergeHeldUnpushed": "Větev tohoto úkolu má novější commity, které nebyly pushnuty. Sloučení bude znovu možné, až je člen posádky pushne a tuto kartu zobrazí znovu.",
+  "mergeRefusedEarlier": "Tuto kartu zobrazila starší verze aplikace Infinitary, takže jsem sloučení neprovedl. Sloučení bude znovu možné, až se karta zobrazí znovu.",
+  "mergeRefusedUnpushed": "Větev tohoto úkolu má novější commity, které nebyly pushnuty, takže jsem sloučení neprovedl. Člen posádky je musí pushnout a kartu zobrazit znovu.",
+  "mergeReviewChangesRunbook": "{who} požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.",
+  "mergeReviewChangesRunbookUnnamed": "Posuzovatel požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.",
+  "mergeSetByFirstMate": "Nastavil váš první důstojník pro tento úkol.",
+  "mergeSetInProject": "Určeno nastavením tohoto projektu.",
+  "mergeWaitsForReview": "Toto sloučení čeká na vaše odpovědi k posouzení:"
+}

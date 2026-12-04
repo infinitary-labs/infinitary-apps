@@ -1,0 +1,22 @@
+{
+  "keptCap": "Zatím nelze sloučit: čeká se na vaši odpověď ohledně pokusů o opravu. Vaše sloučení zůstává naplánované a proběhne potom.",
+  "keptChecks": "Vaše sloučení čeká: ne všechny kontroly prošly. Vaše schválení platí dál. Pokud oprava změní práci, člen posádky se vás zeptá znovu; jinak sloučení proběhne, jakmile kontroly projdou.",
+  "keptChecksFailed": "Vaše sloučení čeká na opravu: kontroly selhaly. Oprava přinese novou verzi s novými kontrolami: pokud změnila práci, člen posádky se vás zeptá znovu na nové kartě; jinak vaše sloučení proběhne, jakmile kontroly projdou.",
+  "keptConflict": "Zatím nelze sloučit: změna koliduje s novější prací v projektu. Vaše sloučení zůstává naplánované a proběhne, jakmile ji člen posádky aktualizuje a její kontroly projdou.",
+  "keptDraft": "Zatím nelze sloučit: pull request je zatím koncept. Vaše sloučení zůstává naplánované a proběhne, jakmile bude připraven k posouzení.",
+  "keptEvidence": "Zatím nelze sloučit: člen posádky nedokázal určit, zda jeho poslední úprava zachovala schválenou práci, a proto to kontroluje jiný člen posádky. Vaše sloučení zůstává naplánované a proběhne, pokud tato kontrola zjistí, že práce stále odpovídá tomu, co bylo schváleno.",
+  "keptGuidance": "Zatím nelze sloučit: člen posádky ještě neuvedl, zda vaše novější zprávy mění schválenou práci. Vaše sloučení zůstává naplánované a proběhne, jakmile uvede, že ji nemění.",
+  "keptHostQueue": "Čeká se na frontu sloučení: {place} zařadil tuto verzi do fronty sloučení vašeho projektu. Vaše sloučení zůstává naplánované. {place} ji sloučí, jakmile projdou kontroly fronty.",
+  "keptHostRemoved": "Zatím nelze sloučit: {place} odebral tuto verzi z fronty sloučení vašeho projektu, aniž by ji sloučil. Vaše sloučení zůstává naplánované. Opravená verze od člena posádky půjde do fronty znovu.",
+  "keptProtected": "Zatím nelze sloučit: {place} změnu zadržuje kvůli povinnému posouzení nebo jinému pravidlu hlavní větve. Vaše sloučení zůstává naplánované a proběhne, jakmile to {place} dovolí.",
+  "keptQuestions": "Zatím nelze sloučit: posouzení stále čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.",
+  "keptQueueOwn": "Čeká se na kontrolu dávky: tato verze se sloučí s vašimi dalšími schválenými změnami jako jeden hromadný pull request. Vaše sloučení zůstává naplánované. Aplikace dávku sloučí, jakmile projdou její kontroly.",
+  "keptRefused": "Zatím nelze sloučit: {place} sloučení odmítl. Vaše sloučení zůstává naplánované a proběhne znovu, jakmile člen posádky odstraní příčinu.",
+  "keptRepair": "Zatím nelze sloučit: práce se po schválení karty změnila. Vaše sloučení zůstává naplánované a proběhne, jakmile člen posádky ukáže, že práce stále odpovídá tomu, co bylo schváleno.",
+  "keptReview": "Čeká se na posouzení: sloučení čeká, až ho {who} schválí. Vaše sloučení zůstává naplánované a proběhne po schválení.",
+  "keptReviewChanges": "Požadovány změny: posuzovatel {who} žádá o změny a sloučení čeká na jeho posouzení. Vaše sloučení zůstává naplánované a proběhne po schválení.",
+  "keptReviewChangesUnnamed": "Požadovány změny: posuzovatel žádá o změny a sloučení čeká na jeho posouzení. Vaše sloučení zůstává naplánované a proběhne po schválení.",
+  "keptReviewUnnamed": "Čeká se na posouzení: {place} zadržuje sloučení kvůli povinnému schválení. Vaše sloučení zůstává naplánované a proběhne po schválení.",
+  "keptSignIn": "Zatím nelze sloučit: aplikace potřebuje přihlášení ke službě {place}. Vaše sloučení zůstává naplánované a proběhne, jakmile se znovu přihlásíte.",
+  "keptUnclear": "Zatím nelze sloučit: {place} nedal jasnou odpověď. Vaše sloučení zůstává naplánované a aplikace to brzy zkusí znovu."
+}

@@ -1,0 +1,51 @@
+{
+  "automationEventsSkipped": "Přeskočené události",
+  "automationKeptPlanLater": "Automatizace teď zařazuje krok plánování u každého nápadu do backlogu, bez karty – {rule}",
+  "automationKeptPlanStart": "Automatizace teď spouští krok plánování u každého nápadu, bez karty – {rule}",
+  "automationKeptReproduceLater": "Automatizace teď zařazuje krok reprodukce u každé chyby do backlogu, bez karty – {rule}",
+  "automationKeptReproduceStart": "Automatizace teď spouští krok reprodukce u každé chyby, bez karty – {rule}",
+  "automationLooksFailing": "Od {since} selhává každé hledání nových událostí, takže se k vašemu prvnímu důstojníkovi nedostane nic nového. Jakmile hledání uspěje, automatizace se znovu rozběhne sama.",
+  "automationLooksFailingAnswer": "Poslední odpověď: {reason}",
+  "automationNotesCarried": "Poznámky automatizace „{rule}“ se změnily poté, co je tento úkol dostal; řádky, které úkol přidal a které novější poznámky nemají, přejdou na další úkol, který pro ni pracuje",
+  "automationPanelActiveCount": {
+    "plural": "count",
+    "one": "{count} aktivní",
+    "few": "{count} aktivní",
+    "many": "{count} aktivní",
+    "other": "{count} aktivních"
+  },
+  "automationPanelEmpty": "Zatím žádné automatizace",
+  "automationPanelKeptCount": {
+    "plural": "count",
+    "one": "{count} běží dál",
+    "few": "{count} běží dál",
+    "many": "{count} běží dál",
+    "other": "{count} běží dál"
+  },
+  "automationPanelKeptHeading": "Běží dál",
+  "automationPanelKeptRow": "{label} · {computer} · Otevřít v Nastavení",
+  "automationPanelListLabel": "Automatizace",
+  "automationPanelPausedCount": {
+    "plural": "count",
+    "one": "{count} pozastavená",
+    "few": "{count} pozastavené",
+    "many": "{count} pozastavené",
+    "other": "{count} pozastavených"
+  },
+  "automationPanelUnreadableSummary": "nelze přečíst",
+  "automationRunAlsoSkipped": "přeskočeno: {count}",
+  "automationRunFound": "Nalezeno: {words}",
+  "automationRunSkipped": {
+    "plural": "count",
+    "one": "{count} událost, {date}",
+    "few": "{count} události, {date}",
+    "many": "{count} události, {date}",
+    "other": "{count} událostí, {date}"
+  },
+  "automationRunSkippedState": "Přeskočeno",
+  "automationScreenedNote": "Neodesláno vašemu prvnímu důstojníkovi: model pro rozhodování vyhodnotil, že tyto události zjevně nesplňují podmínku „Jen pokud“ této automatizace.",
+  "automationStateFailing": "Selhává",
+  "automationWaitsFor": "Jen pokud",
+  "automationWaitsForNote": "Váš první důstojník reaguje jen na události, které tuto podmínku splňují. Dokud je v Nastavení zapnutý filtr událostí, událost, která ji zjevně nesplňuje, se k prvnímu důstojníkovi nedostane, ale v historii této automatizace zůstane uvedená.",
+  "automationWaitsForPlaceholder": "Každá událost"
+}

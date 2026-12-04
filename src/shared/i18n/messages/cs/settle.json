@@ -1,0 +1,22 @@
+{
+  "settleApprovalChanges": "požadovány změny",
+  "settleApprovalChangesBy": "změny požaduje {who}",
+  "settleApprovalLabel": "Schválení",
+  "settleApprovalNoOne": "vyžadováno, zatím nebyl nikdo požádán",
+  "settleApprovalSignInMaySkip": "{state}; vaše přihlášení smí sloučit i bez něj",
+  "settleApprovalWaitsOn": "čeká na {who}",
+  "settleApprovalWaitsOnOwners": "čeká na {who} (vlastníci kódu)",
+  "settleApprovalWaitsOnSomeOwners": "čeká na {who} (vlastníci kódu: {owners})",
+  "settleBranchOpenElsewhere": "větev, do které se slučuje, je otevřená v jiné složce – nejdřív v té složce přepněte na jinou větev",
+  "settleCannotMerge": "Nelze sloučit: {problem}",
+  "settleCouldNotDiscard": "Nepodařilo se zahodit: {problem}",
+  "settleDiscardedPullOpen": "Zahozeno. Jeho pull request je tam, kde projekt sídlí, stále otevřený: {problem}",
+  "settleDiscardedPullOpenThen": "Zahozeno. Jeho pull request je tam, kde projekt sídlí, stále otevřený: {problem}. {followup}",
+  "settleDiscarding": "Zahazuje se",
+  "settleDiscardingAfterTurn": "Zahodí se, až jeho člen posádky dokončí, co právě dělá",
+  "settleMerging": "Slučuje se",
+  "settleMergingAfterTurn": "Sloučí se, až jeho člen posádky dokončí, co právě dělá",
+  "settleMergingChange": "Slučuje se {change}",
+  "settleMergingChangeAfterTurn": "{change} se sloučí, až jeho člen posádky dokončí, co právě dělá",
+  "settleProjectAddressChanged": "Adresa projektu se změnila. Zobrazte novou kartu sloučení."
+}

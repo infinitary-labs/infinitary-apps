@@ -1,0 +1,74 @@
+{
+  "projectsContributionBuildLocally": {
+    "plural": "count",
+    "one": "{count} úkol v projektu {project} se teď zpracuje lokálně, bez pull requestu.",
+    "few": "{count} úkoly v projektu {project} se teď zpracují lokálně, bez pull requestu.",
+    "many": "{count} úkolu v projektu {project} se teď zpracuje lokálně, bez pull requestu.",
+    "other": "{count} úkolů v projektu {project} se teď zpracuje lokálně, bez pull requestu."
+  },
+  "projectsHost": "hostitel projektu",
+  "projectsMoveAfterNew": "Samostatný projekt ({key})",
+  "projectsMoveAfterRevive": "Znovu samostatný projekt ({key})",
+  "projectsMoveApply": "Provést přesun",
+  "projectsMoveAsks": {
+    "plural": "count",
+    "one": "Váš první důstojník žádá o přesun tohoto repozitáře. Nic se nepřesune, dokud nekliknete na „Provést přesun“.",
+    "few": "Váš první důstojník žádá o přesun těchto repozitářů. Nic se nepřesune, dokud nekliknete na „Provést přesun“.",
+    "many": "Váš první důstojník žádá o přesun těchto repozitářů. Nic se nepřesune, dokud nekliknete na „Provést přesun“.",
+    "other": "Váš první důstojník žádá o přesun těchto repozitářů. Nic se nepřesune, dokud nekliknete na „Provést přesun“."
+  },
+  "projectsMoveAutomations": {
+    "plural": "count",
+    "one": "{count} automatizace týkající se projektů, které opustí seznam, se pak bude týkat projektu {project}.",
+    "few": "{count} automatizace týkající se projektů, které opustí seznam, se pak budou týkat projektu {project}.",
+    "many": "{count} automatizace týkající se projektů, které opustí seznam, se pak bude týkat projektu {project}.",
+    "other": "{count} automatizací týkajících se projektů, které opustí seznam, se pak bude týkat projektu {project}."
+  },
+  "projectsMoveColumnAfter": "Po vašem kliknutí",
+  "projectsMoveColumnNow": "Projekt teď",
+  "projectsMoveColumnRepository": "Repozitář",
+  "projectsMoveDirections": "Zásady uložené pro kterýkoli repozitář v projektu {project} pak budou platit pro všechny, včetně těchto.",
+  "projectsMoveFileRules": {
+    "plural": "count",
+    "one": "{count} automatizace ze souborů přesouvaných repozitářů přejde do projektu {project} ve vypnutém stavu; tam ji znovu zapněte.",
+    "few": "{count} automatizace ze souborů přesouvaných repozitářů přejdou do projektu {project} ve vypnutém stavu; tam každou znovu zapněte.",
+    "many": "{count} automatizace ze souborů přesouvaných repozitářů přejde do projektu {project} ve vypnutém stavu; tam každou znovu zapněte.",
+    "other": "{count} automatizací ze souborů přesouvaných repozitářů přejde do projektu {project} ve vypnutém stavu; tam každou znovu zapněte."
+  },
+  "projectsMoveFinishedTasks": {
+    "plural": "count",
+    "one": "{count} dokončený úkol přejde také, zkratka zůstane.",
+    "few": "{count} dokončené úkoly přejdou také, zkratky zůstanou.",
+    "many": "{count} dokončeného úkolu přejde také, zkratky zůstanou.",
+    "other": "{count} dokončených úkolů přejde také, zkratky zůstanou."
+  },
+  "projectsMoveKeeps": "Každý si ponechá svůj název, složku a nastavení.",
+  "projectsMoveLeaves": {
+    "plural": "count",
+    "one": "Tento projekt opustí seznam projektů a jeho zkratku už nikdo nebude moct znovu použít:",
+    "few": "Tyto {count} projekty opustí seznam projektů a jejich zkratky už nikdo nebude moct znovu použít:",
+    "many": "Těchto {count} projektu opustí seznam projektů a jejich zkratky už nikdo nebude moct znovu použít:",
+    "other": "Těchto {count} projektů opustí seznam projektů a jejich zkratky už nikdo nebude moct znovu použít:"
+  },
+  "projectsMoveListMore": {
+    "plural": "count",
+    "one": "{first} a {count} další",
+    "few": "{first} a {count} další",
+    "many": "{first} a {count} dalšího",
+    "other": "{first} a {count} dalších"
+  },
+  "projectsMoveListTwo": "{first} a {second}",
+  "projectsMoveNoOpenTask": "Žádný otevřený úkol se nepřesune.",
+  "projectsMoveNoTask": "Žádný úkol se nepřesune.",
+  "projectsMoveNotNow": "Teď ne",
+  "projectsMoveOpenTasks": {
+    "plural": "count",
+    "one": "{count} otevřený úkol přejde do projektu {project}, zkratka zůstane:",
+    "few": "{count} otevřené úkoly přejdou do projektu {project}, zkratky zůstanou:",
+    "many": "{count} otevřeného úkolu přejde do projektu {project}, zkratky zůstanou:",
+    "other": "{count} otevřených úkolů přejde do projektu {project}, zkratky zůstanou:"
+  },
+  "projectsMoveTitleInto": "Přesunout {repositories} do projektu {project}?",
+  "projectsMoveTitleOwn": "Přesunout {repositories} do samostatného projektu?",
+  "projectsSetupLeftFolder": "Jeho složka je stále ve vaší složce projektů, takže se při přidání tato složka propojí, místo aby se klonovala druhá kopie."
+}

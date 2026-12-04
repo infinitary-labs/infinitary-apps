@@ -39,12 +39,57 @@ test("a browser opens the window's page from the Mac and uses it", async ({}, te
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    // A page over plain http at a private address is not a secure context, so
+    // the browser leaves these out; the page must still draw and work.
+    await page.addInitScript(() => {
+      Object.defineProperty(crypto, "randomUUID", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: undefined });
+    });
+    const failures: string[] = [];
+    page.on("pageerror", (error) => failures.push(error.message));
+    page.on("response", (response) => {
+      if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`);
+    });
+    page.on("console", (message) => {
+      if (message.text().includes("violates the following Content Security Policy"))
+        failures.push(message.text());
+    });
     await page.goto(link);
     // The stage's card is drawn from state the Mac answered over the socket.
     await expect(page.locator("#root")).toContainText("Activity", { timeout: 30_000 });
     // The token left the address bar once it had been used.
     expect(page.url()).not.toContain("token");
     await page.screenshot({ path: testInfo.outputPath("web-view.png") });
+    // Nothing the page needs is missing or blocked: no 404, no refused font, no thrown error.
+    expect(failures).toEqual([]);
+
+    // A page's own errors reach the host's log with the page's address and id,
+    // and the read endpoint serves them for the run's token alone.
+    const token = /#token=(\S+)/.exec(link)?.[1] ?? "";
+    await page.evaluate(() => {
+      console.error("deliberate console error");
+      setTimeout(() => {
+        throw new Error("deliberate uncaught error");
+      }, 0);
+    });
+    const logsAt = `http://127.0.0.1:${port}/web-view/client-logs?refresh=1`;
+    expect((await fetch(logsAt)).status).toBe(401);
+    await expect
+      .poll(
+        async () => {
+          const answer = await fetch(logsAt, { headers: { authorization: `Bearer ${token}` } });
+          return JSON.stringify(await answer.json());
+        },
+        { timeout: 15_000 },
+      )
+      .toContain("deliberate uncaught error");
+    const log = readFileSync(join(launched.diagnosticsDir, "main.stdout.log"), "utf8");
+    expect(log).toMatch(
+      /web view client \[127\.0\.0\.1 page=\w+\] error: deliberate console error/,
+    );
+    expect(log).toMatch(
+      /web view client \[127\.0\.0\.1 page=\w+\] uncaught: .*deliberate uncaught error/,
+    );
 
     // A page without the token gets nothing but the page's own words.
     const bare = await browser.newPage();

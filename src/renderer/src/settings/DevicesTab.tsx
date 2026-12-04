@@ -21,6 +21,7 @@ import {
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { copyText } from "../clipboard";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
 import { thisDesktop } from "../design/core/desktop";
@@ -372,7 +373,7 @@ function HomeDevicesTab() {
         );
         if (copy) {
           try {
-            await navigator.clipboard.writeText(invite.command?.text ?? invite.link);
+            await copyText(invite.command?.text ?? invite.link);
           } catch {
             // The panel still holds it, so the person can copy it there.
           }

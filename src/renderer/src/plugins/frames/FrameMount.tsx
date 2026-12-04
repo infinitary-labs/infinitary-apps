@@ -9,6 +9,7 @@ import type {
   PanelModule,
   PanelMountRefusal,
 } from "@shared/plugins/frameDocument";
+import { randomId } from "@shared/randomId";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { themeFrameStyle, useThemeColorsDrawn } from "../../app/colorTheme";
 import { offerNotTypingKey } from "../../app/focusLanding";
@@ -344,7 +345,7 @@ export function FrameMount({
   reveal: revealRequested,
 }: FrameMountProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [frameName] = useState(() => crypto.randomUUID());
+  const [frameName] = useState(() => randomId());
   const [reveal] = useState(() => revealRequested ?? hasShellPainted());
   const [mount, setMount] = useState<Mount | null>(null);
   const mountRef = useRef<Mount | null>(null);

@@ -8,6 +8,7 @@ import {
 } from "@shared/webView";
 import type { FirstmateApi } from "@shared/windowApi";
 import { type BridgeIpc, createApi } from "../../../preload/api";
+import { type ClientLog, startClientLog } from "./clientLog";
 
 /**
  * The window's API in a browser (docs/web-view.md): the preload's own
@@ -58,7 +59,7 @@ async function firstSocket(token: string): Promise<WebSocket> {
   }
 }
 
-export async function connectWebBridge(token: string): Promise<BridgeIpc> {
+export async function connectWebBridge(token: string, log?: ClientLog): Promise<BridgeIpc> {
   const socket = await firstSocket(token);
   const listeners = new Map<string, Set<Handler>>();
   const pending = new Map<
@@ -81,6 +82,8 @@ export async function connectWebBridge(token: string): Promise<BridgeIpc> {
         pending.delete(frame.id);
         if (frame.ok) waiting.resolve(frame.value);
         else waiting.reject(new Error(frame.error));
+      } else if (frame.kind === "logs-wanted") {
+        log?.resend();
       } else if (frame.kind === "push") {
         for (const handler of [...(listeners.get(frame.channel) ?? [])])
           handler(undefined, frame.payload);
@@ -111,6 +114,10 @@ export async function connectWebBridge(token: string): Promise<BridgeIpc> {
   }
 
   follow(socket);
+  log?.attach((page, entries) => {
+    if (socket.readyState === WebSocket.OPEN)
+      socket.send(JSON.stringify({ kind: "log", page, entries }));
+  });
   return {
     invoke: (channel, ...args) =>
       new Promise((resolve, reject) => {
@@ -142,8 +149,10 @@ export async function installWebBridge(): Promise<boolean> {
     if (root) root.textContent = WEB_VIEW_NO_LINK_WORDS;
     return false;
   }
+  // Before the socket opens, so an error while the page starts is held and sent.
+  const log = startClientLog(token);
   try {
-    const ipc = await connectWebBridge(token);
+    const ipc = await connectWebBridge(token, log);
     // The token has done its work; keep it out of the address bar and history.
     history.replaceState(null, "", location.pathname);
     const api: FirstmateApi = createApi(ipc, {

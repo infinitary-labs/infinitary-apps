@@ -4,6 +4,10 @@
     {
       "id": "web-view",
       "reason": "A web view of the window served by the first mate's computer, off unless a run sets INFINITARY_WEB_VIEW; no setting or screen a person meets yet, so nothing changes for anyone who does not set it."
+    },
+    {
+      "id": "web-view-client-logs",
+      "reason": "The web view's page now draws over plain http at a private address and reports its console and errors to the host's log; still off unless a run sets INFINITARY_WEB_VIEW, and the log lines reach no screen a person meets."
     }
   ]
 }

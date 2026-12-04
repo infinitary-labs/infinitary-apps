@@ -551,6 +551,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/webView/webView.ts": {
     MAX_CLIENTS: physical("a ninth page is refused with a 503; close one and open it again"),
     MAX_FRAME_BYTES: physical("a larger frame closes that page's socket; send a smaller request"),
+    LOG_BUDGET: physical("the rest of a page's lines in that window are dropped and counted in one line; read them again with ?refresh=1"),
+  },
+  "src/shared/webView.ts": {
+    WEB_VIEW_LOG_TEXT_MAX: physical("a longer logged line is cut at this length"),
   },
   "src/main/frames/frameMounts.ts": {
     FRAME_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),

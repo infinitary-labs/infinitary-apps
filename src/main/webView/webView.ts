@@ -14,8 +14,12 @@ import {
   type PushChannel,
 } from "@shared/ipc";
 import {
+  redactLogText,
+  WEB_VIEW_LOG_TEXT_MAX,
+  WEB_VIEW_LOGS_PATH,
   WEB_VIEW_SOCKET_PATH,
   WEB_VIEW_TOKEN_KEY,
+  type WebViewLogEntry,
   type WebViewReplyFrame,
   webViewRequestFrame,
 } from "@shared/webView";
@@ -41,6 +45,14 @@ import { type RawData, WebSocket, WebSocketServer } from "ws";
 const HELLO_MS = 10_000;
 const MAX_CLIENTS = 8;
 const MAX_FRAME_BYTES = 8 * 1024 * 1024;
+/** The lines the host keeps, across every page, for the read endpoint. */
+const KEPT_LOG_LINES = 500;
+/** What one page may report: this many lines in each window, then a count of the rest. */
+const LOG_BUDGET = 60;
+const LOG_WINDOW_MS = 10_000;
+/** How long the read endpoint waits for pages to answer a refresh. */
+const LOG_REFRESH_MS = 700;
+const DEFAULT_LOG_READ = 100;
 
 // i18n-exempt: content types, not shown
 const TYPES: Record<string, string> = {
@@ -100,7 +112,21 @@ export type WebViewOptions = {
   log?: (line: string) => void;
 };
 
+/** One line a page reported, as the host keeps and serves it. */
+export type ClientLogLine = {
+  /** When the host heard it, in milliseconds since 1970. */
+  at: number;
+  /** The page's own address on the network. */
+  client: string;
+  /** The page's id, new on each load. */
+  page: string;
+  level: WebViewLogEntry["level"];
+  text: string;
+};
+
 export type WebView = {
+  /** The lines pages reported, oldest first; the newest `limit` of them. */
+  clientLogs(limit?: number): ClientLogLine[];
   /** Where it listens, as `host:port`. */
   addresses: string[];
   /** The addresses a person opens, token included. */
@@ -165,6 +191,7 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
     CORE_INVOKE_CHANNELS.filter((c) => !PROGRAM_ONLY_CHANNELS.has(c)),
   );
   const clients = new Set<WebSocket>();
+  const kept: ClientLogLine[] = [];
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES });
 
   const stopPushes = options.onPush((channel, payload) => {
@@ -223,6 +250,13 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
     if (pathname === WEB_VIEW_SOCKET_PATH) return plain(426, "Open this as a WebSocket.");
     // i18n-exempt: an HTTP body a browser's address bar gets, not the app's own window
     if (pathname.includes("\0")) return plain(400, "Bad address.");
+    // A browser asks for the tab's icon on its own; the app ships none for a
+    // tab, so say so plainly rather than leave a 404 in the page's console.
+    if (pathname === "/favicon.ico") {
+      response.writeHead(204, { "cache-control": "max-age=86400" });
+      return void response.end();
+    }
+    if (pathname === WEB_VIEW_LOGS_PATH) return void (await readLogs(request, response, plain));
     const wanted = pathname === "/" ? "/index.html" : pathname;
     const file = normalize(join(root, wanted));
     // i18n-exempt: an HTTP body a browser's address bar gets, not the app's own window
@@ -247,6 +281,42 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
       // i18n-exempt: an HTTP body a browser's address bar gets, not the app's own window
       plain(404, "Not found.");
     }
+  }
+
+  /**
+   * The read endpoint: the lines pages reported, as JSON, for whoever holds
+   * the run's token as a bearer. `?limit=` bounds the lines and `?refresh=1`
+   * first asks every open page to send again what it still holds. It sets no
+   * CORS header, so a page of another site cannot read the answer.
+   */
+  async function readLogs(
+    request: IncomingMessage,
+    response: import("node:http").ServerResponse,
+    plain: (code: number, body: string) => void,
+  ): Promise<void> {
+    const presented = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
+    // i18n-exempt: an HTTP body a tool gets, not the app's own window
+    if (!presented || !tokenMatches(presented, token)) return plain(401, "Token needed.");
+    const query = new URL(request.url ?? "/", "http://web-view.invalid").searchParams;
+    const asked = Number(query.get("limit"));
+    const limit =
+      Number.isInteger(asked) && asked > 0 ? Math.min(asked, KEPT_LOG_LINES) : undefined;
+    if (query.get("refresh") === "1" && clients.size > 0) {
+      for (const ws of clients) send(ws, { kind: "logs-wanted" });
+      await new Promise((resolve) => setTimeout(resolve, LOG_REFRESH_MS));
+    }
+    const body = JSON.stringify({ clients: clients.size, lines: clientLogs(limit) });
+    response.writeHead(200, {
+      // i18n-exempt: a content type, not shown
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    });
+    response.end(body);
+  }
+
+  function clientLogs(limit = DEFAULT_LOG_READ): ClientLogLine[] {
+    return kept.slice(-limit);
   }
 
   function upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): void {
@@ -279,7 +349,8 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
       refuse("503 Service Unavailable");
       return;
     }
-    sockets.handleUpgrade(request, socket, head, (ws) => admit(ws));
+    const from = request.socket.remoteAddress ?? "unknown";
+    sockets.handleUpgrade(request, socket, head, (ws) => admit(ws, from));
   }
 
   function send(ws: WebSocket, frame: WebViewReplyFrame): void {
@@ -294,8 +365,13 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
     }
   }
 
-  function admit(ws: WebSocket): void {
+  function admit(ws: WebSocket, from: string): void {
     let welcomed = false;
+    // What this page has told us: lines already kept, and how many it may still report.
+    const heard = new Set<string>();
+    let windowStart = 0;
+    let used = 0;
+    let dropped = 0;
     let gone: (() => void)[] = [];
     const client: WebViewClient = {
       push: (channel, payload) => send(ws, { kind: "push", channel, payload }),
@@ -331,8 +407,48 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
       }
       // i18n-exempt: a close reason on the wire, read by the page's code
       if (!welcomed) return void ws.close(4401, "Hello first.");
+      if (asked.kind === "log") return report(asked.page, asked.entries);
       void answer(asked.id, asked.channel, asked.args);
     });
+
+    /**
+     * Keeps what a page reports: cut to a size, redacted, rate limited per
+     * page, and written to the host's log with the page's address and id.
+     */
+    function report(page: string, entries: WebViewLogEntry[]): void {
+      const now = Date.now();
+      if (now - windowStart >= LOG_WINDOW_MS) {
+        if (dropped > 0)
+          // i18n-exempt: a log line
+          keep(page, "warn", `${dropped} more lines were not kept (too many at once)`);
+        windowStart = now;
+        used = 0;
+        dropped = 0;
+      }
+      for (const entry of entries) {
+        const key = `${page}:${entry.seq}`;
+        if (heard.has(key)) continue;
+        if (used >= LOG_BUDGET) {
+          dropped++;
+          continue;
+        }
+        used++;
+        heard.add(key);
+        if (heard.size > KEPT_LOG_LINES) heard.delete(heard.values().next().value as string);
+        keep(page, entry.level, entry.text);
+      }
+    }
+
+    function keep(page: string, level: ClientLogLine["level"], raw: string): void {
+      const text = redactLogText(raw, token)
+        .slice(0, WEB_VIEW_LOG_TEXT_MAX)
+        .replace(/[\r\n]+/g, " | ");
+      const safePage = page.replace(/[^\w-]/g, "").slice(0, 36) || "page";
+      kept.push({ at: Date.now(), client: from, page: safePage, level, text });
+      if (kept.length > KEPT_LOG_LINES) kept.splice(0, kept.length - KEPT_LOG_LINES);
+      // i18n-exempt: a log line
+      log(`web view client [${from} page=${safePage}] ${level}: ${text}`);
+    }
 
     async function answer(id: number, channel: string, args: unknown[]): Promise<void> {
       try {
@@ -370,6 +486,7 @@ export async function startWebView(options: WebViewOptions): Promise<WebView> {
     addresses: bound,
     links,
     token,
+    clientLogs,
     async close() {
       stopPushes();
       for (const ws of clients) ws.terminate();

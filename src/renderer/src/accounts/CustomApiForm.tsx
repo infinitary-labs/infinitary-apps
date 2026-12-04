@@ -14,6 +14,7 @@ import {
   customNetworkLabel,
   customUnprofiledRetentions,
 } from "@shared/customApi";
+import { randomId } from "@shared/randomId";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useShellStore } from "../app/store";
@@ -38,7 +39,7 @@ import { CustomModelPrice, type PriceText, priceText, typedCost } from "./Custom
 import { FormInput } from "./FormInput";
 
 type RowState = "run" | "ok" | "bad";
-const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
+const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: randomId() });
 type FormModel = {
   id: string;
   context: number;
@@ -69,7 +70,7 @@ const emptyHeader = () => ({
   value: "",
   secret: true,
   saved: false,
-  uiId: crypto.randomUUID(),
+  uiId: randomId(),
 });
 type FormHeader = ReturnType<typeof emptyHeader>;
 type Field = "name" | "address" | "http" | "key" | "headers" | "certificates" | "models" | "save";
@@ -282,7 +283,7 @@ export function CustomApiForm({
         id,
         context,
         output,
-        uiId: crypto.randomUUID(),
+        uiId: randomId(),
       }),
     ) ??
       original?.models.map(
@@ -295,7 +296,7 @@ export function CustomApiForm({
           id,
           context,
           output,
-          uiId: crypto.randomUUID(),
+          uiId: randomId(),
           ...(checked ? { state: "ok" as const } : {}),
         }),
       ) ??

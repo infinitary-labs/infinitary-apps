@@ -17,6 +17,7 @@ import { dropReviewKeys } from "@shared/recordDrop";
 import { foldForSearch } from "@shared/searchText";
 import type { DropEffects } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
+import { WINDOW_RUN_WORDS, type WindowCommands, type WindowRunResult } from "@shared/windowRun";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
@@ -906,6 +907,46 @@ async function allowance(args: AxiArguments, connection: CaptainConnection): Pro
   );
 }
 
+const WINDOW_USAGE = "window [commands | run <id>] [--json]";
+
+/**
+ * This computer's window, moved by name: `commands` lists what `run` takes,
+ * `run` does one as command search would, and says "ran" or the window's
+ * own words for why not (docs/axi-commands.md, "The window's commands"). A
+ * close or an edit is refused: a card's button is pressed with card act.
+ */
+async function windowRun(args: AxiArguments, connection: CaptainConnection): Promise<string> {
+  const verb = verbOf(args, ["commands", "run"], "window");
+  if (verb === "commands") {
+    // i18n-exempt: a terminal command's answer, never shown in the window
+    if (args.positional.length > 1) invalid("window commands takes no words");
+    const { commands } = await read<WindowCommands>(connection, "window", "inf:window:commands");
+    return printed(
+      args,
+      listed(
+        "commands",
+        commands.map((row) => ({
+          id: row.id,
+          label: row.label,
+          panel: row.panel ?? "",
+          now: row.refusal ?? "ready",
+        })),
+        ["id", "label", "panel", "now"],
+        args,
+        // i18n-exempt: a terminal command's answer, never shown in the window
+        "0 window commands",
+      ),
+      // i18n-exempt: a terminal command's answer, never shown in the window
+      [`Run one with: ${C} window run <id>`],
+    );
+  }
+  // i18n-exempt: a terminal command's answer, never shown in the window
+  const id = one(args, "command id", WINDOW_USAGE);
+  const result = await read<WindowRunResult>(connection, "window", "inf:window:run", [id]);
+  if (!result.ran) throw new AxiError(result.message, "REFUSED");
+  return printed(args, { window: id, result: WINDOW_RUN_WORDS.ran }, []);
+}
+
 type Project = {
   id: string;
   key: string;
@@ -1401,6 +1442,14 @@ function commands(cwd: string): Record<string, AxiCommand<CaptainConnection>> {
       description: "Each provider's allowance: how much is left, the pace and when it resets.",
       flags: { ...LIST_FLAGS },
       run: allowance,
+    },
+    window: {
+      usage: WINDOW_USAGE,
+      // i18n-exempt: a terminal command's help, never shown in the window
+      description:
+        "This computer's window, moved by name as command search moves it: commands lists the window's commands that navigate or show, with why one cannot run now, and run <id> does one and answers ran or the window's words for why not. A close or an edit is refused: press a card's button with card act.",
+      flags: { ...LIST_FLAGS },
+      run: windowRun,
     },
     project: {
       usage: "project [list | show <key>] [--json]",

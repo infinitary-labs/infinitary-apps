@@ -26,6 +26,7 @@ import { type AuthPromptView, providerServesRole } from "@shared/providers";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
+import { type WindowCommandRow, windowRunRefusal } from "@shared/windowRun";
 import { resolveWorkComputer } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView } from "./askedFromAView";
@@ -33,6 +34,7 @@ import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
 import { prepareComposerTurn } from "./composerTurn";
+import { LOCAL_CLIENT } from "./connection/connection";
 import { CONTRACT_CHANGES } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { isCaptainInput } from "./devices/captainPlaces";
@@ -167,6 +169,10 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   "inf:window:front",
   "inf:window:someone-here",
 ]);
+
+/** The window on this computer, which `inf:window:run` asks as a window ask. */
+// i18n-exempt: names the window in an error a terminal command prints
+const THIS_WINDOW = { deviceId: LOCAL_CLIENT, name: "this computer" };
 
 /** A request that names the window asking it, asked by something that is not a window. */
 const OWN_WINDOW_ONLY = "Only this computer's own window asks this of its first mate.";
@@ -788,6 +794,21 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       ownWindow?.answer(id, answer);
       return { ok: true as const };
     },
+    // This computer's window runs or lists a window command from outside
+    // (docs/keyboard.md, "From outside the window"). The refusal that needs
+    // only the catalog is said before the window is asked.
+    "inf:window:run": async (command) => {
+      const refusal = windowRunRefusal(command);
+      if (refusal) return { ran: false, message: refusal };
+      return (await viewWindows.ask(THIS_WINDOW, "inf:window:run", [command])).result as {
+        ran: boolean;
+        message: string;
+      };
+    },
+    "inf:window:commands": async () =>
+      (await viewWindows.ask(THIS_WINDOW, "inf:window:commands", [])).result as {
+        commands: WindowCommandRow[];
+      },
     "inf:own-window:focused": () => {
       services.quota.onWindowFocus();
       return { ok: true as const };

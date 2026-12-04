@@ -383,6 +383,7 @@ describe("ipc contract", () => {
       "inf:keyboard:reminders",
       "inf:keyboard:reminders:set",
       "inf:keyboard:run",
+      "inf:keyboard:run-answer",
       "inf:keyboard:save",
       // INF-7063's approved plan: the card overlay's switch and key, this computer's own,
       // and its panel's page; INF-7222's accepted plan adds its message box's hand-back.
@@ -429,6 +430,7 @@ describe("ipc contract", () => {
       "inf:cards:notified",
       "inf:devices:this-mac",
       "inf:keyboard:command",
+      "inf:keyboard:run-asked",
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
       "inf:keyboard:move",
       "inf:keyboard:taken",

@@ -262,6 +262,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     keyboard: {
       onCommand: (listener) => subscribe("inf:keyboard:command", listener),
+      onRunAsked: (listener) => subscribe("inf:keyboard:run-asked", listener),
+      answerRun: (id, answer) => invoke("inf:keyboard:run-answer", id, answer),
       onMove: (listener) => subscribe("inf:keyboard:move", listener),
       onTaken: (listener) => subscribe("inf:keyboard:taken", () => listener()),
       run: (command) => invoke("inf:keyboard:run", command),

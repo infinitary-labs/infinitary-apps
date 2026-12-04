@@ -28,6 +28,7 @@ import {
 import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferences";
 import type { UpdateStatus } from "@shared/update";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
+import type { WindowRunAnswer, WindowRunAsk } from "@shared/windowRun";
 import {
   commandNotice,
   entryWaitMs,
@@ -143,6 +144,8 @@ export type BesideWindowOptions = {
   updates: UpdateChecker;
   /** This computer's key reminder, which the first mate asks of this window (`src/shared/windowAnswer.ts`). */
   keyReminders?: () => WindowKeyReminders | null;
+  /** A window command asked from outside the window (`./windowRuns.ts`). */
+  windowRuns?: (ask: WindowRunAsk) => Promise<WindowRunAnswer>;
   openPage?: (url: string) => Promise<void>;
   /** Starts the app again; `startHere` as this computer's own first mate, whatever start entry is in place. */
   relaunch: (how?: { startHere?: boolean; letGoJob?: boolean }) => void;
@@ -315,6 +318,7 @@ export class BesideWindow {
     this.window = new LocalWindow({
       door: beside.door,
       ...(options.keyReminders ? { keyReminders: options.keyReminders } : {}),
+      ...(options.windowRuns ? { windowRuns: options.windowRuns } : {}),
       broadcast: (channel, payload, replayed) => this.heard(channel, payload, replayed),
       onReload: () => {
         this.notices.startOver();

@@ -11,6 +11,7 @@ import type { DeviceGrant } from "@shared/devices";
 import type { CoreInvokeChannel, InvokeResponse, PushChannel } from "@shared/ipc";
 import { answerKeyReminders, answerWindowAsk, type WindowKeyReminders } from "@shared/windowAnswer";
 import { WINDOW_ASK_LIVE, WINDOW_ASK_WORDS, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
+import { WINDOW_RUN_WORDS, type WindowRunAnswer, type WindowRunAsk } from "@shared/windowRun";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 
 /**
@@ -52,6 +53,8 @@ export type LocalWindowOptions = {
   onWelcome?: () => void;
   /** This computer's key reminder, which the first mate may ask this window to switch. */
   keyReminders?: () => WindowKeyReminders | null;
+  /** A window command asked from outside the window, which the shell page answers (`../windowRuns.ts`). */
+  windowRuns?: (ask: WindowRunAsk) => Promise<WindowRunAnswer>;
   /** Opens the link; tests stand in their own. */
   link?: (options: HomeLinkOptions) => Link;
 };
@@ -119,6 +122,14 @@ export class LocalWindow {
             payload,
             LOCAL_CLIENT,
             async (asked, args) => {
+              if (asked === "inf:window:run" || asked === "inf:window:commands") {
+                if (!options.windowRuns) throw new Error(WINDOW_RUN_WORDS.noPage);
+                return options.windowRuns(
+                  asked === "inf:window:run"
+                    ? { kind: "run", command: String(args[0]) }
+                    : { kind: "list" },
+                );
+              }
               if (!WINDOW_ONLY_CHANNELS.has(asked)) throw new Error(WINDOW_ASK_WORDS.notAsked);
               return answerKeyReminders(options.keyReminders?.(), asked, args);
             },

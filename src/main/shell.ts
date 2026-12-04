@@ -33,6 +33,7 @@ import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/person
 import type { KeySystem } from "@shared/platform";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
+import type { WindowRunAnswer, WindowRunAsk } from "@shared/windowRun";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance, type AttendanceOptions } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
@@ -84,6 +85,8 @@ export type ShellOptions = {
   joined: JoinedHome;
   /** This computer's key reminder, once the window's profile has one (`./keyReminders.ts`). */
   keyReminders?: () => WindowKeyReminders | null;
+  /** A window command asked from outside the window (`./windowRuns.ts`). */
+  windowRuns?: (ask: WindowRunAsk) => Promise<WindowRunAnswer>;
   /**
    * This user's work folder (docs/helper.md, "Where it keeps its data"): a
    * Mac that runs its home's work keeps its grant there, which this app
@@ -842,6 +845,7 @@ export class Shell {
               this.options.broadcast(channel, payload);
           },
           ...(this.options.keyReminders ? { keyReminders: this.options.keyReminders } : {}),
+          ...(this.options.windowRuns ? { windowRuns: this.options.windowRuns } : {}),
           // A gap the first mate could not replay: the window reads everything again.
           onReload: () => this.readAgainHere(),
           // A drop the link dialed through: the window asks its one-time reads again.
@@ -923,6 +927,7 @@ export class Shell {
       notifications: this.options.notifications,
       updates: this.options.updates,
       ...(this.options.keyReminders ? { keyReminders: this.options.keyReminders } : {}),
+      ...(this.options.windowRuns ? { windowRuns: this.options.windowRuns } : {}),
       ...(this.options.openPage ? { openPage: this.options.openPage } : {}),
       relaunch: (how) => {
         if (this.mode?.kind === "beside") this.options.relaunch(how);

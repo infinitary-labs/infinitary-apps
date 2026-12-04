@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "window-run-command",
+      "kind": "feature",
+      "area": "other",
+      "title": "Move around the window from your terminal with infinitary-axi window",
+      "body": "infinitary-axi window run settings.open does what choosing that command in command search does, and infinitary-axi window commands lists the ones it takes. It runs the commands that move you or show something, so a voice control program can change what you are looking at without sending a key. A card's buttons and the commands that edit what you are typing are refused.",
+      "noPicture": "This is a terminal command that moves the window; it adds no view of its own.",
+      "noDocsSite": "No docs site page covers infinitary-axi's verbs or the window's command search.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

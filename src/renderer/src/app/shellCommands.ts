@@ -1,11 +1,18 @@
 import { FEEDBACK_DRAFT } from "@shared/feedback";
 import {
+  isCatalogCommand,
   isPanelCommandId,
   isShellCommand,
   type PanelCommandId,
   type ShellCommandId,
   type WindowCommandId,
 } from "@shared/keyboard";
+import {
+  WINDOW_RUN_WORDS,
+  type WindowRunAnswer,
+  type WindowRunAsk,
+  windowRunRefusal,
+} from "@shared/windowRun";
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
@@ -21,6 +28,8 @@ import {
 } from "../cards/taskTabs";
 import { crewOrbit } from "../character/crew/crewSignal";
 import { SAVE_PICTURE_EVENT } from "../design/cards/PictureViewer";
+import { thisDesktop } from "../design/core/desktop";
+import { installedKeymap } from "../design/core/installedKeys";
 import { focusWithRing } from "../design/focus";
 import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
@@ -33,6 +42,7 @@ import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
+import { commandOffered, commandRows } from "./commandRows";
 import { mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
@@ -825,6 +835,46 @@ export function runWindowCommand(id: WindowCommandId | PanelCommandId, via: Comm
 }
 
 /**
+ * One window command asked from outside the window (`infinitary-axi window`,
+ * docs/keyboard.md, "From outside the window"), answered as command search
+ * would: the same list, the same refusals, and the same run, but only for a
+ * command that navigates or shows (`windowRunRefusal`).
+ */
+export function answerWindowRun(ask: WindowRunAsk): WindowRunAnswer {
+  const { panels, bindings } = installedKeymap();
+  const s = useShellStore.getState();
+  const sections = { devices: s.devicesShown, secrets: s.secretsShown };
+  if (ask.kind === "list")
+    return {
+      commands: commandRows(
+        "",
+        (id) => windowCommandRefusal(id),
+        bindings,
+        sections,
+        panels,
+        thisDesktop().keys,
+      )
+        .filter((row) => windowRunRefusal(row.id, panels) === null)
+        .map((row) => ({
+          id: row.id,
+          label: row.label,
+          ...(row.panel ? { panel: row.panel } : {}),
+          ...(row.refusal ? { refusal: row.refusal } : {}),
+        })),
+    };
+  const refusal = windowRunRefusal(ask.command, panels);
+  if (refusal) return { ran: false, message: refusal };
+  // A catalog command is offered only where its section is: the list's rule.
+  const id = ask.command as WindowCommandId | PanelCommandId;
+  if (isCatalogCommand(id) && !commandOffered(id, sections))
+    return { ran: false, message: WINDOW_RUN_WORDS.unknown(id) };
+  const stopped = windowCommandRefusal(id);
+  if (stopped !== null) return { ran: false, message: stopped };
+  runWindowCommand(id, "command-search");
+  return { ran: true, message: WINDOW_RUN_WORDS.ran };
+}
+
+/**
  * Runs each window command the main process names, for as long as the shell
  * lives. The window's keys are marked as reaching the shell (`markWindowKeys`)
  * after one round trip to the main process, which handles this page's
@@ -842,9 +892,23 @@ export function followShellCommands(): () => void {
   });
   // A movement command's key for a frame (docs/keyboard.md, "Moving by a key of your own").
   const stopMoves = window.infinitary.keyboard.onMove(({ key, frame }) => moveInFrame(key, frame));
+  // A command asked from outside the window answers by the ask's id.
+  const stopRuns = window.infinitary.keyboard.onRunAsked(({ id, ask }) => {
+    let answer: WindowRunAnswer;
+    try {
+      answer = answerWindowRun(ask);
+    } catch (error) {
+      answer = {
+        ran: false,
+        message: String(error instanceof Error ? error.message : error).slice(0, 400),
+      };
+    }
+    void window.infinitary.keyboard.answerRun(id, answer).catch(() => {});
+  });
   const stop = () => {
     stopCommands();
     stopMoves();
+    stopRuns();
   };
   void window.infinitary.keyboard
     .keymap()

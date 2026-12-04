@@ -20,6 +20,7 @@ import {
   voiceClipSchema,
   voiceStatusSchema,
 } from "../voice";
+import { windowRunAnswerSchema, windowRunAskedSchema } from "../windowRun";
 import { type ChannelDeclaration, okSchema } from "./common";
 import { runbookFolderRequestSchema } from "./ownWindow";
 
@@ -279,6 +280,14 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
+    response: okSchema,
+  },
+  // The shell page's answer to a window command asked from outside the window
+  // (`infinitary-axi window`, docs/keyboard.md, "From outside the window").
+  "inf:keyboard:run-answer": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([windowRunAskedSchema.shape.id, windowRunAnswerSchema]),
     response: okSchema,
   },
   // While recording, keys go only to Keyboard settings, never to a command.

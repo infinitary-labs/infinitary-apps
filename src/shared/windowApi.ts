@@ -209,6 +209,7 @@ import type {
   UsageConnectionView,
 } from "./usageConnection";
 import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
+import type { WindowRunAnswer, WindowRunAsked } from "./windowRun";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = {
@@ -449,6 +450,9 @@ export type FirstmateApi = {
         letter?: true | undefined;
       }) => void,
     ) => () => void;
+    /** A window command asked from outside the window (`infinitary-axi window`), which the page answers by its id. */
+    onRunAsked: (listener: (asked: WindowRunAsked) => void) => () => void;
+    answerRun: (id: string, answer: WindowRunAnswer) => Promise<{ ok: true }>;
     /** A movement command's key for the frame named, which the page hands to it while it holds focus. */
     onMove: (
       listener: (heard: { key: import("./keyboard").MoveKey; frame: string }) => void,

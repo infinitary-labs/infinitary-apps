@@ -18,6 +18,8 @@ export const WINDOW_CHANNELS = [
   "inf:update:channel",
   "inf:keyboard:reminders",
   "inf:keyboard:reminders:set",
+  "inf:window:run",
+  "inf:window:commands",
 ] as const;
 export type WindowChannel = (typeof WINDOW_CHANNELS)[number];
 

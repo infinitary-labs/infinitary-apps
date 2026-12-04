@@ -717,6 +717,25 @@ When nothing had focus, focus lands by the rule in "Where focus lands": the main
 Each opening starts with an empty field and the first row chosen, also when search opens again while its last closing still fades out.
 A main-process command chosen there (a size step) is asked of the main process by its id on `inf:keyboard:run`, which runs the same handler its key runs.
 
+## From outside the window
+
+`infinitary-axi window run <id>` runs one window command as command search would run it, for a program the person runs, a voice control program among them, which can then move what the window shows without sending a key (`docs/axi-commands.md`, "The window's commands").
+`window commands` lists the commands it takes, each with why it cannot run now.
+
+- **Which commands.**
+  The ones command search lists, by the catalog's risk (`windowRunRefusal`, `src/shared/windowRun.ts`): a command that navigates or shows runs, and a panel's command, which only navigates, runs.
+  A command that closes a card (the footer choices `cards.choice-1` to `-4`) is refused in words that point to `card act`, one that edits what a person is typing is refused, and command search itself and a name that is no window command say so.
+  The core says the catalog's refusals before it asks the window, and the window says them again, so neither relies on the other's check.
+- **Where it runs.**
+  `inf:window:run` and `inf:window:commands` (`src/shared/channels/ownWindow.ts`, `reach: "home"`) go as a window ask (`docs/view.md`, "What the first mate asks of a window") to the window on the computer where the first mate lives, the one `LocalWindow` is.
+  `LocalWindow` hands the ask to the main process's `WindowRuns` (`src/main/windowRuns.ts`), which sends it to the focused main window's shell page, else the first (`inf:keyboard:run-asked`), and the page answers by the ask's id on `inf:keyboard:run-answer` (`answerWindowRun`, `src/renderer/src/app/shellCommands.ts`).
+  Only the page knows what the window shows now, so only it says whether a command can run: its own refusals (a dialog open, command search open, no card shown) come back as the answer's words, and the command then runs through `runWindowCommand` as a chosen row of command search does.
+  A page that does not answer in five seconds is an error that says the command may or may not have run; no open window is an error that says to open it.
+- **Never the crew's.**
+  The verb is the person's own command (`docs/axi-commands.md`, "Never the crew's"), and `inf:window:run` is outside the first mate's action catalog, so neither a crewmate nor the first mate moves the window.
+- **Only this computer.**
+  A paired view never asks it, and a window on another computer is not reached; a first mate moved to another computer answers it of that computer's window.
+
 ## Two-key shortcuts
 
 A window command may answer to two keys pressed one after the other, `⌘K S`: a `KeyBinding` whose `second` is the second chord.

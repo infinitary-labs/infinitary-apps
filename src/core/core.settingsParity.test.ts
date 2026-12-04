@@ -16,6 +16,7 @@ import { WINDOW_ASK_WORDS } from "@shared/windowAsks";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { LOCAL_CLIENT } from "./connection/connection";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { HOME_MOVE_WORDS } from "./homeMove/words";
@@ -1038,6 +1039,73 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     // Asked again, neither has anything left to do, and neither leaves a line.
     expect(await act("home-move-cancel", "inf:home-move:cancel", [])).toEqual([]);
     expect(await act("copy-stop", "inf:standby:name", ["mini", false])).toEqual([]);
+  });
+
+  // The approved plan for moving the window by voice: `infinitary-axi window
+  // run` asks this computer's own window as a window ask, and the core says no
+  // to a close or an edit before the window is asked at all.
+  it("runs a window command in this computer's own window, refusing a close before asking it", async () => {
+    const asked: { channel: string; args: readonly unknown[] }[] = [];
+    let open = true;
+    const window = vi
+      .spyOn(core.services.workDevices, "liveToView")
+      .mockImplementation((to, channel, payload, change, one) => {
+        if (
+          !open ||
+          to !== LOCAL_CLIENT ||
+          channel !== "inf:view:ask" ||
+          change !== "window-asks" ||
+          !one
+        )
+          return false;
+        void answerWindowAsk(
+          payload,
+          LOCAL_CLIENT,
+          async (channelAsked, args) => {
+            asked.push({ channel: channelAsked, args });
+            return channelAsked === "inf:window:run"
+              ? { ran: true, message: "ran" }
+              : { commands: [{ id: "settings.open", label: "Open Settings" }] };
+          },
+          (id, answer) =>
+            core.dispatch("inf:view:answer", [id, answer], {
+              kind: "captain",
+              view: LOCAL_CLIENT,
+            }),
+        );
+        return true;
+      });
+    try {
+      expect(await core.dispatch("inf:window:run", ["settings.open"])).toEqual({
+        ran: true,
+        message: "ran",
+      });
+      expect(asked).toEqual([{ channel: "inf:window:run", args: ["settings.open"] }]);
+      expect(await core.dispatch("inf:window:commands", [])).toEqual({
+        commands: [{ id: "settings.open", label: "Open Settings" }],
+      });
+
+      asked.length = 0;
+      const refused = await core.dispatch("inf:window:run", ["cards.choice-1"]);
+      expect(refused.ran).toBe(false);
+      expect(refused.message).toContain("card act");
+      expect(asked).toEqual([]);
+
+      open = false;
+      await expect(core.dispatch("inf:window:run", ["settings.open"])).rejects.toThrow(
+        WINDOW_ASK_WORDS.noWindow("this computer"),
+      );
+      // Never the first mate's: it changes nothing of a window outside its catalog.
+      await expect(
+        core.dispatch("inf:window:run", ["settings.open"], {
+          kind: "firstmate",
+          wake: "captain",
+          evidence: "Please.",
+        }),
+      ).rejects.toThrow();
+    } finally {
+      window.mockRestore();
+    }
   });
 
   it("reconnects a stopped event rule to what its integration is connected to now, leaving one line", async () => {

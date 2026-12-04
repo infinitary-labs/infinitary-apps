@@ -242,6 +242,7 @@ The window reads its own value again: a field that reads as the first mate read 
 It answers its value after the change and its value just before (`before`).
 The core hears the answer only from the window it asked, as the captain at that computer, and uses it only once both values match the contract.
 It runs the catalog line's checks, trail and operation as for any change, reading the window's own before and after values rather than the first mate's reading, so an edit made there since is no line of the first mate's, and the trail names the computer ("usage shown in usd on Studio"); Check for updates there is a line of its own too.
+A window command asked from outside the window, `inf:window:run` and `inf:window:commands`, goes the same way to the window on the first mate's own computer, which hands it to its shell page (`docs/keyboard.md`, "From outside the window").
 A window's changes wait only on that window's other changes, never on this computer's Settings writes.
 The key reminder only a window's own program keeps, so the first mate's computer asks its own window for it through the local door (`LocalWindow`, and the window beside a command), and a reminder no window answers reads as unknown in `app_state`.
 When no such window is connected, nothing is sent and nothing changes, and the first mate is told so.

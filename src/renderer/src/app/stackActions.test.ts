@@ -694,6 +694,15 @@ describe("stack visibility (WI-18)", () => {
     expect(reconciled.state.cardIndex).toBe(0);
   });
 
+  // INA-10: a card that lands as the only one on screen still needs a look, so it counts as an arrival.
+  it("counts a card arriving on an empty stage as an arrival, and a repeat list as none", () => {
+    const a = ready("a", { actions: DECIDE });
+    state().applyCards([]);
+    expect(reconcileStack(state(), [a]).arrived).toBe(1);
+    state().applyCards([a]);
+    expect(reconcileStack(state(), [a]).arrived).toBe(0);
+  });
+
   it("marks a card unread when its author answers, unless it is the shown one", () => {
     const a = ready("a", { actions: DECIDE });
     const b = ready("b", { actions: DECIDE });

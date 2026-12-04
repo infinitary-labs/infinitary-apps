@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-arrival-chime",
+      "kind": "feature",
+      "area": "cards",
+      "title": "A chime sounds when a card needs you",
+      "body": "A short two-note chime plays whenever a card arrives that is ready for you to review or needs your answer. It plays with the window in front or behind, and ambient music does not need to be on.",
+      "noPicture": "This adds a sound, not a view.",
+      "noDocsSite": "No docs site page covers sounds.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

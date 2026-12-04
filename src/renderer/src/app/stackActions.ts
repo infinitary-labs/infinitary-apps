@@ -6,6 +6,7 @@ import {
   DEFAULT_PANEL_CARD_WIDTH,
   PANEL_OPEN_CARDS_MAX,
 } from "@shared/plugins/panelCards";
+import { playCardChime } from "../ambient/cardChime";
 import { dockedCardOf } from "../cards/browserRequest";
 import {
   forgetReadingPlace,
@@ -676,6 +677,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     applyCards: (listed, from = "owner") => {
       retainCardReadingPlaces(new Set(listed.map((card) => card.id)));
       let noticed = 0;
+      let arrived = 0;
       set((s) => {
         // Only the owner's own list settles a sighting; the window's drawn one already shows it read.
         const seenIntents =
@@ -687,6 +689,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const { cards, going } = withGoingAside(owned, s.goingAsideCardIds);
         const reconciled = reconcileStack(s, cards, holdOf(s), typingInShownCard());
         noticed = reconciled.noticed;
+        arrived = reconciled.arrived;
         const present = new Set(cards.map((card) => card.id));
         return {
           cards,
@@ -720,6 +723,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       // A card landed behind the shown one: the character's notice pulse, a
       // side channel like the emotes - never shell state.
       if (noticed > 0) requestCharacterNotice();
+      // Any card needing a look or an answer sounds, on or off the stage.
+      if (arrived > 0) playCardChime();
     },
     dragCard: (cardId, width) =>
       set((s) =>

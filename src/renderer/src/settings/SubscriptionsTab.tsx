@@ -479,7 +479,9 @@ export function AccountRow({
   reader?: ReaderSheetActions;
 }) {
   const readerOpen = useReaderSheet((state) => state.open === account.id);
-  const readerDraft = useReaderSheet((state) => (state.open === account.id ? state.draft : undefined));
+  const readerDraft = useReaderSheet((state) =>
+    state.open === account.id ? state.draft : undefined,
+  );
   const readerFill = useReaderSheet((state) => state.fill);
   const [renameValue, setRenameValue] = useState(account.label);
   const [resetArmed, setResetArmed] = useState(false);
@@ -1118,7 +1120,9 @@ export function SubscriptionsTab() {
   // it opens under that account's row, here or on a computer that runs work,
   // keeping a draft a card's button already put in it.
   const readerArrival = useShellStore((s) =>
-    s.settingsItem?.section === "subscriptions" ? readerSheetAccount(s.settingsItem.item) : undefined,
+    s.settingsItem?.section === "subscriptions"
+      ? readerSheetAccount(s.settingsItem.item)
+      : undefined,
   );
   useEffect(() => {
     if (readerArrival === undefined) return;

@@ -1,0 +1,8 @@
+/* A card footer group (./footerRow.tsx). The row draws a choice beside the
+   default by `order`, out of its place in the document, so Tab and a screen
+   reader follow the drawn rows rather than the document order; the keys stay
+   with their choices (docs/keyboard.md). */
+
+.fm-card-footer-group {
+  reading-flow: flex-visual;
+}

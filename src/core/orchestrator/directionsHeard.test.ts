@@ -216,7 +216,154 @@ describe("where the captain's words for a direction were heard", () => {
 describe("only a heard current revision is a yes", () => {
   const HARBOR = { id: "repo-harbor", name: "harbor", path: "/projects/harbor" };
 
-  it("hears a later revision only from its own citation, and lists only heard ones as kept yeses", () => {
+  it("checks the approved revision authority across all sixteen mark, wording, retirement and fresh-source combinations", () => {
+    for (const priorHeard of [false, true]) {
+      for (const sameText of [false, true]) {
+        for (const retired of [false, true]) {
+          for (const fresh of [false, true]) {
+            const knowledge = new KnowledgeService({
+              projects: {
+                get: (id) => (id === HARBOR.id ? HARBOR : undefined),
+                list: () => [HARBOR],
+              },
+            });
+            const text = "Run the staging check without asking.";
+            knowledge.directions.change({
+              op: "add",
+              id: "rule",
+              scope: HARBOR.id,
+              text,
+              reason: "The instruction was recorded.",
+              ...(priorHeard ? { heard: { from: "turn" as const } } : {}),
+            });
+            if (retired)
+              knowledge.directions.change({
+                op: "retire",
+                id: "rule",
+                reason: "The instruction ended.",
+              });
+            const result = knowledge.directions.change({
+              op: "revise",
+              id: "rule",
+              expectedRevision: retired ? 2 : 1,
+              text: sameText ? text : "Run the release check without asking.",
+              reason: "The instruction was saved again.",
+              ...(fresh ? { heard: { from: "window" as const } } : {}),
+            });
+            expect(result.direction.heard).toEqual(
+              fresh
+                ? { from: "window" }
+                : priorHeard && sameText && !retired
+                  ? { from: "turn" }
+                  : undefined,
+            );
+            knowledge.close();
+          }
+        }
+      }
+    }
+  });
+
+  it("restores retained exact evidence on an unchanged re-save without rewriting its history", () => {
+    const dir = join(scratchDir("infinitary-lost-heard-"), "knowledge");
+    const projects = {
+      get: (id: string) => (id === HARBOR.id ? HARBOR : undefined),
+      list: () => [HARBOR],
+    };
+    const text = "Run the staging check without asking.";
+    let knowledge = new KnowledgeService({ dir, projects });
+    knowledge.directions.change({
+      op: "add",
+      id: "staging",
+      scope: HARBOR.id,
+      text,
+      reason: "The captain said so.",
+      heard: { from: "turn" },
+    });
+    knowledge.directions.change({ op: "revise", id: "staging", text, reason: "Saved unchanged." });
+    knowledge.close();
+    const db = new Database(join(dir, "knowledge.db"));
+    db.prepare("UPDATE direction_heard SET heard = NULL WHERE id = ? AND revision = ?").run(
+      "staging",
+      2,
+    );
+    db.close();
+    knowledge = new KnowledgeService({ dir, projects });
+    expect(readDirection(knowledge, "staging").heard).toBeUndefined();
+    knowledge.directions.change({
+      op: "revise",
+      id: "staging",
+      text,
+      expectedRevision: 2,
+      reason: "Saved unchanged again.",
+    });
+    expect(readDirection(knowledge, "staging")).toMatchObject({
+      heard: { from: "turn" },
+      history: [
+        { revision: 3, heard: { from: "turn" } },
+        { revision: 2 },
+        { revision: 1, heard: { from: "turn" } },
+      ],
+    });
+    expect(readDirection(knowledge, "staging").history[1]?.heard).toBeUndefined();
+    knowledge.close();
+  });
+
+  it("retains the approved unchanged direction and excludes changed or retired revisions", () => {
+    const knowledge = new KnowledgeService({
+      projects: { get: (id) => (id === HARBOR.id ? HARBOR : undefined), list: () => [HARBOR] },
+    });
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+    seedTask(tasks, { id: "t-check", title: "Check harbor", status: "running", repoId: HARBOR.id });
+    const record = tasks.get("t-check");
+    if (!record) throw new Error("No task.");
+    const yeses = () =>
+      keptYeses(tasks, record, undefined, knowledge.directions).map((y) => y.card);
+    const text = "Run the staging check without asking.";
+    knowledge.directions.change({
+      op: "add",
+      id: "staging",
+      scope: HARBOR.id,
+      text,
+      reason: "The captain said so.",
+      heard: { from: "turn" },
+    });
+    knowledge.directions.change({
+      op: "revise",
+      id: "staging",
+      expectedRevision: 1,
+      text: ` ${text} `,
+      reason: "The instruction remains unchanged.",
+    });
+    expect(readDirection(knowledge, "staging")).toMatchObject({
+      revision: 2,
+      heard: { from: "turn" },
+      history: [
+        { revision: 2, heard: { from: "turn" } },
+        { revision: 1, heard: { from: "turn" } },
+      ],
+    });
+    expect(yeses()).toEqual(["d:staging"]);
+    knowledge.directions.change({
+      op: "revise",
+      id: "staging",
+      expectedRevision: 2,
+      text: `${text} Also run the release check.`,
+      reason: "The wording changed.",
+    });
+    expect(readDirection(knowledge, "staging").heard).toBeUndefined();
+    expect(yeses()).toEqual([]);
+    knowledge.directions.change({
+      op: "retire",
+      id: "staging",
+      expectedRevision: 3,
+      reason: "The instruction ended.",
+    });
+    expect(yeses()).toEqual([]);
+    knowledge.close();
+  });
+
+  it("hears a changed revision only from its own citation, and lists only heard ones as kept yeses", () => {
     const knowledge = new KnowledgeService({
       projects: { get: (id) => (id === HARBOR.id ? HARBOR : undefined), list: () => [HARBOR] },
     });

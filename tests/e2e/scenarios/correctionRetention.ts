@@ -19,6 +19,8 @@ export const CORRECTION_REVISED =
 export const CORRECTION_REWORD = `Use this wording instead: ${CORRECTION_REVISED}`;
 export const CORRECTION_EXPLICIT = `Keep this instruction for Harbor: ${CORRECTION_RULE}`;
 export const CORRECTION_DELIVERED = "I will ask before adding scope to the current review.";
+export const CORRECTION_RESAVE = "Save the same project instruction again";
+export const CORRECTION_CREW = "check the saved review instruction";
 
 type Offer = { id: string; text: string; scope: string; expectedRevision?: number };
 type Packet = {
@@ -34,6 +36,7 @@ type Packet = {
 export type CorrectionRetentionSeen = {
   questions: string[];
   saved: string[];
+  crew: string[];
   inputId?: number;
   offer?: Offer;
 };
@@ -64,8 +67,29 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
         });
         return { text: latest === positive ? "review" : "ordinary" };
       }
-      if (!isFirstmate) return undefined;
+      if (!isFirstmate) {
+        if (!body.includes(CORRECTION_CREW)) return undefined;
+        seen.crew.push(body);
+        return { text: "Checked the project instructions." };
+      }
       const { user, results } = sinceLastUser(body);
+      if (user.includes(CORRECTION_CREW)) return undefined;
+      if (user.includes(CORRECTION_RESAVE)) {
+        if (results.length) return { text: "Saved the same instruction again." };
+        const saved = decoded(seen.saved.at(-1));
+        if (typeof saved?.id !== "string" || typeof saved.revision !== "number")
+          return { text: "The saved instruction is missing." };
+        return call("app_change", {
+          action: "direction",
+          value: {
+            op: "revise",
+            id: saved.id,
+            expectedRevision: saved.revision,
+            text: CORRECTION_REVISED,
+          },
+          evidence: "The saved instruction is unchanged.",
+        });
+      }
       const result = decoded(results.at(-1));
       const caseMatch = user.match(/(?:input: |inputId )(\d+)/);
       if (caseMatch?.[1]) seen.inputId = Number(caseMatch[1]);
@@ -81,6 +105,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
                 id: "explicit-correction-rule",
                 scope: CORRECTION_PROJECT.id,
                 text: CORRECTION_RULE,
+                from: "turn",
               },
               evidence: "The captain explicitly asked to keep this project instruction.",
             });

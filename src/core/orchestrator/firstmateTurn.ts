@@ -39,6 +39,7 @@ export type FirstmateTurn = {
   /** Exact inputs waiting for the backend's read witness, in send order. */
   pendingReads: { sha: string; asks: string[]; inboxIds: number[] }[];
   read: Set<string>;
+  readInbox: Set<number>;
   /** The automation runs, clicks and reports the running turn has read, in reading order. */
   originsRead: TurnOrigin[];
   /**
@@ -82,6 +83,7 @@ export function beginTurn(turn: FirstmateTurn, asked: readonly string[], typed: 
     pausing: false,
   } satisfies Partial<FirstmateTurn>);
   turn.read.clear();
+  turn.readInbox.clear();
 }
 
 /** One conclusion for every owner settling a running turn. */

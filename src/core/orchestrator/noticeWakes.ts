@@ -722,7 +722,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
               "If useful for later work, use correction_case offer with the exact proposed text and intended project. Preserve all conditions and numbers, including bounded rules; always and repetition are not required. Otherwise use correction_case ignore. Never silently edit project instruction files.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. Projectless work needs an identified project, never an invented one.",
               "After Keep, use the existing app_change direction writer with the offered stable identifier, exact wording and scope. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.",
-              "Explicit requests to keep a rule retain your existing authority and require no extra confirmation. Tell only running crewmates whose work the saved change affects; use correction_case guide with their ids after saving. Saving grants no other permission.",
+              "When the captain directly gives a lasting instruction, save it with from naming their checked typed source; do not offer a second confirmation for an already saved and heard rule. Explicit requests to keep a rule require no extra confirmation. Tell only running crewmates whose work the saved change affects; use correction_case guide with their ids after saving. Saving grants no other permission.",
             ].join("\n"),
   // i18n-exempt: typed operational wake served to the first mate, not a person.
   "fseventsd-high-footprint": (facts) =>

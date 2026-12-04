@@ -1,4 +1,5 @@
-import { mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { CORRECTION_OFFER_WORDS } from "@shared/correctionWords";
@@ -15,13 +16,16 @@ import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accoun
 import { cardBody } from "./frames";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { openModelsBoard } from "./modelsBoard";
 import { seedProject } from "./projectSeed";
 import { readKnowledgeData } from "./savedData";
 import {
   CORRECTION_CAPTION,
+  CORRECTION_CREW,
   CORRECTION_EXPLICIT,
   CORRECTION_PROJECT,
+  CORRECTION_RESAVE,
   CORRECTION_REVISED,
   CORRECTION_REWORD,
   CORRECTION_RULE,
@@ -37,10 +41,36 @@ import { pressKey } from "./windowKeys";
 function seed(replyChecks: boolean): string {
   const dir = scratchDir("correction-retention-");
   const folder = join(dir, "harbor");
-  mkdirSync(folder, { recursive: true });
+  const other = join(dir, "orchard");
+  for (const project of [folder, other]) {
+    mkdirSync(project, { recursive: true });
+    const env = { ...process.env };
+    for (const key of [
+      "GIT_AUTHOR_NAME",
+      "GIT_AUTHOR_EMAIL",
+      "GIT_COMMITTER_NAME",
+      "GIT_COMMITTER_EMAIL",
+    ])
+      delete env[key];
+    const git = (...args: string[]) => execFileSync("git", ["-C", project, ...args], { env });
+    git("init", "--initial-branch=main");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@localhost");
+    writeFileSync(join(project, "README.md"), "# Test project\n");
+    git("add", "README.md");
+    git("commit", "-m", "init");
+  }
   const db = openDatabase(dir);
   try {
     seedProject(db, { ...CORRECTION_PROJECT, path: folder, setupKind: "adopt", runsOn: null });
+    seedProject(db, {
+      id: "repo-correction-orchard",
+      name: "Orchard",
+      key: "ORC",
+      path: other,
+      setupKind: "adopt",
+      runsOn: null,
+    });
     // Reply checks start on; a person may have switched them off.
     if (!replyChecks) new SettingsStore(db).setDecisionUses({ "reply-checks": { on: false } });
   } finally {
@@ -53,7 +83,7 @@ function directions(dir: string): { id: string; scope: string; text: string; rev
     db.prepare("SELECT id, scope, text, revision FROM directions").all(),
   ) as { id: string; scope: string; text: string; revision: number }[];
 }
-const seen = (): CorrectionRetentionSeen => ({ questions: [], saved: [] });
+const seen = (): CorrectionRetentionSeen => ({ questions: [], saved: [], crew: [] });
 async function open(dir: string, readings: CorrectionRetentionSeen): Promise<LaunchedApp> {
   return launchApp({
     userDataDir: dir,
@@ -63,6 +93,7 @@ async function open(dir: string, readings: CorrectionRetentionSeen): Promise<Lau
 }
 
 test("a wording reply and restart keep one exact project direction through the keyboard", async () => {
+  test.setTimeout(180_000);
   const dir = seed(true);
   const readings = seen();
   let running = await open(dir, readings);
@@ -80,6 +111,7 @@ test("a wording reply and restart keep one exact project direction through the k
         (await window.infinitary.cards.list()).find((card) => card.title === title)?.id,
       CORRECTION_OFFER_WORDS.title,
     );
+    if (!original) throw new Error("The correction offer is missing.");
     const reply = cardReply(running.page);
     await reply.field.fill(CORRECTION_REWORD);
     await pressKey(reply.send, "Enter");
@@ -110,9 +142,42 @@ test("a wording reply and restart keep one exact project direction through the k
       .toEqual([{ scope: CORRECTION_PROJECT.id, text: CORRECTION_REVISED }]);
     await expect.poll(() => readings.saved.length).toBeGreaterThan(0);
     const stored = directions(dir);
+    const savedId = stored[0]?.id;
+    if (!savedId) throw new Error("The saved direction is missing.");
+    const savedDirection = () =>
+      running.page.evaluate(
+        (id) => window.infinitary.plugins.read("knowledge.direction", { id }),
+        savedId,
+      );
+    expect(await savedDirection()).toMatchObject({
+      state: "ready",
+      direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
+    });
     await running.close();
     running = await open(dir, readings);
     expect(directions(dir)).toEqual(stored);
+    expect(await savedDirection()).toMatchObject({
+      state: "ready",
+      direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
+    });
+    await askFirstmate(running.page, CORRECTION_RESAVE);
+    await expect.poll(() => directions(dir)[0]?.revision).toBe((stored[0]?.revision ?? 0) + 1);
+    await running.close();
+    running = await open(dir, readings);
+    expect(await savedDirection()).toMatchObject({
+      state: "ready",
+      direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
+    });
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
+    await expect.poll(() => readings.crew.length, { timeout: 45_000 }).toBeGreaterThanOrEqual(1);
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Orchard ${CORRECTION_CREW}`);
+    await expect.poll(() => readings.crew.length, { timeout: 45_000 }).toBeGreaterThanOrEqual(2);
+    const harbor = readings.crew.find((body) => body.includes(`Harbor ${CORRECTION_CREW}`));
+    const orchard = readings.crew.find((body) => body.includes(`Orchard ${CORRECTION_CREW}`));
+    expect(harbor).toContain(CORRECTION_REVISED);
+    expect(harbor).toContain(original);
+    expect(orchard).not.toContain(CORRECTION_REVISED);
+    expect(orchard).not.toContain(original);
   } finally {
     await running.close();
   }
@@ -160,6 +225,11 @@ test("an explicit keep request retains the existing writer while automatic reply
     await expect
       .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })))
       .toEqual([{ scope: CORRECTION_PROJECT.id, text: CORRECTION_RULE }]);
+    expect(
+      await running.page.evaluate(() =>
+        window.infinitary.plugins.read("knowledge.direction", { id: "explicit-correction-rule" }),
+      ),
+    ).toMatchObject({ state: "ready", direction: { heard: { from: "turn" } } });
     expect(readings.questions).toEqual([]);
     expect(
       await running.page.evaluate(

@@ -167,9 +167,9 @@ function directionRefused(why: string): { ok: false; text: string } {
  * words the record keeps, which a scheduled wake with none of its own cites
  * none of. A turn that carries only a card choice cites that card, never
  * `turn`: its words are the button's label, and the card's check is what
- * hears only the directions a click ticked. With no citation the change is
- * the first mate's own judgment and saves unheard; a citation the record
- * does not hold is refused, so nothing is saved under a mark it lacks.
+ * hears only the directions a click ticked. This checks only new citations;
+ * the direction writer separately handles retained evidence. A citation the
+ * record does not hold is refused, so nothing is saved under that mark.
  */
 export function heardDirection(
   turn: { canCreate: boolean; asked: readonly string[]; typed: boolean },

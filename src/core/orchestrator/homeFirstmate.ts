@@ -173,6 +173,7 @@ export function startHomeFirstmate({
   const firstmate = new FirstmateAgent({
     step,
     correctionCase: (request) => corrections.cases.handle(request),
+    correctionHeard: (readInbox, change) => corrections.cases.heardFor(readInbox, change),
     computerVersions: () =>
       runningComputerVersions({
         home: {

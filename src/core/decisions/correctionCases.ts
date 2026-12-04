@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
+import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -43,10 +44,15 @@ export class CorrectionCases {
       supervisor: CrewSupervisor;
       now: () => number;
       project: (id: string) => { id: string; name: string } | undefined;
-      direction: (
-        id: string,
-      ) =>
-        | { id: string; text: string; scope: string; revision: number; retired?: boolean }
+      direction: (id: string) =>
+        | {
+            id: string;
+            text: string;
+            scope: string;
+            revision: number;
+            retired?: boolean;
+            heard?: KnowledgeDirectionHeard;
+          }
         | undefined;
     },
   ) {}
@@ -278,6 +284,54 @@ export class CorrectionCases {
     };
   }
 
+  /** Bind a direction write to a selected correction wake the first mate actually read. */
+  heardFor(
+    readInbox: ReadonlySet<number>,
+    change: { op: string; id?: string; text?: string; scope?: string; expectedRevision?: number },
+  ): KnowledgeDirectionHeard | undefined {
+    const wakes = this.options.inbox
+      .inFlight(FIRSTMATE_RECIPIENT)
+      .filter(
+        (row) =>
+          readInbox.has(row.id) &&
+          row.facts?.kind === "correction-review" &&
+          row.facts.selected === true,
+      );
+    const matches = wakes.flatMap((wake) => {
+      if (wake.facts?.kind !== "correction-review" || wake.facts.selected !== true) return [];
+      const inputId = wake.facts.inputId;
+      const input = this.options.consumer.input(inputId);
+      const offer = input?.offer;
+      if (!input || !offer || offer.savedRevision || !this.unwritten(offer)) return [];
+      if (
+        change.id?.replace(/^d:/, "") !== offer.directionId.replace(/^d:/, "") ||
+        change.text?.trim() !== offer.text ||
+        change.op !== (offer.expectedRevision === undefined ? "add" : "revise") ||
+        change.expectedRevision !== offer.expectedRevision ||
+        (change.op === "add" && change.scope !== offer.projectId)
+      )
+        return [];
+      const explicit =
+        input.explicitSourceId && this.options.cards.captainInput(input.explicitSourceId);
+      const chosen = this.options.cards
+        .observations(offer.cardId)
+        .some(
+          (entry) =>
+            entry.kind === "action" &&
+            entry.actor === "captain" &&
+            entry.payload.closes &&
+            entry.payload.actionId === offer.keepActionId &&
+            entry.offerId === offer.cardOfferId &&
+            input.choiceOfferId === offer.cardOfferId,
+        );
+      if (!chosen && !(explicit?.text && explicit.cardId === offer.cardId)) return [];
+      const card = this.options.cards.get(offer.cardId);
+      if (!card) return [];
+      return [{ from: "card" as const, card: offer.cardId, title: card.title.slice(0, 400) }];
+    });
+    return matches.length === 1 ? matches[0] : undefined;
+  }
+
   /** Called after the existing writer's successful readback; never discover cases by their wording. */
   saved(directionId: string): void {
     for (const { id, input } of this.pending())
@@ -324,7 +378,9 @@ export class CorrectionCases {
     const actual = this.options.direction(offer.directionId);
     return offer.expectedRevision === undefined
       ? actual === undefined
-      : actual?.retired !== true && actual?.revision === offer.expectedRevision;
+      : actual?.retired !== true &&
+          actual?.scope === offer.projectId &&
+          actual?.revision === offer.expectedRevision;
   }
   /** An open case's offer card, whose own thread answers that offer's wording. */
   offering(cardId: string): boolean {
@@ -426,6 +482,8 @@ export class CorrectionCases {
       actual.retired === true ||
       actual.text !== offer.text ||
       actual.scope !== offer.projectId ||
+      actual.heard?.from !== "card" ||
+      actual.heard.card !== offer.cardId ||
       actual.revision !== (offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1)
     )
       return {
@@ -482,7 +540,9 @@ export class CorrectionCases {
         current.retired ||
         current.revision !== offer.savedRevision ||
         current.text !== offer.text ||
-        current.scope !== offer.projectId
+        current.scope !== offer.projectId ||
+        current.heard?.from !== "card" ||
+        current.heard.card !== offer.cardId
       )
         throw new Error(
           "The direction changed after saving; read its current wording before guiding work.",

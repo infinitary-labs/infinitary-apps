@@ -64,7 +64,8 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - Authority is not permission: captain-origin directions are instructions, other origins are labeled advice, and neither grants permission to act beyond the task.
   A captain-origin direction that a step needs no consent is that consent while its current revision was heard from the captain (`renderDirections`, `src/core/knowledge/directions.ts`).
 - Each revision records whether the captain's own words for it were heard, and from where: the first mate cites this turn, a card, or a task's Crewmate tab or standing reply with the line's `from`, and the host checks it; the captain's own change in the window is heard from the window (`../docs/knowledge.md`, "Heard from the captain").
-  A change with no citation still saves, as an instruction that is no yes; a later revision is heard only from what its own change cited.
+  A change with no citation still saves, and an unchanged active instruction retains a checked source across consecutive identical revisions; changed wording or a revived direction has no inherited yes.
+  A selected correction offer supplies its checked card source only to the matching save (`../docs/decision-models.md`, "Optional reply checks").
 - The first mate alone adds, revises and retires directions, on its own judgment of what the captain wants, whatever began the turn (INF-638; `../docs/knowledge.md`, "Directions are the first mate's to keep").
   It does so through `app_change` with the `direction` line, whose `judgment` tier lets it act at any wake; each write is stamped `captain-turn`.
 - `record_knowledge` refuses a direction and points at `app_change`.

@@ -243,7 +243,9 @@ Neither a receipt nor a draft offer is an active direction.
 
 `CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
-A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope and revision read back successfully.
+A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and checked card provenance read back successfully.
+The host supplies the selected card source to a matching write only after the selected wake was read and its recorded captain choice or written request, offer identity, operation and expected revision still match.
+An omitted citation on another wake does not gain access to that source.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
 It goes out once per chosen offer; when the first mate's turn on it ends without the save landing, the sweep asks once more, as its own retry, and never again.
 A different revision that landed meanwhile is not asked about again; it waits on the first mate's new offer.

@@ -204,6 +204,7 @@ export class FirstmateAgent {
     replyFacts: {},
     pendingReads: [],
     read: new Set<string>(),
+    readInbox: new Set<number>(),
     originsRead: [],
     asked: [],
     typed: false,
@@ -1681,6 +1682,7 @@ export class FirstmateAgent {
       if (!input) return;
       this.options.inbox.responsesDelivered(input.inboxIds);
       for (const id of input.inboxIds) {
+        this.turn.readInbox.add(id);
         const origin = this.servedOrigins.get(id);
         if (origin) this.turn.originsRead.push(origin);
       }

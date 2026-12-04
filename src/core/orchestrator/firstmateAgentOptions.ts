@@ -160,6 +160,10 @@ export type FirstmateAgentOptions = {
   /** Synchronous acceptance witness; applies to main input and card-thread turns alike. */
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;
+  correctionHeard?: (
+    readInbox: ReadonlySet<number>,
+    change: { op: string; id?: string; text?: string; scope?: string; expectedRevision?: number },
+  ) => import("@shared/knowledge").KnowledgeDirectionHeard | undefined;
   /** The Firstmate agent's packaged source tree, named for delegated source tasks. */
   selfSourceDir: string;
   selfSourceFacts?: () => import("../selfSource/resolve").SelfSourceFacts;

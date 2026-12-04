@@ -50,6 +50,13 @@ export type AppToolsDelegate = {
   heard?: (
     change: DirectionCitation & { op: string; id?: string; text?: string; scope?: string },
   ) => { ok: true; heard?: KnowledgeDirectionHeard } | { ok: false; text: string };
+  correctionHeard?: (change: {
+    op: string;
+    id?: string;
+    text?: string;
+    scope?: string;
+    expectedRevision?: number;
+  }) => KnowledgeDirectionHeard | undefined;
   /** The home's system, for an offer whose words name its settings; a Mac's unless named. */
   platform?: string;
   /** The window's installed keys, which `keyboard.keys` reads; null or absent with no window open, which reads the saved keys. */
@@ -68,8 +75,10 @@ function heardOf(
     id?: string;
     text?: string;
     scope?: string;
+    expectedRevision?: number;
   };
-  if (change.from === undefined && change.task === undefined) return { ok: true };
+  if (change.from === undefined && change.task === undefined)
+    return { ok: true, heard: delegate.correctionHeard?.(change) };
   return delegate.heard
     ? delegate.heard(change)
     : { ok: false, text: "Nothing was saved: this seat cannot check the captain's words." };

@@ -311,6 +311,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses when the shown entry has no buttons (a note, a task's record, a past card), while the card is still being written and while a recording runs.
   Like the reply, both act on the entry shown when they ran, never another one shown since.
 - `cards.choice-1` through `cards.choice-4` press the shown card's footer buttons (`choiceOrder` in `src/renderer/src/cards/footerGroups.ts`). ⌘1 is always the card's default, wherever it is drawn, so a person can learn one key for the recommended step (the captain's ask: "the default should always be cmd+1, and the number should grow from the right to the left"). ⌘2, ⌘3 and ⌘4 take the other buttons from the right edge leftward, quiet actions included; a card with no default starts ⌘1 at its rightmost button.
+  A choice a narrow card draws beside the default when its row breaks keeps its key, so resizing the window never changes what a key presses; Tab follows the drawn rows (`src/renderer/src/app/stage/footerRow.tsx`).
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
   The press is that button's click: an unanswered required question on the default focuses the question and sends nothing, and a pending or disabled button does not run.

@@ -718,6 +718,32 @@ describe("a merge card behind its change (INF-4031)", () => {
     expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
   });
 
+  it("keeps a deferred reply aside until the latest offer is released", async () => {
+    const at = await pushedPast();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.supervisor.cardActions.replyToCard(at.cardId, "Please explain the changed version.");
+    await tick();
+    at.supervisor.cardActions.act(at.cardId, "defer-merge-until-current");
+    await at.specs[0]?.onReply?.({
+      cardId: at.cardId,
+      text: "The change is newer than the offer.",
+      answersMessage: askedOn(at.supervisor, at.cardId),
+    });
+    at.crewmate.finishPrompt();
+    await tick();
+    expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBe(true);
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toHaveLength(1);
+    expect(at.cardStore.chosenAction(at.cardId)).toBeUndefined();
+    at.publish(2, PUSHED);
+    await tick();
+    await tick();
+    at.crewmate.finishPrompt();
+    await tick();
+    expect(at.cards().find((card) => card.id === at.cardId)?.minimized).toBeUndefined();
+    expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
+  });
+
   it("returns the same deferred card when the current story is released", async () => {
     const at = await pushedPast();
     at.crewmate.finishPrompt();
@@ -748,8 +774,13 @@ describe("a merge card behind its change (INF-4031)", () => {
     });
     await tick();
     at.supervisor.cardActions.act(card.id, "defer-merge-until-current");
+    const sequences: number[] = [];
+    const unsubscribe = at.tasks.onChange((change) => sequences.push(change.seq));
     at.tasks.delivery.recordChangeEvidence(at.taskId, { unpushed: undefined });
     await tick();
+    unsubscribe();
+    expect(sequences.length).toBeGreaterThanOrEqual(2);
+    expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
     expect(at.cards().find((entry) => entry.id === card.id)?.minimized).toBeUndefined();
     expect(at.tasks.get(at.taskId)?.delivery?.deferredMergeCards).toBeUndefined();
     at.supervisor.cards.setMinimized(card.id, true);

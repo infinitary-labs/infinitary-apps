@@ -72,14 +72,24 @@ extension PhoneCardPane {
         }
         let id = action["id"].text
         let effect = action["effect"]
-        let mergeCard = card.value["body"].text.contains("data-inf-merge-held") || card.value["actions"].list.contains { candidate in
-            candidate["effect"]["kind"].text == "merge" || candidate["id"].text == "defer-merge-until-current"
+        let isDeferredMerge: (PhoneJSON) -> Bool = { candidate in
+            let effect = candidate["effect"]
+            let arg = effect["arg"].text
+            let prefix = "merge-card:"
+            guard effect["kind"].text == "host", effect["op"].text == "keep-delivery", arg.hasPrefix(prefix),
+                  let data = String(arg.dropFirst(prefix.count)).data(using: .utf8),
+                  let op = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
+            return op["kind"] as? String == "defer"
+        }
+        let legacyHeld = !session.homeConfirmsMergeDiscard && card.value["body"].text.contains("<p class=\"inf-panel\" data-inf-merge-held=\"")
+        let mergeCard = legacyHeld || card.value["actions"].list.contains { candidate in
+            candidate["effect"]["kind"].text == "merge" || isDeferredMerge(candidate)
         }
         if mergeCard && effect["kind"].text == "settle" && effect["mode"].text == "discard" && !session.homeConfirmsMergeDiscard {
             side.refused = PhoneMessages.phoneSessionUpdateComputer()
             return
         }
-        let nonSettling = (id == "defer-merge-until-current" && effect["op"].text == "keep-delivery") ||
+        let nonSettling = isDeferredMerge(action) ||
             (mergeCard && effect["kind"].text == "settle" && effect["mode"].text == "discard")
         perform {
             pending = id

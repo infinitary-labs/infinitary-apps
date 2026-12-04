@@ -255,6 +255,10 @@ describe("merge-card discard confirmation (issue #467)", () => {
     await tick();
     const question = confirmation(cards, taskId)!;
     seedDelivery(tasks, taskId, { headSha: "a8cfbf4c7fce2459a930e3ea76b5e74b9a2c6fc7" });
+    expect(() => supervisor.cardActions.act(question.id, "confirm-discard")).toThrow(
+      "This action changed or still waits for other work. Read its current card before confirming.",
+    );
+    await tick();
     expect(supervisor.cards.get(question.id)).toBeUndefined();
     expect(cardStore.chosenAction(question.id)).toBe("superseded");
     expect(() => supervisor.cardActions.act(question.id, "confirm-discard")).toThrow(

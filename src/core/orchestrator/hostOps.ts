@@ -261,7 +261,7 @@ export class HostOps {
       case "decline-project-change":
         this.projectChange?.decline(effect.arg);
         return {};
-      // The two choices of a card the app no longer puts up: a saved one does nothing.
+      // Legacy arguments are inert; CardActions handles typed merge-card arguments first.
       case "plan-queue":
       case "keep-delivery":
         return {};

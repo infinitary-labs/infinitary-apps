@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -7,10 +8,13 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
+import { cardBody } from "./frames";
 import { seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
 import { launchApp } from "./launch";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
-import { shownCard } from "./stack";
+import { pastePictures } from "./prompt";
+import { readSavedData } from "./savedData";
+import { cardReply, clickInBody, shownCard } from "./stack";
 
 // INA-4: a merge card's Discard must not close the change before a fresh confirmation.
 test("cancel keeps a proposed change open and confirmation closes it once", async () => {
@@ -64,7 +68,7 @@ test("cancel keeps a proposed change open and confirmation closes it once", asyn
     priority: 30,
     title: "The meter is ready",
     meta: "crewmate",
-    body: "<p>The meter is ready.</p>",
+    body: '<p>The meter is ready.</p><fieldset><legend>What should be checked?</legend><label><input type="checkbox" name="checks" value="meter"> Meter reading</label></fieldset>',
     status: "ready",
     createdAt: Date.now(),
     actions: [
@@ -84,12 +88,38 @@ test("cancel keeps a proposed change open and confirmation closes it once", asyn
   try {
     const card = shownCard(app.page, "The meter is ready");
     await expect(card).toBeVisible();
+    await cardReply(app.page).field.fill("Keep this explanation");
+    await pastePictures(cardReply(app.page).field, [{ name: "meter.png" }]);
+    await expect(cardReply(app.page).pictures).toHaveCount(1);
+    await clickInBody(
+      cardBody(app.page, "The meter is ready").getByRole("checkbox", { name: "Meter reading" }),
+    );
     await card.getByRole("button", { name: "Discard", exact: true }).click();
     let question = shownCard(app.page, "Discard this task?");
     await expect(question).toBeVisible();
     expect(closes()).toHaveLength(0);
+    await expect
+      .poll(() => app.page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))
+      .toMatchObject({ status: "idle" });
+    expect(existsSync(worktreeDir)).toBe(true);
+    expect(
+      readSavedData(userDataDir, (saved) =>
+        saved.prepare("SELECT chosen_action FROM cards WHERE id = ?").get(cardId),
+      ),
+    ).toMatchObject({ chosen_action: null });
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(card).toBeVisible();
+    await expect(cardReply(app.page).field).toHaveValue("Keep this explanation");
+    await expect(cardReply(app.page).pictures).toHaveCount(1);
+    await expect(
+      cardBody(app.page, "The meter is ready").getByRole("checkbox", { name: "Meter reading" }),
+    ).toBeChecked();
+    expect(
+      readSavedData(userDataDir, (saved) =>
+        saved.prepare("SELECT chosen_action FROM cards WHERE id = ?").get(cardId),
+      ),
+    ).toMatchObject({ chosen_action: null });
+    expect(existsSync(worktreeDir)).toBe(true);
     expect(closes()).toHaveLength(0);
     await card.getByRole("button", { name: "Discard", exact: true }).click();
     question = shownCard(app.page, "Discard this task?");

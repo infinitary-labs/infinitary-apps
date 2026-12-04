@@ -35,8 +35,9 @@
  * docs/automation.md, "Offering the screen"). A rule's run card answers
  * its rows with `answer-run-card` (`arg` = `send` or `decline` and the
  * rule's id, joined by a colon; docs/automation.md, "A run's card"). `plan-queue`
- * and `keep-delivery` are retired: a card saved by an earlier version may
- * still carry one, and it does nothing. An effect is
+ * is retired and does nothing. `keep-delivery` retains its inert legacy
+ * arguments; its `merge-card:` argument carries typed defer, confirm and cancel
+ * operations admitted by CardActions. An effect is
  * never declared to a body's frame, so only the captain's click on the
  * card's own controls runs one.
  *

@@ -253,14 +253,16 @@ export class CardService {
   }
 
   /**
-   * A record change may end what holds a reworked merge card; its return
-   * writes the task, so it runs once the change seam has finished.
+   * Card returns and confirmation retirement can write tasks, so they run
+   * after the task writer finishes notifying every listener.
    */
   private recheckAfterChange(): void {
-    if (this.recheckQueued || this.stage.forChecks().length === 0) return;
+    if (this.recheckQueued) return;
     this.recheckQueued = true;
     queueMicrotask(() => {
       this.recheckQueued = false;
+      retireDiscardConfirmations(this.cards, this.host.tasks, undefined, this);
+      this.releases.reconcileTask();
       this.recheckHeld();
     });
   }
@@ -281,8 +283,7 @@ export class CardService {
    */
   refreshSettleFacts(taskIds?: readonly string[]): void {
     this.host.tasks.readProjection(() => this.refreshSettleFactsInProjection(taskIds));
-    retireDiscardConfirmations(this.cards, this.host.tasks, taskIds, this);
-    this.releases.reconcileTask(taskIds);
+    this.recheckAfterChange();
   }
 
   /**

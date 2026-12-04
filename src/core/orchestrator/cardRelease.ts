@@ -95,9 +95,8 @@ export class CardRelease {
     this.broadcastReleased(released);
   }
 
-  reconcileTask(taskIds?: readonly string[]): void {
-    for (const card of this.cards.values())
-      if (!taskIds || (card.taskId && taskIds.includes(card.taskId))) this.reconcileDeferred(card);
+  reconcileTask(): void {
+    for (const card of this.cards.values()) this.reconcileDeferred(card);
   }
 
   reconcileDeferred(card: Card): boolean {
@@ -216,7 +215,11 @@ export class CardRelease {
     }
     const before = this.stage.of(card).forChecks;
     this.stage.release(card, "forMerge", "forChecks");
-    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...shown } = card;
+    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...released } = card;
+    const shown: Card =
+      card.minimized && deferredMerge(card, this.host.tasks)
+        ? { ...released, minimized: true }
+        : released;
     this.host.cardStore.transaction(() => {
       this.host.cardStore.upsert(shown);
       this.evidence.noteStage({ head: shown, shown }, "close-out", {
@@ -225,7 +228,10 @@ export class CardRelease {
       });
     });
     this.cards.set(card.id, shown);
-    this.host.cardPlaced?.(shown);
+    this.reconcileDeferred(shown);
+    const current = this.cards.get(card.id) ?? shown;
+    if (current.minimized) return true;
+    this.host.cardPlaced?.(current);
     if (card.author !== "crewmate" || !card.taskId) return true;
     const returned = this.host.cardStore
       .messages(card.id)

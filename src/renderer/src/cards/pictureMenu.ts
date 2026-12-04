@@ -45,6 +45,7 @@ async function png(src: string): Promise<Blob> {
 
 async function copy(picture: ViewerPicture): Promise<void> {
   // The clipboard takes the item while the press that asked still counts: the PNG follows.
+  if (!navigator.clipboard?.write) throw new Error("The clipboard takes no pictures on this page.");
   await navigator.clipboard.write([new ClipboardItem({ "image/png": png(picture.src) })]);
 }
 

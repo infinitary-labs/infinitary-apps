@@ -151,6 +151,7 @@ import {
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
+import { startWebViewIfAsked } from "./webView/start";
 import { followWindowState } from "./windowControls";
 import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
@@ -1620,6 +1621,7 @@ export async function startApp(
         voice: { place: voicePlace, helper: voiceHelper },
         reset: resets.inApp(shell, secrets?.authentication),
       });
+      startWebViewIfAsked({ shell, mainDir, keyReminders: reminders, cardOverlay });
       handleVoiceModelProtocol(voiceModel);
       handleFrameProtocol({
         mounts: frameMounts,

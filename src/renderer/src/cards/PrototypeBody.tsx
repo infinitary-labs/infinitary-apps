@@ -21,6 +21,7 @@ import type {
 } from "@shared/plugins/bridge";
 import { FRAME_ALLOW, FRAME_SANDBOX } from "@shared/plugins/containment";
 import { type FrameMount, type FrameTheme, frameTitle } from "@shared/plugins/frameDocument";
+import { randomId } from "@shared/randomId";
 import { frameReads } from "@shared/reads";
 import { appBodyOf } from "@shared/welcome";
 import {
@@ -943,7 +944,7 @@ export function CardFactsFrame(props: {
 function SrcdocCardBody(props: SrcdocProps) {
   const { body, theme, title } = props;
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [frameName] = useState(() => crypto.randomUUID());
+  const [frameName] = useState(() => randomId());
   const [height, setHeight] = useState(MIN_BODY_HEIGHT);
   const [drawnDocument, setDrawnDocument] = useState("");
   const [reveal] = useState(props.reveal ?? false);
@@ -1051,7 +1052,7 @@ type MountState =
 function ScriptedCardBody(props: SrcdocProps) {
   const { body, theme, title } = props;
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [frameName] = useState(() => crypto.randomUUID());
+  const [frameName] = useState(() => randomId());
   const [height, setHeight] = useState(MIN_BODY_HEIGHT);
   const [drawn, setDrawn] = useState(false);
   // Drawn while held: prepared, its scripts not started (`active`).

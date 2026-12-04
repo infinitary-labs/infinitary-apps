@@ -157,8 +157,13 @@ export default defineConfig({
       // inlined data: URL: audioWorklet.addModule() must load it from
       // 'self', and a data: URL is blocked by the packaged renderer's
       // script-src CSP (a verified gotcha).
+      // The design system's fonts are real files too: a small one would
+      // inline as a data: URL, which the page's font-src (`'self'` and the
+      // frame scheme) refuses, in the web view's browser as in the window.
       assetsInlineLimit: (filePath: string) =>
-        filePath.includes("captureWorklet") ? false : undefined,
+        filePath.includes("captureWorklet") || /\.(woff2?|ttf|otf)$/.test(filePath)
+          ? false
+          : undefined,
       rollupOptions: {
         input: resolve(__dirname, "src/renderer/index.html"),
       },

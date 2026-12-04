@@ -15,6 +15,7 @@ import {
   customNetworkLabel,
   customUnprofiledRetentions,
 } from "@shared/customApi";
+import { randomId } from "@shared/randomId";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useShellStore } from "../app/store";
@@ -53,7 +54,7 @@ import { asPrepared, RemoveFailing, useSavePlan } from "./customSavePlan";
 import { FormInput } from "./FormInput";
 
 type RowState = "run" | "ok" | "bad";
-const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
+const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: randomId() });
 export type FormModel = {
   id: string;
   context: number;
@@ -93,7 +94,7 @@ const emptyHeader = () => ({
   value: "",
   secret: true,
   saved: false,
-  uiId: crypto.randomUUID(),
+  uiId: randomId(),
 });
 type FormHeader = ReturnType<typeof emptyHeader>;
 type Field = "name" | "address" | "http" | "key" | "headers" | "certificates" | "models" | "save";
@@ -306,7 +307,7 @@ export function CustomApiForm({
       id: line.id,
       context: line.context,
       output: line.output,
-      uiId: crypto.randomUUID(),
+      uiId: randomId(),
       // Status and tag together, from the check the home still holds for this line.
       ...checkedFromSource(original, line),
     })) ??
@@ -335,7 +336,7 @@ export function CustomApiForm({
           id,
           context,
           output,
-          uiId: crypto.randomUUID(),
+          uiId: randomId(),
           ...(checked ? { state: "ok" as const, reasonsOnItsOwn, checkedOnHome } : {}),
         }),
       ) ??

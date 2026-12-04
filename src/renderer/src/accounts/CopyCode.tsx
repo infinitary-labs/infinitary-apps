@@ -1,6 +1,7 @@
 import { FORGE_SECTION_WORDS } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import { useState } from "react";
+import { copyText } from "../clipboard";
 import { Button } from "../design";
 
 type CopyState = "idle" | "copying" | "copied" | "failed";
@@ -23,7 +24,7 @@ export function useCopyCode(
   const copy = async () => {
     setState("copying");
     try {
-      await navigator.clipboard.writeText(code);
+      await copyText(code);
       setState("copied");
     } catch {
       setState("failed");

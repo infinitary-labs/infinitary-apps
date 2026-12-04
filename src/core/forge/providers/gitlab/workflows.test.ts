@@ -235,6 +235,9 @@ const project = `/projects/${encodeURIComponent(PROJECT)}`;
 describe("GitLab pipeline evidence through crewmate tools and the key made there", () => {
   it("reads the contributed pipeline's job and archive in the saved owned fork after an upstream miss", async () => {
     const { read, download, cwd, seen } = await fixture({ hostedInFork: true });
+    const short = (await read.run({ runId: PIPELINE.id })).text;
+    expect(short).toContain(`link: https://gitlab.com/${FORK}/-/pipelines/${PIPELINE.id}`);
+    expect(short).toContain("measure");
     const log = JSON.parse((await read.run({ runId: PIPELINE.id, jobId: JOB.id })).text);
     expect(log.run.url).toBe(`https://gitlab.com/${FORK}/-/pipelines/${PIPELINE.id}`);
     expect(log.lines).toContain("Missing measurement input");
@@ -247,10 +250,35 @@ describe("GitLab pipeline evidence through crewmate tools and the key made there
     expect(seen.filter(({ path }) => path.startsWith(PREFIX)).map(({ path }) => path)).toEqual([
       `${PREFIX}/pipelines/${PIPELINE.id}`,
       `${PREFIX}/pipelines/${PIPELINE.id}`,
+      `${PREFIX}/pipelines/${PIPELINE.id}`,
     ]);
     expect(seen.filter(({ path }) => path.startsWith(forkPrefix)).map(({ key }) => key)).toEqual(
-      Array(6).fill(KEY),
+      Array(8).fill(KEY),
     );
+  });
+
+  it("preserves GitLab permission and job membership refusals for contributions", async () => {
+    const denied = await fixture({ hostedInFork: true, status: 403 });
+    expect((await denied.read.run({ runId: PIPELINE.id })).text).toContain(
+      "Cannot read workflow evidence (permission)",
+    );
+    expect(denied.seen.map(({ path }) => path)).toEqual([`${PREFIX}/pipelines/${PIPELINE.id}`]);
+    const foreign = await fixture({
+      hostedInFork: true,
+      job: { pipeline: { id: 11, sha: HEAD, ref: PIPELINE.ref, status: "success" } },
+    });
+    expect((await foreign.read.run({ runId: PIPELINE.id, jobId: JOB.id })).text).toContain(
+      "different pipeline",
+    );
+    expect((await foreign.download.run({ runId: PIPELINE.id, artifactId: JOB.id })).text).toContain(
+      "different pipeline",
+    );
+    expect(
+      foreign.seen.some(
+        ({ path }) =>
+          path.endsWith("/trace") || path.endsWith("/artifacts") || path.startsWith("/storage/"),
+      ),
+    ).toBe(false);
   });
   it("lists a version's pipelines and jobs, pages a job's log as plain lines, then saves the unchanged archive", async () => {
     const { list, read, download, cwd, seen, tasks } = await fixture();

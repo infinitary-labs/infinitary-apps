@@ -577,6 +577,7 @@ The supervisor binds the task id, `WorkflowEvidenceService` resolves its registe
 On GitHub and GitLab, a prepared contribution first reads the run in its saved upstream project and, only when the run is not found there, tries its saved owned fork on the same host.
 Every subsequent job, log and artifact read for that tool call uses the repository where the run was found, including archive listing, selected files and the supervisor's watched-run reads.
 A missing job or artifact, a sign-in refusal or a transient error never switches repositories.
+A saved publication address that no longer matches the project's stamped host is refused before any workflow request, instead of using the current host's sign-in for the saved repository.
 The current project's fork cannot replace a prepared task's fork, and Bitbucket keeps its project-only lookup because pipeline build numbers can coincide across repositories.
 Reads do not record a CI reading, classify a failure, reserve a rerun, spend a repair, or modify a workflow.
 A short read does keep the run's failed jobs on the repair ledger, so `check_change` takes a diagnosis or an evidenced rerun declaration for one of them with no pull request ("A workflow run's failures" below).

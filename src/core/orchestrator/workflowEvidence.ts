@@ -386,6 +386,20 @@ export class WorkflowEvidenceService {
     if (!task.worktreeDir && !deviceId)
       throw new ForgeError("refused", "The task has no working copy for workflow evidence.");
     const destination = publicationRepo(task, repo);
+    // A prepared origin may outlive a Settings address change, but the current host's
+    // sign-in must never be used to read the old origin's repository path on another host.
+    if (task.delivery?.publicationOrigin) {
+      const host = destination.host;
+      const where = forgeOf(
+        destination.origin,
+        host?.name ? [{ host: host.name, kind: host.kind }] : [],
+      );
+      if (!host || where.host !== host.name || where.kind !== host.kind)
+        throw new ForgeError(
+          "refused",
+          "The task's saved project address no longer matches the project's host.",
+        );
+    }
     const dir = task.worktreeDir || repo.path;
     const forge = this.options.forgeFor(destination, dir);
     if (!forge.workflows)

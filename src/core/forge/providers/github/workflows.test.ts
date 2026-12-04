@@ -100,6 +100,8 @@ async function fixture(
     /** The repository hosting this run, separately from the task's prepared route. */
     hostedInFork?: boolean;
     preparedRoute?: ContributionRoute;
+    /** Current project address after a Settings change, independent of the task's saved address. */
+    projectOrigin?: string;
     /** The archive storage keeps, served in parts as Azure Blob storage serves a Range. */
     archive?: Buffer;
     route?: (req: IncomingMessage, res: ServerResponse) => boolean;
@@ -211,7 +213,7 @@ async function fixture(
     name: "meter",
     path: cwd,
     setupKind: "adopt",
-    origin: "https://github.com/octo/meter.git",
+    origin: options.projectOrigin ?? CONTRIBUTION.upstream.origin,
     addedAt: 1,
   });
   const tasks = new TaskService({ db, strict: true });
@@ -396,6 +398,45 @@ describe("workflow evidence through crewmate tools and the app's sign-in", () =>
       }
     },
   );
+
+  it("refuses every evidence read before using the sign-in of a repointed host", async () => {
+    const { read, download, service, seen } = await fixture({
+      preparedRoute: CONTRIBUTION,
+      projectOrigin: "https://enterprise.ghe.com/octo/meter.git",
+    });
+    const refusal = "The task's saved project address no longer matches the project's host.";
+    expect((await read.run({ runId: RUN.id })).text).toContain(refusal);
+    expect((await read.run({ runId: RUN.id, jobId: JOB.id })).text).toContain(refusal);
+    await expect(service.readWatched("task-1", RUN.id)).rejects.toMatchObject({
+      failure: "refused",
+      message: refusal,
+    });
+    for (const mode of [
+      {},
+      { list: true },
+      { files: ["ipad/rest/"] },
+      { file: "ipad/rest/1-plutil.log" },
+    ]) {
+      expect(
+        (await download.run({ runId: RUN.id, artifactId: ARTIFACT.id, ...mode })).text,
+      ).toContain(refusal);
+    }
+    expect(seen).toEqual([]);
+  });
+
+  it("keeps the task's saved repository when the project's address changes on the same host", async () => {
+    const { read, seen } = await fixture({
+      preparedRoute: CONTRIBUTION,
+      projectOrigin: "https://github.com/octo/renamed.git",
+    });
+    const result = (await read.run({ runId: RUN.id, jobId: JOB.id })).text;
+    expect(JSON.parse(result).run.url).toBe(RUN.html_url);
+    expect(seen.filter(({ path }) => path.startsWith("/repos/")).map(({ path }) => path)).toEqual([
+      `${PREFIX}/actions/runs/${RUN.id}`,
+      `${PREFIX}/actions/jobs/${JOB.id}`,
+      `${PREFIX}/actions/jobs/${JOB.id}/logs`,
+    ]);
+  });
 
   it("refuses a run absent from both its upstream and fork before reading a job", async () => {
     const { read, seen } = await fixture({ preparedRoute: CONTRIBUTION, status: 404 });

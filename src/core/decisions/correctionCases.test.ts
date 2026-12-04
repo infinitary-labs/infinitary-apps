@@ -851,6 +851,94 @@ describe("independent correction offers", () => {
     });
   });
 
+  it("counts overlapping guidance and retry wakes once per confirmed legacy case", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const prior = h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      scope: h.offer.projectId,
+      text: h.text,
+      reason: "The legacy save omitted its source.",
+    });
+    const input = h.consumer.input(h.inputId);
+    if (!input?.offer) throw new Error("The pending legacy case is missing.");
+    h.inbox.revise(h.inputId, {
+      facts: { ...input, offer: { ...input.offer, savedRevision: prior.direction.revision } },
+    });
+    const original = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!original || !h.offer.cardOfferId) throw new Error("The selected wake is missing.");
+    h.inbox.ack([original.id]);
+    h.inbox.enqueueWake(
+      FIRSTMATE_RECIPIENT,
+      {
+        facts: { kind: "correction-review", inputId: h.inputId, source: input.source, saved: true },
+        once: "correction-guidance",
+      },
+      "agent",
+      input.source.key,
+    );
+    h.cases.sweep();
+    const wakes = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .filter(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          (row.facts.saved || row.facts.selected),
+      );
+    expect(wakes).toHaveLength(2);
+    h.inbox.markDelivered(wakes.map((wake) => wake.id));
+    const change = { op: "revise", id: h.offer.directionId, text: h.text, expectedRevision: 1 };
+    expect(h.cases.heardFor(new Set(wakes.map((wake) => wake.id)), change)).toMatchObject({
+      from: "card",
+      card: h.offer.cardId,
+    });
+    const state = correctionState(
+      { latestReply: h.text, preceding: [], unavailableContext: false },
+      CORRECTION_EXCERPT_BYTE_LIMIT,
+    );
+    if (!state) throw new Error("The second correction does not fit.");
+    h.consumer.enqueue(
+      { key: "card:second-source", kind: "card", cardId: h.originalCard, at: 1001 },
+      state,
+    );
+    await h.consumer.drain();
+    const secondId = h.inbox.allFor(CORRECTION_CASES).find((row) => row.id !== h.inputId)?.id;
+    if (secondId === undefined) throw new Error("The second correction is missing.");
+    await h.cases.handle({
+      op: "offer",
+      inputId: secondId,
+      projectId: h.offer.projectId,
+      text: h.text,
+      directionId: h.offer.directionId,
+      expectedRevision: 1,
+    });
+    const second = h.consumer.input(secondId)?.offer;
+    if (!second) throw new Error("The second offer is missing.");
+    h.supervisor.cardActions.act(second.cardId, second.keepActionId, "chrome");
+    const secondWake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === secondId &&
+          row.facts.selected,
+      );
+    if (!secondWake) throw new Error("The second selected wake is missing.");
+    h.inbox.markDelivered([secondWake.id]);
+    expect(
+      h.cases.heardFor(new Set([...wakes.map((wake) => wake.id), secondWake.id]), change),
+    ).toBeUndefined();
+  });
+
   it("rejects an earlier written source after a different offer is chosen", async () => {
     const h = await fixture();
     h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep the wording shown.", undefined, {

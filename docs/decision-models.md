@@ -245,6 +245,7 @@ Neither a receipt nor a draft offer is an active direction.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and checked card provenance read back successfully.
 The host supplies the selected card source to a matching write only after the selected wake was read and its recorded captain choice or written request, offer identity, operation and expected revision still match.
+For an exact pending legacy repair whose old saved revision lacks a mark, the read guidance wake can also authorize that same checked case; overlapping wakes for one case count once, and distinct cases remain ambiguous.
 An omitted citation on another wake does not gain access to that source, and an explicit citation of the offer uses the same check.
 A pending older save that exactly matches the confirmed offer but lacks a mark can be re-saved unchanged at its current revision; a newer or changed direction is never overwritten.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.

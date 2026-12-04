@@ -416,9 +416,15 @@ export class CorrectionCases {
         return [];
       const card = this.options.cards.get(offer.cardId);
       if (!card) return [];
-      return [{ from: "card" as const, card: offer.cardId, title: card.title.slice(0, 400) }];
+      return [
+        [
+          inputId,
+          { from: "card" as const, card: offer.cardId, title: card.title.slice(0, 400) },
+        ] as const,
+      ];
     });
-    return matches.length === 1 ? matches[0] : undefined;
+    const cases = new Map(matches);
+    return cases.size === 1 ? cases.values().next().value : undefined;
   }
 
   /** Called after the existing writer's successful readback; never discover cases by their wording. */

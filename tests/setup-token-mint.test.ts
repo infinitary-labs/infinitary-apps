@@ -42,6 +42,13 @@ describe("reading what the client prints", () => {
     expect(findSignInUrl(screen)).toBe(FAKE_URL);
   });
 
+  it("waits for the end of a token still being printed, unless the output has ended", () => {
+    const partial = `Your token:\r\n${TOKEN.slice(0, 40)}`;
+    expect(findPrintedToken(partial)).toBeUndefined();
+    expect(findPrintedToken(partial, true)).toBe(TOKEN.slice(0, 40));
+    expect(findPrintedToken(`${partial}${TOKEN.slice(40)}\r\n`)).toBe(TOKEN);
+  });
+
   it("finds no token before the client prints one", () => {
     expect(findPrintedToken(`Visit ${FAKE_URL}\r\nWaiting`)).toBeUndefined();
   });

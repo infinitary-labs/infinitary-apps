@@ -26,7 +26,7 @@ export class MintError extends Error {}
 
 // The two shapes below are claudeSetupToken.ts's, copied because a script runs under plain node.
 const TOKEN_SHAPE = /^[A-Za-z0-9._~+/=-]{20,2048}$/;
-const PRINTED_TOKEN = /sk-ant-oat01-[A-Za-z0-9_-]{20,}/;
+const PRINTED_TOKEN = /sk-ant-oat01-[A-Za-z0-9_-]{20,}(\s?)/;
 const ACCOUNT_NAME = /^[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}$/;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escapes are control characters.
 const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007]*(?:\u0007|\u001b\\)|\u001b[@-Z\\-_]/g;
@@ -36,9 +36,14 @@ export function plainText(printed: string): string {
   return printed.replace(ANSI, "").replace(/\r/g, "");
 }
 
-/** The first token in what the client printed, or undefined when it has not printed one. */
-export function findPrintedToken(printed: string): string | undefined {
-  return PRINTED_TOKEN.exec(plainText(printed))?.[0];
+/**
+ * The first whole token in what the client printed, or undefined when it has
+ * not printed one. A token counts once whitespace follows it, or once the
+ * output has ended (`ended`): a token still being printed is never returned cut short.
+ */
+export function findPrintedToken(printed: string, ended = false): string | undefined {
+  const match = PRINTED_TOKEN.exec(plainText(printed));
+  return match && (ended || match[1] !== "") ? match[0].trimEnd() : undefined;
 }
 
 /** The first https address in what the client printed: the page the person signs in on. */

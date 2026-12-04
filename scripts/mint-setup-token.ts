@@ -48,25 +48,25 @@ const AMBIENT = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_UR
  * the terminal is made wide so the token is never split across two lines.
  * macOS's `script` refuses a socket for its input, which is what a spawned
  * child's pipe is, so `cat` stands between: the person's words reach `script`
- * on an ordinary pipe. The client's path is an argument of the shell, never
- * text in its program.
+ * on an ordinary pipe. The client's path travels in the environment, never
+ * as text in a program.
  */
-function clientCommand(claude: string): { file: string; args: string[] } {
-  const inner = 'stty cols 4000 2>/dev/null; exec "$0" setup-token';
+function clientCommand(claude: string): { file: string; args: string[]; env: Record<string, string> } {
+  const inner = 'stty cols 4000 2>/dev/null; exec "$MINT_CLAUDE" setup-token';
   const script =
     process.platform === "darwin"
-      ? 'cat | /usr/bin/script -q /dev/null /bin/sh -c "$1" "$2"'
-      : 'cat | /usr/bin/script -qec "/bin/sh -c \'$1\' \'$2\'" /dev/null';
-  return { file: "/bin/sh", args: ["-c", script, "mint", inner, claude] };
+      ? 'cat | /usr/bin/script -q /dev/null /bin/sh -c "$1"'
+      : 'cat | /usr/bin/script -qec "$1" /dev/null';
+  return { file: "/bin/sh", args: ["-c", script, "mint", inner], env: { MINT_CLAUDE: claude } };
 }
 
 export function realSource(claude: string, timeoutMs: number): TokenSource {
   return {
     async mint({ onUrl }) {
       const login = await mkdtemp(join(tmpdir(), "setup-token-login-"));
-      const env = { ...process.env, CLAUDE_CONFIG_DIR: login };
+      const { file, args, env: clientEnv } = clientCommand(claude);
+      const env = { ...process.env, CLAUDE_CONFIG_DIR: login, ...clientEnv };
       for (const name of AMBIENT) delete env[name];
-      const { file, args } = clientCommand(claude);
       let child: ChildProcess | undefined;
       try {
         return await new Promise<string>((resolve, reject) => {
@@ -102,7 +102,9 @@ export function realSource(claude: string, timeoutMs: number): TokenSource {
           });
           child.on("close", () => {
             done();
-            reject(new MintError("the Claude client ended without printing a token"));
+            const token = findPrintedToken(printed, true);
+            if (token) resolve(token);
+            else reject(new MintError("the Claude client ended without printing a token"));
           });
         });
       } finally {

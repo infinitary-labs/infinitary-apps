@@ -368,6 +368,7 @@ export async function approvalHost(
       modelRuntime: stubBinding.runtime,
       availableModels: () => [model],
       quotaModels: () => undefined,
+      ...test.models,
       quotaLine: () => "evaluation",
       repos,
       tasks,
@@ -394,6 +395,11 @@ export async function approvalHost(
         throw new Error("Only disposable direction actions are connected in this evaluation");
       return dispatch(channel, args, actor);
     });
+  }
+  if (test.appReads) {
+    const reads = test.appReads;
+    host.firstmate.bindAppDispatch(((channel: string, args: unknown[]) =>
+      reads(channel, args)) as Parameters<typeof host.firstmate.bindAppDispatch>[0]);
   }
   const close = async () => {
     knowledge?.close();
@@ -517,6 +523,7 @@ export async function approvalHost(
           "emit_card",
           "close_card",
           ...(knowledge ? ["knowledge", "app_change"] : []),
+          ...(test.appReads ? ["app_state"] : []),
         ]
       : [
           "tasks",

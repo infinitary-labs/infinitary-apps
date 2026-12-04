@@ -14,14 +14,14 @@ export const asked: HomeRead[] = [
 
 /**
  * First mate decisions as the first mate emits them, each as wide as the
- * host decides for its title and body.
+ * host decides for its body.
  */
 export default function seed(userDataDir: string, { cards }: { cards: Decision[] }): void {
   const db = openDatabase(userDataDir);
   try {
     const store = new CardStore(db);
     for (const [index, card] of cards.entries()) {
-      const width = decidedCardWidth({ title: card.title, body: card.body });
+      const width = decidedCardWidth({ body: card.body });
       store.upsert({
         ...card,
         author: "firstmate",

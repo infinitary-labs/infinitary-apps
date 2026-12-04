@@ -96,7 +96,7 @@ test("on Windows a three-choice decision keeps each footer word whole, at the us
     "ctrl",
   );
   home["inf:keyboard:keymap"] = () => keymap.current();
-  home["inf:keyboard:panels"] = (panels: never) => keymap.setPanels(panels);
+  home["inf:keyboard:panels"] = (panels) => keymap.setPanels(panels);
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "win32");

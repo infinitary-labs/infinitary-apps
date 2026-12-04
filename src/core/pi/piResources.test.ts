@@ -812,9 +812,10 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-8777's approved plan makes a named control a question on every card: no preview exemption from the Something else row,
   // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
   // INF-9666's answer puts a tradeoff table inside its question's fieldset, after its options.
+  // Issue #501 has every author mark text the captain will copy and send, which the app gives a Copy button.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "d84ef5168c95ffa0c553fd26a6dcd8093744c6874dfd608023568cc82f032556",
+    "7dd2aeb6a6ff8a875047c7452d9fd75371b9e63524a1d059023c40efc9ab34e1",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.

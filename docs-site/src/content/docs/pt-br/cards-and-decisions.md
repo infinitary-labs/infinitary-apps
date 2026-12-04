@@ -24,6 +24,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "258c94a7e72b5fe8"
+  "#copying-text-to-send":
+    "fb896ab95040b885"
   "#merge-cards":
     "a40769bf23778a27"
   "#things-only-you-can-do":
@@ -201,6 +203,13 @@ Isso inclui um endereço que um tripulante escreveu como texto comum, como um pa
 Vale para endereços que começam com https:// e para endereços http:// do seu próprio computador.
 Um endereço longo quebra a linha dentro do cartão.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
+
+## Copiar texto para enviar {#copying-text-to-send}
+
+Quando um cartão traz palavras para você enviar, como um e-mail ou uma mensagem, um botão **Copiar** fica no canto superior dessas palavras.
+Clique nele, ou pressione Enter sobre ele, e as palavras vão para a sua área de transferência, prontas para colar.
+O botão mostra **Copiado** por um momento, e as palavras continuam selecionadas, para você ver o que foi copiado.
+No seu iPhone ou iPad, as mesmas palavras aparecem sem o botão.
 
 ## Cartões de mesclagem {#merge-cards}
 

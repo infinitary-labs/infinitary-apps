@@ -710,7 +710,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     `A new captain input is queued for a closed question: ${facts.source.key}.`,
   "correction-review": (facts) =>
     facts.saved
-      ? `A verified project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list. Do not offer or save it again.`
+      ? `A project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId ${facts.inputId}. If recover reports an exact unheard legacy save, use the existing direction writer to revise the same wording at the indicated revision, then recover again. Otherwise do not offer or save it again. Guide only affected running task ids, or an empty list, after verified readback.`
       : facts.retry
         ? `The captain's chosen project instruction is still not saved after your turn on it. Use correction_case inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing app_change direction writer with the offer's stable identifier, exact wording, project and expected revision. If it cannot, use correction_case ignore with a reply telling the captain why it was not kept. The app does not ask again.`
         : facts.selected

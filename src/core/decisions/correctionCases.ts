@@ -181,6 +181,13 @@ export class CorrectionCases {
     }
     if (request.op === "recover") {
       if (request.explicitSourceId) {
+        if (
+          input.offer &&
+          this.options.cards.chosenAction(input.offer.cardId) ===
+            `script:${input.offer.keepActionId}` &&
+          input.explicitSourceId !== request.explicitSourceId
+        )
+          throw new Error("Name the actual captain-written request on the displayed offer.");
         const confirmed = this.confirmation({
           ...input,
           explicitSourceId: request.explicitSourceId,
@@ -317,8 +324,9 @@ export class CorrectionCases {
       );
     if (input.explicitSourceId) {
       const written = this.options.cards.captainInput(input.explicitSourceId);
-      const confirmed =
-        written?.offerId && offers.find((entry) => entry.cardOfferId === written.offerId);
+      const confirmed = written?.offerId
+        ? offers.find((entry) => entry.cardOfferId === written.offerId)
+        : undefined;
       if (
         written?.text &&
         written.cardId === offer.cardId &&
@@ -329,7 +337,9 @@ export class CorrectionCases {
             action.offerId === written.offerId &&
             action.payload.display?.fidelity !== "mismatched" &&
             action.payload.display?.fidelity !== "unavailable") ||
-          (offer.savedRevision !== undefined && choice === `script:${offer.keepActionId}`)) &&
+          (offer.savedRevision !== undefined &&
+            choice === `script:${offer.keepActionId}` &&
+            confirmed?.cardOfferId === offer.cardOfferId)) &&
         confirmed
       )
         return { offer: confirmed, selected: input.explicitSourceId };
@@ -360,10 +370,10 @@ export class CorrectionCases {
         (row) =>
           readInbox.has(row.id) &&
           row.facts?.kind === "correction-review" &&
-          row.facts.selected === true,
+          (row.facts.selected === true || row.facts.saved === true),
       );
     const matches = wakes.flatMap((wake) => {
-      if (wake.facts?.kind !== "correction-review" || wake.facts.selected !== true) return [];
+      if (wake.facts?.kind !== "correction-review") return [];
       const inputId = wake.facts.inputId;
       const input = this.options.consumer.input(inputId);
       const confirmed = input && this.confirmation(input);
@@ -376,7 +386,15 @@ export class CorrectionCases {
         !this.unwritten(offer)
       )
         return [];
-      if (wake.facts.selectedId === undefined) {
+      if (wake.facts.saved === true) {
+        if (
+          offer.repairRevision === undefined ||
+          offer.savedRevision !== offer.repairRevision ||
+          wake.facts.source.key !== input.source.key
+        )
+          return [];
+      } else if (wake.facts.selected !== true) return [];
+      else if (wake.facts.selectedId === undefined) {
         const selected = new Set(
           this.options.inbox.wokenNames(input.source.key, "correction-save").flatMap((name) => {
             const match = /^correction-save(?:-retry)?:(.+)$/.exec(name);

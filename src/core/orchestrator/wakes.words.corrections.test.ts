@@ -40,10 +40,10 @@ const CASES: WordsCases<CorrectionWakeKind> = {
         "The captain's chosen project instruction is still not saved after your turn on it. Use correction_case inspect and recover with inputId 1. If it can be saved, use the existing app_change direction writer with the offer's stable identifier, exact wording, project and expected revision. If it cannot, use correction_case ignore with a reply telling the captain why it was not kept. The app does not ask again.",
     },
     {
-      name: "a verified save asks only for affected-work judgment",
+      name: "a saved direction checks for an exact legacy repair before guidance",
       wake: { facts: { kind: "correction-review", inputId: 1, source, saved: true } },
       words:
-        "A verified project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId 1, then guide only affected running task ids, or an empty list. Do not offer or save it again.",
+        "A project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId 1. If recover reports an exact unheard legacy save, use the existing direction writer to revise the same wording at the indicated revision, then recover again. Otherwise do not offer or save it again. Guide only affected running task ids, or an empty list, after verified readback.",
     },
     {
       name: "only a flagged case carries proposal guidance",

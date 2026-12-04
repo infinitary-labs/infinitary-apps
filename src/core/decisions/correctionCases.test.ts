@@ -705,6 +705,60 @@ describe("independent correction offers", () => {
     });
   });
 
+  it("rejects an older written source after the saved offer is script-resolved", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep the original wording.", undefined, {
+      id: "old-written-source",
+      offerId: h.offer.cardOfferId,
+    });
+    const older = h.cardStore
+      .observations(h.offer.cardId)
+      .findLast((entry) => h.cardStore.captainInput(entry.id));
+    const messageId = h.supervisor.cards.thread(h.offer.cardId).messages.at(-1)?.id;
+    if (!older || messageId === undefined) throw new Error("The earlier source is missing.");
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      text: "Ask before adding any scope to future reviews.",
+      reply: "I changed the wording.",
+      answersMessage: messageId,
+    });
+    const revised = h.consumer.input(h.inputId)?.offer;
+    if (!revised?.cardOfferId) throw new Error("The revised offer is missing.");
+    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep this revised wording.", undefined, {
+      id: "new-written-source",
+      offerId: revised.cardOfferId,
+    });
+    const written = h.cardStore
+      .observations(h.offer.cardId)
+      .findLast((entry) => h.cardStore.captainInput(entry.id));
+    if (!written || written.id === older.id) throw new Error("The revised source is missing.");
+    expect(
+      await h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: written.id }),
+    ).toMatchObject({ status: "not-kept" });
+    const heard = selectedHeard(h, revised);
+    const saved = h.knowledge.directions.change({
+      op: "add",
+      id: revised.directionId,
+      scope: revised.projectId,
+      text: revised.text,
+      reason: "The captain kept the revised wording.",
+      heard,
+    });
+    h.cases.saved(saved.direction.id);
+    await expect(
+      h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: older.id }),
+    ).rejects.toThrow("actual captain-written request");
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+    });
+    expect(
+      await h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: [] }),
+    ).toMatchObject({ status: "complete" });
+  });
+
   it("repairs an unheard legacy save already marked saved before guidance", async () => {
     const h = await fixture();
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
@@ -720,11 +774,7 @@ describe("independent correction offers", () => {
     h.inbox.revise(h.inputId, {
       facts: { ...input, offer: { ...input.offer, savedRevision: prior.direction.revision } },
     });
-    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
-      status: "not-kept",
-      expectedRevision: 1,
-    });
-    const wake = h.inbox
+    const selected = h.inbox
       .allFor(FIRSTMATE_RECIPIENT)
       .find(
         (row) =>
@@ -732,14 +782,51 @@ describe("independent correction offers", () => {
           row.facts.inputId === h.inputId &&
           row.facts.selected,
       );
-    if (!wake) throw new Error("The selected wake is missing.");
+    if (!selected || !h.offer.cardOfferId) throw new Error("The selected wake is missing.");
+    h.inbox.ack([selected.id]);
+    h.inbox.recordOnce(input.source.key, `correction-save-retry:${h.offer.cardOfferId}`);
+    h.inbox.enqueueWake(
+      FIRSTMATE_RECIPIENT,
+      {
+        facts: { kind: "correction-review", inputId: h.inputId, source: input.source, saved: true },
+        once: "correction-guidance",
+      },
+      "agent",
+      input.source.key,
+    );
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.saved,
+      );
+    if (!wake) throw new Error("The pending guidance wake is missing.");
     h.inbox.markDelivered([wake.id]);
-    const heard = h.cases.heardFor(new Set([wake.id]), {
-      op: "revise",
-      id: h.offer.directionId,
-      text: h.text,
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
       expectedRevision: 1,
     });
+    expect(
+      h.inbox
+        .allFor(FIRSTMATE_RECIPIENT)
+        .filter(
+          (row) =>
+            row.facts?.kind === "correction-review" &&
+            row.facts.inputId === h.inputId &&
+            row.facts.selected,
+        ),
+    ).toEqual([]);
+    const change = { op: "revise", id: h.offer.directionId, text: h.text, expectedRevision: 1 };
+    expect(h.cases.heardFor(new Set(), change)).toBeUndefined();
+    expect(
+      h.cases.heardFor(new Set([wake.id]), { ...change, text: "Ask before every change." }),
+    ).toBeUndefined();
+    expect(
+      h.cases.heardFor(new Set([wake.id]), { ...change, expectedRevision: 2 }),
+    ).toBeUndefined();
+    const heard = h.cases.heardFor(new Set([wake.id]), change);
     expect(heard).toMatchObject({ from: "card", card: h.offer.cardId });
     const repaired = h.knowledge.directions.change({
       op: "revise",

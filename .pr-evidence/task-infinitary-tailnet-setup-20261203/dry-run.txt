@@ -1,0 +1,28 @@
+Dry run: nothing is contacted and nothing changes.
+
+== 1. Reach friend-mac and check it
+   ssh friend-mac: refuse unless it answers, runs macOS (Darwin) and is arm64 or x86_64
+
+== 2. Choose the build
+   send /private/tmp/claude-501/s/860773914558/scratchpad/x.zip
+
+== 3. Copy it over
+   rsync (or scp for a .zip) to ~/.infinitary-setup/incoming/ on friend-mac
+
+== 4. Install into /Applications
+   leave it alone when the installed copy is already this build
+   otherwise move any existing bundle to <name>.app.bak (replacing an older .bak) and put the new one in place
+   refuse if a copy is running (pass --quit-running to quit it)
+
+== 5. Clear quarantine
+   remove com.apple.quarantine from the installed bundle, saying so when it was set (an unsigned local build is otherwise blocked by Gatekeeper)
+
+== 6. Token pool
+   send 1 token(s) over ssh stdin: friend-main
+   write each to ~/.infinitary-setup/tokens/<name> (mode 600) and the run settings file ~/.infinitary-setup/run-settings.json
+
+== 7. Launch
+   start the app with 'start-at-boot --settings <run settings file>' when a pool exists, else open it
+
+== 8. Verify
+   read the installed version, then check that the app's process is running

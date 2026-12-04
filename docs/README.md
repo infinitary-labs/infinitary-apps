@@ -101,6 +101,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `run.md`: Infinitary started by a command with no window.
+- `setup-remote.md`: setting up a Mac over ssh with `scripts/setup-remote.sh`: install a build, keep a pool of setup tokens, launch and verify.
 - `phone-push.md`: card pushes to a phone, and what Infinitary's relay receives.
 - `ios.md`: the native iPhone and iPad reader, its checks and TestFlight.
 

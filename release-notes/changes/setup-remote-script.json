@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "setup-remote-script",
+      "reason": "A repository script and its docs page for setting up our own Macs over ssh; it adds nothing a person using the app sees."
+    }
+  ]
+}

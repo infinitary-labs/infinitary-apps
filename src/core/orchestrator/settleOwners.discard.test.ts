@@ -527,6 +527,107 @@ describe("CrewSupervisor", () => {
       expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toContain(merged);
     });
 
+    it("retains declared closing links when a finished carrier's outcome is held", async () => {
+      const h = await carriedWork();
+      h.tasks.capture.attachAsk(h.ask.id, h.carrier.id, "tool:spawn_crewmate");
+      const sentence = "Published feedback in issue #491.";
+      const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+      await h.supervisor.settling.closing.withClosingSentence(
+        h.carrier.id,
+        sentence,
+        () =>
+          h.supervisor.settling.closing.closeTask(h.carrier.id, {
+            status: "done",
+            reason: "finished",
+            actor: "firstmate",
+            data: { completionEvidence: url },
+          }),
+        [{ label: "#491", url }],
+      );
+      await tick();
+      expect(left(h.cards(), h.carrier.id)).toEqual([]);
+      expect(
+        h.tasks.timeline(h.carrier.id).find((event) => event.data?.closingSentence === sentence)
+          ?.data,
+      ).toMatchObject({ closingLinks: [{ label: "#491", url }], completionEvidence: url });
+      await h.supervisor.settling.done.close(h.taskId, {
+        why: "carried_on",
+        carriedBy: h.carrier.key,
+      });
+      await tick();
+      expect(left(h.cards(), h.carrier.id)).toEqual([closingNoteTitle(h.carrier.key, "finished")]);
+      expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toBe(
+        `<p>Published feedback in issue <a class="inf-mono" href="${url}">#491</a>.</p>`,
+      );
+    });
+
+    it("keeps the active finished close's sentence and links when another close is refused", async () => {
+      const h = await carriedWork();
+      const sentence = "Published feedback in issue #491.";
+      const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+      let resume!: () => void;
+      let entered!: () => void;
+      const started = new Promise<void>((resolve) => {
+        entered = resolve;
+      });
+      const waiting = new Promise<void>((resolve) => {
+        resume = resolve;
+      });
+      vi.spyOn(h.workspace, "taskWorkStatus").mockImplementation(async () => {
+        entered();
+        await waiting;
+        return { dirty: false, unlandedCommits: 0 };
+      });
+      const active = h.supervisor.settling.closing.withClosingSentence(
+        h.taskId,
+        sentence,
+        () => h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: url }),
+        [{ label: "#491", url }],
+      );
+      await started;
+      const refused = await h.supervisor.settling.closing.withClosingSentence(
+        h.taskId,
+        "Another close.",
+        () => h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: url }),
+      );
+      expect(refused.ok).toBe(false);
+      resume();
+      expect((await active).ok).toBe(true);
+      const closed = h.tasks
+        .timeline(h.taskId)
+        .find((event) => event.data?.closingSentence === sentence);
+      expect(closed?.data).toMatchObject({
+        closingSentence: sentence,
+        closingLinks: [{ label: "#491", url }],
+      });
+    });
+
+    it("replacing a pending close sentence also replaces its declared links", async () => {
+      const h = await carriedWork();
+      const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+      await h.supervisor.settling.closing.withClosingSentence(
+        h.carrier.id,
+        "Published #491.",
+        async () => {
+          h.supervisor.settling.closing.expectClosingSentence(
+            h.carrier.id,
+            "Stopped without a reference.",
+          );
+          await h.supervisor.settling.closing.closeTask(h.carrier.id, {
+            status: "dropped",
+            reason: "cancelled",
+            actor: "firstmate",
+          });
+        },
+        [{ label: "#491", url }],
+      );
+      const event = h.tasks
+        .timeline(h.carrier.id)
+        .find((entry) => entry.data?.closingSentence === "Stopped without a reference.");
+      expect(event?.data).toMatchObject({ closingSentence: "Stopped without a reference." });
+      expect(event?.data).not.toHaveProperty("closingLinks");
+    });
+
     it("closes unstarted work named by update_task drop with replaced_by as done, not dropped", async () => {
       const crewmate = fakeCrewmate();
       const { supervisor, tasks } = setup(crewmate);

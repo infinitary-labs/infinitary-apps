@@ -4,6 +4,7 @@ import {
   TIERED_STORY_HEADINGS,
 } from "@shared/cardHeadings";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
+import type { ClosingLink } from "@shared/closingLinks";
 import { plainProblem, type TypedFailure } from "@shared/plainProblem";
 import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
@@ -17,6 +18,7 @@ import { answersByShape, type ClosingPlace } from "./askEnding";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
+import { closingSentenceBody } from "./closingLinks";
 import type { KeptApproval } from "./keptApproval";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
 import type { SettleServiceHost } from "./settleHost";
@@ -118,7 +120,10 @@ export class TaskClosing {
    * one, so a captain's click never carries it; the close that follows
    * takes it (`takeClosingSentence`).
    */
-  private readonly closingSentences = new Map<string, string>();
+  private readonly closingSentences = new Map<
+    string,
+    { sentence: string; links?: ClosingLink[] }
+  >();
 
   /**
    * Runs one of the first mate's settles with its closing sentence, which
@@ -128,8 +133,10 @@ export class TaskClosing {
     taskId: string,
     sentence: string,
     run: () => Promise<T>,
+    links?: ClosingLink[],
   ): Promise<T> {
-    this.closingSentences.set(taskId, sentence);
+    if (this.locks.holder(taskId)) return run();
+    this.closingSentences.set(taskId, { sentence, links });
     try {
       return await run();
     } finally {
@@ -142,7 +149,7 @@ export class TaskClosing {
    * stopped ends (`closeRecord`), and carries the sentence then.
    */
   expectClosingSentence(taskId: string, sentence: string): void {
-    this.closingSentences.set(taskId, sentence);
+    this.closingSentences.set(taskId, { sentence });
   }
 
   /** A cancel that will not close the task after all leaves no sentence behind. */
@@ -151,11 +158,14 @@ export class TaskClosing {
   }
 
   /** The sentence a close takes; never a captain's, whose click carries none. */
-  private takeClosingSentence(taskId: string, actor: TaskClose["actor"]): string | undefined {
-    const sentence = this.closingSentences.get(taskId);
-    if (sentence === undefined || actor === "captain") return undefined;
+  private takeClosingSentence(
+    taskId: string,
+    actor: TaskClose["actor"],
+  ): { sentence: string; links?: ClosingLink[] } | undefined {
+    const closing = this.closingSentences.get(taskId);
+    if (closing === undefined || actor === "captain") return undefined;
     this.closingSentences.delete(taskId);
-    return sentence;
+    return closing;
   }
 
   /**
@@ -187,6 +197,7 @@ export class TaskClosing {
     reason: string,
     actor: TaskClose["actor"],
     sentence: string | undefined,
+    links?: ClosingLink[],
   ): void {
     const outcome = closedWithoutClick(reason);
     if (!outcome || record.startedAt === null) return;
@@ -259,7 +270,7 @@ export class TaskClosing {
         : "";
     this.host.cards.addFirstmateCard({
       title: closingNoteTitle(record.key || record.id, outcome),
-      body: `<p>${escapeCardText(sentence)}</p>${pullRequest}`,
+      body: `${outcome === "finished" || outcome === "released" ? closingSentenceBody(sentence, links) : `<p>${escapeCardText(sentence)}</p>`}${pullRequest}`,
       actions: [],
       taskId: record.id,
       aboutTask: true,
@@ -401,19 +412,23 @@ export class TaskClosing {
     // clears the worktree it kept (WI-7).
     let answerHandoffQueued = false;
     let sentence: string | undefined;
+    let links: ClosingLink[] | undefined;
     step("close-record", () => {
       if (!record || record.status === "done" || record.status === "dropped") {
         this.host.inbox.purgeTask(taskId);
         return;
       }
       const open = record;
-      sentence = this.takeClosingSentence(taskId, close.actor);
+      const closing = this.takeClosingSentence(taskId, close.actor);
+      sentence = closing?.sentence;
+      links = closing?.links;
       const data =
         close.data || close.answerHandoff || sentence
           ? {
               ...close.data,
               ...(close.answerHandoff ? { choice: close.answerHandoff.choice.label } : {}),
               ...(sentence ? { closingSentence: sentence } : {}),
+              ...(links ? { closingLinks: links } : {}),
             }
           : undefined;
       this.closeAndPurge(
@@ -467,7 +482,7 @@ export class TaskClosing {
         keepNotes: close.status === "done",
       });
       if (record && record.status !== "done" && record.status !== "dropped") {
-        this.placeOutcome(record, close.reason, close.actor, sentence);
+        this.placeOutcome(record, close.reason, close.actor, sentence, links);
       }
       // A kept note still waiting on the crewmate shows now, once the close
       // is recorded: a story note's merged line is already drawn from the
@@ -595,7 +610,8 @@ export class TaskClosing {
     // between turns - ends its build in the personal workspace here, or
     // later edits there keep naming a closed task (INF-3307 row 16).
     this.host.endLiveTask(taskId);
-    const sentence = status === "cancelled" ? this.takeClosingSentence(taskId, actor) : undefined;
+    const sentence =
+      status === "cancelled" ? this.takeClosingSentence(taskId, actor)?.sentence : undefined;
     this.leaveLine(taskId, record, status);
     this.closeAndPurge([taskId], () => {
       const open = this.host.tasks.get(taskId);

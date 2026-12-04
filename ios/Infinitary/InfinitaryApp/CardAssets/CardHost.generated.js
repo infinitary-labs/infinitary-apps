@@ -156893,7 +156893,7 @@ ${FRAME_TAG_SCRIPT}
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
   var form = { on: false, locked: false, preview: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, touched: {}, first: new WeakMap(), last: "", fields: new WeakMap(), current: null };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
-  var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
+  var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [data-inf-no-link], [contenteditable]";
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
   var ADDRESS_TRAILING = ${JSON.stringify(URL_TRAILING_PUNCTUATION)};
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
@@ -157600,7 +157600,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-18F1uAjuk8ASK2C0hWyy7X8+w+9FIFTYbqKAilRD140=";
+  const FRAME_BRIDGE_SHA256 = "sha256-DPYm7QwF1YaKw2ma3C4pYL7zcWJ3FsN2rHB/Q75SaX4=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";

@@ -142,6 +142,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Since contract v4.13 (W1 S2) the first mate's capture holds every parameter description the source declares to the served request, so a rule left only in a nested description fails it: `spawn_crewmate`'s `shape` and `start_after` rules ride each group's own description under the field's name, and `constraints[]`' ride the array's.
   Since contract v4.59 no app tool describes a nested parameter at all: `emit_card`'s nested words were a restatement for Pi, and the test names where each nested field's rule is served instead - `CARD_MECHANICS` or its top-level parameter's description, such as `actions` or `asks_again`.
   A fixed choice is one string with an `enum` (`stringEnum`), which `zodOf` reads as the same closed set.
+  An empty schema accepts any value in both runtimes; tools normalize such values when malformed input must not block their primary action.
   A two-member union with null carries that same typed value as nullable, preserving its validation on both runtimes.
   A union of plain values of different types, such as one id or a list of ids (`emit_card`'s `ask_id`), carries each member with its own validation; a union of objects carries only as one discriminated by `kind`.
   The 2,048-character cap is on a TOOL description only: a top-level parameter description arrives whole (`spawn_crewmate`'s `shape` group, 2,545 characters, is served byte for byte, and the capture holds it), so a group's rules are never trimmed to fit a cap that does not apply to them.

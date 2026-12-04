@@ -1119,6 +1119,10 @@ The note stays up and answers the captain's message, so no closing note goes up 
 A crewmate on the personal workspace shows what it built on a note marked answering, and the first mate's `finished` close keeps it (`docs/personal-panels.md`, "Report, commit, close").
 Every close the first mate makes of started work carries its one sentence: `settle_task` takes a top-level `closing_sentence` for every mode but `answered`, `interrupt_crewmate` takes it for `cancel`, and both refuse such a close without one.
 The sentence is a fact of the close (`closingSentence` in its timeline data).
+For a finished or released close, `settle_task` can also carry `closing_links`, explicit label and page pairs selected from known evidence; the close event keeps them for a held outcome.
+A fresh closing note links only a whole, uniquely occurring label with a safe page the external opener accepts and no overlapping or conflicting declaration; rejected labels stay escaped and plain.
+Unrelated addresses, recorded task keys and knowledge references retain the frame's ordinary linking.
+The sentence and evidence stay separate, and the app never infers a page from the evidence or prose.
 Where it goes is one rule, at most one closing note for each of the captain's messages (`TaskClosing.placeOutcome`, `AskEnding.closingPlace`; `docs/task-capture.md`, "How a message ends"), after the one exception above: merged work whose story note carries the merge line takes the sentence on that line alone.
 
 A card speaks only for its own task (INF-6115): the sentence is written only on a card of the task that closed, and a card the captain already chose on or closed never comes back to the stack (the captain's pick "Its own note").

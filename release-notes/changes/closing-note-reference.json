@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "closing-note-reference",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Closing notes link to known references",
+      "body": "When your first mate knows the page for a reference in a finished or released task's closing note, the reference can open that page. Unknown references stay as plain text.",
+      "picture": {
+        "dark": "closing-note-reference-dark.webp",
+        "light": "closing-note-reference-light.webp",
+        "alt": "A finished feedback report note with issue number 491 shown as a link"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

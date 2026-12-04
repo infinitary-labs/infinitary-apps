@@ -60,6 +60,7 @@
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
     "tests/helpers/browserProvided.ts",
+    "tests/helpers/closingNoteFrameFixture.ts",
     "tests/helpers/loadClock.ts",
     "tests/helpers/architectureMap.ts",
     // The window API and the shell's installed keys, which the browser layer

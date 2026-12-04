@@ -1,3 +1,4 @@
+import { closingLinksOf } from "@shared/closingLinks";
 import { formatUsd } from "@shared/costLimit";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
@@ -321,6 +322,7 @@ export type CrewDelegate = {
       evidence?: string;
       captainWordsFrom?: string;
       closingSentence?: string;
+      closingLinks?: { label: string; url: string }[];
       dropWaiting?: number[];
     },
   ): Promise<{ text: string; refusal?: SettleRefusal }>;
@@ -943,10 +945,18 @@ export function createCrewTools(delegate: CrewDelegate) {
         }),
       ),
       closing_sentence: Type.Optional(Type.String({ description: CLOSING_SENTENCE_DESCRIPTION })),
+      closing_links: Type.Optional(
+        // Malformed declarations must reach normalization instead of blocking the close.
+        Type.Any({
+          description:
+            "For finished or released notes: an array of objects with string label and url fields, pairing exact sentence labels with known page URLs from evidence. Omit unknown pages; never guess.",
+        }),
+      ),
     }),
     run: async (params) => {
       const sentence = params.closing_sentence?.trim();
       if (params.mode === "done") {
+        const links = closingLinksOf(params.closing_links);
         if (params.why !== "answered" && params.why !== "carried_on" && !sentence)
           return { text: closingSentenceMissing("done") };
         const { text, refusal } = await delegate.closeDone(params.task_id, {
@@ -956,6 +966,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           ...(params.evidence ? { evidence: params.evidence } : {}),
           ...(params.captain_words ? { captainWordsFrom: params.captain_words } : {}),
           ...(sentence ? { closingSentence: sentence } : {}),
+          ...(links ? { closingLinks: links } : {}),
           ...(params.drop_waiting?.length ? { dropWaiting: params.drop_waiting } : {}),
         });
         return { text, ...(refusal ? { details: { refusal } } : {}) };

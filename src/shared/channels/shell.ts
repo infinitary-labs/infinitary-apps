@@ -50,6 +50,8 @@ export type Idle = z.infer<typeof idleSchema>;
 /** The window's fence, asked and pushed back with the same token (`inf:window:fence`). */
 export const windowFenceSchema = z.strictObject({ token: z.number().int().nonnegative() });
 
+export const OPEN_EXTERNAL_URL_MAX = 4096;
+
 /** The window's own shell: first launch, keys, window controls, files, voice and watching a task's browser. */
 export const shellChannels = {
   // The first launch (docs/first-launch.md): whether the stage carries the
@@ -75,7 +77,7 @@ export const shellChannels = {
   "inf:app:open-external": {
     effect: "change",
     surface: "host",
-    request: z.tuple([z.string().min(1).max(4096)]),
+    request: z.tuple([z.string().min(1).max(OPEN_EXTERNAL_URL_MAX)]),
     response: okSchema,
   },
   // Local folders only, chosen by identity rather than an arbitrary renderer path.

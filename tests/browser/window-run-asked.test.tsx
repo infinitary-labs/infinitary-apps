@@ -18,6 +18,7 @@ const screenLabel = () =>
 test("a window command asked from outside runs, a close is refused, and the list holds only what runs", async () => {
   const bridge = fakeBridge(subscribed(freshHome()));
   bridge.answer("inf:keyboard:run-answer", { ok: true });
+  bridge.answer("inf:keyboard:run", { ok: true });
   await openSize();
   await openWindow(bridge);
   await expect.poll(() => messageBox()?.disabled).toBe(false);
@@ -55,6 +56,21 @@ test("a window command asked from outside runs, a close is refused, and the list
     ask: { kind: "run", command: "nothing.here" },
   });
   expect(((await answered("nope")) as { ran: boolean }).ran).toBe(false);
+
+  // Section: a focus move runs in the page, and a command only the main
+  // process runs is asked of it by its id, as command search asks.
+  bridge.push("inf:keyboard:run-asked", {
+    id: "message",
+    ask: { kind: "run", command: "focus.main-message" },
+  });
+  expect(await answered("message")).toEqual({ ran: true, message: "ran" });
+  await expect.poll(() => document.activeElement === messageBox()).toBe(true);
+  bridge.push("inf:keyboard:run-asked", {
+    id: "larger",
+    ask: { kind: "run", command: "size.larger" },
+  });
+  expect(await answered("larger")).toEqual({ ran: true, message: "ran" });
+  expect(bridge.requests("inf:keyboard:run")).toEqual([["size.larger"]]);
 
   // Section: the list holds what runs, each with why not now, and no close.
   bridge.push("inf:keyboard:run-asked", { id: "list", ask: { kind: "list" } });

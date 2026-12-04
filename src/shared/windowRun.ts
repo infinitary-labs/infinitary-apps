@@ -10,7 +10,7 @@ import {
 
 /**
  * A window command run or listed from outside the window, by `infinitary-axi
- * window` (docs/axi-commands.md, "The window's commands"): the same commands
+ * window` (docs/axi-commands.md, "Infinitary from your terminal"): the same commands
  * command search lists, asked of this computer's window as a window ask
  * (`windowAsks.ts`) and answered by the shell page, which alone knows what
  * the window shows.

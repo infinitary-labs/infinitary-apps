@@ -719,7 +719,7 @@ A main-process command chosen there (a size step) is asked of the main process b
 
 ## From outside the window
 
-`infinitary-axi window run <id>` runs one window command as command search would run it, for a program the person runs, a voice control program among them, which can then move what the window shows without sending a key (`docs/axi-commands.md`, "The window's commands").
+`infinitary-axi window run <id>` runs one window command as command search would run it, for a program the person runs, a voice control program among them, which can then move what the window shows without sending a key (`docs/axi-commands.md`, "Infinitary from your terminal").
 `window commands` lists the commands it takes, each with why it cannot run now.
 
 - **Which commands.**

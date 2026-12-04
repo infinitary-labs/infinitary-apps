@@ -912,7 +912,7 @@ const WINDOW_USAGE = "window [commands | run <id>] [--json]";
 /**
  * This computer's window, moved by name: `commands` lists what `run` takes,
  * `run` does one as command search would, and says "ran" or the window's
- * own words for why not (docs/axi-commands.md, "The window's commands"). A
+ * own words for why not (docs/axi-commands.md, "Infinitary from your terminal"). A
  * close or an edit is refused: a card's button is pressed with card act.
  */
 async function windowRun(args: AxiArguments, connection: CaptainConnection): Promise<string> {

@@ -512,9 +512,7 @@ export function StackedCard({
                     keys={choiceKey?.keys}
                     variant={footerVariant(action)}
                     style={{
-                      ...(choicesIn
-                        ? { maxWidth: "100%", flexShrink: 1 }
-                        : FOOTER_ROW_BUTTON),
+                      ...(choicesIn ? { maxWidth: "100%", flexShrink: 1 } : FOOTER_ROW_BUTTON),
                       whiteSpace: "normal",
                       overflowWrap: "break-word",
                       ...(unanswered && action.default

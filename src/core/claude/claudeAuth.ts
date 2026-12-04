@@ -48,7 +48,6 @@ import {
   type ReadClaudeStoreOptions,
   readClaudeStore,
 } from "./claudeQuota";
-import { setupTokenDigest } from "./claudeSetupToken";
 import {
   type ClaudeRenewalLine,
   type ClaudeRenewalRecord,
@@ -57,6 +56,7 @@ import {
   cleanRenewalText,
   refreshLineCollector,
 } from "./claudeRenewalRecord";
+import { setupTokenDigest } from "./claudeSetupToken";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";

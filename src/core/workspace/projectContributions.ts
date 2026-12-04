@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { stat } from "node:fs/promises";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import {
   CONTRIBUTION_WORDS,
@@ -15,7 +16,13 @@ import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repo
 import { type Forge, ForgeAllowanceSpent, ForgeError, ForgeWriteError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { TaskService } from "../tasks/taskService";
-import { clearManagedOriginPush, git, preserveWorktreeRemotes, setManagedOriginPush } from "./git";
+import {
+  clearManagedOriginPush,
+  git,
+  inheritWorktreeRemotes,
+  preserveWorktreeRemotes,
+  setManagedOriginPush,
+} from "./git";
 import type { RepoRegistry } from "./repoRegistry";
 
 type HostCard = Omit<Card, "author" | "priority" | "status" | "createdAt">;
@@ -56,38 +63,77 @@ export class ProjectContributions {
     const repo = this.options.repos.get(record.repoId);
     if (!opensPullRequest(deliveryForRecord(record, repo?.delivery))) return undefined;
     await this.finishChoice(record.repoId);
-    if (
-      (record.delivery?.publicationOrigin !== undefined || record.delivery?.contribution) &&
-      (record.worktreeDir || record.branch || record.delivery?.prNumber !== undefined)
-    )
-      return undefined;
     if (!discover && !this.options.repos.get(record.repoId)?.contribution) return undefined;
     await this.discover(record.repoId);
     await this.finishChoice(record.repoId);
-    const prepared = tasks.get(taskId);
-    if (
-      prepared?.delivery?.publicationOrigin !== undefined &&
-      (prepared.branch || prepared.worktreeDir || prepared.delivery.prNumber !== undefined)
-    )
-      return undefined;
     const selected = this.options.repos.get(record.repoId);
     const route = selected?.contribution;
     if (!route || !selected) return undefined;
-    if (route.destination === null || !route.fork)
+    const prepared = tasks.get(taskId);
+    if (!prepared) return undefined;
+    const inFlight = Boolean(
+      prepared.branch || prepared.worktreeDir || prepared.delivery?.prNumber !== undefined,
+    );
+    const captured =
+      prepared.delivery?.publicationOrigin !== undefined ||
+      prepared.delivery?.contribution !== undefined;
+    // A captured route never changes: the task keeps what it started with.
+    if (prepared.delivery?.contribution) return undefined;
+    if (route.destination === null || !route.fork) {
+      // A task captured before the choice keeps its prior targets, as before;
+      // fresh work waits for the captain's choice.
+      if (inFlight && captured) return undefined;
       return "The project's contribution card needs the captain's choice before this task can start, push or publish. Nothing was opened.";
+    }
+    // An in-flight task prepared before the fork was confirmed keeps its push
+    // and publication targets (docs/forge.md): it receives the additive
+    // capture only where those targets already name the route's project, so
+    // the capture corrects no choice a person made and never re-aims work.
+    // Without it, a task captured against a read-only upstream keeps an
+    // unusable route forever: the story machinery reads the upstream with
+    // upload permission instead of the contribution's description-only
+    // reading, and every story preparation is refused for write access.
+    if (inFlight && prepared.delivery?.publicationOrigin !== undefined) {
+      const target = route.destination === "upstream" ? route.upstream : route.fork;
+      if (
+        !contributionOriginMatches(target, prepared.delivery.publicationOrigin, selected.host?.kind)
+      )
+        return undefined;
+    }
     const preferredPush = await git(selected.path, [
       "config",
       "--get",
       "remote.origin.pushurl",
     ]).catch(() => "");
-    tasks.delivery.recordChangeEvidence(taskId, {
+    const capture = {
       contribution: route,
       publicationPushOrigin: contributionTransport(route.fork, preferredPush || selected?.origin),
       publicationOrigin: contributionTransport(
         route.destination === "upstream" ? route.upstream : route.fork,
         selected?.origin,
       ),
-    });
+    };
+    // A healed pre-confirmation capture bound this task's working copy remote
+    // before the fork existed, so its push address still names the upstream.
+    // Rebinding is the same write an acquisition performs, not a new shape;
+    // without it the contribution's plain git push answers read-only forever.
+    // The rebind runs before the durable capture: it is idempotent, so a
+    // failed capture retries both cleanly, while a capture written first
+    // could never heal - a captured route never changes.
+    if (inFlight && captured && prepared.branch && prepared.worktreeDir) {
+      const present = await stat(prepared.worktreeDir).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") throw error;
+        return undefined;
+      });
+      if (present)
+        await inheritWorktreeRemotes(
+          selected.path,
+          prepared.worktreeDir,
+          { origin: capture.publicationOrigin, pushOrigin: capture.publicationPushOrigin },
+          prepared.branch,
+        );
+    }
+    tasks.delivery.recordChangeEvidence(taskId, capture);
     return undefined;
   }
 
@@ -377,6 +423,7 @@ export class ProjectContributions {
       () => "",
     );
     const copies: { dir: string; branch: string }[] = [];
+    const pending: string[] = [];
     for (const record of this.options.tasks?.listLive() ?? []) {
       if (
         record.repoId !== repo.id ||
@@ -387,7 +434,15 @@ export class ProjectContributions {
       if (record.branch && record.worktreeDir && record.worktreeDir !== repo.path)
         copies.push({ dir: record.worktreeDir, branch: record.branch });
       if (record.delivery?.publicationOrigin !== undefined) continue;
-      this.options.tasks?.delivery.recordChangeEvidence(record.id, {
+      pending.push(record.id);
+    }
+    // The remote preservation is idempotent and the captures below never
+    // re-write, so the fallible rebind runs first: a failure before any
+    // capture retries the whole pass cleanly, where a capture written first
+    // would leave the copy's push address unpreserved forever.
+    await preserveWorktreeRemotes(repo.path, copies);
+    for (const id of pending)
+      this.options.tasks?.delivery.recordChangeEvidence(id, {
         publicationPushOrigin: contributionTransport(
           repo.contribution?.destination === "upstream" && repo.contribution.fork
             ? repo.contribution.fork
@@ -397,8 +452,6 @@ export class ProjectContributions {
         publicationOrigin: contributionTransport(source, repo.origin),
         ...(repo.contribution?.destination ? { contribution: repo.contribution } : {}),
       });
-    }
-    await preserveWorktreeRemotes(repo.path, copies);
   }
 
   /** Before Settings changes an address/route or removes a project, release its managed push address. */

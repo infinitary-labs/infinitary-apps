@@ -291,6 +291,12 @@ export type CrewSupervisorOptions = {
    */
   machines?: CrewMachines;
   /**
+   * The first mate's own computer: the name its system gave it and the one
+   * the person chose for it, absent while none is. Cards name it by the
+   * chosen name only (`retiredComputerNames`).
+   */
+  homeNames?: () => { name: string; chosen?: string | undefined };
+  /**
    * Whether a computer is connected on an older Firstmate and takes no new
    * work until it is updated (`Computers.takesNoWorkUntilUpdated`): a task
    * waiting for it says so, not that it is out of reach.

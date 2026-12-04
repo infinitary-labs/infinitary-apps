@@ -1472,4 +1472,18 @@ describe("computers are named by their chosen names", () => {
     const alt = note({ body: `<img src="a.png" alt="The build on Trillium\u2019s Mac mini (2)">` });
     expect(lintCardShape(alt, retired)).toContain('chose "mini0"');
   });
+
+  it("covers the first mate's own computer once it has a chosen name", () => {
+    const withHome = retiredComputerNames(machines, {
+      name: "trillium\u2019s MacBook Pro",
+      chosen: "macbook",
+    });
+    expect(withHome[0]).toEqual({ old: "trillium\u2019s MacBook Pro", chosen: "macbook" });
+    expect(
+      lintCardShape(note({ body: "<p>Merged on Trillium's MacBook Pro.</p>" }), withHome),
+    ).toContain('chose "macbook"');
+    expect(lintCardShape(note({ body: "<p>Merged on macbook.</p>" }), withHome)).toBeUndefined();
+    expect(retiredComputerNames(machines, { name: "Studio" })).toEqual(retired);
+    expect(retiredComputerNames(undefined, { name: "Studio", chosen: "Studio" })).toEqual([]);
+  });
 });

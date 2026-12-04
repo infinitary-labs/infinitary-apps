@@ -88,6 +88,7 @@ export function startHomeCrew({
   homePersonalSet,
   runbooks,
   sourceLocation,
+  homeNames,
   sessionFactories,
   placed,
   takesNoWorkUntilUpdated,
@@ -153,6 +154,7 @@ export function startHomeCrew({
   homePersonalSet: Pick<HomePersonalSet, "current">;
   runbooks: Runbooks;
   sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
+  homeNames: () => { name: string; chosen?: string | undefined };
   sessionFactories: SessionFactories;
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
@@ -257,6 +259,7 @@ export function startHomeCrew({
     source: () => readSelfSourceAsync(sourceLocation),
     sessions: sessionFactories,
     machines: placed,
+    homeNames,
     takesNoWorkUntilUpdated,
     reachOf,
     updatingOf: homeDevices.updatingOf,

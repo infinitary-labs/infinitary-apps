@@ -1025,6 +1025,7 @@ export async function createServices(
     homePersonalSet,
     runbooks,
     sourceLocation,
+    homeNames: () => ({ name: sourceComputer, chosen: devices.names.own() }),
     sessionFactories,
     placed,
     takesNoWorkUntilUpdated,
@@ -1137,7 +1138,6 @@ export async function createServices(
   // Holds may change without a task write. Reconcile on the existing host clock too.
   ticker.register("work-presentation", TICK_PERIOD_MS, scheduleWorkPresentation);
   scheduleWorkPresentation();
-
   // The microphone note an earlier version raised on the first hold to talk
   // is a line under the input now (docs/composer.md, "Voice"); one still on
   // the stack comes down.

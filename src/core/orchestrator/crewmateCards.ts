@@ -1490,7 +1490,7 @@ export class CrewmateCards {
    */
   /** The names the captain's renamed computers had before, which no card may use. */
   retiredComputerNames(): RetiredComputerNames {
-    return retiredComputerNames(this.options.machines);
+    return retiredComputerNames(this.options.machines, this.options.homeNames?.());
   }
 
   crewmateOwesCompletion(taskId: string): boolean {

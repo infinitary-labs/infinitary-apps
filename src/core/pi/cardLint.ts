@@ -697,10 +697,15 @@ export function retiredComputerNames(
         placeOf?(machine: string): { where: string };
       }
     | undefined,
+  home?: { name: string; chosen?: string | undefined },
 ): RetiredComputerNames {
-  if (!machines) return [];
-  const chosen = machines.computers().map((machine) => spoken(machines.nameOf(machine)));
   const retired: { old: string; chosen: string }[] = [];
+  const homeChosen = home?.chosen?.trim();
+  if (home && homeChosen && spoken(homeChosen) !== spoken(home.name)) {
+    retired.push({ old: home.name.trim(), chosen: homeChosen });
+  }
+  if (!machines) return retired;
+  const chosen = machines.computers().map((machine) => spoken(machines.nameOf(machine)));
   for (const machine of machines.computers()) {
     // Another user on this Mac has no system name of its own: its word is
     // the user's, which can be any everyday word, so it is never refused.

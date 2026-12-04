@@ -1,5 +1,6 @@
 import { fencedListReminder, fencedSpans } from "@shared/outsideData";
 import { describe, expect, it } from "vitest";
+import { workComputer } from "../../../tests/helpers/crewHarness";
 import {
   drained,
   fakeClockEachTest,
@@ -376,5 +377,32 @@ describe("FirstmateAgent start held by its own open card", () => {
     await f.agent.converse("go ahead and start the key fix");
     expect(await startNow(f)).not.toContain("Not started");
     expect(f.tasks.get(f.task.id)?.status).toBe("active");
+  });
+});
+
+/**
+ * The ask: cards name each computer by the name its person chose. The first
+ * mate's emit_card runs the lint with the computers the crew is wired with.
+ */
+describe("FirstmateAgent card that names a renamed computer", () => {
+  it("refuses the system names of a computer and of its own, and takes the chosen names", async () => {
+    const f = setup({
+      silent: true,
+      machines: workComputer("mini-device", "kim-desk", { ownWordOf: () => "Kim's Mac mini" }),
+      homeNames: () => ({ name: "Sam's MacBook Pro", chosen: "laptop" }),
+    });
+    await f.agent.converse("where did it run?");
+    const emit = toolsOf(f.specs).get("emit_card");
+    const note = (body: string) => ({ title: "Where it ran", body, actions: [] });
+
+    await expect(emit?.execute("a", note("<p>It ran on Kim's Mac mini.</p>"))).rejects.toThrow(
+      /chose "kim-desk"/,
+    );
+    await expect(
+      emit?.execute("b", note("<p>It merged on Sam's MacBook Pro.</p>")),
+    ).rejects.toThrow(/chose "laptop"/);
+    await expect(
+      emit?.execute("c", note("<p>It ran on kim-desk and merged on laptop.</p>")),
+    ).resolves.toBeDefined();
   });
 });

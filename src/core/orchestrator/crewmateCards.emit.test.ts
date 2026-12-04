@@ -25,6 +25,7 @@ import {
   setup,
   syncCardId,
   tick,
+  workComputer,
 } from "../../../tests/helpers/crewHarness";
 import { deferred } from "../../../tests/helpers/deferred";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -1397,5 +1398,36 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
       `card-${taskId}-next`,
     );
     expect(seen).toHaveLength(1);
+  });
+});
+
+/**
+ * The ask: cards name each computer by the name its person chose. These cases
+ * send cards through the real crewmate and first mate emit paths with the
+ * computer lists wired in, as the app wires them.
+ */
+describe("a card that names a renamed computer, through the real emit paths", () => {
+  const machines = workComputer("mini-device", "kim-desk", {
+    ownWordOf: () => "Kim's Mac mini",
+  });
+  const homeNames = () => ({ name: "Sam's MacBook Pro", chosen: "laptop" });
+
+  it("refuses a crewmate's card that uses a computer's system name and takes it with the chosen name", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, specs } = setup(crewmate, { machines, homeNames });
+    await supervisor.intake.commission({ title: "cards", intent: intentOf("name computers") });
+    await tick();
+    const onCard = specs[0]?.onCard;
+    const note = (body: string) => ({ id: "where", title: "Where it ran", body, actions: [] });
+
+    await expect(async () =>
+      onCard?.(note("<p>The build ran on Kim's Mac mini.</p>")),
+    ).rejects.toThrow(/chose "kim-desk"/);
+    await expect(async () =>
+      onCard?.(note("<p>Merged from Sam's MacBook Pro.</p>")),
+    ).rejects.toThrow(/chose "laptop"/);
+    expect(await onCard?.(note("<p>The build ran on kim-desk, merged from laptop.</p>"))).toMatch(
+      /^card-/,
+    );
   });
 });

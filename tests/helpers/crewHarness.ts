@@ -368,6 +368,8 @@ export type SetupExtras = {
   savedCards?: Card[];
   /** The computers that run work for this one, as the crew reads them. */
   machines?: CrewMachines;
+  /** The first mate's own computer by its system name and the name chosen for it. */
+  homeNames?: CrewSupervisorOptions["homeNames"];
   /** Whether a computer takes no new work until it is updated (`Computers.takesNoWorkUntilUpdated`). */
   takesNoWorkUntilUpdated?: CrewSupervisorOptions["takesNoWorkUntilUpdated"];
   /** A task began waiting for a computer's update: its Update card returns. */
@@ -607,6 +609,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),
+    ...(extras.homeNames ? { homeNames: extras.homeNames } : {}),
     ...(extras.personal
       ? {
           personalResourcesEnabled: extras.personal.enabled,

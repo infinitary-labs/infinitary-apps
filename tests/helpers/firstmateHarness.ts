@@ -372,6 +372,8 @@ export function setup(
     db?: ReturnType<typeof openInMemoryDatabase>;
     /** The computers that run work for this one, as the crew reads them. */
     machines?: CrewMachines;
+    /** The first mate's own computer by its system name and the name chosen for it. */
+    homeNames?: ConstructorParameters<typeof CrewSupervisor>[0]["homeNames"];
     /** The captain's integrations, over this setup's supervisor (docs/integrations.md). */
     integrations?: (supervisor: CrewSupervisor) => IntegrationsService;
     /** The home's system, whose words an offered card and a served line follow; a Mac's unless named. */
@@ -431,6 +433,7 @@ export function setup(
       cards = snapshot;
     },
     ...(options.machines ? { machines: options.machines } : {}),
+    ...(options.homeNames ? { homeNames: options.homeNames } : {}),
     ...(options.crewKnowledge && knowledge ? { knowledge } : {}),
   });
   const session = options.session ?? fakeSession();

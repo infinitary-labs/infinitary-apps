@@ -63,9 +63,10 @@ describe("closing note references", () => {
   });
   it("counts whole occurrences and lets ambiguous overlaps block another declaration", () => {
     const page = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+    const otherPage = "https://github.com/infinitary-labs/infinitary-apps/issues/492";
     for (const [sentence, links, expected] of [
-      ["Read #49 and #491", [{ label: "#49", url: page }], ["#49"]],
-      ["Read 𝒜 and x𝒜", [{ label: "𝒜", url: page }], ["𝒜"]],
+      ["Read #49 and #491", [{ label: "#49", url: page }], [["#49", page]]],
+      ["Read 𝒜 and x𝒜", [{ label: "𝒜", url: page }], [["𝒜", page]]],
       [
         "Read issue #491 and #491",
         [
@@ -78,24 +79,30 @@ describe("closing note references", () => {
         "Read #491 and #492",
         [
           { label: "#491", url: page },
-          { label: "#492", url: page },
+          { label: "#492", url: otherPage },
         ],
-        ["#491", "#492"],
+        [
+          ["#491", page],
+          ["#492", otherPage],
+        ],
       ],
       [
         "Read #491 and #492",
         [
-          { label: "#492", url: page },
+          { label: "#492", url: otherPage },
           { label: "#491", url: page },
         ],
-        ["#491", "#492"],
+        [
+          ["#491", page],
+          ["#492", otherPage],
+        ],
       ],
     ] as const) {
       const document = parseDocument(closingSentenceBody(sentence, [...links]));
       expect(textContent(document)).toBe(sentence);
       expect(
         findAll((node) => node.type === "tag" && node.name === "a", document.children).map(
-          textContent,
+          (anchor) => [textContent(anchor), anchor.attribs.href],
         ),
       ).toEqual(expected);
     }

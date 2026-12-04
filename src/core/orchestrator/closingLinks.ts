@@ -4,6 +4,22 @@ import { escapeCardText } from "./cardText";
 
 export function closingSentenceBody(sentence: string, links: ClosingLink[] = []): string {
   const word = (char: string | undefined) => char !== undefined && /[\p{L}\p{N}_]/u.test(char);
+  const at = (text: string, index: number) => {
+    const point = text.codePointAt(index);
+    return point === undefined ? undefined : String.fromCodePoint(point);
+  };
+  const before = (text: string, index: number) => {
+    if (index <= 0) return undefined;
+    const last = text.charCodeAt(index - 1);
+    const first = index > 1 ? text.charCodeAt(index - 2) : 0;
+    return at(
+      text,
+      last >= 0xdc00 && last <= 0xdfff && first >= 0xd800 && first <= 0xdbff
+        ? index - 2
+        : index - 1,
+    );
+  };
+  const counts = links.map(() => 0);
   const occurrences = links.flatMap(({ label, url }, declaration) => {
     if (!label) return [];
     const found: { label: string; url: string; declaration: number; start: number; end: number }[] =
@@ -15,10 +31,11 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
     ) {
       const end = start + label.length;
       if (
-        (word(Array.from(label)[0]) && word(Array.from(sentence.slice(0, start)).at(-1))) ||
-        (word(Array.from(label).at(-1)) && word(Array.from(sentence.slice(end))[0]))
+        (word(at(label, 0)) && word(before(sentence, start))) ||
+        (word(before(label, label.length)) && word(at(sentence, end)))
       )
         continue;
+      counts[declaration] = (counts[declaration] ?? 0) + 1;
       found.push({ label, url, declaration, start, end });
     }
     return found;
@@ -27,7 +44,7 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
     .filter(
       (candidate) =>
         isSafeCardHref(candidate.url) &&
-        occurrences.filter((other) => other.declaration === candidate.declaration).length === 1 &&
+        counts[candidate.declaration] === 1 &&
         !occurrences.some(
           (other) =>
             other.declaration !== candidate.declaration &&

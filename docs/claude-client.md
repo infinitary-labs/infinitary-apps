@@ -432,6 +432,30 @@ A run names a pool or `claudeSetupTokenCommand`, not both, and a pool is read th
 
 `src/core/claude/claudeTokenPool.test.ts` holds the pick, the passed-over files, the hand-off to the client and the row.
 
+## A folder of setup tokens
+
+A person who already keeps setup tokens on this Mac needs no step in the app for them to be used: `claude setup-token` output saved as `<account>.token` in one folder is read by the app on its own (`src/core/claude/claudeTokenFolder.ts`).
+
+- **Where.**
+  `~/.config/claude-tokens/`, or the folder a run's settings file names with `claudeTokenFolder` (`docs/run.md`, "A settings file").
+  To place tokens, save each as `<account>.token` there with mode 600 (`chmod 600`), the folder itself mode 700.
+- **Which files.**
+  Only a name ending exactly in `.token`, not starting with a dot, that is a plain file (not a link) owned by the person and open to nobody else.
+  A `.bak`, `.new` or `.meta` copy never matches, so a revoked or half-written token is never read.
+  A file that fails these is passed over and counted, never read.
+- **When.**
+  The folder is listed again on every pick, so an added, replaced or removed token is in use within thirty seconds (`SETUP_TOKEN_CACHE_MS`).
+  Nothing needs a restart.
+- **Which token a launch uses.**
+  In order: a run's `claudeSetupTokenCommand` or `claudeTokenPool`; the account chosen in Settings; this folder; then the token the person's terminal sets.
+  The folder comes before the terminal's token so that a Dock launch, where the interactive-shell ask times out, never lands on a stale Keychain login by default.
+  With no allowance source the first readable token in name order is used.
+- **What is said.**
+  When the shell ask times out the log says so in plain words and that the folder is used instead (`TERMINAL_TIMEOUT_NOTE`, `src/core/hostEnv.ts`).
+  The folder logs how many tokens it holds and how many files it passed over, never a name or a value.
+
+`src/core/claude/claudeTokenFolder.test.ts` holds the scan, the order and the pinned account; every token in it is made up.
+
 ## The launch-shape canary
 
 `scripts/canary-claude-shape.ts` answers the one question the app cannot answer from inside: does the provider accept a Claude login that works in plain `claude -p` when the request is made the way the app makes it?

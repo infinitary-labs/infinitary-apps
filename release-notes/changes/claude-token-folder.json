@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "claude-token-folder",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Claude setup tokens already saved on your Mac are used without any step in the app",
+      "body": "Infinitary now reads Claude setup tokens you keep as files named <account>.token in ~/.config/claude-tokens, as long as only you can read them. Add, replace or remove one and it takes effect within half a minute. An app opened from the Dock no longer ends up on an old saved Claude login when your terminal is slow to answer.",
+      "noPicture": "Nothing new is drawn: the tokens are picked up from a folder with no screen to show.",
+      "noDocsSite": "No docs site page covers where Claude tokens are kept.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

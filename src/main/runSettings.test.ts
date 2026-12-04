@@ -315,3 +315,23 @@ describe("making a run's settings its own", () => {
     expect(claudeTokenPoolConfigured()).toBe(false);
   });
 });
+
+describe("claudeTokenFolder", () => {
+  it("reads a full path and refuses anything else", () => {
+    const good = settingsFile(
+      JSON.stringify({
+        path: HOMEBREW_AND_NVM,
+        claudeTokenFolder: "/Users/fm/.config/claude-tokens",
+      }),
+    );
+    const read = readRunSettings(good.file);
+    expect(read.ok && read.settings.claudeTokenFolder).toBe("/Users/fm/.config/claude-tokens");
+    for (const bad of ["tokens", 5, ["/x"]]) {
+      const refused = readRunSettings(
+        settingsFile(JSON.stringify({ path: HOMEBREW_AND_NVM, claudeTokenFolder: bad })).file,
+      );
+      expect(refused.ok).toBe(false);
+      expect(!refused.ok && refused.reason).toContain('"claudeTokenFolder" must be a full path');
+    }
+  });
+});

@@ -421,7 +421,7 @@ The finished words are an ordinary message.
 ## The card reply row
 
 `ReplyRow` is the card's one field (INF-924; `docs/card-authoring.md`, "The card's one field"): the same `ComposerField` at `--text-sm` inside a pill `--reply-height` tall with the constant `--reply-radius` (design skill `components/cards/CardThread.prompt.md`).
-Its send control is Chat (`ChatButton` in the same file): at the right edge of the card's button row (or of its own row below the choices when they leave it no room) while the field sits above the buttons, and beside the clip at the thread's foot.
+Its send control is Chat (`ChatButton` in the same file): after the default at the right edge of the card's button row (a row lower when the choices leave it no room) while the field sits above the buttons, and beside the clip at the thread's foot.
 It differs from the prompt only where a card needs it to:
 
 - it grows to 5 lines, then scrolls; the clip, and Chat at the thread's foot, stay centred on the last line;

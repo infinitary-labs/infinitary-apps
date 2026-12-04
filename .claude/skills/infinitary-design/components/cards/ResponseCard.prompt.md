@@ -74,10 +74,11 @@ The footer draws the default at the right edge whatever order a card lists its a
 A decision whose author declared no way to say no carries the app's Decline, a quiet (ghost) button first in the footer, to the left of the choices; it answers no to every choice and closes the card like any other choice (INF-3108; merge cards and the app's own cards never carry it).
 Every action closes the card: the captain asks for a revision by replying, so there is no Revise or Explain more button, no automatic Later and no Keep button - closing the card is keep.
 Keep `--space-3` above the action row so the body and buttons stay distinct.
-The choices are one non-wrapping group in a right-aligned wrapping row: when the card is too narrow for one row they move down together, and the default never sits alone on a row.
+The choices are one group in a right-aligned wrapping row: when the card is too narrow for one row they move down together, and the default keeps the choice before it on its row.
 When the choices are too wide for their row, a label wraps only between its words, never inside one.
-Only when even whole words do not fit side by side, as with Ctrl+1 keys on the narrowest card, does the row break: Chat moves to the next row first, and then the default moves down with the choice before it.
-A single word wider than the row, such as a long test name, breaks inside the word, so its button stays inside the card.
+Only when even whole words do not fit side by side, as with Ctrl+1 keys on the narrowest card, does the row break, from its trailing end: Chat goes down first, then the default with the choice before it, and Chat stays after the default, on its row or the next.
+The one exception: when the default and the choice before it do not fit one row even at their longest words, the default takes a row with no other choice rather than split a word; Chat may follow it there.
+A single word wider than the row, such as a long test name, gives its button a row of its own and breaks inside the word there, so the button and its words stay inside the card.
 Each live footer choice shows its direct key inside the button, after its label on the same line, the button six pixels wider than its label alone. ⌘1 is always the default, so a person learns one key for the recommended step; ⌘2 through ⌘4 take the other buttons from the right edge leftward, quiet actions included, and a footer with no default starts ⌘1 at its rightmost button.
 The key is quiet mono at `--text-sm` in the button's own text color, set on the label's baseline near the button's right edge; the label moves left to make most of the room, the button widens by six pixels, and its height does not change (`Button.prompt.md`).
 A key too long for that room, such as Ctrl+1 on Linux, widens the button only by what it still needs.

@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "cards",
       "title": "Card buttons no longer break a word in two",
-      "body": "A decision with three choices could squeeze its buttons until a word split across lines, such as Leave waitin over g, most often on Windows and Linux, where each button shows a Ctrl key. A button label now wraps only between words. When the choices still do not fit, as on the narrowest card, Chat moves to a row below them, and the recommended choice always keeps another choice beside it.",
+      "body": "A decision with three choices could squeeze its buttons until a word split across lines, such as Leave waitin over g, most often on Windows and Linux, where each button shows a Ctrl key. A button label now wraps only between words. When the choices still do not fit, as on the narrowest card, they move down a row from the right, the recommended choice keeping another choice beside it whenever the two fit side by side. A single word wider than the whole card, such as a long test name, takes a row of its own and breaks there, inside its button.",
       "picture": {
         "dark": "card-footer-whole-words-dark.webp",
         "light": "card-footer-whole-words-light.webp",

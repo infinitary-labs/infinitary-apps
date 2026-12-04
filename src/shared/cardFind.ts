@@ -18,9 +18,15 @@ const MARKS = /\p{M}/gu;
 const SPACES = /\s/u;
 
 /**
+ * Greek writes a word-final sigma (ς) that uppercase has no form for: Σ
+ * lowercases to σ one character at a time, so both read as σ.
+ */
+const FINAL_SIGMA = /ς/gu;
+
+/**
  * Text as find compares it, one character at a time: lowercase, without
  * accents, with curly quotes and apostrophes read as plain ones (as task
- * search reads them, `foldForSearch`) and any space as a plain space.
+ * search reads them, `foldForSearch`), a final sigma as σ and any space as a plain space.
  * A run of spaces reads as one, as a page draws the spaces in its source
  * (INF-8431): readers hand out a text node's raw characters, not the words
  * drawn, so the run is folded here for every reader and for the typed words.
@@ -43,7 +49,9 @@ export function foldForFind(text: string): { folded: string; from: number[]; to:
       continue;
     }
     inSpaces = space;
-    const plain = space ? " " : foldForSearch(character.normalize("NFD").replace(MARKS, ""));
+    const plain = space
+      ? " "
+      : foldForSearch(character.normalize("NFD").replace(MARKS, "")).replace(FINAL_SIGMA, "σ");
     for (let i = 0; i < plain.length; i++) {
       from.push(at);
       to.push(next);

@@ -26,6 +26,15 @@ describe("findMatches", () => {
     expect(found("keeps its")).toEqual(["keeps its"]);
   });
 
+  it("finds an uppercase Greek word by its lowercase spelling with a final sigma", () => {
+    const greek = "Ο ΛΟΓΟΣ και ο λόγος";
+    const spans = (words: string) =>
+      findMatches(greek, words).map((span) => greek.slice(span.start, span.end));
+    expect(spans("λογος")).toEqual(["ΛΟΓΟΣ", "λόγος"]);
+    expect(spans("ΛΟΓΟΣ")).toEqual(["ΛΟΓΟΣ", "λόγος"]);
+    expect(spans("λογοσ")).toEqual(["ΛΟΓΟΣ", "λόγος"]);
+  });
+
   it("never runs a match from one block into the next, and finds nothing for spaces", () => {
     expect(found("words. Don")).toEqual([]);
     expect(found("   ")).toEqual([]);

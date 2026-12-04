@@ -1,5 +1,5 @@
 ---
-source: f70a38a190654dd7
+source: 6809b5a5ce70e3eb
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -86,6 +86,7 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 - **hace 3 h** significa que la última lectura es antigua, así que sus números aparecen atenuados.
   Una lectura de Claude sigue siendo antigua mientras Claude rechaza el inicio de sesión guardado o le pide a Infinitary que espere, porque entonces Infinitary deja de leerla.
   Se vuelve a leer cuando cambia el inicio de sesión o hay trabajo en esa cuenta, después de la espera de Claude, o cuando pulsas **Actualizar**.
+  Mientras Claude rechaza el inicio de sesión, Infinitary también le pide a Claude Code que lo renueve cada 30 minutos, y vuelve a leerla cuando lo consigue.
 - Un guion significa que esa asignación no se leyó.
 - Una cuenta de Codex que tiene [restablecimientos guardados](#saved-codex-resets) dice cuántos debajo de sus medidores.
 
@@ -123,6 +124,8 @@ Cuando un proveedor empieza a ofrecer un modelo nuevo a una de tus cuentas, apar
 Infinitary revisa los modelos de cada cuenta al iniciarse, más o menos cada cuatro horas, poco después de que cambie tu plan y cuando abres **Inteligencia**.
 Una revisión no envía ningún prompt, así que no gasta nada de tu asignación.
 Las conexiones de Amazon Bedrock y de API personalizada no se revisan así.
+Para comprobar una cuenta al momento, abre su menú **⋯** y elige **Buscar modelos nuevos**.
+No usa asignación, y la fila dice después **Comprobado ahora mismo** o por qué no se pudo comprobar.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 

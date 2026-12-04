@@ -2,6 +2,8 @@ import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
+import type { ModelCheckOutcome } from "@shared/modelCheck";
+import type { PanelRemoveAnswer } from "@shared/personal/panelRemoval";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
@@ -22,6 +24,7 @@ import type {
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { ClaudeTokenFolders } from "./claude/claudeTokenFolders";
+import type { ComputerPort } from "./computers/computers";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -213,6 +216,8 @@ export type CoreServices = {
   recordReader: import("./recordReads/recordReader").RecordReader;
   /** Personal extensions (talk-to-personalize Step 2): the seeded workspace, compiled and served. */
   personal: PersonalExtensions;
+  /** Removes one of the captain's own or added panels, as the first mate's remove does (`inf:plugins:remove`). */
+  removePanel: (id: string) => Promise<PanelRemoveAnswer>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**
@@ -362,6 +367,11 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /**
+   * The computer port (src/core/computers/): the home at null and each
+   * computer that runs work by its id, read and changed the same way.
+   */
+  computerPort: ComputerPort;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   forgeChanges: () => Promise<ForgeChangesView>;
   forgeProjects: (host: string) => Promise<import("@shared/forges").ForgeProject[]>;
@@ -416,6 +426,12 @@ export type CoreServices = {
    * never awaited (docs/model-lists.md). Absent reads nothing.
    */
   allowanceOpened?: () => Promise<QuotaSnapshotView | undefined>;
+  /**
+   * Check for new models on one of this Mac's account rows: its model list
+   * read now, Antigravity's through the offer check, answering how it ended
+   * (docs/model-lists.md, "Checking one account now"). Absent checks nothing.
+   */
+  checkModels?: (accountId: string) => Promise<ModelCheckOutcome>;
   settings: SettingsStore;
   /**
    * The Notifications switch changed (Settings -> General): a phone

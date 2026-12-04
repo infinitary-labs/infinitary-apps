@@ -6,6 +6,7 @@ import {
   boundCommand,
   COMMAND_IDS,
   type CommandId,
+  catalogBindings,
   chordAccelerator,
   chordLabel,
   chordMatches,
@@ -123,6 +124,7 @@ describe("the command catalog", () => {
       "crew-grouping.toggle", // INF-6955's plan: a command search entry with no default key.
       "usage.unit",
       "allowance.recheck",
+      "models.check",
       "devices.update-now", // INF-7992: Update now on Devices is chosen by name.
       "devices.try-again",
       "cards.go-to",
@@ -240,6 +242,7 @@ describe("the command catalog", () => {
       "crew-grouping.toggle",
       "usage.unit",
       "allowance.recheck",
+      "models.check",
       "devices.update-now",
       "devices.try-again",
       "cards.go-to",
@@ -361,6 +364,21 @@ describe("commandFor: the shell's other window keys", () => {
     const held = press("]", { meta: true, shift: true, repeat: true });
     expect(commandFor(held, {})).toBeUndefined();
     expect(boundCommand(held, {})).toBe("cards.next");
+  });
+});
+
+describe("commandFor: ⌫ and Delete outside a message field", () => {
+  // The approved plan for removing a panel by hand: bare ⌫ or Delete on a
+  // panel's chevron or a Settings → Panels row asks to remove it, so no
+  // window command may take either key there, on a Mac or a Ctrl system.
+  it("leaves both keys, with no modifier, to the panel they are pressed on", () => {
+    for (const system of ["mac", "ctrl"] as const) {
+      for (const key of ["Backspace", "Delete"]) {
+        expect(commandFor(press(key), {}, catalogBindings(system)), `${system} ${key}`).toBe(
+          undefined,
+        );
+      }
+    }
   });
 });
 

@@ -1014,6 +1014,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:quota:opened": async () =>
       (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
 
+    "inf:models:check": async (accountId) => ({
+      outcome: (await services.checkModels?.(accountId)) ?? "none",
+    }),
+
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 
     "inf:settings:routing:get": () => services.settings.getRoutingSettings(),
@@ -1296,7 +1300,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
 
-    ...accountHandlers(services, emit),
+    ...accountHandlers(services),
     ...resetHandlers(services, host),
 
     // The sign-ins where projects live (git integration PR 1.2): the
@@ -1505,6 +1509,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:retry": (extensionId, options) => services.personal.retry(extensionId, options),
     "inf:plugins:update": (extensionId) => services.personal.askUpdate(extensionId),
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),
+    "inf:plugins:remove": (extensionId) => services.removePanel(extensionId),
     "inf:plugins:integrations": (extensionId, request, options) =>
       services.personal.integrationsRequest(extensionId, request, options),
     "inf:plugins:ask-again": (extensionId, integration, action) =>

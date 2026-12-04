@@ -15,6 +15,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A Claude rejection the renewal did not fix is then held until a release fact ("A rejected sign-in is held" below).
     Claude sessions renew their own sign-in; health reads the modification-date-cached store without a client status poll or an advance renewal.
     Only after a rejection, with no live session and the store slot free, `ClaudeAuthBackend.renew` starts the installed client idle in the account's folder, asks its own usage read once (the client refreshes its saved sign-in before sending it; no model turn), closes it and rereads the store; only a changed saved sign-in counts as renewal (`docs/claude-renew-probe.md`).
+    While the rejection is held, that renewal runs again on the hold's timer ("A rejected sign-in is held" below).
     It runs no fallback command and never speaks Anthropic OAuth.
     Pi accounts keep their existing proactive health policy and resolve-is-renewal: `getAuth` already refreshed.
   - **One session count and one store slot.**
@@ -59,6 +60,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - Quota math (dogfood fix 2026-09-01): `src/shared/quotaSignals.ts` is the ONE home of derived quota math - pace/reserve/burnMultiple, runway projection, spendPriority, per-provider scope bounding.
   `quotaSignals.test.ts` pins constructed readings whose expected values are worked out by hand from those formulas.
   Signals are recomputed from a snapshot's cycle evidence (`resetsAtMs`/`windowSeconds` on windows) at read time, never persisted.
+  A stale row derives nothing (`providerScopes`), so the Subscriptions row draws it with its age and no verdict, and routing reads it as quota unknown, never as zero.
+  The one exception is routing's read of a held Claude row ("A rejected sign-in is held"): `routingRow` in `src/core/quota/catalog.ts` reads it as measured through only the windows of its last reading whose known reset is still ahead, and every routing path - the home's model ranking and account pick, each computer that runs work and the first mate's seat - reads rows through it (`effectiveFromProvider`, `limitingResetOf`, `spentScopes`).
   Provider rules that must not regress: model/product windows bound only their own scope (never the account-wide min); a signed-in account with no readable window renders a disclosed detail line, never a silent blank (`GROK_NO_WINDOW_DETAIL` is the Grok case when the meter answers with nothing readable or refuses a live sign-in - it states what happened on that read, never that the credential cannot expose usage).
   Claude is SENSED: `src/core/claude/claudeQuota.ts` reads each account's own login live (`.credentials.json` in the account's Claude Code folder, else that folder's Keychain item by its exact name - presence-probe first): `Claude Code-credentials-` and the first eight hex digits of the folder path's SHA-256 for an account's own folder, the bare `Claude Code-credentials` for the Terminal's `~/.claude`, which an account connected before each account had its own folder still uses (`docs/claude-client.md`, "Each Claude account's own folder").
   What it reads never leaves the computer except the token's own request to Anthropic: the folder's `.claude.json` (`~/.claude.json` for the Terminal's) email, account ID and organization ID only label the account, and `docs/sharing.md`, "What the app reads and never sends", is the promise.
@@ -106,11 +109,23 @@ The hold lives in the fetcher's memory with a SHA-256 of the rejected access tok
 - the account's login changes;
 - a person rechecks: the renewal runs at once, then one request is sent.
 
-A renewal stopped by a live session or a busy store (`renewal_deferred_session`, `renewal_deferred_busy`) is tried again on the next tick; the request with the rejected sign-in is not.
+While the hold stands, the renewal is tried again on a timer, never the request with the rejected sign-in:
+
+- after a renewal that ran and did not renew it (`renewal_unchanged`, `renewal_failed`) or found the saved sign-in unreadable (`renewal_unreadable`, such as a locked keychain), every 30 minutes counted from the last try (`CLAUDE_HOLD_RENEW_INTERVAL_MS`), the interval the captain chose: two client starts an hour per held account;
+- after one stopped by a live session or a busy store (`renewal_deferred_session`, `renewal_deferred_busy`), on the next tick;
+- after any other outcome (`renewal_no_credential`, `renewal_withheld`, a renewer that cannot renew) and after `rejected_after_renewal`, never.
+
+A try that renews the saved sign-in asks once with it and records `renewal_succeeded`; any other outcome keeps the hold with that try's `renewal_*` reason and its next try follows the list above.
+The timer lives in the hold, so it is memory only and ends with every release fact above and at an app start.
 A held row keeps its last windows with their age and never shows zero; only `rejected_after_renewal` asks for a sign-in, as before.
+Routing still counts a held account's last reading, so it can get the turn that renews it: each window of that reading whose known reset is still ahead counts as if measured, in practice its weekly windows once the five-hour one resets.
+A window with no reset time does not count, and once the last such window resets the account is quota unknown again.
+Only a held row counts this way (a stale Claude row with a `renewal_*` reason other than `renewal_succeeded`); a 429 wait, a network failure and `rejected_after_renewal` stay unknown.
+The routing record names such a reading as held with when it was measured (`heldReadingAt` on the candidate, and an account pick's reason line with its age), the first mate's allowance line says the same (`quotaContextLine`), and a served turn releases the hold as above.
+`src/core/routing/heldClaudeReading.test.ts` replays INF-8795's readings, and `heldClaudeReading.property.test.ts` checks the rule and that the home and a computer that runs work pick alike.
 The hold is not saved, since saving it would mean saving a fingerprint of the access token: after an app start the first tick sends the sign-in once more.
 Each account keeps its own hold and wait, the home and every computer that runs work alike, and a 403 stays an ordinary failure asked again after five minutes.
-`src/core/quota/claudeHold.test.ts` replays a recorded morning of rejected and limited asks, and `claudeHold.property.test.ts` checks these rules over seeded sequences.
+`src/core/quota/claudeHold.test.ts` replays a recorded morning of rejected and limited asks, and a recorded evening of a held account its timer renews, and `claudeHold.property.test.ts` checks these rules, the timer's included, over seeded sequences.
 
 ## Allowances read while work runs and on a press
 

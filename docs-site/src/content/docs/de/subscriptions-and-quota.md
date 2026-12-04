@@ -1,5 +1,5 @@
 ---
-source: f70a38a190654dd7
+source: 6809b5a5ce70e3eb
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -86,6 +86,7 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 - **Stand: vor 3 Std.** heißt, dass die letzte Ablesung alt ist, deshalb sind ihre Zahlen abgedunkelt.
   Eine Ablesung von Claude bleibt alt, solange Claude die gespeicherte Anmeldung ablehnt oder Infinitary bittet zu warten, denn Infinitary liest sie dann nicht mehr ab.
   Sie wird wieder abgelesen, sobald sich die Anmeldung ändert oder Arbeit auf diesem Konto läuft, nach Claudes Wartezeit oder wenn du **Aktualisieren** drückst.
+  Solange Claude die Anmeldung ablehnt, bittet Infinitary außerdem alle 30 Minuten Claude Code, sie zu erneuern, und liest wieder ab, sobald das gelingt.
 - Ein Strich bedeutet, dass dieses Kontingent nicht gelesen wurde.
 - Ein Codex-Konto mit [gespeicherten Resets](#saved-codex-resets) sagt unter seinen Anzeigen, wie viele es hat.
 
@@ -123,6 +124,8 @@ Wenn ein Anbieter einem deiner Konten ein neues Modell anbietet, erscheint es un
 Infinitary prüft die Modelle jedes Kontos beim Start, etwa alle vier Stunden, kurz nachdem sich dein Tarif ändert, und wenn du **Intelligenz** öffnest.
 Eine Prüfung sendet keinen Prompt und verbraucht daher nichts von deinem Kontingent.
 Amazon Bedrock und Verbindungen über eine eigene API werden so nicht geprüft.
+Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neuen Modellen suchen**.
+Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
 
 ## Wenn ein Kontingent aufgebraucht ist {#when-an-allowance-runs-out}
 

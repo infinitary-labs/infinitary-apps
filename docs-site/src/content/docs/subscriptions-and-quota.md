@@ -85,6 +85,7 @@ Rest the pointer on a meter to see when it resets.
 - **as of 3h ago** means the last reading is old, so its numbers are dimmed.
   A Claude reading stays old while Claude refuses the saved sign-in or asks Infinitary to wait, since Infinitary then stops reading it.
   It is read again once the sign-in changes or work runs on that account, after Claude's wait, or when you press **Refresh**.
+  While Claude refuses the sign-in, Infinitary also asks Claude Code to renew it every 30 minutes, and reads it again once it does.
 - A dash means that allowance was not read.
 - A Codex account that holds [saved resets](#saved-codex-resets) says how many under its meters.
 
@@ -122,6 +123,8 @@ When a provider starts offering one of your accounts a new model, it appears und
 Infinitary checks each account's models when it starts, about every four hours, soon after your plan changes, and when you open **Intelligence**.
 A check sends no prompt, so it uses none of your allowance.
 Amazon Bedrock and custom API connections are not checked this way.
+To check one account right away, open its **⋯** menu and choose **Check for new models**.
+It uses no allowance, and the row then says **Checked just now** or why the check could not run.
 
 ## When an allowance runs out
 

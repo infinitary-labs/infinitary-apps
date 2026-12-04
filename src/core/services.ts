@@ -19,7 +19,7 @@ import type { WorkPosture } from "@shared/workPosture";
 import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
 import { startClaudeAccountCardsThere } from "./accounts/claudeAccountCardsThere";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
-import { buildProviderViews } from "./accounts/providerViews";
+import { providerViewsOf } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
@@ -34,6 +34,7 @@ import { adoptDefaultTokenFolder } from "./claude/claudeTokenFolder";
 import { claudeTokenFoldersFor } from "./claude/claudeTokenFolders";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
+import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeDecisions } from "./decisions/homeDecisions";
@@ -85,10 +86,12 @@ import { initOverflowDir } from "./overflow";
 import { appPathsFor, crewmateCardPicturesDir, crewmateSessionsDir } from "./paths";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
+import { panelRemovalDeps, removePanel } from "./personal/panelRemoval";
 import { PersonalStore } from "./personal/personalStore";
 import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { CREWMATE_TOOLS } from "./pi/crewmateTaskTools";
+import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
 import { createPiSessionFactory } from "./pi/sessionFactory";
 import { readKeptValidationEvidence } from "./pi/validationEvidence";
@@ -155,7 +158,6 @@ import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
-import { WorkspaceService } from "./workspace/workspaceService";
 
 /**
  * The core composition root (daemon study D1,
@@ -187,6 +189,8 @@ export async function createServices(
   // Every development and end-to-end stand-in this run names, read once; a
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
+  // Before the first Pi runtime below, so none of them asks the real pi.dev.
+  if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   // The person's shell's search path, asked once (a run asked as its code
   // loaded, main/runCommand.ts): every child the core starts runs on it
   // (hostEnv.ts). Awaited below, before anything that can dispatch work.
@@ -212,9 +216,11 @@ export async function createServices(
   // The setup tokens the person already keeps in a folder on this Mac, so a
   // launch that no shell answered still runs on them (docs/claude-client.md).
   adoptDefaultTokenFolder();
+  const renewalRecord = paths.claudeRenewalRecordPath;
   const claudeBackend = new ClaudeAuthBackend({
     keychain: host.keychain,
     setupToken: () => readSetupToken(),
+    renewalRecord,
   });
   const antigravity = new AntigravityHome({}, { clientVersion: host.app.version });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
@@ -224,19 +230,20 @@ export async function createServices(
   // every computer that runs work builds its own. The rail protects the
   // slot record's starter and kept ids, read once a read lands, long after
   // the record exists below.
-  const { vault, served, refreshCatalogs, readAccount, readStale } = createAccountStore(paths, {
-    pi: piBackend,
-    backends: [claudeBackend, antigravity.backend],
-    antigravityOffers: antigravity.offers,
-    holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
-    signOutCodex: (home) => signOutCodexHome(home, host.app.version),
-    packaged: host.app.packaged,
-    claudeConfigDir: () => defaultClaudeConfigDir(),
-    rail: { protectedIds: (providerId) => slots.protectedIds(providerId) },
-    onSettled: () => onCatalogSettled(),
-    log: (line) => console.warn(`[models] ${line}`),
-    info: (line) => console.info(`[models] ${line}`),
-  });
+  const { vault, served, refreshCatalogs, readAccount, checkAccount, readStale } =
+    createAccountStore(paths, {
+      pi: piBackend,
+      backends: [claudeBackend, antigravity.backend],
+      antigravityOffers: antigravity.offers,
+      holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
+      signOutCodex: (home) => signOutCodexHome(home, host.app.version),
+      packaged: host.app.packaged,
+      claudeConfigDir: () => defaultClaudeConfigDir(),
+      rail: { protectedIds: (providerId) => slots.protectedIds(providerId) },
+      onSettled: () => onCatalogSettled(),
+      log: (line) => console.warn(`[models] ${line}`),
+      info: (line) => console.info(`[models] ${line}`),
+    });
   await vault.warm();
   await loginPath;
   const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
@@ -267,7 +274,7 @@ export async function createServices(
     appPath: host.app.appDir,
   });
   const namingRule = () => runbooks.naming();
-  const workspace = new WorkspaceService(paths, { namingRule, knownHosts });
+  const workspace = homeCopyKeeper(paths, namingRule, knownHosts);
   const settings = new SettingsStore(db, desktopConventions(host.app.platform).dictationKey);
   const pluginRecords = new PluginRecords(db);
   const runbooks = new Runbooks(
@@ -1167,6 +1174,12 @@ export async function createServices(
     personal,
     preferences,
   });
+  // Every door that removes one of the captain's panels (personal/panelRemoval.ts).
+  const panelRemoval: CoreServices["removePanel"] = (id) =>
+    removePanel(
+      panelRemovalDeps({ personal, pluginInstaller, preferences, broadcastEvent, tasks }),
+      id,
+    );
   const { projectContributions, projectSetups, projectChanges, teamQueueLeft } = startHomeProjects({
     repos,
     tasks,
@@ -1516,11 +1529,26 @@ export async function createServices(
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
+  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const computerPort = computerPortOf(
+    {
+      providers: providerViews,
+      forges: forgeSignIns,
+      vault,
+      homeQuota,
+      upkeep: { served, settings, slots, firstmate, sessions: supervisor.sessions, emit },
+      firstRun: () => firstLaunch.firstRun,
+      now: ticker.now,
+      copies: homeCopiesOf(tasks, workspace),
+    },
+    { signIns: deviceSignIns, reachOf, versions: workDevices, copies: placed.copies },
+  );
   const credits = startHomeCredits({
     homeQuota,
     vault,
     quota,
     deviceSignIns,
+    computerPort,
     cards: supervisor.cards.hostCards,
     models: decisions,
     version: host.app.version,
@@ -1682,16 +1710,8 @@ export async function createServices(
     step,
     jobs,
     shellGroups,
-    providerViews: () =>
-      buildProviderViews({
-        piProviders: () => auth.providers(),
-        backends: new Map([claudeBackend, antigravity.backend].map((b) => [b.id, b] as const)),
-        accounts: () =>
-          vault.list().map((account) => ({
-            providerId: account.providerId,
-            connected: vault.connectedSync(account.id),
-          })),
-      }),
+    providerViews,
+    computerPort,
     availableModels,
     slots,
     servedModels: served,
@@ -1729,6 +1749,7 @@ export async function createServices(
     sql,
     recordReader,
     personal,
+    removePanel: panelRemoval,
     panelMounts,
     ...(browsers ? { browsers } : {}),
     ...(taskCommands ? { taskCommands } : {}),
@@ -1787,6 +1808,7 @@ export async function createServices(
       void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
       return antigravity.opened();
     },
+    checkModels: (accountId) => antigravity.checkModels(accountId, checkAccount),
     settings,
     notificationsSwitched: () => notifier.switched(),
     runbooks,

@@ -1,5 +1,5 @@
 ---
-source: f70a38a190654dd7
+source: 6809b5a5ce70e3eb
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -86,6 +86,7 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 - **há 3 h** quer dizer que a última leitura está desatualizada, então os números dela ficam esmaecidos.
   Uma leitura do Claude continua desatualizada enquanto o Claude recusa o login salvo ou pede ao Infinitary que espere, porque o Infinitary para de lê-la nesse período.
   Ela é lida de novo quando o login muda ou algum trabalho roda nessa conta, depois da espera do Claude, ou quando você toca em **Atualizar**.
+  Enquanto o Claude recusa o login, o Infinitary também pede ao Claude Code que o renove a cada 30 minutos, e lê de novo assim que ele é renovado.
 - Um traço quer dizer que aquela franquia não foi lida.
 - Uma conta do Codex que tem [redefinições salvas](#saved-codex-resets) diz quantas, abaixo dos medidores dela.
 
@@ -123,6 +124,8 @@ Quando um provedor começa a oferecer um modelo novo a uma das suas contas, ele 
 O Infinitary verifica os modelos de cada conta ao iniciar, mais ou menos a cada quatro horas, logo depois que o seu plano muda e quando você abre **Inteligência**.
 Uma verificação não envia nenhum prompt, então não gasta nada da sua franquia.
 Conexões do Amazon Bedrock e de API personalizada não são verificadas assim.
+Para verificar uma conta na hora, abra o menu **⋯** dela e escolha **Verificar novos modelos**.
+Isso não usa a franquia, e a linha mostra **Verificado agora mesmo** ou por que a verificação não pôde ser feita.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 

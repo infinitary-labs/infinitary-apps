@@ -48934,6 +48934,43 @@
         ]
       }
     },
+    "inf:models:check": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "checked",
+              "busy",
+              "signed-out",
+              "timed-out",
+              "missing",
+              "failed",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      }
+    },
     "inf:quota:models": {
       "effect": "read",
       "reach": "views",
@@ -58802,6 +58839,25 @@
                     },
                     "outside": {
                       "type": "string"
+                    },
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "required",
+                            "changes"
+                          ]
+                        },
+                        "who": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ]
                     }
                   },
                   "required": [
@@ -60752,6 +60808,25 @@
               },
               "outside": {
                 "type": "string"
+              },
+              "review": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "required",
+                      "changes"
+                    ]
+                  },
+                  "who": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "state"
+                ]
               }
             },
             "required": [
@@ -62618,6 +62693,25 @@
                     },
                     "outside": {
                       "type": "string"
+                    },
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "required",
+                            "changes"
+                          ]
+                        },
+                        "who": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ]
                     }
                   },
                   "required": [
@@ -68471,6 +68565,25 @@
                 },
                 "outside": {
                   "type": "string"
+                },
+                "review": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "required",
+                        "changes"
+                      ]
+                    },
+                    "who": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
                 }
               },
               "required": [
@@ -70335,6 +70448,25 @@
                 },
                 "outside": {
                   "type": "string"
+                },
+                "review": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "required",
+                        "changes"
+                      ]
+                    },
+                    "who": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
                 }
               },
               "required": [
@@ -99237,6 +99369,7 @@
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
+                      "models-check",
                       "inbox-link",
                       "decision-use-off",
                       "private-site-remove",
@@ -99917,6 +100050,7 @@
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
+                      "models-check",
                       "inbox-link",
                       "decision-use-off",
                       "private-site-remove",
@@ -101501,6 +101635,125 @@
       },
       "response": {
         "type": "boolean"
+      }
+    },
+    "inf:plugins:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 48,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "removed": {
+                "type": "boolean",
+                "const": true
+              },
+              "title": {
+                "type": "string"
+              },
+              "committed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "removed",
+              "title",
+              "committed"
+            ]
+          },
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "removed": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "why": {
+                    "type": "string",
+                    "const": "unknown"
+                  }
+                },
+                "required": [
+                  "removed",
+                  "why"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "removed": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "why": {
+                    "type": "string",
+                    "const": "runbook"
+                  }
+                },
+                "required": [
+                  "removed",
+                  "why"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "removed": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "why": {
+                    "type": "string",
+                    "const": "building"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "task": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                },
+                "required": [
+                  "removed",
+                  "why",
+                  "title",
+                  "task"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "inf:plugins:ask-firstmate": {
@@ -114617,6 +114870,25 @@
                                     },
                                     "outside": {
                                       "type": "string"
+                                    },
+                                    "review": {
+                                      "type": "object",
+                                      "properties": {
+                                        "state": {
+                                          "type": "string",
+                                          "enum": [
+                                            "required",
+                                            "changes"
+                                          ]
+                                        },
+                                        "who": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": [
+                                        "state"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -120376,6 +120648,25 @@
                   },
                   "outside": {
                     "type": "string"
+                  },
+                  "review": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "required",
+                          "changes"
+                        ]
+                      },
+                      "who": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
                   }
                 },
                 "required": [
@@ -123561,6 +123852,25 @@
                     },
                     "outside": {
                       "type": "string"
+                    },
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "required",
+                            "changes"
+                          ]
+                        },
+                        "who": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ]
                     }
                   },
                   "required": [
@@ -125474,6 +125784,25 @@
                     },
                     "outside": {
                       "type": "string"
+                    },
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "required",
+                            "changes"
+                          ]
+                        },
+                        "who": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ]
                     }
                   },
                   "required": [
@@ -127427,6 +127756,7 @@
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
+                      "models-check",
                       "inbox-link",
                       "decision-use-off",
                       "private-site-remove",
@@ -128107,6 +128437,7 @@
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
+                      "models-check",
                       "inbox-link",
                       "decision-use-off",
                       "private-site-remove",

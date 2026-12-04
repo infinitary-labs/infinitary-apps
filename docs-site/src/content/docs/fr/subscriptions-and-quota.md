@@ -1,5 +1,5 @@
 ---
-source: f70a38a190654dd7
+source: 6809b5a5ce70e3eb
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -86,6 +86,7 @@ Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
 - **il y a 3 h** signifie que la dernière lecture est ancienne, donc ses nombres sont estompés.
   Une lecture de Claude reste ancienne tant que Claude refuse la connexion enregistrée ou demande à Infinitary d’attendre, car Infinitary cesse alors de la lire.
   Elle est relue dès que la connexion change ou qu’un travail s’exécute sur ce compte, après l’attente de Claude, ou quand vous appuyez sur **Actualiser**.
+  Tant que Claude refuse la connexion, Infinitary demande aussi à Claude Code de la renouveler toutes les 30 minutes, et relit dès que c’est fait.
 - Un tiret signifie que cette allocation n’a pas été lue.
 - Un compte Codex qui détient des [réinitialisations enregistrées](#saved-codex-resets) en indique le nombre sous ses jauges.
 
@@ -123,6 +124,8 @@ Quand un fournisseur propose un nouveau modèle à l’un de vos comptes, il app
 Infinitary vérifie les modèles de chaque compte au démarrage, environ toutes les quatre heures, peu après un changement de votre forfait, et quand vous ouvrez **Intelligence**.
 Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre allocation.
 Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
+Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
+Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 

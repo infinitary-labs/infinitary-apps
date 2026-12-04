@@ -61,6 +61,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `automatic-startup.json` | The last Linux automatic-startup outcome, which an explicit worker reports on reconnect; kept separately so an older app can still read and remove its installed service |
 | `work.log` | Notes about the conversations held here, and every console note, which Terminal never shows |
 | `service.log` | What the run the background started says |
+| `logs/` | `claude-renewals.jsonl`, how each Claude sign-in renewal here ended, newest 200, never sent, written by `ClaudeRenewalRecord` (`docs/claude-renew-probe.md`, "The record"); a removal takes it |
 | `display.auth` | On Linux, the key to the work mode's own display (below, "No screen needed") |
 | `chromium/` | What Electron itself writes, even with no window, kept out of the app's own userData; the task browsers' kept profile lives there, the built-in engine's partition and Chrome's `task-browser-chrome-kept` folder, holding the sites the captain signed in to on this computer (`docs/task-browser.md`, "Signed-in sites") |
 | `web-sign-ins/` | The list of those signed-in sites and the captain's rule for each, with no cookie or page storage in it, written by `WebSignIns` (`src/core/browser/webSignIns.ts`), its one writer |
@@ -247,7 +248,7 @@ Nothing reads the agent's text or the home's SSH session for it, and nothing rea
 Its run dials the home through macOS's own nc, as every dial of the join does (`docs/devices.md`, "Through macOS's own nc"); over a private network service's address, or to a home on the same network once that Mac has been granted local network access, it reaches the home with nobody at this Mac's screen, while on a local-network address alone, a launchd agent's dial is gated by local network privacy, which a headless Mac has no one to answer.
 A run whose home reaches it through the home's own SSH connection dials the route that connection keeps instead, a private socket on this Mac, with no nc and no network dial (below, "Through the home's SSH").
 The join loads it at once (`launchctl bootout`, then `bootstrap gui/<uid>`).
-A job launchd took and never started is asked once to start directly, and one still not started reads as refused (`loadAgent`, `docs/run.md`, "The window starts it").
+A job launchd took and never started is asked once to start directly, and one still not started reads as refused (`loadAgent`, `src/core/helper/serviceLifecycle.ts`; `docs/run.md`, "The window starts it").
 When launchd refuses it, the join asks for that user's login session (`launchctl print gui/<uid>`), never reading launchctl's words.
 A Terminal that has no session to give it to (one reached over SSH while that user is not logged in at the screen) leaves it to start at the next login, and says so, as the home does for a Mac it added over Remote Login.
 A session that is there and refused it is `failed`, as is an agent that could not be written, since no login mends either: the join says it could not set itself to start in the background, and so does the home.
@@ -489,6 +490,8 @@ This computer, not the home, decides when its work is saved:
 4. It answers once every stopped turn's end is written here and the home has taken every event written by then (`flushed`), naming each task whose turn it stopped.
    The home writes what it took before it answers, so each stopped turn's outcome is kept on both sides before anything here stops, and the home keeps answering the crew's tool calls until then.
 5. The same save asked again, such as after the home went out of reach and came back, joins the first and answers the same.
+
+Its stops and its wait for them are the ones the home's own update uses (`UpdateStops`, `src/core/session/updateStops.ts`), with neither a limit nor Update now of its own.
 
 The save lasts until the update ends this run, and this run sets no limit of its own: the home counts the save's limit (`UPDATE_SAVE_LIMIT_MS`) and lets the update go once it passes.
 When the update did not replace this copy, the captain chose Update later, or the save's limit let the update go, the home asks `inf:session:release-update`: a stop still waiting is withdrawn and its turn goes on as if never asked, turns start here again, and the answer names the same stopped tasks and, under `withdrawn`, each task whose stop it withdrew.
@@ -934,10 +937,28 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 
 A task runs in a working copy of its own on the computer that runs it, made from where its project lives with the app's own git there, and its work comes to the home over the connection, never through where the project lives.
 
+**One rule on every computer.**
+The home's own working copies and each computer's that runs work go by the same code:
+
+- **What a copy holds that never merged** has one reading (`unmergedWork`, `src/core/workspace/unmergedWork.ts`): its uncommitted edits, tracked or untracked, and the commits of its checkout and of its task branch that are on neither the main line nor in the commit its work was kept in.
+  The home's close, a discard's warning, `inf:working-copy:status` and `retire`, the leftover rules and uninstalling a computer that runs work all read it there (`holdsUnmergedWork`).
+- **Removing a copy** at a task's close or in a leftover pass has one rule (`retireCopy`, `src/core/computers/copies.ts`), over the copies side of the computer port (`ComputerCopiesSide`: list, status, keep, take, retire): what never merged is saved as one commit where the copy is, that commit is brought to the home's repository, and only then is the copy removed, by a side that checks first it holds nothing beyond the kept commit (`refuseUnkeptWork`).
+  A save that fails, a copy holding work the save did not, or a kept commit with no repository at the home keeps the copy as it was.
+  The home's side answers by direct calls (`homeCopies`, `src/core/computers/homeCopies.ts`); another computer's by orders over the connection (`PlacedCopies.copiesOn`).
+  The other removals keep their own owners and do not go through it: a person's discard, a start that failed before the task ran, a purge and a project's move.
+- **A closed task's copy** goes by that rule wherever it is, and the record follows the same way (`retireClosedCopy`, `src/core/computers/copyClose.ts`): removed with a quiet note naming what was saved first, or kept with a feed line at the home; a copy on another computer that is kept is tried again the next time that computer is back.
+  An answer task's work is saved first like any other task's.
+- **An empty folder** a task left, such as one a failed `worktree add` leaves, holds nothing and is removed on either computer.
+- **The copy keeper** (`WorkspaceService`) is built on each computer by one function (`copyKeeper`, `src/core/workspace/copyKeeper.ts`) whose naming rule, known hosts, pool of warm copies and fetch timeout are each required.
+  A computer that runs work states no naming rule: the naming runbook lives at the home, and a commit made there is a kept save the home reads, never a change it publishes.
+- **The clone** of a project is one routine (`cloneProject`, `src/core/workspace/clone.ts`): it takes the default branch `origin` declares, every remote step bound by a timeout with no terminal prompt.
+  The home's clone is git's own `git clone`, holding every branch and tag with its default branch checked out and tracking `origin`, bound by an hour; a computer that runs work's is bare and holds the default branch alone, bound by two minutes.
+  An `origin` with no branch at all answers empty: the home seeds its first commit, as for a new project, on the branch `origin` names and already tracking it, and a computer that runs work refuses in words, "The project's origin holds no commits yet."
+
 **On the computer** (`WorkingCopies`, `src/core/helper/workingCopies.ts`, the one writer of `repos/`, `worktrees/`, `worktree-pool/`, `worktree-trash/`, `default-workspace/`, `bundles/` and `artifacts/`):
 
 - **The clone.**
-  A project is cloned here once, the first time the home gives this computer a task in it: a bare repository in `repos/`, named for its origin, that fetches only the default branch `origin` declares.
+  A project is cloned here once, the first time the home gives this computer a task in it: a bare repository in `repos/`, named for its origin, that fetches only the default branch `origin` declares (above, "The clone").
   It is made under a temporary name and takes its own only once whole, so a failed clone leaves nothing behind.
   A later task in the project uses it only while the clone's saved `origin` is the project's address exactly, read as saved and never as this computer's git rewrites it (`url.<base>.insteadOf`), so a computer whose git fetches SSH addresses over HTTPS keeps using its clone of a project added by its SSH address.
   Its git answers GitHub with this computer's own sign-in in `forges/` when it has one (above, "Running"); a GitHub refusal reads as GitHub's sign-in being needed (`forgeAuthRequired`), and git never waits on a terminal.
@@ -1483,7 +1504,7 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
 - **Allowance and renewal, here alone.**
   This computer reads each account's allowance with its own store every five minutes and after a sign-in, and tells the home its sign-ins whole as `inf:work:sign-ins` after any change.
   A 401 is handled here, and non-Claude proactive renewal runs on this computer's own clock (`CredentialHealthService`); the home holds no store for these accounts, so it cannot renew one.
-  Claude sessions renew themselves here too; only an idle rejection asks the client once, with no health-tick status poll or renewal wait.
+  Claude sessions renew themselves here too; an idle rejection asks the client once, and while it stays held again every 30 minutes on this computer's own timer, with no health-tick status poll or renewal wait (`docs/quota.md`, "A rejected sign-in is held").
   The captain's Refresh in Subscriptions asks each computer in reach that lists `computer-account-settings` to read its allowance now (`inf:sign-ins:read-allowance`, a `demand` read here that still never lets macOS ask), then list its sign-ins again (`DeviceSignIns.readAllowance`); an older computer is only listed again.
 - **Keep going on credits, saved here.**
   A Claude or Codex account here carries its own Keep going on credits switch (`docs/quota.md`, "Keep going on credits"), saved in this computer's own store; the home turns it with the `inf:sign-ins:keep-going` order, sent only to a computer that lists the `computer-keep-going` change (`DeviceSignIns.keepGoing`).
@@ -1604,10 +1625,11 @@ A feature that touches what a computer holds, its sign-ins, allowance, models, c
 1. **The owner.**
    The part that holds the data is one class, built on every computer by one function that the home's `createServices` (`src/core/services.ts`) and this mode's `startHelper` (`src/core/helper/run.ts`) both call, with every option that carries a rule required, so neither side can leave one out.
 2. **The report.**
-   The computer says what it holds in one typed shape per area, built by one function on every computer; the home builds the same shape of itself in process, as `SignInHost.list` (`src/core/helper/signIns.ts`) builds `ComputerSignIns` from the same vault calls the home uses.
+   The computer says what it holds in one typed shape per area, built by one function on every computer; the home builds the same shape of itself in process, as `signInsReport` (`src/core/computers/signInsReport.ts`) builds `ComputerSignIns` for `SignInHost.list` there and for the home's own adapter here.
 3. **The rule.**
-   The rule lives at the home and reads those facts and sends its orders through one computer port, where null names the home: one adapter answers the home by direct calls, the other another computer by its last report and orders over the connection.
-   `ComputerResources` (`src/core/placed/computerResources.ts`) and `SessionFactories` with `PlacedSessions.factories` already work this way, and one suite (`tests/helpers/sessionContract.ts`) runs on both adapters.
+   The rule lives at the home and reads those facts and sends its orders through the computer port, `ComputerPort.at(deviceId or null)` (`src/core/computers/computers.ts`), where null names the home: one adapter answers the home by direct calls (`homeComputer.ts`), the other a computer that runs work by its last report and orders over the connection (`deviceComputer.ts`).
+   A `Computer` there carries its place words, its reach, the contract changes it supports, and its sign-ins: what it last said with its age, asking now, and each change to one of its own accounts.
+   One suite (`tests/helpers/computerContract.ts`) runs on both adapters, as `tests/helpers/sessionContract.ts` does for `SessionFactories` with `PlacedSessions.factories`; `ComputerResources` (`src/core/placed/computerResources.ts`) works the same way.
 4. **The differences.**
    What differs between computers is a fact on the port, which the rule reads for every computer: the computer is out of reach, its report has an age, its contract is older and lacks a change, or nobody sits at it to answer a prompt or a browser, so the home draws the step.
    The rule handles each fact the same way wherever the work runs and never asks whether it runs at the home.

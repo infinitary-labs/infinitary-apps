@@ -77,7 +77,8 @@ Keep `--space-3` above the action row so the body and buttons stay distinct.
 The choices are one group in a right-aligned wrapping row: when the card is too narrow for one row they move down together, and the default keeps another choice on its row.
 When the choices are too wide for their row, a label wraps only between its words, never inside one.
 Only when even whole words do not fit side by side, as with Ctrl+1 keys on the narrowest card, does the row break, from its trailing end: Chat goes down first, then the default with the choice before it, and Chat stays after the default, on its row or the next.
-When the choice before the default does not fit beside it even at their longest words, the nearest earlier choice that does moves beside the default instead. It keeps its own key, so a resize never changes what a key presses, and Tab follows the drawn rows.
+When the choice before the default does not fit beside it even at their longest words, the nearest earlier choice that does moves beside the default instead.
+It keeps its own key, so a resize never changes what a key presses, and Tab follows the drawn rows.
 The one exception: when no choice fits beside the default at their longest words, the default takes a row with no other choice rather than split a word; Chat may follow it there.
 A single word wider than the row, such as a long test name, gives its button a row of its own and breaks inside the word there, so the button and its words stay inside the card.
 Each live footer choice shows its direct key inside the button, after its label on the same line, the button six pixels wider than its label alone. ⌘1 is always the default, so a person learns one key for the recommended step; ⌘2 through ⌘4 take the other buttons from the right edge leftward as the footer lists them, quiet actions included, and a footer with no default starts ⌘1 at its rightmost button; a choice drawn beside the default on a narrow card keeps the key it had.

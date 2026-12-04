@@ -65,7 +65,7 @@ export function realSource(claude: string, timeoutMs: number): TokenSource {
     async mint({ onUrl }) {
       const login = await mkdtemp(join(tmpdir(), "setup-token-login-"));
       const { file, args, env: clientEnv } = clientCommand(claude);
-      const env = { ...process.env, CLAUDE_CONFIG_DIR: login, ...clientEnv };
+      const env: NodeJS.ProcessEnv = { ...process.env, CLAUDE_CONFIG_DIR: login, ...clientEnv };
       for (const name of AMBIENT) delete env[name];
       let child: ChildProcess | undefined;
       try {

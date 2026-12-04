@@ -557,8 +557,49 @@ describe("CrewSupervisor", () => {
       await tick();
       expect(left(h.cards(), h.carrier.id)).toEqual([closingNoteTitle(h.carrier.key, "finished")]);
       expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toBe(
-        `<p>Published feedback in issue <a class="inf-mono" href="${url}">#491</a>.</p>`,
+        `<p data-inf-no-link>Published feedback in issue <a class="inf-mono" href="${url}">#491</a>.</p>`,
       );
+    });
+
+    it("keeps the active finished close's sentence and links when another close is refused", async () => {
+      const h = await carriedWork();
+      const sentence = "Published feedback in issue #491.";
+      const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+      let resume!: () => void;
+      let entered!: () => void;
+      const started = new Promise<void>((resolve) => {
+        entered = resolve;
+      });
+      const waiting = new Promise<void>((resolve) => {
+        resume = resolve;
+      });
+      vi.spyOn(h.workspace, "taskWorkStatus").mockImplementation(async () => {
+        entered();
+        await waiting;
+        return { dirty: false, unlandedCommits: 0 };
+      });
+      const active = h.supervisor.settling.closing.withClosingSentence(
+        h.taskId,
+        sentence,
+        () => h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: url }),
+        [{ label: "#491", url }],
+      );
+      await started;
+      const refused = await h.supervisor.settling.closing.withClosingSentence(
+        h.taskId,
+        "Another close.",
+        () => h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: url }),
+      );
+      expect(refused.ok).toBe(false);
+      resume();
+      expect((await active).ok).toBe(true);
+      const closed = h.tasks
+        .timeline(h.taskId)
+        .find((event) => event.data?.closingSentence === sentence);
+      expect(closed?.data).toMatchObject({
+        closingSentence: sentence,
+        closingLinks: [{ label: "#491", url }],
+      });
     });
 
     it("replacing a pending close sentence also replaces its declared links", async () => {

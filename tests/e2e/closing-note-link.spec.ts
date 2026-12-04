@@ -15,6 +15,7 @@ import {
   CLOSE_HELD,
   CLOSE_MALFORMED,
   CLOSE_RELEASED,
+  CLOSE_UNSAFE_ADDRESS,
   closingNoteLink,
   FEEDBACK_SENTENCE,
   FEEDBACK_URL,
@@ -217,6 +218,39 @@ test("a malformed reference does not prevent the task closing", async () => {
     await expect(shownCard(app.page, title)).toBeVisible();
     const body = cardBody(app.page, title);
     await expect(body.locator("body")).toContainText(FEEDBACK_SENTENCE);
+    await expect(body.getByRole("link")).toHaveCount(0);
+  } finally {
+    await app.close();
+  }
+});
+
+test("a rejected address stays plain in the rendered closing note", async () => {
+  const userDataDir = scratchDir("closing-link-rejected-address-");
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  const task = seedTask(tasks, {
+    id: "feedback",
+    title: "Feedback report",
+    status: "idle",
+    outcome: `Published at ${FEEDBACK_URL}`,
+  });
+  tasks.capture.openAsk({ id: "feedback-ask", text: "Publish the feedback report" });
+  tasks.capture.attachAsk("feedback-ask", task.id, "tool:spawn_crewmate");
+  tasks.capture.closeAsk("feedback-ask", "closed");
+  db.close();
+  const app = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [closingNoteLink],
+  });
+  try {
+    await waitForFirstmateIdle(app.page, 30_000);
+    await promptInput(app.page).fill(CLOSE_UNSAFE_ADDRESS);
+    await pressKey(promptInput(app.page), "Enter");
+    const title = closingNoteTitle(task.key, "finished");
+    await expect(shownCard(app.page, title)).toBeVisible();
+    const body = cardBody(app.page, title);
+    await expect(body.locator("body")).toHaveText("Read https://example.com for the report.");
     await expect(body.getByRole("link")).toHaveCount(0);
   } finally {
     await app.close();

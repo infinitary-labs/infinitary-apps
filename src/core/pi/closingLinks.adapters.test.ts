@@ -8,7 +8,13 @@ import { piToolsOf } from "./toolSpec";
 // The approved closing-note plan requires malformed references not to block either runtime's close.
 it("passes omitted, valid and malformed pairs through both real tool adapters", async () => {
   const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
-  for (const links of [undefined, [{ label: "#491", url }], [null, { label: "#491", url: 491 }]]) {
+  for (const links of [
+    undefined,
+    null,
+    { label: "#491", url },
+    [{ label: "#491", url }],
+    [null, { label: "#491", url: 491 }],
+  ]) {
     for (const runtime of ["pi", "claude"] as const) {
       const closeDone = vi.fn(
         async (_id: string, _input: Parameters<CrewDelegate["closeDone"]>[1]) => ({
@@ -22,7 +28,7 @@ it("passes omitted, valid and malformed pairs through both real tool adapters", 
         why: "finished",
         evidence: "Published",
         closing_sentence: "Published #491.",
-        ...(links ? { closing_links: links } : {}),
+        ...(links !== undefined ? { closing_links: links } : {}),
       };
       if (runtime === "pi") {
         const tool = piToolsOf(tools).find((item) => item.name === "settle_task");
@@ -45,7 +51,7 @@ it("passes omitted, valid and malformed pairs through both real tool adapters", 
           why: "finished",
           evidence: "Published",
           closingSentence: "Published #491.",
-          ...(links === undefined
+          ...(!Array.isArray(links)
             ? {}
             : {
                 closingLinks:
@@ -53,7 +59,7 @@ it("passes omitted, valid and malformed pairs through both real tool adapters", 
               }),
         }),
       );
-      if (links === undefined)
+      if (!Array.isArray(links))
         expect(closeDone.mock.calls[0]?.[1]).not.toHaveProperty("closingLinks");
     }
   }

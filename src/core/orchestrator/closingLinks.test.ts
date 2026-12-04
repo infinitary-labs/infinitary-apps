@@ -1,3 +1,4 @@
+import { shellChannels } from "@shared/channels/shell";
 import { closingLinksOf } from "@shared/closingLinks";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
@@ -106,6 +107,23 @@ describe("closing note references", () => {
         ),
       ).toEqual(expected);
     }
+  });
+  it("leaves destinations the external opener cannot accept plain", () => {
+    const request = shellChannels["inf:app:open-external"].request;
+    const prefix = "https://example.com/";
+    let allowed = prefix;
+    while (request.safeParse([`${allowed}a`]).success) allowed += "a";
+    const rejected = `${allowed}a`;
+    expect(request.safeParse([allowed]).success).toBe(true);
+    expect(request.safeParse([rejected]).success).toBe(false);
+    const anchorsFor = (url: string) => {
+      const doc = parseDocument(
+        closingSentenceBody("Read the report.", [{ label: "report", url }]),
+      );
+      return findAll((node) => node.type === "tag" && node.name === "a", doc.children);
+    };
+    expect(anchorsFor(allowed).map((anchor) => anchor.attribs.href)).toEqual([allowed]);
+    expect(anchorsFor(rejected)).toHaveLength(0);
   });
   it("keeps a valid label plain when a malformed declaration conflicts with it", () => {
     const sentence = "Read issue #491.";

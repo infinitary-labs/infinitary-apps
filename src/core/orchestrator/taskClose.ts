@@ -135,6 +135,7 @@ export class TaskClosing {
     run: () => Promise<T>,
     links?: ClosingLink[],
   ): Promise<T> {
+    if (this.locks.holder(taskId)) return run();
     this.closingSentences.set(taskId, { sentence, links });
     try {
       return await run();

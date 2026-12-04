@@ -1120,7 +1120,7 @@ A crewmate on the personal workspace shows what it built on a note marked answer
 Every close the first mate makes of started work carries its one sentence: `settle_task` takes a top-level `closing_sentence` for every mode but `answered`, `interrupt_crewmate` takes it for `cancel`, and both refuse such a close without one.
 The sentence is a fact of the close (`closingSentence` in its timeline data).
 For a finished or released close, `settle_task` can also carry `closing_links`, explicit label and page pairs selected from known evidence; the close event keeps them for a held outcome.
-A fresh closing note links only a whole, uniquely occurring label with a safe page and no overlapping or conflicting declaration; otherwise its words stay escaped and plain.
+A fresh closing note links only a whole, uniquely occurring label with a safe page the external opener accepts and no overlapping or conflicting declaration; otherwise its words stay escaped and plain, without frame auto-linking.
 The sentence and evidence stay separate, and the app never infers a page from the evidence or prose.
 Where it goes is one rule, at most one closing note for each of the captain's messages (`TaskClosing.placeOutcome`, `AskEnding.closingPlace`; `docs/task-capture.md`, "How a message ends"), after the one exception above: merged work whose story note carries the merge line takes the sentence on that line alone.
 

@@ -1,3 +1,4 @@
+import { OPEN_EXTERNAL_URL_MAX } from "@shared/channels/shell";
 import type { ClosingLink } from "@shared/closingLinks";
 import { isSafeCardHref } from "@shared/linkify";
 import { escapeCardText } from "./cardText";
@@ -43,6 +44,7 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
   const safe = occurrences
     .filter(
       (candidate) =>
+        candidate.url.length <= OPEN_EXTERNAL_URL_MAX &&
         isSafeCardHref(candidate.url) &&
         counts[candidate.declaration] === 1 &&
         !occurrences.some(
@@ -60,5 +62,5 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
     result += `${escapeCardText(sentence.slice(cursor, link.start))}<a class="inf-mono" href="${escapeCardText(link.url)}">${escapeCardText(link.label)}</a>`;
     cursor = link.end;
   }
-  return `<p>${result}${escapeCardText(sentence.slice(cursor))}</p>`;
+  return `<p data-inf-no-link>${result}${escapeCardText(sentence.slice(cursor))}</p>`;
 }

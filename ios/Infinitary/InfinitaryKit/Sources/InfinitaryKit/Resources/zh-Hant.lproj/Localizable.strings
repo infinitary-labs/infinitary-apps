@@ -2016,6 +2016,11 @@
 "mergeButtonPullRequest" = "合併 pull request";
 "mergeButtonWhenChecksPass" = "檢查通過後合併";
 "mergeContinues" = "這次合併後，任務會繼續進行。";
+"mergeDiscardBody" = "這會關閉任務，但不會合併其工作。";
+"mergeDiscardCancel" = "取消";
+"mergeDiscardConfirm" = "捨棄任務";
+"mergeDiscardRecovery" = "工作副本將被移除。未合併的工作可能遺失，開啟的拉取請求將被關閉。";
+"mergeDiscardTitle" = "捨棄此任務？";
 "mergeHeldEarlier" = "這張卡片是由較早版本的 Infinitary 顯示的。卡片重新顯示後，合併按鈕會回來。變更本身沒有變化。";
 "mergeHeldOther" = "這張卡片出現後，另一個 pull request 成了這個任務目前的變更。卡片顯示它之後，合併按鈕會回來。";
 "mergeHeldPushed" = "這張卡片出現後，又推送了一個較新的版本。卡片顯示新版本後，合併按鈕會回來。";

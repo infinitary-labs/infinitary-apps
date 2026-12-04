@@ -482,6 +482,8 @@ export type TaskDelivery = {
   prBase?: string;
   /** The PR head the last CI read saw, or the assigned commit on an independent review task. */
   headSha?: string;
+  /** Changes whenever the change identity moves while a discard confirmation may exist. */
+  discardChangeToken?: string;
   /**
    * Commits on the task's branch in its working copy that `pushed`, the
    * `headSha` read beside it, does not hold (INF-7438): `head` is the

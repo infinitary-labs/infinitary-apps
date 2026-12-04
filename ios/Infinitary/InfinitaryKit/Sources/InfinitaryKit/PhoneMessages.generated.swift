@@ -2106,6 +2106,11 @@ public enum PhoneMessages {
     public static func `mergeButtonPullRequest`() -> String { PhoneWords.format("mergeButtonPullRequest", []) }
     public static func `mergeButtonWhenChecksPass`() -> String { PhoneWords.format("mergeButtonWhenChecksPass", []) }
     public static func `mergeContinues`() -> String { PhoneWords.format("mergeContinues", []) }
+    public static func `mergeDiscardBody`() -> String { PhoneWords.format("mergeDiscardBody", []) }
+    public static func `mergeDiscardCancel`() -> String { PhoneWords.format("mergeDiscardCancel", []) }
+    public static func `mergeDiscardConfirm`() -> String { PhoneWords.format("mergeDiscardConfirm", []) }
+    public static func `mergeDiscardRecovery`() -> String { PhoneWords.format("mergeDiscardRecovery", []) }
+    public static func `mergeDiscardTitle`() -> String { PhoneWords.format("mergeDiscardTitle", []) }
     public static func `mergeHeldEarlier`() -> String { PhoneWords.format("mergeHeldEarlier", []) }
     public static func `mergeHeldOther`() -> String { PhoneWords.format("mergeHeldOther", []) }
     public static func `mergeHeldPushed`() -> String { PhoneWords.format("mergeHeldPushed", []) }
@@ -7970,6 +7975,11 @@ extension PhoneWords {
         "mergeButtonPullRequest": [],
         "mergeButtonWhenChecksPass": [],
         "mergeContinues": [],
+        "mergeDiscardBody": [],
+        "mergeDiscardCancel": [],
+        "mergeDiscardConfirm": [],
+        "mergeDiscardRecovery": [],
+        "mergeDiscardTitle": [],
         "mergeHeldEarlier": [],
         "mergeHeldOther": [],
         "mergeHeldPushed": [],

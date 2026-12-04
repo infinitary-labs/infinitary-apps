@@ -205,7 +205,9 @@ export class HostOps {
         this.eventScreen?.(effect.arg);
         return {};
       case "answer-run-card":
-        // Answered in `CardActions`, which holds the clicked card's offer.
+      case "confirm-merge-discard":
+      case "cancel-merge-discard":
+        // These choices require the card and are handled by CardActions.
         return {};
       case "confirm-required-action": {
         const [id] = (effect.arg ?? "").split(":");

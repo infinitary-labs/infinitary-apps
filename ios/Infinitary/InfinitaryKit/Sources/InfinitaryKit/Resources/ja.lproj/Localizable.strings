@@ -2016,6 +2016,11 @@
 "mergeButtonPullRequest" = "プルリクエストをマージ";
 "mergeButtonWhenChecksPass" = "チェックに合格したらマージ";
 "mergeContinues" = "このマージの後もタスクは続きます。";
+"mergeDiscardBody" = "作業をマージせずにタスクを閉じます。";
+"mergeDiscardCancel" = "キャンセル";
+"mergeDiscardConfirm" = "タスクを破棄";
+"mergeDiscardRecovery" = "作業コピーは削除されます。マージされていない作業は失われる可能性があり、開いているプルリクエストは閉じられます。";
+"mergeDiscardTitle" = "このタスクを破棄しますか？";
 "mergeHeldEarlier" = "以前のバージョンの Infinitary がこのカードを表示しました。カードがもう一度表示されると、マージが戻ります。変更そのものは動いていません。";
 "mergeHeldOther" = "このカードの表示後に、別のプルリクエストがこのタスクの現在の変更になりました。カードがそれを表示すると、マージが戻ります。";
 "mergeHeldPushed" = "このカードの表示後に新しいバージョンがプッシュされました。カードが新しいバージョンを表示すると、マージが戻ります。";

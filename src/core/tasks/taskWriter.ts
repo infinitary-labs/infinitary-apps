@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { isForkReview } from "@shared/mergeReview";
 import { deliveryForRecord } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
@@ -340,6 +341,18 @@ export class TaskWriter {
             },
           },
         };
+      }
+    }
+    if ("delivery" in patch || "branch" in patch) {
+      const before = this.mustGet(id);
+      const delivery = patch.delivery === undefined ? before.delivery : patch.delivery;
+      const identity = (branch: typeof before.branch, change: typeof before.delivery) => JSON.stringify({
+        branch, pr: change?.prNumber, url: change?.prUrl, head: change?.headSha,
+        unpushed: change?.unpushed, target: change?.checkTarget,
+      });
+      if (delivery !== null && before.delivery?.discardChangeToken &&
+          identity(before.branch, before.delivery) !== identity(patch.branch ?? before.branch, delivery)) {
+        patch = { ...patch, delivery: { ...delivery, discardChangeToken: randomUUID() } };
       }
     }
     const closing = patch.status === "done" || patch.status === "dropped";

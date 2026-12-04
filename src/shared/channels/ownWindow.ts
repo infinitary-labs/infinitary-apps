@@ -45,7 +45,7 @@ export const ownWindowChannels = {
     effect: "change",
     surface: "core",
     reach: "home",
-    request: z.tuple([]),
+    request: z.tuple([z.strictObject({ capturePanel: z.boolean().optional() }).optional()]),
     response: okSchema,
   },
   "inf:own-window:answer": {

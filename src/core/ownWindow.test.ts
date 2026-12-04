@@ -1,3 +1,4 @@
+import { ownWindowChannels } from "@shared/channels/ownWindow";
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
 import { describe, expect, it } from "vitest";
 import type { BrowserViewer } from "./browser/browserViews";
@@ -42,6 +43,54 @@ describe("this computer's window, as a first mate a command started asks it", ()
     own.answer(sent[0]?.id ?? "", { kind: "choose-files", paths: [] });
     own.answer(sent[0]?.id ?? "", { kind: "start-at-login", enabled: true });
     await expect(asked).resolves.toEqual({ kind: "start-at-login", enabled: true });
+  });
+
+  it("panel capture repair: accepts the old greeting and the capable window's greeting", () => {
+    const request = ownWindowChannels["inf:own-window:here"].request;
+    expect(request.safeParse([]).success).toBe(true);
+    expect(request.safeParse([{ capturePanel: true }]).success).toBe(true);
+  });
+
+  it("panel capture repair: uses capture only while the connected window declares it", async () => {
+    const { own, sent } = firstMate();
+    const old = connection();
+    const capable = connection();
+    expect(own.canCapturePanel()).toBe(false);
+    own.here(old.viewer);
+    expect(own.canCapturePanel()).toBe(false);
+    await expect(
+      own.ask({ kind: "capture-panel", panelId: "shaky", theme: "dark" }),
+    ).rejects.toThrow(OWN_WINDOW_WORDS.captureUnavailable);
+    expect(sent).toEqual([]);
+    own.here(capable.viewer, true);
+    expect(own.canCapturePanel()).toBe(true);
+    old.drop();
+    expect(own.canCapturePanel()).toBe(true);
+    capable.drop();
+    expect(own.canCapturePanel()).toBe(false);
+  });
+
+  it("panel capture repair: accepts the answer only from the asked window", async () => {
+    const { own, sent } = firstMate();
+    const window = connection();
+    const other = connection();
+    own.here(window.viewer, true);
+    const asked = own.ask({ kind: "capture-panel", panelId: "shaky", theme: "dark" });
+    const id = sent[0]?.id ?? "";
+    own.answer(id, { kind: "failed", message: "The other window has no panel." }, other.viewer);
+    own.answer(id, { kind: "capture-panel", picture: null }, window.viewer);
+    await expect(asked).resolves.toEqual({ kind: "capture-panel", picture: null });
+  });
+
+  it("panel capture repair: ends a capture when another window replaces the one asked", async () => {
+    const { own, sent } = firstMate();
+    const first = connection();
+    const next = connection();
+    own.here(first.viewer, true);
+    const asked = own.ask({ kind: "capture-panel", panelId: "shaky", theme: "light" });
+    own.here(next.viewer, true);
+    own.answer(sent[0]?.id ?? "", { kind: "capture-panel", picture: null }, first.viewer);
+    await expect(asked).rejects.toThrow(OWN_WINDOW_WORDS.windowLeft);
   });
 
   it("passes on what the window could not do, in the window's words", async () => {

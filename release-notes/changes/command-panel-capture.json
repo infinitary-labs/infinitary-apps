@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "command-panel-capture",
+      "kind": "fix",
+      "title": "Personal panels can be captured from a separate window",
+      "body": "A crewmate can capture a drawn personal panel when the first mate runs separately from its window.",
+      "area": "crewmates",
+      "noPicture": "This fixes a capture tool result without changing a screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

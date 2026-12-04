@@ -11,6 +11,7 @@ type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
 type Waiting = {
   kind: Kind;
+  window: BrowserViewer;
   resolve: (answer: OwnWindowAnswer) => void;
   reject: (error: Error) => void;
 };
@@ -25,17 +26,25 @@ type Waiting = {
  */
 export class OwnWindow {
   private window: BrowserViewer | null = null;
+  private capturePanel = false;
   private readonly waiting = new Map<string, Waiting>();
 
   constructor(private readonly send: (asked: OwnWindowAsked) => void) {}
 
   /** The window says it is open, on the connection that asked; it is forgotten when that connection drops. */
-  here(window: BrowserViewer): void {
+  here(window: BrowserViewer, capturePanel = false): void {
+    this.capturePanel = capturePanel;
     if (this.window === window) return;
+    for (const [id, ask] of this.waiting) {
+      if (ask.kind !== "capture-panel") continue;
+      this.waiting.delete(id);
+      ask.reject(new Error(OWN_WINDOW_WORDS.windowLeft));
+    }
     this.window = window;
     window.onGone(() => {
       if (this.window !== window) return;
       this.window = null;
+      this.capturePanel = false;
       for (const [id, ask] of this.waiting) {
         this.waiting.delete(id);
         ask.reject(new Error(OWN_WINDOW_WORDS.windowLeft));
@@ -47,12 +56,19 @@ export class OwnWindow {
     return this.window !== null;
   }
 
+  canCapturePanel(): boolean {
+    return this.window !== null && this.capturePanel;
+  }
+
   /** Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not. */
   async ask<K extends Kind>(ask: Extract<OwnWindowAsk, { kind: K }>): Promise<AnswerOf<K>> {
-    if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
+    const window = this.window;
+    if (!window) throw new Error(OWN_WINDOW_WORDS.noWindow);
+    if (ask.kind === "capture-panel" && !this.capturePanel)
+      throw new Error(OWN_WINDOW_WORDS.captureUnavailable);
     const id = randomUUID();
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
-      this.waiting.set(id, { kind: ask.kind, resolve, reject });
+      this.waiting.set(id, { kind: ask.kind, window, resolve, reject });
     });
     this.send({ id, ask });
     const answer = await answered;
@@ -61,9 +77,14 @@ export class OwnWindow {
   }
 
   /** The window's answer to one ask; an answer to none, or of another kind, changes nothing. */
-  answer(id: string, answer: OwnWindowAnswer): void {
+  answer(id: string, answer: OwnWindowAnswer, window?: BrowserViewer): void {
     const ask = this.waiting.get(id);
-    if (!ask || (answer.kind !== "failed" && answer.kind !== ask.kind)) return;
+    if (
+      !ask ||
+      (ask.kind === "capture-panel" && ask.window !== window) ||
+      (answer.kind !== "failed" && answer.kind !== ask.kind)
+    )
+      return;
     this.waiting.delete(id);
     ask.resolve(answer);
   }

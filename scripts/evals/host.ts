@@ -368,7 +368,7 @@ export async function approvalHost(
       modelRuntime: stubBinding.runtime,
       availableModels: () => [model],
       quotaModels: () => undefined,
-      quotaLine: () => "evaluation",
+      quotaLine: () => test.quotaLine ?? "evaluation",
       repos,
       tasks,
       broadcastEvent: () => {},

@@ -92,6 +92,8 @@ export type ApprovalCase = {
   programs?: boolean;
   /** The task record's clock, for a module that seeds history at earlier times. */
   taskClock?: () => number;
+  /** The first mate's allowance line, for a case about what it says; "evaluation" when absent. */
+  quotaLine?: string;
 };
 
 const countSpec = readFileSync(

@@ -88,6 +88,9 @@ export function settleWorld(
   options: {
     reviews?: boolean;
     mergeDecision?: SettleServiceHost["mergeDecision"];
+    readPull?: SettleServiceHost["readPull"];
+    /** A missing local folder must not prevent a hosted merge reading. */
+    repoDir?: string | null;
     removeQueuedApproval?: SettleServiceHost["removeQueuedApproval"];
     /** The computer port's copies, as the app wires them (`homeCrew`); absent, the close reads `workspace`. */
     copiesOf?: SettleServiceHost["copiesOf"];
@@ -115,7 +118,7 @@ export function settleWorld(
     title: "Correct the meter",
     status: "idle",
     repoId: "project",
-    repoDir: "/not-mounted/project",
+    repoDir: options.repoDir === null ? undefined : (options.repoDir ?? "/not-mounted/project"),
     worktreeDir: "/not-mounted/worktree",
     branch: "fm/task-meter",
     outcome: "The meter reads on time.",
@@ -202,8 +205,10 @@ export function settleWorld(
           },
         }
       : {}),
-    readPull: async (_taskId, number) =>
-      world.live.pull?.number === number ? world.live.pull : undefined,
+    readPull:
+      options.readPull ??
+      (async (_taskId, number) =>
+        world.live.pull?.number === number ? world.live.pull : undefined),
     closePullRequest: async () => {
       log.push(`close pull request: ${state()}`);
       return { ok: true, text: `Closed #${PR}.` };

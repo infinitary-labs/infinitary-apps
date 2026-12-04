@@ -15,7 +15,11 @@ import {
   waitsToStart,
 } from "@shared/checkSnapshot";
 import { checksTimes } from "@shared/checksSpan";
-import { type ContributionState, contributesUpstream } from "@shared/contributions";
+import {
+  type ContributionState,
+  contributesUpstream,
+  contributionOriginMatches,
+} from "@shared/contributions";
 import { forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
@@ -391,7 +395,8 @@ export class ChangeChecks {
             : {}),
         };
       });
-    } catch (caught) {
+    } catch (failed) {
+      const caught = this.readingError(record, failed);
       if (caught instanceof SupersededCheckError) return { kind: "superseded" };
       if (isSignInForgeFailure(caught)) {
         return {
@@ -496,6 +501,44 @@ export class ChangeChecks {
         problem: caught instanceof Error ? caught.message : String(caught),
         ...(retryAt !== undefined ? { retryAt } : {}),
       };
+    }
+  }
+
+  // Reconciliation shares the check reader's fence without issuing a second pull read.
+  async readContributionMerge(
+    record: TaskRecord,
+    forge: Forge,
+    request: { number: number; origin: string | null | undefined },
+    read: () => Promise<ForgePull>,
+  ): Promise<ForgePull | undefined> {
+    const route = record.delivery?.contribution;
+    if (
+      !route ||
+      forge.kind !== "github" ||
+      request.number !== record.delivery?.prNumber ||
+      !displaysPinnedContribution(record.delivery, record.branch ?? undefined) ||
+      !contributionOriginMatches(route.upstream, request.origin, forge.kind)
+    )
+      return read();
+    const observation = this.beginContributionRead(record, forge.kind);
+    try {
+      const pull = await read();
+      this.assertCheckTarget(observation);
+      // Reconciliation already owns the merge wake; this observation must not send another.
+      return pull.merged
+        ? this.observeContribution(observation, forge, pull, undefined, false)
+        : pull;
+    } catch (caught) {
+      throw this.readingError(observation, caught);
+    }
+  }
+
+  private readingError(record: TaskRecord, caught: unknown): unknown {
+    try {
+      this.assertCheckTarget(record);
+      return caught;
+    } catch (obsolete) {
+      return obsolete;
     }
   }
 
@@ -843,7 +886,8 @@ export class ChangeChecks {
           ? { conflict: { words: conflictWords(forge, mergeability?.base ?? change.base, "card") } }
           : {}),
       };
-    } catch (caught) {
+    } catch (failed) {
+      const caught = this.readingError(record, failed);
       const message = caught instanceof Error ? caught.message : String(caught);
       return {
         text: `Could not check CI for task ${record.id}: ${message}`,
@@ -892,6 +936,7 @@ export class ChangeChecks {
     forge: Forge,
     pull: ForgePull | undefined,
     expected?: ForgeChange,
+    notify = true,
   ): ForgePull | undefined {
     if (!displaysPinnedContribution(record.delivery, record.branch ?? undefined)) return pull;
     if (forge.kind === "github") {
@@ -909,7 +954,7 @@ export class ChangeChecks {
             prBase: expected.base,
             headSha: expected.headSha,
           }
-        : { ...current, headSha: pull.headSha };
+        : { ...current, headSha: pull.headSha, prBase: pull.base };
       const matches =
         contributionRequestMatches(binding, pull.number, pull.url) &&
         binding.headSha === pull.headSha &&
@@ -963,6 +1008,7 @@ export class ChangeChecks {
       forge.pullComments !== undefined &&
       toldOfComments(record);
     if (
+      notify &&
       before &&
       (before.state !== next.state ||
         (!comments && before.updatedAt && next.updatedAt && before.updatedAt !== next.updatedAt))

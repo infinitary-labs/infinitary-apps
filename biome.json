@@ -546,6 +546,7 @@
         "!tests/installer-packaging.test.ts",
         "!tests/detach-disk-image.test.ts",
         "!tests/apt-install.test.ts",
+        "!tests/rebuild.test.ts",
         "!tests/on-screen.test.ts",
         "!tests/installer-reuse.test.ts",
         "!tests/e2e-contract-lint.test.ts",

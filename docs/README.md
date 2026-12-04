@@ -122,6 +122,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `release-notes.md`: the release notes ledger, version tracking and the startup note.
 - `alpha.md`: alpha, stable and public downloads, cutting an alpha and promoting one.
 - `local-code-signing.md`: local code signing on macOS.
+- `rebuild.md`: the one command that rebuilds and installs the local app, snapshots the profile first and checks its config survived.
 - `mac-installation.md`: installing and updating Infinitary on a Mac.
 - `windows.md`: the Windows installer and its checks.
 - `windows-private-files.md`: private files on Windows.

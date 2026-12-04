@@ -1130,6 +1130,42 @@ A merge queue set by classic branch protection is not in the rule sets and its w
 
 Evidence: `providers/github/merge.test.ts` (each answer of the asynchronous merge, the queue's refusal of a merge method and the version sent alone, the fallback, the queue read), `changeMerge.test.ts` and `settleOwners.keptMergeRepairs.test.ts` (the wait, GitHub's merge, a removal, the answer and the captain's click), `src/core/batches/batches.test.ts` and `providers/github/batches.test.ts` (a queued batch, a removed one, the queue's merge way), and the journey `tests/e2e/settle-effects.spec.ts` ("a merge click on a branch with GitHub's merge queue ...").
 
+### GitHub's auto-merge
+
+A merge the app may make does not wait for a tick or a turn.
+GitHub's own auto-merge squash-merges a pull request the moment the checks its rules require pass, so the app asks for it as early as the merge is allowed (`ChangeAutoMerge`, `src/core/orchestrator/changeAutoMerge.ts`; `GitHubForge.autoMerge`).
+Auto-merge itself is a GraphQL call on GitHub, never REST: one reading of the pull request and the project's `autoMergeAllowed`, then `enablePullRequestAutoMerge`.
+Each ask first reads the pull request and the project's merge ways over REST (`changeFor`, `mergeWays`), so `ChangeAutoMerge` skips a repeat for the same pull request at the same version, which a card under autonomy would otherwise send twice (at open, then at the approval).
+The request names `SQUASH`, the checked title and the saved story's squash words, the same the app's own merge sends, and `expectedHeadOid`, the version checked.
+It is asked at two places:
+
+1. `show_merge_card`, once the pull request is open and its story published, when the app may merge from that card: autonomy on, no hold, and no `asks_first` on the card.
+   The request goes out before the checks finish, so GitHub merges when they pass with nothing else to wait for.
+2. The kept merge approval, when it is kept (`KeptApproval.authorizeMerge`): the captain's click with autonomy off, or the app's own approval under autonomy.
+   It names the version approved and is repeated safely, since a repeat at the same version is skipped and GitHub answers `already` for a request it holds.
+
+GitHub merges at whatever version it finds, so a request never outlives the permission it came from, and `ChangeAutoMerge` remembers each one for that (`asked`).
+It is taken back when:
+
+- the approval ends (`endAuthorization`, an approval dropped with it) or the captain's guidance holds the merge (`holdForGuidance`, `strandGuidance`);
+- an interruption, a withdrawal, a new merge card or the captain's guidance meets a request with no approval behind it, as one made at `show_merge_card` is (`KeptApproval.cancelAllAutoMerge`);
+- the task closes any way but a merge (`TaskClosing.endApprovals`);
+- the app no longer merges the task on its own, read from the one merge gate (`SettleService.mergeRefusal`) while no approval stands (`ChangeAutoMerge.guard`): at once when the captain turns autonomy off or changes delivery, which also ends an approval the app kept itself and tells the first mate, as `KeptMerge.runFront` does at its next run (`KeptMerge.endAppApprovalIfRefused`, from `CrewSupervisor.policiesChanged`), and otherwise the next time the app reads its pull request;
+- a reading of the pull request, from the check watch or `check_change`, finds a version other than the one the request was made at (`ChangeAutoMerge.observe`), since GitHub holds a request to its version only against a push from someone without write access.
+
+A request made at another version than the one remembered is taken back before the new one is asked.
+A merge the app made itself is spent, not ended, and takes nothing back.
+A request made before the app restarted is not remembered; an approval that still stands takes its own back when it ends, and nothing else does.
+Calls on one pull request run in the order they were made, so a request taken back never overtakes the one asked after it.
+
+Nothing here blocks a merge or a card.
+A project that allows no squash, a repository that disallows auto-merge, a draft, a story not published at the version, a branch that moved past the version approved, a contributor's fork and a GitHub that refuses for any other reason leave the request unasked, say why in a note on the task, and leave the kept merge to merge the change itself.
+That kept merge is unchanged and stays the fallback where an approval stands: it merges when its checks pass and its gates hold, reads a merge GitHub made as any merge outside the app, and a request GitHub already holds on a change that is already mergeable (`clean status`) is left to it.
+The checks GitHub waits for are the ones the project's rules require; a check outside those rules does not hold auto-merge, so a project that wants every check to hold it requires each in its rule set.
+The story's words are read when the request is made, so a story edited after it merges with the words it had.
+
+Evidence: `providers/github/autoMerge.test.ts` (the request's words, version and GraphQL-only calls, a request already held, a clean pull request, each refusal and the take-back), `changeAutoMerge.test.ts` (the story's words, the version guard, the order of calls, the notes, the remembered requests and their take-backs), `keptApproval.autoMerge.test.ts` (asked at the click and for a queued approval, taken back at an end, at guidance, at an interruption and at a close, not at a merge), `changeChecks.autoMerge.test.ts` (a check reading tells it the version) and `crewmateCards.mergeCard.test.ts` ("show_merge_card and the host's auto-merge").
+
 ## Batches of your own
 
 A project on batched pull requests merges each person's approved changes in batches of their own (INF-3759; `src/core/batches/`).

@@ -16,6 +16,7 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { AskEnding } from "./askEnding";
+import type { AutoMergeTarget } from "./changeAutoMerge";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
 import type { MergedStory } from "./mergedStory";
 import type { GuidanceUnfit, TypedWake } from "./wakes";
@@ -204,6 +205,19 @@ export type SettleServiceHost = {
     change?: string,
   ) => void;
   removeQueuedApproval?: (taskId: string, removal: QueueApprovalRemoval) => Promise<void>;
+  /**
+   * The host's own auto-merge (docs/forge.md, "Auto-merge"): asked once a
+   * merge the app allowed has its pull request, and taken back when the
+   * approval it came from ends. Neither throws; a refusal is a task note.
+   */
+  autoMerge?: {
+    enable(taskId: string, target: AutoMergeTarget): Promise<void>;
+    cancel(taskId: string, target: AutoMergeTarget): Promise<void>;
+    /** Every request the task holds, for a hold, a guidance or a close that ends the permission of all. */
+    cancelAll(taskId: string): Promise<void>;
+    /** Says whether the app may still merge a task on its own; read when the task's pull request is read. */
+    guard(permits: (taskId: string) => boolean): void;
+  };
   /** The active naming runbook's rule, which names the footers a story's squash carries. */
   namingRule?: () => NamingRule | null;
   closePullRequest?: (taskId: string) => Promise<PrOutcome>;

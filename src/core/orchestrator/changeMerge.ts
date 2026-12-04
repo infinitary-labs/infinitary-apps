@@ -1166,27 +1166,8 @@ export class ChangeMerge {
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
   ): Promise<ForgePull | undefined> {
-    const record = this.options.tasks.get(taskId);
-    if (!record) return undefined;
-    // A kept approval's read names the repository it pinned (`place`): it is
-    // read there, whatever the task's own project delivers now or whether it
-    // is still managed, so a merge sent earlier is always read back, and a
-    // number another project shares never answers it.
-    const pinned = place ? this.pinnedRepo(record, place) : undefined;
-    if (place && !pinned) return undefined;
-    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    if (!pinned && (!repo || !opensPullRequest(deliveryForRecord(record, repo.delivery))))
-      return undefined;
-    // Reading a named pull request needs the project's saved host identity,
-    // not a local branch or folder (nor an in-reach work computer): the
-    // task's own project, or the other managed one the task opened that
-    // number in (INF-2510).
-    const elsewhere = pinned ? undefined : this.projectOfNumber(record, prNumber);
-    if (elsewhere === null) return undefined;
-    const own = pinned ?? elsewhere ?? (repo ? publicationRepo(record, repo) : undefined);
-    if (!own) return undefined;
-    const forge = this.options.forgeFor(own);
-    if (!forge.pull) return undefined;
+    const forge = this.pullForge(taskId, prNumber, place);
+    if (!forge?.pull) return undefined;
     const pull = await this.context.pullOf(forge, prNumber);
     // A merge the host took and had not confirmed, still open: the host's
     // own word on that merge says whether it failed.
@@ -1195,6 +1176,30 @@ export class ChangeMerge {
         return { ...pull, mergeTaskRefused: true };
     }
     return pull;
+  }
+
+  /** The forge holding a task's pull request by number (see `pullState`); undefined where it has none. */
+  pullForge(
+    taskId: string,
+    prNumber: number,
+    place?: { host: string; owner: string; name: string },
+  ): Forge | undefined {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return undefined;
+    // A pinned `place` is read there whatever the project delivers now, so a
+    // merge sent earlier is always read back and a shared number never answers it.
+    const pinned = place ? this.pinnedRepo(record, place) : undefined;
+    if (place && !pinned) return undefined;
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    if (!pinned && (!repo || !opensPullRequest(deliveryForRecord(record, repo.delivery))))
+      return undefined;
+    // A named pull request is read through a project's saved host identity: the
+    // task's own, or the other managed one it opened that number in (INF-2510).
+    const elsewhere = pinned ? undefined : this.projectOfNumber(record, prNumber);
+    if (elsewhere === null) return undefined;
+    const own = pinned ?? elsewhere ?? (repo ? publicationRepo(record, repo) : undefined);
+    if (!own) return undefined;
+    return this.options.forgeFor(own);
   }
 
   /**

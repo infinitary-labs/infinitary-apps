@@ -68,6 +68,7 @@ import type { CardRefusal, CompletionOffer, TaskRecord } from "../storage/taskRe
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
+import { askAutoMergeAtOpen, mergeEffectFor } from "./autoMergeAtOpen";
 import { followBase } from "./baseFollow";
 import { CardBrowserActions } from "./cardBrowserActions";
 import { revisionNotice } from "./cardChanges";
@@ -392,6 +393,8 @@ export class CrewmateCards {
         return stop("waits", waiting.text, "first-mate");
       }
     }
+    if (walk.ready.pull && this.appMergesFromCard(task.id, mergeEffectFor(request)))
+      askAutoMergeAtOpen(this.options.autoMerge, task.id, walk.ready.pull, walk.ready.head);
     try {
       const shown = await this.crewmateCardWrite(task, {
         title: walk.ready.title,

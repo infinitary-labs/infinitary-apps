@@ -1,4 +1,4 @@
-import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import type { ClaudeAccessSource, ClaudeGatewaySource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 
 /**
@@ -74,7 +74,7 @@ export type CredentialHealth = {
    * Who set the address a Claude subscription's requests go to, when Claude
    * Code's settings name one and no token command (`ClaudeAccessRead.gateway`).
    */
-  gateway?: ClaudeAccessSource;
+  gateway?: ClaudeGatewaySource;
   /** The host an Amazon Bedrock account's requests go through, when it saved an organization address. */
   sentThrough?: string;
   /** Which login a Claude subscription uses: its own folder's, or the Terminal's (`AccountView.claudeLogin`). */

@@ -230,8 +230,8 @@ export async function readClaudeModelCatalog(
     prompt: input,
     options: {
       cwd: options.cwd ?? process.cwd(),
-      // The account's own login, or the machine's default, and nothing
-      // ambient - the same boundary a crewmate session runs under (claudeCli.ts).
+      // The account's own login or the terminal's token, nothing else ambient - the
+      // same boundary a crewmate session runs under (claudeCli.ts).
       env: claudeEnvFor(undefined, options.configDir),
       // The user's own machine-wide Claude configuration is theirs: the
       // catalog under test is the one a crewmate run would see.

@@ -312,11 +312,11 @@ export async function startConversations(options: {
         loginFolders: claudeFolders.all,
         clock: ticker,
         env: () => hostEnv(PLACED_CLAUDE_ENV),
-        onServed: (accountId) => {
+        onServed: (accountId, startedAt) => {
           const loaded = options.signedIn?.();
           if (!loaded) return;
           void loaded
-            .then((accounts) => accounts?.vault.noteAccepted(accountId))
+            .then((accounts) => accounts?.vault.noteServed(accountId, startedAt))
             .catch((error: unknown) =>
               log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
             );

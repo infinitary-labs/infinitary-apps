@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-quota-reading-source",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "A command-started Infinitary can take your Claude allowance from a file or a program",
+      "body": "A settings file a command can name now accepts a file, or a program that prints one, that holds your Claude allowance in the same shape the usage service answers with. While one is set, Settings and your first mate use it in place of asking the service, the row says when a file's reading was taken, and a source that cannot be read shows as not readable instead of falling back to another answer.",
+      "noPicture": "The setting is read by a command started in a terminal or at boot; the account row only gains a line of text.",
+      "noDocsSite": "No page covers the run command's settings file.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

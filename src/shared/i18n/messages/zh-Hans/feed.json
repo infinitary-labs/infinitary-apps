@@ -99,6 +99,7 @@
   "feedProjectRepositoryAdded": "{who}项目 {project} · 已添加 {name}",
   "feedProjectSettings": "{who}项目 {name} · 设置：{delivery}，{merging}",
   "feedProjectSettingsCare": "{who}项目 {name} · 设置：{delivery}，{merging}，把关：{care}",
+  "feedProviderRefusedSignIn": "提供方正在拒绝这个登录（{reason}）",
   "feedPullOpened": "已创建拉取请求",
   "feedReleased": "已在此任务之外发布",
   "feedRemembered": "大副 · 已记住：{text}",

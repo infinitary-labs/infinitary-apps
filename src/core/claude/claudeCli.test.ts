@@ -20,6 +20,9 @@ import {
   claudeClientIssueText,
   claudeEnvFor,
   compareVersions,
+  configureClaudeClient,
+  describeClaudeClient,
+  locateClaudeExecutable,
   parseClaudeVersion,
   pasteCodeLink,
   primeClaudeExecutable,
@@ -156,6 +159,77 @@ describe("resolveClaudeExecutable: the installed client (F14)", () => {
     chmodSync(join(home, "plain", "claude"), 0o644);
     const homes = [join(home, "dir"), join(home, "plain")];
     expect(resolveClaudeExecutable(hermetic(home), { homes })).toBe(undefined);
+  });
+});
+
+/**
+ * Every client launch reaches the one executable the person pointed the app
+ * at, including a run a service manager started, which carries no
+ * `INFINITARY_CLAUDE_CLI` (docs/run.md, "A settings file"; docs/claude-client.md,
+ * "Which client a launch uses"). The log line at start names the rung.
+ */
+describe("the client a run's settings file names", () => {
+  it("answers every launch, so a wrapper the file names is the one that runs", () => {
+    const home = tree();
+    const installed = client(join(home, ".local", "bin", "claude"));
+    const wrapper = client(join(home, "wrapper", "claude"));
+    const homes = [join(home, ".local", "bin")];
+    expect(locateClaudeExecutable(hermetic(home), { homes })).toEqual({
+      path: installed,
+      source: "known-home",
+    });
+
+    configureClaudeClient(wrapper);
+    expect(locateClaudeExecutable(hermetic(home), { homes })).toEqual({
+      path: wrapper,
+      source: "settings-file",
+    });
+    expect(resolveClaudeExecutable(hermetic(home), { homes })).toBe(wrapper);
+    expect(describeClaudeClient(hermetic(home), { homes })).toBe(
+      `launches use ${wrapper} (named by the run's settings file)`,
+    );
+  });
+
+  it("yields to INFINITARY_CLAUDE_CLI, and never falls back when the file's client is gone", () => {
+    const home = tree();
+    const installed = client(join(home, ".local", "bin", "claude"));
+    const override = client(join(home, "override", "claude"));
+    const homes = [join(home, ".local", "bin")];
+
+    configureClaudeClient(join(home, "wrapper", "claude"));
+    expect(
+      locateClaudeExecutable({ ...hermetic(home), INFINITARY_CLAUDE_CLI: override }, { homes }),
+    ).toEqual({ path: override, source: "INFINITARY_CLAUDE_CLI" });
+    // A path that is not there is no client, never the installed one.
+    expect(resolveClaudeExecutable(hermetic(home), { homes })).toBeUndefined();
+    expect(describeClaudeClient(hermetic(home), { homes })).toBe(
+      `the run's settings file names ${join(home, "wrapper", "claude")}, which cannot be run: no client`,
+    );
+    expect(installed).toBeTruthy();
+
+    configureClaudeClient(undefined);
+    expect(resolveClaudeExecutable(hermetic(home), { homes })).toBe(installed);
+  });
+
+  it("says where the client was found when none was named, and when there is none", () => {
+    const home = tree();
+    const onPath = client(join(home, "bin", "claude"));
+    const on = { ...hermetic(home), PATH: join(home, "bin") };
+    expect(describeClaudeClient(on, { homes: [] })).toBe(
+      `launches use ${onPath} (found on the search path)`,
+    );
+    expect(
+      describeClaudeClient({ ...on, INFINITARY_CLAUDE_CLI: join(home, "gone") }, { homes: [] }),
+    ).toBe(`INFINITARY_CLAUDE_CLI names ${join(home, "gone")}, which cannot be run: no client`);
+    expect(describeClaudeClient(hermetic(home), { homes: [] })).toBe("no client found");
+  });
+
+  it("asks no login shell when the file named the client", async () => {
+    const home = tree();
+    const stub = writeLoginShellStub(join(home, "shell"), {});
+    configureClaudeClient(join(home, "gone", "claude"));
+    expect(await primeClaudeExecutable({ ...hermetic(home), SHELL: stub.shell })).toBeUndefined();
+    expect(existsSync(stub.log)).toBe(false);
   });
 });
 
@@ -331,7 +405,7 @@ describe("claudeEnvFor", () => {
     expect(claudeEnvFor(base, "/home/person/.claude").CLAUDE_CONFIG_DIR).toBeUndefined();
   });
 
-  it("leaves CLAUDE_CONFIG_DIR unset so the client uses the machine login, and strips ambient credentials", () => {
+  it("leaves CLAUDE_CONFIG_DIR unset so the client uses the machine login, keeps the token the person's terminal sets, and strips every other ambient credential", () => {
     const env = claudeEnvFor({
       PATH: "/usr/bin",
       ANTHROPIC_API_KEY: "ambient",
@@ -344,10 +418,11 @@ describe("claudeEnvFor", () => {
 
     expect(env.CLAUDE_CONFIG_DIR).toBeUndefined();
     expect(env.PATH).toBe("/usr/bin");
+    // The login the person's own `claude` runs on (claudeTerminalToken.test.ts).
+    expect(env.CLAUDE_CODE_OAUTH_TOKEN).toBe("ambient");
     for (const key of [
       "ANTHROPIC_API_KEY",
       "ANTHROPIC_AUTH_TOKEN",
-      "CLAUDE_CODE_OAUTH_TOKEN",
       "CLAUDE_CODE_OAUTH_REFRESH_TOKEN",
       "ANTHROPIC_BASE_URL",
     ]) {

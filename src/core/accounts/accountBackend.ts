@@ -1,5 +1,5 @@
 import type { MachineLoginOutcome } from "@shared/accounts";
-import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import type { ClaudeAccessSource, ClaudeGatewaySource } from "@shared/claudeAccess";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import type { BackendId } from "@shared/providers";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -53,7 +53,7 @@ export type AccountStatus = {
   /** Where a Claude account's access comes from, when not a subscription (CredentialHealth). */
   access?: ClaudeAccessSource;
   /** Who set the address a Claude subscription's requests go to (CredentialHealth). */
-  gateway?: ClaudeAccessSource;
+  gateway?: ClaudeGatewaySource;
   /** The organization address's host a Bedrock account sends through (CredentialHealth). */
   sentThrough?: string;
   /** Which login a Claude subscription uses (CredentialHealth). */

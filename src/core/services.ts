@@ -24,10 +24,12 @@ import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
 import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
+import { claudeAccountsFor } from "./claude/claudeAccountsFor";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
-import { primeClaudeExecutable } from "./claude/claudeCli";
+import { describeClaudeClient, primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
+import { readSetupToken } from "./claude/claudeSetupToken";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import type { CoreServices } from "./coreServices";
@@ -197,8 +199,13 @@ export async function createServices(
   // Learn where the machine's Claude Code is before anything asks (F14),
   // on the person's own search path once it is known, so the Claude chip
   // and the first health read never wait on it.
-  void loginPath.then(() => primeClaudeExecutable());
-  const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain });
+  void loginPath
+    .then(() => primeClaudeExecutable())
+    .then(() => console.info(`[claude-client] ${describeClaudeClient()}`));
+  const claudeBackend = new ClaudeAuthBackend({
+    keychain: host.keychain,
+    setupToken: () => readSetupToken(),
+  });
   const antigravity = new AntigravityHome({}, { clientVersion: host.app.version });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
@@ -220,9 +227,11 @@ export async function createServices(
     log: (line) => console.warn(`[models] ${line}`),
     info: (line) => console.info(`[models] ${line}`),
   });
-  await vault.warm();
+  // Before the first account read: the Claude client's status runs on the
+  // token the person's shell sets (`claudeEnvFor`), which this ask finds.
   await loginPath;
   const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
+  await vault.warm();
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
@@ -636,7 +645,7 @@ export async function createServices(
         loginFolders: claudeLoginFolders,
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
-        onServed: (accountId) => vault.noteAccepted(accountId),
+        onServed: (accountId, startedAt) => vault.noteServed(accountId, startedAt),
         // Once a run: every Claude session meets the same policy, and the
         // captain who put the notice away has read it.
         onBypassWithheld: () => {
@@ -646,6 +655,7 @@ export async function createServices(
         },
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        setupToken: () => readSetupToken(),
         ...claudeReportingDeps(),
       }),
     ),
@@ -1648,6 +1658,7 @@ export async function createServices(
     observe,
     crewLive,
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    claudeAccounts: claudeAccountsFor({ vault, dir: paths.userData, keys: integrationKeys }),
     costLimit: {
       view: () => appCostLimitView(),
       set: (limit) => {

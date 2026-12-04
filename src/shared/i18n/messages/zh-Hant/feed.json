@@ -99,6 +99,7 @@
   "feedProjectRepositoryAdded": "{who}專案 {project} · 已加入 {name}",
   "feedProjectSettings": "{who}專案 {name} · 設定：{delivery}，{merging}",
   "feedProjectSettingsCare": "{who}專案 {name} · 設定：{delivery}，{merging}，謹慎度：{care}",
+  "feedProviderRefusedSignIn": "提供方正在拒絕這個登入（{reason}）",
   "feedPullOpened": "已開啟 pull request",
   "feedReleased": "已在這項任務之外發布",
   "feedRemembered": "大副 · 已記住：{text}",

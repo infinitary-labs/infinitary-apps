@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
-import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeAccessSource } from "@shared/claudeAccess";
+import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeGatewaySource } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeChipInstallNote } from "@shared/claudeClient";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -44,6 +44,7 @@ import {
   type ReadClaudeStoreOptions,
   readClaudeStore,
 } from "./claudeQuota";
+import { setupTokenDigest, setupTokenPinned } from "./claudeSetupToken";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 
@@ -234,6 +235,15 @@ export type ClaudeAuthBackendOptions = {
    * developer's own Claude settings.
    */
   access?: () => Promise<ClaudeAccessRead>;
+  /**
+   * The Claude setup token a run was given (`claudeSetupToken.ts`). With
+   * no token command of an organization or the person's own, a token here is
+   * what the account signs in with: nothing to sign in to, no browser, and
+   * the digest of the token is the login a refusal is recorded under.
+   * Production reads the run's program; a test that does not inject it gets
+   * none.
+   */
+  setupToken?: () => Promise<string | undefined>;
 };
 
 export class ClaudeAuthBackend implements AccountBackend {
@@ -264,9 +274,25 @@ export class ClaudeAuthBackend implements AccountBackend {
       ((dir, readOptions) => readClaudeStore(dir, { ...readOptions, keychain }));
     this.configDir = options.configDir ?? defaultClaudeConfigDir;
     this.pasteCode = options.pasteCode ?? false;
-    this.readAccess =
+    const readSettingsAccess: () => Promise<ClaudeAccessRead> =
       options.access ??
       (options.readStore || options.available ? async () => ({}) : () => readClaudeAccess());
+    const readToken = options.setupToken;
+    // A token command of an organization or the person's own comes first, as
+    // it does in the client; a setup token is the access when there is none.
+    this.readAccess = readToken
+      ? async () => {
+          const read = await readSettingsAccess();
+          if (read.access) return read;
+          const token = await readToken().catch(() => undefined);
+          return token
+            ? {
+                ...read,
+                access: { source: "setup-token" as const, digest: setupTokenDigest(token) },
+              }
+            : read;
+        }
+      : readSettingsAccess;
   }
 
   /**
@@ -806,6 +832,10 @@ export class ClaudeAuthBackend implements AccountBackend {
     const client = await this.client();
     const version = client.state === "missing" ? undefined : client.version;
     const { access, gateway } = await this.readAccess();
+    // An account pinned to a token the app keeps is that token or nothing:
+    // one that cannot be read now (its file is gone, Secrets is locked) is
+    // reported, never answered by the sign-in this computer happens to hold.
+    if (!access && setupTokenPinned()) return { state: "unsigned" };
     // A token command set up for Claude Code is what the client signs in
     // with, ahead of any subscription in the store: the store is not read,
     // and the access's digest is the login a refusal is recorded under. An
@@ -837,7 +867,7 @@ export class ClaudeAuthBackend implements AccountBackend {
   private async subscriptionHealth(
     account: AccountRef,
     version: string | undefined,
-    gateway: ClaudeAccessSource | undefined,
+    gateway: ClaudeGatewaySource | undefined,
   ): Promise<CredentialHealth> {
     const health = {
       ...(await this.storeHealth(this.folderOf(account), version)),

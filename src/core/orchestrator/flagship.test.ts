@@ -16,7 +16,11 @@ type FakeAccount = {
   connected?: boolean;
   /** Connected, but withheld from serving: its reason (a missing client, a standing cut-off). */
   withheld?: string;
-  cutOff?: { class: "signed_out" | "no_headroom" | "refused"; resetsAt?: number };
+  cutOff?: {
+    class: "signed_out" | "no_headroom" | "refused";
+    resetsAt?: number;
+    evidence?: { error?: string; status?: number; requestId?: string };
+  };
   /** Simulates a non-Pi store (the Claude backend, phase 7). */
   via?: string;
   keepGoingOnCredits?: boolean;
@@ -391,6 +395,41 @@ describe("a paused seat's class, words and ledger (W1 S9)", () => {
   it("reads a standing refusal before a lapsed sign-in, since signing in again does not clear it (review N2)", () => {
     const { flagship } = over(account({ connected: false, cutOff: { class: "refused" } }));
     expect(flagship.pause("acct")).toEqual({ class: "refused" });
+  });
+
+  it("names what the provider said on a refusal, and keeps the plain words when it said nothing", () => {
+    const said = over(
+      account({
+        cutOff: {
+          class: "refused",
+          evidence: { error: "oauth_org_not_allowed", status: 403, requestId: "req_011" },
+        },
+      }),
+    );
+    // A typed refusal is said in words, with the code kept for support and a way out.
+    expect(said.flagship.pauseSentence("acct", { class: "refused" })).toBe(
+      "Codex refused this account: its organisation isn't allowed to use it (oauth_org_not_allowed, HTTP 403, request req_011). Choose another account in Settings → Intelligence.",
+    );
+    const billing = over(
+      account({
+        cutOff: { class: "refused", evidence: { error: "billing_error", status: 402 } },
+      }),
+    );
+    expect(billing.flagship.pauseSentence("acct", { class: "refused" })).toBe(
+      "Codex refused this account: its billing needs attention (billing_error, HTTP 402). Choose another account in Settings → Intelligence.",
+    );
+    const other = over(
+      account({
+        cutOff: { class: "refused", evidence: { error: "some_new_refusal", status: 403 } },
+      }),
+    );
+    expect(other.flagship.pauseSentence("acct", { class: "refused" })).toBe(
+      "Codex is not answering your first mate right now (some_new_refusal, HTTP 403).",
+    );
+    const silent = over(account({ cutOff: { class: "refused" } }));
+    expect(silent.flagship.pauseSentence("acct", { class: "refused" })).toBe(
+      "Codex is not answering your first mate right now.",
+    );
   });
 
   it("keeps a pin a fact pauses bound, so admission pauses on it, and lets go of one that is gone (review S3)", () => {

@@ -6830,6 +6830,60 @@ ${events}` : prompt;
     }
     return `Use your Google AI plan`;
   }
+  function accountsClaudeSetupTokenLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عبر رمز إعداد Claude`;
+      case "de":
+        return `über ein Claude-Setup-Token`;
+      case "es":
+        return `con un token de configuración de Claude`;
+      case "fr":
+        return `avec un jeton de configuration Claude`;
+      case "ja":
+        return `Claude のセットアップトークン経由`;
+      case "ko":
+        return `Claude 설정 토큰 사용`;
+      case "pt-BR":
+        return `com um token de configuração do Claude`;
+      case "zh-Hans":
+        return `来自 Claude 设置令牌`;
+      case "zh-Hant":
+        return `來自 Claude 設定權杖`;
+      case "en-XA":
+        return `[ƒŕöɱ á Çļáûðé šéţûþ ţöķéñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮from a Claude setup token‬`;
+    }
+    return `from a Claude setup token`;
+  }
+  function accountsClaudeSetupTokenRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف العمل مؤقتًا لأن Claude رفض رمز الإعداد. استبدله في المكان الذي يقرأه منه أمر الرمز، ثم اضغط «إعادة المحاولة».`;
+      case "de":
+        return `Die Arbeit ist pausiert, weil Claude das Setup-Token abgelehnt hat. Ersetze es dort, wo der Token-Befehl es liest, und tippe dann auf „Erneut versuchen“.`;
+      case "es":
+        return `El trabajo está en pausa porque Claude rechazó el token de configuración. Reemplázalo donde lo lee el comando del token y pulsa Volver a intentar.`;
+      case "fr":
+        return `Le travail est en pause, car Claude a refusé le jeton de configuration. Remplacez-le là où la commande de jeton le lit, puis appuyez sur Réessayer.`;
+      case "ja":
+        return `Claude がセットアップトークンを拒否したため、作業は一時停止中です。トークンコマンドが読み取る場所でトークンを置き換えてから、「もう一度試す」を押してください。`;
+      case "ko":
+        return `Claude가 설정 토큰을 거부해서 작업이 일시 중지됐어요. 토큰 명령이 읽는 곳에서 토큰을 교체한 뒤 다시 시도를 눌러 주세요.`;
+      case "pt-BR":
+        return `O trabalho está em pausa porque o Claude recusou o token de configuração. Substitua-o onde o comando do token o lê e clique em Tentar de novo.`;
+      case "zh-Hans":
+        return `工作已暂停，因为 Claude 拒绝了设置令牌。请在令牌命令读取的地方替换它，然后点按“重试”。`;
+      case "zh-Hant":
+        return `工作已暫停，因為 Claude 拒絕了設定權杖。請在權杖指令讀取的地方替換它，然後點一下「再試一次」。`;
+      case "en-XA":
+        return `[Ŵöŕķ îš þáûšéð ƀéçáûšé Çļáûðé ŕéƒûšéð ţĥé šéţûþ ţöķéñ. Ŕéþļáçé îţ ŵĥéŕé ţĥé ţöķéñ çöɱɱáñð ŕéáðš îţ, ţĥéñ þŕéšš Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Work is paused because Claude refused the setup token. Replace it where the token command reads it, then press Try again.‬`;
+    }
+    return `Work is paused because Claude refused the setup token. Replace it where the token command reads it, then press Try again.`;
+  }
   function automationEventsSkipped() {
     switch (currentLanguage()) {
       case "ar":
@@ -7170,6 +7224,60 @@ ${events}` : prompt;
         return `‮Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.‬`;
     }
     return `Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.`;
+  }
+  function claudeAccountsRefusalBilling() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Claude هذا الحساب: الفوترة تحتاج إلى انتباه.`;
+      case "de":
+        return `Claude hat dieses Konto abgelehnt: Die Abrechnung braucht Aufmerksamkeit.`;
+      case "es":
+        return `Claude rechazó esta cuenta: su facturación necesita atención.`;
+      case "fr":
+        return `Claude a refusé ce compte : sa facturation demande votre attention.`;
+      case "ja":
+        return `Claude がこのアカウントを拒否しました: 請求の確認が必要です。`;
+      case "ko":
+        return `Claude가 이 계정을 거부했어요: 결제 확인이 필요해요.`;
+      case "pt-BR":
+        return `O Claude recusou esta conta: o faturamento precisa de atenção.`;
+      case "zh-Hans":
+        return `Claude 拒绝了此账户:账单需要处理。`;
+      case "zh-Hant":
+        return `Claude 拒絕了此帳號:帳單需要處理。`;
+      case "en-XA":
+        return `[Çļáûðé ŕéƒûšéð ţĥîš áççöûñţ: îţš ƀîļļîñĝ ñééðš áţţéñţîöñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude refused this account: its billing needs attention.‬`;
+    }
+    return `Claude refused this account: its billing needs attention.`;
+  }
+  function claudeAccountsRefusalOrg() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Claude هذا الحساب: مؤسسته غير مسموح لها باستخدامه.`;
+      case "de":
+        return `Claude hat dieses Konto abgelehnt: Seine Organisation darf es nicht nutzen.`;
+      case "es":
+        return `Claude rechazó esta cuenta: su organización no tiene permiso para usarla.`;
+      case "fr":
+        return `Claude a refusé ce compte : son organisation n’est pas autorisée à l’utiliser.`;
+      case "ja":
+        return `Claude がこのアカウントを拒否しました: 所属組織は利用を許可されていません。`;
+      case "ko":
+        return `Claude가 이 계정을 거부했어요: 이 계정의 조직은 사용이 허용되지 않아요.`;
+      case "pt-BR":
+        return `O Claude recusou esta conta: a organização dela não tem permissão para usá-la.`;
+      case "zh-Hans":
+        return `Claude 拒绝了此账户:其所属组织不被允许使用。`;
+      case "zh-Hant":
+        return `Claude 拒絕了此帳號:其所屬組織不被允許使用。`;
+      case "en-XA":
+        return `[Çļáûðé ŕéƒûšéð ţĥîš áççöûñţ: îţš öŕĝáñîšáţîöñ îšñ'ţ áļļöŵéð ţö ûšé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude refused this account: its organisation isn't allowed to use it.‬`;
+    }
+    return `Claude refused this account: its organisation isn't allowed to use it.`;
   }
   function devicesAwayRestarting() {
     switch (currentLanguage()) {
@@ -12759,6 +12867,34 @@ ${events}` : prompt;
     }
     return `This sign-in is being refused.`;
   }
+  function settingsSubscriptionsRefusedHoldWhy(input) {
+    const reason = input.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُرفض تسجيل الدخول هذا: ${reason}.`;
+      case "de":
+        return `Diese Anmeldung wird abgelehnt: ${reason}.`;
+      case "es":
+        return `Este inicio de sesión está siendo rechazado: ${reason}.`;
+      case "fr":
+        return `Cette connexion est refusée : ${reason}.`;
+      case "ja":
+        return `このサインインは拒否されています（${reason}）。`;
+      case "ko":
+        return `이 로그인이 거부되고 있어요: ${reason}.`;
+      case "pt-BR":
+        return `Este login está sendo recusado: ${reason}.`;
+      case "zh-Hans":
+        return `这个登录正在被拒绝：${reason}。`;
+      case "zh-Hant":
+        return `這個登入正在被拒絕：${reason}。`;
+      case "en-XA":
+        return `[Ţĥîš šîĝñ-îñ îš ƀéîñĝ ŕéƒûšéð: ${reason}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This sign-in is being refused: ‬${reason}‮.‬`;
+    }
+    return `This sign-in is being refused: ${reason}.`;
+  }
   function settingsSubscriptionsSavedResets(input) {
     const count = formatNumber(input.count);
     const site = input.site;
@@ -16965,10 +17101,29 @@ ${events}` : prompt;
     }
   });
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
-  const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
+  function cutOffReason(evidence, options = {}) {
+    if (!evidence) return void 0;
+    const parts = [
+      evidence.error,
+      evidence.status !== void 0 ? `HTTP ${evidence.status}` : void 0,
+      // i18n-exempt: the provider's own request id, quoted as support asks for it.
+      options.withRequestId && evidence.requestId ? `request ${evidence.requestId}` : void 0
+    ].filter((part) => part !== void 0);
+    return parts.length > 0 ? parts.join(", ") : void 0;
+  }
+  function refusalKind(evidence) {
+    if (evidence?.error === "oauth_org_not_allowed") return "org";
+    if (evidence?.error === "billing_error") return "billing";
+    return void 0;
+  }
+  const CLAUDE_GATEWAY_SOURCES = ["organization", "claude-settings"];
+  const CLAUDE_ACCESS_SOURCES = [...CLAUDE_GATEWAY_SOURCES, "setup-token"];
   const CLAUDE_ACCESS_LABEL = {
     organization: "set up by your organization",
-    "claude-settings": "from your Claude Code settings"
+    "claude-settings": "from your Claude Code settings",
+    get "setup-token"() {
+      return accountsClaudeSetupTokenLabel();
+    }
   };
   const CLAUDE_GATEWAY_LABEL = {
     organization: "sent through your organization's address",
@@ -16976,11 +17131,23 @@ ${events}` : prompt;
   };
   const CLAUDE_ACCESS_REFUSED_TEXT = {
     organization: "Work is paused because your organization's Claude sign-in was refused. Renew it the way your organization asks, then press Try again.",
-    "claude-settings": "Work is paused because the Claude sign-in in your Claude Code settings was refused. Renew it, then press Try again."
+    "claude-settings": "Work is paused because the Claude sign-in in your Claude Code settings was refused. Renew it, then press Try again.",
+    get "setup-token"() {
+      return accountsClaudeSetupTokenRefused();
+    }
   };
   const CLAUDE_ACCESS_TRY_AGAIN_LABEL = "Try again";
   const ACCOUNT_LABEL_MAX = 64;
   const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
+  const cutOffEvidenceSchema = object({
+    error: string().optional(),
+    status: number().optional(),
+    requestId: string().optional(),
+    clientVersion: string().optional(),
+    sessionId: string().optional(),
+    resumed: boolean().optional(),
+    turnStartedAt: number().optional()
+  });
   const accountViewSchema = object({
     id: string(),
     providerId: string(),
@@ -17038,7 +17205,7 @@ ${events}` : prompt;
      * Who set the address a Claude subscription's requests go to, when Claude
      * Code's settings name an address and no token command. Absent otherwise.
      */
-    gateway: _enum(CLAUDE_ACCESS_SOURCES).optional(),
+    gateway: _enum(CLAUDE_GATEWAY_SOURCES).optional(),
     /**
      * The host an Amazon Bedrock account's requests are sent through, when its
      * sign-in saved an organization address. Absent when they go to AWS.
@@ -17063,7 +17230,8 @@ ${events}` : prompt;
       class: _enum(CUT_OFF_CLASSES),
       since: number(),
       resetsAt: number().optional(),
-      credits: literal(true).optional()
+      credits: literal(true).optional(),
+      evidence: cutOffEvidenceSchema.optional()
     }).optional()
   });
   function standingCutOff(account, now) {
@@ -18888,7 +19056,9 @@ ${events}` : prompt;
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
-    model: string().min(1).optional()
+    model: string().min(1).optional(),
+    /** What the provider said about the turn a `signed_out` or `refused` came from (`CutOffEvidence`). */
+    evidence: cutOffEvidenceSchema.optional()
   });
   const taskStatusSchema = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
@@ -19841,6 +20011,10 @@ ${events}` : prompt;
     get claudeFirstRun() {
       return settingsSubscriptionsClaudeFirstRun({ here: HERE.this });
     },
+    /** What a row with no allowance reader says the app does, never what the credential could expose. */
+    get noReader() {
+      return settingsSubscriptionsNoReader();
+    },
     /** The Claude row while a sign-out mark holds the account, allowance or not. */
     get signedOutHoldLabel() {
       return settingsSubscriptionsSignedOutHoldLabel();
@@ -19861,6 +20035,10 @@ ${events}` : prompt;
     },
     get creditsRefusedHoldText() {
       return settingsSubscriptionsCreditsRefusedHoldText();
+    },
+    /** The same, naming what the provider said (`cutOffReason`). */
+    refusedHoldWhy(reason) {
+      return settingsSubscriptionsRefusedHoldWhy({ reason });
     },
     /** The tag on the one row whose account Firstmate runs on, and its tooltip. */
     get firstmateAccountTag() {
@@ -20107,7 +20285,10 @@ ${events}` : prompt;
     if (hold?.class !== "signed_out" && hold?.class !== "refused") return view;
     view.dot = "warn";
     view.dotLabel = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldLabel : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
-    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText : SUBSCRIPTIONS_WORDS.refusedHoldText;
+    const said = hold.class === "refused" ? cutOffReason(hold.evidence) : void 0;
+    const kind = hold.class === "refused" ? refusalKind(hold.evidence) : void 0;
+    if (kind) delete view.credits;
+    view.stateText = hold.class === "signed_out" ? SUBSCRIPTIONS_WORDS.signedOutHoldText : hold.credits ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText : kind === "org" ? claudeAccountsRefusalOrg() : kind === "billing" ? claudeAccountsRefusalBilling() : said ? SUBSCRIPTIONS_WORDS.refusedHoldWhy(said) : SUBSCRIPTIONS_WORDS.refusedHoldText;
     view.stateTone = "danger";
     if (hold.class === "signed_out") {
       view.signIn = true;

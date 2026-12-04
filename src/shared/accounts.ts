@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CUT_OFF_CLASSES } from "./authFailure";
-import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
+import { CLAUDE_ACCESS_SOURCES, CLAUDE_GATEWAY_SOURCES } from "./claudeAccess";
 
 /**
  * Account views for the multi-account broker (the AccountVault). An account
@@ -17,6 +17,21 @@ export const ACCOUNT_LABEL_MAX = 64;
 
 export const credentialKindSchema = z.enum(["subscription_oauth", "api_key"]);
 export type CredentialKind = z.infer<typeof credentialKindSchema>;
+
+/**
+ * What the provider and the client said about the turn a cut-off came from
+ * (`CutOffEvidence`, `src/shared/authFailure.ts`): typed facts only, so a
+ * card can name the real reason and a refusal can be told from a stale one.
+ */
+export const cutOffEvidenceSchema = z.object({
+  error: z.string().optional(),
+  status: z.number().optional(),
+  requestId: z.string().optional(),
+  clientVersion: z.string().optional(),
+  sessionId: z.string().optional(),
+  resumed: z.boolean().optional(),
+  turnStartedAt: z.number().optional(),
+});
 
 export const accountViewSchema = z.object({
   id: z.string(),
@@ -75,7 +90,7 @@ export const accountViewSchema = z.object({
    * Who set the address a Claude subscription's requests go to, when Claude
    * Code's settings name an address and no token command. Absent otherwise.
    */
-  gateway: z.enum(CLAUDE_ACCESS_SOURCES).optional(),
+  gateway: z.enum(CLAUDE_GATEWAY_SOURCES).optional(),
   /**
    * The host an Amazon Bedrock account's requests are sent through, when its
    * sign-in saved an organization address. Absent when they go to AWS.
@@ -102,6 +117,7 @@ export const accountViewSchema = z.object({
       since: z.number(),
       resetsAt: z.number().optional(),
       credits: z.literal(true).optional(),
+      evidence: cutOffEvidenceSchema.optional(),
     })
     .optional(),
 });

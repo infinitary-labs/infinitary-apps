@@ -47,7 +47,12 @@ export type ClaudeNormalizerState = {
    */
   turnSignal: Pick<
     ClaudeSignal,
-    "assistantError" | "rateLimitStatus" | "resetsAt" | "overageStatus" | "creditsRequired"
+    | "assistantError"
+    | "requestId"
+    | "rateLimitStatus"
+    | "resetsAt"
+    | "overageStatus"
+    | "creditsRequired"
   >;
   /** The model the session asks for, set by the session before each message. */
   model?: string;
@@ -206,6 +211,10 @@ export function fmEventsFromClaudeMessage(
         message.parent_tool_use_id === null || message.parent_tool_use_id === undefined;
       if (mainThread && typeof message.error === "string") {
         state.turnSignal.assistantError = message.error;
+        // The failed request's own id, as the client reports it beside the error.
+        if (typeof message.request_id === "string" && message.request_id !== "") {
+          state.turnSignal.requestId = message.request_id;
+        }
       }
       const refusal = mainThread ? modelRefusalOf(message.message) : undefined;
       if (refusal) state.turnRefusal = refusal;

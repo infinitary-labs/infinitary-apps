@@ -103,6 +103,7 @@
   "feedProjectRepositoryAdded": "{who}Projet {project} · {name} ajouté",
   "feedProjectSettings": "{who}Projet {name} · réglages : {delivery}, {merging}",
   "feedProjectSettingsCare": "{who}Projet {name} · réglages : {delivery}, {merging}, soin : {care}",
+  "feedProviderRefusedSignIn": "le fournisseur refuse cette connexion ({reason})",
   "feedPullOpened": "Demande de tirage ouverte",
   "feedReleased": "Publiée en dehors de cette tâche",
   "feedRemembered": "Second · retenu : {text}",

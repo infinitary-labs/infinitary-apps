@@ -181,6 +181,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | server (a model API server) | الخادم | Only for the custom API form, where the person types a server address; a computer is still never "خادم". |
 | session, transcript (never said) | المحادثة | |
 | Settings | الإعدادات | |
+| setup token (what `claude setup-token` makes) | رمز الإعداد | The long-lived token `claude setup-token` makes, named as that command names it, kept apart from "رموز" for counted model tokens. |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
 | standing direction | توجيه دائم | Plural "توجيهات دائمة". |
 | standing reply (your words kept on a task, which pass its holds) | الرد القائم | |

@@ -613,6 +613,11 @@ export function openUsageConnection(): void {
   openSettingsAt("subscriptions", "[data-usage-connection-edit], [data-usage-connection-add]");
 }
 
+/** Settings → Intelligence at the Claude accounts' first control. */
+export function openClaudeAccounts(): void {
+  openSettingsAt("subscriptions", "[data-claude-accounts] button");
+}
+
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */
 const INTEGRATIONS_FIRST = "[data-integration-toggle], [data-integration-add]";
 

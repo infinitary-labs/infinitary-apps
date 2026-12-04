@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { HERE } from "@shared/deviceNames";
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
@@ -1465,6 +1464,164 @@ describe("a typed cut-off on the account", () => {
     expect(vault.cutOff(id)).toEqual(first);
   });
 
+  /**
+   * Captain-reported (Claude 0.8.13): a login that answers in plain `claude -p`
+   * was marked `refused` a moment after sign-in, and signing out and in as the
+   * same account never cleared it. These are the fact-by-fact cases: a failure
+   * from a turn that began before the sign-in is not about this login, a Sign
+   * in as the same account ends a refusal, and a turn that finished clean
+   * after the refusal began says the provider answers again.
+   */
+  describe("a refusal that does not outlive the sign-in it was never about", () => {
+    const REFUSAL = {
+      error: "oauth_org_not_allowed",
+      status: 403,
+      requestId: "req_011CZ",
+      clientVersion: "2.1.234",
+      sessionId: "2f1c0ae4-9d3b-4a55-8a71-5e6f0c1d2b3a",
+      resumed: false,
+    };
+
+    it("ignores a refusal from a turn that began before the latest sign-in", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      const turnStartedAt = world.facts.now;
+
+      // The captain signs in again while that turn is still in flight.
+      world.facts.now += 5_000;
+      await vault.signIn(id, bridge());
+      world.facts.now += 1_000;
+      // The old turn settles: the provider refused the credential it began with.
+      vault.noteCutOff(id, { class: "refused", evidence: { ...REFUSAL, turnStartedAt } });
+
+      expect(vault.cutOff(id)).toBeUndefined();
+      expect(vault.servesSync(id)).toBe(true);
+      expect(vault.withheldReason(id)).toBeUndefined();
+      expect(vault.availableModels()).toEqual(claudeAvailableModels());
+    });
+
+    it("ignores a lost sign-in from a turn that began before the latest sign-in the same way", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      const turnStartedAt = world.facts.now;
+      world.facts.now += 5_000;
+      await vault.signIn(id, bridge());
+      vault.noteCutOff(id, {
+        class: "signed_out",
+        evidence: { error: "authentication_failed", status: 401, turnStartedAt },
+      });
+      expect(vault.cutOff(id)).toBeUndefined();
+      expect(vault.servesSync(id)).toBe(true);
+    });
+
+    it("holds a refusal from a turn that began after the sign-in, with what the provider said", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      world.facts.now += 5_000;
+      await vault.signIn(id, bridge());
+      world.facts.now += 1_000;
+      const turnStartedAt = world.facts.now;
+      world.facts.now += 2_000;
+      vault.noteCutOff(id, { class: "refused", evidence: { ...REFUSAL, turnStartedAt } });
+
+      expect(vault.cutOff(id)).toMatchObject({
+        class: "refused",
+        since: world.facts.now,
+        evidence: { ...REFUSAL, turnStartedAt },
+      });
+      expect(vault.servesSync(id)).toBe(false);
+      // The typed reason reaches the account's row, never the stamp.
+      expect((await vault.views())[0]?.cutOff).toEqual({
+        class: "refused",
+        since: world.facts.now,
+        evidence: { ...REFUSAL, turnStartedAt },
+      });
+      // And it survives a restart.
+      expect(world.open().cutOff(id)?.evidence).toEqual({ ...REFUSAL, turnStartedAt });
+    });
+
+    it("keeps the first evidence when the same refusal is seen again, and learns it when it had none", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      vault.noteCutOff(id, { class: "refused" });
+      expect(vault.cutOff(id)?.evidence).toBeUndefined();
+      vault.noteCutOff(id, { class: "refused", evidence: { ...REFUSAL, turnStartedAt: 1 } });
+      expect(vault.cutOff(id)?.evidence).toEqual({ ...REFUSAL, turnStartedAt: 1 });
+      vault.noteCutOff(id, { class: "refused", evidence: { error: "billing_error" } });
+      expect(vault.cutOff(id)?.evidence).toEqual({ ...REFUSAL, turnStartedAt: 1 });
+    });
+
+    it("ends a standing refusal when the captain signs in again as the same account", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      vault.noteCutOff(id, { class: "refused", evidence: REFUSAL });
+      expect(vault.servesSync(id)).toBe(false);
+
+      // Same login digest, same client: nothing the stamp could see changed.
+      await vault.signIn(id, bridge());
+
+      expect(vault.cutOff(id)).toBeUndefined();
+      expect(vault.servesSync(id)).toBe(true);
+      expect(world.open().cutOff(id)).toBeUndefined();
+      // The next turn is the attempt: a real refusal marks it again.
+      world.facts.now += 1_000;
+      vault.noteCutOff(id, {
+        class: "refused",
+        evidence: { ...REFUSAL, turnStartedAt: world.facts.now },
+      });
+      expect(vault.cutOff(id)?.class).toBe("refused");
+    });
+
+    it("clears a refusal when a turn that began after it ended clean, and not when it began before", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      const before = world.facts.now - 1;
+      vault.noteCutOff(id, { class: "refused", evidence: REFUSAL });
+      const since = vault.cutOff(id)?.since ?? 0;
+
+      // A turn already in flight when the refusal was seen finishes clean:
+      // it says nothing about what the provider does now.
+      expect(vault.noteServed(id, before)).toBe(false);
+      expect(vault.cutOff(id)?.class).toBe("refused");
+
+      world.facts.now += 1_000;
+      expect(vault.noteServed(id, since)).toBe(true);
+      expect(vault.cutOff(id)).toBeUndefined();
+      expect(vault.servesSync(id)).toBe(true);
+      expect(world.open().cutOff(id)).toBeUndefined();
+    });
+
+    it("still clears a lost sign-in on any clean turn, and has nothing to say with no cut-off", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      expect(vault.noteServed(id, world.facts.now)).toBe(false);
+      vault.noteCutOff(id, { class: "signed_out" });
+      expect(vault.noteServed(id, world.facts.now - 60_000)).toBe(true);
+      expect(vault.cutOff(id)).toBeUndefined();
+    });
+
+    it("leaves a spent allowance to its reset: a clean turn does not end it", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      vault.noteCutOff(id, { class: "no_headroom", resetsAt: world.facts.now + 60_000 });
+      expect(vault.noteServed(id, world.facts.now + 1)).toBe(false);
+      expect(vault.cutOff(id)?.class).toBe("no_headroom");
+    });
+
+    it("counts a login another tool wrote as a sign-in, so an earlier turn's refusal is ignored", async () => {
+      const world = claudeWorld();
+      const { vault, id } = await signedInClaude(world);
+      await vault.health(id, { refresh: true });
+      const turnStartedAt = world.facts.now;
+      world.facts.now += 5_000;
+      // `claude auth login` in a terminal: another login digest on the same store.
+      world.facts.stamp = { login: "login-b", written: "file:9", client: "2.1.234" };
+      await vault.health(id, { refresh: true });
+      vault.noteCutOff(id, { class: "refused", evidence: { ...REFUSAL, turnStartedAt } });
+      expect(vault.cutOff(id)).toBeUndefined();
+    });
+  });
+
   it("clears a spent allowance when the machine's login changes, not on a rewrite or a read that cannot see the login", async () => {
     const world = claudeWorld();
     const { vault, id } = await signedInClaude(world);
@@ -1604,102 +1761,5 @@ describe("a typed cut-off on the account", () => {
     world.facts.now = resetsAt;
     expect(vault.cutOff(id)).toBeUndefined();
     expect(world.open().cutOff(id)).toBeUndefined();
-  });
-});
-
-describe("an Antigravity account on the program's one login", () => {
-  /**
-   * Intent: INF-3776's approved plan - a Google AI plan signs in through the
-   * installed Antigravity, which keeps one sign-in for the whole user, and a
-   * session that meets that sign-in signed out withholds the account until
-   * the row's Sign in runs the program's own login again. The backend here
-   * stands in for the program's login, which the backend's own tests run.
-   */
-  function antigravityVault(paths = freshPaths()) {
-    let logins = 0;
-    let holdLogin: Promise<void> | undefined;
-    const backend: AccountBackend = {
-      id: "antigravity",
-      authTypes: () => ["oauth"],
-      login: async () => {
-        logins += 1;
-        await holdLogin;
-      },
-      logout: async () => ({ login: "kept" }),
-      health: async () => ({ state: "healthy", authType: "oauth" }),
-      renew: async () => ({ outcome: "unsupported" }),
-      status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
-      binding: () => ({ via: "antigravity-login" }),
-    };
-    const vault = AccountVault.create(paths, { backends: [backend] });
-    return {
-      vault,
-      logins: () => logins,
-      hold: (until: Promise<void>) => {
-        holdLogin = until;
-      },
-    };
-  }
-
-  it("loads an account saved before Antigravity was removed, as it was saved", async () => {
-    // INF-7957's approved plan: take google-antigravity out of the retired
-    // providers "so saved accounts come back", with no migration.
-    const paths = freshPaths();
-    mkdirSync(paths.accountsDir, { recursive: true });
-    const saved = {
-      id: "acct_agy_saved",
-      providerId: ANTIGRAVITY_PROVIDER_ID,
-      kind: "subscription_oauth",
-      label: "Personal",
-      enabled: true,
-      createdAt: 3,
-    };
-    writeFileSync(
-      join(paths.accountsDir, "registry.json"),
-      JSON.stringify({ version: 1, accounts: [saved], pins: {} }),
-    );
-    const world = antigravityVault(paths);
-    expect(world.vault.list(ANTIGRAVITY_PROVIDER_ID)).toEqual([
-      expect.objectContaining({ id: "acct_agy_saved", label: "Personal", enabled: true }),
-    ]);
-    expect((await world.vault.views()).map((view) => [view.id, view.providerId])).toEqual([
-      ["acct_agy_saved", ANTIGRAVITY_PROVIDER_ID],
-    ]);
-  });
-
-  it("keeps one account, and one sign-in at a time", async () => {
-    const world = antigravityVault();
-    let release: () => void = () => {};
-    world.hold(
-      new Promise<void>((resolve) => {
-        release = resolve;
-      }),
-    );
-    const adding = world.vault.add(ANTIGRAVITY_PROVIDER_ID, "oauth", bridge());
-    await vi.waitFor(() => expect(world.logins()).toBe(1));
-    await expect(world.vault.add(ANTIGRAVITY_PROVIDER_ID, "oauth", bridge())).rejects.toThrow(
-      `An Antigravity sign-in is already in progress on ${HERE.this}.`,
-    );
-    release();
-    const account = await adding;
-    expect(account.providerId).toBe(ANTIGRAVITY_PROVIDER_ID);
-    await expect(world.vault.add(ANTIGRAVITY_PROVIDER_ID, "oauth", bridge())).rejects.toThrow(
-      `Antigravity uses the login already on ${HERE.this}.`,
-    );
-    expect(world.logins()).toBe(1);
-    expect(world.vault.list(ANTIGRAVITY_PROVIDER_ID)).toHaveLength(1);
-  });
-
-  it("withholds a signed-out account until its Sign in runs the program's login again", async () => {
-    const world = antigravityVault();
-    const account = await world.vault.add(ANTIGRAVITY_PROVIDER_ID, "oauth", bridge());
-
-    world.vault.noteCutOff(account.id, { class: "signed_out" });
-    expect(world.vault.servesSync(account.id)).toBe(false);
-
-    await world.vault.signIn(account.id, bridge());
-    expect(world.logins()).toBe(2);
-    expect(world.vault.cutOff(account.id)).toBeUndefined();
-    expect(world.vault.servesSync(account.id)).toBe(true);
   });
 });

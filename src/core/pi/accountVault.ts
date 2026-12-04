@@ -12,9 +12,9 @@ import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView, CredentialKind } from "@shared/accounts";
 import {
-  CUT_OFF_CLASSES,
   type CutOff,
   type CutOffClass,
+  type CutOffEvidence,
   isLapsedRefresh,
 } from "@shared/authFailure";
 import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
@@ -62,6 +62,14 @@ import {
   servesModels,
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
+import {
+  beganBeforeSignIn,
+  CUT_OFF_RANK,
+  cutOffEndedBy,
+  cutOffLearns,
+  readableEvidence,
+  withReadableCutOff,
+} from "./accountCutOffRecord";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { type ModelHold, ModelHoldBook } from "./modelHolds";
@@ -112,6 +120,11 @@ export type AccountRecord = {
   enabled: boolean;
   createdAt: number;
   lastConnectedAt?: number;
+  /**
+   * When the account last signed in afresh (epoch ms), by `signIn` or a changed
+   * login (`noteLogin`); a refusal from a turn begun before it is not held.
+   */
+  signedInAt?: number;
   /** Round-robin cursor for selection among unknown-quota accounts. */
   lastSelectedAt?: number;
   /**
@@ -167,9 +180,12 @@ export type AccountRecord = {
  *   provider accepts that same login again (`noteAccepted`: a good allowance
  *   reading, a turn that succeeded, or the row's Sign in);
  * - `refused` when the store names another login, the client's version
- *   changes, or the captain says "Try Claude again" (`tryAgain`). A live
- *   credential renews itself routinely, so a rewrite alone is not a changed
- *   login for a refusal.
+ *   changes, the captain signs in again as the account (`signIn`) or says
+ *   "Try Claude again" (`tryAgain`), or a turn that began after it was
+ *   seen ends clean (`noteServed`). A live credential renews itself
+ *   routinely, so a rewrite alone is not a changed login for a refusal.
+ *
+ * A `signed_out` or `refused` carries the turn's evidence (`CutOffEvidence`).
  *
  * A stamp part the note could not see is adopted from the next read that
  * does, never counted as a change.
@@ -189,6 +205,8 @@ export type AccountCutOff = {
    * back before the one it named.
    */
   leftPercent?: number;
+  /** What the provider and the client said about the turn this came from (`signed_out`, `refused`). */
+  evidence?: CutOffEvidence;
   stamp: CredentialStamp;
 };
 
@@ -389,6 +407,7 @@ export class AccountVault {
                   since: cutOff.since,
                   ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
                   ...(cutOff.credits === true ? { credits: true as const } : {}),
+                  ...(cutOff.evidence ? { evidence: cutOff.evidence } : {}),
                 },
               }
             : {}),
@@ -727,15 +746,18 @@ export class AccountVault {
             }
           : {}),
       });
-      account.lastConnectedAt = Date.now();
+      const signedInAt = this.now();
+      account.lastConnectedAt = signedInAt;
       this.registry.accounts = this.registry.accounts.map((entry) =>
-        entry.id === accountId ? { ...entry, lastConnectedAt: account.lastConnectedAt } : entry,
+        entry.id === accountId ? { ...entry, lastConnectedAt: signedInAt, signedInAt } : entry,
       );
       this.saveRegistry();
-      // A sign-out waiting on a new write time may not see one: a store the
-      // app cannot read now has none to compare. The captain's Sign in is
-      // itself the way back. A refusal is not.
-      if (this.cutOff(accountId)?.class === "signed_out") this.clearCutOff(accountId);
+      // The captain's Sign in is itself the way back from a lost sign-in
+      // (a store the app cannot read has no new write time to show one) and
+      // from a refusal (the same account leaves the login digest as it was).
+      // A spent allowance is no credential problem and waits for its reset.
+      const standing = this.cutOff(accountId)?.class;
+      if (standing === "signed_out" || standing === "refused") this.clearCutOff(accountId);
       // The next read must see the fresh credential, not the cached rejection.
       await this.status(accountId, { refresh: true });
     } finally {
@@ -857,21 +879,21 @@ export class AccountVault {
       this.modelHolds.hold(accountId, cutOff.model, { ...seen, resetsAt: cutOff.resetsAt });
       return;
     }
+    // A turn that began before the latest sign-in ran on the login it
+    // replaced: its refusal or lost sign-in says nothing about the login now.
+    if (cutOff.class !== "no_headroom" && beganBeforeSignIn(account, cutOff.evidence)) return;
     // A cut-off with a looser way back never replaces a stricter one that
     // stands: a refusal outlives a later lost sign-in or spent allowance
     // (a turn already in flight settling after it), or a clock or a routine
     // rewrite would clear it.
     const standing = this.cutOff(accountId);
     if (standing && CUT_OFF_RANK[cutOff.class] < CUT_OFF_RANK[standing.class]) return;
-    // The same cut-off seen again is the fact that already stands; only a
-    // spent allowance learns its reset.
+    // The same cut-off seen again already stands; it learns a reset or evidence.
+    const evidence = cutOff.class === "no_headroom" ? undefined : readableEvidence(cutOff.evidence);
     if (standing?.class === cutOff.class) {
-      if (
-        account.cutOff &&
-        cutOff.resetsAt !== undefined &&
-        cutOff.resetsAt !== standing.resetsAt
-      ) {
-        account.cutOff = { ...account.cutOff, resetsAt: cutOff.resetsAt };
+      const learns = cutOffLearns(standing, cutOff.resetsAt, evidence);
+      if (account.cutOff && Object.keys(learns).length > 0) {
+        account.cutOff = { ...account.cutOff, ...learns };
         this.saveRegistry();
       }
       return;
@@ -888,6 +910,7 @@ export class AccountVault {
         ? { leftPercent: seen.leftPercent }
         : {}),
       ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
+      ...(evidence ? { evidence } : {}),
       stamp: {},
     };
     this.saveRegistry();
@@ -978,7 +1001,7 @@ export class AccountVault {
       this.clearCutOff(accountId);
       return undefined;
     }
-    return { ...standing, stamp: { ...standing.stamp } };
+    return structuredClone(standing);
   }
 
   /**
@@ -1016,6 +1039,22 @@ export class AccountVault {
     if (this.cutOff(accountId)?.class !== "signed_out") return false;
     this.clearCutOff(accountId);
     return true;
+  }
+
+  /**
+   * A turn ended clean: it ends a lost sign-in, as `noteAccepted` does, and
+   * a refusal only if the turn began at or after the refusal was seen. A
+   * spent allowance waits for its reset. Answers whether a cut-off ended.
+   */
+  noteServed(accountId: string, turnStartedAt?: number): boolean {
+    const standing = this.cutOff(accountId);
+    const ends =
+      standing?.class === "signed_out" ||
+      (standing?.class === "refused" &&
+        turnStartedAt !== undefined &&
+        turnStartedAt >= standing.since);
+    if (ends) this.clearCutOff(accountId);
+    return ends;
   }
 
   /**
@@ -1561,15 +1600,7 @@ export class AccountVault {
     const standing = this.cutOff(accountId);
     if (!account?.cutOff || !standing) return;
     const seen = stamp ?? {};
-    const changed = (part: keyof CredentialStamp) =>
-      standing.stamp[part] !== undefined &&
-      seen[part] !== undefined &&
-      seen[part] !== standing.stamp[part];
-    const cleared =
-      (standing.class === "no_headroom" && changed("login")) ||
-      (standing.class === "signed_out" && (changed("login") || changed("written"))) ||
-      (standing.class === "refused" && (changed("login") || changed("client")));
-    if (cleared) {
+    if (cutOffEndedBy(standing, seen)) {
       this.clearCutOff(accountId);
       return;
     }
@@ -1592,7 +1623,10 @@ export class AccountVault {
     const changed = account.login !== undefined;
     account.login = login;
     // The new login's reading is its own: nothing tried on the old one stands.
-    if (changed) delete account.goesByAnswers;
+    if (changed) {
+      delete account.goesByAnswers;
+      account.signedInAt = this.now();
+    }
     this.saveRegistry();
     if (!changed) return false;
     this.clearCutOff(accountId);
@@ -1763,38 +1797,4 @@ export class AccountVault {
     });
     chmodSync(this.registryPath(), 0o600);
   }
-}
-
-/**
- * How strict each cut-off's way back is: a refusal clears only on the
- * captain's word or a changed login or client, a lost sign-in also on a
- * rewritten store, a spent allowance at a time. A looser one never replaces
- * a stricter one that stands.
- */
-const CUT_OFF_RANK: Record<CutOffClass, number> = { no_headroom: 0, signed_out: 1, refused: 2 };
-
-/**
- * A row as read from disk, its cut-off kept only in a shape this build
- * knows. A row from before the field has none, which is no cut-off.
- */
-function withReadableCutOff(account: AccountRecord): AccountRecord {
-  const { cutOff, ...rest } = account;
-  if (cutOff === undefined) return account;
-  const known =
-    cutOff !== null &&
-    typeof cutOff === "object" &&
-    CUT_OFF_CLASSES.includes(cutOff.class) &&
-    typeof cutOff.since === "number" &&
-    (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
-    (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
-    (cutOff.credits === undefined || cutOff.credits === true) &&
-    cutOff.stamp !== null &&
-    typeof cutOff.stamp === "object";
-  if (!known) return rest;
-  const stamp: CredentialStamp = {};
-  for (const part of ["login", "written", "client"] as const) {
-    const value = cutOff.stamp[part];
-    if (typeof value === "string") stamp[part] = value;
-  }
-  return { ...rest, cutOff: { ...cutOff, stamp } };
 }

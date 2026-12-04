@@ -101,6 +101,7 @@
   "feedProjectRepositoryAdded": "{who}Projekt {project} · {name} hinzugefügt",
   "feedProjectSettings": "{who}Projekt {name} · Einstellungen: {delivery}, {merging}",
   "feedProjectSettingsCare": "{who}Projekt {name} · Einstellungen: {delivery}, {merging}, Sorgfalt: {care}",
+  "feedProviderRefusedSignIn": "der Anbieter lehnt diese Anmeldung ab ({reason})",
   "feedPullOpened": "Einen Pull Request erstellt",
   "feedReleased": "Außerhalb dieser Aufgabe veröffentlicht",
   "feedRemembered": "Erster Offizier · gemerkt: {text}",

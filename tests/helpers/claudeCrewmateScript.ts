@@ -24,6 +24,8 @@ export type CrewmateCase = CrewmateToolDelegate & {
   onRateLimit?: (reading: ClaudeRateLimit) => void;
   onServed?: (accountId: string) => void;
   log?: (line: string) => void;
+  /** The setup token the session's client signs in with (`claudeSetupToken.ts`). */
+  setupToken?: () => Promise<string | undefined>;
   onContinuationStart?: () => void;
   onContinuationEnd?: (error?: string, cutOff?: CutOff) => void;
 };
@@ -42,6 +44,7 @@ export async function createClaudeSession(spec: CrewmateCase, query: ClaudeQuery
     ...(onRateLimit ? { onRateLimit: (_accountId, reading) => onRateLimit(reading) } : {}),
     ...(spec.onServed ? { onServed: spec.onServed } : {}),
     ...(spec.log ? { log: spec.log } : {}),
+    ...(spec.setupToken ? { setupToken: spec.setupToken } : {}),
   }).open(
     codingSpec({
       binding: { backend: "claude", accountId: "acct_claude" },

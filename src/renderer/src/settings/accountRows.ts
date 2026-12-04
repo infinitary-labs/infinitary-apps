@@ -1,4 +1,5 @@
 import { type AccountView, standingCutOff } from "@shared/accounts";
+import { cutOffReason, refusalKind } from "@shared/authFailure";
 import {
   CLAUDE_ACCESS_LABEL,
   CLAUDE_ACCESS_REFUSED_TEXT,
@@ -373,12 +374,22 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
       : hold.credits
         ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldLabel
         : SUBSCRIPTIONS_WORDS.refusedHoldLabel;
+  const said = hold.class === "refused" ? cutOffReason(hold.evidence) : undefined;
+  const kind = hold.class === "refused" ? refusalKind(hold.evidence) : undefined;
+  // A refused account's allowance line ("Extra usage off") would blame the wrong thing.
+  if (kind) delete view.credits;
   view.stateText =
     hold.class === "signed_out"
       ? SUBSCRIPTIONS_WORDS.signedOutHoldText
       : hold.credits
         ? SUBSCRIPTIONS_WORDS.creditsRefusedHoldText
-        : SUBSCRIPTIONS_WORDS.refusedHoldText;
+        : kind === "org"
+          ? m.claudeAccountsRefusalOrg()
+          : kind === "billing"
+            ? m.claudeAccountsRefusalBilling()
+            : said
+              ? SUBSCRIPTIONS_WORDS.refusedHoldWhy(said)
+              : SUBSCRIPTIONS_WORDS.refusedHoldText;
   view.stateTone = "danger";
   if (hold.class === "signed_out") {
     view.signIn = true;

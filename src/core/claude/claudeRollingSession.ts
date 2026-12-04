@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
+import type { CutOff } from "@shared/authFailure";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
@@ -51,11 +52,13 @@ import {
   noteTo,
   refuseMissingClient,
   userMessage,
+  withTurnFacts,
 } from "./claudeQueryCore";
 import { companyForward, receiverStepsAside, withoutReportingKeys } from "./claudeReporting";
 import { ClaudeSafeStop } from "./claudeSafeStop";
 import { CLAUDE_STEER_PRIORITY, claudeSessionOptions } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
+import { redactSetupToken } from "./claudeSetupToken";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
@@ -90,6 +93,10 @@ type Connection = {
   closing: boolean;
   /** When the session ended its input; a client still running a tick later is stopped. */
   closedAt?: number;
+  /** The client resumed a session it had recorded, rather than starting one. */
+  resumed: boolean;
+  /** The client's own version, as its init message says. */
+  clientVersion?: string;
   /** Resolves once the stream is over, the client has exited and the lease is back. */
   done: Promise<void>;
   /** Hands this client's lease on the account's store back. */
@@ -113,6 +120,8 @@ type Running = {
   pushed: Pushed[];
   ran: boolean;
   failed: boolean;
+  /** When the turn began: the prompt reached the client, or the client resumed on its own. */
+  startedAt: number;
   interrupt?: Interrupt;
 } & (
   | { by: "prompt"; completion: Completion }
@@ -320,6 +329,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       pushed: [],
       ran: false,
       failed: false,
+      startedAt: this.config.clock.now(),
     };
     this.turn = running;
     this.push(connection, "prompt", text, images, order);
@@ -701,6 +711,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     let query: Query;
     let costReports: ClaudeCostSubscription | undefined;
     const fileEventsGeneration = fseventsdGeneration();
+    let recorded = false;
     const calls = this.callUsage();
     try {
       this.stillServing(mine);
@@ -709,7 +720,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.stillServing(mine);
       // A session the client has recorded resumes; one it has not (no turn
       // yet) starts under the same id.
-      const recorded = this.record.clientTranscript(this.id) !== null;
+      recorded = this.record.clientTranscript(this.id) !== null;
       // A resume that names no model would get back the model the client
       // swapped in (it restores its transcript's last one): ask for the one
       // it swapped out instead.
@@ -718,6 +729,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const folder = recorded ? this.shellFolder() : undefined;
       await assertClaudeWorkSettings(this.deps.resolveWorkSettings);
       const access = await this.deps.accessSettings?.().catch(() => undefined);
+      const setupToken = await this.deps.setupToken?.().catch(() => undefined);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
       // to step aside; any other reporting choice there still is.
@@ -746,9 +758,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         env,
         configDir,
         executable: resolveClaudeExecutable(env),
-        stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
+        stderr: (data) =>
+          this.note(redactSetupToken((costReports?.redact(data) ?? data).trimEnd(), setupToken)),
         exit,
         ...(access ? { access } : {}),
+        ...(setupToken ? { setupToken } : {}),
         attachment: {
           ...(this.asked ? { model: this.asked } : {}),
           ...(this.instructions?.text ? { served: this.instructions.text } : {}),
@@ -785,6 +799,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       input,
       effort: this.spec.thinking.quick ? "off" : this.spec.thinking.level,
       closing: false,
+      resumed: recorded,
       done: Promise.resolve(),
       release,
       ...(costReports ? { costReports } : {}),
@@ -990,6 +1005,16 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.asked ??= record.model;
       this.serve(record.model);
     }
+    if (
+      record.type === "system" &&
+      record.subtype === "init" &&
+      this.connection &&
+      typeof (message as { claude_code_version?: unknown }).claude_code_version === "string"
+    ) {
+      this.connection.clientVersion = (
+        message as { claude_code_version: string }
+      ).claude_code_version;
+    }
     // The client moved the session off the model it asked for (a refusal
     // fallback). A subagent's own fallback leaves the session's model as it was.
     if (result.fallback?.scope === "session") this.serve(result.fallback.to, result.fallback);
@@ -1055,7 +1080,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       type: "turn_failed",
       taskId: this.taskId,
       error: failure.outputCapped && cap !== undefined ? outputCapErrorMessage(cap) : failure.error,
-      ...(failure.cutOff ? { cutOff: failure.cutOff } : {}),
+      ...(failure.cutOff ? { cutOff: this.withTurnFacts(failure.cutOff) } : {}),
       ...(failure.contextOverflow ? { contextOverflow: true } : {}),
       ...(failure.refused ? { refused: failure.refused } : {}),
     });
@@ -1079,8 +1104,25 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.closeTurn(result, undefined);
   }
 
+  /** What a refusal is judged by: when this turn began and the client that ran it. */
+  private withTurnFacts(cutOff: CutOff): CutOff {
+    const turn = this.turn;
+    const connection = this.connection;
+    return (
+      withTurnFacts(cutOff, {
+        sessionId: this.sessionId,
+        ...(turn.kind === "running" ? { turnStartedAt: turn.startedAt } : {}),
+        ...(connection ? { resumed: connection.resumed } : {}),
+        ...(connection?.clientVersion ? { clientVersion: connection.clientVersion } : {}),
+      }) ?? cutOff
+    );
+  }
+
   protected resultClean(result: ClaudeNormalizeResult): void {
-    this.deps.onServed?.(this.config.accountId);
+    this.deps.onServed?.(
+      this.config.accountId,
+      this.turn.kind === "running" ? this.turn.startedAt : undefined,
+    );
     this.closeTurn(result, result.finalText?.trim() || undefined);
   }
 
@@ -1258,7 +1300,14 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const connection = this.connection;
     if (this.turn.kind !== "idle" || this.life !== "open" || !connection || connection.closing)
       return;
-    this.turn = { kind: "running", by: "continuation", pushed: [], ran: false, failed: false };
+    this.turn = {
+      kind: "running",
+      by: "continuation",
+      pushed: [],
+      ran: false,
+      failed: false,
+      startedAt: this.config.clock.now(),
+    };
     this.emit({ type: "continuation_started" });
   }
 

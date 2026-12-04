@@ -25,13 +25,11 @@ import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
 import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
-import { ClaudeAuthBackend } from "./claude/claudeAuth";
-import { describeClaudeClient, primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { readSetupToken } from "./claude/claudeSetupToken";
-import { adoptDefaultTokenFolder } from "./claude/claudeTokenFolder";
 import { claudeTokenFoldersFor } from "./claude/claudeTokenFolders";
+import { startHomeClaude } from "./claude/homeClaude";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
@@ -43,7 +41,6 @@ import { startTaskTagger } from "./decisions/taskTagger";
 import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
 import { startHomeDevices } from "./devices/homeDevices";
-import { saveThereFor } from "./devices/saveThere";
 import { homeSourceOf, starterBuild } from "./devices/sourceArchive";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
@@ -99,7 +96,7 @@ import { AutomaticPlacement } from "./placed/automaticPlacement";
 import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
-import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import { servePlacedSessions, startHomePlacedSessions } from "./placed/homePlacedSessions";
 import { parseAccountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { shellGroupsOf } from "./placed/shellGroups";
@@ -207,20 +204,10 @@ export async function createServices(
   // A pi.dev overlay that lands after a sign-in, or after the account-list
   // read it races, moves what an account serves just as a settled read does.
   const piBackend = appPiAccountBackend(paths.modelsPath, standIns, () => onCatalogSettled());
-  // Learn where the machine's Claude Code is before anything asks (F14),
-  // on the person's own search path once it is known, so the Claude chip
-  // and the first health read never wait on it.
-  void loginPath
-    .then(() => primeClaudeExecutable())
-    .then(() => console.info(`[claude-client] ${describeClaudeClient()}`));
-  // The setup tokens the person already keeps in a folder on this Mac, so a
-  // launch that no shell answered still runs on them (docs/claude-client.md).
-  adoptDefaultTokenFolder();
-  const renewalRecord = paths.claudeRenewalRecordPath;
-  const claudeBackend = new ClaudeAuthBackend({
+  const claudeBackend = startHomeClaude({
+    loginPath,
     keychain: host.keychain,
-    setupToken: () => readSetupToken(),
-    renewalRecord,
+    renewalRecord: paths.claudeRenewalRecordPath,
   });
   const antigravity = new AntigravityHome({}, { clientVersion: host.app.version });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
@@ -1199,21 +1186,7 @@ export async function createServices(
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
   supervisor.watch.startWatchdog(ticker);
-  placed.serve({
-    adopt: (taskId) => supervisor.adoptPlaced(taskId),
-    caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
-    jobExit: (taskId, exit) =>
-      supervisor.watch.deliverJobResult(taskId, jobExitWake(exit, "crewmate")),
-    reopened: (taskId) => supervisor.placedReopened(taskId),
-    toolsNow: (taskId) => supervisor.toolsNow(taskId),
-    reopenModel: (taskId, machine, attach) => supervisor.reopenModel(taskId, machine, attach),
-    modelKept: (taskId, machine) => supervisor.moves.keepsModel(taskId, machine),
-    letGo: (taskId, now) =>
-      now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
-    awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
-    letGoUpdate: (deviceId) =>
-      supervisor.updates.letGoReturned(deviceId, saveThereFor(workDevices, deviceId)),
-  });
+  servePlacedSessions(placed, supervisor, workDevices);
   // A computer with work out of reach for a minute is said once in the feed.
   ticker.register("placed-reach", TICK_PERIOD_MS, (now) => placed.tick(now));
   // Your devices, Remove and Update, and each computer's setup and update

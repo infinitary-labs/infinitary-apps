@@ -1,7 +1,10 @@
 import { deviceRunsWork } from "@shared/devices";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import type { HomeDevices } from "../devices/homeDevices";
+import { saveThereFor } from "../devices/saveThere";
+import { jobExitWake } from "../jobs/jobManager";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
+import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { HomePersonalSet } from "../session/homePersonalSet";
 import type { SessionFactories } from "../session/session";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -97,5 +100,32 @@ export function startHomePlacedSessions({
     broadcastEvent: (event) => broadcastEvent(event),
     now,
     personal: homePersonalSet,
+  });
+}
+
+/**
+ * What the home answers a computer that runs work, wired from the crew's
+ * supervisor once it exists: adoption, hand-backs, kept models and the update
+ * a computer saved for.
+ */
+export function servePlacedSessions(
+  placed: PlacedSessions,
+  supervisor: CrewSupervisor,
+  workDevices: Parameters<typeof saveThereFor>[0],
+): void {
+  placed.serve({
+    adopt: (taskId) => supervisor.adoptPlaced(taskId),
+    caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
+    jobExit: (taskId, exit) =>
+      supervisor.watch.deliverJobResult(taskId, jobExitWake(exit, "crewmate")),
+    reopened: (taskId) => supervisor.placedReopened(taskId),
+    toolsNow: (taskId) => supervisor.toolsNow(taskId),
+    reopenModel: (taskId, machine, attach) => supervisor.reopenModel(taskId, machine, attach),
+    modelKept: (taskId, machine) => supervisor.moves.keepsModel(taskId, machine),
+    letGo: (taskId, now) =>
+      now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
+    awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
+    letGoUpdate: (deviceId) =>
+      supervisor.updates.letGoReturned(deviceId, saveThereFor(workDevices, deviceId)),
   });
 }

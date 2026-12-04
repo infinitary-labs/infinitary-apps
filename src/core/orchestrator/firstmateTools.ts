@@ -430,6 +430,7 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
       if (supervisor.writesOnOthersCard(card.id)) return undefined;
       let crewCard: { id: string; title: string; taskId: string } | undefined;
       const refusal = lintFirstmateCard(card, {
+        retiredComputerNames: supervisor.crewmateCards.retiredComputerNames(),
         resolveCardId: resolveFirstmateCardId,
         taskExists: (taskId) => Boolean(host.options.tasks.get(taskId)),
         taskResolves: (ref) => Boolean(host.options.tasks.resolve(ref)),

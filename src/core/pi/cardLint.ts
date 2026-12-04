@@ -679,7 +679,63 @@ function anythingElseRefusal(body: string): string | undefined {
  * The shape rules both boundaries share (WI-11). Returns the corrective
  * refusal, or undefined when the card passes.
  */
-export function lintCardShape(card: ShapedCard): string | undefined {
+/**
+ * A typed fact the host holds: a computer the captain renamed (to its
+ * Tailscale name, such as mini0) still has the name its system gave it, such
+ * as "Trillium's Mac mini (2)". The captain asked cards to use the chosen
+ * name only, so each such old name is refused in a card's words
+ * (docs/card-authoring.md, "The shape lint").
+ */
+export type RetiredComputerNames = readonly string[];
+
+export function retiredComputerNames(
+  machines:
+    | {
+        computers(): readonly string[];
+        nameOf(machine: string): string;
+        ownWordOf?(machine: string): string | undefined;
+      }
+    | undefined,
+): RetiredComputerNames {
+  if (!machines) return [];
+  const chosen = machines.computers().map((machine) => spoken(machines.nameOf(machine)));
+  const retired = machines
+    .computers()
+    .map((machine) => machines.ownWordOf?.(machine))
+    .filter((word): word is string => word !== undefined && word.trim().length >= 3)
+    .map((word) => word.trim());
+  // A name the person chose for another computer, or one that sits inside
+  // a chosen name, is a current name and never a retired one.
+  return retired.filter((word) => !chosen.some((name) => name.includes(spoken(word))));
+}
+
+/** Words lowered, curly apostrophes made straight and spaces collapsed, so a name matches however the card spells it. */
+function spoken(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function retiredComputerRefusal(
+  card: ShapedCard,
+  retired: RetiredComputerNames,
+): string | undefined {
+  if (retired.length === 0) return undefined;
+  const words = spoken(
+    `${card.title} ${((parseDocument(card.body) as DomNode).children ?? []).map(textOf).join(" ")}`,
+  );
+  const found = retired.find((name) => words.includes(spoken(name)));
+  if (found === undefined) return undefined;
+  // i18n-exempt: served to a model, not shown to a person
+  return `the card names a computer "${found}", the name its system gave it; the captain chose another name for it (the Tailscale name, such as mini0), so write that name wherever the card names the computer.`;
+}
+
+export function lintCardShape(
+  card: ShapedCard,
+  retired: RetiredComputerNames = [],
+): string | undefined {
   // Consent: the host's own effect is the agent-down cards' and no agent's:
   // an agent that wants the captain in Settings declares open.
   const hostEffect = card.actions.find((action) => action.effect?.kind === "host");
@@ -688,6 +744,8 @@ export function lintCardShape(card: ShapedCard): string | undefined {
   }
   const fake = fakeSettleRefusal(card.actions);
   if (fake) return fake;
+  const oldName = retiredComputerRefusal(card, retired);
+  if (oldName) return oldName;
   // Consent, in a preview too: a secret is never typed into an agent's card.
   const password = passwordFieldRefusal(card.body);
   if (password) return password;
@@ -787,6 +845,8 @@ export type CardLintContext = {
    * Absent = the boundary cannot see the crew, so the rule does not apply.
    */
   crewmateOwesCompletion?: (taskId: string) => boolean;
+  /** The names the captain's renamed computers had before (`retiredComputerNames`). Absent = none known. */
+  retiredComputerNames?: RetiredComputerNames;
 };
 
 /**
@@ -922,7 +982,7 @@ export function lintFirstmateCard(card: EmittedCard, context: CardLintContext): 
     return crewmateOwesCompletionRefusal(card.taskId);
   }
 
-  return lintCardShape(card);
+  return lintCardShape(card, context.retiredComputerNames);
 }
 
 type PictureDeclaration = {
@@ -1013,9 +1073,13 @@ export function untaggedNewMarkRefusal(element: string): string {
  */
 export function lintCrewmateCard(
   card: ShapedCard,
-  options: { rigor?: Rigor; tieredStory?: boolean } = {},
+  options: {
+    rigor?: Rigor;
+    tieredStory?: boolean;
+    retiredComputerNames?: RetiredComputerNames;
+  } = {},
 ): string | undefined {
-  const shapeRefusal = lintCardShape(card);
+  const shapeRefusal = lintCardShape(card, options.retiredComputerNames);
   if (shapeRefusal) return shapeRefusal;
   const untagged = untaggedNewMark(card.body);
   if (untagged) return untaggedNewMarkRefusal(untagged);

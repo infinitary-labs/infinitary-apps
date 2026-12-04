@@ -16,6 +16,7 @@ import {
   lintFirstmateCard,
   NOTE_NAMES_TASK_REFUSAL,
   PASSWORD_FIELD_REFUSAL,
+  retiredComputerNames,
   steerNotAnswerRefusal,
   UNMARKED_SKIP_WORDS,
   unknownRelatedRefusal,
@@ -1362,5 +1363,69 @@ describe("ready-plan buttons", () => {
         }),
       ),
     ).toBeUndefined();
+  });
+});
+
+/**
+ * The captain's ruling: "I need them in the cards to be represented for
+ * their tailscale names". The fixtures are the captain's real computers: the
+ * chosen name is the Tailscale name, the system's own name is the retired one.
+ */
+describe("computers are named by their chosen names", () => {
+  const COMPUTERS = [
+    { id: "d1", name: "mini0", own: "Trillium\u2019s Mac mini (2)" },
+    { id: "d2", name: "m2mini0", own: "m2mini0's Mac mini" },
+    { id: "d3", name: "m1studio1", own: undefined },
+  ];
+  const machines = {
+    computers: () => COMPUTERS.map((computer) => computer.id),
+    nameOf: (id: string) => COMPUTERS.find((computer) => computer.id === id)?.name ?? "",
+    ownWordOf: (id: string) => COMPUTERS.find((computer) => computer.id === id)?.own,
+  };
+  const retired = retiredComputerNames(machines);
+
+  it("lists the system's name of each renamed computer and none for one never renamed", () => {
+    expect(retired).toEqual(["Trillium\u2019s Mac mini (2)", "m2mini0's Mac mini"]);
+  });
+
+  it("lists nothing when a system name sits inside the chosen name", () => {
+    expect(
+      retiredComputerNames({
+        computers: () => ["d"],
+        nameOf: () => "Studio Mac mini",
+        ownWordOf: () => "Mac mini",
+      }),
+    ).toEqual([]);
+    expect(retiredComputerNames(undefined)).toEqual([]);
+  });
+
+  it("refuses a body that uses a system name, whichever apostrophe and case it spells", () => {
+    for (const words of [
+      "Trillium's Mac mini (2)",
+      "TRILLIUM\u2019S  mac mini (2)",
+      "m2mini0\u2019s Mac mini",
+    ]) {
+      const refusal = lintCardShape(note({ body: `<p>Run it on ${words}.</p>` }), retired);
+      expect(refusal).toMatch(/Tailscale name, such as mini0/);
+    }
+  });
+
+  it("refuses a title that uses a system name", () => {
+    expect(lintCardShape(note({ title: "Move to m2mini0's Mac mini" }), retired)).toContain(
+      "m2mini0's Mac mini",
+    );
+  });
+
+  it("passes a card that names the computers by their chosen names", () => {
+    expect(
+      lintCardShape(note({ body: "<p>Run it on mini0 and m1studio1, then m2mini0.</p>" }), retired),
+    ).toBeUndefined();
+  });
+
+  it("refuses at the first mate's boundary and the crewmate's, and passes without the list", () => {
+    const card = note({ body: "<p>The build is on Trillium's Mac mini (2).</p>" });
+    expect(lintFirstmateCard(card, context({ retiredComputerNames: retired }))).toMatch(/mini0/);
+    expect(lintCrewmateCard(card, { retiredComputerNames: retired })).toMatch(/mini0/);
+    expect(lintFirstmateCard(card, context())).toBeUndefined();
   });
 });

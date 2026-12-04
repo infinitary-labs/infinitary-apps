@@ -6,6 +6,7 @@
   "updateDownloadStopped": "Der Download brach vor dem Ende ab. Versuche es erneut.",
   "updateDownloadUnreachable": "Infinitary konnte den Download nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
   "updateInstallerNoStart": "Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.",
+  "updateOffByBuild": "Updates sind in diesem Build ausgeschaltet. Infinitary ändert sich nur, wenn du es selbst neu baust und installierst.",
   "updateSourceAhead": "Diese Kopie hat Commits, die {branch} nicht hat, und kann daher nicht vorrücken.",
   "updateSourceAlreadyUpdating": "Diese Kopie wird bereits aktualisiert.",
   "updateSourceAvailable": {

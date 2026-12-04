@@ -53,6 +53,16 @@ export const BUILD_FLAVOR_KEY = "infinitaryBuildFlavor";
  */
 export const OLDER_BUILD_FLAVOR_KEY = "fm3000BuildFlavor";
 
+/**
+ * The package.json key a build is stamped with when it takes no update from
+ * the public release feed: `"infinitaryUpdates": "off"`. A build the person
+ * makes from their own fork sets it (`electron-builder.dev.yml`, or
+ * `-c.extraMetadata.infinitaryUpdates=off` on any config), so it only ever
+ * changes when they rebuild and install it themselves (docs/alpha.md,
+ * "A build that takes no updates").
+ */
+export const UPDATES_OFF_KEY = "infinitaryUpdates";
+
 /** This build's own folder for its flavor. */
 export function userDataFolderFor(flavor: BuildFlavor): string {
   return flavor === "dev" ? DEV_USER_DATA_FOLDER : RELEASE_USER_DATA_FOLDER;

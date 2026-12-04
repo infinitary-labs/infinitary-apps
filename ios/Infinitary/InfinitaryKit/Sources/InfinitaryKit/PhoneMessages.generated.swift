@@ -3110,6 +3110,7 @@ public enum PhoneMessages {
     public static func `refuseThisCardIsWorking`() -> String { PhoneWords.format("refuseThisCardIsWorking", []) }
     public static func `refuseThisCardTakesNoReply`() -> String { PhoneWords.format("refuseThisCardTakesNoReply", []) }
     public static func `refuseThisIsTheOnlyCard`() -> String { PhoneWords.format("refuseThisIsTheOnlyCard", []) }
+    public static func `refuseUpdatesAreOffInThisBuild`() -> String { PhoneWords.format("refuseUpdatesAreOffInThisBuild", []) }
     public static func `resetCommandDone`() -> String { PhoneWords.format("resetCommandDone", []) }
     public static func `resetCommandHelp`() -> String { PhoneWords.format("resetCommandHelp", []) }
     public static func `resetCommandKept`() -> String { PhoneWords.format("resetCommandKept", []) }
@@ -5201,6 +5202,7 @@ public enum PhoneMessages {
     public static func `updateDownloadStopped`() -> String { PhoneWords.format("updateDownloadStopped", []) }
     public static func `updateDownloadUnreachable`() -> String { PhoneWords.format("updateDownloadUnreachable", []) }
     public static func `updateInstallerNoStart`() -> String { PhoneWords.format("updateInstallerNoStart", []) }
+    public static func `updateOffByBuild`() -> String { PhoneWords.format("updateOffByBuild", []) }
     public static func `updateSourceAhead`(`branch`: String) -> String { PhoneWords.format("updateSourceAhead", [`branch`]) }
     public static func `updateSourceAlreadyUpdating`() -> String { PhoneWords.format("updateSourceAlreadyUpdating", []) }
     public static func `updateSourceAvailable`(`branch`: String, `commit`: String, `count`: Int) -> String { PhoneWords.format("updateSourceAvailable", [`branch`, `commit`, `count`]) }
@@ -8399,6 +8401,7 @@ extension PhoneWords {
         "refuseThisCardIsWorking": [],
         "refuseThisCardTakesNoReply": [],
         "refuseThisIsTheOnlyCard": [],
+        "refuseUpdatesAreOffInThisBuild": [],
         "resetCommandDone": [],
         "resetCommandHelp": [],
         "resetCommandKept": [],
@@ -10490,6 +10493,7 @@ extension PhoneWords {
         "updateDownloadStopped": [],
         "updateDownloadUnreachable": [],
         "updateInstallerNoStart": [],
+        "updateOffByBuild": [],
         "updateSourceAhead": ["branch"],
         "updateSourceAlreadyUpdating": [],
         "updateSourceAvailable": ["branch", "commit", "count"],

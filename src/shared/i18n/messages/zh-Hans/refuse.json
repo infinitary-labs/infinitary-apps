@@ -54,5 +54,6 @@
   "refuseThisCardIsPlayingNoSound": "这张卡片没有在播放声音",
   "refuseThisCardIsWorking": "这张卡片正在处理中",
   "refuseThisCardTakesNoReply": "这张卡片不接受回复",
-  "refuseThisIsTheOnlyCard": "这是唯一一张卡片"
+  "refuseThisIsTheOnlyCard": "这是唯一一张卡片",
+  "refuseUpdatesAreOffInThisBuild": "此版本已关闭更新"
 }

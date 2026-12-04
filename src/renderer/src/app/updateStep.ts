@@ -48,6 +48,7 @@ export type UpdateStep = {
     | "retry"
     | "blocked"
     | "unknown"
+    | "off"
     | "resuming";
   /** Where the update stands, or null when nothing has been read yet. */
   line: string | null;
@@ -92,6 +93,14 @@ export function updateStep(
   pressed: UpdateStepPresses,
 ): UpdateStep | null {
   if (!status) return null;
+  // A build made to take no update says so plainly and offers nothing to press.
+  if (status.off)
+    return {
+      state: "off",
+      line: m.updateOffByBuild(),
+      problem: false,
+      primary: { action: "check", label: UPDATE_WORDS.check, disabled: true },
+    };
   if (!checksUpdates(status))
     return { state: "unknown", line: status.problem ?? null, problem: true, primary: releasesPage };
   const install = status.install;

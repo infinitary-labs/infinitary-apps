@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "這張卡片正在處理中";
 "refuseThisCardTakesNoReply" = "這張卡片不接受回覆";
 "refuseThisIsTheOnlyCard" = "這是唯一一張卡片";
+"refuseUpdatesAreOffInThisBuild" = "此版本已關閉更新";
 "resetCommandDone" = "Infinitary 已重設。下次開啟時會顯示歡迎畫面。";
 "resetCommandHelp" = "確認是你本人後，刪除 Infinitary 在這裡保存的一切。";
 "resetCommandKept" = "你沒有確認，所以沒有重設任何內容。";
@@ -5009,6 +5010,7 @@
 "updateDownloadStopped" = "下載在完成前中斷。請再試一次。";
 "updateDownloadUnreachable" = "Infinitary 無法連線到下載位址。請檢查網路連線後再試一次。";
 "updateInstallerNoStart" = "安裝程式無法啟動，因此未安裝任何內容。";
+"updateOffByBuild" = "此版本已關閉更新。只有當你自己重新建置並安裝時，Infinitary 才會改變。";
 "updateSourceAhead" = "這份副本有 %1$@ 沒有的提交，因此無法往前移。";
 "updateSourceAlreadyUpdating" = "這份副本正在更新。";
 "updateSourceBuildFailed" = "%2$@ 無法建置，因此這份副本已回到 %1$@。";

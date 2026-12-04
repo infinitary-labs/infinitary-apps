@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "Esta tarjeta está trabajando";
 "refuseThisCardTakesNoReply" = "Esta tarjeta no admite respuesta";
 "refuseThisIsTheOnlyCard" = "Esta es la única tarjeta";
+"refuseUpdatesAreOffInThisBuild" = "Las actualizaciones están desactivadas en esta compilación";
 "resetCommandDone" = "Infinitary se restableció. La próxima vez se abre en la pantalla de bienvenida.";
 "resetCommandHelp" = "Elimina todo lo que Infinitary guarda aquí, una vez que confirmes que eres tú.";
 "resetCommandKept" = "No lo confirmaste, así que no se restableció nada.";
@@ -5009,6 +5010,7 @@
 "updateDownloadStopped" = "La descarga se detuvo antes de terminar. Inténtalo de nuevo.";
 "updateDownloadUnreachable" = "Infinitary no pudo acceder a la descarga. Comprueba tu conexión e inténtalo de nuevo.";
 "updateInstallerNoStart" = "El instalador no pudo iniciarse, así que no se instaló nada.";
+"updateOffByBuild" = "Las actualizaciones están desactivadas en esta compilación. Infinitary solo cambia cuando la recompilas y la instalas tú.";
 "updateSourceAhead" = "Esta copia tiene confirmaciones que %1$@ no tiene, así que no puede avanzar.";
 "updateSourceAlreadyUpdating" = "Esta copia ya se está actualizando.";
 "updateSourceBuildFailed" = "%2$@ no se pudo compilar, así que esta copia volvió a %1$@.";

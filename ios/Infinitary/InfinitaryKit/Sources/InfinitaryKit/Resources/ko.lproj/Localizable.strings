@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "이 카드는 처리 중이에요";
 "refuseThisCardTakesNoReply" = "이 카드에는 답장할 수 없어요";
 "refuseThisIsTheOnlyCard" = "카드가 이것뿐이에요";
+"refuseUpdatesAreOffInThisBuild" = "이 빌드에서는 업데이트가 꺼져 있어요";
 "resetCommandDone" = "Infinitary를 재설정했어요. 다음에 열면 환영 화면이 나와요.";
 "resetCommandHelp" = "본인임을 확인하면 Infinitary가 여기에 보관한 모든 것을 지워요.";
 "resetCommandKept" = "확인하지 않아서 아무것도 재설정하지 않았어요.";
@@ -5011,6 +5012,7 @@
 "updateDownloadStopped" = "다운로드가 완료되기 전에 중단되었습니다. 다시 시도하세요.";
 "updateDownloadUnreachable" = "Infinitary가 다운로드에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.";
 "updateInstallerNoStart" = "설치 프로그램을 시작할 수 없어 아무것도 설치하지 않았습니다.";
+"updateOffByBuild" = "이 빌드에서는 업데이트가 꺼져 있어요. Infinitary는 직접 다시 빌드해 설치할 때만 바뀝니다.";
 "updateSourceAhead" = "이 사본에는 %1$@에 없는 커밋이 있어 앞으로 옮길 수 없어요.";
 "updateSourceAlreadyUpdating" = "이 사본은 이미 업데이트 중이에요.";
 "updateSourceBuildFailed" = "%2$@을(를) 빌드하지 못해 이 사본을 %1$@(으)로 되돌렸어요.";

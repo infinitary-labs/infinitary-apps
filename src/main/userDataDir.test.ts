@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   chooseUserDataDir,
   folderSpellingFor,
+  packagedUpdatesOff,
   runFlavor,
   sourceRunIsolated,
   type UserDataInput,
@@ -174,5 +175,37 @@ describe("sourceRunIsolated", () => {
     expect(
       sourceRunIsolated({ env: { INFINITARY_USER_DATA_DIR: "  " }, hasUserDataDirSwitch: false }),
     ).toBe(false);
+  });
+});
+
+describe("packagedUpdatesOff", () => {
+  it("is on only for the exact stamp `infinitaryUpdates: off`", () => {
+    const stamped = (value: unknown) => () =>
+      JSON.stringify({ name: "infinitary", infinitaryUpdates: value });
+    expect(packagedUpdatesOff(stamped("off"))).toBe(true);
+    expect(packagedUpdatesOff(stamped("on"))).toBe(false);
+    expect(packagedUpdatesOff(stamped(true))).toBe(false);
+    expect(packagedUpdatesOff(releasePackageJson)).toBe(false);
+  });
+
+  it("keeps updates as they were when the package.json cannot be read", () => {
+    expect(
+      packagedUpdatesOff(() => {
+        throw new Error("no package.json");
+      }),
+    ).toBe(false);
+    expect(packagedUpdatesOff(() => "not json")).toBe(false);
+  });
+
+  it("is set by the local packaging config the person builds their fork with", () => {
+    expect(
+      packagedUpdatesOff(() =>
+        JSON.stringify({
+          name: "infinitary",
+          infinitaryBuildFlavor: "dev",
+          infinitaryUpdates: "off",
+        }),
+      ),
+    ).toBe(true);
   });
 });

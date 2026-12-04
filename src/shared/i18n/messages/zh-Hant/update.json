@@ -6,6 +6,7 @@
   "updateDownloadStopped": "下載在完成前中斷。請再試一次。",
   "updateDownloadUnreachable": "Infinitary 無法連線到下載位址。請檢查網路連線後再試一次。",
   "updateInstallerNoStart": "安裝程式無法啟動，因此未安裝任何內容。",
+  "updateOffByBuild": "此版本已關閉更新。只有當你自己重新建置並安裝時，Infinitary 才會改變。",
   "updateSourceAhead": "這份副本有 {branch} 沒有的提交，因此無法往前移。",
   "updateSourceAlreadyUpdating": "這份副本正在更新。",
   "updateSourceAvailable": {

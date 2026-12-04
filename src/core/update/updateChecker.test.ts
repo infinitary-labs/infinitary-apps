@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import {
   UPDATE_LATER,
@@ -569,6 +570,89 @@ describe("the installed app's checker", () => {
 // INF-2245 (INF-2223's approved stop-and-resume update): an in-app Linux
 // update saves the crew's work before it replaces the copy, and Update
 // later lets it go with nothing replaced.
+describe("a build made to take no update", () => {
+  const off = (platform: string, macDriver?: MacUpdateDriver) => {
+    const requests: string[] = [];
+    const fetchImpl = (async (url: string | URL | Request) => {
+      requests.push(String(url));
+      return new Response("{}");
+    }) as typeof fetch;
+    const updates = createInstalledUpdateChecker({
+      app: {
+        version: "0.1.24",
+        packaged: true,
+        userDataDir: scratchDir("infinitary-update-off-"),
+        platform,
+        updatesOff: true,
+      },
+      ...(macDriver ? { macDriver } : {}),
+      openExternal: () => {
+        requests.push("opened");
+      },
+      fetchImpl,
+    });
+    return { updates, requests };
+  };
+
+  it.each(["darwin", "linux", "win32"])(
+    "never reads the feed, offers a version or installs one on %s",
+    async (platform) => {
+      const { updates, requests } = off(platform);
+      for (const status of [await updates.getStatus(), await updates.checkNow()]) {
+        expect(status).toMatchObject({
+          currentVersion: "0.1.24",
+          latestVersion: null,
+          updateAvailable: false,
+          off: true,
+        });
+        expect(status.install).toBeUndefined();
+        expect(status.channelChoice).toBeUndefined();
+      }
+      expect(await updates.install()).toEqual({ ok: false, problem: m.updateOffByBuild() });
+      expect(await updates.follow?.("9.9.9")).toMatchObject({ ok: false, reason: "installation" });
+      await updates.openReleasePage();
+      expect((await updates.setChannel?.("alpha"))?.off).toBe(true);
+      expect(requests).toEqual([]);
+    },
+  );
+
+  it("does not hand a Mac's native updater a single call", async () => {
+    const calls: string[] = [];
+    const driver = new Proxy(
+      { installation: { kind: "direct" } },
+      {
+        get: (target, key) =>
+          key in target
+            ? Reflect.get(target, key)
+            : () => {
+                calls.push(String(key));
+                return Promise.reject(new Error("the native updater must not run"));
+              },
+      },
+    ) as unknown as MacUpdateDriver;
+    const { updates, requests } = off("darwin", driver);
+    await updates.checkNow();
+    await updates.install();
+    expect(calls).toEqual([]);
+    expect(requests).toEqual([]);
+  });
+
+  it("is never read by an unpackaged run, so pnpm dev keeps its own updates", async () => {
+    const updates = createInstalledUpdateChecker({
+      app: {
+        version: "0.1.24",
+        packaged: false,
+        userDataDir: scratchDir("infinitary-update-off-dev-"),
+        updatesOff: true,
+      },
+      openExternal: () => {},
+      env: { INFINITARY_UPDATE_TARGETS_URL: "http://127.0.0.1:9/targets" },
+      fetchImpl: (async () => new Response("{}", { status: 500 })) as typeof fetch,
+    });
+    expect((await updates.getStatus()).off).toBeUndefined();
+  });
+});
+
 describe("saving the crew's work before an in-app Linux update", () => {
   const BUILDS = "https://builds.example.invalid/infinitary-builds.json";
   const download = {

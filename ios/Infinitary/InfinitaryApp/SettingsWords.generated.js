@@ -15431,6 +15431,13 @@ ${events}` : prompt;
       /** A Mac update downloads, verifies and restarts only after consent. */
       restarts: boolean().optional()
     }).optional(),
+    /**
+     * This build was made to take no update from the public release feed: it
+     * never checks, downloads or installs one, and changes only when the person
+     * installs a build of their own (docs/alpha.md, "A build that takes no
+     * updates"). Absent from an older core, and from a copy that updates.
+     */
+    off: literal(true).optional(),
     /** The local app owns a persistent choice, independently of the installed version. */
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),

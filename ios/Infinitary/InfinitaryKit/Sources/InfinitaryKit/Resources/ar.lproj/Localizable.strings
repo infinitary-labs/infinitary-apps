@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "هذه البطاقة قيد العمل";
 "refuseThisCardTakesNoReply" = "هذه البطاقة لا تقبل ردًا";
 "refuseThisIsTheOnlyCard" = "هذه البطاقة الوحيدة";
+"refuseUpdatesAreOffInThisBuild" = "التحديثات متوقفة في هذا الإصدار";
 "resetCommandDone" = "أُعيد تعيين Infinitary. سيفتح على شاشة الترحيب في المرة القادمة.";
 "resetCommandHelp" = "يحذف كل ما يحتفظ به Infinitary هنا، بعد أن تؤكد أنك أنت.";
 "resetCommandKept" = "لم تؤكد، لذا لم يُعَد تعيين أي شيء.";
@@ -5009,6 +5010,7 @@
 "updateDownloadStopped" = "توقّف التنزيل قبل أن يكتمل. حاول مرة أخرى.";
 "updateDownloadUnreachable" = "تعذّر على Infinitary الوصول إلى التنزيل. تحقّق من اتصالك وحاول مرة أخرى.";
 "updateInstallerNoStart" = "تعذّر بدء المثبّت، لذا لم يُثبَّت شيء.";
+"updateOffByBuild" = "التحديثات متوقفة في هذا الإصدار. لا يتغيّر Infinitary إلا عندما تعيد بناءه وتثبّته بنفسك.";
 "updateSourceAhead" = "في هذه النسخة إيداعات ليست في %1$@، لذا لا يمكنها التقدّم.";
 "updateSourceAlreadyUpdating" = "هذه النسخة قيد التحديث بالفعل.";
 "updateSourceBuildFailed" = "تعذّر بناء %2$@، لذا عادت هذه النسخة إلى %1$@.";

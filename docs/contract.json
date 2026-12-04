@@ -49121,6 +49121,10 @@
               "asksPassword"
             ]
           },
+          "off": {
+            "type": "boolean",
+            "const": true
+          },
           "channelChoice": {
             "type": "boolean"
           },
@@ -49269,6 +49273,10 @@
             "required": [
               "asksPassword"
             ]
+          },
+          "off": {
+            "type": "boolean",
+            "const": true
           },
           "channelChoice": {
             "type": "boolean"
@@ -49428,6 +49436,10 @@
             "required": [
               "asksPassword"
             ]
+          },
+          "off": {
+            "type": "boolean",
+            "const": true
           },
           "channelChoice": {
             "type": "boolean"
@@ -49643,6 +49655,10 @@
             "required": [
               "asksPassword"
             ]
+          },
+          "off": {
+            "type": "boolean",
+            "const": true
           },
           "channelChoice": {
             "type": "boolean"
@@ -93108,6 +93124,10 @@
                         "required": [
                           "asksPassword"
                         ]
+                      },
+                      "off": {
+                        "type": "boolean",
+                        "const": true
                       },
                       "channelChoice": {
                         "type": "boolean"

@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "このカードは処理中です";
 "refuseThisCardTakesNoReply" = "このカードは返信を受け付けません";
 "refuseThisIsTheOnlyCard" = "カードはこれだけです";
+"refuseUpdatesAreOffInThisBuild" = "このビルドではアップデートが無効です";
 "resetCommandDone" = "Infinitary をリセットしました。次に開くとようこそ画面が表示されます。";
 "resetCommandHelp" = "本人であることを確認すると、Infinitary がここに保存しているものをすべて削除します。";
 "resetCommandKept" = "確認されなかったため、何もリセットしていません。";
@@ -5009,6 +5010,7 @@
 "updateDownloadStopped" = "ダウンロードが途中で止まりました。もう一度お試しください。";
 "updateDownloadUnreachable" = "Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。";
 "updateInstallerNoStart" = "インストーラーを起動できなかったため、何もインストールしませんでした。";
+"updateOffByBuild" = "このビルドではアップデートが無効です。Infinitary が変わるのは、あなた自身が再ビルドしてインストールしたときだけです。";
 "updateSourceAhead" = "このコピーには %1$@ にないコミットがあるため、先へ進められません。";
 "updateSourceAlreadyUpdating" = "このコピーはすでにアップデート中です。";
 "updateSourceBuildFailed" = "%2$@ をビルドできなかったため、このコピーは %1$@ に戻りました。";

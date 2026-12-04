@@ -595,6 +595,7 @@ function windowFacts(): WindowFacts {
     })(),
     updateAvailable: useUpdateState.getState().status?.updateAvailable ?? false,
     checksUpdates: checksUpdates(useUpdateState.getState().status),
+    updatesOff: useUpdateState.getState().status?.off === true,
     savingForUpdate: savingForUpdate(useUpdateState.getState().status),
     computers: {
       page: crewOrbit().page,

@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "Cette carte est en cours de traitement";
 "refuseThisCardTakesNoReply" = "Cette carte n’accepte pas de réponse";
 "refuseThisIsTheOnlyCard" = "C’est la seule carte";
+"refuseUpdatesAreOffInThisBuild" = "Les mises à jour sont désactivées dans cette version";
 "resetCommandDone" = "Infinitary est réinitialisé. Il s’ouvrira sur l’écran d’accueil la prochaine fois.";
 "resetCommandHelp" = "Supprime tout ce qu’Infinitary garde ici, une fois que vous avez confirmé que c’est bien vous.";
 "resetCommandKept" = "Vous n’avez pas confirmé, rien n’a donc été réinitialisé.";
@@ -5009,6 +5010,7 @@
 "updateDownloadStopped" = "Le téléchargement s’est arrêté avant la fin. Réessayez.";
 "updateDownloadUnreachable" = "Infinitary n’a pas pu accéder au téléchargement. Vérifiez votre connexion et réessayez.";
 "updateInstallerNoStart" = "Le programme d’installation n’a pas pu démarrer ; rien n’a donc été installé.";
+"updateOffByBuild" = "Les mises à jour sont désactivées dans cette version. Infinitary ne change que lorsque vous la recompilez et l’installez vous-même.";
 "updateSourceAhead" = "Cette copie a des commits que %1$@ n’a pas ; elle ne peut donc pas avancer.";
 "updateSourceAlreadyUpdating" = "Cette copie est déjà en cours de mise à jour.";
 "updateSourceBuildFailed" = "%2$@ n’a pas pu être compilé ; cette copie est donc revenue à %1$@.";

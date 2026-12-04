@@ -63983,6 +63983,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This is the only card`;
   }
+  function refuseUpdatesAreOffInThisBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديثات متوقفة في هذا الإصدار`;
+      case "de":
+        return `Updates sind in diesem Build ausgeschaltet`;
+      case "es":
+        return `Las actualizaciones están desactivadas en esta compilación`;
+      case "fr":
+        return `Les mises à jour sont désactivées dans cette version`;
+      case "ja":
+        return `このビルドではアップデートが無効です`;
+      case "ko":
+        return `이 빌드에서는 업데이트가 꺼져 있어요`;
+      case "pt-BR":
+        return `As atualizações estão desativadas nesta versão`;
+      case "zh-Hans":
+        return `此版本已关闭更新`;
+      case "zh-Hant":
+        return `此版本已關閉更新`;
+      case "en-XA":
+        return `[Ûþðáţéš áŕé öƒƒ îñ ţĥîš ƀûîļð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updates are off in this build‬`;
+    }
+    return `Updates are off in this build`;
+  }
   function resetCommandDone() {
     switch (currentLanguage()) {
       case "ar":
@@ -124474,6 +124501,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The installer could not start, so nothing was installed.`;
   }
+  function updateOffByBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديثات متوقفة في هذا الإصدار. لا يتغيّر Infinitary إلا عندما تعيد بناءه وتثبّته بنفسك.`;
+      case "de":
+        return `Updates sind in diesem Build ausgeschaltet. Infinitary ändert sich nur, wenn du es selbst neu baust und installierst.`;
+      case "es":
+        return `Las actualizaciones están desactivadas en esta compilación. Infinitary solo cambia cuando la recompilas y la instalas tú.`;
+      case "fr":
+        return `Les mises à jour sont désactivées dans cette version. Infinitary ne change que lorsque vous la recompilez et l’installez vous-même.`;
+      case "ja":
+        return `このビルドではアップデートが無効です。Infinitary が変わるのは、あなた自身が再ビルドしてインストールしたときだけです。`;
+      case "ko":
+        return `이 빌드에서는 업데이트가 꺼져 있어요. Infinitary는 직접 다시 빌드해 설치할 때만 바뀝니다.`;
+      case "pt-BR":
+        return `As atualizações estão desativadas nesta versão. O Infinitary só muda quando você a recompila e a instala por conta própria.`;
+      case "zh-Hans":
+        return `此版本已关闭更新。只有当你自己重新构建并安装时，Infinitary 才会改变。`;
+      case "zh-Hant":
+        return `此版本已關閉更新。只有當你自己重新建置並安裝時，Infinitary 才會改變。`;
+      case "en-XA":
+        return `[Ûþðáţéš áŕé öƒƒ îñ ţĥîš ƀûîļð. Îñƒîñîţáŕý çĥáñĝéš öñļý ŵĥéñ ýöû ŕéƀûîļð îţ áñð îñšţáļļ îţ ýöûŕšéļƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updates are off in this build. Infinitary changes only when you rebuild it and install it yourself.‬`;
+    }
+    return `Updates are off in this build. Infinitary changes only when you rebuild it and install it yourself.`;
+  }
   function updateSourceAhead(input2) {
     const branch = input2.branch;
     switch (currentLanguage()) {
@@ -128928,6 +128982,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseThisCardIsWorking,
     refuseThisCardTakesNoReply,
     refuseThisIsTheOnlyCard,
+    refuseUpdatesAreOffInThisBuild,
     resetCommandDone,
     resetCommandHelp,
     resetCommandKept,
@@ -131019,6 +131074,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadStopped,
     updateDownloadUnreachable,
     updateInstallerNoStart,
+    updateOffByBuild,
     updateSourceAhead,
     updateSourceAlreadyUpdating,
     updateSourceAvailable,
@@ -133023,6 +133079,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseThisCardIsWorking": [],
     "refuseThisCardTakesNoReply": [],
     "refuseThisIsTheOnlyCard": [],
+    "refuseUpdatesAreOffInThisBuild": [],
     "resetCommandDone": [],
     "resetCommandHelp": [],
     "resetCommandKept": [],
@@ -135114,6 +135171,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadStopped": [],
     "updateDownloadUnreachable": [],
     "updateInstallerNoStart": [],
+    "updateOffByBuild": [],
     "updateSourceAhead": ["branch"],
     "updateSourceAlreadyUpdating": [],
     "updateSourceAvailable": ["branch", "commit", "count"],
@@ -142809,6 +142867,13 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** A Mac update downloads, verifies and restarts only after consent. */
       restarts: boolean().optional()
     }).optional(),
+    /**
+     * This build was made to take no update from the public release feed: it
+     * never checks, downloads or installs one, and changes only when the person
+     * installs a build of their own (docs/alpha.md, "A build that takes no
+     * updates"). Absent from an older core, and from a copy that updates.
+     */
+    off: literal(true).optional(),
     /** The local app owns a persistent choice, independently of the installed version. */
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),

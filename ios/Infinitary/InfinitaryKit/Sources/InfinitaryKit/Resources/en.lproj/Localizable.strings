@@ -2968,6 +2968,7 @@
 "refuseThisCardIsWorking" = "This card is working";
 "refuseThisCardTakesNoReply" = "This card takes no reply";
 "refuseThisIsTheOnlyCard" = "This is the only card";
+"refuseUpdatesAreOffInThisBuild" = "Updates are off in this build";
 "resetCommandDone" = "Infinitary is reset. It opens on the welcome screen next time.";
 "resetCommandHelp" = "Deletes everything Infinitary keeps here, once you confirm it is you.";
 "resetCommandKept" = "You did not confirm, so nothing was reset.";
@@ -5009,6 +5010,7 @@
 "updateDownloadStopped" = "The download stopped before it finished. Try again.";
 "updateDownloadUnreachable" = "Infinitary could not reach the download. Check your connection and try again.";
 "updateInstallerNoStart" = "The installer could not start, so nothing was installed.";
+"updateOffByBuild" = "Updates are off in this build. Infinitary changes only when you rebuild it and install it yourself.";
 "updateSourceAhead" = "This copy has commits that %1$@ does not have, so it cannot move forward.";
 "updateSourceAlreadyUpdating" = "This copy is already updating.";
 "updateSourceBuildFailed" = "%2$@ did not build, so this copy went back to %1$@.";

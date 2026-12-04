@@ -6,6 +6,7 @@
   "updateDownloadStopped": "ダウンロードが途中で止まりました。もう一度お試しください。",
   "updateDownloadUnreachable": "Infinitary がダウンロード先に接続できませんでした。接続を確認して、もう一度お試しください。",
   "updateInstallerNoStart": "インストーラーを起動できなかったため、何もインストールしませんでした。",
+  "updateOffByBuild": "このビルドではアップデートが無効です。Infinitary が変わるのは、あなた自身が再ビルドしてインストールしたときだけです。",
   "updateSourceAhead": "このコピーには {branch} にないコミットがあるため、先へ進められません。",
   "updateSourceAlreadyUpdating": "このコピーはすでにアップデート中です。",
   "updateSourceAvailable": {

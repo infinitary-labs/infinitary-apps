@@ -201,6 +201,25 @@ The Mac updater asks once the download is done and before native installation; t
   A turn on another computer goes on there; the connection and Remote Login updates of a computer that runs work still pause its turns the earlier way ("Updating" in `docs/devices.md`).
   The guarantee starts with the copy that has this code: an update that replaces an older copy stops work the way that copy did.
 
+## A build that takes no updates
+
+A build the person makes from their own fork only ever changes when they rebuild and install it themselves.
+It is a build-time stamp, not a setting: `"infinitaryUpdates": "off"` in the bundle's `package.json` (`UPDATES_OFF_KEY`, `src/shared/userDataFolders.ts`), beside the build flavor stamp.
+A switch the person can flip back in the app would let a later click install from upstream over their changes.
+`electron-builder.dev.yml`, the config `pnpm package:mac` builds with, stamps it through `extraMetadata`, so a fork build takes none by default.
+Any other config can stamp it with `-c.extraMetadata.infinitaryUpdates=off`; the release `electron-builder.yml` never does.
+
+- **Nothing is read, downloaded or installed.**
+  The host (`createElectronHost`) creates no native updater for a stamped build, and `createInstalledUpdateChecker` answers every check, install and follow from the stamp alone: no request to the feed, the tap or the builds file, on any system.
+  Only a packaged run reads the stamp, so `pnpm dev` and its update from source ("Updates from source") are untouched.
+- **Settings says so.**
+  The status carries `off: true` and no offer.
+  The Version row and the update notice say "Updates are off in this build.
+  Infinitary changes only when you rebuild it and install it yourself.", with Check for updates greyed out, as the app menu's Check for Updates… and command search's are (`checksUpdates`).
+  There is no Update channel row.
+- **How to update.**
+  Rebuild and install the fork's own build; that path is unchanged and never touches the data folders.
+
 ## Updates from source
 
 A copy run by `pnpm dev` updates from where the project lives instead of from a release, through a starter that stays as the app's parent (`scripts/dev.ts`, `scripts/dev-starter.ts`).

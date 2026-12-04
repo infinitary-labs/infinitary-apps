@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "build-takes-no-updates",
+      "reason": "A build stamped infinitaryUpdates off, which only a person's own local package carries, takes no update from the public feed; no released copy changes."
+    }
+  ]
+}

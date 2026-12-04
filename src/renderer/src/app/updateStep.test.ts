@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { UpdateStatus } from "@shared/update";
+import { checksUpdates, type UpdateStatus } from "@shared/update";
 import {
   UPDATE_LATER,
   UPDATE_NOTICES,
@@ -122,6 +122,19 @@ describe("the update ladder", () => {
     });
     expect(unknown?.secondary).toBeUndefined();
     expect(step(null)).toBeNull();
+  });
+
+  it("says plainly that a build made to take no update is off, with nothing to press", () => {
+    const off = step({ ...STATUS, notice: undefined, latestVersion: null, off: true });
+    expect(off).toMatchObject({
+      state: "off",
+      line: m.updateOffByBuild(),
+      problem: false,
+      primary: { action: "check", disabled: true },
+    });
+    expect(off?.secondary).toBeUndefined();
+    expect(checksUpdates({ ...STATUS, off: true })).toBe(false);
+    expect(checksUpdates(STATUS)).toBe(true);
   });
 
   it("offers Update and restart beside Check for updates, or Install where Linux asks for a password", () => {

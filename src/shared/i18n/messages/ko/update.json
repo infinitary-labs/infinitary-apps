@@ -6,6 +6,7 @@
   "updateDownloadStopped": "다운로드가 완료되기 전에 중단되었습니다. 다시 시도하세요.",
   "updateDownloadUnreachable": "Infinitary가 다운로드에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
   "updateInstallerNoStart": "설치 프로그램을 시작할 수 없어 아무것도 설치하지 않았습니다.",
+  "updateOffByBuild": "이 빌드에서는 업데이트가 꺼져 있어요. Infinitary는 직접 다시 빌드해 설치할 때만 바뀝니다.",
   "updateSourceAhead": "이 사본에는 {branch}에 없는 커밋이 있어 앞으로 옮길 수 없어요.",
   "updateSourceAlreadyUpdating": "이 사본은 이미 업데이트 중이에요.",
   "updateSourceAvailable": {

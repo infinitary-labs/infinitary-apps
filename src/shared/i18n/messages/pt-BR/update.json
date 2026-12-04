@@ -6,6 +6,7 @@
   "updateDownloadStopped": "O download parou antes de terminar. Tente de novo.",
   "updateDownloadUnreachable": "O Infinitary não conseguiu acessar o download. Verifique sua conexão e tente de novo.",
   "updateInstallerNoStart": "O instalador não conseguiu iniciar, então nada foi instalado.",
+  "updateOffByBuild": "As atualizações estão desativadas nesta versão. O Infinitary só muda quando você a recompila e a instala por conta própria.",
   "updateSourceAhead": "Esta cópia tem commits que o {branch} não tem, então não pode avançar.",
   "updateSourceAlreadyUpdating": "Esta cópia já está sendo atualizada.",
   "updateSourceAvailable": {

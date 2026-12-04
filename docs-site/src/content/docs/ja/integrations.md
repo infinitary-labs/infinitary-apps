@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ed3e9fc24924bcab
 title: 連携
 description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続して一等航海士と乗組員がアクセスできるようにし、それぞれがあなたに確認せずにできることを選びます。
 ---
@@ -18,6 +18,7 @@ description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続し
 
 1 行が 1 つの接続です。
 行には、接続の名前、誰としてサインインしているか（または何を実行しているか）、オンになっている操作の数が表示されます。
+GitHub の行には、そのサインインで Infinitary が直近 1 時間に使った REST 呼び出しの数と GraphQL ポイントも表示されます。
 行を開くと、その操作と、自動化に知らせられることが表示されます。
 
 行の末尾にあるメニューには、次の項目があります。

@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ed3e9fc24924bcab
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -18,6 +18,7 @@ Vous pouvez aussi chercher **Ouvrir Intégrations** dans la recherche de command
 
 Chaque ligne est une connexion.
 Elle affiche le nom de la connexion, le compte auquel elle est connectée ou ce qu’elle exécute, et combien de ses actions sont activées.
+Une ligne GitHub indique aussi combien d’appels REST et de points GraphQL Infinitary a dépensés avec cette connexion durant la dernière heure.
 Ouvrez une ligne pour voir ses actions, et ce qu’elle peut signaler à vos automatisations.
 
 Le menu au bout d’une ligne propose :

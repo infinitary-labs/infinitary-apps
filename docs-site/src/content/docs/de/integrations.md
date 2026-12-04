@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ed3e9fc24924bcab
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -18,6 +18,7 @@ Du kannst in der Befehlssuche auch nach **Integrationen öffnen** suchen.
 
 Jede Zeile ist eine Verbindung.
 Sie zeigt den Namen der Verbindung, als wer sie angemeldet ist oder was sie ausführt und wie viele ihrer Aktionen eingeschaltet sind.
+Eine GitHub-Zeile nennt außerdem, wie viele REST-Aufrufe und GraphQL-Punkte Infinitary in der letzten Stunde mit dieser Anmeldung verbraucht hat.
 Öffne eine Zeile, um ihre Aktionen zu sehen und was sie deinen Automatisierungen mitteilen kann.
 
 Das Menü am Ende einer Zeile enthält:

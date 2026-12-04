@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: ed3e9fc24924bcab
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -18,6 +18,7 @@ También puedes buscar **Abrir Integraciones** en la búsqueda de comandos.
 
 Cada fila es una conexión.
 Muestra el nombre de la conexión, como quién tiene la sesión iniciada o qué ejecuta, y cuántas de sus acciones están activadas.
+Una fila de GitHub también indica cuántas llamadas REST y puntos GraphQL gastó Infinitary con esa sesión durante la última hora.
 Abre una fila para ver sus acciones, y lo que puede avisar a tus automatizaciones.
 
 El menú al final de una fila tiene:

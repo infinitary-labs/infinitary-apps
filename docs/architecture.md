@@ -274,9 +274,11 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
 - **Session events**: `session.subscribe()` → normalize → IPC → cards/activity feed.
   Assistant messages carry per-message `usage` (tokens/cost), recorded for burn tracking.
 - **Adapter seam**: the one session contract (§2).
-  `AgentSession` is wrapped behind `ModelSession` by Pi's `SessionFactory` (`src/core/pi/sessionFactory.ts` defers loading `createPiSessionFactory` in `src/core/pi/session.ts` until the first open; that implementation remains the only Pi session construction), which every role opens through its preset; tests swap Pi out with the shared fake (`tests/helpers/fakeSession.ts`), and realSession contract tests assert the production call shape per shape (`pi/*.realSession.test.ts`), beside the shared behavioral suite on real Pi (`pi/piSession.contract.test.ts`).
+  `AgentSession` is wrapped behind `ModelSession` by Pi's `SessionFactory` (`src/core/pi/sessionFactory.ts` defers loading `createPiSessionFactory` in `src/core/pi/session.ts` until the first open; that implementation remains the live Pi session construction), which every role opens through its preset; tests swap Pi out with the shared fake (`tests/helpers/fakeSession.ts`), and realSession contract tests assert the production call shape per shape (`pi/*.realSession.test.ts`), beside the shared behavioral suite on real Pi (`pi/piSession.contract.test.ts`).
   Pin the Pi minor; upgrade deliberately behind those tests.
   The Claude backend implements the same contract (§16.1).
+  The pi-durable prototype (`src/core/pi/durablePiSession.ts`) is a parallel Pi implementation of the same contract, adopted as a prototype on the Pi Durable spike's answer card: prompts are conversation submissions, steer is the harness's native `whenBusy: "steer"`, session events are derived from the conversation's committed state, and a crash mid-tool-call is the harness's per-tool replay decision (`safe` for read-only tools, `unsafe` for side-effecting ones, whose typed interrupted answer replaces INF-3089's repair), one owner each for retry, compaction and the model-turn cap; an abort hands the steers no turn took back through the conversation's own inbox record.
+  It serves rolling sessions only, wired nowhere in the host: nothing opens it but its own tests until the adoption step wires it.
 - **Auth failure UX**: dead refresh token → credential cleared → re-connect decision card.
 
 ## 6. Quota and routing
@@ -556,7 +558,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
 
 **Allowlisted anonymous events to the captain's self-hosted Umami, on by default, disclosed, opt-out.**
 Host and website-id are baked in at build time via `define` (`INFINITARY_UMAMI_HOST` / `INFINITARY_UMAMI_WEBSITE_ID` - repository *variables*, not secrets, since they ship in the bundle).
-`enableInstallTelemetry: false` stays set on Pi so Pi itself phones nothing.
+Pi's own install telemetry was removed upstream in Pi 1.7.0, so there is no switch left to keep off and Pi itself phones nothing.
 
 Since the captain's decisions of 2026-09-22 (the EONA alpha decision turned Diagnostics on by default; the same day widened it for funnel and retention accounting; `docs/sharing.md` is the one home) the wire carries only the events `src/shared/diagnostics.ts` declares - `app_launch`, `main_agent_turn_end`, `main_agent_turn_failed` and the `ftue_*` first-run funnel - each with allowlisted enum/boolean/number fields, the app version and an anonymous random install ID (a UUID tied to nothing, dropped when Diagnostics is turned off and minted anew when it is turned back on) that the endpoint's Umami 3.1 takes as the session's distinct id.
 There is no free-form field, so no personal data or user content can leave; `buildDiagnosticBody` builds every body and the wire client refuses any body outside the policy.

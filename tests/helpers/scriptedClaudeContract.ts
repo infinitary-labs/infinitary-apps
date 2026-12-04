@@ -424,6 +424,7 @@ export async function scriptedClaudeWorld(
     // request never starts one.
     if (
       playing === "hang" ||
+      playing === "overloadThenHang" ||
       playing === "loop" ||
       (playing !== "blockPage" && !("refuse" in playing))
     ) {
@@ -433,7 +434,7 @@ export async function scriptedClaudeWorld(
         event: { type: "message_start", message: { usage: { input_tokens: 300 } } },
       });
     }
-    if (playing === "hang") return;
+    if (playing === "hang" || playing === "overloadThenHang") return;
     if (turn?.toolDone && controls.failAfterTool) {
       emit(
         result("", {
@@ -513,7 +514,8 @@ export async function scriptedClaudeWorld(
       await request(client);
       return;
     }
-    const text = "tool" in playing ? playing.answer : playing.text;
+    const text =
+      "tool" in playing ? playing.answer : "text" in playing ? playing.text : playing.overloadOnce;
     emit(result(text));
     client.history.push(text);
     record(client, {

@@ -72,8 +72,8 @@ export type ContractReply =
   | { text: string }
   /** The output cap cut the answer short. */
   | { cutShort: string }
-  /** The API refuses the sign-in: 401 as signed out, 403 as an organisation refusal. */
-  | { refuse: 401 | 403 }
+  /** The API refuses the sign-in: 401 as signed out, 403 as an organisation refusal, 402 as xAI's spent allowance. */
+  | { refuse: 401 | 402 | 403 }
   /**
    * A firewall in front of the API answers instead: a 403 HTML block page,
    * the shape a network block returned to a crewmate's request (INF-4072).
@@ -84,7 +84,19 @@ export type ContractReply =
   /** The model calls the named tool, with `args` or none, and answers once it has the tool's result. */
   | { tool: string; answer: string; args?: Record<string, unknown> }
   /** The model calls the contract tool on every request and never answers. */
-  | "loop";
+  | "loop"
+  /**
+   * A transient overload the backend's retry survives: the first request is
+   * refused 429 once, the rest answer the text, as pi-ai's retryable
+   * transient class (overloaded) reads.
+   */
+  | { overloadOnce: string }
+  /**
+   * The first request is refused once with the same transient overload and
+   * the retry never finishes: a turn whose abort lands while a retried
+   * error attempt is unsettled.
+   */
+  | "overloadThenHang";
 
 export type ServedRequest = {
   system: string;
@@ -220,6 +232,7 @@ export function startContractApi() {
 
 /** How the stub API plays a reply, in the Anthropic dialect both backends read. */
 export function stubReply(reply: ContractReply): Reply {
+  const state: { refused?: boolean } = {};
   return (request, res) => {
     if (reply === "hang") {
       beginAnthropicStream(res, 300, request.n);
@@ -243,11 +256,44 @@ export function stubReply(reply: ContractReply): Reply {
       );
       return;
     }
+    if (reply === "overloadThenHang") {
+      state.refused = state.refused ?? false;
+      if (!state.refused) {
+        state.refused = true;
+        writeAnthropicError(res, 429, {
+          type: "overloaded_error",
+          message: "overloaded",
+        });
+        return;
+      }
+      beginAnthropicStream(res, 300, request.n);
+      return;
+    }
+    if (typeof reply === "object" && "overloadOnce" in reply) {
+      state.refused = state.refused ?? false;
+      if (!state.refused) {
+        state.refused = true;
+        writeAnthropicError(res, 429, {
+          type: "overloaded_error",
+          message: "overloaded",
+        });
+        return;
+      }
+      beginAnthropicStream(res, 300, request.n);
+      writeAnthropicText(res, 0, reply.overloadOnce);
+      finishAnthropicStream(res, "end_turn", 2);
+      return;
+    }
     if ("refuse" in reply) {
       if (reply.refuse === 401) {
         writeAnthropicError(res, 401, {
           type: "authentication_error",
           message: "invalid x-api-key",
+        });
+      } else if (reply.refuse === 402) {
+        writeAnthropicError(res, 402, {
+          type: "billing_error",
+          message: "credits exhausted",
         });
       } else {
         writeAnthropicError(res, 403, {

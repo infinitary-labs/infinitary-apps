@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "agent-minted-setup-tokens",
+      "reason": "A script and a runbook for an agent to mint a Claude setup token for a run's token pool; the app itself changes nothing a person sees."
+    }
+  ]
+}

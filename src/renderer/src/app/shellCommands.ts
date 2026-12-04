@@ -870,8 +870,10 @@ export function answerWindowRun(ask: WindowRunAsk): WindowRunAnswer {
     return { ran: false, message: WINDOW_RUN_WORDS.unknown(id) };
   const stopped = windowCommandRefusal(id);
   if (stopped !== null) return { ran: false, message: stopped };
-  runWindowCommand(id, "command-search");
-  return { ran: true, message: WINDOW_RUN_WORDS.ran };
+  // The refusal read above can move before the run, so the run's own answer decides.
+  return runWindowCommand(id, "command-search")
+    ? { ran: true, message: WINDOW_RUN_WORDS.ran }
+    : { ran: false, message: WINDOW_RUN_WORDS.notRun(id) };
 }
 
 /**

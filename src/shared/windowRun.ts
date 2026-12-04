@@ -68,6 +68,7 @@ export const WINDOW_RUN_WORDS = {
     `${id} is not a window command. window commands lists the ones window run takes.`,
   noPage: "Infinitary's window has no page to run it in now. Open the window, then try again.",
   noAnswer: "Infinitary's window did not answer in time, so the command may or may not have run.",
+  notRun: (id: string) => `${id} could not run just now, so nothing was done. Try again.`,
   ran: "ran",
 } as const;
 

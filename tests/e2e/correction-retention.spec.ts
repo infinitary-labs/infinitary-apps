@@ -1,12 +1,15 @@
-import { mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { CORRECTION_OFFER_WORDS } from "@shared/correctionWords";
 import {
   DECISION_APPROVAL_VERSION,
   DECISION_FIRST_APPROVAL_VERSION,
   decisionUse,
 } from "@shared/decisionUses";
+import { hostEnv } from "../../src/core/hostEnv";
+import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { DECISION_USES_WORDS, MODELS_WORDS } from "../../src/renderer/src/settings/modelsWords";
@@ -14,17 +17,27 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { cardBody } from "./frames";
 import { askFirstmate } from "./lastTurn";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { openModelsBoard } from "./modelsBoard";
 import { seedProject } from "./projectSeed";
 import { readKnowledgeData } from "./savedData";
 import {
   CORRECTION_CAPTION,
+  CORRECTION_CHANGE,
+  CORRECTION_CHANGED,
+  CORRECTION_CLOSE_OFFER,
+  CORRECTION_CREW,
   CORRECTION_EXPLICIT,
+  CORRECTION_FRAME_PROBE,
+  CORRECTION_FRESH_REPLY,
   CORRECTION_PROJECT,
+  CORRECTION_RESAVE,
+  CORRECTION_RETIRE,
   CORRECTION_REVISED,
   CORRECTION_REWORD,
   CORRECTION_RULE,
+  CORRECTION_WRITTEN,
   type CorrectionRetentionSeen,
   correctionRetention,
 } from "./scenarios/correctionRetention";
@@ -37,10 +50,36 @@ import { pressKey } from "./windowKeys";
 function seed(replyChecks: boolean): string {
   const dir = scratchDir("correction-retention-");
   const folder = join(dir, "harbor");
-  mkdirSync(folder, { recursive: true });
+  const other = join(dir, "orchard");
+  for (const project of [folder, other]) {
+    mkdirSync(project, { recursive: true });
+    const env = hostEnv();
+    for (const key of [
+      "GIT_AUTHOR_NAME",
+      "GIT_AUTHOR_EMAIL",
+      "GIT_COMMITTER_NAME",
+      "GIT_COMMITTER_EMAIL",
+    ])
+      delete env[key];
+    const git = (...args: string[]) => execFileSync("git", ["-C", project, ...args], { env });
+    git("init", "--initial-branch=main");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@localhost");
+    writeFileSync(join(project, "README.md"), "# Test project\n");
+    git("add", "README.md");
+    git("commit", "-m", "init");
+  }
   const db = openDatabase(dir);
   try {
     seedProject(db, { ...CORRECTION_PROJECT, path: folder, setupKind: "adopt", runsOn: null });
+    seedProject(db, {
+      id: "repo-correction-orchard",
+      name: "Orchard",
+      key: "ORC",
+      path: other,
+      setupKind: "adopt",
+      runsOn: null,
+    });
     // Reply checks start on; a person may have switched them off.
     if (!replyChecks) new SettingsStore(db).setDecisionUses({ "reply-checks": { on: false } });
   } finally {
@@ -53,16 +92,25 @@ function directions(dir: string): { id: string; scope: string; text: string; rev
     db.prepare("SELECT id, scope, text, revision FROM directions").all(),
   ) as { id: string; scope: string; text: string; revision: number }[];
 }
-const seen = (): CorrectionRetentionSeen => ({ questions: [], saved: [] });
+const seen = (): CorrectionRetentionSeen => ({ questions: [], saved: [], crew: [], approvals: [] });
+async function offerCard(page: Page): Promise<string | undefined> {
+  return page.evaluate(
+    async (title) =>
+      (await window.infinitary.cards.list()).find((card) => card.title === title)?.id,
+    CORRECTION_OFFER_WORDS.title,
+  );
+}
 async function open(dir: string, readings: CorrectionRetentionSeen): Promise<LaunchedApp> {
   return launchApp({
     userDataDir: dir,
     withMockProvider: true,
+    env: { ...SHORT_TICK, INFINITARY_INBOX_GRACE_MS: "2000" },
     scenarios: [correctionRetention(readings)],
   });
 }
 
 test("a wording reply and restart keep one exact project direction through the keyboard", async () => {
+  test.setTimeout(180_000);
   const dir = seed(true);
   const readings = seen();
   let running = await open(dir, readings);
@@ -75,11 +123,8 @@ test("a wording reply and restart keep one exact project direction through the k
       }),
     ).toBeVisible();
     expect(directions(dir)).toEqual([]);
-    const original = await running.page.evaluate(
-      async (title) =>
-        (await window.infinitary.cards.list()).find((card) => card.title === title)?.id,
-      CORRECTION_OFFER_WORDS.title,
-    );
+    const original = await offerCard(running.page);
+    if (!original) throw new Error("The correction offer is missing.");
     const reply = cardReply(running.page);
     await reply.field.fill(CORRECTION_REWORD);
     await pressKey(reply.send, "Enter");
@@ -98,6 +143,7 @@ test("a wording reply and restart keep one exact project direction through the k
       CORRECTION_OFFER_WORDS.title,
     );
     expect(restored).toBe(original);
+    readings.holdSelected = true;
     await pressKey(
       shownEntry(running.page).getByRole("button", {
         name: CORRECTION_OFFER_WORDS.keep,
@@ -105,14 +151,211 @@ test("a wording reply and restart keep one exact project direction through the k
       }),
       "Enter",
     );
+    await expect.poll(() => readings.heldSelected ?? 0).toBeGreaterThan(0);
+    expect(directions(dir)).toEqual([]);
+    await running.close();
+    readings.holdSelected = false;
+    running = await open(dir, readings);
     await expect
-      .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })))
+      .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })), { timeout: 30_000 })
       .toEqual([{ scope: CORRECTION_PROJECT.id, text: CORRECTION_REVISED }]);
     await expect.poll(() => readings.saved.length).toBeGreaterThan(0);
     const stored = directions(dir);
+    const savedId = stored[0]?.id;
+    if (!savedId) throw new Error("The saved direction is missing.");
+    const savedDirection = () =>
+      running.page.evaluate(
+        (id) => window.infinitary.plugins.read("knowledge.direction", { id }),
+        savedId,
+      );
+    expect(await savedDirection()).toMatchObject({
+      state: "ready",
+      direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
+    });
     await running.close();
     running = await open(dir, readings);
     expect(directions(dir)).toEqual(stored);
+    expect(await savedDirection()).toMatchObject({
+      state: "ready",
+      direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
+    });
+    await askFirstmate(running.page, CORRECTION_RESAVE);
+    await expect.poll(() => directions(dir)[0]?.revision).toBe((stored[0]?.revision ?? 0) + 1);
+    await running.close();
+    running = await open(dir, readings);
+    expect(await savedDirection()).toMatchObject({
+      state: "ready",
+      direction: { heard: { from: "card", card: original }, text: CORRECTION_REVISED },
+    });
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(1);
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Orchard ${CORRECTION_CREW}`);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(2);
+    const harbor = readings.crew.find((body) => body.includes(`Harbor ${CORRECTION_CREW}`));
+    const orchard = readings.crew.find((body) => body.includes(`Orchard ${CORRECTION_CREW}`));
+    expect(harbor).toContain(CORRECTION_REVISED);
+    expect(harbor).toContain(original);
+    expect(orchard).not.toContain(CORRECTION_REVISED);
+    expect(orchard).not.toContain(original);
+    expect(readings.approvals.find((row) => row.project === "Harbor")?.result).toContain(
+      "approved from the captain's direction",
+    );
+    expect(readings.approvals.find((row) => row.project === "Orchard")?.result).toContain(
+      "No current consent",
+    );
+    const approvalRecords = await running.page.evaluate(async (marker) => {
+      const board = await window.infinitary.tasks.board();
+      const rows = board.tasks.filter((task) => task.title.includes(marker));
+      return Promise.all(
+        rows.map(async (task) => ({
+          title: task.title,
+          detail: await window.infinitary.tasks.detail(task.id),
+        })),
+      );
+    }, CORRECTION_CREW);
+    expect(
+      JSON.stringify(approvalRecords.find((row) => row.title.startsWith("Harbor"))?.detail),
+    ).toContain("local-review-approval");
+    expect(
+      JSON.stringify(approvalRecords.find((row) => row.title.startsWith("Orchard"))?.detail),
+    ).not.toContain("local-review-approval");
+    await askFirstmate(running.page, CORRECTION_CHANGE);
+    await expect.poll(() => directions(dir)[0]?.revision).toBe((stored[0]?.revision ?? 0) + 2);
+    const changed = await savedDirection();
+    expect(changed).toMatchObject({ state: "ready", direction: { text: CORRECTION_CHANGED } });
+    if (changed.state !== "ready") throw new Error("The changed direction is missing.");
+    expect(changed.direction.heard).toBeUndefined();
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(3);
+    expect(readings.approvals.at(-1)?.result).toContain("No current consent");
+    await askFirstmate(running.page, CORRECTION_RETIRE);
+    await expect.poll(() => directions(dir)[0]?.revision).toBe((stored[0]?.revision ?? 0) + 3);
+    const retired = await savedDirection();
+    expect(retired).toMatchObject({ state: "ready", direction: { retired: true } });
+    if (retired.state !== "ready") throw new Error("The retired direction is missing.");
+    expect(retired.direction.heard).toBeUndefined();
+    await askFirstmate(running.page, `${SPAWN_PROMPT_MARKER} Harbor ${CORRECTION_CREW}`);
+    await expect
+      .poll(() => readings.approvals.length, { timeout: 45_000 })
+      .toBeGreaterThanOrEqual(4);
+    expect(readings.approvals.at(-1)?.result).toContain("No current consent");
+  } finally {
+    await running.close();
+  }
+});
+
+test("a written Keep saves the displayed instruction with its checked card source", async () => {
+  const dir = seed(true);
+  const readings = seen();
+  const running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    const offer = await offerCard(running.page);
+    if (!offer) throw new Error("The correction offer is missing.");
+    const reply = cardReply(running.page);
+    await reply.field.fill(CORRECTION_WRITTEN);
+    await pressKey(reply.send, "Enter");
+    await expect.poll(() => readings.saved.length, { timeout: 30_000 }).toBeGreaterThan(0);
+    const saved = directions(dir)[0];
+    if (!saved) throw new Error("The saved instruction is missing.");
+    expect(saved.text).toBe(CORRECTION_RULE);
+    expect(
+      await running.page.evaluate(
+        (id) => window.infinitary.plugins.read("knowledge.direction", { id }),
+        saved.id,
+      ),
+    ).toMatchObject({
+      state: "ready",
+      direction: { text: CORRECTION_RULE, heard: { from: "card", card: offer } },
+    });
+  } finally {
+    await running.close();
+  }
+});
+
+test("a pending legacy exact save is re-saved without rewriting its history", async () => {
+  test.setTimeout(180_000);
+  const dir = seed(true);
+  const readings = seen();
+  let running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    const card = await offerCard(running.page);
+    const offer = readings.offer;
+    if (!card || !offer) throw new Error("The correction offer is missing.");
+    readings.holdSelected = true;
+    await pressKey(
+      running.page.getByRole("button", { name: CORRECTION_OFFER_WORDS.keep, exact: true }),
+      "Enter",
+    );
+    await expect.poll(() => readings.heldSelected ?? 0).toBeGreaterThan(0);
+    await running.close();
+    const project = { ...CORRECTION_PROJECT, path: join(dir, "harbor") };
+    const knowledge = new KnowledgeService({
+      dir: join(dir, "knowledge"),
+      projects: { get: (id) => (id === project.id ? project : undefined), list: () => [project] },
+    });
+    try {
+      knowledge.directions.change({
+        op: "add",
+        id: offer.id,
+        scope: offer.scope,
+        text: offer.text,
+        reason: "The legacy save completed without a source.",
+      });
+    } finally {
+      knowledge.close();
+    }
+    readings.holdSelected = false;
+    running = await open(dir, readings);
+    await expect.poll(() => directions(dir)[0]?.revision, { timeout: 30_000 }).toBe(2);
+    const saved = directions(dir)[0];
+    if (!saved) throw new Error("The recovered instruction is missing.");
+    const read = await running.page.evaluate(
+      (id) => window.infinitary.plugins.read("knowledge.direction", { id }),
+      saved.id,
+    );
+    expect(read).toMatchObject({
+      state: "ready",
+      direction: {
+        text: CORRECTION_RULE,
+        heard: { from: "card", card },
+        history: [{ revision: 2, heard: { from: "card", card } }, { revision: 1 }],
+      },
+    });
+    if (read.state !== "ready") throw new Error("The recovered instruction is unavailable.");
+    expect(read.direction.history[1]?.heard).toBeUndefined();
+  } finally {
+    await running.close();
+  }
+});
+
+test("a card script cannot confirm a project instruction", async () => {
+  const dir = seed(true);
+  const readings = seen();
+  const running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    await cardBody(running.page, CORRECTION_OFFER_WORDS.title)
+      .locator("body")
+      .evaluate(() => {
+        void (
+          window as unknown as { inf: { action: (id: string) => Promise<unknown> } }
+        ).inf.action("keep-project");
+      });
+    await askFirstmate(running.page, CORRECTION_FRAME_PROBE);
+    await expect.poll(() => readings.frameProbe).toBeTruthy();
+    expect(readings.frameProbe).toContain("choice-pending");
+    expect(directions(dir)).toEqual([]);
   } finally {
     await running.close();
   }
@@ -151,6 +394,38 @@ test("aside leaves the independent offer pending and Just this time saves nothin
   }
 });
 
+test("a new reply on an ended correction card can cite its own words", async () => {
+  const dir = seed(true);
+  const readings = seen();
+  const running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    const card = await offerCard(running.page);
+    if (!card) throw new Error("The correction card is missing.");
+    await askFirstmate(running.page, CORRECTION_CLOSE_OFFER);
+    await running.page.evaluate(({ id, text }) => window.infinitary.cards.reply(id, text), {
+      id: card,
+      text: CORRECTION_FRESH_REPLY,
+    });
+    await expect.poll(() => readings.freshReplyResult, { timeout: 30_000 }).toBeTruthy();
+    expect(readings.freshReplyResult).not.toContain("Direction refused");
+    expect(
+      await running.page.evaluate(() =>
+        window.infinitary.plugins.read("knowledge.direction", { id: "fresh-correction-reply" }),
+      ),
+    ).toMatchObject({
+      state: "ready",
+      direction: {
+        text: "Ask before changing release scope.",
+        heard: { from: "card", card },
+      },
+    });
+  } finally {
+    await running.close();
+  }
+});
+
 test("an explicit keep request retains the existing writer while automatic reply checks are off", async () => {
   const dir = seed(false);
   const readings = seen();
@@ -160,6 +435,14 @@ test("an explicit keep request retains the existing writer while automatic reply
     await expect
       .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })))
       .toEqual([{ scope: CORRECTION_PROJECT.id, text: CORRECTION_RULE }]);
+    expect(
+      await running.page.evaluate(() =>
+        window.infinitary.plugins.read("knowledge.direction", { id: "explicit-correction-rule" }),
+      ),
+    ).toMatchObject({ state: "ready", direction: { heard: { from: "turn" } } });
+    const beforeUnrelatedMessage = directions(dir);
+    await askFirstmate(running.page, "Summarize the current review.");
+    expect(directions(dir)).toEqual(beforeUnrelatedMessage);
     expect(readings.questions).toEqual([]);
     expect(
       await running.page.evaluate(

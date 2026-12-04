@@ -534,6 +534,15 @@ export class InboxStore {
     );
   }
 
+  /** References for an existing once-name, including facts already acknowledged. */
+  refsWoken(once: string): string[] {
+    // i18n-exempt: SQL, never shown to a person.
+    const rows = this.db.prepare("SELECT ref FROM inbox_once WHERE once_key = ?").all(once) as {
+      ref: string;
+    }[];
+    return rows.map((row) => row.ref);
+  }
+
   /**
    * The names recorded about `ref` that start with `prefix`: the facts a
    * wake already went out once for, for an emitter that must say later

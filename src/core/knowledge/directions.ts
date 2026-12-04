@@ -165,10 +165,9 @@ export class StandingDirections {
    * just give first mate a tool to freely read and write standing
    * directions, and then rely on the agent's judgment on when/how to do
    * it?"). Every direction is his instruction, and its history keeps the
-   * reason and where the captain's words for the revision were heard, when
-   * they were: a revision is heard only from what the change itself
-   * carries, never from an earlier revision. A refusal throws, as every
-   * catalog change's does.
+   * reason and where the captain's words were heard. An unchanged active
+   * instruction can retain evidence across consecutive identical revisions.
+   * A refusal throws, as every catalog change's does.
    */
   change(change: KnowledgeDirectionChange): KnowledgeDirectionChanged {
     const store = this.handle.open();
@@ -193,7 +192,33 @@ export class StandingDirections {
         ? (previous?.text ?? "")
         : clean(change.text, "text", MAX.explanation, true);
     const reason = clean(change.reason, "reason", MAX.reason, true);
-    const heard = change.heard ?? null;
+    let heard = change.heard ?? null;
+    if (
+      !heard &&
+      change.op === "revise" &&
+      previous &&
+      !previous.retired &&
+      previous.origin === "captain-turn" &&
+      previous.text === text &&
+      previous.scope === scope
+    ) {
+      heard = previous.heard ?? null;
+      let expected = previous.revision;
+      for (const revision of heard ? [] : store.directionHistory(id)) {
+        if (
+          revision.revision !== expected-- ||
+          revision.op === "retire" ||
+          revision.origin !== "captain-turn" ||
+          revision.text !== text ||
+          revision.scope !== scope
+        )
+          break;
+        if (revision.heard) {
+          heard = revision.heard;
+          break;
+        }
+      }
+    }
     const at = this.handle.now();
     const next: DirectionRow = {
       id,

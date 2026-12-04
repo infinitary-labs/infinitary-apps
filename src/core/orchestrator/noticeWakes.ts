@@ -710,7 +710,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     `A new captain input is queued for a closed question: ${facts.source.key}.`,
   "correction-review": (facts) =>
     facts.saved
-      ? `A verified project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list. Do not offer or save it again.`
+      ? `A project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId ${facts.inputId}. If recover reports an exact unheard legacy save, use the existing direction writer to revise the same wording at the indicated revision, then recover again. Otherwise do not offer or save it again. Guide only affected running task ids, or an empty list, after verified readback.`
       : facts.retry
         ? `The captain's chosen project instruction is still not saved after your turn on it. Use correction_case inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing app_change direction writer with the offer's stable identifier, exact wording, project and expected revision. If it cannot, use correction_case ignore with a reply telling the captain why it was not kept. The app does not ask again.`
         : facts.selected
@@ -722,7 +722,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
               "If useful for later work, use correction_case offer with the exact proposed text and intended project. Preserve all conditions and numbers, including bounded rules; always and repetition are not required. Otherwise use correction_case ignore. Never silently edit project instruction files.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. Projectless work needs an identified project, never an invented one.",
               "After Keep, use the existing app_change direction writer with the offered stable identifier, exact wording and scope. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.",
-              "Explicit requests to keep a rule retain your existing authority and require no extra confirmation. Tell only running crewmates whose work the saved change affects; use correction_case guide with their ids after saving. Saving grants no other permission.",
+              "When the captain directly gives a lasting instruction, save it with from naming their checked typed source; do not offer a second confirmation for an already saved and heard rule. Explicit requests to keep a rule require no extra confirmation. Tell only running crewmates whose work the saved change affects; use correction_case guide with their ids after saving. Saving grants no other permission.",
             ].join("\n"),
   // i18n-exempt: typed operational wake served to the first mate, not a person.
   "fseventsd-high-footprint": (facts) =>

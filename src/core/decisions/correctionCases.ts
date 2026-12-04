@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
+import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -32,6 +33,13 @@ export const correctionCaseRequestSchema = z.object({
 });
 export type CorrectionCaseRequest = z.infer<typeof correctionCaseRequestSchema>;
 
+function correctionCardId(sourceKey: string): string {
+  return `${FIRSTMATE_CARD_PREFIX}${createHash("sha256")
+    .update(sourceKey)
+    .digest("hex")
+    .slice(0, STABLE_CARD_ID_MAX - FIRSTMATE_CARD_PREFIX.length)}`;
+}
+
 /** Pending case data is draft work on the existing inbox/card/task owners, never a direction store. */
 export class CorrectionCases {
   constructor(
@@ -43,10 +51,15 @@ export class CorrectionCases {
       supervisor: CrewSupervisor;
       now: () => number;
       project: (id: string) => { id: string; name: string } | undefined;
-      direction: (
-        id: string,
-      ) =>
-        | { id: string; text: string; scope: string; revision: number; retired?: boolean }
+      direction: (id: string) =>
+        | {
+            id: string;
+            text: string;
+            scope: string;
+            revision: number;
+            retired?: boolean;
+            heard?: KnowledgeDirectionHeard;
+          }
         | undefined;
     },
   ) {}
@@ -82,7 +95,12 @@ export class CorrectionCases {
         this.finish(found.id);
         return false;
       }
-      this.save(found.id, { ...found.input, offer: chosen, choiceOfferId: offerId });
+      this.save(found.id, {
+        ...found.input,
+        offer: chosen,
+        choiceOfferId: offerId,
+        explicitSourceId: undefined,
+      });
       this.queueSelected(found.id, found.input, offerId);
       return true;
     }
@@ -163,9 +181,21 @@ export class CorrectionCases {
     }
     if (request.op === "recover") {
       if (request.explicitSourceId) {
-        const written = this.options.cards.captainInput(request.explicitSourceId);
-        if (!written?.text || written.cardId !== input.offer?.cardId)
-          throw new Error("Name the actual captain-written request on this offer.");
+        if (
+          input.offer &&
+          this.options.cards.chosenAction(input.offer.cardId) ===
+            `script:${input.offer.keepActionId}` &&
+          input.explicitSourceId !== request.explicitSourceId
+        )
+          throw new Error("Name the actual captain-written request on the displayed offer.");
+        const confirmed = this.confirmation({
+          ...input,
+          explicitSourceId: request.explicitSourceId,
+        });
+        if (!confirmed)
+          throw new Error("Name the actual captain-written request on the displayed offer.");
+        input.offer = confirmed.offer;
+        input.choiceOfferId = undefined;
         input.explicitSourceId = request.explicitSourceId;
         this.save(request.inputId, input);
         this.queueSelected(request.inputId, input, request.explicitSourceId);
@@ -199,12 +229,7 @@ export class CorrectionCases {
     if (existing && existing.scope !== project.id)
       throw new Error("A replacement keeps the existing project reach.");
     if (input.offer?.savedRevision) throw new Error("This offer is already saved.");
-    const cardId =
-      input.offer?.cardId ??
-      `${FIRSTMATE_CARD_PREFIX}${createHash("sha256")
-        .update(input.source.key)
-        .digest("hex")
-        .slice(0, STABLE_CARD_ID_MAX - FIRSTMATE_CARD_PREFIX.length)}`;
+    const cardId = input.offer?.cardId ?? correctionCardId(input.source.key);
     const offer = {
       cardId,
       directionId: replacementId ?? input.offer?.directionId ?? `d:${randomUUID()}`,
@@ -278,6 +303,130 @@ export class CorrectionCases {
     };
   }
 
+  private confirmation(
+    input: CorrectionInput,
+  ): { offer: CorrectionOffer; selected: string } | undefined {
+    const offer = input.offer;
+    if (!offer) return undefined;
+    const card = this.options.cards.get(offer.cardId);
+    if (!card?.lifecycleId) return undefined;
+    const choice = this.options.cards.chosenAction(offer.cardId);
+    const offers = [offer, ...(input.previousOffers ?? [])];
+    const action = this.options.cards
+      .observations(offer.cardId)
+      .findLast(
+        (entry) =>
+          entry.kind === "action" &&
+          entry.lifecycleId === card.lifecycleId &&
+          entry.actor === "captain" &&
+          entry.payload.closes &&
+          entry.payload.actionId === offer.keepActionId,
+      );
+    if (input.explicitSourceId) {
+      const written = this.options.cards.captainInput(input.explicitSourceId);
+      const confirmed = written?.offerId
+        ? offers.find((entry) => entry.cardOfferId === written.offerId)
+        : undefined;
+      if (
+        written?.text &&
+        written.cardId === offer.cardId &&
+        written.lifecycleId === card.lifecycleId &&
+        (choice === undefined ||
+          (choice === offer.keepActionId &&
+            action?.kind === "action" &&
+            action.offerId === written.offerId &&
+            action.payload.display?.fidelity !== "mismatched" &&
+            action.payload.display?.fidelity !== "unavailable") ||
+          (offer.savedRevision !== undefined &&
+            choice === `script:${offer.keepActionId}` &&
+            confirmed?.cardOfferId === offer.cardOfferId)) &&
+        confirmed
+      )
+        return { offer: confirmed, selected: input.explicitSourceId };
+      return undefined;
+    }
+    const chosen = action?.offerId && offers.find((entry) => entry.cardOfferId === action.offerId);
+    if (
+      !action?.offerId ||
+      action.kind !== "action" ||
+      choice !== offer.keepActionId ||
+      action.payload.display?.fidelity === "mismatched" ||
+      action.payload.display?.fidelity === "unavailable" ||
+      !chosen ||
+      (input.choiceOfferId && input.choiceOfferId !== action.offerId)
+    )
+      return undefined;
+    return { offer: chosen, selected: action.offerId };
+  }
+
+  /** Bind a direction write to a selected correction wake the first mate actually read. */
+  heardFor(
+    readInbox: ReadonlySet<number>,
+    change: { op: string; id?: string; text?: string; scope?: string; expectedRevision?: number },
+  ): KnowledgeDirectionHeard | undefined {
+    const wakes = this.options.inbox
+      .inFlight(FIRSTMATE_RECIPIENT)
+      .filter(
+        (row) =>
+          readInbox.has(row.id) &&
+          row.facts?.kind === "correction-review" &&
+          (row.facts.selected === true || row.facts.saved === true),
+      );
+    const matches = wakes.flatMap((wake) => {
+      if (wake.facts?.kind !== "correction-review") return [];
+      const inputId = wake.facts.inputId;
+      const input = this.options.consumer.input(inputId);
+      const confirmed = input && this.confirmation(input);
+      const offer = confirmed?.offer;
+      if (
+        !input ||
+        !offer ||
+        !confirmed ||
+        (offer.savedRevision !== undefined && offer.savedRevision !== offer.repairRevision) ||
+        !this.unwritten(offer)
+      )
+        return [];
+      if (wake.facts.saved === true) {
+        if (
+          offer.repairRevision === undefined ||
+          offer.savedRevision !== offer.repairRevision ||
+          wake.facts.source.key !== input.source.key
+        )
+          return [];
+      } else if (wake.facts.selected !== true) return [];
+      else if (wake.facts.selectedId === undefined) {
+        const selected = new Set(
+          this.options.inbox.wokenNames(input.source.key, "correction-save").flatMap((name) => {
+            const match = /^correction-save(?:-retry)?:(.+)$/.exec(name);
+            return match?.[1] ? [match[1]] : [];
+          }),
+        );
+        if (selected.size !== 1 || !selected.has(confirmed.selected)) return [];
+      } else if (wake.facts.selectedId !== confirmed.selected) return [];
+      if (
+        change.id?.replace(/^d:/, "") !== offer.directionId.replace(/^d:/, "") ||
+        change.text?.trim() !== offer.text ||
+        change.op !==
+          (offer.repairRevision !== undefined || offer.expectedRevision !== undefined
+            ? "revise"
+            : "add") ||
+        change.expectedRevision !== (offer.repairRevision ?? offer.expectedRevision) ||
+        (change.op === "add" && change.scope !== offer.projectId)
+      )
+        return [];
+      const card = this.options.cards.get(offer.cardId);
+      if (!card) return [];
+      return [
+        [
+          inputId,
+          { from: "card" as const, card: offer.cardId, title: card.title.slice(0, 400) },
+        ] as const,
+      ];
+    });
+    const cases = new Map(matches);
+    return cases.size === 1 ? cases.values().next().value : undefined;
+  }
+
   /** Called after the existing writer's successful readback; never discover cases by their wording. */
   saved(directionId: string): void {
     for (const { id, input } of this.pending())
@@ -298,6 +447,7 @@ export class CorrectionCases {
           inputId: id,
           source: input.source,
           selected: true,
+          selectedId: selected,
           ...(retry ? { retry: true as const } : {}),
         },
         once: `correction-save${retry ? "-retry" : ""}:${selected}`,
@@ -322,13 +472,35 @@ export class CorrectionCases {
   private unwritten(offer: CorrectionOffer): boolean {
     if (!this.options.project(offer.projectId)) return false;
     const actual = this.options.direction(offer.directionId);
+    if (offer.repairRevision !== undefined)
+      return (
+        actual?.retired !== true &&
+        !actual?.heard &&
+        actual?.scope === offer.projectId &&
+        actual?.text === offer.text &&
+        actual?.revision === offer.repairRevision
+      );
     return offer.expectedRevision === undefined
       ? actual === undefined
-      : actual?.retired !== true && actual?.revision === offer.expectedRevision;
+      : actual?.retired !== true &&
+          actual?.scope === offer.projectId &&
+          actual?.revision === offer.expectedRevision;
   }
-  /** An open case's offer card, whose own thread answers that offer's wording. */
-  offering(cardId: string): boolean {
+  pendingOffer(cardId: string): boolean {
+    return this.options.supervisor.cards.has(cardId) && this.pendingCard(cardId);
+  }
+  pendingCard(cardId: string): boolean {
     return this.pending().some(({ input }) => input.offer?.cardId === cardId);
+  }
+  /** The review wake retains its source key after the case is acknowledged. */
+  offering(cardId: string): boolean {
+    if (!cardId.startsWith(FIRSTMATE_CARD_PREFIX)) return false;
+    return (
+      this.pending().some(({ input }) => input.offer?.cardId === cardId) ||
+      this.options.inbox
+        .refsWoken("correction-review")
+        .some((key) => correctionCardId(key) === cardId)
+    );
   }
   /**
    * The Settings purge (D-13): every pending check and case goes with the
@@ -384,34 +556,18 @@ export class CorrectionCases {
         status: "not-kept",
         reason: "The named project is no longer available; the save remains pending.",
       };
-    let offer = pendingOffer;
-    const keepActionId = offer.keepActionId;
-    const closing = this.options.cards
-      .observations(offer.cardId)
-      .findLast(
-        (entry) =>
-          entry.kind === "action" &&
-          entry.actor === "captain" &&
-          entry.payload.closes &&
-          entry.payload.actionId === keepActionId,
-      );
-    const choice = input.choiceOfferId ?? closing?.offerId;
-    const chosen = [offer, ...(input.previousOffers ?? [])].find(
-      (entry) => entry.cardOfferId === choice,
-    );
-    const explicit = input.explicitSourceId
-      ? this.options.cards.captainInput(input.explicitSourceId)
-      : undefined;
-    const explicitlyRequested = Boolean(explicit?.text && explicit.cardId === offer.cardId);
-    if ((!choice || !chosen) && !explicitlyRequested)
+    const confirmed = this.confirmation(input);
+    if (!confirmed)
       return {
         status: "choice-pending",
         reason: "The exact displayed offer is not yet confirmed.",
       };
-    offer = explicitlyRequested ? offer : (chosen ?? offer);
+    let offer = confirmed.offer;
+    const explicitlyRequested = input.explicitSourceId === confirmed.selected;
+    const choice = explicitlyRequested ? undefined : confirmed.selected;
     const changedBinding =
       input.choiceOfferId !== choice || input.offer?.cardOfferId !== offer.cardOfferId;
-    input = { ...input, offer, ...(choice ? { choiceOfferId: choice } : {}) };
+    input = { ...input, offer, choiceOfferId: choice };
     if (changedBinding) this.save(id, input);
     if (
       !explicitlyRequested &&
@@ -421,20 +577,45 @@ export class CorrectionCases {
     if (!this.options.project(offer.projectId))
       return { status: "not-kept", reason: "The project was removed." };
     const actual = this.options.direction(offer.directionId);
+    const firstSavedRevision = (offer.expectedRevision ?? 0) + 1;
+    if (
+      actual &&
+      !actual.retired &&
+      !actual.heard &&
+      actual.scope === offer.projectId &&
+      actual.text === offer.text &&
+      actual.revision === firstSavedRevision &&
+      offer.repairRevision === undefined
+    ) {
+      offer = { ...offer, repairRevision: actual.revision };
+      input = { ...input, offer };
+      this.save(id, input);
+    }
+    if (offer.repairRevision !== undefined && this.unwritten(offer))
+      return {
+        status: "not-kept",
+        directionId: offer.directionId,
+        expectedRevision: offer.repairRevision,
+        // i18n-exempt: recovery instruction served only to the first mate.
+        message:
+          "The exact saved direction is unheard. Revise it unchanged at this revision to restore the confirmed source.",
+      };
     if (
       !actual ||
       actual.retired === true ||
       actual.text !== offer.text ||
       actual.scope !== offer.projectId ||
-      actual.revision !== (offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1)
+      actual.heard?.from !== "card" ||
+      actual.heard.card !== offer.cardId ||
+      actual.revision !== (offer.repairRevision ?? offer.expectedRevision ?? 0) + 1
     )
       return {
         status: "not-kept",
         directionId: offer.directionId,
-        expectedRevision: offer.expectedRevision,
+        expectedRevision: offer.repairRevision ?? offer.expectedRevision,
         message: "Read the direction before retrying. A newer revision must not be overwritten.",
       };
-    if (!offer.savedRevision) {
+    if (offer.savedRevision !== actual.revision) {
       const project = this.options.project(offer.projectId);
       this.options.inbox.transaction(() => {
         this.save(id, { ...input, offer: { ...offer, savedRevision: actual.revision } });
@@ -473,7 +654,7 @@ export class CorrectionCases {
   }
   private async guide(request: CorrectionCaseRequest, input: CorrectionInput): Promise<unknown> {
     const offer = input.offer;
-    if (!offer?.savedRevision)
+    if (!offer?.savedRevision || this.confirmation(input)?.offer.cardOfferId !== offer.cardOfferId)
       throw new Error("Recover and verify the saved direction before guidance.");
     const verifyCurrent = () => {
       const current = this.options.direction(offer.directionId);
@@ -482,7 +663,9 @@ export class CorrectionCases {
         current.retired ||
         current.revision !== offer.savedRevision ||
         current.text !== offer.text ||
-        current.scope !== offer.projectId
+        current.scope !== offer.projectId ||
+        current.heard?.from !== "card" ||
+        current.heard.card !== offer.cardId
       )
         throw new Error(
           "The direction changed after saving; read its current wording before guiding work.",

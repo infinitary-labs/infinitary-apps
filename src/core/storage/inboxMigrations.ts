@@ -8,6 +8,13 @@ import { INBOX_GRACE_MS, inboxContentHash } from "./inboxStore";
  * Each is a step of the ledger (migrations.ts) and runs once, by its number.
  */
 
+// The correction card's durable source is looked up by wake name. Dropping
+// this index reverses the migration without changing saved rows.
+export function addCorrectionWakeIndex(db: AppDatabase): void {
+  // i18n-exempt: SQL, never shown to a person.
+  db.exec("CREATE INDEX IF NOT EXISTS inbox_once_name ON inbox_once (once_key, ref)");
+}
+
 export function migrateInboxContentHash(db: AppDatabase): void {
   db.exec(`
     ALTER TABLE inbox ADD COLUMN content_hash TEXT;

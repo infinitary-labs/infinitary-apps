@@ -69,7 +69,7 @@ export function startCorrections(options: {
     consumer,
     cards,
     allowed: () => models.allowsUse("reply-checks"),
-    offerCard: (id) => cases.offering(id),
+    offerCard: (id) => cases.pendingOffer(id),
     task: (id) => tasks.get(id),
     taskExchange: (id) => new TaskEventStore(options.db).originalCaptainExchange(id),
     project,

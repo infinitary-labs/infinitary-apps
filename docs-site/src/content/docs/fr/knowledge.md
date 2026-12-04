@@ -1,5 +1,5 @@
 ---
-source: 0fee6cc7d6812497
+source: dcb3c31fca5f979d
 title: Connaissances
 description: Les consignes permanentes que garde votre second, ce que vous lui dites de vous et les sources que vous demandez à votre équipage d’enregistrer, et comment les lire, les changer ou les effacer.
 ---
@@ -37,7 +37,8 @@ Une consigne dans vos propres mots porte la mention **Instruction**, et votre é
 Une consigne gardée à partir de toute autre source porte la mention **Conseil**, que votre équipage prend en compte.
 Aucune consigne n’autorise plus que ce que disent ses propres mots.
 Une consigne n’autorise quelque chose, comme une étape qui n’a pas besoin de vous demander, que tant que sa formulation actuelle a été entendue de vous : dans vos mots à votre second, sur une carte, ou dans l’onglet **Équipier** d’une tâche.
-Une consigne que votre second a gardée ou reformulée sans vos mots guide votre équipage, mais n’autorise rien à elle seule.
+Lorsque votre second enregistre à nouveau la même formulation active, sa confirmation reste associée.
+Une formulation nouvelle ou modifiée a besoin de sa propre preuve venant de vous ; une consigne gardée sans vos mots guide votre équipage, mais n’autorise rien à elle seule.
 Votre second peut aussi laisser une tâche avancer sans vous demander, aussi loin que porte une consigne que vous avez dite pour son projet ; dès que vous changez ou retirez cette consigne, la tâche vous demande à nouveau.
 Après une mise à jour depuis une version qui ne le notait pas, votre second vous demande une seule fois, sur une carte, lesquelles de vos consignes vous avez dites, et celles que vous cochez comptent comme entendues.
 

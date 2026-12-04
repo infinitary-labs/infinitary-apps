@@ -320,7 +320,9 @@ async function narrowest() {
   await expect.poll(() => layer.getBoundingClientRect().width).toBeCloseTo(CARD_DRAG_MIN, 0);
 }
 
-test("on Windows a three-choice decision keeps each footer word whole inside its button and its default beside a choice where one fits, at the usual card, a smaller window and the narrowest; as the row reflows each choice keeps its key, a focused choice its focus, and Tab follows the drawn rows", async () => {
+// At the usual card, a 960 by 640 window and the narrowest card; then, on the
+// installer card, a window narrow enough to reflow its row.
+test("a Windows decision footer keeps whole words, company, keys, focus and Tab order", async () => {
   await windowWith();
   for (const card of CARDS) {
     const usual = await broken(card, "usual card");

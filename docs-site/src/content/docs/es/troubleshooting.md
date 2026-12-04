@@ -1,5 +1,5 @@
 ---
-source: 1296d75ba324bd9f
+source: aa6453d5aa5477ed
 title: Solución de problemas
 description: Problemas comunes en Infinitary, las palabras que muestra la app para cada uno y qué hacer.
 ---
@@ -35,8 +35,9 @@ Para Claude y Codex, **Seguir con créditos** deja que una cuenta continúe con 
 
 ## Tu primer oficial no responde {#your-first-mate-is-not-answering}
 
-Si un mensaje no trajo nada de vuelta, una tarjeta dice «Tu primer oficial no ha respondido a tu mensaje».
-Presiona **Volver a preguntar** para enviarlo otra vez, o **Dejarlo**.
+Si tu primer oficial termina de responder después de que envíes otro mensaje o cierres una tarjeta, puedes leer la respuesta en la conversación junto al mensaje correspondiente.
+
+Si la aplicación sigue sin tener una respuesta que mostrar, la tarjeta «Puede que tu primer oficial no haya visto tu mensaje» cita el mensaje que recibió. Presiona **Volver a preguntar** para enviarlo de nuevo o **Dejarlo** si ya tienes lo que necesitas.
 
 Si el propio proveedor no responde, una tarjeta dice que «no está respondiendo a tu primer oficial en este momento».
 Presiona **Volver a intentar con Claude**, o el mismo botón con el nombre de tu proveedor, o **Abrir Configuración** para elegir otra suscripción.

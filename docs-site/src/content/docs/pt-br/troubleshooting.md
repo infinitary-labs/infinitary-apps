@@ -1,5 +1,5 @@
 ---
-source: 1296d75ba324bd9f
+source: aa6453d5aa5477ed
 title: Solução de problemas
 description: Problemas comuns no Infinitary, as palavras que o app mostra para cada um e o que fazer.
 ---
@@ -35,8 +35,9 @@ Para o Claude e o Codex, **Continuar com créditos** deixa uma conta seguir usan
 
 ## Seu imediato não está respondendo {#your-first-mate-is-not-answering}
 
-Se uma mensagem não trouxe nada de volta, um cartão diz “Seu imediato não respondeu à sua mensagem”.
-Pressione **Perguntar de novo** para enviá-la mais uma vez, ou **Deixar assim**.
+Se o imediato terminar a resposta depois que você enviar outra mensagem ou fechar um cartão, você pode lê-la na conversa ao lado da mensagem original.
+
+Se o app ainda não tiver uma resposta para mostrar, o cartão “Seu imediato pode ter deixado passar sua mensagem” cita a mensagem recebida. Pressione **Perguntar de novo** para reenviá-la ou **Deixar assim** se já tiver o que precisa.
 
 Se o próprio provedor não está respondendo, um cartão diz que ele “não está respondendo ao seu imediato agora”.
 Pressione **Tentar o Claude de novo**, ou o mesmo botão com o nome do seu provedor, ou **Abrir Ajustes** para escolher outra assinatura.

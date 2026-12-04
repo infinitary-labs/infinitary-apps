@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "answer-retry-reply",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "A recovered reply appears beside the message you sent",
+      "body": "When the app asks your first mate to finish answering and it replies in words, you can read the reply beside your original message. Previously you could see “Ask again” even after your first mate had replied.",
+      "picture": {
+        "dark": "answer-retry-reply-dark.webp",
+        "light": "answer-retry-reply-light.webp",
+        "alt": "The reply naming the release-notes folder appears under the original question after a second message."
+      },
+      "docsSite": ["troubleshooting"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

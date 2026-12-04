@@ -71,6 +71,68 @@ describe("FirstmateAgent answer delivery", () => {
     expect(noticeOf(f)).toBeUndefined();
   });
 
+  it("delivers the standalone retry's actual reply to its original composer message", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("Did any reviews change?");
+    await finish(f, "Checking.");
+    await drained(f.session, 2);
+    const [original] = f.tasks.capture.listAsks();
+    await f.agent.converse("Check the new deployment separately.");
+    const words = "No reviews changed in this turn.\nAll seven are still open.";
+    await finish(f, words);
+    expect(f.tasks.capture.lastTurn()).toMatchObject({
+      you: "Check the new deployment separately.",
+      reply: null,
+      previous: { askId: original?.id, reply: { words, text: words.replace("\n", " ") } },
+    });
+    expect(f.tasks.capture.getAsk(original?.id ?? "")).toMatchObject({
+      answeredAt: expect.any(Number),
+      delivery: "covered",
+      noticeCardId: null,
+    });
+    expect(f.events).toContainEqual(
+      expect.objectContaining({
+        type: "firstmate_reply",
+        askId: original?.id,
+        words,
+      }),
+    );
+  });
+
+  it.each(["chose", "task-retired"] as const)(
+    "answers the original message after its card ended as %s",
+    async (ending) => {
+      const cardId = "card-crew-handoff";
+      const f = setup({
+        silent: true,
+        seedTasks: [{ id: "handoff", title: "Record handoff", status: "idle" }],
+        seedCards: [crewCard(cardId, "handoff", "Handoff recorded", "Review notes.")],
+      });
+      if (ending === "chose") f.supervisor.pressNote(cardId);
+      else f.supervisor.cards.retireTaskCards("handoff", "Review finished");
+      expect(f.supervisor.cards.past(cardId)?.ending.how).toBe(ending);
+      await f.agent.converse({
+        text: "Was an extra update sent?",
+        aboutCardId: cardId,
+        aboutLine: 60,
+      });
+      await finish(f, "");
+      await drained(f.session, 2);
+      const answer = "No extra update was sent.";
+      await finish(f, answer);
+      expect(f.tasks.capture.listAsks()[0]).toMatchObject({
+        typedUnder: { cardId, line: 60 },
+        delivery: "covered",
+        answeredAt: expect.any(Number),
+      });
+      expect(f.tasks.capture.lastTurn()?.reply?.text).toBe(answer);
+      expect(f.session.prompts[1]).toContain("Answer the original message in your final words");
+      expect(f.session.prompts[1]).not.toContain("in that card's thread");
+      expect(f.supervisor.cards.past(cardId)?.messages).toEqual([]);
+      expect(noticeOf(f)).toBeUndefined();
+    },
+  );
+
   // INF-1108: the first mate's held integration call raises the app's own
   // approval card, so the message it answered is covered by that card.
   it("covers a message the app raised an integration approval card for, on that card's row", async () => {
@@ -492,7 +554,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse({ text: "is PR 58 merged?", taskId: "t58" });
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
     const first = f.tasks.capture.listAsks()[0];
     const prompts = f.session.prompts.length;
@@ -514,7 +576,7 @@ describe("FirstmateAgent answer delivery", () => {
     await g.agent.converse({ text: "is PR 58 merged?", taskId: "t58", messageFiles });
     await finish(g);
     await drained(g.session, 2);
-    await finish(g);
+    await finish(g, "");
     await vi.waitFor(() => expect(noticeOf(g)).toBeDefined());
     const original = g.tasks.capture.listAsks()[0];
     g.supervisor.cardActions.act(`card-ask-${original?.id}`, "ask-again");
@@ -602,7 +664,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse({ text: "is PR 58 merged?", taskId: "t58" });
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
     const ask = f.tasks.capture.listAsks()[0];
     const notice = `card-ask-${ask?.id}`;
@@ -824,7 +886,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse({ text: "is PR 58 merged?", taskId: "t58" });
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
     const ask = f.tasks.capture.listAsks()[0];
 
@@ -993,7 +1055,7 @@ describe("FirstmateAgent answer delivery", () => {
       await f.agent.converse({ text, images });
       await finish(f);
       await drained(f.session, 2);
-      await finish(f);
+      await finish(f, "");
       await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
       const original = f.tasks.capture.listAsks()[0];
       expect(original?.attachments).toHaveLength(2);
@@ -1041,7 +1103,7 @@ describe("FirstmateAgent answer delivery", () => {
       });
       await finish(f);
       await drained(f.session, 2);
-      await finish(f);
+      await finish(f, "");
       await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
       const original = f.tasks.capture.listAsks()[0];
       const attachment = original?.attachments?.[1] as AttachmentRef;

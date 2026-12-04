@@ -34,8 +34,9 @@ For Claude and Codex, **Keep going on credits** lets an account carry on with cr
 
 ## Your first mate is not answering
 
-If a message brought nothing back, a card reads "Your first mate has not answered your message".
-Press **Ask again** to send it once more, or **Leave it**.
+When your first mate finishes a reply after you send another message or close a card, you can still read the reply in the conversation beside the message it answers.
+
+If the app still has no answer to show, the card “Your first mate may have missed your message” quotes the message it received. Press **Ask again** to send it once more, or **Leave it** if you already have what you need.
 
 If the provider itself is not answering, a card reads that it "is not answering your first mate right now".
 Press **Try Claude again**, or the same button with your provider's name, or **Open settings** to pick another subscription.

@@ -93,7 +93,7 @@ const CARDS = [
     body: "<p>The signing check failed on the last build.</p>",
     actions: [
       { id: "rerun", label: "Rerun installer_signing_check", default: true },
-      { id: "log", label: "Open installer_signing_log" },
+      { id: "log", label: "Open installer_signing_check_log" },
       { id: "skip", label: "Skip installer_signing_check", declines: true },
     ],
   },

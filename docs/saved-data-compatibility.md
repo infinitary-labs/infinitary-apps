@@ -449,6 +449,9 @@ An older build refuses the profile, because its migration history names a migrat
 The home keeps what each device said it is in its hello - its system and chip - in `devices/systems.json`, a file of its own beside the device list (`docs/devices.md`, "The saved list").
 The list itself keeps its shape, so an older build reads it as before and never reads the new file.
 A `systems.json` this build cannot read is left as it is, and every device reads as a computer until it can.
+A `systems.json` that names an `android` phone is one an older build cannot read, since its strict schema does not list that word.
+Such a build, for instance a release beside an alpha that share the folder, reads every device as a computer, iPhones included, and refuses an iPhone's new push registration until a newer build opens the file again.
+The device list still reads and `systems.json` is never written over, so nothing is lost.
 The format revision therefore stays at 1.
 
 ## Where a phone's cards are pushed

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-system",
+      "reason": "The Mac now recognises a phone that says its system is android and treats it as it does an iPhone, a device that only controls. No Android app ships with it, so people using the app see no change."
+    }
+  ]
+}

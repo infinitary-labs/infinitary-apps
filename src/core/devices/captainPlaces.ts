@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ActionActor } from "@shared/actions";
 import { HOME } from "@shared/deviceNames";
-import { type DeviceView, isPhone } from "@shared/devices";
+import { type DeviceView, isPhone, isPhoneSystem } from "@shared/devices";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import { askingView } from "../askedFromAView";
 
@@ -118,6 +118,6 @@ export class CaptainPlaces implements CaptainPlaceReads {
     }
     const device = devices.find((each) => each.id === view);
     if (!device) return undefined;
-    return device.system === "ios" ? `${device.name}, a phone` : device.name;
+    return isPhoneSystem(device.system) ? `${device.name}, a phone` : device.name;
   }
 }

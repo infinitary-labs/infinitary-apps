@@ -561,6 +561,32 @@ describe("CrewSupervisor", () => {
       );
     });
 
+    it("replacing a pending close sentence also replaces its declared links", async () => {
+      const h = await carriedWork();
+      const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+      await h.supervisor.settling.closing.withClosingSentence(
+        h.carrier.id,
+        "Published #491.",
+        async () => {
+          h.supervisor.settling.closing.expectClosingSentence(
+            h.carrier.id,
+            "Stopped without a reference.",
+          );
+          await h.supervisor.settling.closing.closeTask(h.carrier.id, {
+            status: "dropped",
+            reason: "cancelled",
+            actor: "firstmate",
+          });
+        },
+        [{ label: "#491", url }],
+      );
+      const event = h.tasks
+        .timeline(h.carrier.id)
+        .find((entry) => entry.data?.closingSentence === "Stopped without a reference.");
+      expect(event?.data).toMatchObject({ closingSentence: "Stopped without a reference." });
+      expect(event?.data).not.toHaveProperty("closingLinks");
+    });
+
     it("closes unstarted work named by update_task drop with replaced_by as done, not dropped", async () => {
       const crewmate = fakeCrewmate();
       const { supervisor, tasks } = setup(crewmate);

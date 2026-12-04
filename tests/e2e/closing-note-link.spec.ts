@@ -14,11 +14,12 @@ import {
   CLOSE_FEEDBACK,
   CLOSE_HELD,
   CLOSE_MALFORMED,
+  CLOSE_RELEASED,
   closingNoteLink,
   FEEDBACK_SENTENCE,
   FEEDBACK_URL,
 } from "./scenarios/closingNoteLink";
-import { expectNoCard, showCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard, shownEntry } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 // The approved closing-note plan: a fresh note opens only the page the first mate declared.
@@ -82,7 +83,11 @@ test("a finished closing note keeps and opens its explicitly declared reference"
     const opened = () => app.app.evaluate(() => (globalThis as { opened?: string[] }).opened);
     await pressPointer(app.page, link);
     await expect.poll(opened).toEqual([FEEDBACK_URL]);
-    await pressKey(link, "Enter");
+    await runFromSearch(app.app, app.page, "focus.card-body");
+    await expect(shownEntry(app.page).locator("[data-card-body]")).toBeFocused();
+    await app.page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await app.page.keyboard.press("Enter");
     await expect.poll(opened).toEqual([FEEDBACK_URL, FEEDBACK_URL]);
     expect(await app.page.evaluate(() => window.infinitary.cards.list())).toHaveLength(1);
     const { homeDir } = app;
@@ -213,6 +218,56 @@ test("a malformed reference does not prevent the task closing", async () => {
     const body = cardBody(app.page, title);
     await expect(body.locator("body")).toContainText(FEEDBACK_SENTENCE);
     await expect(body.getByRole("link")).toHaveCount(0);
+  } finally {
+    await app.close();
+  }
+});
+
+test("a released unasked task keeps its evidence and displays the declared reference", async () => {
+  const userDataDir = scratchDir("closing-link-released-");
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  const task = seedTask(tasks, {
+    id: "feedback",
+    title: "Feedback report",
+    status: "idle",
+    outcome: `Published at ${FEEDBACK_URL}`,
+  });
+  db.close();
+  const app = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [closingNoteLink],
+  });
+  try {
+    await waitForFirstmateIdle(app.page, 30_000);
+    await promptInput(app.page).fill(CLOSE_RELEASED);
+    await pressKey(promptInput(app.page), "Enter");
+    await expect
+      .poll(() => app.page.evaluate(() => window.infinitary.tasks.detail("feedback")), {
+        timeout: 30_000,
+      })
+      .toMatchObject({ status: "done", closedReason: "released" });
+    const title = closingNoteTitle(task.key, "released");
+    await expect(shownCard(app.page, title)).toBeVisible();
+    await expect(cardBody(app.page, title).getByRole("link", { name: "#491" })).toHaveAttribute(
+      "href",
+      FEEDBACK_URL,
+    );
+    const saved = readSavedData(userDataDir, (data) =>
+      (
+        data
+          .prepare("SELECT data_json FROM task_events WHERE task_id = ? ORDER BY at, id")
+          .all("feedback") as { data_json: string | null }[]
+      )
+        .map((row) => (row.data_json ? JSON.parse(row.data_json) : {}))
+        .find((row) => row.closingSentence === FEEDBACK_SENTENCE),
+    );
+    expect(saved).toMatchObject({
+      releaseEvidence: `Published at ${FEEDBACK_URL}`,
+      closingLinks: [{ label: "#491", url: FEEDBACK_URL }],
+    });
+    expect(await app.page.evaluate(() => window.infinitary.cards.list())).toHaveLength(1);
   } finally {
     await app.close();
   }

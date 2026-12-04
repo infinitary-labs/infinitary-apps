@@ -61,6 +61,45 @@ describe("closing note references", () => {
       ).toHaveLength(count);
     }
   });
+  it("counts whole occurrences and lets ambiguous overlaps block another declaration", () => {
+    const page = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+    for (const [sentence, links, expected] of [
+      ["Read #49 and #491", [{ label: "#49", url: page }], ["#49"]],
+      ["Read 𝒜 and x𝒜", [{ label: "𝒜", url: page }], ["𝒜"]],
+      [
+        "Read issue #491 and #491",
+        [
+          { label: "issue #491", url: page },
+          { label: "#491", url: page },
+        ],
+        [],
+      ],
+      [
+        "Read #491 and #492",
+        [
+          { label: "#491", url: page },
+          { label: "#492", url: page },
+        ],
+        ["#491", "#492"],
+      ],
+      [
+        "Read #491 and #492",
+        [
+          { label: "#492", url: page },
+          { label: "#491", url: page },
+        ],
+        ["#491", "#492"],
+      ],
+    ] as const) {
+      const document = parseDocument(closingSentenceBody(sentence, [...links]));
+      expect(textContent(document)).toBe(sentence);
+      expect(
+        findAll((node) => node.type === "tag" && node.name === "a", document.children).map(
+          textContent,
+        ),
+      ).toEqual(expected);
+    }
+  });
   it("keeps a valid label plain when a malformed declaration conflicts with it", () => {
     const sentence = "Read issue #491.";
     const links = closingLinksOf([

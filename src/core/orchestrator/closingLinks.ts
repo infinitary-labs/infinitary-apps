@@ -3,26 +3,36 @@ import { isSafeCardHref } from "@shared/linkify";
 import { escapeCardText } from "./cardText";
 
 export function closingSentenceBody(sentence: string, links: ClosingLink[] = []): string {
-  const candidates = links.flatMap(({ label, url }) => {
+  const word = (char: string | undefined) => char !== undefined && /[\p{L}\p{N}_]/u.test(char);
+  const occurrences = links.flatMap(({ label, url }, declaration) => {
     if (!label) return [];
-    const start = sentence.indexOf(label);
-    if (start < 0 || sentence.indexOf(label, start + 1) !== -1) return [];
-    const end = start + label.length;
-    const word = (char: string | undefined) => char !== undefined && /[\p{L}\p{N}_]/u.test(char);
-    if (
-      (word(label[0]) && word(sentence[start - 1])) ||
-      (word(label[label.length - 1]) && word(sentence[end]))
-    )
-      return [];
-    return [{ label, url, start, end }];
+    const found: { label: string; url: string; declaration: number; start: number; end: number }[] =
+      [];
+    for (
+      let start = sentence.indexOf(label);
+      start !== -1;
+      start = sentence.indexOf(label, start + 1)
+    ) {
+      const end = start + label.length;
+      if (
+        (word(Array.from(label)[0]) && word(Array.from(sentence.slice(0, start)).at(-1))) ||
+        (word(Array.from(label).at(-1)) && word(Array.from(sentence.slice(end))[0]))
+      )
+        continue;
+      found.push({ label, url, declaration, start, end });
+    }
+    return found;
   });
-  const safe = candidates
+  const safe = occurrences
     .filter(
       (candidate) =>
         isSafeCardHref(candidate.url) &&
-        !candidates.some(
+        occurrences.filter((other) => other.declaration === candidate.declaration).length === 1 &&
+        !occurrences.some(
           (other) =>
-            other !== candidate && candidate.start < other.end && other.start < candidate.end,
+            other.declaration !== candidate.declaration &&
+            candidate.start < other.end &&
+            other.start < candidate.end,
         ),
     )
     .sort((a, b) => a.start - b.start);

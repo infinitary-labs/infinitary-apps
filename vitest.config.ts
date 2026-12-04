@@ -111,6 +111,8 @@ const isolatedUnit = [
   "src/core/pi/codexLogin.integration.test.ts",
   "src/core/pi/codingSession.realSession.test.ts",
   "src/core/pi/crewmateTaskTools.test.ts",
+  // The Claude tool adapter imports the SDK, which writes an environment variable.
+  "src/core/pi/closingLinks.adapters.test.ts",
   "src/core/pi/customApiAccounts.test.ts",
   "src/core/pi/customApiAccountsContext.test.ts",
   "src/core/pi/customApiPolicy.test.ts",

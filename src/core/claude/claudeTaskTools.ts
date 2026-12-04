@@ -114,6 +114,8 @@ function zodOf(schema: JsonSchema, at: string): z.ZodType {
     throw new Error(`${at}: a union Claude's tool server cannot carry`);
   }
   if (schema.const !== undefined) return z.literal(schema.const);
+  // An empty JSON schema accepts any value; rejecting it would make tolerant tool inputs unavailable.
+  if (Object.keys(schema).every((key) => key === "description")) return z.unknown();
   switch (schema.type) {
     case "string": {
       let string = z.string();

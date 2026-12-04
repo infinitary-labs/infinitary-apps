@@ -120,8 +120,10 @@ export class TaskClosing {
    * one, so a captain's click never carries it; the close that follows
    * takes it (`takeClosingSentence`).
    */
-  private readonly closingSentences = new Map<string, string>();
-  private readonly closingLinks = new Map<string, ClosingLink[]>();
+  private readonly closingSentences = new Map<
+    string,
+    { sentence: string; links?: ClosingLink[] }
+  >();
 
   /**
    * Runs one of the first mate's settles with its closing sentence, which
@@ -133,13 +135,11 @@ export class TaskClosing {
     run: () => Promise<T>,
     links?: ClosingLink[],
   ): Promise<T> {
-    this.closingSentences.set(taskId, sentence);
-    if (links) this.closingLinks.set(taskId, links);
+    this.closingSentences.set(taskId, { sentence, links });
     try {
       return await run();
     } finally {
       this.closingSentences.delete(taskId);
-      this.closingLinks.delete(taskId);
     }
   }
 
@@ -148,7 +148,7 @@ export class TaskClosing {
    * stopped ends (`closeRecord`), and carries the sentence then.
    */
   expectClosingSentence(taskId: string, sentence: string): void {
-    this.closingSentences.set(taskId, sentence);
+    this.closingSentences.set(taskId, { sentence });
   }
 
   /** A cancel that will not close the task after all leaves no sentence behind. */
@@ -157,11 +157,14 @@ export class TaskClosing {
   }
 
   /** The sentence a close takes; never a captain's, whose click carries none. */
-  private takeClosingSentence(taskId: string, actor: TaskClose["actor"]): string | undefined {
-    const sentence = this.closingSentences.get(taskId);
-    if (sentence === undefined || actor === "captain") return undefined;
+  private takeClosingSentence(
+    taskId: string,
+    actor: TaskClose["actor"],
+  ): { sentence: string; links?: ClosingLink[] } | undefined {
+    const closing = this.closingSentences.get(taskId);
+    if (closing === undefined || actor === "captain") return undefined;
     this.closingSentences.delete(taskId);
-    return sentence;
+    return closing;
   }
 
   /**
@@ -415,8 +418,9 @@ export class TaskClosing {
         return;
       }
       const open = record;
-      sentence = this.takeClosingSentence(taskId, close.actor);
-      links = close.actor === "captain" ? undefined : this.closingLinks.get(taskId);
+      const closing = this.takeClosingSentence(taskId, close.actor);
+      sentence = closing?.sentence;
+      links = closing?.links;
       const data =
         close.data || close.answerHandoff || sentence
           ? {
@@ -605,7 +609,8 @@ export class TaskClosing {
     // between turns - ends its build in the personal workspace here, or
     // later edits there keep naming a closed task (INF-3307 row 16).
     this.host.endLiveTask(taskId);
-    const sentence = status === "cancelled" ? this.takeClosingSentence(taskId, actor) : undefined;
+    const sentence =
+      status === "cancelled" ? this.takeClosingSentence(taskId, actor)?.sentence : undefined;
     this.leaveLine(taskId, record, status);
     this.closeAndPurge([taskId], () => {
       const open = this.host.tasks.get(taskId);

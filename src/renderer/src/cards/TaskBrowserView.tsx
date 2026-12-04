@@ -54,6 +54,7 @@ import { pressesSoFar } from "../app/presses";
 import { openSavedSignIns } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
+import { copyText } from "../clipboard";
 import { Button, IconButton, RowMenu, StatusDot } from "../design";
 import { CardSizeContext } from "../design/cards/CardSize";
 import { CARD_MAX_HEIGHT, cardFloor } from "../design/cards/ResponseCard";
@@ -239,7 +240,7 @@ const PASTE_KEY: Omit<KeyInput, "type"> = {
 async function sendInput(taskId: string, input: TaskBrowserInput): Promise<void> {
   const answer = await window.infinitary.browser.input(taskId, input).catch(() => null);
   if (!answer?.ok) return;
-  if (answer.copied) await navigator.clipboard.writeText(answer.copied).catch(() => undefined);
+  if (answer.copied) await copyText(answer.copied).catch(() => undefined);
   if (!answer.menu) return;
   const pick = await window.infinitary.app.browserMenu().catch(() => null);
   const key = pick === "copy" ? COPY_KEY : pick === "select-all" ? SELECT_ALL_KEY : null;
@@ -1054,7 +1055,7 @@ export function TaskBrowserView({
       setMoving(null);
     }
   };
-  const copyAddress = () => void navigator.clipboard.writeText(fact.url).catch(() => undefined);
+  const copyAddress = () => void copyText(fact.url).catch(() => undefined);
   const navigation = (label: string, go: "back" | "forward" | "reload", glyph: React.ReactNode) =>
     // Navigation belongs to whoever has control; watching is not control.
     captain && offWords !== null ? (

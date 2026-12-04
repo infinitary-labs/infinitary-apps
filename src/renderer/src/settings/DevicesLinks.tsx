@@ -8,6 +8,7 @@ import {
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
+import { copyText } from "../clipboard";
 import { Button } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import type { DevicesTabViewProps, LinkPanel } from "./devicesState";
@@ -342,7 +343,7 @@ export function useCopied(
   }, [copied]);
   const copy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       setCopied("copied");
     } catch {
       setCopied("failed");

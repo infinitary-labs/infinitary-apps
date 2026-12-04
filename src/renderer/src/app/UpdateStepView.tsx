@@ -1,6 +1,7 @@
 import type { UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
 import { useEffect, useState } from "react";
+import { copyText } from "../clipboard";
 import { Button } from "../design";
 import { useMinute } from "../design/core/useMinute";
 import { useCommandKeys } from "./keyHints";
@@ -36,7 +37,7 @@ export function runUpdateStep(action: UpdateStepAction, command?: string): Promi
     case "release":
       return window.infinitary.update.openReleasePage();
     case "copy":
-      return navigator.clipboard.writeText(command ?? "");
+      return copyText(command ?? "");
   }
 }
 

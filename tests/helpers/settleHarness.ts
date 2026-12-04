@@ -87,6 +87,9 @@ export type SettleWorld = SettleOwners & {
 export function settleWorld(
   options: {
     reviews?: boolean;
+    readPull?: SettleServiceHost["readPull"];
+    /** A missing local folder must not prevent a hosted merge reading. */
+    repoDir?: string | null;
     removeQueuedApproval?: SettleServiceHost["removeQueuedApproval"];
   } = {},
 ): SettleWorld {
@@ -110,7 +113,7 @@ export function settleWorld(
     title: "Correct the meter",
     status: "idle",
     repoId: "project",
-    repoDir: "/not-mounted/project",
+    repoDir: options.repoDir === null ? undefined : (options.repoDir ?? "/not-mounted/project"),
     worktreeDir: "/not-mounted/worktree",
     branch: "fm/task-meter",
     outcome: "The meter reads on time.",
@@ -196,8 +199,10 @@ export function settleWorld(
           },
         }
       : {}),
-    readPull: async (_taskId, number) =>
-      world.live.pull?.number === number ? world.live.pull : undefined,
+    readPull:
+      options.readPull ??
+      (async (_taskId, number) =>
+        world.live.pull?.number === number ? world.live.pull : undefined),
     closePullRequest: async () => {
       log.push(`close pull request: ${state()}`);
       return { ok: true, text: `Closed #${PR}.` };

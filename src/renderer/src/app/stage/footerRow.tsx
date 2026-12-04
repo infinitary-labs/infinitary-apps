@@ -96,7 +96,12 @@ export function FooterGroup<A extends { id: string; default?: boolean | undefine
           {drawn.slice(0, -2)}
           <span
             data-card-default-pair=""
-            style={{ display: "flex", gap: "var(--space-2)", justifyContent: "flex-end", ...ROW_BUTTON }}
+            style={{
+              display: "flex",
+              gap: "var(--space-2)",
+              justifyContent: "flex-end",
+              ...ROW_BUTTON,
+            }}
           >
             {drawn.slice(-2)}
           </span>

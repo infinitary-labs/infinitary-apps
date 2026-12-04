@@ -705,6 +705,104 @@ describe("independent correction offers", () => {
     });
   });
 
+  it("repairs an unheard legacy save already marked saved before guidance", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const prior = h.knowledge.directions.change({
+      op: "add",
+      id: h.offer.directionId,
+      scope: h.offer.projectId,
+      text: h.text,
+      reason: "The legacy save omitted its source.",
+    });
+    const input = h.consumer.input(h.inputId);
+    if (!input?.offer) throw new Error("The pending legacy case is missing.");
+    h.inbox.revise(h.inputId, {
+      facts: { ...input, offer: { ...input.offer, savedRevision: prior.direction.revision } },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+      expectedRevision: 1,
+    });
+    const wake = h.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .find(
+        (row) =>
+          row.facts?.kind === "correction-review" &&
+          row.facts.inputId === h.inputId &&
+          row.facts.selected,
+      );
+    if (!wake) throw new Error("The selected wake is missing.");
+    h.inbox.markDelivered([wake.id]);
+    const heard = h.cases.heardFor(new Set([wake.id]), {
+      op: "revise",
+      id: h.offer.directionId,
+      text: h.text,
+      expectedRevision: 1,
+    });
+    expect(heard).toMatchObject({ from: "card", card: h.offer.cardId });
+    const repaired = h.knowledge.directions.change({
+      op: "revise",
+      id: h.offer.directionId,
+      text: h.text,
+      expectedRevision: 1,
+      reason: "Restore the confirmed source.",
+      heard,
+    });
+    h.cases.saved(repaired.direction.id);
+    expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(2);
+    expect(
+      await h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: [] }),
+    ).toMatchObject({ status: "complete" });
+    const read = h.knowledge.directions.read({ id: h.offer.directionId.replace(/^d:/, "") });
+    expect(read).toMatchObject({
+      state: "ready",
+      direction: {
+        revision: 2,
+        history: [{ revision: 2, heard: { from: "card", card: h.offer.cardId } }, { revision: 1 }],
+      },
+    });
+  });
+
+  it("rejects an earlier written source after a different offer is chosen", async () => {
+    const h = await fixture();
+    h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep the wording shown.", undefined, {
+      id: "earlier-written-keep",
+      offerId: h.offer.cardOfferId,
+    });
+    const written = h.cardStore
+      .observations(h.offer.cardId)
+      .findLast((entry) => h.cardStore.captainInput(entry.id));
+    const messageId = h.supervisor.cards.thread(h.offer.cardId).messages.at(-1)?.id;
+    if (!written || messageId === undefined) throw new Error("The written Keep is missing.");
+    expect(
+      await h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: written.id }),
+    ).toMatchObject({ status: "not-kept" });
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      text: "Ask before adding any scope to future reviews.",
+      reply: "I changed the wording.",
+      answersMessage: messageId,
+    });
+    const revised = h.consumer.input(h.inputId)?.offer;
+    if (!revised?.cardOfferId) throw new Error("The revised offer is missing.");
+    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome", undefined, {
+      id: "later-keep-choice",
+      offerId: revised.cardOfferId,
+    });
+    expect(h.consumer.input(h.inputId)?.explicitSourceId).toBeUndefined();
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+    });
+    await expect(
+      h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: written.id }),
+    ).rejects.toThrow("actual captain-written request");
+    expect(h.consumer.input(h.inputId)?.offer?.text).toBe(revised.text);
+  });
+
   it("recovers a selected but unwritten offer after the inbox restart sweep", async () => {
     const h = await fixture();
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
@@ -1126,7 +1224,7 @@ describe("independent correction offers", () => {
       cards: h.cardStore,
       consumer: { enqueue },
       allowed: () => true,
-      offerCard: (id) => h.cases.offering(id),
+      offerCard: (id) => h.cases.pendingOffer(id),
       task: (id) => h.tasks.get(id),
       project: () => undefined,
     });
@@ -1145,6 +1243,15 @@ describe("independent correction offers", () => {
       "From now on, ask before changing the plan.",
     );
     expect(enqueue).toHaveBeenCalledTimes(1);
+    if (!h.offer.cardOfferId) throw new Error("The displayed offer is missing.");
+    h.supervisor.cards.seen(h.offer.cardId, h.offer.cardOfferId);
+    await h.cases.handle({ op: "ignore", inputId: h.inputId });
+    h.supervisor.cardActions.replyToCard(
+      h.offer.cardId,
+      "For future reviews, ask before changing scope.",
+    );
+    expect(enqueue).toHaveBeenCalledTimes(2);
+    expect(h.cases.offering(h.offer.cardId)).toBe(true);
   });
 
   it("purges every pending check, case and ask with the captain's words", async () => {

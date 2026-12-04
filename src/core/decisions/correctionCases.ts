@@ -95,7 +95,12 @@ export class CorrectionCases {
         this.finish(found.id);
         return false;
       }
-      this.save(found.id, { ...found.input, offer: chosen, choiceOfferId: offerId });
+      this.save(found.id, {
+        ...found.input,
+        offer: chosen,
+        choiceOfferId: offerId,
+        explicitSourceId: undefined,
+      });
       this.queueSelected(found.id, found.input, offerId);
       return true;
     }
@@ -300,22 +305,6 @@ export class CorrectionCases {
     if (!card?.lifecycleId) return undefined;
     const choice = this.options.cards.chosenAction(offer.cardId);
     const offers = [offer, ...(input.previousOffers ?? [])];
-    if (input.explicitSourceId) {
-      const written = this.options.cards.captainInput(input.explicitSourceId);
-      const confirmed =
-        written?.offerId && offers.find((entry) => entry.cardOfferId === written.offerId);
-      if (
-        written?.text &&
-        written.cardId === offer.cardId &&
-        written.lifecycleId === card.lifecycleId &&
-        (choice === undefined ||
-          choice === offer.keepActionId ||
-          (offer.savedRevision !== undefined && choice === `script:${offer.keepActionId}`)) &&
-        confirmed
-      )
-        return { offer: confirmed, selected: input.explicitSourceId };
-      return undefined;
-    }
     const action = this.options.cards
       .observations(offer.cardId)
       .findLast(
@@ -326,6 +315,26 @@ export class CorrectionCases {
           entry.payload.closes &&
           entry.payload.actionId === offer.keepActionId,
       );
+    if (input.explicitSourceId) {
+      const written = this.options.cards.captainInput(input.explicitSourceId);
+      const confirmed =
+        written?.offerId && offers.find((entry) => entry.cardOfferId === written.offerId);
+      if (
+        written?.text &&
+        written.cardId === offer.cardId &&
+        written.lifecycleId === card.lifecycleId &&
+        (choice === undefined ||
+          (choice === offer.keepActionId &&
+            action?.kind === "action" &&
+            action.offerId === written.offerId &&
+            action.payload.display?.fidelity !== "mismatched" &&
+            action.payload.display?.fidelity !== "unavailable") ||
+          (offer.savedRevision !== undefined && choice === `script:${offer.keepActionId}`)) &&
+        confirmed
+      )
+        return { offer: confirmed, selected: input.explicitSourceId };
+      return undefined;
+    }
     const chosen = action?.offerId && offers.find((entry) => entry.cardOfferId === action.offerId);
     if (
       !action?.offerId ||
@@ -359,7 +368,13 @@ export class CorrectionCases {
       const input = this.options.consumer.input(inputId);
       const confirmed = input && this.confirmation(input);
       const offer = confirmed?.offer;
-      if (!input || !offer || !confirmed || offer.savedRevision || !this.unwritten(offer))
+      if (
+        !input ||
+        !offer ||
+        !confirmed ||
+        (offer.savedRevision !== undefined && offer.savedRevision !== offer.repairRevision) ||
+        !this.unwritten(offer)
+      )
         return [];
       if (wake.facts.selectedId === undefined) {
         const selected = new Set(
@@ -446,6 +461,12 @@ export class CorrectionCases {
       : actual?.retired !== true &&
           actual?.scope === offer.projectId &&
           actual?.revision === offer.expectedRevision;
+  }
+  pendingOffer(cardId: string): boolean {
+    return (
+      this.options.supervisor.cards.has(cardId) &&
+      this.pending().some(({ input }) => input.offer?.cardId === cardId)
+    );
   }
   /** The review wake retains its source key after the case is acknowledged. */
   offering(cardId: string): boolean {
@@ -570,7 +591,7 @@ export class CorrectionCases {
         expectedRevision: offer.repairRevision ?? offer.expectedRevision,
         message: "Read the direction before retrying. A newer revision must not be overwritten.",
       };
-    if (!offer.savedRevision) {
+    if (offer.savedRevision !== actual.revision) {
       const project = this.options.project(offer.projectId);
       this.options.inbox.transaction(() => {
         this.save(id, { ...input, offer: { ...offer, savedRevision: actual.revision } });

@@ -195,25 +195,27 @@ export class ChangeChecks {
       const checks = batched ? this.withBatchCheck(taskId, batched, change.headSha, read) : read;
       const main = await this.mainEvidence(record, forge, change, checks);
       this.assertCheckTarget(record);
+      let contributionPull: ForgePull | undefined;
       if (
         contributesUpstream(record.delivery?.contribution) &&
         change.number !== undefined &&
         forge.pull
       ) {
-        const pull = await forge.pull(change.number);
+        contributionPull = await forge.pull(change.number);
         this.assertCheckTarget(record);
-        this.observeContribution(record, forge, pull, change);
+        this.observeContribution(record, forge, contributionPull, change);
       }
       const words = changeWords(forge, change);
       // Finished checks are when the merge card goes up: the review that may
       // still hold the merge is read with them (docs/forge.md, "A review the
       // host requires"). A failed read keeps the last review reading.
+      // Share the contribution's response so settled checks never add a second pull read.
       const reviewed =
         !checks.problem &&
         change.number !== undefined &&
         forge.pull &&
         !this.checksPending(record, { change, forge, ...project }, checks)
-          ? await forge.pull(change.number).catch(() => undefined)
+          ? (contributionPull ?? (await forge.pull(change.number).catch(() => undefined)))
           : undefined;
       this.assertCheckTarget(record);
       // The reading's record writes run as one step, after every read came back.

@@ -513,12 +513,13 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }
         // The shell applies the effect the core returns and reads no action
         // id (cards/tasks/agents P1): open Settings, on the named section,
-        // with the account whose sign-in the Subscriptions tab re-runs, the
-        // host whose sign-in the Integrations tab starts (git integration PR
-        // 1.2), here or on another computer (`forgeSignInOn`), or what the
-        // Devices tab does on arrival. A request card's open-browser
-        // action opens its task's browser view instead, with the captain in
-        // control (docs/task-browser.md, "Asking for help").
+        // with an account or host for that section to handle on arrival.
+        // Integrations decides whether to start sign-in or show a form; an
+        // unmatched bare `github` only opens the section. The host can be
+        // handled here or on another computer (`forgeSignInOn`), and the
+        // Devices tab has its own arrival action. A request card's
+        // open-browser action opens its task's browser view instead, with
+        // the captain in control (docs/task-browser.md, "Asking for help").
         if (effect?.kind === "open" && effect.target === "browser") {
           const browser = effect.browser;
           // Any window shows the task's page, wherever the first mate lives (docs/view.md).

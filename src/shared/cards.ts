@@ -1413,11 +1413,11 @@ export function takesTaskBrowser(action: Pick<CardAction, "effect">): boolean {
 
 /**
  * What the shell does after a click, when the core asks it to: open
- * Settings, on a section, and - for the host's restore-account op - with
- * the account whose sign-in the Subscriptions tab re-runs on arrival, or -
- * for a sign-in where projects live - the host whose sign-in the Projects
- * tab starts on arrival, or what the Devices tab does on arrival.
- * Returned by `inf:cards:act`; the shell never reads an action id.
+ * Settings on a section, optionally carrying an account or host for that
+ * section to handle on arrival. The section decides whether to start a
+ * sign-in or show its form; unmatched bare `github` only opens Integrations.
+ * Also carries what the Devices tab does on arrival. Returned by
+ * `inf:cards:act`; the shell never reads an action id.
  */
 export const shellEffectSchema = z.object({
   kind: z.literal("open"),
@@ -1453,7 +1453,7 @@ export const shellEffectSchema = z.object({
    * its row first (docs/quota.md; the contract change `auto-saved-resets`).
    */
   useSavedResets: z.string().optional(),
-  /** The host whose sign-in Settings -> Projects starts on arrival. */
+  /** The host for Settings -> Projects/Integrations to handle on arrival. */
   signIn: z.string().optional(),
   /** Settings -> Devices makes a link, or a command, on arrival. */
   make: deviceMakeSchema.optional(),

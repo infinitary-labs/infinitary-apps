@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { emptyTranscript } from "@shared/crewTranscript";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
-import { saidLine } from "@shared/i18n/said";
+import { said, saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
@@ -17,6 +17,7 @@ import {
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
+import { startClaudeAccountCardsThere } from "./accounts/claudeAccountCardsThere";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { buildProviderViews } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
@@ -24,12 +25,12 @@ import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
 import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
-import { claudeAccountsFor } from "./claude/claudeAccountsFor";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { describeClaudeClient, primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { readSetupToken } from "./claude/claudeSetupToken";
+import { adoptDefaultTokenFolder } from "./claude/claudeTokenFolder";
 import { createClaudeSessionFactory } from "./claude/session";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import type { CoreServices } from "./coreServices";
@@ -60,7 +61,11 @@ import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type JobExit, JobManager, jobExitWake } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
-import { CATALOG_REFRESH_EVERY_MS, createAccountStore } from "./models/accountStore";
+import {
+  CATALOG_REFRESH_EVERY_MS,
+  createAccountStore,
+  SETTINGS_READ_GAP_TICKS,
+} from "./models/accountStore";
 import { isObserveEnabled } from "./observe/gate";
 import { ObserveService } from "./observe/observeService";
 import { createCrewmateTranscriptResolver } from "./observe/transcriptSource";
@@ -91,6 +96,7 @@ import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import { parseAccountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
@@ -107,6 +113,7 @@ import { modelChoiceOf } from "./routing/modelChoice";
 import { reconcileModelNews } from "./routing/modelNews";
 import { modelReasonOf } from "./routing/modelReason";
 import { PlacedWorkScores } from "./routing/placedWork";
+import { projectSideAnywhere } from "./routing/projectSide";
 import { servedSlots } from "./routing/router";
 import { Runbooks } from "./runbooks/runbooks";
 import type { SecretBroker } from "./secrets/brokers";
@@ -145,7 +152,6 @@ import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { sayingLetGo } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
-import { ProjectContributions } from "./workspace/projectContributions";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
 import { WorkspaceService } from "./workspace/workspaceService";
@@ -202,6 +208,9 @@ export async function createServices(
   void loginPath
     .then(() => primeClaudeExecutable())
     .then(() => console.info(`[claude-client] ${describeClaudeClient()}`));
+  // The setup tokens the person already keeps in a folder on this Mac, so a
+  // launch that no shell answered still runs on them (docs/claude-client.md).
+  adoptDefaultTokenFolder();
   const claudeBackend = new ClaudeAuthBackend({
     keychain: host.keychain,
     setupToken: () => readSetupToken(),
@@ -214,7 +223,7 @@ export async function createServices(
   // every computer that runs work builds its own. The rail protects the
   // slot record's starter and kept ids, read once a read lands, long after
   // the record exists below.
-  const { vault, served, refreshCatalogs } = createAccountStore(paths, {
+  const { vault, served, refreshCatalogs, readAccount, readStale } = createAccountStore(paths, {
     pi: piBackend,
     backends: [claudeBackend, antigravity.backend],
     antigravityOffers: antigravity.offers,
@@ -227,11 +236,9 @@ export async function createServices(
     log: (line) => console.warn(`[models] ${line}`),
     info: (line) => console.info(`[models] ${line}`),
   });
-  // Before the first account read: the Claude client's status runs on the
-  // token the person's shell sets (`claudeEnvFor`), which this ask finds.
+  await vault.warm();
   await loginPath;
   const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
-  await vault.warm();
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
@@ -567,6 +574,8 @@ export async function createServices(
     served,
     auth,
     claudeAccess: () => claudeBackend.access(),
+    // A plan change can change what the account is offered: its list is read now.
+    planChanged: (accountId) => void readAccount(accountId),
     broadcast: (snapshot) => {
       placedWork.observe("home", snapshot);
       onQuotaRefreshed();
@@ -575,7 +584,10 @@ export async function createServices(
     },
   });
   const quota = homeQuota.quota;
-  antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff);
+  antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {
+    served,
+    accountsDir: paths.accountsDir,
+  });
   const quotaCatalogModels = homeQuota.catalogModels;
   const { recordClaudeRateLimit, noteCutOff } = homeQuota;
   const savedQuota = quota.latest();
@@ -645,7 +657,7 @@ export async function createServices(
         loginFolders: claudeLoginFolders,
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
-        onServed: (accountId, startedAt) => vault.noteServed(accountId, startedAt),
+        onServed: (accountId) => vault.noteAccepted(accountId),
         // Once a run: every Claude session meets the same policy, and the
         // captain who put the notice away has read it.
         onBypassWithheld: () => {
@@ -732,6 +744,15 @@ export async function createServices(
     broadcastEvent,
     now: ticker.now,
     homePersonalSet,
+    // A task starting on a computer keeps to its project's plan side, read
+    // from the account each of its other tasks last ran on, here or there.
+    projectSide: projectSideAnywhere(tasks, (task) => {
+      if (!task.deviceId) return task.accountId ? vault.planSideSync(task.accountId) : undefined;
+      const key = placed.accountOf(task.deviceId, task.id);
+      const accountId = key ? parseAccountKey(key)?.accountId : undefined;
+      return deviceSignIns.lastSaid(task.deviceId)?.accounts.find((row) => row.id === accountId)
+        ?.planSide;
+    }),
   });
   /**
    * A crewmate's account to its binding: the account's own Pi runtime, or
@@ -1065,6 +1086,7 @@ export async function createServices(
       projectContributions: () => projectContributions,
       secrets: () => secrets,
       secretBrings: () => secretBrings,
+      fileRules: (repoId) => scheduler.fileRules(repoId),
     },
   });
   runsOnOf = (record) => supervisor.placement.runsOnFact(record);
@@ -1155,17 +1177,7 @@ export async function createServices(
     // The scheduler starts below; a move card is only asked for later.
     automationsAbout: (projectId) =>
       scheduler.rules().filter((rule) => rule.projectId === projectId).length,
-  });
-  supervisor.hostOps.setProjectChange({
-    apply: (arg) => {
-      if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
-      else void projectChanges.apply(arg);
-    },
-    decline: (arg) => {
-      if (ProjectContributions.ownsOffer(arg)) projectContributions.decline(arg);
-      else projectChanges.decline(arg);
-    },
-    inspect: (repoId) => projectChanges.inspect(repoId),
+    fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
   });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
@@ -1216,7 +1228,7 @@ export async function createServices(
   // Retired worktrees a quit left half-deleted finish deleting, below the UI.
   workspace.sweepTrash();
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
-  startHomeTaskFiles({
+  const keptFiles = startHomeTaskFiles({
     paths,
     tasks,
     placed,
@@ -1224,6 +1236,8 @@ export async function createServices(
     leftoverPrograms,
     workDevices,
     ticker,
+    settings,
+    outsideReads,
   });
   const flagship = new Flagship({
     vault,
@@ -1254,7 +1268,7 @@ export async function createServices(
   // Persistent cron prompts (R3) wake the first mate through the inbox, late-bound as it is built
   // below; the scheduler follows each delivery's row, and runbooks bring the heartbeat's rule.
   let notifyFirstmate: (wake: TypedWake, origin: "scheduled") => number | null = () => null;
-  const { scheduleStore, eventScreenOffer, scheduler } = startHomeAutomation({
+  const { scheduleStore, eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
     db,
     decisions,
     supervisor,
@@ -1266,6 +1280,9 @@ export async function createServices(
     integrations,
     integrationInbox,
     runbooks,
+    repos,
+    defaultBranchHead: async (repoDir, fetch) =>
+      (await workspace.dispatchBase(repoDir, "origin", { fetch })).sha,
   });
   const decisionUses = { db, tasks, models: decisions, settings, ticker };
   const corrections = startCorrections({
@@ -1372,7 +1389,10 @@ export async function createServices(
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
   });
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
-  if (!options.paused) scheduler.start(ticker);
+  if (!options.paused) {
+    scheduler.start(ticker);
+    projectFiles.start(ticker);
+  }
   const savedOutsideData = startHomeSavedOutsideData({
     paths,
     outsideReads,
@@ -1417,16 +1437,46 @@ export async function createServices(
       broadcastEvent,
     });
   // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
-  // an account connected before the update is asked for, and the offer to
-  // move work waiting on a spent Claude account to one with allowance.
+  // an account connected before the update is asked for, the move by itself
+  // of work on a Claude account that ran out to a same-side one with room,
+  // and the offer to move work that would cross between work and personal.
+  const claudeMoveFailed = (taskId: string, from: string, error: unknown) =>
+    broadcastEvent({
+      type: "firstmate_note",
+      ...saidLine(
+        said("crewmateClaudeRunOutMoveFailed", {
+          from,
+          detail: error instanceof Error ? error.message : String(error),
+        }),
+      ),
+      taskId,
+    });
   const claudeCards = startClaudeAccountCards({
     vault,
     tasks,
     accounts,
+    servedModel: (taskId) => router.servedChoice(taskId)?.model,
+    switchAccount: (taskId, accountId, ranOut) =>
+      supervisor.moves.switchAccount(taskId, accountId, ranOut),
+    couldNotMove: claudeMoveFailed,
     cards: supervisor.cards.hostCards,
     ticker,
   });
+  // The same moves and cards for each computer that runs work, from what it last said.
+  const claudeCardsThere = startClaudeAccountCardsThere({
+    computers: () => deviceSignIns.view(),
+    saidSignIns: (deviceId) => deviceSignIns.lastSaid(deviceId),
+    tasks,
+    accountOf: (deviceId, taskId) => placed.accountOf(deviceId, taskId),
+    servedModel: (taskId) => router.servedChoice(taskId)?.model,
+    switchAccount: (taskId, key, ranOut) => supervisor.moves.switchAccount(taskId, key, ranOut),
+    couldNotMove: claudeMoveFailed,
+    cards: supervisor.cards.hostCards,
+    ticker,
+  });
+  tasks.onChange(claudeCardsThere.tasksChanged);
   const syncClaudeCards = claudeCards.sync;
+  tasks.onChange(claudeCards.tasksChanged);
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.
@@ -1453,6 +1503,7 @@ export async function createServices(
     supervisor.reconcileCutOffs();
     deviceSetup.signInsChanged(deviceId);
     supervisor.placement.deviceSignInsChanged(deviceId);
+    claudeCardsThere.sync();
   });
   firstmate.pokeInbox();
   // Models a read brought in or took away, seeded and said once each (modelNews.ts).
@@ -1516,6 +1567,8 @@ export async function createServices(
     reconcileActivation();
     reconcileFirstRun();
     void served.refreshAll();
+    // Antigravity's offers are the program's answer, asked with no conversation.
+    void antigravity.checkOffers();
   });
   // The first launch and the startup note (firstLaunch.ts).
   const firstLaunch = startFirstLaunch({
@@ -1555,7 +1608,10 @@ export async function createServices(
   );
   // A model a connected account's provider publishes reaches its lists while
   // the app stays open (docs/model-lists.md, "Where "served" comes from").
-  const catalogInterval = setInterval(() => void refreshCatalogs(), CATALOG_REFRESH_EVERY_MS);
+  const catalogInterval = setInterval(() => {
+    void refreshCatalogs({ clientLists: true });
+    void antigravity.checkOffers();
+  }, CATALOG_REFRESH_EVERY_MS);
   const observe = new ObserveService({
     enabled: isObserveEnabled({
       packaged: host.app.packaged,
@@ -1620,6 +1676,7 @@ export async function createServices(
     codexSignedIn: (accountId) => vault.codexSignedIn(accountId),
     flagship,
     scheduler,
+    projectFiles,
     ticker,
     step,
     jobs,
@@ -1658,7 +1715,6 @@ export async function createServices(
     observe,
     crewLive,
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
-    claudeAccounts: claudeAccountsFor({ vault, dir: paths.userData, keys: integrationKeys }),
     costLimit: {
       view: () => appCostLimitView(),
       set: (limit) => {
@@ -1687,6 +1743,7 @@ export async function createServices(
     secrets,
     secretBrings,
     savedOutsideData,
+    keptFiles,
     devices,
     ownComputerName: sourceComputer,
     settledBeforeAct,
@@ -1721,7 +1778,12 @@ export async function createServices(
     broadcastEvent,
     activityRun: eventSeam.activityRun,
     quota,
-    allowanceOpened: () => antigravity.opened(),
+    // Opening Settings reads each account's list unless it was tried in the
+    // last ten periods (ten minutes in a packaged app); nothing waits on it.
+    allowanceOpened: () => {
+      void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
+      return antigravity.opened();
+    },
     settings,
     notificationsSwitched: () => notifier.switched(),
     runbooks,

@@ -246,7 +246,7 @@ Each input the first mate is served opens with one context, and a context carrie
   A fold of the conversation, a restart and a new session each reset the view, so the next context is complete again.
   An input sent before the reset and read after that complete context still counts, in read order, so a stale fact it puts back goes again in the next input.
 - **The saved sections.**
-  `project_scopes`, `repos` (by repo id), `crew` (by task id), `computers`, `computer_versions`, `backlog`, `firstmate_tasks` (by task id), `open_cards` (by card id), `open_asks`, `introduction`, `schedules` (by id), `recent_fleet_outcomes`, `directions`, `saved_knowledge`, `surfaces`, `integrations`, `models_by_intelligence_bucket`, `quota`, `captain_time_zone`, `captain_language` and `self_source`.
+  `project_scopes`, `repos` (by repo id), `crew` (by task id), `computers`, `computer_versions`, `backlog`, `firstmate_tasks` (by task id), `open_cards` (by card id), `open_asks_note`, `open_asks` (by ask id), `introduction`, `schedules` (by id), `recent_fleet_outcomes`, `directions`, `saved_knowledge`, `surfaces`, `integrations`, `models_by_intelligence_bucket`, `quota`, `captain_time_zone`, `captain_language` and `self_source`.
   A row carries the time a fact runs from, never an elapsed time, so it changes when its fact does and never with the clock; `as_of` says when the input was read.
   `directions` is one section: when any direction changes, every current direction goes again whole under its authority line, so the model never holds part of the set.
   `saved_knowledge` says only how much the captain's collection holds, never a saved entry; the first mate searches it when a message needs it (`docs/knowledge.md`, "Knowledge as needed").
@@ -263,7 +263,8 @@ Each input the first mate is served opens with one context, and a context carrie
   `firstmate_tasks` lists each live task assigned to the first mate (`docs/task-graph.md`, "A task assigned to the first mate"), such as an after-merge step a merge left to it: its key, title, goal, where it stands - waiting for its blockers, due at the next sweep, unstarted, or handed to the first mate - what it waits for, for a step its origin's key and why, since when it stood and how it closes.
   It goes whole in each new conversation and after a fold, then as a row joins, changes or closes, and the `backlog` count leaves those tasks out.
 - **A fold reads open work back.**
-  After a fold, the next context carries `recovery` (`FOLD_RECOVERY`): before going on, the first mate reads `open_work`, which lists every message of the captain's not yet ended and every open card as the app holds them now, and reads one whole by `ask` or `card`.
+  After a fold, the next context carries `recovery` (`FOLD_RECOVERY`): before going on, the first mate reads `open_work` with `index`, one short row for every message of the captain's not yet ended and every open card as the app holds them now, and reads a row whole by `ask` or `card` before acting on it.
+  A bare `open_work` reads the full overview: each message's first 400 characters and the tasks it lists, and each card's choices and the captain's words it still owes an answer to.
   The messages include those still in a turn or waiting to be read, which the answer check judges only once their turn closes; `open_asks` lists them too.
   A message read whole carries its pictures as the pictures themselves, each checked against its saved copy, and a thread carries the settings the captain sent with each reply.
   A read longer than one part comes in parts of one version: each part names the next, bound to a digest of the whole, and a part of a version that changed since is refused rather than stitched to an older one.

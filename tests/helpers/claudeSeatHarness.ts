@@ -2,7 +2,6 @@ import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { ClaudeRateLimit } from "../../src/core/claude/claudeEvents";
-import type { ClaudeSessionDeps } from "../../src/core/claude/claudeQueryCore";
 import { locateClaudeTranscript } from "../../src/core/claude/claudeTranscript";
 import { createClaudeSessionFactory } from "../../src/core/claude/session";
 import { TICK_PERIOD_MS } from "../../src/core/orchestrator/ticker";
@@ -165,12 +164,7 @@ export async function seatBoxesFlushed(): Promise<void> {
  * `appPathsFor(home).firstmateClaudeDir`. The boxed client is the SDK's own
  * unless `client` names another, such as the one the machine has installed.
  */
-export function claudeSeatBox(
-  api: StubApi,
-  client?: string,
-  /** What the app wires beside the seat: who hears a clean turn served. */
-  hooks: Pick<ClaudeSessionDeps, "onServed"> = {},
-): ClaudeSeatBox {
+export function claudeSeatBox(api: StubApi, client?: string): ClaudeSeatBox {
   const home = scratchDir("infinitary-claude-seat-home-");
   const stub = writeMockClaudeClient(home, {
     turns: {
@@ -228,7 +222,6 @@ export function claudeSeatBox(
     onBypassWithheld: (accountId) => withheld.push(accountId),
     log: (line) => logs.push(line),
     env: () => env,
-    ...hooks,
   });
   const sessions: SessionFactory = {
     backend: rawSessions.backend,

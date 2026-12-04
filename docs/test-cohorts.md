@@ -145,6 +145,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/dev-starter.test.ts` | real git in a throwaway copy that `pnpm dev`'s starter moves forward and back | 5 s default (Mac slowest case 0.15 s) |
 | `src/core/update/sourceUpdates.test.ts` | real git: a throwaway project where it lives and a clone of it, at the run's own priority | 5 s default (Mac slowest case 0.32 s) |
 | `src/core/tasks/firstTag.integration.test.ts` | real git: a throwaway project with tags, at the run's own priority | 5 s default (Mac slowest case 0.66 s) |
+| `src/core/workspace/projectTags.integration.test.ts` | real git: throwaway folders, a clone and a shallow clone, whose ancestry answers a tag look keeps, at the run's own priority | 5 s default (Mac slowest case 0.19 s) |
 | `src/core/placed/fseventsdAutoRestart.integration.test.ts` | a real shell runs the automatic restart job's script with disposable tools for 40 seeded cases, with stand-in tools written once per file; no actual stop | 10 s for the generated cases (Mac fastest 1.4 s for 40) |
 | `src/core/placed/fseventsdRestart.integration.test.ts` | a real shell executes the Mac restart command with a sampled process row and disposable tools; no actual stop | 5 s default |
 | `src/core/placed/loadLine.integration.test.ts` | real native wrappers, command processes, process groups and two-second admission/lifetime cadence | 35 s |
@@ -225,7 +226,6 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/wsl-over-ssh.test.ts` | `scripts/wsl-over-ssh.sh` with stand-in `ssh` and `scp` recording each command line and copying into a scratch folder standing in for the PC's | 5 s default (Mac whole file 0.7 s) |
 | `tests/installer-reuse.test.ts` | scratch git histories and ZIP extraction, recorded forge metadata and streamed artifact-integrity checks; no network or signing | 5 s default |
 | `src/core/hostEnv.test.ts` | stub login shells; real git for the variables it lists and a child's answer | 10 s on the hang test |
-| `src/core/claude/claudeTerminalToken.test.ts` | stub login shells exporting a made-up token only in their interactive startup file, and a stand-in client that refuses a launch without it | 5 s default |
 | `tests/export-tasks.test.ts` | node, pnpm | 60 s |
 | `tests/corpus-tools-plain-node.test.ts` | plain Node runs of the corpus and replay commands, three over recorded sessions, and four commands read through a pipe, two of them over a seeded tables dump and a database built with the app's migrations | 5 s default (Mac slowest 0.98 s, the database one) |
 | `tests/account-eval.test.ts` | twenty independently owned one-case production sessions (all ten cases on each backend), two 503/no-retry proofs, one ten-case Pi run proving every case opens with its sheet allowance, one Pi case refused on a scripted local endpoint, one Claude case cut mid-answer on one, a two-case Pi run and a Claude case whose planner answers the card tool's refusal, the complete ten-case no-call sheet, plus the Claude crewmate's client read from the real process table and a mock Claude run stopped when that client ends; local mock provider and boxed Claude client | 30 s kept per case |
@@ -262,6 +262,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/inPlaceWork.folders.test.ts` | real git in a project's folder, at the run's own priority | 60 s on each real-git describe, kept above the rule's 10 s (Mac slowest case 1.2 s) |
 | `src/core/orchestrator/intake.git.test.ts` | real git for settle facts, delivery overrides, typed results and branch_from, at the run's own priority | 5 s default; 60 s on branch_from, kept (Mac slowest case 0.6 s) |
 | `src/core/orchestrator/repositoryMoves.git.test.ts` | real git for a started task moving to another repository of its project, at the run's own priority | 5 s default (Mac slowest case 0.9 s) |
+| `src/core/projectFiles/projectFileSettings.git.test.ts` | real git for a repository's own settings file read into the registry, over seeded sequences of commits | 5 s default; the seeded sequences test is 50 s (Mac fastest 9.0 s) |
 | `src/core/orchestrator/reviews.tier.test.ts` | real git in scratch projects for the reviewed tier, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |
 | `src/core/orchestrator/settleOwners.autonomy.test.ts` | real git in the kept merge fixture's project folder, at the run's own priority | 5 s default (Mac slowest case 0.4 s) |
 | `src/core/orchestrator/settleOwners.keptMerge.test.ts` | real git in the kept merge fixture's project folder, at the run's own priority | 5 s default (Mac slowest case 0.6 s) |

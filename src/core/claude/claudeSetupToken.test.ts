@@ -18,12 +18,9 @@ import {
   parseSetupToken,
   readSetupToken,
   redactSetupToken,
-  registerAppSetupTokens,
-  registerSetupTokenPool,
   SETUP_TOKEN_CACHE_MS,
   setupTokenConfigured,
   setupTokenDigest,
-  setupTokenPinned,
 } from "./claudeSetupToken";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
@@ -32,8 +29,8 @@ import { createClaudeSessionFactory } from "./session";
  * A Claude setup token (docs/claude-client.md, "A Claude setup token"): the
  * program that prints it, what its answer is checked against, how long it is
  * kept, and that a session hands it to its own client alone - as the
- * client's `CLAUDE_CODE_OAUTH_TOKEN` - which wins over the one the person's
- * terminal sets (claudeTerminalToken.test.ts).
+ * client's `CLAUDE_CODE_OAUTH_TOKEN` - while an ambient one still never
+ * reaches any client.
  */
 
 const TOKEN = "sk-ant-oat01-setup-token-not-a-real-token-0123456789";
@@ -42,14 +39,11 @@ const COMMAND = ["/usr/bin/security", "find-generic-password", "-w"] as const;
 
 beforeEach(() => {
   resetStoreLeasesForTest();
-  // The person's own terminal may set one; these tests start with none.
-  vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
 });
 
 afterEach(async () => {
   configureClaudeSetupToken(undefined);
   vi.restoreAllMocks();
-  vi.unstubAllEnvs();
   await scriptedRecordsFlushed();
 });
 
@@ -166,7 +160,7 @@ describe("a session's client and the setup token", () => {
     session.dispose();
   });
 
-  it("hands a one-shot's client the token too, over an ambient one", async () => {
+  it("hands a one-shot's client the token too, and keeps an ambient one out", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: (_message, emit) =>
         emit({
@@ -202,9 +196,8 @@ describe("a session's client and the setup token", () => {
 
     const without = await depsFor().open(spec);
     await without.prompt("Which way?");
-    // No token was given: the client keeps the ambient one, the login the
-    // person's terminal runs on.
-    expect(harness().options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBe("ambient");
+    // No token was given: the ambient one is removed, as for every client.
+    expect(harness().options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     without.dispose();
     resetStoreLeasesForTest();
 
@@ -231,46 +224,5 @@ describe("a session's client and the setup token", () => {
     await session.prompt("go");
     expect(harness().options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     session.dispose();
-  });
-});
-
-describe("the token the app keeps for the window, with no run settings file", () => {
-  const APP_TOKEN = "sk-ant-oat01-app-kept-token-not-real-0123456789";
-  const RUN_TOKEN = "sk-ant-oat01-run-program-token-not-real-0123456789";
-
-  afterEach(() => {
-    registerAppSetupTokens(undefined);
-    registerSetupTokenPool(undefined);
-    configureClaudeSetupToken(undefined);
-  });
-
-  it("is read when nothing in a run names a token, and makes the account show a setup token", async () => {
-    expect(setupTokenConfigured()).toBe(false);
-    expect(await readSetupToken()).toBeUndefined();
-    registerAppSetupTokens({ read: async () => APP_TOKEN, pinned: true });
-    expect(setupTokenConfigured()).toBe(true);
-    expect(await readSetupToken()).toBe(APP_TOKEN);
-    expect(setupTokenPinned()).toBe(true);
-  });
-
-  it("gives way to the program a run's settings file names", async () => {
-    registerAppSetupTokens({ read: async () => APP_TOKEN, pinned: true });
-    configureClaudeSetupToken(["/bin/token"]);
-    expect(await readSetupToken({ run: async () => RUN_TOKEN, now: () => 0 })).toBe(RUN_TOKEN);
-    expect(setupTokenPinned()).toBe(false);
-  });
-
-  it("gives way to a pool a run's settings file names", async () => {
-    registerAppSetupTokens({ read: async () => APP_TOKEN, pinned: true });
-    registerSetupTokenPool({ read: async () => RUN_TOKEN });
-    expect(await readSetupToken()).toBe(RUN_TOKEN);
-    expect(setupTokenPinned()).toBe(false);
-  });
-
-  it("is not pinned when the person did not choose a token account", () => {
-    registerAppSetupTokens({ read: async () => undefined });
-    expect(setupTokenPinned()).toBe(false);
-    registerAppSetupTokens({ read: async () => undefined, pinned: false });
-    expect(setupTokenPinned()).toBe(false);
   });
 });

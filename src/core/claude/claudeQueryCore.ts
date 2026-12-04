@@ -1,5 +1,4 @@
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { CutOff, CutOffEvidence } from "@shared/authFailure";
 import type { FmEvent } from "@shared/events";
 import type { SessionClock } from "../session/bounds";
 import type { ControlProfile, SessionImage } from "../session/session";
@@ -102,12 +101,8 @@ export type ClaudeSessionDeps = {
    * (`ClaudeRollingSession.notePermissionMode`).
    */
   onBypassWithheld?: (accountId: string) => void;
-  /**
-   * A turn succeeded on this account: the provider accepted its login.
-   * `startedAt` is when the turn began (epoch ms), so a hearer can tell a
-   * turn that began before a sign-in from one after it.
-   */
-  onServed?: (accountId: string, startedAt?: number) => void;
+  /** A turn succeeded on this account: the provider accepted its login. */
+  onServed?: (accountId: string) => void;
   /** The client's own stderr, and the session's notes about the client. */
   log?: (line: string) => void;
   /** The environment the client is found in and run from; production reads the host's. */
@@ -236,25 +231,6 @@ export function userMessage(
     ...(priority ? { priority } : {}),
     ...(uuid ? { uuid: uuid as SDKUserMessage["uuid"] } : {}),
   };
-}
-
-/**
- * A failed turn's cut-off, told with the facts the session holds about the
- * turn and the client that ran it: when the turn began, the session and
- * whether the client resumed it, the client's version. A cut-off whose way
- * back is the clock (a spent allowance) carries no evidence, so it is
- * returned as it came.
- */
-export function withTurnFacts(
-  cutOff: CutOff | undefined,
-  facts: Pick<CutOffEvidence, "turnStartedAt" | "sessionId" | "resumed" | "clientVersion">,
-): CutOff | undefined {
-  if (!cutOff?.evidence) return cutOff;
-  const told: CutOffEvidence = { ...cutOff.evidence };
-  for (const [key, value] of Object.entries(facts)) {
-    if (value !== undefined) (told as Record<string, unknown>)[key] = value;
-  }
-  return { ...cutOff, evidence: told };
 }
 
 /** How an interrupted turn settles, mirroring the Pi seam's rejection. */

@@ -6,6 +6,7 @@ import {
   type CardPicture,
   LIVE_ATTACHMENT_LABEL_MAX,
 } from "@shared/cards";
+import { integrationSignIn, isIntegrationSignIn } from "@shared/integrations";
 import type { SqlViewName } from "@shared/personal/contracts";
 import { PANEL_READ_NAMES } from "@shared/personal/manifest";
 import type { PlanPart } from "@shared/planParts";
@@ -123,6 +124,22 @@ export type EffectParam =
       folder?: boolean;
     };
 
+/**
+ * An open effect's `sign_in` as Integrations starts it: a host, a kind and
+ * host (`github-enterprise:code.example.com`) or a kind that signs in by its
+ * name, with GitHub's kind name sent as github.com (`integrationSignIn`).
+ * Anything else would reach Integrations as an address and open a key form
+ * for it, so the model hears why instead.
+ */
+function signInOf(signIn: string): string {
+  const named = integrationSignIn(signIn.trim().toLowerCase());
+  if (!isIntegrationSignIn(named))
+    throw new Error(
+      `sign_in "${signIn}" names no sign-in: give a host such as github.com or gitlab.example.com, a kind and host such as github-enterprise:code.example.com, or gitlab, bitbucket, github-enterprise or google.`,
+    );
+  return named;
+}
+
 export function agentEffect(effect: EffectParam): AgentEffect {
   if (effect.kind === "open") {
     if (effect.folder && effect.target !== "projects")
@@ -130,7 +147,7 @@ export function agentEffect(effect: EffectParam): AgentEffect {
     return {
       kind: "open",
       target: effect.target,
-      ...(effect.sign_in ? { signIn: effect.sign_in } : {}),
+      ...(effect.sign_in ? { signIn: signInOf(effect.sign_in) } : {}),
       ...(effect.folder ? { folder: true as const } : {}),
     };
   }
@@ -784,6 +801,8 @@ const BROWSER_HANDOFF_DESCRIPTION = [
   `Give site (the page's host), reason (why you need the captain) and after (what you will do once control returns), each a short sentence of at most ${TASK_BROWSER_REQUEST_MAX} characters.`,
   `The card is an ordinary decision naming the site and why, with exactly one action whose effect is { kind: "open", target: "browser" }, labeled as the captain's step, such as ${BROWSER_SIGN_IN_STEP}, beside one such as Leave waiting.`,
   "The app pauses your browser before the card goes up; its commands refuse until the captain returns control, and only their Return control resumes you, once, with your earlier refs gone. Put the steps and values to copy in the card body.",
+  // i18n-exempt: served to a crewmate; a link pasted in the address field is kept nowhere (docs/task-browser.md, "Typing an address").
+  "While the captain holds the browser they can type or paste an address there, so never ask for a link in a reply.",
   `Returning control gives this task the signed-in site, never permission to buy, pay or submit something that matters. ${browserCommand("stop")} withdraws a waiting request.`,
   // What a purchase review names lives in the browser's home view and the
   // help of the commands that press (`BROWSER_RULES.review`), read when the

@@ -31,13 +31,6 @@ import type {
   TurnImage,
 } from "./cards";
 import type { Idle, Presence, WindowControl, WindowState } from "./channels/shell";
-import type {
-  ClaudeAccountChange,
-  ClaudeAccountChanged,
-  ClaudeAccountSave,
-  ClaudeAccountSaved,
-  ClaudeAccountsView,
-} from "./claudeAccounts";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
@@ -65,6 +58,7 @@ import type {
   DeviceRemoveWhen,
   DeviceView,
   JoinOutcome,
+  OwnComputerNames,
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
@@ -95,6 +89,7 @@ import type {
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
+import type { KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
@@ -403,6 +398,8 @@ export type FirstmateApi = {
     save: (rule: AutomationSave) => Promise<AutomationRule>;
     /** Pause, or resume at the next future occurrence. */
     setState: (id: string, change: "pause" | "resume") => Promise<AutomationRule>;
+    /** Apply a file rule's waiting change at the commit shown; null once it removed the rule. */
+    apply: (id: string, commit: string) => Promise<AutomationRule | null>;
     /** The captain's edit or clear of a rule's notes; makes no new revision. */
     saveNotes: (id: string, text: string) => Promise<AutomationNotes | null>;
     pauseAll: () => Promise<{ paused: number }>;
@@ -428,6 +425,8 @@ export type FirstmateApi = {
     move: (repoIds: string[], target: RepoMoveTarget) => Promise<RepoMoveResult>;
     list: () => Promise<RepoView[]>;
     configure: (repoId: string, changes: RepoPolicyPatch) => Promise<RepoView>;
+    /** Apply a waiting change to the repository's own settings file, at the commit shown. */
+    applyFileSettings: (repoId: string, commit: string) => Promise<RepoView>;
     /** Answer a held batch of the captain's own approved changes: try again, or send changes back. */
     batchAnswer: (repoId: string, answer: BatchAnswer) => Promise<{ ok: true }>;
     /** Where new projects go. */
@@ -564,6 +563,8 @@ export type FirstmateApi = {
      * out of reach is removed `when-back` or `now`, as the captain chose.
      */
     remove: (deviceId: string, when?: DeviceRemoveWhen) => Promise<DeviceView>;
+    /** This computer's own name and the one chosen for it (docs/devices.md, "A name the person chooses"). */
+    ownName: () => Promise<OwnComputerNames>;
     /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
     rename: (target: string, name: string | null) => Promise<{ ok: true }>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
@@ -1000,9 +1001,6 @@ export type FirstmateApi = {
     getCostLimit: () => Promise<AppCostLimitView>;
     setCostLimit: (limit: CostLimit) => Promise<AppCostLimitView>;
     /** The reporting connection the person adds (docs/usage-report.md). */
-    getClaudeAccounts: () => Promise<ClaudeAccountsView>;
-    saveClaudeAccount: (input: ClaudeAccountSave) => Promise<ClaudeAccountSaved>;
-    changeClaudeAccount: (change: ClaudeAccountChange) => Promise<ClaudeAccountChanged>;
     getUsageConnection: () => Promise<UsageConnectionView>;
     saveUsageConnection: (input: UsageConnectionSave) => Promise<UsageConnectionSaved>;
     removeUsageConnection: () => Promise<UsageConnectionView>;
@@ -1121,6 +1119,12 @@ export type FirstmateApi = {
     scope: () => Promise<{ knowledge: boolean; kept?: KeptOutsideData[] }>;
     /** Replace the Google content every saved conversation holds with a note (INF-952). */
     deleteOutside: () => Promise<OutsideDataDeleted>;
+    /** Keep a closed task's working files: its length and what is kept (docs/task-retention.md). */
+    keptFiles: () => Promise<KeptFilesView>;
+    setKeptFiles: (length: KeptFilesLength) => Promise<KeptFilesView>;
+    removeKeptFiles: () => Promise<KeptFilesView>;
+    /** Shows the Kept working files folder; only a window on the first mate's computer can. */
+    openKeptFiles: () => Promise<{ ok: true }>;
   };
   knowledge: {
     /**
@@ -1302,6 +1306,8 @@ export type FirstmateApi = {
     unmountFrame: (mountId: string) => Promise<{ ok: true }>;
     /** Answers once the main process runs; the frame watchdog asks it each tick. */
     mainAlive: () => Promise<{ ok: true }>;
+    /** The name of the window's frame Chromium has focus in, or null for the window's own page. */
+    focusedFrame: () => Promise<string | null>;
     /**
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a

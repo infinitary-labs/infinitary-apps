@@ -1,9 +1,4 @@
-import {
-  type CutOffClass,
-  type CutOffEvidence,
-  cutOffReason,
-  refusalKind,
-} from "@shared/authFailure";
+import type { CutOffClass } from "@shared/authFailure";
 import { CLAUDE_ACCESS_PAUSED_SENTENCE, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -88,9 +83,7 @@ export type FlagshipVaultView = {
   /** Whether the account's plan is a work seat or personal (`AccountVault.planSideSync`). */
   planSideSync?(accountId: string): "work" | "personal" | undefined;
   /** The typed cut-off standing on the account (`AccountVault.noteCutOff`). */
-  cutOff(
-    accountId: string,
-  ): { class: CutOffClass; resetsAt?: number; evidence?: CutOffEvidence } | undefined;
+  cutOff(accountId: string): { class: CutOffClass; resetsAt?: number } | undefined;
   /** A spent allowance held on one model of the account (`AccountVault.modelHolds`). */
   modelHolds?: { held(accountId: string, model: string): { resetsAt: number } | undefined };
   /** The captain's "Try again" on a refusal; answers whether one stood. */
@@ -420,20 +413,8 @@ export class Flagship {
         const reset = this.resetText(accountId);
         return `${allowanceSpentWords(label)}${reset ? ` (${reset})` : ""}.`;
       }
-      case "refused": {
-        // What the provider said, so the card names it rather than a guess.
-        const said = cutOffReason(this.options.vault.cutOff(accountId)?.evidence, {
-          withRequestId: true,
-        });
-        const kind = refusalKind(this.options.vault.cutOff(accountId)?.evidence);
-        // i18n-exempt: served to the model and the banner in English, like its sibling sentences.
-        if (kind === "org")
-          return `${provider} refused this account: its organisation isn't allowed to use it (${said}). Choose another account in Settings → Intelligence.`;
-        // i18n-exempt: the same English sentence for the model and the banner.
-        if (kind === "billing")
-          return `${provider} refused this account: its billing needs attention (${said}). Choose another account in Settings → Intelligence.`;
-        return `${provider} is not answering your first mate right now${said ? ` (${said})` : ""}.`;
-      }
+      case "refused":
+        return `${provider} is not answering your first mate right now.`;
       case "client":
         return (
           this.options.vault.withheldDetail(accountId) ?? `${provider} cannot run on ${HERE.this}.`
@@ -544,10 +525,11 @@ export class Flagship {
 
   /**
    * Ladder rung 1: a sibling account of the same provider worth rebinding
-   * to - measured headroom first; an unknown-quota sibling is still better
+   * to - the most measured headroom first; an unknown-quota sibling is still better
    * than benching the orchestrator; last, a sibling that serves on its
    * credits. `measured` asks only for a sibling with measured headroom: the
-   * one a seat on credits moves to, since credits come last. A sibling
+   * one a seat on credits moves to, since credits come last. A sibling a
+   * spent allowance still holds is never one. A sibling
    * whose plan sits on the other side, work or personal, is never one: the
    * app keeps them apart by itself (docs/claude-client.md, "Work and
    * personal plans").
@@ -557,18 +539,26 @@ export class Flagship {
     if (!account) return undefined;
     const sideOf = (id: string) => this.options.vault.planSideSync?.(id);
     const side = sideOf(accountId);
-    const siblings = this.options.vault
-      .list(account.providerId)
-      .filter(
-        (entry) =>
-          entry.id !== accountId &&
-          this.isEligible(entry.id) &&
-          (side === undefined || sideOf(entry.id) === undefined || sideOf(entry.id) === side),
-      );
-    const measured = siblings.find((entry) => {
+    const siblings = this.options.vault.list(account.providerId).filter(
+      (entry) =>
+        entry.id !== accountId &&
+        this.isEligible(entry.id) &&
+        // A spent allowance holds until a higher reading or its reset,
+        // whatever the reading says meanwhile (`AccountVault.noteReading`):
+        // a move onto it would only move again.
+        this.options.vault.cutOff(entry.id)?.class !== "no_headroom" &&
+        (side === undefined || sideOf(entry.id) === undefined || sideOf(entry.id) === side),
+    );
+    // The most room, not the first connected: the next run-out, and the
+    // move it causes, comes as late as it can.
+    let measured: (typeof siblings)[number] | undefined;
+    let most = 0;
+    for (const entry of siblings) {
       const headroom = this.headroom(entry.id);
-      return typeof headroom === "number" && headroom > 0;
-    });
+      if (typeof headroom !== "number" || headroom <= most) continue;
+      measured = entry;
+      most = headroom;
+    }
     const chosen =
       only === "measured"
         ? measured

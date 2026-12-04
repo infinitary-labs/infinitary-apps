@@ -2,10 +2,11 @@ import { type AccountView, standingCutOff } from "@shared/accounts";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import { servedModelKey } from "@shared/quota";
-import { allowanceSpent, compareBandRank } from "@shared/quotaSignals";
+import { allowanceSpent, compareBandRank, compareRunOutRoom } from "@shared/quotaSignals";
 import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/signIns";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "../quota/auth";
 import { buildModelsCatalog, effectiveFromProvider } from "../quota/catalog";
+import type { PlanSide } from "./accountPolicy";
 import type { RoutingPool } from "./router";
 
 /**
@@ -128,7 +129,8 @@ function servesThere(account: AccountView, nowMs: number): boolean {
  * docs/helper.md, "Its own sign-ins"): as a resume here keeps a healthy
  * account, one still listed for the model's provider, enabled, signed in,
  * withheld by nothing but a cut-off and still listing the model is kept, so
- * a spent allowance waits for its reset rather than moving by itself. The
+ * a resume never changes account by itself; a spent allowance's tasks move
+ * only through the run-out move (`claudeRunOutTargetThere`). The
  * computer's own list is read, not the pool's, which leaves out an account
  * a cut-off withholds; an account that lists no models (a computer on
  * protocol 2.6.0 through 8.1.0) serves its provider's catalog
@@ -148,6 +150,104 @@ export function keepsThere(
     (listed.length === 0 ||
       listed.some((each) => each.provider === model.provider && each.id === model.id))
   );
+}
+
+/**
+ * The account there that work on `fromId` moves to by itself once that one
+ * ran out, as this Mac's `AccountSelector.runOutTarget` picks among its own
+ * (docs/claude-client.md, "On a computer that runs work"): another account
+ * of that computer's own that serves now, keeps `model` (`keepsThere`), has
+ * allowance left in that computer's reading and sits on the same plan side,
+ * an account whose side is unknown staying eligible; ranked by room alone
+ * (`compareRunOutRoom`), never by the pin or spend priority. The crossing
+ * card reads `roomThere` instead.
+ */
+export function runOutThere(
+  signIns: ComputerSignIns | null | undefined,
+  fromId: string,
+  model: { provider: string; id: string },
+  nowMs: number,
+): AccountView | undefined {
+  const from = signIns?.accounts.find((row) => row.id === fromId);
+  if (!signIns || !from) return undefined;
+  const quotaId = quotaEntryForPiProvider(from.providerId)?.quotaId;
+  const open = signIns.accounts.flatMap((account) => {
+    if (account.id === fromId || account.providerId !== from.providerId) return [];
+    if (!servesThere(account, nowMs) || !keepsThere(signIns, account.id, model)) return [];
+    if (
+      from.planSide !== undefined &&
+      account.planSide !== undefined &&
+      account.planSide !== from.planSide
+    )
+      return [];
+    const reading = signIns.quota?.providers.find(
+      (row) => row.accountId === account.id && row.provider === quotaId,
+    );
+    const effective = effectiveFromProvider(reading, nowMs, model.id);
+    return allowanceSpent(effective) ? [] : [{ account, ...effective }];
+  });
+  return open.sort(compareRunOutRoom)[0]?.account;
+}
+
+/**
+ * Where work waiting on a spent account on a computer could go there now
+ * (docs/claude-client.md, "Moving work between Claude accounts"): another
+ * account there of the same provider that serves and has allowance left,
+ * one on the same plan side first, each side ranked as a task there takes
+ * them (`rankedThere`). `across` says it is on the other side, work or
+ * personal, which only the captain's click crosses.
+ */
+export function roomThere(
+  signIns: ComputerSignIns | null | undefined,
+  fromId: string,
+  nowMs: number,
+): { account: AccountView; across: boolean } | undefined {
+  const from = signIns?.accounts.find((row) => row.id === fromId);
+  if (!signIns || !from) return undefined;
+  const quotaId = quotaEntryForPiProvider(from.providerId)?.quotaId;
+  const open = signIns.accounts.filter((account) => {
+    if (account.id === fromId || account.providerId !== from.providerId) return false;
+    if (!servesThere(account, nowMs)) return false;
+    const reading = signIns.quota?.providers.find(
+      (row) => row.accountId === account.id && row.provider === quotaId,
+    );
+    return !allowanceSpent(effectiveFromProvider(reading, nowMs));
+  });
+  const ranked = rankedThere(open, signIns.quota, nowMs);
+  const across = (account: AccountView) =>
+    from.planSide !== undefined &&
+    account.planSide !== undefined &&
+    account.planSide !== from.planSide;
+  const account = ranked.find((row) => !across(row)) ?? ranked[0];
+  return account ? { account, across: across(account) } : undefined;
+}
+
+/**
+ * A computer's sign-ins kept to one plan side, work or personal
+ * (docs/claude-client.md, "Work and personal plans"): a Claude account
+ * whose row names the other side is left out, with what it serves, so a
+ * project's work there never takes the other side's room by itself. When
+ * that leaves no Claude account there, the task routes as on a computer
+ * with none. A row that names no side, as an older computer's, stays.
+ */
+export function keptToSide(
+  signIns: ComputerSignIns | null,
+  side: PlanSide,
+): ComputerSignIns | null {
+  if (!signIns) return signIns;
+  const apart = new Set(
+    signIns.accounts
+      .filter((account) => account.planSide !== undefined && account.planSide !== side)
+      .map((account) => account.id),
+  );
+  if (apart.size === 0) return signIns;
+  return {
+    ...signIns,
+    accounts: signIns.accounts.filter((account) => !apart.has(account.id)),
+    ...(signIns.served
+      ? { served: signIns.served.filter((row) => !apart.has(row.accountId)) }
+      : {}),
+  };
 }
 
 /** Whether an account a computer listed serves nothing for a reason other than a cut-off. */

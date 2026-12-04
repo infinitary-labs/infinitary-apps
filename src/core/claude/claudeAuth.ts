@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
-import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeGatewaySource } from "@shared/claudeAccess";
+import {
+  CLAUDE_ACCESS_IN_USE_TEXT,
+  type ClaudeAccessSource,
+  type ClaudeGatewaySource,
+} from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeChipInstallNote } from "@shared/claudeClient";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -44,9 +48,10 @@ import {
   type ReadClaudeStoreOptions,
   readClaudeStore,
 } from "./claudeQuota";
-import { setupTokenDigest, setupTokenPinned } from "./claudeSetupToken";
+import { setupTokenDigest } from "./claudeSetupToken";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
+import { askClaudeUsage } from "./claudeUsageRead";
 
 /**
  * The Claude account backend (account-broker phase 7). Each Claude account
@@ -177,12 +182,15 @@ export const CLAUDE_LOGIN_UNREADABLE_THERE_TEXT =
   "Infinitary couldn't read the Claude login there, so it didn't start a new sign-in over it. Try again.";
 
 /**
- * A sign-in that ended without Claude saying why. The browser page can say
- * the person is set up even then. The sentence names Claude's failure and
- * the login the person can finish in Claude Code, which we then use.
+ * A sign-in that ended without Claude saying why, as its client's bare
+ * "Login failed: " when it cannot reach Claude. The browser page can say the
+ * person is set up even then. The account signs in into a folder of its own,
+ * which a /login in the Terminal's Claude Code never reaches, so the sentence
+ * names that likely cause and another try here.
  */
-export const CLAUDE_LOGIN_UNFINISHED_TEXT =
-  "Claude failed to sign in. Open Terminal, start the Claude Code CLI, and run /login. Then connect Claude here again.";
+export function claudeLoginUnfinishedText(): string {
+  return m.accountsClaudeLoginUnfinished({ here: m.placeThisComputer() });
+}
 
 /**
  * The same on a computer that runs work (`pasteCode`), read at its home.
@@ -244,6 +252,12 @@ export type ClaudeAuthBackendOptions = {
    * none.
    */
   setupToken?: () => Promise<string | undefined>;
+  /**
+   * The idle renewal step in an account's folder (`askClaudeUsage`).
+   * Injectable for tests; a test that injects `available` and not this gets
+   * a step that fails, so no unit test spawns the developer's real client.
+   */
+  usageRead?: (configDir: string) => Promise<void>;
 };
 
 export class ClaudeAuthBackend implements AccountBackend {
@@ -255,6 +269,7 @@ export class ClaudeAuthBackend implements AccountBackend {
   private readonly configDir: () => string;
   private readonly pasteCode: boolean;
   private readonly readAccess: () => Promise<ClaudeAccessRead>;
+  private readonly usageRead: (configDir: string) => Promise<void>;
 
   constructor(options: ClaudeAuthBackendOptions = {}) {
     const keychain = options.keychain ?? absentKeychain;
@@ -293,6 +308,13 @@ export class ClaudeAuthBackend implements AccountBackend {
             : read;
         }
       : readSettingsAccess;
+    this.usageRead =
+      options.usageRead ??
+      (options.available
+        ? async () => {
+            throw new Error("A test that stands in for the client names its usage read.");
+          }
+        : (configDir) => askClaudeUsage({ configDir, utilityQos: true }));
   }
 
   /**
@@ -633,7 +655,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       }
       if (outcome.kind === "refuse") throw new Error(claudeLoginUnreadableText());
       if (outcome.kind === "unfinished") {
-        throw new Error(unfinishedWords(outcome.ran, CLAUDE_LOGIN_UNFINISHED_TEXT));
+        throw new Error(unfinishedWords(outcome.ran, claudeLoginUnfinishedText()));
       }
     } finally {
       bridge.signal?.removeEventListener("abort", stop);
@@ -789,9 +811,14 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   /**
-   * Sessions own renewal. After a vendor rejection only, ask the idle client
-   * once and observe its store; no proactive refresh, command ladder or wait.
-   * This keeps AccountBackend.renew as the one recovery seam for every provider.
+   * Sessions own renewal. After a vendor rejection only, and only while no
+   * session is live on the account and its store slot is free, ask the idle
+   * client its own usage read once (`askClaudeUsage`): the client refreshes
+   * its saved sign-in before sending it. No proactive refresh, command ladder
+   * or wait. The outcome is judged only by whether the saved sign-in changed,
+   * read after the step on every path: a client that renewed and then failed
+   * or ran out of time still renewed. This keeps AccountBackend.renew as the
+   * one recovery seam for every provider.
    */
   async renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
     if (reason !== "vendor_rejected") return { outcome: "unsupported" };
@@ -805,18 +832,16 @@ export class ClaudeAuthBackend implements AccountBackend {
       if (before.state !== "present") {
         return { outcome: before.state === "absent" ? "no_credential" : "unreadable" };
       }
-      let code: number | null;
-      try {
-        ({ code } = await this.run([...CLAUDE_AUTH_STATUS_ARGS], dir));
-      } catch {
-        return { outcome: "failed" };
-      }
+      const answered = await this.usageRead(dir).then(
+        () => true,
+        () => false,
+      );
       const after = await this.readStore(dir, options);
       if (after.state !== "present") return { outcome: "unreadable" };
       if (credentialMarker(after.auth) !== credentialMarker(before.auth)) {
         return { outcome: "renewed" };
       }
-      return { outcome: code === 0 ? "unchanged" : "failed" };
+      return { outcome: answered ? "unchanged" : "failed" };
     });
     return claimed.ran
       ? claimed.value
@@ -832,10 +857,6 @@ export class ClaudeAuthBackend implements AccountBackend {
     const client = await this.client();
     const version = client.state === "missing" ? undefined : client.version;
     const { access, gateway } = await this.readAccess();
-    // An account pinned to a token the app keeps is that token or nothing:
-    // one that cannot be read now (its file is gone, Secrets is locked) is
-    // reported, never answered by the sign-in this computer happens to hold.
-    if (!access && setupTokenPinned()) return { state: "unsigned" };
     // A token command set up for Claude Code is what the client signs in
     // with, ahead of any subscription in the store: the store is not read,
     // and the access's digest is the login a refusal is recorded under. An

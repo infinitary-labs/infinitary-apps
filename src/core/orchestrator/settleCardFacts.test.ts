@@ -17,6 +17,7 @@ import {
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
+import type { ProjectSettingChange } from "@shared/projectFiles";
 import { BATCH_CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
 import {
@@ -674,6 +675,98 @@ describe("a merge card's section state", () => {
     expect(section(strip(story(HEAD, [own])))).toBeUndefined();
     expect(
       section(strip(story(EARLIER, [{ id: "screen-reader", data: { pages } }]))),
+    ).toBeUndefined();
+  });
+});
+
+// INF-8221's approved plan, the project-file-rules part: the merge card's
+// host strip says what merging does to the repository's own rules, one
+// sentence each, from the paths the change touches under `.infinitary/`.
+describe("a merge card's project files line", () => {
+  const now = Date.parse("2026-12-01T20:00:00Z");
+  const strip = (
+    projectFiles: { path: string; change: "add" | "edit" | "remove" }[],
+    head = HEAD,
+    projectSettings?: ProjectSettingChange[],
+  ) => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => now });
+    seedTask(tasks, {
+      id: "t1",
+      title: "Reword the intake rule",
+      status: "completed",
+      repoId: "repo-harbour",
+    });
+    seedDelivery(tasks, "t1", {
+      mode: "queue-pr",
+      headSha: HEAD,
+      changeLines: {
+        head,
+        base: EARLIER,
+        added: 4,
+        deleted: 1,
+        at: now,
+        projectFiles,
+        ...(projectSettings ? { projectSettings } : {}),
+      },
+    });
+    const facts = new SettleFacts(
+      {
+        tasks,
+        repos: { get: () => undefined },
+        fileRules: () => [
+          {
+            name: "Outside intake",
+            source: { repoId: "repo-harbour", key: "outside-intake", commit: HEAD },
+          },
+        ],
+      } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
+    );
+    const html = facts.strip("t1") ?? "";
+    const line = html.match(/<div class="inf-foot-files" data-project-files>(.*?)<\/div>/)?.[1];
+    return line === undefined
+      ? undefined
+      : [...line.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map((each) => each[1]);
+  };
+
+  it("names each rule by its name, the settings and any other file the change reaches", () => {
+    expect(
+      strip([
+        { path: ".infinitary/rules/outside-intake.md", change: "edit" },
+        { path: ".infinitary/rules/triage.json", change: "add" },
+        { path: ".infinitary/rules/triage.md", change: "add" },
+        { path: ".infinitary/settings.json", change: "edit" },
+        { path: ".infinitary/notes.txt", change: "add" },
+      ]),
+    ).toEqual([
+      "Merging changes the Outside intake rule's prompt.",
+      "Merging adds the triage rule, turned off.",
+      "Merging changes the project's settings file.",
+      "Merging changes .infinitary/notes.txt, which the app does not read.",
+    ]);
+  });
+
+  // The plan's project-file-settings part: the merge card line names what
+  // merging does to each setting the repository's settings file sets.
+  it("names what merging does to each setting the settings file sets", () => {
+    expect(
+      strip([{ path: ".infinitary/settings.json", change: "edit" }], HEAD, [
+        { key: "rigor", change: "set", to: "reviewed" },
+        { key: "requireChecks", change: "set", to: false },
+        { key: "scope", change: "remove" },
+      ]),
+    ).toEqual([
+      "Merging sets this repository's rigor to Careful.",
+      "Merging stops requiring pull request checks for this repository.",
+      "Merging returns this repository's scope to the one saved in the app.",
+    ]);
+  });
+
+  it("shows no line for a change outside the folder, or one read at another version", () => {
+    expect(strip([])).toBeUndefined();
+    expect(
+      strip([{ path: ".infinitary/rules/outside-intake.md", change: "edit" }], EARLIER),
     ).toBeUndefined();
   });
 });

@@ -303,6 +303,9 @@ A result that does not fit, or a missing one where a schema stands, is refused a
 A task with no schema keeps whatever object its report carried.
 A checked result is stored on the report's event (`data.result`) and nowhere else: the report event is the one record of a report and the result it carried.
 `reportEntryOf` (`src/core/tasks/reportEntry.ts`) reads a report event as a typed, versioned entry - its words, summary, result and what it declared - and leaves out, never guesses, a field an older writer stored in another shape.
+A report's `needs_firstmate`, `waiting_on_captain` reason and `check_back` `waiting_for` reach the first mate and the task's wait up to 4,000 characters (`DELIVERED_ASK_LIMIT`).
+A longer one is delivered as its first 4,000 characters followed by a mark naming how many it shows, its whole length and the read that returns the rest; the crewmate's receipt says the same, and the report's event keeps the whole words in `data.whole`.
+The by-key `tasks` read lists each report with what it asked (`needs_firstmate`, `waiting_on_captain`, `check_back`), whole, so the first mate and every crewmate read the rest with `tasks` key and field `reports`.
 The task's latest result is the newest report entry that carried one (`TaskService.latestResult`), and it stands until a later report carries another.
 A release before INF-1296 also copied the latest result onto the task's delivery facts (`delivery.result`); that copy stays saved as it was and is still read with the precedence it had, so it stands unless a report written after it carried a newer result.
 The by-key `tasks` read, the program runner and a brief's basis all read the latest result through `latestResult`.
@@ -865,7 +868,9 @@ A merge the record names no commit for is in no tag, and work that closed with n
 The host reads origin's tags with `git ls-remote --tags`, each annotated tag peeled to its commit, and a folder with no origin reads its own tags (`projectTags`, `src/core/workspace/projectTags.ts`).
 The folder's own fetches skip tags, so the host fetches the commits of matching tags the folder lacks with `fetchTagCommits` (`src/core/workspace/projectTags.ts`), run as one of the folder's fetches through `WorkspaceService.oneFetchAtATime`, which writes objects only: no tag, branch or `FETCH_HEAD`.
 Its reads ask no partial clone's remote for a missing object.
-It keeps no memory of tags it has seen: every look works the answer out again, so a tag that came while the app was closed is found at the first look.
+It keeps no list of tags it has seen: every look lists them again, so a tag that came while the app was closed is found at the first look.
+It keeps, in memory only, git's answer for each pair of commits it asked about (`holds`): a commit names its parents, so the answer never changes and a later look asks git only about a tag or merge it has not met.
+It keeps "not an ancestor" only from git's own answer in a folder with complete history, so a failed read, or a shallow folder that could later be deepened, is asked again; it keeps at most `ANCESTRY_ANSWERS_KEPT` answers, dropping the one asked longest ago.
 The waits read at the same time, those of one look and the rules one tick looks at, share one listing of each project's tags, dropped once read so the next look lists them again.
 An expression runs over the tag names on a thread of its own with a one-second limit, so a slow one fails that look and never holds the app; a fetch first reads again, inside the folder's fetch turn, which commits a wait read at the same time already fetched.
 A rule looks every five minutes (`TAG_LOOK_MINUTES`), and the host looks at the open tag-moment tasks whose waits all finished on the same cadence; only those rules' and tasks' projects are read.

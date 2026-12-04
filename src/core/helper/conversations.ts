@@ -20,6 +20,7 @@ import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
+import { diskPausesAt } from "../placed/diskPauses";
 import {
   heldAgainst,
   sensedLeftOf,
@@ -312,11 +313,11 @@ export async function startConversations(options: {
         loginFolders: claudeFolders.all,
         clock: ticker,
         env: () => hostEnv(PLACED_CLAUDE_ENV),
-        onServed: (accountId, startedAt) => {
+        onServed: (accountId) => {
           const loaded = options.signedIn?.();
           if (!loaded) return;
           void loaded
-            .then((accounts) => accounts?.vault.noteServed(accountId, startedAt))
+            .then((accounts) => accounts?.vault.noteAccepted(accountId))
             .catch((error: unknown) =>
               log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
             );
@@ -360,7 +361,7 @@ export async function startConversations(options: {
     claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks),
+    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

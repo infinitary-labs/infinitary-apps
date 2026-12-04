@@ -14,11 +14,10 @@ import { type HostProgram, runHostProgram } from "../hostProgram";
  * its answer for a moment, and hands the value only to the code that starts
  * a client. Everything else sees a digest (`setupTokenDigest`).
  *
- * A run with no terminal has no `CLAUDE_CODE_OAUTH_TOKEN` of the person's
- * own to take (`claudeEnvFor` keeps only the one their shell sets), and no
- * shell to ask when a settings file names the folders. This is the way in
- * for such a run, and it is per client: the session that asked for it gets
- * it, nothing else, and it wins over a token the shell set.
+ * `claudeEnvFor` removes `CLAUDE_CODE_OAUTH_TOKEN` from every client's
+ * environment on purpose: an ambient token would silently serve a login the
+ * person never connected here. This is the one sanctioned way back in, and
+ * it is per client: the session that asked for it gets it, nothing else.
  */
 
 /** The program that prints the token: an executable's full path, then its arguments. */
@@ -81,24 +80,9 @@ export function configureClaudeSetupToken(command: SetupTokenCommand | undefined
  * itself here, so this module never imports it): the pool answers which token
  * a launch uses, and a run names the program or the pool, never both.
  */
-export type SetupTokenPool = {
-  read(): Promise<string | undefined>;
-  /**
-   * The account is chosen, not picked: when this source reads no token the
-   * account is signed out (`setupTokenPinned`), never read from the
-   * subscription sign-in instead.
-   */
-  pinned?: boolean;
-};
+export type SetupTokenPool = { read(): Promise<string | undefined> };
 
 let pool: SetupTokenPool | undefined;
-/** The accounts a person keeps in Settings (`claudeAccounts.ts`); a run's settings file wins over them. */
-let app: SetupTokenPool | undefined;
-
-export function registerAppSetupTokens(next: SetupTokenPool | undefined): void {
-  app = next;
-}
-
 /**
  * The tokens a person already keeps in a folder on this Mac
  * (`claudeTokenFolder.ts`): read when nothing above names a token, and before
@@ -109,16 +93,6 @@ let folder: SetupTokenPool | undefined;
 
 export function registerFolderSetupTokens(next: SetupTokenPool | undefined): void {
   folder = next;
-}
-
-/**
- * Whether the account is pinned to a token the app keeps: with a pin, a
- * token that cannot be read means no account, never the sign-in another
- * login holds (docs/claude-accounts.md).
- */
-export function setupTokenPinned(): boolean {
-  if (pool || configured) return false;
-  return app?.pinned === true;
 }
 
 /** The token one program prints now, read the way a run's configured program is. */
@@ -136,14 +110,9 @@ export function registerSetupTokenPool(next: SetupTokenPool | undefined): void {
   pool = next;
 }
 
-/** The program a run's settings file names, when it names one. */
-export function setupTokenProgram(): SetupTokenCommand | undefined {
-  return configured;
-}
-
 /** Whether a run named a program or a pool at all, which is when the account shows a setup token. */
 export function setupTokenConfigured(): boolean {
-  return configured !== undefined || pool !== undefined || app !== undefined;
+  return configured !== undefined || pool !== undefined;
 }
 
 export type ReadSetupTokenOptions = {
@@ -162,11 +131,7 @@ export async function readSetupToken(
 ): Promise<string | undefined> {
   if (pool) return pool.read();
   const command = configured;
-  if (!command) {
-    const own = await app?.read();
-    if (own !== undefined || app?.pinned === true) return own;
-    return folder?.read();
-  }
+  if (!command) return folder?.read();
   const key = JSON.stringify(command);
   const now = (options.now ?? Date.now)();
   if (cache && cache.command === key && now - cache.at < SETUP_TOKEN_CACHE_MS) return cache.token;

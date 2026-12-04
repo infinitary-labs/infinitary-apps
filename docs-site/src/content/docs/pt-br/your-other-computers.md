@@ -1,5 +1,5 @@
 ---
-source: e3adaab4360bb2a0
+source: 522dd558cf5c2308
 title: Seus outros computadores
 description: Adicione seus outros computadores para controlar seu imediato de qualquer um deles, deixar que eles rodem o trabalho dos seus projetos e manter uma cópia que possa assumir.
 ---
@@ -72,6 +72,14 @@ Para parar, abra Ajustes → **Dispositivos** nesse computador e pressione **Sai
 Para desligar um computador do computador onde seu imediato mora, abra o menu dele, os três pontos na linha dele, e escolha **Remover**.
 Um computador que só controla seu imediato precisa de um novo link para voltar.
 
+## Renomear um computador {#rename-a-computer}
+
+Cada computador que você adiciona, seu celular e o computador onde seu imediato mora podem ter um nome escolhido por você.
+Abra o menu da linha dele, os três pontos, e escolha **Renomear**, ou peça ao seu imediato para renomeá-lo.
+Digite o nome e pressione Enter: todos os lugares do Infinitary passam a mostrá-lo, e o nome próprio dele continua selecionando-o quando você pede por ele.
+Deixe o nome vazio para voltar ao nome próprio dele.
+Um nome que outro dos seus dispositivos já mostra é recusado.
+
 ## Um computador que roda trabalho {#a-computer-that-runs-work}
 
 Qualquer computador que você adicionar pode rodar o trabalho de um projeto, sem nenhuma janela aberta lá.
@@ -106,7 +114,10 @@ Se o computador não puder manter sua própria cópia, atualizar o pacote do Ubu
 
 A Atividade avisa uma vez quando o disco pode ficar cheio em até duas horas ou tem menos de 20 GiB livres, mesmo quando a tripulação não está trabalhando.
 Seu imediato avisa o tripulante cuja tarefa está gravando o arquivo ou consulta você se a tripulação não puder agir.
-Um aviso não interrompe o trabalho nem impede o início de novas tarefas.
+Um aviso não impede que novas tarefas sejam iniciadas.
+Se o espaço livre em um Mac cair abaixo de 10 GiB, o Infinitary pode pausar um programa de uma tarefa cujo arquivo continua crescendo e ocuparia todo o disco em 30 minutos.
+A atividade e o registro da tarefa mostram qual programa foi pausado. As outras tarefas continuam, e nada é pausado quando o pouco espaço livre permanece estável.
+O tripulante pode encerrar ou retomar o programa. O Infinitary nunca o retoma automaticamente.
 
 ## Mover uma tarefa para outro computador {#move-a-task-to-another-computer}
 

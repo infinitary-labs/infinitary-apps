@@ -9,6 +9,7 @@ import type { HoldOverride } from "@shared/holds";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
 import type { CommittedPlacement } from "@shared/placement";
+import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import type { CaptainAction, RequiredActionOffer } from "@shared/requiredActions";
 import type { ReviewRisk, ReviewVerdict } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
@@ -488,7 +489,17 @@ export type TaskDelivery = {
    * strip shows them only while `head` is the offered version. Absent
    * until a reading succeeded: an unread change is never zero.
    */
-  changeLines?: { base: string; head: string; added: number; deleted: number; at: number };
+  changeLines?: {
+    base: string;
+    head: string;
+    added: number;
+    deleted: number;
+    at: number;
+    /** What the change does under `.infinitary/`, read with the lines (docs/project-files.md). */
+    projectFiles?: ProjectFileChange[];
+    /** What it does to each setting `settings.json` sets, read with the lines. */
+    projectSettings?: ProjectSettingChange[];
+  };
   /**
    * The merge card of the task's own change the captain last saw (INF-3715):
    * when, the version and story it offered, and the lines its strip showed.
@@ -878,6 +889,12 @@ export type TaskRecord = {
    */
   pinnedAt?: number | null;
 };
+
+/** A task's plan-side facts alone (`TaskStore.ranInProject`): where and on what it ran. */
+export type ProjectRun = Pick<
+  TaskRecord,
+  "id" | "projectId" | "accountId" | "deviceId" | "createdAt" | "startedAt"
+>;
 
 /**
  * What the passes over closed tasks' files read of each row

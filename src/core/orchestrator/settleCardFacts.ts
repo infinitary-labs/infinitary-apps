@@ -34,6 +34,12 @@ import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
 import { said, saidMark, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
+import {
+  type ProjectFileChange,
+  type ProjectSettingChange,
+  projectFileReach,
+  projectSettingSaid,
+} from "@shared/projectFiles";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import {
   BATCH_CHECK_WORDS,
@@ -598,6 +604,16 @@ export class SettleFacts {
         changeLinesWords(lines.added, lines.deleted),
       );
     }
+    // What merging changes in the repository's own rules (docs/project-files.md,
+    // "On a merge card"), from the paths the same reading found.
+    const filesLine =
+      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+        ? this.projectFilesLine(
+            record.repoId ?? undefined,
+            lines.projectFiles,
+            lines.projectSettings ?? [],
+          )
+        : "";
     this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including
     // the captain's per-task ask, not the project's standing setting; it
@@ -621,8 +637,39 @@ export class SettleFacts {
             .map((each) => each.html)
             .join("")}</span>`
         : ""
-    }<span class="inf-foot-ref">${refs.join("")}</span></p>`;
+    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}`;
     return `${SETTLE_FACTS_OPEN}${line}${needed.length > 0 ? `<section class="inf-foot-needs">${needed.join("")}</section>` : ""}</div>`;
+  }
+
+  /** One sentence per rule or file the change reaches under `.infinitary/`, or nothing. */
+  private projectFilesLine(
+    repoId: string | undefined,
+    changes: readonly ProjectFileChange[],
+    settings: readonly ProjectSettingChange[],
+  ): string {
+    const names = new Map(
+      (repoId ? (this.options.fileRules?.(repoId) ?? []) : []).flatMap((rule) =>
+        rule.source && rule.name ? [[rule.source.key, rule.name] as const] : [],
+      ),
+    );
+    const sentences = projectFileReach(changes).flatMap((reach) => {
+      if (reach.kind === "settings")
+        return settings.length > 0
+          ? settings.map(projectSettingSaid)
+          : [said("projectFilesMergeSettings")];
+      if (reach.kind === "other") return said("projectFilesMergeOther", { path: reach.path });
+      const rule = names.get(reach.key) ?? reach.key;
+      if (reach.change === "add") return said("projectFilesMergeAdd", { rule });
+      if (reach.change === "remove") return said("projectFilesMergeRemove", { rule });
+      return reach.part === "prompt"
+        ? said("projectFilesMergePrompt", { rule })
+        : reach.part === "times"
+          ? said("projectFilesMergeTimes", { rule })
+          : said("projectFilesMergeBoth", { rule });
+    });
+    return sentences.length
+      ? `<div class="inf-foot-files" data-project-files>${sentences.map((words) => saidMark(words, "p")).join("")}</div>`
+      : "";
   }
 
   /**
@@ -676,7 +723,9 @@ export class SettleFacts {
         kept?.head === head &&
         kept.base === reading.base &&
         kept.added === reading.added &&
-        kept.deleted === reading.deleted
+        kept.deleted === reading.deleted &&
+        JSON.stringify(kept.projectFiles ?? []) === JSON.stringify(reading.projectFiles ?? []) &&
+        JSON.stringify(kept.projectSettings ?? []) === JSON.stringify(reading.projectSettings ?? [])
       )
         return;
       this.options.tasks.delivery.recordChangeEvidence(record.id, {

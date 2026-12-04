@@ -495,11 +495,12 @@ An older build opens the same database and keeps the index up to date on its own
 
 ## Retired task fields
 
-A work shape's `knowledge_access` and the delivery facts' `landedAt` are retired (INF-1288 piece 3): the first has granted nothing since every crewmate's knowledge became equal, and nothing read the second.
+A work shape's `knowledge_access` and `issue` and the delivery facts' `landedAt` are retired: `knowledge_access` has granted nothing since every crewmate's knowledge became equal (INF-1288 piece 3), nothing read `landedAt`, and `issue`, the outside issue a reader's Build row filed the task for, gave way to the issue's waiting task (INF-6845 piece 3; `docs/agents-reach.md`, "A reader's Build rows").
 A row an older build saved keeps them on disk, and `TaskStore` leaves them out when it reads the row, so no surface shows them.
 The row's next write of its shape or its delivery facts no longer carries them; a closed row that is never written again keeps them on disk, unread.
 An export an older build wrote imports without them, because the export's shapes drop a field they do not list.
-Both were optional, so an older build reads a row without them as before, and no database migration or format revision is needed.
+All three were optional, so an older build reads a row without them as before, and no database migration or format revision is needed.
+The query index an older build made over the saved issue link (`task_contracts_issue`) is dropped at startup with the other query indexes, and an older build makes it again.
 
 ## Task references
 
@@ -821,3 +822,21 @@ An older build refuses the upgraded profile until that database migration is und
 A hand-off is an ordinary timeline status line marked `handedToFirstmate`, beside the task's start policy turning `on-request`.
 An older build drops `doer` when it reads the shape and treats such a task as crew work: its Start, or the ready sweep for one still set to start on its own, starts a crewmate on it, and a task handed already is no longer listed for the first mate.
 Nothing asks the person for a step.
+
+## Rules from a repository's own files
+
+A migration (`projectFileMigration.ts`) adds nullable `schedules.source_repo`, `source_key` and `source_commit`, with a unique index on the first two where a rule has them, and nullable `schedule_runs.source_commit` (`docs/project-files.md`).
+Every rule saved before it keeps null and stays a rule of the app, and every run keeps null and shows no source line.
+`Scheduler` is the only writer, as for every other column of the rules.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+A view from before the change never sees a file rule, and its save of one is refused (`automationCompatibility.ts`).
+To undo before any later writes, delete the rules whose `source_repo` is set with their runs, drop the index and the columns, and remove the migration's history row.
+
+## Settings from a repository's own files
+
+A migration (`projectFileSettingsMigration.ts`) adds a nullable `repos.file_settings_json`: the scope, rigor and Require pull request checks a repository's `.infinitary/settings.json` last applied, with that commit and when it applied (`docs/project-files.md`, "Settings").
+Every repository saved before it keeps null and reads its settings from its own columns, as before.
+The file's values never write `repos.scope`, `rigor` or `no_checks_json`: the app's own values stay beneath, so removing a key from the file, or the column, returns them.
+`RepoRegistry.applyFileSettings`, called only by `ProjectFileRules`, is the column's only writer.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+The published `v_repos_v1` reads the file's rigor from the column, so undoing it before any later writes drops the published views first (`docs/ui-plugins.md`), then the column, and removes the migration's history row; the next open re-creates the views, and each repository reads the app's own values.

@@ -39,10 +39,7 @@ export type LoginPathCapture = {
   entries: readonly string[];
   /**
    * The shell's Claude Code keys (`CLAUDE_KEYS_COMMAND` in `userBin.ts`),
-   * from the same ask. Never logged: a header key and the client's own
-   * `CLAUDE_CODE_OAUTH_TOKEN` hold a token. Only the Claude client's
-   * environment takes the token from here (`claudeEnvFor`), never
-   * `hostEnv`'s: no other child carries it.
+   * from the same ask. Never logged: a header key holds a token.
    */
   claudeKeys?: Readonly<Record<string, string>>;
   interactiveMiss?: LoginShellMiss;

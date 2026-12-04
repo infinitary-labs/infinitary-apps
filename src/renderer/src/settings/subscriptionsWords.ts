@@ -40,10 +40,6 @@ export const SUBSCRIPTIONS_WORDS = {
   get creditsRefusedHoldText() {
     return m.settingsSubscriptionsCreditsRefusedHoldText();
   },
-  /** The same, naming what the provider said (`cutOffReason`). */
-  refusedHoldWhy(reason: string) {
-    return m.settingsSubscriptionsRefusedHoldWhy({ reason });
-  },
   /** The tag on the one row whose account Firstmate runs on, and its tooltip. */
   get firstmateAccountTag() {
     return m.settingsSubscriptionsFirstmateAccountTag();

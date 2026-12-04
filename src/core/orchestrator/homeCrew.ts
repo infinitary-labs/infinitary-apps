@@ -3,6 +3,8 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
+import { claudeRunOutTargetThere } from "../accounts/claudeAccountCardsThere";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import type { DecisionModels } from "../decisions/decisionModel";
@@ -24,6 +26,7 @@ import type { cardNotifiers } from "../phonePush";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
+import { parseAccountKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { ProgramQuestions } from "../program/programQuestions";
 import type { HomeQuota } from "../quota/homeQuota";
@@ -59,6 +62,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { runBatchFacts } from "./ownBatches";
 import { ReaderWebService } from "./readerWeb";
@@ -153,7 +157,7 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf">;
+  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
@@ -209,6 +213,7 @@ export function startHomeCrew({
     projectContributions: () => ProjectContributions;
     secrets: () => SecretsSettings;
     secretBrings: () => SecretBrings;
+    fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -221,8 +226,18 @@ export function startHomeCrew({
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
+  // The one run-out rule the Claude moves read too, here and on each
+  // computer that runs work (claudeAccountCardsHost.ts, claudeAccountCardsThere.ts).
+  const servedModel = (taskId: string) => router.servedChoice(taskId)?.model;
+  const runOutTarget = claudeRunOutTarget({ vault, accounts, servedModel });
+  const runOutTargetThere = claudeRunOutTargetThere({
+    saidSignIns: (deviceId) => homeDevices.signIns.lastSaid(deviceId),
+    servedModel,
+    now: ticker.now,
+  });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
+    fileRules: (repoId) => later.fileRules(repoId),
     commitName: resolveCommitName,
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
@@ -295,6 +310,11 @@ export function startHomeCrew({
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
       },
+      // An account a computer that runs work holds is named by its key there.
+      movesByItself: (taskId, accountId) =>
+        (parseAccountKey(accountId)
+          ? runOutTargetThere(taskId, accountId)
+          : runOutTarget(taskId, accountId)) !== undefined,
     },
     costLimits: {
       store: costLimitStore,

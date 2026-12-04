@@ -133,7 +133,6 @@ The file is one JSON object, read once as the run starts, relative to where the 
   `INFINITARY_CLAUDE_CLI` in the run's own environment still wins over it, and a path that cannot be run is "no client", never a fallback to another one (`docs/claude-client.md`).
   The run's output notes `[claude-client] launches use <path> (<how it was named or found>)` once the client is located, or why there is none.
 - **`claudeSetupTokenCommand`** (optional) is the program that prints a Claude setup token, a list of the program's full path and then its arguments, run without a shell (`configureClaudeSetupToken`, `src/core/claude/claudeSetupToken.ts`; `docs/claude-client.md`, "A Claude setup token").
-  A run with no settings file reads the accounts a person keeps in Settings instead (`docs/claude-accounts.md`); when this names a program or `claudeTokenPool` names tokens, Settings lists them read-only and keeps its own accounts out of the way.
   A run that has one signs the Claude account in from that token, with no browser and no stored copy; a program that fails or prints anything but one token reads as no token, and the account reads its subscription sign-in as before.
 - **`claudeQuotaFile`** and **`claudeQuotaCommand`** (optional, at most one) supply the Claude allowance from outside: a full path to a file the person keeps current, or a program (a list of its full path and then its arguments, run without a shell) that prints a reading (`configureClaudeQuotaSource`, `src/core/quota/claudeQuotaSource.ts`; `docs/quota.md`, "A reading from outside").
   Both hold the usage endpoint's own JSON.
@@ -142,7 +141,7 @@ The file is one JSON object, read once as the run starts, relative to where the 
 - **`claudeTokenPool`** (optional) holds several setup tokens in place of `claudeSetupTokenCommand`: `{ "tokens": [{ "account": "<name>", "file": "<full path>" }], "quota": { "url": "<address with {account}>", "allowInsecureTransport": true } }`, where `quota` is optional and names a `url` or a `file` (a full path with `{account}` in it), never both (`configureClaudeTokenPool`, `src/core/claude/claudeTokenPool.ts`; `docs/claude-client.md`, "A pool of setup tokens").
   A turn runs on the token whose account has the most allowance left in the snapshot another machine keeps, and while the pool names a source this computer never asks the vendor for the allowance (`docs/quota.md`, "A snapshot another machine keeps").
   An entry names a token's file and never its value; a plain `http:` address needs `allowInsecureTransport`.
-- **No login shell is asked**: neither the search path's question as the core starts nor the last rung of Claude's locator (`primeClaudeExecutable`), so the run takes no Claude token from a terminal's startup file; a setup token is how such a run signs in.
+- **No login shell is asked**: neither the search path's question as the core starts nor the last rung of Claude's locator (`primeClaudeExecutable`).
   The run's output notes `[host-env] children search the settings path, <n> entries`.
 
 `path`, `claudeClient`, `claudeSetupTokenCommand`, `claudeQuotaFile`, `claudeQuotaCommand`, `claudeTokenPool` and `claudeTokenFolder` are the only settings; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.

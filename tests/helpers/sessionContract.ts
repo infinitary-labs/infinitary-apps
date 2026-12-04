@@ -290,9 +290,6 @@ export function servedByStub(request: StubRequest): ServedRequest {
   };
 }
 
-/** The typed error a backend's refusal carries with its cut-off, by the status the provider sent. */
-const TYPED_REFUSAL = { 401: "authentication_failed", 403: "oauth_org_not_allowed" } as const;
-
 function recorder(session: ModelSession): SessionEvent[] {
   const events: SessionEvent[] = [];
   session.subscribe((event) => events.push(event));
@@ -628,10 +625,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const failure = failed[0] as Extract<SessionEvent, { type: "turn_failed" }>;
           // A typed backend classifies it; a text backend's words carry it.
           if (world.factory.controlProfile.failureSignals === "typed") {
-            expect(failure.cutOff).toEqual({
-              class: cutOff,
-              evidence: expect.objectContaining({ error: TYPED_REFUSAL[status] }),
-            });
+            expect(failure.cutOff).toEqual({ class: cutOff });
           } else {
             expect(isAuthFailureMessage(failure.error)).toBe(true);
           }
@@ -820,10 +814,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           const failed = failures(events);
           expect(failed).toHaveLength(1);
           if (world.factory.controlProfile.failureSignals === "typed") {
-            expect(failed[0]?.cutOff).toEqual({
-              class: cutOff,
-              evidence: expect.objectContaining({ error: TYPED_REFUSAL[status] }),
-            });
+            expect(failed[0]?.cutOff).toEqual({ class: cutOff });
           } else {
             expect(isAuthFailureMessage(failed[0]?.error ?? "")).toBe(true);
           }
@@ -1174,10 +1165,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
             expect(failed).toHaveLength(1);
             expect(failed[0]?.taskId).toBe(CREWMATE_TASK);
             if (world.factory.controlProfile.failureSignals === "typed") {
-              expect(failed[0]?.cutOff).toEqual({
-                class: cutOff,
-                evidence: expect.objectContaining({ error: TYPED_REFUSAL[status] }),
-              });
+              expect(failed[0]?.cutOff).toEqual({ class: cutOff });
             } else {
               expect(isAuthFailureMessage(failed[0]?.error ?? "")).toBe(true);
             }

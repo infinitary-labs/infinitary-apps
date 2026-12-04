@@ -222,6 +222,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:automation:save", () => invoke("inf:automation:save", rule)),
       setState: (id, change) =>
         readableRequest("inf:automation:state", () => invoke("inf:automation:state", id, change)),
+      apply: (id, commit) =>
+        readableRequest("inf:automation:apply", () => invoke("inf:automation:apply", id, commit)),
       saveNotes: (id, text) =>
         readableRequest("inf:automation:notes-save", () =>
           invoke("inf:automation:notes-save", id, text),
@@ -245,6 +247,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       configure: (repoId, changes) =>
         readableRequest("inf:repos:configure", () =>
           invoke("inf:repos:configure", repoId, changes),
+        ),
+      applyFileSettings: (repoId, commit) =>
+        readableRequest("inf:repos:apply-file-settings", () =>
+          invoke("inf:repos:apply-file-settings", repoId, commit),
         ),
       batchAnswer: (repoId, answer) =>
         readableRequest("inf:repos:batch-answer", () =>
@@ -313,6 +319,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       remove: (deviceId, when) =>
         readableRequest("inf:devices:remove", () => invoke("inf:devices:remove", deviceId, when)),
+      ownName: () => invoke("inf:devices:own-name"),
       rename: (target, name) =>
         readableRequest("inf:devices:rename", () => invoke("inf:devices:rename", target, name)),
       keep: (deviceId) => invoke("inf:devices:keep", deviceId),
@@ -529,7 +536,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       privateSites: () => invoke("inf:browser:private-sites"),
       addPrivateSite: (site) => invoke("inf:browser:private-sites:add", site),
       removePrivateSite: (site) => invoke("inf:browser:private-sites:remove", site),
-      input: (taskId, input) => invoke("inf:browser:input", taskId, input),
+      input: (taskId, input) =>
+        readableRequest("inf:browser:input", () => invoke("inf:browser:input", taskId, input)),
       size: (taskId, size) => invoke("inf:browser:size", taskId, size),
     },
     projects: {
@@ -596,9 +604,6 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:cost-limit:set", () =>
           invoke("inf:settings:cost-limit:set", limit),
         ),
-      getClaudeAccounts: () => invoke("inf:settings:claude-accounts:get"),
-      saveClaudeAccount: (input) => invoke("inf:settings:claude-accounts:save", input),
-      changeClaudeAccount: (change) => invoke("inf:settings:claude-accounts:change", change),
       getUsageConnection: () => invoke("inf:settings:usage-connection:get"),
       saveUsageConnection: (input) => invoke("inf:settings:usage-connection:save", input),
       removeUsageConnection: () => invoke("inf:settings:usage-connection:remove"),
@@ -705,6 +710,17 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:retention:delete-outside", () =>
           invoke("inf:retention:delete-outside"),
         ),
+      keptFiles: () => invoke("inf:retention:kept-files:get"),
+      setKeptFiles: (length) =>
+        readableRequest("inf:retention:kept-files:set", () =>
+          invoke("inf:retention:kept-files:set", length),
+        ),
+      removeKeptFiles: () =>
+        readableRequest("inf:retention:kept-files:remove", () =>
+          invoke("inf:retention:kept-files:remove"),
+        ),
+      openKeptFiles: () =>
+        readableRequest("inf:app:open-kept-files", () => invoke("inf:app:open-kept-files")),
     },
     knowledge: {
       enabled: () => invoke("inf:knowledge:enabled"),
@@ -887,6 +903,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       mountFrame: (request) => invoke("inf:frames:mount", request),
       unmountFrame: (mountId) => invoke("inf:frames:unmount", mountId),
       mainAlive: () => invoke("inf:frames:alive"),
+      focusedFrame: () => invoke("inf:frames:focused"),
       read: <N extends ReadName>(name: N, args: ReadArgs<N>, grant?: ReadGrant) =>
         invokeRead(name, args, grant) as Promise<ReadResult<N>>,
       fetch: (call) => invoke("inf:plugins:fetch", call),

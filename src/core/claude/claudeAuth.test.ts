@@ -8,6 +8,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { resolveSettings } from "@anthropic-ai/claude-agent-sdk";
+import { CLAUDE_ACCESS_IN_USE_TEXT } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
@@ -17,21 +19,24 @@ import {
   accountDir,
   accountRef,
   bridge,
+  type FakeClient,
   FOLDER_RECORD,
   fakeClient,
   fakeStore,
   ownFolderAccount,
   unspawnableClient,
 } from "../../../tests/helpers/claudeAuthClient";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { isNonTerminalFailureReason } from "../accounts/credentialHealth";
 import { asAView } from "../askedFromAView";
 import type { HostKeychain } from "../host";
 import type { AuthInteractionBridge } from "../pi/piAuth";
+import { readClaudeAccess } from "./claudeAccess";
 import {
-  CLAUDE_LOGIN_UNFINISHED_TEXT,
   CLAUDE_LOGIN_UNFINISHED_THERE_TEXT,
   CLAUDE_LOGIN_UNREADABLE_THERE_TEXT,
   ClaudeAuthBackend,
+  claudeLoginUnfinishedText,
   claudeLoginUnreadableText,
   MADE_LOGIN_FILE,
   parseStatus,
@@ -288,7 +293,12 @@ describe("ClaudeAuthBackend", () => {
           type: "oauth",
           bridge: bridge(),
         }),
-      ).rejects.toMatchObject({ message: CLAUDE_LOGIN_UNFINISHED_TEXT });
+      ).rejects.toMatchObject({
+        // The account signs in into a folder of its own, which a /login in
+        // the Terminal's Claude Code never reaches.
+        message:
+          "Claude failed to sign in. Check the internet connection on this computer, then try again.",
+      });
     }
     // A reason after the bare label is still Claude's own.
     const backend = new ClaudeAuthBackend({
@@ -313,7 +323,7 @@ describe("ClaudeAuthBackend", () => {
         bridge: bridge(),
       }),
     ).rejects.toMatchObject({ message: "SSL certificate error (SELF_SIGNED_CERT_IN_CHAIN)." });
-    expect(CLAUDE_LOGIN_UNFINISHED_TEXT).not.toMatch(/harness|keychain/i);
+    expect(claudeLoginUnfinishedText()).not.toMatch(/harness|keychain/i);
   });
 
   it("counts a login the client saved in the account's own folder before it stopped answering", async () => {
@@ -386,7 +396,7 @@ describe("ClaudeAuthBackend", () => {
     });
     expect(relay.prompts.some((prompt) => prompt.kind === "manual_code")).toBe(true);
     release();
-    await expect(login).rejects.toThrow(/\/login/);
+    await expect(login).rejects.toThrow(claudeLoginUnfinishedText());
   });
 
   it("refuses a key paste: a Claude subscription signs in through Claude", async () => {
@@ -804,7 +814,7 @@ describe("ClaudeAuthBackend: the row's Sign in runs Claude's own login", () => {
       configDir: () => store,
     });
     await expect(signInAgain(backend, ref)).rejects.toMatchObject({
-      message: CLAUDE_LOGIN_UNFINISHED_TEXT,
+      message: claudeLoginUnfinishedText(),
     });
   });
 
@@ -1478,9 +1488,9 @@ describe("ClaudeAuthBackend health/renew", () => {
     const store = accountDir("renew");
     writeFileSync(join(store, ".credentials.json"), credentialJson("stale", 1000));
     const backend = new ClaudeAuthBackend({
-      run: async (_args, configDir) => {
+      run: unspawnableClient,
+      usageRead: async (configDir) => {
         writeFileSync(join(configDir, ".credentials.json"), credentialJson("fresh", 9e15));
-        return { code: 0, stdout: "{}", stderr: "" };
       },
       available: () => true,
       configDir: () => store,
@@ -1509,18 +1519,18 @@ describe("the one idle client request", () => {
   it.each(["absent", "unreadable"] as const)(
     "does not ask a client for a %s store",
     async (state) => {
-      const run = vi.fn(unspawnableClient);
+      const usageRead = vi.fn(async () => {});
       const dir = accountDir("empty-recovery");
       const backend = new ClaudeAuthBackend({
         available: () => true,
         configDir: () => dir,
-        run,
+        usageRead,
         readStore: async () => ({ state }),
       });
       expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({
         outcome: state === "absent" ? "no_credential" : "unreadable",
       });
-      expect(run).not.toHaveBeenCalled();
+      expect(usageRead).not.toHaveBeenCalled();
     },
   );
 
@@ -1531,9 +1541,9 @@ describe("the one idle client request", () => {
       available: () => true,
       configDir: () => dir,
       readStore: async () => read,
-      run: async () => {
+      run: unspawnableClient,
+      usageRead: async () => {
         read = { state: "unreadable" };
-        return { code: 0, stdout: "{}", stderr: "" };
       },
     });
     expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "unreadable" });
@@ -1542,23 +1552,30 @@ describe("the one idle client request", () => {
   it("reports a client that cannot run as failed without trying another command", async () => {
     const dir = accountDir("failed-recovery");
     const run = vi.fn(unspawnableClient);
+    const usageRead = vi.fn(async () => {
+      throw new Error("spawn claude ENOENT");
+    });
     const backend = new ClaudeAuthBackend({
       available: () => true,
       configDir: () => dir,
       readStore: async () => saved,
       run,
+      usageRead,
     });
     expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "failed" });
-    expect(run).toHaveBeenCalledExactlyOnceWith(["auth", "status", "--json"], dir);
+    expect(usageRead).toHaveBeenCalledExactlyOnceWith(dir);
+    expect(run).not.toHaveBeenCalled();
   });
 
-  it("a failed exit with an unchanged store is not a completed refresh", async () => {
+  it("a refused usage read with an unchanged store is not a completed refresh", async () => {
     const dir = accountDir("failed-exit");
     const backend = new ClaudeAuthBackend({
       available: () => true,
       configDir: () => dir,
       readStore: async () => saved,
-      run: async () => ({ code: 1, stdout: "", stderr: "client failed" }),
+      usageRead: async () => {
+        throw new Error("Unsupported control request subtype: get_usage");
+      },
     });
     expect(await backend.renew(ref(dir), "vendor_rejected")).toEqual({ outcome: "failed" });
   });
@@ -1578,13 +1595,12 @@ describe("the one idle client request", () => {
       started();
       await wait;
       read = { ...saved, auth: { accessToken: "fresh" } };
-      return { code: 0, stdout: "{}", stderr: "" };
     });
     const backend = new ClaudeAuthBackend({
       available: () => true,
       configDir: () => dir,
       readStore: async () => read,
-      run,
+      usageRead: run,
     });
     const first = backend.renew(ref(dir), "vendor_rejected");
     await ready;
@@ -1647,5 +1663,136 @@ describe("parseStatus", () => {
       JSON.stringify({ loggedIn: true, subscriptionType: "some_new_tier" }),
     );
     expect(status.identity?.plan).toBe("some_new_tier");
+  });
+});
+
+/**
+ * Claude access an organization or the person set up for Claude Code: a
+ * token command the client runs (INF-3449, the captain's "Approve and
+ * build" on INF-3435's plan: Connect "with no browser sign-in", and of the
+ * person's own settings, "Yes. Take the gateway address and token command
+ * from the person's own Claude settings too"). The access is read by the
+ * client library's own reader over a scratch Claude folder holding the
+ * person's settings file; the organization's tier is the library's
+ * server-managed payload, since the installed file needs administrator
+ * rights to write.
+ */
+describe("ClaudeAuthBackend on access set up for Claude Code", () => {
+  const OWN = {
+    apiKeyHelper: "~/bin/gateway-token",
+    env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+  };
+
+  beforeEach(() => {
+    resetStoreLeasesForTest();
+    clearClaudeCredentialCache();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    clearClaudeCredentialCache();
+  });
+
+  /** The person's own settings file, where Claude Code keeps it. */
+  function ownSettings(settings: Record<string, unknown>): void {
+    const dir = scratchDir("infinitary-claude-access-settings-");
+    writeFileSync(join(dir, "settings.json"), JSON.stringify(settings));
+    vi.stubEnv("CLAUDE_CONFIG_DIR", dir);
+  }
+
+  function backendOver(store: string, client: FakeClient, organization?: Record<string, unknown>) {
+    return new ClaudeAuthBackend({
+      run: client.run,
+      available: () => true,
+      readStore: fakeStore,
+      configDir: () => store,
+      access: () =>
+        readClaudeAccess(
+          organization
+            ? (options) => resolveSettings({ ...options, serverManagedSettings: organization })
+            : undefined,
+        ),
+    });
+  }
+
+  it("connects on the person's own token command and opens no browser", async () => {
+    ownSettings(OWN);
+    const client = fakeClient();
+    const store = accountDir("access-own");
+    const backend = backendOver(store, client);
+    const relay = bridge();
+
+    await backend.login({
+      ...accountRef(accountDir("access-own-vault")),
+      type: "oauth",
+      bridge: relay,
+    });
+
+    expect(client.calls, "the client was asked to sign in").toEqual([]);
+    expect(relay.notices.map((notice) => notice.message)).toEqual([
+      CLAUDE_ACCESS_IN_USE_TEXT["claude-settings"],
+    ]);
+    const health = await backend.health(accountRef(store));
+    expect(health).toMatchObject({
+      state: "healthy",
+      authType: "api_key",
+      access: "claude-settings",
+    });
+    expect(health.identity, "a token command has no plan").toBeUndefined();
+    expect((await backend.status(accountRef(store))).connected).toBe(true);
+  });
+
+  it("checks the access again on the row's Try again, never with a browser sign-in", async () => {
+    ownSettings(OWN);
+    const client = fakeClient();
+    const store = accountDir("access-again");
+    const backend = backendOver(store, client);
+
+    await backend.login({
+      ...accountRef(accountDir("access-again-vault")),
+      type: "oauth",
+      bridge: bridge(),
+      again: true,
+    });
+
+    expect(client.calls.some((call) => call.args[1] === "login")).toBe(false);
+  });
+
+  it("serves the organization's access ahead of a subscription in the store", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", scratchDir("infinitary-claude-access-none-"));
+    const client = fakeClient({ identity: { email: "kun@example.com", plan: "max" } });
+    const store = accountDir("access-org");
+    const backend = backendOver(store, client, { apiKeyHelper: "/opt/corp/bin/claude-token" });
+    writeFileSync(join(store, "credential"), "a-subscription-login");
+
+    const health = await backend.health(accountRef(store));
+
+    expect(health).toMatchObject({ state: "healthy", authType: "api_key", access: "organization" });
+    expect(health.stamp?.login).toMatch(/^access:/);
+  });
+
+  it("leaves a refused token command to the client, which runs it again itself", async () => {
+    ownSettings(OWN);
+    const client = fakeClient();
+    const store = accountDir("access-renew");
+    const backend = backendOver(store, client);
+
+    expect(await backend.renew(accountRef(store), "vendor_rejected")).toEqual({
+      outcome: "unsupported",
+    });
+    expect(client.calls).toEqual([]);
+  });
+
+  it("reads the subscription as before when no token command is set", async () => {
+    ownSettings({ model: "opus" });
+    const client = fakeClient({ identity: { email: "kun@example.com", plan: "max" } });
+    const store = accountDir("access-none");
+    const backend = backendOver(store, client);
+    writeFileSync(join(store, "credential"), "a-subscription-login");
+
+    const health = await backend.health(accountRef(store));
+
+    expect(health.state).toBe("healthy");
+    expect(health.authType).toBe("oauth");
+    expect(health.access).toBeUndefined();
   });
 });

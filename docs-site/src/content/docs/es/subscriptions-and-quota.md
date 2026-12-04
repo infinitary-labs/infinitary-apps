@@ -1,5 +1,5 @@
 ---
-source: 4b4693e0c19eb812
+source: f70a38a190654dd7
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -33,8 +33,9 @@ Cada una debe ser tu propia suscripción de Claude, y no se puede añadir dos ve
 Una cuenta de Claude añadida antes de esto sigue usando el inicio de sesión de Claude de tu Terminal hasta que vuelva a iniciar sesión; una tarjeta te lo pide, y el inicio de sesión de tu Terminal queda como está.
 Tu propia configuración de Claude Code, como tus instrucciones, habilidades y plugins, sigue saliendo de tu carpeta de Claude Code.
 
-Cuando una cuenta de Claude agota su asignación a mitad de una tarea, esa tarea espera a que se restablezca.
-Si otra cuenta de Claude tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera, y la conversación continúa.
+Cuando una cuenta de Claude agota su asignación, las tareas que la usan pasan solas, entre turnos, a la cuenta de Claude del mismo tipo con más asignación, y cada conversación continúa allí.
+Tu primer oficial pasa del mismo modo, y Actividad lo indica cada vez; nada vuelve atrás cuando la primera cuenta se restablece.
+Si solo una cuenta de Claude del otro tipo tiene asignación, el trabajo espera a que se restablezca, y tu primer oficial te ofrece en una tarjeta moverlo allí.
 Un puesto de trabajo, como un plan Team o Enterprise de Claude, y un plan personal se mantienen separados: tu tripulación nunca pasa de uno a otro por sí sola.
 
 ## Más de una suscripción de Claude {#more-than-one-claude-subscription}
@@ -46,10 +47,13 @@ Bajo esa computadora en **Configuración → Inteligencia**, pulsa **Claude** en
 Cada cuenta guarda su inicio de sesión en una carpeta propia ahí, así el inicio de sesión de Claude que usa una terminal ahí se queda como está.
 Para agregar otra suscripción de Claude ahí, pulsa **Agregar otra cuenta de Claude** e inicia sesión de la misma manera.
 El trabajo que se ejecuta en esa computadora usa sus propias cuentas de Claude: primero la cuenta marcada con **Preferir para el trabajo de la tripulación**, luego la que tenga más asignación por gastar.
+Un puesto de trabajo y un plan personal también se mantienen separados ahí: el trabajo de un proyecto empieza en una cuenta del mismo lado que el resto del trabajo del proyecto.
+Cuando una cuenta de ahí agota su asignación a mitad de una tarea, las tareas que tiene se mueven solas, entre turnos, a otra cuenta de Claude de ahí del mismo tipo que aún tenga asignación, y el trabajo se queda en esa computadora.
+Cuando solo una cuenta de ahí del otro tipo tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera.
 **Desconectar** cierra la sesión de la carpeta de esa cuenta ahí.
 
 Una cuenta de Claude conectada ahí antes de esto conserva el inicio de sesión de la terminal, con **inicio de sesión de Claude de** y el nombre de esa computadora bajo su nombre.
-Para darle una carpeta propia, pulsa **Desconectar** y vuelve a agregarla.
+Tu primer oficial te pide una vez en una tarjeta que vuelvas a iniciar sesión con ella: pulsa **Iniciar sesión**, abre el enlace y pega el código, y la cuenta pasa a una carpeta propia ahí.
 Consulta [Una computadora que hace trabajo](/es/your-other-computers/#a-computer-that-runs-work).
 
 Cada cuenta de Claude debe ser tu propia suscripción.
@@ -63,6 +67,7 @@ Mientras funciona con Antigravity, tu primer oficial no lee Gmail, Calendar ni o
 Antes de iniciar sesión, Infinitary muestra lo que dicen los términos de Google: permiten que otra app ejecute Antigravity sin cambios, y si Google decide que un uso incumple sus términos, puede suspender tu acceso a Antigravity, y puedes apelar.
 El propio inicio de sesión de Google de Antigravity te conecta, así que Infinitary nunca ve tu contraseña ni tus tokens, y puedes conectar una cuenta de Antigravity.
 Si Antigravity ya tiene la sesión iniciada en tu computadora, **Iniciar sesión con Google** usa esa sesión sin abrir la página de Google, y la cuenta muestra tu plan, como Antigravity Starter Quota.
+Infinitary le pregunta a Antigravity qué modelos de Gemini ofrece tu plan al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Configuración, sin enviar ningún mensaje, así que un modelo que Google añade a tu plan aparece por sí solo.
 Para usar otra cuenta de Google, elige **Iniciar sesión con otra cuenta de Google** en el menú de la cuenta; también cambia la cuenta que usa Antigravity en tu terminal.
 Su asignación se lee cada cinco minutos mientras tu tripulación o tu primer oficial trabajan con ella, y cuando abres **Inteligencia**.
 
@@ -79,6 +84,8 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 - El número se vuelve ámbar por debajo de la mitad, y rojo por debajo de una quinta parte.
 - Junto a los medidores, una palabra resume la cuenta: **al ritmo**, **se agota en** un tiempo, o **agotada**.
 - **hace 3 h** significa que la última lectura es antigua, así que sus números aparecen atenuados.
+  Una lectura de Claude sigue siendo antigua mientras Claude rechaza el inicio de sesión guardado o le pide a Infinitary que espere, porque entonces Infinitary deja de leerla.
+  Se vuelve a leer cuando cambia el inicio de sesión o hay trabajo en esa cuenta, después de la espera de Claude, o cuando pulsas **Actualizar**.
 - Un guion significa que esa asignación no se leyó.
 - Una cuenta de Codex que tiene [restablecimientos guardados](#saved-codex-resets) dice cuántos debajo de sus medidores.
 
@@ -109,6 +116,13 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
 
 Cuando tienes dos o más cuentas del proveedor que usa tu primer oficial, Configuración te deja elegir en cuál responde tu primer oficial.
 Una etiqueta **primer oficial** marca esa cuenta.
+
+## Modelos nuevos {#new-models}
+
+Cuando un proveedor empieza a ofrecer un modelo nuevo a una de tus cuentas, aparece en **Sin usar** dentro de **Modelos**, y una línea en tu feed lo indica.
+Infinitary revisa los modelos de cada cuenta al iniciarse, más o menos cada cuatro horas, poco después de que cambie tu plan y cuando abres **Inteligencia**.
+Una revisión no envía ningún prompt, así que no gasta nada de tu asignación.
+Las conexiones de Amazon Bedrock y de API personalizada no se revisan así.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 

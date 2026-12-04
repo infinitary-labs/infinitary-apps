@@ -130,23 +130,21 @@ const KEY_MARK = "__INFINITARY_CLAUDE_KEY__";
 
 /**
  * The shell's Claude Code keys the app carries - its reporting keys
- * (`docs/usage.md`, "A company's Claude Code setup"), a gateway's custom
- * headers and the token its plain `claude` runs on
- * (`docs/claude-client.md`) - and nothing else of its environment: awk
- * filters them inside the shell, so no other variable is ever printed to the
- * app.
+ * (`docs/usage.md`, "A company's Claude Code setup") and a gateway's custom
+ * headers (`docs/claude-client.md`) - and nothing else of its
+ * environment: awk filters them inside the shell, so no other variable is
+ * ever printed to the app.
  * It runs before the search path's printf, so the ask's exit status stays
  * the printf's and a missing awk costs only these keys.
  */
-const CLAUDE_KEYS_COMMAND = `awk -v m='${KEY_MARK}' 'BEGIN{for(k in ENVIRON)if(k~/^OTEL_/||k=="CLAUDE_CODE_ENABLE_TELEMETRY"||k=="ANTHROPIC_CUSTOM_HEADERS"||k=="CLAUDE_CODE_OAUTH_TOKEN")printf "%s%s=%s",m,k,ENVIRON[k]}' 2>/dev/null; `;
+const CLAUDE_KEYS_COMMAND = `awk -v m='${KEY_MARK}' 'BEGIN{for(k in ENVIRON)if(k~/^OTEL_/||k=="CLAUDE_CODE_ENABLE_TELEMETRY"||k=="ANTHROPIC_CUSTOM_HEADERS")printf "%s%s=%s",m,k,ENVIRON[k]}' 2>/dev/null; `;
 
 /** A key the shell ask may carry (`CLAUDE_KEYS_COMMAND`). */
 export function isClaudeShellKey(key: string): boolean {
   return (
     key.startsWith("OTEL_") ||
     key === "CLAUDE_CODE_ENABLE_TELEMETRY" ||
-    key === "ANTHROPIC_CUSTOM_HEADERS" ||
-    key === "CLAUDE_CODE_OAUTH_TOKEN"
+    key === "ANTHROPIC_CUSTOM_HEADERS"
   );
 }
 

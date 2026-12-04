@@ -34,7 +34,7 @@ import { isDefaultClaudeConfigDir } from "./claudeQuota";
 
 /** How long a status read may take before we treat the store as unreadable. */
 export const STATUS_TIMEOUT_MS = 20_000;
-/** The client's non-interactive status request; it owns any refresh this causes. */
+/** The client's non-interactive status request: it reads the saved sign-in and renews nothing. */
 export const CLAUDE_AUTH_STATUS_ARGS = ["auth", "status", "--json"] as const;
 /** A login is a human-paced browser flow; give it room, but not forever. */
 export const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
@@ -487,13 +487,10 @@ export const INFINITARY_ENTRYPOINT = "infinitary";
  * and nothing ambient, on the host search path (`hostEnv.ts`) so every
  * shell the client runs for a crewmate sees what the person installed.
  * The terminal's own folder (`~/.claude`, the default) runs with
- * CLAUDE_CONFIG_DIR unset, on the login the person's own `claude` runs on:
- * their terminal's `CLAUDE_CODE_OAUTH_TOKEN` when it sets one, else the
- * Keychain login. Setting the variable even to ~/.claude would suffix the
+ * CLAUDE_CONFIG_DIR unset: setting it even to ~/.claude would suffix the
  * Keychain name and miss the terminal's login. An account's own folder runs
  * with the variable naming it, which is how the client keeps that account's
- * login, settings and transcripts apart (docs/claude-client.md); the
- * terminal's token never overrides it.
+ * login, settings and transcripts apart (docs/claude-client.md).
  */
 export function claudeEnvFor(
   base: NodeJS.ProcessEnv = hostEnv(),
@@ -510,25 +507,15 @@ export function claudeEnvFor(
   delete env.CLAUDE_SECURESTORAGE_CONFIG_DIR;
   if (ownFolder !== undefined) env.CLAUDE_CONFIG_DIR = ownFolder;
   // Ambient credentials would silently serve a key the user never connected
-  // here. The login the person's own `claude` runs on (below), and a token
-  // command an organization or the person set up for Claude Code with the
-  // address it is sent to (`claudeAccess.ts`, handed over as settings, never
-  // as environment), are the only credential sources a run of ours may have.
+  // here. The machine login, and a token command an organization or the
+  // person set up for Claude Code with the address it is sent to
+  // (`claudeAccess.ts`, handed over as settings, never as environment), are
+  // the only credential sources a run of ours may have.
   delete env.ANTHROPIC_API_KEY;
   delete env.ANTHROPIC_AUTH_TOKEN;
+  delete env.CLAUDE_CODE_OAUTH_TOKEN;
   delete env.CLAUDE_CODE_OAUTH_REFRESH_TOKEN;
   delete env.ANTHROPIC_BASE_URL;
-  // The token the person's terminal sets is what their plain `claude` reads
-  // instead of the Keychain, and the login their allowance and organization
-  // are on. An app a launcher starts (the Dock, launchd) carries no shell
-  // variables, so the one their interactive shell sets is taken from the
-  // capture (`captureLoginPath`, awaited as the core starts); a token the
-  // launch itself carries is what a terminal start has and wins.
-  const token =
-    base.CLAUDE_CODE_OAUTH_TOKEN?.trim() ||
-    loginPathCapture()?.claudeKeys?.CLAUDE_CODE_OAUTH_TOKEN?.trim();
-  if (token && ownFolder === undefined) env.CLAUDE_CODE_OAUTH_TOKEN = token;
-  else delete env.CLAUDE_CODE_OAUTH_TOKEN;
   return env;
 }
 

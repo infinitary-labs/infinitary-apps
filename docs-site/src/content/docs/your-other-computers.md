@@ -71,6 +71,14 @@ To stop, open Settings → **Devices** on that computer and press **Leave**.
 To cut a computer off from the computer where your first mate lives, open its menu, the three dots on its row, and choose **Remove**.
 A computer that only controls your first mate needs a new link to come back.
 
+## Rename a computer
+
+Every computer you add, your phone and the computer where your first mate lives can go by a name you choose.
+Open the menu on its row, the three dots, and choose **Rename**, or ask your first mate to rename it.
+Type the name and press Enter: every place in Infinitary then shows it, and its own name still selects it when you ask for it.
+Leave the name empty to go back to its own name.
+A name another of your devices already shows is refused.
+
 ## A computer that runs work
 
 Any computer you add can run a project's work, with no window open there.
@@ -105,7 +113,10 @@ For a step no action covers, such as reading a log there, it starts a task on th
 
 Activity warns once when a disk is filling fast enough to run out within two hours or has less than 20 GiB free, even while the crew is idle.
 Your first mate contacts the crewmate whose task is writing the file, or asks you when the crew cannot handle it.
-A warning does not stop work or prevent new tasks from starting.
+A warning does not prevent new tasks from starting.
+If free space drops below 10 GiB on a Mac, Infinitary can pause one task program whose file keeps growing and would fill the disk within 30 minutes.
+Activity and the task record tell you which program paused. Other tasks keep running, and a disk that is low but steady does not pause anything.
+The crewmate can end or continue the paused program. Infinitary never resumes it automatically.
 
 ## Move a task to another computer
 

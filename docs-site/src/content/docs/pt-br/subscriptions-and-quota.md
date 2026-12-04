@@ -1,5 +1,5 @@
 ---
-source: 4b4693e0c19eb812
+source: f70a38a190654dd7
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -33,8 +33,9 @@ Cada uma precisa ser sua própria assinatura do Claude, e a mesma conta do Claud
 Uma conta do Claude adicionada antes disso continua usando o login do Claude do seu Terminal até entrar de novo; um cartão pede esse login, e o login do seu Terminal continua como está.
 Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.
 
-Quando uma conta do Claude esgota a franquia no meio de uma tarefa, essa tarefa espera a franquia ser redefinida.
-Se outra conta do Claude tiver franquia, seu imediato oferece em um cartão mover o trabalho em espera para lá, e a conversa continua.
+Quando uma conta do Claude esgota a franquia, as tarefas nela passam sozinhas, entre turnos, para a conta do Claude do mesmo tipo com mais franquia, e cada conversa continua lá.
+Seu imediato passa do mesmo jeito, e Atividade avisa a cada vez; nada volta quando a primeira conta é redefinida.
+Se só uma conta do Claude do outro tipo tiver franquia, o trabalho espera a redefinição, e seu imediato oferece em um cartão mover o trabalho para lá.
 Uma vaga de trabalho, como um plano Claude Team ou Enterprise, e um plano pessoal ficam separados: sua tripulação nunca passa de um para o outro sozinha.
 
 ## Mais de uma assinatura do Claude {#more-than-one-claude-subscription}
@@ -46,10 +47,13 @@ Abaixo desse computador em **Ajustes → Inteligência**, aperte **Claude** em *
 Cada conta guarda o login dela em uma pasta própria ali, e assim o login do Claude que um terminal ali usa continua como está.
 Para adicionar outra assinatura do Claude ali, aperte **Adicionar outra conta do Claude** e faça login do mesmo jeito.
 O trabalho que roda nesse computador usa as contas do Claude dele: primeiro a conta marcada com **Preferir para o trabalho da tripulação**, depois a que tiver mais franquia para gastar.
+Uma vaga de trabalho e um plano pessoal também ficam separados ali: o trabalho de um projeto começa em uma conta do mesmo lado que o resto do trabalho do projeto.
+Quando uma conta dali esgota a franquia no meio de uma tarefa, as tarefas nela passam sozinhas, entre turnos, para outra conta do Claude dali do mesmo tipo que ainda tem franquia, e o trabalho continua nesse computador.
+Quando só uma conta dali do outro tipo tem franquia, seu imediato oferece em um cartão mover o trabalho em espera para ela.
 **Desconectar** faz logout da pasta dessa conta ali.
 
 Uma conta do Claude conectada ali antes disso mantém o login do terminal, com **login do Claude em** e o nome desse computador abaixo do nome.
-Para dar a ela uma pasta própria, use **Desconectar** e adicione-a de novo.
+Seu imediato pede uma vez em um cartão que você faça login nela de novo: aperte **Entrar**, abra o link e cole o código, e a conta passa para uma pasta própria ali.
 Veja [Um computador que roda trabalho](/pt-br/your-other-computers/#a-computer-that-runs-work).
 
 Cada conta do Claude precisa ser uma assinatura sua.
@@ -63,6 +67,7 @@ Enquanto roda no Antigravity, seu imediato não lê Gmail, Agenda nem outro cont
 Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.
 O próprio login do Google do Antigravity faz sua entrada, então o Infinitary nunca vê sua senha nem seus tokens, e você pode conectar uma conta do Antigravity.
 Se o Antigravity já estiver com login no seu computador, **Fazer login com o Google** usa esse login sem abrir a página do Google, e a conta mostra seu plano, como Antigravity Starter Quota.
+O Infinitary pergunta ao Antigravity quais modelos Gemini seu plano oferece ao iniciar, a cada poucas horas e quando você abre **Inteligência** nos Ajustes, sem enviar nenhuma mensagem, então um modelo que o Google adiciona ao seu plano aparece sozinho.
 Para usar outra conta do Google, escolha **Fazer login com outra conta do Google** no menu da conta; isso também troca a conta que o Antigravity usa no seu terminal.
 A franquia dela é lida a cada cinco minutos enquanto sua tripulação ou seu imediato trabalham nela, e quando você abre **Inteligência**.
 
@@ -79,6 +84,8 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 - O número fica âmbar abaixo da metade e vermelho abaixo de um quinto.
 - Ao lado dos medidores, uma palavra resume a conta: **no ritmo**, **esgota em** um certo tempo, ou **esgotada**.
 - **há 3 h** quer dizer que a última leitura está desatualizada, então os números dela ficam esmaecidos.
+  Uma leitura do Claude continua desatualizada enquanto o Claude recusa o login salvo ou pede ao Infinitary que espere, porque o Infinitary para de lê-la nesse período.
+  Ela é lida de novo quando o login muda ou algum trabalho roda nessa conta, depois da espera do Claude, ou quando você toca em **Atualizar**.
 - Um traço quer dizer que aquela franquia não foi lida.
 - Uma conta do Codex que tem [redefinições salvas](#saved-codex-resets) diz quantas, abaixo dos medidores dela.
 
@@ -109,6 +116,13 @@ As configurações vêm primeiro, cada uma com um interruptor que mostra se est�
 
 Quando você tem duas ou mais contas do provedor que seu imediato usa, os Ajustes deixam você escolher em qual delas seu imediato responde.
 Uma etiqueta **imediato** marca essa conta.
+
+## Modelos novos {#new-models}
+
+Quando um provedor começa a oferecer um modelo novo a uma das suas contas, ele aparece em **Sem uso** em **Modelos**, e uma linha no seu feed avisa.
+O Infinitary verifica os modelos de cada conta ao iniciar, mais ou menos a cada quatro horas, logo depois que o seu plano muda e quando você abre **Inteligência**.
+Uma verificação não envia nenhum prompt, então não gasta nada da sua franquia.
+Conexões do Amazon Bedrock e de API personalizada não são verificadas assim.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 

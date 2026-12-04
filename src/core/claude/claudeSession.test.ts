@@ -53,11 +53,7 @@ import { encodeClaudeProjectDir } from "./claudeTranscript";
 
 beforeEach(() => {
   resetStoreLeasesForTest();
-  // The person's own terminal may set one; this suite starts with none.
-  vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", undefined);
 });
-
-afterEach(() => vi.unstubAllEnvs());
 
 afterEach(scriptedRecordsFlushed);
 
@@ -868,16 +864,7 @@ describe("the Claude crewmate's coding session", () => {
       type: "turn_failed",
       taskId: "task-1",
       error: "Not logged in.",
-      cutOff: {
-        class: "signed_out",
-        evidence: {
-          error: "authentication_failed",
-          status: 401,
-          resumed: false,
-          sessionId: expect.any(String),
-          turnStartedAt: expect.any(Number),
-        },
-      },
+      cutOff: { class: "signed_out" },
     });
     // ...and the interrupt is spent: the next clean answer is not read as one.
     const failures = events.filter((event) => event.type === "turn_failed").length;
@@ -1255,15 +1242,7 @@ describe("the client's own continuations", () => {
         type: "turn_failed",
         taskId: "task-1",
         error: "Your organization does not allow this.",
-        cutOff: {
-          class: "refused",
-          evidence: {
-            error: "oauth_org_not_allowed",
-            resumed: false,
-            sessionId: expect.any(String),
-            turnStartedAt: expect.any(Number),
-          },
-        },
+        cutOff: { class: "refused" },
       },
     ]);
     // The failure was the turn's own, told once; the boundary just closes.

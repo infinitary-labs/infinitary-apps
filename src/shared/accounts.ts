@@ -18,21 +18,6 @@ export const ACCOUNT_LABEL_MAX = 64;
 export const credentialKindSchema = z.enum(["subscription_oauth", "api_key"]);
 export type CredentialKind = z.infer<typeof credentialKindSchema>;
 
-/**
- * What the provider and the client said about the turn a cut-off came from
- * (`CutOffEvidence`, `src/shared/authFailure.ts`): typed facts only, so a
- * card can name the real reason and a refusal can be told from a stale one.
- */
-export const cutOffEvidenceSchema = z.object({
-  error: z.string().optional(),
-  status: z.number().optional(),
-  requestId: z.string().optional(),
-  clientVersion: z.string().optional(),
-  sessionId: z.string().optional(),
-  resumed: z.boolean().optional(),
-  turnStartedAt: z.number().optional(),
-});
-
 export const accountViewSchema = z.object({
   id: z.string(),
   providerId: z.string(),
@@ -80,6 +65,13 @@ export const accountViewSchema = z.object({
    */
   claudeLogin: z.enum(["own-folder", "terminal"]).optional(),
   /**
+   * Whether a Claude subscription's plan is a work seat (Team or Enterprise)
+   * or a personal plan, as the account's own client last said
+   * (docs/claude-client.md, "Work and personal plans"). Absent while it has
+   * not said, and for other accounts.
+   */
+  planSide: z.enum(["work", "personal"]).optional(),
+  /**
    * Where a Claude account's access comes from when it is not a
    * subscription sign-in: a token command set up for Claude Code by an
    * organization, or in the person's own Claude Code settings
@@ -117,7 +109,6 @@ export const accountViewSchema = z.object({
       since: z.number(),
       resetsAt: z.number().optional(),
       credits: z.literal(true).optional(),
-      evidence: cutOffEvidenceSchema.optional(),
     })
     .optional(),
 });

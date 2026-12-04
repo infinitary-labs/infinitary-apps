@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   classifyClaudeSignal,
-  cutOffReason,
   isAuthFailureMessage,
   isLapsedRefresh,
   isOutOfCreditsRefusal,
@@ -79,23 +78,17 @@ describe("classifyClaudeSignal", () => {
     [
       "a sign-in the provider no longer accepts",
       { ...failedResult, assistantError: "authentication_failed" },
-      {
-        kind: "cut-off",
-        cutOff: { class: "signed_out", evidence: { error: "authentication_failed" } },
-      },
+      { kind: "cut-off", cutOff: { class: "signed_out" } },
     ],
     [
       "an API 401",
       { ...failedResult, apiErrorStatus: 401 },
-      { kind: "cut-off", cutOff: { class: "signed_out", evidence: { status: 401 } } },
+      { kind: "cut-off", cutOff: { class: "signed_out" } },
     ],
     [
       "an organisation that may not use this sign-in here",
       { ...failedResult, assistantError: "oauth_org_not_allowed" },
-      {
-        kind: "cut-off",
-        cutOff: { class: "refused", evidence: { error: "oauth_org_not_allowed" } },
-      },
+      { kind: "cut-off", cutOff: { class: "refused" } },
     ],
     [
       // The client types Anthropic's "Credit balance is too low" as
@@ -154,10 +147,7 @@ describe("classifyClaudeSignal", () => {
         assistantError: "oauth_org_not_allowed",
         apiErrorStatus: 403,
       }),
-    ).toEqual({
-      kind: "cut-off",
-      cutOff: { class: "refused", evidence: { error: "oauth_org_not_allowed", status: 403 } },
-    });
+    ).toEqual({ kind: "cut-off", cutOff: { class: "refused" } });
     // A 401 beside the sign-in label is the proof.
     expect(
       classifyClaudeSignal({
@@ -165,10 +155,7 @@ describe("classifyClaudeSignal", () => {
         assistantError: "authentication_failed",
         apiErrorStatus: 401,
       }),
-    ).toEqual({
-      kind: "cut-off",
-      cutOff: { class: "signed_out", evidence: { error: "authentication_failed", status: 401 } },
-    });
+    ).toEqual({ kind: "cut-off", cutOff: { class: "signed_out" } });
   });
 
   it.each([
@@ -213,10 +200,7 @@ describe("classifyClaudeSignal", () => {
         assistantError: "authentication_failed",
         terminalReason: "aborted_streaming",
       }),
-    ).toEqual({
-      kind: "cut-off",
-      cutOff: { class: "signed_out", evidence: { error: "authentication_failed" } },
-    });
+    ).toEqual({ kind: "cut-off", cutOff: { class: "signed_out" } });
     // Any other stop reason on an error result is a failed turn.
     expect(
       classifyClaudeSignal({
@@ -331,20 +315,14 @@ describe("classifyClaudeSignal", () => {
         rateLimitStatus: "rejected",
         apiErrorStatus: 401,
       }),
-    ).toEqual({
-      kind: "cut-off",
-      cutOff: { class: "signed_out", evidence: { error: "rate_limit", status: 401 } },
-    });
+    ).toEqual({ kind: "cut-off", cutOff: { class: "signed_out" } });
     expect(
       classifyClaudeSignal({
         ...failedResult,
         assistantError: "oauth_org_not_allowed",
         rateLimitStatus: "rejected",
       }),
-    ).toEqual({
-      kind: "cut-off",
-      cutOff: { class: "refused", evidence: { error: "oauth_org_not_allowed" } },
-    });
+    ).toEqual({ kind: "cut-off", cutOff: { class: "refused" } });
   });
 
   it("classifies from typed fields only, never from a status that is not one", () => {
@@ -419,21 +397,5 @@ describe("isLapsedRefresh", () => {
       isLapsedRefresh("auth", "Credential store modify failed for kimi-coding: status 401"),
     ).toBe(false);
     expect(isLapsedRefresh(undefined, "fetch failed")).toBe(false);
-  });
-});
-
-describe("cutOffReason", () => {
-  it("quotes the typed error and status, and the request id when asked", () => {
-    const evidence = { error: "oauth_org_not_allowed", status: 403, requestId: "req_011" };
-    expect(cutOffReason(evidence)).toBe("oauth_org_not_allowed, HTTP 403");
-    expect(cutOffReason(evidence, { withRequestId: true })).toBe(
-      "oauth_org_not_allowed, HTTP 403, request req_011",
-    );
-  });
-
-  it("says nothing when the cut-off carries nothing a person could quote", () => {
-    expect(cutOffReason(undefined)).toBeUndefined();
-    expect(cutOffReason({})).toBeUndefined();
-    expect(cutOffReason({ sessionId: "s", resumed: false, turnStartedAt: 1 })).toBeUndefined();
   });
 });

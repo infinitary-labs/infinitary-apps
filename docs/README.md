@@ -38,6 +38,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `knowledge.md`: what the captain keeps for later work: personal context and saved references.
 - `personal-resources.md`: the personal instructions and skills switch.
 - `automation.md`: Automation rules the first mate runs: schedules and events.
+- `project-files.md`: Automation rules a repository declares in its own `.infinitary` folder, read from its default branch and run only as text the captain approved.
 - `integrations.md`: integrations, how every surface reaches a service outside the person's projects, and GitHub's events.
 - `secrets.md`: secrets, their custody and exact-operation authority.
 - `tool-repetition.md`: how repeated completed operations are noticed.
@@ -79,7 +80,6 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `ui-plugins.md`: the UI plugin system and the app's own panels.
 - `personal-panels.md`: writing panels: the library, skills, lint, build loop and switch.
 - `subscriptions-tab.md`: the Subscriptions tab and the honesty rules its rows keep.
-- `claude-accounts.md`: the Claude accounts a person adds, chooses and tells apart in Settings → Intelligence: setup tokens kept in protected secrets, the pin, spread, and a refusal said in words.
 - `agent-authentication.md`: how an agent mints a Claude setup token for the pool (`scripts/mint-setup-token.ts`) while the person signs in in the browser, and the runbook for it.
 - `usage.md`: Settings → Usage and the usage ledger's models and estimates.
 - `usage-report.md`: Infinitary's own usage report to a company's or a person's collector, one format per destination.
@@ -92,7 +92,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `custom-api.md`: custom API connections.
 - `claude-client.md`: the Claude client the person installed, and how it is found, checked and run.
 - `claude-model-probe.md`: the live Claude model-catalog probe.
-- `claude-renew-probe.md`: Claude's idle refresh request.
+- `claude-renew-probe.md`: Claude's idle renewal through the client's own usage read.
 - `antigravity-client.md`: crewmates and the first mate on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.

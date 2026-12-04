@@ -38,6 +38,7 @@ import type {
 } from "../storage/taskEventStore";
 import type {
   PartCounts,
+  ProjectRun,
   TaskActivity,
   TaskClosedReason,
   TaskDelivery,
@@ -621,6 +622,11 @@ export class TaskService {
     return this.writer.store.list();
   }
 
+  /** A project's tasks that ran on an account or another computer, plan-side fields only (`TaskStore.ranInProject`). */
+  ranInProject(projectId: string): ProjectRun[] {
+    return this.writer.store.ranInProject(projectId);
+  }
+
   /** Every row's id and status, without composing a record. */
   statuses(): Map<string, TaskStatus> {
     return this.writer.store.statuses();
@@ -696,11 +702,6 @@ export class TaskService {
 
   movingOffComputer(computerId: string): string[] {
     return this.writer.store.shapes.movingOffComputer(computerId);
-  }
-
-  /** A project's tasks linked to an outside issue, oldest first, read without the rest. */
-  listIssueLinked(repoId: string): TaskRecord[] {
-    return this.writer.store.listIssueLinked(repoId);
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */

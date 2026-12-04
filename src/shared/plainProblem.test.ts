@@ -223,47 +223,10 @@ describe("plainProblem for a typed failure", () => {
         cutOff: { class: "no_headroom", resetsAt: 1 },
       }),
     ).toBe(ALLOWANCE);
-    // A refusal that said nothing typed has no sentence of its own: the plain fallback.
+    // A refusal has no sentence of its own yet: the plain fallback.
     expect(plainProblem("Credit balance is too low", { cutOff: { class: "refused" } })).toBe(
       PLAIN_PROBLEM_FALLBACK,
     );
-  });
-
-  it("names what the provider said on a refusal, as the saved timeline reads it back", () => {
-    const saved = {
-      failureSignals: "typed",
-      cutOff: {
-        class: "refused",
-        evidence: {
-          error: "oauth_org_not_allowed",
-          status: 403,
-          requestId: "req_011",
-          sessionId: "s-1",
-          resumed: false,
-        },
-      },
-    };
-    const typed = typedFailureOf(saved);
-    expect(typed?.cutOff?.evidence).toEqual({
-      error: "oauth_org_not_allowed",
-      status: 403,
-      requestId: "req_011",
-    });
-    // A typed refusal is said in words, never as the allowance running out.
-    expect(plainProblem("Credit balance is too low", typed)).toBe(
-      "Claude refused this account: its organisation isn't allowed to use it.",
-    );
-    const unknown = typedFailureOf({
-      failureSignals: "typed",
-      cutOff: { class: "refused", evidence: { error: "some_new_refusal", status: 403 } },
-    });
-    expect(plainProblem("x", unknown)).toBe(
-      "the provider is refusing this sign-in (some_new_refusal, HTTP 403)",
-    );
-    // A saved refusal from before evidence was kept reads as it did.
-    expect(
-      plainProblem("x", typedFailureOf({ failureSignals: "typed", cutOff: { class: "refused" } })),
-    ).toBe(PLAIN_PROBLEM_FALLBACK);
   });
 
   it("never reads a sign-in, an allowance or a slow-down out of a typed failure's words", () => {

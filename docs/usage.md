@@ -129,7 +129,7 @@ Every other provider's work reaches the same collector, and a managed setup's, i
 
 - **Where it is read.**
   The keys are `CLAUDE_CODE_ENABLE_TELEMETRY` and every `OTEL_*` key, from the app's launch environment, then the login shell, then the person's own settings file, a later place winning, as Claude Code lays its settings file over the environment it started in (`readClaudeCompanyReporting`).
-  The login shell's keys come from the same one-time ask that reads its search path: awk prints only those keys, and the `CLAUDE_CODE_OAUTH_TOKEN` the Claude client runs on (`docs/claude-client.md`), inside the shell, so no other variable reaches the app (`readLoginShellPath`, `src/core/userBin.ts`).
+  The login shell's keys come from the same one-time ask that reads its search path: awk prints only those keys inside the shell, so no other variable reaches the app (`readLoginShellPath`, `src/core/userBin.ts`).
   The settings file's `otelHeadersHelper`, a command that prints a JSON object of headers, is read too; each attachment reads the setup again.
 - **Who sends.**
   Claude's client reports only to the app's local receiver: the setup's keys leave the client's environment, and the receiver's take their place.

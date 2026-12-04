@@ -67,6 +67,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "a run on main fails and starts one trim task, holding nothing; raise the number in a change that says why",
     },
   },
+  // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
+  "src/core/tasks/reportEntry.ts": {
+    DELIVERED_ASK_LIMIT: {
+      rests: "consent",
+      way: "a longer ask is delivered cut with its counts and the read that returns it, and its report keeps it whole",
+    },
+  },
   "scripts/phone-deadlines.ts": {
     PHONE_COMMAND_BUDGET_MS: record(
       "the command is ended and its processes and simulator kept in hung-*.txt; the check fails naming it, retries nothing, and its failed job is requested again",
@@ -81,6 +88,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PHONE_PART_BUDGET_FLOOR_MS: record(
       "a part past twice its recorded time fails naming itself; a part that grew records its new time in scripts/phone-part-times.json",
     ),
+  },
+  "src/core/placed/diskBrakeWindow.ts": {
+    DISK_BRAKE_FLOOR_BYTES: physical("the approved free disk space floor for pausing a sustained writer"),
   },
   "src/core/placed/diskDiagnosis.ts": {
     DIAGNOSIS_LIMIT: physical("if a native reading stalls, tell the warning with the growth facts available so far"),
@@ -393,7 +403,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "read again at the largest page that fits; refused in words naming per_page, one item or a narrower path",
     ),
   },
-  "src/core/orchestrator/scheduler.ts": {
+  "src/core/orchestrator/scheduleTimes.ts": {
     MISSED_COUNT_CAP: physical("none in practice: a longer gap reads as 10,000 missed"),
   },
   "src/core/orchestrator/seat.ts": {
@@ -494,6 +504,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/quota/grpcWeb.ts": {
     MAX_FIELD_NUMBER: outside("none needed: the format's own bound; a bad message reads as protocol"),
   },
+  "src/core/quota/fetchQuota.ts": {
+    // INF-8652's approved plan: a Retry-After past 24 hours waits 24 hours, so a bad value cannot hold an account for days.
+    CLAUDE_RATE_LIMIT_MAX_MS: {
+      rests: "consent",
+      way: "the account is asked again after a day; a person's Refresh asks at once",
+    },
+  },
   "src/core/quota/http.ts": {
     BODY_LIMIT_BYTES: physical("refused unread as oversized; the meter reads unavailable, reason named"),
   },
@@ -529,6 +546,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/storage/scheduleStore.ts": {
     RUN_RETENTION_CAP: physical("the oldest settled runs are deleted for good"),
+  },
+  // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
+  "src/shared/projectFiles.ts": {
+    FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
   },
   "src/shared/ambientOwn.ts": {
     OWN_STYLE_NOTES_MAX: physical(
@@ -705,6 +726,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/customApi.ts": {
     CUSTOM_API_REASON_MAX: physical("a longer refusal reason is cut and marked beside Save; the provider's console has the rest"),
+  },
+  // INF-8364's approved plan names the minute.
+  "src/shared/customCheckPool.ts": {
+    CUSTOM_RATE_LIMIT_WAIT_MAX_MS: {
+      rests: "consent",
+      way: "the model is tried once more after a minute; a second refusal shows beside its row and Save can run again later",
+    },
   },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
@@ -953,6 +981,11 @@ export const BASELINE: Record<string, Record<string, string>> = {
   // INF-7222's plan: the card overlay opens with the window's unsent message, waiting no longer than a key press should.
   "src/main/overlayDraft.ts": {
     LEND_LIMIT_MS: "the overlay's message box opens with kept words or empty, and the window keeps its own; what the overlay holds as it goes is kept for the next opening or an empty window",
+  },
+  // INF-8221's project files: the sizes a repository's own files may take before they reach a prompt or a row.
+  "src/shared/projectFiles.ts": {
+    PROJECT_FILE_MAX_BYTES: "the file is a fault named by its path; what it declares keeps its last applied version",
+    KEY_MAX: "the rule file is a fault named by its path; a shorter file name passes",
   },
   "src/shared/accounts.ts": {
     ACCOUNT_LABEL_MAX: "the rename field stops typing at 64; IPC refuses a longer label",

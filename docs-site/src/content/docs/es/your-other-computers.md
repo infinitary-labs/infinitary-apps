@@ -1,5 +1,5 @@
 ---
-source: e3adaab4360bb2a0
+source: 522dd558cf5c2308
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
@@ -72,6 +72,14 @@ Para dejar de hacerlo, abre Configuración → **Dispositivos** en esa computado
 Para desconectar una computadora de la computadora donde vive tu primer oficial, abre su menú, los tres puntos de su fila, y elige **Quitar**.
 Una computadora que solo controla a tu primer oficial necesita un enlace nuevo para volver.
 
+## Cambiar el nombre de una computadora {#rename-a-computer}
+
+Cada computadora que agregas, tu teléfono y la computadora donde vive tu primer oficial pueden llevar un nombre que tú elijas.
+Abre el menú de su fila, los tres puntos, y elige **Cambiar nombre**, o pídele a tu primer oficial que le cambie el nombre.
+Escribe el nombre y pulsa Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
+Deja el nombre vacío para volver a su propio nombre.
+Se rechaza un nombre que ya muestra otro de tus dispositivos.
+
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 
 Cualquier computadora que agregues puede hacer el trabajo de un proyecto, sin ninguna ventana abierta ahí.
@@ -106,7 +114,10 @@ Si el ordenador no puede guardar su propia copia, actualizar el paquete de Ubunt
 
 Actividad avisa una vez si un disco se va a llenar en dos horas o tiene menos de 20 GiB libres, incluso cuando la tripulación no está trabajando.
 Tu primer oficial avisa al tripulante cuya tarea escribe el archivo o te pregunta si la tripulación no puede intervenir.
-Una advertencia no detiene el trabajo ni impide iniciar otras tareas.
+Una advertencia no impide que se inicien tareas nuevas.
+Si quedan menos de 10 GiB libres en una Mac, Infinitary puede pausar un programa de una tarea si su archivo sigue creciendo y llenaría el disco en 30 minutos.
+Actividad y el registro de la tarea indican qué programa se pausó. Las demás tareas siguen funcionando, y si el poco espacio libre se mantiene estable, nada se pausa.
+El tripulante puede terminar o reanudar el programa. Infinitary nunca lo reanuda automáticamente.
 
 ## Mover una tarea a otra computadora {#move-a-task-to-another-computer}
 

@@ -21,7 +21,6 @@ import type {
 } from "@shared/usageConnection";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
-import type { ClaudeAccounts } from "./claude/claudeAccounts";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -75,6 +74,7 @@ import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
+import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
@@ -88,6 +88,7 @@ import type { ActivityStore } from "./storage/activityStore";
 import type { AppDatabase } from "./storage/db";
 import type { SettingsStore } from "./storage/settingsStore";
 import type { CrewLiveText } from "./tasks/crewTranscript";
+import type { KeptFilesControl } from "./tasks/homeTaskFiles";
 import type { KeptRunning } from "./tasks/keptRunning";
 import type { LeftoverPrograms } from "./tasks/leftoverPrograms";
 import type { TaskProtocol } from "./tasks/taskProtocol";
@@ -131,6 +132,8 @@ export type CoreServices = {
   vault: AccountVault;
   flagship: Flagship;
   scheduler: Scheduler;
+  /** Rules from each repository's own files (docs/project-files.md). */
+  projectFiles: ProjectFileRules;
   /** The host's one clock and interval (P5); stopped at dispose. */
   ticker: Ticker;
   jobs: JobManager;
@@ -195,8 +198,6 @@ export type CoreServices = {
       remove: () => Promise<UsageConnectionView>;
     };
   };
-  /** The Claude accounts a person keeps in Settings → Intelligence (docs/claude-accounts.md). */
-  claudeAccounts: ClaudeAccounts;
   /** Settings → Intelligence's cost limit row: the app's own limit and what it would have asked about (docs/usage.md). */
   costLimit: {
     view: () => AppCostLimitView;
@@ -247,6 +248,8 @@ export type CoreServices = {
   secretBrings: SecretBrings;
   /** Words from outside in saved conversations: their sweep and the captain's delete. */
   savedOutsideData: SavedOutsideData;
+  /** Keep a closed task's working files: its length, the kept folder and Remove (docs/task-retention.md). */
+  keptFiles: KeptFilesControl;
   /**
    * Pairing (docs/devices.md): the one writer over userData/devices, and the
    * connection's pairing seam. Nothing is on disk until the first link.
@@ -405,8 +408,9 @@ export type CoreServices = {
   codexSignedIn: (accountId: string) => boolean;
   /**
    * The person opened Subscriptions: the allowances read only on a press
-   * are read now, and the snapshot comes back (docs/quota.md). Absent reads
-   * nothing.
+   * are read now, and the snapshot comes back (docs/quota.md); each
+   * account's model list not read in the last ten minutes is started too,
+   * never awaited (docs/model-lists.md). Absent reads nothing.
    */
   allowanceOpened?: () => Promise<QuotaSnapshotView | undefined>;
   settings: SettingsStore;

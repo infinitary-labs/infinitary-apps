@@ -34,6 +34,7 @@ export const REQUEST_COPY = {
     fallback: "Could not save these notes. Please try again.",
     prefix: "",
   },
+  "inf:automation:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
   "inf:automation:state": {
     fallback: "Could not change this automation. Please try again.",
     prefix: "",
@@ -41,6 +42,7 @@ export const REQUEST_COPY = {
   "inf:repos:remove": { fallback: "Could not remove this project. Please try again.", prefix: "" },
   "inf:repos:move": { fallback: "Could not move this repository. Please try again.", prefix: "" },
   "inf:repos:configure": PROJECT_CHANGE,
+  "inf:repos:apply-file-settings": { fallback: m.projectFilesApplyFailed(), prefix: "" },
   "inf:repos:batch-answer": {
     fallback: "Could not answer this held batch. Please try again.",
     prefix: "Could not answer this held batch: ",
@@ -108,6 +110,8 @@ export const REQUEST_COPY = {
   "inf:cards:reply": { fallback: "Could not send this reply. Please try again.", prefix: "" },
   // The Crewmate tab words a failure with no reason itself, in the window's language.
   "inf:task:steer": { fallback: "", prefix: "" },
+  // The task browser's address field words a failure with no reason itself.
+  "inf:browser:input": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },
   "inf:cards:save-files": { fallback: "Could not save these files. Please try again.", prefix: "" },
   "inf:quota:refresh": {
@@ -270,6 +274,9 @@ export const REQUEST_COPY = {
     fallback: "Could not delete it. Please try again.",
     prefix: "Could not delete it: ",
   },
+  "inf:retention:kept-files:set": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:retention:kept-files:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:app:open-kept-files": { fallback: m.settingsRunbooksOpenFailed(), prefix: "" },
   "inf:keyboard:save": {
     fallback: "Could not save these keys. Please try again.",
     prefix: "Could not save these keys: ",

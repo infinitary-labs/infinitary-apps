@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
-import { AUTOMATION_UNREADABLE, type AutomationRule } from "@shared/automation";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { computerPresenceOf, deviceRunsWork } from "@shared/devices";
@@ -30,7 +29,6 @@ import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveWorkComputer } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView } from "./askedFromAView";
-import { automationNotesOf, automationRuleOf, automationRulesOf } from "./automationViews";
 import { batchesViewOf } from "./batches/viewSources";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
 import { privateSiteChannels } from "./browser/privateSites";
@@ -42,7 +40,7 @@ import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
 import { appearanceHandlers } from "./dispatcher/appearanceHandlers";
-import { automationHistoryOf } from "./dispatcher/automationHistory";
+import { automationHandlers } from "./dispatcher/automationHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
@@ -248,8 +246,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     services.broadcastEvent,
   );
 
-  /** The automation rules as last read: what an unreadable list answers with (docs/automation.md). */
-  let lastRules: AutomationRule[] = [];
   /**
    * What the Scheduler says of a change to a rule this dispatcher runs: the
    * words of its trail, in place of a feed line of the Scheduler's own
@@ -467,6 +463,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       }
     },
 
+    "inf:repos:apply-file-settings": async (repoId, commit) => {
+      await services.projectFiles.applySettings(repoId, commit);
+      const repo = services.repos.get(repoId);
+      if (!repo) throw new Error(`Unknown repo_id "${repoId}".`);
+      return repo;
+    },
+
     "inf:repos:offer-folder": (path) => services.projectSetups.offerFolder(path),
 
     // Where new projects go: refused folders throw their reason, which
@@ -483,8 +486,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:list": () => services.computers.list(),
     "inf:devices:invite": (request) => services.inviteDevice(request),
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
-    "inf:devices:rename": (target, name) =>
-      services.devices.rename(target, name, services.ownComputerName),
+    "inf:devices:own-name": () => services.devices.names.ownNames(services.ownComputerName),
+    "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
     "inf:devices:fold": () => Promise.reject(new Error("Only a Mac's own window folds its entry.")),
     "inf:devices:keep": (deviceId) => services.computers.keep(deviceId),
@@ -855,6 +858,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.activity.clear();
       services.knowledge?.purge();
       await services.personal.purge();
+      // The captain's purge answer on INF-8658: kept working files go with the tasks.
+      await services.keptFiles.removeAll();
       return { purgedTasks };
     },
 
@@ -867,6 +872,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // on this computer, and every other word stays (docs/task-retention.md,
     // "Words from outside").
     "inf:retention:delete-outside": () => services.savedOutsideData.deleteNow(),
+
+    // Keep a closed task's working files (docs/task-retention.md, "Keeping
+    // working files longer"): the row's view, its length and Remove.
+    "inf:retention:kept-files:get": () => services.keptFiles.view(),
+    "inf:retention:kept-files:set": (length) => services.keptFiles.setLength(length),
+    "inf:retention:kept-files:remove": () => services.keptFiles.removeAll(),
 
     // The Knowledge browser (docs/knowledge.md, "The browser") is available
     // in every build. Isolated callers without a service refuse each read
@@ -1427,74 +1438,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:observe:live": (sessionId) => services.observe.live(sessionId),
 
-    "inf:automation:list": () => {
-      try {
-        lastRules = automationRulesOf(services);
-        return { state: "ready" as const, rules: lastRules };
-      } catch {
-        // Unreadable is never empty: the rules last read stay, marked so.
-        return { state: "unavailable" as const, reason: AUTOMATION_UNREADABLE, rules: lastRules };
-      }
-    },
-    "inf:automation:history": (id) => automationHistoryOf(services, id),
-    "inf:automation:preview": (spec, options) => ({
-      dates: services.scheduler.preview(spec, options),
-    }),
-    // A new rule is a draft until the review's Turn on (`enable`).
-    // A linked rule taking its place in an event again answers once its
-    // first look did, as it stands then (docs/automation.md, "A rule that
-    // ends a hold"); every other save answers at once.
-    "inf:automation:save": async (rule) => {
-      const record = rule.id
-        ? services.scheduler.update(
-            rule.id,
-            {
-              name: rule.name,
-              spec: rule.spec,
-              prompt: rule.prompt,
-              projectId: rule.projectId ?? null,
-              ...(rule.reconnect === true ? { reconnect: true } : {}),
-              ...(rule.standingStarts ? { standingStarts: rule.standingStarts } : {}),
-            },
-            { enable: rule.enable === true, say },
-          )
-        : services.scheduler.create(rule.spec, rule.prompt, true, rule.name, rule.projectId, {
-            draft: rule.enable !== true,
-            ...(rule.standingStarts ? { standingStarts: rule.standingStarts } : {}),
-            say,
-          });
-      return automationRuleOf(services, await services.scheduler.armed(record));
-    },
-    "inf:automation:state": async (id, change) =>
-      automationRuleOf(
-        services,
-        change === "pause"
-          ? services.scheduler.pause(id, { say })
-          : await services.scheduler.armed(services.scheduler.resume(id, { say })),
-      ),
-    "inf:automation:notes": (id, versions) =>
-      (versions === "all"
-        ? services.scheduler.notesHistory(id)
-        : [services.scheduler.notes(id)].filter((notes) => notes !== undefined)
-      ).map((notes) => automationNotesOf(services, notes)),
-    // The captain's own edit or clear; a notes save makes no new revision.
-    "inf:automation:notes-save": (id, text) => {
-      const saved = services.scheduler.saveNotes(id, text, { by: "captain" }, { say });
-      return saved ? automationNotesOf(services, saved) : null;
-    },
-    "inf:automation:pause-all": () => ({ paused: services.scheduler.pauseAll({ say }) }),
-    "inf:automation:delete": (id) => {
-      services.scheduler.cancel(id, { say });
-      return { id };
-    },
-    "inf:automation:kept": () => services.keptRunning.list(),
-    "inf:automation:kept-check": (id) => services.keptRunning.check(id),
-    "inf:automation:kept-remove": (id) => services.keptRunning.remove(id, { say }),
-    // Its own feed line: after Forget it is the one place still naming a job that may run.
-    "inf:automation:kept-forget": (id) =>
-      services.keptRunning.forget(id, {
-        say: (text) => services.broadcastEvent({ type: "personalized", actor: "captain", text }),
-      }),
+    ...automationHandlers(services, say),
     "inf:usage:summary": (query) => services.usage.summary(query),
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),

@@ -118,9 +118,9 @@ function claudeSessionEnv(base?: NodeJS.ProcessEnv, configDir?: string): NodeJS.
 }
 
 /**
- * The one place a setup token enters a client's environment. It is laid over
- * whatever `claudeEnvFor` left - the token the person's terminal sets, or
- * none - so a token this session was given is the login it runs on.
+ * The one place a setup token enters a client's environment. `claudeEnvFor`
+ * has already removed any ambient one, so what is here is the token this
+ * session was given and nothing else.
  */
 function setupTokenEnv(token: string | undefined): NodeJS.ProcessEnv {
   return token ? { CLAUDE_CODE_OAUTH_TOKEN: token } : {};
@@ -303,8 +303,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...(coding && hostPlatform() !== "win32" ? { owner: spec.owner } : {}),
         ...(input.exit ? { exit: input.exit } : {}),
       }),
-      // The account's own login or the terminal's token, nothing else
-      // ambient, none of the
+      // The account's own login and nothing ambient, none of the
       // person's Claude notes, plus the session state events the settle rule
       // reads, the output bound, for the seat none of the client's per-turn
       // extras, and for a coding session the longest command time limit.
@@ -432,8 +431,8 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       stderr: input.stderr,
       ...(input.exit ? { exit: input.exit } : {}),
     }),
-    // The account's own login or the terminal's token, nothing else
-    // ambient, none of the person's Claude notes, plus the output bound.
+    // The account's own login and nothing ambient, none of the person's
+    // Claude notes, plus the output bound.
     env: {
       ...claudeSessionEnv(input.env, input.configDir),
       ...CLAUDE_SESSION_ENV,

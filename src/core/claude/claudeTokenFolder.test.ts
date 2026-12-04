@@ -5,7 +5,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   configureClaudeSetupToken,
   readSetupToken,
-  registerAppSetupTokens,
+  registerSetupTokenPool,
 } from "./claudeSetupToken";
 import {
   adoptDefaultTokenFolder,
@@ -38,7 +38,7 @@ function folderWith(files: Record<string, { text: string; mode?: number }>): str
 
 afterEach(() => {
   configureClaudeTokenFolder(undefined);
-  registerAppSetupTokens(undefined);
+  registerSetupTokenPool(undefined);
   configureClaudeSetupToken(undefined);
   configureClaudeTokenPool(undefined);
 });
@@ -141,24 +141,12 @@ describe("the folder as the launch's token", () => {
     expect(await readSetupToken()).toBe(TOKENS.mel);
   });
 
-  it("yields to a token the person chose in Settings, and to a program", async () => {
+  it("yields to a pool and to a program", async () => {
     start(folderWith({ "mel.token": { text: TOKENS.mel } }));
-    registerAppSetupTokens({ read: async () => TOKENS.shared });
+    registerSetupTokenPool({ read: async () => TOKENS.shared });
     expect(await readSetupToken()).toBe(TOKENS.shared);
     configureClaudeSetupToken(["/bin/echo", TOKENS.shared]);
     expect(await readSetupToken({ run: async () => TOKENS.shared })).toBe(TOKENS.shared);
-  });
-
-  it("never stands in for a pinned account whose token cannot be read", async () => {
-    start(folderWith({ "mel.token": { text: TOKENS.mel } }));
-    registerAppSetupTokens({ read: async () => undefined, pinned: true });
-    expect(await readSetupToken()).toBeUndefined();
-  });
-
-  it("serves the folder when no account is kept in Settings", async () => {
-    start(folderWith({ "mel.token": { text: TOKENS.mel } }));
-    registerAppSetupTokens({ read: async () => undefined });
-    expect(await readSetupToken()).toBe(TOKENS.mel);
   });
 
   it("keeps a folder a settings file named over the default", async () => {

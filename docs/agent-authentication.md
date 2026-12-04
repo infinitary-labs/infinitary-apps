@@ -29,7 +29,7 @@ node scripts/mint-setup-token.ts --account <name> --pool-dir <full path> [--sett
   No existing login or settings folder is read or changed.
 - It prints the sign-in address to its error output and waits.
   The person signs in in the browser; a code the page shows is typed into this command's input and relayed.
-- The token is read from the client's output in memory only and written to `<pool-dir>/<name>.token` (a file of mode 600 in a folder of mode 700, renamed into place).
+- The token is read from the client's output in memory only, once whitespace follows it or the output ends (never a cut-short token), and written to `<pool-dir>/<name>.token` (a file of mode 600 in a folder of mode 700, renamed into place).
   It is never printed, never in an argument list, never in an error message; a progress line names the file and a 16-digit digest.
 - With `--settings`, it adds `{ "account", "file" }` to the file's `claudeTokenPool.tokens` (replacing the same account).
   Without it, the entry is printed for the person to add.

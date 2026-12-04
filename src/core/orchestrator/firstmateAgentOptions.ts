@@ -161,6 +161,7 @@ export type FirstmateAgentOptions = {
   onCaptainTurnAccepted?: () => void;
   correctionCase?: (request: CorrectionCaseRequest) => Promise<unknown>;
   correctionCard?: (cardId: string) => boolean;
+  correctionPending?: (cardId: string) => boolean;
   correctionHeard?: (
     readInbox: ReadonlySet<number>,
     change: { op: string; id?: string; text?: string; scope?: string; expectedRevision?: number },

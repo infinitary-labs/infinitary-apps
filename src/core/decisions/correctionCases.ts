@@ -487,10 +487,10 @@ export class CorrectionCases {
           actual?.revision === offer.expectedRevision;
   }
   pendingOffer(cardId: string): boolean {
-    return (
-      this.options.supervisor.cards.has(cardId) &&
-      this.pending().some(({ input }) => input.offer?.cardId === cardId)
-    );
+    return this.options.supervisor.cards.has(cardId) && this.pendingCard(cardId);
+  }
+  pendingCard(cardId: string): boolean {
+    return this.pending().some(({ input }) => input.offer?.cardId === cardId);
   }
   /** The review wake retains its source key after the case is acknowledged. */
   offering(cardId: string): boolean {

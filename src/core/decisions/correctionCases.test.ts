@@ -981,6 +981,8 @@ describe("independent correction offers", () => {
   it("recovers a selected but unwritten offer after the inbox restart sweep", async () => {
     const h = await fixture();
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    expect(h.cases.pendingCard(h.offer.cardId)).toBe(true);
+    expect(h.cases.pendingOffer(h.offer.cardId)).toBe(false);
     const wake = h.inbox
       .allFor(FIRSTMATE_RECIPIENT)
       .find(
@@ -1427,6 +1429,7 @@ describe("independent correction offers", () => {
     );
     expect(enqueue).toHaveBeenCalledTimes(2);
     expect(h.cases.offering(h.offer.cardId)).toBe(true);
+    expect(h.cases.pendingCard(h.offer.cardId)).toBe(false);
   });
 
   it("purges every pending check, case and ask with the captain's words", async () => {

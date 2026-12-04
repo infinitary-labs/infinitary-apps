@@ -24,6 +24,9 @@ export const CORRECTION_DELIVERED = "I will ask before adding scope to the curre
 export const CORRECTION_RESAVE = "Save the same project instruction again";
 export const CORRECTION_CREW = "check the saved review instruction";
 export const CORRECTION_FRAME_PROBE = "Check whether the card script kept the instruction";
+export const CORRECTION_FRESH_REPLY =
+  "Keep a new instruction from this reply: ask before changing release scope.";
+export const CORRECTION_CLOSE_OFFER = "Close the pending instruction offer.";
 export const CORRECTION_CHANGE = "Change the saved review instruction";
 export const CORRECTION_RETIRE = "Retire the saved review instruction";
 export const CORRECTION_CHANGED = "Ask before adding any scope to future reviews.";
@@ -47,6 +50,8 @@ export type CorrectionRetentionSeen = {
   holdSelected?: boolean;
   heldSelected?: number;
   frameProbe?: string;
+  cardId?: string;
+  freshReplyResult?: string;
   inputId?: number;
   offer?: Offer;
 };
@@ -137,6 +142,29 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
           (part) => part.kind === "user" && part.origin === "captain",
         )?.body ?? "";
       if (captainText.includes(CORRECTION_CREW)) return undefined;
+      if (captainText.includes(CORRECTION_CLOSE_OFFER)) {
+        if (seen.inputId === undefined) return { text: "The correction case is missing." };
+        if (!results.length)
+          return call("correction_case", { op: "ignore", inputId: seen.inputId });
+        return { text: "Closed the instruction offer." };
+      }
+      if (captainText.includes(CORRECTION_FRESH_REPLY)) {
+        if (!seen.cardId) return { text: "The correction card is missing." };
+        if (!results.length)
+          return call("app_change", {
+            action: "direction",
+            value: {
+              op: "add",
+              id: "fresh-correction-reply",
+              scope: CORRECTION_PROJECT.id,
+              text: "Ask before changing release scope.",
+              from: seen.cardId,
+            },
+            evidence: "The captain gave a new instruction in the card reply.",
+          });
+        seen.freshReplyResult = results.at(-1);
+        return { text: "Checked the new instruction." };
+      }
       if (captainText.includes(CORRECTION_FRAME_PROBE)) {
         if (seen.inputId === undefined) return { text: "No source case is available." };
         if (!results.length)
@@ -234,6 +262,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
         return call("correction_case", { op: "recover", inputId });
       }
       if (result?.status === "offered") {
+        if (typeof result.cardId === "string") seen.cardId = result.cardId;
         seen.offer = result.direction as Offer;
         return {
           text: "The current review can continue while you choose whether to keep the instruction.",

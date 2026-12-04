@@ -26,6 +26,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
+import { KnowledgeStore } from "../storage/knowledgeStore";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -393,6 +394,35 @@ describe("only a heard current revision is a yes", () => {
     });
     expect(readDirection(knowledge, "staging").history[1]?.heard).toBeUndefined();
     knowledge.close();
+  });
+
+  it("reuses the current confirmation without reading historical revisions", () => {
+    const knowledge = new KnowledgeService({
+      projects: { get: (id) => (id === HARBOR.id ? HARBOR : undefined), list: () => [HARBOR] },
+    });
+    const history = vi.spyOn(KnowledgeStore.prototype, "directionHistory");
+    try {
+      const text = "Ask before deploying to staging.";
+      knowledge.directions.change({
+        op: "add",
+        id: "staging",
+        scope: HARBOR.id,
+        text,
+        reason: "The captain said so.",
+        heard: { from: "turn" },
+      });
+      knowledge.directions.change({
+        op: "revise",
+        id: "staging",
+        text,
+        reason: "Saved unchanged.",
+      });
+      expect(history).not.toHaveBeenCalled();
+      expect(readDirection(knowledge, "staging").heard).toEqual({ from: "turn" });
+    } finally {
+      history.mockRestore();
+      knowledge.close();
+    }
   });
 
   it("retains the approved unchanged direction and excludes changed or retired revisions", () => {

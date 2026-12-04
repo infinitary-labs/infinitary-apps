@@ -798,6 +798,14 @@ export class CaptainOverrides {
     return words ? { ok: true, ...words } : { ok: false, missing: "silent", card: card.title };
   }
 
+  freshReplyAfterEnd(cardId: string): boolean {
+    const card = this.host.cards.get(cardId) ?? this.host.cards.stored(cardId);
+    const ending = this.host.cards.past(cardId)?.ending;
+    if (!card || !ending) return false;
+    const words = this.captainWordsOnCard(card);
+    return words?.line !== undefined && words.at > ending.at;
+  }
+
   /**
    * The captain's newest words on a card: his reply in its thread, or his
    * click on one of its buttons (`choiceWords`), whichever came last. A

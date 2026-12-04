@@ -8,6 +8,7 @@ import {
   DECISION_FIRST_APPROVAL_VERSION,
   decisionUse,
 } from "@shared/decisionUses";
+import { hostEnv } from "../../src/core/hostEnv";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
@@ -25,9 +26,11 @@ import {
   CORRECTION_CAPTION,
   CORRECTION_CHANGE,
   CORRECTION_CHANGED,
+  CORRECTION_CLOSE_OFFER,
   CORRECTION_CREW,
   CORRECTION_EXPLICIT,
   CORRECTION_FRAME_PROBE,
+  CORRECTION_FRESH_REPLY,
   CORRECTION_PROJECT,
   CORRECTION_RESAVE,
   CORRECTION_RETIRE,
@@ -50,7 +53,7 @@ function seed(replyChecks: boolean): string {
   const other = join(dir, "orchard");
   for (const project of [folder, other]) {
     mkdirSync(project, { recursive: true });
-    const env = { ...process.env };
+    const env = hostEnv();
     for (const key of [
       "GIT_AUTHOR_NAME",
       "GIT_AUTHOR_EMAIL",
@@ -386,6 +389,38 @@ test("aside leaves the independent offer pending and Just this time saves nothin
         ),
       )
       .toBe(0);
+  } finally {
+    await running.close();
+  }
+});
+
+test("a new reply on an ended correction card can cite its own words", async () => {
+  const dir = seed(true);
+  const readings = seen();
+  const running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    const card = await offerCard(running.page);
+    if (!card) throw new Error("The correction card is missing.");
+    await askFirstmate(running.page, CORRECTION_CLOSE_OFFER);
+    await running.page.evaluate(({ id, text }) => window.infinitary.cards.reply(id, text), {
+      id: card,
+      text: CORRECTION_FRESH_REPLY,
+    });
+    await expect.poll(() => readings.freshReplyResult, { timeout: 30_000 }).toBeTruthy();
+    expect(readings.freshReplyResult).not.toContain("Direction refused");
+    expect(
+      await running.page.evaluate(() =>
+        window.infinitary.plugins.read("knowledge.direction", { id: "fresh-correction-reply" }),
+      ),
+    ).toMatchObject({
+      state: "ready",
+      direction: {
+        text: "Ask before changing release scope.",
+        heard: { from: "card", card },
+      },
+    });
   } finally {
     await running.close();
   }

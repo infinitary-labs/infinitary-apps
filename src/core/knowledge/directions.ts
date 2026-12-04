@@ -202,8 +202,9 @@ export class StandingDirections {
       previous.text === text &&
       previous.scope === scope
     ) {
+      heard = previous.heard ?? null;
       let expected = previous.revision;
-      for (const revision of store.directionHistory(id)) {
+      for (const revision of heard ? [] : store.directionHistory(id)) {
         if (
           revision.revision !== expected-- ||
           revision.op === "retire" ||

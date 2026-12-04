@@ -80,7 +80,7 @@ function heardOf(
   };
   if (change.from && delegate.correctionCard?.(change.from.trim())) {
     const heard = change.task === undefined ? delegate.correctionHeard?.(change) : undefined;
-    return heard
+    return heard?.from === "card" && heard.card === change.from.trim()
       ? { ok: true, heard }
       : {
           ok: false,

@@ -33,6 +33,13 @@ export const correctionCaseRequestSchema = z.object({
 });
 export type CorrectionCaseRequest = z.infer<typeof correctionCaseRequestSchema>;
 
+function correctionCardId(sourceKey: string): string {
+  return `${FIRSTMATE_CARD_PREFIX}${createHash("sha256")
+    .update(sourceKey)
+    .digest("hex")
+    .slice(0, STABLE_CARD_ID_MAX - FIRSTMATE_CARD_PREFIX.length)}`;
+}
+
 /** Pending case data is draft work on the existing inbox/card/task owners, never a direction store. */
 export class CorrectionCases {
   constructor(
@@ -169,15 +176,13 @@ export class CorrectionCases {
     }
     if (request.op === "recover") {
       if (request.explicitSourceId) {
-        const written = this.options.cards.captainInput(request.explicitSourceId);
-        const writtenOffer =
-          written?.offerId &&
-          [input.offer, ...(input.previousOffers ?? [])].find(
-            (entry) => entry?.cardOfferId === written.offerId,
-          );
-        if (!written?.text || written.cardId !== input.offer?.cardId || !writtenOffer)
+        const confirmed = this.confirmation({
+          ...input,
+          explicitSourceId: request.explicitSourceId,
+        });
+        if (!confirmed)
           throw new Error("Name the actual captain-written request on the displayed offer.");
-        input.offer = writtenOffer;
+        input.offer = confirmed.offer;
         input.choiceOfferId = undefined;
         input.explicitSourceId = request.explicitSourceId;
         this.save(request.inputId, input);
@@ -212,12 +217,7 @@ export class CorrectionCases {
     if (existing && existing.scope !== project.id)
       throw new Error("A replacement keeps the existing project reach.");
     if (input.offer?.savedRevision) throw new Error("This offer is already saved.");
-    const cardId =
-      input.offer?.cardId ??
-      `${FIRSTMATE_CARD_PREFIX}${createHash("sha256")
-        .update(input.source.key)
-        .digest("hex")
-        .slice(0, STABLE_CARD_ID_MAX - FIRSTMATE_CARD_PREFIX.length)}`;
+    const cardId = input.offer?.cardId ?? correctionCardId(input.source.key);
     const offer = {
       cardId,
       directionId: replacementId ?? input.offer?.directionId ?? `d:${randomUUID()}`,
@@ -296,12 +296,23 @@ export class CorrectionCases {
   ): { offer: CorrectionOffer; selected: string } | undefined {
     const offer = input.offer;
     if (!offer) return undefined;
+    const card = this.options.cards.get(offer.cardId);
+    if (!card?.lifecycleId) return undefined;
+    const choice = this.options.cards.chosenAction(offer.cardId);
     const offers = [offer, ...(input.previousOffers ?? [])];
     if (input.explicitSourceId) {
       const written = this.options.cards.captainInput(input.explicitSourceId);
       const confirmed =
         written?.offerId && offers.find((entry) => entry.cardOfferId === written.offerId);
-      if (written?.text && written.cardId === offer.cardId && confirmed)
+      if (
+        written?.text &&
+        written.cardId === offer.cardId &&
+        written.lifecycleId === card.lifecycleId &&
+        (choice === undefined ||
+          choice === offer.keepActionId ||
+          (offer.savedRevision !== undefined && choice === `script:${offer.keepActionId}`)) &&
+        confirmed
+      )
         return { offer: confirmed, selected: input.explicitSourceId };
       return undefined;
     }
@@ -310,6 +321,7 @@ export class CorrectionCases {
       .findLast(
         (entry) =>
           entry.kind === "action" &&
+          entry.lifecycleId === card.lifecycleId &&
           entry.actor === "captain" &&
           entry.payload.closes &&
           entry.payload.actionId === offer.keepActionId,
@@ -318,7 +330,9 @@ export class CorrectionCases {
     if (
       !action?.offerId ||
       action.kind !== "action" ||
+      choice !== offer.keepActionId ||
       action.payload.display?.fidelity === "mismatched" ||
+      action.payload.display?.fidelity === "unavailable" ||
       !chosen ||
       (input.choiceOfferId && input.choiceOfferId !== action.offerId)
     )
@@ -347,7 +361,15 @@ export class CorrectionCases {
       const offer = confirmed?.offer;
       if (!input || !offer || !confirmed || offer.savedRevision || !this.unwritten(offer))
         return [];
-      if (wake.facts.selectedId !== confirmed.selected) return [];
+      if (wake.facts.selectedId === undefined) {
+        const selected = new Set(
+          this.options.inbox.wokenNames(input.source.key, "correction-save").flatMap((name) => {
+            const match = /^correction-save(?:-retry)?:(.+)$/.exec(name);
+            return match?.[1] ? [match[1]] : [];
+          }),
+        );
+        if (selected.size !== 1 || !selected.has(confirmed.selected)) return [];
+      } else if (wake.facts.selectedId !== confirmed.selected) return [];
       if (
         change.id?.replace(/^d:/, "") !== offer.directionId.replace(/^d:/, "") ||
         change.text?.trim() !== offer.text ||
@@ -425,9 +447,15 @@ export class CorrectionCases {
           actual?.scope === offer.projectId &&
           actual?.revision === offer.expectedRevision;
   }
-  /** An open case's offer card, whose own thread answers that offer's wording. */
+  /** The review wake retains its source key after the case is acknowledged. */
   offering(cardId: string): boolean {
-    return this.pending().some(({ input }) => input.offer?.cardId === cardId);
+    if (!cardId.startsWith(FIRSTMATE_CARD_PREFIX)) return false;
+    return (
+      this.pending().some(({ input }) => input.offer?.cardId === cardId) ||
+      this.options.inbox
+        .refsWoken("correction-review")
+        .some((key) => correctionCardId(key) === cardId)
+    );
   }
   /**
    * The Settings purge (D-13): every pending check and case goes with the

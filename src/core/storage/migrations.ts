@@ -17,6 +17,7 @@ import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
 import {
+  addCorrectionWakeIndex,
   addCrewResponses,
   addProviderRefusals,
   migrateIdleRecovery,
@@ -1675,6 +1676,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // A repository's settings from its own files (docs/project-files.md); its own comment says what and how to undo it.
   addProjectFileSettingsColumn,
   addNotesCarried,
+  addCorrectionWakeIndex,
 ];
 
 /**

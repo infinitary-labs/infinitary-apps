@@ -18,6 +18,7 @@ export const CORRECTION_RULE = "For the next 3 reviews, ask me before adding sco
 export const CORRECTION_REVISED =
   "For the next 3 reviews, ask me before adding scope, including extra tests.";
 export const CORRECTION_REWORD = `Use this wording instead: ${CORRECTION_REVISED}`;
+export const CORRECTION_WRITTEN = "Keep the wording shown for this project.";
 export const CORRECTION_EXPLICIT = `Keep this instruction for Harbor: ${CORRECTION_RULE}`;
 export const CORRECTION_DELIVERED = "I will ask before adding scope to the current review.";
 export const CORRECTION_RESAVE = "Save the same project instruction again";
@@ -36,7 +37,7 @@ type Packet = {
     expectedRevision?: number;
     savedRevision?: number;
   };
-  latestWrittenSource?: { messageId?: number };
+  latestWrittenSource?: { messageId?: number; sourceId?: string };
 };
 export type CorrectionRetentionSeen = {
   questions: string[];
@@ -181,7 +182,8 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
       if (caseMatch?.[1]) seen.inputId = Number(caseMatch[1]);
       const caseTurn = Boolean(caseMatch);
       const reword = !caseTurn && user.includes(CORRECTION_REWORD);
-      if (!caseTurn && !reword) {
+      const writtenKeep = !caseTurn && user.includes(CORRECTION_WRITTEN);
+      if (!caseTurn && !reword && !writtenKeep) {
         if (user.includes(CORRECTION_EXPLICIT)) {
           if (!results.length)
             return call("app_change", {
@@ -207,6 +209,12 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
       if (!results.length) return call("correction_case", { op: "inspect", inputId });
       if (result?.source) {
         packet = result as Packet;
+        if (writtenKeep && packet.latestWrittenSource?.sourceId)
+          return call("correction_case", {
+            op: "recover",
+            inputId,
+            explicitSourceId: packet.latestWrittenSource.sourceId,
+          });
         if (reword)
           return call("correction_case", {
             op: "offer",
@@ -232,22 +240,25 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
         };
       }
       if (result?.status === "not-kept" && packet?.offer) {
+        if (writtenKeep && !caseTurn) return { text: "I will save the displayed instruction." };
         if (seen.holdSelected) {
           seen.heldSelected = (seen.heldSelected ?? 0) + 1;
           return { held: true };
         }
         writing = true;
         const offer = packet.offer;
+        const revision =
+          typeof result.expectedRevision === "number"
+            ? result.expectedRevision
+            : offer.expectedRevision;
         return call("app_change", {
           action: "direction",
           value: {
-            op: offer.expectedRevision === undefined ? "add" : "revise",
+            op: revision === undefined ? "add" : "revise",
             id: offer.directionId,
-            scope: offer.projectId,
+            ...(revision === undefined ? { scope: offer.projectId } : {}),
             text: offer.text,
-            ...(offer.expectedRevision === undefined
-              ? {}
-              : { expectedRevision: offer.expectedRevision }),
+            ...(revision === undefined ? {} : { expectedRevision: revision }),
           },
           evidence: "The captain kept this exact project offer.",
         });

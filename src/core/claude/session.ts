@@ -34,7 +34,7 @@ import { ClaudeTranscriptLookup } from "./claudeTranscript";
  *
  * Every Claude session runs the machine's default login, or the token
  * command an organization or the person set up for Claude Code with its
- * address (`claudeAccess.ts`, as flag settings), and nothing else ambient
+ * address (`claudeAccess.ts`, as flag settings), and nothing ambient
  * (`claudeEnvFor`), nothing else of the person's own Claude setup
  * (`settingSources: []`, `strictMcpConfig: true`, and the client's auto
  * memory off: `CLAUDE_SESSION_ENV`) but a gateway's custom headers beside

@@ -89,7 +89,7 @@ import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
-import { checkReviewBinding, reviewCardBuilder, validationRequestsOf } from "./reviewValidation";
+import * as reviewValidation from "./reviewValidation";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -554,7 +554,7 @@ export class CrewmateCards {
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
-    const reviewBuilderId = reviewCardBuilder(
+    const reviewBuilderId = reviewValidation.reviewCardBuilder(
       this.options.tasks.get(task.id),
       input.actions.length,
     );
@@ -714,21 +714,9 @@ export class CrewmateCards {
             throw new Error(
               "The validation approval must be an ordinary decision action, not a merge or another effect.",
             );
-          const requests = validationRequestsOf(binding);
-          checkReviewBinding(reviewBuilderId, binding, requests, current);
-          if (
-            reviewBuilderId &&
-            requests.some((id) => {
-              const decision = current.delivery?.liveValidation?.permissions.find(
-                (item) => item.request.id === id,
-              )?.decision;
-              return decision && this.host.cards.get(decision.card)?.taskId === reviewBuilderId;
-            })
-          )
-            // i18n-exempt: this refusal is served to the crewmate, not shown to the person.
-            throw new Error(
-              "A builder's open approval card already asks about one of these checks.",
-            );
+          const requests = reviewValidation.validationRequestsOf(binding);
+          reviewValidation.checkReviewBinding(reviewBuilderId, binding, requests, current);
+          reviewValidation.refuseRebinding(reviewBuilderId, requests, current, this.host.cards);
           if (requests.length > 1 && !binding.checks?.length) {
             // INF-1824: the checklist's ticks are the captain's own, so no
             // author script or field may share the frame with them.
@@ -937,7 +925,7 @@ export class CrewmateCards {
       (input.validationDecision
         ? this.validationRequestStrip(
             validationTaskId,
-            validationRequestsOf(input.validationDecision),
+            reviewValidation.validationRequestsOf(input.validationDecision),
             shown.actions.find((action) => action.id === input.validationDecision?.action)?.label ??
               input.validationDecision.action,
           )
@@ -1025,7 +1013,7 @@ export class CrewmateCards {
       if (input.validationDecision) {
         const offered = this.host.cards.get(id);
         if (!offered?.offerId) throw new Error("The validation decision has no kept offer.");
-        for (const request of validationRequestsOf(input.validationDecision))
+        for (const request of reviewValidation.validationRequestsOf(input.validationDecision))
           this.options.tasks.delivery.recordLiveValidation(
             validationTaskId,
             {

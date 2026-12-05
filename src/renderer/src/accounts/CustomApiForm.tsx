@@ -409,6 +409,14 @@ export function CustomApiForm({
   const httpRemembered = http && sameAddress;
   const keySaved = Boolean(original?.keyPresent) && sameAddress && !keyRemoved;
   const keyed = auth === "command" || Boolean(key) || keySaved;
+  // A valued secret header is the connection's credential (docs/custom-api.md,
+  // "Extra request headers"): a typed value, or one kept at the same address.
+  const headerCredential = headers.some(
+    (header) =>
+      header.secret &&
+      Boolean(header.name.trim()) &&
+      (Boolean(header.value) || (header.saved && sameAddress)),
+  );
   const namedHeaders = headers.filter((header) => header.name.trim());
   const sameAddressEdit = Boolean(original) && sameAddress;
   const showCertificates =
@@ -700,6 +708,7 @@ export function CustomApiForm({
             address: read.destination,
             stage: result.failure.stage,
             keyed,
+            headerCredential,
             tokenCommand: auth === "command",
             ...answered(read),
             ...(result.view?.mode || network ? { network: result.view?.mode ?? network } : {}),
@@ -793,6 +802,7 @@ export function CustomApiForm({
         const context: Omit<FailureContext, "stage"> = {
           address: read.destination,
           keyed,
+          headerCredential,
           tokenCommand: auth === "command",
           ...answered(read),
           listed: Boolean(result.listed),

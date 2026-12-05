@@ -190,6 +190,7 @@
   "accountsCustomApiFootHint": "Guardar envía {sent} a esta dirección y luego comprueba cada modelo. Puede usar algunos tokens.",
   "accountsCustomApiFullAddress": "Escribe la dirección completa, empezando por https:// o http://, sin consulta ni datos de inicio de sesión.",
   "accountsCustomApiHeaderName": "Nombre del encabezado",
+  "accountsCustomApiHeaderRefused": "El servidor rechazó este encabezado.",
   "accountsCustomApiHeaderValue": "Valor del encabezado",
   "accountsCustomApiHeaders": "Revisa los encabezados adicionales: cada nombre una sola vez con un valor de una línea, y ningún nombre que Infinitary ya ponga por su cuenta. Un valor secreto se vuelve a escribir para una dirección nueva.",
   "accountsCustomApiHeadersHint": "Encabezados que el servidor de tu organización necesita en cada solicitud. Un valor secreto se oculta, no se vuelve a mostrar y se rechaza si una respuesta lo repite.",

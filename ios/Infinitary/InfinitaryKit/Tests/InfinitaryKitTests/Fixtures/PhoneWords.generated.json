@@ -186,6 +186,7 @@
   {"said":{"m":"accountsCustomApiFootHint","a":{"sent":"‹sent›"}},"words":"Save sends ‹sent› to this address, then checks each model. It may use a few tokens."},
   {"said":{"m":"accountsCustomApiFullAddress"},"words":"Enter the full address, starting with https:// or http://, with no query or sign-in in it."},
   {"said":{"m":"accountsCustomApiHeaderName"},"words":"Header name"},
+  {"said":{"m":"accountsCustomApiHeaderRefused"},"words":"The server refused this header."},
   {"said":{"m":"accountsCustomApiHeaderValue"},"words":"Header value"},
   {"said":{"m":"accountsCustomApiHeaders"},"words":"Check the extra headers: each name once with a one-line value, and no name Infinitary sets itself. A secret value is entered again for a new address."},
   {"said":{"m":"accountsCustomApiHeadersHint"},"words":"Headers your organization’s server needs on every request. A secret value is masked, never shown again, and refused if a reply repeats it."},

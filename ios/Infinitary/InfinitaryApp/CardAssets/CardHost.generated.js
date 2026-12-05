@@ -11578,6 +11578,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Header name`;
   }
+  function accountsCustomApiHeaderRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الخادم هذه الترويسة.`;
+      case "de":
+        return `Der Server hat diesen Header abgelehnt.`;
+      case "es":
+        return `El servidor rechazó este encabezado.`;
+      case "fr":
+        return `Le serveur a refusé cet en-tête.`;
+      case "ja":
+        return `サーバーがこのヘッダーを拒否しました。`;
+      case "ko":
+        return `서버가 이 헤더를 거부했어요.`;
+      case "pt-BR":
+        return `O servidor recusou este cabeçalho.`;
+      case "zh-Hans":
+        return `服务器拒绝了此请求头。`;
+      case "zh-Hant":
+        return `伺服器拒絕了這個標頭。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥîš ĥéáðéŕ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server refused this header.‬`;
+    }
+    return `The server refused this header.`;
+  }
   function accountsCustomApiHeaderValue() {
     switch (currentLanguage()) {
       case "ar":
@@ -145373,6 +145400,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiFootHint,
     accountsCustomApiFullAddress,
     accountsCustomApiHeaderName,
+    accountsCustomApiHeaderRefused,
     accountsCustomApiHeaderValue,
     accountsCustomApiHeaders,
     accountsCustomApiHeadersHint,
@@ -150089,6 +150117,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiFootHint": ["sent"],
     "accountsCustomApiFullAddress": [],
     "accountsCustomApiHeaderName": [],
+    "accountsCustomApiHeaderRefused": [],
     "accountsCustomApiHeaderValue": [],
     "accountsCustomApiHeaders": [],
     "accountsCustomApiHeadersHint": [],

@@ -186,6 +186,7 @@
   "accountsCustomApiFootHint": "저장하면 이 주소로 {sent}을(를) 보낸 다음 각 모델을 확인해요. 토큰이 조금 쓰일 수 있어요.",
   "accountsCustomApiFullAddress": "https:// 또는 http://로 시작하는 전체 주소를 입력하세요. 쿼리나 로그인 정보는 넣지 마세요.",
   "accountsCustomApiHeaderName": "헤더 이름",
+  "accountsCustomApiHeaderRefused": "서버가 이 헤더를 거부했어요.",
   "accountsCustomApiHeaderValue": "헤더 값",
   "accountsCustomApiHeaders": "추가 헤더를 확인하세요. 각 이름은 한 번만 쓰고 값은 한 줄로 쓰며, Infinitary가 직접 설정하는 이름은 쓸 수 없어요. 새 주소에서는 비밀 값을 다시 입력해야 해요.",
   "accountsCustomApiHeadersHint": "조직의 서버가 모든 요청에 요구하는 헤더예요. 비밀 값은 가려진 채 다시 표시되지 않으며, 답에 그 값이 그대로 나오면 거부돼요.",

@@ -188,6 +188,7 @@
   "accountsCustomApiFootHint": "Speichern sendet {sent} an diese Adresse und prüft dann jedes Modell. Das kann ein paar Tokens verbrauchen.",
   "accountsCustomApiFullAddress": "Gib die vollständige Adresse ein, beginnend mit https:// oder http://, ohne Abfrage oder Anmeldedaten darin.",
   "accountsCustomApiHeaderName": "Header-Name",
+  "accountsCustomApiHeaderRefused": "Der Server hat diesen Header abgelehnt.",
   "accountsCustomApiHeaderValue": "Header-Wert",
   "accountsCustomApiHeaders": "Prüfe die zusätzlichen Header: jeder Name nur einmal mit einem einzeiligen Wert und kein Name, den Infinitary selbst setzt. Ein geheimer Wert muss für eine neue Adresse erneut eingegeben werden.",
   "accountsCustomApiHeadersHint": "Header, die der Server deiner Organisation bei jeder Anfrage braucht. Ein geheimer Wert wird verdeckt, nie wieder angezeigt und abgelehnt, wenn eine Antwort ihn wiederholt.",

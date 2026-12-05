@@ -178,6 +178,7 @@
 "accountsCustomApiFootHint" = "「保存」を押すと%1$@をこのアドレスに送信し、各モデルをチェックします。少量のトークンを使うことがあります。";
 "accountsCustomApiFullAddress" = "https:// または http:// で始まる完全なアドレスを、クエリやサインイン情報を含めずに入力してください。";
 "accountsCustomApiHeaderName" = "ヘッダー名";
+"accountsCustomApiHeaderRefused" = "サーバーがこのヘッダーを拒否しました。";
 "accountsCustomApiHeaderValue" = "ヘッダーの値";
 "accountsCustomApiHeaders" = "追加のヘッダーを確認してください。各名前は1回だけで値は1行、Infinitary が自分で設定する名前は使えません。新しいアドレスでは、シークレットの値をもう一度入力します。";
 "accountsCustomApiHeadersHint" = "組織のサーバーがすべてのリクエストで必要とするヘッダーです。シークレットの値は伏せられて二度と表示されず、返信にその値が含まれていると拒否されます。";

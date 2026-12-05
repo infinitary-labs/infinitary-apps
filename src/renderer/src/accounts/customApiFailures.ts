@@ -42,6 +42,11 @@ export type FailureContext = {
   /** Whether a key goes with the request, typed or kept from the saved connection. */
   keyed?: boolean;
   tokenCommand?: boolean;
+  /**
+   * A valued secret header carries the credential instead of a key: typed, or
+   * kept at the same address. A refusal is then the header's, at its rows.
+   */
+  headerCredential?: boolean;
   /** The network the address was read as, for where a certificate can be added. */
   network?: CustomNetworkMode;
   /** An operation address's base, offered in its place. */
@@ -183,10 +188,11 @@ export function placeCustomApiFailure(
       };
     }
     case "key-rejected":
-      return {
-        at: "key",
-        text: context.keyed ? m.accountsCustomApiKeyRefused() : m.accountsCustomApiKeyNeeded(),
-      };
+      return context.keyed
+        ? { at: "key", text: m.accountsCustomApiKeyRefused() }
+        : context.headerCredential
+          ? { at: "headers", text: m.accountsCustomApiHeaderRefused() }
+          : { at: "key", text: m.accountsCustomApiKeyNeeded() };
     case "access-refused":
       return {
         at: "key",

@@ -186,6 +186,7 @@
   "accountsCustomApiFootHint": "“保存”会把{sent}发送到此地址，然后逐个检查模型。这可能会用掉少量 token。",
   "accountsCustomApiFullAddress": "请输入完整地址，以 https:// 或 http:// 开头，不含查询参数或登录信息。",
   "accountsCustomApiHeaderName": "请求头名称",
+  "accountsCustomApiHeaderRefused": "服务器拒绝了此请求头。",
   "accountsCustomApiHeaderValue": "请求头值",
   "accountsCustomApiHeaders": "请检查额外的请求头：每个名称只出现一次且值为单行，也不能使用 Infinitary 自己设置的名称。换用新地址时需要重新输入机密值。",
   "accountsCustomApiHeadersHint": "你所在组织的服务器在每个请求中都需要的请求头。机密值会被遮盖，不再显示；如果某个回复重复了它，该回复会被拒绝。",

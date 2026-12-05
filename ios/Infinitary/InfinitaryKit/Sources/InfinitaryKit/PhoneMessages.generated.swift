@@ -185,6 +185,7 @@ public enum PhoneMessages {
     public static func `accountsCustomApiFootHint`(`sent`: String) -> String { PhoneWords.format("accountsCustomApiFootHint", [`sent`]) }
     public static func `accountsCustomApiFullAddress`() -> String { PhoneWords.format("accountsCustomApiFullAddress", []) }
     public static func `accountsCustomApiHeaderName`() -> String { PhoneWords.format("accountsCustomApiHeaderName", []) }
+    public static func `accountsCustomApiHeaderRefused`() -> String { PhoneWords.format("accountsCustomApiHeaderRefused", []) }
     public static func `accountsCustomApiHeaderValue`() -> String { PhoneWords.format("accountsCustomApiHeaderValue", []) }
     public static func `accountsCustomApiHeaders`() -> String { PhoneWords.format("accountsCustomApiHeaders", []) }
     public static func `accountsCustomApiHeadersHint`() -> String { PhoneWords.format("accountsCustomApiHeadersHint", []) }
@@ -6122,6 +6123,7 @@ extension PhoneWords {
         "accountsCustomApiFootHint": ["sent"],
         "accountsCustomApiFullAddress": [],
         "accountsCustomApiHeaderName": [],
+        "accountsCustomApiHeaderRefused": [],
         "accountsCustomApiHeaderValue": [],
         "accountsCustomApiHeaders": [],
         "accountsCustomApiHeadersHint": [],

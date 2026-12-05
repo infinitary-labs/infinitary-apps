@@ -186,6 +186,7 @@
   "accountsCustomApiFootHint": "「儲存」會把{sent}傳送到這個位址，然後逐一檢查每個模型。可能會用掉少量 token。",
   "accountsCustomApiFullAddress": "請輸入完整位址，以 https:// 或 http:// 開頭，不含查詢參數或登入資訊。",
   "accountsCustomApiHeaderName": "標頭名稱",
+  "accountsCustomApiHeaderRefused": "伺服器拒絕了這個標頭。",
   "accountsCustomApiHeaderValue": "標頭值",
   "accountsCustomApiHeaders": "請檢查額外標頭：每個名稱只出現一次、值只有一行，而且不能用 Infinitary 自己設定的名稱。換成新位址時，需要重新輸入機密值。",
   "accountsCustomApiHeadersHint": "你組織的伺服器在每個要求中都需要的標頭。機密值會被遮蔽、不再顯示；若有回覆重複出現它，就會被拒絕。",

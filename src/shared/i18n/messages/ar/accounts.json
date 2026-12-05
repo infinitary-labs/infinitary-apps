@@ -196,6 +196,7 @@
   "accountsCustomApiFootHint": "يرسل الحفظ {sent} إلى هذا العنوان، ثم يفحص كل نموذج. قد يستهلك بضعة رموز.",
   "accountsCustomApiFullAddress": "أدخل العنوان كاملًا، بدءًا بـ https:// أو http://، دون استعلام أو بيانات تسجيل دخول فيه.",
   "accountsCustomApiHeaderName": "اسم الترويسة",
+  "accountsCustomApiHeaderRefused": "رفض الخادم هذه الترويسة.",
   "accountsCustomApiHeaderValue": "قيمة الترويسة",
   "accountsCustomApiHeaders": "تحقّق من الترويسات الإضافية: كل اسم مرة واحدة بقيمة من سطر واحد، ولا اسم يضبطه Infinitary بنفسه. تُدخَل القيمة السرية من جديد عند استخدام عنوان جديد.",
   "accountsCustomApiHeadersHint": "ترويسات يحتاجها خادم مؤسستك في كل طلب. تُخفى القيمة السرية ولا تُعرض مرة أخرى أبدًا، وتُرفض إن كرّرها أي رد.",

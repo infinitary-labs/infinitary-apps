@@ -188,6 +188,7 @@
   "accountsCustomApiFootHint": "Save sends {sent} to this address, then checks each model. It may use a few tokens.",
   "accountsCustomApiFullAddress": "Enter the full address, starting with https:// or http://, with no query or sign-in in it.",
   "accountsCustomApiHeaderName": "Header name",
+  "accountsCustomApiHeaderRefused": "The server refused this header.",
   "accountsCustomApiHeaderValue": "Header value",
   "accountsCustomApiHeaders": "Check the extra headers: each name once with a one-line value, and no name Infinitary sets itself. A secret value is entered again for a new address.",
   "accountsCustomApiHeadersHint": "Headers your organization’s server needs on every request. A secret value is masked, never shown again, and refused if a reply repeats it.",

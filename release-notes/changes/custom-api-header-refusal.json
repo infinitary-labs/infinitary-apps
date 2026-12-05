@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "custom-api-header-refusal",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A refused secret header says so beside the headers",
+      "body": "A custom API connection can carry its credential in a secret request header instead of an API key. When such a server refuses the credential, the message now says the server refused this header, beside the Extra request headers rows. Before, it said the server needs a key, beside the empty API key field, which pointed at the wrong place. Connections that send a key keep the refused-key message beside the key field.",
+      "picture": {
+        "dark": "custom-api-header-refusal-dark.webp",
+        "light": "custom-api-header-refusal-light.webp",
+        "alt": "A custom API connection dialog after the server refused the credential: The server refused this header sits beside the Extra request headers rows, and the empty API key field is unmarked."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

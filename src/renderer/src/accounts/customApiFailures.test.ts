@@ -64,6 +64,27 @@ describe("where a custom connection's failure is told", () => {
     expect(placeCustomApiFailure("access-refused", { address, stage: "check" }).at).toBe("key");
   });
 
+  // INA-5: a connection whose only credential is a valued secret header read
+  // the server's 401 as "This server needs a key." at the key field, telling a
+  // person who just filled the credential header that no key was sent.
+  it("puts a refused secret header credential at the headers, never the key field", () => {
+    expect(
+      placeCustomApiFailure("key-rejected", { address, stage: "list", headerCredential: true }),
+    ).toEqual({ at: "headers", text: "The server refused this header." });
+    expect(
+      placeCustomApiFailure("key-rejected", { address, stage: "check", headerCredential: true }),
+    ).toEqual({ at: "headers", text: "The server refused this header." });
+    // A key still sent keeps the key's refusal and place.
+    expect(
+      placeCustomApiFailure("key-rejected", {
+        address,
+        stage: "list",
+        keyed: true,
+        headerCredential: true,
+      }),
+    ).toEqual({ at: "key", text: "The server refused this key." });
+  });
+
   it("puts a model's own failures on its row and the server's troubles above Save", () => {
     const row = (category: Parameters<typeof placeCustomApiFailure>[0]) =>
       placeCustomApiFailure(category, { address, stage: "check", model: "m1", listed: true });

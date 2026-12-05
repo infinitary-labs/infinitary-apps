@@ -190,6 +190,7 @@
   "accountsCustomApiFootHint": "Salvar envia {sent} para este endereço e depois verifica cada modelo. Pode usar alguns tokens.",
   "accountsCustomApiFullAddress": "Digite o endereço completo, começando com https:// ou http://, sem consulta nem dados de login.",
   "accountsCustomApiHeaderName": "Nome do cabeçalho",
+  "accountsCustomApiHeaderRefused": "O servidor recusou este cabeçalho.",
   "accountsCustomApiHeaderValue": "Valor do cabeçalho",
   "accountsCustomApiHeaders": "Confira os cabeçalhos extras: cada nome uma só vez, com um valor de uma linha, e nenhum nome que o próprio Infinitary define. Um valor secreto precisa ser digitado de novo para um novo endereço.",
   "accountsCustomApiHeadersHint": "Cabeçalhos que o servidor da sua organização exige em toda solicitação. Um valor secreto fica mascarado, nunca é mostrado de novo e é recusado se uma resposta o repetir.",

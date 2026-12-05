@@ -44,12 +44,17 @@ public enum PhoneMessages {
     public static func `accountsAntigravityWarningSignIn`() -> String { PhoneWords.format("accountsAntigravityWarningSignIn", []) }
     public static func `accountsAntigravityWarningSuspend`() -> String { PhoneWords.format("accountsAntigravityWarningSuspend", []) }
     public static func `accountsAntigravityWarningTitle`() -> String { PhoneWords.format("accountsAntigravityWarningTitle", []) }
+    public static func `accountsArrivalAway`(`computer`: String) -> String { PhoneWords.format("accountsArrivalAway", [`computer`]) }
+    public static func `accountsArrivalReconnecting`(`computer`: String) -> String { PhoneWords.format("accountsArrivalReconnecting", [`computer`]) }
     public static func `accountsClaudeAlreadyConnected`() -> String { PhoneWords.format("accountsClaudeAlreadyConnected", []) }
     public static func `accountsClaudeInstallFirst`() -> String { PhoneWords.format("accountsClaudeInstallFirst", []) }
     public static func `accountsClaudeLoginUnfinished`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnfinished", [`here`]) }
     public static func `accountsClaudeLoginUnreadable`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnreadable", [`here`]) }
     public static func `accountsClaudeLoginUnreadableReopen`(`here`: String) -> String { PhoneWords.format("accountsClaudeLoginUnreadableReopen", [`here`]) }
     public static func `accountsClaudeNotThisAccount`() -> String { PhoneWords.format("accountsClaudeNotThisAccount", []) }
+    public static func `accountsCodeStepCopyAndOpen`(`site`: String) -> String { PhoneWords.format("accountsCodeStepCopyAndOpen", [`site`]) }
+    public static func `accountsCodeStepEnter`(`site`: String) -> String { PhoneWords.format("accountsCodeStepEnter", [`site`]) }
+    public static func `accountsCodeStepWaiting`(`site`: String) -> String { PhoneWords.format("accountsCodeStepWaiting", [`site`]) }
     public static func `accountsConnectAddAnother`(`provider`: String) -> String { PhoneWords.format("accountsConnectAddAnother", [`provider`]) }
     public static func `accountsConnectAntigravityLoginOn`(`here`: String) -> String { PhoneWords.format("accountsConnectAntigravityLoginOn", [`here`]) }
     public static func `accountsConnectAntigravityLoginThere`() -> String { PhoneWords.format("accountsConnectAntigravityLoginThere", []) }
@@ -461,6 +466,11 @@ public enum PhoneMessages {
     public static func `batchesPanelPausedFor`(`duration`: String) -> String { PhoneWords.format("batchesPanelPausedFor", [`duration`]) }
     public static func `batchesPanelPausedHeading`() -> String { PhoneWords.format("batchesPanelPausedHeading", []) }
     public static func `batchesPanelPausedLine`(`time`: String) -> String { PhoneWords.format("batchesPanelPausedLine", [`time`]) }
+    public static func `batchesPanelPracticeFits`(`count`: Int) -> String { PhoneWords.format("batchesPanelPracticeFits", [`count`]) }
+    public static func `batchesPanelPracticeHeldNote`(`number`: String) -> String { PhoneWords.format("batchesPanelPracticeHeldNote", [`number`]) }
+    public static func `batchesPanelPracticeOnHeld`() -> String { PhoneWords.format("batchesPanelPracticeOnHeld", []) }
+    public static func `batchesPanelPracticeRebuilding`(`count`: Int) -> String { PhoneWords.format("batchesPanelPracticeRebuilding", [`count`]) }
+    public static func `batchesPanelPracticeWaitingRepair`(`count`: Int) -> String { PhoneWords.format("batchesPanelPracticeWaitingRepair", [`count`]) }
     public static func `batchesPanelRepairing`(`duration`: String) -> String { PhoneWords.format("batchesPanelRepairing", [`duration`]) }
     public static func `batchesPanelRerunPassed`() -> String { PhoneWords.format("batchesPanelRerunPassed", []) }
     public static func `batchesPanelResume`() -> String { PhoneWords.format("batchesPanelResume", []) }
@@ -483,10 +493,17 @@ public enum PhoneMessages {
     public static func `batchesPanelWaitingHeading`() -> String { PhoneWords.format("batchesPanelWaitingHeading", []) }
     public static func `batchesPanelWaitsAfter`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsAfter", [`key`]) }
     public static func `batchesPanelWaitsBatch`(`number`: String) -> String { PhoneWords.format("batchesPanelWaitsBatch", [`number`]) }
+    public static func `batchesPanelWaitsFits`() -> String { PhoneWords.format("batchesPanelWaitsFits", []) }
+    public static func `batchesPanelWaitsFitsAfter`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsFitsAfter", [`key`]) }
     public static func `batchesPanelWaitsFix`() -> String { PhoneWords.format("batchesPanelWaitsFix", []) }
     public static func `batchesPanelWaitsGap`(`time`: String) -> String { PhoneWords.format("batchesPanelWaitsGap", [`time`]) }
     public static func `batchesPanelWaitsNow`() -> String { PhoneWords.format("batchesPanelWaitsNow", []) }
     public static func `batchesPanelWaitsPaused`() -> String { PhoneWords.format("batchesPanelWaitsPaused", []) }
+    public static func `batchesPanelWaitsPracticed`(`practice`: String, `reason`: String) -> String { PhoneWords.format("batchesPanelWaitsPracticed", [`practice`, `reason`]) }
+    public static func `batchesPanelWaitsRebuilding`() -> String { PhoneWords.format("batchesPanelWaitsRebuilding", []) }
+    public static func `batchesPanelWaitsRebuildingAhead`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsRebuildingAhead", [`key`]) }
+    public static func `batchesPanelWaitsRepair`() -> String { PhoneWords.format("batchesPanelWaitsRepair", []) }
+    public static func `batchesPanelWaitsRepairAhead`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsRepairAhead", [`key`]) }
     public static func `batchesPanelWhoApprove`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoApprove", [`key`]) }
     public static func `batchesPanelWhoCard`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoCard", [`key`]) }
     public static func `batchesPanelWhoFixing`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixing", [`key`]) }
@@ -851,6 +868,25 @@ public enum PhoneMessages {
     public static func `cardSinceSeenSaw`(`when`: String) -> String { PhoneWords.format("cardSinceSeenSaw", [`when`]) }
     public static func `cardSoundUnplayable`() -> String { PhoneWords.format("cardSoundUnplayable", []) }
     public static func `cardSoundWord`() -> String { PhoneWords.format("cardSoundWord", []) }
+    public static func `cardSpentStartAgain`() -> String { PhoneWords.format("cardSpentStartAgain", []) }
+    public static func `cardSpentStartBody`(`level`: String, `provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartBody", [`level`, `provider`, `where`]) }
+    public static func `cardSpentStartBodyNone`(`level`: String, `provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartBodyNone", [`level`, `provider`, `where`]) }
+    public static func `cardSpentStartHere`() -> String { PhoneWords.format("cardSpentStartHere", []) }
+    public static func `cardSpentStartLeave`() -> String { PhoneWords.format("cardSpentStartLeave", []) }
+    public static func `cardSpentStartMeta`() -> String { PhoneWords.format("cardSpentStartMeta", []) }
+    public static func `cardSpentStartNoRoom`() -> String { PhoneWords.format("cardSpentStartNoRoom", []) }
+    public static func `cardSpentStartNoRoomUnread`() -> String { PhoneWords.format("cardSpentStartNoRoomUnread", []) }
+    public static func `cardSpentStartReset`() -> String { PhoneWords.format("cardSpentStartReset", []) }
+    public static func `cardSpentStartResets`(`time`: String) -> String { PhoneWords.format("cardSpentStartResets", [`time`]) }
+    public static func `cardSpentStartRestarted`() -> String { PhoneWords.format("cardSpentStartRestarted", []) }
+    public static func `cardSpentStartRoom`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoom", [`models`]) }
+    public static func `cardSpentStartRoomAsk`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoomAsk", [`models`]) }
+    public static func `cardSpentStartRoomNext`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoomNext", [`models`]) }
+    public static func `cardSpentStartRoomUnread`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoomUnread", [`models`]) }
+    public static func `cardSpentStartRun`(`model`: String) -> String { PhoneWords.format("cardSpentStartRun", [`model`]) }
+    public static func `cardSpentStartTitle`(`where`: String) -> String { PhoneWords.format("cardSpentStartTitle", [`where`]) }
+    public static func `cardSpentStartTitleNext`(`where`: String) -> String { PhoneWords.format("cardSpentStartTitleNext", [`where`]) }
+    public static func `cardSpentStartTitleNoRoom`(`provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartTitleNoRoom", [`provider`, `where`]) }
     public static func `cardSpentTryOnce`(`provider`: String) -> String { PhoneWords.format("cardSpentTryOnce", [`provider`]) }
     public static func `cardStandingStripLead`(`button`: String) -> String { PhoneWords.format("cardStandingStripLead", [`button`]) }
     public static func `cardStandingStripNote`() -> String { PhoneWords.format("cardStandingStripNote", []) }
@@ -960,6 +996,8 @@ public enum PhoneMessages {
     public static func `commandCardsPreviousTab`() -> String { PhoneWords.format("commandCardsPreviousTab", []) }
     public static func `commandCardsPreviousTabWords`() -> String { PhoneWords.format("commandCardsPreviousTabWords", []) }
     public static func `commandCardsQuestionWords`() -> String { PhoneWords.format("commandCardsQuestionWords", []) }
+    public static func `commandCardsSelectWords`() -> String { PhoneWords.format("commandCardsSelectWords", []) }
+    public static func `commandCardsSelectWordsWords`() -> String { PhoneWords.format("commandCardsSelectWordsWords", []) }
     public static func `commandCardsShowActivity`() -> String { PhoneWords.format("commandCardsShowActivity", []) }
     public static func `commandCardsShowActivityWords`() -> String { PhoneWords.format("commandCardsShowActivityWords", []) }
     public static func `commandCardsShowBrowser`() -> String { PhoneWords.format("commandCardsShowBrowser", []) }
@@ -1127,6 +1165,8 @@ public enum PhoneMessages {
     public static func `commandUpdatesShowWords`() -> String { PhoneWords.format("commandUpdatesShowWords", []) }
     public static func `commandUsageUnit`() -> String { PhoneWords.format("commandUsageUnit", []) }
     public static func `commandUsageUnitWords`() -> String { PhoneWords.format("commandUsageUnitWords", []) }
+    public static func `commandUsageWrapped`() -> String { PhoneWords.format("commandUsageWrapped", []) }
+    public static func `commandUsageWrappedWords`() -> String { PhoneWords.format("commandUsageWrappedWords", []) }
     public static func `commandViewerSavePicture`() -> String { PhoneWords.format("commandViewerSavePicture", []) }
     public static func `commandViewerSavePictureWords`() -> String { PhoneWords.format("commandViewerSavePictureWords", []) }
     public static func `commandWhatsNewShow`() -> String { PhoneWords.format("commandWhatsNewShow", []) }
@@ -3452,6 +3492,7 @@ public enum PhoneMessages {
     public static func `refuseTheseAreTheLastProjects`() -> String { PhoneWords.format("refuseTheseAreTheLastProjects", []) }
     public static func `refuseThisCardAsksNoQuestions`() -> String { PhoneWords.format("refuseThisCardAsksNoQuestions", []) }
     public static func `refuseThisCardCannotBeFound`() -> String { PhoneWords.format("refuseThisCardCannotBeFound", []) }
+    public static func `refuseThisCardHasNoBodyToSelect`() -> String { PhoneWords.format("refuseThisCardHasNoBodyToSelect", []) }
     public static func `refuseThisCardHasNoButtons`() -> String { PhoneWords.format("refuseThisCardHasNoButtons", []) }
     public static func `refuseThisCardHasNoChangeLinks`() -> String { PhoneWords.format("refuseThisCardHasNoChangeLinks", []) }
     public static func `refuseThisCardHasNoDoneOrGot`() -> String { PhoneWords.format("refuseThisCardHasNoDoneOrGot", []) }
@@ -4175,13 +4216,11 @@ public enum PhoneMessages {
     public static func `settingsDevicesSettingUp`() -> String { PhoneWords.format("settingsDevicesSettingUp", []) }
     public static func `settingsDevicesShowProgress`() -> String { PhoneWords.format("settingsDevicesShowProgress", []) }
     public static func `settingsDevicesShownAsPart`(`name`: String) -> String { PhoneWords.format("settingsDevicesShownAsPart", [`name`]) }
-    public static func `settingsDevicesSignInsAddAccount`() -> String { PhoneWords.format("settingsDevicesSignInsAddAccount", []) }
     public static func `settingsDevicesSignInsAddressFor`(`who`: String) -> String { PhoneWords.format("settingsDevicesSignInsAddressFor", [`who`]) }
     public static func `settingsDevicesSignInsAsOf`(`time`: String) -> String { PhoneWords.format("settingsDevicesSignInsAsOf", [`time`]) }
     public static func `settingsDevicesSignInsClaudeCode`(`where`: String) -> String { PhoneWords.format("settingsDevicesSignInsClaudeCode", [`where`]) }
     public static func `settingsDevicesSignInsCodeFor`(`who`: String) -> String { PhoneWords.format("settingsDevicesSignInsCodeFor", [`who`]) }
     public static func `settingsDevicesSignInsCustomApi`(`where`: String) -> String { PhoneWords.format("settingsDevicesSignInsCustomApi", [`where`]) }
-    public static func `settingsDevicesSignInsDisconnect`() -> String { PhoneWords.format("settingsDevicesSignInsDisconnect", []) }
     public static func `settingsDevicesSignInsEnterCode`(`who`: String) -> String { PhoneWords.format("settingsDevicesSignInsEnterCode", [`who`]) }
     public static func `settingsDevicesSignInsFailed`(`provider`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsFailed", [`provider`, `who`]) }
     public static func `settingsDevicesSignInsGoesOnce`(`home`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsGoesOnce", [`home`, `who`]) }
@@ -4202,7 +4241,6 @@ public enum PhoneMessages {
     public static func `settingsDevicesSignInsSigningIn`(`provider`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsSigningIn", [`provider`, `who`]) }
     public static func `settingsDevicesSignInsTitle`(`provider`: String, `where`: String) -> String { PhoneWords.format("settingsDevicesSignInsTitle", [`provider`, `where`]) }
     public static func `settingsDevicesSignInsUnanswered`(`home`: String, `who`: String) -> String { PhoneWords.format("settingsDevicesSignInsUnanswered", [`home`, `who`]) }
-    public static func `settingsDevicesSignInsWaiting`() -> String { PhoneWords.format("settingsDevicesSignInsWaiting", []) }
     public static func `settingsDevicesSignedInTo`(`names`: String) -> String { PhoneWords.format("settingsDevicesSignedInTo", [`names`]) }
     public static func `settingsDevicesStandbyAway`(`time`: String) -> String { PhoneWords.format("settingsDevicesStandbyAway", [`time`]) }
     public static func `settingsDevicesStandbyAwayNone`() -> String { PhoneWords.format("settingsDevicesStandbyAwayNone", []) }
@@ -4293,13 +4331,11 @@ public enum PhoneMessages {
     public static func `settingsForgeCodeExpired`() -> String { PhoneWords.format("settingsForgeCodeExpired", []) }
     public static func `settingsForgeConnecting`() -> String { PhoneWords.format("settingsForgeConnecting", []) }
     public static func `settingsForgeDeviceRole`() -> String { PhoneWords.format("settingsForgeDeviceRole", []) }
-    public static func `settingsForgeEnterCode`(`host`: String) -> String { PhoneWords.format("settingsForgeEnterCode", [`host`]) }
     public static func `settingsForgeKeyDataCenterScopes`() -> String { PhoneWords.format("settingsForgeKeyDataCenterScopes", []) }
     public static func `settingsForgeKeyNotDataCenter`(`host`: String) -> String { PhoneWords.format("settingsForgeKeyNotDataCenter", [`host`]) }
     public static func `settingsForgeMakeKey`(`host`: String) -> String { PhoneWords.format("settingsForgeMakeKey", [`host`]) }
     public static func `settingsForgeNewCode`() -> String { PhoneWords.format("settingsForgeNewCode", []) }
     public static func `settingsForgeNotSignedIn`(`host`: String) -> String { PhoneWords.format("settingsForgeNotSignedIn", [`host`]) }
-    public static func `settingsForgeOpenHost`(`host`: String) -> String { PhoneWords.format("settingsForgeOpenHost", [`host`]) }
     public static func `settingsForgeRowActions`(`host`: String, `where`: String) -> String { PhoneWords.format("settingsForgeRowActions", [`host`, `where`]) }
     public static func `settingsForgeServerOn`(`name`: String, `where`: String) -> String { PhoneWords.format("settingsForgeServerOn", [`name`, `where`]) }
     public static func `settingsForgeSignIn`() -> String { PhoneWords.format("settingsForgeSignIn", []) }
@@ -5445,6 +5481,41 @@ public enum PhoneMessages {
     public static func `settingsUsageWhereOther`() -> String { PhoneWords.format("settingsUsageWhereOther", []) }
     public static func `settingsUsageWhereOtherNote`() -> String { PhoneWords.format("settingsUsageWhereOtherNote", []) }
     public static func `settingsUsageWorkLabel`() -> String { PhoneWords.format("settingsUsageWorkLabel", []) }
+    public static func `settingsUsageWrappedBack`() -> String { PhoneWords.format("settingsUsageWrappedBack", []) }
+    public static func `settingsUsageWrappedChange`(`number`: String) -> String { PhoneWords.format("settingsUsageWrappedChange", [`number`]) }
+    public static func `settingsUsageWrappedColors`() -> String { PhoneWords.format("settingsUsageWrappedColors", []) }
+    public static func `settingsUsageWrappedColorsDay`() -> String { PhoneWords.format("settingsUsageWrappedColorsDay", []) }
+    public static func `settingsUsageWrappedColorsEmber`() -> String { PhoneWords.format("settingsUsageWrappedColorsEmber", []) }
+    public static func `settingsUsageWrappedColorsSpace`() -> String { PhoneWords.format("settingsUsageWrappedColorsSpace", []) }
+    public static func `settingsUsageWrappedCopied`() -> String { PhoneWords.format("settingsUsageWrappedCopied", []) }
+    public static func `settingsUsageWrappedCopy`() -> String { PhoneWords.format("settingsUsageWrappedCopy", []) }
+    public static func `settingsUsageWrappedCopyFailed`() -> String { PhoneWords.format("settingsUsageWrappedCopyFailed", []) }
+    public static func `settingsUsageWrappedEmpty`() -> String { PhoneWords.format("settingsUsageWrappedEmpty", []) }
+    public static func `settingsUsageWrappedHeading`() -> String { PhoneWords.format("settingsUsageWrappedHeading", []) }
+    public static func `settingsUsageWrappedLead`() -> String { PhoneWords.format("settingsUsageWrappedLead", []) }
+    public static func `settingsUsageWrappedLook`() -> String { PhoneWords.format("settingsUsageWrappedLook", []) }
+    public static func `settingsUsageWrappedLookOrbit`() -> String { PhoneWords.format("settingsUsageWrappedLookOrbit", []) }
+    public static func `settingsUsageWrappedLookRing`() -> String { PhoneWords.format("settingsUsageWrappedLookRing", []) }
+    public static func `settingsUsageWrappedLookTiles`() -> String { PhoneWords.format("settingsUsageWrappedLookTiles", []) }
+    public static func `settingsUsageWrappedName`() -> String { PhoneWords.format("settingsUsageWrappedName", []) }
+    public static func `settingsUsageWrappedNameHint`() -> String { PhoneWords.format("settingsUsageWrappedNameHint", []) }
+    public static func `settingsUsageWrappedNumbers`() -> String { PhoneWords.format("settingsUsageWrappedNumbers", []) }
+    public static func `settingsUsageWrappedNumbersList`() -> String { PhoneWords.format("settingsUsageWrappedNumbersList", []) }
+    public static func `settingsUsageWrappedOpen`() -> String { PhoneWords.format("settingsUsageWrappedOpen", []) }
+    public static func `settingsUsageWrappedPeriod`() -> String { PhoneWords.format("settingsUsageWrappedPeriod", []) }
+    public static func `settingsUsageWrappedPeriod30d`() -> String { PhoneWords.format("settingsUsageWrappedPeriod30d", []) }
+    public static func `settingsUsageWrappedPeriodAll`() -> String { PhoneWords.format("settingsUsageWrappedPeriodAll", []) }
+    public static func `settingsUsageWrappedPeriodYear`() -> String { PhoneWords.format("settingsUsageWrappedPeriodYear", []) }
+    public static func `settingsUsageWrappedPicture`(`look`: String, `numbers`: String) -> String { PhoneWords.format("settingsUsageWrappedPicture", [`look`, `numbers`]) }
+    public static func `settingsUsageWrappedReadFailed`() -> String { PhoneWords.format("settingsUsageWrappedReadFailed", []) }
+    public static func `settingsUsageWrappedReading`() -> String { PhoneWords.format("settingsUsageWrappedReading", []) }
+    public static func `settingsUsageWrappedReset`() -> String { PhoneWords.format("settingsUsageWrappedReset", []) }
+    public static func `settingsUsageWrappedRoom`(`count`: Int, `look`: String) -> String { PhoneWords.format("settingsUsageWrappedRoom", [`count`, `look`]) }
+    public static func `settingsUsageWrappedRoomOrbit`(`count`: Int, `look`: String) -> String { PhoneWords.format("settingsUsageWrappedRoomOrbit", [`count`, `look`]) }
+    public static func `settingsUsageWrappedSave`() -> String { PhoneWords.format("settingsUsageWrappedSave", []) }
+    public static func `settingsUsageWrappedSaveFailed`() -> String { PhoneWords.format("settingsUsageWrappedSaveFailed", []) }
+    public static func `settingsUsageWrappedSaved`(`name`: String) -> String { PhoneWords.format("settingsUsageWrappedSaved", [`name`]) }
+    public static func `settingsUsageWrappedShowHere`() -> String { PhoneWords.format("settingsUsageWrappedShowHere", []) }
     public static func `settingsVersionNoNewChanges`() -> String { PhoneWords.format("settingsVersionNoNewChanges", []) }
     public static func `settingsVersionNoNotes`(`name`: String) -> String { PhoneWords.format("settingsVersionNoNotes", [`name`]) }
     public static func `settingsVersionNotes`(`name`: String) -> String { PhoneWords.format("settingsVersionNotes", [`name`]) }
@@ -5622,6 +5693,16 @@ public enum PhoneMessages {
     public static func `shellUpdateInstalled`(`version`: String) -> String { PhoneWords.format("shellUpdateInstalled", [`version`]) }
     public static func `shellUpdateSource`(`branch`: String) -> String { PhoneWords.format("shellUpdateSource", [`branch`]) }
     public static func `shellUpdateStable`() -> String { PhoneWords.format("shellUpdateStable", []) }
+    public static func `shellVisualEnds`() -> String { PhoneWords.format("shellVisualEnds", []) }
+    public static func `shellVisualLabel`() -> String { PhoneWords.format("shellVisualLabel", []) }
+    public static func `shellVisualLeave`() -> String { PhoneWords.format("shellVisualLeave", []) }
+    public static func `shellVisualLine`() -> String { PhoneWords.format("shellVisualLine", []) }
+    public static func `shellVisualMode`() -> String { PhoneWords.format("shellVisualMode", []) }
+    public static func `shellVisualMove`() -> String { PhoneWords.format("shellVisualMove", []) }
+    public static func `shellVisualOtherEnd`() -> String { PhoneWords.format("shellVisualOtherEnd", []) }
+    public static func `shellVisualParts`() -> String { PhoneWords.format("shellVisualParts", []) }
+    public static func `shellVisualWholePart`() -> String { PhoneWords.format("shellVisualWholePart", []) }
+    public static func `shellVisualWords`() -> String { PhoneWords.format("shellVisualWords", []) }
     public static func `shellVoiceAskingDesktop`() -> String { PhoneWords.format("shellVoiceAskingDesktop", []) }
     public static func `shellVoiceAskingMac`() -> String { PhoneWords.format("shellVoiceAskingMac", []) }
     public static func `shellVoiceClose`() -> String { PhoneWords.format("shellVoiceClose", []) }
@@ -5957,6 +6038,45 @@ public enum PhoneMessages {
     public static func `welcomeStartersLead`() -> String { PhoneWords.format("welcomeStartersLead", []) }
     public static func `welcomeTasks`() -> String { PhoneWords.format("welcomeTasks", []) }
     public static func `welcomeTitle`() -> String { PhoneWords.format("welcomeTitle", []) }
+    public static func `wrappedBrand`() -> String { PhoneWords.format("wrappedBrand", []) }
+    public static func `wrappedFigurePhrase`(`label`: String, `value`: String) -> String { PhoneWords.format("wrappedFigurePhrase", [`label`, `value`]) }
+    public static func `wrappedFile`() -> String { PhoneWords.format("wrappedFile", []) }
+    public static func `wrappedFileYear`(`year`: String) -> String { PhoneWords.format("wrappedFileYear", [`year`]) }
+    public static func `wrappedLabelCalls`() -> String { PhoneWords.format("wrappedLabelCalls", []) }
+    public static func `wrappedLabelCost`() -> String { PhoneWords.format("wrappedLabelCost", []) }
+    public static func `wrappedLabelCourse`() -> String { PhoneWords.format("wrappedLabelCourse", []) }
+    public static func `wrappedLabelDay`() -> String { PhoneWords.format("wrappedLabelDay", []) }
+    public static func `wrappedLabelHours`() -> String { PhoneWords.format("wrappedLabelHours", []) }
+    public static func `wrappedLabelMerged`() -> String { PhoneWords.format("wrappedLabelMerged", []) }
+    public static func `wrappedLabelModels`() -> String { PhoneWords.format("wrappedLabelModels", []) }
+    public static func `wrappedLabelPeak`() -> String { PhoneWords.format("wrappedLabelPeak", []) }
+    public static func `wrappedLabelRun`() -> String { PhoneWords.format("wrappedLabelRun", []) }
+    public static func `wrappedLabelTasks`() -> String { PhoneWords.format("wrappedLabelTasks", []) }
+    public static func `wrappedLabelTokens`() -> String { PhoneWords.format("wrappedLabelTokens", []) }
+    public static func `wrappedModelShare`(`name`: String, `share`: String) -> String { PhoneWords.format("wrappedModelShare", [`name`, `share`]) }
+    public static func `wrappedNameAndBrand`(`brand`: String, `name`: String) -> String { PhoneWords.format("wrappedNameAndBrand", [`brand`, `name`]) }
+    public static func `wrappedNoteCalls`() -> String { PhoneWords.format("wrappedNoteCalls", []) }
+    public static func `wrappedNoteCost`() -> String { PhoneWords.format("wrappedNoteCost", []) }
+    public static func `wrappedNoteCourse`() -> String { PhoneWords.format("wrappedNoteCourse", []) }
+    public static func `wrappedNoteDay`() -> String { PhoneWords.format("wrappedNoteDay", []) }
+    public static func `wrappedNoteHours`() -> String { PhoneWords.format("wrappedNoteHours", []) }
+    public static func `wrappedNoteMerged`() -> String { PhoneWords.format("wrappedNoteMerged", []) }
+    public static func `wrappedNoteModels`() -> String { PhoneWords.format("wrappedNoteModels", []) }
+    public static func `wrappedNotePeak`() -> String { PhoneWords.format("wrappedNotePeak", []) }
+    public static func `wrappedNoteRun`() -> String { PhoneWords.format("wrappedNoteRun", []) }
+    public static func `wrappedNoteTasks`() -> String { PhoneWords.format("wrappedNoteTasks", []) }
+    public static func `wrappedNoteTokens`() -> String { PhoneWords.format("wrappedNoteTokens", []) }
+    public static func `wrappedOneLinePerDay`() -> String { PhoneWords.format("wrappedOneLinePerDay", []) }
+    public static func `wrappedOrbitLineOne`() -> String { PhoneWords.format("wrappedOrbitLineOne", []) }
+    public static func `wrappedOrbitLineTwo`() -> String { PhoneWords.format("wrappedOrbitLineTwo", []) }
+    public static func `wrappedOrbitTitle`(`brand`: String, `when`: String) -> String { PhoneWords.format("wrappedOrbitTitle", [`brand`, `when`]) }
+    public static func `wrappedOtherModels`() -> String { PhoneWords.format("wrappedOtherModels", []) }
+    public static func `wrappedRunUnit`(`count`: Int) -> String { PhoneWords.format("wrappedRunUnit", [`count`]) }
+    public static func `wrappedStampRange`(`from`: String, `to`: String) -> String { PhoneWords.format("wrappedStampRange", [`from`, `to`]) }
+    public static func `wrappedStampYear`(`year`: String) -> String { PhoneWords.format("wrappedStampYear", [`year`]) }
+    public static func `wrappedTitle30d`() -> String { PhoneWords.format("wrappedTitle30d", []) }
+    public static func `wrappedTitleAll`() -> String { PhoneWords.format("wrappedTitleAll", []) }
+    public static func `wrappedTitleYear`(`year`: String) -> String { PhoneWords.format("wrappedTitleYear", [`year`]) }
 }
 
 extension PhoneWords {
@@ -6002,12 +6122,17 @@ extension PhoneWords {
         "accountsAntigravityWarningSignIn": [],
         "accountsAntigravityWarningSuspend": [],
         "accountsAntigravityWarningTitle": [],
+        "accountsArrivalAway": ["computer"],
+        "accountsArrivalReconnecting": ["computer"],
         "accountsClaudeAlreadyConnected": [],
         "accountsClaudeInstallFirst": [],
         "accountsClaudeLoginUnfinished": ["here"],
         "accountsClaudeLoginUnreadable": ["here"],
         "accountsClaudeLoginUnreadableReopen": ["here"],
         "accountsClaudeNotThisAccount": [],
+        "accountsCodeStepCopyAndOpen": ["site"],
+        "accountsCodeStepEnter": ["site"],
+        "accountsCodeStepWaiting": ["site"],
         "accountsConnectAddAnother": ["provider"],
         "accountsConnectAntigravityLoginOn": ["here"],
         "accountsConnectAntigravityLoginThere": [],
@@ -6419,6 +6544,11 @@ extension PhoneWords {
         "batchesPanelPausedFor": ["duration"],
         "batchesPanelPausedHeading": [],
         "batchesPanelPausedLine": ["time"],
+        "batchesPanelPracticeFits": ["count"],
+        "batchesPanelPracticeHeldNote": ["number"],
+        "batchesPanelPracticeOnHeld": [],
+        "batchesPanelPracticeRebuilding": ["count"],
+        "batchesPanelPracticeWaitingRepair": ["count"],
         "batchesPanelRepairing": ["duration"],
         "batchesPanelRerunPassed": [],
         "batchesPanelResume": [],
@@ -6441,10 +6571,17 @@ extension PhoneWords {
         "batchesPanelWaitingHeading": [],
         "batchesPanelWaitsAfter": ["key"],
         "batchesPanelWaitsBatch": ["number"],
+        "batchesPanelWaitsFits": [],
+        "batchesPanelWaitsFitsAfter": ["key"],
         "batchesPanelWaitsFix": [],
         "batchesPanelWaitsGap": ["time"],
         "batchesPanelWaitsNow": [],
         "batchesPanelWaitsPaused": [],
+        "batchesPanelWaitsPracticed": ["practice", "reason"],
+        "batchesPanelWaitsRebuilding": [],
+        "batchesPanelWaitsRebuildingAhead": ["key"],
+        "batchesPanelWaitsRepair": [],
+        "batchesPanelWaitsRepairAhead": ["key"],
         "batchesPanelWhoApprove": ["key"],
         "batchesPanelWhoCard": ["key"],
         "batchesPanelWhoFixing": ["key"],
@@ -6809,6 +6946,25 @@ extension PhoneWords {
         "cardSinceSeenSaw": ["when"],
         "cardSoundUnplayable": [],
         "cardSoundWord": [],
+        "cardSpentStartAgain": [],
+        "cardSpentStartBody": ["level", "provider", "where"],
+        "cardSpentStartBodyNone": ["level", "provider", "where"],
+        "cardSpentStartHere": [],
+        "cardSpentStartLeave": [],
+        "cardSpentStartMeta": [],
+        "cardSpentStartNoRoom": [],
+        "cardSpentStartNoRoomUnread": [],
+        "cardSpentStartReset": [],
+        "cardSpentStartResets": ["time"],
+        "cardSpentStartRestarted": [],
+        "cardSpentStartRoom": ["models"],
+        "cardSpentStartRoomAsk": ["models"],
+        "cardSpentStartRoomNext": ["models"],
+        "cardSpentStartRoomUnread": ["models"],
+        "cardSpentStartRun": ["model"],
+        "cardSpentStartTitle": ["where"],
+        "cardSpentStartTitleNext": ["where"],
+        "cardSpentStartTitleNoRoom": ["provider", "where"],
         "cardSpentTryOnce": ["provider"],
         "cardStandingStripLead": ["button"],
         "cardStandingStripNote": [],
@@ -6918,6 +7074,8 @@ extension PhoneWords {
         "commandCardsPreviousTab": [],
         "commandCardsPreviousTabWords": [],
         "commandCardsQuestionWords": [],
+        "commandCardsSelectWords": [],
+        "commandCardsSelectWordsWords": [],
         "commandCardsShowActivity": [],
         "commandCardsShowActivityWords": [],
         "commandCardsShowBrowser": [],
@@ -7085,6 +7243,8 @@ extension PhoneWords {
         "commandUpdatesShowWords": [],
         "commandUsageUnit": [],
         "commandUsageUnitWords": [],
+        "commandUsageWrapped": [],
+        "commandUsageWrappedWords": [],
         "commandViewerSavePicture": [],
         "commandViewerSavePictureWords": [],
         "commandWhatsNewShow": [],
@@ -9410,6 +9570,7 @@ extension PhoneWords {
         "refuseTheseAreTheLastProjects": [],
         "refuseThisCardAsksNoQuestions": [],
         "refuseThisCardCannotBeFound": [],
+        "refuseThisCardHasNoBodyToSelect": [],
         "refuseThisCardHasNoButtons": [],
         "refuseThisCardHasNoChangeLinks": [],
         "refuseThisCardHasNoDoneOrGot": [],
@@ -10133,13 +10294,11 @@ extension PhoneWords {
         "settingsDevicesSettingUp": [],
         "settingsDevicesShowProgress": [],
         "settingsDevicesShownAsPart": ["name"],
-        "settingsDevicesSignInsAddAccount": [],
         "settingsDevicesSignInsAddressFor": ["who"],
         "settingsDevicesSignInsAsOf": ["time"],
         "settingsDevicesSignInsClaudeCode": ["where"],
         "settingsDevicesSignInsCodeFor": ["who"],
         "settingsDevicesSignInsCustomApi": ["where"],
-        "settingsDevicesSignInsDisconnect": [],
         "settingsDevicesSignInsEnterCode": ["who"],
         "settingsDevicesSignInsFailed": ["provider", "who"],
         "settingsDevicesSignInsGoesOnce": ["home", "who"],
@@ -10160,7 +10319,6 @@ extension PhoneWords {
         "settingsDevicesSignInsSigningIn": ["provider", "who"],
         "settingsDevicesSignInsTitle": ["provider", "where"],
         "settingsDevicesSignInsUnanswered": ["home", "who"],
-        "settingsDevicesSignInsWaiting": [],
         "settingsDevicesSignedInTo": ["names"],
         "settingsDevicesStandbyAway": ["time"],
         "settingsDevicesStandbyAwayNone": [],
@@ -10251,13 +10409,11 @@ extension PhoneWords {
         "settingsForgeCodeExpired": [],
         "settingsForgeConnecting": [],
         "settingsForgeDeviceRole": [],
-        "settingsForgeEnterCode": ["host"],
         "settingsForgeKeyDataCenterScopes": [],
         "settingsForgeKeyNotDataCenter": ["host"],
         "settingsForgeMakeKey": ["host"],
         "settingsForgeNewCode": [],
         "settingsForgeNotSignedIn": ["host"],
-        "settingsForgeOpenHost": ["host"],
         "settingsForgeRowActions": ["host", "where"],
         "settingsForgeServerOn": ["name", "where"],
         "settingsForgeSignIn": [],
@@ -11403,6 +11559,41 @@ extension PhoneWords {
         "settingsUsageWhereOther": [],
         "settingsUsageWhereOtherNote": [],
         "settingsUsageWorkLabel": [],
+        "settingsUsageWrappedBack": [],
+        "settingsUsageWrappedChange": ["number"],
+        "settingsUsageWrappedColors": [],
+        "settingsUsageWrappedColorsDay": [],
+        "settingsUsageWrappedColorsEmber": [],
+        "settingsUsageWrappedColorsSpace": [],
+        "settingsUsageWrappedCopied": [],
+        "settingsUsageWrappedCopy": [],
+        "settingsUsageWrappedCopyFailed": [],
+        "settingsUsageWrappedEmpty": [],
+        "settingsUsageWrappedHeading": [],
+        "settingsUsageWrappedLead": [],
+        "settingsUsageWrappedLook": [],
+        "settingsUsageWrappedLookOrbit": [],
+        "settingsUsageWrappedLookRing": [],
+        "settingsUsageWrappedLookTiles": [],
+        "settingsUsageWrappedName": [],
+        "settingsUsageWrappedNameHint": [],
+        "settingsUsageWrappedNumbers": [],
+        "settingsUsageWrappedNumbersList": [],
+        "settingsUsageWrappedOpen": [],
+        "settingsUsageWrappedPeriod": [],
+        "settingsUsageWrappedPeriod30d": [],
+        "settingsUsageWrappedPeriodAll": [],
+        "settingsUsageWrappedPeriodYear": [],
+        "settingsUsageWrappedPicture": ["look", "numbers"],
+        "settingsUsageWrappedReadFailed": [],
+        "settingsUsageWrappedReading": [],
+        "settingsUsageWrappedReset": [],
+        "settingsUsageWrappedRoom": ["count", "look"],
+        "settingsUsageWrappedRoomOrbit": ["count", "look"],
+        "settingsUsageWrappedSave": [],
+        "settingsUsageWrappedSaveFailed": [],
+        "settingsUsageWrappedSaved": ["name"],
+        "settingsUsageWrappedShowHere": [],
         "settingsVersionNoNewChanges": [],
         "settingsVersionNoNotes": ["name"],
         "settingsVersionNotes": ["name"],
@@ -11580,6 +11771,16 @@ extension PhoneWords {
         "shellUpdateInstalled": ["version"],
         "shellUpdateSource": ["branch"],
         "shellUpdateStable": [],
+        "shellVisualEnds": [],
+        "shellVisualLabel": [],
+        "shellVisualLeave": [],
+        "shellVisualLine": [],
+        "shellVisualMode": [],
+        "shellVisualMove": [],
+        "shellVisualOtherEnd": [],
+        "shellVisualParts": [],
+        "shellVisualWholePart": [],
+        "shellVisualWords": [],
         "shellVoiceAskingDesktop": [],
         "shellVoiceAskingMac": [],
         "shellVoiceClose": [],
@@ -11915,6 +12116,45 @@ extension PhoneWords {
         "welcomeStartersLead": [],
         "welcomeTasks": [],
         "welcomeTitle": [],
+        "wrappedBrand": [],
+        "wrappedFigurePhrase": ["label", "value"],
+        "wrappedFile": [],
+        "wrappedFileYear": ["year"],
+        "wrappedLabelCalls": [],
+        "wrappedLabelCost": [],
+        "wrappedLabelCourse": [],
+        "wrappedLabelDay": [],
+        "wrappedLabelHours": [],
+        "wrappedLabelMerged": [],
+        "wrappedLabelModels": [],
+        "wrappedLabelPeak": [],
+        "wrappedLabelRun": [],
+        "wrappedLabelTasks": [],
+        "wrappedLabelTokens": [],
+        "wrappedModelShare": ["name", "share"],
+        "wrappedNameAndBrand": ["brand", "name"],
+        "wrappedNoteCalls": [],
+        "wrappedNoteCost": [],
+        "wrappedNoteCourse": [],
+        "wrappedNoteDay": [],
+        "wrappedNoteHours": [],
+        "wrappedNoteMerged": [],
+        "wrappedNoteModels": [],
+        "wrappedNotePeak": [],
+        "wrappedNoteRun": [],
+        "wrappedNoteTasks": [],
+        "wrappedNoteTokens": [],
+        "wrappedOneLinePerDay": [],
+        "wrappedOrbitLineOne": [],
+        "wrappedOrbitLineTwo": [],
+        "wrappedOrbitTitle": ["brand", "when"],
+        "wrappedOtherModels": [],
+        "wrappedRunUnit": ["count"],
+        "wrappedStampRange": ["from", "to"],
+        "wrappedStampYear": ["year"],
+        "wrappedTitle30d": [],
+        "wrappedTitleAll": [],
+        "wrappedTitleYear": ["year"],
     ]
 
     /// The fill whose count picks each plural message's form.
@@ -11937,6 +12177,9 @@ extension PhoneWords {
         "batchesPanelMinutes": "count",
         "batchesPanelMore": "count",
         "batchesPanelNewBatchTitle": "count",
+        "batchesPanelPracticeFits": "count",
+        "batchesPanelPracticeRebuilding": "count",
+        "batchesPanelPracticeWaitingRepair": "count",
         "batchesPanelStopSays": "count",
         "batchesPanelWaiting": "count",
         "batchesPanelWaitingCount": "count",
@@ -12114,6 +12357,8 @@ extension PhoneWords {
         "settingsUsageCostPicked": "count",
         "settingsUsageCostPoint": "count",
         "settingsUsageCostPointTooFew": "count",
+        "settingsUsageWrappedRoom": "count",
+        "settingsUsageWrappedRoomOrbit": "count",
         "shellGateFreshCheckLine": "count",
         "shellProjectMoreCount": "count",
         "taskLeftoversEvidenceAnd": "count",
@@ -12128,5 +12373,6 @@ extension PhoneWords {
         "uiTaskResourceRunWaited": "minutes",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
+        "wrappedRunUnit": "count",
     ]
 }

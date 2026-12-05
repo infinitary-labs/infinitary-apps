@@ -7,7 +7,7 @@ source:
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
-    "a9e8727a4b30bd9a"
+    "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "0009a8c122a35cd2"
+    "cef88c2f7f423bb5"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -93,6 +93,7 @@ Quando uma conta de lá esgota a cota no meio de uma tarefa, as tarefas nela pas
 Uma conta do Claude conectada ali antes disso mantém o login do terminal, com **login do Claude em** e o nome desse computador abaixo do nome.
 Seu imediato pede uma vez em um cartão que você faça login nela de novo: aperte **Entrar**, abra o link e cole o código, e a conta passa para uma pasta própria ali.
 O cartão mostra a organização em que a conta fez login pela última vez e pergunta de novo se um login deixar a conta no login do terminal.
+Se você deixar o cartão de lado antes, a conta mantém o próprio **Entrar** na linha dela ali.
 Veja [Um computador que roda trabalho](/pt-br/your-other-computers/#a-computer-that-runs-work).
 
 Cada conta do Claude precisa ser uma assinatura sua.
@@ -305,6 +306,13 @@ Uma linha que sobe indica que as tarefas estão exigindo mais trabalho do que an
 **Projetos** e **Tipos** restringem o gráfico ao trabalho que você quer comparar.
 
 **Tarefas recentes** lista o que cada tarefa usou.
+
+**Wrapped**, ao lado dos marcos, desenha uma imagem do que sua tripulação fez, para você publicar.
+Escolha um **Estilo**, as **Cores** e um **Período**, e adicione seu nome se quiser.
+Pressione um número na imagem para colocar outro no lugar dele; **Redefinir números** os traz de volta.
+**Salvar imagem…** pergunta onde guardá-la, começando em Downloads, e **Copiar imagem** a coloca na área de transferência.
+O Wrapped lembra suas escolhas para a próxima vez.
+Ela é desenhada no seu computador, e nada é enviado.
 
 Em **Inteligência**, **Perguntar antes que uma tarefa gaste mais de** define um valor.
 Uma tarefa que passa dele para em um ponto seguro e pergunta a você em um cartão antes de gastar mais.

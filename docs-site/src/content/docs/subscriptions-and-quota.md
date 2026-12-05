@@ -52,6 +52,7 @@ When an account there runs out mid-task, the tasks on it move by themselves, bet
 A Claude account connected there before this keeps the terminal's sign-in, with **Claude sign-in on** and that computer's name under its name.
 Your first mate asks once on a card to sign it in once more: press **Sign in**, open the link and paste the code, and the account moves into a folder of its own there.
 The card names the organization the account last signed in under, and asks again if a sign-in leaves the account on the terminal's sign-in.
+If you put the card away first, the account keeps its own **Sign in** on its row there.
 See [A computer that runs work](/your-other-computers/#a-computer-that-runs-work).
 
 Each Claude account must be your own subscription.
@@ -264,6 +265,13 @@ A line that climbs means tasks are taking more work than before.
 **Projects** and **Kinds** narrow it to the work you want to compare.
 
 **Recent tasks** lists what each task used.
+
+**Wrapped**, beside the milestones, draws a picture of what your crew did, for you to post.
+Choose a **Look**, **Colors** and a **Period**, and add your name if you like.
+Press a number on the picture to swap another one into its place; **Reset numbers** puts them back.
+**Save picture…** asks where to keep it, starting in Downloads, and **Copy picture** puts it on the clipboard.
+Wrapped remembers your choices for next time.
+It is drawn on your computer, and nothing is uploaded.
 
 Under **Intelligence**, **Ask before a task spends more than** sets an amount.
 A task that passes it stops at a safe point and asks you on a card before it spends more.

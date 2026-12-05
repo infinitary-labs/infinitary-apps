@@ -9,6 +9,7 @@ import {
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
+import { selectCardWords, shownBodyFrame } from "../cards/cardVisual";
 import { askQuestionStep } from "../cards/questionEvent";
 import {
   isRecordView,
@@ -31,6 +32,7 @@ import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
+import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
@@ -448,6 +450,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (windowCommandRefusal("cards.find") === null) openCardFind(false);
     else runWindowCommand(FIND_A_TASK, via);
   },
+  "cards.select-words": () => selectCardWords(),
   "cards.next-revision": () =>
     toShownPart(cardBody, (body) =>
       body.dispatchEvent(new Event("fm-next-revision", { bubbles: true })),
@@ -613,6 +616,14 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setUsageUnit(s.usageUnit === "tokens" ? "usd" : "tokens");
     openUsage();
   },
+  // Usage's Wrapped view, asked before the tab draws so it never waits on
+  // the usage summary; focus lands on its first option.
+  "usage.wrapped": () => {
+    askWrapped();
+    openSettingsAt("usage", "[data-wrapped-view]", (found) =>
+      found.querySelector<HTMLElement>("input:checked")?.focus(),
+    );
+  },
 };
 
 /**
@@ -693,6 +704,7 @@ function windowFacts(s: ShellState): WindowFacts {
       return !!id && browserPointAt(id) !== null;
     })(),
     cardFinding: useCardFind.getState().open,
+    cardBodyShown: shownBodyFrame() !== null,
     answerDoneReady: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && answerDoneButton(id) !== null;

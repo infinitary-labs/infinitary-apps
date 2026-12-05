@@ -7,7 +7,7 @@ source:
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
-    "a9e8727a4b30bd9a"
+    "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "0009a8c122a35cd2"
+    "cef88c2f7f423bb5"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abonnements et allocation
@@ -93,6 +93,7 @@ Quand un compte là-bas épuise son quota en cours de tâche, ses tâches passen
 Un compte Claude connecté sur cet ordinateur avant cela garde la connexion du terminal, avec **connexion Claude de** et le nom de cet ordinateur sous son nom.
 Votre second vous demande une fois sur une carte de le connecter à nouveau : appuyez sur **Se connecter**, ouvrez le lien et collez le code, et le compte passe dans un dossier qui lui est propre sur cet ordinateur.
 La carte nomme l’organisation sous laquelle le compte s’est connecté la dernière fois, et redemande si une connexion laisse le compte sur la connexion du terminal.
+Si vous mettez la carte de côté avant, le compte garde son propre bouton **Se connecter** sur sa ligne.
 Voir [Un ordinateur qui exécute le travail](/fr/your-other-computers/#a-computer-that-runs-work).
 
 Chaque compte Claude doit être votre propre abonnement.
@@ -305,6 +306,13 @@ Une ligne qui monte signifie que les tâches demandent plus de travail qu’avan
 **Projets** et **Types** le restreignent au travail que vous voulez comparer.
 
 **Tâches récentes** liste ce qu’a utilisé chaque tâche.
+
+**Wrapped**, à côté des paliers, dessine une image de ce qu’a fait votre équipage, à publier vous-même.
+Choisissez un **Style**, des **Couleurs** et une **Période**, et ajoutez votre nom si vous le souhaitez.
+Appuyez sur un chiffre de l’image pour en mettre un autre à sa place ; **Rétablir les chiffres** les remet en ordre.
+**Enregistrer l’image…** vous demande où la garder, en partant de Téléchargements, et **Copier l’image** la place dans le presse-papiers.
+Wrapped retient vos choix pour la prochaine fois.
+Elle est dessinée sur votre ordinateur, et rien n’est envoyé.
 
 Sous **Intelligence**, **Demander avant qu’une tâche dépense plus de** fixe un montant.
 Une tâche qui le dépasse s’arrête à un point sûr et vous demande sur une carte avant de dépenser davantage.

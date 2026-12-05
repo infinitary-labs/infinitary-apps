@@ -270,7 +270,7 @@ The warning line, `SIZE_WARNING_LINE` at 1,800 lines, gives that split room befo
   Two changes that each grew a file under the ceiling had together passed it in the batch seven times in two weeks, each time holding every change beside them.
   `node scripts/file-sizes.ts --headroom --base <commit>` compares each code file the change touches with its length at the change's base: it refuses one now over the warning line and longer than it was, a new file included, and passes one the change shrinks or leaves the same length, so a split can take more than one change.
   A renamed file is measured at the base under its old name, so moving a large file is not growth.
-  The branch check's code checks run it against the change's base ("A pushed branch"), and `pnpm check:changed` runs it before each push with uncommitted edits included; `tests/release-workflows-pr-checks.test.ts` holds the step.
+  The branch check's code checks run it against the change's base ("A pushed branch"), and `pnpm check:changed` runs it against the same base before each push, uncommitted edits included ("Where the heavy checks run"); `tests/release-workflows-pr-checks.test.ts` holds the step.
   The batch never reads it, since the ceiling already holds the combined version.
 - **The split task.**
   An Automation rule on GitHub's "A workflow run fails", filtered to workflow `size-warning` on branch `main`, files and starts one split task unless one is already open.
@@ -626,6 +626,11 @@ A step that loads the app through a Vite module runner holds about 0.9 GB, so co
 Started all at once they hold more memory than the two-processor Linux runner has beside the tests it runs.
 Biome is handed every changed file and its own configuration picks which of them it checks, as in the full lint, so the quick check keeps no list of file kinds of its own.
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
+Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
+The branch check skips its steps on such a branch, while this command still runs them from that version, so the push has its proof.
+It takes the newest version that the branch holds and that holds the commit it left `main` at, among the batch branches this copy holds and the batch branches and practice versions `origin` lists (`git ls-remote`), with the phone chooser's `batchBase`; it asks `origin` because the fetch the batch line names for a practice version keeps no ref of it, and it asks nothing for a branch with no commit of its own.
+A listing that fails or takes over 10 seconds prints why and leaves the batch branches this copy holds.
+It does not read GitHub's record of earlier batch versions, which needs a run's token, so a branch built on a version its batch has since moved past, with no ref of this copy still naming it, is measured from where it left `main`.
 It is not gated by CI mode, takes seconds, and prints every error; the full lint and the typecheck stay in the branch check's `code-checks` job as INF-2074 set it, so this narrows INF-2074's choice that the typecheck runs only in CI.
 Crewmates start each route the way they start a full verification: `github_write` to `POST /repos/{owner}/{repo}/actions/workflows/<workflow>/dispatches` with `{"ref":"<branch>"}` and the route's inputs (`docs/forge.md`, "Verification workflow requests").
 An accepted request is not a passing check: find the run, confirm its version, then read it.
@@ -654,13 +659,13 @@ The trade: a break that others' changes bring into a branch file the rebase did 
 
 Run a check directly only when you know before launch that the whole invocation needs little CPU and memory, such as `git diff --check` or an incremental check whose narrow scope and warm inputs are already known.
 Reserve for installs, cold or large typechecks, builds, browser suites and commands that chain or select those steps, even when a check uses just one process.
-Reserve for `pnpm check:changed`: if a gate decides after launch between no work, a narrow check and a full check, its possible full run still needs a place.
 A rebase alone does not make a check light, carry journey proof or waive test repeats.
 
-A local `pnpm test:phone` gate and every local `playwright test` run, repeats included, take a place before their heavy work: the gate before it builds, a journey run in the e2e global setup before any test starts (`scripts/heavy-run-place.ts`).
+A local `pnpm test:phone` gate, every local `playwright test` run (repeats included), `pnpm check:changed`, `pnpm test:repeats` (`scripts/unit-repeats.ts --run`), and local `vitest run` take a place before their heavy work (`scripts/heavy-run-place.ts`): the phone gate before it builds, a journey run in the e2e global setup before any test starts, `check:changed` after choosing its scope, `unit-repeats --run` once before its rounds, and a local `vitest run` in `tests/helpers/vitestGlobalSetup.ts` before workers start (watch mode is unchanged).
 Inside CI the job already holds its runner's place and asks for none.
 With `BORROWED_PLACE` set, the run says it rides that borrowed place and does not ask the load line; the virtual Mac's measured load is not declared again.
 A phone part the gate starts rides the gate's place.
+With `INFINITARY_LOAD_HOLD` set, `check:changed`, `unit-repeats --run`, and local `vitest run` ride that hold without asking the line again, and pass any hold they take on to their child commands.
 
 Where the shell has this computer's load line, the run declares its needs there through `infinitary-load-axi run` and holds them until it ends (`docs/heavy-runs.md`).
 The supervisor preserves the gate's input pipe on a separate descriptor before starting background children, including under dash; closing that pipe ends an admitted hold or terminates a still-waiting group.
@@ -670,15 +675,19 @@ The local default is two workers; an explicit `--workers` count or percentage wi
 The measured basis (INF-2165) is the summed macOS process-tree footprint sampled about twice a second on the Mac mini: one worker peaked near 1.6 GiB, four at 5.7 GiB, and ten at up to 13.7 GiB during ten-repeat journey runs.
 The declaration rounds that to 1.5 GiB per worker plus 0.5 GiB for the runner.
 Footprint includes compressed pages at full size, while short peaks between samples can be missed; these measurements are not a bound on every journey's possible use.
-The run prints the line's facts while it waits and says when it is admitted.
-A run that ends or dies gives its hold back.
-A run stopped while it still waits leaves the line: a small supervisor outside the run's process group ends the waiting command once the run's end closes its input.
-Inside a run its caller already declared, the run rides that hold, and the line refuses it when the outer run declared less.
+Local repo checks and Vitest runs ask for at most 4 processors (INF-9271 part 1, the captain's `up-to-four` pick):
+- `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 2048 MiB (1 lane) for a rebase `typecheck` (measured 0.71 s at 1.38 avg processors warm on the Mac mini), and 4 processors and 4096 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for `full` (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
+- `pnpm test:repeats` (`scripts/unit-repeats.ts --run`) and local `vitest run` size to `min(files, configuredWorkers, 4)` workers, declaring N processors and `1024 * N + 1024` MiB (measured 1.04 avg processors and 1.76 GiB RSS for 1 worker on the Mac mini), and bound `--maxWorkers` / project `maxWorkers` to that place; `unit-repeats --run` asks once for all rounds and passes its hold to each Vitest round.
+- In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
+  The run prints the line's facts while it waits and says when it is admitted.
+  A run that ends or dies gives its hold back.
+  A run stopped while it still waits leaves the line: a small supervisor outside the run's process group ends the waiting command once the run's end closes its input.
+  Inside a run its caller already declared, phone and journey gates ride that hold and the line refuses them when the outer run declared less; `check:changed`, `unit-repeats --run`, and local `vitest run` ride `INFINITARY_LOAD_HOLD` directly without asking again.
 
 Where the shell has no line, the run says so and starts at once, asking nothing else (INF-2137, the captain's "completely remove fm-placer and any fallback logic now").
 The shell has no line when the command is not on its PATH, the shell has no task channel, or the app gives the task no line, as an app older than the line does.
 
-`tests/heavy-run-place.test.ts` drives a journey run, a run killed while it holds its place, nested runs, and each way a shell has no line starting at once, through the real task channel and line (`tests/helpers/heavyRunLine.ts`, `tests/helpers/noLoadLine.ts`).
+`tests/heavy-run-place.test.ts` drives a journey run, `check:changed` scopes (`none`, `typecheck`, `full`), a local `vitest run`, a run killed while it holds its place, nested runs riding a hold, and each way a shell has no line starting at once, through the real task channel and line (`tests/helpers/heavyRunLine.ts`, `tests/helpers/noLoadLine.ts`).
 `tests/heavy-run-place-phone.test.ts` drives the phone gate the same way; the gate needs a Mac, so that file is on the Mac lane's list ("Tests that need a Mac").
 
 ## A main repair's priority label

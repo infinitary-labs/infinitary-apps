@@ -256,3 +256,17 @@ test("a saved width wider than the window allows is held to what leaves the mess
   await resizeWindow(app, page, { width: 1400, height: 860 });
   await expect.poll(width).toBe(wide);
 });
+
+test("an undragged rail is drawn at its default width, held to the widest a drag may reach", async () => {
+  const { app, page } = launched;
+  await commissionFirstTask(page);
+  const width = async () => Math.round((await railBox(page, "left")).width);
+  for (const windowWidth of [1100, 1400, 2200]) {
+    await resizeWindow(app, page, { width: windowWidth, height: 860 });
+    const inner = await page.evaluate(() => window.innerWidth);
+    // Default is max(300px, 20vw); the cap is the one a drag meets.
+    await expect
+      .poll(width)
+      .toBe(Math.min(Math.max(300, Math.round(0.2 * inner)), widestRail(inner)));
+  }
+});

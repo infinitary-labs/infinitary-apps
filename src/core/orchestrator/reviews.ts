@@ -9,8 +9,9 @@ import { said, saidLine } from "@shared/i18n/said";
 import {
   acceptedValidation,
   type KeptValidationInput,
-  validationRevision,
-  validationStateRevision,
+  latestValidationRun,
+  matchesValidationAssignment,
+  validationAssignment,
 } from "@shared/liveValidation";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
@@ -193,7 +194,12 @@ export class Reviews {
           ? offer.actions
           : undefined;
     const standing = standingOverride(builder.delivery, headSha);
-    const proof = builder.delivery?.liveValidation?.runs.at(-1);
+    const validation = builder.delivery?.liveValidation;
+    const assignment = validationAssignment(validation, headSha);
+    const proof =
+      assignment.revision || assignment.earlierRunRevision
+        ? latestValidationRun(validation)
+        : undefined;
     if (proof)
       await verifyKeptValidationEvidence(
         proof.evidence,
@@ -214,7 +220,6 @@ export class Reviews {
         ...(item.posterFile ? { poster: await keptFile(item.posterFile) } : {}),
       })),
     );
-    const validation = builder.delivery?.liveValidation;
     const repair = await this.repairForReview(builder, headSha);
     return {
       ...(repair ? { repair } : {}),
@@ -981,7 +986,9 @@ export class Reviews {
     const read = this.lastRead(review, builder);
     return (
       review.delivery?.headSha === read.head &&
-      (assigned?.revision ?? 0) === read.revision &&
+      (assigned && read.head
+        ? matchesValidationAssignment(assigned, { head: read.head, revision: read.revision })
+        : read.revision === 0) &&
       (assigned?.stateRevision ?? 0) === read.stateRevision
     );
   }
@@ -1038,9 +1045,8 @@ export class Reviews {
     if (!review || !builder.delivery?.reviewedAt) return false;
     const facts = await this.reviewFacts(builder);
     this.lostReturns.delete(builder.id);
-    const validation = builder.delivery?.liveValidation;
-    const revision = validationRevision(validation);
-    const state = validationStateRevision(validation);
+    const assigned = validationAssignment(facts.validation, facts.headSha);
+    const { revision, stateRevision: state } = assigned;
     // The captain's answer on the reviewer's own card since its verdict is
     // new to the reviewer too, even when the builder changed nothing (an
     // As built answer): the reviewer reads it at the same version.
@@ -1055,7 +1061,7 @@ export class Reviews {
       // What the last verdict read: a card or reply turn takes the builder's
       // newest commit and evidence as its assignment without reading them.
       facts.headSha === read.head &&
-      revision === read.revision &&
+      matchesValidationAssignment(assigned, { head: facts.headSha, revision: read.revision }) &&
       state === read.stateRevision
     )
       return false;

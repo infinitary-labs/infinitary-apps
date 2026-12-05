@@ -462,13 +462,7 @@ export type TaskDelivery = {
    */
   presentations?: import("@shared/changePresentation").ChangePresentationRecord[];
   liveValidation?: LiveValidation;
-  validationAssignment?: {
-    head: string;
-    revision: number;
-    scenarioRevision: number;
-    stateRevision?: number;
-    effects: string[];
-  };
+  validationAssignment?: import("@shared/liveValidation").ValidationAssignment;
   validationHead?: string;
   validationReadiness?: {
     head: string;

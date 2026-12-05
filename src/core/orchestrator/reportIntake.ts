@@ -12,6 +12,7 @@ import {
   type KeptValidationInput,
   keptValidationInputSchema,
   type LiveValidation,
+  matchesValidationAssignment,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -403,7 +404,7 @@ export class ReportIntake {
       input.kind === "review" &&
       builder &&
       assigned &&
-      (input.head !== assigned.head || input.revision !== assigned.revision)
+      !matchesValidationAssignment(assigned, input)
     ) {
       const newest = await this.validationHead(builder).catch(() => undefined);
       throw new Error(
@@ -432,7 +433,7 @@ export class ReportIntake {
     if (input.kind === "review") task.turnReview = input;
     const { validation: _validation, ...declaration } = declared;
     const recorded = this.options.tasks.get(owner.id)?.delivery?.liveValidation;
-    const revision = validationRevision(recorded);
+    const revision = input.kind === "review" ? input.revision : validationRevision(recorded);
     const approvedFrom = approvedFromYes(input, recorded, kept);
     if (
       input.kind !== "run" &&

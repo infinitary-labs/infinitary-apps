@@ -693,7 +693,7 @@ export class TaskIntake {
           headSha,
           ...(facts.changeReading ? { reviewChange: facts.changeReading } : {}),
           ...(passedHead ? { passedHead } : {}),
-          validationAssignment: validationAssignment(builder.delivery?.liveValidation, headSha),
+          validationAssignment: validationAssignment(facts.validation, headSha),
         });
         storeFilesTree(this.options.tasks, builder.id, headSha, facts.filesTree);
         // A review assigned at a repair's version its crewmate declared unknown settles that repair.

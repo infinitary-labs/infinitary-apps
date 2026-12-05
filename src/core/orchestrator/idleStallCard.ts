@@ -1,5 +1,9 @@
 import { type Card, cardWord } from "@shared/cards";
 import { reportSummary } from "@shared/feed";
+import { sameRequestLink } from "@shared/forge";
+import { changePageUrl } from "@shared/forgeKinds";
+import { said, saidMark } from "@shared/i18n/said";
+import { isSafeCardHref } from "@shared/linkify";
 import { crewProblem, typedFailureOf } from "@shared/plainProblem";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { withoutDigest, workWaitSchema } from "@shared/recovery";
@@ -31,6 +35,31 @@ export type StallCardHost = {
   ): void;
   raiseCard(card: Card): void;
 };
+
+function pullRequestLine(delivery: TaskRecord["delivery"]): string {
+  const { prNumber, prUrl, changeLabel, checkTarget } = delivery ?? {};
+  const number = checkTarget?.number ?? prNumber;
+  if (number === undefined) return "";
+  // The selection can change before its first reading replaces the saved URL.
+  const sameRequest =
+    !checkTarget ||
+    (number === prNumber &&
+      sameRequestLink(
+        prUrl,
+        changePageUrl(
+          checkTarget.kind,
+          checkTarget.host,
+          `${checkTarget.owner}/${checkTarget.name}`,
+          number,
+        ),
+      ));
+  const reference = escapeCardText((sameRequest ? changeLabel : undefined) ?? `#${number}`);
+  const link =
+    sameRequest && prUrl && isSafeCardHref(prUrl)
+      ? `<a class="inf-mono" href="${escapeCardText(prUrl)}">${reference}</a>`
+      : `<span class="inf-mono">${reference}</span>`;
+  return `<p>${saidMark(said("recordDeliveryPullRequest"))} ${link}</p>`;
+}
 
 /**
  * Rung 3 of the idle ladder (the captain's Q3, a decision of 2026-09-26
@@ -109,6 +138,7 @@ export function raiseStallCard(
     meta: "",
     body: [
       opening,
+      pullRequestLine(record.delivery),
       recovery,
       lastLine,
       `<p>${nudges} Back to backlog parks it with its work kept until you start it, and your first mate hears once if news reaches it. Discard ends it and throws its work away. For anything else, reply here.</p>`,

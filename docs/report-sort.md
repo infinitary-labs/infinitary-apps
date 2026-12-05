@@ -334,6 +334,8 @@ The ladder holds its clock at each tick the wake still waits (`InboxStore.holdsU
 **The host's stall card** (`card-stall-<task>`, author host, so it presents as attention): a captain decision of 2026-09-26 that revises the card rule
 - the first mate let two wakes go, so the work cannot move without the captain.
   Its title says how long ("<title> has been stuck for 1h 20m"), its body what the crewmate last said or the problem its last try ended in, what the ladder already did, what each button does, and that anything else goes in a reply.
+  The body links the task's current recorded pull request when its saved page can be opened, and otherwise shows that reference as plain text.
+  A number in a wait or report does not supply a link.
   When its newest report declared a work wait, the body also says what it still waits on and the recovery attempts the first mate recorded since ("Self-resolving work waits" above).
   **Nudge** is the nudge again with the captain's authority (host op `continue-task`, naming a note up as rung 1 does), **Back to backlog** parks the task where its wait shows (host op `backlog-task`, `HostOps.moveToBacklog`; `docs/task-board.md`, "A started task in the backlog"; it took Keep waiting's place, the captain's pick on INF-3143's build, since a card holds three buttons), while the minus only puts it aside with its gate still held, **Discard** is the host's `settle discard` with the unlanded-work guard, whose refusal names its ways like any settle refusal (INF-1670: the captain removed Drop task and left nuanced operations to the reply).
   A reply under it goes to the first mate, which answers in its thread (`docs/card-threads.md`, "Who answers a card").

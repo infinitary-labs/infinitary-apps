@@ -12,13 +12,29 @@ describe("which window commands run from outside the window", () => {
     (id) => KEYBOARD_COMMANDS[id].scope === "window" && id !== "commands.search",
   );
 
-  it("refuses exactly the commands whose catalog risk is close or edit, and runs the rest", () => {
+  // Navigate commands that change state with no confirm after them (the review of the run verb).
+  const changing = ["updates.now", "updates.later", "automation.pause-all"];
+
+  it("refuses the commands whose catalog risk is close or edit and the three that change state, and runs the rest", () => {
     for (const id of searched) {
       const risk = KEYBOARD_COMMANDS[id].risk;
       const refusal = windowRunRefusal(id);
-      if (risk === "close" || risk === "edit") expect(refusal, id).not.toBeNull();
+      if (risk === "close" || risk === "edit" || changing.includes(id))
+        expect(refusal, id).not.toBeNull();
       else expect(refusal, id).toBeNull();
     }
+  });
+
+  it("refuses Update now, which installs and restarts with no wait for running work", () => {
+    expect(windowRunRefusal("updates.now")).toContain("restarts the app");
+  });
+
+  it("refuses Pause all automations, which pauses and saves every automation", () => {
+    expect(windowRunRefusal("automation.pause-all")).toContain("pauses and saves every automation");
+  });
+
+  it("refuses Update later, which saves that the update waits", () => {
+    expect(windowRunRefusal("updates.later")).toContain("saves that the update waits");
   });
 
   it("names a card's buttons as closes that card act presses, never a run", () => {

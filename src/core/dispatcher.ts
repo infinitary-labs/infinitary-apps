@@ -26,7 +26,7 @@ import { type AuthPromptView, providerServesRole } from "@shared/providers";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
-import { type WindowCommandRow, windowRunRefusal } from "@shared/windowRun";
+import { windowCommandsSchema, windowRunRefusal, windowRunResultSchema } from "@shared/windowRun";
 import { resolveWorkComputer } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView } from "./askedFromAView";
@@ -800,15 +800,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:window:run": async (command) => {
       const refusal = windowRunRefusal(command);
       if (refusal) return { ran: false, message: refusal };
-      return (await viewWindows.ask(THIS_WINDOW, "inf:window:run", [command])).result as {
-        ran: boolean;
-        message: string;
-      };
+      return windowRunResultSchema.parse(
+        (await viewWindows.ask(THIS_WINDOW, "inf:window:run", [command])).result,
+      );
     },
     "inf:window:commands": async () =>
-      (await viewWindows.ask(THIS_WINDOW, "inf:window:commands", [])).result as {
-        commands: WindowCommandRow[];
-      },
+      windowCommandsSchema.parse(
+        (await viewWindows.ask(THIS_WINDOW, "inf:window:commands", [])).result,
+      ),
     "inf:own-window:focused": () => {
       services.quota.onWindowFocus();
       return { ok: true as const };

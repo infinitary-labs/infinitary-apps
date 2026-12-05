@@ -66,11 +66,25 @@ export const WINDOW_RUN_WORDS = {
     `${id} edits what a person is typing, which window run never does; it needs the keys.`,
   unknown: (id: string) =>
     `${id} is not a window command. window commands lists the ones window run takes.`,
+  changes: (id: string, what: string) =>
+    `${id} ${what}, which window run never does. Press it in the window yourself.`,
   noPage: "Infinitary's window has no page to run it in now. Open the window, then try again.",
   noAnswer: "Infinitary's window did not answer in time, so the command may or may not have run.",
   notRun: (id: string) => `${id} could not run just now, so nothing was done. Try again.`,
   ran: "ran",
 } as const;
+
+/**
+ * Commands the catalog marks as navigating that change saved or running state
+ * as soon as they run, with no confirm after them: a command from outside the
+ * window moves what the person sees, and never does these.
+ */
+// i18n-exempt: answers of `infinitary-axi window`, read in a terminal or by a script, never in the window
+const STATE_CHANGES: Readonly<Record<string, string>> = {
+  "updates.now": "installs the update and restarts the app with no wait for running work",
+  "updates.later": "saves that the update waits",
+  "automation.pause-all": "pauses and saves every automation",
+};
 
 /**
  * Why a command is not one `window run` takes, or null: only the commands
@@ -90,5 +104,7 @@ export function windowRunRefusal(id: string, panels?: readonly PanelCommand[]): 
   if (risk === undefined) return WINDOW_RUN_WORDS.unknown(id);
   if (risk === "close") return WINDOW_RUN_WORDS.close(id);
   if (risk === "edit") return WINDOW_RUN_WORDS.edit(id);
+  const changes = STATE_CHANGES[id];
+  if (changes !== undefined) return WINDOW_RUN_WORDS.changes(id, changes);
   return null;
 }

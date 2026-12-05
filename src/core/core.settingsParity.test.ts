@@ -1091,6 +1091,13 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       expect(refused.message).toContain("card act");
       expect(asked).toEqual([]);
 
+      for (const id of ["updates.now", "automation.pause-all"]) {
+        const stopped = await core.dispatch("inf:window:run", [id]);
+        expect(stopped.ran, id).toBe(false);
+        expect(stopped.message, id).toContain("never does");
+      }
+      expect(asked).toEqual([]);
+
       open = false;
       await expect(core.dispatch("inf:window:run", ["settings.open"])).rejects.toThrow(
         WINDOW_ASK_WORDS.noWindow("this computer"),

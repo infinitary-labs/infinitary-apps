@@ -305,7 +305,7 @@ The first mate keeps each panel, builds it and holds its data; a window asks for
   How the panels sit is each computer's own layout, except in the window opened beside a command, which follows the first mate's whole look.
   A panel's `settings.current` read follows the same split: a setting this Mac's own look holds, such as the theme or the music, is read from that look, and only the rest, such as notifications or the cost limit, is asked of the first mate (`ViewBackend.settingsNow`).
 - **Panel reads on an older view.**
-  A view reads a panel's reads as a closed list, so the first mate leaves out built panels, drafts and app panels declaring `settings.current`, `cards.inventory` or `batches.list` when its hello lacks the corresponding `settings-current`, `card-inventory` or `batches-panel` change (`lookFor`, `src/core/connection/cardCompatibility.ts`).
+  A view reads a panel's reads as a closed list, so the first mate leaves out built panels, drafts and app panels declaring `settings.current` or `cards.inventory` when its hello lacks the corresponding `settings-current` or `card-inventory` change (`lookFor`, `src/core/connection/cardCompatibility.ts`).
 - **A gap.**
   A window that missed the first mate's pushes, because the first mate was out of reach or restarted, reads its panels again with everything else (`startPersonalPlugins`, `src/renderer/src/personal/personalPlugins.ts`).
 - **An older first mate.**

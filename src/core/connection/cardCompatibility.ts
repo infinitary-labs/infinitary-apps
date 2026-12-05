@@ -46,8 +46,7 @@ export const USAGE_WRAPPED_CHOICES = contractChange("usage-wrapped-choices");
  */
 export const SETTINGS_CURRENT = contractChange("settings-current");
 export const CARD_INVENTORY = contractChange("card-inventory");
-export const BATCHES_PANEL = contractChange("batches-panel");
-const PANEL_READS = ["settings.current", "cards.inventory", "batches.list"] as const;
+const PANEL_READS = ["settings.current", "cards.inventory"] as const;
 
 /** Where devices find a home says when it cannot add a computer by its address (`device-adds-by-address.md`). */
 export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");

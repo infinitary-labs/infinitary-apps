@@ -85,37 +85,32 @@ it("the approved card inventory keeps older views' other panels readable", async
     }) as CoreDispatch,
   });
   const grant = await at.join();
-  const older = await connectClient(grant, { changes: [] });
-  const cardsOnly = await connectClient(grant, { changes: ["card-inventory"] });
-  const current = await connectClient(grant, { changes: ["card-inventory", "batches-panel"] });
-  const olderPanels = { extensions: [notes], drafts: [] };
-  const cardPanels = { extensions: [notes, cards], drafts: [{ ...cards, id: "cards-draft" }] };
+  const older = await connectClient(grant, {
+    system: { system: "ios" },
+    changes: ["settings-current"],
+  });
+  const current = await connectClient(grant, { changes: ["card-inventory"] });
+  const olderPanels = { extensions: [notes, batches], drafts: [] };
   expect(await older.invoke("inf:plugins:personal:list", [])).toEqual(olderPanels);
-  expect(await cardsOnly.invoke("inf:plugins:personal:list", [])).toEqual(cardPanels);
   expect(await current.invoke("inf:plugins:personal:list", [])).toEqual(panels);
-  expect(await older.invoke("inf:plugins:app-panels", [])).toEqual({ panels: [appPanel(notes)] });
-  expect(await cardsOnly.invoke("inf:plugins:app-panels", [])).toEqual({
-    panels: [appPanel(notes), appPanel(cards)],
+  expect(await older.invoke("inf:plugins:app-panels", [])).toEqual({
+    panels: [appPanel(notes), appPanel(batches)],
   });
   expect(await current.invoke("inf:plugins:app-panels", [])).toEqual(appPanels);
   at.events.emit("inf:plugins:personal", panels);
   expect((await older.push((push) => push.channel === "inf:plugins:personal")).payload).toEqual(
     olderPanels,
   );
-  expect((await cardsOnly.push((push) => push.channel === "inf:plugins:personal")).payload).toEqual(
-    cardPanels,
-  );
   expect((await current.push((push) => push.channel === "inf:plugins:personal")).payload).toEqual(
     panels,
   );
   at.events.emit("inf:plugins:app-panels", appPanels);
   expect((await older.push((push) => push.channel === "inf:plugins:app-panels")).payload).toEqual({
-    panels: [appPanel(notes)],
+    panels: [appPanel(notes), appPanel(batches)],
   });
   expect((await current.push((push) => push.channel === "inf:plugins:app-panels")).payload).toEqual(
     appPanels,
   );
   await older.close();
-  await cardsOnly.close();
   await current.close();
 });

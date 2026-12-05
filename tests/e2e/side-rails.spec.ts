@@ -227,6 +227,51 @@ test("dragging a rail's inner edge sets its width, the arrows step it, and a rel
     .toBe(Math.round(first.width));
 });
 
+test("a drag stops at the widest and the narrowest a rail may be, other keys do nothing, and a double click gives the default back", async () => {
+  const { app, page } = launched;
+  await commissionFirstTask(page);
+  await resizeWindow(app, page, { width: 1400, height: 860 });
+  const edge = page.locator('[data-rail-resize="left"]');
+  await expect(edge).toBeVisible();
+  const first = await railBox(page, "left");
+  const widest = widestRail(await page.evaluate(() => window.innerWidth));
+  // The narrowest the handle itself says a rail may be.
+  const narrowest = Number(await edge.getAttribute("aria-valuemin"));
+  const dragBy = async (dx: number) => {
+    const grip = await edge.boundingBox();
+    if (!grip) throw new Error("the left rail's edge has no box");
+    const x = grip.x + grip.width / 2;
+    const y = grip.y + grip.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y, { steps: 4 });
+    await page.mouse.move(x + dx, y, { steps: 4 });
+    await page.mouse.up();
+  };
+
+  // Far past the widest the window allows: the rail stops at the cap.
+  await dragBy(900);
+  await expect.poll(async () => Math.round((await railBox(page, "left")).width)).toBe(widest);
+  await expect(edge).toHaveAttribute("aria-valuenow", String(widest));
+
+  // Far back past the narrowest: it stops at the handle's minimum.
+  await dragBy(-1200);
+  await expect.poll(async () => Math.round((await railBox(page, "left")).width)).toBe(narrowest);
+  await expect(edge).toHaveAttribute("aria-valuenow", String(narrowest));
+
+  // A key outside the handle's set leaves the width alone.
+  await pressKey(edge, "ArrowUp");
+  await expect.poll(async () => Math.round((await railBox(page, "left")).width)).toBe(narrowest);
+
+  // A double click on the edge gives the default width back.
+  const grip = await edge.boundingBox();
+  if (!grip) throw new Error("the left rail's edge has no box");
+  await page.mouse.dblclick(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.round(first.width));
+});
+
 test("a right-to-left window keeps each rail on its side and its handle on the stage side", async () => {
   const { page } = launched;
   await commissionFirstTask(page);

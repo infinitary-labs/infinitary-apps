@@ -235,35 +235,6 @@ export const panelArrangementSchema = z.strictObject({
 });
 export type PanelArrangement = z.infer<typeof panelArrangementSchema>;
 
-/**
- * How the app is arranged. The per-panel records are keyed by side-panel
- * contribution id and hold only a DEVIATION from that panel's own default:
- * a missing key means the default.
- *
- * - `collapsedPanels`: the header-only state (`DEFAULT_COLLAPSED_PANELS`).
- * - `hiddenPanels`: `true` keeps the panel off its rail entirely, whatever
- *   its data says - the rail stays zero-width for it. "hide tasks".
- * - `arrangement`: where every panel sits, in order (`PanelArrangement`).
- *   The core fills it once from what the rails drew before it existed and
- *   writes each new panel in; a set without it keeps the saved one.
- * - `morePick`: the panel last chosen from a full rail's More row, whose
- *   header the rail keeps on screen (docs/ui-plugins.md, "When a rail runs
- *   out of room"). The pick's move itself is in `arrangement`.
- * - `placements` and `panelOrder`: where a panel sat and the More picks
- *   before the arrangement existed. Nothing writes them any more; they
- *   place only a panel the arrangement does not list yet, and an older
- *   build still reads them (docs/saved-data-compatibility.md).
- * - `railWidths`: the width each rail was dragged to (`RailWidths`).
- * - `focusedProjectId`: the project the window is focused on (the top bar's
- *   project pill, docs/project-focus.md); absent means All projects. It is
- *   presentation only: no task is written to for it.
- *
- * The records added after the first default to empty or are optional so a
- * `layout` row written before them still parses (a strict object would
- * otherwise refuse it and lose the collapse choices with it). The core keeps
- * `arrangement` and `morePick` in a row of their own, so an older build,
- * which reads the `layout` row strictly, never meets them.
- */
 /** The narrowest a rail can be dragged or stepped to, in px. */
 export const RAIL_NARROWEST = 240;
 /** A rail never takes more than this share of the window, so the stage keeps its room. */
@@ -309,6 +280,35 @@ export function clampRailWidth(width: number, windowWidth: number): number {
   return Math.round(Math.min(most, Math.max(RAIL_NARROWEST, width)));
 }
 
+/**
+ * How the app is arranged. The per-panel records are keyed by side-panel
+ * contribution id and hold only a DEVIATION from that panel's own default:
+ * a missing key means the default.
+ *
+ * - `collapsedPanels`: the header-only state (`DEFAULT_COLLAPSED_PANELS`).
+ * - `hiddenPanels`: `true` keeps the panel off its rail entirely, whatever
+ *   its data says - the rail stays zero-width for it. "hide tasks".
+ * - `arrangement`: where every panel sits, in order (`PanelArrangement`).
+ *   The core fills it once from what the rails drew before it existed and
+ *   writes each new panel in; a set without it keeps the saved one.
+ * - `morePick`: the panel last chosen from a full rail's More row, whose
+ *   header the rail keeps on screen (docs/ui-plugins.md, "When a rail runs
+ *   out of room"). The pick's move itself is in `arrangement`.
+ * - `placements` and `panelOrder`: where a panel sat and the More picks
+ *   before the arrangement existed. Nothing writes them any more; they
+ *   place only a panel the arrangement does not list yet, and an older
+ *   build still reads them (docs/saved-data-compatibility.md).
+ * - `railWidths`: the width each rail was dragged to (`RailWidths`).
+ * - `focusedProjectId`: the project the window is focused on (the top bar's
+ *   project pill, docs/project-focus.md); absent means All projects. It is
+ *   presentation only: no task is written to for it.
+ *
+ * The records added after the first default to empty or are optional so a
+ * `layout` row written before them still parses (a strict object would
+ * otherwise refuse it and lose the collapse choices with it). The core keeps
+ * `arrangement`, `morePick` and `railWidths` in rows of their own, so an
+ * older build, which reads the `layout` row strictly, never meets them.
+ */
 export const layoutSchema = z.strictObject({
   collapsedPanels: z.record(panelIdSchema, z.boolean()),
   hiddenPanels: z.record(panelIdSchema, z.boolean()).default({}),

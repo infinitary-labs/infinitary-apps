@@ -67,7 +67,10 @@ export const PROMPT_MIN_WIDTH = 328;
  * exactly this width.
  */
 export function promptFoldsRails(windowWidth: number, left: number, right: number): boolean {
-  return left + right > 0 && windowWidth - left - right - PROMPT_RAIL_MARGIN < PROMPT_MIN_WIDTH;
+  return (
+    left + right > 0 &&
+    windowWidth - 2 * Math.max(left, right) - PROMPT_RAIL_MARGIN < PROMPT_MIN_WIDTH
+  );
 }
 
 /**

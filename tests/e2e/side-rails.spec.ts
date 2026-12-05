@@ -1,7 +1,7 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { RAIL_NARROWEST, RAIL_WIDEST_SHARE } from "../../src/shared/preferences";
+import { widestRail } from "../../src/shared/preferences";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -225,7 +225,7 @@ test("a right-to-left window keeps each rail on its side and its handle on the s
     .toBe(Math.round(left.width + 60));
 });
 
-test("a saved width wider than the window allows is drawn no wider than 40% of it, and returns when the window grows", async () => {
+test("a saved width wider than the window allows is held to what leaves the message box its room, and returns when the window grows", async () => {
   const { app, page } = launched;
   await commissionFirstTask(page);
   await resizeWindow(app, page, { width: 1400, height: 860 });
@@ -233,20 +233,24 @@ test("a saved width wider than the window allows is drawn no wider than 40% of i
   const innerWidth = () => page.evaluate(() => window.innerWidth);
   await expect
     .poll(async () => Math.round((await railBox(page, "left")).width))
-    .toBe(Math.floor(RAIL_WIDEST_SHARE * (await innerWidth())));
+    .toBe(widestRail(await innerWidth()));
   const wide = Math.round((await railBox(page, "left")).width);
   // The minimum window folds the rails shut (width 0), which would pass any cap;
   // this one is narrow enough to clamp the saved width and wide enough to keep them open.
   await resizeWindow(app, page, { width: 1100, height: 860 });
   const width = async () => Math.round((await railBox(page, "left")).width);
-  await expect
-    .poll(
-      async () =>
-        Math.max(RAIL_NARROWEST, Math.floor(RAIL_WIDEST_SHARE * (await innerWidth()))) -
-        (await width()),
-    )
-    .toBe(0);
+  await expect.poll(async () => widestRail(await innerWidth()) - (await width())).toBe(0);
   expect(await width()).toBeLessThan(wide);
+  // The message box is centred in the window, so a rail wider than half the window's room
+  // beyond the box would cover its edge.
+  const left = await railBox(page, "left");
+  const shellLeft = await promptInput(page).evaluate((field) => {
+    for (let box = field.parentElement; box; box = box.parentElement) {
+      if (getComputedStyle(box).borderTopWidth !== "0px") return box.getBoundingClientRect().x;
+    }
+    throw new Error("the message box has no bordered shell");
+  });
+  expect(shellLeft).toBeGreaterThanOrEqual(left.x + left.width);
   await resizeWindow(app, page, { width: 1400, height: 860 });
   await expect.poll(width).toBe(wide);
 });

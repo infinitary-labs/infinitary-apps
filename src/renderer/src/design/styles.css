@@ -155,12 +155,12 @@ html {
   --rail-width-left: clamp(
     var(--rail-width-min),
     var(--rail-saved-left, var(--rail-width)),
-    max(var(--rail-width-min), 40vw)
+    max(var(--rail-width-min), min(40vw, calc((100vw - 360px) / 2)))
   );
   --rail-width-right: clamp(
     var(--rail-width-min),
     var(--rail-saved-right, var(--rail-width)),
-    max(var(--rail-width-min), 40vw)
+    max(var(--rail-width-min), min(40vw, calc((100vw - 360px) / 2)))
   );
   --rail-docked-left: 0px;
   --rail-docked-right: 0px;

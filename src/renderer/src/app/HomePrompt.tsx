@@ -38,8 +38,10 @@ import { VoiceNotice } from "./VoiceNotice";
 import { WorkSetupNotice } from "./WorkSetupNotice";
 
 /** Prompt lives on the window overlay, so its cap is the window minus
- *  occupied rails, not the stage's `cqw`. */
-const PROMPT_WIDTH = `min(${CARD_SIZES.regular}px, calc(100vw - var(--occupied-rail-left, 0px) - var(--occupied-rail-right, 0px) - 2 * var(--space-4)))`;
+ *  twice the wider occupied rail (the input is centred in the window, so a
+ *  narrower rail still leaves it room only on the wider side), not the
+ *  stage's `cqw`. */
+const PROMPT_WIDTH = `min(${CARD_SIZES.regular}px, calc(100vw - 2 * max(var(--occupied-rail-left, 0px), var(--occupied-rail-right, 0px)) - 2 * var(--space-4)))`;
 
 /**
  * A key hint as a sentence writes it: a letter pressed with no modifier, the

@@ -268,6 +268,14 @@ export type PanelArrangement = z.infer<typeof panelArrangementSchema>;
 export const RAIL_NARROWEST = 240;
 /** A rail never takes more than this share of the window, so the stage keeps its room. */
 export const RAIL_WIDEST_SHARE = 0.4;
+/**
+ * The window width the message box keeps between the rails: its narrowest
+ * width plus its air from them (`PROMPT_MIN_WIDTH` + `PROMPT_RAIL_MARGIN`,
+ * src/renderer/src/app/promptGeometry.ts). The box is centred in the window,
+ * so each rail may take half of what the window has beyond this, or the
+ * wider rail covers the box's edge.
+ */
+export const RAIL_STAGE_KEPT = 360;
 /** One keyboard step of a rail's width, and the larger step with Shift. */
 export const RAIL_WIDTH_STEP = 16;
 export const RAIL_WIDTH_STEP_LARGE = 64;
@@ -284,9 +292,20 @@ export const railWidthsSchema = z.strictObject({
 });
 export type RailWidths = z.infer<typeof railWidthsSchema>;
 
-/** What a window of this width allows a rail: never below the minimum, never past the share. */
+/** The widest a rail may be in a window of this width, never below `RAIL_NARROWEST`. */
+export function widestRail(windowWidth: number): number {
+  return Math.max(
+    RAIL_NARROWEST,
+    Math.min(
+      Math.floor(windowWidth * RAIL_WIDEST_SHARE),
+      Math.floor((windowWidth - RAIL_STAGE_KEPT) / 2),
+    ),
+  );
+}
+
+/** What a window of this width allows a rail: never below the minimum, never past `widestRail`. */
 export function clampRailWidth(width: number, windowWidth: number): number {
-  const most = Math.max(RAIL_NARROWEST, Math.floor(windowWidth * RAIL_WIDEST_SHARE));
+  const most = widestRail(windowWidth);
   return Math.round(Math.min(most, Math.max(RAIL_NARROWEST, width)));
 }
 

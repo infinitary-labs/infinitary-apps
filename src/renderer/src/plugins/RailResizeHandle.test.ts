@@ -4,7 +4,7 @@ import { railWidthAfterKey, stepStart } from "./RailResizeHandle";
 /**
  * The captain's scope: drag the inner edge of a rail to set its width, with
  * keyboard access. Each width below is worked out by hand from a 1440 px
- * window (most a rail may take: 40% = 576 px) and a rail at 320 px.
+ * window (most a rail may take: half of what the window has beyond 360 px = 540 px) and a rail at 320 px.
  */
 const press = (key: string, shiftKey = false) => ({ key, shiftKey });
 
@@ -20,11 +20,11 @@ describe("the keys of a rail's resize handle", () => {
     expect(railWidthAfterKey("left", press("ArrowRight", true), 320, 1440)).toBe(384);
   });
 
-  it("stops at the narrowest and at 40% of the window", () => {
+  it("stops at the narrowest and at the widest the window allows", () => {
     expect(railWidthAfterKey("left", press("ArrowLeft"), 244, 1440)).toBe(240);
-    expect(railWidthAfterKey("left", press("ArrowRight"), 570, 1440)).toBe(576);
+    expect(railWidthAfterKey("left", press("ArrowRight"), 530, 1440)).toBe(540);
     expect(railWidthAfterKey("left", press("Home"), 400, 1440)).toBe(240);
-    expect(railWidthAfterKey("right", press("End"), 400, 1440)).toBe(576);
+    expect(railWidthAfterKey("right", press("End"), 400, 1440)).toBe(540);
   });
 
   it("gives the default width back on Enter and ignores other keys", () => {
@@ -53,6 +53,6 @@ describe("two presses in a row while the rail still eases", () => {
   });
 
   it("starts from a saved width the narrow window has clamped", () => {
-    expect(stepStart(500, 320, 700)).toBe(280);
+    expect(stepStart(500, 320, 1100)).toBe(370);
   });
 });

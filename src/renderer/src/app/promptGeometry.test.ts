@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { RAIL_STAGE_KEPT } from "../../../shared/preferences";
 import {
   MATE_FRAME,
   PROMPT_FLOOR,
   PROMPT_HEIGHT,
+  PROMPT_MIN_WIDTH,
+  PROMPT_RAIL_MARGIN,
+  promptFoldsRails,
   promptShellMax,
   STAGE_LIFT,
 } from "./promptGeometry";
@@ -32,5 +36,18 @@ describe("promptShellMax", () => {
     const chrome = 2 + 24 + 40;
     expect(Math.floor((promptShellMax(800) - chrome) / line)).toBeGreaterThanOrEqual(8);
     expect(Math.floor((promptShellMax(640) - chrome) / line)).toBe(6);
+  });
+});
+
+describe("the input between unequal rails", () => {
+  it("folds on the wider rail, since the input is centred in the window", () => {
+    // 1100 - 2 * 370 - 32 = 328: just fits. A wider left rail leaves 326.
+    expect(promptFoldsRails(1100, 370, 300)).toBe(false);
+    expect(promptFoldsRails(1100, 372, 300)).toBe(true);
+    expect(promptFoldsRails(1100, 0, 0)).toBe(false);
+  });
+
+  it("keeps the width a rail may not pass in step with the input's own room", () => {
+    expect(RAIL_STAGE_KEPT).toBe(PROMPT_MIN_WIDTH + PROMPT_RAIL_MARGIN);
   });
 });

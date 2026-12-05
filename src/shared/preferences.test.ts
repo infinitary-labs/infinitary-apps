@@ -93,11 +93,14 @@ describe("a rail's dragged width (the captain's scope: drag the inner edge, save
     );
   });
 
-  it("clamps to 240 px and to 40% of the window, whichever window is narrower", () => {
+  it("clamps to 240 px and to the widest the window allows", () => {
     expect(clampRailWidth(100, 1440)).toBe(240);
     expect(clampRailWidth(420, 1440)).toBe(420);
-    expect(clampRailWidth(900, 1440)).toBe(576);
-    // 40% of 500 is under the narrowest, so the narrowest wins.
+    // The window's half beyond the message box's room: (1440 - 360) / 2.
+    expect(clampRailWidth(900, 1440)).toBe(540);
+    // 40% of 1100 is 440, but (1100 - 360) / 2 is 370: the narrower bound wins.
+    expect(clampRailWidth(900, 1100)).toBe(370);
+    // Both bounds are under the narrowest, so the narrowest wins.
     expect(clampRailWidth(900, 500)).toBe(240);
   });
 });

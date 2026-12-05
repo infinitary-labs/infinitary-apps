@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { acceptedValidation } from "@shared/liveValidation";
+import { acceptedValidation, type ValidationReview } from "@shared/liveValidation";
 import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -148,14 +148,14 @@ describe("Independent review at a new commit with earlier live evidence", () => 
         const priorRun = priorRuns?.[0];
         assert.ok(priorRun);
         const priorRevision = priorRun.revision;
-        const review = {
-          kind: "review" as const,
+        const review: ValidationReview = {
+          kind: "review",
           head,
-          code: "clear" as const,
+          code: "clear",
           effects: [],
           revision: result === "fail" ? 0 : priorRevision,
-          verdict: result === "fail" ? ("inconclusive" as const) : verdict,
-          coverage: result === "fail" ? ("missing" as const) : ("complete" as const),
+          verdict: result === "fail" ? "inconclusive" : verdict,
+          coverage: result === "fail" ? "missing" : "complete",
           omitted: result === "fail" ? [scenario] : [],
           coverageReason:
             result === "fail" ? "The entry command changed." : "Only the README changed.",

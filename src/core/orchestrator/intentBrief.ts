@@ -1654,7 +1654,9 @@ export function renderReviewBrief(
     `Assigned live-validation record: ${JSON.stringify(facts.validation ? { ...facts.validation, runs: facts.validation.runs.filter((run) => run.revision === assignment.revision) } : null)}`,
     ...(earlier
       ? [
+          // i18n-exempt: evidence scope served to the reviewer model
           `Earlier run (not yet proof for this version): ${JSON.stringify(earlier)}`,
+          // i18n-exempt: review instructions served to the reviewer model
           `Use revision ${earlier.revision} only if the difference since that run reaches none of its scenarios. Otherwise report revision 0 with verdict inconclusive, name the affected scenarios, and leave the earlier run and its conclusion with its own version.`,
         ]
       : []),

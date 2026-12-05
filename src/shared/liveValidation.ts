@@ -337,11 +337,13 @@ export function validationAssignment(
   head: string,
 ): ValidationAssignment {
   const latest = latestValidationRun(state);
-  const run = latest?.scenarioRevision === state?.scenarioRevision ? latest : undefined;
+
   return {
     head,
-    revision: run?.head === head ? run.revision : 0,
-    ...(run && run.head !== head ? { earlierRunRevision: run.revision } : {}),
+    revision: latest?.head === head ? latest.revision : 0,
+    ...(latest && latest.head !== head && latest.scenarioRevision === state?.scenarioRevision
+      ? { earlierRunRevision: latest.revision }
+      : {}),
     scenarioRevision: state?.scenarioRevision ?? 0,
     stateRevision: validationStateRevision(state),
     effects:

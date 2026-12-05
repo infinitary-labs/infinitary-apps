@@ -48,7 +48,9 @@ export type WindowCommandRunner = "main" | "shell";
 /**
  * What running a command may change: how the window looks, the focused
  * field's words, where focus is and what the window shows (nothing saved),
- * or a card it closes for good.
+ * or a card it closes for good. A navigate command that saves state or
+ * writes a file goes in `STATE_CHANGES` (`windowRun.ts`), which `window run`
+ * refuses.
  */
 export type CommandRisk = "view" | "edit" | "navigate" | "close";
 

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { BrowserViewer } from "@core/browser/browserViews";
 import { type HomeConnection, startConnection } from "@core/connection/connection";
 import { claimLink } from "@core/devices/dial";
 import { HomeLink } from "@core/devices/homeLink";
@@ -16,6 +17,7 @@ import type { PresenceWatch } from "../../src/main/presenceWatch";
 import type { OwnedRun } from "../../src/main/runCommand";
 import type { RunStatus } from "../../src/main/runStatus";
 import { Shell } from "../../src/main/shell";
+import { makeValidPng } from "./pngPaint";
 import { scratchDir } from "./scratchDirs";
 import { type otherMac, ownCore, ownUpdates, stops } from "./shellStandIns";
 
@@ -57,11 +59,17 @@ export function commandRun() {
     dictation: true,
     cards: [] as Card[],
     here: 0,
+    viewer: null as BrowserViewer | null,
     focused: 0,
     answers: [] as unknown[][],
     holds: [] as unknown[],
   };
-  run.dispatch.mockImplementation((async (channel: string, args: unknown[]) => {
+  run.dispatch.mockImplementation((async (
+    channel: string,
+    args: unknown[],
+    _actor?: unknown,
+    viewer?: BrowserViewer,
+  ) => {
     switch (channel) {
       case "inf:shell:preferences":
         return there.look;
@@ -83,6 +91,7 @@ export function commandRun() {
         return { enabled: there.dictation, key: "AltRight" };
       case "inf:own-window:here":
         there.here += 1;
+        there.viewer = viewer ?? null;
         return { ok: true };
       case "inf:own-window:focused":
         there.focused += 1;
@@ -206,7 +215,7 @@ export function besideShell(
         theme: "dark" | "light";
       }): Promise<HostPanelCaptureOutcome> => ({
         kind: "captured",
-        png: Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"),
+        png: makeValidPng(280, 120),
         width: 280,
         height: 120,
       }),

@@ -362,6 +362,7 @@ export async function captureDockedPanel(input: {
       frames,
       input.theme,
     );
+    if (win.isDestroyed()) return { kind: "no-window" };
     return { kind: "captured", ...shot };
   } catch (error) {
     if (win.isDestroyed()) return { kind: "no-window" };

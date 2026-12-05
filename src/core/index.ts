@@ -19,6 +19,7 @@ import { OwnWindow } from "./ownWindow";
 import type { AppPaths } from "./paths";
 import { appPanelGatesOf, appPanelsFor, watchAppPanels } from "./personal/appPanelsServed";
 import { followCustomApiFile } from "./pi/customApiFileSource";
+import { readPicture } from "./pictureFormat";
 import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { type Standbys, standbyCopies } from "./standby/wiring";
@@ -115,14 +116,22 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
                 );
                 if (answer.result.kind === "captured") {
                   const png = Buffer.from(answer.result.data, "base64");
-                  if (png.length === 0 || png.length > OWN_WINDOW_CAPTURE_MAX_BYTES) {
+                  if (png.length > OWN_WINDOW_CAPTURE_MAX_BYTES) {
                     return { kind: "failed", message: OWN_WINDOW_WORDS.captureTooLarge };
+                  }
+                  const picture = readPicture(png);
+                  if (
+                    picture?.format.extension !== "png" ||
+                    picture.size.width !== answer.result.width ||
+                    picture.size.height !== answer.result.height
+                  ) {
+                    return { kind: "failed", message: OWN_WINDOW_WORDS.captureInvalid };
                   }
                   return {
                     kind: "captured",
                     png,
-                    width: answer.result.width,
-                    height: answer.result.height,
+                    width: picture.size.width,
+                    height: picture.size.height,
                   };
                 }
                 return answer.result;

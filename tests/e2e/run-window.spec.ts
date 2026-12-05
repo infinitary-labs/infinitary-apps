@@ -25,6 +25,7 @@ import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
+import { pageBackgroundSamples, watchPageBackground } from "./pageBackground";
 import { readSavedData } from "./savedData";
 import {
   runWindowPanelCapture,
@@ -103,6 +104,45 @@ async function expectNotice(page: Page, notice: CommandNotice): Promise<void> {
 
 const ended = (opened: LaunchedApp) =>
   new Promise<void>((resolve) => opened.app.process().once("exit", () => resolve()));
+
+/** Extracts structured image attachment payloads (data URLs or base64 data) from a provider request body. */
+function imagePartsInRequest(rawBody: string): string[] {
+  const parsed = JSON.parse(rawBody) as { messages?: unknown[]; input?: unknown[] };
+  const items = Array.isArray(parsed.messages)
+    ? parsed.messages
+    : Array.isArray(parsed.input)
+      ? parsed.input
+      : [];
+  const found: string[] = [];
+  const visit = (node: unknown): void => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    const record = node as Record<string, unknown>;
+    if (
+      record.type === "image_url" &&
+      typeof (record.image_url as { url?: unknown } | undefined)?.url === "string"
+    ) {
+      found.push((record.image_url as { url: string }).url);
+      return;
+    }
+    if (record.type === "input_image" && typeof record.image_url === "string") {
+      found.push(record.image_url);
+      return;
+    }
+    if (record.type === "image") {
+      const source = record.source as { data?: unknown } | undefined;
+      if (typeof source?.data === "string") found.push(source.data);
+      else if (typeof record.data === "string") found.push(record.data);
+      return;
+    }
+    for (const value of Object.values(record)) visit(value);
+  };
+  visit(items);
+  return found;
+}
 
 /**
  * INF-1352's plan, piece 6, the captain's answer window_joins=join ("it
@@ -517,6 +557,7 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
       await other.ready();
 
       // 1. Place a disposable panel and photograph both docked themes across the local door.
+      await watchPageBackground(page);
       await other.dispatch("inf:converse", [SPLIT_PANEL_BUILD_MARKER]);
       await expect
         .poll(() => readDoneWorkTasks().find((task) => task.title === SPLIT_PANEL_TITLE), {
@@ -533,6 +574,7 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
       });
 
       const paints: Record<string, { lum: number; contrast: number }> = {};
+      const captureBase64: Record<string, string> = {};
       for (const theme of ["dark", "light"] as const) {
         const file = join(
           userDataDir,
@@ -542,6 +584,12 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
           `${SPLIT_PANEL_ID}-${theme}.png`,
         );
         expect(existsSync(file), file).toBe(true);
+        const bytes = readFileSync(file);
+        captureBase64[theme] = bytes.toString("base64");
+        await test.info().attach(`${SPLIT_PANEL_ID}-${theme}.png`, {
+          body: bytes,
+          contentType: "image/png",
+        });
         const size = readPngSize(file);
         expect(size.width).toBeGreaterThan(0);
         expect(size.height).toBeGreaterThan(0);
@@ -551,15 +599,29 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
       expect(paints.dark?.lum ?? 1).toBeLessThan(0.35);
       expect(paints.light?.lum ?? 0).toBeGreaterThan(0.6);
       expect(await page.evaluate(() => document.body.dataset.theme)).toBe("dark");
+      const flash = await pageBackgroundSamples(page);
+      await test.info().attach(`${SPLIT_PANEL_ID}-theme-samples.json`, {
+        body: Buffer.from(JSON.stringify(flash, null, 2), "utf8"),
+        contentType: "application/json",
+      });
+      expect(flash.length).toBeGreaterThan(0);
+      const lightFrames = flash.filter((sample) => sample.theme === "light" || sample.lum > 0.5);
       expect(
-        provider
-          .requestBodies()
-          .some(
-            (body) =>
-              body.includes(`Captured \\"${SPLIT_PANEL_ID}\\" in both themes`) ||
-              body.includes(`Captured "${SPLIT_PANEL_ID}" in both themes`),
-          ),
-      ).toBe(true);
+        lightFrames,
+        `page background while split-process capture ran: ${JSON.stringify(flash)}`,
+      ).toEqual([]);
+      const captureTurnBody = provider
+        .requestBodies()
+        .find(
+          (body) =>
+            body.includes(`Captured \\"${SPLIT_PANEL_ID}\\" in both themes`) ||
+            body.includes(`Captured "${SPLIT_PANEL_ID}" in both themes`),
+        );
+      expect(captureTurnBody).toBeTruthy();
+      const imageParts = imagePartsInRequest(captureTurnBody ?? "{}");
+      expect(imageParts.length).toBeGreaterThanOrEqual(2);
+      expect(imageParts.some((part) => part.includes(captureBase64.dark ?? ""))).toBe(true);
+      expect(imageParts.some((part) => part.includes(captureBase64.light ?? ""))).toBe(true);
 
       // 2. Open Settings while desktop is connected: capture_panel must report the absent rail.
       await page.getByRole("button", { name: "Settings", exact: true }).click();

@@ -117,4 +117,8 @@ export const OWN_WINDOW_WORDS = {
   // i18n-exempt: capture_panel tool answer served only to the crewmate's model
   captureTooLarge:
     "the photographed panel exceeded the 8 MB capture transfer limit; reduce the panel height or content and try again",
+  /** Panel capture when the desktop window returned invalid or mismatched PNG bytes. */
+  // i18n-exempt: capture_panel tool answer served only to the crewmate's model
+  captureInvalid:
+    "Infinitary's desktop window returned an invalid or mismatched panel PNG; try capturing again",
 } as const;

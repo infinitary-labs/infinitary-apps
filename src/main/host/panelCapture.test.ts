@@ -1,11 +1,45 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { BrowserWindow } from "electron";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeValidPng } from "../../../tests/helpers/pngPaint";
 
 const frontWindowsMock = vi.fn<() => BrowserWindow[]>();
+const onRenderLoad = vi.fn<() => void>();
+const userDataRoot = mkdtempSync(join(tmpdir(), "infinitary-panel-capture-test-"));
+const validShotPng = makeValidPng(240, 120);
 
 vi.mock("electron", () => ({
-  app: { getPath: () => "/tmp/infinitary-panel-capture-test" },
-  BrowserWindow: class {},
+  app: { getPath: () => userDataRoot },
+  BrowserWindow: class {
+    destroyed = false;
+    webContents = {
+      executeJavaScript: vi.fn().mockResolvedValue(240),
+      debugger: {
+        attached: false,
+        attach() {
+          this.attached = true;
+        },
+        isAttached() {
+          return this.attached;
+        },
+        detach() {
+          this.attached = false;
+        },
+        sendCommand: vi.fn().mockResolvedValue({ data: validShotPng.toString("base64") }),
+      },
+    };
+    async loadFile() {
+      onRenderLoad();
+    }
+    isDestroyed() {
+      return this.destroyed;
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  },
 }));
 
 vi.mock("../windows", () => ({
@@ -17,6 +51,11 @@ import { captureDockedPanel } from "./panelCapture";
 describe("captureDockedPanel guards", () => {
   beforeEach(() => {
     frontWindowsMock.mockReset();
+    onRenderLoad.mockReset();
+  });
+
+  afterAll(() => {
+    rmSync(userDataRoot, { recursive: true, force: true });
   });
 
   it("returns no-window without calling the renderer when no app window exists", async () => {
@@ -69,5 +108,40 @@ describe("captureDockedPanel guards", () => {
     await expect(captureDockedPanel({ panelId: "mac-resources", theme: "dark" })).resolves.toEqual({
       kind: "no-window",
     });
+  });
+
+  it("returns no-window if the app window closes while the hidden screenshot is rendering", async () => {
+    let destroyed = false;
+    let call = 0;
+    const executeJavaScript = vi.fn().mockImplementation(async () => {
+      call += 1;
+      if (call <= 2) return { width: 240, height: 120, pending: false };
+      return {
+        html: '<section data-side-panel="mac-resources"></section>',
+        css: "",
+        width: 240,
+        height: 120,
+        frames: [],
+        colorTheme: null,
+        colorSheet: null,
+      };
+    });
+    onRenderLoad.mockImplementation(() => {
+      destroyed = true;
+    });
+    frontWindowsMock.mockReturnValue([
+      {
+        isDestroyed: () => destroyed,
+        getPosition: () => [0, 0],
+        webContents: {
+          executeJavaScript,
+          mainFrame: { framesInSubtree: [] },
+        },
+      } as unknown as BrowserWindow,
+    ]);
+    await expect(captureDockedPanel({ panelId: "mac-resources", theme: "dark" })).resolves.toEqual({
+      kind: "no-window",
+    });
+    expect(onRenderLoad).toHaveBeenCalledOnce();
   });
 });

@@ -1,3 +1,4 @@
+import type { PushChannel } from "@shared/ipc";
 import type { TaskBrowserFrame, TaskBrowserSize } from "@shared/taskBrowser";
 import type { BrowserFrameSink } from "./taskBrowsers";
 
@@ -13,6 +14,11 @@ export type BrowserViewer = {
    * connection drops. A viewer that watches again afterwards is heard again.
    */
   onGone(listener: () => void): void;
+  /**
+   * Sends an unnumbered live frame to this connection alone (never journaled
+   * or broadcast to other views); absent for in-process callers.
+   */
+  live?(channel: PushChannel, payload: unknown): boolean;
   /**
    * Minor contract changes advertised in this viewer's hello, when connected
    * over the protocol; absent for in-process callers.

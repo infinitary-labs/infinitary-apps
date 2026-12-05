@@ -131,6 +131,9 @@ export class LocalWindow {
           options.broadcast("inf:computers:resources", payload, false);
         // An open card's draft another window changed, outside the numbering.
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload, false);
+        // Targeted asks meant for this computer's registered window alone (e.g. `capture-panel`).
+        if (channel === "inf:own-window:ask")
+          options.broadcast("inf:own-window:ask", payload, false);
       },
       onCaughtUp: (catchUp) => {
         // A new connection: the first mate forgot every watch with the last one.

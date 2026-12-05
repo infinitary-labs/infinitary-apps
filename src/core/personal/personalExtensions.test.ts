@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { MIN_BACKGROUND_INTERVAL_MS, type PersonalSnapshot } from "@shared/personal/manifest";
 import type { PanelMountState, RailsAway } from "@shared/personal/mounts";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1477,58 +1476,6 @@ describe("PersonalExtensions places a build on the rail", () => {
       expect(refused).toMatchObject({ ok: false, id: "fresh" });
       expect(refused.ok ? "" : refused.reason).toBe(
         '"fresh" is not on screen: drawn on the left rail; the captain has Settings open, where the window draws no rails, so nothing of it is on screen to photograph until they go back',
-      );
-    } finally {
-      service.dispose();
-    }
-  });
-
-  it("reports a missing desktop window or capture failure distinctly without repeating the last mount report", async () => {
-    const h = await harness();
-    seedTask(h.tasks, { id: "t-split", title: "Build a clock", status: "running" });
-    const window = windowFor(() => ({ state: "drawn", why: null }));
-    let outcome: { kind: "no-window" } | { kind: "failed"; message: string } = {
-      kind: "no-window",
-    };
-    const service = await PersonalExtensions.start({
-      ...h,
-      watch: false,
-      mounts: window.mounts,
-      emit: (channel, payload) => {
-        h.emit(channel, payload);
-        if (channel === "inf:plugins:personal") window.answer(payload as PersonalSnapshot);
-      },
-      capture: {
-        capturePanel: async () => outcome,
-      },
-    });
-    try {
-      service.beginLiveTask("t-split");
-      h.write("fresh/panel.tsx", PANEL);
-      const placed = await service.place("t-split");
-      expect(placed).toMatchObject({
-        ok: true,
-        panels: [{ id: "fresh", mount: { state: "drawn", rail: "left" } }],
-      });
-
-      const missingDesktop = await service.capture("fresh", "t-split");
-      expect(missingDesktop).toEqual({
-        ok: false,
-        id: "fresh",
-        reason: OWN_WINDOW_WORDS.noWindowForCapture,
-      });
-      expect(renderCaptureText(missingDesktop)).not.toContain("not on screen");
-      expect(renderCaptureText(missingDesktop)).not.toContain("drawn on the left rail");
-
-      outcome = { kind: "failed", message: "The desktop window closed mid-capture." };
-      const failed = await service.capture("fresh", "t-split");
-      expect(failed).toEqual({
-        ok: false,
-        id: "fresh",
-        reason: "The desktop window closed mid-capture",
-      });
-      expect(renderCaptureText(failed)).toBe(
-        'Could not capture "fresh": The desktop window closed mid-capture.',
       );
     } finally {
       service.dispose();

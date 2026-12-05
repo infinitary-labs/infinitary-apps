@@ -57,6 +57,7 @@ import {
   PROTOCOL_VERSION,
   VIEW_FLOOR,
 } from "@shared/ipc";
+import type { OwnWindowAsked } from "@shared/ownWindow";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { WebSocket, WebSocketServer } from "ws";
@@ -118,6 +119,8 @@ const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
 const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
+/** Panel capture asked only of the registered capable local desktop (`own-window-capture-panel.md`). */
+const OWN_WINDOW_CAPTURE_PANEL = contractChange("own-window-capture-panel");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
 const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
@@ -553,6 +556,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // Never throws into the core's emit. A push that cannot be written would
     // leave every device with a hole it cannot see, so they all start over.
     const detach = events.subscribe((channel, payload) => {
+      // Panel capture asks go directly to the registered capable local desktop as a targeted
+      // live frame (`viewer.live`), never into the replay journal or out to paired views.
+      if (
+        channel === "inf:own-window:ask" &&
+        (payload as OwnWindowAsked | undefined)?.ask?.kind === "capture-panel"
+      )
+        return;
       const unnumbered =
         channel === "inf:event" && isStreamedEvent(payload as FmEvent)
           ? (client: Client) => client.streamed
@@ -633,6 +643,22 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.viewer ??= {
         show: (frame) => showLive(client, frame),
         onGone: (listener) => client.gone.push(listener),
+        live: (channel, payload) => {
+          if (!client.welcomed || client.closing || client.ws.readyState !== WebSocket.OPEN)
+            return false;
+          if (
+            channel === "inf:own-window:ask" &&
+            (payload as OwnWindowAsked | undefined)?.ask?.kind === "capture-panel" &&
+            (client.device.id !== LOCAL_CLIENT ||
+              !listsChange(client.changes, OWN_WINDOW_CAPTURE_PANEL))
+          )
+            return false;
+          send(
+            client,
+            JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
+          );
+          return true;
+        },
         get changes() {
           return client.changes ?? [];
         },

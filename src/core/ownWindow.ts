@@ -12,6 +12,7 @@ type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
 type Waiting = {
   kind: Kind;
+  target: BrowserViewer;
   resolve: (answer: OwnWindowAnswer) => void;
   reject: (error: Error) => void;
   timer?: ReturnType<typeof setTimeout>;
@@ -43,9 +44,9 @@ export class OwnWindow {
     if (this.window === window) return;
     this.window = window;
     window.onGone(() => {
-      if (this.window !== window) return;
-      this.window = null;
+      if (this.window === window) this.window = null;
       for (const [id, ask] of this.waiting) {
+        if (ask.target !== window) continue;
         this.waiting.delete(id);
         if (ask.timer) clearTimeout(ask.timer);
         ask.reject(new Error(OWN_WINDOW_WORDS.windowLeft));
@@ -55,6 +56,11 @@ export class OwnWindow {
 
   open(): boolean {
     return this.window !== null;
+  }
+
+  /** Number of pending asks awaiting an answer from a registered window. */
+  get pendingCount(): number {
+    return this.waiting.size;
   }
 
   /**
@@ -74,10 +80,11 @@ export class OwnWindow {
     ask: Extract<OwnWindowAsk, { kind: K }>,
     options?: OwnWindowAskOptions,
   ): Promise<AnswerOf<K>> {
-    if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
+    const target = this.window;
+    if (!target) throw new Error(OWN_WINDOW_WORDS.noWindow);
     const id = randomUUID();
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
-      const entry: Waiting = { kind: ask.kind, resolve, reject };
+      const entry: Waiting = { kind: ask.kind, target, resolve, reject };
       if (options?.timeoutMs !== undefined) {
         entry.timer = setTimeout(() => {
           if (!this.waiting.delete(id)) return;
@@ -87,16 +94,27 @@ export class OwnWindow {
       }
       this.waiting.set(id, entry);
     });
-    this.send({ id, ask });
+    const asked: OwnWindowAsked = { id, ask };
+    if (ask.kind === "capture-panel" && target.live) {
+      if (!target.live("inf:own-window:ask", asked)) {
+        const entry = this.waiting.get(id);
+        this.waiting.delete(id);
+        if (entry?.timer) clearTimeout(entry.timer);
+        throw new Error(OWN_WINDOW_WORDS.windowLeft);
+      }
+    } else {
+      this.send(asked);
+    }
     const answer = await answered;
     if (answer.kind === "failed") throw new Error(answer.message);
     return answer as AnswerOf<K>;
   }
 
-  /** The window's answer to one ask; an answer to none, or of another kind, changes nothing. */
-  answer(id: string, answer: OwnWindowAnswer): void {
+  /** The window's answer to one ask; only the asked connection may answer it. */
+  answer(id: string, answer: OwnWindowAnswer, from: BrowserViewer): void {
     const ask = this.waiting.get(id);
-    if (!ask || (answer.kind !== "failed" && answer.kind !== ask.kind)) return;
+    if (!ask || ask.target !== from || (answer.kind !== "failed" && answer.kind !== ask.kind))
+      return;
     this.waiting.delete(id);
     if (ask.timer) clearTimeout(ask.timer);
     ask.resolve(answer);

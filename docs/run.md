@@ -307,7 +307,7 @@ The first mate stores each setting once and tells the window, the window applies
   These requests are `reach: "home"`, so no paired computer asks them (`src/shared/channels/ownWindow.ts`).
 - **Panels.**
   The captain's panels draw in this window as in every window (`docs/view.md`, "Panels in every window").
-  When a crewmate calls `capture_panel`, the command's first mate delegates each theme capture to this connected window over `inf:own-window:ask` (`capture-panel`, `own-window-capture-panel.md`) and receives bounded PNG bytes, `not-on-screen`, or `no-window` on `inf:own-window:answer`.
+  When a crewmate calls `capture_panel`, the command's first mate sends each theme capture as an unnumbered live ask (`inf:own-window:ask`, `capture-panel`, `own-window-capture-panel.md`) exclusively to this registered capable window rather than journaling or broadcasting it to paired views, and accepts `inf:own-window:answer` only from that same connection, verifying the decoded PNG header and dimensions against `readPicture` before saving.
   With no desktop window open on this computer, or when the desktop window closes mid-capture, `capture_panel` reports the missing desktop distinctly instead of repeating the last stored mount report (`OWN_WINDOW_WORDS`, `src/shared/ownWindow.ts`).
   When the desktop owns the core directly, `capture_panel` keeps its direct in-process `captureDockedPanel` path.
 - **Pictures and dictation.**

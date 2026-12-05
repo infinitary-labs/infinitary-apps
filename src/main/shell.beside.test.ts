@@ -13,6 +13,7 @@ import {
   silentRun,
   stopped,
 } from "../../tests/helpers/besideShell";
+import { makeValidPng } from "../../tests/helpers/pngPaint";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest, stops } from "../../tests/helpers/shellStandIns";
 import { BesideWindow } from "./besideWindow";
@@ -222,20 +223,24 @@ describe("the window beside a command's first mate", () => {
     ).toEqual([]);
   });
 
-  it("answers panel capture asks from this program's window and bounds oversized or failed answers", async () => {
+  it("answers panel capture asks from this program's window over the targeted live channel and bounds oversized or failed answers", async () => {
     const command = commandRun();
     await command.open().settled();
     const at = besideShell(command.doorDir);
     await at.start();
+    await expect.poll(() => command.there.viewer).not.toBeNull();
+    const sendLiveAsk = (payload: unknown) => {
+      expect(command.there.viewer?.live?.("inf:own-window:ask", payload)).toBe(true);
+    };
 
-    const png = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+    const png = makeValidPng(310, 180);
     at.program.capturePanel.mockResolvedValueOnce({
       kind: "captured",
       png,
       width: 310,
       height: 180,
     });
-    command.run.core.events.emit("inf:own-window:ask", {
+    sendLiveAsk({
       id: "cap-1",
       ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
     });
@@ -254,7 +259,7 @@ describe("the window beside a command's first mate", () => {
     });
 
     at.program.capturePanel.mockResolvedValueOnce({ kind: "not-on-screen" });
-    command.run.core.events.emit("inf:own-window:ask", {
+    sendLiveAsk({
       id: "cap-2",
       ask: { kind: "capture-panel", panelId: "mac-resources", theme: "light" },
     });
@@ -263,7 +268,7 @@ describe("the window beside a command's first mate", () => {
       .toEqual(["cap-2", { kind: "capture-panel", result: { kind: "not-on-screen" } }]);
 
     at.program.capturePanel.mockResolvedValueOnce({ kind: "no-window" });
-    command.run.core.events.emit("inf:own-window:ask", {
+    sendLiveAsk({
       id: "cap-3",
       ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
     });
@@ -277,7 +282,7 @@ describe("the window beside a command's first mate", () => {
       width: 310,
       height: 5000,
     });
-    command.run.core.events.emit("inf:own-window:ask", {
+    sendLiveAsk({
       id: "cap-4",
       ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
     });
@@ -287,7 +292,7 @@ describe("the window beside a command's first mate", () => {
 
     const longError = "x".repeat(500);
     at.program.capturePanel.mockRejectedValueOnce(new Error(longError));
-    command.run.core.events.emit("inf:own-window:ask", {
+    sendLiveAsk({
       id: "cap-5",
       ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
     });

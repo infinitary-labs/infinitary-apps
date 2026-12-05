@@ -159,8 +159,9 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   "inf:browser:unwatch",
   "inf:browser:size",
   // This computer's window, named by its own connection: it says it is
-  // open, and holds the crew's saved work while it installs an update.
+  // open, answers what its first mate asked, and holds the crew's saved work while it installs an update.
   "inf:own-window:here",
+  "inf:own-window:answer",
   "inf:update:hold",
   // A window in a program of its own, named by its connection, says whether it is in front
   // and whether someone is at its computer.
@@ -784,9 +785,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:view:answer": () => {
       throw new Error("A window's answer is heard only from that window.");
     },
-    "inf:own-window:answer": (id, answer) => {
-      ownWindow?.answer(id, answer);
-      return { ok: true as const };
+    "inf:own-window:answer": () => {
+      throw new Error(OWN_WINDOW_ONLY);
     },
     "inf:own-window:focused": () => {
       services.quota.onWindowFocus();
@@ -1601,6 +1601,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           () => {},
         );
       }
+      return { ok: true };
+    }
+    if (channel === "inf:own-window:answer") {
+      const [id, answer] = parseInvokeRequest("inf:own-window:answer", rawArgs);
+      ownWindow?.answer(id, answer, viewer);
       return { ok: true };
     }
     if (channel === "inf:update:hold") {

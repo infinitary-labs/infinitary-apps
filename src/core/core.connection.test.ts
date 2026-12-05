@@ -53,6 +53,7 @@ import {
   STAND_IN_CLIENT_SECRET,
   startGoogleStandIn,
 } from "../../tests/helpers/googleStandIn";
+import { makeValidPng } from "../../tests/helpers/pngPaint";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import type { BrowserViewer } from "./browser/browserViews";
 import { startConnection } from "./connection/connection";
@@ -852,10 +853,12 @@ describe("a first mate started by a command, controlled from another computer", 
       desktop.asked.push(ask);
       if (ask.kind !== "start-at-login") return;
       if (ask.set !== undefined) desktop.startAtLogin = ask.set;
-      void core.dispatch("inf:own-window:answer", [
-        id,
-        { kind: "start-at-login", enabled: desktop.startAtLogin },
-      ]);
+      void core.dispatch(
+        "inf:own-window:answer",
+        [id, { kind: "start-at-login", enabled: desktop.startAtLogin }],
+        { kind: "captain" },
+        viewer,
+      );
     });
     await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
     return {
@@ -921,6 +924,9 @@ describe("a first mate started by a command, controlled from another computer", 
     await expect(core.dispatch("inf:own-window:here", [])).rejects.toThrow(
       "Only this computer's own window",
     );
+    await expect(
+      core.dispatch("inf:own-window:answer", ["ask-1", { kind: "start-at-login", enabled: false }]),
+    ).rejects.toThrow("Only this computer's own window");
     await expect(core.dispatch("inf:update:hold", ["status"])).rejects.toThrow(
       "Only this computer's own window",
     );
@@ -1032,28 +1038,35 @@ describe("a first mate started by a command, controlled from another computer", 
 
     const attachDesktop = async (
       changes: readonly string[] | undefined,
-      respond: (id: string, ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>) => void,
+      respond: (
+        id: string,
+        ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>,
+        viewer: BrowserViewer,
+      ) => void,
     ) => {
       const gone: (() => void)[] = [];
       const viewer: BrowserViewer = {
         show: () => {},
         onGone: (listener) => gone.push(listener),
+        live: (channel, payload) => {
+          if (channel !== "inf:own-window:ask") return false;
+          const { id, ask } = payload as OwnWindowAsked;
+          if (ask.kind === "capture-panel") respond(id, ask, viewer);
+          return true;
+        },
         ...(changes === undefined ? {} : { changes }),
       };
-      const detach = core.events.subscribe((channel, payload) => {
-        if (channel !== "inf:own-window:ask") return;
-        const { id, ask } = payload as OwnWindowAsked;
-        if (ask.kind === "capture-panel") respond(id, ask);
-      });
       await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
-      return () => {
-        detach();
-        for (const listener of gone.splice(0)) listener();
+      return {
+        viewer,
+        detach: () => {
+          for (const listener of gone.splice(0)) listener();
+        },
       };
     };
 
     // An older desktop without `own-window-capture-panel` is refused immediately rather than hanging.
-    const detachOlder = await attachDesktop([], () => {
+    const olderDesktop = await attachDesktop([], () => {
       throw new Error("should not ask an older desktop window to capture");
     });
     try {
@@ -1063,13 +1076,13 @@ describe("a first mate started by a command, controlled from another computer", 
         reason: OWN_WINDOW_WORDS.captureUnsupported,
       });
     } finally {
-      detachOlder();
+      olderDesktop.detach();
     }
 
-    // Connected desktop captures both themes and returns PNG bytes that core saves under the task.
+    // Connected desktop captures both themes and returns valid PNG bytes that core saves under the task.
     const asked: { panelId: string; theme: string }[] = [];
-    const darkPng = Buffer.from("89504e470d0a1a0a0000000d494844520001", "hex");
-    const lightPng = Buffer.from("89504e470d0a1a0a0000000d494844520002", "hex");
+    const darkPng = makeValidPng(280, 140);
+    const lightPng = makeValidPng(280, 141);
     let answerFor: (
       ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>,
     ) => OwnWindowAnswer = (ask) => ({
@@ -1078,12 +1091,25 @@ describe("a first mate started by a command, controlled from another computer", 
         kind: "captured",
         data: (ask.theme === "dark" ? darkPng : lightPng).toString("base64"),
         width: 280,
-        height: 140,
+        height: ask.theme === "dark" ? 140 : 141,
       },
     });
-    const detachCurrent = await attachDesktop(["own-window-capture-panel"], (id, ask) => {
+    const forgedViewer: BrowserViewer = { show: () => {}, onGone: () => {} };
+    const currentDesktop = await attachDesktop(["own-window-capture-panel"], (id, ask, viewer) => {
       asked.push({ panelId: ask.panelId, theme: ask.theme });
-      void core.dispatch("inf:own-window:answer", [id, answerFor(ask)]);
+      // A forged answer from another viewer is ignored; only the registered viewer resolves the ask.
+      void core.dispatch(
+        "inf:own-window:answer",
+        [id, { kind: "capture-panel", result: { kind: "not-on-screen" } }],
+        { kind: "captain" },
+        forgedViewer,
+      );
+      void core.dispatch(
+        "inf:own-window:answer",
+        [id, answerFor(ask)],
+        { kind: "captain" },
+        viewer,
+      );
     });
     try {
       const captured = await core.services.personal.capture("clock", "t-delegated");
@@ -1095,10 +1121,45 @@ describe("a first mate started by a command, controlled from another computer", 
       ]);
       expect(captured.images.map((image) => [image.theme, image.width, image.height])).toEqual([
         ["dark", 280, 140],
-        ["light", 280, 140],
+        ["light", 280, 141],
       ]);
       expect(readFileSync(captured.images[0]?.path ?? "").equals(darkPng)).toBe(true);
       expect(readFileSync(captured.images[1]?.path ?? "").equals(lightPng)).toBe(true);
+
+      // Invalid PNG bytes and mismatched PNG dimensions are rejected before writing any file.
+      answerFor = () => ({
+        kind: "capture-panel",
+        result: {
+          kind: "captured",
+          data: Buffer.from("not-a-valid-png").toString("base64"),
+          width: 280,
+          height: 140,
+        },
+      });
+      expect(await core.services.personal.capture("clock", "t-bad-png")).toEqual({
+        ok: false,
+        id: "clock",
+        reason: OWN_WINDOW_WORDS.captureInvalid,
+      });
+      expect(existsSync(join(userDataDir, "crewmates", "t-bad-png", "captures"))).toBe(false);
+
+      answerFor = () => ({
+        kind: "capture-panel",
+        result: {
+          kind: "captured",
+          data: makeValidPng(100, 50).toString("base64"),
+          width: 280,
+          height: 140,
+        },
+      });
+      expect(await core.services.personal.capture("clock", "t-mismatched-png")).toEqual({
+        ok: false,
+        id: "clock",
+        reason: OWN_WINDOW_WORDS.captureInvalid,
+      });
+      expect(existsSync(join(userDataDir, "crewmates", "t-mismatched-png", "captures"))).toBe(
+        false,
+      );
 
       // Connected desktop with Settings open answers `not-on-screen`: core reports the mount reason.
       await core.dispatch("inf:plugins:personal:mounts", [
@@ -1131,13 +1192,13 @@ describe("a first mate started by a command, controlled from another computer", 
         reason: OWN_WINDOW_WORDS.noWindowForCapture,
       });
     } finally {
-      detachCurrent();
+      currentDesktop.detach();
     }
 
     // Desktop drops mid-capture: fails distinctly instead of hanging or repeating the mount report.
-    let dropMidCapture: (() => void) | undefined;
-    dropMidCapture = await attachDesktop(["own-window-capture-panel"], () => {
-      dropMidCapture?.();
+    let midDropDesktop: { detach: () => void } | undefined;
+    midDropDesktop = await attachDesktop(["own-window-capture-panel"], () => {
+      midDropDesktop?.detach();
     });
     expect(await core.services.personal.capture("clock", "t-mid-drop")).toEqual({
       ok: false,
@@ -1191,7 +1252,7 @@ describe("a first mate with its window, asked from another computer", () => {
 
   it("retains direct host capture without emitting inf:own-window:ask when the desktop owns the core", async () => {
     const directCalls: { panelId: string; theme: string }[] = [];
-    const directPng = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+    const directPng = makeValidPng(260, 110);
     const dir = scratchDir("infinitary-core-direct-capture-");
     const directCore = await startCore({
       ...fakeHost(dir).host,

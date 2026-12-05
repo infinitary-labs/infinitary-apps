@@ -237,6 +237,7 @@ test("a drag stops at the widest and the narrowest a rail may be, other keys do 
   const widest = widestRail(await page.evaluate(() => window.innerWidth));
   // The narrowest the handle itself says a rail may be.
   const narrowest = Number(await edge.getAttribute("aria-valuemin"));
+  const step = 16;
   const dragBy = async (dx: number) => {
     const grip = await edge.boundingBox();
     if (!grip) throw new Error("the left rail's edge has no box");
@@ -259,9 +260,18 @@ test("a drag stops at the widest and the narrowest a rail may be, other keys do 
   await expect.poll(async () => Math.round((await railBox(page, "left")).width)).toBe(narrowest);
   await expect(edge).toHaveAttribute("aria-valuenow", String(narrowest));
 
-  // A key outside the handle's set leaves the width alone.
+  // A key outside the handle's set leaves the width alone. Off the minimum
+  // there is room both ways, and a later step shows it: it lands one step on
+  // from the first step only if ArrowUp moved nothing between them.
+  await pressKey(edge, "ArrowRight");
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(narrowest + step);
   await pressKey(edge, "ArrowUp");
-  await expect.poll(async () => Math.round((await railBox(page, "left")).width)).toBe(narrowest);
+  await pressKey(edge, "ArrowRight");
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(narrowest + 2 * step);
 
   // A double click on the edge gives the default width back.
   const grip = await edge.boundingBox();

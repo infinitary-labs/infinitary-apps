@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-notifications",
+      "reason": "Adds card notifications to the unsupported Android experiment; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

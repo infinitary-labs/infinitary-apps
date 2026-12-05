@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-threads",
+      "reason": "Gives the unsupported Android experiment the iPhone's card threads and revision marks; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No computer joined: the line that says to open Infinitary. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/plate" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_bg" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/join_line" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:padding="16dp" android:gravity="center" android:textSize="13sp" />
+</FrameLayout>

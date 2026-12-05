@@ -172,7 +172,42 @@ function launchColor(scope: string, darkVariant: boolean) {
     color: { "color-space": "srgb", components: { alpha: "1.000", blue, green, red } }, idiom: "universal" };
 }
 const launch = `${JSON.stringify({ colors: [launchColor(light!, false), launchColor(dark!, true)], info: { author: "xcode", version: 1 } }, null, 2)}\n`;
+/**
+ * The Android app draws the same built-in themes: each palette as the computer's `workOutTheme` worked it out, in the
+ * fields its own `Palette` has (`DesignTokens.kt`, written at build time from the same color tokens).
+ */
+const androidNames = { background: "bg-0", panel: "bg-1", surface: "bg-2", raised: "bg-3", line: "line-1", lineStrong: "line-2", text: "fg-1",
+  secondary: "fg-2", muted: "fg-3", accent: "accent", accentDim: "accent-dim", ok: "ok", warning: "warn", danger: "danger", captain: "captain", idle: "idle" };
+function kotlinColor(scope: string, token: string): string {
+  const value = new RegExp(`--${token}:([^;]+);`).exec(scope)?.[1]?.trim();
+  const hex = value && /^#([\da-f]{6})$/i.exec(value);
+  if (hex) return `Color(0xFF${hex[1]!.toUpperCase()})`;
+  const rgb = value && /^rgba\((\d+), ?(\d+), ?(\d+), ?([\d.]+)\)$/.exec(value);
+  if (!rgb) throw new Error(`Not a direct color: ${token}`);
+  return `Color(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${Math.round(Number(rgb[4]) * 255)})`;
+}
+const androidThemes = [
+  "// Written by scripts/generate-phone-theme.ts from src/shared/colorThemes.ts; never edit it by hand.",
+  "package com.getinfinitary.android.ui",
+  "",
+  "import androidx.compose.ui.graphics.Color",
+  "",
+  "/** A built-in color theme under its maker's name, the base it sits on and its colors. */",
+  "class BuiltInTheme(val id: String, val name: String, val dark: Boolean, val palette: Palette)",
+  "",
+  "/** The built-in color themes, in the order Settings lists them. */",
+  "val BUILT_IN_THEMES = listOf(",
+  ...BUILT_IN_THEME_IDS.map((id) => {
+    const worked = builtInTheme(id);
+    const scope = Object.entries(worked.tokens).map(([name, value]) => `${name}:${value};`).join("");
+    const fields = Object.entries(androidNames).map(([name, token]) => `${name} = ${kotlinColor(scope, token)}`).join(", ");
+    return `    BuiltInTheme(${JSON.stringify(id)}, ${JSON.stringify(BUILT_IN_THEMES[id].name)}, ${worked.base === "dark"}, Palette(${fields}, onAccent = ${kotlinColor(scope, "on-accent")})),`;
+  }),
+  ")",
+  "",
+].join("\n");
 const outputs = {
+  "android/app/src/main/java/com/getinfinitary/android/ui/BuiltInThemes.generated.kt": androidThemes,
   "ios/Infinitary/InfinitaryApp/PhoneTheme.generated.swift": text,
   "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneColorThemes.generated.swift": kit,
   "ios/Infinitary/InfinitaryApp/Assets.xcassets/LaunchBackground.colorset/Contents.json": launch,

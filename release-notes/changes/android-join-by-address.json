@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-join-by-address",
+      "reason": "Lets the unsupported Android experiment join a computer by a typed or discovered address over Remote Login, confirming its fingerprint and refusing a changed one, as the iPhone does; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

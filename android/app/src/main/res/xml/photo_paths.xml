@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The camera writes its picture here, in the app's own cache; the app reads it once and deletes it. -->
+<paths>
+    <cache-path name="photos" path="photos/" />
+</paths>

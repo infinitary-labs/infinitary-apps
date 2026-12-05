@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-task-record",
+      "reason": "Gives the unsupported Android experiment the iPhone's task record with its Crewmate tab and supervision moves; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-settings",
+      "reason": "Gives the unsupported Android experiment the iPhone's Settings pages, themes and Google sign-in; no release builds or ships it, so no person using Infinitary notices it."
+    }
+  ]
+}

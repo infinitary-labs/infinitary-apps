@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-message-box-photos-last-turn",
+      "reason": "Photos and the last turn in the message box of the unsupported Android experiment, and a tablet note; no person using Infinitary notices it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-scan-module",
+      "reason": "Makes the unsupported Android experiment's code scanner ready at install time; no release builds or ships that app, so no person using Infinitary notices it."
+    }
+  ]
+}

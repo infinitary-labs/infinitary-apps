@@ -24,7 +24,7 @@ test("the approved inventory opens the exact live card without answering it", as
     await tide.click();
     await expect(tide).toHaveAttribute("data-result", "true");
     await expect(shownCard(page, "Tide report")).toBeVisible();
-    // The hidden test window must gain focus before a foreground sighting can be recorded.
+    // A panel-frame click is not a window touch; watched presence needs one to record a sighting.
     await stageAtRest(page);
     await shownCard(page, "Tide report").locator("[data-card-title]").click();
     await expectUpdateSeen(page, "tide-report");

@@ -13,9 +13,15 @@ describe("which window commands run from outside the window", () => {
   );
 
   // Navigate commands that change state with no confirm after them (the review of the run verb).
-  const changing = ["updates.now", "updates.later", "automation.pause-all"];
+  const changing = [
+    "updates.now",
+    "updates.later",
+    "automation.pause-all",
+    "browser.control",
+    "viewer.save-picture",
+  ];
 
-  it("refuses the commands whose catalog risk is close or edit and the three that change state, and runs the rest", () => {
+  it("refuses the commands whose catalog risk is close or edit and the five that change state, and runs the rest", () => {
     for (const id of searched) {
       const risk = KEYBOARD_COMMANDS[id].risk;
       const refusal = windowRunRefusal(id);
@@ -31,6 +37,14 @@ describe("which window commands run from outside the window", () => {
 
   it("refuses Pause all automations, which pauses and saves every automation", () => {
     expect(windowRunRefusal("automation.pause-all")).toContain("pauses and saves every automation");
+  });
+
+  it("refuses Take or return browser control, which hands the task's browser to or from the person", () => {
+    expect(windowRunRefusal("browser.control")).toContain("control of the task's browser");
+  });
+
+  it("refuses Save the picture, which writes the open picture to a file", () => {
+    expect(windowRunRefusal("viewer.save-picture")).toContain("writes the open picture");
   });
 
   it("refuses Update later, which saves that the update waits", () => {

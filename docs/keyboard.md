@@ -724,7 +724,7 @@ A main-process command chosen there (a size step) is asked of the main process b
 
 - **Which commands.**
   The ones command search lists, by the catalog's risk (`windowRunRefusal`, `src/shared/windowRun.ts`): a command that navigates or shows runs, and a panel's command, which only navigates, runs.
-  `updates.now` (installs and restarts with no wait for running work), `updates.later` (saves that the update waits) and `automation.pause-all` (pauses and saves every automation) are marked navigate but change saved or running state at once, so they are refused too (`STATE_CHANGES`, `src/shared/windowRun.ts`).
+  `updates.now` (installs and restarts with no wait for running work), `updates.later` (saves that the update waits), `automation.pause-all` (pauses and saves every automation), `browser.control` (takes or hands back the task's browser) and `viewer.save-picture` (writes the open picture to a file) are marked navigate or view but change saved or running state, or write a file, at once, so they are refused too (`STATE_CHANGES`, `src/shared/windowRun.ts`).
   A command that closes a card (the footer choices `cards.choice-1` to `-4`) is refused in words that point to `card act`, one that edits what a person is typing is refused, and command search itself and a name that is no window command say so.
   The core says the catalog's refusals before it asks the window, and the window says them again, so neither relies on the other's check.
 - **Where it runs.**

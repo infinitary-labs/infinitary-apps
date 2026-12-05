@@ -84,6 +84,8 @@ const STATE_CHANGES: Readonly<Record<string, string>> = {
   "updates.now": "installs the update and restarts the app with no wait for running work",
   "updates.later": "saves that the update waits",
   "automation.pause-all": "pauses and saves every automation",
+  "browser.control": "takes or hands back the control of the task's browser",
+  "viewer.save-picture": "writes the open picture to a file",
 };
 
 /**

@@ -132,7 +132,9 @@ html[data-window-material="translucent"] body {
    window with nothing docked is pixel-identical to one without rails. A
    rail's width is --rail-width until a person drags its inner edge
    (--rail-saved-left|right, set by the window from the saved layout); it
-   never goes under --rail-width-min or past 40% of the window. The stage insets over one motion token; it is never covered. */
+   never goes under --rail-width-min, and stops at the narrower of 40% of the
+   window and half of what the window has beyond 360px, so the centred message
+   box keeps its room. The stage insets over one motion token; it is never covered. */
 /* The two docked widths are REGISTERED as lengths because the thread
    ladder reads them (`app/shellLayout.ts`). An unregistered custom property
    computes to its own token stream, so `--rail-docked-left: var(--rail-width-left)`

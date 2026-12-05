@@ -161481,11 +161481,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     ended: cardEndedSchema.optional()
   });
-  strictObject({
-    id: string(),
-    title: string(),
-    viewed: boolean().nullable()
-  });
   const cardMessageWhoSchema = _enum(["captain", "crewmate", "firstmate", "host"]);
   const REVISION_TARGETS_MAX = 512;
   const revisionTargetSchema = strictObject({
@@ -175171,6 +175166,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       args: noArgs,
       toRequest: () => [],
       invalidate: { pushes: ["inf:cards"] },
+      // i18n-exempt: The read description is served to the model, not shown to a person.
       description: "Open card titles and their current-update viewing state."
     }),
     "feed.recent": entry({

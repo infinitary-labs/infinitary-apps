@@ -856,12 +856,34 @@ test("the Windows installer installs for this person, offers Git, starts the com
       // each start wait may last.
       const started = startedLine(page, key);
       const looks: StartLook[] = [];
+      // DIAGNOSTIC ONLY: the PC's idle share over each 250 ms, read by this
+      // test process alone so the app's own sampling demand stays untouched.
+      const { cpus: diagCpus } = await import("node:os");
+      const idleOf = () => diagCpus().reduce(
+        (sum, cpu) => ({ idle: sum.idle + cpu.times.idle, total: sum.total + cpu.times.user + cpu.times.sys + cpu.times.idle + cpu.times.irq }),
+        { idle: 0, total: 0 },
+      );
+      const diagIdle: { at: string; idle: number }[] = [];
+      let diagLast = idleOf();
+      const diagTimer = setInterval(() => {
+        const now = idleOf();
+        const total = now.total - diagLast.total;
+        if (total > 0) diagIdle.push({ at: new Date().toISOString(), idle: Math.round(((now.idle - diagLast.idle) / total) * 1000) / 1000 });
+        diagLast = now;
+      }, 250);
+      const diagStop = () => {
+        clearInterval(diagTimer);
+        keep("cpu-250ms.json", JSON.stringify(diagIdle));
+      };
       for (;;) {
         const shown = await started.waitFor({ state: "visible", timeout: 5_000 }).then(
           () => true,
           () => false,
         );
-        if (shown) break;
+        if (shown) {
+          diagStop();
+          break;
+        }
         const wait = await page.evaluate(
           async (wanted) =>
             (await window.infinitary.tasks.board()).tasks.find((task) => task.key === wanted)
@@ -871,6 +893,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
         looks.push({ at: Date.now(), wait });
         const over = startWaitOver(looks);
         if (over === undefined) continue;
+        diagStop();
         await keepMissedStart(page, key, looks).catch((diagnosticError) => {
           console.warn(`Could not keep the Automatic start failure: ${String(diagnosticError)}`);
         });

@@ -1,3 +1,5 @@
+import { appendFileSync as diagAppend } from "node:fs";
+import { join as diagJoin } from "node:path";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { speaksSince } from "@shared/contractFeatures";
@@ -299,6 +301,7 @@ export class AutomaticPlacement {
       home,
       workingCopy: true,
     });
+    diagLog("choose", { task: record.key });
     const resourceRound = this.options.resources.readCurrent(); // The same round that views use.
     const computers = [
       {
@@ -452,6 +455,38 @@ export class AutomaticPlacement {
           ...(pick && !existing ? { pick } : {}),
         });
         const chosen = decision.chosen;
+        diagLog("evaluate", {
+          task: record.key,
+          chosen: chosen?.computerId ?? "none",
+          candidates: decision.candidates.map((row) => {
+            const r = row.resources as unknown as {
+              status: string;
+              ageMs?: number;
+              memoryUsedBytes?: number;
+              observation?: {
+                sequence?: number;
+                sampleMs?: number;
+                cpu?: { idleFraction: number; logicalCpus: number };
+                processes?: { other?: { cpuCores: number } };
+              };
+            };
+            return {
+              computerId: row.computerId,
+              rejections: row.rejections,
+              capacity: row.capacity,
+              reserved: row.reserved,
+              remaining: row.remaining,
+              status: r.status,
+              ageMs: r.ageMs,
+              seq: r.observation?.sequence,
+              sampleMs: r.observation?.sampleMs,
+              idle: r.observation?.cpu?.idleFraction,
+              cpus: r.observation?.cpu?.logicalCpus,
+              other: r.observation?.processes?.other?.cpuCores,
+              memUsed: r.memoryUsedBytes,
+            };
+          }),
+        });
         const nameOf = (id: string | null) =>
           computers.find((row) => row.computerId === id)?.name ?? "The other computer";
         leftOut = leftOutComputers({
@@ -786,6 +821,7 @@ export class AutomaticPlacement {
     const previous = this.reads.get(key);
     if (previous && this.now() - previous.started < 2_000) return previous.result;
     const started = this.now();
+    diagLog("facts-start", { id, tools, origin: origin ? "yes" : "no" });
     const generation = id ? (this.generations.get(id) ?? 0) : 0;
     const request = { tools, ...(origin ? { origin } : {}) };
     const ending = new AbortController();
@@ -848,6 +884,7 @@ export class AutomaticPlacement {
         () => done(null),
       )
       .finally(() => {
+        diagLog("facts-end", { id, ms: this.now() - started });
         limit.removeEventListener("abort", atLimit);
         if (this.reads.get(key) === held) held.started = started;
       });
@@ -932,4 +969,16 @@ export class AutomaticPlacement {
   private now(): number {
     return this.options.now?.() ?? performance.now();
   }
+}
+
+// DIAGNOSTIC ONLY (tmp branch): where Automatic's readings come from on the Windows check.
+function diagLog(kind: string, data: unknown): void {
+  const dir = process.env.INFINITARY_INSTALLED_EVIDENCE;
+  if (!dir) return;
+  try {
+    diagAppend(
+      diagJoin(dir, "diag-placement.log"),
+      `${new Date().toISOString()} ${kind} ${JSON.stringify(data)}\n`,
+    );
+  } catch {}
 }

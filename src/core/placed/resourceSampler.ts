@@ -1,3 +1,5 @@
+import { appendFileSync as diagAppend } from "node:fs";
+import { join as diagJoin } from "node:path";
 import { randomUUID } from "node:crypto";
 import { type CpuInfo, cpus } from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
@@ -324,6 +326,13 @@ export class ResourceSampler {
           ? this.daemon.reading
           : undefined;
       this.cpuWindow = { epoch: this.epoch, start, end: at };
+      diagLog("sample", {
+        seq: stamp.sequence,
+        reused: Boolean(reuse),
+        sampleMs: Math.round(sampleMs),
+        idle: Math.round((idle / total) * 1000) / 1000,
+        cpus: last.length,
+      });
       return {
         ...stamp,
         status: "sampled",
@@ -338,4 +347,16 @@ export class ResourceSampler {
       return unknown("unavailable");
     }
   }
+}
+
+// DIAGNOSTIC ONLY (tmp branch): where Automatic's readings come from on the Windows check.
+function diagLog(kind: string, data: unknown): void {
+  const dir = process.env.INFINITARY_INSTALLED_EVIDENCE;
+  if (!dir) return;
+  try {
+    diagAppend(
+      diagJoin(dir, "diag-placement.log"),
+      `${new Date().toISOString()} ${kind} ${JSON.stringify(data)}\n`,
+    );
+  } catch {}
 }

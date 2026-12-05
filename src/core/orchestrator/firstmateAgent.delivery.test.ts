@@ -1680,6 +1680,35 @@ describe("FirstmateAgent answer delivery", () => {
       );
     });
 
+    it("redirects a stale retry reply addressed to the dismissed card by a padded short ID", async () => {
+      const f = setup({ silent: true });
+      const { cardId, asked } = await replyUnderNote(f);
+      await finish(f, "");
+      await drained(f.session, 3);
+      expect(f.session.prompts[2]).toContain("Answer it once, in that card's thread");
+      f.supervisor.pressNote(cardId);
+      expect(f.supervisor.cards.past(cardId)?.ending.how).toBe("chose");
+
+      const answer = "It is more than cosmetic, but nothing is blocked.";
+      const result = await toolsOf(f.specs)
+        .get("emit_card")
+        ?.execute("stale-reply", {
+          id: ` ${card.id} `,
+          title: card.title,
+          reply: answer,
+          answers_message: asked,
+        });
+      await finish(f, answer);
+      expect(result?.content[0]?.text).toContain("Answer the original message in your final words");
+      expect(firstmateLines(f, cardId)).toHaveLength(0);
+      expect(f.tasks.capture.lastTurn()?.reply?.text).toBe(answer);
+      expect(f.tasks.capture.listAsks().at(-1)).toMatchObject({
+        answeredAt: expect.any(Number),
+        noticeCardId: null,
+      });
+      expect(noticeOf(f)).toBeUndefined();
+    });
+
     it("counts a line that names no message as the reply too, and says the message is still open", async () => {
       const f = setup({ silent: true });
       const { cardId, asked } = await replyUnderNote(f);

@@ -137,7 +137,7 @@ export class AnswerDeliveryCheck {
       this.retryRefusedWork || this.needsRetryAnswerCard(thread)
         ? "Show the answer on a new card with emit_card and answering true, or use link_tasks if another task took the work over."
         : "Answer the original message in your final words, which appear beside it.";
-    return `Nothing was written. The card is closed; leave it closed. ${destination}`;
+    return `The card is closed; leave it closed. ${destination}`;
   }
 
   private startedOwnWork(thread: AskThread) {

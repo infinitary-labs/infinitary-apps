@@ -403,8 +403,28 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       );
     }
   };
+  const firstmate = { actor: "firstmate" } as const;
+  const cardTarget = (id: string) => {
+    const target = supervisor.cards.targetOf(firstmate, id);
+    return { target, cardId: target.kind === "new" ? resolveFirstmateCardId(id) : target.id };
+  };
+  const closedRetryWrite = (cardId: string): CardMutation | undefined => {
+    const refusal = host.delivery.redirectClosedRetryReply(cardId);
+    if (!refusal) return;
+    return {
+      effect: "refused",
+      cardId,
+      contributor: supervisor.cards.threads.contributorOf(firstmate),
+      display: "available",
+      refusal,
+    };
+  };
   const emitCard = createEmitCardTool(
     (card) => {
+      if (card.id && host.delivery.outputOnly) {
+        const redirected = closedRetryWrite(cardTarget(card.id).cardId);
+        if (redirected) return redirected;
+      }
       // A write on someone else's card is a contribution
       // (docs/card-threads.md, "Shared cards"): it keeps that card's
       // author, task and answerer, files nothing and answers its typed result.
@@ -498,8 +518,9 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       // (INF-6128). The id resolves as a revision's would: a card on the
       // record by its own id, else its own card under that stable id.
       onReplyAlone: (reply) => {
-        const target = supervisor.cards.targetOf({ actor: "firstmate" }, reply.cardId);
-        const cardId = target.kind === "new" ? resolveFirstmateCardId(reply.cardId) : target.id;
+        const { target, cardId } = cardTarget(reply.cardId);
+        const redirected = closedRetryWrite(cardId);
+        if (redirected) return redirected;
         const others = target.kind !== "new" && target.kind !== "own";
         if (reply.signsOff) {
           const { signsOff: _signsOff, ...line } = reply;
@@ -508,7 +529,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
           else host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
           return signed.text;
         }
-        const mutation = supervisor.cards.replyAs({ actor: "firstmate" }, { ...reply, cardId });
+        const mutation = supervisor.cards.replyAs(firstmate, { ...reply, cardId });
         noteTyped(mutation, others);
         return mutation;
       },
@@ -517,12 +538,6 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
   const emitCardTool = {
     ...emitCard,
     run: async (params: Parameters<typeof emitCard.run>[0]) => {
-      if (host.delivery.outputOnly && params.id) {
-        const target = supervisor.cards.targetOf({ actor: "firstmate" }, params.id);
-        const id = target.kind === "new" ? resolveFirstmateCardId(params.id) : target.id;
-        const redirect = host.delivery.redirectClosedRetryReply(id);
-        if (redirect) return { text: redirect };
-      }
       cardOwner = undefined;
       try {
         return await emitCard.run(params);

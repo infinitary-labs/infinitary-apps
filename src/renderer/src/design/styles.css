@@ -245,14 +245,17 @@ html[data-rails-folded]
   gap: var(--space-3);
   overflow: hidden;
   resize: none;
+  /* A finger drag on the inner edge is the rail's own: without this a sideways
+     move is read as a pan and cancelled after about 20px. */
+  touch-action: pan-y;
   transition:
     width var(--dur-med) var(--ease-out),
     padding var(--dur-med) var(--ease-out);
 }
-/* The inner edge is the drag handle: a strip over the rail's own padding, placed to
-   keep clear of the panels, though a long panel line can reach it. The rail is not positioned (a positioned rail
-   would paint over cards and take their clicks), so the strip is placed
-   against the rail row, which is positioned: at the rail's width, from the
+/* The inner edge is the drag handle: a strip over the rail's own padding,
+   placed to keep clear of the panels, though a long panel line can reach it.
+   The rail is not positioned (a positioned rail would paint over cards and
+   take their clicks), so the strip is placed against the rail row, which is positioned: at the rail's width, from the
    rail's physical side. The rails keep their physical sides in a
    right-to-left window, so these are physical offsets. The strip can lie
    under a card or the message box, so it takes no pointer itself: the rail

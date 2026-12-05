@@ -304,3 +304,27 @@ test("at Size 110% an undragged rail narrows to the cap, the rails stay open, an
     expect(shell.right).toBeLessThanOrEqual(right.x + 1);
   }
 });
+
+test("a finger drag on a rail's edge keeps going past the pan threshold", async () => {
+  const { app, page } = launched;
+  await commissionFirstTask(page);
+  await resizeWindow(app, page, { width: 1400, height: 860 });
+  const before = (await railBox(page, "left")).width;
+  const grip = await page.locator('[data-rail-resize="left"]').boundingBox();
+  if (!grip) throw new Error("the left rail's edge has no box");
+  const x = grip.x + grip.width / 2;
+  const y = grip.y + grip.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: string, at: number | null) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: at === null ? [] : [{ x: at, y }],
+    });
+  await touch("touchStart", x);
+  // 60 px is three times the 20 px after which a pan would take the finger.
+  for (let step = 1; step <= 12; step++) await touch("touchMove", x + step * 5);
+  await touch("touchEnd", null);
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.round(before + 60));
+});

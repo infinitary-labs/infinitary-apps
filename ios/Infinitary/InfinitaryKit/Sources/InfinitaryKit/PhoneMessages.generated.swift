@@ -61,6 +61,7 @@ public enum PhoneMessages {
     public static func `accountsConnectConnecting`() -> String { PhoneWords.format("accountsConnectConnecting", []) }
     public static func `accountsConnectCrewOnly`() -> String { PhoneWords.format("accountsConnectCrewOnly", []) }
     public static func `accountsConnectCustomApi`() -> String { PhoneWords.format("accountsConnectCustomApi", []) }
+    public static func `accountsConnectDeepSeekIntro`() -> String { PhoneWords.format("accountsConnectDeepSeekIntro", []) }
     public static func `accountsConnectHow`(`provider`: String) -> String { PhoneWords.format("accountsConnectHow", [`provider`]) }
     public static func `accountsConnectInstallClaudeThere`() -> String { PhoneWords.format("accountsConnectInstallClaudeThere", []) }
     public static func `accountsConnectKeyWhere`(`provider`: String, `site`: String) -> String { PhoneWords.format("accountsConnectKeyWhere", [`provider`, `site`]) }
@@ -75,6 +76,7 @@ public enum PhoneMessages {
     public static func `accountsCustomApiAccessRefused`() -> String { PhoneWords.format("accountsCustomApiAccessRefused", []) }
     public static func `accountsCustomApiAddByHand`() -> String { PhoneWords.format("accountsCustomApiAddByHand", []) }
     public static func `accountsCustomApiAddHeader`() -> String { PhoneWords.format("accountsCustomApiAddHeader", []) }
+    public static func `accountsCustomApiAddNamedTitle`(`name`: String) -> String { PhoneWords.format("accountsCustomApiAddNamedTitle", [`name`]) }
     public static func `accountsCustomApiAddShown`(`count`: Int) -> String { PhoneWords.format("accountsCustomApiAddShown", [`count`]) }
     public static func `accountsCustomApiAddTitle`() -> String { PhoneWords.format("accountsCustomApiAddTitle", []) }
     public static func `accountsCustomApiAddTitleOn`(`on`: String) -> String { PhoneWords.format("accountsCustomApiAddTitleOn", [`on`]) }
@@ -5998,6 +6000,7 @@ extension PhoneWords {
         "accountsConnectConnecting": [],
         "accountsConnectCrewOnly": [],
         "accountsConnectCustomApi": [],
+        "accountsConnectDeepSeekIntro": [],
         "accountsConnectHow": ["provider"],
         "accountsConnectInstallClaudeThere": [],
         "accountsConnectKeyWhere": ["provider", "site"],
@@ -6012,6 +6015,7 @@ extension PhoneWords {
         "accountsCustomApiAccessRefused": [],
         "accountsCustomApiAddByHand": [],
         "accountsCustomApiAddHeader": [],
+        "accountsCustomApiAddNamedTitle": ["name"],
         "accountsCustomApiAddShown": ["count"],
         "accountsCustomApiAddTitle": [],
         "accountsCustomApiAddTitleOn": ["on"],

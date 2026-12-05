@@ -1,6 +1,23 @@
 import type { CustomApiView } from "@shared/customApi";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import type { FormModel } from "./CustomApiForm";
+import { priceText } from "./CustomModelPrice";
+
+/** A defined or preset model line as the form's own row, before any check it may carry. */
+export function definedModel(line: CustomFileDefinition["models"][number]): FormModel {
+  return {
+    reasoningProfile: line.reasoningProfile,
+    statedReasoning: line.statedReasoning,
+    name: line.name,
+    prices: priceText(line.cost),
+    profileChosen: true,
+    cacheRetention: line.cacheRetention,
+    id: line.id,
+    context: line.context,
+    output: line.output,
+    uiId: crypto.randomUUID(),
+  };
+}
 
 /**
  * A line the connection file or the first mate's computer defines, as the

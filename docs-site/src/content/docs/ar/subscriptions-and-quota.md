@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "fb1c6b1ccd68ba45"
   "#name-your-accounts":
     "d61ab5e07429961c"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6e2a5115b47b93c4"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#deepseek":
+    "93306910e3efb592"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -50,7 +52,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 ## إضافة اشتراك {#add-a-subscription}
 
 1. افتح الإعدادات واختر **الذكاء**.
-2. في أسفل **اشتراكات الذكاء الاصطناعي**، تحت **إضافة حساب**، اختر مزوّدك: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter أو Amazon Bedrock.
+2. في أسفل **اشتراكات الذكاء الاصطناعي**، تحت **إضافة حساب**، اختر مزوّدك: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو DeepSeek أو OpenRouter أو Amazon Bedrock.
 3. سجّل الدخول بالطريقة التي يطلبها المزوّد.
    بعضهم يفتح متصفحك، وبعضهم يعرض رمزًا تُدخله على موقعه، وبعضهم يأخذ مفتاحًا تلصقه.
 4. حين ينتهي تسجيل الدخول، يظهر الحساب الجديد في القائمة.
@@ -137,7 +139,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 - حساب Codex الذي لديه [إعادات تعيين محفوظة](#saved-codex-resets) يذكر عددها تحت مقاييسه.
 
 **تحديث**، في أعلى القائمة، يقرأ كل رصيد من جديد.
-لا يقرأ Infinitary الرصيد لـ OpenRouter أو لـ API مخصصة بلا قارئ رصيد، ويذكر الصف ذلك.
+لا يقرأ Infinitary الرصيد لـ OpenRouter أو DeepSeek أو لـ API مخصصة بلا قارئ رصيد، ويذكر الصف ذلك.
 يُحاسَب Amazon Bedrock حسب الاستخدام على حسابك في AWS؛ ويعرض صفه تقدير هذا الشهر من العمل الذي سجّله Infinitary.
 
 ### الوصول إلى Claude Code عبر مركز وسيط {#claude-code-access-through-a-hub}
@@ -236,6 +238,12 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 اختره وسجّل الدخول كما فعلت أول مرة.
 هذا يجدّد الحساب نفسه، مع الإبقاء على تسميته وخياراته.
 ويسألك نائب القبطان أيضًا في بطاقة، تذكر الحاسوب حين يكون الحساب على حاسوب آخر يشغّل العمل.
+
+## DeepSeek {#deepseek}
+
+اختر **DeepSeek** تحت **إضافة حساب** لتوصيل اشتراك DeepSeek.
+يأتي الاتصال معبأً مسبقًا: الصق رمز وصول حسابك في DeepSeek Harness في الترويسة **x-dsh-auth-token**، أو استخدم مفتاح DeepSeek API كمفتاح، ثم اختر **حفظ**.
+يفحص Infinitary العنوان وكل نموذج قبل الحفظ، كما يفعل مع اتصال API مخصصة.
 
 ## API مخصصة {#custom-api}
 

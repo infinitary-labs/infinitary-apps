@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "8eb7266020ff0c54"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ Nichts anderes funktioniert, bis ein Abo deinem ersten Offizier antworten kann.
 ## Ein Abo verbinden {#connect-a-subscription}
 
 Wähl **Dieser Computer**, damit dein erster Offizier hier bleibt.
-Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock und Eigene API.
+Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter, Amazon Bedrock und Eigene API.
 
 1. Wähl die Schaltfläche deines Anbieters.
 2. Melde dich so an, wie dieser Anbieter es verlangt.
@@ -70,6 +70,7 @@ Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schalt
    Copilot und Kimi Code zeigen einen Code: Drück **Code kopieren** und gib ihn dann auf der Seite des Anbieters ein.
    OpenRouter nimmt einen API-Schlüssel, den du einfügst.
    OpenCode Go nimmt den Schlüssel, den du aus der OpenCode Console einfügst.
+   DeepSeek ist bereits ausgefüllt: Füge dein DeepSeek-Harness-Kontotoken oder einen DeepSeek-API-Schlüssel ein.
    Bei Amazon Bedrock wählst du eine Region und nutzt ein AWS-Profil auf diesem Computer oder fügst einen Bedrock-API-Schlüssel ein.
    Ein Anbieter, der beides anbietet, fragt, ob du dich **Mit deinem Browser anmelden** oder einen **API-Schlüssel** einfügen willst.
 3. Warte, solange das Fenster sagt, dass es verbindet.

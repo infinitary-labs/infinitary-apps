@@ -56,6 +56,7 @@
   "accountsConnectConnecting": "Conectando...",
   "accountsConnectCrewOnly": "só tripulação",
   "accountsConnectCustomApi": "API personalizada",
+  "accountsConnectDeepSeekIntro": "Tudo para uma assinatura da DeepSeek já está preenchido. Cole a chave da sua conta do DeepSeek Harness no cabeçalho x-dsh-auth-token, ou use uma chave de API da DeepSeek.",
   "accountsConnectHow": "Como você quer conectar {provider}?",
   "accountsConnectInstallClaudeThere": "instale o Claude Code lá primeiro",
   "accountsConnectKeyWhere": "Copie sua chave no {site} depois de assinar o {provider}.",
@@ -70,6 +71,7 @@
   "accountsCustomApiAccessRefused": "O servidor recusou o acesso. Verifique o que esta chave tem permissão para usar.",
   "accountsCustomApiAddByHand": "+ Adicionar manualmente",
   "accountsCustomApiAddHeader": "Adicionar cabeçalho",
+  "accountsCustomApiAddNamedTitle": "Adicionar {name}",
   "accountsCustomApiAddShown": {
     "plural": "count",
     "one": "Adicionar {count} exibido",

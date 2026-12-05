@@ -56,6 +56,7 @@
 "accountsConnectConnecting" = "正在连接...";
 "accountsConnectCrewOnly" = "仅限船员";
 "accountsConnectCustomApi" = "自定义 API";
+"accountsConnectDeepSeekIntro" = "DeepSeek 订阅所需的内容都已填好。将你的 DeepSeek Harness 账户令牌粘贴到 x-dsh-auth-token 请求头中，或使用 DeepSeek API 密钥作为密钥。";
 "accountsConnectHow" = "你想如何连接 %1$@？";
 "accountsConnectInstallClaudeThere" = "请先在那里安装 Claude Code";
 "accountsConnectKeyWhere" = "订阅 %1$@ 后，从 %2$@ 复制你的密钥。";
@@ -70,6 +71,7 @@
 "accountsCustomApiAccessRefused" = "服务器拒绝了访问。请检查此密钥有权使用哪些内容。";
 "accountsCustomApiAddByHand" = "+ 手动添加";
 "accountsCustomApiAddHeader" = "添加请求头";
+"accountsCustomApiAddNamedTitle" = "添加 %1$@";
 "accountsCustomApiAddTitle" = "添加自定义 API";
 "accountsCustomApiAddTitleOn" = "%1$@添加自定义 API";
 "accountsCustomApiAddressLabel" = "地址";

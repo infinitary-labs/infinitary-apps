@@ -9,7 +9,7 @@ You manage them in Settings, under **Intelligence**, in the **AI subscriptions**
 ## Add a subscription
 
 1. Open Settings and choose **Intelligence**.
-2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter or Amazon Bedrock.
+2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter or Amazon Bedrock.
 3. Sign in the way the provider asks.
    Some open your browser, some show a code to enter on their site, and some take a key you paste.
 4. When the sign-in finishes, the new account appears in the list.
@@ -96,7 +96,7 @@ Rest the pointer on a meter to see when it resets.
 - A Codex account that holds [saved resets](#saved-codex-resets) says how many under its meters.
 
 **Refresh**, at the top of the list, reads every allowance again.
-Infinitary does not read an allowance for OpenRouter, or for a custom API without an allowance reader, and the row says so.
+Infinitary does not read an allowance for OpenRouter, DeepSeek, or for a custom API without an allowance reader, and the row says so.
 Amazon Bedrock is billed by use on your AWS account; its row shows this month’s estimate from work Infinitary recorded.
 
 ### Claude Code access through a hub
@@ -195,6 +195,12 @@ When it does, the account's row says **sign in again** and shows a **Sign in** b
 Choose it and sign in the way you did the first time.
 This renews the same account, with its label and choices kept.
 Your first mate also asks on a card, which names the computer when the account is on another computer that runs work.
+
+## DeepSeek
+
+Choose **DeepSeek** under **Add account** to connect a DeepSeek subscription.
+The connection comes filled in: paste your DeepSeek Harness account token into the **x-dsh-auth-token** header, or use a DeepSeek API key as the key, then choose **Save**.
+Infinitary checks the address and every model before it saves, as it does for a custom API connection.
 
 ## Custom API
 

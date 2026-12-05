@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "fb1c6b1ccd68ba45"
   "#name-your-accounts":
     "d61ab5e07429961c"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6e2a5115b47b93c4"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#deepseek":
+    "93306910e3efb592"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -50,7 +52,7 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 ## 구독 추가하기 {#add-a-subscription}
 
 1. 설정을 열고 **지능**을 고르세요.
-2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock이에요.
+2. **AI 구독** 아래쪽의 **계정 추가**에서 제공자를 고르세요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter, Amazon Bedrock이에요.
 3. 제공자가 요청하는 방식으로 로그인하세요.
    브라우저를 여는 제공자도 있고, 사이트에 입력할 코드를 보여 주는 제공자도 있고, 붙여 넣는 키를 받는 제공자도 있어요.
 4. 로그인이 끝나면 새 계정이 목록에 나타나요.
@@ -137,7 +139,7 @@ Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **지능**
 - [저장된 재설정](#saved-codex-resets)이 있는 Codex 계정은 측정기 아래에 몇 개인지 알려 줘요.
 
 목록 맨 위의 **새로 고침**은 모든 사용 한도를 다시 읽어요.
-Infinitary는 OpenRouter나 한도 리더가 없는 사용자 지정 API의 사용 한도를 읽지 않고, 그 줄에 그렇다고 표시해요.
+Infinitary는 OpenRouter, DeepSeek나 한도 리더가 없는 사용자 지정 API의 사용 한도를 읽지 않고, 그 줄에 그렇다고 표시해요.
 Amazon Bedrock은 AWS 계정에 사용한 만큼 청구되며, 그 줄에는 Infinitary가 기록한 작업으로 계산한 이번 달 추정치가 보여요.
 
 ### 허브를 거치는 Claude Code 액세스 {#claude-code-access-through-a-hub}
@@ -237,6 +239,12 @@ ChatGPT는 Codex 계정에 저장된 재설정을 줄 수 있어요.
 버튼을 고르고 처음과 같은 방식으로 로그인하세요.
 라벨과 선택 사항은 그대로 둔 채 같은 계정을 새로 고쳐요.
 일등항해사도 카드로 물어요. 계정이 일을 실행하는 다른 컴퓨터에 있으면 카드에 그 컴퓨터 이름이 나와요.
+
+## DeepSeek {#deepseek}
+
+**계정 추가** 아래에서 **DeepSeek**를 골라 DeepSeek 구독을 연결하세요.
+연결 내용은 미리 채워져 있어요. DeepSeek Harness 계정 토큰을 **x-dsh-auth-token** 헤더에 붙여넣거나 DeepSeek API 키를 키로 쓴 다음 **저장**을 고르세요.
+사용자 지정 API 연결과 마찬가지로, Infinitary는 저장하기 전에 주소와 모델마다 확인해요.
 
 ## 사용자 지정 API {#custom-api}
 

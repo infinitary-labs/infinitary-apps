@@ -56,6 +56,7 @@
   "accountsConnectConnecting": "連結中…",
   "accountsConnectCrewOnly": "僅限船員",
   "accountsConnectCustomApi": "自訂 API",
+  "accountsConnectDeepSeekIntro": "DeepSeek 訂閱所需的內容都已填好。將你的 DeepSeek Harness 帳戶權杖貼到 x-dsh-auth-token 標頭中，或使用 DeepSeek API 金鑰作為金鑰。",
   "accountsConnectHow": "你想用什麼方式連結 {provider}？",
   "accountsConnectInstallClaudeThere": "請先在那裡安裝 Claude Code",
   "accountsConnectKeyWhere": "訂閱 {provider} 後，從 {site} 複製你的金鑰。",
@@ -70,6 +71,7 @@
   "accountsCustomApiAccessRefused": "伺服器拒絕存取。請確認這把金鑰可以使用哪些內容。",
   "accountsCustomApiAddByHand": "+ 手動加入",
   "accountsCustomApiAddHeader": "加入標頭",
+  "accountsCustomApiAddNamedTitle": "新增 {name}",
   "accountsCustomApiAddShown": {
     "plural": "count",
     "other": "加入顯示的 {count} 個"

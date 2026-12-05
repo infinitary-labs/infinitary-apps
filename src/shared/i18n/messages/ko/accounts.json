@@ -56,6 +56,7 @@
   "accountsConnectConnecting": "연결 중...",
   "accountsConnectCrewOnly": "선원 전용",
   "accountsConnectCustomApi": "사용자 지정 API",
+  "accountsConnectDeepSeekIntro": "DeepSeek 구독에 필요한 항목이 모두 채워져 있습니다. DeepSeek Harness 계정 토큰을 x-dsh-auth-token 헤더에 붙여넣거나, DeepSeek API 키를 키로 사용하세요.",
   "accountsConnectHow": "{provider}을(를) 어떻게 연결할까요?",
   "accountsConnectInstallClaudeThere": "먼저 그곳에 Claude Code 설치 필요",
   "accountsConnectKeyWhere": "{provider}을(를) 구독한 뒤 {site}에서 키를 복사하세요.",
@@ -70,6 +71,7 @@
   "accountsCustomApiAccessRefused": "서버가 접근을 거부했어요. 이 키로 무엇을 쓸 수 있는지 확인하세요.",
   "accountsCustomApiAddByHand": "+ 직접 추가",
   "accountsCustomApiAddHeader": "헤더 추가",
+  "accountsCustomApiAddNamedTitle": "{name} 추가",
   "accountsCustomApiAddShown": {
     "plural": "count",
     "other": "표시된 {count}개 추가"

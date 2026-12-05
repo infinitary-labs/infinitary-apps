@@ -22,6 +22,7 @@ import { useRestLabel } from "../design/core/restLabel";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { CopyCodeButton, useCopyCode } from "./CopyCode";
 import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
+import { DEEPSEEK_PRESET } from "./deepseekPreset";
 import "./connectChips.css";
 
 /**
@@ -192,6 +193,7 @@ export function ProviderChips({
   custom,
 }: ProviderChipsProps) {
   const [customOpen, setCustomOpen] = useState(false);
+  const [deepseekOpen, setDeepseekOpen] = useState(false);
   const home = useFirstMatePlace();
   const groups = groupProviders(providers);
   const connected = new Map<string, AccountView>();
@@ -305,6 +307,18 @@ export function ProviderChips({
         <button
           type="button"
           className="fm-connect-chip"
+          data-connect-deepseek
+          onClick={() => setDeepseekOpen(true)}
+        >
+          {plusIcon}
+          {/* i18n-exempt: a product's own name */}
+          <span>DeepSeek</span>
+        </button>
+      )}
+      {place === "here" && (
+        <button
+          type="button"
+          className="fm-connect-chip"
           data-connect-custom-api
           onClick={() => setCustomOpen(true)}
         >
@@ -329,6 +343,16 @@ export function ProviderChips({
       {customOpen && (
         <CustomApiDialog label={m.accountsCustomApiAddTitle()} onClose={() => setCustomOpen(false)}>
           <CustomApiForm firstSetup={variant === "stage"} onClose={() => setCustomOpen(false)} />
+        </CustomApiDialog>
+      )}
+      {deepseekOpen && (
+        // i18n-exempt: the dialog's title is a product's own name
+        <CustomApiDialog label="DeepSeek" onClose={() => setDeepseekOpen(false)}>
+          <CustomApiForm
+            preset={{ definition: DEEPSEEK_PRESET, intro: m.accountsConnectDeepSeekIntro }}
+            firstSetup={variant === "stage"}
+            onClose={() => setDeepseekOpen(false)}
+          />
         </CustomApiDialog>
       )}
       {groups.crew.length > 0 && (

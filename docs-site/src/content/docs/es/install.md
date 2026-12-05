@@ -11,7 +11,7 @@ source:
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "d919244368ff7aea"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: Instalar
@@ -61,7 +61,7 @@ Consulta [iPhone y iPad](/es/iphone-and-ipad/) para ver cómo unirte a tu comput
 - **Una computadora.**
   Una Mac con macOS 12 o posterior, una computadora Linux con procesador x64, o una PC con Windows 11 y procesador x64 (experimental).
 - **Una suscripción de IA.**
-  Tu primer oficial necesita al menos una suscripción que pueda responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, o Amazon Bedrock con tu inicio de sesión de AWS.
+  Tu primer oficial necesita al menos una suscripción que pueda responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter con una clave de API, o Amazon Bedrock con tu inicio de sesión de AWS.
 - **Claude Code, para Claude.**
   Si usas una suscripción de Claude, instala primero Claude Code en esa computadora.
   Infinitary usa el Claude Code que instalaste.

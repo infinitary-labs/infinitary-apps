@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "fb1c6b1ccd68ba45"
   "#name-your-accounts":
     "d61ab5e07429961c"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6e2a5115b47b93c4"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#deepseek":
+    "93306910e3efb592"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -50,7 +52,7 @@ Las gestionas en Configuración, en **Inteligencia**, en la lista **Suscripcione
 ## Agregar una suscripción {#add-a-subscription}
 
 1. Abre Configuración y elige **Inteligencia**.
-2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter o Amazon Bedrock.
+2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter o Amazon Bedrock.
 3. Inicia sesión como te lo pida el proveedor.
    Algunos abren tu navegador, algunos muestran un código para escribir en su sitio, y algunos reciben una clave que pegas.
 4. Cuando termina el inicio de sesión, la nueva cuenta aparece en la lista.
@@ -137,7 +139,7 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 - Una cuenta de Codex que tiene [restablecimientos guardados](#saved-codex-resets) dice cuántos debajo de sus medidores.
 
 **Actualizar**, en la parte superior de la lista, vuelve a leer todas las asignaciones.
-Infinitary no lee una asignación para OpenRouter ni para una API personalizada sin lector de asignación, y la fila lo dice.
+Infinitary no lee una asignación para OpenRouter, DeepSeek ni para una API personalizada sin lector de asignación, y la fila lo dice.
 Amazon Bedrock se factura por uso en tu cuenta de AWS; su fila muestra la estimación de este mes a partir del trabajo que registró Infinitary.
 
 ### Acceso de Claude Code a través de un hub {#claude-code-access-through-a-hub}
@@ -236,6 +238,12 @@ Cuando pasa, la fila de la cuenta dice **vuelve a iniciar sesión** y muestra un
 Elígelo e inicia sesión como lo hiciste la primera vez.
 Esto renueva la misma cuenta, conservando su etiqueta y sus opciones.
 Tu primer oficial también te lo pide en una tarjeta, que nombra la computadora cuando la cuenta está en otra computadora que hace trabajo.
+
+## DeepSeek {#deepseek}
+
+Elige **DeepSeek** en **Agregar cuenta** para conectar una suscripción a DeepSeek.
+La conexión viene ya rellenada: pega la clave de tu cuenta de DeepSeek Harness en el encabezado **x-dsh-auth-token**, o usa una clave de API de DeepSeek como clave, y luego elige **Guardar**.
+Infinitary comprueba la dirección y cada modelo antes de guardar, igual que con una conexión de API personalizada.
 
 ## API personalizada {#custom-api}
 

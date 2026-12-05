@@ -56,6 +56,7 @@
   "accountsConnectConnecting": "Wird verbunden ...",
   "accountsConnectCrewOnly": "nur für die Crew",
   "accountsConnectCustomApi": "Eigene API",
+  "accountsConnectDeepSeekIntro": "Für ein DeepSeek-Abonnement ist bereits alles ausgefüllt. Füge dein DeepSeek-Harness-Kontotoken in den Header x-dsh-auth-token ein, oder verwende einen DeepSeek-API-Schlüssel als Schlüssel.",
   "accountsConnectHow": "Wie möchtest du {provider} verbinden?",
   "accountsConnectInstallClaudeThere": "dort zuerst Claude Code installieren",
   "accountsConnectKeyWhere": "Kopiere deinen Schlüssel aus der {site}, nachdem du {provider} abonniert hast.",
@@ -70,6 +71,7 @@
   "accountsCustomApiAccessRefused": "Der Server hat den Zugriff verweigert. Prüfe, wofür dieser Schlüssel freigegeben ist.",
   "accountsCustomApiAddByHand": "+ Von Hand hinzufügen",
   "accountsCustomApiAddHeader": "Header hinzufügen",
+  "accountsCustomApiAddNamedTitle": "{name} hinzufügen",
   "accountsCustomApiAddShown": {
     "plural": "count",
     "one": "{count} angezeigtes hinzufügen",

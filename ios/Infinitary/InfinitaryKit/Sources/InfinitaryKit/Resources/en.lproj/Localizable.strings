@@ -56,6 +56,7 @@
 "accountsConnectConnecting" = "Connecting...";
 "accountsConnectCrewOnly" = "crew only";
 "accountsConnectCustomApi" = "Custom API";
+"accountsConnectDeepSeekIntro" = "Everything for a DeepSeek subscription is filled in. Paste your DeepSeek Harness account token into the x-dsh-auth-token header, or use a DeepSeek API key as the key.";
 "accountsConnectHow" = "How do you want to connect %1$@?";
 "accountsConnectInstallClaudeThere" = "install Claude Code there first";
 "accountsConnectKeyWhere" = "Copy your key from the %2$@ after you subscribe to %1$@.";
@@ -70,6 +71,7 @@
 "accountsCustomApiAccessRefused" = "The server refused access. Check what this key is allowed to use.";
 "accountsCustomApiAddByHand" = "+ Add by hand";
 "accountsCustomApiAddHeader" = "Add header";
+"accountsCustomApiAddNamedTitle" = "Add %1$@";
 "accountsCustomApiAddTitle" = "Add a custom API";
 "accountsCustomApiAddTitleOn" = "Add a custom API %1$@";
 "accountsCustomApiAddressLabel" = "Address";

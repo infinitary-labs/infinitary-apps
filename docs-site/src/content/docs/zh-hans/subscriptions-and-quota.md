@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "fb1c6b1ccd68ba45"
   "#name-your-accounts":
     "d61ab5e07429961c"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6e2a5115b47b93c4"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#deepseek":
+    "93306910e3efb592"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -50,7 +52,7 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 ## 添加订阅 {#add-a-subscription}
 
 1. 打开“设置”并选择 **智能**。
-2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 订阅** 底部的 **添加账户** 下，选择你的服务商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、DeepSeek、OpenRouter 或 Amazon Bedrock。
 3. 按服务商要求的方式登录。
    有些会打开你的浏览器，有些会显示一个代码让你在它们的网站上输入，有些则需要你粘贴一个密钥。
 4. 登录完成后，新账户会出现在列表中。
@@ -137,7 +139,7 @@ Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能
 - 持有[已保存的重置](#saved-codex-resets)的 Codex 账户，会在它的用量表下方写明有多少次。
 
 列表顶部的 **刷新** 会重新读取每项额度。
-Infinitary 不会读取 OpenRouter 或没有额度读取器的自定义 API 的额度，这一行会说明这一点。
+Infinitary 不会读取 OpenRouter、DeepSeek 或没有额度读取器的自定义 API 的额度，这一行会说明这一点。
 Amazon Bedrock 在你的 AWS 账户上按用量计费；它的行显示根据 Infinitary 记录的工作得出的本月估算。
 
 ### 通过中转服务使用 Claude Code 访问 {#claude-code-access-through-a-hub}
@@ -236,6 +238,12 @@ Infinitary 也可以不等你点击就使用它们。
 选择它，然后按第一次的方式登录。
 这会续用同一个账户，它的标签和选项都会保留。
 大副也会在卡片上询问；如果账户在另一台运行工作的电脑上，卡片会写明那台电脑。
+
+## DeepSeek {#deepseek}
+
+在 **添加账户** 下选择 **DeepSeek**，连接 DeepSeek 订阅。
+连接内容已预先填好：将你的 DeepSeek Harness 账户令牌粘贴到 **x-dsh-auth-token** 请求头中，或使用 DeepSeek API 密钥作为密钥，然后选择 **保存**。
+与自定义 API 连接一样，Infinitary 会在保存前检查地址和每个模型。
 
 ## 自定义 API {#custom-api}
 

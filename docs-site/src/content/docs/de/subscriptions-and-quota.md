@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "fb1c6b1ccd68ba45"
   "#name-your-accounts":
     "d61ab5e07429961c"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6e2a5115b47b93c4"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#deepseek":
+    "93306910e3efb592"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -50,7 +52,7 @@ Du verwaltest sie in den Einstellungen unter **Intelligenz** in der Liste **KI-A
 ## Ein Abo hinzufügen {#add-a-subscription}
 
 1. Öffne die Einstellungen und wähl **Intelligenz**.
-2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter oder Amazon Bedrock.
+2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter oder Amazon Bedrock.
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
 4. Wenn die Anmeldung abgeschlossen ist, erscheint das neue Konto in der Liste.
@@ -137,7 +139,7 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 - Ein Codex-Konto mit [gespeicherten Resets](#saved-codex-resets) sagt unter seinen Anzeigen, wie viele es hat.
 
 **Aktualisieren** oben in der Liste liest jedes Kontingent erneut.
-Infinitary liest kein Kontingent für OpenRouter oder eine eigene API ohne Kontingent-Leser, und die Zeile sagt das.
+Infinitary liest kein Kontingent für OpenRouter, DeepSeek oder eine eigene API ohne Kontingent-Leser, und die Zeile sagt das.
 Amazon Bedrock wird nach Nutzung über dein AWS-Konto abgerechnet; seine Zeile zeigt die Schätzung dieses Monats aus der Arbeit, die Infinitary erfasst hat.
 
 ### Claude-Code-Zugang über einen Hub {#claude-code-access-through-a-hub}
@@ -236,6 +238,12 @@ Dann sagt die Zeile des Kontos **erneut anmelden** und zeigt eine Schaltfläche 
 Wähl sie und melde dich so an wie beim ersten Mal.
 Das erneuert dasselbe Konto, mit seiner Bezeichnung und seinen Einstellungen.
 Dein erster Offizier fragt auch auf einer Karte, die den Computer nennt, wenn das Konto auf einem anderen Computer ist, der Arbeit ausführt.
+
+## DeepSeek {#deepseek}
+
+Wähl **DeepSeek** unter **Konto hinzufügen**, um ein DeepSeek-Abo zu verbinden.
+Die Verbindung ist bereits ausgefüllt: Füge dein DeepSeek-Harness-Kontotoken in den Header **x-dsh-auth-token** ein oder verwende einen DeepSeek-API-Schlüssel als Schlüssel, und wähl dann **Speichern**.
+Infinitary prüft vor dem Speichern die Adresse und jedes Modell, wie bei einer eigenen API-Verbindung.
 
 ## Eigene API {#custom-api}
 

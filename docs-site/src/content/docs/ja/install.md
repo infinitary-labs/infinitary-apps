@@ -11,7 +11,7 @@ source:
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "d919244368ff7aea"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: インストール
@@ -61,7 +61,7 @@ iPhone と iPad 版の Infinitary は [App Store](https://apps.apple.com/app/inf
 - **コンピューター。**
   macOS 12 以降の Mac、x64 プロセッサーを搭載した Linux コンピューター、または x64 プロセッサーを搭載した Windows 11 PC（試験版）。
 - **AI のサブスクリプション。**
-  一等航海士には、応答できるサブスクリプションが少なくとも 1 つ必要です：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS へのサインインを使う Amazon Bedrock。
+  一等航海士には、応答できるサブスクリプションが少なくとも 1 つ必要です：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、DeepSeek、API キーを使う OpenRouter、または AWS へのサインインを使う Amazon Bedrock。
 - **Claude を使う場合は Claude Code。**
   Claude のサブスクリプションを使う場合は、先にそのコンピューターに Claude Code をインストールしてください。
   Infinitary は、インストールした Claude Code を使います。

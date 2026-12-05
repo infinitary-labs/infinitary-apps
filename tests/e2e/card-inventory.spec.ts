@@ -3,7 +3,7 @@ import { seedCardInventory } from "./cardInventory";
 import { panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { expectUpdateSeen, shownCard } from "./stack";
+import { expectUpdateSeen, shownCard, stageAtRest } from "./stack";
 import { pressKey } from "./windowKeys";
 
 test("the approved inventory opens the exact live card without answering it", async () => {
@@ -24,6 +24,9 @@ test("the approved inventory opens the exact live card without answering it", as
     await tide.click();
     await expect(tide).toHaveAttribute("data-result", "true");
     await expect(shownCard(page, "Tide report")).toBeVisible();
+    // The hidden test window must gain focus before a foreground sighting can be recorded.
+    await stageAtRest(page);
+    await shownCard(page, "Tide report").locator("[data-card-title]").click();
     await expectUpdateSeen(page, "tide-report");
     await expect(tide).toHaveAttribute("data-viewed", "true");
     expect(

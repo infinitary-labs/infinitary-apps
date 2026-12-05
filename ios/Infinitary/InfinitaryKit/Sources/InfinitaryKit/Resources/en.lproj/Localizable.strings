@@ -2301,8 +2301,6 @@
 "panelMoveNotAsked" = "Only your own click or key in this panel moves a task. Nothing was written.";
 "panelRailFolded" = "Panels folded for room";
 "panelRailMore" = "%1$@ more";
-"panelRailResizeLeft" = "Resize the left rail";
-"panelRailResizeRight" = "Resize the right rail";
 "panelReadsSettings" = "your look, music and a few other settings";
 "panelRemoveBuilding" = "%2$@ is being built by %1$@. Remove it once that task's turn ends.";
 "panelRemoveBuildingCrew" = "%1$@ is being built by a crewmate. Remove it once that turn ends.";

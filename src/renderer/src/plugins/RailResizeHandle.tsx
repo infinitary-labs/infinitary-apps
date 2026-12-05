@@ -192,7 +192,7 @@ export function RailResizeHandle({ side }: { side: RailSide }) {
       data-rail-resize={side}
       role="separator"
       aria-orientation="vertical"
-      aria-label={side === "left" ? m.panelRailResizeLeft() : m.panelRailResizeRight()}
+      aria-label={side === "left" ? m.settingsPanelsLeftRail() : m.settingsPanelsRightRail()}
       aria-valuemin={RAIL_NARROWEST}
       aria-valuemax={widestRail(windowWidth)}
       aria-valuenow={width}

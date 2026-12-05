@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { RAIL_NARROWEST, RAIL_WIDEST_SHARE } from "../../src/shared/preferences";
 import { type LaunchedApp, launchApp } from "./launch";
-import { minimumWindowSize, resizeWindow } from "./layout";
+import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import {
@@ -235,16 +235,18 @@ test("a saved width wider than the window allows is drawn no wider than 40% of i
     .poll(async () => Math.round((await railBox(page, "left")).width))
     .toBe(Math.floor(RAIL_WIDEST_SHARE * (await innerWidth())));
   const wide = Math.round((await railBox(page, "left")).width);
-  const narrow = await minimumWindowSize(app);
-  await resizeWindow(app, page, narrow);
+  // The minimum window folds the rails shut (width 0), which would pass any cap;
+  // this one is narrow enough to clamp the saved width and wide enough to keep them open.
+  await resizeWindow(app, page, { width: 1100, height: 860 });
   const width = async () => Math.round((await railBox(page, "left")).width);
   await expect
     .poll(
       async () =>
-        (await width()) <=
-        Math.max(RAIL_NARROWEST, Math.floor(RAIL_WIDEST_SHARE * (await innerWidth()))),
+        Math.max(RAIL_NARROWEST, Math.floor(RAIL_WIDEST_SHARE * (await innerWidth()))) -
+        (await width()),
     )
-    .toBe(true);
+    .toBe(0);
+  expect(await width()).toBeLessThan(wide);
   await resizeWindow(app, page, { width: 1400, height: 860 });
   await expect.poll(width).toBe(wide);
 });

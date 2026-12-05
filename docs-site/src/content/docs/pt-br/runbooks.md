@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "1260254fcd5691ca"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -94,6 +94,7 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
 - **Feedback**: digite `/feedback` e algumas palavras em qualquer caixa de mensagem, e um tripulante redige uma issue para o criador do Infinitary que você lê e publica.
   Ela leva fatos sobre o app e o seu sistema, nunca seus nomes, caminhos ou projetos.
 - **Advanced architecture**: mapeia as partes de um projeto e como elas se conectam, e mostra o que uma mudança mexe nesse mapa.
+  Também pode manter um modelo de domínio: o que significam os termos e as regras do seu projeto, verificado contra o código para o qual cada um aponta.
   É um experimento.
 - **Formal verification**: quando uma mudança cria ou altera uma regra que precisa valer em todos os casos, como quem pode fazer o quê ou em que ordem as coisas podem acontecer, um tripulante verifica essa regra no código real do seu projeto, com o método mais forte que servir: uma prova, uma verificação de cada ordem de eventos ou de cada caso até um limite, ou então em muitos casos gerados, e o cartão de merge dele nomeia a regra, como ela foi verificada e o que ficou sem verificar.
   O cartão mostra isso em um bloco chamado Formal verification que lista cada regra em uma linha que começa, em inglês, por como ela foi verificada, como Property test · 2,000 cases tried, e só escreve Proof para uma prova de verdade; tocar na linha mostra o que a verificação encontrou, cada ponto sem verificar tem sua própria linha Not checked, e o rodapé do cartão conta as regras verificadas.

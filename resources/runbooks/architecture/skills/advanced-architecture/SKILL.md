@@ -1,6 +1,6 @@
 ---
 name: advanced-architecture
-description: Map a project as flat diagrams and show what a change moves on them - the .architecture.json map files, how to find parts, links and state machines, the comparison between two versions, the map part that draws both on a card, and the change view in a change's story. Read before writing or updating map files, or before showing a map or what changed.
+description: Map a project as flat diagrams and show what a change moves on them - the .architecture.json map files, how to find parts, links and state machines, the comparison between two versions, the map part that draws both on a card, and the change view in a change's story; also a project's domain model, the semantics/ folder with its model, shapes, extractor and check. Read before writing or updating map files, before showing a map or what changed, or before writing or keeping a domain model.
 ---
 
 # Advanced architecture
@@ -124,3 +124,143 @@ When your change moves something on the map, its story carries the change view: 
 
 The view goes beside the story's other views, or beside `noPicture` when nothing on screen changed.
 A story holds one map view, and the whole story, the packed map included, stays under 60,000 characters: when it does not fit, leave out the map files of folders your change does not touch, keeping the top's.
+
+## A domain model
+
+A map says how a project is built. A domain model says what its words mean and which code keeps each promise, so a change that moves the code without the words is caught by a check, not by a reader.
+It lives in the project, in a `semantics/` folder at its top, and runs in the project's own checks; this runbook only tells crews when to write and keep it.
+
+### The files
+
+- `model.ttl` (any name): the model in Turtle. Concepts are the terms people use; rules are promises about behavior. Each points at the code that holds it: `implementedBy` a file, `enforcedBy` a file or a function.
+- `shapes.ttl`: SHACL shapes the model must satisfy. They type what a pointer may reach (a file, a function, a guard).
+- an extractor: a small program that reads the code and writes what exists as Turtle, with the same node names the model points at. Use the project's own language; read with its parser, never by pattern when a parser exists.
+- a check: loads the model and the extracted facts together, validates them against the shapes and exits non-zero on a violation. Put it in the project's checks.
+- a test that makes three changes on a copy: rename a term, add a rule the code meets, move something the model points at without updating the model. Only the third fails.
+
+### A worked example
+
+A small project that sends invoices. The model, `semantics/model.ttl`:
+
+```turtle
+@prefix d:    <https://shop.example/vocab#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix m:    <https://shop.example/model/> .
+@base <https://shop.example/src/> .
+
+m:Invoice a d:Concept ;
+    skos:prefLabel "Invoice" ;
+    rdfs:comment "A bill sent to a customer after an order ships." ;
+    d:implementedBy <billing/invoice.py> .
+
+m:RuleNoDoubleSend a d:Rule, d:IdempotentRule ;
+    rdfs:comment "An invoice is never sent twice for one order." ;
+    d:enforcedBy <billing/invoice.py#already_sent> .
+```
+
+The shapes, `semantics/shapes.ttl`:
+
+```turtle
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix d:    <https://shop.example/vocab#> .
+@prefix f:    <https://shop.example/shapes/> .
+
+f:ConceptShape a sh:NodeShape ;
+    sh:targetClass d:Concept ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path d:implementedBy ; sh:minCount 1 ; sh:class d:SourceFile ;
+                  sh:message "Point each concept at a file that exists." ] .
+
+f:RuleShape a sh:NodeShape ;
+    sh:targetClass d:Rule ;
+    sh:property [ sh:path d:enforcedBy ; sh:minCount 1 ;
+                  sh:or ( [ sh:class d:SourceFile ] [ sh:class d:Function ] ) ;
+                  sh:message "Point each rule at a file or function that exists." ] .
+
+f:IdempotentShape a sh:NodeShape ;
+    sh:targetClass d:IdempotentRule ;
+    sh:property [ sh:path d:enforcedBy ; sh:minCount 1 ; sh:class d:ChecksSent ;
+                  sh:message "This rule must rest on a function that reads whether an invoice went out." ] .
+```
+
+The extractor writes `<billing/invoice.py> a d:SourceFile .` for each file and `<billing/invoice.py#already_sent> a d:Function, d:ChecksSent .` for each function whose body does what the class says.
+A pointer to a name the extractor did not write has no type, so `sh:class` fails: that is how a moved file or a renamed function shows up.
+
+### An extractor and a check, in Python
+
+The same example, `semantics/extract.py`. It reads with the language's own parser and writes the same node names the model points at:
+
+```python
+import ast, subprocess, sys
+from pathlib import Path
+
+BASE = "https://shop.example/src/"
+VOCAB = "https://shop.example/vocab#"
+
+def facts(root):
+    out = [f"@prefix d: <{VOCAB}> ."]
+    tracked = subprocess.run(["git", "ls-files", "*.py"], cwd=root, check=True,
+                             capture_output=True, text=True).stdout.splitlines()
+    for rel in sorted(tracked):
+        path = Path(root) / rel
+        if rel.startswith("semantics/"):
+            continue
+        out.append(f"<{BASE}{rel}> a d:SourceFile .")
+        text = path.read_text(encoding="utf-8")
+        for node in ast.parse(text).body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                classes = ["d:Function"]
+                if any(getattr(n, "attr", getattr(n, "id", None)) == "sent_at" for n in ast.walk(node)):
+                    classes.append("d:ChecksSent")
+                out.append(f"<{BASE}{rel}#{node.name}> a {', '.join(classes)} .")
+    return "\n".join(out) + "\n"
+
+if __name__ == "__main__":
+    sys.stdout.write(facts(sys.argv[1]))
+```
+
+And `semantics/check.py`, which joins the model and the facts, validates them against the shapes with pySHACL and exits 1 on a violation:
+
+```python
+import sys
+from pathlib import Path
+
+import rdflib
+from pyshacl import validate
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import extract
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+data = rdflib.Graph()
+data.parse(data=extract.facts(root), format="turtle")
+data.parse(root / "semantics" / "model.ttl", format="turtle")
+shapes = rdflib.Graph().parse(root / "semantics" / "shapes.ttl", format="turtle")
+conforms, _, report = validate(data, shacl_graph=shapes, inference="none")
+if not conforms:
+    print(report)
+    sys.exit(1)
+print("domain model matches the code")
+```
+
+Another language follows the same shape: parse the code with its own parser, write one fact per file, function or guard under the model's node names, and keep the check read-only.
+It reads only the files git tracks, so the same commit gives the same facts. The project's checks run `python semantics/check.py` (pySHACL is the one dependency); where the project has no checks, run it by hand and say so in the pull request.
+
+### How to model
+
+1. Read the README, the docs and the code, and take the terms its people use, in their language. Label each concept once.
+2. Write a concept only for a term the project talks about, with a sentence and at least one pointer. Write a rule only for a promise that code can be shown to keep, and say it in one sentence.
+3. Type what the extractor can see (files, functions, a call, a string a script must hold) and let the shapes require those types. A rule whose pointer cannot be typed is a note, not a rule: leave it out.
+4. Name nodes after the code's own paths and names, so renaming code breaks a pointer. Never point at a line number.
+5. Keep the extractor read-only and fast; the check must not write or reach the network.
+6. Leave out what a check cannot decide: judgment, taste and anything with no pointer.
+
+### Keeping it true
+
+A change that renames, adds or retires a term or rule, or moves or renames a pointed-at file or function, updates `semantics/` in the same pull request and runs the check.
+Never loosen a shape, drop a pointer or delete a rule to make the check pass; repoint it, or drop the rule only when the project stopped promising it, and say so in the pull request.
+The check catches only a pointer that moves or loses its type; code that adds a promise the model never mentions still passes, so a reviewer reads for that.
+A domain model can name the same parts a map does; the two files stay separate and neither is generated from the other.

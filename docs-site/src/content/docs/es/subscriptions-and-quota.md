@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6d67611edc0732dd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -137,6 +137,7 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 **Actualizar**, en la parte superior de la lista, vuelve a leer todas las asignaciones.
 Infinitary no lee una asignación para OpenRouter ni para una API personalizada sin lector de asignación, y la fila lo dice.
 Amazon Bedrock se factura por uso en tu cuenta de AWS; su fila muestra la estimación de este mes a partir del trabajo que registró Infinitary.
+Al conectar o volver a conectar una cuenta de Amazon Bedrock, Infinitary comprueba qué modelos de Claude pueden responder en la región de AWS seleccionada y si GPT-6.2 Astra también está disponible allí.
 
 ### Acceso de Claude Code a través de un hub {#claude-code-access-through-a-hub}
 

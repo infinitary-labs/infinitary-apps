@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6d67611edc0732dd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -137,6 +137,7 @@ Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧
 清單頂端的 **重新整理** 會重新讀取每一項額度。
 Infinitary 不會讀取 OpenRouter 或沒有額度讀取器的自訂 API 的額度，那一列也會說明這件事。
 Amazon Bedrock 依用量向你的 AWS 帳號計費；它那一列會根據 Infinitary 記錄的工作，顯示本月的估計金額。
+連接或重新連接 Amazon Bedrock 帳號時，Infinitary 會檢查哪些 Claude 模型可在所選 AWS 區域中回應，以及 GPT-6.2 Astra 是否也可用。
 
 ### 透過中轉服務使用 Claude Code 存取 {#claude-code-access-through-a-hub}
 

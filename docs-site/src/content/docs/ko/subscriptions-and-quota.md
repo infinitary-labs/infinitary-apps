@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6d67611edc0732dd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -137,6 +137,7 @@ Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **지능**
 목록 맨 위의 **새로 고침**은 모든 사용 한도를 다시 읽어요.
 Infinitary는 OpenRouter나 한도 리더가 없는 사용자 지정 API의 사용 한도를 읽지 않고, 그 줄에 그렇다고 표시해요.
 Amazon Bedrock은 AWS 계정에 사용한 만큼 청구되며, 그 줄에는 Infinitary가 기록한 작업으로 계산한 이번 달 추정치가 보여요.
+Amazon Bedrock 계정을 연결하거나 다시 연결하면 Infinitary가 선택한 AWS 리전에서 응답할 수 있는 Claude 모델과 GPT-6.2 Astra의 사용 가능 여부를 확인합니다.
 
 ### 허브를 거치는 Claude Code 액세스 {#claude-code-access-through-a-hub}
 

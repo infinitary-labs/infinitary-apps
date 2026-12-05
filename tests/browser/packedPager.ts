@@ -1,5 +1,6 @@
 import { expect } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { MAXIMIZE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack, bodyDrawn, shownEntry, stageAtRest } from "./stack";
@@ -45,27 +46,33 @@ export async function checkPagerClearOfCorner(direction: "ltr" | "rtl") {
   expect(document.documentElement.dir, "the window reads the direction asked").toBe(direction);
 
   const entry = shownEntry();
-  const card = rect(entry?.querySelector("[data-response-card]"), "card");
-  // The pager, with the switch and the count that hang beside its arrows.
-  const parts = [...document.querySelectorAll("[data-card-pager], [data-card-pager] *")]
-    .map((each) => each.getBoundingClientRect())
-    .filter((box) => box.width > 0);
-  const pagerLeft = Math.min(...parts.map((box) => box.left));
-  const pagerRight = Math.max(...parts.map((box) => box.right));
-  const pagerTop = Math.min(...parts.map((box) => box.top));
-  const buttons = [...(entry?.querySelectorAll("[data-card-corner] button") ?? [])].map((each) =>
-    each.getBoundingClientRect(),
-  );
+  const clear = (when: string) => {
+    const card = rect(entry?.querySelector("[data-response-card]"), "card");
+    // The pager, with the switch and the count that hang beside its arrows.
+    const parts = [...document.querySelectorAll("[data-card-pager], [data-card-pager] *")]
+      .map((each) => each.getBoundingClientRect())
+      .filter((box) => box.width > 0);
+    const pagerLeft = Math.min(...parts.map((box) => box.left));
+    const pagerRight = Math.max(...parts.map((box) => box.right));
+    const pagerTop = Math.min(...parts.map((box) => box.top));
+    const buttons = [...(entry?.querySelectorAll("[data-card-corner] button") ?? [])].map((each) =>
+      each.getBoundingClientRect(),
+    );
+    expect(pagerTop, `the pager is inside the card's top, ${when}`).toBeGreaterThanOrEqual(
+      card.top,
+    );
+    expect(pagerLeft, `the pager is inside the card, ${when}`).toBeGreaterThanOrEqual(card.left);
+    expect(pagerRight, `the pager is inside the card, ${when}`).toBeLessThanOrEqual(card.right);
+    for (const button of buttons)
+      expect(
+        pagerRight <= button.left || pagerLeft >= button.right,
+        `${when}: the pager (${pagerLeft} to ${pagerRight}) clears the corner button at ${button.left} to ${button.right}`,
+      ).toBe(true);
+    return pagerTop;
+  };
+  const pagerTop = clear("at the card's usual size");
   const meta = entry?.querySelector<HTMLElement>("[data-card-meta]");
 
-  expect(pagerTop, "the pager is inside the card's top").toBeGreaterThanOrEqual(card.top);
-  expect(pagerLeft, "the pager is inside the card").toBeGreaterThanOrEqual(card.left);
-  expect(pagerRight, "the pager is inside the card").toBeLessThanOrEqual(card.right);
-  for (const button of buttons)
-    expect(
-      pagerRight <= button.left || pagerLeft >= button.right,
-      `the pager (${pagerLeft} to ${pagerRight}) clears the corner button at ${button.left} to ${button.right}`,
-    ).toBe(true);
   // The title beside the chip keeps twelve characters at least: below that
   // the chip moves under it, never cutting it to a letter.
   const probe = document.createElement("span");
@@ -79,4 +86,14 @@ export async function checkPagerClearOfCorner(direction: "ltr" | "rtl") {
   ).toBeGreaterThanOrEqual(Math.min(twelve, meta?.scrollWidth ?? 0) - 1);
   const head = rect(entry?.querySelector("[data-card-head]"), "head");
   expect(pagerTop, "the pager stays in the head's rows").toBeLessThan(head.bottom);
+
+  // A maximized card places the pager by the same rule.
+  const maximize = page.getByRole("button", { name: MAXIMIZE_LABEL, exact: true }).query();
+  (maximize as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .poll(() => document.querySelector("[data-card-layer][data-card-maximized]") !== null)
+    .toBe(true);
+  await stageAtRest();
+  clear("maximized");
 }

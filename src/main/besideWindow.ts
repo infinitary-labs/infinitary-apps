@@ -4,7 +4,7 @@ import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/home
 import type { JoinedHome } from "@core/devices/joinedHome";
 import { STOPPED_RUN_WAIT_MS } from "@core/helper/lock";
 import type { KickOutcome } from "@core/helper/runAgent";
-import type { HostNotifications, HostPresence } from "@core/host";
+import type { HostNotifications, HostPanelCapture, HostPresence } from "@core/host";
 import { AskedInstall } from "@core/update/homeUpdate";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import type { CommandNotice } from "@shared/commandNotice";
@@ -24,7 +24,9 @@ import {
   type OwnWindowAnswer,
   type OwnWindowAsk,
   ownWindowAskedSchema,
+  ownWindowFailure,
 } from "@shared/ownWindow";
+import { MESSAGE_PICTURES_MAX_BYTES } from "@shared/pictureSets";
 import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferences";
 import type { UpdateStatus } from "@shared/update";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
@@ -63,6 +65,7 @@ import type { PreferenceSource } from "./windowSize";
 const JOIN_BY_ADDRESS_BESIDE = contractChange("join-by-address-beside");
 /** Where a join by address could not reach (`join-by-address-reach.md`). */
 const JOIN_BY_ADDRESS_REACH = contractChange("join-by-address-reach");
+const COMMAND_PANEL_CAPTURE = contractChange("command-panel-capture");
 
 /** How often the window reads whether the command still runs while it is out of reach. */
 const BESIDE_RUN_READ_MS = 1_000;
@@ -108,6 +111,7 @@ export type BesideOptions = {
   presence: HostPresence;
   /** This program's own file picker, over its window. */
   chooseFiles: (options: { multiple: boolean }) => Promise<string[]>;
+  capturePanel?: HostPanelCapture["capturePanel"];
   /**
    * Whether this window installs an update itself, for a first mate that
    * cannot replace the copy with no window (docs/alpha.md, "Saving work
@@ -787,9 +791,23 @@ export class BesideWindow {
         answer = { kind: "start-at-login", enabled: login.get() };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from, ask.now) };
-      else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
+      else if (ask.kind === "capture-panel") {
+        const shot = await this.options.beside.capturePanel?.({
+          panelId: ask.panelId,
+          theme: ask.theme,
+        });
+        const data = shot?.png.toString("base64");
+        if (data && data.length > Math.ceil(MESSAGE_PICTURES_MAX_BYTES / 3) * 4)
+          // i18n-exempt: the crew's tool receives this refusal, never a window
+          throw new Error("The panel picture is too large to send to its first mate.");
+        answer = {
+          kind: "capture-panel",
+          picture: shot && data ? { data, width: shot.width, height: shot.height } : null,
+        };
+      } else
+        answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
-      answer = { kind: "failed", message: (error as Error).message };
+      answer = ownWindowFailure(error);
     }
     await this.window.dispatch("inf:own-window:answer", [id, answer]).catch(() => {
       // The first mate left: its ask ended with the connection.
@@ -1102,7 +1120,12 @@ export class BesideWindow {
     const first = !this.welcomed;
     this.welcomed = true;
     try {
-      await ask("inf:own-window:here");
+      if (
+        this.options.beside.capturePanel &&
+        listsChange(this.window.homeChanges(), COMMAND_PANEL_CAPTURE)
+      )
+        await this.window.dispatch("inf:own-window:here", [{ capturePanel: true }]);
+      else await ask("inf:own-window:here");
       if (this.inFront) this.sayFront(true);
       if (this.someoneHere !== null) this.sayHere(this.someoneHere);
       const [look, keys, presence, dictation] = await Promise.all([

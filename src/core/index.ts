@@ -89,6 +89,26 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       ? {
           presence: { ...given.presence, setShowInDock: () => {} },
           notifications: { ...given.notifications, supported: () => false },
+          ...(given.capture
+            ? {
+                capture: {
+                  capturePanel: async ({ panelId, theme }) => {
+                    const { picture } = await ownWindow.ask({
+                      kind: "capture-panel",
+                      panelId,
+                      theme,
+                    });
+                    return picture
+                      ? {
+                          png: Buffer.from(picture.data, "base64"),
+                          width: picture.width,
+                          height: picture.height,
+                        }
+                      : null;
+                  },
+                },
+              }
+            : {}),
           ...(given.browser
             ? {
                 browser: {

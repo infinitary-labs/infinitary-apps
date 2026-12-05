@@ -1595,10 +1595,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       browserViews.unwatch(viewer, taskId);
       return { ok: true };
     }
+    if (channel === "inf:own-window:answer") {
+      const [id, answer] = parseInvokeRequest("inf:own-window:answer", rawArgs);
+      ownWindow?.answer(id, answer, viewer);
+      return { ok: true };
+    }
     if (channel === "inf:own-window:here") {
-      parseInvokeRequest("inf:own-window:here", rawArgs);
+      const [capabilities] = parseInvokeRequest("inf:own-window:here", rawArgs);
       if (ownWindow) {
-        ownWindow.here(viewer);
+        ownWindow.here(viewer, capabilities?.capturePanel === true);
         // What the system starts at login, remembered in the folder as the
         // window reads it, each time it opens (storage/startAtLoginRecord.ts).
         void startAtLogin().then(
@@ -1628,7 +1633,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> => {
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
-    if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
+    // Older own-window answers need no viewer; a panel capture must identify the window that answered.
+    if (
+      viewer &&
+      (VIEWER_CHANNELS.has(channel) || channel === "inf:own-window:answer") &&
+      (actor ?? { kind: "captain" }).kind === "captain"
+    )
       return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).
     if (isPhoneAsk(channel))

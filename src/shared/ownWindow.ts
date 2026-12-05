@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MESSAGE_PICTURES_MAX_BYTES } from "./pictureSets";
 import { updateStatusSchema } from "./update";
 
 /**
@@ -14,6 +15,11 @@ export const ownWindowAskSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("start-at-login"), set: z.boolean().optional() }),
   /** The file picker, for a page of a task's browser the captain holds. */
   z.strictObject({ kind: z.literal("choose-files"), multiple: z.boolean() }),
+  z.strictObject({
+    kind: z.literal("capture-panel"),
+    panelId: z.string().min(1),
+    theme: z.enum(["dark", "light"]),
+  }),
   /**
    * This computer's own update, asked from a paired view (`home-update.md`):
    * only a program in the person's session replaces the copy on a Mac, so
@@ -32,12 +38,33 @@ export type OwnWindowAsk = z.infer<typeof ownWindowAskSchema>;
 export const ownWindowAnswerSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("start-at-login"), enabled: z.boolean() }),
   z.strictObject({ kind: z.literal("choose-files"), paths: z.array(z.string().min(1)) }),
+  z.strictObject({
+    kind: z.literal("capture-panel"),
+    picture: z
+      .strictObject({
+        data: z
+          .string()
+          .min(1)
+          .max(Math.ceil(MESSAGE_PICTURES_MAX_BYTES / 3) * 4),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      })
+      .nullable(),
+  }),
   /** The window's own update status, after the step it was asked. */
   z.strictObject({ kind: z.literal("update"), status: updateStatusSchema }),
   /** The window could not do it; `message` says why in plain words. */
   z.strictObject({ kind: z.literal("failed"), message: z.string().min(1).max(400) }),
 ]);
 export type OwnWindowAnswer = z.infer<typeof ownWindowAnswerSchema>;
+
+export function ownWindowFailure(error: unknown): Extract<OwnWindowAnswer, { kind: "failed" }> {
+  const message = error instanceof Error ? error.message : String(error);
+  const answer = { kind: "failed" as const, message };
+  if (ownWindowAnswerSchema.safeParse(answer).success) return answer;
+  // i18n-exempt: a failure returned to the calling tool
+  return { kind: "failed", message: "Infinitary's window could not complete the request." };
+}
 
 /** One ask on its way to the window (`inf:own-window:ask`); the answer names its id. */
 export const ownWindowAskedSchema = z.strictObject({
@@ -60,4 +87,8 @@ export const OWN_WINDOW_WORDS = {
     "Start at login is this computer's own setting, and only Infinitary's window can read or change it. Open Infinitary on this computer, then ask again.",
   windowLeft:
     "Infinitary's window on this computer closed before it answered. Open it, then try again.",
+  // i18n-exempt: the crew's tool receives this refusal, never a window
+  captureUnavailable: "Infinitary's window cannot capture a panel.",
+  // i18n-exempt: the crew's tool receives this refusal, never a window
+  captureTimedOut: "Infinitary's window did not answer the panel capture in time.",
 } as const;

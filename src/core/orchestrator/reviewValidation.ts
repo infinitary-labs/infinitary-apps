@@ -34,6 +34,25 @@ export function checkReviewBinding(
     throw new Error("A review finding can bind only check requests on its builder.");
 }
 
+export function refuseRebinding(
+  builder: string | undefined,
+  requests: string[],
+  current: TaskRecord,
+  cards: { get(id: string): { taskId?: string } | undefined },
+): void {
+  if (
+    builder &&
+    requests.some((id) => {
+      const decision = current.delivery?.liveValidation?.permissions.find(
+        (item) => item.request.id === id,
+      )?.decision;
+      return decision && cards.get(decision.card)?.taskId === builder;
+    })
+  )
+    // i18n-exempt: this refusal is served to the crewmate, not shown to the person.
+    throw new Error("A builder's open approval card already asks about one of these checks.");
+}
+
 export function validationRequestsOf(binding: {
   request: string;
   gaps?: string[];

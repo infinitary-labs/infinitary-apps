@@ -92,7 +92,7 @@ import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { skipRulesStrip, writeAskStrip } from "./requestStrips";
-import { checkReviewBinding, reviewCardBuilder } from "./reviewValidation";
+import { checkReviewBinding, refuseRebinding, reviewCardBuilder } from "./reviewValidation";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -712,6 +712,7 @@ export class CrewmateCards {
         const binding = input.validationDecision;
         if (binding) {
           const requests = validationRequestsOf(binding);
+          refuseRebinding(reviewBuilderId, requests, current, this.host.cards);
           refuseValidationBinding(
             input,
             binding,
@@ -724,7 +725,6 @@ export class CrewmateCards {
             !!reviewBuilderId,
           );
           checkReviewBinding(reviewBuilderId, binding, requests, current);
-
           let state = current.delivery?.liveValidation;
           for (const request of requests)
             state = checkValidationTransition(
@@ -1006,7 +1006,7 @@ export class CrewmateCards {
       if (input.validationDecision) {
         const offered = this.host.cards.get(id);
         if (!offered?.offerId) throw new Error("The validation decision has no kept offer.");
-        for (const request of validationRequestsOf(input.validationDecision))
+        for (const request of reviewValidation.validationRequestsOf(input.validationDecision))
           this.options.tasks.delivery.recordLiveValidation(
             validationTaskId,
             {

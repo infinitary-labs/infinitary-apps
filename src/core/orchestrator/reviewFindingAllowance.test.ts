@@ -12,7 +12,6 @@ import { seedProject } from "../workspace/seedProject";
 fakeCrewTimersEachTest();
 
 describe("Review finding consent", () => {
-  // The review-consent follow-up requires a refusal before a yes the builder cannot use is offered.
   it("refuses a general allowance before showing the finding or keeping an offer", async () => {
     const builder = fakeCrewmate();
     const reviewer = fakeCrewmate();

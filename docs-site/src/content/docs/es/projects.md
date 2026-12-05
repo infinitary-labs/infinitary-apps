@@ -1,5 +1,5 @@
 ---
-source: d4ae89fa695cebc2
+source: f841c1eb4d1f55a8
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---
@@ -177,8 +177,8 @@ Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin pr
 
 **Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
 **Preguntarme**, la opción predeterminada, te espera en cada tarjeta.
-**Elegir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo elegido; responde debajo para cambiar el rumbo.
-**Elegir en silencio** hace lo mismo sin nota, y guarda cada elección en **Actividad** y en la tarea.
+**Recomendar por defecto** sigue esperándote, con las respuestas recomendadas de cada tarjeta ya marcadas, así que un toque en su opción sugerida las acepta.
+**Decidir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo decidido; responde debajo para cambiar el rumbo.
 Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
 Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
 

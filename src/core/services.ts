@@ -150,7 +150,7 @@ import { WorkPresentation } from "./tasks/workPresentation";
 import { createAppTelemetry } from "./telemetry";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
-import { sayingLetGo } from "./update/updateWork";
+import { crewWorkFor } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
@@ -1013,6 +1013,7 @@ export async function createServices(
     timeline,
     githubGateway,
   });
+  const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
   const supervisor: CrewSupervisor = startHomeCrew({
     captainPlaces,
     decisions,
@@ -1075,6 +1076,7 @@ export async function createServices(
     broadcastEvent,
     scheduleWorkPresentation: () => scheduleWorkPresentation(),
     notifier,
+    cardDrafts,
     emit,
     onCardsChanged: () => onCardsChanged(),
     later: {
@@ -1660,13 +1662,8 @@ export async function createServices(
     ...(host.endForInstaller ? { endForInstaller: host.endForInstaller } : {}),
     // This computer's crew saves its running work before an update
     // replaces the copy (docs/alpha.md, "Saving work before an update").
-    work: sayingLetGo(
-      {
-        save: (options) => supervisor.updates.saveForUpdate(options),
-        release: () => supervisor.updates.releaseUpdate(),
-        resuming: () => supervisor.updates.resumingAfterUpdate(),
-      },
-      (fact) => broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
+    work: crewWorkFor(supervisor.updates, (fact) =>
+      broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
     ),
   });
   return {
@@ -1674,7 +1671,7 @@ export async function createServices(
     someoneHere,
     recordDatabase: db,
     cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
-    cardDrafts: new CardDrafts(db, (draft) => emit("inf:cards:draft", draft)),
+    cardDrafts,
     captainPlaces,
     timeline,
     auth,

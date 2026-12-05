@@ -1,5 +1,5 @@
 ---
-source: d4ae89fa695cebc2
+source: f841c1eb4d1f55a8
 title: Projetos
 description: Como adicionar um projeto ao Infinitary, reunir vários repositórios em um só, criar etiquetas para ele, focar a janela em um deles, escolher como as mudanças dele são mescladas e removê-lo.
 ---
@@ -177,8 +177,8 @@ Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perg
 
 **Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
 **Me perguntar**, o padrão, espera por você em cada cartão.
-**Escolher automaticamente** aceita na hora a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi escolhido; responda embaixo dela para mudar o rumo.
-**Escolher em silêncio** faz o mesmo sem nota, e guarda cada escolha em **Atividade** e na tarefa.
+**Recomendar padrões** continua esperando por você, com as respostas recomendadas de cada cartão já marcadas, então um toque na opção sugerida as aceita.
+**Decidir automaticamente** aceita na hora a opção sugerida e as respostas recomendadas de cada cartão, e uma nota mostra o que foi decidido; responda embaixo dela para mudar o rumo.
 Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.
 Para definir só em uma tarefa, peça ao seu imediato.
 

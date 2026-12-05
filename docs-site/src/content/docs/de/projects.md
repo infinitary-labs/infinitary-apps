@@ -1,5 +1,5 @@
 ---
-source: d4ae89fa695cebc2
+source: f841c1eb4d1f55a8
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -177,8 +177,8 @@ Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrag
 
 **Entscheidungskarten** legt fest, wer in diesem Repository die Entscheidungskarten eines Crewmitglieds beantwortet.
 **Mich fragen**, die Voreinstellung, wartet bei jeder Karte auf dich.
-**Automatisch wählen** übernimmt sofort die vorgeschlagene Wahl und die empfohlenen Antworten jeder Karte, und ein Hinweis zeigt, was gewählt wurde; antworte darunter, um umzusteuern.
-**Still wählen** macht dasselbe ohne Hinweis und hält jede Wahl in **Aktivität** und bei der Aufgabe fest.
+**Standards vorschlagen** wartet weiter auf dich, mit den empfohlenen Antworten jeder Karte schon ausgewählt, sodass ein Klick auf ihre vorgeschlagene Wahl sie übernimmt.
+**Automatisch entscheiden** übernimmt sofort die vorgeschlagene Wahl und die empfohlenen Antworten jeder Karte, und ein Hinweis zeigt, was entschieden wurde; antworte darunter, um umzusteuern.
 Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.
 Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
 

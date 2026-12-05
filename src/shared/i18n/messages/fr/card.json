@@ -146,7 +146,7 @@
   "cardChosenAutomaticallyByProject": "Le réglage Cartes de décision de ce projet a choisi « {label} ».",
   "cardChosenAutomaticallyByTask": "Le réglage Cartes de décision de cette tâche a choisi « {label} ».",
   "cardChosenAutomaticallyReply": "Répondez ici pour changer de cap ; d’ici là, le travail continue avec ce choix.",
-  "cardChosenAutomaticallyTitle": "Choisi automatiquement : {title}",
+  "cardChosenAutomaticallyTitle": "Décidé automatiquement : {title}",
   "cardClaudeAccountRemoved": "Le compte a été supprimé",
   "cardClaudeBypassBody": "Une politique Claude Code sur cet ordinateur, ou venant de votre organisation Claude, désactive le contournement des autorisations. Infinitary autorise ses propres outils, donc votre second continue de travailler, sauf si la politique n’accepte que ses propres règles d’autorisation.",
   "cardClaudeBypassCrew": "Sous cette politique, les équipiers Claude ne peuvent ni exécuter de commandes ni modifier de fichiers, donc leurs tâches s’arrêtent et votre second vous indique lesquelles.",

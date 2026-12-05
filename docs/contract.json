@@ -3408,8 +3408,8 @@
               "type": "string",
               "enum": [
                 "ask",
-                "choose",
-                "quiet"
+                "recommend",
+                "choose"
               ]
             },
             "rigor": {
@@ -4892,8 +4892,8 @@
                 "type": "string",
                 "enum": [
                   "ask",
-                  "choose",
-                  "quiet"
+                  "recommend",
+                  "choose"
                 ]
               },
               "rigor": {
@@ -6430,8 +6430,8 @@
                 "type": "string",
                 "enum": [
                   "ask",
-                  "choose",
-                  "quiet"
+                  "recommend",
+                  "choose"
                 ]
               },
               "rigor": {
@@ -6732,8 +6732,8 @@
             "type": "string",
             "enum": [
               "ask",
-              "choose",
-              "quiet"
+              "recommend",
+              "choose"
             ]
           },
           "rigor": {
@@ -8126,8 +8126,8 @@
             "type": "string",
             "enum": [
               "ask",
-              "choose",
-              "quiet"
+              "recommend",
+              "choose"
             ]
           },
           "rigor": {
@@ -16882,8 +16882,8 @@
             "type": "string",
             "enum": [
               "ask",
-              "choose",
-              "quiet"
+              "recommend",
+              "choose"
             ]
           },
           "rigor": {
@@ -64553,8 +64553,8 @@
                 "type": "string",
                 "enum": [
                   "ask",
-                  "choose",
-                  "quiet"
+                  "recommend",
+                  "choose"
                 ]
               },
               "source": {

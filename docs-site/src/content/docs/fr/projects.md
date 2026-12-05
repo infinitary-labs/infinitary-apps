@@ -1,5 +1,5 @@
 ---
-source: d4ae89fa695cebc2
+source: f841c1eb4d1f55a8
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -177,8 +177,8 @@ Désactivez-le, et le travail qui réussit les vérifications peut fusionner san
 
 **Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
 **Me demander**, le réglage par défaut, vous attend sur chaque carte.
-**Choisir automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été choisi ; répondez dessous pour changer de cap.
-**Choisir discrètement** fait de même sans note, et garde chaque choix dans **Activité** et sur la tâche.
+**Proposer les choix par défaut** vous attend toujours, avec les réponses recommandées de chaque carte déjà cochées : un clic sur son option proposée les accepte.
+**Décider automatiquement** prend aussitôt l’option proposée et les réponses recommandées de chaque carte, et une note montre ce qui a été décidé ; répondez dessous pour changer de cap.
 La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.
 Pour le régler sur une seule tâche, demandez à votre second.
 

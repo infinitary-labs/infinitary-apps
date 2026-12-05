@@ -170,7 +170,7 @@
   "cardChosenAutomaticallyByProject": "اختار إعداد بطاقات القرار لهذا المشروع «{label}».",
   "cardChosenAutomaticallyByTask": "اختار إعداد بطاقات القرار لهذه المهمة «{label}».",
   "cardChosenAutomaticallyReply": "ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.",
-  "cardChosenAutomaticallyTitle": "اختير تلقائيًا: {title}",
+  "cardChosenAutomaticallyTitle": "تقرر تلقائيًا: {title}",
   "cardClaudeAccountRemoved": "أُزيل الحساب",
   "cardClaudeBypassBody": "سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل، إلا إذا كانت السياسة لا تقبل إلا قواعد الأذونات الخاصة بها.",
   "cardClaudeBypassCrew": "في ظلها لا يستطيع أفراد الطاقم على Claude تشغيل الأوامر أو تعديل الملفات، لذا تتوقف مهامهم ويخبرك نائب القبطان بها.",

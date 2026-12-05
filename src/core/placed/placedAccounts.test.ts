@@ -555,6 +555,8 @@ describe("a task on another computer, on that computer's own sign-in", () => {
               providers: () => [],
               allowance: () => null,
               readAllowance: async () => null,
+              setKeepGoingOnCredits: () => {},
+              noteCutOff: () => {},
               close: () => {},
             };
           },

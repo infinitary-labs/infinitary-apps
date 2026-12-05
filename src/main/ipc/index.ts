@@ -1,4 +1,5 @@
-import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
+import { basename, join } from "node:path";
 import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { setUpHere, setUpStandIns } from "@core/devices/setUpHere";
@@ -36,7 +37,7 @@ import {
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FrameMountRegistry } from "../frames/frameMounts";
-import { offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
+import { focusedFrameName, offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
@@ -302,6 +303,16 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
+  handleInvoke("inf:app:open-kept-files", rendererSource, async () => {
+    // The Kept working files folder is on the first mate's computer, so only a window there opens it.
+    const services = shell.core()?.services;
+    if (shell.thisMac().role === "view" || !services)
+      throw new Error("Open this folder on the computer where your first mate lives.");
+    const error = await systemShell.openPath(services.keptFiles.folder());
+    if (error) throw new Error("The system could not open this folder. Try again.");
+    return { ok: true as const };
+  });
+
   // The notice over a window whose command stopped (docs/run.md, "When the command stops").
   handleInvoke("inf:app:start-here", rendererSource, () => shell.startHere());
   handleInvoke("inf:app:restart-command", rendererSource, () => shell.restartCommand());
@@ -423,6 +434,27 @@ export function registerIpc(options: IpcOptions): void {
     return { saved: true };
   });
 
+  // Wrapped's Save picture: the save sheet on the asking window, opened in
+  // Downloads with the suggested name; the window's PNG is checked before it
+  // is written where the person chose.
+  handleInvoke("inf:app:save-picture", rendererSource, async (event, name, png) => {
+    const file = await pictureFile({ png }, () =>
+      Promise.reject(new Error("Only a PNG saves here.")),
+    );
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    const options = {
+      defaultPath: join(app.getPath("downloads"), `${name.replace(/[\\/:]/g, "-")}.png`),
+      filters: [{ name: "PNG", extensions: ["png"] }],
+    };
+    const picked = owner
+      ? await dialog.showSaveDialog(owner, options)
+      : await dialog.showSaveDialog(options);
+    if (picked.canceled || !picked.filePath) return null;
+    await writeFile(picked.filePath, file.data);
+    await markDownload(picked.filePath);
+    return { savedAs: basename(picked.filePath) };
+  });
+
   // The system's folder picker (where new projects go, Settings -> Projects):
   // a sheet on the asking window that only answers the chosen path. Saving
   // the pick is the core's, through its own channel.
@@ -511,6 +543,8 @@ export function registerIpc(options: IpcOptions): void {
   });
 
   handleInvoke("inf:frames:alive", rendererSource, () => ({ ok: true as const }));
+
+  handleInvoke("inf:frames:focused", rendererSource, (event) => focusedFrameName(event.sender));
 
   // Whether macOS lets this app use the microphone, for the line under the
   // input (docs/composer.md, "Voice"); reading it never asks. Voice stays

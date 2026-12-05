@@ -48,8 +48,8 @@ export type AccountStatus = {
    * when the backend has one. Claude reports an email address and a plan;
    * Pi reports a Copilot account's GitHub username, read when it signs in.
    */
-  /** `side`: whether the plan is a work seat or personal, and `organization`: which organization the login signs in under, when the backend can say (Claude). */
-  identity?: { label?: string; plan?: string; side?: "work" | "personal"; organization?: string };
+  /** `organization`: which organization the login signs in under, when the backend can say (Claude). */
+  identity?: { label?: string; plan?: string; organization?: string };
   /** Where a Claude account's access comes from, when not a subscription (CredentialHealth). */
   access?: ClaudeAccessSource;
   /** Who set the address a Claude subscription's requests go to (CredentialHealth). */
@@ -98,9 +98,17 @@ export type AccountLoginRequest = AccountRef & {
    * The account already exists and signs in again (`AccountVault.signIn`):
    * the login its store holds is the one the provider refused or that went
    * away, so the provider's own login runs rather than that login being
-   * used once more. Absent on a first connect (`AccountVault.add`).
+   * used once more. Antigravity, whose program keeps its own sign-in, asks
+   * the program live first, as a first connect does (docs/antigravity-client.md,
+   * "Signing in"). Absent on a first connect (`AccountVault.add`).
    */
   again?: boolean;
+  /**
+   * The person asked to sign in with another account of the provider's
+   * (Antigravity's "Sign in with another Google account"): the provider's
+   * own login runs at once, never a sign-in its client already holds.
+   */
+  another?: boolean;
   /**
    * Other stores of this provider: for sign-ins that replace a shared local
    * identity, and for a Claude sign-in that must not repeat another
@@ -169,10 +177,12 @@ export interface AccountBackend {
 
 /** `status()` is this projection so existing connected-badge callers keep working. */
 export function statusFromHealth(health: CredentialHealth): AccountStatus {
-  if (health.state === "unsigned") return { connected: false };
+  const login = health.claudeLogin ? { claudeLogin: health.claudeLogin } : {};
+  if (health.state === "unsigned") return { connected: false, ...login };
   if (health.state === "needs_reauth") {
     return {
       connected: false,
+      ...login,
       reason:
         health.reason === REFRESH_TOKEN_LAPSED || health.reason === undefined
           ? "unrenewable"
@@ -186,7 +196,7 @@ export function statusFromHealth(health: CredentialHealth): AccountStatus {
     ...(health.access ? { access: health.access } : {}),
     ...(health.gateway ? { gateway: health.gateway } : {}),
     ...(health.sentThrough ? { sentThrough: health.sentThrough } : {}),
-    ...(health.claudeLogin ? { claudeLogin: health.claudeLogin } : {}),
+    ...login,
     ...(health.reason ? { reason: health.reason } : {}),
     ...(health.detail ? { detail: health.detail } : {}),
   };

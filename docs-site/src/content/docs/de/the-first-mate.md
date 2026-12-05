@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: Der erste Offizier
 description: Wer dein erster Offizier ist, was er tut und was nicht, wie du mit ihm sprichst und wie du das Modell wählst, mit dem er antwortet.
 ---
@@ -26,7 +48,7 @@ Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/).
 
 Tipp in das Nachrichtenfeld unten im Fenster und sende es ab.
 Deine letzten zwei Nachrichten und die kurzen Antworten deines ersten Offiziers bleiben direkt über dem Feld.
-Auch eine Antwort, die du auf einer Karte gegeben hast, steht dort.
+Auch eine Antwort, die du auf einer Karte gegeben hast, steht dort, neben einem kleinen Kartenzeichen und dem Titel der Karte.
 Die ältere der beiden verblasst nach ein paar Sekunden.
 Drück auf diese Zeilen, um [die ganze Unterhaltung](#the-whole-conversation) zu lesen.
 

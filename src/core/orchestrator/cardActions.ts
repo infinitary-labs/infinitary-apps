@@ -24,9 +24,13 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { isFeedbackRequest } from "@shared/feedback";
 import { choiceWords } from "@shared/holds";
-import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
+import {
+  FSEVENTSD_AUTO_OFF_OP,
+  FSEVENTSD_AUTO_RESTART_OP,
+  FSEVENTSD_RESTART_OP,
+} from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { notAllowedAsks } from "@shared/integrations";
+import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
@@ -37,6 +41,7 @@ import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
 import { keepImages } from "../attachments";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { IntegrationAskTaken } from "../integrations";
 import { type MessageFile, withPastedFiles } from "../overflow";
 import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
@@ -277,6 +282,7 @@ export class CardActions {
         notes?.length || pasted
           ? [typed, ...noteTexts(notes ?? [])].filter(Boolean).join("\n")
           : undefined;
+      const place = this.core.options.captainPlaces?.place();
       this.core
         .hooks()
         .converseAboutCard?.(
@@ -288,6 +294,7 @@ export class CardActions {
           asked.id,
           projectFilter,
           kept,
+          ...(place ? [place] : []),
         );
       return this.core.cards.thread(id);
     }
@@ -471,10 +478,18 @@ export class CardActions {
       !(chosen.effect.section === "secrets" && askingViewLists(SECRETS_FROM_A_VIEW))
     )
       throw new Error(m.viewFromHomeOnlyThere());
-    if (chosen.effect?.kind === "host" && chosen.effect.op === FSEVENTSD_RESTART_OP) {
+    if (
+      chosen.effect?.kind === "host" &&
+      (chosen.effect.op === FSEVENTSD_RESTART_OP || chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP)
+    ) {
       if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
         throw new CardChoiceUnavailableError("undeclared");
-      this.core.hostOps.checkFseventsd(card.id);
+      this.core.hostOps.checkFseventsd(card.id, chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP);
+    }
+    if (chosen.effect?.kind === "host" && chosen.effect.op === FSEVENTSD_AUTO_OFF_OP) {
+      if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
+        throw new CardChoiceUnavailableError("undeclared");
+      this.core.hostOps.checkFseventsdOff(card.id);
     }
     // A frame value belongs only to a frame reply, never a host effect; a
     // footer click's value is only ever its answers.
@@ -493,6 +508,20 @@ export class CardActions {
     if (source === "frame" && (chosen.effect || chosen.care)) {
       throw new Error("This action is available only from the card controls.");
     }
+    // An approval card's rows are read off these answers once the card
+    // resolves, so a row that reads as no choice the card offers refuses the
+    // click here, before any row is taken or any write runs.
+    const unreadable =
+      card.author === "host" && chosen.effect?.kind === "request_write" && chosen.effect.integration
+        ? unreadableRowAnswers(
+            answers,
+            card.taskId ? this.core.buildRows.offeredChoices(card.taskId, card.id) : () => [],
+          )
+        : [];
+    if (unreadable.length > 0)
+      throw new Error(
+        `Nothing ran: the answer for ${unreadable.join(", ")} is not one this card offers. Read the card again and choose.`,
+      );
     // The request stays with the page (docs/task-browser.md, "Asking for
     // help"): the captain's open-browser click on a request card hands him
     // its browser and leaves the card up, docked beside the page with its
@@ -713,8 +742,7 @@ export class CardActions {
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no
     // offer, is refused and the card shows its current list. A Not now that
-    // names no offer stands only while it refuses nothing on another card,
-    // since that refusal is disclosed by the offer it never named.
+    // names no offer stands: it refuses only the card's own asks.
     if (
       card.taskId &&
       card.author === "host" &&
@@ -724,8 +752,7 @@ export class CardActions {
       const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
       if (
         gesture === undefined
-          ? effect.integration !== "deny" ||
-            this.core.integrationAsks.declineReachesOtherCards(card.taskId, card.id)
+          ? effect.integration !== "deny"
           : !gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId
       ) {
         this.core.cards.showOpenCard(card.id);
@@ -835,7 +862,6 @@ export class CardActions {
               card.taskId,
               effect.integration,
               notAllowedAsks(answers),
-              answers,
             );
           if (validationDecision && card.taskId && card.offerId)
             checkYes = this.core.options.tasks.delivery.decideLiveValidation(card.taskId, {
@@ -1072,6 +1098,7 @@ export class CardActions {
             ...(effect.privateSite ? { privateSite: effect.privateSite } : {}),
             ...(effect.signInOn ? { signInOn: effect.signInOn } : {}),
             ...(effect.forgeSignInOn ? { forgeSignInOn: effect.forgeSignInOn } : {}),
+            ...(effect.addAccount ? { addAccount: effect.addAccount } : {}),
             ...(effect.section ? { section: effect.section } : {}),
             ...(effect.item ? { item: effect.item } : {}),
             ...(effect.phone ? { phone: effect.phone } : {}),
@@ -1122,6 +1149,7 @@ export class CardActions {
             : {}),
           // A choice the captain's own command made says so (INF-3898 piece 2).
           ...(source === "chrome" && throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+          ...(source === "chrome" ? this.captainPlace() : {}),
         },
       };
       const hooks = this.core.hooks();
@@ -1169,6 +1197,7 @@ export class CardActions {
         choice,
         carriedOut: true,
         ...(throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+        ...this.captainPlace(),
       },
     };
     const hooks = this.core.hooks();
@@ -1204,6 +1233,7 @@ export class CardActions {
         carriedOut: true,
         standing: { covers, project: { id: repoId, name }, sent: sent.outcome },
         ...(throughNow() ? { through: THROUGH_THE_COMMAND } : {}),
+        ...this.captainPlace(),
       },
     };
     const hooks = this.core.hooks();
@@ -1219,6 +1249,12 @@ export class CardActions {
   private captainFrom(): { from?: string } {
     const from = this.core.options.captainPlaces?.inputFrom();
     return from ? { from } : {};
+  }
+
+  /** Where the captain input running now came from, for the first mate's `captain_at` line. */
+  private captainPlace(): { place?: CaptainInputPlace } {
+    const place = this.core.options.captainPlaces?.place();
+    return place ? { place } : {};
   }
 
   private steerChoice(

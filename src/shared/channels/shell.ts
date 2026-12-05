@@ -85,6 +85,14 @@ export const shellChannels = {
     request: z.tuple([runbookFolderRequestSchema]),
     response: okSchema,
   },
+  // The Kept working files folder (docs/task-retention.md), shown only by a
+  // window on the first mate's own computer, where the folder is.
+  "inf:app:open-kept-files": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // The notice over the window opened beside Infinitary started by a command
   // that stopped (docs/run.md, "When the command stops"): Start it here
   // starts the app again as this computer's own first mate, and answers
@@ -357,6 +365,16 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([z.string().min(1).max(4096).optional()]),
     response: z.string().nullable(),
+  },
+  // Wrapped's Save picture (docs/usage.md, "Wrapped"): the system's save sheet
+  // on the asking window, opened in Downloads with the suggested name, then the
+  // PNG the window drew written where the person chose. Answers the saved
+  // file's name, or null when the person cancels.
+  "inf:app:save-picture": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(256), z.string().min(1)]),
+    response: z.strictObject({ savedAs: z.string() }).nullable(),
   },
   // A File the captain dropped on an input: where it lives on disk, read by
   // the shell's own `webUtils.getPathForFile` in the preload (never a path

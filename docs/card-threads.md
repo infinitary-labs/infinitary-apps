@@ -51,7 +51,10 @@ Every choice still closes the card immediately; nothing keeps its page running w
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
 Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
+Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field, with Add files inside it at its left end (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
+The slot is narrower than the card, so its buttons wrap as one row, the default and Chat together on the last line at the trailing edge.
 A card with a secret's masked fields keeps its buttons under them instead (`EntryView.chatFirst`), so Save sits with the fields it sends and never under the thread's plain field; words left in the thread's field still go with a press.
+With no buttons under the thread's field, Chat sits alone at the right edge of a row under it, as on a card with no buttons, and so it does in a request docked beside a task's browser page.
 The field is the card's one place to write (`docs/card-authoring.md`, "The card's one field"): Enter or Chat sends its words as the reply, and words left in it when the captain clicks a button go with that choice instead.
 The author's answer redraws it at the close-out - see "When a card reaches the stage".
 A refused reply moves nothing and keeps the draft.
@@ -633,8 +636,9 @@ A desktop view below major 14 that does not name `shared-cards` gets thread line
 
 ### Pointing at a card
 
-On desktop cards that take replies, the cursor icon at the left of the input row or Point at in command search enters whole-part selection.
-The shared icon button sits outside the bordered field, centred on its last line as the reply grows, and shows Point at with its command key on rest, without a native tooltip.
+On desktop cards that take replies, Point at in the card's head, or in command search, enters whole-part selection.
+It is the head's first icon button, before find, maximize and minimize, with the outline pointer arrow, and shows Point at with its command key on rest, without a native tooltip; it stays while the find field is open (the captain's ask, INF-9039).
+It shows wherever the card's field does: on a card alone, with its thread open, in the in-place thread, where a press first shows the card, and on an ended card still taking a reply; a request docked beside a task's browser page has no corner, so Point at sits alone at its head's right end (`docs/task-browser.md`, "The request beside the page").
 The choices row keeps the queued-note count visible while notes wait.
 Its default key is ⇧⌘A (Ctrl+Shift+A on Linux).
 Arrow keys move through the body parts, Enter opens an annotation popover, and Escape leaves Point at.
@@ -642,6 +646,7 @@ With Point at off, selecting text shows two small buttons under the words, Copy 
 Copy shows the copy key (⌘C, or Ctrl+C on Windows and Linux) and copies the selected words whole, through the window's own copy command on the card's frame, the one the key runs (`inf:window:copy`); a press on it leaves the frame's focus and selection in place, never writes the note's shortened excerpt, and reads Copied for a moment.
 Words in a choice's label can be selected and annotated like any other words, and the note is a text note on the choice's question: dragging across them leaves the choice as it was, while a click on them, a double-click's first click included, still picks it.
 Annotate shows ⏎ as its key: a click on it, or Enter or Tab in the frame while the words are selected, opens the popover with the caret in its comment.
+Words can be selected by keys alone with Select words in the card, v in Vim and tmux, and the buttons follow them as they grow (`docs/keyboard.md`, "Selecting words by keys"); ⇧V there points at the part holding them.
 The buttons leave when a press in the card or the window clears the selection, and on Escape.
 With Point at on, selecting text or clicking a part opens the popover at once, with the caret in its comment.
 Point at turns off once it has picked a part or words, on the keyboard as with the pointer: the picked part stays lit and its popover open, and pointing at another part means turning Point at on again.
@@ -656,7 +661,7 @@ Picking another part with Point at on does the same before the new part opens; C
 A press outside never sends, and a card choice clicked in that press stays held because a note now waits.
 With Point at off, a click on queued words, or on a part with a queued note, opens that note's popover holding its comment; links, buttons and form fields keep their own click, and dragging still selects.
 The popover on a queued note adds Remove at the start of its button row, apart from Cancel and Queue.
-Queuing a note clears the frame's selection, and after Queue, Remove or a press outside that lands nowhere, keyboard focus returns to the card's Point at.
+Queuing a note clears the frame's selection, and after Queue, Remove or a press outside that lands nowhere, keyboard focus returns to the card's Point at; for words selected by keys, after Queue, Cancel or Remove it returns to the words in the card instead (`docs/keyboard.md`, "Selecting words by keys").
 This temporary host comment box is the annotation exception to the one-field rule, not another field an author creates.
 Queuing the first note opens the existing thread, where notes show Not sent with Edit and Remove in its scroller.
 While notes wait, Chat reads Send 1 note or Send N notes as the primary button; it or Enter in the ordinary reply field sends them together as one reply.

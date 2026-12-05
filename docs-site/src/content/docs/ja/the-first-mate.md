@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: 一等航海士
 description: 一等航海士とは誰か、何をして何をしないか、どう話しかけるか、そして答えるときに使うモデルの選び方を説明します。
 ---
@@ -26,7 +48,7 @@ description: 一等航海士とは誰か、何をして何をしないか、ど�
 
 ウインドウ下部のメッセージ欄に入力して送信します。
 直近 2 件のメッセージと一等航海士の短い返事は、欄のすぐ上に表示されたままになります。
-カードで出した答えも、そこに表示されます。
+カードで出した答えも、小さなカードの印とカードのタイトルを添えて、そこに表示されます。
 2 件のうち古いほうは、数秒たつと薄れて消えます。
 これらの行を押すと、[会話の全体](#the-whole-conversation)を読めます。
 

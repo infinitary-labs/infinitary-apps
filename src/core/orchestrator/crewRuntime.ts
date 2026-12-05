@@ -10,6 +10,7 @@ import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import type { CommittedVersion } from "./carefulReview";
 import type { HeldDirections } from "./crewDirections";
+import type { FoldToTell } from "./crewFolds";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
@@ -179,12 +180,6 @@ export type TaskRuntime = {
   clientJobsSince?: number;
   /** The longest-running job of that work, when its runner names it (a computer's Pi shell). */
   clientJob?: BackgroundJobName;
-  /**
-   * The background tasks this Mac's Claude client runs for the crewmate, by
-   * id, each with what the model said it is and when it was first seen: the
-   * ones a client end, or the quit, cuts off (`follow`, `disposeAll`).
-   */
-  clientTasks: Map<string, { description: string; since: number }>;
   currentTurnText: string;
   /** The last completed turn's text - the report shown on the task card. */
   lastCompleteText: string;
@@ -314,6 +309,15 @@ export type TaskRuntime = {
    * current set. Kept in memory, so a restart of this app sends them once.
    */
   directions?: HeldDirections;
+  /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
+  fold?: FoldToTell;
+  /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */
+  foldSteer?: string;
+  /**
+   * The conversation a turn was last handed to: on a computer that cannot
+   * say it folded, every later turn of it names a fold as possible.
+   */
+  turnedIn?: string;
   /** The steers the previous twenty-minute check found unread: one still unread at the next wakes the first mate once. */
   steersAtCheck?: readonly UnreadSteer[];
   /** The app's own reads a conversation on this Mac has open, which the twenty-minute check may answer. */
@@ -339,6 +343,8 @@ export type TaskRuntime = {
   lastTurnRefused?: { category?: string };
   /** `lastTurnError` is a Claude Code policy that turned permission bypass off, as the backend typed it. */
   lastTurnBypassWithheld?: true;
+  /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
+  lastTurnCut?: true;
   /**
    * This conversation is the one fresh conversation a context-limit failure
    * opened (`CrewTurns.recoverContext`), and no turn in it has ended clean

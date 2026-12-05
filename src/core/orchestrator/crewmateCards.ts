@@ -716,6 +716,19 @@ export class CrewmateCards {
             );
           const requests = validationRequestsOf(binding);
           checkReviewBinding(reviewBuilderId, binding, requests, current);
+          if (
+            reviewBuilderId &&
+            requests.some((id) => {
+              const decision = current.delivery?.liveValidation?.permissions.find(
+                (item) => item.request.id === id,
+              )?.decision;
+              return decision && this.host.cards.get(decision.card)?.taskId === reviewBuilderId;
+            })
+          )
+            // i18n-exempt: this refusal is served to the crewmate, not shown to the person.
+            throw new Error(
+              "A builder's open approval card already asks about one of these checks.",
+            );
           if (requests.length > 1 && !binding.checks?.length) {
             // INF-1824: the checklist's ticks are the captain's own, so no
             // author script or field may share the frame with them.
@@ -768,7 +781,9 @@ export class CrewmateCards {
               task.id,
             );
         }
-        this.options.tasks.delivery.recordChangeEvidence(task.id, { validationHead: head });
+        this.options.tasks.delivery.recordChangeEvidence(validationTaskId, {
+          validationHead: head,
+        });
         return this.addCrewmateCard(task, input, head, presentationChecked);
       });
     }

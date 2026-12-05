@@ -643,7 +643,10 @@ export class CardEmits {
    */
   private renewingValidationQuestion(past: PastCard): boolean {
     if (!past.taskId) return false;
-    const permissions = this.host.tasks.get(past.taskId)?.delivery?.liveValidation?.permissions;
+    const owner = past.reviewTaskId
+      ? (this.host.tasks.get(past.reviewTaskId)?.parentId ?? past.taskId)
+      : past.taskId;
+    const permissions = this.host.tasks.get(owner)?.delivery?.liveValidation?.permissions;
     const newest = permissions?.findLast((item) => item.decision?.card === past.id);
     return newest?.state === "expired" && newest.answer === undefined;
   }

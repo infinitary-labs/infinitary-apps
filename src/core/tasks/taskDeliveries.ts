@@ -252,10 +252,8 @@ export class TaskDeliveries {
                 ...(reviewCheckOnly
                   ? {
                       checkOnly: {
-                        taskId: id,
                         checks: approved.map(({ scenario }) => ({
                           scenario: scenario.id,
-                          action: scenario.action,
                           resources: scenario.resources,
                           cost: scenario.cost,
                         })),

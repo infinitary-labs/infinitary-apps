@@ -925,6 +925,7 @@ export class CardActions {
               kind: "validation-question-stale",
               card: card.id,
               reason: error.message,
+              ...(asked !== card.taskId ? { reviewCard: true } : {}),
             },
           },
           { ...SUPERVISOR_STEER, cardId: card.id },

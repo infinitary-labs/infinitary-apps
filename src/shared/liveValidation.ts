@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CaptainAllowance } from "./captainAllowances";
 import { STANDING_WORDS_FROM } from "./holds";
 import { reviewFindingSchema, reviewRiskSchema } from "./rigor";
 
@@ -380,10 +381,7 @@ export type ValidationAllowance = {
   card: string;
   at: number;
   revision?: number;
-  checkOnly?: {
-    taskId: string;
-    checks: { scenario: string; action: string; resources?: string; cost?: string }[];
-  };
+  checkOnly?: CaptainAllowance["checkOnly"];
 };
 
 export function checkApproval(
@@ -402,15 +400,7 @@ export function checkApproval(
           (entry) =>
             entry.card === permission.yes &&
             entry.at === permission.answer?.at &&
-            entry.revision === permission.allowanceSnapshot?.revision &&
-            (!entry.checkOnly ||
-              entry.checkOnly.checks.some(
-                (check) =>
-                  check.scenario === scenario.id &&
-                  check.action === scenario.action &&
-                  check.resources === scenario.resources &&
-                  check.cost === scenario.cost,
-              )),
+            entry.revision === permission.allowanceSnapshot?.revision,
         )),
   );
 }

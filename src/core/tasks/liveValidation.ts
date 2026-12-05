@@ -257,7 +257,6 @@ export function recordValidation(
           !yes.checkOnly.checks.some(
             (check) =>
               request.scenario === check.scenario &&
-              scenario.action === check.action &&
               scenario.resources === check.resources &&
               scenario.cost === check.cost,
           ))

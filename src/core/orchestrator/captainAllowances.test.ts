@@ -161,13 +161,13 @@ async function plannedChecks(
         request: { kind: "check", id, head, scenario, ...(allowance ? { allowance } : {}) },
       },
     });
-  const run = (id: string, ran = scenarios.map((scenario) => scenario.id)) =>
+  const run = (id: string, ran = scenarios.map((scenario) => scenario.id), revision = 1) =>
     report("The checks ran.", undefined, {
       validation: {
         kind: "run",
         id,
         head,
-        scenarioRevision: 1,
+        scenarioRevision: revision,
         completion: "complete",
         verdict: ran.length === scenarios.length ? "go" : "inconclusive",
         reason: "The checks signed in with the captain's account.",
@@ -275,15 +275,31 @@ describe("a yes the captain gave on a crewmate's card", () => {
           title: "Another fix",
           status: "running",
         });
-        h.tasks.graph.link(h.taskId, other.id, "replaced-by", "firstmate");
         expect(alreadyAllowed(h.tasks, other).allowances.some((yes) => yes.card === card.id)).toBe(
           false,
         );
+        h.tasks.graph.link(h.taskId, other.id, "replaced-by", "firstmate");
+        expect(alreadyAllowed(h.tasks, other).allowances.some((yes) => yes.card === card.id)).toBe(
+          true,
+        );
         expect(standingYes(h.tasks, h.taskId, card.id)).toBeUndefined();
-        await h.specs[0]?.onReport?.("The check now uses a different account.", undefined, {
+        await h.specs[0]?.onReport?.("The check's wording is clearer.", undefined, {
           validation: {
             kind: "plan",
             previousRevision: 1,
+            reason: "The same check is described more clearly.",
+            scenarios: [
+              { ...OWN_ACCOUNT, action: "Verify the sign-in using your own account." },
+              REPOSITORY_LIST,
+              OTHER_CHECK,
+            ],
+          },
+        });
+        await live.run("reworded-check", [OWN_ACCOUNT.id, REPOSITORY_LIST.id], 2);
+        await h.specs[0]?.onReport?.("The check now uses a different account.", undefined, {
+          validation: {
+            kind: "plan",
+            previousRevision: 2,
             reason: "The check's resources changed.",
             scenarios: [
               { ...OWN_ACCOUNT, resources: "A different account" },
@@ -299,6 +315,31 @@ describe("a yes the captain gave on a crewmate's card", () => {
       expect(h.tasks.get(h.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
     },
   );
+  it("INA-3: a review cannot replace an open builder check approval", async () => {
+    const reviewer = fakeCrewmate();
+    const h = await startedTask([reviewer], true);
+    const live = await plannedChecks(h, [OWN_ACCOUNT]);
+    await live.check("account-approval", OWN_ACCOUNT.id);
+    const builderCard = await checkCard(h, "account-approval");
+    await endTurn(h.crewmate, h.taskId, "The check is ready for review.");
+    await h.supervisor.intake.commission({
+      title: "Review the sign-in fix",
+      intent: intentOf("review the sign-in fix"),
+      repoId: "sign-in",
+      shape: { review_of: h.taskId },
+    });
+    await vi.waitFor(() => expect(h.specs[1]).toBeDefined());
+    await expect(
+      h.specs[1]?.onCard?.({
+        title: "Approve the sign-in check?",
+        body: "<p>The check uses your account.</p>",
+        actions: [{ id: "approve", label: "Approve", default: true }],
+        validationDecision: { request: "account-approval", action: "approve" },
+      }),
+    ).rejects.toThrow("open approval card");
+    h.supervisor.cardActions.act(builderCard.id, "approve", "chrome");
+    expect(h.tasks.get(h.taskId)?.delivery?.liveValidation?.permissions[0]?.state).toBe("approved");
+  });
   it("is kept from the captain's own click, quoted on the timeline and served on the task's lane", async () => {
     const h = await askedConsent();
     expect(h.card.body).toContain("is kept as your yes to");

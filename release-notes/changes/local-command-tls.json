@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "local-command-tls",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "The local command connects on Mac",
+      "body": "The command can reach the local app on a Mac whose system curl refused the TLS handshake. The connection still uses TLS and checks the app's certificate pin.",
+      "noPicture": "This fixes a command connection, not a visible view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -51,25 +51,48 @@ html[data-card-overlay] [data-card-slot] {
 html[data-card-overlay] [data-card-pager] {
   anchor-name: --overlay-pager;
 }
-/* The pager hangs under the card and moves with it, the two centred
-   together, instead of under the window's fixed lane, which here is nearly
-   the panel's height. The envelope keeps the cap's height: the card's
-   presentation reads its cap from it (cardPresentation.ts). */
+/* The pager hangs 10 px under the card and moves with it, centred under it,
+   instead of standing in the card's top row as in the window: the panel's
+   card has no corner room for it, and the window's fixed lane is nearly the
+   panel's height here. The stack draws the pager inside the card's slot,
+   so the slot is its place; the envelope's trailing lane holds the pager
+   and the message box, and the group is centred together. The envelope
+   keeps the cap's height: the card's presentation reads its cap from it
+   (cardPresentation.ts). */
+html[data-card-overlay] [data-card-envelope] {
+  /* biome-ignore lint/complexity/noImportantStyles: the stack sets the corner's pager room inline, which only !important outranks */
+  --pager-room: 0px !important;
+}
+html[data-card-overlay] [data-card-pager] {
+  /* biome-ignore lint/complexity/noImportantStyles: the stack places the pager inline in the card's top row, which only !important outranks */
+  top: calc(100% + 10px) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  inset-inline-end: auto !important;
+  /* biome-ignore lint/complexity/noImportantStyles: as above */
+  inset-inline-start: 50% !important;
+  translate: -50% 0;
+}
+html[dir="rtl"][data-card-overlay] [data-card-pager] {
+  translate: 50% 0;
+}
 html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope] {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
-/* The message box's room under the pager, inside the centred group, so
-   card, pager and box are centred together as the box grows. */
+/* The pager's and the message box's room under the card, inside the centred
+   group, so card, pager and box are centred together as the box grows. */
 html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope]::after {
   content: "";
   flex: none;
   block-size: var(--overlay-box-lane);
 }
-html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope] > [data-card-slot],
-html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope] > [data-card-pager] {
-  /* biome-ignore lint/complexity/noImportantStyles: CardStack places both inline in its envelope, which only !important outranks */
+html[data-card-overlay]:not([data-card-maximized])
+  [data-card-envelope]:has([data-card-pager])::after {
+  block-size: calc(var(--overlay-pager-lane) + var(--overlay-box-lane));
+}
+html[data-card-overlay]:not([data-card-maximized]) [data-card-envelope] > [data-card-slot] {
+  /* biome-ignore lint/complexity/noImportantStyles: CardStack places the slot inline in its envelope, which only !important outranks */
   position: relative !important;
   /* biome-ignore lint/complexity/noImportantStyles: as above */
   top: auto !important;

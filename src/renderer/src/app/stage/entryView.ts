@@ -27,9 +27,9 @@ import { isHeldEntry, type StackEntry } from "../stack";
  * Where the Firstmate and the card are centred: 60px above the stage's
  * middle, lifted by half the composer's growth (`--prompt-rise`, written by
  * HomePrompt), so the air between a tall card and the input never closes.
- * In a window shorter than the shortest one at 100%, the centre follows the
- * air the stage gives back (`--prompt-floor`, `--stage-yield-*`,
- * design/styles.css): halfway between the stack's new top and its new foot.
+ * The centre follows the air the stage gives back at every window height
+ * (`--prompt-floor`, `--stage-yield-*`, design/styles.css): halfway between
+ * the stack's new top and its new foot.
  */
 export const STAGE_TOP =
   "calc(50% - 60px + (var(--space-9) - var(--prompt-floor) - var(--prompt-rise) - var(--stage-yield-top) + var(--stage-yield-lane)) / 2)";

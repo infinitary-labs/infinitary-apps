@@ -12,7 +12,7 @@ import {
 } from "../../src/renderer/src/cards/cardFileWords";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
-import { answerStack, SHOWN_ENTRY, stageAtRest } from "./stack";
+import { answerStack, bodyDrawn, SHOWN_ENTRY, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -80,6 +80,8 @@ test("a note's sixteen files fold to three rows and a counting row; Show all, Sh
   await openSize();
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
+  // A card ends at its words, so the body's room is read once its words are drawn.
+  await bodyDrawn(TITLE);
   await stageAtRest();
 
   // Section: folded, the first three files in the crewmate's order, then one counting row for the other thirteen.

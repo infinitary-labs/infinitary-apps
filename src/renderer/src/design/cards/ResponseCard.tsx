@@ -198,18 +198,18 @@ export function cardKindChip(kind: ResponseCardKind): { label: string; tone: Bad
 
 /**
  * The tallest a card on the stage may be. The stack is centred 60px above
- * the stage's middle and carries a pager under the card; at the shortest
- * window (640px) this keeps the card's top clear of the 52px top bar, so
- * close is never under the drag region. The composer's growth
- * (`--prompt-rise`) and its foot above the floor (`--prompt-floor`) come off
- * it, so the air between a tall card and a multi-line input never closes
- * (docs/composer.md). A window a larger size makes shorter than the shortest
- * one gives back the stage's air above the stack and beside the pager
- * (`--stage-yield-*`, design/styles.css). A taller body scrolls inside the
- * card. A maximized card's stage sets `--card-max-height`, the room the
- * window gives it, for everything inside it (`app/stage/CardLayer.tsx`).
+ * the stage's middle; the pager stands in the card's own top row, so it
+ * takes no room under the card. In this fork the stage's air is given back
+ * at every window height (`--stage-squeeze`, `--stage-yield-*`,
+ * design/styles.css), which runs a tall card from just under the 52px top
+ * bar, so close is never under the drag region, to the message box. The
+ * composer's growth (`--prompt-rise`) and its foot above the floor
+ * (`--prompt-floor`) come off it, so the air between a tall card and a
+ * multi-line input never closes (docs/composer.md). A taller body scrolls
+ * inside the card. A maximized card's stage sets `--card-max-height`, the
+ * room the window gives it, for everything inside it
+ * (`app/stage/CardLayer.tsx`).
  */
-// Reserve separate stable lanes for paging and the activity whisper.
 export const CARD_MAX_HEIGHT =
   "var(--card-max-height, calc(100vh - 2 * var(--space-9) - var(--space-7) - var(--space-2) - var(--prompt-floor) - var(--prompt-rise) + var(--stage-yield-top) + var(--stage-yield-lane)))";
 
@@ -419,13 +419,16 @@ export function ResponseCard({
                               data-card-meta=""
                               style={{
                                 // Asks for no room and grows to its words: the
-                                // line breaks on what the rest needs.
+                                // line breaks on what the rest needs. Its
+                                // floor keeps a long title from being cut to
+                                // a letter beside the chip: below it the
+                                // chip moves under the title.
                                 width: 0,
                                 flexGrow: 1,
                                 maxWidth: "max-content",
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
-                                minWidth: 0,
+                                minWidth: "min(12ch, 100%)",
                                 ...(model && !place ? beforeChip : {}),
                               }}
                             >

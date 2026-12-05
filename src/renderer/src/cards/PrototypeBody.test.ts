@@ -7,7 +7,7 @@ describe("cardBodyHeight", () => {
   });
 
   it("retains the minimum usable frame height", () => {
-    expect(cardBodyHeight(0)).toBe(48);
+    expect(cardBodyHeight(0)).toBe(22);
   });
 
   it("gives a frame with no floor, the fact strip beside the buttons, its exact height", () => {

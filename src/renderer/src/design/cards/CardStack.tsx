@@ -186,7 +186,7 @@ export function CardStack({
         : frame.querySelector<HTMLElement>(':scope [data-stage-entry="shown"] [data-card-corner]');
       const at = corner ? layoutBox(corner, frame) : null;
       if (corner && at) {
-        bar.style.right = `${frame.offsetWidth - at.left - room - PAGER_CORNER_GAP}px`;
+        bar.style.right = `${frame.offsetWidth - at.left - room + PAGER_CORNER_GAP}px`;
         bar.style.top = `${at.top + (at.height - PAGER_HEIGHT) / 2}px`;
       } else {
         bar.style.right = "12px";

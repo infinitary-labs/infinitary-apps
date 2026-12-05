@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "review-check-consent",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A review can ask for a check once",
+      "body": "When a review asks you to approve specific checks, your answer now reaches the work being reviewed. Approving them does not approve another check or a merge.",
+      "picture": {
+        "dark": "review-check-consent-dark.webp",
+        "light": "review-check-consent-light.webp",
+        "alt": "Two check approval panels on a review finding show each check, the account it uses and its cost."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

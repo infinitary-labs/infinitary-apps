@@ -28,7 +28,7 @@ export function standingYes(
   const record = tasks.get(taskId);
   if (!record) return undefined;
   const yes = keptYeses(tasks, record, record.delivery?.headSha, directions).find(
-    (kept) => kept.card === allowance,
+    (kept) => kept.card === allowance && !kept.checkOnly,
   );
   return yes ? { card: yes.card, words: yes.words } : undefined;
 }

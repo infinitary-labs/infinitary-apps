@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CaptainAllowance } from "./captainAllowances";
 import { STANDING_WORDS_FROM } from "./holds";
 import { reviewFindingSchema, reviewRiskSchema } from "./rigor";
 
@@ -376,7 +377,12 @@ export function sameCheckReach(a: ValidationScenario, b: ValidationScenario): bo
  * task's Already allowed list (`kept`, the captain's yeses by card and when
  * each was given), so taking that yes back, or replacing it, ends it.
  */
-export type ValidationAllowance = { card: string; at: number; revision?: number };
+export type ValidationAllowance = {
+  card: string;
+  at: number;
+  revision?: number;
+  checkOnly?: CaptainAllowance["checkOnly"];
+};
 
 export function checkApproval(
   state: LiveValidation,

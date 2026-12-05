@@ -1,5 +1,6 @@
 /**
- * @journey-area src/core/orchestrator/
+ * @journey-area src/core/storage/cardStore.ts
+ * @journey-area src/core/orchestrator/endedCards.ts
  * @journey-area src/shared/cardInventory.ts
  * @journey-area src/renderer/src/plugins/panelPoint.ts
  */

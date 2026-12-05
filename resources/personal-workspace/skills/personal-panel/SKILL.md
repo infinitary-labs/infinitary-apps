@@ -144,6 +144,8 @@ These are computer readings, not task limits or guaranteed capacity.
 All screens and panels share one sampling source; do not add a server poller or write live refreshes to the store.
 Unsubscribe when the view goes away.
 
+Declare `cards.inventory` to subscribe with `reads.subscribe("cards.inventory", listener, onError)`: each live stage card has `id`, `title` and `viewed` (true, false or null when unavailable), never its body or actions. Put-aside cards are included; an automation run card represents its grouped decisions. The error callback means the read is unavailable, not an empty list. `point.showCard(id)` opens a live inventory card from the captain's click or key without answering it, and returns false if it is gone.
+
 A panel that reads `tasks.board` points at tasks by the ids it gave, or a closed one its own
 `tasks.search` found: `point.openTask(id)` opens one as a Tasks row does,
 `point.openRecord(id)` opens its record even while its card waits, `point.peekTask({ taskId, box })` (the row's box from

@@ -15,28 +15,22 @@ import { pressesSoFar } from "../app/presses";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
 import { isHeldEntry, shownEntry } from "../app/stack";
 import { type ShellState, useShellStore } from "../app/store";
+import { windowGesture } from "./frames/frameActivation";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
 import { useLitTaskId } from "./point/litTask";
 import { openTask } from "./point/openTask";
 import { beginPointing, offersSettingsSection, settingsPlaceState } from "./point/settingsPlace";
 import { taskPeek } from "./point/taskPeek";
-import {
-  boardOnScreen,
-  feedOnScreen,
-  inventoriedCard,
-  searchedTask,
-  searchedTaskByKey,
-} from "./reads/appExecutor";
+import { boardOnScreen, feedOnScreen, searchedTask, searchedTaskByKey } from "./reads/appExecutor";
 
 /**
  * Pointing at the app's own tasks and cards, the host's side (FI3-1014
  * piece 3; docs/ui-plugins.md "A panel's cards"): the pointing a panel
  * gets in either realm and the view the app pushes into it (`PanelProps.view`).
- * A panel names a task or
- * card only by an id from its declared board, search or card inventory;
- * the host checks that against what it presented. A gesture changes nothing in the
- * app's record - it opens, brings forward, rests or aims.
+ * A panel names a task or card through its declared board, search or inventory;
+ * the host checks the board's rows or the current stage. A gesture changes nothing
+ * in the app's record - it opens, brings forward, rests or aims.
  *
  * Opening, bringing a card forward, aiming and focusing on a project
  * (`focusProject`, the top bar's project pill, docs/project-focus.md) move
@@ -62,7 +56,7 @@ export {
 } from "@shared/plugins/panelActionIds";
 
 export type PointPage = {
-  /** The reads the panel declared: pointing needs `tasks.board`. */
+  /** The panel's declared reads grant task or card pointing. */
   reads: readonly string[];
   /** Set in a card view: the card whose aim `aim` sets. */
   card?: string;
@@ -193,10 +187,11 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
         boardOnScreen()?.tasks.some(
           (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
         );
-      const fromInventory = page.reads.includes("cards.inventory") && inventoriedCard(id.data);
-      if ((!waits && !fromInventory) || !(await page.gate())) return false;
+      const fromInventory = page.reads.includes("cards.inventory");
+      if (!waits && (!fromInventory || !windowGesture())) return false;
+      if (!(await page.gate())) return false;
       if (
-        fromInventory &&
+        !waits &&
         !cardInventory(useShellStore.getState().cards).some((card) => card.id === id.data)
       )
         return false;

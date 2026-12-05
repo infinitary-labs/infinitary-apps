@@ -171,11 +171,13 @@ export type PanelEventEntry = {
 };
 
 /**
- * Why a panel's `point` threw: pointing names tasks and cards by the ids
- * the board read gave, so a panel that does not read it cannot point.
+ * Why a panel's `point` threw: tasks need the board, while cards may use the inventory.
  */
 export function pointNeedsBoardMessage(call: string): string {
-  return `point.${call} points at tasks the board lists: name "tasks.board" in manifest.json "reads".`;
+  // i18n-exempt: This error is for the panel author's code, not a user-facing message.
+  return call === "showCard"
+    ? 'point.showCard needs "tasks.board" or "cards.inventory" in manifest.json "reads".'
+    : `point.${call} points at tasks the board lists: name "tasks.board" in manifest.json "reads".`;
 }
 
 /** Why `tasks.run` is not there: the manifest did not ask for moves. */

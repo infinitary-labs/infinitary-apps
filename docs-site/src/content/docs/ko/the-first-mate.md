@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: 일등항해사
 description: 일등항해사가 누구인지, 무엇을 하고 무엇을 하지 않는지, 어떻게 이야기하는지, 그리고 일등항해사가 답할 때 쓰는 모델을 고르는 방법이에요.
 ---
@@ -26,7 +48,7 @@ description: 일등항해사가 누구인지, 무엇을 하고 무엇을 하지 
 
 창 아래쪽의 메시지 상자에 입력하고 보내세요.
 가장 최근에 보낸 메시지 두 개와 일등항해사의 짧은 답장은 상자 바로 위에 남아 있어요.
-카드에서 한 답도 그곳에 보여요.
+카드에서 한 답도 작은 카드 표시와 카드 제목과 함께 그곳에 보여요.
 둘 중 더 오래된 것은 몇 초 뒤에 흐려지며 사라져요.
 이 줄들을 누르면 [전체 대화](#the-whole-conversation)를 읽을 수 있어요.
 

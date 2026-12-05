@@ -15,6 +15,7 @@ import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRec
 import { conversationOf, type TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
 import { eventStartWait } from "./queueWait";
+import type { WholeAsks } from "./reportEntry";
 import type { RelayedWords } from "./taskOrigin";
 import type { TaskService } from "./taskService";
 import type { TaskWriter } from "./taskWriter";
@@ -52,6 +53,8 @@ export type ReportDeclaration = {
   wait?: { reason: string; cardId?: string };
   finished?: boolean;
   needsFirstmate?: string;
+  /** The whole words of each ask whose delivered copy here was cut, kept on the report's event. */
+  whole?: WholeAsks;
   /**
    * Where the captain typed the words this report passes on (INF-3202,
    * `captain_words_from`): a card of its own task by id, or `crewmate-tab`.
@@ -383,6 +386,7 @@ export class TaskTurns {
           ...(checkBack
             ? { checkBack: { until: checkBack.until, waitingFor: checkBack.waitingFor } }
             : {}),
+          ...(input.declared?.whole ? { whole: input.declared.whole } : {}),
           ...(input.declared?.captainWords ? { captainWords: input.declared.captainWords } : {}),
           ...(result ? { result } : {}),
           ...(input.declared?.responses?.length ? { responses: input.declared.responses } : {}),
@@ -649,6 +653,54 @@ export class TaskTurns {
       const row = receipt?.data?.row;
       if (receipt && typeof row === "number" && rows.includes(row))
         this.writer.events.setBriefContext(receipt.id, promptDigest(prompt), length, rows);
+    });
+    run();
+  }
+
+  /**
+   * A fold of the crewmate's conversation that no input has told it yet
+   * (docs/orchestrator-contract.md, "A crewmate's fold sends it back to its
+   * record"), kept on the record so a conversation reopened after a quit,
+   * an update or a move still tells it. `conversation` is the resume token
+   * the record names, which a renewal replaces. A `note` with no feed line;
+   * `untoldFold` reads it back.
+   */
+  holdFold(id: string, conversation: string): void {
+    // i18n-exempt: an English timeline note, as a hold's own lines are
+    this.foldNote(id, "its conversation was folded into a summary", { fold: { conversation } });
+  }
+
+  /** The crewmate read an input telling it that fold: nothing is left to tell. */
+  foldTold(id: string, conversation: string): void {
+    // i18n-exempt: an English timeline note, as a hold's own lines are
+    this.foldNote(id, "it read that its conversation was folded, with the reread of its record", {
+      foldTold: { conversation },
+    });
+  }
+
+  /** The conversation whose newest fold no input has told yet, by its resume token. */
+  untoldFold(id: string): string | undefined {
+    const held = this.writer.events.latestWithObject(id, "note", "fold");
+    if (!held) return undefined;
+    const told = this.writer.events.latestWithObject(id, "note", "foldTold");
+    if (told && told.id > held.id) return undefined;
+    const conversation = (held.data?.fold as { conversation?: unknown } | undefined)?.conversation;
+    return typeof conversation === "string" ? conversation : undefined;
+  }
+
+  private foldNote(id: string, text: string, data: Record<string, unknown>): void {
+    const at = this.writer.now();
+    const run = this.writer.write(() => {
+      if (!this.writer.store.get(id)) return;
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "note",
+        text,
+        data: { ...data, news: false },
+        feed: false,
+      });
     });
     run();
   }

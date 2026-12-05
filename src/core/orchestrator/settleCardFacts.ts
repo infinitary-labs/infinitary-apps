@@ -32,8 +32,22 @@ import {
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
-import { said, saidMark, saidWords } from "@shared/i18n/said";
+import { formatList } from "@shared/i18n/format";
+import { type Said, said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
 import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
+import {
+  type ProjectFileChange,
+  type ProjectSettingChange,
+  projectFileReach,
+  projectSettingSaid,
+} from "@shared/projectFiles";
+import {
+  codeOwnerHandles,
+  type KeptPullReview,
+  offersReviewDraft,
+  reviewerHandle,
+  reviewWho,
+} from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import {
   BATCH_CHECK_WORDS,
@@ -59,6 +73,7 @@ import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { offeredDraftReview, offeredPullReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
 
 /**
@@ -522,6 +537,47 @@ export class SettleFacts {
         state("review", "running", "Review", "open");
       }
     }
+    // A review the host requires of the pull request on offer (docs/forge.md,
+    // "A review the host requires"): who it waits on or who asked for
+    // changes. Its own fact, beside the crew's Review above.
+    const approval = offeredPullReview(record.delivery);
+    // The crew's review draft (docs/forge.md, "A project whose merges need a
+    // review"): who the click would ask, before anyone has seen it.
+    const draft = offersReviewDraft(record.delivery);
+    if (draft) {
+      const kept = offeredDraftReview(record.delivery);
+      state(
+        "approval",
+        "idle",
+        saidMark(said("settleApprovalLabel")),
+        saidMark(draftApprovalWords(kept)),
+      );
+    } else if (approval) {
+      const who = reviewWho(approval);
+      // Each reviewer asked as a code owner is marked; all of them in one word.
+      const owners = codeOwnerHandles(approval);
+      const held =
+        approval.state === "changes-requested"
+          ? who
+            ? saidPart("settleApprovalChangesBy", { who })
+            : saidPart("settleApprovalChanges")
+          : who
+            ? !owners
+              ? saidPart("settleApprovalWaitsOn", { who })
+              : owners === who
+                ? saidPart("settleApprovalWaitsOnOwners", { who })
+                : saidPart("settleApprovalWaitsOnSomeOwners", { who, owners })
+            : saidPart("settleApprovalNoOne");
+      state(
+        "approval",
+        approval.state === "changes-requested" ? "warn" : "idle",
+        saidMark(said("settleApprovalLabel")),
+        // The button then merges at once, so the strip promises no wait.
+        saidMark(
+          approval.signInMaySkip ? said("settleApprovalSignInMaySkip", { state: held }) : held,
+        ),
+      );
+    }
     // The captain's standing override (docs/delivery-rigor.md, "The
     // holds"): what his words passed, with his words and how long on rest.
     // One for an earlier version passes nothing now, so it shows nothing.
@@ -584,7 +640,12 @@ export class SettleFacts {
       const label = escapeCardText(
         `${elsewhere ? `${elsewhere} ` : ""}${changeLabel ?? (prUrl as string)}`,
       );
-      ref("change", link ? `<a href="${link}">${label}</a>` : label);
+      ref(
+        "change",
+        link ? `<a href="${link}">${label}</a>` : label,
+        undefined,
+        draft ? ` · ${saidMark(said("settleChangeDraft"))}` : "",
+      );
     }
     // What the whole offered change adds and deletes (INF-820), read from
     // git by the host, beside the change it measures: the signed counts in
@@ -598,6 +659,16 @@ export class SettleFacts {
         changeLinesWords(lines.added, lines.deleted),
       );
     }
+    // What merging changes in the repository's own rules (docs/project-files.md,
+    // "On a merge card"), from the paths the same reading found.
+    const filesLine =
+      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+        ? this.projectFilesLine(
+            record.repoId ?? undefined,
+            lines.projectFiles,
+            lines.projectSettings ?? [],
+          )
+        : "";
     this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including
     // the captain's per-task ask, not the project's standing setting; it
@@ -621,8 +692,39 @@ export class SettleFacts {
             .map((each) => each.html)
             .join("")}</span>`
         : ""
-    }<span class="inf-foot-ref">${refs.join("")}</span></p>`;
+    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}`;
     return `${SETTLE_FACTS_OPEN}${line}${needed.length > 0 ? `<section class="inf-foot-needs">${needed.join("")}</section>` : ""}</div>`;
+  }
+
+  /** One sentence per rule or file the change reaches under `.infinitary/`, or nothing. */
+  private projectFilesLine(
+    repoId: string | undefined,
+    changes: readonly ProjectFileChange[],
+    settings: readonly ProjectSettingChange[],
+  ): string {
+    const names = new Map(
+      (repoId ? (this.options.fileRules?.(repoId) ?? []) : []).flatMap((rule) =>
+        rule.source && rule.name ? [[rule.source.key, rule.name] as const] : [],
+      ),
+    );
+    const sentences = projectFileReach(changes).flatMap((reach) => {
+      if (reach.kind === "settings")
+        return settings.length > 0
+          ? settings.map(projectSettingSaid)
+          : [said("projectFilesMergeSettings")];
+      if (reach.kind === "other") return said("projectFilesMergeOther", { path: reach.path });
+      const rule = names.get(reach.key) ?? reach.key;
+      if (reach.change === "add") return said("projectFilesMergeAdd", { rule });
+      if (reach.change === "remove") return said("projectFilesMergeRemove", { rule });
+      return reach.part === "prompt"
+        ? said("projectFilesMergePrompt", { rule })
+        : reach.part === "times"
+          ? said("projectFilesMergeTimes", { rule })
+          : said("projectFilesMergeBoth", { rule });
+    });
+    return sentences.length
+      ? `<div class="inf-foot-files" data-project-files>${sentences.map((words) => saidMark(words, "p")).join("")}</div>`
+      : "";
   }
 
   /**
@@ -676,7 +778,9 @@ export class SettleFacts {
         kept?.head === head &&
         kept.base === reading.base &&
         kept.added === reading.added &&
-        kept.deleted === reading.deleted
+        kept.deleted === reading.deleted &&
+        JSON.stringify(kept.projectFiles ?? []) === JSON.stringify(reading.projectFiles ?? []) &&
+        JSON.stringify(kept.projectSettings ?? []) === JSON.stringify(reading.projectSettings ?? [])
       )
         return;
       this.options.tasks.delivery.recordChangeEvidence(record.id, {
@@ -910,4 +1014,27 @@ export function storyNoteMergeReceipt(record: TaskRecord, card: Card): ChangeRec
   const landed = record.delivery?.landedHead;
   if (story && landed && story !== landed) return undefined;
   return receipt;
+}
+
+/**
+ * What the merge click does with the crew's review draft, as the Approval
+ * state says it: who the host would ask, code owners marked, or who its
+ * rules let approve where it asks no one by itself; that no one would be
+ * asked, so the captain may name someone; or, when the host could
+ * not say, only that it sends it. A sign-in the host lets merge past the
+ * review merges at once.
+ */
+function draftApprovalWords(review: KeptPullReview | undefined): Said {
+  if (review?.signInMaySkip) return said("settleApprovalDraftSignInMaySkip");
+  const asks = review?.asks;
+  if (!asks) return said("settleApprovalDraftUnknown");
+  if (asks.length === 0) return said("settleApprovalDraftNoOne");
+  const handles = [...new Set(asks.map(reviewerHandle))];
+  if (review?.asksEligible)
+    return said("settleApprovalDraftEligible", { who: formatList(handles) });
+  const owners = [...new Set(asks.filter((item) => item.codeOwner).map(reviewerHandle))];
+  const who = formatList(handles);
+  if (owners.length === 0) return said("settleApprovalDraftAsks", { who });
+  if (owners.length === handles.length) return said("settleApprovalDraftAsksOwners", { who });
+  return said("settleApprovalDraftAsksSomeOwners", { who, owners: formatList(owners) });
 }

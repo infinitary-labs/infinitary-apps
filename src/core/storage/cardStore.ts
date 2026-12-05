@@ -188,8 +188,8 @@ function closingAction(
 
 /**
  * A resolution without the card's words: its effective actions are the
- * closing offer's when one was captured, else the card's own
- * (`CardStore.resolutionHeadsSince`).
+ * closing offer's when one was captured, named by `offerId` for a reader
+ * that needs its shown words, else the card's own (`resolutionHeadsSince`).
  */
 export type ResolutionHead = {
   cardId: string;
@@ -197,6 +197,7 @@ export type ResolutionHead = {
   action: string;
   resolvedAt: number;
   actions: Card["actions"];
+  offerId?: string;
 };
 
 type ResolvedRow = Row & {
@@ -714,8 +715,9 @@ export class CardStore {
     );
     return rows.flatMap((row) => {
       let actions: Card["actions"];
+      let offerId: string | null | undefined;
       try {
-        const offerId = closingAction(
+        offerId = closingAction(
           actionsOf.all(row.id) as ObservationRow[],
           row.chosen_action,
           row.resolved_at,
@@ -737,6 +739,7 @@ export class CardStore {
           action: row.chosen_action,
           resolvedAt: row.resolved_at,
           actions,
+          ...(offerId ? { offerId } : {}),
         },
       ];
     });
@@ -1029,12 +1032,11 @@ export class CardStore {
       actionId = row.chosen_action;
       label = actions.find((action) => action.id === actionId)?.label;
     }
+    const reviewTaskId = offer ? offer.reviewTaskId : card.reviewTaskId;
     return {
       id: card.id,
       ...(card.taskId ? { taskId: card.taskId } : {}),
-      ...((offer ? offer.reviewTaskId : card.reviewTaskId)
-        ? { reviewTaskId: offer ? offer.reviewTaskId : card.reviewTaskId }
-        : {}),
+      ...(reviewTaskId ? { reviewTaskId } : {}),
       author: offer?.author ?? card.author,
       title: offer?.title ?? card.title,
       meta: offer?.meta ?? card.meta,
@@ -1045,6 +1047,7 @@ export class CardStore {
       ...(risk ? { risk } : {}),
       ...(requiredActions !== undefined ? { requiredActions } : {}),
       ...(afterMerge?.length ? { afterMerge } : {}),
+      ...(card.files?.length ? { files: card.files } : {}),
       ending: {
         how,
         at: closing?.recordedAt ?? row.resolved_at,

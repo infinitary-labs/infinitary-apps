@@ -9,7 +9,7 @@ import {
   type LocalPresentationDestination,
   type PresentationDestination,
 } from "@shared/presentationDestination";
-import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
+import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import {
   AttachmentUploadError,
@@ -44,7 +44,7 @@ import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { publicationRepo } from "./publicationRepo";
-import { carryPassedReview } from "./reviewCarry";
+import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 
 /**
  * A task's change offered where the project lives: its saved change story
@@ -566,6 +566,7 @@ export class ChangePublication {
           record: current,
           repoDir: dir,
           head,
+          read: taskChangeReader(this.options, current),
         });
         validationHead = head;
         this.options.tasks.delivery.recordChangeEvidence(taskId, { validationHead: head });
@@ -733,6 +734,16 @@ export class ChangePublication {
         });
         return BATCH_OPEN_WORDS.confirmed(branch);
       }
+      // A project whose merges need a review gets the crew's own pull request
+      // as a draft, so no teammate is asked before the captain's click
+      // (docs/forge.md, "A project whose merges need a review").
+      const reviewDraft =
+        own &&
+        !existing &&
+        !prerequisite &&
+        !contributesUpstream(current.delivery?.contribution) &&
+        hasChangeRequests(forge.kind) &&
+        (await this.reviewGated(current, located.repo, forge, input.base));
       let change: ForgeChange;
       let described = "";
       if (usesStory) {
@@ -755,6 +766,7 @@ export class ChangePublication {
                   ...(prerequisite && !existing ? { draft: hasChangeRequests(forge.kind) } : {}),
                 }
               : {}),
+            ...(reviewDraft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(input.base ? { base: input.base } : {}),
             ...(input.record ? { record: true } : {}),
@@ -785,7 +797,9 @@ export class ChangePublication {
           body: input.body ?? "",
           ...(input.base ? { base: input.base } : {}),
           ...(read === branch ? {} : { source: read }),
-          ...(prerequisite && hasChangeRequests(forge.kind) ? { draft: true } : {}),
+          ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
+            ? { draft: true }
+            : {}),
         });
         if (!hasChangeRequests(forge.kind)) described = keepsNoDescription(forge);
       }
@@ -809,6 +823,10 @@ export class ChangePublication {
           { head: validationHead ?? "" },
         );
       change = await this.readiness.readyPrerequisite(record.id, forge, change);
+      if (reviewDraft && change.number !== undefined)
+        this.options.tasks.delivery.recordChangeEvidence(taskId, {
+          reviewDraft: { number: change.number, draft: change.draft === true },
+        });
       // The change it opened or answered becomes current only once it is
       // there: a refused call leaves the current change as it was (INF-3717).
       if (own && this.options.tasks.get(taskId)?.delivery?.checkTarget)
@@ -833,6 +851,39 @@ export class ChangePublication {
     } catch (caught) {
       return this.openFailure(record, forge, located.repo, caught);
     }
+  }
+
+  /**
+   * Whether the project's merges need a review: its record, or else its
+   * host's rules for the branch the change merges into, which the project
+   * then keeps. A read that fails opens the pull request ready, as before.
+   */
+  private async reviewGated(
+    record: TaskRecord,
+    repo: RepoView | undefined,
+    forge: Forge,
+    base: string | undefined,
+  ): Promise<boolean> {
+    if (!repo || repo.kind === "personal") return false;
+    const kept = this.options.repos.get(repo.id)?.reviewGate;
+    if (kept) return kept.state === "on";
+    if (!forge.reviewRequired) return false;
+    try {
+      const branch = base ?? (await forge.defaultBranch());
+      if (!branch || !(await forge.reviewRequired(branch))) return false;
+    } catch (caught) {
+      if (isSignInForgeFailure(caught)) throw caught;
+      return false;
+    }
+    // The project as it stands once the reads answered: a switch the person
+    // set while they ran wins over the rules.
+    return reviewGateOn(
+      this.options.repos.recordReviewGate(repo.id, {
+        at: this.context.now(),
+        from: "rules",
+        ...(record.key ? { task: record.key } : {}),
+      }),
+    );
   }
 
   /**

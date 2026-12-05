@@ -37,8 +37,14 @@ import type { AppPaths } from "../paths";
 import { ComputerLoads } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
-import { fseventsdFixture, fseventsdSampler } from "../placed/fseventsdReading";
+import {
+  fseventsdHelperPath,
+  readAutoRestart,
+  withAutomatic,
+} from "../placed/fseventsdAutoRestart";
+import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
 import { LoadLine } from "../placed/loadLine";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { readProcesses } from "../placed/processResources";
@@ -146,8 +152,14 @@ export type HomeDevices = {
     observe: (view: ComputerResourcesView) => void,
     disk: (sample: DiskComputerSample) => void,
   ) => void;
-  /** A computer's word on its sign-ins reaches the crew from here on. */
-  attachSignIns: (changed: (deviceId: string) => void) => void;
+  /**
+   * A computer's word on its sign-ins, and each sign-in of one of its
+   * accounts that ended, reach the crew from here on.
+   */
+  attachSignIns: (
+    changed: (deviceId: string) => void,
+    accountSignInEnded?: (deviceId: string, accountId: string) => void,
+  ) => void;
   /** Your devices and each computer's setup and update cards, once the supervisor holds the stack. */
   attachCrew: (crew: DevicesCrew) => { computers: Computers; setup: DeviceSetup };
 };
@@ -176,6 +188,8 @@ export async function startHomeDevices(options: {
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
   >;
   standIns: StandIns;
+  /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
+  fseventsdWatched?: () => boolean;
   tasks: TaskService;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
@@ -209,9 +223,12 @@ export async function startHomeDevices(options: {
         ? fseventsdFixture(standIns.fseventsdFixture)
         : standIns.isolatedResources
           ? undefined
-          : fseventsdSampler(),
+          : fseventsdSampler(
+              withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
+            ),
       processes: readProcesses,
       disk: {
+        pauses: diskPausesAt(paths.userData),
         discovery: host.diskDiscovery,
         roots: [
           { path: paths.userData, location: { kind: "app-data" } },
@@ -238,6 +255,7 @@ export async function startHomeDevices(options: {
       observed: (observation, processes, started, window, cpuWindow) =>
         loadLine.observe(observation, processes, started, window, cpuWindow),
     }),
+    fseventsd: options.fseventsdWatched,
   });
   const computerLoads = new ComputerLoads({
     local: loadLine,
@@ -260,6 +278,7 @@ export async function startHomeDevices(options: {
   // A computer's word on its sign-ins reaches the crew once it exists: a
   // cut-off it names holds its tasks there, and its end lets them go on.
   let onDeviceSignIns: (deviceId: string) => void = () => {};
+  let onAccountSignInEnded: (deviceId: string, accountId: string) => void = () => {};
   // A development picture's addresses.
   const standInAddresses = standIns.addresses;
   const interfaces = () => (standInAddresses ? interfacesFromAddresses(standInAddresses) : {});
@@ -413,6 +432,7 @@ export async function startHomeDevices(options: {
     appDir: host.app.appDir,
     resourcesDir: host.app.resourcesDir,
     env: process.env,
+    program: true,
   });
   const inviteDevice = async (request: DeviceInviteRequest): Promise<DeviceInvite> => {
     // Every Mac added now can both control and run work, so no new link
@@ -642,6 +662,7 @@ export async function startHomeDevices(options: {
     emit,
     broadcastEvent,
     changed: (deviceId) => onDeviceSignIns(deviceId),
+    accountSignInEnded: (deviceId, accountId) => onAccountSignInEnded(deviceId, accountId),
     unanswered: (deviceId) => deviceSetup?.refresh(deviceId),
     protectedIds: options.protectedIds,
     reachOf,
@@ -676,8 +697,9 @@ export async function startHomeDevices(options: {
       observePressure = observe;
       observeDisk = disk;
     },
-    attachSignIns: (changed) => {
+    attachSignIns: (changed, accountSignInEnded) => {
       onDeviceSignIns = changed;
+      if (accountSignInEnded) onAccountSignInEnded = accountSignInEnded;
     },
     attachCrew: ({ supervisor, placed, repos, ticker }) => {
       // Your devices, and Remove for a computer that runs work (docs/devices.md).

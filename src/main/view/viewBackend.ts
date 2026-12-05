@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { BrowserViewer } from "@core/browser/browserViews";
-import { AUTOMATION_SEVERAL_TIMES } from "@core/connection/automationCompatibility";
+import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
+import { SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
@@ -64,6 +65,7 @@ import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
 import { crewmateFilesUnheard, crewmateLineTooLong } from "./crewmateTabFiles";
+import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover, type MacApproverHost } from "./macApprover";
 import { namedCards, namedHere, namedHereError } from "./namedHere";
 import { PairedClipboard } from "./pairedClipboard";
@@ -78,6 +80,8 @@ const HOME_RESET = contractChange("home-reset");
 const PICTURE_SETS = contractChange("message-picture-sets");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
+/** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
+const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** Settings -> Secrets from a view (`secrets-from-a-view.md`). */
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
@@ -313,6 +317,10 @@ export type ViewBackendOptions = {
 const WORK_SETUP = contractChange("work-setup");
 /** Newer saved work and a copy that was gone, in a work report (`work-setup-newer-work.md`). */
 const WORK_SETUP_NEWER = contractChange("work-setup-newer-work");
+/** An address the captain typed in a task's browser (`browser-typed-address.md`). */
+const TYPED_ADDRESS = contractChange("browser-typed-address");
+/** The captain's Open over http in a task's browser (`browser-open-over-http.md`). */
+const OVER_HTTP = contractChange("browser-open-over-http");
 
 /** A work report as a home reads it: one from before hears neither newer saved work nor a copy that was gone. */
 function toldHome(
@@ -323,6 +331,9 @@ function toldHome(
   const { copyGone: _gone, ...before } = report;
   return before.reason === "newer-work" ? { ...before, reason: "not-reached" } : before;
 }
+
+/** Check for new models on an account row (`model-check.md`). */
+const MODEL_CHECK = contractChange("model-check");
 
 /** A window that says whether it is in front (`window-front.md`). */
 const WINDOW_FRONT = contractChange("window-front");
@@ -615,6 +626,9 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
+      ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
+        ? { signInAttempts: true as const }
+        : {}),
       heardAt: state.heardAt,
       caughtUp: this.caughtUp,
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),
@@ -726,6 +740,13 @@ export class ViewBackend {
     )
       throw new Error(`Update Infinitary on ${HOME.the} before saving a token command.`);
     if (
+      commandInput &&
+      typeof commandInput === "object" &&
+      "allowanceReader" in commandInput &&
+      !listsChange(this.link.state().homeChanges, CUSTOM_ALLOWANCE_READER)
+    )
+      throw new Error(`Update Infinitary on ${HOME.the} before saving an allowance reader.`);
+    if (
       (channel === "inf:projects:rename" || channel === "inf:projects:tags") &&
       !listsChange(this.link.state().homeChanges, PAIRED_PROJECT_EDITS)
     )
@@ -738,6 +759,28 @@ export class ViewBackend {
       !listsChange(this.link.state().homeChanges, AUTOMATION_SEVERAL_TIMES)
     )
       throw new Error(m.settingsAutomationUpdateHomeForTimes());
+    // An older home's request schema has no typed address, and would refuse it as malformed.
+    if (
+      channel === "inf:browser:input" &&
+      (rawArgs[1] as { kind?: unknown } | undefined)?.kind === "open" &&
+      !listsChange(this.link.state().homeChanges, TYPED_ADDRESS)
+    )
+      return {
+        ok: false,
+        text: m.viewBrowserAddressUpdateThere({ mac: this.homeName() }),
+      } as InvokeResponse<C>;
+    if (
+      channel === "inf:browser:input" &&
+      (rawArgs[1] as { kind?: unknown } | undefined)?.kind === "http" &&
+      !listsChange(this.link.state().homeChanges, OVER_HTTP)
+    )
+      return {
+        ok: false,
+        text: m.viewBrowserHttpUpdateThere({ mac: this.homeName() }),
+      } as InvokeResponse<C>;
+    // An older home has no such request, and would refuse it unnamed.
+    if (channel === "inf:models:check" && !listsChange(this.link.state().homeChanges, MODEL_CHECK))
+      throw new Error(m.viewModelCheckUpdateThere({ mac: this.homeName() }));
     if (noteWordsUnheard(channel, rawArgs, this.link.state().homeChanges))
       throw new Error(
         `Update Infinitary on ${HOME.the} before words go with this button. Send them with Chat first.`,
@@ -772,7 +815,7 @@ export class ViewBackend {
         ) as InvokeResponse<C>;
       const args = skippedAnswersFor(
         channel,
-        pressInputFor(channel, forwarded, homeChanges),
+        pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
         homeChanges,
       );
       const signedRemovals = listsChange(homeChanges, SIGNED_SECRET_REMOVALS);
@@ -797,7 +840,18 @@ export class ViewBackend {
           }
         }
       }
-      answer ??= await this.link.invoke(channel, args);
+      if (answer === undefined) {
+        const sent = await signInRequestForHome(
+          channel,
+          args,
+          homeChanges,
+          () =>
+            this.link.invoke("inf:devices:sign-ins", []) as Promise<
+              InvokeResponse<"inf:devices:sign-ins">
+            >,
+        );
+        answer = await this.link.invoke(sent.channel, sent.args);
+      }
       if (
         (signedRemovals || pairedCopy) &&
         (channel === "inf:secrets:action" ||

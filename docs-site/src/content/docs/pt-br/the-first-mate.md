@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: O imediato
 description: Quem é o seu imediato, o que ele faz e o que não faz, como falar com ele e como escolher o modelo com que ele responde.
 ---
@@ -26,7 +48,7 @@ Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).
 
 Digite na caixa de mensagem, na parte de baixo da janela, e envie.
 Suas duas últimas mensagens e as respostas curtas do seu imediato ficam logo acima da caixa.
-Uma resposta que você deu em um cartão também aparece ali.
+Uma resposta que você deu em um cartão também aparece ali, ao lado de uma pequena marca de cartão e do título do cartão.
 A mais antiga das duas some depois de alguns segundos.
 Pressione essas linhas para ler [a conversa inteira](#the-whole-conversation).
 

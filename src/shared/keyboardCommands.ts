@@ -423,6 +423,16 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCancelWords());
     },
   },
+  "crew.browse": {
+    get label() {
+      return m.commandCrewBrowse();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "c", meta: true, shift: true }],
+  },
   "computers.previous": {
     get label() {
       return m.commandComputersPrevious();
@@ -516,6 +526,21 @@ export const KEYBOARD_COMMANDS = {
       { key: "]", meta: true, alt: true, shift: true },
       { key: "}", meta: true, alt: true, shift: true },
     ],
+  },
+  // The list view of the main stage (docs/renderer.md, "The list view"),
+  // shared by every window; the key is the switch beside the pager's.
+  "cards.view": {
+    get label() {
+      return m.commandCardsView();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsViewWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "u", meta: true, shift: true }],
   },
   "cards.minimize": {
     get label() {
@@ -625,6 +650,36 @@ export const KEYBOARD_COMMANDS = {
     repeat: false,
     risk: "navigate",
     keys: [{ key: "g", meta: true, shift: true }],
+  },
+  // INF-8998's plan: Vim's / searches what is in front of the person, the
+  // shown card, or the tasks when no card is shown. One key runs one
+  // command, so this is its own command, with no key outside Vim and tmux.
+  "cards.find-or-task": {
+    get label() {
+      return m.commandCardsFindOrTask();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsFindWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
+  // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+  "cards.select-words": {
+    get label() {
+      return m.commandCardsSelectWords();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsSelectWordsWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
   },
   "cards.next-revision": {
     get label() {
@@ -820,6 +875,22 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandBrowserControlWords());
+    },
+  },
+  // The shown browser's address field while the captain holds its page
+  // (docs/task-browser.md, "Typing an address"): ⌘L stays the way to the
+  // main message, so a browser's ⌘L, ⌘V, Enter never sends a link there.
+  "browser.address": {
+    get label() {
+      return m.commandBrowserAddress();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "l", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandBrowserAddressWords());
     },
   },
   // From the request docked beside a browser's page back to the page
@@ -1285,6 +1356,21 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandUsageUnitWords());
     },
   },
+  // Usage's Wrapped view (docs/usage.md, "Wrapped"): opens Usage with the
+  // picture to post. No default key.
+  "usage.wrapped": {
+    get label() {
+      return m.commandUsageWrapped();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandUsageWrappedWords());
+    },
+  },
   // Every account's allowance read again, as the spent-allowance card's
   // Recheck allowance and Subscriptions' Refresh do: a login switched
   // elsewhere is read first (docs/quota.md "A changed login"). No default key.
@@ -1299,6 +1385,38 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandAllowanceRecheckWords());
+    },
+  },
+  // The allowance reader sheet on the first Claude Code access row of this
+  // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
+  // No default key.
+  "allowance.reader": {
+    get label() {
+      return m.commandAllowanceReader();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandAllowanceReaderWords());
+    },
+  },
+  // Check for new models on every account of this Mac's that has a free read,
+  // as each row's menu item does, opening Subscriptions so each row says how
+  // its check ended (docs/model-lists.md, "Checking one account now"). No default key.
+  "models.check": {
+    get label() {
+      return m.commandModelsCheck();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandModelsCheckWords());
     },
   },
   // Devices, with the first computer whose update's save passed its limit and

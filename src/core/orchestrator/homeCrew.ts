@@ -3,8 +3,11 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { type ClaudeComputers, claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
+import { selectorsAttachment } from "../computers/accountChoice";
+import { quotaGateWhere } from "../computers/quotaGateWhere";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { cardReader } from "../decisions/homeDecisions";
 import type { CaptainPlaces } from "../devices/captainPlaces";
@@ -23,6 +26,7 @@ import type { HomePersonal } from "../personal/homePersonal";
 import type { cardNotifiers } from "../phonePush";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
+import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { ProgramQuestions } from "../program/programQuestions";
@@ -32,13 +36,13 @@ import type { RecordReader } from "../recordReads/recordReader";
 import type { DecisionKindClassifier } from "../routing/decisionKindClassifier";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
-import { waitingApart } from "../routing/projectSide";
-import { quotaGateCleared, quotaGateRefValid } from "../routing/quotaGate";
+import { quotaGateRefValid } from "../routing/quotaGate";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretBrings } from "../secrets/bring";
 import type { SecretsSettings } from "../secrets/settings";
 import { readSelfSourceAsync } from "../selfSource/resolve";
 import type { SessionBinder } from "../session/binding";
+import type { JobEnds } from "../session/conversationRules";
 import type { HomePersonalSet } from "../session/homePersonalSet";
 import { LOCAL_MACHINE_ID, type SessionFactories } from "../session/session";
 import type { CardStore } from "../storage/cardStore";
@@ -59,6 +63,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { runBatchFacts } from "./ownBatches";
 import { ReaderWebService } from "./readerWeb";
@@ -100,7 +105,7 @@ export function startHomeCrew({
   inbox,
   router,
   auth,
-  accounts,
+  selectors,
   recordReader,
   noteCutOff,
   costLimitStore,
@@ -111,6 +116,7 @@ export function startHomeCrew({
   credentialHealth,
   forgeSignIns,
   jobs,
+  jobEnds,
   computerLoads,
   ledger,
   changeDelivery,
@@ -153,7 +159,7 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf">;
+  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
@@ -165,7 +171,8 @@ export function startHomeCrew({
   inbox: InboxStore;
   router: HomeRouting["router"];
   auth: Pick<PiAuthService, "accountless">;
-  accounts: HomeRouting["accounts"];
+  /** Every computer's account selector (`HomeRouting.selectors`). */
+  selectors: HomeRouting["selectors"];
   recordReader: Pick<RecordReader, "tasks">;
   noteCutOff: HomeQuota["noteCutOff"];
   costLimitStore: CostLimitStore;
@@ -176,6 +183,7 @@ export function startHomeCrew({
   credentialHealth: Pick<CredentialHealthService, "tick">;
   forgeSignIns: HomeForges["signIns"];
   jobs: JobManager;
+  jobEnds: JobEnds;
   computerLoads: HomeDevices["computerLoads"];
   ledger: DecisionStore;
   changeDelivery: ChangeDelivery;
@@ -183,7 +191,7 @@ export function startHomeCrew({
   githubGateway: GithubGatewayService;
   panelAsks: HomeIntegrations["panelAsks"];
   workflowEvidence: WorkflowEvidenceService;
-  batches: Parameters<typeof runBatchFacts>[0]["batches"];
+  batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition">;
   forgeFor: HomeForges["forgeFor"];
   leftoverPrograms: LeftoverPrograms;
   step: <T>(name: string, run: () => T) => T;
@@ -209,6 +217,9 @@ export function startHomeCrew({
     projectContributions: () => ProjectContributions;
     secrets: () => SecretsSettings;
     secretBrings: () => SecretBrings;
+    fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
+    /** The computer port (`computerPortOf`). */
+    port: () => ClaudeComputers;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -221,8 +232,20 @@ export function startHomeCrew({
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
+  // The one run-out rule the Claude moves read too, on every computer
+  // (claudeAccountCardsHost.ts).
+  const runOutTarget = claudeRunOutTarget({
+    computers: () => later.port(),
+    selectors: () => selectors,
+    servedModel: (taskId) => router.servedChoice(taskId)?.model,
+  });
+  const limits = accountLimits({
+    home: () => vault.list(),
+    there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
+  });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
+    fileRules: (repoId) => later.fileRules(repoId),
     commitName: resolveCommitName,
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
@@ -269,20 +292,11 @@ export function startHomeCrew({
     router,
     ...auth.accountless(),
     accounts: {
-      selectForSpawn: (taskId, provider, crew) => accounts.selectForSpawn(taskId, provider, crew),
-      pickForSpawn: (taskId, provider, crew) => accounts.pickForSpawn(taskId, provider, crew),
-      reselectForResume: (taskId, accountId) => accounts.reselectForResume(taskId, accountId),
-      labelOf: (accountId) => accounts.labelOf(accountId),
-      accessOf: (accountId) => vault.accessSync(accountId),
-      servingState: () => accounts.servingState(),
-      serves: (accountId, model) => accounts.servesNow(accountId, model),
-      waitingApart: (from) =>
-        waitingApart(
-          tasks.listOpen(),
-          (taskId, account) => accounts.waitsApartOn(taskId, account),
-          from,
-        ).map((record) => record.id),
-      cross: (taskId, accountId) => accounts.cross(taskId, accountId),
+      ...selectorsAttachment(selectors),
+      // An account a computer that runs work holds is named by its key there.
+      accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
+      allowsTask: (accountId, taskId) =>
+        limits.allows(accountId, selectors.at(null).projectOf(taskId)),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
@@ -296,6 +310,8 @@ export function startHomeCrew({
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";
       },
+      // An account a computer that runs work holds is named by its key there.
+      movesByItself: (taskId, accountId) => runOutTarget(taskId, accountId) !== undefined,
     },
     costLimits: {
       store: costLimitStore,
@@ -310,6 +326,7 @@ export function startHomeCrew({
       // The sign-ins where projects live, on the same tick (PR 1.2).
       void forgeSignIns.checkHealth();
     },
+    jobEnds,
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
@@ -382,13 +399,14 @@ export function startHomeCrew({
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+    stackDisposition: batches.stackDisposition.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
     killJobs: (taskId) => jobs.killForOwner(taskId),
     leftovers: leftoverPrograms,
     step,
     personal: homePersonal.live,
-    ...(host.mediaProbe ? { probeMedia: host.mediaProbe } : {}),
-    ...(host.typefaceProbe ? { probeTypeface: host.typefaceProbe } : {}),
+    ...(host.mediaProbe ? { mediaProbe: host.mediaProbe } : {}),
+    ...(host.typefaceProbe ? { typefaceProbe: host.typefaceProbe } : {}),
     ...(browsers ? { browsers } : {}),
     ...(taskCommands
       ? {
@@ -437,8 +455,10 @@ export function startHomeCrew({
         }
       : {}),
     quotaGateRefValid,
-    quotaGateCleared: (ref) =>
-      quotaGateCleared(ref, { availableModels, slotsOf: (model) => slots.slotsOf(model), quota }),
+    quotaGateCleared: quotaGateWhere({
+      home: { availableModels, slotsOf: (model) => slots.slotsOf(model), quota },
+      pool: (deviceId) => placed.served(deviceId),
+    }),
     broadcastEvent,
     presentationChanged: () => tasks.invalidatePresentation(),
     broadcastCards: (cards) => {

@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: El primer oficial
 description: Quién es tu primer oficial, qué hace y qué no hace, cómo hablarle y cómo elegir el modelo con el que responde.
 ---
@@ -26,7 +48,7 @@ Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/).
 
 Escribe en el cuadro de mensaje de la parte inferior de la ventana y envíalo.
 Tus dos últimos mensajes y las respuestas cortas de tu primer oficial se quedan justo encima del cuadro.
-Una respuesta que diste en una tarjeta también aparece ahí.
+Una respuesta que diste en una tarjeta también aparece ahí, junto a una pequeña marca de tarjeta y el título de la tarjeta.
 El más antiguo de los dos se desvanece después de unos segundos.
 Presiona esas líneas para leer [toda la conversación](#the-whole-conversation).
 

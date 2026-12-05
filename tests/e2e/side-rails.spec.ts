@@ -315,7 +315,7 @@ test("a finger drag on a rail's edge keeps going past the pan threshold", async 
   const x = grip.x + grip.width / 2;
   const y = grip.y + grip.height / 2;
   const cdp = await page.context().newCDPSession(page);
-  const touch = (type: string, at: number | null) =>
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", at: number | null) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
       touchPoints: at === null ? [] : [{ x: at, y }],

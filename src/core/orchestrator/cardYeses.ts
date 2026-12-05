@@ -4,6 +4,7 @@ import type { WriteAsk } from "@shared/writeAsk";
 import { clean, KnowledgeRefusal, MAX } from "../knowledge/access";
 import { CardRefusedError, type DeclaredCardInput, type EmittedAction } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
+import { reviewBuilderOf } from "../tasks/taskView";
 import { escapeCardText } from "./cardText";
 
 /**
@@ -19,7 +20,7 @@ import { escapeCardText } from "./cardText";
  * click the app keeps on its own (a check's yes among the captain's other
  * yeses, INF-4446) - and says what the yes covers.
  */
-export function allowsRefusal(input: DeclaredCardInput): void {
+export function allowsRefusal(input: DeclaredCardInput, emitter: TaskRecord | undefined): void {
   const allows = input.allows;
   if (!allows) return;
   const action = input.actions.find((entry) => entry.id === allows.action);
@@ -27,6 +28,12 @@ export function allowsRefusal(input: DeclaredCardInput): void {
     throw new Error(
       `Card refused: allows names "${allows.action}", which is not an ordinary action of this card. Name the action whose click is the captain's yes, one with no effect.`,
     );
+  if (emitter && reviewBuilderOf(emitter)) {
+    // i18n-exempt: this refusal goes to the authoring agent, not to the person.
+    const why =
+      "Review finding cards cannot use allows. Leave it out. Have the builder ask for consent on its own card, using validation_request for check approval.";
+    throw new CardRefusedError(`Card refused: ${why}`, "shape", why);
+  }
   if (input.validationDecision?.action === allows.action)
     throw new Error(
       "Card refused: allows and validation_request name the same action. The app keeps that approval itself, a check's as the captain's yes; mark a different yes, or leave allows out.",

@@ -554,7 +554,7 @@ export class CrewmateCards {
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
-    if (input.allows) allowsRefusal(input);
+    if (input.allows) allowsRefusal(input, this.options.tasks.get(task.id));
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
     // (the call that names a presentation comes back here with it).

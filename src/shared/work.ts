@@ -8,6 +8,7 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
 import { personalVersionSchema } from "./personalSet";
 import {
@@ -175,7 +176,7 @@ const controlProfileSchema = z.object({
  */
 export const placedStateSchema = z.object({
   sessionId: z.string(),
-  backend: z.enum(["pi", "claude"]),
+  backend: z.enum(["pi", "claude", "antigravity"]),
   controlProfile: controlProfileSchema,
   streaming: z.boolean(),
   /** Where it resumes from on the computer: its record file, or its Claude session id. */
@@ -221,9 +222,15 @@ export const placedSpecSchema = z.object({
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */
   speed: z.boolean().optional(),
   binding: z.object({
-    backend: z.enum(["pi", "claude"]),
+    backend: z.enum(["pi", "claude", "antigravity"]),
     accountId: z.string().min(1).max(256).optional(),
     provider: z.string().min(1).max(256).optional(),
+    /**
+     * The task's project, for that computer's accounts' Use on
+     * (docs/subscriptions-tab.md, "Use on"): null for work tied to none. An
+     * older home sends none, and the computer then reads no limit.
+     */
+    project: z.string().min(1).max(128).nullable().optional(),
   }),
   model: modelRefSchema.optional(),
   thinking: z.object({
@@ -332,9 +339,14 @@ export const placedEventSchema = z.union([
     z.object({ type: z.literal("turn_closed"), text: z.string().optional() }),
     /**
      * The conversation folded its context (major 15): sent
-     * only to a home on the current work major.
+     * only to a home on the current work major. `turn` says whether the
+     * turn goes on after it, as the home's own session says it
+     * (`fold-turn.md`); a computer without that change sends none.
      */
-    z.object({ type: z.literal("context_compacted") }),
+    z.object({
+      type: z.literal("context_compacted"),
+      turn: z.enum(["goes-on", "unknown"]).optional(),
+    }),
     z.object({ type: z.literal("request_started") }),
     inputReadEventSchema,
     z.object({ type: z.literal("continuation_started") }),
@@ -367,6 +379,11 @@ export const placedEventSchema = z.union([
       error: z.string().optional(),
       /** A failed turn its model never took, stopped by an update's save: its words go again. */
       unstarted: z.literal(true).optional(),
+      /**
+       * Beside `unstarted`: the account the conversation holds there leaves the
+       * task's project out of its Use on, so its home lets it go (`account-use-on.md`).
+       */
+      leftOut: z.literal(true).optional(),
       undelivered: z.array(z.string()),
       promptUnread: z.literal(true).optional(),
       orderId: workOrderIdSchema.optional(),
@@ -578,10 +595,12 @@ export const workRequests = {
    * Claude client ran there comes only so, by the id its model was given,
    * with its description as the command; from protocol 9.2
    * (`CLIENT_JOB_ENDS_SINCE`), `client` when the client ended with it while
-   * that computer ran on.
+   * that computer ran on. It repeats safely: the home keeps each job's end
+   * once by its id, so an end asked again after a cut-off wakes nobody twice.
    */
   "inf:work:job-exit": {
     effect: "change",
+    repeats: "safe",
     request: asked({
       exit: z.object({
         jobId: z.string().min(1).max(64),
@@ -885,12 +904,14 @@ export const workOrders = {
     request: ordered({ spec: placedSpecSchema }),
     /**
      * `state` always, but for a `reattach` open that found none to keep: `needsOpen` (`reattach-only-open.md`);
-     * and for a `notOpened` open that failed leaving no new conversation there: `notOpened`, why (`open-not-opened.md`).
+     * and for a `notOpened` open that failed leaving no new conversation there: `notOpened`, why (`open-not-opened.md`),
+     * with `leftOut` when Use on left the task's project no account there (`account-use-on.md`).
      */
     response: z.object({
       state: placedStateSchema.optional(),
       needsOpen: z.literal(true).optional(),
       notOpened: z.string().optional(),
+      leftOut: z.literal(true).optional(),
     }),
   },
   /** Starts a turn, with the home's summary rule now (`summary-point.md`); answers once it has started. */
@@ -956,27 +977,37 @@ export const workOrders = {
     request: ordered(closeOrder.request),
     response: closeOrder.response,
   },
-  /** Removes leftovers only, after the home checks age and live dependencies. */
+  /**
+   * Removes leftovers only, after the home checks age and live dependencies.
+   * With `keep` (`kept-files-there.md`) it moves them into that computer's
+   * kept-files folder instead, and `keptFiles` and `keptBytes` say what moved.
+   */
   "inf:session:clean-files": {
     effect: "change",
-    request: ordered({}),
+    request: ordered({ keep: keptFilesKeepSchema.optional() }),
     response: z.object({
       removedFiles: z.array(z.string()),
       bytes: z.number().nonnegative(),
+      keptFiles: z.array(z.string()).optional(),
+      keptBytes: z.number().nonnegative().optional(),
     }),
   },
   /**
    * Removes only the task's provisioned temporary folder, after the
    * conversation is closed. Separate from the week-long leftover pass.
-   * A pending answer is not final: the home asks again.
+   * A pending answer is not final: the home asks again. With `keep`
+   * (`kept-files-there.md`) the folder moves into that computer's
+   * kept-files folder instead, answered as removed from the task's folder
+   * with `kept`.
    */
   "inf:session:clean-temp": {
     effect: "change",
-    request: ordered({}),
+    request: ordered({ keep: keptFilesKeepSchema.optional() }),
     response: z.object({
       status: z.enum(["removed", "absent", "pending"]),
       bytes: z.number().nonnegative(),
       reason: z.string().min(1).max(300).optional(),
+      kept: z.literal(true).optional(),
     }),
   },
   /**
@@ -1184,8 +1215,13 @@ export const workOrders = {
         headSha: commitSchema.optional(),
         /** The approved version a part started on (`built_on`), read from while the head builds on it. */
         builtOn: commitSchema.optional(),
-        /** Recorded batch commits to consider as the starting point for line counts only. */
+        /** Recorded batch commits to consider as the starting point for the line count and the change reading. */
         batchBases: z.array(commitSchema).optional(),
+        /**
+         * The reading is compared with another: bring the default branch up
+         * to date first when it may be stale. Absent, read as last fetched.
+         */
+        freshReading: z.boolean().optional(),
       }),
     ]),
     response: z.object({
@@ -1212,8 +1248,10 @@ export const workOrders = {
         })
         .optional(),
       /**
-       * The change reading at that commit (INF-148). Absent from a computer
-       * on an older contract, which then cannot carry a passed review.
+       * The change reading at that commit (INF-148), measured from the
+       * nearest of `batchBases` it builds on (INF-8988). Absent from a
+       * computer on an older contract, whose versions the home reads where
+       * they come home.
        */
       changeReading: z
         .string()

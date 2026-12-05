@@ -1,6 +1,7 @@
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import type { AccountView } from "./accounts";
+import { useOnSchema } from "./accountUseOn";
 import { ambientLines } from "./ambientActions";
 import { appearanceLines } from "./appearanceActions";
 import { automationLines } from "./automationActions";
@@ -63,6 +64,7 @@ import {
   repoMoveTargetSchema,
   repoPolicyOutcome,
   repoPolicyPatchSchema,
+  reviewGateOn,
   runsHereOnly,
   runsOnSaid,
 } from "./repos";
@@ -396,7 +398,7 @@ const actionLines = {
       repoId: z.string().min(1),
       changes: repoPolicyPatchSchema,
     }),
-    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder, with no planned or working tasks), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor and requireChecks: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings.",
+    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), reviewGate (true when the project's merges need a person's review: the crew's pull requests open as drafts that the captain's merge click sends for review; false opens them ready, and a reading never turns it on again), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder, with no planned or working tasks), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor and requireChecks: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings.",
     toRequest: (v) => [v.repoId, v.changes],
     readValue: (c) => ({
       projects: (c as RepoView[]).map(
@@ -417,6 +419,7 @@ const actionLines = {
           batchGap,
           contributorDisclosure,
           fileSettings,
+          reviewGate,
         }) => ({
           id,
           name,
@@ -431,6 +434,7 @@ const actionLines = {
           costLimit,
           placementRequirements,
           requireChecks: !noChecks,
+          reviewGate: reviewGateOn({ reviewGate }),
           batchGap: batchGap ?? null,
           contributorDisclosure: contributorDisclosure ?? null,
           ...(fileSettings ? { fileSettings } : {}),
@@ -1427,6 +1431,27 @@ const actionLines = {
       })),
     }),
     done: (v) => `preferred account for ${v.provider}: ${v.accountId ?? "Auto"}`,
+  },
+  "account-use-on": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:accounts:use-on",
+    current: "inf:accounts:list",
+    value: z.strictObject({
+      accountId: z.string().min(1),
+      projects: useOnSchema.nullable(),
+      deviceId: z.string().min(1).max(64).optional(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set the projects an account may serve, by project id; null is All projects, the default. Work tied to no project, the first mate's own seat when it moves by itself included, uses only an account on All projects. For an account on a computer that runs work, also pass its deviceId; device-sign-in's state lists its accounts by id.",
+    // An absent deviceId is this Mac's account, as the request's optional third element reads it.
+    toRequest: (v) => [v.accountId, v.projects, v.deviceId],
+    readValue: (c) => ({
+      accounts: (c as AccountView[]).map((a) => ({ id: a.id, useOn: a.useOn ?? null })),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) =>
+      `account ${v.accountId} used on ${v.projects === null ? "all projects" : (v.projects as string[]).join(", ")}`,
   },
   "account-keep-going": {
     area: "intelligence",

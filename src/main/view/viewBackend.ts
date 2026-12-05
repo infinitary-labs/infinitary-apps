@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
+import { SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import {
   BROWSER_FROM_ANY_VIEW,
@@ -78,6 +79,8 @@ const HOME_RESET = contractChange("home-reset");
 const PICTURE_SETS = contractChange("message-picture-sets");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
+/** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
+const CUSTOM_ALLOWANCE_READER = contractChange("custom-allowance-reader");
 /** Settings -> Secrets from a view (`secrets-from-a-view.md`). */
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
@@ -622,6 +625,9 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
+      ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
+        ? { signInAttempts: true as const }
+        : {}),
       heardAt: state.heardAt,
       caughtUp: this.caughtUp,
       ...(this.linkBack > 0 ? { linkBack: this.linkBack } : {}),
@@ -732,6 +738,13 @@ export class ViewBackend {
       !this.homeHas("custom-token-command")
     )
       throw new Error(`Update Infinitary on ${HOME.the} before saving a token command.`);
+    if (
+      commandInput &&
+      typeof commandInput === "object" &&
+      "allowanceReader" in commandInput &&
+      !listsChange(this.link.state().homeChanges, CUSTOM_ALLOWANCE_READER)
+    )
+      throw new Error(`Update Infinitary on ${HOME.the} before saving an allowance reader.`);
     if (
       (channel === "inf:projects:rename" || channel === "inf:projects:tags") &&
       !listsChange(this.link.state().homeChanges, PAIRED_PROJECT_EDITS)

@@ -18,6 +18,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets the same program use the secret again within one task. |
+| allowance reader (a command that reads an allowance Infinitary cannot) | leitor de franquia | The row's menu item and its tag's short form follow it. |
 | Always allow (secrets approval button) | Sempre permitir | Saves one exact run for any task. |
 | app | app | Short and common in Brazil; "o app". |
 | Appearance | Aparência | |
@@ -83,6 +84,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | hold (on a task) | retenção | "está retida", "quando a retenção acabar"; as in "a retém" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: a consulta prévia; the open decisions: as decisões em aberto; the waits: as esperas; the open parts: as partes em aberto; the checks: as verificações; the delivery proof: a prova de entrega; the saved story: a história salva; the heavy-run line: a fila de execuções pesadas; the cost limit: o limite de custo; a retired hold: uma retenção que não existe mais | Joined as one list in the reader's language on the line. |
 | How to get it (an ask for a secret) | Como obter | The heading over the steps a crewmate lays out for making or finding a secret. |
+| hub (a company's own service Claude Code access goes through) | hub | |
 | Infinitary | Infinitary | Never translated; masculine article: "o Infinitary". |
 | intake round (a docs site guide) | rodada de recepção | A scheduled task that reads new issues and pull requests and drafts replies; feminine: "a rodada". |
 | Intelligence | Inteligência | |
@@ -190,6 +192,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | unmerged work | trabalho não mesclado | What another computer still holds when it is removed: "O trabalho não mesclado dele vem primeiro para este computador". |
 | unsafe data reader | leitor de dados não seguros | A crewmate that reads words anyone can write. |
 | Usage (Settings section) | Uso | The section's name only; never for the allowance. |
+| Use on (an account's setting) | Usar em | Which projects an account may serve; “Todos os projetos” or “Projetos escolhidos”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuário | "as {user}" is "como {user}", as in "Rodando como outro usuário". |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |

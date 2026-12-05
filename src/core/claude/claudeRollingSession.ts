@@ -1027,6 +1027,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.emit({ type: "request_started" });
     }
     if (result.rateLimit) this.deps.onRateLimit?.(this.config.accountId, result.rateLimit);
+    if (result.failure?.limitRefused) this.deps.onLimitRefused?.(this.config.accountId);
   }
 
   /**

@@ -43,6 +43,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
+import { waitedTaskWords } from "../tasks/taskWaits";
 import { cardEmitter } from "./cardEmit";
 import { firstmateSignOffRefusal } from "./cardSignOff";
 import type { ThreadOwed } from "./cardThreads";
@@ -61,6 +62,7 @@ import {
   servedTaskTitle,
   withReaderDataReminder,
 } from "./readerData";
+import { ageText } from "./savedPlan";
 import { scheduleText } from "./scheduler";
 
 /** The open messages the context block lists, newest first; open_work reads them all. */
@@ -1249,9 +1251,8 @@ export class FirstmateContext {
     if (record.status === "open" && record.kind === "work") {
       const waiting = tasks.graph.waitingOn(record.id);
       if (waiting.length > 0) {
-        const dead = waiting.some((blocker) => blocker.status === "dropped");
         parts.push(
-          `blocked by ${waiting.map((blocker) => blocker.key || blocker.id).join(", ")}${dead ? " (dropped)" : ""}`,
+          `blocked by ${inLanguage(SOURCE_LANGUAGE, () => waiting.map(waitedTaskWords).join(", "))}`,
         );
       } else if (!record.gate && record.startPolicy === "on-request" && !container) {
         parts.push("on request");
@@ -1265,13 +1266,6 @@ function scheduleTextOf(record: ScheduleRecord): string {
   return record.state === "paused" || record.state === "draft"
     ? `${scheduleText(record.spec)} (${record.state})`
     : scheduleText(record.spec);
-}
-
-function ageText(ms: number): string {
-  const minutes = Math.floor(Math.max(0, ms) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
 }
 
 /** The status word an index row shows: the record's, or its activity while active. */

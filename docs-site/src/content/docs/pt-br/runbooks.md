@@ -1,5 +1,25 @@
 ---
-source: 0e4d8e3fadce69d8
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "a707d4a19ed01725"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: Manuais
 description: As orientações escritas que seu imediato e sua tripulação seguem em cada tipo de trabalho, e como ativá-las ou desativá-las, lê-las e criar ou adicionar as suas.
 ---
@@ -60,6 +80,7 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
   Ele faz sozinho as correções claras e traz as que não estão claras para você, como uma escolha.
 - **Outside work items**: quando um trabalho responde a uma issue, um ticket ou um pedido guardado fora do Infinitary, uma tarefa própria responde a esse item e o fecha quando o trabalho é lançado.
   Cada resposta ou fechamento espera o seu clique, a menos que você tenha permitido.
+  Ele também define o que um tripulante que lê uma issue pode propor e as escolhas que o cartão dele dá a você, como **Receber uma solicitação de pull** em uma ideia: nada é registrado, e o tripulante pede para responder, do jeito do projeto, que uma solicitação de pull é bem-vinda.
   Veja [Um passo que espera o trabalho](/pt-br/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: quando um trabalho começa a esperar sem nada que o mencione, ou depois de um longo período de calma, seu imediato revisa o trabalho em espera, faz ele avançar ou pergunta a você uma vez.
   Ele traz uma automação que você pode pausar em Ajustes → **Automação**, e desativar o manual a remove.
@@ -84,8 +105,7 @@ O Infinitary não deixa você desativar **Batched pull requests** enquanto um pr
 ## Ler um manual {#read-a-runbook}
 
 Pressione **Ver** ao lado de um manual incluído.
-Isso mostra os arquivos do manual nos Ajustes, somente para leitura, e um manual com vários arquivos os lista para você escolher.
-Pressione **Mostrar na pasta** para abrir a pasta dele no seu computador.
+Isso abre uma cópia somente leitura da pasta do manual no seu computador.
 Para mudar como um manual incluído funciona, peça ao seu imediato para torná-lo seu, como explicado abaixo.
 
 ## Crie os seus {#make-your-own}
@@ -145,7 +165,7 @@ Um manual em **Seus** que o Infinitary não consegue ler mostra o motivo, sem in
 ## De outro computador {#from-another-computer}
 
 Em um computador que controla seu imediato de outro lugar, os interruptores mudam os manuais onde seu imediato vive.
-**Ver** mostra o manual daquele computador, enquanto **Mostrar na pasta** e **Abrir pasta** só funcionam lá, e a linha da pasta diz qual é ele.
+**Ver** e **Abrir pasta** só funcionam naquele computador, e a linha da pasta diz qual é ele.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Usar o teclado {#use-the-keyboard}

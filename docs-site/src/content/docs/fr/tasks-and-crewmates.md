@@ -1,5 +1,31 @@
 ---
-source: 1697944468ddfaa0
+source:
+  start:
+    "806201a37b5f0720"
+  "#where-a-task-stands":
+    "dd7d3b13d856fb59"
+  "#the-mark-beside-each-task":
+    "5aef6f4313035048"
+  "#the-task-board":
+    "dcf26d19e2edd05a"
+  "#a-tasks-card":
+    "f3501052d94b114e"
+  "#a-task-split-into-parts":
+    "426aecd18febc4fa"
+  "#tags":
+    "98285e6f6a3a52b1"
+  "#steering-a-crewmate":
+    "1d3f51a22bed8474"
+  "#rigor":
+    "ef3bd6c097ab587b"
+  "#when-a-new-review-runs":
+    "808a9743d8084b73"
+  "#asking-before-merging":
+    "253f96cb080d6559"
+  "#a-step-that-waits-on-work":
+    "0b054ac81962355a"
+  "#closing-a-task":
+    "7c8ffc068dacebfc"
 title: Tâches et équipiers
 description: Ce qu’est une tâche, comment elle passe de la réserve à terminée, où la suivre et comment orienter l’équipier qui s’en charge.
 ---
@@ -162,6 +188,7 @@ En Minutieux, la revue indépendante et la preuve couvrent la version qu'elles o
 Un envoi ultérieur garde les deux quand ses fichiers sont les mêmes, par exemple un envoi qui ne fait que reformuler, réordonner ou regrouper des commits.
 L'information **Revue** de la tâche indique alors « mêmes fichiers que cette version ».
 Un envoi qui met la tâche à jour avec sa branche principale garde la revue du code quand le changement lui-même se lit de la même façon, et le relecteur juge si la preuve tient toujours.
+Un envoi qui reconstruit le changement sur d'autres changements approuvés fusionnés avec lui garde la revue du code de la même façon : seules comptent les lignes propres au changement, et les fichiers que le projet marque comme générés sont laissés de côté.
 Un envoi qui modifie des fichiers reçoit une revue de ce qui a changé, et le membre d'équipage relance les vérifications que ce changement touche.
 
 ## Demander avant de fusionner {#asking-before-merging}

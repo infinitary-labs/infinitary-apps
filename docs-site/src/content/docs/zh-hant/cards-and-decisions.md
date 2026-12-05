@@ -1,5 +1,33 @@
 ---
-source: 6f4237402f2fd3ab
+source:
+  start:
+    "9d7e569be61670c2"
+  "#the-stack":
+    "708592d99e378612"
+  "#the-list":
+    "14ed0ede60e3adc8"
+  "#notes-and-decisions":
+    "2df084835111aaa8"
+  "#answering-a-decision":
+    "f8589edcef5be450"
+  "#the-reply-field-and-the-thread":
+    "f631f5ce0887530a"
+  "#pointing-at-part-of-a-card":
+    "35aa66e84f9138ba"
+  "#pointing-at-a-picture":
+    "fcd6ef23f15f740f"
+  "#putting-a-card-aside":
+    "0f0199e57c015636"
+  "#finding-words-in-a-card":
+    "b8d71a7e044ef381"
+  "#links-in-a-card":
+    "258c94a7e72b5fe8"
+  "#merge-cards":
+    "ab5bbeeb4528aa03"
+  "#things-only-you-can-do":
+    "57e2669030332ef6"
+  "#past-cards":
+    "b12b6f2d6a96a319"
 title: 卡片與決定
 description: 你的大副和船員如何用卡片帶給你答案和決定，以及你要怎麼回覆。
 ---
@@ -75,6 +103,7 @@ description: 你的大副和船員如何用卡片帶給你答案和決定，以�
 回覆會送給寫這張卡片的人。
 在 Infinitary 自己顯示的卡片上，回覆會送給提出要求的船員，否則送給你的大副。
 第一則回覆會在卡片旁打開一個討論串，作者會在那裡回答。
+輸入欄和卡片的按鈕會移到討論串底部，**聊天** 仍排在主要選項之後、位於最後。
 作者為了回應而修改卡片時，卡片會就地更新，討論串也會註明。
 要把討論串收回卡片裡，按 ⌘\（Linux 和 Windows 上是 Ctrl+\）。
 
@@ -85,7 +114,7 @@ description: 你的大副和船員如何用卡片帶給你答案和決定，以�
 
 想說明你的話是針對卡片的哪個部分，就指向它。
 
-1. 按回覆欄旁邊的指標 **指向**，或按 ⇧⌘A（Linux 和 Windows 上是 Ctrl+Shift+A）。
+1. 按卡片右上角、放大鏡前面的指標 **指向**，或按 ⇧⌘A（Linux 和 Windows 上是 Ctrl+Shift+A）。
 2. 點一下卡片的某個部分，或用方向鍵移過去再按 Enter。
 3. 輸入留言，或留空，然後按 **加入佇列**。
 
@@ -135,6 +164,8 @@ description: 你的大副和船員如何用卡片帶給你答案和決定，以�
 - **上一個相符項目**：Shift+Enter 或 ⇧⌘G（Linux 和 Windows 上是 Ctrl+Shift+G）。
 - **關閉尋找**：Escape。
 
+使用 Vim 或 Tmux 按鍵時，/ 在畫面上的卡片中開啟尋找，Enter 離開輸入框回到卡片，相符項目仍保持醒目標示，N 和 Shift+N 跳到下一個和上一個相符項目。
+
 它會找遍整張卡片：標題、內文、收合的段落和討論串。
 相符項目在收合的段落裡時，那個段落會展開。
 它在過去的卡片、[完整對話](/zh-hant/the-first-mate/#the-whole-conversation)和任務的卡片上用法相同，但在任務的「瀏覽器」分頁上不能用。
@@ -173,6 +204,7 @@ description: 你的大副和船員如何用卡片帶給你答案和決定，以�
 **按鈕。**
 **合併 pull request** 會合併它，**仔細審查** 會先要求一次獨立審查，**捨棄** 則會放棄這份工作。
 當專案的託管平台仍需要某人審查時，按鈕會顯示為 **核准後合併**：你的點擊會被保留，任務會等待它列出的審查者，他們核准後變更就會合併。如果 GitHub 允許你的登入帳號不經審查直接合併，按鈕仍顯示 **合併 pull request**，**核准** 一行會說明你的登入帳號可以不經此核准直接合併，點擊後會立即合併。
+當專案的合併需要審查時，它的 pull request 會以草稿形式開啟，按鈕顯示為 **送交審查**：你點擊後它會為卡片上列出的審查人標為就緒；託管服務沒有請任何人時，卡片會說明誰可以核准，核准後變更就會合併。
 檢查執行中或未通過時每個按鈕會做什麼，請參閱[你的第一項任務](/zh-hant/your-first-task/)。
 
 ## 只有你能做的事 {#things-only-you-can-do}

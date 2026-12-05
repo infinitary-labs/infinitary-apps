@@ -11,6 +11,7 @@ import {
   type CustomApiInput,
   type CustomApiReview,
   type CustomApiView,
+  type CustomListedLevel,
   type CustomListedModel,
   customApiConnectInputSchema,
   customApiInputSchema,
@@ -83,6 +84,12 @@ type Draft = Stored & {
   /** The models whose check is in flight; several run at once (`runCustomChecks`). */
   checking: Set<string>;
   /**
+   * The reasoning levels this draft's last reading of the server's list named,
+   * by model: what Find tries on a level field. A model the list did not name,
+   * or a draft that read no list, has none.
+   */
+  listedLevels?: Map<string, CustomListedLevel[]>;
+  /**
    * The checks an unchanged Save set aside to check every model again. Fetch
    * prepares a draft too, so until this draft runs a check, the next Save from
    * it builds on these; once it has, a check that failed or never ran here
@@ -127,6 +134,7 @@ type Live = {
 export class CustomApiAccountOwner {
   private readonly drafts = new Map<string, Draft>();
   private readonly live = new Map<string, Live>();
+  private readonly limitListeners = new Set<(accountId: string) => void>();
 
   /**
    * `resolve` stands in for DNS in tests, for the address and the model list; policy still classifies every answer.
@@ -217,6 +225,11 @@ export class CustomApiAccountOwner {
       if (this.drafts.get(draft.id) !== draft) throw new CustomApiError("cancelled");
       // Only a blank limit is filled, and a line with a blank limit holds no check that counts.
       draft.input.models = withListedLimits(draft.input.models, listed);
+      draft.listedLevels = new Map(
+        listed.flatMap((entry) =>
+          entry.reasoningLevels ? [[entry.id, entry.reasoningLevels]] : [],
+        ),
+      );
       if (draft.home) draft.home.listed = new Set(listed.map((entry) => entry.id));
       return { view: this.viewStored(draft, false, undefined, draft), listed };
     } catch (error) {
@@ -300,6 +313,8 @@ export class CustomApiAccountOwner {
       previous.baseUrl === input.baseUrl && previous.mode === input.mode;
     const previous = source?.input ?? original?.stored.input;
     if (input.tokenCommand && (input.key || input.noKey)) throw new CustomApiError("credential");
+    // An allowance reader runs under the approval its token command's Save gives.
+    if (input.allowanceReader && !input.tokenCommand) throw new CustomApiError("credential");
     if (!input.tokenCommand && !input.noKey && !input.key) {
       if (!previous || !sameAddress(previous)) throw new CustomApiError("credential");
       input.key = previous.key;
@@ -462,8 +477,9 @@ export class CustomApiAccountOwner {
         !draft.input.file &&
         !draft.input.home &&
         !customExactProfile(customCapabilityProfiles(this.catalog()), candidate.protocol, modelId);
+      const listedLevels = findReasoning ? draft.listedLevels?.get(modelId) : undefined;
       const { discoveredReasoning, ...proof } = await checkCustomApiModel(
-        { ...candidate, findReasoning },
+        { ...candidate, findReasoning, ...(listedLevels ? { listedLevels } : {}) },
         draft.abort.signal,
       );
       if (this.drafts.get(draftId) !== draft || draft.abort.signal.aborted)
@@ -619,6 +635,20 @@ export class CustomApiAccountOwner {
   view(accountId: string, label: string, enabled: boolean): CustomApiView {
     const live = this.requireLive(accountId);
     return { ...this.viewStored(live.stored, enabled, accountId), label };
+  }
+  /** The saved connection's allowance reader, if its Save carried one. */
+  allowanceReader(accountId: string): string | undefined {
+    return this.live.get(accountId)?.stored.input.allowanceReader;
+  }
+  /**
+   * A turn on a saved connection was refused with a 429 (`rate-limit`): its
+   * allowance reader may say whether the hub's allowance is spent
+   * (docs/custom-api.md, "An allowance reader"). A model check's refusal is
+   * not a turn and calls nothing.
+   */
+  onLimitRefused(listener: (accountId: string) => void): () => void {
+    this.limitListeners.add(listener);
+    return () => this.limitListeners.delete(listener);
   }
   /** Whether it serves now: a connection the file holds serves nothing until approved again. */
   checked(accountId: string, modelId?: string): boolean {
@@ -894,43 +924,49 @@ export class CustomApiAccountOwner {
       api: input.protocol,
       baseUrl: input.baseUrl,
       apiKey: "firstmate-custom-availability-only",
-      streamSimple: customApiStream(async (modelId, signal) => {
-        live.active++;
-        try {
-          await this.admit(live, signal);
-          if (!this.proofMatches(live.stored, modelId)) throw new CustomApiError("incompatible");
-          const candidate = this.candidate(live.stored, modelId);
-          live.transport ??= createCustomApiTransport({
-            ...candidate,
-            generation: "turn",
-            onTokenState: (failed) => {
-              live.tokenCommandFailed = failed;
-            },
-          });
-          let released = false;
-          return {
-            transport: live.transport,
-            release: () => {
-              if (!released) {
-                released = true;
-                live.active--;
-              }
-            },
-            generation: {
-              protocol: candidate.protocol,
-              model: modelId,
-              limits: candidate.limits,
-              storage: candidate.storage,
-              readsPictures: live.stored.proofs[modelId]?.readsPictures === true,
-              capabilities: candidate.capabilities,
-              cacheRetention: candidate.cacheRetention,
-            },
-          };
-        } catch (error) {
-          live.active--;
-          throw error;
-        }
-      }),
+      streamSimple: customApiStream(
+        async (modelId, signal) => {
+          live.active++;
+          try {
+            await this.admit(live, signal);
+            if (!this.proofMatches(live.stored, modelId)) throw new CustomApiError("incompatible");
+            const candidate = this.candidate(live.stored, modelId);
+            live.transport ??= createCustomApiTransport({
+              ...candidate,
+              generation: "turn",
+              onTokenState: (failed) => {
+                live.tokenCommandFailed = failed;
+              },
+            });
+            let released = false;
+            return {
+              transport: live.transport,
+              release: () => {
+                if (!released) {
+                  released = true;
+                  live.active--;
+                }
+              },
+              generation: {
+                protocol: candidate.protocol,
+                model: modelId,
+                limits: candidate.limits,
+                storage: candidate.storage,
+                readsPictures: live.stored.proofs[modelId]?.readsPictures === true,
+                capabilities: candidate.capabilities,
+                cacheRetention: candidate.cacheRetention,
+              },
+            };
+          } catch (error) {
+            live.active--;
+            throw error;
+          }
+        },
+        (error) => {
+          if (error.category !== "rate-limit") return;
+          for (const listener of this.limitListeners) listener(live.ref.accountId);
+        },
+      ),
       models: input.models
         .filter((model) => this.proofMatches(live.stored, model.id))
         .map((model) => {
@@ -1034,6 +1070,7 @@ export class CustomApiAccountOwner {
       protocol: input.protocol,
       keyPresent: !input.noKey && Boolean(input.key),
       ...(input.tokenCommand ? { tokenCommand: input.tokenCommand } : {}),
+      ...(input.allowanceReader ? { allowanceReader: input.allowanceReader } : {}),
       ...(accountId && this.live.get(accountId)?.tokenCommandFailed
         ? { tokenCommandFailed: true }
         : {}),
@@ -1154,11 +1191,16 @@ function homeAnchor(draft: Draft): string | undefined {
   if (!home || !draft.input.home) return undefined;
   return draft.input.models.find((model) => home.checks.has(model.id))?.id;
 }
-/** The connection's name, compaction and every model line with its name and prices. */
+/**
+ * The connection's name, compaction, allowance reader and every model line
+ * with its name and prices: a Save that changes one of them saves it, and
+ * checks again only what its credential or line changed.
+ */
 function namedLinesOf(input: CustomApiInput): string {
   return JSON.stringify([
     input.label,
     input.compaction ?? null,
+    input.allowanceReader ?? null,
     input.models.map((model) => [
       checkedLine(input.protocol, model),
       model.name ?? null,

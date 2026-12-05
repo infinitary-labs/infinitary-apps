@@ -1,5 +1,31 @@
 ---
-source: 1697944468ddfaa0
+source:
+  start:
+    "806201a37b5f0720"
+  "#where-a-task-stands":
+    "dd7d3b13d856fb59"
+  "#the-mark-beside-each-task":
+    "5aef6f4313035048"
+  "#the-task-board":
+    "dcf26d19e2edd05a"
+  "#a-tasks-card":
+    "f3501052d94b114e"
+  "#a-task-split-into-parts":
+    "426aecd18febc4fa"
+  "#tags":
+    "98285e6f6a3a52b1"
+  "#steering-a-crewmate":
+    "1d3f51a22bed8474"
+  "#rigor":
+    "ef3bd6c097ab587b"
+  "#when-a-new-review-runs":
+    "808a9743d8084b73"
+  "#asking-before-merging":
+    "253f96cb080d6559"
+  "#a-step-that-waits-on-work":
+    "0b054ac81962355a"
+  "#closing-a-task":
+    "7c8ffc068dacebfc"
 title: 任务和船员
 description: 什么是任务，它如何从待办列表走到完成，在哪里跟进它，以及如何引导正在做它的船员。
 ---
@@ -162,6 +188,7 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
 如果之后的推送文件相同，例如只改写、重新排列或合并提交，两者都会保留。
 这时任务的 **审查** 一栏会显示“与此版本文件相同”。
 让任务跟上主分支的推送，只要改动本身读起来相同，代码审查就会保留，证明是否仍然有效由审查者判断。
+把改动重新建立在将与它一起合并的其他已批准改动之上的推送，也同样保留代码审查：只计算这次改动自己的行，项目标记为生成的文件不计入。
 改动了文件的推送会对改动部分进行审查，船员会重新运行这次改动涉及的检查。
 
 ## 合并前先询问 {#asking-before-merging}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { useOnSchema } from "./accountUseOn";
 import { CUT_OFF_CLASSES } from "./authFailure";
 import { CLAUDE_ACCESS_SOURCES, CLAUDE_GATEWAY_SOURCES } from "./claudeAccess";
 
@@ -41,11 +42,22 @@ export const accountViewSchema = z.object({
    */
   keepGoingOnCredits: z.boolean().optional(),
   /**
+   * The allowance reader the person saved for this account (docs/quota.md,
+   * "An allowance reader"), so Settings can show and edit it. Absent is
+   * none, and on an older side.
+   */
+  allowanceReader: z.string().optional(),
+  /**
    * Use saved resets on their own (docs/quota.md "Saved resets on their
    * own"): with work waiting on its spent Codex allowance, Infinitary may
    * use one of its saved resets without a click. Absent is off.
    */
   useSavedResets: z.boolean().optional(),
+  /**
+   * Use on (`src/shared/accountUseOn.ts`): the projects this account may
+   * serve, by id. Absent is All projects.
+   */
+  useOn: useOnSchema.optional(),
   createdAt: z.number(),
   lastConnectedAt: z.number().optional(),
   /**
@@ -58,6 +70,12 @@ export const accountViewSchema = z.object({
   /** The plan the provider reports ("Max", "Pro"), when it reports one. */
   plan: z.string().optional(),
   /**
+   * The organization a Claude subscription's own client last said its login
+   * signs in under, which the card asking it to sign in once more names
+   * (docs/claude-client.md). Absent while it has not said, and for other accounts.
+   */
+  organization: z.string().optional(),
+  /**
    * Which login a Claude subscription on this computer uses: its own Claude
    * Code folder, signed in for Infinitary only, or the Terminal's login an
    * account connected before each kept its own folder still uses
@@ -65,10 +83,9 @@ export const accountViewSchema = z.object({
    */
   claudeLogin: z.enum(["own-folder", "terminal"]).optional(),
   /**
-   * Whether a Claude subscription's plan is a work seat (Team or Enterprise)
-   * or a personal plan, as the account's own client last said
-   * (docs/claude-client.md, "Work and personal plans"). Absent while it has
-   * not said, and for other accounts.
+   * Retired (`account-use-on`): a Claude subscription's plan kind, which a
+   * side built before Use on may still send. Nothing reads it, and nothing
+   * sends it any more.
    */
   planSide: z.enum(["work", "personal"]).optional(),
   /**
@@ -110,6 +127,17 @@ export const accountViewSchema = z.object({
       resetsAt: z.number().optional(),
       credits: z.literal(true).optional(),
     })
+    .optional(),
+  /**
+   * The models of this account held on a spent usage-credits allowance
+   * while it serves its others (docs/quota.md, "A hold on one model"):
+   * each model id, when the hold began and when it resets (epoch ms). A
+   * computer that runs work tells its home this with its sign-ins, so a
+   * task there on that model waits as one on the home's own accounts does.
+   * Absent when none stands.
+   */
+  modelHolds: z
+    .array(z.object({ model: z.string(), since: z.number(), resetsAt: z.number() }))
     .optional(),
 });
 export type AccountView = z.infer<typeof accountViewSchema>;

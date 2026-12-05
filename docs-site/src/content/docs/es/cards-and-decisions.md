@@ -1,5 +1,33 @@
 ---
-source: 6f4237402f2fd3ab
+source:
+  start:
+    "9d7e569be61670c2"
+  "#the-stack":
+    "708592d99e378612"
+  "#the-list":
+    "14ed0ede60e3adc8"
+  "#notes-and-decisions":
+    "2df084835111aaa8"
+  "#answering-a-decision":
+    "f8589edcef5be450"
+  "#the-reply-field-and-the-thread":
+    "f631f5ce0887530a"
+  "#pointing-at-part-of-a-card":
+    "35aa66e84f9138ba"
+  "#pointing-at-a-picture":
+    "fcd6ef23f15f740f"
+  "#putting-a-card-aside":
+    "0f0199e57c015636"
+  "#finding-words-in-a-card":
+    "b8d71a7e044ef381"
+  "#links-in-a-card":
+    "258c94a7e72b5fe8"
+  "#merge-cards":
+    "ab5bbeeb4528aa03"
+  "#things-only-you-can-do":
+    "57e2669030332ef6"
+  "#past-cards":
+    "b12b6f2d6a96a319"
 title: Tarjetas y decisiones
 description: Cómo tu primer oficial y tu tripulación te traen respuestas y decisiones como tarjetas, y cómo responderlas.
 ---
@@ -75,6 +103,7 @@ Una respuesta bajo una tarjeta que aparece mientras tu primer oficial está dete
 Una respuesta le llega a quien escribió la tarjeta.
 En una tarjeta que muestra el propio Infinitary, la respuesta le llega al tripulante que la pidió, o si no, a tu primer oficial.
 La primera respuesta abre un hilo junto a la tarjeta, y el autor responde ahí.
+El campo y los botones de la tarjeta pasan al pie del hilo, con **Conversar** todavía al final, después de la opción principal.
 Cuando el autor cambia la tarjeta como respuesta, la tarjeta se revisa en su lugar, y el hilo lo dice.
 Para volver a plegar el hilo en la tarjeta, presiona ⌘\ (Ctrl+\ en Linux y Windows).
 
@@ -85,7 +114,7 @@ Un tripulante vuelve a dibujar su tarjeta una vez, cuando ha terminado.
 
 Para decir de qué parte de una tarjeta hablan tus palabras, señálala.
 
-1. Presiona **Señalar**, el puntero que está junto al campo de respuesta, o ⇧⌘A (Ctrl+Shift+A en Linux y Windows).
+1. Presiona **Señalar**, el puntero arriba a la derecha de la tarjeta, antes de la lupa, o ⇧⌘A (Ctrl+Shift+A en Linux y Windows).
 2. Haz clic en una parte de la tarjeta, o ve hasta ella con las teclas de flecha y presiona Enter.
 3. Escribe un comentario, o déjalo vacío, y presiona **Poner en cola**.
 
@@ -135,6 +164,8 @@ Un contador como «2 de 7» dice en qué coincidencia estás.
 - **Coincidencia anterior**: Shift+Enter o ⇧⌘G (Ctrl+Shift+G en Linux y Windows).
 - **Cerrar la búsqueda**: Escape.
 
+Con las teclas de Vim o Tmux, / abre la búsqueda en la tarjeta en pantalla, Enter sale del campo hacia la tarjeta con las coincidencias aún resaltadas, y N y Shift+N van a la coincidencia siguiente y a la anterior.
+
 Busca en toda la tarjeta: su título, su cuerpo, sus secciones plegadas y su hilo.
 Una sección plegada se abre cuando la coincidencia está dentro.
 Funciona igual en una tarjeta anterior, en [toda la conversación](/es/the-first-mate/#the-whole-conversation) y en la tarjeta de una tarea, salvo en su pestaña Navegador.
@@ -173,6 +204,7 @@ Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuánd
 **Los botones.**
 **Fusionar la solicitud de incorporación de cambios** la fusiona, **Revisar con cuidado** pide primero una revisión independiente, y **Descartar** abandona el trabajo.
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
+Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.
 Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada botón mientras las comprobaciones están en curso o después de que fallan.
 
 ## Cosas que solo tú puedes hacer {#things-only-you-can-do}

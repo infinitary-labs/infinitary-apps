@@ -1,4 +1,6 @@
 {
+  "commandAllowanceReader": "利用枠リーダーを設定",
+  "commandAllowanceReaderWords": "利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定",
   "commandAllowanceRecheck": "利用枠を再確認",
   "commandAllowanceRecheckWords": "上限, 更新, 使用量, 制限, アカウント, 切り替え",
   "commandAmbientStyle": "アンビエント音楽を選ぶ",
@@ -31,6 +33,7 @@
   "commandCardsDoneWords": "カード, お知らせ, 回答, 完了, 了解",
   "commandCardsFind": "このカード内を検索",
   "commandCardsFindNext": "次の一致を検索",
+  "commandCardsFindOrTask": "このカード内またはタスクを検索",
   "commandCardsFindPrevious": "前の一致を検索",
   "commandCardsFindWords": "検索, 探す, 言葉, テキスト, 一致, ハイライト",
   "commandCardsGoTo": "カードに移動",
@@ -77,6 +80,7 @@
   "commandCommandsSearch": "コマンドを検索",
   "commandComputersNext": "次の作業コンピューター",
   "commandComputersPrevious": "前の作業コンピューター",
+  "commandCrewBrowse": "乗組員を閲覧",
   "commandCrewGroupingToggle": "乗組員のアニメーションをプロジェクトごとまたはコンピューターごとにまとめる",
   "commandCrewGroupingToggleWords": "乗組員, アニメーション, 軌道, プロジェクト, コンピューター, グループ",
   "commandDevicesTryAgain": "コンピューターへの接続を再試行",

@@ -81,7 +81,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 ## Keeping the Claude reading current
 
 - Health, allowance, identity and login ownership use `readClaudeStore`: one `present`, `absent` or `unreadable` result carrying the access token, advisory expiry and current identity from Claude Code's config.
-  A token command set up for Claude Code comes first: while one is set, health is that access, the allowance is not measured and the store is not read for it (`docs/claude-client.md`, "Access a company set up").
+  A token command set up for Claude Code comes first: while one is set, health is that access, the allowance is not measured unless the person set an allowance reader ("An allowance reader"), and the store is not read for it (`docs/claude-client.md`, "Access a company set up").
   File credentials and the account config are cached by modification date; a Keychain value is cached only when the item reports its modification date, and is invalidated by a changed item or config.
   Access expiry alone does not discard a cached value, and concurrent equivalent reads share their work.
   Retry and the reads around the idle renewal bypass the value cache; an explicit permission request never joins a silent read.
@@ -132,53 +132,55 @@ Each account keeps its own hold and wait, the home and every computer that runs 
 Antigravity's allowance has no sensor: the program's own usage report is read every five minutes while a turn runs on it, and when the person opens Settings → Intelligence (`inf:quota:opened`, which reads only such allowances) or presses Recheck allowance (`demand`), never while the account is signed out (`AntigravityAllowance`, `docs/antigravity-client.md` "The allowance").
 Its Gemini weekly limit is kept as a `seven_day` pushed reading and drawn like Claude's pushed windows (`pushedProviderViews`), marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
 
-## A reading from outside
+## An allowance reader
 
-A run's settings file can name where the Claude allowance comes from, in place of the usage endpoint (`claudeQuotaFile` or `claudeQuotaCommand`, `docs/run.md`, "A settings file"; `configureClaudeQuotaSource`, `src/core/quota/claudeQuotaSource.ts`).
-It is opt-in: with neither key set, nothing here applies and the sections above are the whole story.
+Claude Code access a company set up (`docs/claude-client.md`, "Access a company set up") bills wherever its hub bills, so the sensor cannot read its allowance and the row is not measured.
+A custom connection on a token command takes the same reader, saved in its connection form; its reading is read, shown and held as below (`docs/custom-api.md`, "An allowance reader").
+An allowance reader is a command the person gives the account that asks their hub how much is left and prints one reading as JSON (`src/shared/allowanceReader.ts`, `src/core/quota/allowanceReader.ts`):
 
-- **What it holds** is the usage endpoint's own answer, the same JSON: a `limits` list, or `five_hour` and `seven_day` objects, each with a used percent and a reset time.
-  One reader (`parseClaudeUsage`) serves both, so a source can be a saved copy of what the endpoint said or anything that prints the same numbers.
-  A file is read as it stands; a program is a full path and its arguments, run without a shell with the environment every child gets, for no longer than ten seconds and with no more than 256 KiB printed.
-- **While a source is named it answers for every Claude account on the computer**, and the endpoint is not asked: no credential is resolved for the reading, the five-minute ask interval and the 429 backoff do not apply, and the account is not marked as having answered.
-  A reading from outside proves nothing about the login, so it never clears a signed-out account (`noteAccepted` stays with the vendor's own answer); it does end a spent allowance when it shows more left, the same way a reading from the endpoint does (`AccountVault.noteReading`, "The cut-off on the account").
-- **A source that cannot answer is not papered over.**
-  A missing file, a failing or silent program, an answer too large and an answer with no recognizable window each make the row "unavailable" with a reason from our own words (`quota_source_failed`, `schema_unrecognized`), never the endpoint's reading and never a zero.
-  The program's own error text is dropped, because what it printed may be a credential.
-- **Its age is shown, not judged.**
-  A file's reading is measured when the file was last written, so the account row says "measured 3 days ago" for an old one, and the app picks no age past which it is too old; a program's answer is measured when it was asked.
-  An answer is kept for 15 seconds, and readers that arrive together share one read, so a burst of refreshes runs a program once.
-- **Reach.**
-  It is read by the home computer and by a headless `Infinitary run`; a computer that runs placed work reads its own login as before (`docs/helper.md`).
+```json
+{"windows":[{"id":"seven_day","left_percent":62,"resets_at":"2026-12-07T17:00:00Z","window_seconds":604800}],"plan":"optional"}
+```
 
-## A snapshot another machine keeps
-
-When one machine measures the allowance for several Claude accounts, a computer reads that machine's snapshot instead of asking the vendor itself: a pool of setup tokens names the place (`claudeTokenPool.quota`, `docs/run.md`, "A settings file"; `docs/claude-client.md`, "A pool of setup tokens").
-It is opt-in: with no `claudeTokenPool` nothing here applies.
-
-- **A source is a thin read.**
-  `QuotaSource` (`src/core/quota/quotaSource.ts`) answers for one account with a `ProviderOutcome`, the same shape every other reading has, so a new place to read from is one adapter and no new kind of reading.
-  Two adapters are built (`src/core/quota/quotaSourceAdapters.ts`): an HTTP address with `{account}` in it, percent-encoded, and a path with `{account}` in it.
-  A plain `http:` address is refused unless the settings say `allowInsecureTransport`, since a snapshot on a private network is often not served over TLS and that is the person's choice to make.
-  An account name never reaches outside the folder a file path names.
-- **What the place serves** is the usage endpoint's own JSON for the account (`parseClaudeUsage`), the same as "A reading from outside", and an optional top-level `measuredAt` or `fetchedAt` (milliseconds, seconds or an ISO time) saying when it was measured.
-  Without one an address's answer is dated by the moment it was read and a file's by its modification time.
-  A body that holds no window is no reading, never "plenty left".
-- **The vendor is never asked in this mode.**
-  While a pool names a source, the account row is read from the snapshot: no credential is resolved for it and the usage endpoint is not called, per token or otherwise (`claudeOutsideReading`, `src/core/claude/claudeTokenPool.ts`).
-  The one machine that serves the snapshot is the only one that asks the vendor.
-- **A cache stands between a turn and the place** (`cachedQuotaSource`).
-  A reading is kept for a minute, so a burst of turns reads the place once.
-  An older one is served at once, with its age, while a renewal runs behind it; only an account with nothing to serve waits for the place, and for no more than five seconds.
-  A place that fails, times out or answers with something that is not a reading leaves the last reading in use and does not replace it.
-- **Age is shown, and a place that is down never blocks a turn.**
-  A view carries how old its reading is and whether it is stale: a renewal is owed or failed, or the reading is older than half an hour.
-  Past six hours a reading is not used, and the account reads unmetered (`quota_source_down`): not plenty and not spent.
-  The place is asked again no sooner than a minute after an ask that failed, so a place that is down costs one wait per minute, not one per turn.
-- **Reach.**
-  It serves the home computer and a headless `Infinitary run`, like "A reading from outside", and it wins over `claudeQuotaFile` and `claudeQuotaCommand` when both are named.
-
-`src/core/quota/quotaSource.test.ts` holds the cache (one ask for a burst and none to the vendor, the age shown, a place that is down or silent) and both adapters; `src/core/claude/claudeTokenPool.test.ts` holds the row read from the snapshot without the vendor.
+- **The reading.**
+  Every window needs an `id` and a `left_percent` from 0 to 100; `resets_at` is an ISO 8601 time, `window_seconds` a positive length and `label` short text, each optional, and unknown fields are ignored.
+  The ids `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` and `monthly` keep their meaning, their labels and their per-model scope.
+  Any other id is renamed `reader_1`, `reader_2` and so on, so it bounds the whole account: an id such as `overage_x` or `seven_day_x` would otherwise bound nothing or one model (`boundsNothing`, `classifyProviderWindows`).
+  A second window with an id already read is skipped.
+  Any other shape - not JSON, a percent as text or out of range, an unreadable reset, more than 16 windows - is no reading, never a zero (`parseAllowanceReading`).
+- **Who may set it.**
+  Only the person's Save in Settings, Intelligence sets it: the row's menu item Allowance reader, or command search's Set an allowance reader, opens the sheet under the row with the command, Check now, Save and Remove.
+  Check now runs the command once where the account is and shows what it read, saving nothing.
+  The sheet's See the JSON format opens the docs site's Claude Code access section, in the person's language, which shows what the command prints (`readerFormatPage` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`, through `docsPage` in `src/shared/sitePages.ts`).
+  Save shows the whole command and asks again; only Run it and save sets it, on the account's registry row (`AccountRecord.allowanceReader`, additive) through `AccountVault.setAllowanceReader`, which takes only a Claude account.
+  No project file, model reply or Claude settings file sets one; the home's order to a computer that runs work carries only that Save, for an account kept there.
+  The row offers it only while the account is on Claude Code access (`offersReader`).
+- **Running.**
+  The command runs through the system's command interpreter from the person's home folder with `hostEnv()`, no input and no console window, as a custom connection's token command does (`runBoundedCommand` in `src/core/jobs/boundedCommand.ts`).
+  At 60 seconds (`ALLOWANCE_READER_TIME_LIMIT_MS`) everything it started is stopped: its process group on macOS and Linux, its whole tree through taskkill on Windows.
+  Standard output is read up to 16 KiB (`ALLOWANCE_READER_OUTPUT_LIMIT`), past which it is stopped too, and standard error is discarded.
+  Nothing it prints is logged or kept but the windows read from it.
+  One run at a time per account: a read while one runs waits for it.
+- **When.**
+  Each allowance tick asks the reader once the last reading is five minutes old (`CLAUDE_ASK_INTERVAL_MS`, less the timer slack `ASK_SLACK_MS`, so a tick landing a little early still runs it), and Recheck allowance (`demand`) asks it at once.
+  Saving or removing it reads the allowance at once with `account-changed`: that account's reader runs at once and nothing prompts, while every other reading is taken as on an ordinary tick.
+  The home runs its own accounts' readers; a computer that runs work runs its own accounts' readers on its own ticks and tells the home the rows, and the home sends it a reader only when it lists the `allowance-reader` contract change (`docs/helper.md`, "Its own sign-ins").
+- **Outcomes** (`readerOutcome` in `src/core/accounts/ownAccounts.ts`):
+  - a reading with windows is an `ok` row with those windows and `measuredAt`, the time the run started, which the row shows as its age and routing ranks as any measured reading;
+  - a reading with no window is `not_measured` with the reason `reader_empty`;
+  - a run that could not start or exited with an error is `unavailable` with `reader_failed`, one stopped at the time limit `reader_timeout`, and output past the limit or in another shape `reader_unreadable`;
+  - a run with no reading keeps the last good windows with their age, marked stale (`mergeStaleProviders`).
+    An account on access with no reader stays `not_measured` with the reason `claude_access`, and its row names the reader.
+    A row with a reader shows a Reader tag.
+- **A refusal asks the reader.**
+  A hub may refuse a turn with a 429 that names no cut-off; the turn's failure then carries `limitRefused` (`ClaudeTurnFailure`), and the account's reader is asked at once (`OwnAllowance.limitRefused`), at the home or on the computer that runs work where the turn ran.
+  Only a run that started after the refusal counts: a run in flight from before it is waited out and another started.
+  A reading with a window that bounds the whole account at 0% left and its reset ahead records `no_headroom` until the latest such reset (`readerHold` in `src/core/quota/spentAllowance.ts`), held as any spent allowance is ("The cut-off on the account").
+  A model's own weekly (`seven_day_opus`, `seven_day_sonnet`) bounds only that model, so it neither holds the account nor keeps it held (`roomOf`).
+  A reading with room, no reading, or no reader leaves the turn an ordinary failure.
+  A later reading with more left ends the hold, as any reading does (`AccountVault.noteReading`).
+- **Tests.**
+  `allowanceReader.integration.test.ts` runs real commands and the home's allowance over a stand-in hub; `allowanceReader.property.test.ts` checks that a printed output is read as the windows it names or as no reading, and that a refusal on Claude Code access or a custom connection holds exactly when a reading taken after it shows a spent window, over seeded outputs and sequences.
 
 ## Typed cut-offs
 
@@ -218,10 +220,10 @@ Every other failure (`overloaded`, `server_error`, `unknown`, `max_output_tokens
 A turn that answered is `ok` whatever its pushed reading said, and so is a turn the client cut short for a steer or an interrupt (`terminal_reason` `aborted_*`) with no API error behind it.
 When one turn carries several signals the sign-in wins, then a refusal, then a spent allowance.
 A backend declares which kind of failure it reports (`ControlProfile.failureSignals`: `typed` for Claude, `text` for Pi); a typed backend's failure without a class is never read as a sign-in.
-The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the line that names what the provider said, `feedProviderRefusedSignIn`, or the plain fallback for a refusal that kept nothing typed) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
+The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the plain fallback until it has its own) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
 A typed `signed_out` takes the crewmate's sign-in path (`CrewTurns.turnComplete`); `no_headroom` and `refused` take the provider-failure path, and the account's fact - or, for a hold on one model, that model's - then holds the lane (`docs/inbox.md`, "A lane on a withheld account").
 A Pi failure is prose, with one typed exception: xAI's `402` (credits spent) is read from where Pi's error puts the status, `xai API error (402): ...` or `402: ...`, never from its words, and only for xAI (`isOutOfCreditsRefusal`, with the session's provider; another provider's 402 can be about one oversized request).
-`piEvents` types it as `no_headroom` with no reset; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, and `ownAccounts` on a computer that runs work), from the limiting window of that sign-in's latest reading on the computer where the refusal happened.
+`piEvents` types it as `no_headroom` with no reset; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, through `recordOwnCutOff` in `src/core/accounts/ownAccounts.ts` on every computer), from the limiting window of that sign-in's latest reading on the computer where the refusal happened.
 A 402 with no reset to hold against stays an ordinary failed turn, retried as before.
 On this Mac the hold also lays a `rejected` reading over that window, the way Claude's refusal is laid over its meter, so the sign-in reads 0% left until the reset and routing skips it; `servesThere` already skips a held sign-in on a computer.
 The hold keeps the lowest percent left the reading showed (`AccountCutOff.leftPercent`), and a later allowance reading that shows more ends it early (`AccountVault.noteReading`, from the sensor's `onAccepted`), as after a top-up; a lower reading is the sensor catching up with the refusal, so the hold keeps that lower one.
@@ -236,7 +238,7 @@ The rules above still hold: only a 401 renews, and "sign in again" comes only fr
 ### The cut-off on the account
 
 W1 S7.
-Whoever observes a typed cut-off - a crewmate's turn (`CrewTurns.turnComplete`), the seat's (`FirstmateAgent.onSessionEvent`) or the kind classifier's (`AdaptedDecisionModel`, W1 S10) - records it on the account with `AccountVault.noteCutOff`.
+Whoever observes a typed cut-off - a crewmate's turn (`CrewTurns.turnComplete`), the seat's (`FirstmateSessionEvents.onSessionEvent`) or the kind classifier's (`AdaptedDecisionModel`, W1 S10) - records it on the account with `AccountVault.noteCutOff`.
 A crewmate's turn on another computer met it on that computer's own sign-in, so that computer records it in its own store and this Mac records nothing; that computer's account rows carry it to this Mac, which holds the task on it as it holds one on its own (`docs/helper.md`, "Its own sign-ins").
 The fact lives on the account's registry row (`cutOff`, additive: a row an older build wrote has none, which is no cut-off), so it survives a restart, and it goes with the account when the account is removed.
 
@@ -255,7 +257,7 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   Every other way a hold ends keeps its own way with the readings: a reset ends each at its own reset, a reading with more left ends them, credits serve past them, and another login forgets them.
 - **A hold on one model.**
   A cut-off that names a model while the sensor's latest reading shows room in the plan's account-wide windows (`roomOf`, `spentAllowanceHold`; a model's own weekly does not count) holds only that model on the account (`AccountVault.modelHolds`, kept on the registry row as `modelHolds`, additive), never the account: the account's other models, and the crewmates on them, serve on, and the plan's window is not laid at 0% for it.
-  Crewmates on the held model wait without turns and go on when it ends, as on a held account (`docs/inbox.md`, "A lane on a withheld account").
+  Crewmates on the held model wait without turns and go on when it ends, as on a held account (`docs/inbox.md`, "A lane on a withheld account"); a computer that runs work reports its own holds on its account rows (`AccountView.modelHolds`), so a crewmate there on the held model waits the same way (`docs/helper.md`, "Its own sign-ins").
   With no room on the plan, or no reading, the cut-off holds the account as above.
   The hold keeps the extra usage left the reading showed, and ends at its reset, when a later reading shows more extra usage left (so Recheck allowance ends it once extra usage has room again), when the store names another login, or on the captain's "Try <provider> again".
   The first mate's seat pauses while its own model is held (`Flagship.pause`), and its card offers to move it to another model of the same provider (`docs/architecture.md` §16.8).
@@ -272,20 +274,9 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   - `signed_out` clears when the store is written again, names another login, or the provider accepts that same login again.
     A dead login cannot renew itself, so a rewrite is a new sign-in (or a renewal that worked).
     A still-live login never rewrites itself, so a good allowance reading or a turn that succeeded on it clears the mark too (`AccountVault.noteAccepted`), and so does the row's Sign in once it ends, since a store the app cannot read shows no rewrite of the new login.
-    A refusal is not cleared by a rewrite or by a good allowance reading (`noteAccepted`).
-  - `refused` clears on the captain's "Try Claude again" (`AccountVault.tryAgain`, which the seat's refused card calls through its `try-again` host op), on another login, on another client version, on the row's own sign-in (`AccountVault.signIn`, whether or not the login digest changed), and on a clean turn that began after the refusal was recorded (`AccountVault.noteServed`).
-    A live credential renews itself routinely, so a rewrite alone is not a changed login here; the sign-in and the clean turn are the proofs that the refusal was about a login that is gone ("A refusal and the sign-in it was about" below).
-- **A refusal and the sign-in it was about.**
-  A refusal is a verdict on the credential a request was made with, so it is held only against requests that began after the credential last changed.
-  Each sign-in is stamped on the account (`AccountRecord.signedInAt`): by `AccountVault.signIn`, and by `noteCredentialRead` when the store names another login.
-  A refusal carries the facts it was judged by (`CutOffEvidence`, `src/shared/authFailure.ts`): the typed error and HTTP status, the request id, the client's version, the session id, whether the session resumed, and when the failed turn began (`turnStartedAt`, the moment its prompt reached the client, after any wait for a sign-in lease; a one-shot's, when its query launched).
-  `AccountVault.noteCutOff` ignores a `signed_out` or `refused` whose `turnStartedAt` is before the account's `signedInAt`: a turn that was in flight while the captain signed in failed with the credential they replaced, and holding it would withhold every request on the new one.
-  A turn that began after the sign-in and is refused is held, with its evidence on the account (`AccountView.cutOff.evidence`).
-  `signIn` clears a standing `signed_out` or `refused`, and a clean turn that began at or after the refusal's `since` clears a standing `refused` (`noteServed`, wired from the Claude session's `onServed` in `services.ts` and the placed sessions in `helper/conversations.ts`); a clean turn that began before the refusal proves nothing about it.
-  A spent allowance (`no_headroom`) is neither ignored nor cleared by these: it belongs to the plan, not the sign-in.
-  The Settings row, the first mate's pause line (`FlagshipAgent.pauseSentence`, with the request id) and the feed line name what the provider said (`cutOffReason`: the error and status); an older saved refusal that kept no evidence reads in the plain words.
-  A rolling connection begun before a sign-in can carry its credential into a turn that starts after it; the rule stays "the turn began before the latest sign-in", so such a turn's refusal is held until the next sign-in or clean turn.
-  `tests/helpers/claudeSeatHarness.ts` and `src/core/claude/claudeRefusalRecovery.integration.test.ts` run the real boxed client against a stub that answers `oauth_org_not_allowed` and prove both rules end to end; `pnpm prove:refused-clears` runs the same flow as a command (`docs/claude-client.md`, "Proving a refusal clears"), and `scripts/canary-claude-shape.ts` is the opt-in live check of the app's launch shape on the person's real login ("The launch-shape canary" there).
+    A refusal is not cleared by any of those.
+  - `refused` clears only on the captain's "Try Claude again" (`AccountVault.tryAgain`, which the seat's refused card calls through its `try-again` host op), another login, or another client version.
+    A live credential renews itself routinely, so a rewrite alone is not a changed login here - which also means signing in again to the same account and organisation does not clear a refusal; "Try Claude again" is the way back after a fix that keeps the same login.
 - **A changed login** (INF-1079).
   This applies to an account still on the Terminal's login (`default-login`): a person may switch the machine's Claude login outside the app when one runs out, and the account row stays the same, so the vault keeps the login its store last named on the row (`AccountRecord.login`, kept across a restart).
   An account with a folder of its own is not touched by the Terminal's login changing; its login changes only through its own Sign in (`docs/claude-client.md`, "Each Claude account's own folder").
@@ -302,6 +293,22 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   `AccountVault.renew` answers `withheld` without asking the backend while a refusal stands; the health tick already skips a degraded account, and the sensor's 401 path reads `withheld` as `renewal_withheld` (not knowing), never a sign-out.
   A lost sign-in may still renew: only a 401 renews, and that is the path to proof.
 
+## Which account serves
+
+One rule chooses the account for a task on every computer: this Mac's own accounts and each computer that runs work's own are read by the same selector (`AccountSelector`, `selectAccount` in `src/core/routing/accountRouter.ts`), the home's over its vault and a computer's over what it last said of its sign-ins (`reportedAccountPool` in `src/core/computers/accountChoice.ts`; `AccountSelectors.at`, where null is this Mac).
+Only the home picks, on this Mac and for every computer, so a computer that runs work keeps nothing of the pick.
+
+- An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
+- The Prefer for crew work pin wins while it serves and its allowance is not spent.
+- Otherwise the allowance band, then spend priority, then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
+  The home keeps when it last picked each account of a computer that runs work by its key (`SelectionMarks`, `<accountId>@<deviceId>`), in memory, so after a restart equal accounts there start again in the order that computer lists them.
+- A standing spent-allowance cut-off counts as no room, even while the account's reading still shows some (`AccountPool.heldSpent`).
+- Allowance is read through `effectiveFromProvider` against the home's clock, on every computer.
+- A task uses only the accounts whose Use on allows its project, on every computer (`AccountSelector.allows`, `usedOn`; `docs/subscriptions-tab.md`, "Use on"): this Mac's from its vault, a computer that runs work's from its rows (`AccountPool.limitedToSync`).
+  Work tied to no project, and the first mate's own moves, use only accounts on All projects.
+- Each pick records every account it weighed, why each was passed over and why the winner won (`account-candidates`), with the computer named for a computer that runs work's pick and each account by its key there.
+- What stops a task's turns reads the computer it runs on, too: a cut-off or a hold on its model there holds its lane (`AccountServeability`, over that computer's rows), and a task waiting for an allowance's reset goes on once that computer's own sign-ins have room (`quotaGateWhere`).
+
 ## Credits past the allowance
 
 INF-4104 piece 1.
@@ -315,6 +322,7 @@ Infinitary neither buys credits, switches them on nor sets their limit; the prov
 - Claude, from the reading the client pushes mid-session (`readRateLimit` in `src/core/claude/claudeEvents.ts`): `overageStatus`, `overageDisabledReason` and `isUsingOverage` are saved beside the pushed window (`PushedQuotaStore`, three nullable columns).
   The newest reading that names an `overageStatus` decides: allowed is `available`, refused for `out_of_credits` is `spent`, refused for `fetch_error`, `unknown` or no reason is `unknown`, and refused for any other reason is `off` (`pushedCredits`).
   Only a reading younger than `PUSHED_STALE_AFTER_MS` may say `inUse`.
+  A computer that runs work keeps no pushed windows: a window its Claude client says started or stopped refusing makes it read the allowance again at once (`readOnRefusal`, `src/core/helper/readOnRefusal.ts`), which the home then hears with its account rows.
 - On a sensed Claude row the newer of the two readings decides the state, and the sensor's share stays beside an `available` state (`withPushedCredits`, laid over the row after `withRejectedReadings`).
 - ChatGPT, from the Codex usage reading's `credits` (`has_credits`, `unlimited`, `balance`, `overage_limit_reached`) and `spend_control.reached`: a reached spend or overage limit is `spent`, `unlimited` or `has_credits` is `available` with the balance as sent, and `has_credits: false` is `off`.
 - Copilot, from `overage_permitted` on the premium-requests snapshot: `available` or `off`, shown only, and never `spent`, since GitHub does not yet say when a budget stops a request.

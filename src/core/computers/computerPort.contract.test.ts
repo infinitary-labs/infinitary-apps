@@ -1,6 +1,11 @@
 import type { DeviceView } from "@shared/devices";
 import { describe, expect, it } from "vitest";
-import { computerContract, LISTED, ownStore } from "../../../tests/helpers/computerContract";
+import {
+  computerContract,
+  LISTED,
+  ownStore,
+  readerCheck,
+} from "../../../tests/helpers/computerContract";
 import { DeviceOutOfReachError, type WorkDeviceVersion } from "../connection/connection";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { DeviceSignIns } from "../devices/deviceSignIns";
@@ -44,6 +49,9 @@ async function homeWorld(prefix: string) {
     homeQuota: {
       quota: { latest: () => undefined },
       setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
+      setAllowanceReader: async (accountId, command) =>
+        vault.setAllowanceReader(accountId, command ?? undefined),
+      checkReader: async (command) => readerCheck(command),
     },
     upkeep: {
       served: {
@@ -116,6 +124,10 @@ computerContract("a computer that runs work's", async () => {
       providers: () => [],
       allowance: () => null,
       readAllowance: async () => null,
+      setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
+      noteCutOff: () => {},
+      setAllowanceReader: (accountId, command) => vault.setAllowanceReader(accountId, command),
+      checkReader: async (command) => readerCheck(command),
       accountList: LISTED,
       close: () => {},
     },
@@ -149,6 +161,7 @@ computerContract("a computer that runs work's", async () => {
       reachOf: () => (inReach ? "in-reach" : "out-of-reach"),
       versions: { version: () => SAID_HELLO },
       copies: { copiesOn: () => NO_COPIES },
+      now: Date.now,
     },
     MINI.id,
   );

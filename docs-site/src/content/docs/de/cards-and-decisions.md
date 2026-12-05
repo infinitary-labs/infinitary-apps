@@ -1,5 +1,33 @@
 ---
-source: 6f4237402f2fd3ab
+source:
+  start:
+    "9d7e569be61670c2"
+  "#the-stack":
+    "708592d99e378612"
+  "#the-list":
+    "14ed0ede60e3adc8"
+  "#notes-and-decisions":
+    "2df084835111aaa8"
+  "#answering-a-decision":
+    "f8589edcef5be450"
+  "#the-reply-field-and-the-thread":
+    "f631f5ce0887530a"
+  "#pointing-at-part-of-a-card":
+    "35aa66e84f9138ba"
+  "#pointing-at-a-picture":
+    "fcd6ef23f15f740f"
+  "#putting-a-card-aside":
+    "0f0199e57c015636"
+  "#finding-words-in-a-card":
+    "b8d71a7e044ef381"
+  "#links-in-a-card":
+    "258c94a7e72b5fe8"
+  "#merge-cards":
+    "ab5bbeeb4528aa03"
+  "#things-only-you-can-do":
+    "57e2669030332ef6"
+  "#past-cards":
+    "b12b6f2d6a96a319"
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
@@ -75,6 +103,7 @@ Eine Antwort unter einer Karte, die erscheint, während dein erster Offizier aus
 Eine Antwort geht an den, der die Karte geschrieben hat.
 Auf einer Karte, die Infinitary selbst zeigt, geht eine Antwort an das Crewmitglied, das sie angefragt hat, sonst an deinen ersten Offizier.
 Die erste Antwort öffnet neben der Karte einen Verlauf, und der Verfasser antwortet dort.
+Das Feld und die Knöpfe der Karte wandern an den Fuß des Verlaufs, und **Chat** bleibt der letzte, nach der Hauptwahl.
 Ändert der Verfasser die Karte als Antwort, wird die Karte an Ort und Stelle überarbeitet, und der Verlauf sagt das.
 Um den Verlauf wieder in die Karte einzuklappen, drück ⌘\ (Ctrl+\ unter Linux und Windows).
 
@@ -85,7 +114,7 @@ Ein Crewmitglied zeichnet seine Karte einmal neu, wenn es fertig ist.
 
 Um zu sagen, um welchen Teil einer Karte es dir geht, zeig darauf.
 
-1. Drück **Zeigen auf**, den Zeiger neben dem Antwortfeld, oder ⇧⌘A (Ctrl+Shift+A unter Linux und Windows).
+1. Drück **Zeigen auf**, den Zeiger oben rechts auf der Karte, vor der Lupe, oder ⇧⌘A (Ctrl+Shift+A unter Linux und Windows).
 2. Klick auf einen Teil der Karte, oder geh mit den Pfeiltasten dorthin und drück Enter.
 3. Schreib einen Kommentar, oder lass ihn leer, und drück **Vormerken**.
 
@@ -135,6 +164,8 @@ Ein Zähler wie „2 von 7“ sagt, bei welchem Treffer du bist.
 - **Vorheriger Treffer**: Shift+Enter oder ⇧⌘G (Ctrl+Shift+G unter Linux und Windows).
 - **Suche schließen**: Esc.
 
+Mit den Vim- oder Tmux-Tasten öffnet / die Suche in der angezeigten Karte, Enter verlässt das Feld zur Karte, die Treffer bleiben hervorgehoben, und N und Shift+N springen zum nächsten und vorherigen Treffer.
+
 Die Suche geht durch die ganze Karte: ihren Titel, ihren Text, ihre eingeklappten Abschnitte und ihren Verlauf.
 Ein eingeklappter Abschnitt öffnet sich, wenn der Treffer darin liegt.
 Sie funktioniert genauso in einer früheren Karte, in [der ganzen Unterhaltung](/de/the-first-mate/#the-whole-conversation) und auf der Karte einer Aufgabe, außer auf ihrem Tab „Browser“.
@@ -173,6 +204,7 @@ Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sa
 **Die Schaltflächen.**
 **Pull Request zusammenführen** führt ihn zusammen, **Sorgfältig prüfen** bittet zuerst um ein unabhängiges Review, und **Verwerfen** gibt die Arbeit auf.
 Wenn der Host des Projekts noch das Review einer Person braucht, heißt die Schaltfläche **Zusammenführen, sobald genehmigt**: Dein Klick bleibt bestehen, die Aufgabe wartet auf die genannten Reviewer, und die Änderung wird zusammengeführt, sobald sie zustimmen. Wenn GitHub deiner Anmeldung erlaubt, ohne das Review zusammenzuführen, bleibt die Schaltfläche **Pull Request zusammenführen**, die Zeile **Genehmigung** sagt, dass deine Anmeldung ohne sie zusammenführen darf, und dein Klick führt sofort zusammen.
+Wenn das Zusammenführen in einem Projekt ein Review braucht, öffnet sich sein Pull Request als Entwurf, und die Schaltfläche lautet **Zum Review senden**: Dein Klick markiert ihn als bereit für die Reviewer, die die Karte nennt, oder die Karte sagt, wer zustimmen darf, wenn der Host niemanden fragt, und die Änderung wird zusammengeführt, sobald sie genehmigt ist.
 Unter [Deine erste Aufgabe](/de/your-first-task/) steht, was jede Schaltfläche tut, während die Überprüfungen laufen oder nachdem sie fehlgeschlagen sind.
 
 ## Dinge, die nur du tun kannst {#things-only-you-can-do}

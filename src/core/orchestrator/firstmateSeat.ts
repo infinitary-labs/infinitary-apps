@@ -102,7 +102,8 @@ export function seatSiblingLine(to: string, why: string): string {
 type FirstmateSeatHost = {
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;
-  tools(): ReturnType<typeof buildFirstmateTools>;
+  /** The tools, paging each answer inside what the seat's client takes whole. */
+  tools(answerWhole: number | undefined): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
   /** A new session read no context of this app's: the next input is complete. */
   contextChanged(): void;
@@ -373,7 +374,7 @@ export class FirstmateSeat {
       fromBackend && fromBackend !== binding.backend
         ? undefined
         : this.recordedResume(binding.backend);
-    const tools = this.host.tools();
+    const tools = this.host.tools(factory.controlProfile.toolAnswerWhole);
     this.toolsSha = toolsFingerprint(tools);
     this.promptSha = firstmatePromptSha(binding.backend);
     const sequences = this.host.sequences();
@@ -480,6 +481,10 @@ export class FirstmateSeat {
     this.pendingMove = undefined;
     const carried = move.fromIdentity === seat.identity;
     const to: WakeSeat = { provider: this.providerNameOf(seat.provider), model: seat.model };
+    // Read once the seat names its new model, which decides what is withheld
+    // from it; a renewal keeps the model, so it has nothing new to name.
+    const unserved =
+      move.reason === "instructions" ? [] : (this.options.scheduler?.unservedByFirstmate() ?? []);
     this.options.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       {
@@ -492,6 +497,7 @@ export class FirstmateSeat {
           recent: carried
             ? []
             : digestFor(this.options.settings.getFirstmateSeatDigest(), seat.identity),
+          ...(unserved.length > 0 ? { unserved } : {}),
         },
       },
       "agent",

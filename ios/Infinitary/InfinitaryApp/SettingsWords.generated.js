@@ -10277,6 +10277,119 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
+  function settingsProjectsAccountsLine(input) {
+    const accounts = input.accounts;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحسابات: ${accounts}`;
+      case "de":
+        return `Konten: ${accounts}`;
+      case "es":
+        return `Cuentas: ${accounts}`;
+      case "fr":
+        return `Comptes : ${accounts}`;
+      case "ja":
+        return `アカウント: ${accounts}`;
+      case "ko":
+        return `계정: ${accounts}`;
+      case "pt-BR":
+        return `Contas: ${accounts}`;
+      case "zh-Hans":
+        return `账户：${accounts}`;
+      case "zh-Hant":
+        return `帳號：${accounts}`;
+      case "en-XA":
+        return `[Åççöûñţš: ${accounts} ~~~~]`;
+      case "ar-XB":
+        return `‮Accounts: ‬${accounts}`;
+    }
+    return `Accounts: ${accounts}`;
+  }
+  function settingsProjectsAccountsName(input) {
+    const account = input.account;
+    const provider = input.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${provider} ${account}`;
+      case "de":
+        return `${provider} ${account}`;
+      case "es":
+        return `${provider} ${account}`;
+      case "fr":
+        return `${provider} ${account}`;
+      case "ja":
+        return `${provider} ${account}`;
+      case "ko":
+        return `${provider} ${account}`;
+      case "pt-BR":
+        return `${provider} ${account}`;
+      case "zh-Hans":
+        return `${provider} ${account}`;
+      case "zh-Hant":
+        return `${provider} ${account}`;
+      case "en-XA":
+        return `[${provider} ${account} ~]`;
+      case "ar-XB":
+        return `${provider}‮ ‬${account}`;
+    }
+    return `${provider} ${account}`;
+  }
+  function settingsProjectsAccountsNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.`;
+      case "de":
+        return `Keines. Seine Arbeit wartet, bis „Verwenden für“ eines Kontos dieses Projekt enthält.`;
+      case "es":
+        return `Ninguna. Su trabajo espera hasta que el «Usar en» de una cuenta incluya este proyecto.`;
+      case "fr":
+        return `Aucun. Son travail attend qu’un compte inclue ce projet dans « Utiliser pour ».`;
+      case "ja":
+        return `ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。`;
+      case "ko":
+        return `없습니다. 어떤 계정의 사용 범위에 이 프로젝트가 들어갈 때까지 작업이 기다립니다.`;
+      case "pt-BR":
+        return `Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.`;
+      case "zh-Hans":
+        return `没有。在某个账户的“用于”包含此项目之前，它的工作会等待。`;
+      case "zh-Hant":
+        return `沒有。在某個帳號的「用於」包含這個專案之前，它的工作會等待。`;
+      case "en-XA":
+        return `[Ñöñé. Îţš ŵöŕķ ŵáîţš ûñţîļ áñ áççöûñţ'š Ûšé öñ îñçļûðéš ţĥîš þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮None. Its work waits until an account's Use on includes this project.‬`;
+    }
+    return `None. Its work waits until an account's Use on includes this project.`;
+  }
+  function settingsProjectsAccountsThere(input) {
+    const account = input.account;
+    const where = input.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${account} ${where}`;
+      case "de":
+        return `${account} ${where}`;
+      case "es":
+        return `${account} ${where}`;
+      case "fr":
+        return `${account} ${where}`;
+      case "ja":
+        return `${account}（${where}）`;
+      case "ko":
+        return `${account} (${where})`;
+      case "pt-BR":
+        return `${account} ${where}`;
+      case "zh-Hans":
+        return `${account}（${where}）`;
+      case "zh-Hant":
+        return `${account}（${where}）`;
+      case "en-XA":
+        return `[${account} ${where} ~]`;
+      case "ar-XB":
+        return `${account}‮ ‬${where}`;
+    }
+    return `${account} ${where}`;
+  }
   function settingsProjectsAutonomyOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -11169,6 +11282,144 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off since ‬${date2}‮.‬`;
     }
     return `Off since ${date2}.`;
+  }
+  function settingsProjectsReviewGate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يحتاج إلى مراجعة`;
+      case "de":
+        return `Zusammenführen braucht ein Review`;
+      case "es":
+        return `Las fusiones necesitan revisión`;
+      case "fr":
+        return `Les fusions demandent une revue`;
+      case "ja":
+        return `マージにはレビューが必要`;
+      case "ko":
+        return `병합에 검토 필요`;
+      case "pt-BR":
+        return `Mesclagens precisam de revisão`;
+      case "zh-Hans":
+        return `合并需要审查`;
+      case "zh-Hant":
+        return `合併需要審查`;
+      case "en-XA":
+        return `[Ṁéŕĝéš ñééð á ŕéṽîéŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merges need a review‬`;
+    }
+    return `Merges need a review`;
+  }
+  function settingsProjectsReviewGateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح الطاقم طلبات السحب جاهزة للمراجعة، فيراها زملاؤك في الفريق فورًا.`;
+      case "de":
+        return `Die Crew öffnet ihre Pull Requests bereit zum Review, sodass Teammitglieder sie sofort sehen.`;
+      case "es":
+        return `La tripulación abre sus solicitudes de incorporación de cambios listas para revisión, así que tus compañeros de equipo las ven al instante.`;
+      case "fr":
+        return `L’équipage ouvre ses demandes de tirage prêtes pour la revue, donc vos coéquipiers les voient aussitôt.`;
+      case "ja":
+        return `乗組員はプルリクエストをレビュー可能な状態で開くので、チームメイトにはすぐに表示されます。`;
+      case "ko":
+        return `선원들이 끌어오기 요청을 검토할 수 있는 상태로 열어서 팀원들이 바로 볼 수 있어요.`;
+      case "pt-BR":
+        return `A tripulação abre as solicitações de pull prontas para revisão, então seus colegas de equipe as veem na hora.`;
+      case "zh-Hans":
+        return `船员们打开的拉取请求可直接审查，所以队友会立刻看到。`;
+      case "zh-Hant":
+        return `船員開啟的 pull request 可直接審查，所以隊友會立刻看到。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ öþéñš îţš þûļļ ŕéǫûéšţš ŕéáðý ƒöŕ ŕéṽîéŵ, šö ţéáɱɱáţéš šéé ţĥéɱ áţ öñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew opens its pull requests ready for review, so teammates see them at once.‬`;
+    }
+    return `The crew opens its pull requests ready for review, so teammates see them at once.`;
+  }
+  function settingsProjectsReviewGateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح الطاقم طلبات السحب كمسودات. نقرتك على الدمج ترسل أحدها للمراجعة، ويُدمج بعد الموافقة.`;
+      case "de":
+        return `Die Crew öffnet ihre Pull Requests als Entwürfe. Dein Klick auf Zusammenführen sendet einen zum Review, und er wird zusammengeführt, sobald er genehmigt ist.`;
+      case "es":
+        return `La tripulación abre sus solicitudes de incorporación de cambios como borradores. Tu clic en fusionar envía una a revisión, y se fusiona cuando se aprueba.`;
+      case "fr":
+        return `L’équipage ouvre ses demandes de tirage en brouillon. Votre clic sur fusionner en envoie une en revue, et elle est fusionnée une fois approuvée.`;
+      case "ja":
+        return `乗組員はプルリクエストをドラフトとして開きます。マージのクリックでレビューに送り、承認されたらマージします。`;
+      case "ko":
+        return `선원들이 끌어오기 요청을 초안으로 열어요. 병합을 클릭하면 검토를 요청하고, 승인되면 병합돼요.`;
+      case "pt-BR":
+        return `A tripulação abre as solicitações de pull como rascunhos. Seu clique em mesclar envia uma para revisão, e ela é mesclada quando aprovada.`;
+      case "zh-Hans":
+        return `船员们以草稿形式打开拉取请求。你点击合并会将它送去审查，批准后合并。`;
+      case "zh-Hant":
+        return `船員以草稿形式開啟 pull request。你點擊合併會將它送交審查，核准後合併。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ öþéñš îţš þûļļ ŕéǫûéšţš áš ðŕáƒţš. Ýöûŕ ɱéŕĝé çļîçķ šéñðš öñé ƒöŕ ŕéṽîéŵ, áñð îţ ɱéŕĝéš öñçé áþþŕöṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.‬`;
+    }
+    return `The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.`;
+  }
+  function settingsProjectsReviewGatePull(input) {
+    const date2 = input.date;
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل منذ ${date2}، حين احتاج طلب السحب الخاص بـ ${task} إلى مراجعة.`;
+      case "de":
+        return `An seit ${date2}, als der Pull Request von ${task} ein Review brauchte.`;
+      case "es":
+        return `Activado desde ${date2}, cuando la solicitud de incorporación de cambios de ${task} necesitó revisión.`;
+      case "fr":
+        return `Activé depuis le ${date2}, quand la demande de tirage de ${task} a demandé une revue.`;
+      case "ja":
+        return `${date2}からオン。${task}のプルリクエストにレビューが必要でした。`;
+      case "ko":
+        return `${date2}부터 켜짐. ${task}의 끌어오기 요청에 검토가 필요했어요.`;
+      case "pt-BR":
+        return `Ativado desde ${date2}, quando a solicitação de pull de ${task} precisou de revisão.`;
+      case "zh-Hans":
+        return `自 ${date2} 起打开：${task} 的拉取请求需要审查。`;
+      case "zh-Hant":
+        return `自 ${date2} 起開啟：${task} 的 pull request 需要審查。`;
+      case "en-XA":
+        return `[Öñ šîñçé ${date2}, ŵĥéñ ţĥé þûļļ ŕéǫûéšţ öƒ ${task} ñééðéð á ŕéṽîéŵ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On since ‬${date2}‮, when the pull request of ‬${task}‮ needed a review.‬`;
+    }
+    return `On since ${date2}, when the pull request of ${task} needed a review.`;
+  }
+  function settingsProjectsReviewGateRules(input) {
+    const date2 = input.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل منذ ${date2}، وفق قواعد الفرع الافتراضي.`;
+      case "de":
+        return `An seit ${date2}, laut den Regeln des Standard-Branches.`;
+      case "es":
+        return `Activado desde ${date2}, según las reglas de la rama predeterminada.`;
+      case "fr":
+        return `Activé depuis le ${date2}, d’après les règles de la branche par défaut.`;
+      case "ja":
+        return `${date2}からオン。デフォルトブランチのルールによります。`;
+      case "ko":
+        return `${date2}부터 켜짐. 기본 브랜치의 규칙에 따라요.`;
+      case "pt-BR":
+        return `Ativado desde ${date2}, pelas regras do branch padrão.`;
+      case "zh-Hans":
+        return `自 ${date2} 起打开：依据默认分支的规则。`;
+      case "zh-Hant":
+        return `自 ${date2} 起開啟：依據預設分支的規則。`;
+      case "en-XA":
+        return `[Öñ šîñçé ${date2}, ƒŕöɱ ţĥé ðéƒáûļţ ƀŕáñçĥ'š ŕûļéš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On since ‬${date2}‮, from the default branch's rules.‬`;
+    }
+    return `On since ${date2}, from the default branch's rules.`;
   }
   function settingsProjectsRigorDescription() {
     switch (currentLanguage()) {
@@ -12808,6 +13059,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `paused`;
   }
+  function settingsSubscriptionsReaderLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لقارئ الرصيد قياسه: اختر قارئ الرصيد من قائمة هذا الصف.`;
+      case "de":
+        return `Ein Kontingent-Leser kann es messen: Wähle „Kontingent-Leser“ im Menü dieser Zeile.`;
+      case "es":
+        return `Un lector de asignación puede medirla: elige Lector de asignación en el menú de esta fila.`;
+      case "fr":
+        return `Un lecteur d’allocation peut la mesurer : choisissez Lecteur d’allocation dans le menu de cette ligne.`;
+      case "ja":
+        return `利用枠リーダーで測れます。この行のメニューから「利用枠リーダー」を選んでください。`;
+      case "ko":
+        return `한도 리더로 측정할 수 있습니다. 이 행의 메뉴에서 한도 리더를 선택하세요.`;
+      case "pt-BR":
+        return `Um leitor de franquia pode medi-la: escolha Leitor de franquia no menu desta linha.`;
+      case "zh-Hans":
+        return `额度读取器可以测量它：在此行的菜单中选择“额度读取器”。`;
+      case "zh-Hant":
+        return `額度讀取器可以測量它：在這一列的選單中選擇「額度讀取器」。`;
+      case "en-XA":
+        return `[Åñ áļļöŵáñçé ŕéáðéŕ çáñ ɱéášûŕé îţ: çĥööšé Åļļöŵáñçé ŕéáðéŕ îñ ţĥîš ŕöŵ'š ɱéñû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An allowance reader can measure it: choose Allowance reader in this row's menu.‬`;
+    }
+    return `An allowance reader can measure it: choose Allowance reader in this row's menu.`;
+  }
   function settingsSubscriptionsReading() {
     switch (currentLanguage()) {
       case "ar":
@@ -13146,6 +13424,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮stale‬`;
     }
     return `stale`;
+  }
+  function settingsSubscriptionsUseOnCount(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `${count} مشروع`;
+          case "one":
+            return `مشروع واحد`;
+          case "two":
+            return `مشروعان`;
+          case "few":
+            return `${count} مشاريع`;
+          case "many":
+            return `${count} مشروعًا`;
+          default:
+            return `${count} مشروع`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} Projekt`;
+          default:
+            return `${count} Projekte`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} proyecto`;
+          case "many":
+            return `${count} de proyectos`;
+          default:
+            return `${count} proyectos`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} projet`;
+          case "many":
+            return `${count} de projets`;
+          default:
+            return `${count} projets`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 件のプロジェクト`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `프로젝트 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} projeto`;
+          case "many":
+            return `${count} de projetos`;
+          default:
+            return `${count} projetos`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 个项目`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 個專案`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} þŕöĵéçţ ~~~]`;
+          default:
+            return `[${count} þŕöĵéçţš ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ project‬`;
+          default:
+            return `${count}‮ projects‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} project`;
+      default:
+        return `${count} projects`;
+    }
   }
   function settingsUsageDailyHeading() {
     switch (currentLanguage()) {
@@ -14768,11 +15140,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     by: _enum(["crewmate", "captain"]),
     task: strictObject({ id: string(), key: string(), title: string() }).optional()
   });
-  const STANDING_START_ANSWERS = ["start", "later"];
-  const automationStandingStartsSchema = strictObject({
-    reproduce: _enum(STANDING_START_ANSWERS).optional(),
-    plan: _enum(STANDING_START_ANSWERS).optional()
-  });
+  const standingId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const automationStandingStartsSchema = record(standingId, standingId).refine(
+    (answers) => Object.keys(answers).length <= 16,
+    // i18n-exempt: a refusal served to the first mate's model
+    "A rule keeps at most 16 standing answers."
+  );
   const automationRuleSchema = strictObject({
     id: string(),
     /** Absent when nobody named it. */
@@ -15119,6 +15492,14 @@ ${events}` : prompt;
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
+  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
+  object({
+    requested: crewSpeedSchema,
+    sent: crewSpeedSchema,
+    /** Only a provider reply can confirm service. */
+    confirmed: string().optional(),
+    reason: string().optional()
+  });
   const HERE = {
     this: "this computer",
     This: "This computer"
@@ -15133,279 +15514,6 @@ ${events}` : prompt;
   const COMPUTER = {
     one: "computer"
   };
-  const customNetworkModeSchema = _enum(["public", "private", "local"]);
-  const customApiAnswerSchema = object({
-    address: string().max(64),
-    kind: _enum(["local", "private", "public", "reserved"])
-  });
-  const CUSTOM_API_REASON_MAX = 240;
-  const customApiFailureCategorySchema = _enum([
-    "address",
-    "destination",
-    "credential",
-    "header",
-    "redirect",
-    "key-rejected",
-    "access-refused",
-    "not-found",
-    "rate-limit",
-    "server",
-    "certificate",
-    "network",
-    "timeout",
-    "stalled",
-    "cancelled",
-    "closed",
-    "oversized",
-    "malformed",
-    "certificate-policy",
-    "incompatible",
-    "limits",
-    "context-limit"
-  ]);
-  const customProtocolSchema = _enum([
-    "openai-completions",
-    "openai-responses",
-    "anthropic-messages"
-  ]);
-  const customCacheRetentionSchema = _enum(["none", "short", "long"]);
-  object({
-    id: string(),
-    label: string(),
-    protocol: customProtocolSchema,
-    cacheRetentions: array(customCacheRetentionSchema)
-  });
-  const customPriceSchema = number().finite().nonnegative().max(1e6);
-  const customModelCostSchema = object({
-    input: customPriceSchema.optional(),
-    output: customPriceSchema.optional(),
-    cacheRead: customPriceSchema.optional(),
-    cacheWrite: customPriceSchema.optional()
-  });
-  const customCompactionSchema = object({
-    keepRecentTokens: number().int().positive().max(1e8).optional(),
-    reserveTokens: number().int().positive().max(1e8).optional()
-  });
-  const CUSTOM_THINKING_LEVELS = [
-    "off",
-    "minimal",
-    "low",
-    "medium",
-    "high",
-    "xhigh",
-    "max"
-  ];
-  const customReasoningWaySchema = _enum([
-    "effort",
-    "chat-template",
-    "top-level",
-    "deepseek",
-    "responses",
-    "messages"
-  ]);
-  const customStatedReasoningSchema = object({
-    discovered: customReasoningWaySchema.optional(),
-    thinkingLevelMap: partialRecord(_enum(CUSTOM_THINKING_LEVELS), string().max(64).nullable()).optional(),
-    compat: record(string().max(64), union([boolean(), string().max(64)])).optional()
-  });
-  const customModelInputSchema = object({
-    id: string().min(1).max(256),
-    context: number().int().nonnegative(),
-    output: number().int().nonnegative(),
-    /** Absent on older connections and for Model's own: no reasoning setting is sent. */
-    reasoningProfile: string().max(512).optional(),
-    reasoningChoice: _enum(["find", "own"]).optional(),
-    cacheRetention: customCacheRetentionSchema.optional(),
-    /**
-     * What the person calls the model and what it costs, both winning over the
-     * catalog match. Neither is part of a model's check, so editing them never
-     * checks it again.
-     */
-    name: string().trim().min(1).max(128).optional(),
-    cost: customModelCostSchema.optional(),
-    /**
-     * What a connection file says the model reads. Absent (a typed line), the
-     * check tries a picture; without `image`, it sends none and the model stays text-only.
-     */
-    input: array(_enum(["text", "image"])).max(2).optional(),
-    /** A connection file's own reasoning for a model with no profile. */
-    statedReasoning: customStatedReasoningSchema.optional(),
-    /** Wins over the connection's, one value at a time. */
-    compaction: customCompactionSchema.optional()
-  });
-  const customHeaderInputSchema = object({
-    name: string().max(128),
-    value: string().max(8192),
-    secret: boolean()
-  });
-  const CUSTOM_API_MAX_HEADERS = 20;
-  const customApiInputSchema = object({
-    label: string().trim().min(1).max(64),
-    baseUrl: string().max(4096),
-    mode: customNetworkModeSchema,
-    protocol: customProtocolSchema,
-    /** The only secret-bearing request; never returned by any view. */
-    key: string().max(8192),
-    noKey: boolean(),
-    /** Settings-approved shell command; only its stdout token stays in memory. */
-    tokenCommand: object({ command: string().min(1), refreshSeconds: number().int().positive() }).optional(),
-    /** Absent in connections saved before FI3-974. */
-    headers: array(customHeaderInputSchema).max(CUSTOM_API_MAX_HEADERS).default([]),
-    approvedDestination: string().max(4096),
-    // Legacy field name retained for saved-data compatibility; approves HTTP in any mode.
-    unencryptedLocalApproved: boolean(),
-    certificates: object({ pem: string().max(65536), fingerprints: array(string()).max(8) }).optional(),
-    allowStorageDefault: boolean(),
-    storageApproved: boolean(),
-    /** May be empty while a draft reads the server's model list; saving needs one. */
-    models: array(customModelInputSchema).max(100),
-    /** Same-address candidate only. A changed address creates a new connection. */
-    replaceAccountId: string().optional(),
-    /** Re-edit a private draft without returning its literal key to the UI. */
-    sourceDraftId: string().optional(),
-    /** Reuse the same connection's public CAs after fingerprint approval. */
-    useExistingCertificates: boolean().optional(),
-    /**
-     * The canonical address the person made an exception for, after the form
-     * told them what DNS answered: its name may then point to reserved or mixed
-     * networks. Absent, the network check refuses those answers, as always.
-     */
-    addressException: string().max(4096).optional(),
-    compaction: customCompactionSchema.optional(),
-    /**
-     * The provider's key in the connection file this connection was approved
-     * from: its identity there, so the file's later edits reach it.
-     */
-    file: string().min(1).max(256).optional(),
-    /**
-     * The first mate's computer's connection this one was approved from on a
-     * computer that runs work (its account id there), so that connection's
-     * later edits reach it. A connection follows the file or the home, never both.
-     */
-    home: string().min(1).max(256).optional()
-  });
-  const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
-    /**
-     * On a computer that runs work, Use or Approve again from one of the first
-     * mate's computer's connections: each model line whose check counts there,
-     * as that computer holds it, with what its check found. Never a key, a
-     * secret or a fingerprint. Once the first of them passes its own check
-     * here, each other one that this computer's model list names and whose
-     * line here is the same counts as checked on the home (docs/custom-api.md,
-     * "On other computers"). An older computer drops it and checks each model.
-     */
-    homeChecks: array(
-      customModelInputSchema.extend({ readsPictures: boolean(), reasonsOnItsOwn: boolean() })
-    ).max(100).optional()
-  });
-  const customListedModelSchema = object({
-    id: string().min(1).max(256),
-    context: number().int().positive().optional(),
-    output: number().int().positive().optional(),
-    /** The server says this model takes no chat turn; the form shows it unpickable. */
-    notChat: literal(true).optional()
-  });
-  const customCertificateViewSchema = object({
-    subject: string(),
-    issuer: string(),
-    fingerprint: string(),
-    validFrom: string(),
-    validTo: string()
-  });
-  object({
-    destination: string(),
-    certificates: array(customCertificateViewSchema),
-    suggestion: string().optional()
-  });
-  const customApiViewSchema = object({
-    draftId: string().optional(),
-    accountId: string().optional(),
-    label: string(),
-    baseUrl: string(),
-    mode: customNetworkModeSchema,
-    protocol: customProtocolSchema,
-    keyPresent: boolean(),
-    tokenCommand: object({ command: string(), refreshSeconds: number().int().positive() }).optional(),
-    tokenCommandFailed: boolean().optional(),
-    noKey: boolean(),
-    /** A secret header's value is never returned. */
-    headers: array(object({ name: string(), secret: boolean(), value: string().optional() })).default([]),
-    enabled: boolean(),
-    allowStorageDefault: boolean(),
-    /** The person made an exception for this address's DNS answers. */
-    addressException: boolean().optional(),
-    compaction: customCompactionSchema.optional(),
-    /**
-     * A connection approved from the connection file: its key there, and
-     * whether the file still says what was approved here. `changed` (its
-     * address, protocol or headers) and `missing` hold it until approved again.
-     */
-    file: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
-    /**
-     * A connection approved from the first mate's computer's own, on a computer
-     * that runs work: its account id there, and whether what that computer
-     * last sent still says what was approved here, as `file` says.
-     */
-    home: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
-    certificates: array(customCertificateViewSchema),
-    models: array(
-      customModelInputSchema.extend({
-        checked: boolean(),
-        readsPictures: boolean().optional(),
-        /** Its check saw it reason with no reasoning level sent. */
-        reasonsOnItsOwn: boolean().optional(),
-        /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
-        checkedOnHome: boolean().optional(),
-        state: _enum([
-          "untested",
-          "checking",
-          "checked",
-          "unreachable",
-          "key-rejected",
-          "incompatible"
-        ]),
-        failure: string().optional(),
-        /** Why the last check failed, for the form to place at the row or field at fault. */
-        category: customApiFailureCategorySchema.optional(),
-        /** The HTTP status the server answered the check with, when it answered with one. */
-        status: number().int().optional(),
-        /** A refusal's own reason: a short excerpt the transport cut and checked for echoed secrets. */
-        reason: string().max(CUSTOM_API_REASON_MAX + 1).optional(),
-        /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
-        retryAfterMs: number().int().nonnegative().optional()
-      })
-    )
-  });
-  const customHomeCheckSchema = object({
-    counts: boolean(),
-    readsPictures: boolean(),
-    reasonsOnItsOwn: boolean()
-  });
-  const customApiFailureSchema = object({
-    category: customApiFailureCategorySchema,
-    /** A base address to offer instead, when the one entered ends in an operation. */
-    suggestion: string().optional(),
-    /** `address`: the address, key or form was refused; `list`: the server's model list failed. */
-    stage: _enum(["address", "list"])
-  });
-  object({
-    view: customApiViewSchema.optional(),
-    listed: array(customListedModelSchema).optional(),
-    failure: customApiFailureSchema.optional()
-  });
-  object({
-    destination: string().optional(),
-    network: customNetworkModeSchema.optional(),
-    suggestion: string().optional(),
-    failure: customApiFailureCategorySchema.optional(),
-    /** `destination`: what DNS answered for the name, each with the network it points to. */
-    answers: array(customApiAnswerSchema).optional(),
-    /** `destination`: the person may make an exception for this address. */
-    exceptionOffered: boolean().optional()
-  });
-  function isCustomApiProvider(provider) {
-    return /^fm-custom-[a-f0-9]{16}$/.test(provider);
-  }
   const ANTIGRAVITY_PROVIDER_ID = "google-antigravity";
   const ANTIGRAVITY_TERMS_URL = "https://antigravity.google/terms";
   const ANTIGRAVITY_FAQ_URL = "https://antigravity.google/docs/faq";
@@ -15413,14 +15521,17 @@ ${events}` : prompt;
     get title() {
       return accountsAntigravityWarningTitle();
     },
-    get sentences() {
+    sentencesAt(here = HERE.this) {
       return [
-        accountsAntigravityWarningRuns({ here: HERE.this }),
+        accountsAntigravityWarningRuns({ here }),
         accountsAntigravityWarningSignIn(),
         accountsAntigravityWarningAllowed(),
         accountsAntigravityWarningSuspend(),
         accountsAntigravityWarningFaq()
       ];
+    },
+    get sentences() {
+      return this.sentencesAt();
     },
     get terms() {
       return accountsAntigravityLinkTerms();
@@ -15601,11 +15712,596 @@ ${events}` : prompt;
   function catalogEntry(id) {
     return PROVIDER_CATALOG.find((entry) => entry.id === id);
   }
+  const reasoningSchema = object({
+    level: _enum(["off", "minimal", "low", "medium", "high", "xhigh", "max", "default"]),
+    lower: _enum(["quick", "capped"]).optional()
+  });
+  const slotSchema = _enum(["premium", "high", "medium", "low"]);
+  const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
+  const reasoningChoiceSchema = _enum(["low", "medium", "high", "xhigh", "max"]);
+  const reasoningCapabilitiesSchema = object({
+    levels: array(reasoningChoiceSchema),
+    fixed: _enum(["off", "default"]).optional()
+  });
+  const reasoningOverridesSchema = record(
+    string(),
+    partialRecord(slotSchema, reasoningChoiceSchema)
+  );
+  object({
+    version: literal(1),
+    /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
+    assignments: record(string(), slotMembershipSchema),
+    /** every offering this install has ever been offered. Seeding only touches keys absent here. */
+    seen: array(string()),
+    /** Choices survive membership changes; absent means inherit. */
+    reasoning: reasoningOverridesSchema.optional(),
+    /** Per offering, shared by every account; absent means Standard. */
+    speed: record(string(), crewSpeedSchema).optional(),
+    /**
+     * offering → when it arrived as announced news (epoch ms), for the board's
+     * "new" mark. Saved, so a later catalog read or a restart keeps the mark
+     * until the person changes the model's levels or it has had a week.
+     */
+    arrived: record(string(), number()).optional()
+  });
+  record(string(), array(string()));
+  const servedStartersSchema = object({
+    schema: literal(1),
+    starters: record(string(), record(string(), array(slotSchema)))
+  });
+  object({
+    starters: servedStartersSchema.shape.starters.nullable(),
+    checkedAt: number()
+  });
+  const slotModelViewSchema = object({
+    /** Pi provider id serving this model (never the quota id). */
+    provider: string(),
+    providerLabel: string(),
+    id: string(),
+    label: string(),
+    /** empty = off (in no slot); may carry more than one. */
+    slots: array(slotSchema),
+    reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
+    speed: crewSpeedSchema.optional(),
+    /** Union of fresh account capabilities, not a promise about a routed account. */
+    speeds: array(crewSpeedSchema).optional(),
+    reasoning: partialRecord(
+      slotSchema,
+      object({
+        chosen: reasoningChoiceSchema.optional(),
+        effective: reasoningSchema.optional()
+      })
+    ).optional(),
+    /**
+     * Arrived as announced news after this install had already seen the
+     * provider's catalog, within the last week and with its levels untouched since.
+     */
+    isNew: boolean().optional(),
+    /** The computer the model runs on, when it is not this Mac's. */
+    place: string().min(1).max(64).optional()
+  });
+  object({
+    /** The listed rows (docs/model-lists.md): what the board shows. */
+    models: array(slotModelViewSchema),
+    /**
+     * Everything else the signed-in accounts serve, for the "use a model by
+     * name" controls. Never rows on the board; choosing one keeps it, which
+     * lists it from then on.
+     */
+    byName: array(slotModelViewSchema).default([]),
+    /**
+     * True when nothing currently available is assigned, so routing is running
+     * off the starter map (or the whole signed-in pool). The surface says so.
+     */
+    usingDefaults: boolean()
+  });
+  const quotaWindowViewSchema = object({
+    id: string(),
+    label: string(),
+    percentRemaining: number().optional(),
+    /**
+     * Pace vocabulary: "ahead" is usage ahead of the reset
+     * clock (burning faster than linear - conserve), "behind" is usage behind
+     * the clock (allowance on track to go unused).
+     */
+    pace: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
+    resetText: string().optional(),
+    /**
+     * The trusted cycle evidence: the window's own reset
+     * instant and cycle length, when the vendor supplied them. Everything
+     * derived - pace, runway, spend priority - is recomputed from these at
+     * read time rather than persisted, so a stored snapshot never carries a
+     * stale projection.
+     */
+    resetsAtMs: number().optional(),
+    startsAtMs: number().optional(),
+    windowSeconds: number().optional()
+  });
+  const QUOTA_CREDIT_STATES = ["available", "spent", "off", "unknown"];
+  const quotaCreditsViewSchema = object({
+    state: _enum(QUOTA_CREDIT_STATES),
+    /** The share of a monthly spend limit used, 0–100, where the provider gives one (Claude). */
+    usedPercent: number().optional(),
+    /** The balance left, in the provider's own words (ChatGPT's "15.00"). */
+    balance: string().optional(),
+    /** The provider says the credits have no limit. */
+    unlimited: boolean().optional(),
+    /** The provider says this account is answering on credits right now. */
+    inUse: boolean().optional()
+  });
+  const quotaSavedResetsViewSchema = object({
+    available: number().int().nonnegative(),
+    applicable: number().int().nonnegative().optional()
+  });
+  const SAVED_RESETS_PAGE = {
+    codex: "https://chatgpt.com/settings/usage"
+  };
+  const quotaProviderViewSchema = object({
+    /** Quota provider id: codex, grok, claude, copilot. */
+    provider: string(),
+    label: string(),
+    /**
+     * The vault account these windows belong to (broker phase 2). Absent only
+     * in legacy fixtures/snapshots, which render as a single unnamed account.
+     */
+    accountId: string().optional(),
+    /** The account's user label ("Personal", "Work #2"). */
+    accountLabel: string().optional(),
+    plan: string().optional(),
+    /** Provider-reported identity (an email or org), when the fetch knows it. */
+    account: string().optional(),
+    /**
+     * What the sensor actually established, kept distinct so the surface can
+     * say it (quota reliability, 2026-09-04):
+     * - `ok` a real reading,
+     * - `auth_required` the terminal re-auth state (CD-3): reached only from
+     *   proof - a lapsed refresh token (`refresh_token_lapsed`) or a vendor
+     *   rejection that SURVIVED a real renewal (`rejected_after_renewal`).
+     *   The ONLY status that may say "sign in again", raise the re-auth card,
+     *   or clear a recovered card. Transient failures never take this shape,
+     * - `rate_limited` the vendor asked us to back off (`retryAfter` when given),
+     * - `unavailable` we could not find out this time (network, timeout, a
+     *   non-2xx, an unreadable store, a renewal that could not run). Transient
+     *   by assumption; last-known-good survives it,
+     * - `not_measured` Infinitary does not read a usage window for this sign-in.
+     *   NOT a claim that the credential cannot expose one,
+     * - `skipped` the account was not sensed on this pass.
+     * `error` remains only so older persisted snapshots still parse.
+     */
+    status: _enum([
+      "ok",
+      "auth_required",
+      "rate_limited",
+      "unavailable",
+      "not_measured",
+      "error",
+      "skipped"
+    ]),
+    stale: boolean(),
+    /**
+     * When these windows were actually measured. Present whenever a row is
+     * carried forward, so a stale card can state its age instead of borrowing
+     * the new snapshot's fetch time.
+     */
+    measuredAt: number().optional(),
+    /**
+     * A sanitized machine reason for a non-ok status: a code from our own
+     * vocabulary, never provider text, never a header, never a URL.
+     */
+    reason: string().optional(),
+    /** RFC 9110 Retry-After, as the vendor sent it, when it sent one. */
+    retryAfter: string().optional(),
+    windows: array(quotaWindowViewSchema),
+    /** Paying past the allowance, as the provider reports it (`quotaCreditsViewSchema`). */
+    credits: quotaCreditsViewSchema.optional(),
+    savedResets: quotaSavedResetsViewSchema.optional(),
+    /**
+     * The account's Keep going on credits switch is on, as the vault holds it
+     * (`answersOnCredits`). Absent is off.
+     */
+    keepGoingOnCredits: boolean().optional(),
+    /**
+     * Disclosed uncertainty, in the user's words, for a row with no window.
+     * The surface renders it instead of a silent blank, and it is never a
+     * substitute for a real window. It says what Infinitary did or did not do -
+     * never that a credential is incapable of exposing usage, which no test
+     * here has established.
+     */
+    detail: string().optional()
+  });
+  const KEYCHAIN_VALUE_FAILURES = [
+    "keychain_locked",
+    "keychain_access_denied",
+    "keychain_prompt_timeout",
+    "keychain_unavailable",
+    "keychain_unreadable",
+    "keychain_needs_grant",
+    "keychain_no_interactive_session",
+    "keychain_read_incomplete"
+  ];
+  function isKeychainValueFailure(reason) {
+    return reason !== void 0 && KEYCHAIN_VALUE_FAILURES.includes(reason);
+  }
+  const quotaSnapshotViewSchema = object({
+    generatedAt: string(),
+    fetchedAt: number(),
+    providers: array(quotaProviderViewSchema)
+  });
+  const catalogModelViewSchema = object({
+    /** Quota provider id. */
+    provider: string(),
+    id: string(),
+    label: string(),
+    effectivePercentRemaining: number().optional(),
+    paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
+    /**
+     * The per-scope selection signal: positive means paid
+     * allowance is on track to reach reset unused (spend here first), zero is
+     * exact utilization, negative is overdrawn against the reset clock.
+     * Absent means unmeasurable - never rendered or ranked as zero.
+     */
+    spendPriority: number().optional(),
+    /**
+     * Whether every window bounding this scope is projected, at its observed
+     * burn, to last until its reset (INF-898): true lasts, false runs out
+     * first (or is spent). Absent means the runway is unknown.
+     */
+    lastsThroughReset: boolean().optional(),
+    /**
+     * Every allowance serving this model is spent, and an account serving it
+     * answers on credits (`answersOnCredits`): the model still routes, in the
+     * last band, after every included allowance. Absent is not on credits.
+     */
+    onCredits: boolean().optional()
+  });
+  object({
+    generatedAt: string(),
+    models: array(catalogModelViewSchema)
+  });
+  const modelPinSchema = object({ provider: string(), id: string() });
+  object({ provider: string(), id: string() });
+  object({
+    // Kept on the wire for older paired views; the home always reports true.
+    dynamicRouting: boolean(),
+    pins: array(modelPinSchema),
+    dormantPins: array(modelPinSchema).optional()
+  });
+  const QUOTA_TO_PI_PROVIDER = {
+    codex: "openai-codex",
+    grok: "xai",
+    claude: "anthropic-claude",
+    kimi: "kimi-coding",
+    copilot: "github-copilot",
+    // Its own name in both worlds: "opencode" is Pi's id for OpenCode Zen.
+    "opencode-go": "opencode-go",
+    antigravity: "google-antigravity"
+  };
+  function allowanceProviderOf(provider) {
+    return Object.keys(QUOTA_TO_PI_PROVIDER).find((id) => QUOTA_TO_PI_PROVIDER[id] === provider);
+  }
+  function isSensedProvider(providerId) {
+    return allowanceProviderOf(providerId) !== void 0;
+  }
+  const ALLOWANCE_READER_COMMAND_MAX = 4096;
+  const ALLOWANCE_READER_FAILURES = [
+    "reader_failed",
+    "reader_timeout",
+    "reader_unreadable"
+  ];
+  const allowanceReaderCommandSchema = string().trim().min(1).max(ALLOWANCE_READER_COMMAND_MAX).refine((command) => !command.includes("\0"));
+  union([
+    object({
+      ok: literal(true),
+      windows: array(quotaWindowViewSchema),
+      plan: string().optional()
+    }),
+    object({ ok: literal(false), reason: _enum(ALLOWANCE_READER_FAILURES) })
+  ]);
+  const customNetworkModeSchema = _enum(["public", "private", "local"]);
+  const customApiAnswerSchema = object({
+    address: string().max(64),
+    kind: _enum(["local", "private", "public", "reserved"])
+  });
+  const CUSTOM_API_REASON_MAX = 240;
+  const customApiFailureCategorySchema = _enum([
+    "address",
+    "destination",
+    "credential",
+    "header",
+    "redirect",
+    "key-rejected",
+    "access-refused",
+    "not-found",
+    "rate-limit",
+    "server",
+    "certificate",
+    "network",
+    "timeout",
+    "stalled",
+    "cancelled",
+    "closed",
+    "oversized",
+    "malformed",
+    "certificate-policy",
+    "incompatible",
+    "limits",
+    "context-limit"
+  ]);
+  const customProtocolSchema = _enum([
+    "openai-completions",
+    "openai-responses",
+    "anthropic-messages"
+  ]);
+  const customCacheRetentionSchema = _enum(["none", "short", "long"]);
+  object({
+    id: string(),
+    label: string(),
+    protocol: customProtocolSchema,
+    cacheRetentions: array(customCacheRetentionSchema)
+  });
+  const customPriceSchema = number().finite().nonnegative().max(1e6);
+  const customModelCostSchema = object({
+    input: customPriceSchema.optional(),
+    output: customPriceSchema.optional(),
+    cacheRead: customPriceSchema.optional(),
+    cacheWrite: customPriceSchema.optional()
+  });
+  const customCompactionSchema = object({
+    keepRecentTokens: number().int().positive().max(1e8).optional(),
+    reserveTokens: number().int().positive().max(1e8).optional()
+  });
+  const CUSTOM_THINKING_LEVELS = [
+    "off",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ];
+  const customReasoningWaySchema = _enum([
+    "effort",
+    "chat-template",
+    "top-level",
+    "deepseek",
+    "responses",
+    "messages"
+  ]);
+  const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"];
+  const customListedLevelSchema = _enum(CUSTOM_LISTED_LEVELS);
+  const customStatedReasoningSchema = object({
+    discovered: customReasoningWaySchema.optional(),
+    thinkingLevelMap: partialRecord(_enum(CUSTOM_THINKING_LEVELS), string().max(64).nullable()).optional(),
+    compat: record(string().max(64), union([boolean(), string().max(64)])).optional(),
+    /**
+     * Levels the server's list named that its check refused, on a way Find
+     * found from that list: each maps to null, and the line names them.
+     */
+    refused: array(customListedLevelSchema).max(CUSTOM_LISTED_LEVELS.length).optional(),
+    /**
+     * Find saw no way change the reply, so the listed levels were kept because
+     * the server accepted each one on the protocol's level field, not because a
+     * reply showed it reason more or less. The line says so.
+     */
+    unseen: literal(true).optional()
+  });
+  const customModelInputSchema = object({
+    id: string().min(1).max(256),
+    context: number().int().nonnegative(),
+    output: number().int().nonnegative(),
+    /** Absent on older connections and for Model's own: no reasoning setting is sent. */
+    reasoningProfile: string().max(512).optional(),
+    reasoningChoice: _enum(["find", "own"]).optional(),
+    cacheRetention: customCacheRetentionSchema.optional(),
+    /**
+     * What the person calls the model and what it costs, both winning over the
+     * catalog match. Neither is part of a model's check, so editing them never
+     * checks it again.
+     */
+    name: string().trim().min(1).max(128).optional(),
+    cost: customModelCostSchema.optional(),
+    /**
+     * What a connection file says the model reads. Absent (a typed line), the
+     * check tries a picture; without `image`, it sends none and the model stays text-only.
+     */
+    input: array(_enum(["text", "image"])).max(2).optional(),
+    /** A connection file's own reasoning for a model with no profile. */
+    statedReasoning: customStatedReasoningSchema.optional(),
+    /** Wins over the connection's, one value at a time. */
+    compaction: customCompactionSchema.optional()
+  });
+  const customHeaderInputSchema = object({
+    name: string().max(128),
+    value: string().max(8192),
+    secret: boolean()
+  });
+  const CUSTOM_API_MAX_HEADERS = 20;
+  const customApiInputSchema = object({
+    label: string().trim().min(1).max(64),
+    baseUrl: string().max(4096),
+    mode: customNetworkModeSchema,
+    protocol: customProtocolSchema,
+    /** The only secret-bearing request; never returned by any view. */
+    key: string().max(8192),
+    noKey: boolean(),
+    /** Settings-approved shell command; only its stdout token stays in memory. */
+    tokenCommand: object({ command: string().min(1), refreshSeconds: number().int().positive() }).optional(),
+    /**
+     * An allowance reader (docs/custom-api.md, "An allowance reader"): a command
+     * that asks the hub how much allowance is left, approved by the same Save
+     * as the token command it needs. Changing it checks no model.
+     */
+    allowanceReader: allowanceReaderCommandSchema.optional(),
+    /** Absent in connections saved before FI3-974. */
+    headers: array(customHeaderInputSchema).max(CUSTOM_API_MAX_HEADERS).default([]),
+    approvedDestination: string().max(4096),
+    // Legacy field name retained for saved-data compatibility; approves HTTP in any mode.
+    unencryptedLocalApproved: boolean(),
+    certificates: object({ pem: string().max(65536), fingerprints: array(string()).max(8) }).optional(),
+    allowStorageDefault: boolean(),
+    storageApproved: boolean(),
+    /** May be empty while a draft reads the server's model list; saving needs one. */
+    models: array(customModelInputSchema).max(100),
+    /** Same-address candidate only. A changed address creates a new connection. */
+    replaceAccountId: string().optional(),
+    /** Re-edit a private draft without returning its literal key to the UI. */
+    sourceDraftId: string().optional(),
+    /** Reuse the same connection's public CAs after fingerprint approval. */
+    useExistingCertificates: boolean().optional(),
+    /**
+     * The canonical address the person made an exception for, after the form
+     * told them what DNS answered: its name may then point to reserved or mixed
+     * networks. Absent, the network check refuses those answers, as always.
+     */
+    addressException: string().max(4096).optional(),
+    compaction: customCompactionSchema.optional(),
+    /**
+     * The provider's key in the connection file this connection was approved
+     * from: its identity there, so the file's later edits reach it.
+     */
+    file: string().min(1).max(256).optional(),
+    /**
+     * The first mate's computer's connection this one was approved from on a
+     * computer that runs work (its account id there), so that connection's
+     * later edits reach it. A connection follows the file or the home, never both.
+     */
+    home: string().min(1).max(256).optional()
+  });
+  const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
+    /**
+     * On a computer that runs work, Use or Approve again from one of the first
+     * mate's computer's connections: each model line whose check counts there,
+     * as that computer holds it, with what its check found. Never a key, a
+     * secret or a fingerprint. Once the first of them passes its own check
+     * here, each other one that this computer's model list names and whose
+     * line here is the same counts as checked on the home (docs/custom-api.md,
+     * "On other computers"). An older computer drops it and checks each model.
+     */
+    homeChecks: array(
+      customModelInputSchema.extend({ readsPictures: boolean(), reasonsOnItsOwn: boolean() })
+    ).max(100).optional()
+  });
+  const customListedModelSchema = object({
+    id: string().min(1).max(256),
+    context: number().int().positive().optional(),
+    output: number().int().positive().optional(),
+    /** The server says this model takes no chat turn; the form shows it unpickable. */
+    notChat: literal(true).optional(),
+    /**
+     * The reasoning levels the server's list names for it, in Pi's order: a
+     * suggestion Find tries and Save's check proves, never an offered level.
+     */
+    reasoningLevels: array(customListedLevelSchema).min(1).max(CUSTOM_LISTED_LEVELS.length).optional()
+  });
+  const customCertificateViewSchema = object({
+    subject: string(),
+    issuer: string(),
+    fingerprint: string(),
+    validFrom: string(),
+    validTo: string()
+  });
+  object({
+    destination: string(),
+    certificates: array(customCertificateViewSchema),
+    suggestion: string().optional()
+  });
+  const customApiViewSchema = object({
+    draftId: string().optional(),
+    accountId: string().optional(),
+    label: string(),
+    baseUrl: string(),
+    mode: customNetworkModeSchema,
+    protocol: customProtocolSchema,
+    keyPresent: boolean(),
+    tokenCommand: object({ command: string(), refreshSeconds: number().int().positive() }).optional(),
+    tokenCommandFailed: boolean().optional(),
+    allowanceReader: string().optional(),
+    noKey: boolean(),
+    /** A secret header's value is never returned. */
+    headers: array(object({ name: string(), secret: boolean(), value: string().optional() })).default([]),
+    enabled: boolean(),
+    allowStorageDefault: boolean(),
+    /** The person made an exception for this address's DNS answers. */
+    addressException: boolean().optional(),
+    compaction: customCompactionSchema.optional(),
+    /**
+     * A connection approved from the connection file: its key there, and
+     * whether the file still says what was approved here. `changed` (its
+     * address, protocol or headers) and `missing` hold it until approved again.
+     */
+    file: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
+    /**
+     * A connection approved from the first mate's computer's own, on a computer
+     * that runs work: its account id there, and whether what that computer
+     * last sent still says what was approved here, as `file` says.
+     */
+    home: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
+    certificates: array(customCertificateViewSchema),
+    models: array(
+      customModelInputSchema.extend({
+        checked: boolean(),
+        readsPictures: boolean().optional(),
+        /** Its check saw it reason with no reasoning level sent. */
+        reasonsOnItsOwn: boolean().optional(),
+        /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
+        checkedOnHome: boolean().optional(),
+        state: _enum([
+          "untested",
+          "checking",
+          "checked",
+          "unreachable",
+          "key-rejected",
+          "incompatible"
+        ]),
+        failure: string().optional(),
+        /** Why the last check failed, for the form to place at the row or field at fault. */
+        category: customApiFailureCategorySchema.optional(),
+        /** The HTTP status the server answered the check with, when it answered with one. */
+        status: number().int().optional(),
+        /** A refusal's own reason: a short excerpt the transport cut and checked for echoed secrets. */
+        reason: string().max(CUSTOM_API_REASON_MAX + 1).optional(),
+        /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
+        retryAfterMs: number().int().nonnegative().optional()
+      })
+    )
+  });
+  const customHomeCheckSchema = object({
+    counts: boolean(),
+    readsPictures: boolean(),
+    reasonsOnItsOwn: boolean()
+  });
+  const customApiFailureSchema = object({
+    category: customApiFailureCategorySchema,
+    /** A base address to offer instead, when the one entered ends in an operation. */
+    suggestion: string().optional(),
+    /** `address`: the address, key or form was refused; `list`: the server's model list failed. */
+    stage: _enum(["address", "list"])
+  });
+  object({
+    view: customApiViewSchema.optional(),
+    listed: array(customListedModelSchema).optional(),
+    failure: customApiFailureSchema.optional()
+  });
+  object({
+    destination: string().optional(),
+    network: customNetworkModeSchema.optional(),
+    suggestion: string().optional(),
+    failure: customApiFailureCategorySchema.optional(),
+    /** `destination`: what DNS answered for the name, each with the network it points to. */
+    answers: array(customApiAnswerSchema).optional(),
+    /** `destination`: the person may make an exception for this address. */
+    exceptionOffered: boolean().optional()
+  });
+  function isCustomApiProvider(provider) {
+    return /^fm-custom-[a-f0-9]{16}$/.test(provider);
+  }
   const batchChangeSchema = object({
     taskId: string(),
     branch: string(),
     /** The approved version of the branch. */
     head: string(),
+    /** The kept approval that put this version in line, not a later approval at the same head. */
+    approval: string().optional(),
     /** The change's checked title: its commit's subject in a batch. */
     title: string(),
     /** The commit's body: the story's What changed and any breaking footer. */
@@ -15635,6 +16331,19 @@ ${events}` : prompt;
      * never left out, until that task's work is merged or ahead of it.
      */
     after: string().optional(),
+    /** The exact candidate and its host-read boundary at admission; older entries cannot substitute a parent. */
+    admission: object({
+      approval: string(),
+      base: string(),
+      parent: object({
+        child: string(),
+        task: string(),
+        branch: string(),
+        permission: string(),
+        head: string(),
+        base: string()
+      }).optional()
+    }).optional(),
     /** Declared the held batch's fix: it joins that batch and ends the hold. */
     fix: literal(true).optional(),
     /**
@@ -15663,6 +16372,8 @@ ${events}` : prompt;
     coAuthors: array(creditPersonSchema)
   });
   const batchMemberSchema = batchChangeSchema.extend({
+    /** Current approved parent whose verified replay let this member keep its earlier boundary. */
+    appliedParent: string().optional(),
     commit: string(),
     credit: batchCreditSchema.optional()
   });
@@ -15825,6 +16536,10 @@ ${events}` : prompt;
      * since the rebuilt version goes in line behind it.
      */
     rebuild: object({ head: string(), branch: string() }).optional(),
+    /** The exact queued candidate, including any carrier, for an ordinary clash. */
+    candidate: batchChangeSchema.optional(),
+    /** The old instruction cannot be used; the kept merge must report recovery instead of waiting. */
+    recovery: literal(true).optional(),
     /**
      * An outside pull request left out because the project stopped allowing
      * merge commits: no batch carries it, so it has no batch check, and its
@@ -15881,6 +16596,10 @@ ${events}` : prompt;
      * told to bring the change up to date with the default branch at `on`.
      */
     practice: literal(true).optional(),
+    /** Only a historical base for a repair already in flight; no outstanding instruction. */
+    retired: literal(true).optional(),
+    /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
+    restoredApproval: string().optional(),
     /**
      * Each version the crewmate was told before `on` for this task, with the
      * changes it carried, oldest first: a version the crewmate rebuilt on one
@@ -15890,6 +16609,7 @@ ${events}` : prompt;
     earlier: array(
       object({
         on: string(),
+        restoredApproval: string().optional(),
         members: array(object({ taskId: string(), head: string() }))
       })
     ).optional(),
@@ -16938,6 +17658,12 @@ ${events}` : prompt;
        * carry more than four (docs/composer.md, "Paste and limits").
        */
       pictureSets: literal(true).optional(),
+      /**
+       * The first mate's computer names each browser sign-in's attempt (the
+       * `integration-sign-in-attempts` contract change), so Settings →
+       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
+       */
+      signInAttempts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**
@@ -17117,6 +17843,58 @@ ${events}` : prompt;
     sequence: number().int().positive(),
     disk: diskResourcesSchema
   });
+  const KEPT_FILES_LENGTHS = ["week", "30-days", "90-days", "year", "forever"];
+  const keptFilesLengthSchema = _enum(KEPT_FILES_LENGTHS);
+  strictObject({
+    length: keptFilesLengthSchema,
+    bytes: number().int().nonnegative(),
+    tasks: number().int().nonnegative(),
+    goes: strictObject({
+      week: number().int().nonnegative(),
+      "30-days": number().int().nonnegative(),
+      "90-days": number().int().nonnegative(),
+      year: number().int().nonnegative(),
+      forever: number().int().nonnegative()
+    })
+  });
+  object({
+    key: string().min(1).max(200),
+    title: string().max(1e3),
+    closedAt: number(),
+    until: number().nullable(),
+    at: number(),
+    keptBy: number().optional(),
+    outside: array(string().min(1).max(1024)).max(1e4).optional()
+  });
+  const keptFilesThereSchema = object({
+    task: string().min(1).max(128),
+    key: string().min(1).max(200),
+    closedAt: number(),
+    bytes: number().nonnegative()
+  });
+  const KEPT_FILES_ORDER = "inf:computer:kept-files";
+  ({
+    [KEPT_FILES_ORDER]: {
+      request: tuple([
+        object({
+          closedBy: number().nullable(),
+          keptBy: number().optional()
+        })
+      ]),
+      response: object({
+        tasks: array(keptFilesThereSchema),
+        removed: array(keptFilesThereSchema)
+      })
+    }
+  });
+  array(
+    strictObject({
+      computer: string().min(1).max(256),
+      here: boolean(),
+      bytes: number().int().nonnegative(),
+      tasks: number().int().nonnegative()
+    })
+  );
   const loadDemandSchema = object({
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -17495,6 +18273,12 @@ ${events}` : prompt;
       ])
     }
   });
+  const USE_ON_MAX = 200;
+  const useOnSchema = array(string().min(1).max(128)).min(1).max(USE_ON_MAX);
+  function usedOn(useOn, projectId) {
+    if (useOn === void 0) return true;
+    return projectId !== null && useOn.includes(projectId);
+  }
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
   const CLAUDE_GATEWAY_SOURCES = ["organization", "claude-settings"];
   const CLAUDE_ACCESS_SOURCES = [...CLAUDE_GATEWAY_SOURCES, "setup-token"];
@@ -17509,6 +18293,7 @@ ${events}` : prompt;
     organization: "sent through your organization's address",
     "claude-settings": "sent through the address in your Claude Code settings"
   };
+  const CLAUDE_ACCESS_REASON = "claude_access";
   const CLAUDE_ACCESS_REFUSED_TEXT = {
     organization: "Work is paused because your organization's Claude sign-in was refused. Renew it the way your organization asks, then press Try again.",
     "claude-settings": "Work is paused because the Claude sign-in in your Claude Code settings was refused. Renew it, then press Try again.",
@@ -17542,11 +18327,22 @@ ${events}` : prompt;
      */
     keepGoingOnCredits: boolean().optional(),
     /**
+     * The allowance reader the person saved for this account (docs/quota.md,
+     * "An allowance reader"), so Settings can show and edit it. Absent is
+     * none, and on an older side.
+     */
+    allowanceReader: string().optional(),
+    /**
      * Use saved resets on their own (docs/quota.md "Saved resets on their
      * own"): with work waiting on its spent Codex allowance, Infinitary may
      * use one of its saved resets without a click. Absent is off.
      */
     useSavedResets: boolean().optional(),
+    /**
+     * Use on (`src/shared/accountUseOn.ts`): the projects this account may
+     * serve, by id. Absent is All projects.
+     */
+    useOn: useOnSchema.optional(),
     createdAt: number(),
     lastConnectedAt: number().optional(),
     /**
@@ -17559,6 +18355,12 @@ ${events}` : prompt;
     /** The plan the provider reports ("Max", "Pro"), when it reports one. */
     plan: string().optional(),
     /**
+     * The organization a Claude subscription's own client last said its login
+     * signs in under, which the card asking it to sign in once more names
+     * (docs/claude-client.md). Absent while it has not said, and for other accounts.
+     */
+    organization: string().optional(),
+    /**
      * Which login a Claude subscription on this computer uses: its own Claude
      * Code folder, signed in for Infinitary only, or the Terminal's login an
      * account connected before each kept its own folder still uses
@@ -17566,10 +18368,9 @@ ${events}` : prompt;
      */
     claudeLogin: _enum(["own-folder", "terminal"]).optional(),
     /**
-     * Whether a Claude subscription's plan is a work seat (Team or Enterprise)
-     * or a personal plan, as the account's own client last said
-     * (docs/claude-client.md, "Work and personal plans"). Absent while it has
-     * not said, and for other accounts.
+     * Retired (`account-use-on`): a Claude subscription's plan kind, which a
+     * side built before Use on may still send. Nothing reads it, and nothing
+     * sends it any more.
      */
     planSide: _enum(["work", "personal"]).optional(),
     /**
@@ -17609,7 +18410,16 @@ ${events}` : prompt;
       since: number(),
       resetsAt: number().optional(),
       credits: literal(true).optional()
-    }).optional()
+    }).optional(),
+    /**
+     * The models of this account held on a spent usage-credits allowance
+     * while it serves its others (docs/quota.md, "A hold on one model"):
+     * each model id, when the hold began and when it resets (epoch ms). A
+     * computer that runs work tells its home this with its sign-ins, so a
+     * task there on that model waits as one on the home's own accounts does.
+     * Absent when none stands.
+     */
+    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
   });
   function standingCutOff(account, now) {
     const cutOff = account.cutOff;
@@ -17618,14 +18428,6 @@ ${events}` : prompt;
     return cutOff;
   }
   const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
-  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
-  object({
-    requested: crewSpeedSchema,
-    sent: crewSpeedSchema,
-    /** Only a provider reply can confirm service. */
-    confirmed: string().optional(),
-    reason: string().optional()
-  });
   const customFileWarningSchema = _enum([
     /** `apiKey`: the key is typed on each computer instead. */
     "key",
@@ -17822,276 +18624,6 @@ ${events}` : prompt;
     reachable: boolean(),
     changes: array(forgeChangeRowSchema)
   }).strict();
-  const reasoningSchema = object({
-    level: _enum(["off", "minimal", "low", "medium", "high", "xhigh", "max", "default"]),
-    lower: _enum(["quick", "capped"]).optional()
-  });
-  const slotSchema = _enum(["premium", "high", "medium", "low"]);
-  const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
-  const reasoningChoiceSchema = _enum(["low", "medium", "high", "xhigh", "max"]);
-  const reasoningCapabilitiesSchema = object({
-    levels: array(reasoningChoiceSchema),
-    fixed: _enum(["off", "default"]).optional()
-  });
-  const reasoningOverridesSchema = record(
-    string(),
-    partialRecord(slotSchema, reasoningChoiceSchema)
-  );
-  object({
-    version: literal(1),
-    /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
-    assignments: record(string(), slotMembershipSchema),
-    /** every offering this install has ever been offered. Seeding only touches keys absent here. */
-    seen: array(string()),
-    /** Choices survive membership changes; absent means inherit. */
-    reasoning: reasoningOverridesSchema.optional(),
-    /** Per offering, shared by every account; absent means Standard. */
-    speed: record(string(), crewSpeedSchema).optional(),
-    /**
-     * offering → when it arrived as announced news (epoch ms), for the board's
-     * "new" mark. Saved, so a later catalog read or a restart keeps the mark
-     * until the person changes the model's levels or it has had a week.
-     */
-    arrived: record(string(), number()).optional()
-  });
-  record(string(), array(string()));
-  const servedStartersSchema = object({
-    schema: literal(1),
-    starters: record(string(), record(string(), array(slotSchema)))
-  });
-  object({
-    starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number()
-  });
-  const slotModelViewSchema = object({
-    /** Pi provider id serving this model (never the quota id). */
-    provider: string(),
-    providerLabel: string(),
-    id: string(),
-    label: string(),
-    /** empty = off (in no slot); may carry more than one. */
-    slots: array(slotSchema),
-    reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
-    speed: crewSpeedSchema.optional(),
-    /** Union of fresh account capabilities, not a promise about a routed account. */
-    speeds: array(crewSpeedSchema).optional(),
-    reasoning: partialRecord(
-      slotSchema,
-      object({
-        chosen: reasoningChoiceSchema.optional(),
-        effective: reasoningSchema.optional()
-      })
-    ).optional(),
-    /**
-     * Arrived as announced news after this install had already seen the
-     * provider's catalog, within the last week and with its levels untouched since.
-     */
-    isNew: boolean().optional(),
-    /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional()
-  });
-  object({
-    /** The listed rows (docs/model-lists.md): what the board shows. */
-    models: array(slotModelViewSchema),
-    /**
-     * Everything else the signed-in accounts serve, for the "use a model by
-     * name" controls. Never rows on the board; choosing one keeps it, which
-     * lists it from then on.
-     */
-    byName: array(slotModelViewSchema).default([]),
-    /**
-     * True when nothing currently available is assigned, so routing is running
-     * off the starter map (or the whole signed-in pool). The surface says so.
-     */
-    usingDefaults: boolean()
-  });
-  const quotaWindowViewSchema = object({
-    id: string(),
-    label: string(),
-    percentRemaining: number().optional(),
-    /**
-     * Pace vocabulary: "ahead" is usage ahead of the reset
-     * clock (burning faster than linear - conserve), "behind" is usage behind
-     * the clock (allowance on track to go unused).
-     */
-    pace: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
-    resetText: string().optional(),
-    /**
-     * The trusted cycle evidence: the window's own reset
-     * instant and cycle length, when the vendor supplied them. Everything
-     * derived - pace, runway, spend priority - is recomputed from these at
-     * read time rather than persisted, so a stored snapshot never carries a
-     * stale projection.
-     */
-    resetsAtMs: number().optional(),
-    startsAtMs: number().optional(),
-    windowSeconds: number().optional()
-  });
-  const QUOTA_CREDIT_STATES = ["available", "spent", "off", "unknown"];
-  const quotaCreditsViewSchema = object({
-    state: _enum(QUOTA_CREDIT_STATES),
-    /** The share of a monthly spend limit used, 0–100, where the provider gives one (Claude). */
-    usedPercent: number().optional(),
-    /** The balance left, in the provider's own words (ChatGPT's "15.00"). */
-    balance: string().optional(),
-    /** The provider says the credits have no limit. */
-    unlimited: boolean().optional(),
-    /** The provider says this account is answering on credits right now. */
-    inUse: boolean().optional()
-  });
-  const quotaSavedResetsViewSchema = object({
-    available: number().int().nonnegative(),
-    applicable: number().int().nonnegative().optional()
-  });
-  const SAVED_RESETS_PAGE = {
-    codex: "https://chatgpt.com/settings/usage"
-  };
-  const quotaProviderViewSchema = object({
-    /** Quota provider id: codex, grok, claude, copilot. */
-    provider: string(),
-    label: string(),
-    /**
-     * The vault account these windows belong to (broker phase 2). Absent only
-     * in legacy fixtures/snapshots, which render as a single unnamed account.
-     */
-    accountId: string().optional(),
-    /** The account's user label ("Personal", "Work #2"). */
-    accountLabel: string().optional(),
-    plan: string().optional(),
-    /** Provider-reported identity (an email or org), when the fetch knows it. */
-    account: string().optional(),
-    /**
-     * What the sensor actually established, kept distinct so the surface can
-     * say it (quota reliability, 2026-09-04):
-     * - `ok` a real reading,
-     * - `auth_required` the terminal re-auth state (CD-3): reached only from
-     *   proof - a lapsed refresh token (`refresh_token_lapsed`) or a vendor
-     *   rejection that SURVIVED a real renewal (`rejected_after_renewal`).
-     *   The ONLY status that may say "sign in again", raise the re-auth card,
-     *   or clear a recovered card. Transient failures never take this shape,
-     * - `rate_limited` the vendor asked us to back off (`retryAfter` when given),
-     * - `unavailable` we could not find out this time (network, timeout, a
-     *   non-2xx, an unreadable store, a renewal that could not run). Transient
-     *   by assumption; last-known-good survives it,
-     * - `not_measured` Infinitary does not read a usage window for this sign-in.
-     *   NOT a claim that the credential cannot expose one,
-     * - `skipped` the account was not sensed on this pass.
-     * `error` remains only so older persisted snapshots still parse.
-     */
-    status: _enum([
-      "ok",
-      "auth_required",
-      "rate_limited",
-      "unavailable",
-      "not_measured",
-      "error",
-      "skipped"
-    ]),
-    stale: boolean(),
-    /**
-     * When these windows were actually measured. Present whenever a row is
-     * carried forward, so a stale card can state its age instead of borrowing
-     * the new snapshot's fetch time.
-     */
-    measuredAt: number().optional(),
-    /**
-     * A sanitized machine reason for a non-ok status: a code from our own
-     * vocabulary, never provider text, never a header, never a URL.
-     */
-    reason: string().optional(),
-    /** RFC 9110 Retry-After, as the vendor sent it, when it sent one. */
-    retryAfter: string().optional(),
-    windows: array(quotaWindowViewSchema),
-    /** Paying past the allowance, as the provider reports it (`quotaCreditsViewSchema`). */
-    credits: quotaCreditsViewSchema.optional(),
-    savedResets: quotaSavedResetsViewSchema.optional(),
-    /**
-     * The account's Keep going on credits switch is on, as the vault holds it
-     * (`answersOnCredits`). Absent is off.
-     */
-    keepGoingOnCredits: boolean().optional(),
-    /**
-     * Disclosed uncertainty, in the user's words, for a row with no window.
-     * The surface renders it instead of a silent blank, and it is never a
-     * substitute for a real window. It says what Infinitary did or did not do -
-     * never that a credential is incapable of exposing usage, which no test
-     * here has established.
-     */
-    detail: string().optional()
-  });
-  const KEYCHAIN_VALUE_FAILURES = [
-    "keychain_locked",
-    "keychain_access_denied",
-    "keychain_prompt_timeout",
-    "keychain_unavailable",
-    "keychain_unreadable",
-    "keychain_needs_grant",
-    "keychain_no_interactive_session",
-    "keychain_read_incomplete"
-  ];
-  function isKeychainValueFailure(reason) {
-    return reason !== void 0 && KEYCHAIN_VALUE_FAILURES.includes(reason);
-  }
-  const quotaSnapshotViewSchema = object({
-    generatedAt: string(),
-    fetchedAt: number(),
-    providers: array(quotaProviderViewSchema)
-  });
-  const catalogModelViewSchema = object({
-    /** Quota provider id. */
-    provider: string(),
-    id: string(),
-    label: string(),
-    effectivePercentRemaining: number().optional(),
-    paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
-    /**
-     * The per-scope selection signal: positive means paid
-     * allowance is on track to reach reset unused (spend here first), zero is
-     * exact utilization, negative is overdrawn against the reset clock.
-     * Absent means unmeasurable - never rendered or ranked as zero.
-     */
-    spendPriority: number().optional(),
-    /**
-     * Whether every window bounding this scope is projected, at its observed
-     * burn, to last until its reset (INF-898): true lasts, false runs out
-     * first (or is spent). Absent means the runway is unknown.
-     */
-    lastsThroughReset: boolean().optional(),
-    /**
-     * Every allowance serving this model is spent, and an account serving it
-     * answers on credits (`answersOnCredits`): the model still routes, in the
-     * last band, after every included allowance. Absent is not on credits.
-     */
-    onCredits: boolean().optional()
-  });
-  object({
-    generatedAt: string(),
-    models: array(catalogModelViewSchema)
-  });
-  const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
-  object({
-    // Kept on the wire for older paired views; the home always reports true.
-    dynamicRouting: boolean(),
-    pins: array(modelPinSchema),
-    dormantPins: array(modelPinSchema).optional()
-  });
-  const QUOTA_TO_PI_PROVIDER = {
-    codex: "openai-codex",
-    grok: "xai",
-    claude: "anthropic-claude",
-    kimi: "kimi-coding",
-    copilot: "github-copilot",
-    // Its own name in both worlds: "opencode" is Pi's id for OpenCode Zen.
-    "opencode-go": "opencode-go",
-    antigravity: "google-antigravity"
-  };
-  function allowanceProviderOf(provider) {
-    return Object.keys(QUOTA_TO_PI_PROVIDER).find((id) => QUOTA_TO_PI_PROVIDER[id] === provider);
-  }
-  function isSensedProvider(providerId) {
-    return allowanceProviderOf(providerId) !== void 0;
-  }
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -18362,6 +18894,41 @@ ${events}` : prompt;
       request: tuple([object({ accountId: string().min(1).max(256), on: boolean() })])
     },
     /**
+     * Saves or removes the allowance reader of one of that computer's own
+     * accounts (docs/quota.md, "An allowance reader"), saved only there, from
+     * the contract change `allowance-reader`: the command crosses, approved by
+     * the person's Save, and its rows reach the home as that computer's
+     * sign-ins, whole.
+     */
+    "inf:sign-ins:allowance-reader": {
+      request: tuple([
+        object({
+          accountId: string().min(1).max(256),
+          command: allowanceReaderCommandSchema.nullable()
+        })
+      ])
+    },
+    /**
+     * Sets one of that computer's own accounts' Use on (docs/subscriptions-tab.md,
+     * "Use on"), saved only there, from the contract change `account-use-on`:
+     * the projects it may serve by the home's project ids, or null for All
+     * projects. Its rows reach the home as that computer's sign-ins, whole,
+     * and the home's routing reads the limit from them.
+     */
+    "inf:sign-ins:use-on": {
+      request: tuple([
+        object({ accountId: string().min(1).max(256), projects: useOnSchema.nullable() })
+      ])
+    },
+    /**
+     * Check now in the allowance reader's sheet for one of that computer's
+     * own accounts: runs the command once there and answers what it read,
+     * saving nothing (the contract change `allowance-reader`).
+     */
+    "inf:sign-ins:allowance-reader-check": {
+      request: tuple([object({ command: allowanceReaderCommandSchema })])
+    },
+    /**
      * Renames, pauses or resumes, and prefers one of that computer's own
      * accounts, saved only there, from the contract change
      * `computer-account-settings`. Its rows reach the home as that computer's
@@ -18499,6 +19066,11 @@ ${events}` : prompt;
      */
     keepGoing: boolean().optional(),
     /**
+     * It runs an allowance reader for its own accounts (the contract change
+     * `allowance-reader`). Absent means it does not, so the item stays dim.
+     */
+    allowanceReader: boolean().optional(),
+    /**
      * It renames, pauses and prefers its own accounts and reads its allowance
      * on request (the contract change `computer-account-settings`). Absent
      * means it does not, so those items stay dim.
@@ -18515,6 +19087,11 @@ ${events}` : prompt;
      * item stays dim.
      */
     autoSavedResets: boolean().optional(),
+    /**
+     * It takes Use on for its own accounts (the contract change
+     * `account-use-on`). Absent means it does not, so the item stays dim.
+     */
+    useOn: boolean().optional(),
     /** Active sign-ins and failures awaiting Done; absent on an older home. */
     flows: array(deviceSignInFlowSchema).optional()
   });
@@ -18633,7 +19210,13 @@ ${events}` : prompt;
      */
     physicalComputerId: string().regex(/^[a-f0-9]{64}$/).nullable(),
     tools: record(string(), factSchema),
-    projectAccess: factSchema
+    projectAccess: factSchema,
+    /**
+     * The host whose own sign-in this computer lacks for the project, read from
+     * git's typed refusal (`forgeAuthRequired`), with `projectAccess`
+     * unavailable. A home that predates it drops it and reads unavailable alone.
+     */
+    projectSignIn: string().min(1).max(255).optional()
   });
   placementFactsSchema.extend({
     /** Actual identities served by this computer's own accounts, never the home's catalog. */
@@ -18712,7 +19295,7 @@ ${events}` : prompt;
     words: string(),
     /**
      * The words as a fact, worded where they are shown; `words` is its English
-     * (docs/i18n.md, "Saved facts"). Only the premium-model wait carries one yet.
+     * (docs/i18n.md, "Saved facts"). Only the premium-model and Use on waits carry one yet.
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
@@ -18834,15 +19417,29 @@ ${events}` : prompt;
      * outside contributor, an empty string to post none, or null for the
      * default line.
      */
-    contributorDisclosure: contributorDisclosureSchema.nullable().optional()
+    contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Merges need a review (docs/forge.md, "A project
+     * whose merges need a review"): true opens the crew's pull requests as
+     * drafts that the merge click sends for review; false opens them ready,
+     * and the app records nothing more on its own.
+     */
+    reviewGate: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several"
+    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
     task: string().optional(),
     head: string().optional(),
     evidence: string().optional()
+  });
+  const reviewGateRecordSchema = object({
+    state: _enum(["on", "off"]),
+    at: number(),
+    from: _enum(["rules", "pull", "person"]),
+    task: string().optional(),
+    number: number().int().positive().optional()
   });
   const repoViewSchema = object({
     id: string(),
@@ -18907,6 +19504,11 @@ ${events}` : prompt;
      * assistance"); absent, the default line.
      */
     contributorDisclosure: contributorDisclosureSchema.optional(),
+    /**
+     * Whether the project's merges need a person's review, and where that was
+     * found (`reviewGateRecordSchema`); absent while nothing says so.
+     */
+    reviewGate: reviewGateRecordSchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an
@@ -19464,6 +20066,13 @@ ${events}` : prompt;
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),
+    /**
+     * The computer that ran the turn stopped or crashed before it ended, as
+     * the home's own quit cuts one: no provider failed it, so its messages go
+     * again with their attempt given back (`InboxStore.releaseCut`). Set by
+     * the home on a conversation held on another computer (`cut-turn.md`).
+     */
+    cut: literal(true).optional(),
     /**
      * The Firstmate's seat paused on this cut-off: its pause line and card
      * speak for the failure. Absent when the cut-off paused nothing (a
@@ -20531,7 +21140,8 @@ ${events}` : prompt;
     if (row?.status === "auth_required" || account.needsReauth || account.providerId === BEDROCK_PROVIDER_ID && account.cutOff?.class === "signed_out")
       return "auth";
     if (!account.connected) return "disconnected";
-    if (!row) return isSensedProvider(account.providerId) ? "pending" : "no_row";
+    if (!row)
+      return isSensedProvider(account.providerId) || account.allowanceReader ? "pending" : "no_row";
     if (row.stale) return "stale";
     if (row.status === "ok") return row.windows.length > 0 ? "ok" : "no_data";
     return row.status;
@@ -20578,7 +21188,10 @@ ${events}` : prompt;
     const kind = rowKind(account, row);
     const identity = account.identity ?? row?.account;
     const plan = account.plan ?? row?.plan;
-    const sub = account.access ? CLAUDE_ACCESS_LABEL[account.access] : [
+    const sub = account.access ? [
+      CLAUDE_ACCESS_LABEL[account.access],
+      account.allowanceReader && kind === "ok" && row?.measuredAt !== void 0 ? measuredAgeText(row.measuredAt, now).replaceAll(" ", " ") : void 0
+    ].filter(Boolean).join(" · ") : [
       plan ?? kindCopy(account.kind),
       identity,
       // A row signed out names no login; its state says what to do instead.
@@ -20596,7 +21209,8 @@ ${events}` : prompt;
       sub,
       meters: [],
       signIn: false,
-      retry: false
+      retry: false,
+      ...account.access && account.allowanceReader ? { reader: true } : {}
     };
     if (kind === "auth") {
       view.stateText = account.providerId === BEDROCK_PROVIDER_ID ? [settingsSubscriptionsSignInAgainState(), row?.detail].filter(Boolean).join(" ") : emptyQuotaText("auth_required");
@@ -20638,6 +21252,8 @@ ${events}` : prompt;
         if (row.detail) view.stateText = row.detail;
       } else {
         view.stateText = row.detail ?? emptyQuotaText(row.status);
+        if (account.access && !account.allowanceReader && row.reason === CLAUDE_ACCESS_REASON)
+          view.stateText = `${view.stateText} ${settingsSubscriptionsReaderLine()}`;
         return account.access ? withHold(view, account, now) : view;
       }
     }
@@ -20878,6 +21494,25 @@ ${events}` : prompt;
   function reviewCanTurnOn(spec, dates) {
     return spec.kind === "event" || dates.length > 0;
   }
+  function projectAccountNames(own2, computers, projectId) {
+    const every = [
+      ...own2.map((account) => ({ account, where: void 0 })),
+      ...computers.flatMap(
+        (device) => (device.signIns?.accounts ?? []).map((account) => ({
+          account,
+          where: wordedPlace(signInPlace(device)).where
+        }))
+      )
+    ];
+    if (!every.some(({ account }) => account.useOn !== void 0)) return void 0;
+    return every.filter(({ account }) => account.enabled && usedOn(account.useOn, projectId)).map(({ account, where }) => {
+      const named = settingsProjectsAccountsName({
+        provider: catalogEntry(account.providerId)?.name ?? account.providerId,
+        account: account.label
+      });
+      return where ? settingsProjectsAccountsThere({ account: named, where }) : named;
+    });
+  }
   const PROJECT_COST_WORDS = {
     get title() {
       return settingsProjectsCostTitle();
@@ -20978,6 +21613,22 @@ ${events}` : prompt;
     /** Under Require pull request checks while it is off, before when and by whom. */
     get checksOff() {
       return settingsProjectsRequireChecksOff();
+    },
+    /** The Merges need a review row's name and its switch's (docs/forge.md, "A project whose merges need a review"). */
+    get reviewGateTitle() {
+      return settingsProjectsReviewGate();
+    },
+    /**
+     * What the Merges need a review row says under its name: on, that the
+     * crew's pull requests open as drafts the merge click sends for review,
+     * and where the app found the rule when it found it; off, that they open
+     * ready for review.
+     */
+    reviewGate: (record2) => {
+      if (record2?.state !== "on") return settingsProjectsReviewGateOff();
+      const date2 = formatDate(record2.at, { month: "short", day: "numeric" });
+      const found = record2.from === "rules" ? settingsProjectsReviewGateRules({ date: date2 }) : record2.from === "pull" && record2.task ? settingsProjectsReviewGatePull({ date: date2, task: record2.task }) : void 0;
+      return found ? `${settingsProjectsReviewGateOn()} ${found}` : settingsProjectsReviewGateOn();
     },
     /** The Disclose AI assistance row's name and its switch's (docs/forge.md, "Disclosing AI assistance"). */
     get disclosureTitle() {
@@ -21279,7 +21930,9 @@ ${events}` : prompt;
       dotLabel: view.dotLabel,
       marks: [
         ...account.pinned ? [CREW_PREFERRED_MARK] : [],
-        ...firstmate ? [SUBSCRIPTIONS_WORDS.firstmateAccountTag] : []
+        ...firstmate ? [SUBSCRIPTIONS_WORDS.firstmateAccountTag] : [],
+        // Use on's quiet tag, as the computer's row shows it: absent on All projects.
+        ...account.useOn ? [settingsSubscriptionsUseOnCount({ count: account.useOn.length })] : []
       ],
       meters: view.meters.map((meter) => {
         const look = quotaMicroMeterLook({
@@ -21673,6 +22326,10 @@ ${events}` : prompt;
             name: entry.project.name,
             line: `${entry.project.key} · ${settingsProjectsRepositoryCount({ count: entry.repos.length })}`
           });
+    const projectOf = /* @__PURE__ */ new Map();
+    for (const entry of entries)
+      for (const repo of entry.kind === "one" ? [entry.repo] : entry.repos)
+        if (entry.project) projectOf.set(repo.id, entry.project.id);
     const ordered = entries.flatMap((entry) => entry.kind === "one" ? [entry.repo] : entry.repos);
     const projects = ordered.map((repo) => {
       const group = groupOf.get(repo.id);
@@ -21680,6 +22337,8 @@ ${events}` : prompt;
       const computers = devices?.length || repo.kind === "project" && repo.origin ? devices ?? [] : null;
       const words = projectRowWords(repo, folder, computers ? runsOnWhere(repo, computers) : null);
       const cost = personal ? void 0 : costOf(repo.costLimit);
+      const projectId = projectOf.get(repo.id);
+      const accounts = personal || !projectId ? void 0 : projectAccountNames(input.accounts ?? [], devices ?? [], projectId);
       const rigorFromFile = repo.fileSettings?.settings.rigor !== void 0 ? repo.fileSettings.commit : void 0;
       return {
         id: repo.id,
@@ -21719,6 +22378,12 @@ ${events}` : prompt;
         },
         ...cost ? { cost } : {},
         notes: personal ? [] : [
+          ...accounts ? [
+            {
+              text: accounts.length > 0 ? settingsProjectsAccountsLine({ accounts: formatList(accounts) }) : settingsProjectsAccountsNone(),
+              warn: accounts.length === 0
+            }
+          ] : [],
           ...repo.batchesOffered !== false && repo.origin && repo.host && !hostTakesBatches(repo.host) ? [{ text: batchNoHostWords(), warn: false }] : []
         ]
       };

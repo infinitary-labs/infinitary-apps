@@ -69,10 +69,12 @@ Changing the starting levels is a commit to that file in the tap; a development 
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
 Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
-Copilot's Fable 5.1 is in `HELD_BACK`: pi.dev's overlay serves Fable 5.2 there, but Pi 1.5.0 bundles none, so a 5.2 starter would fail the pinned catalog check.
+Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.8.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
-Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: GPT-6.2 Sol and Astra reach Codex accounts through pi.dev's overlay, in no level, and Pi 1.5.0 bundles neither.
-Moving either starter to GPT-6.2 is a captain call, through the served starter list or a release once Pi bundles them.
+Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.8.0 bundles GPT-6.2 Sol and Astra for Codex, which list in no level.
+Moving any of these starters is a captain call, through the served starter list or a release.
+Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; the Orchestrator models get a row in no level, and a plan that offers only Hydrogen seeds only that row.
+The shipped Antigravity list names Hydrogen alone, so Neon and Carbon are seeded when the program first offers them, as models the install has not seen.
 Reconciliation seeds only unseen models, preserving saved Sonnet or Haiku 4.5 placements and leaving an already-seen, turned-off Haiku 5.5 off.
 A pre-2.1.293 client can run the explicit Haiku 5.5 id while omitting it from a successful picker catalog.
 `claudeCatalogIsOutdated` treats that specific omission as an unavailable read, so the existing fallback keeps the new default routable; it never inserts an account-specific row.
@@ -92,7 +94,7 @@ Neither endpoint can be verified from here without the credentials Infinitary ne
 Codex answers the list as a client of the version asked would see it, leaving out every model whose `minimal_client_version` is newer.
 So the paired list request is Codex client version 0.169.0, at or above every served model's floor: GPT-6.2 Sol and Astra need 0.166.0, and an older version hides them even once Pi can run them.
 The account-list safety rail still applies if a particular account does not serve a starter.
-Pi 1.5.0 bundles GPT-6.1 Terra in its Codex catalog, so Terra starts in medium in place of GPT-6.1 Sol, which keeps high (captain, 2026-11-02: "it should replace 6.1 sol in the default medium bucket").
+Pi bundles GPT-6.1 Terra in its Codex catalog, so Terra starts in medium in place of GPT-6.1 Sol, which keeps high (captain, 2026-11-02: "it should replace 6.1 sol in the default medium bucket").
 Pi's Codex catalog leaves out GPT-5.5 and GPT-5.3 Codex Spark, which Pi reports always fail for ChatGPT accounts.
 Saved slot choices, including GPT-6 Sol, are preserved rather than silently reassigned on upgrade.
 The session adapter discards `AgentSession.steer()`'s queue disposition after awaiting the call.
@@ -116,7 +118,7 @@ The captain's two rules:
       Opening it twice inside that gap reads once.
       A Pi account's catalog is asked for through Pi, whose own 4-hour window still decides whether pi.dev is asked, except OpenRouter's, which has none, so each such open asks pi.dev and OpenRouter again; Bedrock and custom connections are not asked at all.
     - A read deferred because a session held its store is no try: the one before it stands, and the next allowance reading starts it again (`ServedModels.retryDeferred`), not the next day.
-      It starts where the allowance read ends (`startHomeQuota`'s refresh), never on a snapshot push: a list read's own settle pushes the snapshot again, so a retry started from a push would start itself.
+      It starts where the allowance read ends (`OwnAllowance.reading`, on this Mac and on every computer that runs work), never on a snapshot push: a list read's own settle pushes the snapshot again, so a retry started from a push would start itself.
     - An allowance reading that names a different plan than the account's previous reading did (Claude's saved `subscriptionType`, Codex's `plan_type`) starts that account's read once (`PlanWatch`); the first reading only sets what later ones are compared with.
       Computers that run work read on a plan change too.
   - No user path awaits one: not launch, the first-run gate, opening Settings, starting a crewmate, or routing.
@@ -172,9 +174,9 @@ Provider-reported allowance meters are unchanged.
 
 ## Codex instructions
 
-The same facade sends every Codex request's instructions as the first message of its input, a developer message, and fixes its `instructions` field to one short line (`src/core/pi/codexInstructions.ts`).
-GPT-6.2 never answers the `instructions` field from its prompt cache, so a long instruction text there is paid for in full on every request, while the input's leading items are reused like the rest of the conversation.
-Pi's OpenAI Responses driver sends a system prompt the same way, and the one fixed line keeps a conversation's requests alike, so its WebSocket still sends only what is new.
+Pi's Codex driver sends a request's instructions as the first message of its input, a developer message, and sends no `instructions` field.
+GPT-6.2 never answers the `instructions` field from its prompt cache, so a long instruction text there would be paid for in full on every request, while the input's leading items are reused like the rest of the conversation.
+`src/core/orchestrator/crewSession.test.ts` holds a crewmate's real Pi session on Codex to that.
 
 ## The Codex prompt cache
 

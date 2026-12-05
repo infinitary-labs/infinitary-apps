@@ -56,8 +56,9 @@ It is not a separate kind.
 Such a card is a decision because it has actions: the same chrome, exactly the declared actions, one `default`.
 Two things read the body's shape instead (`isPreviewBody` in `src/shared/cards.ts`: the body carries a `<style>` sheet, a `<canvas>`, or a `<script>` outside every `<figure>`) - the change bars leave a preview alone, and the first mate's on-screen-card line quotes no excerpt from it.
 A body without one of those is prose, and is held to the prose rules however it is laid out.
-Its questions follow a narrower test (`isPlayableBody`: a `<canvas>`, or a `<script>` outside every `<figure>`): only a body that runs controls of its own is a playable preview, whose form controls are settings - the question lint leaves them alone, the footer counts them answered, and none is tagged Default or stepped through.
-A body that only brings a `<style>` sheet asks its questions as every other decision does.
+A named control is a question on every card, whatever its shape (INF-8777's approved plan): on a preview it arrives unpicked, a skippable one marks the option a skip sends and is tagged Default, it ends with a Something else row, it is a step for the keys and the footer, and the footer counts it in a decision's words.
+A preview's own settings are unnamed controls that stage their values with `inf.stage`, or a hidden field: those are no questions, take no tag and are never stepped, and a staged setting counts as picked.
+Only whether a preview's drawings open from a press follows a narrower test (`isPlayableBody`: a `<canvas>`, or a `<script>` outside every `<figure>`; "Pictures" below).
 A script inside a figure only moves that figure (FI3-796, the captain's yes), so its card keeps the shape lint, the change bars, the excerpt and the width rule; it still runs on the mount path, as every scripted body does.
 
 ## Actions and effects
@@ -344,9 +345,9 @@ A refused card is never shown, and the refusal text names the fix:
 - a product fact (D-9): a card with actions is a decision: it gives 2 or 3 actions (`CARD_MECHANICS`) and has exactly one `default`.
   The count reads the card the captain gets, so a crewmate's merge card counts the host's merge and discard pair (never the host's Review carefully beside them, `docs/delivery-rigor.md`), and the host's signed-in site on a request card is added after the lint (`docs/task-browser.md`, "Signed-in sites"), because the crewmate never learns that a site is listed.
   The refusal names the rule, the actions it counted and the fix: one action needs the other choice beside it, or a note with no actions when nothing is asked; four or more keep the two or three that matter.
-- consent: a decision that is not a preview asks a `required` radio, checkbox or select question unpicked (contract 4.56): one that arrives `checked` or `selected` is refused, with the question's name and the fix - leave it unpicked and mark the recommendation `data-inf-recommended` ("Questions in the body" below);
-- consent: a decision that is not a preview marks an option on every radio or select question the captain may skip (INF-4425): one that is not `required`, arrives unanswered and marks no option `data-inf-recommended` is refused, with the question's name and both fixes - mark the option a skip should send, or add `required` ("Questions in the body" below);
-- consent: a decision that is not a preview ends every radio group, select and group of two or more checkboxes with a Something else row (FI3-1002): one without the row and without `data-inf-options-only` is refused, with the question's name and the row to add ("Something else" below);
+- consent: a decision, a preview included, asks a `required` radio, checkbox or select question unpicked (contract 4.56): one that arrives `checked` or `selected` is refused, with the question's name and the fix - leave it unpicked and mark the recommendation `data-inf-recommended` ("Questions in the body" below);
+- consent: a decision, a preview included, marks an option on every radio or select question the captain may skip (INF-4425): one that is not `required`, arrives unanswered and marks no option `data-inf-recommended` is refused, with the question's name and both fixes - mark the option a skip should send, or add `required` ("Questions in the body" below);
+- consent: a decision, a preview included, ends every radio group, select and group of two or more checkboxes with a Something else row (FI3-1002): one without the row and without `data-inf-options-only` is refused, with the question's name and the row to add ("Something else" below);
 - consent: an action whose id or label reads like a merge or a landing carries a `settle` effect - a "Merge the pull request" button with no effect would run nothing when clicked, which is exactly the Sep 4-5 dogfood failure - and no action from an agent carries the host's own effect;
 - consent, at the crewmate boundary only: a declared merge card has **Why**, **What changed**, **Before**, **After** headings in order; `COMPLETION_CARD_HEADINGS` in `src/shared/cardHeadings.ts` is their shared home, and `bodyHeadings` reads the markup, not mentions in prose; each heading may instead be the catalog's words for it in the language the app speaks (`cardHeadingWhy` and its three siblings, read by `languageCompletionHeadings` in `src/core/prompts/captainLanguage.ts`), and the Before and After picture rule reads those sections too, while a saved story keeps the host's English outline; the refusal names the first missing or misplaced heading and its repair; completion notes follow the standing instruction alone because the host cannot distinguish them from other notes;
 - a product fact (INF-680): a decision, a preview included, that names a control or stages a setting `anything_else` is refused, because that is the answer the words in the app's own field ride with a click ("The card's one field" below);
@@ -418,6 +419,8 @@ There is no one-card-per-topic cap - several open decisions on one task are legi
 Every emitter sees what is on screen: the first mate's context lists every open card, and a crewmate's report wake names its cards.
 On a task whose crewmate already has a card open, the first mate's new `emit_card` is refused with "write on that card instead of a second one beside it": it reads that card with `tasks card` and writes on it under its id, never beside it (`docs/card-threads.md`, "Shared cards").
 The refusal reads every task the card names, its `task_id` and each task in its `related` list, so a first mate note or decision that only names that task is turned away the same way.
+A card declared `answering` in a turn that read a message the captain typed in the main message box is let through, beside the crewmate's card: the captain asked the first mate, and an answer written only in the crewmate's thread went unseen.
+In such a turn the refusal says to send the card again with `answering` true when it answers that message; a message typed under a card is still answered in that card's thread.
 
 When the captain says a card repeats an earlier one, the first mate's `flag_duplicate` stamps `duplicate_of`, `duplicate_note`, and `duplicate_at` on the card, closes it, and writes one feed line.
 It has no user surface; the label feeds the duplicate metric.
@@ -465,6 +468,7 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   The host's own startup note names its hero pictures through the same checks (`keepPictureFile`), kept by content under the reserved owner `release-notes` (`docs/release-notes.md` "Its pictures").
   The frame scheme's `images` host serves exactly those names (`src/main/frames/frameProtocol.ts`), so no picture's bytes ride the body, SQLite or the `inf:cards` push, and the card row records each picture's id, alt, size and group (`cards.pictures`).
   A `data:` picture and any other URL are left as written; the frame loads the first and nothing else.
+  A scheme is two characters or more, so a Windows path such as `C:\...\evidence\shot.png` is a path the rules above judge, never a URL left as written, which the frame would show blank with no refusal (INF-9011).
   The first mate has no working copy, so a path in one of its cards is refused.
 - **Groups.**
   Several `<img>` inside `<figure class="inf-pictures">` are one group, laid out by the frame stylesheet alone (`FRAME_BASE_STYLE`): the first leads under the plain `img` rule (never past the body's width; over 360 px tall, shrunk to fit 360 px and letterboxed on `--bg-1`, whole), the rest are 88 x 60 thumbnails cropped to their top, five shown and a mono `+N` tile counting the rest, and the author's `<figcaption>` is the group's caption.
@@ -586,6 +590,7 @@ Its first row is an empty cell, then one cell per heading where the options diff
 The rules ask for the fewest headings that show the difference and give user experience, security, privacy, reliability, control, save cost, maintainability and ship fast as examples, never a closed set: the author chooses whatever headings the choice turns on.
 With a table, each option's label is a dozen words at most, with one line naming the headings on which the options are level and one naming the pick and what it gives up; the reasons sit in the table, folded under the chart.
 Each later row is one option, a `<tr data-inf-option="<value>">` naming the value of the question's own radio or checkbox it stands for, its option's words in a few words in the first cell, then one cell per heading with `data-inf-level` of `high`, `medium` or `low` and a few words for this change.
+Each row names a different option, and none names the write-in, so each mark on the chart stands for one option the question offers (INF-9058).
 High is always better: high is the most of what the heading names, so a heading is named positively for what the person wants more of: save cost, never cost; easy to undo, never hard to undo; ship fast, never work now.
 
 Every reader - the window, a view of another computer and the phone - draws the table when it builds the body's markup (`withTradeoffCharts`, `src/shared/tradeoffChart.ts`, from `cardBodyMarkup`), so a revision's refresh keeps the drawing and the core measures the drawn size.
@@ -599,7 +604,8 @@ The table as written stays where the author put it, folded as The tradeoff as a 
 The radar tiles wrap to one column and the plane's words wrap in a narrow card, so neither scrolls sideways.
 In a plane too narrow for a pill, the As built and Recommended tags become small words beside the option's, broken only between words.
 There the ring is left out and a picked option shows by its accent border.
-The app reads no heading's or option's words: at the `emit_card` boundary the card checks refuse only a table it could not draw (`tradeoffProblem`): fewer than two headings, a row naming no option of its question, a row without a level in every heading's cell, or no row for the option marked `data-inf-current`, or that mark on anything but an option's own input.
+The app reads no heading's or option's words: at the `emit_card` boundary the card checks refuse only a table it could not draw (`tradeoffProblem`): fewer than two headings, a row naming no option of its question (a bare or empty `data-inf-option` names none), a row naming the question's write-in, two rows naming one option, a row without a level in every heading's cell, or no row for the option marked `data-inf-current`, or that mark on anything but an option's own input.
+A saved card whose table the check now refuses, such as one whose rows name no option, shows its options and its table as written.
 A question need not offer what the project does now: a table in a question with no option marked `data-inf-current` is sound, whatever kind of card holds it.
 A view or phone too old to know the chart shows the table as written.
 
@@ -818,7 +824,7 @@ A stable build links none, and the body reads as written.
 
 A pull request a body names by its number is a link to its page, written `<a class="inf-mono" href="its page">PR #N</a>` (FI3-1307, the captain's "i feel that should be a consistent experience whenever we render a PR number").
 The rule is the author's: `CARD_AUTHORING` tells both personas to write the link, and the host reads no number out of a body.
-The page comes from a tool's answer, never a guess: a task's is the `change` on its `tasks` row (`docs/task-record.md`, "Pull requests in the record"), and a crewmate also has its own in the `open_change` and `check_change` answers and any other's in a `github_read` answer.
+The page comes from a tool's answer, never a guess: a task's is the `change` on its by-key `tasks` read (`docs/task-record.md`, "Pull requests in the record"), and a crewmate also has its own in the `open_change` and `check_change` answers and any other's in a `github_read` answer.
 A number whose page no answer gave stays plain mono, and a title holds no link.
 The frame stylesheet draws a link in mono as every pull request link the app draws (`a.inf-mono`): `--accent`, underlined only while the pointer rests on it, with the focus ring, and a click opens the page through the safe opener above.
 How often recorded cards follow it is scored by hand (`pr_link_share`, `docs/replay-harness.md`), never linted.
@@ -850,19 +856,20 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   The bridge compares the captain's pick with the marked options to say whether an answer is `changed` or `as proposed`.
   An option marked `data-inf-current` is what the code does now: the app tags it As built, an outline pill before any Recommended tag, and a select gets an "As built:" line under it (INF-3598).
   The mark picks nothing, never joins the answer and leaves `changed` alone; the review findings wake asks for it on every finding's question, which always includes an option for what the code does now.
-  A text field's proposal is still its own `value` (a hidden field's, its first value), and a preview's controls keep their current settings, which its footer choices submit.
+  A text field's proposal is still its own `value` (a hidden field's, its first value), and a preview's own unnamed controls, staged with `inf.stage` or carried in a hidden field, keep their current settings, which its footer choices submit.
   A card with no mark - one written before 4.56 - falls back on `defaultChecked` and the `selected` option.
   One question is the exception: a plan card's careful review ticks, where the parts its planner recommends arrive both `checked` and marked (the captain's written-in answer on the smoother-delivery plan: "when there are pieces that are recommended to do careful review, their checkbox should be checked by default").
-  On a card that declares two or more parts the app draws them, one tick named `careful` on each part's row of "When each part and step starts", beside the answer that builds the part, and a part's `review` reason ticks and marks it (`planPartsStrip`).
+  On a card that declares parts, one included, the app draws them, one tick named `careful` on each part's row of "When each part and step starts", beside the answer that builds the part, and a part's `review` reason ticks and marks it (`planPartsStrip`).
   Careful review is never an option of another question, so the captain can pick any approach and still have its part reviewed carefully (the captain's words on INF-7994: "careful review vs not is an orthogonal choice that should not affect the technical decisions"); a tick on a part their answer leaves out files nothing.
   The `emit_card` tool refuses a part declaring `when.careful` and, on such a card, a part whose `when` names the ticks' answer or a careful question written in the body (`carefulAskRefusal`); a card saved with `when.careful` before the ticks was carried into them once (`docs/saved-data-compatibility.md`, "Plan chains saved before the careful review ticks").
-  A plan card naming several pieces without declaring parts still writes that list itself, as an optional checkbox question.
+  A plan card that builds work without declaring parts still writes that list itself, as an optional checkbox question, even for a lone piece.
+  A plan of one part or one piece offers careful review as a plan of more does (the captain on INF-9056: "one part still needs to offer that option, cuz otherwise how would i ask for a careful build?").
   The ticks are optional, so an untouched list reads `as proposed`; the first mate files each ticked part at Careful and each unticked one at the project's default (the handoff text in `src/core/prompts/cardContract.ts`).
   Review carefully stays on merge cards.
 - **`required` marks a question the captain must answer.**
   An answer is there when the control is non-empty, or when the question is not `required`.
 - **A question the captain may skip sends its marked option** (INF-4425, INF-4422 direction A).
-  On a decision that is not a preview, a question that is not `required` and marks an option may be skipped, so the app tags its marked option Default rather than Recommended: the option a skip sends.
+  On a decision, a question that is not `required` and marks an option may be skipped, so the app tags its marked option Default rather than Recommended: the option a skip sends.
   While nothing in that question is picked, written in or changed, its Default radio or checkbox is drawn as a hollow `--accent` ring (a rounded square for a checkbox), and any pick in the question removes the ring.
   The captain's first tick in such a checkbox question ticks its Default rows beside it, so the tick adds to what a skip would send instead of replacing it, and the captain unticks any Default row they do not want (`keepDefaults`, `src/shared/plugins/frameTagScript.ts`; INF-7513's finding 3).
   An author leaves a question optional only when it would act on the marked option without asking; a skippable radio or select question that marks none is refused.
@@ -877,9 +884,9 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   Names and option values stay short and stable - a word, not a sentence - so a revision keeps the captain's picks and the record reads the same question across versions.
   Nothing refuses a card without them; the footer click records the question as "no prompt" instead (`docs/card-evidence.md` "Question definitions").
 
-The card lint (`preansweredRefusal` in `src/core/pi/cardLint.ts`) holds the first fact at the emit boundary: on a decision that is not a preview, a `required` question whose radio or checkbox is written `checked`, or whose select opens on an option with a value - one marked `selected`, or the first enabled option a dropdown picks by itself - is refused, with the question's name and the fix.
+The card lint (`preansweredRefusal` in `src/core/pi/cardLint.ts`) holds the first fact at the emit boundary: on a decision, a preview included, a `required` question whose radio or checkbox is written `checked`, or whose select opens on an option with a value - one marked `selected`, or the first enabled option a dropdown picks by itself - is refused, with the question's name and the fix.
 It groups and reads `required` the way the bridge does: by name, a disabled control is no question, and one required control makes its question required.
-Optional questions, text fields, notes and previews pass that rule; `unmarkedSkippableQuestions` refuses an optional radio or select question that arrives unanswered and marks no option, read the same way.
+Optional questions, text fields, a preview's hidden fields and staged settings, and notes pass that rule; `unmarkedSkippableQuestions` refuses an optional radio or select question that arrives unanswered and marks no option, read the same way.
 
 A body may also stage a JSON snapshot under a name with `inf.stage(name, value, apply)` (`undefined` unstages it): a preview's tuned look, say.
 It joins the answers as one more question, always `changed`, and is worded as JSON.
@@ -888,10 +895,11 @@ It joins the answers as one more question, always `changed`, and is worded as JS
 The host side (`src/shared/plugins/bridge.ts`, `FrameController`, `StackedCard` in `src/renderer/src/app/stage/StackedCard.tsx`):
 
 - The bridge watches the named controls only after the host's `form` message, which only a card body's mount sends.
-  On every `input`, `change` and document change it posts the one-way `answers` message: `answered`, `of`, `changed`, `picked`, `defaults` (the skippable questions left untouched, whose Default a click would send), and the answers themselves, which are the shell's draft.
-- The footer shows the count as its queue group: "1 to answer" while required questions lack an answer, else "2 of 3 picked", then " · 2 defaults" for the skipped questions and " · 1 changed"; words written under Something else count as a pick.
-  On a card whose body is not a playable preview (`isPlayableBody`; a style sheet alone does not make one) the count is a stepper through the questions, in the order the body draws them: the count goes to the next unanswered question, arrows beside it go to the previous and the next, and ⌘J and ⇧⌘J, Enter, Shift+Enter and the number keys answer them from the keyboard (`docs/keyboard.md`, "Moving between a card's questions").
-  An author needs nothing more than the facts above for it: each named question is a stop, its picked or Recommended option where focus lands.
+  On every `input`, `change` and document change it posts the one-way `answers` message: `answered`, `of`, `steps`, `changed`, `picked`, `defaults` (the skippable questions left untouched, whose Default a click would send), and the answers themselves, which are the shell's draft.
+- The footer shows the count as its queue group on every card, a preview included: "1 to answer" while required questions lack an answer, else "2 of 3 picked", then " · 2 defaults" for the skipped questions and " · 1 changed"; words written under Something else and a preview's staged setting count as a pick.
+  When the frame reports reachable questions, the count is a stepper through them, in the order the body draws them: the count goes to the next unanswered question, arrows beside it go to the previous and the next when there are at least two, and ⌘J and ⇧⌘J, Enter, Shift+Enter and the number keys answer them from the keyboard (`docs/keyboard.md`, "Moving between a card's questions").
+  `of` counts collected answers, including staged settings; `steps` counts only named questions with a reachable control and updates when visibility changes.
+  Focus lands on the reachable picked or Recommended option, or the first reachable control.
   Only the default closing button waits for required answers; it stays focusable and clicking or pressing Enter focuses the first empty required question without sending.
   Other choices send whatever is picked.
   Options marked `data-inf-recommended` get an app-drawn tag without changing their selected state; unmarked legacy cards still use their authored defaults.
@@ -923,12 +931,13 @@ The frame stylesheet dresses a plain `fieldset`, `legend`, radio and checkbox ro
 ### Something else
 
 FI3-1002 (the captain: "when we author cards and give a choice for the user, we should always give a way for the user to write something that's none of the provided options").
-The captain's Approve and build chose the author's own row with the app checking for it, the words "Something else", a field shown only once the row is picked, radio buttons, dropdowns and checkbox groups alike, an opt-out with a mark on that question, and no row on a preview's controls.
+The captain's Approve and build chose the author's own row with the app checking for it, the words "Something else", a field shown only once the row is picked, radio buttons, dropdowns and checkbox groups alike, and an opt-out with a mark on that question.
+Its exemption for a preview's controls ended for named controls with INF-8777's approved plan: a preview's named question ends with the row too, and its own settings stay unnamed or staged.
 
 - **The check.**
-  The card lint (`writeInGaps` in `src/core/pi/cardLint.ts`) refuses a decision that is not a preview when a radio group, a select with an option, or a group of two or more checkboxes has no `data-inf-write-in` row and no `data-inf-options-only` on its `<fieldset>` or `<select>`.
+  The card lint (`writeInGaps` in `src/core/pi/cardLint.ts`) refuses a decision, a preview included, when a radio group, a select with an option, or a group of two or more checkboxes has no `data-inf-write-in` row and no `data-inf-options-only` on its `<fieldset>` or `<select>`.
   The refusal names the question and the row to add.
-  It groups the way the bridge does; a lone checkbox, a text field, a disabled question, a note and a preview pass, and the row's words are the instruction's, never checked.
+  It groups the way the bridge does; a lone checkbox, a text field, a disabled question, a note and a preview's unnamed or staged settings pass, and the row's words are the instruction's, never checked.
   A card stored before the check keeps its body as written.
 - **The field.**
   The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`: one line that grows to three, at most 500 characters (`CARD_WRITTEN_MAX`), placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
@@ -962,7 +971,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
 - **The field.**
   It is host chrome (`ReplyRow`, `src/renderer/src/cards/CardThread.tsx`), in a row of its own under a hairline after the body and its attachment and above the buttons, so it stays in view however long the body is.
   It reads "anything to add?"
-  (`CARD_REPLY_HINT`) while empty, with ⇧⌘L at its far end, and the clip beside it takes files and pictures.
+  (`CARD_REPLY_HINT`) while empty, with ⇧⌘L at its far end, and the clip inside it at its left end takes files and pictures; nothing else shares its row, and Point at sits first in the card's head (`docs/card-threads.md`, "Pointing at a card").
   It grows to five lines, then scrolls; it holds a reply's 4,000 characters (`CARD_REPLY_MAX_CHARS`), and its count shows from 80 percent of that (`docs/composer.md`, "The card reply row").
   In a card too short for both, the field gives way before the body: the middle keeps one `--space-4` of room so the body stays in sight (a frame out of sight never draws), and the field's row shrinks and scrolls (`ResponseCard`).
 - **Chat.**
@@ -970,7 +979,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   It shows ⏎ as its key, because Enter in the field does the same; it takes no number key, so ⌘1 stays on the default.
   It lights once the field holds something to send; with nothing typed it puts the caret in the field.
   It never closes the card.
-  With the thread open beside the card, the field sits at the thread's foot with its own Chat beside the clip (`docs/card-threads.md`).
+  With the thread open beside the card, the field sits at the thread's foot and the buttons under it, Chat still last after the default, the two sharing the last line when the buttons wrap; where no buttons come under the field, Chat sits alone at the right edge of a row under it (`docs/card-threads.md`).
 - **The two sends.**
   Enter or Chat sends the field's words, files and pictures to the author as a reply (`docs/card-threads.md`); a reply carries the body's picks among its settings, never the words as an answer beside them.
   Any other button carries the trimmed words as one more answer, `{ name: "anything_else", values: [], changed: true, written }` (`withAnythingElse`), on the path every answer takes: the author's wake, the card row, the task's `card_resolved` event, the first mate's resolutions line and a basis brief.

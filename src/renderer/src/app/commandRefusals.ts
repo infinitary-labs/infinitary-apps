@@ -1,4 +1,4 @@
-import { cardTakesReplies, isPlayableBody } from "@shared/cards";
+import { cardTakesReplies } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CARD_CHOICE_COMMANDS,
@@ -156,6 +156,9 @@ function findRefusal(s: RefusalState): string | null {
   return entry && cardFindable(entry) ? null : m.refuseThisCardCannotBeFound();
 }
 
+/** The Tasks panel's Find a task, which `cards.find-or-task` runs where no card can be found. */
+export const FIND_A_TASK = "panel:now/find" satisfies PanelCommandId;
+
 /** The next or previous match: only while the find field is open. */
 function findStepRefusal(s: RefusalState, facts: WindowFacts): string | null {
   return findRefusal(s) ?? (facts.cardFinding ? null : m.refuseNothingIsBeingFound());
@@ -220,18 +223,16 @@ function pageRefusal(s: RefusalState): string | null {
 /**
  * Moving between the shown card's questions (docs/keyboard.md, "Moving
  * between a card's questions"): a card whose body asks some, while no
- * recording keeps focus where its words will go. A playable preview's
- * settings are its own controls', and a card still being written has no reading yet.
+ * recording keeps focus where its words will go. Until the frame reports
+ * reachable questions, there is nowhere to step.
  */
 function questionRefusal(s: RefusalState): string | null {
   const refused = cardRefusal(s);
   if (refused) return refused;
   if (s.recording) return m.refuseARecordingIsRunning();
   const entry = shownEntry(s);
-  const asked = entry && !isHeldEntry(entry) ? s.cardAnswers?.[entry.id]?.of : undefined;
-  return asked && entry && !isHeldEntry(entry) && !isPlayableBody(entry.body)
-    ? null
-    : m.refuseThisCardAsksNoQuestions();
+  const steps = entry && !isHeldEntry(entry) ? (s.cardAnswers?.[entry.id]?.steps ?? 0) : 0;
+  return steps > 0 ? null : m.refuseThisCardAsksNoQuestions();
 }
 
 function choiceRefusal(s: RefusalState, index: number): string | null {
@@ -280,6 +281,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.find",
   "cards.find-next",
   "cards.find-previous",
+  "cards.find-or-task",
   "focus.card-reply",
 ]);
 
@@ -321,6 +323,12 @@ const REFUSALS: Readonly<
   "regions.down": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.up": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.right": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
+  "crew.browse": (s) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : shownEntry(s)
+        ? m.refuseACardCoversTheComputers()
+        : null,
   "computers.previous": (s, facts) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
@@ -390,6 +398,9 @@ const REFUSALS: Readonly<
   "cards.find": findRefusal,
   "cards.find-next": (s, facts) => findStepRefusal(s, facts),
   "cards.find-previous": (s, facts) => findStepRefusal(s, facts),
+  // The shown card where it can be found, otherwise a task: refused only when neither can run.
+  "cards.find-or-task": (s, facts) =>
+    findRefusal(s) === null ? null : (facts.panelCommand?.(FIND_A_TASK, s.recording) ?? null),
   // A thread exists once its first message is sent; a recording keeps focus
   // where its words will go.
   "cards.next-revision": (s) => {
@@ -544,6 +555,8 @@ const REFUSALS: Readonly<
   "usage.unit": refusedUntilUpdate,
   // The allowance is read where the first mate lives, from any Mac.
   "allowance.recheck": refusedUntilUpdate,
+  // The reader is saved where the first mate lives, from any Mac.
+  "allowance.reader": refusedUntilUpdate,
   // Lists are read where the first mate lives, from any Mac.
   "models.check": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).

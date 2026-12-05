@@ -1,5 +1,4 @@
 import type { CutOffClass } from "@shared/authFailure";
-import type { BatchRecord } from "@shared/batches";
 import { type Card, cardWord } from "@shared/cards";
 import type { ProofAwaitingReader } from "@shared/liveValidation";
 import { answeringAgainLine, providerOutageFold } from "@shared/plainProblem";
@@ -148,7 +147,7 @@ export type AccountServeability = {
   cutOff(accountId: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
   /**
    * A hold on one model of the account, for usage credits the plan does not
-   * cover (`AccountVault.modelHolds`); absent, none.
+   * cover (`AccountVault.modelHolds`, or a computer's row of its own account); absent, none.
    */
   modelHeld?(accountId: string, model: string): { since: number; resetsAt: number } | undefined;
   /** The account's provider as the captain names it. */
@@ -160,7 +159,7 @@ export type AccountServeability = {
    * held nor called over.
    */
   known?(accountId: string): boolean;
-  /** Whether a task on the cut-off account moves by itself to another (`claudeRunOutTarget`, `claudeRunOutTargetThere`). */
+  /** Whether a task on the cut-off account moves by itself to another (`claudeRunOutTarget`). */
   movesByItself?(taskId: string, accountId: string): boolean;
 };
 
@@ -172,13 +171,14 @@ export type AccountServeability = {
 const ACCOUNT_WAKE_REF = "";
 
 /** What the ladder needs from the supervisor that composes it. */
-export type IdleLadderHost = {
+export type IdleLadderHost = Pick<
+  import("./idleDependencySteers").DependencySteersHost,
+  "batchOf" | "stackDisposition"
+> & {
   /** The host's one clock (the ticker's). */
   now: () => number;
   tasks: TaskService;
   inbox: InboxStore;
-  /** A project's batch record, where it keeps one (`DependencySteersHost.batchOf`). */
-  batchOf?: (repoId: string) => BatchRecord | undefined;
   /** Guidance on the task's lane a turn will serve, inside its bound (`CrewFacts.servesTurn`). */
   servesTurn(taskId: string, now: number): boolean;
   runtime(taskId: string):
@@ -252,7 +252,7 @@ export type IdleLadderHost = {
    * no card is raised for one.
    */
   accountBack?: (taskId: string) => void;
-  quotaGateCleared?: (ref: string) => boolean;
+  quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
   /**
    * An Automatic task held on its own level's reset, which a computer other
    * than this one may end first: only its choice reads that, so the sweep
@@ -1001,8 +1001,8 @@ export class IdleLadder {
    * says not connected) holds nothing: the turn is attempted and fails the
    * way it always has, so someone hears it. A task on another computer is
    * served there by that computer's own sign-in (docs/helper.md, "Its own
-   * sign-ins"), so a cut-off that computer says stands on it holds the
-   * task, and none on this Mac's accounts does.
+   * sign-ins"), so a cut-off, or a hold on the task's model, that computer
+   * says stands on it holds the task, and none on this Mac's accounts does.
    */
   cutOffHolds(record: TaskAccount): boolean {
     return this.heldBy(record) !== undefined;
@@ -1018,8 +1018,7 @@ export class IdleLadder {
     if (!account) return undefined;
     const cutOff = this.host.serveability?.cutOff(account);
     if (cutOff) return { account, cutOff };
-    // A task on another computer is held there by that computer's own facts.
-    const model = record.deviceId ? undefined : this.modelOf(record.id);
+    const model = this.modelOf(record.id);
     const held = model ? this.host.serveability?.modelHeld?.(account, model) : undefined;
     return held
       ? {
@@ -1080,7 +1079,7 @@ export class IdleLadder {
       this.recordAccountWake(
         tasks,
         wake,
-        `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept, or moves by itself between turns to a same-side account with room; the first mate heard it once for the account.`,
+        `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept, or moves by itself between turns to an account with room whose Use on allows its project; the first mate heard it once for the account.`,
         "provider-cut-off",
       );
     }
@@ -1130,7 +1129,7 @@ export class IdleLadder {
     if (!serveability?.modelHeld) return;
     const byModel = new Map<string, WakeTask[]>();
     for (const task of tasks) {
-      const model = this.host.tasks.get(task.id)?.deviceId ? undefined : this.modelOf(task.id);
+      const model = this.modelOf(task.id);
       if (!model) continue;
       byModel.set(model, [...(byModel.get(model) ?? []), task]);
     }
@@ -1689,7 +1688,8 @@ export class IdleLadder {
         case "quota-reset": {
           if (
             gate.ref &&
-            (this.host.quotaGateCleared?.(gate.ref) || this.host.heldOnItsLevel?.(record))
+            ((await this.host.quotaGateCleared?.(gate.ref, record.deviceId ?? null)) ||
+              this.host.heldOnItsLevel?.(record))
           ) {
             await this.host.dispatchQueuedTask(record.id);
           }

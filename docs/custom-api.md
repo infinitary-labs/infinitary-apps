@@ -144,12 +144,17 @@ This is a transport lifetime, not the account Pause policy.
    A model typed without limits takes the listed ones; a typed number always stands.
    An entry typed `decision` or `embedding`, or whose `capabilities.tools.supported` is `false`, is listed as not a chat model: it shows **Not a chat model** and cannot be picked, by itself or by **Add N shown**, since every first mate and crew turn calls tools and its check could never pass.
    Typing its ID by hand still adds it, and Save's check decides.
+   An entry's reasoning levels are read from five fields only: `reasoning.supported_efforts` (OpenRouter), `capabilities.reasoning.effort` (OpenCode and models.dev), each `capabilities.effort.<level>` whose `supported` is `true` (the Anthropic Models API), `capabilities.supports.reasoning_effort` (GitHub Copilot) and a flat `reasoning_levels`.
+   Only minimal, low, medium, high, xhigh and max count, kept in that order once each; none, off and any other name mean no level, and so does a list naming only them.
+   Listed levels are a suggestion Save checks, never an offered level: only **Find when checking** uses them ("Checked reasoning and cache settings").
    Listing never imports endpoints, headers, executable configuration, prices or any other capability claim.
    It never checks or activates a model, and saving still needs at least one model.
    Startup and Settings never wait for discovery.
 5. Discovery, when selected, compares the first reply with up to four short probes before the offered-level check.
    A reply cut short without visible reasoning cannot establish the baseline.
-   Probing and qualifying candidates together have a separate 32-second budget, so a stalled candidate cannot consume the remaining ordinary check time.
+   Probing has a separate 32-second budget, so a stalled probe cannot consume the remaining ordinary check time.
+   A way a probe finds then gets a new 60 seconds for its level checks; when none is kept and the list names levels, the listed-level check gets its own 60 seconds too ("Checked reasoning and cache settings").
+   So a Find check can run up to about 32 seconds of probing, 60 seconds for a found way's level checks, 60 more for the listed-level check when that way fails, and the reserved remainder of the ordinary check time for the fallback.
    A model's check uses fixed synthetic instructions and the in-memory `firstmate_echo` tool only: two text requests per offered reasoning level (once with no level when none is offered) followed by an optional tool-picture request, 60 seconds total, each request first sent with at most 128 output tokens (or the smaller documented output cap).
    The two text requests must finish valid text/tool/result replay.
    A reply that stops at that allowance having only reasoned (thinking blocks or counted reasoning tokens, with no words or tool call) is asked once more, that request alone, with room to reason: 2,048 output tokens or the smaller documented output cap, inside the same 60 seconds; a model that thinks by default spends its first 128 tokens thinking.
@@ -187,7 +192,7 @@ A presence-only observer restores missing categories to unknown after normalizat
 When input and output are reported without a total, Pi's context-token calculation supplies the compactor's total before unknown category markers are restored.
 Reported reasoning tokens remain an optional subset of output in the event and saved usage record, never another token or cost category.
 An unmatched id with no stated price, missing counts or missing rates leaves the estimate unavailable; nothing reprices older records.
-Allowance remains unknown.
+Allowance remains unknown unless the connection has an allowance reader ("An allowance reader" below).
 
 ## Checking several models at once
 
@@ -221,7 +226,8 @@ The command may run for ten minutes, as Claude Code’s helper does; stdout is b
 It receives no input, so an expired corporate sign-in must be renewed outside Infinitary.
 A 401 before a successful response runs it again and retries that identical request once; a second 401 fails safely, and a 403 never triggers renewal.
 Simultaneous requests share renewal and do not renew a token another request already replaced after a refusal.
-A caller’s cancellation stops its wait, and Disconnect closes the transport, kills the command’s process group on Unix and clears tokens.
+A caller’s cancellation stops its wait, and Disconnect closes the transport, stops everything the command started (its process group on macOS and Linux, its whole tree through taskkill on Windows, `runBoundedCommand`) and clears tokens.
+It runs with no console window on Windows.
 A command’s detached children are not contained by this lifecycle.
 No failed command falls back to a saved key or another account.
 
@@ -234,6 +240,21 @@ Only this bounded window catches a later reply echoing a retired token; it does 
 The saved connection’s row reports a command failure with instructions to renew the organization’s sign-in or edit and save the command again.
 Commands are approved by Settings, not a protected Secrets approval, and their output never enters Pi authentication state, Settings, task records or Diagnostics.
 A home receiving a command from a view, and a work computer, must be on major 16 or later or advertise `custom-token-command` before a token-command connection is forwarded to it.
+
+## An allowance reader
+
+A connection on **Connect with → Token command** may also have an **Allowance reader**: a command that asks the hub how much allowance is left and prints one reading in the JSON Claude Code access's reader prints (`docs/quota.md`, "An allowance reader"; INF-8894's plan, part 2).
+The field sits under the token command, with the same See the JSON format link, and Save shows the whole reader beside the token command and approves both; the owner refuses a reader on a connection with no token command (`CustomApiAccountOwner.prepare`), and the form offers none there.
+The reader is kept with the connection's input (`CustomApiInput.allowanceReader`, additive) and returned in its view for Edit; it is no part of a check (`credentialOf`), so changing or removing it asks again and checks no model, while a Save that changes it is not an unchanged Save (`namedLinesOf`).
+A Save that changes it reads that connection's allowance at once (`AccountVault.onAllowanceReaderChange`, `HomeQuota.readerChanged`), on the home and on a computer that runs work alike.
+It runs, and its reading becomes the connection's row, exactly as an access account's reader does: the same runner, limits, five-minute interval and outcomes, with the connection's own provider id as the row's provider (`ownAllowance`'s `accounts` and `resolve`).
+The connection's block in Settings, Intelligence then shows a Reader tag, the reader's windows and their age, and the reader's failure words while a run gives no reading (`CustomApiAccountsSection`, through `rowView`).
+
+With a reading, a connection on the first mate's computer has its models join the home's quota catalog (`readerCustomModels` in `src/core/quota/homeQuota.ts`, `allowanceRowProviderOf` in `src/core/quota/catalog.ts`), so routing ranks them as measured, as any subscription's; without a reader, or before its first reading lands, they stay models no allowance is read for (`docs/routing.md`).
+A computer that runs work reads its own connection's reader and tells the home the row, which Settings draws under that computer with the same Reader tag and reading (`CustomAllowance`); routing ranks that connection's models on that computer by the row, as its own catalog (`computerPool`) reads that computer's allowance rows.
+A turn the connection's server refuses with a 429, which the transport translates to a rate-limit failure (`customApiStream`, `CustomApiAccountOwner.onLimitRefused`), asks the reader at once and holds the account exactly as a refused access turn does (`OwnAllowance.limitRefused`): only a reading taken after the refusal counts, and only an account-wide window at 0% holds it.
+A home receiving a reader from a view, and a work computer, must list `custom-allowance-reader` before a connection with a reader is forwarded to it (`src/shared/contract-changes/custom-allowance-reader.md`); an older one is refused with words that ask to update it there.
+`customAllowanceReader.integration.test.ts` runs a real reader, token command and transport against a stand-in gateway; `customApiKeptChecks.test.ts` checks, over seeded edits, that a reader-only change keeps every check.
 
 ## Checked reasoning and cache settings
 
@@ -258,10 +279,23 @@ The notice names possible charges, automatic server caching and the difference b
 A successful ordinary check proves interoperability, not that reasoning ran or a cache hit occurred.
 For **Find when checking**, a checked Save compares the first unprofiled reply with one short request per way: Chat tries effort, chat-template switch, top-level switch and DeepSeek switch, in that order; Responses and Messages try their native setting.
 It keeps the first way that visibly stops reasoning at None or starts it at High, and passes the check at every offered level.
-A refusal or no visible change leaves the baseline check intact; the connection's approved address and output limit still apply.
+When the server's list names levels for the model, in the draft's last reading of it on Fetch from server or Save, the form says **Server lists** and those levels under the line's Reasoning setting.
+The effort, Responses and Messages ways then probe at High when it is listed, otherwise at the highest listed level, and keep a level map that sends each listed level by its own name and maps every other level to null, so Pi offers exactly those, Extra high and Max included; Off still sends `none`, which is how a probe asks a model that reasons unasked to stop.
+A switch way only turns reasoning on or off, so it keeps Low, Medium and High.
+The check then runs two requests at each listed level, Minimal included, within the found way's own 60 seconds rather than what the probing budget left.
+A level the server refuses with a 4xx answer, or whose replies fail the check, is dropped: it maps to null, the reasoning keeps it as `refused`, and the line says **Not offered: the server refused** and the level; a timeout, rate limit, network or server failure fails the way as before.
+When every listed level is refused, the way is not kept and the model falls back to Model's own, as any failed way does.
+When no way shows a change, as on a server that hides reasoning or a model that always reasons, and the list names levels, Save checks each listed level on the protocol's own level field: Chat's `reasoning_effort` (the effort way), Responses' `reasoning.effort`, and Messages' adaptive thinking with effort.
+These checks get their own 60 seconds after probing and before the fallback; on Chat that can follow a found switch way whose own level checks failed.
+Each level the server accepts is kept as on a found way, refused ones are dropped and named the same way, and the reasoning is saved with `unseen`, so the line says **Level sent · reasoning not shown** instead of **Follows your reasoning level**.
+A level counted this way is one the list named and the server accepted with a passing check; nothing showed the server reason more or less at it.
+When the level way's own probe already saw a change and its level checks then failed for any reason, a timeout included, Save does not ask again; when no listed level is accepted, the model stays at Model's own.
+The proof is bound to the kept map, so each level it offers is one the check accepted.
+A model the list does not name, a line from the connection file or the first mate's computer, a chosen profile and Model's own never use listed levels; a line Find saved before keeps its levels until **Find when checking** is picked again.
+A refusal, or no visible change with no listed level accepted, leaves the baseline check intact; the connection's approved address and output limit still apply.
 Save binds the discovered way to the proof as stated reasoning.
 Startup and launch rechecks use that checked way, never discover a new one.
-The checked model line says **Follows your reasoning level** for effort, or **Reasoning on at every level** for a switch.
+The checked model line says **Follows your reasoning level** for effort, **Reasoning on at every level** for a switch, or **Level sent · reasoning not shown** for listed levels kept without a visible change.
 The model's folded detail names the way.
 The private connection record saves that exact capability snapshot with its proof, so a catalog refresh cannot silently change checked behavior.
 Profile and retention edits require a new check; a failed replacement leaves the old connection intact.

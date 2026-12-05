@@ -1,9 +1,19 @@
+import type { AccountView } from "@shared/accounts";
 import { CUSTOM_READS_PICTURES, CUSTOM_TOKEN_FAILURE, type CustomApiView } from "@shared/customApi";
+import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Badge, Button, StatusDot } from "../design";
+import { CustomAllowance, CustomReaderTag } from "./CustomAllowance";
 import { CustomReasoningStatus } from "./CustomReasoningStatus";
 import { CUSTOM_EXCEPTION_WORDS } from "./customApiFailures";
+import {
+  choicesForUseOn,
+  type UseOnOffer,
+  UseOnPanel,
+  UseOnTag,
+  useUseOnProjects,
+} from "./UseOnPanel";
 import "./customApi.css";
 import {
   type CustomApiFileView,
@@ -17,13 +27,9 @@ import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { useDeviceSignIns } from "../settings/useDeviceSignIns";
 import { CustomApiFileRow, FileApproval, FileConnectionRow, FileWarnings } from "./CustomApiFile";
 import { type FirstmateModel, FirstmateRadio } from "./CustomApiFirstmate";
-import {
-  type CustomApiClient,
-  CustomApiDialog,
-  CustomApiForm,
-  deviceCustomClient,
-} from "./CustomApiForm";
+import { CustomApiDialog, CustomApiForm } from "./CustomApiForm";
 import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
+import { type CustomApiClient, deviceCustomClient } from "./customApiClient";
 
 /**
  * What each of the first mate's computer's own connections says now, by its
@@ -68,6 +74,8 @@ export function useHomeCustomDefinitions(active: boolean): Map<string, CustomHom
  */
 export function RemoteCustomConnection({
   view,
+  account,
+  quotaRow,
   homeDefinition,
   replaced = false,
   client,
@@ -75,8 +83,12 @@ export function RemoteCustomConnection({
   onDisconnect,
   onSetEnabled,
   pauseOff,
+  useOn,
 }: {
   view: CustomApiView;
+  /** Its account on that computer, and that computer's allowance row for it. */
+  account?: AccountView;
+  quotaRow?: QuotaProviderView;
   /** What the first mate's computer's connection it was approved from says now. */
   homeDefinition?: CustomHomeConnection;
   /** Approved again there as a new connection, the same home connection already runs; this one only waits to be disconnected. */
@@ -88,9 +100,12 @@ export function RemoteCustomConnection({
   onSetEnabled: (accountId: string, enabled: boolean) => void;
   /** Why Pause is off while that computer's Infinitary cannot take it yet. */
   pauseOff?: string;
+  /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
+  useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
 }) {
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState(false);
+  const [useOnOpen, setUseOnOpen] = useState(false);
   const home = useFirstMatePlace();
   const accountId = view.accountId ?? "";
   const checked = view.models.length > 0 && view.models.every((model) => model.checked);
@@ -112,6 +127,8 @@ export function RemoteCustomConnection({
             {m.accountsCustomApiHomeTag({ home: home.this })}
           </span>
         )}
+        <CustomReaderTag view={view} />
+        {useOn && <UseOnTag useOn={useOn.current} projects={useOn.offer.projects} />}
         <span
           className="fm-custom-tag"
           data-tone={view.tokenCommandFailed ? "danger" : ready ? "ok" : "idle"}
@@ -148,16 +165,36 @@ export function RemoteCustomConnection({
           >
             {view.enabled ? m.accountsCustomApiPause() : m.accountsCustomApiResume()}
           </Button>
+          {useOn && (
+            <Button
+              variant="ghost"
+              size="sm"
+              off={Boolean(useOn.offer.off)}
+              note={useOn.offer.off}
+              onClick={() => setUseOnOpen(true)}
+            >
+              {m.settingsSubscriptionsMenuUseOn()}
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={() => setArmed(true)}>
             {m.accountsCustomApiDisconnect()}
           </Button>
         </span>
       </div>
+      {useOnOpen && useOn && (
+        <UseOnPanel
+          account={view.label}
+          useOn={useOn.current}
+          offer={useOn.offer}
+          onClose={() => setUseOnOpen(false)}
+        />
+      )}
       {view.tokenCommandFailed && (
         <p role="alert" className="fm-custom-field-error">
           {CUSTOM_TOKEN_FAILURE.row}
         </p>
       )}
+      <CustomAllowance view={view} account={account} row={quotaRow} />
       <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
         <span>{m.accountsCustomApiColumnModel()}</span>
         <span>{m.accountsCustomApiColumnStatus()}</span>
@@ -168,6 +205,7 @@ export function RemoteCustomConnection({
             <span className="fm-custom-mono fm-custom-model-id">{model.id}</span>
             <CustomReasoningStatus
               way={model.checked ? model.statedReasoning?.discovered : undefined}
+              unseen={model.statedReasoning?.unseen}
               reasonsOnItsOwn={model.reasonsOnItsOwn}
               checkedFind={model.checked && model.reasoningChoice === "find"}
             />
@@ -243,7 +281,11 @@ export function RemoteCustomConnection({
 /** The Settings list: one block per connection, one line per model. */
 export function CustomApiAccountsSection() {
   const [views, setViews] = useState<CustomApiView[]>([]);
-  const [providers, setProviders] = useState<Record<string, string>>({});
+  const [accounts, setAccounts] = useState<Record<string, AccountView>>({});
+  // Allowance its reader read, for a connection with one (docs/custom-api.md, "An allowance reader").
+  const [snapshot, setSnapshot] = useState<QuotaSnapshotView | null>(null);
+  const [useOnOpen, setUseOnOpen] = useState<string>();
+  const useOnProjects = useUseOnProjects();
   const [chosen, setChosen] = useState<FirstmateModel>(null);
   // A choice in flight is shown at once; the poll does not put the old one back meanwhile.
   const choosing = useRef(false);
@@ -268,12 +310,11 @@ export function CustomApiAccountsSection() {
     ])
       .then(([custom, accounts, selected]) => {
         setViews(custom);
-        setProviders(
-          Object.fromEntries(accounts.map((account) => [account.id, account.providerId])),
-        );
+        setAccounts(Object.fromEntries(accounts.map((account) => [account.id, account])));
         if (!choosing.current) setChosen(selected);
       })
       .catch(() => setError(m.accountsCustomApiListFailed()));
+    window.infinitary.quota.snapshot().then(setSnapshot, () => {});
     // On its own: a home too old to read a connection file still lists every connection.
     window.infinitary.accounts.custom.file().then(setFile, () => setFile(undefined));
   }, []);
@@ -308,7 +349,9 @@ export function CustomApiAccountsSection() {
       />
       {views.map((view) => {
         const accountId = view.accountId ?? "";
-        const provider = providers[accountId] ?? "";
+        const account = accounts[accountId];
+        const provider = account?.providerId ?? "";
+        const quotaRow = snapshot?.providers.find((row) => row.accountId === accountId);
         const checked = view.models.length > 0 && view.models.every((model) => model.checked);
         // A change in the file to its address, protocol or headers holds it until approved again.
         const held = Boolean(view.file && view.file.state !== "current");
@@ -343,6 +386,7 @@ export function CustomApiAccountsSection() {
               {view.tokenCommand && (
                 <span className="fm-custom-tag">{m.accountsCustomApiTokenCommand()}</span>
               )}
+              <CustomReaderTag view={view} />
               {view.addressException && (
                 <span className="fm-custom-tag" data-tone="warn">
                   {CUSTOM_EXCEPTION_WORDS.tag}
@@ -353,6 +397,7 @@ export function CustomApiAccountsSection() {
                   {m.accountsCustomApiFileTag()}
                 </span>
               )}
+              <UseOnTag useOn={account?.useOn} projects={useOnProjects} />
               <span
                 className="fm-custom-tag"
                 data-tone={view.tokenCommandFailed ? "danger" : ready ? "ok" : "idle"}
@@ -395,11 +440,27 @@ export function CustomApiAccountsSection() {
                 >
                   {view.enabled ? m.accountsCustomApiPause() : m.accountsCustomApiResume()}
                 </Button>
+                <Button variant="ghost" size="sm" onClick={() => setUseOnOpen(accountId)}>
+                  {m.settingsSubscriptionsMenuUseOn()}
+                </Button>
                 <Button variant="ghost" size="sm" onClick={() => setArmed(accountId)}>
                   {m.accountsCustomApiDisconnect()}
                 </Button>
               </span>
             </div>
+            <CustomAllowance view={view} account={account} row={quotaRow} />
+            {useOnOpen === accountId && (
+              <UseOnPanel
+                account={view.label}
+                useOn={account?.useOn}
+                offer={{
+                  projects: choicesForUseOn(useOnProjects, account?.useOn),
+                  onSave: (projects) =>
+                    window.infinitary.accounts.setUseOn(accountId, projects).then(refresh),
+                }}
+                onClose={() => setUseOnOpen(undefined)}
+              />
+            )}
             <div className="fm-custom-lrow fm-custom-lcols" aria-hidden="true">
               <span>{m.accountsCustomApiColumnModel()}</span>
               <span>{m.accountsCustomApiColumnStatus()}</span>
@@ -414,6 +475,7 @@ export function CustomApiAccountsSection() {
                     <span className="fm-custom-mono fm-custom-model-id">{model.id}</span>
                     <CustomReasoningStatus
                       way={model.checked ? model.statedReasoning?.discovered : undefined}
+                      unseen={model.statedReasoning?.unseen}
                       reasonsOnItsOwn={model.reasonsOnItsOwn}
                       checkedFind={model.checked && model.reasoningChoice === "find"}
                     />

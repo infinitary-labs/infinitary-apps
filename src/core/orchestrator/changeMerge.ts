@@ -62,7 +62,9 @@ import {
   savedRequestAtRepo,
 } from "./publicationRepo";
 import { heldPullReview } from "./pullReviews";
-import { carryPassedReview } from "./reviewCarry";
+import { carryPassedReview, taskChangeReader } from "./reviewCarry";
+import { sendForReview } from "./reviewDraftSend";
+import { admittedStack } from "./stackApproval";
 import { taskContributesUpstream } from "./workShape";
 
 export type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
@@ -323,6 +325,23 @@ export class ChangeMerge {
     const handed =
       guard && checked ? await this.handedOver(checked.forge, checked.change, guard) : undefined;
     if (handed) return handed;
+    // The crew's review draft goes for review first, whatever its checks
+    // read: checks that skip drafts start only once it is ready, so the
+    // merge reads them again from the top rather than pass on this reading.
+    // It cannot loop: the second pass finds the draft sent under this approval.
+    const sent =
+      guard && checked
+        ? await sendForReview(
+            this.context,
+            this.checks,
+            taskId,
+            checked.forge,
+            checked.change,
+            guard,
+          )
+        : undefined;
+    if (sent === "sent") return this.mergeOnce(taskId, guard, boundary, settle);
+    if (sent) return sent;
     // Actual check results are a soft hold: the captain's override on
     // the checks passes them at the version it covers. GitHub's own rules
     // still decide whether it merges.
@@ -387,6 +406,7 @@ export class ChangeMerge {
           record: fresh,
           repoDir: dir,
           head: change.headSha,
+          read: taskChangeReader(this.options, fresh),
         });
       }
       // A merge the host runs on the captain's kept approval goes only where
@@ -662,7 +682,7 @@ export class ChangeMerge {
     try {
       const record = this.options.tasks.get(taskId);
       if (record && !record.delivery?.presentation) await this.context.branchHome(record);
-      const { dir, heldBase } = await this.context.checkRange(
+      const { dir, heldBase, rangeBase } = await this.context.checkRange(
         record,
         change.branch,
         forge,
@@ -710,6 +730,7 @@ export class ChangeMerge {
           record: fresh,
           repoDir: dir,
           head: change.headSha,
+          read: taskChangeReader(this.options, fresh),
         });
       // A pull request stacked on another branch: the combine carries it
       // only once that branch's work is already in.
@@ -736,7 +757,19 @@ export class ChangeMerge {
           text: `Cannot merge: ${withdrawn}${withdrawn.endsWith(".") ? "" : "."}`,
           stop: "withdrawn",
         };
+      const admitted =
+        !stacked && !heldBase && rangeBase
+          ? admittedStack(
+              this.options.tasks,
+              this.options.tasks.get(taskId),
+              repo,
+              change.branch,
+              change.headSha,
+              rangeBase,
+            )
+          : undefined;
       await batches.enqueue(repo.id, {
+        ...(admitted ? { admission: admitted } : {}),
         taskId,
         branch: change.branch,
         head: change.headSha,

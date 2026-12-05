@@ -1,4 +1,6 @@
 {
+  "commandAllowanceReader": "Set an allowance reader",
+  "commandAllowanceReaderWords": "quota, hub, gateway, usage, limit, command, measure",
   "commandAllowanceRecheck": "Recheck allowance",
   "commandAllowanceRecheckWords": "quota, refresh, usage, limit, account, switch",
   "commandAmbientStyle": "Choose ambient music",
@@ -31,6 +33,7 @@
   "commandCardsDoneWords": "card, note, answer, done, got it",
   "commandCardsFind": "Find in this card",
   "commandCardsFindNext": "Find next match",
+  "commandCardsFindOrTask": "Find in this card or a task",
   "commandCardsFindPrevious": "Find previous match",
   "commandCardsFindWords": "search, look for, words, text, match, highlight",
   "commandCardsGoTo": "Go to a card",
@@ -77,6 +80,7 @@
   "commandCommandsSearch": "Search commands",
   "commandComputersNext": "Next work computers",
   "commandComputersPrevious": "Previous work computers",
+  "commandCrewBrowse": "Browse crew",
   "commandCrewGroupingToggle": "Group crew animation by project or by computer",
   "commandCrewGroupingToggleWords": "crew, animation, orbit, project, computer, group",
   "commandDevicesTryAgain": "Try again to reach your computers",

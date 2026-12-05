@@ -1,4 +1,6 @@
 {
+  "commandAllowanceReader": "Definir um leitor de franquia",
+  "commandAllowanceReaderWords": "cota, hub, gateway, uso, limite, comando, medir",
   "commandAllowanceRecheck": "Verificar a franquia de novo",
   "commandAllowanceRecheckWords": "cota, atualizar, uso, limite, conta, trocar",
   "commandAmbientStyle": "Escolher a música ambiente",
@@ -31,6 +33,7 @@
   "commandCardsDoneWords": "cartão, nota, resposta, concluído, entendi",
   "commandCardsFind": "Buscar neste cartão",
   "commandCardsFindNext": "Buscar o próximo resultado",
+  "commandCardsFindOrTask": "Buscar neste cartão ou uma tarefa",
   "commandCardsFindPrevious": "Buscar o resultado anterior",
   "commandCardsFindWords": "buscar, procurar, palavras, texto, resultado, destacar",
   "commandCardsGoTo": "Ir para um cartão",
@@ -77,6 +80,7 @@
   "commandCommandsSearch": "Buscar comandos",
   "commandComputersNext": "Próximos computadores de trabalho",
   "commandComputersPrevious": "Computadores de trabalho anteriores",
+  "commandCrewBrowse": "Navegar pela tripulação",
   "commandCrewGroupingToggle": "Agrupar a animação da tripulação por projeto ou por computador",
   "commandCrewGroupingToggleWords": "tripulação, animação, órbita, projeto, computador, agrupar",
   "commandDevicesTryAgain": "Tentar alcançar seus computadores de novo",

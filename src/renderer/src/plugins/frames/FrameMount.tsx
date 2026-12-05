@@ -222,8 +222,8 @@ export function useFrameController(
               form: {
                 fill: () => specRef.current.form?.fill(),
                 onAnswers: (answers) => specRef.current.form?.onAnswers(answers),
+                onDocumentChange: () => specRef.current.form?.onDocumentChange?.(),
                 ...(specRef.current.form.readOnly ? { readOnly: true as const } : {}),
-                ...(specRef.current.form.preview ? { preview: true as const } : {}),
               },
             }
           : {}),
@@ -343,6 +343,7 @@ export function useFrameController(
   // so expecting a birth can never un-ready a document already born.
   useLayoutEffect(() => {
     if (documentKey !== undefined) controllerRef.current?.expectDocument();
+    else specRef.current.form?.onDocumentChange?.();
   }, [documentKey]);
 
   return controllerRef;

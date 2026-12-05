@@ -1,10 +1,13 @@
 import { existsSync, renameSync, statSync } from "node:fs";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { speaksChangePresentations, speaksKnowledge, speaksSeed } from "@shared/contractFeatures";
 import { COMPUTER, HERE, PLACE_SAID } from "@shared/deviceNames";
 import { awayWord, type ComputerReach, ownPlaceWord } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import type { InvokeRequest, InvokeResponse, WorkInvokeChannel } from "@shared/ipc";
+import type { KeptFilesKeep } from "@shared/keptFiles";
+import { catalogEntry } from "@shared/providers";
 import { type ComputerSignIns, signInPlace } from "@shared/signIns";
 import {
   type PlacedEventRecord,
@@ -17,6 +20,7 @@ import {
   workOrders,
 } from "@shared/work";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import {
   ComputerBehindError,
@@ -29,7 +33,7 @@ import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
-import type { ComputerPool } from "../routing/computerPool";
+import type { ServedPool } from "../routing/computerPool";
 import { compactionNow } from "../session/compaction";
 import type { PersonalVersion } from "../session/personalSet";
 import type {
@@ -83,6 +87,7 @@ import {
   loadPlaced,
   newDevice,
   type Placed,
+  recordedOn,
 } from "./placedState";
 import { NO_PLACED_TASK, type PlacedWork } from "./placedWork";
 import { RecordCopy } from "./recordCopy";
@@ -230,7 +235,7 @@ export type PlacedSessionsOptions = {
    * the switch is on (`PersonalSync`); absent, none is sent.
    */
   personal?: HomePersonal;
-} & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "projectSide">;
+} & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "selectors">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
 
@@ -370,7 +375,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   factories(machine: string): SessionFactories | undefined {
     const claude = this.factory(machine, "claude");
-    return { pi: this.factory(machine, "pi") as SessionFactory, ...(claude ? { claude } : {}) };
+    const antigravity = this.listsChange(machine, ANTIGRAVITY_ON_COMPUTERS)
+      ? this.factory(machine, "antigravity")
+      : undefined;
+    return {
+      pi: this.factory(machine, "pi") as SessionFactory,
+      ...(claude ? { claude } : {}),
+      ...(antigravity ? { antigravity } : {}),
+    };
   }
 
   folders(machine: string, taskId: string): ReturnType<typeof placedTaskFolders> | undefined {
@@ -599,8 +611,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     headSha?: string,
     builtOn?: string,
     batchBases?: readonly string[],
+    freshReading?: boolean,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
-    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases);
+    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases, freshReading);
   }
 
   install(machine: string, taskId: string): Promise<DependencyInstall> {
@@ -670,7 +683,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.accounts.signInsOf(machine);
   }
 
-  served(machine: string, fresh = false, taskId?: string): Promise<ComputerPool> {
+  served(machine: string, fresh = false, taskId?: string): Promise<ServedPool> {
     return this.accounts.served(machine, fresh, taskId);
   }
 
@@ -685,10 +698,6 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private ledgerOf(taskId: string): PlacedLedger {
     const dir = crewmatePlacedDir(this.options.paths, taskId);
     return this.placed.get(taskId)?.ledger ?? new PlacedLedger(dir);
-  }
-
-  servedState(machine: string): string {
-    return this.accounts.servedState(machine);
   }
 
   servingAccount(session: ModelSession): string | undefined {
@@ -712,6 +721,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   cutOffOf(account: string): ReturnType<CrewMachines["cutOffOf"]> {
     return this.accounts.cutOffOf(account);
+  }
+
+  accessOf(account: string): ReturnType<PlacedAccounts["accessOf"]> {
+    return this.accounts.accessOf(account);
+  }
+
+  modelHeldOf(account: string, model: string): ReturnType<PlacedAccounts["modelHeldOf"]> {
+    return this.accounts.modelHeldOf(account, model);
   }
 
   knows(account: string): boolean {
@@ -990,13 +1007,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       speed: supportsSpeed,
       roster: device.roster,
       takes: this,
+      project: this.options.tasks.get(spec.owner)?.projectId ?? null,
     });
     // The home's set reaches it before a conversation that reads it opens (a failed send keeps it).
     if (spec.personalResources) await this.personal?.bring(deviceId);
     const task = spec.owner;
     const placed = this.load(task, deviceId);
     const outcome = await this.askOpen(deviceId, task, placedSpec);
-    if ("notOpened" in outcome) throw new NothingOpenedThere(outcome.notOpened);
+    if ("notOpened" in outcome) throw new NothingOpenedThere(outcome.notOpened, outcome.leftOut);
     if (!("state" in outcome)) throw new NeedsNewConversation(task);
     const { state } = outcome;
     placed.reopening = undefined;
@@ -1150,7 +1168,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     // Each entry's computer and close, in one read: a computer keeps every
     // task's folder for a while, thousands of them, and composing each
     // held the main thread a third of a second at every contact (INF-3040).
-    const records = this.recordedOn(roster.tasks);
+    const records = recordedOn(this.options.tasks, roster.tasks);
     for (const entry of roster.tasks) {
       const record = records.get(entry.task);
       if (record?.deviceId !== device.id) {
@@ -1513,7 +1531,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       void this.readRoster(device.id)
         .then((roster) => {
           if (this.stoppingCopies) return;
-          const records = this.recordedOn(roster.tasks);
+          const records = recordedOn(this.options.tasks, roster.tasks);
           for (const entry of roster.tasks)
             if (records.get(entry.task)?.deviceId !== device.id)
               void this.copies.retireLeftover(
@@ -1563,15 +1581,17 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   /** Called only for a closed task whose home-authoritative retention period is over (`PlacedCloses`). */
   removeClosedTaskFiles(
     record: TaskRetentionFields,
+    keep?: KeptFilesKeep,
   ): Promise<WorkOrderResponse<"inf:session:clean-files">> {
-    return this.closes.removeClosedTaskFiles(record);
+    return this.closes.removeClosedTaskFiles(record, keep);
   }
 
   /** Removes only the provisioned temporary folder there (`PlacedCloses`). */
   removeClosedTaskTemp(
     record: TaskRetentionFields,
+    keep?: KeptFilesKeep,
   ): Promise<WorkOrderResponse<"inf:session:clean-temp">> {
-    return this.closes.removeClosedTaskTemp(record);
+    return this.closes.removeClosedTaskTemp(record, keep);
   }
 
   /** The words from outside a task's conversation there holds, once due (`placedOutside.ts`). */
@@ -1659,12 +1679,6 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       });
     this.closing.add(closing);
     void closing.then(() => this.closing.delete(closing));
-  }
-
-  /** Each roster entry's record, by task, read for its computer and close alone. */
-  private recordedOn(entries: readonly { task: string }[]): Map<string, TaskRetentionFields> {
-    const ids = entries.map((entry) => entry.task);
-    return new Map(this.options.tasks.retentionFields(ids).map((record) => [record.id, record]));
   }
 
   /** What the computer holds now, read whole. */
@@ -1761,7 +1775,12 @@ function refuseUnheld(
   backend: SessionBackend,
   spec: SessionSpec,
 ): asserts spec is HeldSpec {
-  const name = backend === "pi" ? "A Pi session" : "A Claude session";
+  const name =
+    backend === "pi"
+      ? "A Pi session"
+      : backend === "claude"
+        ? "A Claude session"
+        : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
   if (spec.machine !== deviceId)
     throw new Error(`${name} held on another computer cannot run on machine ${spec.machine}.`);
   if (spec.binding.backend !== backend)

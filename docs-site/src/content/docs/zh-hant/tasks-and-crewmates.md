@@ -1,5 +1,31 @@
 ---
-source: 1697944468ddfaa0
+source:
+  start:
+    "806201a37b5f0720"
+  "#where-a-task-stands":
+    "dd7d3b13d856fb59"
+  "#the-mark-beside-each-task":
+    "5aef6f4313035048"
+  "#the-task-board":
+    "dcf26d19e2edd05a"
+  "#a-tasks-card":
+    "f3501052d94b114e"
+  "#a-task-split-into-parts":
+    "426aecd18febc4fa"
+  "#tags":
+    "98285e6f6a3a52b1"
+  "#steering-a-crewmate":
+    "1d3f51a22bed8474"
+  "#rigor":
+    "ef3bd6c097ab587b"
+  "#when-a-new-review-runs":
+    "808a9743d8084b73"
+  "#asking-before-merging":
+    "253f96cb080d6559"
+  "#a-step-that-waits-on-work":
+    "0b054ac81962355a"
+  "#closing-a-task":
+    "7c8ffc068dacebfc"
 title: 任務與船員
 description: 任務是什麼、它如何從待辦清單走到完成、在哪裡追蹤它，以及如何引導處理它的船員。
 ---
@@ -162,6 +188,7 @@ description: 任務是什麼、它如何從待辦清單走到完成、在哪裡�
 如果之後的推送檔案相同，例如只改寫、重新排列或合併提交，兩者都會保留。
 這時任務的 **審查** 一欄會顯示「與此版本檔案相同」。
 讓任務跟上主分支的推送，只要變更本身讀起來相同，程式碼審查就會保留，證明是否仍然有效由審查者判斷。
+把變更重新建立在將與它一起合併的其他已核准變更之上的推送，也同樣保留程式碼審查：只計算這次變更自己的行，專案標記為產生的檔案不計入。
 變更了檔案的推送會針對變更的部分進行審查，船員會重新執行這次變更涉及的檢查。
 
 ## 合併前先問過你 {#asking-before-merging}

@@ -1,5 +1,31 @@
 ---
-source: 094c188eba624425
+source:
+  start:
+    "ffd055e0083c7e6c"
+  "#add-a-project":
+    "ca32eb548c326b3b"
+  "#your-github-gitlab-or-bitbucket-sign-in":
+    "b100558eb59d9466"
+  "#several-repositories-in-one-project":
+    "32a59e372a5d527f"
+  "#move-a-repository-to-another-project":
+    "c8f36ce7b626de8d"
+  "#tags":
+    "6943174dfe3fb49d"
+  "#working-copies":
+    "d41ec02a271c0d74"
+  "#focus-on-one-project":
+    "905424f3ec9139a0"
+  "#how-changes-reach-your-project":
+    "2c5f70a9243bb01d"
+  "#settings-from-a-projects-files":
+    "411b92cca3d5d56c"
+  "#the-accounts-a-project-uses":
+    "a5e960276b4c3c6e"
+  "#remove-a-project":
+    "075fb61057ceb150"
+  "#next":
+    "064e29330dd32907"
 title: 项目
 description: 如何把项目添加到 Infinitary、在一个项目中放入多个仓库、为它设置标签、让窗口聚焦于一个项目、选择它的改动如何合并，以及如何移除它。
 ---
@@ -175,6 +201,10 @@ Infinitary 重新启动后会记住你的聚焦。
 新项目默认开启它，所以完成的工作会等你确认。
 关闭它后，通过检查的工作可以不经询问直接合并。
 
+当项目的规则或它的第一个拉取请求表明合并要等一个人审查时，**合并需要审查** 会自动开启，你也可以自己开启或关闭它。
+开启期间，每个拉取请求都以草稿形式打开，合并卡片上的 **送去审查** 会把它标为可供审查。
+如果项目的托管服务不接受草稿，在你关闭此项之前拉取请求不会打开。
+
 **把关** 设置工作检查的严格程度：**快速**、**默认** 或 **谨慎**。
 拉取请求的描述包含改动说明，没有隐藏的行。
 在 GitHub 上，**谨慎** 的改动只有在项目的检查会读取审查记录时，才会在描述末尾附上审查记录。
@@ -204,6 +234,12 @@ Infinitary 重新启动后会记住你的聚焦。
 - 你亲自合并的更改会立即生效。
   其他更改会在仓库页面上等待，并显示**之前**、**之后**和**应用**。
 - 标签、**改动去向**、**合并前先询问**和费用上限仍留在设置中。
+
+## 项目使用的账户 {#the-accounts-a-project-uses}
+
+一旦有账户用 **用于** 设了限制，**设置 → 项目** 中的项目页面会显示一行 **账户**：列出它的工作可以运行的账户，包括这台电脑和你的其他电脑上的。
+要更改，请在 **设置 → 智能** 中打开该账户的菜单并选择 **用于**；参见[选择每个账户做什么](/zh-hans/subscriptions-and-quota/#choose-which-account-does-what)。
+如果没有账户可以运行该项目，它的工作会等到有账户可以为止。
 
 ## 移除项目 {#remove-a-project}
 

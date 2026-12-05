@@ -1,5 +1,31 @@
 ---
-source: 1697944468ddfaa0
+source:
+  start:
+    "806201a37b5f0720"
+  "#where-a-task-stands":
+    "dd7d3b13d856fb59"
+  "#the-mark-beside-each-task":
+    "5aef6f4313035048"
+  "#the-task-board":
+    "dcf26d19e2edd05a"
+  "#a-tasks-card":
+    "f3501052d94b114e"
+  "#a-task-split-into-parts":
+    "426aecd18febc4fa"
+  "#tags":
+    "98285e6f6a3a52b1"
+  "#steering-a-crewmate":
+    "1d3f51a22bed8474"
+  "#rigor":
+    "ef3bd6c097ab587b"
+  "#when-a-new-review-runs":
+    "808a9743d8084b73"
+  "#asking-before-merging":
+    "253f96cb080d6559"
+  "#a-step-that-waits-on-work":
+    "0b054ac81962355a"
+  "#closing-a-task":
+    "7c8ffc068dacebfc"
 title: 작업과 선원
 description: 작업이 무엇인지, 백로그에서 완료까지 어떻게 진행되는지, 어디서 지켜보는지, 그리고 작업을 하는 선원에게 지시하는 방법이에요.
 ---
@@ -162,6 +188,7 @@ description: 작업이 무엇인지, 백로그에서 완료까지 어떻게 진�
 커밋 메시지만 바꾸거나, 순서를 바꾸거나, 합치기만 한 푸시처럼 파일이 같으면 나중 푸시에도 둘 다 이어져요.
 그러면 작업의 **검토** 항목에 "이 버전과 파일이 같음"이라고 표시돼요.
 작업을 메인 브랜치에 맞춰 최신으로 만드는 푸시는 변경 자체가 같으면 코드 검토를 유지하고, 증명이 여전히 유효한지는 검토자가 판단해요.
+함께 병합되는 다른 승인된 변경 위에 변경을 다시 쌓는 푸시도 같은 방식으로 코드 검토를 유지해요. 그 변경 자신의 줄만 세고, 프로젝트가 생성된 파일로 표시한 파일은 빼요.
 파일을 바꾸는 푸시는 바뀐 부분을 검토받고, 승무원은 그 변경이 닿는 확인을 다시 실행해요.
 
 ## 병합 전에 묻기 {#asking-before-merging}

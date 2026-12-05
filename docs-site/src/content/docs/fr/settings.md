@@ -1,5 +1,21 @@
 ---
-source: aa8baa5db4faf530
+source:
+  start:
+    "7c080db9059e33bf"
+  "#the-sections":
+    "acc8f324980df860"
+  "#general":
+    "dc60d6e31ea377f5"
+  "#appearance":
+    "0e34aa04ee4bdd66"
+  "#fonts":
+    "1aabbfb466bd221d"
+  "#language":
+    "c06f4dfe109a9ae2"
+  "#sound":
+    "50df0b99c18074e5"
+  "#runbooks":
+    "c087bb55ce4698c1"
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -45,7 +61,8 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Garder les fichiers de travail d’une tâche close** choisit combien de temps les preuves, le dossier temporaire et les brouillons d’un équipier restent après la clôture de sa tâche : **Une semaine**, **30 jours**, **90 jours**, **Un an** ou **Jusqu’à ce que je les retire**.
   Une durée plus longue les déplace dans un dossier de fichiers de travail gardés, à part de la fiche de la tâche, et les supprime quand la durée se termine.
   **Ouvrir le dossier** les montre, et **Retirer** les supprime tous après une question ; une durée plus courte dit de combien de tâches elle supprime les fichiers et demande d’abord.
-  Sur un ordinateur qui exécute le travail, le dossier temporaire d’une tâche part toujours à sa clôture, et ses autres fichiers attendent sur cet ordinateur au lieu d’être déplacés.
+  Sur un ordinateur qui exécute le travail, ils vont dans un dossier de fichiers de travail gardés sur cet ordinateur, et la ligne montre ce que garde chaque ordinateur.
+  Un ordinateur qui exécute une version plus ancienne supprime toujours le dossier temporaire d’une tâche à sa clôture, et laisse ses autres fichiers en place jusqu’à la fin de la durée.
   Certains fichiers partent selon leur propre règle, quoi que vous choisissiez : les fichiers venus de Google au bout de 30 jours, la copie de travail d’une tâche à sa clôture, et les fichiers qu’Infinitary construit pour lui-même.
   D’autres sont hors de portée d’Infinitary : les fichiers propres aux programmes d’IA, les brouillons qu’ils laissent dans le dossier temporaire de votre ordinateur, ce que gardent les fournisseurs d’IA, les journaux chez l’hébergeur de votre projet et vos sauvegardes.
 - **Effacer les données des tâches** supprime chaque tâche, avec sa copie de travail, ses notes, ses cartes et ses fichiers de travail gardés, ainsi que les connaissances enregistrées par votre équipage.
@@ -64,6 +81,9 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Général liste aussi **Connexions aux sites web** : les sites auxquels vous vous êtes connecté dans le [navigateur d’une tâche](/fr/the-crews-browser/#signed-in-sites) sur cet ordinateur.
 Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés** dans **Secrets**.
+
+Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
+Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
 
 ## Apparence {#appearance}
 

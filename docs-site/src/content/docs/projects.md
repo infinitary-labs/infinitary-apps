@@ -174,6 +174,10 @@ Its checks still running where the project lives are cancelled, except on Bitbuc
 It is on for a new project, so finished work waits for your word.
 Turn it off, and work that passes the checks may merge without asking you.
 
+**Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
+While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
+Where the project's host refuses drafts, the pull request does not open until you turn this off.
+
 **Rigor** sets how thoroughly work is checked: **Quick**, **Default** or **Careful**.
 A pull request's description holds the change's story with no hidden lines.
 On GitHub, a **Careful** change ends it with a review record only when the project's checks read one.
@@ -203,6 +207,12 @@ A repository can set its own **Scope**, **Rigor** and **Require pull request che
 - A change you merged yourself takes effect at once.
   Any other change waits on the repository's page with **Before**, **After** and **Apply**.
 - Tags, **Where changes go**, **Ask before merging** and the cost limit stay in Settings.
+
+## The accounts a project uses
+
+Once an account is limited with **Use on**, a project's page in **Settings → Projects** shows an **Accounts** line: the accounts its work may run on, on this computer and on your other computers.
+To change it, open the account's menu in **Settings → Intelligence** and choose **Use on**; see [Choose which account does what](/subscriptions-and-quota/#choose-which-account-does-what).
+If no account may run the project, its work waits until one does.
 
 ## Remove a project
 

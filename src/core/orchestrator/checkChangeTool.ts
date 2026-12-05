@@ -3,10 +3,10 @@ import { checksThatRan } from "@shared/checkSnapshot";
 import type { BatchPassedRefusal } from "../batches/batches";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
+import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { fileManages } from "../workspace/repoFileSettings";
-import { readChangeReading } from "../workspace/workspaceService";
-import { approvedChangeBase, followBase, recordedBases } from "./baseFollow";
+import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -29,6 +29,7 @@ import {
 } from "./mergeAuthorization";
 import type { MergeReviews } from "./mergeReviews";
 import { publicationRepo, savedRequestAtRepo } from "./publicationRepo";
+import { taskChangeReader } from "./reviewCarry";
 
 /** What check_change answers a declaration about the project's held batch. */
 export const BATCH_DECLARATION_WORDS = {
@@ -246,7 +247,7 @@ export class CheckChangeTool {
       if ("said" in located) return located.said;
       const { record, dir } = located;
       const approvedHead = record.delivery?.mergeAuthorization?.approvedHead;
-      const recorded = recordedBases(this.options.tasks, record, conflictRepair.newBase);
+      const builtOn = approvedBaseCandidates(this.options.tasks, record, this.options.repos);
       await this.context.branchHome(record);
       const facts: LineageFacts =
         !approvedHead || !dir
@@ -256,19 +257,22 @@ export class CheckChangeTool {
               fromHead: conflictRepair.fromHead,
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
-              ...(recorded ? { recordedBases: recorded } : {}),
+              ...(builtOn.length ? { builtOn } : {}),
+              read: taskChangeReader(this.options, record),
             }).catch(
               (caught: unknown): LineageFacts => ({
                 known: false,
                 why: caught instanceof Error ? caught.message : String(caught),
               }),
             );
+      const target = this.options.tasks.get(record.id)?.delivery?.mergeAuthorization?.target;
       const declaration = declareMergeRepair(
         this.options.tasks,
         record.id,
         conflictRepair,
         facts,
         this.context.now(),
+        target ? this.options.repos.get(target.repoId)?.batch : undefined,
       );
       if (!declaration.read) return [declared, declaration.text].filter(Boolean).join("\n");
       declared = [declared, declaration.text].filter(Boolean).join("\n");
@@ -542,18 +546,20 @@ export async function lineageFacts(dir: string, question: LineageQuestion): Prom
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
-  // A part built on another part's approved version is read from the version it was approved on.
-  const approvedBase = await approvedChangeBase(dir, approvedHead, newBase, question.recordedBases);
+  // Read from the version the approved head was built on, so a batch or a part under it is never counted.
+  const approvedBase = await approvedChangeBase(dir, approvedHead, newBase, question.builtOn);
   // The branch is already home. Store both versions' readings with the
   // repair so a kept merge compares stored facts and does not read again.
+  const read = question.read ?? readChangeReading;
   const [approvedReading, repairedReading] = await Promise.all([
-    readChangeReading(dir, approvedHead).catch(() => null),
-    readChangeReading(dir, toHead).catch(() => null),
+    read(dir, approvedHead).catch(() => null),
+    read(dir, toHead).catch(() => null),
   ]);
   return {
     known: true,
     toHeadHere: true,
     baseInTo: await ancestor(newBase, toHead),
+    approvedBase,
     approvedPaths: await paths(approvedBase, approvedHead),
     repairedPaths: await paths(newBase, toHead),
     approvedReading,

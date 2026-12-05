@@ -1,5 +1,25 @@
 ---
-source: 0e4d8e3fadce69d8
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "a707d4a19ed01725"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: Procédures
 description: Les consignes écrites que suivent votre second et votre équipage pour certains types de travail, et comment les activer ou les désactiver, les lire, créer les vôtres ou en ajouter.
 ---
@@ -60,6 +80,7 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
   Il fait seul les corrections claires, et vous soumet les moins claires sous forme de choix.
 - **Éléments de travail externes** : quand un travail répond à un ticket, une issue ou une demande gardée hors d’Infinitary, une tâche dédiée répond à cet élément et le ferme une fois le travail livré.
   Chaque réponse ou fermeture attend votre clic, sauf si vous l’avez autorisée.
+  Elle fixe aussi ce qu’un équipier qui lit un ticket peut proposer et les choix que vous donne sa carte, comme **Accueillir une demande de tirage** sur une idée : rien n’est classé, et l’équipier demande à répondre, à la manière du projet, qu’une demande de tirage est la bienvenue.
   Voir [Une étape qui attend du travail](/fr/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Battement de cœur** : quand un travail se met à attendre sans que rien ne le signale, ou après un long calme, votre second passe en revue le travail en attente, le fait avancer ou vous pose la question une fois.
   Elle apporte une automatisation que vous pouvez mettre en pause dans Réglages → **Automatisation**, et désactiver la procédure la retire.
@@ -84,8 +105,7 @@ Infinitary ne vous laisse pas désactiver **Demandes de tirage groupées** tant 
 ## Lire une procédure {#read-a-runbook}
 
 Appuyez sur **Voir** à côté d’une procédure intégrée.
-Cela affiche les fichiers de la procédure dans les réglages, en lecture seule, et une procédure à plusieurs fichiers les liste pour que vous en choisissiez un.
-Appuyez sur **Afficher dans le dossier** pour ouvrir son dossier sur votre ordinateur.
+Cela ouvre une copie en lecture seule du dossier de la procédure sur votre ordinateur.
 Pour changer le fonctionnement d’une procédure intégrée, demandez à votre second d’en faire la vôtre, comme ci-dessous.
 
 ## Créer les vôtres {#make-your-own}
@@ -145,7 +165,7 @@ Une procédure de **Les vôtres** qu’Infinitary ne peut pas lire en indique la
 ## Depuis un autre ordinateur {#from-another-computer}
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, les interrupteurs changent les procédures là où vit votre second.
-**Voir** affiche la procédure depuis cet ordinateur, alors que **Afficher dans le dossier** et **Ouvrir le dossier** ne fonctionnent que là, et la ligne du dossier le nomme.
+**Voir** et **Ouvrir le dossier** ne fonctionnent que sur cet ordinateur, et la ligne du dossier le nomme.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 ## Utiliser le clavier {#use-the-keyboard}

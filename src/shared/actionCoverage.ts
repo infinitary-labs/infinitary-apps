@@ -67,6 +67,14 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The captain's ticks on a bring card the app drew, sent with its one-time pass; it carries no value and is never a first mate operation",
   ],
+  "inf:accounts:allowance-reader": [
+    "consent",
+    "Sets the command Infinitary runs every five minutes; only the person's own Save after seeing the whole command sets it, and the first mate may only open the sheet",
+  ],
+  "inf:accounts:allowance-reader-check": [
+    "consent",
+    "Runs a command the person typed, once, on their Check now; the first mate never runs one",
+  ],
   "inf:quota:opened": [
     "not-a-setting",
     "The person opening Subscriptions, which reads an allowance read only on a press; the asked refresh-usage reads it all",
@@ -475,6 +483,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     signIn: [
       "credential",
       "Opens the server's sign-in in the captain's browser from Settings; the first mate's add never passes it, and integration-add hands the captain the form",
+    ],
+    attempt: [
+      "not-a-setting",
+      "The window's own name for its sign-in wait, so a refilled form ends only that wait; the first mate's add starts no sign-in",
     ],
   },
   "inf:settings:appearance:set": {

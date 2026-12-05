@@ -74,6 +74,7 @@ A reply under a card shown while your first mate is down waits until it is back,
 A reply goes to whoever wrote the card.
 On a card Infinitary puts up itself, a reply goes to the crewmate that asked for it, or otherwise to your first mate.
 The first reply opens a thread beside the card, and the author answers there.
+The field and the card's buttons move to the foot of the thread, with **Chat** still last after the main choice.
 When the author changes the card in answer, the card is revised in place, and the thread says so.
 To fold the thread back into the card, press ⌘\ (Ctrl+\ on Linux and Windows).
 
@@ -84,7 +85,7 @@ A crewmate redraws its card once, when it has finished.
 
 To say which part of a card your words are about, point at it.
 
-1. Press **Point at**, the pointer beside the reply field, or ⇧⌘A (Ctrl+Shift+A on Linux and Windows).
+1. Press **Point at**, the pointer at the top right of the card, before the magnifying glass, or ⇧⌘A (Ctrl+Shift+A on Linux and Windows).
 2. Click a part of the card, or move to it with the arrow keys and press Enter.
 3. Type a comment, or leave it empty, and press **Queue**.
 
@@ -134,6 +135,8 @@ A count such as "2 of 7" says which match you are on.
 - **Previous match**: Shift+Enter or ⇧⌘G (Ctrl+Shift+G on Linux and Windows).
 - **Close find**: Escape.
 
+With the Vim or Tmux keys, / opens find on the card on screen, Enter leaves the field for the card with the matches still lit, and N and Shift+N go to the next and the previous match.
+
 It looks through the whole card: its title, its body, its folded sections and its thread.
 A folded section opens when the match is inside it.
 It works the same in a past card, in [the whole conversation](/the-first-mate/#the-whole-conversation) and on a task's card, except on its Browser tab.
@@ -172,6 +175,7 @@ A file in the change comes from the version on offer, and the row says when a fi
 **The buttons.**
 **Merge the pull request** merges it, **Review carefully** asks for an independent review first, and **Discard** drops the work.
 When the project's host still needs a person's review, the button reads **Merge once approved**: your click is kept, the task waits on the reviewers it names, and the change merges once they approve. If GitHub lets your sign-in merge without the review, the button keeps **Merge the pull request**, the Approval line says your sign-in may merge without it, and your click merges at once.
+When a project's merges need a review, its pull request opens as a draft, and the button reads **Send for review**: your click marks it ready for the reviewers the card names, or says who may approve where the host asks no one, and the change merges once approved.
 See [Your first task](/your-first-task/) for what each button does while the checks run or after they fail.
 
 ## Things only you can do

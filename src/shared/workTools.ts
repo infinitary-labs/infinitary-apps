@@ -92,8 +92,9 @@ export const WORK_TOOL_REQUESTS = {
         blocksMe: z.boolean().optional(),
         testFailure: z.boolean().optional(),
         testPath: z.string().optional(),
-        // An unsafe data reader's Build row (`followup-build-rows.md`).
+        // An unsafe data reader's offer row (`followup-build-rows.md`, `followup-offer.md`).
         issue: z.number().int().optional(),
+        offer: z.string().optional(),
         startAs: z.enum(["reproduce", "plan"]).optional(),
       }),
     }),
@@ -227,6 +228,8 @@ export const WORK_TOOL_REQUESTS = {
         projects: z.boolean().optional(),
         // With key: which tag names first_tag counts (`tasks-tag.md`).
         tag: z.string().optional(),
+        // Only side-effect tasks, or none of them (`tasks-side-effect.md`).
+        side_effect: z.boolean().optional(),
       }),
     }),
     response: z.object({

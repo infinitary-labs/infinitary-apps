@@ -1,4 +1,5 @@
 import type { AccountView } from "./accounts";
+import type { AllowanceReaderCheck } from "./allowanceReader";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
 import type {
   AutomationList,
@@ -96,7 +97,7 @@ import type {
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
-import type { KeptFilesLength, KeptFilesView } from "./keptFiles";
+import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
@@ -118,7 +119,7 @@ import type {
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
-import type { PanelRemoveAnswer } from "./personal/panelRemoval";
+import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
 import type {
@@ -1137,6 +1138,8 @@ export type FirstmateApi = {
     keptFiles: () => Promise<KeptFilesView>;
     setKeptFiles: (length: KeptFilesLength) => Promise<KeptFilesView>;
     removeKeptFiles: () => Promise<KeptFilesView>;
+    /** What each computer keeps, this one first (`kept-files-there.md`). */
+    keptFilesComputers: () => Promise<KeptFilesComputers>;
     /** Shows the Kept working files folder; only a window on the first mate's computer can. */
     openKeptFiles: () => Promise<{ ok: true }>;
   };
@@ -1207,6 +1210,24 @@ export type FirstmateApi = {
     /** Keep going on credits once the allowance is spent (docs/quota.md), on or off. */
     /** With `deviceId`, the account is that computer that runs work's own. */
     keepGoing: (accountId: string, on: boolean, deviceId?: string) => Promise<{ ok: true }>;
+    /** Saves (a command) or removes (null) an account's allowance reader (docs/quota.md, "An allowance reader"). */
+    setAllowanceReader: (
+      accountId: string,
+      command: string | null,
+      deviceId?: string,
+    ) => Promise<{ ok: true }>;
+    /** Check now: runs a reader once on the computer the account is on, saving nothing. */
+    checkAllowanceReader: (command: string, deviceId?: string) => Promise<AllowanceReaderCheck>;
+    /**
+     * Use on (docs/subscriptions-tab.md, "Use on"): the projects the account
+     * may serve, by id, or null for All projects. With `deviceId`, the
+     * account is that computer that runs work's own.
+     */
+    setUseOn: (
+      accountId: string,
+      projects: string[] | null,
+      deviceId?: string,
+    ) => Promise<{ ok: true }>;
     /**
      * Uses one of a Codex account's saved resets through the Codex CLI
      * (docs/codex-client.md); with `signIn`, Codex may sign in first.
@@ -1268,8 +1289,8 @@ export type FirstmateApi = {
     ) => Promise<{ id: string; view: IntegrationsView }>;
     /** Sign an MCP server's row in again in the person's browser; Always allow on its actions ends. */
     signInAgain: (id: string) => Promise<IntegrationsView>;
-    /** Open the waiting sign-in's page once more. */
-    openSignInPage: () => Promise<IntegrationsView>;
+    /** Open the waiting sign-in's page once more; with `attempt`, only that attempt's page. */
+    openSignInPage: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * Sign in to a kind that signs in in the person's browser (Google): it
      * opens the page there and answers once the browser comes back. A kind
@@ -1279,8 +1300,8 @@ export type FirstmateApi = {
       kind: IntegrationKind,
       consent?: IntegrationSignInConsent,
     ) => Promise<{ id: string; view: IntegrationsView }>;
-    /** End the sign-in waiting for the browser. */
-    cancelSignIn: () => Promise<IntegrationsView>;
+    /** End the sign-in waiting for the browser; with `attempt`, only that attempt. */
+    cancelSignIn: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * On a computer that controls a first mate: the address the browser ended
      * on, pasted, for the sign-in there whose return this computer could not
@@ -1351,7 +1372,8 @@ export type FirstmateApi = {
       /** The captain's Ask the first mate on a panel whose reads keep failing. */
       askFirstmate: (extensionId: string) => Promise<boolean>;
       /** The captain's Remove of their own or an added panel, after its question. */
-      remove: (extensionId: string) => Promise<PanelRemoveAnswer>;
+      offPanels: () => Promise<OffPanel[]>;
+      remove: (extensionId: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
       /** The captain's Ask again on a panel's integration call waiting on him or turned down. */
       askAgain: (extensionId: string, integration: string, action: string) => Promise<boolean>;
     };

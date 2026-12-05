@@ -20,6 +20,7 @@ import {
   type RepoPolicyPatch,
   type RepoView,
   readsPullRequestChecks,
+  reviewGateOn,
 } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { DeviceSignIns } from "@shared/signIns";
@@ -38,6 +39,7 @@ import { AddProject } from "./AddProject";
 import { BatchHoldPanel, BatchWaitPanel } from "./BatchHoldPanel";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { MoveRepository } from "./MoveRepository";
+import { ProjectAccounts } from "./ProjectAccounts";
 import { ProjectCostLimit } from "./ProjectCostLimit";
 import { ProjectFileFaults } from "./ProjectFileFaults";
 import {
@@ -222,6 +224,7 @@ export function ProjectPage({
                 }}
               />
             )}
+            {project && <ProjectAccounts projectId={project.id} />}
           </Box>
           {project && (
             <>
@@ -680,6 +683,21 @@ function RepositorySettings({
                 onChange={(requireChecks) => onPatch({ requireChecks })}
               />
             )
+          }
+        />
+      )}
+      {/* Beside Require pull request checks: both say what holds the merge. */}
+      {readsPullRequestChecks(repo) && (
+        <PolicyRow
+          title={PROJECT_POLICY_WORDS.reviewGateTitle}
+          description={PROJECT_POLICY_WORDS.reviewGate(repo.reviewGate)}
+          wrapsBesideControl
+          control={
+            <Switch
+              checked={reviewGateOn(repo)}
+              aria-label={PROJECT_POLICY_WORDS.reviewGateTitle}
+              onChange={(reviewGate) => onPatch({ reviewGate })}
+            />
           }
         />
       )}

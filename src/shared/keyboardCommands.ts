@@ -423,6 +423,16 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCancelWords());
     },
   },
+  "crew.browse": {
+    get label() {
+      return m.commandCrewBrowse();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "c", meta: true, shift: true }],
+  },
   "computers.previous": {
     get label() {
       return m.commandComputersPrevious();
@@ -640,6 +650,22 @@ export const KEYBOARD_COMMANDS = {
     repeat: false,
     risk: "navigate",
     keys: [{ key: "g", meta: true, shift: true }],
+  },
+  // INF-8998's plan: Vim's / searches what is in front of the person, the
+  // shown card, or the tasks when no card is shown. One key runs one
+  // command, so this is its own command, with no key outside Vim and tmux.
+  "cards.find-or-task": {
+    get label() {
+      return m.commandCardsFindOrTask();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsFindWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
   },
   "cards.next-revision": {
     get label() {
@@ -1330,6 +1356,22 @@ export const KEYBOARD_COMMANDS = {
     keys: [],
     get searchWords() {
       return searchWords(m.commandAllowanceRecheckWords());
+    },
+  },
+  // The allowance reader sheet on the first Claude Code access row of this
+  // Mac's, with focus on its command (docs/quota.md, "An allowance reader").
+  // No default key.
+  "allowance.reader": {
+    get label() {
+      return m.commandAllowanceReader();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandAllowanceReaderWords());
     },
   },
   // Check for new models on every account of this Mac's that has a free read,

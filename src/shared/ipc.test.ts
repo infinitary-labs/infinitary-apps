@@ -464,6 +464,8 @@ describe("ipc contract", () => {
       expect("reach" in invokeContract[channel], channel).toBe(false);
     expect([...VIEW_INVOKE_CHANNELS].sort()).toEqual([
       "inf:accounts:add",
+      "inf:accounts:allowance-reader",
+      "inf:accounts:allowance-reader-check",
       "inf:accounts:custom:address",
       "inf:accounts:custom:cancel",
       "inf:accounts:custom:check",
@@ -484,6 +486,7 @@ describe("ipc contract", () => {
       "inf:accounts:rename",
       "inf:accounts:set-enabled",
       "inf:accounts:sign-in",
+      "inf:accounts:use-on",
       "inf:accounts:use-saved-reset",
       "inf:accounts:use-saved-resets",
       "inf:app:first-run",
@@ -697,6 +700,7 @@ describe("ipc contract", () => {
       "inf:repos:remove",
       "inf:repos:setup",
       "inf:retention:delete-outside",
+      "inf:retention:kept-files:computers",
       "inf:retention:kept-files:get",
       "inf:retention:kept-files:remove",
       "inf:retention:kept-files:set",
@@ -775,6 +779,7 @@ describe("ipc contract", () => {
       "inf:usage:summary",
       "inf:usage:task-costs",
       "inf:usage:tasks",
+      "inf:usage:wrapped",
       "inf:view:answer",
       "inf:window:front",
       "inf:window:someone-here",

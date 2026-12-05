@@ -22,12 +22,15 @@ import {
   ProviderChips,
 } from "../accounts/ConnectChips";
 import { RemoteCustomConnection, useHomeCustomDefinitions } from "../accounts/CustomApiConnections";
-import { CustomApiDialog, CustomApiForm, deviceCustomClient } from "../accounts/CustomApiForm";
+import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
+import { deviceCustomClient } from "../accounts/customApiClient";
+import { choicesForUseOn, type UseOnOffer, useUseOnProjects } from "../accounts/UseOnPanel";
 import "../accounts/customApi.css";
 import { useShellStore } from "../app/store";
 import type { RowMenuItem } from "../design";
 import { Button, Input } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { offersReader, type ReaderSheetActions } from "./AllowanceReaderSheet";
 import { awayNote, DEVICE_SIGN_INS_WORDS, offersKeepGoing } from "./accountRows";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
@@ -92,6 +95,18 @@ export type DeviceAccountRowProps = {
    */
   autoResets?: { onSelect: () => void; updateNote?: string };
   /**
+   * Its allowance reader (docs/quota.md, "An allowance reader"), saved and
+   * run on that computer: absent where the account is not Claude Code
+   * access. `updateNote` says why it is dim while that computer cannot
+   * take it yet.
+   */
+  reader?: ReaderSheetActions & { updateNote?: string };
+  /**
+   * Its Use on, saved on that computer (docs/subscriptions-tab.md, "Use
+   * on"); `off` dims it while that computer's Infinitary cannot take it yet.
+   */
+  useOn: UseOnOffer;
+  /**
    * Rename, Pause or Resume, and Prefer for crew work there, each saved on
    * that computer (docs/helper.md, "Its own sign-ins"). `updateNote` says
    * why they are dim while that computer's Infinitary cannot take them yet.
@@ -132,6 +147,7 @@ export function DeviceSignInGroups({
 }) {
   const home = useFirstMatePlace();
   const groups = useDeviceSignIns();
+  const useOnProjects = useUseOnProjects();
   // The home's own connections, read only while a computer has a connection approved from one of them.
   const homeDefinitions = useHomeCustomDefinitions(
     groups.some((device) => device.signIns?.custom?.some((view) => view.home)),
@@ -251,6 +267,11 @@ export function DeviceSignInGroups({
         const customClient = deviceCustomClient(device.deviceId);
         const quotaRow = (account: AccountView) =>
           device.signIns?.quota?.providers.find((row) => row.accountId === account.id);
+        const customAccount = (accountId: string | undefined) => {
+          const account = device.signIns?.accounts?.find((entry) => entry.id === accountId);
+          const row = account && quotaRow(account);
+          return { ...(account ? { account } : {}), ...(row ? { quotaRow: row } : {}) };
+        };
         const aside = (anchor: string | undefined) => {
           const flow = flowOf(anchor);
           return flow ? (
@@ -329,6 +350,26 @@ export function DeviceSignInGroups({
                             },
                           }
                         : {}),
+                      ...(offersReader(account)
+                        ? {
+                            reader: {
+                              check: (command: string) =>
+                                window.infinitary.accounts.checkAllowanceReader(
+                                  command,
+                                  device.deviceId,
+                                ),
+                              save: (command: string | null) =>
+                                window.infinitary.accounts.setAllowanceReader(
+                                  account.id,
+                                  command,
+                                  device.deviceId,
+                                ),
+                              ...(device.allowanceReader
+                                ? {}
+                                : { updateNote: m.settingsDevicesSignInsKeepGoingUpdate() }),
+                            },
+                          }
+                        : {}),
                       ...(allowanceProviderOf(account.providerId) === "codex"
                         ? {
                             savedReset: {
@@ -350,6 +391,16 @@ export function DeviceSignInGroups({
                             },
                           }
                         : {}),
+                      useOn: {
+                        projects: choicesForUseOn(useOnProjects, account.useOn),
+                        onSave: (projects) =>
+                          window.infinitary.accounts.setUseOn(
+                            account.id,
+                            projects,
+                            device.deviceId,
+                          ),
+                        ...(device.useOn ? {} : { off: m.settingsDevicesSignInsKeepGoingUpdate() }),
+                      },
                       settings: {
                         rename: (label) =>
                           window.infinitary.accounts.rename(account.id, label, device.deviceId),
@@ -389,6 +440,7 @@ export function DeviceSignInGroups({
                 <RemoteCustomConnection
                   key={view.accountId}
                   view={view}
+                  {...customAccount(view.accountId)}
                   replaced={
                     view.home?.state === "changed" &&
                     views.some(
@@ -408,6 +460,23 @@ export function DeviceSignInGroups({
                       .signOut(device.deviceId, accountId)
                       .catch(() => {})
                   }
+                  useOn={{
+                    current: device.signIns?.accounts.find((row) => row.id === view.accountId)
+                      ?.useOn,
+                    offer: {
+                      projects: choicesForUseOn(
+                        useOnProjects,
+                        device.signIns?.accounts.find((row) => row.id === view.accountId)?.useOn,
+                      ),
+                      onSave: (projects) =>
+                        window.infinitary.accounts.setUseOn(
+                          view.accountId ?? "",
+                          projects,
+                          device.deviceId,
+                        ),
+                      ...(device.useOn ? {} : { off: m.settingsDevicesSignInsKeepGoingUpdate() }),
+                    },
+                  }}
                   onSetEnabled={(accountId, enabled) =>
                     void window.infinitary.accounts
                       .setEnabled(accountId, enabled, device.deviceId)
@@ -443,6 +512,7 @@ export function DeviceSignInGroups({
                     onConnect={(provider) => connect(device.deviceId, provider)}
                     variant="foot"
                     place="there"
+                    placeName={place.who}
                     custom={
                       device.reach === "in-reach"
                         ? device.customApi
@@ -457,6 +527,7 @@ export function DeviceSignInGroups({
               {device.flows && choice?.deviceId === device.deviceId && (
                 <AuthMethodChoice
                   provider={choice.provider}
+                  placeName={place.who}
                   onPick={(type) => start(device.deviceId, choice.provider.id, type)}
                   onCancel={() => setChoice(null)}
                 />

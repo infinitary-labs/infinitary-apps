@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { afterEach, describe, expect, it } from "vitest";
@@ -33,7 +34,11 @@ export const LISTED = (): readonly string[] => ["claude-listed"];
 /** The two accounts each world's store holds, as `ownStore` makes them. */
 export type OwnAccounts = { claude: string; second: string };
 
-/** A Claude login that reads healthy, with no keychain and no network. */
+/**
+ * A Claude login that reads healthy, with no keychain and no network, on the
+ * Terminal's login: its health says so as its binding does, as the real
+ * backend reads both from one folder (`ClaudeAuth.subscriptionHealth`).
+ */
 function claudeStandIn(): AccountBackend {
   return {
     id: "claude",
@@ -44,9 +49,11 @@ function claudeStandIn(): AccountBackend {
       state: "healthy",
       authType: "oauth",
       stamp: { login: "contract-login", written: "file:1", client: "2.1.234" },
+      claudeLogin: "terminal",
     }),
     renew: async () => ({ outcome: "renewed" }),
-    status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
+    status: async () =>
+      statusFromHealth({ state: "healthy", authType: "oauth", claudeLogin: "terminal" }),
     binding: () => ({ via: "default-login" }),
   };
 }
@@ -73,6 +80,18 @@ export async function ownStore(
   const claude = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
   const second = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
   return { vault, accounts: { claude: claude.id, second: second.id } };
+}
+
+/**
+ * Each world's stand-in for running an allowance reader there: it answers
+ * which command reached it, as the failure a run of that command would
+ * give, so a case sees the command crossed whole. The runner itself is
+ * allowanceReader.integration.test.ts's.
+ */
+export async function readerCheck(command: string): Promise<AllowanceReaderCheck> {
+  return command === "hub-usage --json"
+    ? { ok: false, reason: "reader_timeout" }
+    : { ok: false, reason: "reader_failed" };
 }
 
 function rowOf(signIns: ComputerSignIns | undefined, accountId: string) {
@@ -106,6 +125,27 @@ export function computerContract(
       expect(typeof said?.asOf).toBe("number");
     });
 
+    // INF-8661's plan, part 4: the account cards read every computer's
+    // accounts by one rule, so each adapter states the same facts.
+    it("names each account's standing now, after it said its rows", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      const now = w.computer.signIns.now();
+      const views = await w.vault.views();
+      expect([...(now?.accounts ?? [])].sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+        [accounts.claude, accounts.second].sort().map((id) => ({
+          id,
+          providerId: CLAUDE_PROVIDER_ID,
+          label: views.find((row) => row.id === id)?.label,
+          enabled: true,
+          // The stand-in's login is the Terminal's (`binding` `default-login`).
+          onTerminalLogin: true,
+          onAccess: false,
+          spent: false,
+        })),
+      );
+    });
+
     it("shows each change made through set in the next said, and keeps it in its own store", async () => {
       const { world: w, accounts } = await world();
       await w.computer.signIns.fresh();
@@ -130,12 +170,51 @@ export function computerContract(
         true,
       );
 
+      // The approved Use on setting (docs/subscriptions-tab.md, "Use on") goes through the port too.
+      await signIns.set({ kind: "use-on", accountId: accounts.claude, projects: ["acme-api"] });
+      expect(rowOf((await signIns.said())?.signIns, accounts.claude)?.useOn).toEqual(["acme-api"]);
+
       await signIns.set({ kind: "remove", accountId: accounts.second });
       expect(rowOf((await signIns.said())?.signIns, accounts.second)).toBeUndefined();
 
       // Saved where the account lives, not only in what was said.
       expect(w.vault.get(accounts.second)).toBeUndefined();
       expect(w.vault.get(accounts.claude)?.keepGoingOnCredits).toBe(true);
+      expect(w.vault.get(accounts.claude)?.useOn).toEqual(["acme-api"]);
+    });
+
+    it("saves an allowance reader where the account lives, shows it in the next said, and removes it", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      const signIns = w.computer.signIns;
+      await signIns.set({
+        kind: "allowance-reader",
+        accountId: accounts.claude,
+        command: "hub-usage --json",
+      });
+      expect(rowOf((await signIns.said())?.signIns, accounts.claude)?.allowanceReader).toBe(
+        "hub-usage --json",
+      );
+      expect(
+        rowOf((await signIns.said())?.signIns, accounts.second)?.allowanceReader,
+      ).toBeUndefined();
+      expect(w.vault.allowanceReader(accounts.claude)).toBe("hub-usage --json");
+
+      await signIns.set({ kind: "allowance-reader", accountId: accounts.claude, command: null });
+      expect(
+        rowOf((await signIns.said())?.signIns, accounts.claude)?.allowanceReader,
+      ).toBeUndefined();
+      expect(w.vault.allowanceReader(accounts.claude)).toBeUndefined();
+    });
+
+    it("runs Check now there with the whole command and answers what it read, saving nothing", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      await expect(w.computer.signIns.checkReader("hub-usage --json")).resolves.toEqual({
+        ok: false,
+        reason: "reader_timeout",
+      });
+      expect(w.vault.allowanceReader(accounts.claude)).toBeUndefined();
     });
 
     it("leaves a Claude account's own list out of what it says", async () => {

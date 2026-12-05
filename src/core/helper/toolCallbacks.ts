@@ -70,10 +70,14 @@ export type ToolCallbackOptions = {
 
 /** A follow-up's issue and start, which only the home's own unsafe data reader may give (`followup-build-rows.md`). */
 const FOLLOWUP_BUILD_ROWS = contractChange("followup-build-rows");
+/** A reader's follow-up names a runbook offer by its id (`followup-offer.md`). */
+const FOLLOWUP_OFFER = contractChange("followup-offer");
 /** A report's waits on other tasks reach a home only once it keeps them. */
 const REPORT_WAITS_ON = contractChange("report-waits-on");
 /** A tasks query's `tag` filter reaches a home only once it reads it. */
 const TASKS_TAG = contractChange("tasks-tag");
+/** A tasks query's `side_effect` filter reaches a home only once it reads it. */
+const TASKS_SIDE_EFFECT = contractChange("tasks-side-effect");
 /** A reword of a waiting write (`github-write-replaces.md`). */
 const GITHUB_WRITE_REPLACES = contractChange("github-write-replaces");
 const PLACED_REPLACES_REFUSAL =
@@ -248,6 +252,15 @@ export function toolCallbacks(
         throw new Error(
           `${HOME.the} runs an older Infinitary that cannot filter first_tag by tag.`,
         );
+      // An older home drops the side_effect filter and would list every task.
+      if (
+        input.side_effect !== undefined &&
+        !listsChange(options.homeChanges?.() ?? null, TASKS_SIDE_EFFECT)
+      )
+        // i18n-exempt: served to the crewmate as a tool error
+        throw new Error(
+          `${HOME.the} runs an older Infinitary that cannot list tasks by side_effect.`,
+        );
       return (
         forwarded.onQueryTasks?.(input, signal) ??
         Promise.reject(new Error("tasks is not forwarded."))
@@ -256,13 +269,15 @@ export function toolCallbacks(
     onFollowup: (input, signal) => {
       // An older home drops these fields and would file an ordinary follow-up; a newer
       // one judges them itself, refusing them from any task but an unsafe data reader.
+      const homeChanges = options.homeChanges?.() ?? null;
       if (
-        (input.issue !== undefined || input.startAs !== undefined) &&
-        !listsChange(options.homeChanges?.() ?? null, FOLLOWUP_BUILD_ROWS)
+        ((input.issue !== undefined || input.startAs !== undefined) &&
+          !listsChange(homeChanges, FOLLOWUP_BUILD_ROWS)) ||
+        (input.offer !== undefined && !listsChange(homeChanges, FOLLOWUP_OFFER))
       )
         return Promise.resolve(
           // i18n-exempt: served to the crewmate as a tool answer
-          `Refused: ${HOME.the} runs an older Infinitary that does not take a follow-up's issue or start_as. Nothing was filed.`,
+          `Refused: ${HOME.the} runs an older Infinitary that does not take this follow-up's issue or offer. Nothing was filed.`,
         );
       return words("inf:work:followup", [input], signal);
     },

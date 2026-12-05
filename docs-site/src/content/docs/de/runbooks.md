@@ -1,5 +1,25 @@
 ---
-source: 0e4d8e3fadce69d8
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "a707d4a19ed01725"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: Leitfäden
 description: Die geschriebene Anleitung, der dein erster Offizier und deine Crew bei bestimmten Arten von Arbeit folgen – und wie du sie ein- oder ausschaltest, liest und eigene erstellst oder hinzufügst.
 ---
@@ -60,6 +80,7 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Eindeutige Korrekturen macht es selbst, unklare bringt es dir als Entscheidung.
 - **Externe Arbeitselemente**: Wenn Arbeit ein Issue, Ticket oder eine Anfrage beantwortet, die außerhalb von Infinitary liegt, antwortet eine eigene Aufgabe auf dieses Element und schließt es, sobald die Arbeit ausgeliefert ist.
   Jede Antwort und jedes Schließen wartet auf deinen Klick, sofern du es nicht erlaubt hast.
+  Er legt auch fest, was ein Crewmitglied, das ein Issue liest, vorschlagen darf und welche Optionen dir seine Karte gibt, etwa **Pull Request willkommen** bei einer Idee: Nichts wird abgelegt, und das Crewmitglied bittet darum, auf die Art des Projekts zu antworten, dass ein Pull Request willkommen ist.
   Siehe [Ein Schritt, der auf Arbeit wartet](/de/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Herzschlag**: Wenn Arbeit zu warten beginnt und nichts sie zur Sprache bringt, oder nach langer Ruhe, sieht dein erster Offizier die wartende Arbeit durch, bringt sie voran oder fragt dich einmal.
   Er bringt eine Automatisierung mit, die du in Einstellungen → **Automatisierung** pausieren kannst; schaltest du den Leitfaden aus, verschwindet sie.
@@ -84,8 +105,7 @@ Infinitary lässt dich **Gebündelte Pull Requests** nicht ausschalten, solange 
 ## Einen Leitfaden lesen {#read-a-runbook}
 
 Drück neben einem mitgelieferten Leitfaden auf **Ansehen**.
-Es zeigt die Dateien des Leitfadens schreibgeschützt in den Einstellungen, und ein Leitfaden mit mehreren Dateien listet sie zur Auswahl auf.
-Drück stattdessen auf **Im Ordner zeigen**, um seinen Ordner auf deinem Computer zu öffnen.
+Es öffnet eine schreibgeschützte Kopie des Ordners des Leitfadens auf deinem Computer.
 Um zu ändern, wie ein mitgelieferter Leitfaden arbeitet, bitte deinen ersten Offizier, ihn zu deinem eigenen zu machen, wie unten beschrieben.
 
 ## Eigene erstellen {#make-your-own}
@@ -145,7 +165,7 @@ Ein Leitfaden unter **Deine**, den Infinitary nicht lesen kann, zeigt den Grund,
 ## Von einem anderen Computer {#from-another-computer}
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, ändern die Schalter die Leitfäden dort, wo dein erster Offizier lebt.
-**Ansehen** zeigt den Leitfaden von diesem Computer, während **Im Ordner zeigen** und **Ordner öffnen** nur dort funktionieren, und die Ordnerzeile nennt ihn.
+**Ansehen** und **Ordner öffnen** funktionieren nur auf diesem Computer, und die Ordnerzeile nennt ihn.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Die Tastatur nutzen {#use-the-keyboard}

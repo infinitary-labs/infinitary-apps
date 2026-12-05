@@ -4,7 +4,11 @@ import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
-import { type DecisionsView, decisionsViewBeforeProviders } from "@shared/decisions";
+import {
+  type DecisionsView,
+  decisionsViewBeforeChecks,
+  decisionsViewBeforeProviders,
+} from "@shared/decisions";
 import {
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
@@ -55,6 +59,11 @@ const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:
 
 /** A view that can edit a local MCP command reads the row’s capability flag. */
 export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
+/**
+ * A view that names a browser sign-in's attempt reads it in the integrations
+ * view's `signingIn`, which an older view reads strictly.
+ */
+export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
@@ -292,15 +301,21 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
   if (integrationRowsRead(channel, unread)) {
-    const view = value as { integrations?: object[]; view?: { integrations: object[] } };
-    const strip = (rows: object[]) => rows.map((row) => without(row, ["runsRevision"]));
-    if (Array.isArray(view.integrations))
-      return {
-        ...(without(view, ["refreshPending"]) as object),
-        integrations: strip(view.integrations),
-      };
-    if (Array.isArray(view.view?.integrations))
-      return { ...view, view: { ...view.view, integrations: strip(view.view.integrations) } };
+    type Listed = { integrations: object[]; signingIn?: object };
+    const view = value as Partial<Listed> & { view?: Listed };
+    const strip = (listed: Listed): object => {
+      const rows = unread.includes("runsRevision")
+        ? {
+            ...(without(listed, ["refreshPending"]) as object),
+            integrations: listed.integrations.map((row) => without(row, ["runsRevision"])),
+          }
+        : listed;
+      return unread.includes("signInAttempt") && listed.signingIn
+        ? { ...rows, signingIn: without(listed.signingIn, ["attempt"]) }
+        : rows;
+    };
+    if (Array.isArray(view.integrations)) return strip(view as Listed);
+    if (Array.isArray(view.view?.integrations)) return { ...view, view: strip(view.view) };
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
@@ -328,7 +343,7 @@ function devicesRead(channel: string, unread: readonly string[]): boolean {
 function integrationRowsRead(channel: string, unread: readonly string[]): boolean {
   return (
     (channel === "inf:integrations" || channel.startsWith("inf:integrations:")) &&
-    unread.includes("runsRevision")
+    (unread.includes("runsRevision") || unread.includes("signInAttempt"))
   );
 }
 
@@ -523,6 +538,8 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
 
 /** Decision models from any signed-in provider (`decision-providers.md`). */
 export const DECISION_PROVIDERS = contractChange("decision-providers");
+/** A provider's decision model asked one test question on a pick (`decision-checks.md`). */
+export const DECISION_CHECKS = contractChange("decision-checks");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:settings:decisions",
@@ -532,12 +549,13 @@ const DECISIONS_CHANNELS = new Set([
   "inf:decisions:use:set",
 ]);
 
-/** The Decisions view as a view from before `decision-providers` reads it. */
+/** The Decisions view as a view from before `decision-checks` or `decision-providers` reads it. */
 export function decisionsFor(
   channel: string,
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (listsChange(changes, DECISION_PROVIDERS) || !DECISIONS_CHANNELS.has(channel)) return value;
-  return decisionsViewBeforeProviders(value as DecisionsView);
+  if (listsChange(changes, DECISION_CHECKS) || !DECISIONS_CHANNELS.has(channel)) return value;
+  const checked = decisionsViewBeforeChecks(value as DecisionsView);
+  return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);
 }

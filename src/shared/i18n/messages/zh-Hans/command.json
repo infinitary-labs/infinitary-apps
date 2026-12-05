@@ -1,4 +1,6 @@
 {
+  "commandAllowanceReader": "设置额度读取器",
+  "commandAllowanceReaderWords": "额度, 中心, 网关, 用量, 限制, 命令, 测量",
   "commandAllowanceRecheck": "重新检查额度",
   "commandAllowanceRecheckWords": "配额, 刷新, 用量, 限制, 账户, 切换",
   "commandAmbientStyle": "选择环境音乐",
@@ -31,6 +33,7 @@
   "commandCardsDoneWords": "卡片, 便笺, 回答, 完成, 知道了",
   "commandCardsFind": "在此卡片中查找",
   "commandCardsFindNext": "查找下一个匹配",
+  "commandCardsFindOrTask": "在此卡片中查找或查找任务",
   "commandCardsFindPrevious": "查找上一个匹配",
   "commandCardsFindWords": "搜索, 查找, 文字, 文本, 匹配, 高亮",
   "commandCardsGoTo": "前往卡片",
@@ -77,6 +80,7 @@
   "commandCommandsSearch": "搜索命令",
   "commandComputersNext": "下一组工作电脑",
   "commandComputersPrevious": "上一组工作电脑",
+  "commandCrewBrowse": "浏览船员",
   "commandCrewGroupingToggle": "按项目或按电脑分组船员动画",
   "commandCrewGroupingToggleWords": "船员, 动画, 轨道, 项目, 电脑, 分组",
   "commandDevicesTryAgain": "再次尝试连接你的电脑",

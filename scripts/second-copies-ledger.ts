@@ -21,8 +21,6 @@ const DEVICES = "Settings, Devices acts on one named computer: its setup, update
 
 export const LEDGER: Ledger = {
   branches: {
-    "src/core/accounts/claudeAccountCardsHost.ts": [merges("account-cards", 1)],
-    "src/core/accounts/claudeAccountCardsThere.ts": [merges("account-cards", 1)],
     "src/core/antigravity/session.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/claude/session.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/pi/session.ts": [stands("owns", OWN_SESSION, 1)],
@@ -52,11 +50,18 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewmateCards.ts": [stands("owns", FILES_THERE, 3)],
     "src/core/orchestrator/crewSession.ts": [merges("tool-table", 10)],
-    "src/core/orchestrator/crewSessions.ts": [merges("restart-rules", 23)],
+    "src/core/orchestrator/crewSessions.ts": [merges("restart-rules", 22)],
     "src/core/orchestrator/crewSteer.ts": [merges("restart-rules", 2), stands("owns", "a file kept for a message is copied to the computer that runs the task", 2)],
     "src/core/orchestrator/crewSupervisor.ts": [merges("restart-rules", 2)],
-    "src/core/orchestrator/crewToolHooks.ts": [merges("tool-table", 11)],
-    "src/core/orchestrator/crewTurns.ts": [merges("restart-rules", 3), merges("account-choice", 3)],
+    "src/core/orchestrator/crewToolHooks.ts": [
+      merges("tool-table", 11),
+      stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
+    ],
+    "src/core/orchestrator/crewTurns.ts": [
+      merges("restart-rules", 3),
+      stands("owns", "a cut-off is recorded on the computer whose own sign-in met it, which keeps that account", 1),
+      stands("owns", "a turn's usage is booked on the account id the computer that served it named", 1),
+    ],
     "src/core/orchestrator/crewUpdates.ts": [
       stands("one record", "each computer saves the turns that run on it; the home's crew picks its own turns from the task record it holds", 3),
     ],
@@ -69,8 +74,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/homeFirstmate.ts": [
       stands("one record", "the first mate runs only at the home, so its account is never another computer's", 2),
     ],
-    "src/core/orchestrator/hostOps.ts": [merges("account-choice", 1)],
-    "src/core/orchestrator/idleLadder.ts": [merges("account-choice", 2)],
+    "src/core/orchestrator/idleLadder.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/orchestrator/keptApproval.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/lostStarts.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/pictureHandover.ts": [stands("owns", FILES_THERE, 1)],
@@ -93,7 +97,8 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/taskMoves.ts": [merges("computer-port", 1), stands("link", MOVES, 21)],
     "src/core/orchestrator/taskPlacement.ts": [
-      merges("account-choice", 4),
+      stands("owns", "a task routes among the sign-ins of the computer it runs on, which live there; this Mac's own need no pool", 1),
+      stands("link", "a computer that has said nothing of its sign-ins cannot be routed for, so the start or review waits", 2),
       merges("computer-port", 2),
       stands("link", "placement chooses the computer a task runs on and waits for one out of reach", 9),
     ],
@@ -101,12 +106,14 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/workShape.ts": [merges("working-copies", 3)],
     "src/core/quota/creditsCards.ts": [merges("computer-port", 1)],
     "src/core/quota/homeCredits.ts": [merges("computer-port", 3)],
-    "src/core/routing/projectSide.ts": [merges("account-choice", 1)],
-    "src/core/routing/router.ts": [merges("account-choice", 4)],
-    "src/core/services.ts": [merges("account-choice", 1), merges("restart-rules", 1)],
+    "src/core/routing/router.ts": [
+      stands("owns", "a run-out fact names the computer whose own sign-ins ran out; a pool of no one computer raises none", 4),
+    ],
+    "src/core/services.ts": [merges("restart-rules", 1)],
     "src/core/tasks/closedTaskFiles.ts": [
       stands("link", OUT_OF_REACH, 2),
       stands("owns", "the task's files live on the computer that runs it, so the home keeps them longer there by holding that computer's cleanup order", 1),
+      stands("older", "a computer whose contract lists kept-files-there keeps the files apart itself; an older one has its cleanup order held instead", 1),
     ],
     "src/core/tasks/leftoverPrograms.ts": [merges("working-copies", 1)],
     "src/core/tasks/seedTask.ts": [stands("one record", RECORD_FIELD, 1)],
@@ -132,108 +139,6 @@ export const LEDGER: Ledger = {
 
   pairs: {
     // Sign-ins, accounts and routing.
-    "account-for-a-model": {
-      merges: "account-choice",
-      sides: [
-        { path: "src/core/routing/accountPolicy.ts", name: "selectAccount" },
-        { path: "src/core/routing/accountRouter.ts", name: "AccountSelector" },
-        { path: "src/core/routing/computerPool.ts", name: "rankedThere" },
-        { path: "src/core/helper/conversations.ts", name: "bindHere" },
-      ],
-    },
-    "resume-keeps-its-account": {
-      merges: "account-choice",
-      sides: [
-        { path: "src/core/routing/accountRouter.ts", name: "reselectForResume" },
-        { path: "src/core/routing/computerPool.ts", name: "keepsThere" },
-      ],
-    },
-    "switch-target": {
-      merges: "account-choice",
-      sides: [
-        { path: "src/core/routing/accountRouter.ts", name: "roomElsewhere" },
-        { path: "src/core/routing/computerPool.ts", name: "roomThere" },
-      ],
-    },
-    "plan-side": {
-      merges: "account-choice",
-      sides: [
-        { path: "src/core/routing/accountRouter.ts", name: "sideOf" },
-        { path: "src/core/routing/projectSide.ts", name: "projectSides" },
-        { path: "src/core/routing/computerPool.ts", name: "keptToSide" },
-        { path: "src/core/routing/projectSide.ts", name: "projectSideAnywhere" },
-      ],
-    },
-    "wait-fingerprint": {
-      merges: "account-choice",
-      sides: [
-        { path: "src/core/routing/accountRouter.ts", name: "servingState" },
-        { path: "src/core/placed/placedAccounts.ts", name: "servedState" },
-      ],
-    },
-    "claude-account-cards": {
-      merges: "account-cards",
-      sides: [
-        { path: "src/core/accounts/claudeAccountCards.ts", name: "ClaudeAccountCards" },
-        { path: "src/core/accounts/claudeAccountCardsThere.ts", name: "ClaudeAccountCardsThere" },
-      ],
-    },
-    "claude-run-out-target": {
-      merges: "account-cards",
-      sides: [
-        { path: "src/core/accounts/claudeAccountCardsHost.ts", name: "claudeRunOutTarget" },
-        { path: "src/core/accounts/claudeAccountCardsThere.ts", name: "claudeRunOutTargetThere" },
-      ],
-    },
-    "start-claude-account-cards": {
-      merges: "account-cards",
-      sides: [
-        { path: "src/core/accounts/claudeAccountCardsHost.ts", name: "startClaudeAccountCards" },
-        { path: "src/core/accounts/claudeAccountCardsThere.ts", name: "startClaudeAccountCardsThere" },
-      ],
-    },
-    "forge-sign-in-card": {
-      merges: "account-cards",
-      sides: [
-        { path: "src/core/orchestrator/hostCards.ts", name: "forgeSignInCard" },
-        { path: "src/core/orchestrator/hostCards.ts", name: "deviceForgeSignInCard" },
-      ],
-    },
-    "forge-sign-in-card-id": {
-      merges: "account-cards",
-      sides: [
-        { path: "src/shared/forges.ts", name: "forgeSignInCardId" },
-        { path: "src/shared/deviceSetup.ts", name: "deviceForgeSignInCardId" },
-      ],
-    },
-    "forge-sign-in-title": {
-      merges: "account-cards",
-      sides: [
-        { path: "src/shared/forges.ts", name: "forgeSignInTitle" },
-        { path: "src/shared/deviceSetup.ts", name: "deviceForgeSignInTitle" },
-      ],
-    },
-    "keep-going-on-credits": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/quota/homeQuota.ts", name: "setKeepGoingOnCredits" },
-        { path: "src/core/helper/signIns.ts", name: "inf:sign-ins:keep-going" },
-      ],
-    },
-    "cut-off-record": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/quota/spentAllowance.ts", name: "recordCutOff" },
-        { path: "src/core/helper/conversations.ts", name: "noteCutOff" },
-      ],
-    },
-    "allowance-sensors": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/quota/homeQuota.ts", name: "resolveQuotaAuth" },
-        { path: "src/core/helper/accounts.ts", name: "claudeUnread" },
-      ],
-    },
     "secret-brings": {
       stands: "owns",
       why: "the secrets a bring reads live on the computer that holds them, which reads them there and delivers them home once",
@@ -244,23 +149,9 @@ export const LEDGER: Ledger = {
     },
 
     // Conversations and tools.
-    "client-background-tasks": {
-      merges: "restart-rules",
-      sides: [
-        { path: "src/core/orchestrator/crewToolHooks.ts", name: "keepClientTasks" },
-        { path: "src/core/helper/sessionHost.ts", name: "keepClientTasks" },
-      ],
-    },
-    "stranded-jobs": {
-      merges: "restart-rules",
-      sides: [
-        { path: "src/core/bootRecovery.ts", name: "interruptedJobNote" },
-        { path: "src/core/storage/jobStore.ts", name: "takeInterrupted" },
-        { path: "src/core/helper/placedTasks.ts", name: "markStoppedByQuit" },
-      ],
-    },
     "cut-turn": {
-      merges: "restart-rules",
+      stands: "link",
+      why: "each computer marks the turn its own stop cut, and the home reads another computer's cut from that turn's end; one counting rule puts the rows back on both paths",
       sides: [
         { path: "src/core/storage/inboxStore.ts", name: "resetInFlight" },
         { path: "src/core/storage/taskRecords.ts", name: "interruptLeftRunning" },
@@ -269,7 +160,8 @@ export const LEDGER: Ledger = {
       ],
     },
     "busy-and-idle-let-go": {
-      merges: "restart-rules",
+      stands: "link",
+      why: "both computers answer busy and the idle let-go by one rule over their own facts; the home's copy of a conversation elsewhere knows only the events that crossed",
       sides: [
         { path: "src/core/orchestrator/crewSessions.ts", name: "conversationBusy" },
         { path: "src/core/placed/placedSession.ts", name: "isStreaming" },
@@ -277,7 +169,8 @@ export const LEDGER: Ledger = {
       ],
     },
     "outside-data-pass": {
-      merges: "restart-rules",
+      stands: "one record",
+      why: "the home keeps when each conversation was last read, so only it narrows the read; a computer that runs work answers one order of a task at a time, so nothing reopens it mid-pass",
       sides: [
         { path: "src/core/integrations/savedOutsideData.ts", name: "visit" },
         { path: "src/core/helper/sessionHost.ts", name: "deleteOutside" },
@@ -288,20 +181,6 @@ export const LEDGER: Ledger = {
       sides: [
         { path: "src/core/orchestrator/crewToolHooks.ts", name: "follow" },
         { path: "src/core/helper/sessionHost.ts", name: "held.unsubscribe = await followCompletions(" },
-      ],
-    },
-    "jsonl-ledgers": {
-      merges: "restart-rules",
-      sides: [
-        { path: "src/core/placed/placedLedger.ts", name: "PlacedLedger" },
-        { path: "src/core/helper/placedTasks.ts", name: "append" },
-      ],
-    },
-    "retry-count": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/orchestrator/crewSession.ts", name: "CREWMATE_RETRIES" },
-        { path: "src/core/helper/sessionHost.ts", name: "RETRIES" },
       ],
     },
     "session-spec": {
@@ -361,46 +240,8 @@ export const LEDGER: Ledger = {
         { path: "src/core/helper/workingCopies.ts", name: "checkPushOrigin" },
       ],
     },
-    "git-hosts": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/forge/signIns.ts", name: "forgeGitHosts" },
-        { path: "src/core/helper/forges.ts", name: "hosts" },
-      ],
-    },
-    "chunked-receive": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/placed/placedCallbacks.ts", name: "writePiece" },
-        { path: "src/core/placed/placedCopies.ts", name: "download" },
-        { path: "src/core/helper/workingCopies.ts", name: "The workspace's pieces run past its size." },
-        { path: "src/core/helper/placedTasks.ts", name: "Buffer.from(piece.data, \"base64\")" },
-      ],
-    },
-    "keyed-serial-queue": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/placed/placedCopies.ts", name: "inTurn" },
-        { path: "src/core/helper/workingCopies.ts", name: "serial" },
-      ],
-    },
 
     // Start, update, resources and main wiring.
-    "secret-intent": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/secrets/requests.ts", name: "This intent already names a different operation." },
-        { path: "src/core/secrets/elsewhere.ts", name: "This intent already names a different operation." },
-        { path: "src/core/helper/secretUses.ts", name: "This intent already names a different operation." },
-      ],
-    },
-    "fseventsd-guard": {
-      merges: "shared-build",
-      sides: [
-        { path: "src/core/placed/homeFseventsd.ts", name: "!standIns.fseventsdFixture) return \"failed\"" },
-        { path: "src/core/helper/run.ts", name: "!fileEventsFixture) return \"failed\"" },
-      ],
-    },
     "checked-download": {
       stands: "captain",
       why: "the shell steps serve every Mac download, a Mac added by its address or a pasted join command with no copy of the app yet and a Mac that runs work updating itself; the in-app one serves the home's Linux and Windows updates. The captain chose to keep both rather than build one declared step both render",
@@ -473,6 +314,8 @@ export const LEDGER: Ledger = {
   },
 
   nameOnly: {
+    "src/core/placed/placedLedger.ts PlacedLedger":
+      "the home's record of the calls a conversation on another computer made; Ledger is the release notes' catalog",
     "src/core/standby/takeOver.ts TakeOverHere":
       "a standby taking over the home on this computer; folderMove's TakeOver moves the data folder",
     "src/core/tasks/leftBehind.ts LeftBehindHere": "this computer's record of what finished tasks left; LeftBehind is the shape it holds",

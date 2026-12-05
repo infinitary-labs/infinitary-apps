@@ -67,6 +67,9 @@ export const CLAUDE_ACCESS_ALLOWANCE_TEXT: Record<ClaudeAccessSource, string> = 
   },
 };
 
+/** Why a Claude account on such access is not measured, as its allowance row's reason. */
+export const CLAUDE_ACCESS_REASON = "claude_access";
+
 /**
  * The row while Claude refused the access: the sign-in behind the token
  * command lapsed. It is renewed the way the person renews it for Claude

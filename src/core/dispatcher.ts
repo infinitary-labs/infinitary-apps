@@ -878,6 +878,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:retention:kept-files:get": () => services.keptFiles.view(),
     "inf:retention:kept-files:set": (length) => services.keptFiles.setLength(length),
     "inf:retention:kept-files:remove": () => services.keptFiles.removeAll(),
+    "inf:retention:kept-files:computers": () => services.keptFiles.computers(),
 
     // The Knowledge browser (docs/knowledge.md, "The browser") is available
     // in every build. Isolated callers without a service refuse each read
@@ -1011,8 +1012,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     // Opening Subscriptions reads the allowances only a press reads.
-    "inf:quota:opened": async () =>
-      (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
+    "inf:quota:opened": async () => {
+      void services.deviceSignIns.readAllowance("opened");
+      return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
+    },
 
     "inf:models:check": async (accountId) => ({
       outcome: (await services.checkModels?.(accountId)) ?? "none",
@@ -1336,9 +1339,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Integrations (docs/integrations.md): Settings and app_change alike.
     "inf:integrations:list": () => services.integrations.view(),
     "inf:integrations:add": (server, how) =>
-      services.integrations.add("mcp", server, how?.signIn === true),
+      services.integrations.add("mcp", server, how?.signIn === true, how?.attempt),
     "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
-    "inf:integrations:sign-in-page": () => services.integrations.openSignInPage(),
+    "inf:integrations:sign-in-page": (only) => services.integrations.openSignInPage(only?.attempt),
     "inf:integrations:sign-in": async (kind, consent) => {
       const signedIn = await services.integrations.signIn(kind, consent);
       // Adding the inbox turns its rule on with it (docs/integrations.md, "The inbox").
@@ -1352,8 +1355,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       if (!options.signInReturns) throw new Error(SIGN_IN_RETURN_WORDS.gone);
       return options.signInReturns.deliver(id, address);
     },
-    "inf:integrations:sign-in-cancel": () => {
-      services.integrations.cancelSignIn();
+    "inf:integrations:sign-in-cancel": (only) => {
+      services.integrations.cancelSignIn(only?.attempt);
       return services.integrations.view();
     },
     "inf:integrations:inbox-link": () => {
@@ -1446,6 +1449,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:usage:summary": (query) => services.usage.summary(query),
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),
+    "inf:usage:wrapped": (query) => services.usage.wrapped(query),
     "inf:usage:reporting": () => services.usage.reporting(),
 
     "inf:plugins:fetch": (call) => services.pluginFetch(call),
@@ -1509,7 +1513,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:retry": (extensionId, options) => services.personal.retry(extensionId, options),
     "inf:plugins:update": (extensionId) => services.personal.askUpdate(extensionId),
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),
-    "inf:plugins:remove": (extensionId) => services.removePanel(extensionId),
+    "inf:plugins:off-panels": () => services.personal.offPanels(),
+    "inf:plugins:remove": (extensionId, source) => services.removePanel(extensionId, source),
     "inf:plugins:integrations": (extensionId, request, options) =>
       services.personal.integrationsRequest(extensionId, request, options),
     "inf:plugins:ask-again": (extensionId, integration, action) =>

@@ -19,7 +19,6 @@ import type {
   PlacedSecretUseAnswer,
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
-import type { BuildRowStart } from "@shared/writeAsk";
 import { type Static, type TObject, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
@@ -289,10 +288,12 @@ export type FollowupInput = {
   testFailure?: boolean;
   /** The failing test's path. The host dedupes open rows on it. */
   testPath?: string;
-  /** An unsafe data reader's Build row: the open issue of its own project it answers. */
+  /** An unsafe data reader's offer row: the open issue of its own project it answers. */
   issue?: number;
-  /** With `issue`: how the row's task starts, a bug's reproduce step or an idea's plan. */
-  startAs?: BuildRowStart;
+  /** With `issue`: the id of the runbook offer the reader proposes (docs/runbooks.md, "Reader offers"). */
+  offer?: string;
+  /** An older reader's word for `offer`, naming one of the built-in offers. */
+  startAs?: "reproduce" | "plan";
 };
 
 /**
@@ -845,4 +846,5 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "app_change", module: "src/core/pi/appTools.ts" },
   { name: "personalize", module: "src/core/pi/personalizeTool.ts" },
   { name: "install_plugin", module: "src/core/pi/pluginTools.ts" },
+  { name: "read_more", module: "src/core/session/answerPages.ts" },
 ];

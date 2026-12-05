@@ -1,5 +1,25 @@
 ---
-source: 0e4d8e3fadce69d8
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "a707d4a19ed01725"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: Manuales
 description: La guía escrita que siguen tu primer oficial y tu tripulación para tipos de trabajo, y cómo activarla o desactivarla, leerla y crear o agregar la tuya.
 ---
@@ -60,6 +80,7 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
   Hace por sí mismo las correcciones claras, y te trae las dudosas como una elección.
 - **Outside work items**: cuando un trabajo responde a una incidencia, un ticket o una solicitud guardada fuera de Infinitary, una tarea propia responde a ese elemento y lo cierra cuando el trabajo se publica.
   Cada respuesta o cierre espera tu clic, salvo que lo hayas permitido.
+  También define qué puede proponer un tripulante que lee una incidencia y las opciones que te da su tarjeta, como **Dar la bienvenida a una solicitud de incorporación de cambios** en una idea: no se anota nada, y el tripulante pide responder, a la manera del proyecto, que una solicitud de incorporación de cambios es bienvenida.
   Consulta [Un paso que espera al trabajo](/es/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Heartbeat**: cuando un trabajo empieza a esperar sin nada que lo mencione, o tras un largo rato de calma, tu primer oficial revisa el trabajo en espera, lo hace avanzar o te pregunta una vez.
   Trae una automatización que puedes pausar en Configuración → **Automatización**, y desactivar el manual la quita.
@@ -84,8 +105,7 @@ Infinitary no te deja desactivar **Batched pull requests** mientras un proyecto 
 ## Leer un manual {#read-a-runbook}
 
 Presiona **Ver** junto a un manual incluido.
-Muestra los archivos del manual en Ajustes, solo para leer, y un manual con varios archivos los lista para que elijas uno.
-Presiona **Mostrar en la carpeta** para abrir su carpeta en tu computadora.
+Abre una copia de solo lectura de la carpeta del manual en tu computadora.
 Para cambiar cómo funciona un manual incluido, pide a tu primer oficial que lo haga tuyo, como se explica abajo.
 
 ## Crea los tuyos {#make-your-own}
@@ -145,7 +165,7 @@ Un manual de **Tuyos** que Infinitary no puede leer muestra por qué, sin interr
 ## Desde otra computadora {#from-another-computer}
 
 En una computadora que controla a tu primer oficial desde otro lugar, los interruptores cambian los manuales donde vive tu primer oficial.
-**Ver** muestra el manual desde esa computadora, mientras que **Mostrar en la carpeta** y **Abrir carpeta** solo funcionan allí, y la fila de la carpeta la nombra.
+**Ver** y **Abrir carpeta** solo funcionan en esa computadora, y la fila de la carpeta la nombra.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## Usar el teclado {#use-the-keyboard}

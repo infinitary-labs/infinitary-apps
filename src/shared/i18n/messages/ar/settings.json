@@ -349,6 +349,7 @@
   "settingsDecisionsKeyLabel": "مفتاح {model}",
   "settingsDecisionsKeyPlaceholder": "مفتاحك من {vendor}",
   "settingsDecisionsKeyRejected": "رُفض المفتاح · يُستخدم أحد نماذجك",
+  "settingsDecisionsKeySaving": "جارٍ حفظ المفتاح…",
   "settingsDecisionsKeysFrom": "تأتي المفاتيح من {url}",
   "settingsDecisionsLastAnswer": "آخر إجابة {value} · {tokens} رمز",
   "settingsDecisionsLineNative": "{model} · {vendor} · مفعّل",

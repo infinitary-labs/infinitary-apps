@@ -87769,6 +87769,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `key rejected · using one of your own models`;
   }
+  function settingsDecisionsKeySaving() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ حفظ المفتاح…`;
+      case "de":
+        return `Schlüssel wird gespeichert …`;
+      case "es":
+        return `Guardando la clave…`;
+      case "fr":
+        return `Enregistrement de la clé…`;
+      case "ja":
+        return `キーを保存しています…`;
+      case "ko":
+        return `키를 저장하는 중…`;
+      case "pt-BR":
+        return `Salvando a chave…`;
+      case "zh-Hans":
+        return `正在保存密钥…`;
+      case "zh-Hant":
+        return `正在儲存金鑰…`;
+      case "en-XA":
+        return `[Šáṽîñĝ ţĥé ķéý… ~~~~~]`;
+      case "ar-XB":
+        return `‮Saving the key…‬`;
+    }
+    return `Saving the key…`;
+  }
   function settingsDecisionsKeysFrom(input2) {
     const url = input2.url;
     switch (currentLanguage()) {
@@ -148136,6 +148163,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsKeyLabel,
     settingsDecisionsKeyPlaceholder,
     settingsDecisionsKeyRejected,
+    settingsDecisionsKeySaving,
     settingsDecisionsKeysFrom,
     settingsDecisionsLastAnswer,
     settingsDecisionsLineNative,
@@ -152852,6 +152880,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsKeyLabel": ["model"],
     "settingsDecisionsKeyPlaceholder": ["vendor"],
     "settingsDecisionsKeyRejected": [],
+    "settingsDecisionsKeySaving": [],
     "settingsDecisionsKeysFrom": ["url"],
     "settingsDecisionsLastAnswer": ["tokens", "value"],
     "settingsDecisionsLineNative": ["model", "vendor"],

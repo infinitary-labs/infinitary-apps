@@ -3785,6 +3785,7 @@
 "settingsDecisionsKeyLabel" = "%1$@ key";
 "settingsDecisionsKeyPlaceholder" = "Your %1$@ key";
 "settingsDecisionsKeyRejected" = "key rejected · using one of your own models";
+"settingsDecisionsKeySaving" = "Saving the key…";
 "settingsDecisionsKeysFrom" = "Keys come from %1$@";
 "settingsDecisionsLastAnswer" = "last answer %2$@ · %1$@ tokens";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · on";

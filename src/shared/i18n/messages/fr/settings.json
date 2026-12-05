@@ -334,6 +334,7 @@
   "settingsDecisionsKeyLabel": "Clé {model}",
   "settingsDecisionsKeyPlaceholder": "Votre clé {vendor}",
   "settingsDecisionsKeyRejected": "clé refusée · un de vos propres modèles est utilisé",
+  "settingsDecisionsKeySaving": "Enregistrement de la clé…",
   "settingsDecisionsKeysFrom": "Les clés s’obtiennent sur {url}",
   "settingsDecisionsLastAnswer": "dernière réponse {value} · {tokens} jetons",
   "settingsDecisionsLineNative": "{model} · {vendor} · activé",

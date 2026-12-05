@@ -324,6 +324,7 @@
   "settingsDecisionsKeyLabel": "{model} 密钥",
   "settingsDecisionsKeyPlaceholder": "你的 {vendor} 密钥",
   "settingsDecisionsKeyRejected": "密钥被拒绝 · 正在使用你自己的一个模型",
+  "settingsDecisionsKeySaving": "正在保存密钥…",
   "settingsDecisionsKeysFrom": "密钥可在 {url} 获取",
   "settingsDecisionsLastAnswer": "上次回答 {value} · {tokens} 个 token",
   "settingsDecisionsLineNative": "{model} · {vendor} · 已开启",

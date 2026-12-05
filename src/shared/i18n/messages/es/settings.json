@@ -334,6 +334,7 @@
   "settingsDecisionsKeyLabel": "Clave de {model}",
   "settingsDecisionsKeyPlaceholder": "Tu clave de {vendor}",
   "settingsDecisionsKeyRejected": "clave rechazada · se usa uno de tus propios modelos",
+  "settingsDecisionsKeySaving": "Guardando la clave…",
   "settingsDecisionsKeysFrom": "Las claves se obtienen en {url}",
   "settingsDecisionsLastAnswer": "última respuesta {value} · {tokens} tokens",
   "settingsDecisionsLineNative": "{model} · {vendor} · activado",

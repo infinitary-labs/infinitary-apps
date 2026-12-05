@@ -99,6 +99,8 @@ export function DecisionsGroup({
    * holds a key that was already stored: the view cannot return one.
    */
   const [keyDraft, setKeyDraft] = useState("");
+  /** The key is on its way to the core: the dialog stays until the save answers. */
+  const [keySaving, setKeySaving] = useState(false);
 
   const answerer = decisions.settings.answerer;
   const write = (next: DecisionsSettings) => onSetDecisions(next);
@@ -295,24 +297,31 @@ export function DecisionsGroup({
           title={DECISION_USES_WORDS.turnOnNamed(row.name)}
           facts={rows(decisionConsent(row))}
           act={DECISION_USES_WORDS.turnOn}
-          actDisabled={!keyDraft.trim()}
+          actDisabled={!keyDraft.trim() || keySaving}
+          pending={keySaving}
           onClose={closeConsent}
           onAct={() => {
             const key = keyDraft.trim();
-            if (!key) return;
+            if (!key || keySaving) return;
             // Two acts, in order: store the credential, then make this the
             // model that answers with the approval just given. The core
             // keeps them apart - a key is not a pick - so the dialog that
             // means "use Jev" says both.
-            void onSetDecisionKey(row.id, key).then((saved) => {
-              if (!saved) return;
-              write({
-                ...decisions.settings,
-                answerer: { kind: "native", id: row.id },
-                egress: { ...decisions.settings.egress, [row.id]: approved(row.id) },
+            setKeySaving(true);
+            setKeyDraft("");
+            void onSetDecisionKey(row.id, key)
+              .then((saved) => {
+                if (!saved) return;
+                write({
+                  ...decisions.settings,
+                  answerer: { kind: "native", id: row.id },
+                  egress: { ...decisions.settings.egress, [row.id]: approved(row.id) },
+                });
+              })
+              .finally(() => {
+                setKeySaving(false);
+                closeConsent();
               });
-            });
-            closeConsent();
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
@@ -325,10 +334,13 @@ export function DecisionsGroup({
               aria-label={m.settingsDecisionsKeyLabel({ model: row.name })}
               placeholder={m.settingsDecisionsKeyPlaceholder({ vendor: row.vendor })}
               value={keyDraft}
+              disabled={keySaving}
               onChange={(event) => setKeyDraft(event.target.value)}
             />
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
-              {m.settingsDecisionsKeysFrom({ url: row.keysUrl })}
+            <span role="status" style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+              {keySaving
+                ? m.settingsDecisionsKeySaving()
+                : m.settingsDecisionsKeysFrom({ url: row.keysUrl })}
             </span>
           </div>
         </ConsentDialog>

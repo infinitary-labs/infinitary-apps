@@ -3785,6 +3785,7 @@
 "settingsDecisionsKeyLabel" = "%1$@ 金鑰";
 "settingsDecisionsKeyPlaceholder" = "你的 %1$@ 金鑰";
 "settingsDecisionsKeyRejected" = "金鑰被拒 · 正在使用你自己的一個模型";
+"settingsDecisionsKeySaving" = "正在儲存金鑰…";
 "settingsDecisionsKeysFrom" = "金鑰可在 %1$@ 取得";
 "settingsDecisionsLastAnswer" = "上次回覆 %2$@ · %1$@ 個 token";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · 已開啟";

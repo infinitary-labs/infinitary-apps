@@ -324,6 +324,7 @@
   "settingsDecisionsKeyLabel": "{model} 키",
   "settingsDecisionsKeyPlaceholder": "{vendor} 키",
   "settingsDecisionsKeyRejected": "키 거부됨 · 선장님의 모델 중 하나 사용 중",
+  "settingsDecisionsKeySaving": "키를 저장하는 중…",
   "settingsDecisionsKeysFrom": "키는 {url}에서 받아요",
   "settingsDecisionsLastAnswer": "마지막 답 {value} · 토큰 {tokens}개",
   "settingsDecisionsLineNative": "{model} · {vendor} · 켜짐",

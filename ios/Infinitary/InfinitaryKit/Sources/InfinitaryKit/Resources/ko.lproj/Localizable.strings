@@ -3785,6 +3785,7 @@
 "settingsDecisionsKeyLabel" = "%1$@ 키";
 "settingsDecisionsKeyPlaceholder" = "%1$@ 키";
 "settingsDecisionsKeyRejected" = "키 거부됨 · 선장님의 모델 중 하나 사용 중";
+"settingsDecisionsKeySaving" = "키를 저장하는 중…";
 "settingsDecisionsKeysFrom" = "키는 %1$@에서 받아요";
 "settingsDecisionsLastAnswer" = "마지막 답 %2$@ · 토큰 %1$@개";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · 켜짐";

@@ -29,7 +29,7 @@ import {
 import { readConversation } from "../storage/conversationRead";
 import { steerReceipt } from "../storage/sentFiles";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
-import type { TaskCoverageFields, TaskRecord } from "../storage/taskRecords";
+import type { TaskRecord } from "../storage/taskRecords";
 import { AskThreads, CARRIED_VIA, type ThreadCoverage } from "./askThreads";
 import {
   type AutomationOrigin,
@@ -443,7 +443,6 @@ export class TaskCapture {
     this.writer.write(() => this.writer.asks.setAccepted(askId, cardId, at))();
   }
 
-  /** This message is answered, on a card or by a reaction: final. */
   markAnswered(askId: string, cardId: string | null): void {
     const at = this.writer.now();
     this.writer.write(() => this.writer.asks.setAnswered(askId, cardId, at))();
@@ -577,6 +576,14 @@ export class TaskCapture {
   /** The Firstmate's reply line beside a message, kept for the next launch. */
   setAskReply(askId: string, reply: LastTurnReply): void {
     this.writer.write(() => this.writer.asks.setReply(askId, reply))();
+  }
+
+  answerWithReply(askId: string, reply: LastTurnReply): void {
+    this.writer.write(() => {
+      this.writer.asks.setReply(askId, reply);
+      this.writer.asks.setAnswered(askId, null, this.writer.now());
+      this.writer.asks.setDelivery(askId, "covered");
+    })();
   }
 
   /**

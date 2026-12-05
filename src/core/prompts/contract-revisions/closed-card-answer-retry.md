@@ -1,0 +1,1 @@
+A reply under a card the captain has closed stays attached to its original message. The answer-only retry asks First Mate to give its answer in the final text beside that message. The closed card keeps its recorded ending and thread.

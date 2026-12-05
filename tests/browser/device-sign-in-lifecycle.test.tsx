@@ -667,3 +667,82 @@ test("a computer's custom connection shows that computer's refused Pause under i
     mount.remove();
   }
 });
+
+test("another computer's Kiro preset preserves the draft across reach changes and is absent on older builds", async () => {
+  const reachable = { ...DEVICE, customApi: true };
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:accounts:custom:profiles": [],
+    "inf:accounts:custom:address": (destination) => ({ destination, network: "local" }),
+    "inf:projects:list": [],
+    "inf:devices:sign-ins": [reachable],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  const foot = '[data-connect-chips="foot"]';
+  const away = '[data-device-sign-ins="work"] [data-device-out-of-reach="connecting"]';
+  const dialogSelector = '[role="dialog"]';
+  const draft = {
+    name: "Work Kiro",
+    address: "http://127.0.0.1:8080/v1",
+    key: "disposable-work-kiro-key",
+  };
+  root.render(<ComputerAccountGroups />);
+  try {
+    const choices = await shown(foot);
+    const kiro = button(choices, "Kiro gateway");
+    const custom = button(choices, "Custom API");
+    expect(kiro.compareDocumentPosition(custom) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(custom.disabled).toBe(false);
+    await userEvent.click(kiro);
+    const dialog = await shown(dialogSelector);
+    expect(dialog.getAttribute("aria-label")).toContain("Work computer");
+    const name = dialog.querySelector<HTMLInputElement>('input[id$="-label"]');
+    const address = dialog.querySelector<HTMLInputElement>('input[id$="-address"]');
+    const key = dialog.querySelector<HTMLInputElement>('input[id$="-key"]');
+    if (!name || !address || !key) throw new Error("Missing Kiro gateway form fields");
+    expect(name.value).toBe("Kiro gateway");
+    expect(address.value).toBe("http://127.0.0.1:8000/v1");
+    expect(dialog.querySelector<HTMLSelectElement>('select[id$="-protocol"]')?.value).toBe(
+      "openai-completions",
+    );
+    expect(key.value).toBe("");
+    await expect
+      .poll(() => bridge.requests("inf:accounts:custom:profiles"))
+      .toContainEqual([DEVICE.deviceId]);
+    await userEvent.fill(name, draft.name);
+    await userEvent.fill(address, draft.address);
+    await userEvent.fill(key, draft.key);
+    await expect
+      .poll(() => bridge.requests("inf:accounts:custom:address").at(-1))
+      .toEqual([draft.address, DEVICE.deviceId]);
+    const expectDraft = () => {
+      expect(document.querySelector(dialogSelector)).toBe(dialog);
+      expect({ name: name.value, address: address.value, key: key.value }).toEqual(draft);
+    };
+    bridge.push("inf:devices:sign-ins", [{ ...reachable, reach: "connecting" }]);
+    await shown(away);
+    expectDraft();
+    bridge.push("inf:devices:sign-ins", [reachable]);
+    await gone(away);
+    expectDraft();
+    await userEvent.click(button(dialog, "Cancel"));
+    await gone(dialogSelector);
+
+    bridge.push("inf:devices:sign-ins", [{ ...reachable, customApi: false }]);
+    await expect
+      .poll(() => mount.querySelector<HTMLButtonElement>("[data-connect-custom-api]")?.disabled)
+      .toBe(true);
+    expect(choices.textContent).not.toContain("Kiro gateway");
+    expect(choices.querySelectorAll("[data-connect-custom-api]")).toHaveLength(1);
+    expect(
+      Array.from(choices.querySelectorAll(".fm-connect-chip-note")).map((note) => note.textContent),
+    ).toContain("update Infinitary there first");
+    expect(bridge.unanswered).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});

@@ -143,13 +143,13 @@ A sign-in that fails shows its reason beside the row or chip it started from (`d
 Once a computer that runs work is on the list (`docs/helper.md`, "Its own sign-ins"), this Mac's accounts sit under the micro label `THIS COMPUTER`, and each computer gets a group of its own below them, as the design skill's `components/devices/SignInOnAMac` draws it (`settings/DeviceSignIns.tsx`).
 A group is labeled by the computer's own name, or `Running as Builder` for another macOS user on this Mac, says "Its own sign-ins.
 A task that runs on Mac mini uses only these.", and holds the same account rows, with the allowance that computer read, or "No sign-ins yet."
-Its "Add account" foot starts the sign-in on that computer, and ends with a Custom API chip while that computer is in reach.
-The chip opens the same Custom API form, titled for that computer, and every "this computer" in the form names it; a localhost address reads "On Mac mini".
+Its "Add account" foot starts the sign-in on that computer, and ends with a Kiro gateway chip and a Custom API chip while that computer is in reach.
+Either chip opens the same Custom API form (the Kiro gateway chip with its preset), titled for that computer, and every "this computer" in the form names it; a localhost address reads "On Mac mini".
 That computer reads the address, fetches the model list, checks each model and saves.
 The key and headers go there once, and this Mac keeps no copy.
 A saved connection shows in the group with each model's status, Edit and Disconnect, and never offers the first mate's own model.
 Its checked models join the one Models board tagged with the computer, start not in use, and only a task on that computer routes to a placed one.
-While that computer runs an older Infinitary, the chip stays and reads "update Infinitary there first".
+While that computer runs an older Infinitary, only the Custom API chip stays, disabled, and reads "update Infinitary there first".
 Its Claude chip says "install Claude Code there first" when Claude Code is not there.
 The sign-in runs there and is drawn by the same sign-in step under the row or foot that started it, headed "Sign in to Codex on Mac mini": a code to read with Copy code and Copy code and open, and Get a new code once it runs out, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
 This computer keeps no copy." under a box that takes typing.
@@ -170,6 +170,9 @@ Custom API connection management stays available under its own existing capabili
 ## Custom API connections
 
 The separate Custom API chip opens the same bounded aside as first setup.
+The Kiro gateway chip opens it with the loopback address `http://127.0.0.1:8000/v1`, Chat Completions and the model's own reasoning setting.
+The person runs the gateway on the computer that owns the connection and enters the gateway's key in the form.
+They approve HTTP, fetch models and save to check tool calls as for any custom API.
 Connection rows expose checked models (typed, or chosen from the server's own list with its limits), explicit first mate/crew use and existing Pause/Resume/confirmed Disconnect actions.
 HTTP connections show an Unencrypted tag.
 The existing setup offers organization and public HTTP/HTTPS, requires separate HTTP risk approval (stronger for public addresses), and allows organization no-key servers.

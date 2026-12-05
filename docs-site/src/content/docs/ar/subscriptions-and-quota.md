@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#kiro-gateway":
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -240,6 +242,28 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 اختره وسجّل الدخول كما فعلت أول مرة.
 هذا يجدّد الحساب نفسه، مع الإبقاء على تسميته وخياراته.
 ويسألك نائب القبطان أيضًا في بطاقة، تذكر الحاسوب حين يكون الحساب على حاسوب آخر يشغّل العمل.
+
+## بوابة Kiro {#kiro-gateway}
+
+على حاسوب Mac أو Linux الذي سيشغّل Kiro، ثبّت [Kiro CLI](https://kiro.dev/docs/cli/installation/) بالإصدار 2.22 أو أحدث و[uv](https://docs.astral.sh/uv/getting-started/installation/)، ثم سجّل الدخول باستخدام `kiro-cli login`.
+أنشئ مفتاحًا في مدير كلمات المرور واضبط `KIRO_GATEWAY_API_KEY` على قيمته في الطرفية.
+شغّل [البوابة](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) من مجلد فارغ واتركها تعمل.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+ينشئ هذا الأمر ملفات وكلاء Kiro في المجلد الرئيسي لـ Kiro إذا لم تكن موجودة، ويحتفظ بجلسات البوابة المحفوظة هناك بعد توقفه.
+
+تحت **إضافة حساب**، اختر **بوابة Kiro**، وتحقق من أن العنوان هو `http://127.0.0.1:8000/v1` والبروتوكول هو **Chat Completions**، ثم الصق مفتاح البوابة ووافق على استخدام HTTP لهذا العنوان.
+اختر **الجلب من الخادم**، وحدد نموذجًا، واترك الاستدلال على إعداد النموذج نفسه، ثم اختر **حفظ** للتحقق منه.
+يمكنك إبقاء نائب القبطان على نموذج Amazon Bedrock باستخدام ملف تعريف AWS أو مفتاح API لـ Bedrock، وتخصيص Kiro للطاقم في **جدول النماذج**.
 
 ## API مخصصة {#custom-api}
 

@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "d0a2789a48248c92"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ Rien d’autre ne fonctionne tant qu’aucun abonnement ne peut répondre à vot
 ## Connecter un abonnement {#connect-a-subscription}
 
 Choisissez **Cet ordinateur** pour garder votre second ici.
-Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock et API personnalisée.
+Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, [Passerelle Kiro](/fr/subscriptions-and-quota/#kiro-gateway) et API personnalisée.
 
 1. Choisissez le bouton de votre fournisseur.
 2. Connectez-vous de la façon que demande ce fournisseur.

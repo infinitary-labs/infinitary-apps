@@ -66,6 +66,7 @@
 "accountsConnectHow" = "%1$@ にどの方法で接続しますか？";
 "accountsConnectInstallClaudeThere" = "先にそちらに Claude Code をインストールしてください";
 "accountsConnectKeyWhere" = "%1$@ を購読したあと、%2$@ からキーをコピーしてください。";
+"accountsConnectKiroGateway" = "Kiro ゲートウェイ";
 "accountsConnectNotSignedIn" = "未サインイン";
 "accountsConnectNotSignedInYet" = "%1$@ ではまだ %2$@ にサインインしていません。";
 "accountsConnectOpenSignIn" = "サインインページを開く";
@@ -211,6 +212,7 @@
 "accountsCustomApiKeyNeeded" = "このサーバーにはキーが必要です。";
 "accountsCustomApiKeyOptional" = "· 任意";
 "accountsCustomApiKeyRefused" = "サーバーがこのキーを拒否しました。";
+"accountsCustomApiKiroSetup" = "Kiro ゲートウェイを設定";
 "accountsCustomApiLimits" = "このサーバーはこのモデルのサイズを公開していません。コンテキストと出力のトークン数を入力してください。";
 "accountsCustomApiListFailed" = "カスタム接続を読み取れませんでした。";
 "accountsCustomApiListedNone" = "このサーバーにはモデルがありません。手動で追加してください。";

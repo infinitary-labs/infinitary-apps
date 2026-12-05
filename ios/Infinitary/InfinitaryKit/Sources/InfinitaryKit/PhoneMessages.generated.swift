@@ -71,6 +71,7 @@ public enum PhoneMessages {
     public static func `accountsConnectHow`(`provider`: String) -> String { PhoneWords.format("accountsConnectHow", [`provider`]) }
     public static func `accountsConnectInstallClaudeThere`() -> String { PhoneWords.format("accountsConnectInstallClaudeThere", []) }
     public static func `accountsConnectKeyWhere`(`provider`: String, `site`: String) -> String { PhoneWords.format("accountsConnectKeyWhere", [`provider`, `site`]) }
+    public static func `accountsConnectKiroGateway`() -> String { PhoneWords.format("accountsConnectKiroGateway", []) }
     public static func `accountsConnectNotSignedIn`() -> String { PhoneWords.format("accountsConnectNotSignedIn", []) }
     public static func `accountsConnectNotSignedInYet`(`here`: String, `provider`: String) -> String { PhoneWords.format("accountsConnectNotSignedInYet", [`here`, `provider`]) }
     public static func `accountsConnectOpenSignIn`() -> String { PhoneWords.format("accountsConnectOpenSignIn", []) }
@@ -218,6 +219,7 @@ public enum PhoneMessages {
     public static func `accountsCustomApiKeyNeeded`() -> String { PhoneWords.format("accountsCustomApiKeyNeeded", []) }
     public static func `accountsCustomApiKeyOptional`() -> String { PhoneWords.format("accountsCustomApiKeyOptional", []) }
     public static func `accountsCustomApiKeyRefused`() -> String { PhoneWords.format("accountsCustomApiKeyRefused", []) }
+    public static func `accountsCustomApiKiroSetup`() -> String { PhoneWords.format("accountsCustomApiKiroSetup", []) }
     public static func `accountsCustomApiLimits`() -> String { PhoneWords.format("accountsCustomApiLimits", []) }
     public static func `accountsCustomApiListFailed`() -> String { PhoneWords.format("accountsCustomApiListFailed", []) }
     public static func `accountsCustomApiListed`(`count`: Int) -> String { PhoneWords.format("accountsCustomApiListed", [`count`]) }
@@ -6136,6 +6138,7 @@ extension PhoneWords {
         "accountsConnectHow": ["provider"],
         "accountsConnectInstallClaudeThere": [],
         "accountsConnectKeyWhere": ["provider", "site"],
+        "accountsConnectKiroGateway": [],
         "accountsConnectNotSignedIn": [],
         "accountsConnectNotSignedInYet": ["here", "provider"],
         "accountsConnectOpenSignIn": [],
@@ -6283,6 +6286,7 @@ extension PhoneWords {
         "accountsCustomApiKeyNeeded": [],
         "accountsCustomApiKeyOptional": [],
         "accountsCustomApiKeyRefused": [],
+        "accountsCustomApiKiroSetup": [],
         "accountsCustomApiLimits": [],
         "accountsCustomApiListFailed": [],
         "accountsCustomApiListed": ["count"],

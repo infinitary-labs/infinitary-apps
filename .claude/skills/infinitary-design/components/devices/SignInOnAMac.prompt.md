@@ -12,10 +12,10 @@ Each group is the same list box and the same account rows (`SubscriptionCard`'s 
 A Claude row whose allowance that device cannot read without macOS asking says why in its mono state line, "Infinitary can't read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.", with no Retry: nothing on that device ever asks on a screen nobody may be at.
 A row's state line that says this computer names that device instead, wherever the tab is open: a Claude row with no login yet reads "Sign in with Claude on Mac mini."
 An empty group holds one `--fg-3` line, "No sign-ins yet."
-Each group's foot is the `ConnectChips` foot, `ADD ACCOUNT`, whose chips start the sign-in on that device, and ends with a Custom API chip while that device is in reach.
-The chip opens the same Custom API form, titled "Add a custom API on Mac mini", and every "this computer" in the form names that device; a localhost address reads "On Mac mini".
+Each group's foot is the `ConnectChips` foot, `ADD ACCOUNT`, whose chips start the sign-in on that device, and ends with a Kiro gateway chip and a Custom API chip while that device is in reach.
+Either chip opens the same Custom API form (Kiro gateway with its preset), titled "Add a custom API on Mac mini", and every "this computer" in the form names that device; a localhost address reads "On Mac mini".
 A saved connection is the same block as this computer's own (`CustomConnection`): its tags, its status, Edit, Pause or Resume, Use on and Disconnect, a line per model, and no choice for the first mate.
-While that device runs an older Infinitary, the chip stays disabled with "update Infinitary there first".
+While that device runs an older Infinitary, only the Custom API chip shows, disabled with "update Infinitary there first".
 "Sign in again" is per device.
 
 **The sign-in, in the aside** (captain's pick: in Settings, beside this computer's sign-ins).

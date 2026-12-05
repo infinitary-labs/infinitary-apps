@@ -66,6 +66,7 @@
 "accountsConnectHow" = "Wie möchtest du %1$@ verbinden?";
 "accountsConnectInstallClaudeThere" = "dort zuerst Claude Code installieren";
 "accountsConnectKeyWhere" = "Kopiere deinen Schlüssel aus der %2$@, nachdem du %1$@ abonniert hast.";
+"accountsConnectKiroGateway" = "Kiro-Gateway";
 "accountsConnectNotSignedIn" = "nicht angemeldet";
 "accountsConnectNotSignedInYet" = "%2$@ ist auf %1$@ noch nicht angemeldet.";
 "accountsConnectOpenSignIn" = "Anmeldeseite öffnen";
@@ -211,6 +212,7 @@
 "accountsCustomApiKeyNeeded" = "Dieser Server braucht einen Schlüssel.";
 "accountsCustomApiKeyOptional" = "· optional";
 "accountsCustomApiKeyRefused" = "Der Server hat diesen Schlüssel abgelehnt.";
+"accountsCustomApiKiroSetup" = "Kiro-Gateway einrichten";
 "accountsCustomApiLimits" = "Dieser Server nennt die Größen dieses Modells nicht. Gib seine Kontext- und Ausgabe-Tokens ein.";
 "accountsCustomApiListFailed" = "Deine eigenen Verbindungen konnten nicht gelesen werden.";
 "accountsCustomApiListedNone" = "Dieser Server listet keine Modelle auf. Füge sie von Hand hinzu.";

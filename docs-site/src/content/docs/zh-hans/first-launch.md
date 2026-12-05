@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "d0a2789a48248c92"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 ## 连接订阅 {#connect-a-subscription}
 
 选择“**这台电脑**”，让大副留在这里。
-随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock 和自定义 API。
+随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、[Kiro 网关](/zh-hans/subscriptions-and-quota/#kiro-gateway) 和自定义 API。
 
 1. 点击你的服务商的按钮。
 2. 按该服务商的要求登录。

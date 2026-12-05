@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "d0a2789a48248c92"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ Infinitary を初めて開くと、ウインドウの中央で一等航海士が
 ## サブスクリプションを接続する {#connect-a-subscription}
 
 一等航海士をこのコンピューターに置くには、**このコンピューター** を選びます。
-一等航海士が使える各プロバイダーのボタンが表示されます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、カスタム API です。
+一等航海士が使える各プロバイダーのボタンが表示されます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、[Kiro ゲートウェイ](/ja/subscriptions-and-quota/#kiro-gateway)、カスタム API です。
 
 1. プロバイダーのボタンを選びます。
 2. そのプロバイダーの求める方法でサインインします。

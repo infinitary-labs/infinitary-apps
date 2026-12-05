@@ -66,6 +66,7 @@
   "accountsConnectHow": "Como você quer conectar {provider}?",
   "accountsConnectInstallClaudeThere": "instale o Claude Code lá primeiro",
   "accountsConnectKeyWhere": "Copie sua chave no {site} depois de assinar o {provider}.",
+  "accountsConnectKiroGateway": "Gateway do Kiro",
   "accountsConnectNotSignedIn": "sem login",
   "accountsConnectNotSignedInYet": "{provider} ainda não tem login feito em {here}.",
   "accountsConnectOpenSignIn": "Abrir a página de login",
@@ -223,6 +224,7 @@
   "accountsCustomApiKeyNeeded": "Este servidor precisa de uma chave.",
   "accountsCustomApiKeyOptional": "· opcional",
   "accountsCustomApiKeyRefused": "O servidor recusou esta chave.",
+  "accountsCustomApiKiroSetup": "Configurar o gateway do Kiro",
   "accountsCustomApiLimits": "Este servidor não informa os tamanhos deste modelo. Digite os tokens de contexto e de saída dele.",
   "accountsCustomApiListFailed": "Não foi possível ler suas conexões personalizadas.",
   "accountsCustomApiListed": {

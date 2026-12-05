@@ -66,6 +66,7 @@
 "accountsConnectHow" = "你想用什麼方式連結 %1$@？";
 "accountsConnectInstallClaudeThere" = "請先在那裡安裝 Claude Code";
 "accountsConnectKeyWhere" = "訂閱 %1$@ 後，從 %2$@ 複製你的金鑰。";
+"accountsConnectKiroGateway" = "Kiro 閘道";
 "accountsConnectNotSignedIn" = "未登入";
 "accountsConnectNotSignedInYet" = "%2$@ 還沒在 %1$@ 上登入。";
 "accountsConnectOpenSignIn" = "開啟登入頁面";
@@ -211,6 +212,7 @@
 "accountsCustomApiKeyNeeded" = "這台伺服器需要金鑰。";
 "accountsCustomApiKeyOptional" = "· 選填";
 "accountsCustomApiKeyRefused" = "伺服器拒絕了這把金鑰。";
+"accountsCustomApiKiroSetup" = "設定 Kiro 閘道";
 "accountsCustomApiLimits" = "這台伺服器沒有列出這個模型的大小。請輸入它的上下文與輸出 token 數。";
 "accountsCustomApiListFailed" = "無法讀取你的自訂連線。";
 "accountsCustomApiListedNone" = "這台伺服器沒有列出任何模型。請手動加入。";

@@ -66,6 +66,7 @@
   "accountsConnectHow": "¿Cómo quieres conectar {provider}?",
   "accountsConnectInstallClaudeThere": "primero instala Claude Code allí",
   "accountsConnectKeyWhere": "Copia tu clave desde {site} después de suscribirte a {provider}.",
+  "accountsConnectKiroGateway": "Puerta de enlace de Kiro",
   "accountsConnectNotSignedIn": "sin iniciar sesión",
   "accountsConnectNotSignedInYet": "{provider} todavía no tiene la sesión iniciada en {here}.",
   "accountsConnectOpenSignIn": "Abrir la página de inicio de sesión",
@@ -223,6 +224,7 @@
   "accountsCustomApiKeyNeeded": "Este servidor necesita una clave.",
   "accountsCustomApiKeyOptional": "· opcional",
   "accountsCustomApiKeyRefused": "El servidor rechazó esta clave.",
+  "accountsCustomApiKiroSetup": "Configurar la puerta de enlace de Kiro",
   "accountsCustomApiLimits": "Este servidor no indica los tamaños de este modelo. Escribe sus tokens de contexto y de salida.",
   "accountsCustomApiListFailed": "No se pudieron leer tus conexiones personalizadas.",
   "accountsCustomApiListed": {

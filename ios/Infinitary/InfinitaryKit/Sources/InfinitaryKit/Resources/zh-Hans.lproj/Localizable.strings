@@ -66,6 +66,7 @@
 "accountsConnectHow" = "你想如何连接 %1$@？";
 "accountsConnectInstallClaudeThere" = "请先在那里安装 Claude Code";
 "accountsConnectKeyWhere" = "订阅 %1$@ 后，从 %2$@ 复制你的密钥。";
+"accountsConnectKiroGateway" = "Kiro 网关";
 "accountsConnectNotSignedIn" = "未登录";
 "accountsConnectNotSignedInYet" = "%2$@ 尚未在 %1$@ 上登录。";
 "accountsConnectOpenSignIn" = "打开登录页面";
@@ -211,6 +212,7 @@
 "accountsCustomApiKeyNeeded" = "此服务器需要密钥。";
 "accountsCustomApiKeyOptional" = "· 可选";
 "accountsCustomApiKeyRefused" = "服务器拒绝了此密钥。";
+"accountsCustomApiKiroSetup" = "设置 Kiro 网关";
 "accountsCustomApiLimits" = "此服务器没有列出这个模型的大小。请输入它的上下文和输出 token 数。";
 "accountsCustomApiListFailed" = "无法读取你的自定义连接。";
 "accountsCustomApiListedNone" = "此服务器没有列出任何模型。请手动添加。";

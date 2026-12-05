@@ -2,7 +2,7 @@ import type { CustomApiView } from "@shared/customApi";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
-import type { FormModel } from "./CustomApiForm";
+import type { FormModel } from "./customFormModel";
 
 /** The connection's name and every model line as typed. */
 const typedLines = (label: string, rows: readonly FormModel[]) =>

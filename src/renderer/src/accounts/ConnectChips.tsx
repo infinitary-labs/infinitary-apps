@@ -174,8 +174,10 @@ export type ProviderChipsProps = {
    * A computer's Custom API chip. `onOpen` absent keeps it disabled, with
    * `note` (an older Firstmate there).
    */
-  custom?: { onOpen?: () => void; note?: string };
+  custom?: { onOpen?: (kind: CustomConnectionKind) => void; note?: string };
 };
+
+export type CustomConnectionKind = "custom" | "kiro";
 
 export function ProviderChips({
   providers,
@@ -188,7 +190,9 @@ export function ProviderChips({
   placeName,
   custom,
 }: ProviderChipsProps) {
-  const [customOpen, setCustomOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState<CustomConnectionKind | null>(null);
+  const customKinds: CustomConnectionKind[] =
+    place === "here" || custom?.onOpen ? ["kiro", "custom"] : ["custom"];
   const home = useFirstMatePlace();
   const groups = groupProviders(providers);
   const connected = new Map<string, AccountView>();
@@ -298,34 +302,34 @@ export function ProviderChips({
   return (
     <div className="fm-connect-chips" data-connect-chips={variant}>
       {groups.firstmate.map(chip)}
-      {place === "here" && (
-        <button
-          type="button"
-          className="fm-connect-chip"
-          data-connect-custom-api
-          onClick={() => setCustomOpen(true)}
-        >
-          {plusIcon}
-          <span>{m.accountsConnectCustomApi()}</span>
-        </button>
-      )}
-      {place === "there" && custom && (
-        <button
-          type="button"
-          className="fm-connect-chip"
-          data-connect-custom-api
-          disabled={!custom.onOpen}
-          title={custom.note}
-          onClick={() => custom.onOpen?.()}
-        >
-          {plusIcon}
-          <span>{m.accountsConnectCustomApi()}</span>
-          {custom.note && <span className="fm-connect-chip-note">{custom.note}</span>}
-        </button>
-      )}
+      {(place === "here" || custom) &&
+        customKinds.map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="fm-connect-chip"
+            data-connect-custom-api={kind === "custom" ? "" : undefined}
+            disabled={place === "there" && !custom?.onOpen}
+            title={custom?.note}
+            onClick={() => {
+              if (place === "here") setCustomOpen(kind);
+              else custom?.onOpen?.(kind);
+            }}
+          >
+            {plusIcon}
+            <span>
+              {kind === "kiro" ? m.accountsConnectKiroGateway() : m.accountsConnectCustomApi()}
+            </span>
+            {custom?.note && <span className="fm-connect-chip-note">{custom.note}</span>}
+          </button>
+        ))}
       {customOpen && (
-        <CustomApiDialog label={m.accountsCustomApiAddTitle()} onClose={() => setCustomOpen(false)}>
-          <CustomApiForm firstSetup={variant === "stage"} onClose={() => setCustomOpen(false)} />
+        <CustomApiDialog label={m.accountsCustomApiAddTitle()} onClose={() => setCustomOpen(null)}>
+          <CustomApiForm
+            kiroGateway={customOpen === "kiro"}
+            firstSetup={variant === "stage"}
+            onClose={() => setCustomOpen(null)}
+          />
         </CustomApiDialog>
       )}
       {groups.crew.length > 0 && (

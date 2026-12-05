@@ -10,6 +10,7 @@
     "one": "{count} Zeile",
     "other": "{count} Zeilen"
   },
+  "composerPictureTooBig": "Bild nicht angehängt. Pro Bild sind höchstens {max} MB erlaubt.",
   "composerPicturesBudget": "Eine Nachricht nimmt Bilder bis zu {max} MB zusammen auf.",
   "composerReplacesLast": "Ersetzt deine letzte Nachricht",
   "composerTooLargeForHome": "Diese Nachricht ist zu lang, um sie auf einmal an den anderen Computer zu senden. Sende weniger Bilder oder kürzere Dateien mit, oder aktualisiere Infinitary dort.",

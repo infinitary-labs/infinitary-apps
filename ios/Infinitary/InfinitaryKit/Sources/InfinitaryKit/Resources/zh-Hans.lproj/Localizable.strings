@@ -1080,6 +1080,7 @@
 "composerHintFeedback" = "%1$@：向 Infinitary 的开发者报告问题或提出想法";
 "composerHintReplaces" = "替换 ·";
 "composerHintSendsAsNew" = "作为新消息发送";
+"composerPictureTooBig" = "图片未添加。每张图片最多 %1$@ MB。";
 "composerPicturesBudget" = "一条消息的图片合计最多 %1$@ MB。";
 "composerReplacesLast" = "替换你的上一条消息";
 "composerTooLargeForHome" = "这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Infinitary。";

@@ -36900,6 +36900,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} lines`;
     }
   }
+  function composerPictureTooBig(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُرفق الصورة. الحد الأقصى لكل صورة هو ${max} ميغابايت.`;
+      case "de":
+        return `Bild nicht angehängt. Pro Bild sind höchstens ${max} MB erlaubt.`;
+      case "es":
+        return `No se adjuntó la imagen. El límite es de ${max} MB por imagen.`;
+      case "fr":
+        return `Image non jointe. La limite est de ${max} Mo par image.`;
+      case "ja":
+        return `画像は添付されませんでした。画像 1 枚あたりの上限は ${max} MB です。`;
+      case "ko":
+        return `사진을 첨부하지 않았어요. 사진 한 장의 용량은 ${max}MB까지예요.`;
+      case "pt-BR":
+        return `A imagem não foi anexada. O limite é de ${max} MB por imagem.`;
+      case "zh-Hans":
+        return `图片未添加。每张图片最多 ${max} MB。`;
+      case "zh-Hant":
+        return `圖片未加入。每張圖片最多 ${max} MB。`;
+      case "en-XA":
+        return `[Þîçţûŕé ñöţ áţţáçĥéð. Ţĥé ļîɱîţ îš ${max} ṀƁ þéŕ þîçţûŕé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Picture not attached. The limit is ‬${max}‮ MB per picture.‬`;
+    }
+    return `Picture not attached. The limit is ${max} MB per picture.`;
+  }
   function composerPicturesBudget(input2) {
     const max = input2.max;
     switch (currentLanguage()) {
@@ -146207,6 +146235,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
+    composerPictureTooBig,
     composerPicturesBudget,
     composerReplacesLast,
     composerTooLargeForHome,
@@ -150923,6 +150952,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
+    "composerPictureTooBig": ["max"],
     "composerPicturesBudget": ["max"],
     "composerReplacesLast": [],
     "composerTooLargeForHome": [],

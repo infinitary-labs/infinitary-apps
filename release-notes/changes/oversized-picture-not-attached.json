@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "oversized-picture-not-attached",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "The message box says when a picture was not attached",
+      "body": "On desktop, the warning for an oversized picture now says it was not attached and shows the 5 MB limit per picture. Your draft and any other pictures stay in place.",
+      "picture": {
+        "dark": "oversized-picture-not-attached-dark.webp",
+        "light": "oversized-picture-not-attached-light.webp",
+        "alt": "The draft remains in the message box above a warning that the oversized picture was not attached."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

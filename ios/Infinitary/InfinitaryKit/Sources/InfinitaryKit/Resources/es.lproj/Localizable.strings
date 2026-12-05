@@ -1080,6 +1080,7 @@
 "composerHintFeedback" = "%1$@: cuéntale al creador de Infinitary un problema o una idea";
 "composerHintReplaces" = "reemplaza ·";
 "composerHintSendsAsNew" = "envía como nuevo";
+"composerPictureTooBig" = "No se adjuntó la imagen. El límite es de %1$@ MB por imagen.";
 "composerPicturesBudget" = "Un mensaje lleva hasta %1$@ MB de imágenes en total.";
 "composerReplacesLast" = "Reemplaza tu último mensaje";
 "composerTooLargeForHome" = "Este mensaje es demasiado largo para enviarlo de una vez a la otra computadora. Envía menos imágenes o archivos más cortos con él, o actualiza Infinitary allí.";

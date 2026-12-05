@@ -249,20 +249,21 @@ html[data-rails-folded]
     width var(--dur-med) var(--ease-out),
     padding var(--dur-med) var(--ease-out);
 }
-/* The inner edge is the drag handle: a strip over the rail's own padding, so
-   it never covers a panel. The rail is not positioned (a positioned rail
-   would paint over cards and take their clicks), so the handle is placed
-   against the rail row, which is: at the rail's width, from the rail's
-   physical side. The rails keep their physical sides in a right-to-left
-   window, so these are physical offsets. A drag follows the pointer with no
+/* The inner edge is the drag handle: a strip over the rail's own padding, placed to
+   keep clear of the panels, though a long panel line can reach it. The rail is not positioned (a positioned rail
+   would paint over cards and take their clicks), so the strip is placed
+   against the rail row, which is positioned: at the rail's width, from the
+   rail's physical side. The rails keep their physical sides in a
+   right-to-left window, so these are physical offsets. The strip can lie
+   under a card or the message box, so it takes no pointer itself: the rail
+   hears the pointer where it shows and tests it against the strip
+   (plugins/RailResizeHandle.tsx). A drag follows the pointer with no
    easing; a key's step eases like the rail. */
 [data-rail-resize] {
   position: absolute;
   inset-block: 0;
   inline-size: var(--space-2);
-  cursor: col-resize;
-  touch-action: none;
-  z-index: 1;
+  pointer-events: none;
   transition:
     left var(--dur-med) var(--ease-out),
     right var(--dur-med) var(--ease-out);
@@ -285,7 +286,7 @@ html[data-rails-folded]
   background: transparent;
   transition: background var(--dur-med) var(--ease-out);
 }
-[data-rail-resize]:hover::after,
+[data-rail-resize][data-hover]::after,
 [data-rail-resize]:focus-visible::after,
 html[data-rail-resizing] [data-rail-resize]::after {
   background: var(--accent);

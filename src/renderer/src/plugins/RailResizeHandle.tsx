@@ -37,7 +37,10 @@ export function useRailWidthStyle(side: RailSide): void {
 /**
  * The width a key step starts from: the width the rail is heading to, not
  * the one it is drawn at, because the rail eases to a new width and a second
- * press during the ease would otherwise start from a stale one.
+ * press during the ease would otherwise start from a stale one. With no saved
+ * width, the default one has no number to read (`--rail-width` is a
+ * `max()` of lengths), so a press just after Enter or a double-click steps
+ * from the width drawn then, which may still be easing back.
  */
 export function stepStart(saved: number | undefined, drawn: number, windowWidth: number): number {
   return saved === undefined ? drawn : clampRailWidth(saved, windowWidth);

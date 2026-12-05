@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-account-catalog-test-isolation",
+      "reason": "Internal test repair: the placed-account fixture keeps its helper on the seeded vault instead of launching the installed Claude client. No user-facing behavior changes."
+    }
+  ]
+}

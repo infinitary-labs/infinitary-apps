@@ -144,8 +144,10 @@ async function railBox(page: Page, side: "left" | "right") {
 }
 
 test("dragging a rail's inner edge sets its width, the arrows step it, and a relaunch keeps it", async () => {
-  const { page } = launched;
+  const { app, page } = launched;
   await commissionFirstTask(page);
+  // Wide enough that the steps below stay under the widest a rail may be.
+  await resizeWindow(app, page, { width: 1400, height: 860 });
   const edge = page.locator('[data-rail-resize="left"]');
   await expect(edge).toBeVisible();
   const first = await railBox(page, "left");

@@ -592,9 +592,12 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
     const ran = run(await runEnv(userDataDir));
     await ran.started();
     const opened = await launchApp({ userDataDir });
+    let ownWindowAsks = 0;
     const other = new LocalWindow({
       door: appPathsFor(userDataDir).localDoorDir,
-      broadcast: () => {},
+      broadcast: (channel) => {
+        if (channel === "inf:own-window:ask") ownWindowAsks += 1;
+      },
     });
     const readDoneWorkTasks = () =>
       readSavedData(
@@ -741,24 +744,31 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
       expect(drawnTurn?.toolContent).toContain("The window says it is drawn on the left rail.");
       expect(drawnTurn?.toolContent).not.toContain("Settings open");
 
-      const presence = await other.dispatch("inf:presence:get", []);
+      // Confirm the read-only presence probe delegates while the desktop is open, then stops
+      // emitting `inf:own-window:ask` once the desktop process exits and `<app> run` clears it.
+      const asksWhileOpen = ownWindowAsks;
+      await other.dispatch("inf:presence:get", []);
+      expect(ownWindowAsks).toBeGreaterThan(asksWhileOpen);
+
+      const desktopExited =
+        opened.app.process().exitCode !== null ? Promise.resolve() : ended(opened);
       await opened.close();
       desktopClosed = true;
+      await desktopExited;
       await expect
         .poll(
           async () => {
+            const asksBefore = ownWindowAsks;
             try {
-              await other.dispatch("inf:presence:set", [
-                { startAtLogin: !presence.startAtLogin, showInDock: presence.showInDock },
-              ]);
-              return "still-open";
-            } catch (error) {
-              return error instanceof Error ? error.message : String(error);
+              await other.dispatch("inf:presence:get", []);
+            } catch {
+              return false;
             }
+            return ownWindowAsks === asksBefore;
           },
           { timeout: 15_000 },
         )
-        .toBe(OWN_WINDOW_WORDS.noWindowForLogin);
+        .toBe(true);
 
       const beforeClosedCount = provider.requestBodies().length;
       await other.dispatch("inf:converse", [SPLIT_PANEL_CLOSED_MARKER]);

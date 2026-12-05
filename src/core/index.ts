@@ -78,21 +78,20 @@ export type CoreOptions = {
   accepted?: () => void;
 };
 
-const PNG_COLOR_TYPES: Readonly<
-  Record<number, { channels: number; bitDepths: readonly number[] }>
-> = {
-  0: { channels: 1, bitDepths: [1, 2, 4, 8, 16] },
-  2: { channels: 3, bitDepths: [8, 16] },
-  3: { channels: 1, bitDepths: [1, 2, 4, 8] },
-  4: { channels: 2, bitDepths: [8, 16] },
-  6: { channels: 4, bitDepths: [8, 16] },
+/** Non-interlaced 8-bit PNG color types emitted by desktop screenshots (no indexed palette). */
+const SCREENSHOT_PNG_CHANNELS: Readonly<Record<number, number>> = {
+  0: 1,
+  2: 3,
+  4: 2,
+  6: 4,
 };
 
 /**
- * Verifies a delegated panel screenshot PNG beyond header framing: valid PNG
- * structure and matching IHDR dimensions via `readPicture`, valid per-chunk
- * CRC32, at least one non-empty `IDAT` chunk, and bounded zlib inflation that
- * decodes the expected image scanline bytes.
+ * Verifies a delegated panel screenshot PNG matches the non-interlaced 8-bit
+ * PNG format the desktop emits: valid PNG structure and matching IHDR
+ * dimensions via `readPicture`, valid per-chunk CRC32, consecutive non-empty
+ * `IDAT` chunks with no unknown critical chunks, bounded zlib inflation to the
+ * exact scanline byte length, and valid PNG filter types (0..4) on every row.
  */
 function readCapturedPng(
   bytes: Buffer,
@@ -112,17 +111,12 @@ function readCapturedPng(
   const compression = bytes[26] ?? -1;
   const filterMethod = bytes[27] ?? -1;
   const interlace = bytes[28] ?? -1;
-  const format = PNG_COLOR_TYPES[colorType];
-  if (
-    !format?.bitDepths.includes(bitDepth) ||
-    compression !== 0 ||
-    filterMethod !== 0 ||
-    (interlace !== 0 && interlace !== 1)
-  ) {
+  const channels = SCREENSHOT_PNG_CHANNELS[colorType];
+  if (!channels || bitDepth !== 8 || compression !== 0 || filterMethod !== 0 || interlace !== 0) {
     return null;
   }
   const idat: Buffer[] = [];
-  let seenPlte = false;
+  let idatState: "before" | "in" | "after" = "before";
   let offset = 8;
   while (offset + 12 <= bytes.length) {
     const length = bytes.readUInt32BE(offset);
@@ -131,27 +125,43 @@ function readCapturedPng(
     const expectedCrc = bytes.readUInt32BE(typeAndDataEnd);
     if (crc32(bytes.subarray(offset + 4, typeAndDataEnd)) !== expectedCrc) return null;
     const type = bytes.toString("ascii", offset + 4, offset + 8);
-    if (type === "PLTE") seenPlte = true;
-    if (type === "IDAT") idat.push(bytes.subarray(offset + 8, typeAndDataEnd));
+    if (type === "IHDR" && offset !== 8) return null;
+    if (type === "IDAT") {
+      if (idatState === "after") return null;
+      idatState = "in";
+      idat.push(bytes.subarray(offset + 8, typeAndDataEnd));
+    } else {
+      if (idatState === "in") idatState = "after";
+      const isCritical = ((bytes[offset + 4] ?? 0) & 0x20) === 0;
+      if (isCritical && type !== "IHDR" && type !== "IEND") {
+        const validSuggestedPlte =
+          type === "PLTE" &&
+          (colorType === 2 || colorType === 6) &&
+          idatState === "before" &&
+          length > 0 &&
+          length % 3 === 0 &&
+          length <= 768;
+        if (!validSuggestedPlte) return null;
+      }
+    }
     offset = typeAndDataEnd + 4;
   }
-  if (colorType === 3 && !seenPlte) return null;
   if (idat.length === 0) return null;
   const compressed = Buffer.concat(idat);
   if (compressed.length === 0) return null;
+  const stride = 1 + expectedWidth * channels;
+  const expectedRaw = expectedHeight * stride;
   const rawLimit = OWN_WINDOW_CAPTURE_MAX_BYTES * 8;
+  if (!Number.isSafeInteger(expectedRaw) || expectedRaw <= 0 || expectedRaw > rawLimit) {
+    return null;
+  }
   try {
-    if (interlace === 0) {
-      const expectedRaw =
-        expectedHeight * (1 + Math.ceil((expectedWidth * format.channels * bitDepth) / 8));
-      if (!Number.isSafeInteger(expectedRaw) || expectedRaw <= 0 || expectedRaw > rawLimit) {
-        return null;
-      }
-      const raw = inflateSync(compressed, { maxOutputLength: expectedRaw });
-      return raw.length === expectedRaw ? picture.size : null;
+    const raw = inflateSync(compressed, { maxOutputLength: expectedRaw });
+    if (raw.length !== expectedRaw) return null;
+    for (let row = 0; row < expectedHeight; row += 1) {
+      if ((raw[row * stride] ?? 255) > 4) return null;
     }
-    const raw = inflateSync(compressed, { maxOutputLength: rawLimit });
-    return raw.length > 0 ? picture.size : null;
+    return picture.size;
   } catch {
     return null;
   }

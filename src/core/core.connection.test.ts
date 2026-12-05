@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { crc32 } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
 import type { HandoverOffer } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import { CONNECTION_CLOSE, CONNECTION_PORT, REPLACED_PUSH_CHANNEL } from "@shared/connection";
@@ -1175,11 +1175,33 @@ describe("a first mate started by a command, controlled from another computer", 
           pngChunk("IEND", Buffer.alloc(0)),
         ]);
 
+        // CRC-valid, exact-length scanlines with an illegal PNG filter type byte (> 4) on row 1.
+        const badFilterRaw = Buffer.alloc(140 * (1 + 280 * 3));
+        badFilterRaw[1 + 280 * 3] = 9;
+        const badFilterPng = Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          pngChunk("IHDR", validIhdr),
+          pngChunk("IDAT", deflateSync(badFilterRaw)),
+          pngChunk("IEND", Buffer.alloc(0)),
+        ]);
+
+        // CRC-valid interlaced PNG (interlace = 1) with arbitrary non-empty deflated payload.
+        const interlacedIhdr = Buffer.from(validIhdr);
+        interlacedIhdr[12] = 1;
+        const interlacedPng = Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          pngChunk("IHDR", interlacedIhdr),
+          pngChunk("IDAT", deflateSync(Buffer.from([0, 1, 2, 3]))),
+          pngChunk("IEND", Buffer.alloc(0)),
+        ]);
+
         const invalidCases: { taskId: string; data: Buffer }[] = [
           { taskId: "t-bad-png", data: Buffer.from("not-a-valid-png") },
           { taskId: "t-header-only-png", data: headerOnlyPng },
           { taskId: "t-bad-crc-png", data: badCrcPng },
           { taskId: "t-corrupt-idat-png", data: corruptIdatPng },
+          { taskId: "t-bad-filter-png", data: badFilterPng },
+          { taskId: "t-interlaced-png", data: interlacedPng },
           { taskId: "t-mismatched-png", data: encodePng(100, 50, () => [20, 24, 30]) },
         ];
         for (const invalid of invalidCases) {

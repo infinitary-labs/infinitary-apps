@@ -69,7 +69,6 @@ import { MacApprover, type MacApproverHost } from "./macApprover";
 import { namedCards, namedHere, namedHereError } from "./namedHere";
 import { PairedClipboard } from "./pairedClipboard";
 import { projectsListedFrom } from "./projectsListed";
-import { railWidthsFor } from "./railWidthsFor";
 import { ViewLook } from "./viewLook";
 import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
@@ -804,13 +803,9 @@ export class ViewBackend {
           }),
           name,
         ) as InvokeResponse<C>;
-      const args = railWidthsFor(
+      const args = skippedAnswersFor(
         channel,
-        skippedAnswersFor(
-          channel,
-          pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
-          homeChanges,
-        ),
+        pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
         homeChanges,
       );
       const signedRemovals = listsChange(homeChanges, SIGNED_SECRET_REMOVALS);

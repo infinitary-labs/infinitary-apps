@@ -59,6 +59,13 @@ let layout: Layout | null = null;
 /** How many times each panel was asked to put focus in its body (`askBodyFocus`). */
 const bodyFocusAsks = new Map<string, number>();
 const listeners = new Set<() => void>();
+/**
+ * The last dragged width went back to the default and no save has said so
+ * yet. The core keeps the saved widths when a save omits them (so a save from
+ * a window that never read them cannot erase them), so the next save names
+ * the empty set.
+ */
+let widthsCleared = false;
 
 function notify(): void {
   for (const listener of listeners) listener();
@@ -75,7 +82,10 @@ function persist(next: Layout, moved?: string): void {
   // before the arrangement refuses such a write, and the record here still
   // serves this session. A write that moved one panel names it, so the
   // Activity line names the panel the captain moved.
-  void settings.setLayout(copyLayout(next), moved ? { moved } : undefined).catch(() => {
+  const sent =
+    widthsCleared && !next.railWidths ? { ...copyLayout(next), railWidths: {} } : copyLayout(next);
+  widthsCleared = false;
+  void settings.setLayout(sent, moved ? { moved } : undefined).catch(() => {
     // The in-memory record still serves this session.
   });
 }
@@ -283,7 +293,10 @@ export const railStore = {
     const { railWidths, ...rest } = current();
     const { [side]: _was, ...others } = railWidths ?? {};
     const widths: RailWidths = width === null ? others : { ...others, [side]: Math.round(width) };
-    layout = Object.keys(widths).length > 0 ? { ...rest, railWidths: widths } : rest;
+    const kept = Object.keys(widths).length > 0;
+    if (!kept && railWidths && Object.keys(railWidths).length > 0) widthsCleared = true;
+    else if (kept) widthsCleared = false;
+    layout = kept ? { ...rest, railWidths: widths } : rest;
     if (save) persist(layout);
     notify();
   },
@@ -294,6 +307,7 @@ export const railStore = {
   /** Tests only: forget every choice so defaults apply. */
   reset(): void {
     layout = null;
+    widthsCleared = false;
     notify();
   },
 };

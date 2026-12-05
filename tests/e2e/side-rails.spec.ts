@@ -137,6 +137,19 @@ test("settings is home-only territory for the rails, and the dock survives the t
 });
 
 /** A rail's width and its stage-side edge, as the window draws it now. */
+/** The message box's bordered shell, which the rails must clear. */
+async function messageBox(page: Page) {
+  return promptInput(page).evaluate((field) => {
+    for (let box = field.parentElement; box; box = box.parentElement) {
+      if (getComputedStyle(box).borderTopWidth !== "0px") {
+        const { x, width } = box.getBoundingClientRect();
+        return { left: x, right: x + width };
+      }
+    }
+    throw new Error("the message box has no bordered shell");
+  });
+}
+
 async function railBox(page: Page, side: "left" | "right") {
   const box = await page.locator(`[data-rail="${side}"]`).boundingBox();
   if (!box) throw new Error(`the ${side} rail has no box`);
@@ -246,12 +259,7 @@ test("a saved width wider than the window allows is held to what leaves the mess
   // The message box is centred in the window, so a rail wider than half the window's room
   // beyond the box would cover its edge.
   const left = await railBox(page, "left");
-  const shellLeft = await promptInput(page).evaluate((field) => {
-    for (let box = field.parentElement; box; box = box.parentElement) {
-      if (getComputedStyle(box).borderTopWidth !== "0px") return box.getBoundingClientRect().x;
-    }
-    throw new Error("the message box has no bordered shell");
-  });
+  const shellLeft = (await messageBox(page)).left;
   expect(shellLeft).toBeGreaterThanOrEqual(left.x + left.width);
   await resizeWindow(app, page, { width: 1400, height: 860 });
   await expect.poll(width).toBe(wide);
@@ -280,15 +288,7 @@ test("at Size 110% an undragged rail narrows to the cap, the rails stay open, an
     await expect.poll(async () => atCap((await railBox(page, "left")).width)).toBe(true);
     await expect.poll(async () => atCap((await railBox(page, "right")).width)).toBe(true);
     const [left, right] = [await railBox(page, "left"), await railBox(page, "right")];
-    const shell = await promptInput(page).evaluate((field) => {
-      for (let box = field.parentElement; box; box = box.parentElement) {
-        if (getComputedStyle(box).borderTopWidth !== "0px") {
-          const { x, width } = box.getBoundingClientRect();
-          return { left: x, right: x + width };
-        }
-      }
-      throw new Error("the message box has no bordered shell");
-    });
+    const shell = await messageBox(page);
     expect(shell.left).toBeGreaterThanOrEqual(left.x + left.width - 1);
     expect(shell.right).toBeLessThanOrEqual(right.x + 1);
   }

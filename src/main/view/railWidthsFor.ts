@@ -4,8 +4,10 @@ import { listsChange } from "@core/connection/contractChanges";
 /**
  * A layout save as a home can read it: a home that does not list the change
  * reads the layout strictly and would refuse one carrying `railWidths`, which
- * would also lose the collapse, hide and move that save carries. The widths
- * stay in this window until that home is built with the change.
+ * would also lose the collapse, hide and move that save carries. Against such
+ * a home the beside window follows the home's answer, which carries no widths,
+ * so a dragged rail returns to its default width until the home is built with
+ * the change.
  */
 export function railWidthsFor(
   channel: string,

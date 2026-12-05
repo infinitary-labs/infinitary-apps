@@ -564,12 +564,13 @@ export class SettingsStore {
   /**
    * Saves the layout. One without an arrangement keeps the saved
    * arrangement and More pick; one with an arrangement saves both as given.
-   * The rail widths are always saved as given: none clears them.
+   * One without rail widths keeps the saved widths; one with an empty set
+   * clears them, which is how a window says the last width went back to the default.
    */
   setLayout(layout: Layout): void {
     const { arrangement, morePick, railWidths, ...rest } = layout;
     this.set("layout", rest);
-    this.set("rail-widths", railWidths ?? {});
+    if (railWidths) this.set("rail-widths", railWidths);
     if (arrangement)
       this.set("panel-arrangement", { arrangement, ...(morePick ? { morePick } : {}) });
   }

@@ -592,8 +592,10 @@ describe("SettingsStore preferences", () => {
     ]);
     expect(row("rail-widths")).toEqual({ left: 412, right: 280 });
     expect(settings.getLayout().railWidths).toEqual({ left: 412, right: 280 });
-    // Giving a rail its default width back leaves no width behind.
+    // A save that omits the widths keeps them; an empty set clears them.
     settings.setLayout({ collapsedPanels: {}, hiddenPanels: {}, placements: {} });
+    expect(settings.getLayout().railWidths).toEqual({ left: 412, right: 280 });
+    settings.setLayout({ collapsedPanels: {}, hiddenPanels: {}, placements: {}, railWidths: {} });
     expect(settings.getLayout().railWidths).toBeUndefined();
   });
 

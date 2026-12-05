@@ -206,6 +206,10 @@ describe("railStore rail widths", () => {
     expect(railStore.railWidth("left")).toBeUndefined();
     expect(core.layout.railWidths).toEqual({ right: 260 });
     railStore.setRailWidth("right", null);
+    // The core keeps saved widths when a save omits them, so clearing the last one says so.
+    expect(core.layout.railWidths).toEqual({});
+    expect(railStore.railWidth("right")).toBeUndefined();
+    railStore.toggleCollapsed("activity");
     expect(core.layout.railWidths).toBeUndefined();
   });
 });

@@ -93,6 +93,12 @@ Under the prompt a line says the key is on the OpenCode Console (`accountsConnec
 The key comes only from the account's own store: an `OPENCODE_API_KEY` in the computer's environment signs nothing in.
 The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
 
+## The DeepSeek chip
+
+The foot's **DeepSeek** chip, beside Custom API, opens the connection form filled in for DeepSeek's subscription (`DEEPSEEK_PRESET`), so the person pastes only a token or key: the address, Anthropic Messages protocol, a secret `x-dsh-auth-token` header row and DeepSeek's models, each line still editable (`docs/custom-api.md`, "Setup, models and selection").
+The saved connection is an ordinary custom connection, so its rows, models and checks read as any other.
+`tests/browser/deepseek-preset.test.tsx` owns the chip and the filled-in form.
+
 ## A code sign-in
 
 Copilot and Kimi Code sign in with a code the person enters on the provider's site (`codeSignIn` in `src/shared/providers.ts`; INF-842, the captain's answers on INF-838).

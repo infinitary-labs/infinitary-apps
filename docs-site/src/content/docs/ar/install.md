@@ -61,7 +61,7 @@ Infinitary لـ Windows إصدار تجريبي.
 - **حاسوب.**
   Mac بنظام macOS 12 أو أحدث، أو حاسوب Linux بمعالج x64، أو حاسوب Windows 11 بمعالج x64 (تجريبي).
 - **اشتراك في الذكاء الاصطناعي.**
-  يحتاج نائب القبطان إلى اشتراك واحد على الأقل يمكنه الإجابة: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go، أو OpenRouter بمفتاح API، أو Amazon Bedrock بتسجيل دخولك إلى AWS.
+  يحتاج نائب القبطان إلى اشتراك واحد على الأقل يمكنه الإجابة: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو DeepSeek، أو OpenRouter بمفتاح API، أو Amazon Bedrock بتسجيل دخولك إلى AWS.
 - **Claude Code، من أجل Claude.**
   إذا كنت تستخدم اشتراك Claude، فثبّت Claude Code على ذلك الحاسوب أولًا.
   يستخدم Infinitary نسخة Claude Code التي ثبّتها.

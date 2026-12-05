@@ -56,6 +56,7 @@
 "accountsConnectConnecting" = "جارٍ الربط...";
 "accountsConnectCrewOnly" = "للطاقم فقط";
 "accountsConnectCustomApi" = "API مخصصة";
+"accountsConnectDeepSeekIntro" = "كل ما يلزم لاشتراك DeepSeek معبأ مسبقًا. الصق رمز وصول حسابك في DeepSeek Harness في الترويسة x-dsh-auth-token، أو استخدم مفتاح DeepSeek API كمفتاح.";
 "accountsConnectHow" = "كيف تريد ربط %1$@؟";
 "accountsConnectInstallClaudeThere" = "ثبّت Claude Code هناك أولًا";
 "accountsConnectKeyWhere" = "انسخ مفتاحك من %2$@ بعد اشتراكك في %1$@.";
@@ -70,6 +71,7 @@
 "accountsCustomApiAccessRefused" = "رفض الخادم الوصول. تحقّق مما يُسمح لهذا المفتاح باستخدامه.";
 "accountsCustomApiAddByHand" = "+ إضافة يدوية";
 "accountsCustomApiAddHeader" = "إضافة ترويسة";
+"accountsCustomApiAddNamedTitle" = "إضافة %1$@";
 "accountsCustomApiAddTitle" = "إضافة API مخصصة";
 "accountsCustomApiAddTitleOn" = "إضافة API مخصصة %1$@";
 "accountsCustomApiAddressLabel" = "العنوان";

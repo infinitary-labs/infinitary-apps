@@ -15,6 +15,8 @@ Responses defaults to `store:false`; only connection-specific retention consent 
 
 The complete connection flow is exposed from **Intelligence → Add account**, first setup and a connection's **Edit**, using the same bounded, focus-contained dialog (`CustomApiDialog`); Escape closes the dialog alone, not Settings around it.
 The same form adds a connection for a computer that runs work, from that computer's Add account row (`docs/helper.md`, "Its own sign-ins").
+The **DeepSeek** chip beside Custom API opens the same dialog filled in for DeepSeek's subscription (`DEEPSEEK_PRESET` in `src/renderer/src/accounts/deepseekPreset.ts`): the address https://api.deepseek.com/anthropic, Anthropic Messages, a secret `x-dsh-auth-token` header row and DeepSeek's models, every line still editable; a DeepSeek API key in the form's own key field is the per-token alternative.
+Save, the checks and everything after are the ordinary connection flow, and the saved connection is an ordinary app-owned connection.
 The form is drawn here and that computer reads the address, checks each model and keeps the key; this Mac keeps no copy.
 A connection saved there shows Edit and Disconnect only, and never offers the first mate's own model.
 A connection here can also be used there, keeping its settings in step ("On other computers" below).

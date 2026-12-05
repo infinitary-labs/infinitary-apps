@@ -8275,6 +8275,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Custom API`;
   }
+  function accountsConnectDeepSeekIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل ما يلزم لاشتراك DeepSeek معبأ مسبقًا. الصق رمز وصول حسابك في DeepSeek Harness في الترويسة x-dsh-auth-token، أو استخدم مفتاح DeepSeek API كمفتاح.`;
+      case "de":
+        return `Für ein DeepSeek-Abonnement ist bereits alles ausgefüllt. Füge dein DeepSeek-Harness-Kontotoken in den Header x-dsh-auth-token ein, oder verwende einen DeepSeek-API-Schlüssel als Schlüssel.`;
+      case "es":
+        return `Todo lo necesario para una suscripción a DeepSeek ya está rellenado. Pega la clave de tu cuenta de DeepSeek Harness en el encabezado x-dsh-auth-token, o usa una clave de API de DeepSeek.`;
+      case "fr":
+        return `Tout est déjà rempli pour un abonnement DeepSeek. Collez votre jeton de compte DeepSeek Harness dans l'en-tête x-dsh-auth-token, ou utilisez une clé API DeepSeek comme clé.`;
+      case "ja":
+        return `DeepSeek サブスクリプションの設定はすべて入力済みです。DeepSeek Harness のアカウントトークンを x-dsh-auth-token ヘッダーに貼り付けるか、DeepSeek API キーをキーとして使ってください。`;
+      case "ko":
+        return `DeepSeek 구독에 필요한 항목이 모두 채워져 있습니다. DeepSeek Harness 계정 토큰을 x-dsh-auth-token 헤더에 붙여넣거나, DeepSeek API 키를 키로 사용하세요.`;
+      case "pt-BR":
+        return `Tudo para uma assinatura da DeepSeek já está preenchido. Cole a chave da sua conta do DeepSeek Harness no cabeçalho x-dsh-auth-token, ou use uma chave de API da DeepSeek.`;
+      case "zh-Hans":
+        return `DeepSeek 订阅所需的内容都已填好。将你的 DeepSeek Harness 账户令牌粘贴到 x-dsh-auth-token 请求头中，或使用 DeepSeek API 密钥作为密钥。`;
+      case "zh-Hant":
+        return `DeepSeek 訂閱所需的內容都已填好。將你的 DeepSeek Harness 帳戶權杖貼到 x-dsh-auth-token 標頭中，或使用 DeepSeek API 金鑰作為金鑰。`;
+      case "en-XA":
+        return `[Éṽéŕýţĥîñĝ ƒöŕ á ÐééþŠééķ šûƀšçŕîþţîöñ îš ƒîļļéð îñ. Þášţé ýöûŕ ÐééþŠééķ Ĥáŕñéšš áççöûñţ ţöķéñ îñţö ţĥé ẋ-ðšĥ-áûţĥ-ţöķéñ ĥéáðéŕ, öŕ ûšé á ÐééþŠééķ ÅÞÎ ķéý áš ţĥé ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Everything for a DeepSeek subscription is filled in. Paste your DeepSeek Harness account token into the x-dsh-auth-token header, or use a DeepSeek API key as the key.‬`;
+    }
+    return `Everything for a DeepSeek subscription is filled in. Paste your DeepSeek Harness account token into the x-dsh-auth-token header, or use a DeepSeek API key as the key.`;
+  }
   function accountsConnectHow(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -8658,6 +8685,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Add header‬`;
     }
     return `Add header`;
+  }
+  function accountsCustomApiAddNamedTitle(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة ${name}`;
+      case "de":
+        return `${name} hinzufügen`;
+      case "es":
+        return `Agregar ${name}`;
+      case "fr":
+        return `Ajouter ${name}`;
+      case "ja":
+        return `${name} を追加`;
+      case "ko":
+        return `${name} 추가`;
+      case "pt-BR":
+        return `Adicionar ${name}`;
+      case "zh-Hans":
+        return `添加 ${name}`;
+      case "zh-Hant":
+        return `新增 ${name}`;
+      case "en-XA":
+        return `[Åðð ${name} ~~]`;
+      case "ar-XB":
+        return `‮Add ‬${name}`;
+    }
+    return `Add ${name}`;
   }
   function accountsCustomApiAddShown(input2) {
     const count = formatNumber(input2.count);
@@ -145466,6 +145521,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectConnecting,
     accountsConnectCrewOnly,
     accountsConnectCustomApi,
+    accountsConnectDeepSeekIntro,
     accountsConnectHow,
     accountsConnectInstallClaudeThere,
     accountsConnectKeyWhere,
@@ -145480,6 +145536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiAccessRefused,
     accountsCustomApiAddByHand,
     accountsCustomApiAddHeader,
+    accountsCustomApiAddNamedTitle,
     accountsCustomApiAddShown,
     accountsCustomApiAddTitle,
     accountsCustomApiAddTitleOn,
@@ -150182,6 +150239,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectConnecting": [],
     "accountsConnectCrewOnly": [],
     "accountsConnectCustomApi": [],
+    "accountsConnectDeepSeekIntro": [],
     "accountsConnectHow": ["provider"],
     "accountsConnectInstallClaudeThere": [],
     "accountsConnectKeyWhere": ["provider", "site"],
@@ -150196,6 +150254,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiAccessRefused": [],
     "accountsCustomApiAddByHand": [],
     "accountsCustomApiAddHeader": [],
+    "accountsCustomApiAddNamedTitle": ["name"],
     "accountsCustomApiAddShown": ["count"],
     "accountsCustomApiAddTitle": [],
     "accountsCustomApiAddTitleOn": ["on"],

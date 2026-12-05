@@ -50,7 +50,7 @@ description: AI サブスクリプションの追加方法、プランの利用�
 ## サブスクリプションを追加する {#add-a-subscription}
 
 1. 設定を開き、**インテリジェンス** を選びます。
-2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock のいずれかです。
+2. **AI サブスクリプション** のいちばん下の **アカウントを追加** で、プロバイダーを選びます：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、DeepSeek、OpenRouter、Amazon Bedrock のいずれかです。
 3. プロバイダーの求める方法でサインインします。
    ブラウザが開くもの、サイトで入力するコードが表示されるもの、キーを貼り付けるものがあります。
 4. サインインが終わると、新しいアカウントが一覧に表示されます。
@@ -137,7 +137,7 @@ Infinitary は起動時、数時間ごと、そして設定の **インテリジ
 - [保存済みのリセット](#saved-codex-resets)がある Codex アカウントでは、メーターの下に何回分あるかが表示されます。
 
 一覧の上部にある **更新** を押すと、すべての利用枠をもう一度読み取ります。
-OpenRouter と、利用枠リーダーのないカスタム API の利用枠は Infinitary が読み取らず、行にもそう表示されます。
+OpenRouter、DeepSeek と、利用枠リーダーのないカスタム API の利用枠は Infinitary が読み取らず、行にもそう表示されます。
 Amazon Bedrock は AWS アカウントで使用量に応じて請求されます。その行には、Infinitary が記録した作業から推定した今月の金額が表示されます。
 
 ### ハブ経由の Claude Code アクセス {#claude-code-access-through-a-hub}
@@ -237,6 +237,12 @@ ChatGPT は、Codex アカウントに保存済みのリセットを付与する
 ボタンを押し、最初と同じ方法でサインインします。
 これで同じアカウントが更新され、ラベルと選んだ設定はそのまま残ります。
 一等航海士もカードで尋ねます。アカウントが作業を実行する別のコンピューターにある場合、カードにはそのコンピューターの名前が表示されます。
+
+## DeepSeek {#deepseek}
+
+**アカウントを追加** の下で **DeepSeek** を選ぶと、DeepSeek サブスクリプションに接続します。
+接続の内容は入力済みです。DeepSeek Harness のアカウントトークンを **x-dsh-auth-token** ヘッダーに貼り付けるか、DeepSeek API キーをキーとして使い、**保存** を選びます。
+カスタム API 接続と同じように、Infinitary は保存する前にアドレスと各モデルを確認します。
 
 ## カスタム API {#custom-api}
 

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "deepseek-connection",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Connect a DeepSeek subscription from Add account",
+      "body": "Settings, Intelligence now offers DeepSeek under Add account. It opens the connection already filled in for DeepSeek's subscription, so you only paste your DeepSeek Harness account token or a DeepSeek API key and choose Save. Infinitary checks the address and each model, and the saved connection's models, deepseek-flash included, work like any other custom connection's.",
+      "picture": {
+        "dark": "deepseek-connection-dark.webp",
+        "light": "deepseek-connection-light.webp",
+        "alt": "Settings, Intelligence: the DeepSeek connection dialog filled in with DeepSeek's address, the x-dsh-auth-token header and the four DeepSeek models"
+      },
+      "docsSite": ["subscriptions-and-quota", "first-launch", "install"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

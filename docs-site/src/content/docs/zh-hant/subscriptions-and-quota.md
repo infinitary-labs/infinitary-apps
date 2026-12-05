@@ -50,7 +50,7 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 ## 加入訂閱方案 {#add-a-subscription}
 
 1. 打開設定，選擇 **智慧等級**。
-2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、DeepSeek、OpenRouter 或 Amazon Bedrock。
 3. 依照供應商的要求登入。
    有些會打開你的瀏覽器，有些會顯示一組要在它們網站上輸入的代碼，有些則要你貼上一組金鑰。
 4. 登入完成後，新的帳號會出現在清單裡。
@@ -137,7 +137,7 @@ Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧
 - 持有 [已儲存的重設](#saved-codex-resets) 的 Codex 帳號，會在量表下方顯示有幾次。
 
 清單頂端的 **重新整理** 會重新讀取每一項額度。
-Infinitary 不會讀取 OpenRouter 或沒有額度讀取器的自訂 API 的額度，那一列也會說明這件事。
+Infinitary 不會讀取 OpenRouter、DeepSeek 或沒有額度讀取器的自訂 API 的額度，那一列也會說明這件事。
 Amazon Bedrock 依用量向你的 AWS 帳號計費；它那一列會根據 Infinitary 記錄的工作，顯示本月的估計金額。
 
 ### 透過中轉服務使用 Claude Code 存取 {#claude-code-access-through-a-hub}
@@ -236,6 +236,12 @@ ChatGPT 可以給 Codex 帳號一些已儲存的重設。
 選擇它，然後像第一次那樣登入。
 這會更新同一個帳號，它的標籤和選擇都會保留。
 大副也會在卡片上詢問；如果帳號在另一台執行工作的電腦上，卡片會寫明那台電腦。
+
+## DeepSeek {#deepseek}
+
+在 **新增帳號** 底下選擇 **DeepSeek**，連接 DeepSeek 訂閱方案。
+連線內容已預先填好：將你的 DeepSeek Harness 帳戶權杖貼到 **x-dsh-auth-token** 標頭中，或使用 DeepSeek API 金鑰作為金鑰，然後按 **儲存**。
+與自訂 API 連線一樣，Infinitary 會在儲存前檢查位址和每個模型。
 
 ## 自訂 API {#custom-api}
 

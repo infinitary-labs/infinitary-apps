@@ -46,6 +46,7 @@ import {
 import { type CustomApiClient, hereClient } from "./customApiClient";
 import {
   checkedFromSource,
+  definedModel,
   fileModelFacts,
   homeAnchorId,
   homeCheckedFirst,
@@ -169,6 +170,7 @@ export function CustomApiForm({
   original,
   fromFile,
   fromHome,
+  preset,
   firstSetup = false,
   onClose,
   onSaved,
@@ -189,6 +191,8 @@ export function CustomApiForm({
    * file's are, while that computer types its own key and secret values.
    */
   fromHome?: { name: string; definition: CustomHomeConnection };
+  /** A chip's built-in recipe (DeepSeek): seeds the fields, each still editable, with `intro` at the top. */
+  preset?: { definition: CustomFileDefinition; intro: () => string };
   /** First setup asks which model Firstmate answers with once the connection is saved. */
   firstSetup?: boolean;
   onClose: () => void;
@@ -212,10 +216,11 @@ export function CustomApiForm({
   const id = useId();
   const defined = (fromFile ?? fromHome)?.definition;
   const locked = Boolean(defined);
-  const [label, setLabel] = useState(defined?.label ?? original?.label ?? "");
-  const [baseUrl, setBase] = useState(defined?.baseUrl ?? original?.baseUrl ?? "");
+  const seed = defined ?? preset?.definition;
+  const [label, setLabel] = useState(seed?.label ?? original?.label ?? "");
+  const [baseUrl, setBase] = useState(seed?.baseUrl ?? original?.baseUrl ?? "");
   const [protocol, setProtocol] = useState<CustomApiView["protocol"]>(
-    defined?.protocol ?? original?.protocol ?? "openai-completions",
+    seed?.protocol ?? original?.protocol ?? "openai-completions",
   );
   // The first ask starts the live catalogs' download; a protocol change asks
   // again, so models that landed meanwhile are listed.
@@ -243,15 +248,15 @@ export function CustomApiForm({
   );
   const [reader, setReader] = useState(original?.allowanceReader ?? "");
   const [headers, setHeaders] = useState<FormHeader[]>(
-    (defined?.headers ?? original?.headers)?.map((header) => ({
+    (seed?.headers ?? original?.headers)?.map((header) => ({
       ...emptyHeader(),
       name: header.name,
       value: header.value ?? "",
       secret: header.secret,
-      // A secret this computer already keeps for the same header stays kept.
+      // A secret this computer already keeps for the same header stays kept; a recipe seeds none.
       saved:
         header.secret &&
-        (!defined ||
+        (!(defined ?? preset) ||
           Boolean(
             original?.headers.some(
               (kept) => kept.secret && kept.name.toLowerCase() === header.name.toLowerCase(),
@@ -259,7 +264,9 @@ export function CustomApiForm({
           )),
     })) ?? [],
   );
-  const [headersOpen, setHeadersOpen] = useState(Boolean((defined ?? original)?.headers.length));
+  const [headersOpen, setHeadersOpen] = useState(
+    Boolean((seed?.headers ?? original?.headers)?.length),
+  );
   // After Add or Remove, the keyboard lands on that row's name, a neighbor's, or the section.
   const focusHeaderRow = useRef<number | undefined>(undefined);
   const headersSummary = useRef<HTMLElement>(null);
@@ -274,20 +281,12 @@ export function CustomApiForm({
     if (target) focusWithRing(target);
   }, [headers, id]);
   const [models, setModels] = useState<FormModel[]>(
+    // Status and tag together, from the check the home still holds for this line.
     defined?.models.map((line) => ({
-      reasoningProfile: line.reasoningProfile,
-      statedReasoning: line.statedReasoning,
-      name: line.name,
-      prices: priceText(line.cost),
-      profileChosen: true,
-      cacheRetention: line.cacheRetention,
-      id: line.id,
-      context: line.context,
-      output: line.output,
-      uiId: crypto.randomUUID(),
-      // Status and tag together, from the check the home still holds for this line.
+      ...definedModel(line),
       ...checkedFromSource(original, line),
     })) ??
+      preset?.definition.models.map(definedModel) ??
       original?.models.map(
         ({
           id,
@@ -962,25 +961,29 @@ export function CustomApiForm({
     m.accountsCustomApiSendsTo({ destination: PART_MARK }),
   );
 
+  const title = (() => {
+    if (fromHome) return m.accountsCustomApiUseTitle({ name: label, on: place?.on ?? "" });
+    if (fromFile) return m.accountsCustomApiApproveTitle({ name: label });
+    if (preset) return m.accountsCustomApiAddNamedTitle({ name: preset.definition.label });
+    if (original) return m.accountsCustomApiEditTitle({ name: original.label });
+    if (place) return m.accountsCustomApiAddTitleOn({ on: place.on });
+    return m.accountsCustomApiAddTitle();
+  })();
+
   return (
     <section className="fm-custom-api fm-custom-form" data-custom-api-form>
-      <h3>
-        {fromHome
-          ? m.accountsCustomApiUseTitle({ name: label, on: place?.on ?? "" })
-          : fromFile
-            ? m.accountsCustomApiApproveTitle({ name: label })
-            : original
-              ? m.accountsCustomApiEditTitle({ name: original.label })
-              : place
-                ? m.accountsCustomApiAddTitleOn({ on: place.on })
-                : m.accountsCustomApiAddTitle()}
-      </h3>
+      <h3>{title}</h3>
       <p className="fm-custom-hint">{m.accountsCustomApiTrustHint({ who })}</p>
       {locked && (
         <p className="fm-custom-hint" data-custom-from-file>
           {fromHome
             ? m.accountsCustomApiHomeSets({ home: home.this, who })
             : m.accountsCustomApiFileSets({ who })}
+        </p>
+      )}
+      {preset && (
+        <p className="fm-custom-hint" data-custom-preset>
+          {preset.intro()}
         </p>
       )}
       {/* Held still while Save runs, so what is checked is what is saved. */}

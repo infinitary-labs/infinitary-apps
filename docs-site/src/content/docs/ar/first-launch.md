@@ -62,7 +62,7 @@ description: ما يعرضه Infinitary أول مرة تفتحه، وكيف تخ
 ## ربط اشتراك {#connect-a-subscription}
 
 اختر **هذا الحاسوب** ليبقى نائب القبطان هنا.
-يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وOpenRouter وAmazon Bedrock وAPI مخصصة.
+يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وDeepSeek وOpenRouter وAmazon Bedrock وAPI مخصصة.
 
 1. اختر زر مزوّدك.
 2. سجّل الدخول بالطريقة التي يطلبها ذلك المزوّد.
@@ -70,6 +70,7 @@ description: ما يعرضه Infinitary أول مرة تفتحه، وكيف تخ
    يعرض Copilot وKimi Code رمزًا: اضغط **نسخ الرمز**، ثم أدخله على موقع المزوّد.
    يأخذ OpenRouter مفتاح API تلصقه.
    يأخذ OpenCode Go المفتاح الذي تلصقه من OpenCode Console.
+   يأتي DeepSeek معبأً مسبقًا: الصق رمز وصول حسابك في DeepSeek Harness أو مفتاح DeepSeek API.
    مع Amazon Bedrock، اختر منطقة واستخدم ملف تعريف AWS على هذا الحاسوب أو الصق مفتاح API لـ Bedrock.
    المزوّد الذي يتيح الطريقتين يسألك هل تريد **تسجيل الدخول عبر متصفحك** أم لصق **مفتاح API**.
 3. انتظر بينما تقول النافذة إنها تتصل.

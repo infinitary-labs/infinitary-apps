@@ -50,7 +50,7 @@ Você as gerencia nos Ajustes, em **Inteligência**, na lista **Assinaturas de I
 ## Adicionar uma assinatura {#add-a-subscription}
 
 1. Abra os Ajustes e escolha **Inteligência**.
-2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, DeepSeek, OpenRouter ou Amazon Bedrock.
 3. Faça login do jeito que o provedor pedir.
    Alguns abrem seu navegador, alguns mostram um código para digitar no site deles, e alguns pedem uma chave que você cola.
 4. Quando o login terminar, a nova conta aparece na lista.
@@ -137,7 +137,7 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 - Uma conta do Codex que tem [redefinições salvas](#saved-codex-resets) diz quantas, abaixo dos medidores dela.
 
 **Atualizar**, no topo da lista, lê todas as franquias de novo.
-O Infinitary não lê a franquia do OpenRouter nem de uma API personalizada sem leitor de franquia, e a linha avisa isso.
+O Infinitary não lê a franquia do OpenRouter, da DeepSeek nem de uma API personalizada sem leitor de franquia, e a linha avisa isso.
 O Amazon Bedrock é cobrado pelo uso na sua conta da AWS; a linha dele mostra a estimativa deste mês a partir do trabalho que o Infinitary registrou.
 
 ### Acesso ao Claude Code por um hub {#claude-code-access-through-a-hub}
@@ -236,6 +236,12 @@ Quando isso acontece, a linha da conta diz **faça login de novo** e mostra um b
 Escolha-o e faça login do mesmo jeito que da primeira vez.
 Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
 Seu imediato também pede em um cartão, que mostra o computador quando a conta está em outro computador que roda trabalho.
+
+## DeepSeek {#deepseek}
+
+Escolha **DeepSeek** em **Adicionar conta** para conectar uma assinatura da DeepSeek.
+A conexão já vem preenchida: cole a chave da sua conta do DeepSeek Harness no cabeçalho **x-dsh-auth-token**, ou use uma chave de API da DeepSeek como chave, e depois escolha **Salvar**.
+O Infinitary verifica o endereço e cada modelo antes de salvar, como faz com uma conexão de API personalizada.
 
 ## API personalizada {#custom-api}
 

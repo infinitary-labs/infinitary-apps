@@ -56,6 +56,7 @@
 "accountsConnectConnecting" = "Conectando...";
 "accountsConnectCrewOnly" = "solo tripulación";
 "accountsConnectCustomApi" = "API personalizada";
+"accountsConnectDeepSeekIntro" = "Todo lo necesario para una suscripción a DeepSeek ya está rellenado. Pega la clave de tu cuenta de DeepSeek Harness en el encabezado x-dsh-auth-token, o usa una clave de API de DeepSeek.";
 "accountsConnectHow" = "¿Cómo quieres conectar %1$@?";
 "accountsConnectInstallClaudeThere" = "primero instala Claude Code allí";
 "accountsConnectKeyWhere" = "Copia tu clave desde %2$@ después de suscribirte a %1$@.";
@@ -70,6 +71,7 @@
 "accountsCustomApiAccessRefused" = "El servidor rechazó el acceso. Comprueba qué puede usar esta clave.";
 "accountsCustomApiAddByHand" = "+ Agregar a mano";
 "accountsCustomApiAddHeader" = "Agregar encabezado";
+"accountsCustomApiAddNamedTitle" = "Agregar %1$@";
 "accountsCustomApiAddTitle" = "Agregar una API personalizada";
 "accountsCustomApiAddTitleOn" = "Agregar una API personalizada %1$@";
 "accountsCustomApiAddressLabel" = "Dirección";

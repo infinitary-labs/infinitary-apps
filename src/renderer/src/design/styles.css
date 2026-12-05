@@ -20,17 +20,15 @@
   /* The notices' height under the input, written by HomePrompt. */
   --prompt-notices: 0px;
   --stage-lift-duration: var(--dur-fast);
-  /* How much shorter the page is than 864px, the lowest page that can give
-     all 144px of the stage's air back and still keep it (docs/renderer.md,
-     "Short windows"). The stage's air gives way by that much, up to the
-     144px it can spare, so a card keeps the room it has in an 864px page
-     down to a 720px one: a 1280 by 720 window, or a 1440 by 900 one at 125%. */
-  --stage-squeeze: clamp(0px, 864px - 100vh, 144px);
-  /* The shares, all spent together: the 46px between the top bar and the
-     stack, the 14px between the pager and the whisper, and 84 of the 96px
-     under the input. */
-  --stage-yield-top: calc(var(--stage-squeeze) * 46 / 144);
-  --stage-yield-lane: calc(var(--stage-squeeze) * 14 / 144);
+  /* The stage's air the card takes, at every window height: this fork's
+     packed layout hands the card all 144px the stage can spare (docs/renderer.md,
+     "Packed layout"). */
+  --stage-squeeze: 144px;
+  /* The shares, all spent together: the 56px between the top bar and the
+     card (it starts 4px under the bar), the 43px the pager's row and the
+     last turn's gap held, and 84 of the 96px under the input. */
+  --stage-yield-top: 56px;
+  --stage-yield-lane: 43px;
   /* How high above the floor the collapsed side panel headers that share
      the input's columns reach, written by HomePrompt (app/promptFoot.ts). */
   --prompt-panels: 0px;

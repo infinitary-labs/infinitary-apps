@@ -157,6 +157,9 @@ export function CardCorner({
         alignItems: "center",
         gap: "var(--space-1)",
         flexShrink: 0,
+        // The room the stage's pager takes in the shown card's top row
+        // (`CardStack`, `--pager-room`), kept free beside the buttons.
+        paddingInlineStart: "var(--pager-room, 0px)",
         ...style,
       }}
     >

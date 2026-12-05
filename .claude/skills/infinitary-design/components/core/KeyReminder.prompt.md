@@ -1,9 +1,9 @@
-The key reminder: after a mouse click on a control whose action has a key, one quiet line at the bottom of the window names the action and its key, so a person who clicks learns the key without waiting on a label (`docs/keyboard.md`, "The key reminder").
+The key reminder: after a mouse click on a control whose action has a key, one quiet line in the middle of the top bar names the action and its key, so a person who clicks learns the key without waiting on a label (`docs/keyboard.md`, "The key reminder").
 It is host chrome, never inside a card or a panel's page, and it shows on home and in Settings alike.
-A click on a control inside a panel's own page, such as the task board's Backlog, shows it too, at the same place at the bottom of the window.
+A click on a control inside a panel's own page, such as the task board's Backlog, shows it too, at the same place in the top bar.
 
 **The line.**
-Centred on the window's bottom edge, `--space-3` up from the bottom, sized to its words and never closer than `--space-4` to either side.
+Centred in the top bar, `--space-1` down from the window's top edge, sized to its words and never closer than `--space-4` to either side.
 `--bg-1` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, and `--space-2` by `--space-3` of padding, the next-keys hint's surface.
 It takes no pointer and no focus: a click passes through it to what is underneath, and nothing on screen moves when it shows or goes.
 Assistive technology skips it (`aria-hidden`): the control already names its key in `aria-keyshortcuts`.

@@ -41,8 +41,8 @@ const PAIR_SURFACE: CSSProperties = {
  * border. The card, its body and its reply field keep their place in this
  * tree whether the thread is beside the card or not, so opening, closing or
  * moving the thread never rebuilds the body or the field (FI3-596): only
- * the grid's columns change. The floor is the card's own (ResponseCard's
- * 340 px), held here so the reply row under a lone card counts within it.
+ * the grid's columns change. A short card ends at its words; a maximized
+ * card still fills the window through `--card-floor`.
  */
 function CardSurface({
   beside,
@@ -63,7 +63,7 @@ function CardSurface({
         gridTemplateColumns: beside ? `minmax(0, 1fr) ${thread}px` : "minmax(0, 1fr)",
         gridTemplateRows: "minmax(0, 1fr) auto",
         maxHeight: CARD_MAX_HEIGHT,
-        minHeight: cardFloor(340),
+        minHeight: cardFloor(0),
       }}
     >
       {children}

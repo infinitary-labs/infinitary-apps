@@ -41,9 +41,9 @@ The app sets it from the task's recorded shape, never the author and never the c
 
 ### The You asked line
 
-A card about one of the captain's messages carries the "You asked" line under its title and the revised line, `--space-2` below them, so every card about that message, from a plan to a merge, names what the captain asked (INF-1610).
-It reads "You asked · 9:10 AM" on its own line in the meta line's voice (`--font-mono` `--text-xs` `--fg-3`), then the captain's words without added quotation marks in regular-weight `--font-ui` `--text-sm` `--fg-2` (INF-1958, D Bubble).
-The words sit in the soft grey bubble used above the input: `--fg-1` at 8%, padding 3 px vertically and 10 px horizontally, corners 4/11/11/11 px clockwise from the top left, with `--space-1` between label and bubble.
+A card about one of the captain's messages carries the "You asked" line under its title and the revised line, `--space-1` below them, so every card about that message, from a plan to a merge, names what the captain asked (INF-1610).
+It reads "You asked · 9:10 AM" in the meta line's voice, on one line with the captain's words, (`--font-mono` `--text-xs` `--fg-3`), then the captain's words without added quotation marks in regular-weight `--font-ui` `--text-sm` `--fg-2` (INF-1958, D Bubble).
+The words sit in the soft grey bubble used above the input: `--fg-1` at 8%, padding 3 px vertically and 10 px horizontally, corners 4/11/11/11 px clockwise from the top left, with `--space-2` between label and bubble.
 The bubble fits its words up to the available width; a message that was only pictures reads "A picture".
 The iPhone and iPad use the same label, unquoted regular-weight words and bubble treatment.
 The time has no leading zero (1:03 PM, not 01:03 PM), on this line and the revised line.
@@ -277,7 +277,8 @@ A tab click returns the lone card to regular.
 Replacement width and rail folding resolve immediately before the body is born; width is never tweened.
 A drag follows the pointer, and a resized window or dock is followed at once.
 Only the presentation shell height interpolates on replacement after initialized first draw; its intrinsic iframe height stays immediate and independent.
-Height: a card is at most the stage's room for it, and only its reading space gives way to a short window.
+Height: a card is at most the stage's room for it, which this fork's packed layout runs from 4 px under the top bar to its message box 12 px above the window's bottom, and only its reading space gives way to a short window.
+The card is packed: its top row has 8 px above it, the title 4 px, the asked row 4 px and the body 6 px above and 8 px below; the reply field and the buttons share one row (the field's basis 240 px) that wraps to two in a card too narrow for both; and a short card ends at its words, with no floor of its own.
 The body shrinks and scrolls first; when even the title and the body's box no longer fit together, the title scrolls up out of the body's way, so the head with close, the attachment, the action row and the reply row are never cut.
 A card too short even for those scrolls as a whole rather than cutting them.
 Inside the body, prose (paragraphs, lists, headings, captions, summaries) keeps a 66-character measure in any width while tables, code, picture groups and figures take the room, and a `width="100%"` drawing is capped at its own viewBox units, so a 750-unit figure draws 1:1 in a wide card rather than growing with it.
@@ -303,9 +304,9 @@ One Escape, or Close, closes the field back into the magnifying glass, clears th
 **Maximize.**
 Every card on the stage - a decision, a note, an attention card, a task's record, a past card, a panel's card such as the task board, and a task's browser where the build offers it - carries one size control immediately before its minimize minus, after the magnifying glass where there is one: an `IconButton` with outward diagonal arrows (Lucide `maximize-2`), labelled `Maximize card`.
 While the card is maximized the same control reads `Restore card`, with inward arrows (Lucide `minimize-2`); the minus keeps its presentation-only meaning.
-Maximized, the card nearly fills the app's window: the window's width less 16 px at each side, with no width of its own and no drag, from 16 px under the top bar to 16 px above the window's bottom, less a 40 px lane for the pager when there is one.
+Maximized, the card nearly fills the app's window: the window's width less 16 px at each side, with no width of its own and no drag, from 16 px under the top bar to 16 px above the window's bottom; the pager stands in its top row.
 Its surface fills that room however short its body; the window and its top bar do not change.
-The side panels and the main message step aside, hidden and out of the keyboard's reach, with their panels running and their words kept; the stack's peeks and the edge grips go too, and the pager stays in its lane.
+The side panels and the main message step aside, hidden and out of the keyboard's reach, with their panels running and their words kept; the stack's peeks and the edge grips go too, and the pager stays in the card's top row.
 The head, title, body, attachment, facts strip, action row and reply keep their places, and the body scrolls inside as ever; prose keeps its 66-character measure while tables, code and wide drawings take the room.
 A thread already open beside the card stays its right column at its own width and the card takes the rest (`CardThread.prompt.md`); maximizing opens no thread.
 It is the same card, never a copy: its page, answers, open details, script and reply stay as they were through any number of changes of size, and the reading place in its body holds.

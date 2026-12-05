@@ -1,9 +1,9 @@
-The next-keys hint: once the window takes the first key of a two-key shortcut, a quiet strip at the bottom of the window lists each key that may follow and what the pair does (`docs/keyboard.md`, "Two-key shortcuts").
+The next-keys hint: once the window takes the first key of a two-key shortcut, a quiet strip just above the message box lists each key that may follow and what the pair does (`docs/keyboard.md`, "Two-key shortcuts").
 It replaces the old silent wait: the window waits with no time limit while the hint shows, so the hint is the one sign that a key is pending.
 It is host chrome, never inside a card or a panel, and it shows on home and in Settings alike.
 
 **The strip.**
-Pinned to the window's bottom edge, `--space-4` in from each side and `--space-3` up from the bottom, over the rails, the cards and the main message, under command search.
+Pinned just above the message box (`--prompt-floor` plus the input's height and its growth, and `--space-2`), `--space-4` in from each side, over the rails, the cards and the main message, under command search.
 `--bg-1` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, and `--space-2` by `--space-3` of padding.
 It takes no pointer: a click passes through it to what is underneath.
 `role="status"`, named "Next keys", so a screen reader hears it once as it appears.

@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "packed-layout",
+      "kind": "improvement",
+      "title": "Cards and the message box pack closer to the window's edges",
+      "body": "A card now starts just under the top bar, so a long card shows about twice as much text before it scrolls, and the message box sits at the bottom of the window. The page arrows, with the list switch and the new-card count, moved into the card's top row beside search and size. The asked line shares one line with its quote, the reply field shares a row with the buttons, and a short card ends at its words. The key reminder shows in the middle of the top bar, and the two-key hint sits just above the message box.",
+      "area": "cards",
+      "picture": {
+        "dark": "packed-layout-dark.webp",
+        "light": "packed-layout-light.webp",
+        "alt": "A long card standing just under the top bar with its page arrows, search and size buttons sharing one top row"
+      },
+      "noDocsSite": "The packed layout is a fork-only build and the docs site describes the shipped app, which no page covers in terms of card spacing or the message box's height.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

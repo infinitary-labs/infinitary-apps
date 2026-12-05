@@ -119,16 +119,13 @@ const STAGE_CEILING = `calc(100vw - 2 * max(var(--occupied-rail-left, 0px), var(
  * `components/cards/ResponseCard.prompt.md`, "Maximize").
  */
 const MAXIMIZED_TOP = `calc(${TOP_BAR_HEIGHT}px + var(--space-4))`;
-/** The pager's own lane under a maximized card: its 10 px of air and its 28 px arrows. */
-const PAGER_LANE = 40;
 /**
  * The room a maximized card has, top to bottom: the window less the top bar,
- * 16 px of air at each end, and the pager's lane when there is a pager. It
+ * and 16 px of air at each end (the pager stands in the card's top row). It
  * is the stage's `--card-max-height` while the card is maximized, so every
  * card's own cap (`CARD_MAX_HEIGHT`) reads it.
  */
-const maximizedHeight = (pager: boolean) =>
-  `calc(100vh - ${TOP_BAR_HEIGHT}px - 2 * var(--space-4)${pager ? ` - ${PAGER_LANE}px` : ""})`;
+const MAXIMIZED_HEIGHT = `calc(100vh - ${TOP_BAR_HEIGHT}px - 2 * var(--space-4))`;
 
 /**
  * How long the shown entry may wait to get ready, holding the previous
@@ -1217,7 +1214,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             // Replacement bodies mount at their destination width; geometry
             // belongs only to the measured shell's height.
             transition: maximized || sizeChanged ? "none" : STAGE_LIFT_EASE,
-            ...(maximized ? { "--card-max-height": maximizedHeight(shown.length > 1) } : {}),
+            ...(maximized ? { "--card-max-height": MAXIMIZED_HEIGHT } : {}),
           } as CSSProperties
         }
       >

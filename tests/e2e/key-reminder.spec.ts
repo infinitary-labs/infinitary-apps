@@ -18,7 +18,7 @@ import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
  * once the person has pressed that action's key", "it shows the tooltip's
  * key", "on for everyone, with the switch to turn them off"). On Vim keys, a
  * mouse click on Put aside names the key its label shows, Q, "when not
- * typing", at the bottom of the window, and Enter on it names nothing.
+ * typing", in the top bar, and Enter on it names nothing.
  * Pressing ⇧⌘M, Put aside's other key, stops its reminder while another
  * control's still shows. Keyboard settings' switch, reached by Tab and
  * switched by Space, turns every reminder off. A control inside a panel's

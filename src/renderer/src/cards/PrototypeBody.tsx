@@ -80,7 +80,7 @@ import {
 import { type RevealBody, revealInCard, useRevisionNavigation } from "./RevisionNavigation";
 import { type TaskLinks, taskKeyGesture, useTaskLinks } from "./taskLinks";
 
-const MIN_BODY_HEIGHT = 48;
+const MIN_BODY_HEIGHT = 22;
 
 /**
  * A part of a body asked to open full screen (`inf.expand`;

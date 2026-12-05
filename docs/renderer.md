@@ -202,7 +202,7 @@ An entry revealed by expiry follows the held shell again while its body is pendi
 The easing ends when its animation finishes, even before the deadline the shell read from the page's clock: the animation's clock can start a frame earlier, and the shown card settles then, so the next successor is prepared (INF-624).
 A press on the card holds it still until the release, so the control under the pointer stays under it, then settles at once.
 That holds while the height eases and when it would jump with no easing, as a task record's does when its live facts change after it appears.
-The pager stays below the maximum-height envelope; its cap reserves a separate lane for the last turn above the input, so neither intercepts the other's controls.
+The pager stands in the shown card's top row, in the stack's slot but outside every entry's drawing (`CardStack`), so it stays put while the next card draws; its cap reserves a separate lane for the last turn above the input, so neither intercepts the other's controls.
 Reduced motion makes every move and the easing cuts.
 
 A live card, its thread and its one field share one surface (`CardSurface`): a grid whose columns change when the thread opens, closes or moves, while the card, its body document and its scroll surface stay the same elements.
@@ -335,7 +335,7 @@ Paging, the layer remounting after Settings, and restarting start from the saved
 With Keep cards maximized on (`appearance.keepCardsMaximized`), `toggleSize` also saves the size it chose as `appearance.cardsMaximized`, and the layer seeds every newly shown entry maximized while that is true, so a maximize or restore (the button, Escape or the command) carries to every card until the next one.
 The prepared successor uses that same default so its document draws at its destination width.
 `entryView` places a maximized entry with `maximizedPlacement` (`cardGeometry.ts`): the window's width less 32px, and an open thread beside it at its own width rule.
-The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, and sets `--card-max-height` (the window less the top bar, 32px of air and the pager's 40px lane) for everything inside it, so every card's cap (`CARD_MAX_HEIGHT`) and the task browser's page room read it; the shown entry also sets `--card-floor`, which its outer surface's floor (`cardFloor`) reads, so a short card fills the room.
+The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, and sets `--card-max-height` (the window less the top bar and 32px of air) for everything inside it, so every card's cap (`CARD_MAX_HEIGHT`) and the task browser's page room read it; the shown entry also sets `--card-floor`, which its outer surface's floor (`cardFloor`) reads, so a short card fills the room.
 `html[data-card-maximized]` (with `data-rails-folded`, so the stage is the whole window) hides the rails and the main message (`design/styles.css`), which keep running with their state.
 The entry, its frame, its answers and its reply stay mounted: only the layer's style and the entry's widths change, the presentation shell's safety key counts the change so its height lands without easing, and the stage's lift transition is off for the drawing a change of size lands in.
 `holdReadingAnchor` keeps the body's reading place while its frame reflows at the new width.
@@ -360,20 +360,30 @@ Window minimums and the thread's separate placement ladder are unchanged.
 
 `window-size.spec.ts` exercises all four choices, regular-card room at the normal and minimum window, the collapsed panel headers kept clear of the main message, the main message usable between two expanded panels, a lone expanded panel kept clear of it, live canvas backing, other appearance writes, menu and shortcut synchronization, each change's feed line, the first mate's change when asked, and restart persistence using throwaway data.
 
-### Short windows
+### Packed layout
 
-A short page leaves a card little to read.
-A 1280 × 720 screen, common on small laptops and remote desktops, leaves the window about 650px, and a larger size makes the page shorter still: at 150% a 1200 × 800 window is 533px tall to the page, and the smallest window 427px.
-The stage's vertical layout is fixed pixels, so the room under them went to the card first: its body shrank to a line, and its buttons and title were cut off.
-`--stage-squeeze` (`design/styles.css`) is how far the page falls short of 864px, up to the 144px of air the stage can spare: 864px is the lowest page that gives a 720px page all of it.
-The air gives way in proportion, all of it together: the 46px between the top bar and the stack (`--stage-yield-top`), the 14px between the pager and the last turn (`--stage-yield-lane`), and 84 of the 96px under the input (`--prompt-floor`).
-The card's cap (`CARD_MAX_HEIGHT`), the input's foot and the stage's centre (`STAGE_TOP`) read those variables, so a card keeps the room it has in an 864px page down to a 720px one (a 1280 × 720 window, or 125% in a 1440 × 900 one), and below that gives way only as much as the page does.
-The input's foot sits at the same place with a card up or not, so it comes down in a short page on the home screen too.
-This short-window adjustment moves nothing at 864px and taller.
+This fork packs the stage toward the window's edges, so a long card shows more of its words and the message box sits at the bottom (a fork-only layout, never sent upstream).
+The stage's vertical layout is fixed pixels, and the room under them goes to the card first.
+`--stage-squeeze` (`design/styles.css`) is 144px at every window height: all the air the stage can spare.
+It is spent together: the 56px between the top bar and the stack (`--stage-yield-top`, which leaves the card 4px under the bar), 43px of the pager's row and the gap above the last turn (`--stage-yield-lane`, given back once the pager moved into the card), and 84 of the 96px under the input (`--prompt-floor`, which leaves the message box 12px above the window's bottom).
+The card's cap (`CARD_MAX_HEIGHT`), the input's foot and the stage's centre (`STAGE_TOP`) read those variables.
+At 1440 × 900 a long card runs from 56px to 773px (717px; it was 534px) and its body shows about 23 lines, and the message box stands 12px from the bottom (it was 96px).
+The input's foot sits at the same place with a card up or not, so it stands there on the home screen too.
 The notices under the input publish their height (`--prompt-notices`, written by `HomePrompt`'s `usePromptFoot`, `app/promptFoot.ts`), and the input's foot never comes down past what they need, so a notice is never cut off; whenever a notice needs more than the reserved space, the input and the card make room for it.
 `promptShellMax` keeps its own arithmetic: the air given back only moves the input's top further from the first mate's frame, so its bound stays safe.
 
-Below that, the card itself gives way, and only its reading space does.
+The pager (the arrows, the page number, the switch to the list and "N new") stands in the shown card's top row, between its meta line and its search and size buttons.
+`CardStack` draws it in the stack's slot, over that row and outside every entry's drawing, so the next card drawing underneath never takes it away or moves it.
+`CardCorner` pads itself by `--pager-room`, which `CardStack` writes on the stack from what the pager holds (the arrows, plus the switch and the badge while they show), so the row's words end before the pager does; the pager takes its place from the shown entry's corner by layout, which an arrival's scale does not move.
+The badge and the switch hang left of the arrows, outside their flow, so the arrows never move under the pointer as the badge comes and goes.
+The card overlay keeps its own arrows (`docs/card-overlay.md`).
+
+Inside the card the chrome is tighter: the top row's top padding is 8px, the title's 4px, the asked row's 4px and the body's 6px and 8px, and the "You asked" label stands on one line with its quote (`AskedLine`).
+A card with a reply field and plain buttons draws them on one row (`data-card-reply-row`, the field's basis 240px), which wraps to two rows in a card too narrow for both.
+A short card ends at its words: the stage card's floor is `cardFloor(0)` (`EntrySurface`) and a frame body's floor is 22px (`MIN_BODY_HEIGHT`, `PrototypeBody`).
+A maximized card still fills the window through `--card-floor`.
+
+In a short page the card itself gives way, and only its reading space does.
 `ResponseCard` holds the title, the revised line and the body in one middle scroller (`data-card-middle`) between the head and the rows under it.
 The body yields first, as before; when the middle cannot hold the title and the body's box together, the title scrolls up out of the body's way rather than the buttons being cut.
 The middle is a reversed column, so it starts scrolled to its end with the body in sight, and `order` keeps the title on top and the reading order as written.
@@ -381,7 +391,7 @@ That matters beyond looks: Chromium does not render a sandboxed frame that is ou
 The middle's own scrollbar is hidden so it takes no width from the frame; the body's bar shows there is more.
 A card too short even for its head and the rows under it scrolls as a whole rather than cutting them off: at 150% in the smallest window, while a notice takes room or under several rows of chrome.
 `cardPresentation` counts the head, the title, the revised line and the rows as chrome and observes them, never the middle itself.
-`window-size.spec.ts` ("a card in a short window keeps its reading room and every control") checks that a card first shown at 150% in the smallest window draws with its controls whole, that a 1280 × 720 window gives the card the room it has at 1280 × 864, that at 1280 × 650 and at 150% in a 1200 × 800 window the card gives way only as much as the page with its title and controls whole, and that a notice under the input stays on screen.
+`window-size.spec.ts` ("a card in a short window keeps its reading room and every control") checks that a card first shown at 150% in the smallest window draws with its controls whole, that the message box's foot is 12px at every height, that a 1280 × 720 window gives the card only as much room as the page gives from 1280 × 864 (the card gives way only as much as the page does), that at 1280 × 650 and at 150% in a 1200 × 800 window the card gives way only as much as the page with its title and controls whole, and that a notice under the input stays on screen.
 
 The Crewmate tab follows the same rule through `RecordPaneChrome`'s optional `data-record-middle`: its title, tabs and transcript scroll together below the pinned top row.
 The transcript shrinks to its one-line floor first, then the title and tabs give way, leaving the status line and whole message box in sight.
@@ -392,7 +402,7 @@ Its heading clips the tab underline, and keyboard focus scrolls the tabs back in
 ### Collapsed headers under the input
 
 A collapsed side panel at a rail's foot keeps its header on the rail and takes no card room, so on a narrow page the input shares columns with the Activity and Tasks headers.
-Where the input's foot comes down to their top it would be drawn over them: in a short page (a narrow window under 864px tall, such as 1100 × 720 or the smallest window, or a short window at a larger size), or over a stack of collapsed headers at any size.
+Where the input's foot comes down to their top it would be drawn over them: in a short page (a narrow window such as 1100 × 720 or the smallest window, or a short window at a larger size), or over a stack of collapsed headers at any size.
 `usePromptFoot` (`app/promptFoot.ts`, in `HomePrompt`) measures the collapsed panels at a rail's foot that share columns with the input, each only within its rail so a folded rail counts for nothing, and publishes how high the highest reaches above the floor as `--prompt-panels`.
 A rail that already ends above the input, because it holds an expanded panel ("Expanded panels beside the input"), has no header at its foot for the input to stand on, so its collapsed panels count for nothing either.
 With no card up, `--prompt-floor` is the larger of that and `--prompt-floor-base`, the foot the window and the notices give, so the input stands on the headers, and the card's cap and the stage's centre follow it as they do for a notice.

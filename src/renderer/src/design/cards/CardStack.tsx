@@ -17,6 +17,36 @@ const csIcoS = {
 /** The stack's design width; the stage narrows it on a narrow window. */
 export const CARD_STACK_WIDTH = 800;
 
+/**
+ * The room the shown card's top row keeps free for the pager, px: the arrows
+ * and the page number, then the switch to the list and the "N new" badge,
+ * which hang left of the arrows. `CardCorner` pads itself by their sum
+ * (`--pager-room`), so the title row's words end before the pager does.
+ */
+const PAGER_ARROWS_ROOM = 106;
+const PAGER_SWITCH_ROOM = 36;
+const PAGER_BADGE_ROOM = 72;
+/** The air between the pager's right edge and the corner's buttons, px. */
+const PAGER_CORNER_GAP = 8;
+/** The pager's height, px: its arrows' size. */
+const PAGER_HEIGHT = 28;
+
+/** Where `el` sits in `ancestor`'s own box, by layout: an arrival's scale does not move it. */
+function layoutBox(el: HTMLElement, ancestor: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  for (
+    let node: HTMLElement | null = el;
+    node !== ancestor;
+    node = node.offsetParent as HTMLElement | null
+  ) {
+    if (!node) return null;
+    left += node.offsetLeft;
+    top += node.offsetTop;
+  }
+  return { left, top, height: el.offsetHeight };
+}
+
 /** How far each peek stands above and inside the one in front of it, px. */
 export const CARD_PEEK_STEP = 7;
 
@@ -136,12 +166,55 @@ export function CardStack({
   // as on the phone, rather than going round (INF-7399); the arrows' dots
   // still mark the cards that stay new.
   const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
+  const paged = count > 1 || Boolean(viewSwitch);
+  const room =
+    (count > 1 ? PAGER_ARROWS_ROOM : 0) +
+    (viewSwitch ? PAGER_SWITCH_ROOM : 0) +
+    (badge ? PAGER_BADGE_ROOM : 0);
+  const slot = useRef<HTMLDivElement>(null);
+  const pager = useRef<HTMLDivElement>(null);
+  // The pager stands outside the card's own drawing, so it stays where it is
+  // while the next card draws; it takes its place from the shown card's
+  // corner, whose padding keeps the top row's words clear of it.
+  useLayoutEffect(() => {
+    const frame = slot.current;
+    const bar = pager.current;
+    if (!frame || !bar) return;
+    const place = () => {
+      const corner = listing
+        ? null
+        : frame.querySelector<HTMLElement>(':scope [data-stage-entry="shown"] [data-card-corner]');
+      const at = corner ? layoutBox(corner, frame) : null;
+      if (corner && at) {
+        bar.style.right = `${frame.offsetWidth - at.left - room - PAGER_CORNER_GAP}px`;
+        bar.style.top = `${at.top + (at.height - PAGER_HEIGHT) / 2}px`;
+      } else {
+        bar.style.right = "12px";
+        bar.style.top = "8px";
+      }
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(frame);
+    const corner = frame.querySelector(':scope [data-stage-entry="shown"] [data-card-corner]');
+    if (corner) watch.observe(corner);
+    return () => watch.disconnect();
+  });
   return (
     <div
       data-card-envelope={envelopeHeight ? "" : undefined}
-      style={{ position: "relative", width, height: envelopeHeight, ...style }}
+      style={
+        {
+          position: "relative",
+          width,
+          height: envelopeHeight,
+          "--pager-room": paged ? `${room}px` : undefined,
+          ...style,
+        } as React.CSSProperties
+      }
     >
       <div
+        ref={slot}
         data-card-slot=""
         style={{
           position: envelopeHeight ? "absolute" : "relative",
@@ -151,124 +224,121 @@ export function CardStack({
         }}
       >
         <div style={{ position: "relative" }}>{children}</div>
-      </div>
-      {(count > 1 || viewSwitch) && (
-        <div
-          data-card-pager=""
-          data-pager-position={index + 1}
-          data-pager-count={count}
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: 10,
-            position: envelopeHeight ? "absolute" : undefined,
-            top: envelopeHeight ? "100%" : undefined,
-            width: "100%",
-          }}
-        >
+        {paged && (
           <div
-            style={{
-              position: "relative",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              minHeight: 28,
-            }}
+            ref={pager}
+            data-card-pager=""
+            data-pager-position={index + 1}
+            data-pager-count={count}
+            style={{ position: "absolute", top: 8, right: 12, zIndex: 3 }}
           >
-            {viewSwitch && (
-              // Outside the centred group's flow, as the badge is on its
-              // other side, so nothing moves as the switch changes.
-              <span
-                data-card-view-switch={viewSwitch.to}
-                style={{
-                  position: "absolute",
-                  right: "100%",
-                  marginInlineEnd: "var(--space-2)",
-                  display: "inline-flex",
-                }}
-              >
-                <IconButton
-                  label={switchLabel(viewSwitch.to)}
-                  size={28}
-                  tone="quiet"
-                  onClick={viewSwitch.onPress}
-                  {...viewSwitch.keys}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
-                    {SWITCH_ICONS[viewSwitch.to]}
-                  </svg>
-                </IconButton>
-              </span>
-            )}
-            {count > 1 && (
-              // The count and the arrows share one cell, the one not in use
-              // hidden, so the switch and the badge stay put as the view changes.
-              <div style={{ display: "grid", justifyItems: "center", alignItems: "center" }}>
+            <div
+              style={{
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                minHeight: PAGER_HEIGHT,
+              }}
+            >
+              {(viewSwitch || badge) && (
+                // Left of the arrows and outside their flow, so nothing moves
+                // under the pointer as the switch changes or the badge comes
+                // and goes.
                 <span
-                  data-card-list-count={listing ? "" : undefined}
-                  aria-hidden={listing ? undefined : true}
                   style={{
-                    gridArea: "1 / 1",
-                    visibility: listing ? "visible" : "hidden",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-xs)",
-                    color: "var(--fg-3)",
-                    lineHeight: "28px",
+                    position: "absolute",
+                    right: "100%",
+                    marginInlineEnd: "var(--space-2)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "var(--space-2)",
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {m.uiCardListCount({ count })}
+                  {viewSwitch && (
+                    <span data-card-view-switch={viewSwitch.to} style={{ display: "inline-flex" }}>
+                      <IconButton
+                        label={switchLabel(viewSwitch.to)}
+                        size={28}
+                        tone="quiet"
+                        onClick={viewSwitch.onPress}
+                        {...viewSwitch.keys}
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          {...csIcoS}
+                          aria-hidden="true"
+                        >
+                          {SWITCH_ICONS[viewSwitch.to]}
+                        </svg>
+                      </IconButton>
+                    </span>
+                  )}
+                  {badge && (
+                    <span role="status">
+                      {/* A new card besides the shown one: a press shows it. The shown
+                          card alone, its sighting not yet confirmed, is only counted. */}
+                      {unreadBefore + unreadAfter > 0 && !listing ? (
+                        <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
+                      ) : (
+                        <Badge tone="accent" mono>
+                          {m.uiCardStackNew({ count: unread })}
+                        </Badge>
+                      )}
+                    </span>
+                  )}
                 </span>
-                <div
-                  style={{
-                    gridArea: "1 / 1",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    visibility: listing ? "hidden" : "visible",
-                  }}
-                >
-                  <PagerArrows
-                    index={index}
-                    pendingPage={pendingPage}
-                    count={count}
-                    turn={turn}
-                    unreadBefore={unreadBefore}
-                    unreadAfter={unreadAfter}
-                    onPrev={onPrev}
-                    onNext={onNext}
-                    prevKeys={prevKeys}
-                    nextKeys={nextKeys}
-                  />
+              )}
+              {count > 1 && (
+                // The count and the arrows share one cell, the one not in use
+                // hidden, so the switch and the badge stay put as the view changes.
+                <div style={{ display: "grid", justifyItems: "center", alignItems: "center" }}>
+                  <span
+                    data-card-list-count={listing ? "" : undefined}
+                    aria-hidden={listing ? undefined : true}
+                    style={{
+                      gridArea: "1 / 1",
+                      visibility: listing ? "visible" : "hidden",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "var(--text-xs)",
+                      color: "var(--fg-3)",
+                      lineHeight: "28px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {m.uiCardListCount({ count })}
+                  </span>
+                  <div
+                    style={{
+                      gridArea: "1 / 1",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      visibility: listing ? "hidden" : "visible",
+                    }}
+                  >
+                    <PagerArrows
+                      index={index}
+                      pendingPage={pendingPage}
+                      count={count}
+                      turn={turn}
+                      unreadBefore={unreadBefore}
+                      unreadAfter={unreadAfter}
+                      onPrev={onPrev}
+                      onNext={onNext}
+                      prevKeys={prevKeys}
+                      nextKeys={nextKeys}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
-            {badge && (
-              // Outside the centred arrow group's flow, so the arrows never
-              // move under the pointer as the badge comes and goes.
-              <span
-                role="status"
-                style={{
-                  position: "absolute",
-                  left: "100%",
-                  marginInlineStart: "var(--space-2)",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {/* A new card besides the shown one: a press shows it. The shown
-                    card alone, its sighting not yet confirmed, is only counted. */}
-                {unreadBefore + unreadAfter > 0 && !listing ? (
-                  <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
-                ) : (
-                  <Badge tone="accent" mono>
-                    {m.uiCardStackNew({ count: unread })}
-                  </Badge>
-                )}
-              </span>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

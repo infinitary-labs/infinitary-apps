@@ -16,7 +16,7 @@ const HOLD_FALLBACK_MS = 5000;
 /**
  * The key reminder (design skill `components/core/KeyReminder.prompt.md`,
  * docs/keyboard.md "The key reminder"): after a mouse click on a control
- * whose command has a key, one quiet line at the bottom of the window names
+ * whose command has a key, one quiet line in the middle of the top bar names
  * the command and the key its label shows, for about five seconds, fading in
  * and out as an in-place fade does; a click in a panel's own page reaches it
  * through the page (`onPanelKeyClick`). Any key, or another click, takes it
@@ -104,7 +104,7 @@ export function KeyReminder() {
       style={{
         position: "absolute",
         left: "50%",
-        bottom: "var(--space-3)",
+        top: "var(--space-1)",
         transform: "translateX(-50%)",
         maxWidth: "calc(100% - 2 * var(--space-4))",
         display: "flex",

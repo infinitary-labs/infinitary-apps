@@ -6,7 +6,8 @@ import { QuestionBubble } from "./QuestionBubble";
 /**
  * The line under a card's title saying where its work came from, with its
  * own label and time (INF-1610, INF-1963, INF-2326): the captain's words in
- * the grey bubble, or an automation's name or a task's title without it.
+ * the grey bubble, or an automation's name or a task's title without it. The
+ * label and the words share one line.
  */
 export function AskedLine({ asked }: { asked: CardAsked }) {
   const [open, setOpen] = useState(false);
@@ -14,7 +15,7 @@ export function AskedLine({ asked }: { asked: CardAsked }) {
   return (
     <div
       data-card-asked={asked.kind ?? "asked"}
-      style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}
+      style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}
     >
       <span
         data-card-asked-label=""
@@ -23,12 +24,16 @@ export function AskedLine({ asked }: { asked: CardAsked }) {
           fontSize: "var(--text-xs)",
           lineHeight: "var(--leading-body)",
           color: "var(--fg-3)",
+          flexShrink: 0,
+          whiteSpace: "nowrap",
         }}
       >
         {askedLabel(asked)}
       </span>
       {askedInBubble(asked) ? (
-        <QuestionBubble text={text} open={open} onOpenChange={setOpen} />
+        <div style={{ minWidth: 0, flex: "0 1 auto" }}>
+          <QuestionBubble text={text} open={open} onOpenChange={setOpen} />
+        </div>
       ) : text.trim() ? (
         <span
           data-card-asked-name=""

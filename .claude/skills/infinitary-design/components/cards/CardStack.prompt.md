@@ -8,13 +8,14 @@ The arrows go round past either end (INF-4541): while two or more entries are on
 Going round is an arrow page: the card slides in from the arrow's side, and the page number slides the arrow's way (`turn`) at the press, so 20 → 1 by › slides as a step forward.
 An arrow that holds keyboard focus keeps it at either end.
 Cards are prioritized by importance; only one is ever shown.
-The stack is as wide as the shown card (`ResponseCard.prompt.md`, widths): its peeks follow that card, while the stage pager occupies a stable lane below the maximum-height envelope, with separate room for the last turn above the input.
-A maximized card stands without peeks, and the pager keeps a 40 px lane of its own under it (`ResponseCard.prompt.md`, "Maximize").
+The stack is as wide as the shown card (`ResponseCard.prompt.md`, widths): its peeks follow that card, while the stage pager stands in the shown card's top row, between its meta line and its search and size buttons, with separate room for the last turn above the input.
+The pager is drawn in the stack's slot over that row, outside every entry's drawing, so it keeps its place while the next card draws; the card's corner pads itself by the room the pager holds (`--pager-room`), so the row's words end before it.
+A maximized card stands without peeks, and the pager stands in its top row as on any card (`ResponseCard.prompt.md`, "Maximize").
 Its optional `envelopeHeight` supplies that stage-only envelope.
-In the card overlay (`docs/card-overlay.md`) the pager instead hangs 10px under the card and moves with it, on the overlay's pill surface (`--bg-1`, `--line-1`, `--radius-pill`, `--shadow-2`) with its dots ringed in `--bg-1` and the badge on an opaque ground beside it; the envelope stays, as the card's cap.
+In the card overlay (`docs/card-overlay.md`) the pager is not in the card's top row: it hangs 10px under the card and moves with it, on the overlay's pill surface (`--bg-1`, `--line-1`, `--radius-pill`, `--shadow-2`) with its dots ringed in `--bg-1` and the badge on an opaque ground beside it; the envelope stays, as the card's cap.
 A replacement uses its final width immediately, with no width easing.
 
-A new card never steals the shown one - it lands on the stack unseen, and the pager says so: an `--accent` dot (6px, `--radius-pill`, ringed in `--bg-0`) on the arrow that leads to it, and one accent mono Badge "1 new" beside the pager, positioned outside the centred arrow group so the arrows never move under the pointer.
+A new card never steals the shown one - it lands on the stack unseen, and the pager says so: an `--accent` dot (6px, `--radius-pill`, ringed in `--bg-0`) on the arrow that leads to it, and one accent mono Badge "1 new" left of the arrows, positioned outside the arrow group's flow so the arrows never move under the pointer.
 While a new card other than the shown one is on the pager, the badge is a button (`onNew`, `newKeys`: `⌥⇧⌘]`): a press shows the first of them in the pager's order, most important first, and each later press the next, passing over the cards earlier presses left or showed, whether or not those sightings came back, and never going round to them again; once it has shown each, it comes back once to a card it passed before that card's body drew, and then the badge goes away (`newLeft` false), leaving the arrows' dots; it is a jump, one crossfade, and the page number changes at once.
 A card the window reported seen reads as read at once, before the owner's mark comes back (the intent table's `seen`, `src/shared/intents.ts`), so quick presses walk on rather than back to a card already shown; a sighting the owner refuses makes the card new again.
 When the only new card is the shown one, its sighting not yet confirmed, the badge is a plain count.
@@ -112,7 +113,7 @@ Holding is this window's view, never saved; another Mac's view and the phone's H
 ## The list view
 
 The stage shows the waiting cards as a stack (the default) or as a list (`appearance.cardView`, `docs/renderer.md`, "The list view").
-The switch is a 28 px quiet icon button (`IconButton` tone `quiet`) hung left of the centred pager, outside its flow as the New badge is on the other side: `--fg-3` at rest with no track, fill, border or accent, brightening with its label under the pointer or keyboard focus.
+The switch is a 28 px quiet icon button (`IconButton` tone `quiet`) hung left of the arrows, outside their flow as the New badge is beside it: `--fg-3` at rest with no track, fill, border or accent, brightening with its label under the pointer or keyboard focus.
 It reads List in the stack, Stack on the resting list, and Back to list on an entry opened from the list; its label carries ⇧⌘U, or Esc for Back to list.
 On the resting list the pager's arrows and number give way to the count of cards in mono `--text-xs` `--fg-3`, drawn in the same cell so the switch and the New badge never move, and the New badge is a plain count.
 With one entry waiting both views show it open, and the switch hides with the pager.

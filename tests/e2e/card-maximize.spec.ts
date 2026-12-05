@@ -168,7 +168,8 @@ test("a card maximizes into the window and comes back with its page, answers, re
       const bar = await box(page, "[data-topbar]");
       expect(big.y).toBeGreaterThanOrEqual(bar.y + bar.height);
       expect(within(await box(page, "[data-card-pager]"), await windowBox(page))).toEqual([]);
-      expect((await box(page, "[data-card-pager]")).y).toBeGreaterThanOrEqual(big.y + big.height);
+      // The pager stands in the maximized card's top row, beside its buttons.
+      expect(within(await box(page, "[data-card-pager]"), big)).toEqual([]);
       await expect.poll(() => partInView(page, frame, reading)).toBe(true);
       await expect(answer).toBeChecked();
       await expect(reply).toHaveValue("draft beside the card");

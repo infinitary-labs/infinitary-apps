@@ -17,7 +17,7 @@ import {
 /**
  * Accepted layers plan, piece 3 (docs/keyboard.md, "Two-key shortcuts"): a
  * person records a plain first key and an arrow as a second key, and the
- * next-keys hint shows at once at the bottom of the window, listing each
+ * next-keys hint shows at once just above the message box, listing each
  * next key with its command, with no timed wait; Escape or an unlisted key
  * ends it. Real app, hermetic home and the mock provider, no card or shared resource;
  * completion is the hint's own entries, then the screen each key leads to.

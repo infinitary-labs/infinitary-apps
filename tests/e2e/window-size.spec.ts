@@ -11,7 +11,15 @@ import { waitForFirstmateIdle } from "./crew";
 import { HAS_APP_MENU } from "./desktop";
 import { cardBody, cardBodyElement } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import { intersects, minimumWindowSize, type Rect, resizeWindow, settled, within } from "./layout";
+import {
+  intersects,
+  minimumWindowSize,
+  type Rect,
+  resizeWindow,
+  settled,
+  tokenPx,
+  within,
+} from "./layout";
 import { readInMain } from "./mainProcess";
 import { APP_CATALOG_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { pastePictures, promptInput } from "./prompt";
@@ -381,6 +389,10 @@ test("a card in a short window keeps its reading room and every control", async 
       await expect(bodyFrame).toHaveAttribute("data-frame-drawn", "");
       const room = await cardRoom(page);
       await expectControlsWhole(page, controls);
+      // The packed layout puts the message box 12px from the bottom at every height.
+      expect(await tokenPx(page, "--prompt-floor"), "the message box's foot").toBe(
+        await tokenPx(page, "--space-3"),
+      );
       return { room, page: await pageHeight(page) };
     };
 
@@ -400,19 +412,18 @@ test("a card in a short window keeps its reading room and every control", async 
     await capture(launched, "smallest-150.png");
 
     // A 1280 by 720 screen, common on small laptops and remote desktops: the
-    // stage's air gives way as the window comes down from 864 tall, so a 720
-    // tall window keeps the card the room it has at 864. Settings
+    // stage's air is all spent at every height, so the card gives way only as
+    // much as the page does from 864 tall down to 720. Settings
     // takes the home screen away, so the card's body draws again on the way
     // back, and its room is measured only once it has.
     await chooseSize(page, 100);
     const tall = await roomAt({ width: 1280, height: 864 });
     const laptop = await roomAt({ width: 1280, height: 720 });
-    expect(laptop.room).toBeGreaterThanOrEqual(tall.room - 1);
+    expect(laptop.room).toBeGreaterThanOrEqual(tall.room - (tall.page - laptop.page) - 1);
     await capture(launched, "laptop-100.png");
 
-    // What that screen leaves the window, about 650 tall: once the air is
-    // spent the card gives way only as much as the page does, and its title
-    // stays whole.
+    // What that screen leaves the window, about 650 tall: the card gives way
+    // only as much as the page does, and its title stays whole.
     const screen = await roomAt({ width: 1280, height: 650 });
     expect(screen.room).toBeGreaterThanOrEqual(laptop.room - (laptop.page - screen.page) - 1);
     await expectTitleWhole(page);

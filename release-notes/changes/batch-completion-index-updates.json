@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "batch-completion-index-updates",
+      "kind": "fix",
+      "area": "other",
+      "title": "Eliminate main-thread stalls from completion transcript mirroring and indexing",
+      "body": "Transcript mirroring and completion indexing now debounce rapid session events, read and copy transcript deltas asynchronously, and batch each scan's index updates into one transaction so long turns stay responsive.",
+      "noPicture": "This removes main-thread event-loop stalls during transcript indexing without changing how any screen or control looks.",
+      "noDocsSite": "No user-facing feature, setting, or workflow documentation changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

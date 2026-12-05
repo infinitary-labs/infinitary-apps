@@ -569,7 +569,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   servedState(): ServedState | undefined {
     const served = this.served;
     if (!served) return undefined;
-    this.record.mirror(this.id);
+    this.record.mirrorSync(this.id);
     return this.record.locate(this.sessionId, served);
   }
 

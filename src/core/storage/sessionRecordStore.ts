@@ -8,7 +8,7 @@ import {
   readSync,
   statSync,
 } from "node:fs";
-import { appendFile, open } from "node:fs/promises";
+import { appendFile, mkdir, open, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { sidecarPathOf } from "./sessionReader";
 
@@ -106,6 +106,8 @@ export class SessionRecordStore {
   private readonly parsed = new Map<string, ParsedCopy>();
   /** Each copy's read in progress (`catchUp`), so two never parse the same lines. */
   private readonly reading = new Map<string, Promise<void>>();
+  /** Each copy's async mirror in progress, so concurrent boundary calls never double-append. */
+  private readonly mirroring = new Map<string, Promise<SessionMirrorOutcome>>();
 
   constructor(private readonly dir: string) {}
 
@@ -151,6 +153,56 @@ export class SessionRecordStore {
       return { kind: "copied", bytes: available };
     } finally {
       closeSync(fd);
+    }
+  }
+
+  /**
+   * Asynchronous counterpart to `mirror` using `fs.promises`, serialized per
+   * target path so concurrent boundary refreshes never double-append.
+   */
+  async mirrorAsync(sessionId: string, source: string | null): Promise<SessionMirrorOutcome> {
+    const target = this.transcriptPath(sessionId);
+    const previous =
+      this.mirroring.get(target) ?? Promise.resolve<SessionMirrorOutcome>({ kind: "no-source" });
+    const next = previous
+      .catch(() => undefined)
+      .then(() => this.performMirrorAsync(target, source));
+    this.mirroring.set(target, next);
+    try {
+      return await next;
+    } finally {
+      if (this.mirroring.get(target) === next) this.mirroring.delete(target);
+    }
+  }
+
+  private async performMirrorAsync(
+    target: string,
+    source: string | null,
+  ): Promise<SessionMirrorOutcome> {
+    if (!source) return { kind: "no-source" };
+    const sourceSize = await fileSizeAsync(source);
+    if (sourceSize === null) return { kind: "no-source" };
+    const copied = (await fileSizeAsync(target)) ?? 0;
+    if (sourceSize < copied) return { kind: "diverged" };
+    const sourceFile = await open(source, "r");
+    try {
+      if (copied > 0) {
+        const span = Math.min(copied, PREFIX_CHECK_BYTES);
+        const [sourceTail, targetTail] = await Promise.all([
+          readFromHandle(sourceFile, copied - span, span),
+          readRange(target, copied - span, span),
+        ]);
+        if (!sourceTail.equals(targetTail)) {
+          return { kind: "diverged" };
+        }
+      }
+      if (sourceSize === copied) return { kind: "copied", bytes: copied };
+      const fresh = await readFromHandle(sourceFile, copied, sourceSize - copied);
+      await mkdir(this.dir, { recursive: true });
+      await appendFile(target, fresh);
+      return { kind: "copied", bytes: copied + fresh.length };
+    } finally {
+      await sourceFile.close();
     }
   }
 
@@ -315,13 +367,29 @@ function readAt(fd: number, position: number, length: number): Buffer {
   return buffer.subarray(0, read);
 }
 
+async function fileSizeAsync(path: string): Promise<number | null> {
+  try {
+    return (await stat(path)).size;
+  } catch {
+    return null;
+  }
+}
+
+async function readFromHandle(
+  file: Awaited<ReturnType<typeof open>>,
+  position: number,
+  length: number,
+): Promise<Buffer> {
+  const buffer = Buffer.alloc(length);
+  const { bytesRead } = await file.read(buffer, 0, length, position);
+  return buffer.subarray(0, bytesRead);
+}
+
 /** `length` bytes of a file from `position`, read off the main thread. */
 async function readRange(path: string, position: number, length: number): Promise<Buffer> {
   const file = await open(path, "r");
   try {
-    const buffer = Buffer.alloc(length);
-    const { bytesRead } = await file.read(buffer, 0, length, position);
-    return buffer.subarray(0, bytesRead);
+    return await readFromHandle(file, position, length);
   } finally {
     await file.close();
   }

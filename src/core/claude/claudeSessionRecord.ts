@@ -67,25 +67,33 @@ export class ClaudeSessionRecord {
     void this.bringUp(sessionId);
   }
 
-  bringUp(sessionId: string): Promise<void> | undefined {
+  /** Synchronous copy for callers that must inspect the transcript in the same turn (`servedState`). */
+  mirrorSync(sessionId: string): void {
+    const source = this.clientTranscript(sessionId);
+    if (source) this.copyTranscript(sessionId, source);
+  }
+
+  bringUp(sessionId: string): Promise<void> {
     const source = this.clientTranscript(sessionId);
     if (!source) return this.refreshMirror(sessionId);
-    this.copyTranscript(sessionId, source);
-    return undefined;
+    return this.trackMirror(this.copyTranscriptAsync(sessionId, source));
   }
 
   refreshMirror(sessionId: string): Promise<void> {
-    const refresh = this.transcripts
-      .find(sessionId)
-      .then((source) => {
-        this.copyTranscript(sessionId, source);
-      })
-      .catch((caught: unknown) => {
-        this.note(`the transcript lookup failed: ${String(caught)}`);
-      })
-      .finally(() => this.mirrors.delete(refresh));
-    this.mirrors.add(refresh);
-    return refresh;
+    return this.trackMirror(
+      this.transcripts
+        .find(sessionId)
+        .then((source) => this.copyTranscriptAsync(sessionId, source))
+        .catch((caught: unknown) => {
+          this.note(`the transcript lookup failed: ${String(caught)}`);
+        }),
+    );
+  }
+
+  private trackMirror(pending: Promise<void>): Promise<void> {
+    const tracked = pending.finally(() => this.mirrors.delete(tracked));
+    this.mirrors.add(tracked);
+    return tracked;
   }
 
   async settled(): Promise<void> {
@@ -313,14 +321,29 @@ export class ClaudeSessionRecord {
 
   private copyTranscript(sessionId: string, source: string | null): void {
     try {
-      const outcome = this.store.mirror(sessionId, source);
-      // Said once: every tick while the client stays attached finds it again.
-      if (outcome.kind === "diverged" && !this.divergedNoted) {
-        this.divergedNoted = true;
-        this.note("the client's transcript no longer extends the app's copy; the copy is kept");
-      }
+      this.handleMirrorOutcome(this.store.mirror(sessionId, source));
     } catch (caught) {
-      this.note(`the transcript copy failed: ${String(caught)}`);
+      this.noteMirrorFailure(caught);
+    }
+  }
+
+  private async copyTranscriptAsync(sessionId: string, source: string | null): Promise<void> {
+    try {
+      this.handleMirrorOutcome(await this.store.mirrorAsync(sessionId, source));
+    } catch (caught) {
+      this.noteMirrorFailure(caught);
+    }
+  }
+
+  private noteMirrorFailure(caught: unknown): void {
+    this.note(`the transcript copy failed: ${String(caught)}`);
+  }
+
+  private handleMirrorOutcome(outcome: { kind: string }): void {
+    // Said once: every tick while the client stays attached finds it again.
+    if (outcome.kind === "diverged" && !this.divergedNoted) {
+      this.divergedNoted = true;
+      this.note("the client's transcript no longer extends the app's copy; the copy is kept");
     }
   }
 }

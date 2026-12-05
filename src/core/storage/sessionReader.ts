@@ -8,6 +8,7 @@ import {
   readSync,
   statSync,
 } from "node:fs";
+import { open, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 /**
@@ -959,20 +960,7 @@ export function readSessionDelta(
       const buffer = Buffer.allocUnsafe(Math.min(64 * 1024, size - position));
       const count = readSync(fd, buffer, 0, buffer.length, position);
       if (count === 0) break;
-      let start = 0;
-      for (let index = 0; index < count; index += 1) {
-        if (buffer[index] !== 10) continue;
-        pieces.push(buffer.subarray(start, index));
-        const text = Buffer.concat(pieces).toString("utf8");
-        pieces.length = 0;
-        const entry: unknown = text.trim() ? JSON.parse(text) : {};
-        if (!entry || typeof entry !== "object" || Array.isArray(entry))
-          throw new Error("The observed conversation contains an invalid source line");
-        visit(entry as JsonRecord, position + index + 1);
-        lines += 1;
-        start = index + 1;
-      }
-      if (start < count) pieces.push(buffer.subarray(start, count));
+      lines += consumeDeltaChunk(buffer, count, position, pieces, visit);
       position += count;
     }
     if (tail) tail.offset = position;
@@ -986,6 +974,71 @@ export function readSessionDelta(
   } finally {
     closeSync(fd);
   }
+}
+
+/** Asynchronous counterpart to `readSessionDelta` using `fs.promises` to avoid blocking the main thread. */
+export async function readSessionDeltaAsync(
+  path: string,
+  offset: number,
+  visit: (entry: JsonRecord, end: number) => void,
+  tail?: SessionDeltaTail,
+): Promise<{ lines: number; bytes: number }> {
+  let size: number;
+  try {
+    size = (await stat(path)).size;
+  } catch {
+    return { lines: 0, bytes: 0 };
+  }
+  if (size < offset) throw new Error("The observed conversation no longer extends its checkpoint");
+  const file = await open(path, "r");
+  const startOffset = tail?.offset ?? offset;
+  let position = startOffset;
+  let lines = 0;
+  const pieces: Buffer[] = tail?.pieces ?? [];
+  try {
+    while (position < size) {
+      const buffer = Buffer.allocUnsafe(Math.min(64 * 1024, size - position));
+      const { bytesRead } = await file.read(buffer, 0, buffer.length, position);
+      if (bytesRead === 0) break;
+      lines += consumeDeltaChunk(buffer, bytesRead, position, pieces, visit);
+      position += bytesRead;
+    }
+    if (tail) tail.offset = position;
+    return { lines, bytes: position - startOffset };
+  } catch (error) {
+    if (tail) {
+      tail.offset = offset;
+      tail.pieces = [];
+    }
+    throw error;
+  } finally {
+    await file.close();
+  }
+}
+
+function consumeDeltaChunk(
+  buffer: Buffer,
+  count: number,
+  position: number,
+  pieces: Buffer[],
+  visit: (entry: JsonRecord, end: number) => void,
+): number {
+  let lines = 0;
+  let start = 0;
+  for (let index = 0; index < count; index += 1) {
+    if (buffer[index] !== 10) continue;
+    pieces.push(buffer.subarray(start, index));
+    const text = Buffer.concat(pieces).toString("utf8");
+    pieces.length = 0;
+    const entry: unknown = text.trim() ? JSON.parse(text) : {};
+    if (!entry || typeof entry !== "object" || Array.isArray(entry))
+      throw new Error("The observed conversation contains an invalid source line");
+    visit(entry as JsonRecord, position + index + 1);
+    lines += 1;
+    start = index + 1;
+  }
+  if (start < count) pieces.push(buffer.subarray(start, count));
+  return lines;
 }
 
 /** First activation skips completed history, but never starts inside a partial source line. */

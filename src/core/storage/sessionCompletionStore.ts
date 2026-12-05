@@ -1,4 +1,5 @@
 import { existsSync, statSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { ToolObservation } from "@shared/toolCompletion";
 import Database from "better-sqlite3";
@@ -8,6 +9,7 @@ import {
   CLIENT_INTERRUPT_NOTICE,
   CLIENT_NOTICE,
   readSessionDelta,
+  readSessionDeltaAsync,
   type SessionDeltaTail,
   sessionCompleteOffset,
 } from "./sessionReader";
@@ -27,8 +29,10 @@ export class SessionCompletionStore {
     private readonly now: () => number = Date.now,
   ) {
     this.db = new Database(path);
-    this.db.pragma("journal_mode = WAL");
+    // Disposable derived index; source transcript durability is unaffected.
     this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA synchronous = NORMAL;
       CREATE TABLE IF NOT EXISTS cursors (
         stream TEXT PRIMARY KEY, path TEXT NOT NULL, inode REAL NOT NULL, offset INTEGER NOT NULL, sequence INTEGER NOT NULL
       );
@@ -45,9 +49,13 @@ export class SessionCompletionStore {
 
   /** First activation observes fresh work, rather than replaying the old conversation. */
   activate(path: string, baseline?: number): void {
+    const inode = existsSync(path) ? statSync(path).ino : 0;
+    this.activateWithInode(path, inode, baseline);
+  }
+
+  private activateWithInode(path: string, inode: number, baseline?: number): void {
     const stream = basename(path);
     const firstActivation = !this.db.prepare("SELECT 1 FROM cursors LIMIT 1").get();
-    const inode = existsSync(path) ? statSync(path).ino : 0;
     this.db
       .prepare("INSERT OR IGNORE INTO cursors VALUES (?, ?, ?, ?, 0)")
       .run(stream, path, inode, firstActivation ? (baseline ?? sessionCompleteOffset(path)) : 0);
@@ -60,6 +68,20 @@ export class SessionCompletionStore {
 
   /** Recover streams in their durable activation order, one checkpoint at a time. */
   recover(deliver: (fact: ToolObservation) => void, directory?: string): void {
+    for (const target of this.recoveryPaths(directory)) {
+      this.scan(target, deliver);
+    }
+  }
+
+  /** Asynchronous counterpart to `recover` using `fs.promises` delta reads. */
+  async recoverAsync(deliver: (fact: ToolObservation) => void, directory?: string): Promise<void> {
+    for (const target of this.recoveryPaths(directory)) {
+      await this.scanAsync(target, deliver);
+    }
+  }
+
+  private recoveryPaths(directory?: string): string[] {
+    const paths: string[] = [];
     let after = 0;
     for (;;) {
       const row = this.db
@@ -67,8 +89,8 @@ export class SessionCompletionStore {
           "SELECT rowid AS id, stream, path FROM cursors WHERE rowid > ? ORDER BY rowid LIMIT 1",
         )
         .get(after) as { id: number; stream: string; path: string } | undefined;
-      if (!row) return;
-      this.scan(directory ? join(directory, row.stream) : row.path, deliver);
+      if (!row) return paths;
+      paths.push(directory ? join(directory, row.stream) : row.path);
       after = row.id;
     }
   }
@@ -76,20 +98,69 @@ export class SessionCompletionStore {
   /** Delivery acknowledges only after its downstream owner has kept the fact. */
   drain(path: string, deliver: (fact: ToolObservation) => void): void {
     const stream = basename(path);
-    for (;;) {
-      const row = this.db
-        .prepare("SELECT sequence, fact FROM outbox WHERE stream = ? ORDER BY sequence LIMIT 1")
-        .get(stream) as { sequence: number; fact: string } | undefined;
-      if (!row) return;
-      deliver(JSON.parse(row.fact) as ToolObservation);
-      this.db
-        .prepare("DELETE FROM outbox WHERE stream = ? AND sequence = ?")
-        .run(stream, row.sequence);
+    const rows = this.db
+      .prepare("SELECT sequence, fact FROM outbox WHERE stream = ? ORDER BY sequence")
+      .all(stream) as Array<{ sequence: number; fact: string }>;
+    if (rows.length === 0) return;
+    const delivered: number[] = [];
+    try {
+      for (const row of rows) {
+        deliver(JSON.parse(row.fact) as ToolObservation);
+        delivered.push(row.sequence);
+      }
+    } finally {
+      if (delivered.length > 0) {
+        const deleteOutbox = this.db.prepare(
+          "DELETE FROM outbox WHERE stream = ? AND sequence = ?",
+        );
+        this.db.transaction(() => {
+          for (const sequence of delivered) deleteOutbox.run(stream, sequence);
+        })();
+      }
     }
   }
 
   scan(path: string, deliver: (fact: ToolObservation) => void): void {
-    this.activate(path);
+    const source = existsSync(path) ? statSync(path) : undefined;
+    const ctx = this.prepareScan(
+      path,
+      source ? { ino: source.ino, size: source.size } : undefined,
+      deliver,
+    );
+    const entries: Array<{ entry: Record<string, unknown>; end: number }> = [];
+    const work = readSessionDelta(
+      path,
+      ctx.offset,
+      (entry, end) => entries.push({ entry, end }),
+      ctx.tailState,
+    );
+    this.commitBatch(ctx.stream, entries, work, path, deliver);
+  }
+
+  /** Asynchronous counterpart to `scan` using `fs.promises` and one batched SQLite transaction. */
+  async scanAsync(path: string, deliver: (fact: ToolObservation) => void): Promise<void> {
+    const source = await safeStatAsync(path);
+    const ctx = this.prepareScan(
+      path,
+      source ? { ino: source.ino, size: source.size } : undefined,
+      deliver,
+    );
+    const entries: Array<{ entry: Record<string, unknown>; end: number }> = [];
+    const work = await readSessionDeltaAsync(
+      path,
+      ctx.offset,
+      (entry, end) => entries.push({ entry, end }),
+      ctx.tailState,
+    );
+    this.commitBatch(ctx.stream, entries, work, path, deliver);
+  }
+
+  private prepareScan(
+    path: string,
+    source: { ino: number; size: number } | undefined,
+    deliver: (fact: ToolObservation) => void,
+  ): { stream: string; offset: number; tailState: SessionDeltaTail } {
+    this.activateWithInode(path, source?.ino ?? 0);
     this.drain(path, deliver);
     const stream = basename(path);
     const cursor = this.db
@@ -98,8 +169,7 @@ export class SessionCompletionStore {
       offset: number;
       inode: number;
     };
-    if (existsSync(path)) {
-      const source = statSync(path);
+    if (source) {
       if ((cursor.inode !== 0 && cursor.inode !== source.ino) || source.size < cursor.offset) {
         // The existing deletion/scrubbing owner may replace a transcript.
         // Its new byte layout is not an append, so observe only later work;
@@ -118,16 +188,26 @@ export class SessionCompletionStore {
     }
     if (this.tail?.path !== path || this.tail.state.offset < cursor.offset)
       this.tail = { path, state: { offset: cursor.offset, pieces: [] } };
-    const work = readSessionDelta(
-      path,
-      cursor.offset,
-      (entry, end) => {
-        this.db.transaction(() => {
-          const current = this.db
-            .prepare("SELECT offset, sequence FROM cursors WHERE stream = ?")
-            .get(stream) as { offset: number; sequence: number };
-          if (end <= current.offset) return;
-          let sequence = current.sequence;
+    return { stream, offset: cursor.offset, tailState: this.tail.state };
+  }
+
+  private commitBatch(
+    stream: string,
+    entries: Array<{ entry: Record<string, unknown>; end: number }>,
+    work: { lines: number; bytes: number },
+    path: string,
+    deliver: (fact: ToolObservation) => void,
+  ): void {
+    if (entries.length > 0) {
+      this.db.transaction(() => {
+        const current = this.db
+          .prepare("SELECT offset, sequence FROM cursors WHERE stream = ?")
+          .get(stream) as { offset: number; sequence: number };
+        let sequence = current.sequence;
+        let latestEnd = current.offset;
+        const insertOutbox = this.db.prepare("INSERT INTO outbox VALUES (?, ?, ?)");
+        for (const { entry, end } of entries) {
+          if (end <= latestEnd) continue;
           const source = `${stream}:${typeof entry.id === "string" ? entry.id : typeof entry.uuid === "string" ? entry.uuid : end}`;
           const timestamp = entry.timestamp;
           const at =
@@ -146,21 +226,21 @@ export class SessionCompletionStore {
               at: Number.isFinite(at) ? at : this.now(),
               fact,
             };
-            this.db
-              .prepare("INSERT INTO outbox VALUES (?, ?, ?)")
-              .run(stream, sequence, JSON.stringify(observation));
+            insertOutbox.run(stream, sequence, JSON.stringify(observation));
           };
           this.readEntry(stream, entry, emit);
+          latestEnd = end;
+        }
+        if (latestEnd > current.offset) {
           this.db
             .prepare("UPDATE cursors SET offset = ?, sequence = ? WHERE stream = ?")
-            .run(end, sequence, stream);
-        })();
-        this.drain(path, deliver);
-      },
-      this.tail.state,
-    );
+            .run(latestEnd, sequence, stream);
+        }
+      })();
+    }
     this.work.lines += work.lines;
     this.work.sourceBytes += work.bytes;
+    this.drain(path, deliver);
   }
 
   private readEntry(
@@ -247,6 +327,15 @@ export class SessionCompletionStore {
 
   close(): void {
     this.db.close();
+  }
+}
+
+async function safeStatAsync(path: string): Promise<{ ino: number; size: number } | undefined> {
+  try {
+    const info = await stat(path);
+    return { ino: info.ino, size: info.size };
+  } catch {
+    return undefined;
   }
 }
 

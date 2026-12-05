@@ -333,7 +333,10 @@ describe("a yes the captain gave on a crewmate's card", () => {
       h.specs[1]?.onCard?.({
         title: "Approve the sign-in check?",
         body: "<p>The check uses your account.</p>",
-        actions: [{ id: "approve", label: "Approve", default: true }],
+        actions: [
+          { id: "approve", label: "Approve", default: true },
+          { id: "hold", label: "Not now" },
+        ],
         validationDecision: { request: "account-approval", action: "approve" },
       }),
     ).rejects.toThrow("open approval card");

@@ -1,7 +1,9 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { RAIL_NARROWEST, RAIL_WIDEST_SHARE } from "../../src/shared/preferences";
 import { type LaunchedApp, launchApp } from "./launch";
+import { minimumWindowSize, resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import {
@@ -165,17 +167,18 @@ test("dragging a rail's inner edge sets its width, the arrows step it, and a rel
   expect((await railBox(page, "right")).width).toBe(rightBefore.width);
   await expect(edge).toHaveAttribute("aria-valuenow", String(Math.round(first.width + 120)));
 
-  // Tab reaches the edge; Right widens the left rail by 16 px, Shift+Left
+  // Tab reaches the edge; Right twice widens the left rail by 32 px, Shift+Left
   // narrows it by 64.
+  await pressKey(edge, "ArrowRight");
   await pressKey(edge, "ArrowRight");
   await expect
     .poll(async () => Math.round((await railBox(page, "left")).width))
-    .toBe(Math.round(first.width + 136));
+    .toBe(Math.round(first.width + 152));
   await pressKey(edge, "Shift+ArrowLeft");
   await expect
     .poll(async () => Math.round((await railBox(page, "left")).width))
-    .toBe(Math.round(first.width + 72));
-  const saved = Math.round(first.width + 72);
+    .toBe(Math.round(first.width + 88));
+  const saved = Math.round(first.width + 88);
 
   // The core holds it: a relaunch with the window's own storage wiped.
   const { userDataDir } = launched;
@@ -196,4 +199,52 @@ test("dragging a rail's inner edge sets its width, the arrows step it, and a rel
   await expect
     .poll(async () => Math.round((await railBox(reopened, "left")).width))
     .toBe(Math.round(first.width));
+});
+
+test("a right-to-left window keeps each rail on its side and its handle on the stage side", async () => {
+  const { page } = launched;
+  await commissionFirstTask(page);
+  await expect(page.locator('[data-rail-resize="right"]')).toBeVisible();
+  // The language only sets the document's direction, so it is set here.
+  await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+  const [left, right] = [await railBox(page, "left"), await railBox(page, "right")];
+  expect(left.x).toBeLessThan(right.x);
+  const leftEdge = page.locator('[data-rail-resize="left"]');
+  const rightEdge = page.locator('[data-rail-resize="right"]');
+  const [leftGrip, rightGrip] = [await leftEdge.boundingBox(), await rightEdge.boundingBox()];
+  if (!leftGrip || !rightGrip) throw new Error("a rail's edge has no box");
+  expect(leftGrip.x + leftGrip.width).toBeCloseTo(left.x + left.width, 0);
+  expect(rightGrip.x).toBeCloseTo(right.x, 0);
+  const y = leftGrip.y + leftGrip.height / 2;
+  await page.mouse.move(leftGrip.x + leftGrip.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(leftGrip.x + leftGrip.width / 2 + 60, y, { steps: 5 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.round(left.width + 60));
+});
+
+test("a saved width wider than the window allows is drawn no wider than 40% of it, and returns when the window grows", async () => {
+  const { app, page } = launched;
+  await commissionFirstTask(page);
+  await resizeWindow(app, page, { width: 1400, height: 860 });
+  await pressKey(page.locator('[data-rail-resize="left"]'), "End");
+  const innerWidth = () => page.evaluate(() => window.innerWidth);
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.floor(RAIL_WIDEST_SHARE * (await innerWidth())));
+  const wide = Math.round((await railBox(page, "left")).width);
+  const narrow = await minimumWindowSize(app);
+  await resizeWindow(app, page, narrow);
+  const width = async () => Math.round((await railBox(page, "left")).width);
+  await expect
+    .poll(
+      async () =>
+        (await width()) <=
+        Math.max(RAIL_NARROWEST, Math.floor(RAIL_WIDEST_SHARE * (await innerWidth()))),
+    )
+    .toBe(true);
+  await resizeWindow(app, page, { width: 1400, height: 860 });
+  await expect.poll(width).toBe(wide);
 });

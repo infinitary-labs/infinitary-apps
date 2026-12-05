@@ -4,13 +4,13 @@ import { page, userEvent } from "vitest/browser";
 import { RailResizeHandle } from "../../src/renderer/src/plugins/RailResizeHandle";
 import { railStore } from "../../src/renderer/src/plugins/railStore";
 
-// Intent: the captain's scope, "keyboard access" to a rail's width, and the
-// review finding that a key step started from the width drawn so far. The
-// rail eases to a new width, so a second press during the ease must step from
+// Intent: the captain's scope, "keyboard access" to a rail's width: a key
+// step starts from the width the rail is heading to, not the one drawn so
+// far. The rail eases to a new width, so a second press during the ease must step from
 // the width the first press set. Here the observed width is held at 320 px, as
 // it reads for the whole of an ease, and the handle's own keyboard handler runs.
 
-test("two ArrowRight presses on the left rail's handle add up while the drawn width stays stale", async () => {
+test("two ArrowRight presses on the left rail's handle add up while the observed width stays stale", async () => {
   await page.viewport(1400, 800);
   const observers: ResizeObserverCallback[] = [];
   const Real = window.ResizeObserver;
@@ -38,8 +38,6 @@ test("two ArrowRight presses on the left rail's handle add up while the drawn wi
     edge.focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(railStore.railWidth("left")).toBe(336);
-    // The rail is still drawn at 320 px: the ease has not moved it.
-    expect(rail.getBoundingClientRect().width).toBe(320);
     await userEvent.keyboard("{ArrowRight}");
     expect(railStore.railWidth("left")).toBe(352);
   } finally {

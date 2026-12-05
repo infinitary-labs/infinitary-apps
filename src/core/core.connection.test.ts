@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crc32 } from "node:zlib";
 import type { HandoverOffer } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import { CONNECTION_CLOSE, CONNECTION_PORT, REPLACED_PUSH_CHANNEL } from "@shared/connection";
@@ -34,6 +35,7 @@ import {
   type MockProviderServer,
   startMockProvider,
 } from "../../tests/e2e/mockProvider";
+import { encodePng } from "../../tests/e2e/pictureFixtures";
 import { projectSetup } from "../../tests/e2e/scenarios/projectSetup";
 import { MAP_DATA } from "../../tests/helpers/architectureMap";
 import {
@@ -53,7 +55,6 @@ import {
   STAND_IN_CLIENT_SECRET,
   startGoogleStandIn,
 } from "../../tests/helpers/googleStandIn";
-import { makeValidPng } from "../../tests/helpers/pngPaint";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import type { BrowserViewer } from "./browser/browserViews";
 import { startConnection } from "./connection/connection";
@@ -1036,8 +1037,18 @@ describe("a first mate started by a command, controlled from another computer", 
       reason: OWN_WINDOW_WORDS.noWindowForCapture,
     });
 
+    const broadcastCaptureAsks: OwnWindowAsked[] = [];
+    const detachBus = core.events.subscribe((channel, payload) => {
+      if (
+        channel === "inf:own-window:ask" &&
+        (payload as OwnWindowAsked | undefined)?.ask?.kind === "capture-panel"
+      ) {
+        broadcastCaptureAsks.push(payload as OwnWindowAsked);
+      }
+    });
+
     const attachDesktop = async (
-      changes: readonly string[] | undefined,
+      canCapture: boolean,
       respond: (
         id: string,
         ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>,
@@ -1048,13 +1059,14 @@ describe("a first mate started by a command, controlled from another computer", 
       const viewer: BrowserViewer = {
         show: () => {},
         onGone: (listener) => gone.push(listener),
-        live: (channel, payload) => {
-          if (channel !== "inf:own-window:ask") return false;
-          const { id, ask } = payload as OwnWindowAsked;
-          if (ask.kind === "capture-panel") respond(id, ask, viewer);
-          return true;
-        },
-        ...(changes === undefined ? {} : { changes }),
+        ...(canCapture
+          ? {
+              capturePanel: (asked) => {
+                if (asked.ask.kind === "capture-panel") respond(asked.id, asked.ask, viewer);
+                return true;
+              },
+            }
+          : {}),
       };
       await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
       return {
@@ -1065,146 +1077,179 @@ describe("a first mate started by a command, controlled from another computer", 
       };
     };
 
-    // An older desktop without `own-window-capture-panel` is refused immediately rather than hanging.
-    const olderDesktop = await attachDesktop([], () => {
-      throw new Error("should not ask an older desktop window to capture");
-    });
     try {
-      expect(await core.services.personal.capture("clock", "t-older")).toEqual({
-        ok: false,
-        id: "clock",
-        reason: OWN_WINDOW_WORDS.captureUnsupported,
+      // An older desktop without `capturePanel` is refused immediately rather than hanging or broadcasting.
+      const olderDesktop = await attachDesktop(false, () => {
+        throw new Error("should not ask an older desktop window to capture");
       });
-    } finally {
-      olderDesktop.detach();
-    }
+      try {
+        expect(await core.services.personal.capture("clock", "t-older")).toEqual({
+          ok: false,
+          id: "clock",
+          reason: OWN_WINDOW_WORDS.captureUnsupported,
+        });
+      } finally {
+        olderDesktop.detach();
+      }
 
-    // Connected desktop captures both themes and returns valid PNG bytes that core saves under the task.
-    const asked: { panelId: string; theme: string }[] = [];
-    const darkPng = makeValidPng(280, 140);
-    const lightPng = makeValidPng(280, 141);
-    let answerFor: (
-      ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>,
-    ) => OwnWindowAnswer = (ask) => ({
-      kind: "capture-panel",
-      result: {
-        kind: "captured",
-        data: (ask.theme === "dark" ? darkPng : lightPng).toString("base64"),
-        width: 280,
-        height: ask.theme === "dark" ? 140 : 141,
-      },
-    });
-    const forgedViewer: BrowserViewer = { show: () => {}, onGone: () => {} };
-    const currentDesktop = await attachDesktop(["own-window-capture-panel"], (id, ask, viewer) => {
-      asked.push({ panelId: ask.panelId, theme: ask.theme });
-      // A forged answer from another viewer is ignored; only the registered viewer resolves the ask.
-      void core.dispatch(
-        "inf:own-window:answer",
-        [id, { kind: "capture-panel", result: { kind: "not-on-screen" } }],
-        { kind: "captain" },
-        forgedViewer,
-      );
-      void core.dispatch(
-        "inf:own-window:answer",
-        [id, answerFor(ask)],
-        { kind: "captain" },
-        viewer,
-      );
-    });
-    try {
-      const captured = await core.services.personal.capture("clock", "t-delegated");
-      expect(captured.ok).toBe(true);
-      if (!captured.ok) throw new Error("expected delegated capture to succeed");
-      expect(asked).toEqual([
-        { panelId: "clock", theme: "dark" },
-        { panelId: "clock", theme: "light" },
-      ]);
-      expect(captured.images.map((image) => [image.theme, image.width, image.height])).toEqual([
-        ["dark", 280, 140],
-        ["light", 280, 141],
-      ]);
-      expect(readFileSync(captured.images[0]?.path ?? "").equals(darkPng)).toBe(true);
-      expect(readFileSync(captured.images[1]?.path ?? "").equals(lightPng)).toBe(true);
-
-      // Invalid PNG bytes and mismatched PNG dimensions are rejected before writing any file.
-      answerFor = () => ({
+      // Connected desktop captures both themes and returns valid PNG bytes that core saves under the task.
+      const asked: { panelId: string; theme: string }[] = [];
+      const darkPng = encodePng(280, 140, () => [20, 24, 30]);
+      const lightPng = encodePng(280, 141, () => [245, 246, 248]);
+      let answerFor: (
+        ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>,
+      ) => OwnWindowAnswer = (ask) => ({
         kind: "capture-panel",
         result: {
           kind: "captured",
-          data: Buffer.from("not-a-valid-png").toString("base64"),
+          data: (ask.theme === "dark" ? darkPng : lightPng).toString("base64"),
           width: 280,
-          height: 140,
+          height: ask.theme === "dark" ? 140 : 141,
         },
       });
-      expect(await core.services.personal.capture("clock", "t-bad-png")).toEqual({
-        ok: false,
-        id: "clock",
-        reason: OWN_WINDOW_WORDS.captureInvalid,
+      const forgedViewer: BrowserViewer = { show: () => {}, onGone: () => {} };
+      const currentDesktop = await attachDesktop(true, (id, ask, viewer) => {
+        asked.push({ panelId: ask.panelId, theme: ask.theme });
+        // A forged answer from another viewer is ignored; only the registered viewer resolves the ask.
+        void core.dispatch(
+          "inf:own-window:answer",
+          [id, { kind: "capture-panel", result: { kind: "not-on-screen" } }],
+          { kind: "captain" },
+          forgedViewer,
+        );
+        void core.dispatch(
+          "inf:own-window:answer",
+          [id, answerFor(ask)],
+          { kind: "captain" },
+          viewer,
+        );
       });
-      expect(existsSync(join(userDataDir, "crewmates", "t-bad-png", "captures"))).toBe(false);
+      try {
+        const captured = await core.services.personal.capture("clock", "t-delegated");
+        expect(captured.ok).toBe(true);
+        if (!captured.ok) throw new Error("expected delegated capture to succeed");
+        expect(asked).toEqual([
+          { panelId: "clock", theme: "dark" },
+          { panelId: "clock", theme: "light" },
+        ]);
+        expect(captured.images.map((image) => [image.theme, image.width, image.height])).toEqual([
+          ["dark", 280, 140],
+          ["light", 280, 141],
+        ]);
+        expect(readFileSync(captured.images[0]?.path ?? "").equals(darkPng)).toBe(true);
+        expect(readFileSync(captured.images[1]?.path ?? "").equals(lightPng)).toBe(true);
 
-      answerFor = () => ({
-        kind: "capture-panel",
-        result: {
-          kind: "captured",
-          data: makeValidPng(100, 50).toString("base64"),
-          width: 280,
-          height: 140,
-        },
-      });
-      expect(await core.services.personal.capture("clock", "t-mismatched-png")).toEqual({
-        ok: false,
-        id: "clock",
-        reason: OWN_WINDOW_WORDS.captureInvalid,
-      });
-      expect(existsSync(join(userDataDir, "crewmates", "t-mismatched-png", "captures"))).toBe(
-        false,
-      );
+        // Invalid PNG bytes, header-only IDAT-less PNGs, bad CRCs, corrupt IDAT, and mismatched
+        // PNG dimensions are all rejected before writing any file.
+        const headerOnlyPng = Buffer.alloc(45);
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(headerOnlyPng, 0);
+        headerOnlyPng.writeUInt32BE(13, 8);
+        headerOnlyPng.write("IHDR", 12, "ascii");
+        headerOnlyPng.writeUInt32BE(280, 16);
+        headerOnlyPng.writeUInt32BE(140, 20);
+        headerOnlyPng[24] = 8;
+        headerOnlyPng[25] = 6;
+        headerOnlyPng.writeUInt32BE(0, 33);
+        headerOnlyPng.write("IEND", 37, "ascii");
 
-      // Connected desktop with Settings open answers `not-on-screen`: core reports the mount reason.
-      await core.dispatch("inf:plugins:personal:mounts", [
-        {
-          panels: [
-            {
-              id: "clock",
-              kind: "personal",
-              version,
-              state: "drawn",
-              rail: "left",
-              away: "settings",
-              why: null,
+        const badCrcPng = Buffer.from(darkPng);
+        badCrcPng[29] = (badCrcPng[29] ?? 0) ^ 0xff;
+
+        const pngChunk = (type: string, data: Buffer) => {
+          const length = Buffer.alloc(4);
+          length.writeUInt32BE(data.length);
+          const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+          const crc = Buffer.alloc(4);
+          crc.writeUInt32BE(crc32(body));
+          return Buffer.concat([length, body, crc]);
+        };
+        const validIhdr = Buffer.alloc(13);
+        validIhdr.writeUInt32BE(280, 0);
+        validIhdr.writeUInt32BE(140, 4);
+        validIhdr[8] = 8;
+        validIhdr[9] = 2;
+        const corruptIdatPng = Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          pngChunk("IHDR", validIhdr),
+          pngChunk("IDAT", Buffer.from([0x78, 0x9c, 0x01, 0x02, 0x03])),
+          pngChunk("IEND", Buffer.alloc(0)),
+        ]);
+
+        const invalidCases: { taskId: string; data: Buffer }[] = [
+          { taskId: "t-bad-png", data: Buffer.from("not-a-valid-png") },
+          { taskId: "t-header-only-png", data: headerOnlyPng },
+          { taskId: "t-bad-crc-png", data: badCrcPng },
+          { taskId: "t-corrupt-idat-png", data: corruptIdatPng },
+          { taskId: "t-mismatched-png", data: encodePng(100, 50, () => [20, 24, 30]) },
+        ];
+        for (const invalid of invalidCases) {
+          answerFor = () => ({
+            kind: "capture-panel",
+            result: {
+              kind: "captured",
+              data: invalid.data.toString("base64"),
+              width: 280,
+              height: 140,
             },
-          ],
-        },
-      ]);
-      answerFor = () => ({ kind: "capture-panel", result: { kind: "not-on-screen" } });
-      const settingsOpen = await core.services.personal.capture("clock", "t-settings");
-      expect(settingsOpen).toMatchObject({ ok: false, id: "clock" });
-      expect(settingsOpen.ok ? "" : settingsOpen.reason).toContain(
-        "the captain has Settings open, where the window draws no rails",
-      );
+          });
+          expect(await core.services.personal.capture("clock", invalid.taskId)).toEqual({
+            ok: false,
+            id: "clock",
+            reason: OWN_WINDOW_WORDS.captureInvalid,
+          });
+          expect(existsSync(join(userDataDir, "crewmates", invalid.taskId, "captures"))).toBe(
+            false,
+          );
+        }
 
-      // Connected desktop whose BrowserWindow closed answers `no-window`: reported distinctly.
-      answerFor = () => ({ kind: "capture-panel", result: { kind: "no-window" } });
-      expect(await core.services.personal.capture("clock", "t-closed-win")).toEqual({
+        // Connected desktop with Settings open answers `not-on-screen`: core reports the mount reason.
+        await core.dispatch("inf:plugins:personal:mounts", [
+          {
+            panels: [
+              {
+                id: "clock",
+                kind: "personal",
+                version,
+                state: "drawn",
+                rail: "left",
+                away: "settings",
+                why: null,
+              },
+            ],
+          },
+        ]);
+        answerFor = () => ({ kind: "capture-panel", result: { kind: "not-on-screen" } });
+        const settingsOpen = await core.services.personal.capture("clock", "t-settings");
+        expect(settingsOpen).toMatchObject({ ok: false, id: "clock" });
+        expect(settingsOpen.ok ? "" : settingsOpen.reason).toContain(
+          "the captain has Settings open, where the window draws no rails",
+        );
+
+        // Connected desktop whose BrowserWindow closed answers `no-window`: reported distinctly.
+        answerFor = () => ({ kind: "capture-panel", result: { kind: "no-window" } });
+        expect(await core.services.personal.capture("clock", "t-closed-win")).toEqual({
+          ok: false,
+          id: "clock",
+          reason: OWN_WINDOW_WORDS.noWindowForCapture,
+        });
+      } finally {
+        currentDesktop.detach();
+      }
+
+      // Desktop drops mid-capture: fails distinctly instead of hanging or repeating the mount report.
+      let midDropDesktop: { detach: () => void } | undefined;
+      midDropDesktop = await attachDesktop(true, () => {
+        midDropDesktop?.detach();
+      });
+      expect(await core.services.personal.capture("clock", "t-mid-drop")).toEqual({
         ok: false,
         id: "clock",
-        reason: OWN_WINDOW_WORDS.noWindowForCapture,
+        reason: OWN_WINDOW_WORDS.windowLeftForCapture,
       });
+      expect(broadcastCaptureAsks).toEqual([]);
     } finally {
-      currentDesktop.detach();
+      detachBus();
     }
-
-    // Desktop drops mid-capture: fails distinctly instead of hanging or repeating the mount report.
-    let midDropDesktop: { detach: () => void } | undefined;
-    midDropDesktop = await attachDesktop(["own-window-capture-panel"], () => {
-      midDropDesktop?.detach();
-    });
-    expect(await core.services.personal.capture("clock", "t-mid-drop")).toEqual({
-      ok: false,
-      id: "clock",
-      reason: OWN_WINDOW_WORDS.windowLeftForCapture,
-    });
   });
 });
 
@@ -1252,7 +1297,7 @@ describe("a first mate with its window, asked from another computer", () => {
 
   it("retains direct host capture without emitting inf:own-window:ask when the desktop owns the core", async () => {
     const directCalls: { panelId: string; theme: string }[] = [];
-    const directPng = makeValidPng(260, 110);
+    const directPng = encodePng(260, 110, () => [20, 24, 30]);
     const dir = scratchDir("infinitary-core-direct-capture-");
     const directCore = await startCore({
       ...fakeHost(dir).host,

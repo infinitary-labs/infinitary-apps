@@ -31,6 +31,7 @@ import {
   runWindowPanelCapture,
   SPLIT_PANEL_BUILD_MARKER,
   SPLIT_PANEL_CLOSED_MARKER,
+  SPLIT_PANEL_DRAWN_MARKER,
   SPLIT_PANEL_ID,
   SPLIT_PANEL_SETTINGS_MARKER,
   SPLIT_PANEL_TEXT,
@@ -105,43 +106,98 @@ async function expectNotice(page: Page, notice: CommandNotice): Promise<void> {
 const ended = (opened: LaunchedApp) =>
   new Promise<void>((resolve) => opened.app.process().once("exit", () => resolve()));
 
-/** Extracts structured image attachment payloads (data URLs or base64 data) from a provider request body. */
-function imagePartsInRequest(rawBody: string): string[] {
-  const parsed = JSON.parse(rawBody) as { messages?: unknown[]; input?: unknown[] };
-  const items = Array.isArray(parsed.messages)
-    ? parsed.messages
-    : Array.isArray(parsed.input)
-      ? parsed.input
-      : [];
-  const found: string[] = [];
-  const visit = (node: unknown): void => {
-    if (!node || typeof node !== "object") return;
-    if (Array.isArray(node)) {
-      for (const item of node) visit(item);
-      return;
+type ChatToolCall = {
+  id?: string;
+  function?: { name?: string; arguments?: string };
+};
+
+type ChatContentPart =
+  | { type?: "text"; text?: string }
+  | { type?: "image_url"; image_url?: { url?: string } };
+
+type ChatMessage = {
+  role?: string;
+  tool_calls?: ChatToolCall[];
+  tool_call_id?: string;
+  content?: string | ChatContentPart[] | null;
+};
+
+type ScopedToolTurn = {
+  callId: string;
+  toolName: string;
+  panelId: string;
+  toolContent: string;
+  imageDataUrls: string[];
+};
+
+const PI_TOOL_IMAGES_HEADER = "Attached image(s) from tool result:";
+
+function readChatText(content: ChatMessage["content"]): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter(
+      (part): part is { type?: "text"; text: string } =>
+        part.type === "text" && typeof part.text === "string",
+    )
+    .map((part) => part.text)
+    .join("\n");
+}
+
+/**
+ * Selects the exact seeded Chat Completions tool call (`assistant.tool_calls`)
+ * for `toolName({ id: panelId })`, its matching `role: "tool"` result by
+ * `tool_call_id`, and (for a single-call turn) the immediately following Pi
+ * `"Attached image(s) from tool result:"` `role: "user"` image attachments.
+ */
+function toolResultTurn(
+  bodies: readonly string[],
+  toolName: "capture_panel" | "place_panel",
+  panelId: string,
+): ScopedToolTurn | null {
+  for (const rawBody of bodies) {
+    const parsed = JSON.parse(rawBody) as { messages?: ChatMessage[] };
+    const messages = parsed.messages;
+    if (!Array.isArray(messages)) continue;
+    for (let i = 0; i < messages.length; i += 1) {
+      const assistant = messages[i];
+      if (assistant?.role !== "assistant" || !Array.isArray(assistant.tool_calls)) continue;
+      if (assistant.tool_calls.length !== 1) continue;
+      const call = assistant.tool_calls[0];
+      if (!call?.id || call.function?.name !== toolName) continue;
+      let args: { id?: unknown };
+      try {
+        args = JSON.parse(call.function.arguments ?? "{}") as { id?: unknown };
+      } catch {
+        continue;
+      }
+      if (args.id !== panelId) continue;
+      const toolMsg = messages[i + 1];
+      if (toolMsg?.role !== "tool" || toolMsg.tool_call_id !== call.id) continue;
+      const imageDataUrls: string[] = [];
+      const nextMsg = messages[i + 2];
+      if (
+        nextMsg?.role === "user" &&
+        Array.isArray(nextMsg.content) &&
+        nextMsg.content[0]?.type === "text" &&
+        nextMsg.content[0]?.text === PI_TOOL_IMAGES_HEADER
+      ) {
+        for (const part of nextMsg.content.slice(1)) {
+          if (part.type === "image_url" && typeof part.image_url?.url === "string") {
+            imageDataUrls.push(part.image_url.url);
+          }
+        }
+      }
+      return {
+        callId: call.id,
+        toolName,
+        panelId,
+        toolContent: readChatText(toolMsg.content),
+        imageDataUrls,
+      };
     }
-    const record = node as Record<string, unknown>;
-    if (
-      record.type === "image_url" &&
-      typeof (record.image_url as { url?: unknown } | undefined)?.url === "string"
-    ) {
-      found.push((record.image_url as { url: string }).url);
-      return;
-    }
-    if (record.type === "input_image" && typeof record.image_url === "string") {
-      found.push(record.image_url);
-      return;
-    }
-    if (record.type === "image") {
-      const source = record.source as { data?: unknown } | undefined;
-      if (typeof source?.data === "string") found.push(source.data);
-      else if (typeof record.data === "string") found.push(record.data);
-      return;
-    }
-    for (const value of Object.values(record)) visit(value);
-  };
-  visit(items);
-  return found;
+  }
+  return null;
 }
 
 /**
@@ -558,6 +614,7 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
 
       // 1. Place a disposable panel and photograph both docked themes across the local door.
       await watchPageBackground(page);
+      const beforeBuildCount = provider.requestBodies().length;
       await other.dispatch("inf:converse", [SPLIT_PANEL_BUILD_MARKER]);
       await expect
         .poll(() => readDoneWorkTasks().find((task) => task.title === SPLIT_PANEL_TITLE), {
@@ -574,7 +631,7 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
       });
 
       const paints: Record<string, { lum: number; contrast: number }> = {};
-      const captureBase64: Record<string, string> = {};
+      const captureBytes: Record<string, Buffer> = {};
       for (const theme of ["dark", "light"] as const) {
         const file = join(
           userDataDir,
@@ -585,7 +642,7 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
         );
         expect(existsSync(file), file).toBe(true);
         const bytes = readFileSync(file);
-        captureBase64[theme] = bytes.toString("base64");
+        captureBytes[theme] = bytes;
         await test.info().attach(`${SPLIT_PANEL_ID}-${theme}.png`, {
           body: bytes,
           contentType: "image/png",
@@ -610,18 +667,13 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
         lightFrames,
         `page background while split-process capture ran: ${JSON.stringify(flash)}`,
       ).toEqual([]);
-      const captureTurnBody = provider
-        .requestBodies()
-        .find(
-          (body) =>
-            body.includes(`Captured \\"${SPLIT_PANEL_ID}\\" in both themes`) ||
-            body.includes(`Captured "${SPLIT_PANEL_ID}" in both themes`),
-        );
-      expect(captureTurnBody).toBeTruthy();
-      const imageParts = imagePartsInRequest(captureTurnBody ?? "{}");
-      expect(imageParts.length).toBeGreaterThanOrEqual(2);
-      expect(imageParts.some((part) => part.includes(captureBase64.dark ?? ""))).toBe(true);
-      expect(imageParts.some((part) => part.includes(captureBase64.light ?? ""))).toBe(true);
+      const buildBodies = provider.requestBodies().slice(beforeBuildCount);
+      const captureTurn = toolResultTurn(buildBodies, "capture_panel", SPLIT_PANEL_ID);
+      expect(captureTurn).toBeTruthy();
+      expect(captureTurn?.toolContent).toContain(`Captured "${SPLIT_PANEL_ID}" in both themes`);
+      const darkDataUrl = `data:image/png;base64,${captureBytes.dark?.toString("base64") ?? ""}`;
+      const lightDataUrl = `data:image/png;base64,${captureBytes.light?.toString("base64") ?? ""}`;
+      expect(captureTurn?.imageDataUrls).toEqual([darkDataUrl, lightDataUrl]);
 
       // 2. Open Settings while desktop is connected: capture_panel must report the absent rail.
       await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -648,17 +700,16 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
         )
         .toBeTruthy();
       const settingsBodies = provider.requestBodies().slice(beforeSettingsCount);
-      expect(
-        settingsBodies.some(
-          (body) =>
-            body.includes("is not on screen:") &&
-            body.includes("the captain has Settings open, where the window draws no rails"),
-        ),
-        settingsBodies.join("\n---\n"),
-      ).toBe(true);
+      const settingsTurn = toolResultTurn(settingsBodies, "capture_panel", SPLIT_PANEL_ID);
+      expect(settingsTurn).toBeTruthy();
+      expect(settingsTurn?.toolContent).toContain("is not on screen:");
+      expect(settingsTurn?.toolContent).toContain(
+        "the captain has Settings open, where the window draws no rails",
+      );
+      expect(settingsTurn?.imageDataUrls).toEqual([]);
 
-      // 3. Return to the main view so the stored mount report is "drawn on the left rail" again,
-      // then close the desktop window completely while `<app> run` keeps running.
+      // 3. Return to the main view and verify via `place_panel` that `<app> run` actually holds
+      // the stored "drawn on the left rail" mount report before closing the desktop window.
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
         "data-screen-label",
@@ -675,6 +726,20 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
           ),
       );
       await page.evaluate(() => window.infinitary.plugins.personal.list());
+
+      const beforeDrawnCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_DRAWN_MARKER]);
+      await expect
+        .poll(
+          () => readDoneWorkTasks().find((task) => task.title === "Verify split-clock drawn mount"),
+          { timeout: 60_000 },
+        )
+        .toBeTruthy();
+      const drawnBodies = provider.requestBodies().slice(beforeDrawnCount);
+      const drawnTurn = toolResultTurn(drawnBodies, "place_panel", SPLIT_PANEL_ID);
+      expect(drawnTurn).toBeTruthy();
+      expect(drawnTurn?.toolContent).toContain("The window says it is drawn on the left rail.");
+      expect(drawnTurn?.toolContent).not.toContain("Settings open");
 
       const presence = await other.dispatch("inf:presence:get", []);
       await opened.close();
@@ -707,13 +772,49 @@ test("a command's crewmate delegates capture_panel to the connected desktop wind
         )
         .toBeTruthy();
       const closedBodies = provider.requestBodies().slice(beforeClosedCount);
-      expect(
-        closedBodies.some((body) => body.includes(OWN_WINDOW_WORDS.noWindowForCapture)),
-        closedBodies.join("\n---\n"),
-      ).toBe(true);
-      expect(
-        closedBodies.some((body) => body.includes("is not on screen: drawn on the left rail")),
-      ).toBe(false);
+      const closedTurn = toolResultTurn(closedBodies, "capture_panel", SPLIT_PANEL_ID);
+      expect(closedTurn).toBeTruthy();
+      expect(closedTurn?.toolContent).toContain(OWN_WINDOW_WORDS.noWindowForCapture);
+      expect(closedTurn?.toolContent).not.toContain("is not on screen");
+      expect(closedTurn?.toolContent).not.toContain("drawn on the left rail");
+      expect(closedTurn?.imageDataUrls).toEqual([]);
+
+      await test.info().attach(`${SPLIT_PANEL_ID}-tool-results.json`, {
+        body: Buffer.from(
+          JSON.stringify(
+            {
+              capture: {
+                callId: captureTurn?.callId,
+                toolContent: captureTurn?.toolContent,
+                imageCount: captureTurn?.imageDataUrls.length ?? 0,
+                darkBytes: captureBytes.dark?.length ?? 0,
+                lightBytes: captureBytes.light?.length ?? 0,
+                exactBytesMatched:
+                  captureTurn?.imageDataUrls[0] === darkDataUrl &&
+                  captureTurn?.imageDataUrls[1] === lightDataUrl,
+              },
+              settings: {
+                callId: settingsTurn?.callId,
+                toolContent: settingsTurn?.toolContent,
+                imageCount: settingsTurn?.imageDataUrls.length ?? 0,
+              },
+              beforeCloseMount: {
+                callId: drawnTurn?.callId,
+                toolContent: drawnTurn?.toolContent,
+              },
+              closedDesktop: {
+                callId: closedTurn?.callId,
+                toolContent: closedTurn?.toolContent,
+                imageCount: closedTurn?.imageDataUrls.length ?? 0,
+              },
+            },
+            null,
+            2,
+          ),
+          "utf8",
+        ),
+        contentType: "application/json",
+      });
     } finally {
       other.close();
       if (!desktopClosed) await opened.close();

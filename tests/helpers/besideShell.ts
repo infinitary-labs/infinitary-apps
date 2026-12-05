@@ -17,7 +17,7 @@ import type { PresenceWatch } from "../../src/main/presenceWatch";
 import type { OwnedRun } from "../../src/main/runCommand";
 import type { RunStatus } from "../../src/main/runStatus";
 import { Shell } from "../../src/main/shell";
-import { makeValidPng } from "./pngPaint";
+import { encodePng } from "../e2e/pictureFixtures";
 import { scratchDir } from "./scratchDirs";
 import { type otherMac, ownCore, ownUpdates, stops } from "./shellStandIns";
 
@@ -215,9 +215,9 @@ export function besideShell(
         theme: "dark" | "light";
       }): Promise<HostPanelCaptureOutcome> => ({
         kind: "captured",
-        png: makeValidPng(280, 120),
-        width: 280,
-        height: 120,
+        png: encodePng(24, 12, () => [16, 20, 32]),
+        width: 24,
+        height: 12,
       }),
     ),
     notified: [] as { title: string; body: string }[],

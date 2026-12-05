@@ -6,7 +6,6 @@ import {
   type OwnWindowAsked,
 } from "@shared/ownWindow";
 import type { BrowserViewer } from "./browser/browserViews";
-import { type ContractChangeName, listsChange } from "./connection/contractChanges";
 
 type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
@@ -63,25 +62,19 @@ export class OwnWindow {
     return this.waiting.size;
   }
 
-  /**
-   * Whether the connected local window advertises `change` in its hello.
-   * An in-process viewer without `changes` is treated as current; a connected
-   * wire viewer always carries its list (possibly empty for an older build).
-   */
-  has(change: ContractChangeName): boolean {
-    return (
-      this.window !== null &&
-      (this.window.changes === undefined || listsChange(this.window.changes, change))
-    );
-  }
-
-  /** Asks the window one thing; rejects in plain words when none is open, it leaves, times out, or fails. */
+  /** Asks the window one thing; rejects in plain words when none is open, it lacks capability, leaves, times out, or fails. */
   async ask<K extends Kind>(
     ask: Extract<OwnWindowAsk, { kind: K }>,
     options?: OwnWindowAskOptions,
   ): Promise<AnswerOf<K>> {
     const target = this.window;
     if (!target) throw new Error(OWN_WINDOW_WORDS.noWindow);
+    // Panel capture is targeted by construction: only a capable local connection exposes
+    // `capturePanel`, and capture asks never fall back to the legacy broadcast sender.
+    const sendCapture = ask.kind === "capture-panel" ? target.capturePanel : undefined;
+    if (ask.kind === "capture-panel" && !sendCapture) {
+      throw new Error(OWN_WINDOW_WORDS.captureUnsupported);
+    }
     const id = randomUUID();
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
       const entry: Waiting = { kind: ask.kind, target, resolve, reject };
@@ -95,8 +88,8 @@ export class OwnWindow {
       this.waiting.set(id, entry);
     });
     const asked: OwnWindowAsked = { id, ask };
-    if (ask.kind === "capture-panel" && target.live) {
-      if (!target.live("inf:own-window:ask", asked)) {
+    if (sendCapture) {
+      if (!sendCapture(asked)) {
         const entry = this.waiting.get(id);
         this.waiting.delete(id);
         if (entry?.timer) clearTimeout(entry.timer);

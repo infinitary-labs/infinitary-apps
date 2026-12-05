@@ -1,9 +1,14 @@
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { presetKeymap, type SavedKeymap } from "@shared/keymap";
-import { OWN_WINDOW_CAPTURE_MAX_BYTES, OWN_WINDOW_WORDS } from "@shared/ownWindow";
+import {
+  OWN_WINDOW_CAPTURE_MAX_BYTES,
+  OWN_WINDOW_WORDS,
+  type OwnWindowAsked,
+} from "@shared/ownWindow";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
 import { describe, expect, it, vi } from "vitest";
+import { encodePng } from "../../tests/e2e/pictureFixtures";
 import {
   besideShell,
   commandRun,
@@ -13,7 +18,6 @@ import {
   silentRun,
   stopped,
 } from "../../tests/helpers/besideShell";
-import { makeValidPng } from "../../tests/helpers/pngPaint";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest, stops } from "../../tests/helpers/shellStandIns";
 import { BesideWindow } from "./besideWindow";
@@ -229,16 +233,16 @@ describe("the window beside a command's first mate", () => {
     const at = besideShell(command.doorDir);
     await at.start();
     await expect.poll(() => command.there.viewer).not.toBeNull();
-    const sendLiveAsk = (payload: unknown) => {
-      expect(command.there.viewer?.live?.("inf:own-window:ask", payload)).toBe(true);
+    const sendLiveAsk = (payload: OwnWindowAsked) => {
+      expect(command.there.viewer?.capturePanel?.(payload)).toBe(true);
     };
 
-    const png = makeValidPng(310, 180);
+    const png = encodePng(24, 12, () => [16, 20, 32]);
     at.program.capturePanel.mockResolvedValueOnce({
       kind: "captured",
       png,
-      width: 310,
-      height: 180,
+      width: 24,
+      height: 12,
     });
     sendLiveAsk({
       id: "cap-1",
@@ -250,7 +254,7 @@ describe("the window beside a command's first mate", () => {
         "cap-1",
         {
           kind: "capture-panel",
-          result: { kind: "captured", data: png.toString("base64"), width: 310, height: 180 },
+          result: { kind: "captured", data: png.toString("base64"), width: 24, height: 12 },
         },
       ]);
     expect(at.program.capturePanel).toHaveBeenCalledWith({

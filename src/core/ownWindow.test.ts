@@ -1,10 +1,7 @@
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BrowserViewer } from "./browser/browserViews";
-import { contractChange } from "./connection/contractChanges";
 import { OwnWindow } from "./ownWindow";
-
-const CAPTURE_CHANGE = contractChange("own-window-capture-panel");
 
 // INF-3660's plan, the rule the captain approved: a first mate a command started keeps the
 // settings, and only this computer's window touches the desktop (docs/run.md, "The window
@@ -14,18 +11,12 @@ describe("this computer's window, as a first mate a command started asks it", ()
     vi.useRealTimers();
   });
 
-  function connection(
-    options: {
-      changes?: readonly string[];
-      live?: (channel: string, payload: unknown) => boolean;
-    } = {},
-  ) {
+  function connection(options: { capturePanel?: (asked: OwnWindowAsked) => boolean } = {}) {
     const gone: (() => void)[] = [];
     const viewer: BrowserViewer = {
       show: () => {},
       onGone: (listener) => gone.push(listener),
-      ...(options.changes === undefined ? {} : { changes: options.changes }),
-      ...(options.live ? { live: options.live } : {}),
+      ...(options.capturePanel ? { capturePanel: options.capturePanel } : {}),
     };
     return {
       viewer,
@@ -95,45 +86,34 @@ describe("this computer's window, as a first mate a command started asks it", ()
     expect(own.open()).toBe(true);
   });
 
-  it("checks advertised contract changes on the connected local window", () => {
-    const { own } = firstMate();
-    expect(own.has(CAPTURE_CHANGE)).toBe(false);
-
-    // An older window over the wire lists no capture change.
-    const older = connection({ changes: [] });
+  it("fails closed without broadcasting when the connected window lacks capturePanel support", async () => {
+    const { own, sent } = firstMate();
+    const older = connection();
     own.here(older.viewer);
-    expect(own.has(CAPTURE_CHANGE)).toBe(false);
-    older.drop();
 
-    // A current window lists the change in its hello.
-    const current = connection({ changes: ["own-window-capture-panel"] });
-    own.here(current.viewer);
-    expect(own.has(CAPTURE_CHANGE)).toBe(true);
-    current.drop();
-
-    // An in-process viewer without `changes` is treated as current.
-    own.here(connection().viewer);
-    expect(own.has(CAPTURE_CHANGE)).toBe(true);
+    await expect(
+      own.ask({ kind: "capture-panel", panelId: "clock", theme: "dark" }),
+    ).rejects.toThrow(OWN_WINDOW_WORDS.captureUnsupported);
+    expect(sent).toEqual([]);
+    expect(own.pendingCount).toBe(0);
   });
 
-  it("targets capture-panel asks directly via live transport when available and never broadcasts", async () => {
+  it("targets capture-panel asks exclusively via capturePanel and rejects unrelated answers", async () => {
     const { own, sent } = firstMate();
-    const liveFrames: { channel: string; payload: unknown }[] = [];
+    const targeted: OwnWindowAsked[] = [];
     const registered = connection({
-      changes: ["own-window-capture-panel"],
-      live: (channel, payload) => {
-        liveFrames.push({ channel, payload });
+      capturePanel: (asked) => {
+        targeted.push(asked);
         return true;
       },
     });
-    const bystander = connection({ changes: ["own-window-capture-panel"] });
+    const bystander = connection();
     own.here(registered.viewer);
 
     const shot = own.ask({ kind: "capture-panel", panelId: "clock", theme: "dark" });
     expect(sent).toEqual([]);
-    expect(liveFrames).toHaveLength(1);
-    expect(liveFrames[0]?.channel).toBe("inf:own-window:ask");
-    const asked = liveFrames[0]?.payload as OwnWindowAsked;
+    expect(targeted).toHaveLength(1);
+    const asked = targeted[0] as OwnWindowAsked;
     expect(asked.ask).toEqual({ kind: "capture-panel", panelId: "clock", theme: "dark" });
 
     // An unrelated viewer cannot answer the targeted capture ask.
@@ -158,29 +138,34 @@ describe("this computer's window, as a first mate a command started asks it", ()
     });
     expect(own.pendingCount).toBe(0);
 
-    // If the direct live send returns false (closed socket), the pending ask cleans up immediately.
-    const closing = connection({
-      changes: ["own-window-capture-panel"],
-      live: () => false,
-    });
+    // If the direct send returns false (closed socket), the pending ask cleans up immediately.
+    const closing = connection({ capturePanel: () => false });
     own.here(closing.viewer);
     await expect(
       own.ask({ kind: "capture-panel", panelId: "clock", theme: "light" }),
     ).rejects.toThrow(OWN_WINDOW_WORDS.windowLeft);
     expect(own.pendingCount).toBe(0);
+    expect(sent).toEqual([]);
   });
 
   it("clears pending asks and timers on timeout, normal answer, and window drop", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const { own, sent } = firstMate();
-    const registered = connection({ changes: ["own-window-capture-panel"] });
+    const targeted: OwnWindowAsked[] = [];
+    const registered = connection({
+      capturePanel: (asked) => {
+        targeted.push(asked);
+        return true;
+      },
+    });
     own.here(registered.viewer);
 
     const timedOut = own.ask(
       { kind: "capture-panel", panelId: "clock", theme: "dark" },
       { timeoutMs: 15, timeoutMessage: OWN_WINDOW_WORDS.captureTimedOut },
     );
-    const timedOutId = sent[0]?.id ?? "";
+    const timedOutId = targeted[0]?.id ?? "";
+    expect(sent).toEqual([]);
     expect(own.pendingCount).toBe(1);
     expect(vi.getTimerCount()).toBe(1);
 
@@ -195,7 +180,7 @@ describe("this computer's window, as a first mate a command started asks it", ()
       { kind: "capture-panel", panelId: "clock", theme: "light" },
       { timeoutMs: 50, timeoutMessage: OWN_WINDOW_WORDS.captureTimedOut },
     );
-    const nextId = sent[1]?.id ?? "";
+    const nextId = targeted[1]?.id ?? "";
     expect(own.pendingCount).toBe(1);
     expect(vi.getTimerCount()).toBe(1);
     own.answer(

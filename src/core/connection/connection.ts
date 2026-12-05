@@ -57,7 +57,6 @@ import {
   PROTOCOL_VERSION,
   VIEW_FLOOR,
 } from "@shared/ipc";
-import type { OwnWindowAsked } from "@shared/ownWindow";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { WebSocket, WebSocketServer } from "ws";
@@ -556,13 +555,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // Never throws into the core's emit. A push that cannot be written would
     // leave every device with a hole it cannot see, so they all start over.
     const detach = events.subscribe((channel, payload) => {
-      // Panel capture asks go directly to the registered capable local desktop as a targeted
-      // live frame (`viewer.live`), never into the replay journal or out to paired views.
-      if (
-        channel === "inf:own-window:ask" &&
-        (payload as OwnWindowAsked | undefined)?.ask?.kind === "capture-panel"
-      )
-        return;
       const unnumbered =
         channel === "inf:event" && isStreamedEvent(payload as FmEvent)
           ? (client: Client) => client.streamed
@@ -640,29 +632,32 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       });
     };
     const viewerOf = (client: Client): BrowserViewer => {
-      client.viewer ??= {
-        show: (frame) => showLive(client, frame),
-        onGone: (listener) => client.gone.push(listener),
-        live: (channel, payload) => {
-          if (!client.welcomed || client.closing || client.ws.readyState !== WebSocket.OPEN)
-            return false;
-          if (
-            channel === "inf:own-window:ask" &&
-            (payload as OwnWindowAsked | undefined)?.ask?.kind === "capture-panel" &&
-            (client.device.id !== LOCAL_CLIENT ||
-              !listsChange(client.changes, OWN_WINDOW_CAPTURE_PANEL))
-          )
-            return false;
-          send(
-            client,
-            JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
-          );
-          return true;
-        },
-        get changes() {
-          return client.changes ?? [];
-        },
-      };
+      if (!client.viewer) {
+        const canCapture =
+          client.device.id === LOCAL_CLIENT &&
+          listsChange(client.changes, OWN_WINDOW_CAPTURE_PANEL);
+        client.viewer = {
+          show: (frame) => showLive(client, frame),
+          onGone: (listener) => client.gone.push(listener),
+          ...(canCapture
+            ? {
+                capturePanel: (asked) => {
+                  if (!client.welcomed || client.closing || client.ws.readyState !== WebSocket.OPEN)
+                    return false;
+                  send(
+                    client,
+                    JSON.stringify({
+                      t: "live",
+                      channel: channelIn("inf:own-window:ask", client.spelling),
+                      payload: asked,
+                    }),
+                  );
+                  return true;
+                },
+              }
+            : {}),
+        };
+      }
       return client.viewer;
     };
 

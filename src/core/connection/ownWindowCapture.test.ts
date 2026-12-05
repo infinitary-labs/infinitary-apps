@@ -3,10 +3,10 @@ import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
 import { describe, expect, it } from "vitest";
+import { encodePng } from "../../../tests/e2e/pictureFixtures";
 import { AT_FIRST_LAUNCH, fakeHost } from "../../../tests/helpers/bootedCore";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { connectClient } from "../../../tests/helpers/connectionClient";
-import { makeValidPng } from "../../../tests/helpers/pngPaint";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { claimLink } from "../devices/dial";
 import { startCore } from "../index";
@@ -16,15 +16,10 @@ import { dialLocalDoor } from "./localDoor";
 /** A local-door client holds no paired grant; the empty grant satisfies connectClient's signature. */
 const LOCAL_GRANT = {} as DeviceGrant;
 
-const waitLiveAsk = (client: Awaited<ReturnType<typeof connectClient>>, seen = 0) =>
-  new Promise<OwnWindowAsked>((resolve) => {
-    const look = () => {
-      const lives = client.lives.filter((entry) => entry.channel === "inf:own-window:ask");
-      if (lives.length > seen) resolve(lives[seen]?.payload as OwnWindowAsked);
-      else setImmediate(look);
-    };
-    look();
-  });
+const liveCaptureAsks = (client: Awaited<ReturnType<typeof connectClient>>): OwnWindowAsked[] =>
+  client.lives
+    .filter((entry) => entry.channel === "inf:own-window:ask")
+    .map((entry) => entry.payload as OwnWindowAsked);
 
 /**
  * Real-wire verification of `own-window-capture-panel.md`:
@@ -99,12 +94,15 @@ describe("split-process capture_panel over the real wire", () => {
           (push.payload as OwnWindowAsked).ask.kind === "start-at-login",
       );
 
-      const darkPng = makeValidPng(240, 110);
-      const lightPng = makeValidPng(240, 110);
+      const darkPng = encodePng(24, 12, () => [12, 16, 28]);
+      const lightPng = encodePng(24, 12, () => [238, 241, 247]);
       const seqBefore = pairedView.cursor().seq;
 
       const capturePromise = core.services.personal.capture("wire-clock", "t-wire");
-      const darkAsk = await waitLiveAsk(registeredDesktop, 0);
+      await expect
+        .poll(() => liveCaptureAsks(registeredDesktop).length, { timeout: 5_000 })
+        .toBe(1);
+      const darkAsk = liveCaptureAsks(registeredDesktop)[0] as OwnWindowAsked;
       expect(darkAsk.ask).toEqual({
         kind: "capture-panel",
         panelId: "wire-clock",
@@ -131,12 +129,15 @@ describe("split-process capture_panel over the real wire", () => {
           result: {
             kind: "captured",
             data: darkPng.toString("base64"),
-            width: 240,
-            height: 110,
+            width: 24,
+            height: 12,
           },
         },
       ]);
-      const lightAsk = await waitLiveAsk(registeredDesktop, 1);
+      await expect
+        .poll(() => liveCaptureAsks(registeredDesktop).length, { timeout: 5_000 })
+        .toBe(2);
+      const lightAsk = liveCaptureAsks(registeredDesktop)[1] as OwnWindowAsked;
       expect(lightAsk.ask).toEqual({
         kind: "capture-panel",
         panelId: "wire-clock",
@@ -149,8 +150,8 @@ describe("split-process capture_panel over the real wire", () => {
           result: {
             kind: "captured",
             data: lightPng.toString("base64"),
-            width: 240,
-            height: 110,
+            width: 24,
+            height: 12,
           },
         },
       ]);
@@ -184,12 +185,8 @@ describe("split-process capture_panel over the real wire", () => {
         id: "wire-clock",
         reason: OWN_WINDOW_WORDS.captureUnsupported,
       });
-      expect(olderLocal.lives.filter((entry) => entry.channel === "inf:own-window:ask")).toEqual(
-        [],
-      );
-      expect(
-        registeredDesktop.lives.filter((entry) => entry.channel === "inf:own-window:ask"),
-      ).toHaveLength(2);
+      expect(liveCaptureAsks(olderLocal)).toEqual([]);
+      expect(liveCaptureAsks(registeredDesktop)).toHaveLength(2);
     } finally {
       await Promise.all(clients.map((client) => client.close()));
       await connection.close();

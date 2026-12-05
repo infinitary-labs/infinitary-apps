@@ -1,3 +1,4 @@
+import { crc32, inflateSync } from "node:zlib";
 import { customHomeDefinition } from "@shared/customApiFile";
 import {
   OWN_WINDOW_CAPTURE_LIMIT_MS,
@@ -5,7 +6,6 @@ import {
   OWN_WINDOW_WORDS,
 } from "@shared/ownWindow";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
-import { contractChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
@@ -78,8 +78,84 @@ export type CoreOptions = {
   accepted?: () => void;
 };
 
-/** Panel capture asked of the local desktop window (`own-window-capture-panel.md`). */
-const OWN_WINDOW_CAPTURE_PANEL = contractChange("own-window-capture-panel");
+const PNG_COLOR_TYPES: Readonly<
+  Record<number, { channels: number; bitDepths: readonly number[] }>
+> = {
+  0: { channels: 1, bitDepths: [1, 2, 4, 8, 16] },
+  2: { channels: 3, bitDepths: [8, 16] },
+  3: { channels: 1, bitDepths: [1, 2, 4, 8] },
+  4: { channels: 2, bitDepths: [8, 16] },
+  6: { channels: 4, bitDepths: [8, 16] },
+};
+
+/**
+ * Verifies a delegated panel screenshot PNG beyond header framing: valid PNG
+ * structure and matching IHDR dimensions via `readPicture`, valid per-chunk
+ * CRC32, at least one non-empty `IDAT` chunk, and bounded zlib inflation that
+ * decodes the expected image scanline bytes.
+ */
+function readCapturedPng(
+  bytes: Buffer,
+  expectedWidth: number,
+  expectedHeight: number,
+): { width: number; height: number } | null {
+  const picture = readPicture(bytes);
+  if (
+    picture?.format.extension !== "png" ||
+    picture.size.width !== expectedWidth ||
+    picture.size.height !== expectedHeight
+  ) {
+    return null;
+  }
+  const bitDepth = bytes[24] ?? 0;
+  const colorType = bytes[25] ?? -1;
+  const compression = bytes[26] ?? -1;
+  const filterMethod = bytes[27] ?? -1;
+  const interlace = bytes[28] ?? -1;
+  const format = PNG_COLOR_TYPES[colorType];
+  if (
+    !format?.bitDepths.includes(bitDepth) ||
+    compression !== 0 ||
+    filterMethod !== 0 ||
+    (interlace !== 0 && interlace !== 1)
+  ) {
+    return null;
+  }
+  const idat: Buffer[] = [];
+  let seenPlte = false;
+  let offset = 8;
+  while (offset + 12 <= bytes.length) {
+    const length = bytes.readUInt32BE(offset);
+    const typeAndDataEnd = offset + 8 + length;
+    if (typeAndDataEnd + 4 > bytes.length) return null;
+    const expectedCrc = bytes.readUInt32BE(typeAndDataEnd);
+    if (crc32(bytes.subarray(offset + 4, typeAndDataEnd)) !== expectedCrc) return null;
+    const type = bytes.toString("ascii", offset + 4, offset + 8);
+    if (type === "PLTE") seenPlte = true;
+    if (type === "IDAT") idat.push(bytes.subarray(offset + 8, typeAndDataEnd));
+    offset = typeAndDataEnd + 4;
+  }
+  if (colorType === 3 && !seenPlte) return null;
+  if (idat.length === 0) return null;
+  const compressed = Buffer.concat(idat);
+  if (compressed.length === 0) return null;
+  const rawLimit = OWN_WINDOW_CAPTURE_MAX_BYTES * 8;
+  try {
+    if (interlace === 0) {
+      const expectedRaw =
+        expectedHeight * (1 + Math.ceil((expectedWidth * format.channels * bitDepth) / 8));
+      if (!Number.isSafeInteger(expectedRaw) || expectedRaw <= 0 || expectedRaw > rawLimit) {
+        return null;
+      }
+      const raw = inflateSync(compressed, { maxOutputLength: expectedRaw });
+      return raw.length === expectedRaw ? picture.size : null;
+    }
+    const raw = inflateSync(compressed, { maxOutputLength: rawLimit });
+    return raw.length > 0 ? picture.size : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
   const events = new CoreEventBus();
@@ -103,9 +179,6 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
           capture: {
             capturePanel: async ({ panelId, theme }) => {
               if (!ownWindow.open()) return { kind: "no-window" };
-              if (!ownWindow.has(OWN_WINDOW_CAPTURE_PANEL)) {
-                return { kind: "failed", message: OWN_WINDOW_WORDS.captureUnsupported };
-              }
               try {
                 const answer = await ownWindow.ask(
                   { kind: "capture-panel", panelId, theme },
@@ -119,19 +192,15 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
                   if (png.length > OWN_WINDOW_CAPTURE_MAX_BYTES) {
                     return { kind: "failed", message: OWN_WINDOW_WORDS.captureTooLarge };
                   }
-                  const picture = readPicture(png);
-                  if (
-                    picture?.format.extension !== "png" ||
-                    picture.size.width !== answer.result.width ||
-                    picture.size.height !== answer.result.height
-                  ) {
+                  const size = readCapturedPng(png, answer.result.width, answer.result.height);
+                  if (!size) {
                     return { kind: "failed", message: OWN_WINDOW_WORDS.captureInvalid };
                   }
                   return {
                     kind: "captured",
                     png,
-                    width: picture.size.width,
-                    height: picture.size.height,
+                    width: size.width,
+                    height: size.height,
                   };
                 }
                 return answer.result;

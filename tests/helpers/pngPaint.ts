@@ -3,22 +3,6 @@ import { inflateSync } from "node:zlib";
 
 const PNG_MAGIC = "89504e470d0a1a0a";
 
-/** Builds a structurally valid minimal PNG (signature, IHDR, IEND) with the given dimensions. */
-export function makeValidPng(width: number, height: number): Buffer {
-  const signature = Buffer.from(PNG_MAGIC, "hex");
-  const ihdr = Buffer.alloc(25);
-  ihdr.writeUInt32BE(13, 0);
-  ihdr.write("IHDR", 4, "ascii");
-  ihdr.writeUInt32BE(width, 8);
-  ihdr.writeUInt32BE(height, 12);
-  ihdr[16] = 8; // bit depth
-  ihdr[17] = 2; // RGB
-  const iend = Buffer.alloc(12);
-  iend.writeUInt32BE(0, 0);
-  iend.write("IEND", 4, "ascii");
-  return Buffer.concat([signature, ihdr, iend]);
-}
-
 /** Reads a PNG's width and height from its IHDR chunk after verifying the PNG signature. */
 export function readPngSize(file: string): { width: number; height: number } {
   const bytes = readFileSync(file);

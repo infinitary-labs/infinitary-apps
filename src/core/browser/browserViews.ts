@@ -1,4 +1,4 @@
-import type { PushChannel } from "@shared/ipc";
+import type { OwnWindowAsked } from "@shared/ownWindow";
 import type { TaskBrowserFrame, TaskBrowserSize } from "@shared/taskBrowser";
 import type { BrowserFrameSink } from "./taskBrowsers";
 
@@ -15,15 +15,11 @@ export type BrowserViewer = {
    */
   onGone(listener: () => void): void;
   /**
-   * Sends an unnumbered live frame to this connection alone (never journaled
-   * or broadcast to other views); absent for in-process callers.
+   * Sends a `capture-panel` ask as an unnumbered live frame exclusively to
+   * this connection; exposed only on a capable same-computer local desktop
+   * connection (absent on older clients and paired views).
    */
-  live?(channel: PushChannel, payload: unknown): boolean;
-  /**
-   * Minor contract changes advertised in this viewer's hello, when connected
-   * over the protocol; absent for in-process callers.
-   */
-  readonly changes?: readonly string[];
+  capturePanel?(asked: OwnWindowAsked): boolean;
 };
 
 /** The browsers a viewer watches: this computer's and those of tasks on other computers. */

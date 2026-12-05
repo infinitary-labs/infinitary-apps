@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BrowserWindow } from "electron";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeValidPng } from "../../../tests/helpers/pngPaint";
+import { encodePng } from "../../../tests/e2e/pictureFixtures";
 
 const frontWindowsMock = vi.fn<() => BrowserWindow[]>();
 const onRenderLoad = vi.fn<() => void>();
 const userDataRoot = mkdtempSync(join(tmpdir(), "infinitary-panel-capture-test-"));
-const validShotPng = makeValidPng(240, 120);
+const validShotPng = encodePng(24, 12, () => [16, 20, 32]);
 
 vi.mock("electron", () => ({
   app: { getPath: () => userDataRoot },

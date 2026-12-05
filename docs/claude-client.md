@@ -94,6 +94,7 @@ An account there that still uses that computer's Terminal login is asked about o
 When a spent allowance cuts an account there off (`no_headroom`), each started task there still bound to it moves by itself between turns, with its conversation, to the account of that computer's own with the most room that serves its model and allows its project, ranked by room alone as on this Mac (`compareRunOutRoom`), never to this Mac's or another computer's (`claudeRunOutTarget`, `AccountSelector.runOutTarget`, `TaskMoves.switchAccount`), and its timeline and the feed say so.
 When no account there its project allows has room, the task waits; a switch card names the computer and offers only an account there with room its project allows (`AccountSelector.roomElsewhere`).
 A computer that has said nothing of its sign-ins since a restart keeps its cards until it does, and one the home lets go takes them with it.
+Each sync of the cards and moves, on the tick or after a change to the task record, runs inside one read projection of the task record and the facts it composes (`TaskService.readProjection`), so it narrows each computer's last report once, however many tasks wait on a spent account there.
 A sign-in there that lapsed raises the same sign-in-again card as this Mac's, from the allowance reading that computer took, naming where it is (`syncSignInAgainCards`).
 
 ### Moving work between Claude accounts

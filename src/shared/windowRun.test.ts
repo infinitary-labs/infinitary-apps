@@ -12,7 +12,7 @@ describe("which window commands run from outside the window", () => {
     (id) => KEYBOARD_COMMANDS[id].scope === "window" && id !== "commands.search",
   );
 
-  // Navigate commands that change state with no confirm after them.
+  // Commands that change saved or running state or write a file, with no confirm after them.
   const changing = [
     "updates.now",
     "updates.later",

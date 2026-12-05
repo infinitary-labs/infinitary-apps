@@ -9,7 +9,7 @@ source:
   "#the-built-in-runbooks":
     "a707d4a19ed01725"
   "#read-a-runbook":
-    "24bd42779c54ae45"
+    "7b77d3483efac27e"
   "#make-your-own":
     "e8f69a71c316a9d6"
   "#make-a-built-in-runbook-yours":
@@ -17,7 +17,7 @@ source:
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "0458bf5268790ec1"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: Leitfäden
@@ -105,7 +105,8 @@ Infinitary lässt dich **Gebündelte Pull Requests** nicht ausschalten, solange 
 ## Einen Leitfaden lesen {#read-a-runbook}
 
 Drück neben einem mitgelieferten Leitfaden auf **Ansehen**.
-Es öffnet eine schreibgeschützte Kopie des Ordners des Leitfadens auf deinem Computer.
+Es zeigt die Dateien des Leitfadens schreibgeschützt in den Einstellungen, und ein Leitfaden mit mehreren Dateien listet sie zur Auswahl auf.
+Drück stattdessen auf **Im Ordner zeigen**, um seinen Ordner auf deinem Computer zu öffnen.
 Um zu ändern, wie ein mitgelieferter Leitfaden arbeitet, bitte deinen ersten Offizier, ihn zu deinem eigenen zu machen, wie unten beschrieben.
 
 ## Eigene erstellen {#make-your-own}
@@ -165,7 +166,7 @@ Ein Leitfaden unter **Deine**, den Infinitary nicht lesen kann, zeigt den Grund,
 ## Von einem anderen Computer {#from-another-computer}
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, ändern die Schalter die Leitfäden dort, wo dein erster Offizier lebt.
-**Ansehen** und **Ordner öffnen** funktionieren nur auf diesem Computer, und die Ordnerzeile nennt ihn.
+**Ansehen** zeigt den Leitfaden von diesem Computer, während **Im Ordner zeigen** und **Ordner öffnen** nur dort funktionieren, und die Ordnerzeile nennt ihn.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Die Tastatur nutzen {#use-the-keyboard}

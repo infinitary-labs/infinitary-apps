@@ -9,7 +9,7 @@ source:
   "#the-built-in-runbooks":
     "a707d4a19ed01725"
   "#read-a-runbook":
-    "24bd42779c54ae45"
+    "7b77d3483efac27e"
   "#make-your-own":
     "e8f69a71c316a9d6"
   "#make-a-built-in-runbook-yours":
@@ -17,7 +17,7 @@ source:
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "0458bf5268790ec1"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: Manuais
@@ -105,7 +105,8 @@ O Infinitary não deixa você desativar **Batched pull requests** enquanto um pr
 ## Ler um manual {#read-a-runbook}
 
 Pressione **Ver** ao lado de um manual incluído.
-Isso abre uma cópia somente leitura da pasta do manual no seu computador.
+Isso mostra os arquivos do manual nos Ajustes, somente para leitura, e um manual com vários arquivos os lista para você escolher.
+Pressione **Mostrar na pasta** para abrir a pasta dele no seu computador.
 Para mudar como um manual incluído funciona, peça ao seu imediato para torná-lo seu, como explicado abaixo.
 
 ## Crie os seus {#make-your-own}
@@ -165,7 +166,7 @@ Um manual em **Seus** que o Infinitary não consegue ler mostra o motivo, sem in
 ## De outro computador {#from-another-computer}
 
 Em um computador que controla seu imediato de outro lugar, os interruptores mudam os manuais onde seu imediato vive.
-**Ver** e **Abrir pasta** só funcionam naquele computador, e a linha da pasta diz qual é ele.
+**Ver** mostra o manual daquele computador, enquanto **Mostrar na pasta** e **Abrir pasta** só funcionam lá, e a linha da pasta diz qual é ele.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Usar o teclado {#use-the-keyboard}

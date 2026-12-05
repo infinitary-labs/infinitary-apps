@@ -12,9 +12,9 @@ import { providerViewsOf } from "./accounts/providerViews";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
-import { ClaudeAuthBackend } from "./claude/claudeAuth";
-import { primeClaudeExecutable } from "./claude/claudeCli";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
+import { claudeTokenFoldersFor } from "./claude/claudeTokenFolders";
+import { startHomeClaude } from "./claude/homeClaude";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
@@ -177,12 +177,12 @@ export async function createServices(
   // A pi.dev overlay that lands after a sign-in, or after the account-list
   // read it races, moves what an account serves just as a settled read does.
   const piBackend = appPiAccountBackend(paths.modelsPath, standIns, () => onCatalogSettled());
-  // Learn where the machine's Claude Code is before anything asks (F14),
-  // on the person's own search path once it is known, so the Claude chip
-  // and the first health read never wait on it.
-  void loginPath.then(() => primeClaudeExecutable());
   const renewalRecord = paths.claudeRenewalRecordPath;
-  const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain, renewalRecord });
+  const claudeBackend = startHomeClaude({
+    loginPath,
+    keychain: host.keychain,
+    renewalRecord,
+  });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -1537,6 +1537,8 @@ export async function createServices(
     observe,
     crewLive,
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
+    // The folder of Claude setup tokens in Settings → Intelligence (docs/claude-client.md).
+    claudeTokens: claudeTokenFoldersFor({ dir: paths.userData }),
     costLimit: {
       view: () => appCostLimitView(),
       set: (limit) => {

@@ -9,7 +9,7 @@ source:
   "#the-built-in-runbooks":
     "a707d4a19ed01725"
   "#read-a-runbook":
-    "24bd42779c54ae45"
+    "7b77d3483efac27e"
   "#make-your-own":
     "e8f69a71c316a9d6"
   "#make-a-built-in-runbook-yours":
@@ -17,7 +17,7 @@ source:
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "0458bf5268790ec1"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: 操作手册
@@ -105,7 +105,8 @@ Infinitary 自带一些操作手册，你也可以制作或添加更多。
 ## 阅读操作手册 {#read-a-runbook}
 
 点击内置操作手册旁边的 **查看**。
-它会打开你电脑上该操作手册文件夹的只读副本。
+它会在设置里以只读方式显示这本操作手册的文件；文件不止一个时，会列出来供你选择。
+想在你的电脑上打开它的文件夹，请点击 **在文件夹中显示**。
 要更改内置操作手册的工作方式，请让大副把它变成你的，方法见下文。
 
 ## 自己制作 {#make-your-own}
@@ -165,7 +166,7 @@ Infinitary 用它自己对实际检查内容的记录来填写这张表，所以
 ## 从另一台电脑 {#from-another-computer}
 
 在从别处控制你的大副的电脑上，开关会更改你的大副所在电脑上的操作手册。
-**查看** 和 **打开文件夹** 只在那台电脑上可用，文件夹那一行会写出它的名称。
+**查看** 会显示那台电脑上的操作手册，而 **在文件夹中显示** 和 **打开文件夹** 只在那台电脑上可用，文件夹那一行会写出它的名称。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/)。
 
 ## 使用键盘 {#use-the-keyboard}

@@ -2,6 +2,7 @@ import type { AntigravityHome } from "../antigravity/antigravityHome";
 import { accessFlagSettings, readClaudeAccess } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { readSetupToken } from "../claude/claudeSetupToken";
 import { createClaudeSessionFactory } from "../claude/session";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
@@ -73,6 +74,7 @@ export function startHomeSessionFactories({
         onBypassWithheld: addBypassCard,
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        setupToken: () => readSetupToken(),
         ...claudeReportingDeps(),
       }),
     ),

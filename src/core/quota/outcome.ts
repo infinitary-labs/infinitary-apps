@@ -32,8 +32,6 @@ export type ProviderOutcome = {
   /** Sanitized machine reason: our own vocabulary, never vendor text. */
   reason?: string;
   retryAfter?: string;
-  /** When the reading was taken, if that is not when it was asked for (a file kept by the person). */
-  measuredAt?: number;
 };
 
 /** No credential could be resolved: nothing was asked of the vendor. */

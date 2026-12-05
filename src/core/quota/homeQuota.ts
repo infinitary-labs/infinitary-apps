@@ -14,6 +14,7 @@ import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { claudeOutsideReading } from "../claude/claudeTokenPool";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import type { StandIns } from "../standIns";
@@ -210,6 +211,7 @@ export function startHomeQuota(options: {
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
         refusalEnded: endRefusedReadings,
+        outsideReading: (now) => claudeOutsideReading(now),
         overlay: (view, now) => {
           if (!view.accountId) return view;
           const readings = pushedQuota.windowsFor(view.accountId);

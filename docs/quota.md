@@ -182,6 +182,25 @@ An allowance reader is a command the person gives the account that asks their hu
 - **Tests.**
   `allowanceReader.integration.test.ts` runs real commands and the home's allowance over a stand-in hub; `allowanceReader.property.test.ts` checks that a printed output is read as the windows it names or as no reading, and that a refusal on Claude Code access or a custom connection holds exactly when a reading taken after it shows a spent window, over seeded outputs and sequences.
 
+## A reading from outside
+
+A run's settings file can name where the Claude allowance comes from, in place of the usage endpoint (`claudeQuotaFile` or `claudeQuotaCommand`, `docs/run.md`, "A settings file"; `configureClaudeQuotaSource`, `src/core/quota/claudeQuotaSource.ts`).
+It is opt-in: with neither key set, nothing here applies and the sections above are the whole story.
+
+- **What it holds** is the usage endpoint's own answer, the same JSON: a `limits` list, or `five_hour` and `seven_day` objects, each with a used percent and a reset time.
+  One reader (`parseClaudeUsage`) serves both, so a source can be a saved copy of what the endpoint said or anything that prints the same numbers.
+  A file is read as it stands; a program is a full path and its arguments, run without a shell with the environment every child gets, for no longer than ten seconds and with no more than 256 KiB printed.
+- **While a source is named it answers for every Claude account on the computer**, and the endpoint is not asked: no credential is resolved for the reading, the five-minute ask interval and the 429 backoff do not apply, and the account is not marked as having answered.
+  A reading from outside proves nothing about the login, so it never clears a signed-out account (`noteAccepted` stays with the vendor's own answer); it does end a spent allowance when it shows more left, the same way a reading from the endpoint does (`AccountVault.noteReading`, "The cut-off on the account").
+- **A source that cannot answer is not papered over.**
+  A missing file, a failing or silent program, an answer too large and an answer with no recognizable window each make the row "unavailable" with a reason from our own words (`quota_source_failed`, `schema_unrecognized`), never the endpoint's reading and never a zero.
+  The program's own error text is dropped, because what it printed may be a credential.
+- **Its age is shown, not judged.**
+  A file's reading is measured when the file was last written, so the account row says "measured 3 days ago" for an old one, and the app picks no age past which it is too old; a program's answer is measured when it was asked.
+  An answer is kept for 15 seconds, and readers that arrive together share one read, so a burst of refreshes runs a program once.
+- **Reach.**
+  It is read by the home computer and by a headless `Infinitary run`; a computer that runs placed work reads its own login as before (`docs/helper.md`).
+
 ## Typed cut-offs
 
 Before a Claude value read, the child checks that the store is unlocked and reads that one item's access rules (`SecKeychainItemCopyAccess`, `src/main/host/darwinKeychain.ts`).

@@ -9,7 +9,7 @@ source:
   "#the-built-in-runbooks":
     "a707d4a19ed01725"
   "#read-a-runbook":
-    "24bd42779c54ae45"
+    "7b77d3483efac27e"
   "#make-your-own":
     "e8f69a71c316a9d6"
   "#make-a-built-in-runbook-yours":
@@ -17,7 +17,7 @@ source:
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "0458bf5268790ec1"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: 作業手冊
@@ -105,7 +105,8 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 ## 閱讀作業手冊 {#read-a-runbook}
 
 按內建作業手冊旁邊的 **檢視**。
-它會打開這份作業手冊在你電腦上的資料夾的唯讀副本。
+它會在設定裡以唯讀方式顯示這份作業手冊的檔案；檔案不只一個時，會列出來讓你選擇。
+想在你的電腦上打開它的資料夾，請按 **在資料夾中顯示**。
 想改變內建作業手冊的運作方式，請像下面那樣請大副把它變成你的。
 
 ## 自己製作 {#make-your-own}
@@ -165,7 +166,7 @@ Infinitary 用它自己對實際檢查內容的記錄來填寫這張表格，所
 ## 從另一台電腦 {#from-another-computer}
 
 在從別處控制大副的電腦上，開關會更改大副所在電腦上的作業手冊。
-**檢視** 和 **開啟資料夾** 只能在那台電腦上使用，資料夾那一列也會寫出它的名稱。
+**檢視** 會顯示那台電腦上的作業手冊，而 **在資料夾中顯示** 和 **開啟資料夾** 只能在那台電腦上使用，資料夾那一列也會寫出它的名稱。
 請看 [你的其他電腦](/zh-hant/your-other-computers/)。
 
 ## 使用鍵盤 {#use-the-keyboard}

@@ -9,7 +9,7 @@ source:
   "#the-built-in-runbooks":
     "a707d4a19ed01725"
   "#read-a-runbook":
-    "24bd42779c54ae45"
+    "7b77d3483efac27e"
   "#make-your-own":
     "e8f69a71c316a9d6"
   "#make-a-built-in-runbook-yours":
@@ -17,7 +17,7 @@ source:
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "0458bf5268790ec1"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: 런북
@@ -106,7 +106,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 ## 런북 읽기 {#read-a-runbook}
 
 기본 제공 런북 옆의 **보기**를 누르세요.
-컴퓨터에서 런북 폴더의 읽기 전용 사본이 열려요.
+설정 안에서 런북의 파일이 읽기 전용으로 보여요. 파일이 여러 개인 런북은 목록에서 골라 볼 수 있어요.
+대신 컴퓨터에서 폴더를 열려면 **폴더에서 보기**를 누르세요.
 기본 제공 런북의 작동 방식을 바꾸려면, 아래처럼 일등항해사에게 내 런북으로 만들어 달라고 하세요.
 
 ## 직접 만들기 {#make-your-own}
@@ -166,7 +167,7 @@ Infinitary가 읽을 수 없는 **내 런북**의 런북은 스위치 없이 이
 ## 다른 컴퓨터에서 {#from-another-computer}
 
 다른 곳에서 일등항해사를 다루는 컴퓨터에서는 스위치가 일등항해사가 있는 곳의 런북을 바꿔요.
-**보기**와 **폴더 열기**는 그 컴퓨터에서만 작동하고, 폴더 줄에 그 컴퓨터 이름이 적혀 있어요.
+**보기**는 그 컴퓨터의 런북을 보여 주고, **폴더에서 보기**와 **폴더 열기**는 그 컴퓨터에서만 작동해요. 폴더 줄에 그 컴퓨터 이름이 적혀 있어요.
 [다른 컴퓨터](/ko/your-other-computers/)를 보세요.
 
 ## 키보드 쓰기 {#use-the-keyboard}

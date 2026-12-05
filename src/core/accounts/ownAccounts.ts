@@ -93,7 +93,7 @@ export type OwnAccounts = AccountStore & {
 /** What the sensor read adds where the computer has more to lay over it. */
 export type SensorOptions = Pick<
   QuotaFetcherOptions,
-  "http" | "endpoints" | "pushed" | "overlay"
+  "http" | "endpoints" | "pushed" | "overlay" | "outsideReading"
 > & {
   /** The catalog a reading is built over; a computer that runs work leaves it to the home. */
   models?: QuotaFetcherOptions["models"];
@@ -395,6 +395,13 @@ export function ownAllowance(
         models: sensorOptions.models ?? (() => []),
         ...(sensorOptions.pushed ? { pushed: sensorOptions.pushed } : {}),
         ...(sensorOptions.overlay ? { overlay: sensorOptions.overlay } : {}),
+        ...(sensorOptions.outsideReading ? { outsideReading: sensorOptions.outsideReading } : {}),
+        // A reading the person supplies proves nothing about the login, so it
+        // notes the allowance and leaves a signed-out account signed out.
+        onReading: (accountId, windows) => {
+          const room = sensed(accountId, windows);
+          vault.modelHolds.noteCreditsLeft(accountId, room.creditsLeft);
+        },
         loginOf: (accountId) => vault.loginSync(accountId),
         acceptedMark: (accountId) => vault.acceptedMark(accountId),
         savedWait: {

@@ -9,7 +9,7 @@ source:
   "#the-built-in-runbooks":
     "a707d4a19ed01725"
   "#read-a-runbook":
-    "24bd42779c54ae45"
+    "7b77d3483efac27e"
   "#make-your-own":
     "e8f69a71c316a9d6"
   "#make-a-built-in-runbook-yours":
@@ -17,7 +17,7 @@ source:
   "#add-a-runbook-someone-shared":
     "6959af2be494a9d1"
   "#from-another-computer":
-    "3dcf50c7e7a414fe"
+    "0458bf5268790ec1"
   "#use-the-keyboard":
     "5a468dbc69944e02"
 title: Manuales
@@ -105,7 +105,8 @@ Infinitary no te deja desactivar **Batched pull requests** mientras un proyecto 
 ## Leer un manual {#read-a-runbook}
 
 Presiona **Ver** junto a un manual incluido.
-Abre una copia de solo lectura de la carpeta del manual en tu computadora.
+Muestra los archivos del manual en Ajustes, solo para leer, y un manual con varios archivos los lista para que elijas uno.
+Presiona **Mostrar en la carpeta** para abrir su carpeta en tu computadora.
 Para cambiar cómo funciona un manual incluido, pide a tu primer oficial que lo haga tuyo, como se explica abajo.
 
 ## Crea los tuyos {#make-your-own}
@@ -165,7 +166,7 @@ Un manual de **Tuyos** que Infinitary no puede leer muestra por qué, sin interr
 ## Desde otra computadora {#from-another-computer}
 
 En una computadora que controla a tu primer oficial desde otro lugar, los interruptores cambian los manuales donde vive tu primer oficial.
-**Ver** y **Abrir carpeta** solo funcionan en esa computadora, y la fila de la carpeta la nombra.
+**Ver** muestra el manual desde esa computadora, mientras que **Mostrar en la carpeta** y **Abrir carpeta** solo funcionan allí, y la fila de la carpeta la nombra.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## Usar el teclado {#use-the-keyboard}

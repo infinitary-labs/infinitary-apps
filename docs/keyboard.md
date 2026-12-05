@@ -25,6 +25,7 @@ The captain chose complete keyboard access with conventional controls and custom
 | Keyboard settings | `src/renderer/src/settings/KeyboardTab.tsx`, its recorder `keyRecorder.ts`; the design skill's `components/core/KeyboardSettings.prompt.md` |
 | The shown card's paging, close and size, lent to the commands | `src/renderer/src/app/cardStage.ts`, lent by the card layer in `stage/CardLayer.tsx` |
 | The window's parts F6 moves between | `src/renderer/src/app/regions.ts` (`moveToRegion`), each part's root marked `data-window-region` by the code that draws it |
+| A rail's width: its inner edge is a separator, Tab reaches it, the arrows step it, Home and End go to the ends, Enter restores the default (a control's own keys, not window commands) | `src/renderer/src/plugins/RailResizeHandle.tsx` (`railWidthAfterKey`) |
 | A panel's body taking focus | `railStore.askBodyFocus` (`src/renderer/src/plugins/railStore.ts`), answered by the panel's mount in `Rail.tsx` |
 | The Tasks list's keys | `src/panels/now/nav.ts`, run by the Tasks panel (`src/panels/now/panel.tsx`) |
 | The task board's keys | `src/panels/now/boardTiles.ts` (`boardNavMove`), run by the board (`src/panels/now/cards/board.tsx`; `docs/task-board.md`) |

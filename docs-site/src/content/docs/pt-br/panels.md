@@ -1,5 +1,5 @@
 ---
-source: 8e95502cd527c294
+source: fa165bb6bd50d8b0
 title: Painéis
 description: Os painéis ficam nos lados esquerdo e direito da janela e mostram suas tarefas, a atividade da sua tripulação e qualquer outra coisa que você peça ao seu imediato para criar.
 ---
@@ -50,6 +50,13 @@ Um painel que você oculta continua na lista em **Ajustes**, então você pode m
 Quando falta espaço em uma barra lateral, os painéis mais perto do meio dela se recolhem primeiro.
 Se nem os cabeçalhos deles couberem, uma linha como **mais 2** lista o resto.
 Escolha um ali para trazê-lo de volta à barra lateral.
+
+## Redimensionar uma coluna {#resize-a-rail}
+
+Arraste a borda interna de uma coluna, a borda voltada para a sua conversa, para deixá-la mais larga ou mais estreita.
+Cada coluna mantém a largura que você der a ela na próxima vez que abrir o app.
+Pelo teclado, pressione Tab para chegar à borda e use as setas para movê-la. Home e End vão para a largura mais estreita e a mais larga, e Enter restaura a largura habitual.
+Dê um clique duplo na borda para restaurar a largura habitual com o ponteiro.
 
 ## Remover um painel {#remove-a-panel}
 

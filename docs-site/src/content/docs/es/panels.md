@@ -1,5 +1,5 @@
 ---
-source: 8e95502cd527c294
+source: fa165bb6bd50d8b0
 title: Paneles
 description: Los paneles están a los lados izquierdo y derecho de la ventana y muestran tus tareas, la actividad de tu tripulación y cualquier otra cosa que pidas a tu primer oficial que construya.
 ---
@@ -50,6 +50,13 @@ Un panel que ocultas se queda en la lista de **Configuración**, para que puedas
 Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se pliegan primero.
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
+
+## Cambiar el ancho de una columna {#resize-a-rail}
+
+Arrastra el borde interior de una columna, el que mira a tu conversación, para hacerla más ancha o más estrecha.
+Cada columna conserva el ancho que le des la próxima vez que abras la app.
+Con el teclado, pulsa Tab para llegar al borde y usa las teclas de flecha para moverlo. Inicio y Fin van al ancho más estrecho y al más ancho, e Intro restablece el ancho habitual.
+Haz doble clic en el borde para restablecer el ancho habitual con el puntero.
 
 ## Quitar un panel {#remove-a-panel}
 

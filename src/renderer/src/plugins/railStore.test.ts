@@ -169,3 +169,43 @@ describe("railStore visibility and placement (talk-to-personalize Step 1)", () =
     expect(core.layout.hiddenPanels).toEqual({});
   });
 });
+
+describe("railStore rail widths", () => {
+  let core: { layout: Layout };
+  beforeEach(() => {
+    core = installCore();
+    railStore.reset();
+  });
+  afterEach(() => {
+    railStore.reset();
+    vi.unstubAllGlobals();
+  });
+
+  it("follows a drag without saving, then saves what the drag left", () => {
+    railStore.setRailWidth("left", 333, false);
+    railStore.setRailWidth("left", 351, false);
+    expect(railStore.railWidth("left")).toBe(351);
+    expect(core.layout.railWidths).toBeUndefined();
+    railStore.saveRailWidths();
+    expect(core.layout.railWidths).toEqual({ left: 351 });
+  });
+
+  it("keeps each side apart and survives a relaunch", () => {
+    railStore.setRailWidth("left", 400);
+    railStore.setRailWidth("right", 260);
+    railStore.reset();
+    railStore.hydrate(core.layout);
+    expect(railStore.railWidth("left")).toBe(400);
+    expect(railStore.railWidth("right")).toBe(260);
+  });
+
+  it("gives a rail the default width back by clearing only its own side", () => {
+    railStore.setRailWidth("left", 400);
+    railStore.setRailWidth("right", 260);
+    railStore.setRailWidth("left", null);
+    expect(railStore.railWidth("left")).toBeUndefined();
+    expect(core.layout.railWidths).toEqual({ right: 260 });
+    railStore.setRailWidth("right", null);
+    expect(core.layout.railWidths).toBeUndefined();
+  });
+});

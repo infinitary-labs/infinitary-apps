@@ -25,8 +25,9 @@ import { pressPanel, promptRemoveZone, railTargets, railZones, shownOnRail } fro
 import { isPanelRemoveKey, PANEL_MOVE_KEYS, PANEL_REMOVE_KEYS, panelStepOf } from "./panelMoveKeys";
 import { panelRail, type RailSaid, summaryLine, useRailSaid } from "./panelRail";
 import { removablePanel } from "./panelRemoveQuestion";
+import { RailResizeHandle, useRailWidthStyle } from "./RailResizeHandle";
 import { railFolds, useRailFolds } from "./railFolds";
-import { railRoom } from "./railRoom";
+import { RAIL_CONTENTS_SELECTOR, railRoom } from "./railRoom";
 import { railStore, useBodyFocusAsk, usePanelCollapsed, useRailLayout } from "./railStore";
 import { SaidLine } from "./SaidLine";
 import { SaidParts } from "./SaidParts";
@@ -54,6 +55,10 @@ export function Rail({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const layout = useRailLayout();
+  useRailWidthStyle(side);
+  // The resize handle is drawn only while the rail shows something, so an
+  // empty rail stays an empty element.
+  const [shown, setShown] = useState(false);
   const [, setSaidVersion] = useState(0);
   useEffect(() => panelRail.subscribe(() => setSaidVersion((version) => version + 1)), []);
   // The ladder's folds live in one store, which the window's answer about
@@ -66,6 +71,7 @@ export function Rail({
     if (!rail) return;
     let frame = 0;
     const measure = () => {
+      setShown(rail.querySelector(RAIL_CONTENTS_SELECTOR) !== null);
       const style = getComputedStyle(rail);
       const px = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
       const gap = px("row-gap");
@@ -138,6 +144,7 @@ export function Rail({
   const hidden = panels.filter((panel) => room.hidden.has(panel.id));
   return (
     <div data-rail={side} ref={root}>
+      {shown && <RailResizeHandle side={side} />}
       {side === "left" && <CreatePanelSlot />}
       {panels.map((panel) => (
         <PanelMount

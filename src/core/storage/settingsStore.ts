@@ -52,6 +52,7 @@ import {
   type PersonalPanels,
   panelArrangementSchema,
   personalPanelsSchema,
+  railWidthsSchema,
   themeSchema,
 } from "@shared/preferences";
 import {
@@ -119,6 +120,9 @@ const panelArrangementRowSchema = z.strictObject({
   arrangement: panelArrangementSchema,
   morePick: z.string().min(1).max(64).optional(),
 });
+
+/** The `rail-widths` row: the width each rail was dragged to. */
+const railWidthsRowSchema = railWidthsSchema;
 
 /** The `card-maximize` row: whether Keep cards maximized is on, and whether cards are maximized now. */
 const cardMaximizeRowSchema = z.strictObject({
@@ -540,8 +544,14 @@ export class SettingsStore {
     const {
       arrangement: _row,
       morePick: _pick,
-      ...layout
+      railWidths: _widths,
+      ...base
     } = parsed.success ? parsed.data : DEFAULT_LAYOUT;
+    const widths = railWidthsRowSchema.safeParse(this.get("rail-widths"));
+    const layout: Layout =
+      widths.success && Object.keys(widths.data).length > 0
+        ? { ...base, railWidths: widths.data }
+        : base;
     const arranged = panelArrangementRowSchema.safeParse(this.get("panel-arrangement"));
     if (!arranged.success) return layout;
     return {
@@ -554,10 +564,12 @@ export class SettingsStore {
   /**
    * Saves the layout. One without an arrangement keeps the saved
    * arrangement and More pick; one with an arrangement saves both as given.
+   * The rail widths are always saved as given: none clears them.
    */
   setLayout(layout: Layout): void {
-    const { arrangement, morePick, ...rest } = layout;
+    const { arrangement, morePick, railWidths, ...rest } = layout;
     this.set("layout", rest);
+    this.set("rail-widths", railWidths ?? {});
     if (arrangement)
       this.set("panel-arrangement", { arrangement, ...(morePick ? { morePick } : {}) });
   }

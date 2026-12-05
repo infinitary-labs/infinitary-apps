@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   appearanceSchema,
+  clampRailWidth,
   DEFAULT_LAYOUT,
   effectivePlacement,
   isPanelHidden,
@@ -77,5 +78,26 @@ describe("whole-window sizes", () => {
       expect(appearanceSchema.parse({ theme: "light", size }).size).toBe(size);
     for (const size of [0, 90, 120, 200, "125"])
       expect(appearanceSchema.safeParse({ theme: "dark", size }).success).toBe(false);
+  });
+});
+
+describe("a rail's dragged width (the captain's scope: drag the inner edge, saved between launches)", () => {
+  it("keeps a saved width per side and refuses one under the narrowest", () => {
+    const parsed = layoutSchema.parse({ collapsedPanels: {}, railWidths: { left: 420 } });
+    expect(parsed.railWidths).toEqual({ left: 420 });
+    expect(
+      layoutSchema.safeParse({ collapsedPanels: {}, railWidths: { right: 239 } }).success,
+    ).toBe(false);
+    expect(layoutSchema.safeParse({ collapsedPanels: {}, railWidths: { top: 300 } }).success).toBe(
+      false,
+    );
+  });
+
+  it("clamps to 240 px and to 40% of the window, whichever window is narrower", () => {
+    expect(clampRailWidth(100, 1440)).toBe(240);
+    expect(clampRailWidth(420, 1440)).toBe(420);
+    expect(clampRailWidth(900, 1440)).toBe(576);
+    // 40% of 500 is under the narrowest, so the narrowest wins.
+    expect(clampRailWidth(900, 500)).toBe(240);
   });
 });

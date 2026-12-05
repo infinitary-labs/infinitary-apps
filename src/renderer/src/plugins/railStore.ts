@@ -15,6 +15,7 @@ import {
   isPanelHidden,
   type Layout,
   type PanelArrangement,
+  type RailWidths,
 } from "@shared/preferences";
 import { useSyncExternalStore } from "react";
 
@@ -95,6 +96,7 @@ function copyLayout(next: Layout): Layout {
     ...(next.arrangement ? { arrangement: copyArrangement(next.arrangement) } : {}),
     ...(next.morePick ? { morePick: next.morePick } : {}),
     ...(next.focusedProjectId ? { focusedProjectId: next.focusedProjectId } : {}),
+    ...(next.railWidths ? { railWidths: { ...next.railWidths } } : {}),
   };
 }
 
@@ -268,6 +270,27 @@ export const railStore = {
     persist(layout);
     notify();
   },
+  /** The width px the person dragged a rail to; undefined is the default width. */
+  railWidth(side: RailSide): number | undefined {
+    return current().railWidths?.[side];
+  },
+  /**
+   * A rail's width, in px, or null for the default. A drag keeps `save`
+   * false while the pointer moves, so the page follows it without a write
+   * per pixel, and saves once when it lets go.
+   */
+  setRailWidth(side: RailSide, width: number | null, save = true): void {
+    const { railWidths, ...rest } = current();
+    const { [side]: _was, ...others } = railWidths ?? {};
+    const widths: RailWidths = width === null ? others : { ...others, [side]: Math.round(width) };
+    layout = Object.keys(widths).length > 0 ? { ...rest, railWidths: widths } : rest;
+    if (save) persist(layout);
+    notify();
+  },
+  /** Saves what a drag left, once it lets go. */
+  saveRailWidths(): void {
+    persist(current());
+  },
   /** Tests only: forget every choice so defaults apply. */
   reset(): void {
     layout = null;
@@ -277,6 +300,12 @@ export const railStore = {
 
 export function useBodyFocusAsk(panelId: string): number {
   const read = () => railStore.bodyFocusAsk(panelId);
+  return useSyncExternalStore(railStore.subscribe, read, read);
+}
+
+/** One rail's saved width in px, read as it changes; undefined is the default. */
+export function useRailWidth(side: RailSide): number | undefined {
+  const read = () => railStore.railWidth(side);
   return useSyncExternalStore(railStore.subscribe, read, read);
 }
 

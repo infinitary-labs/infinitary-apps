@@ -10,7 +10,7 @@
   --space-7:48px;
   --space-8:64px;
   --space-9:96px;
-  /* layout - the dock rails framing the home stage (one fixed width, not resizable) */
+  /* layout - the dock rails framing the home stage (one default width; a person can drag a rail's inner edge to set its own) */
   --rail-width:300px;
   /* layout - the voice input: one line is the pill, and the radius stays half of it at every height */
   --prompt-height:calc(var(--space-7) + var(--space-1));

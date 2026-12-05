@@ -1,3 +1,5 @@
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { type LaunchedApp, launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -19,7 +21,7 @@ import { focusOn, pressKey, untilFocused } from "./windowKeys";
  * since task-system P4 the right rail carries Tasks. Activity is present in
  * the default layout, while Tasks opens with its first board row. The tests
  * prove host-owned chrome and collapse,
- * lack of resize affordances, and home-only rendering. That a rail holds
+ * dragging a rail's inner edge to set its width, and home-only rendering. That a rail holds
  * every panel placed on it is unit-tested
  * (src/renderer/src/personal/personalPlugins.test.ts).
  *
@@ -130,4 +132,68 @@ test("settings is home-only territory for the rails, and the dock survives the t
   // at once, with the feed's lines painted again in a fresh mount.
   await expect(startedLine(page, key)).toBeVisible({ timeout: 10_000 });
   await expect(nowFrame(page).locator("[data-now-group]").first()).toBeVisible({ timeout: 10_000 });
+});
+
+/** A rail's width and its stage-side edge, as the window draws it now. */
+async function railBox(page: Page, side: "left" | "right") {
+  const box = await page.locator(`[data-rail="${side}"]`).boundingBox();
+  if (!box) throw new Error(`the ${side} rail has no box`);
+  return box;
+}
+
+test("dragging a rail's inner edge sets its width, the arrows step it, and a relaunch keeps it", async () => {
+  const { page } = launched;
+  await commissionFirstTask(page);
+  const edge = page.locator('[data-rail-resize="left"]');
+  await expect(edge).toBeVisible();
+  const first = await railBox(page, "left");
+  const grip = await edge.boundingBox();
+  if (!grip) throw new Error("the left rail's edge has no box");
+
+  // Drag the inner edge 120 px toward the stage: the rail takes it, the
+  // right rail stays the default width, and the stage gives it up.
+  const rightBefore = await railBox(page, "right");
+  const y = grip.y + grip.height / 2;
+  await page.mouse.move(grip.x + grip.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + grip.width / 2 + 60, y, { steps: 4 });
+  await page.mouse.move(grip.x + grip.width / 2 + 120, y, { steps: 4 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.round(first.width + 120));
+  expect((await railBox(page, "right")).width).toBe(rightBefore.width);
+  await expect(edge).toHaveAttribute("aria-valuenow", String(Math.round(first.width + 120)));
+
+  // Tab reaches the edge; Right widens the left rail by 16 px, Shift+Left
+  // narrows it by 64.
+  await pressKey(edge, "ArrowRight");
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.round(first.width + 136));
+  await pressKey(edge, "Shift+ArrowLeft");
+  await expect
+    .poll(async () => Math.round((await railBox(page, "left")).width))
+    .toBe(Math.round(first.width + 72));
+  const saved = Math.round(first.width + 72);
+
+  // The core holds it: a relaunch with the window's own storage wiped.
+  const { userDataDir } = launched;
+  await launched.close();
+  for (const name of ["Local Storage", "IndexedDB", "Session Storage"]) {
+    // e2e-fixture: mutation -- Prove the saved width comes from the app's settings, not the window's storage.
+    rmSync(join(userDataDir, name), { recursive: true, force: true });
+  }
+  launched = await launchApp({ userDataDir, withMockProvider: true });
+  const reopened = launched.page;
+  await expect(reopened.locator('[data-rail="left"] [data-rail-resize]')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect.poll(async () => Math.round((await railBox(reopened, "left")).width)).toBe(saved);
+
+  // Enter gives the default width back.
+  await pressKey(reopened.locator('[data-rail-resize="left"]'), "Enter");
+  await expect
+    .poll(async () => Math.round((await railBox(reopened, "left")).width))
+    .toBe(Math.round(first.width));
 });

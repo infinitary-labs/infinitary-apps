@@ -50,6 +50,13 @@ When a rail runs out of room, the panels nearest its middle fold first.
 If even their headers do not fit, a row such as **2 more** lists the rest.
 Pick one there to bring it back to the rail.
 
+## Resize a rail
+
+Drag the inner edge of a rail, the edge that faces your conversation, to make it wider or narrower.
+Each rail keeps the width you give it the next time you open the app.
+To use the keyboard, press Tab to reach the edge, then press the arrow keys to move it. Home and End go to the narrowest and widest, and Enter restores the usual width.
+Double-click the edge to restore the usual width with the pointer.
+
 ## Remove a panel
 
 You can remove a panel you asked for, or one you added.

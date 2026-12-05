@@ -571,6 +571,32 @@ describe("SettingsStore preferences", () => {
     });
   });
 
+  it("saves the rail widths in a row of their own, so an older build still parses the layout row", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setLayout({
+      collapsedPanels: {},
+      hiddenPanels: {},
+      placements: {},
+      railWidths: { left: 412, right: 280 },
+    });
+    const row = (key: string) =>
+      JSON.parse(
+        (db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string })
+          .value,
+      );
+    expect(Object.keys(row("layout")).sort()).toEqual([
+      "collapsedPanels",
+      "hiddenPanels",
+      "placements",
+    ]);
+    expect(row("rail-widths")).toEqual({ left: 412, right: 280 });
+    expect(settings.getLayout().railWidths).toEqual({ left: 412, right: 280 });
+    // Giving a rail its default width back leaves no width behind.
+    settings.setLayout({ collapsedPanels: {}, hiddenPanels: {}, placements: {} });
+    expect(settings.getLayout().railWidths).toBeUndefined();
+  });
+
   it("answers the default for an unreadable row rather than throwing", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);

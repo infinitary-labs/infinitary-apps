@@ -9,7 +9,7 @@
   --space-7: 48px;
   --space-8: 64px;
   --space-9: 96px;
-  /* layout - dock rails are at least one fifth of the window, not resizable */
+  /* layout - dock rails default to at least one fifth of the window; a person can drag a rail's inner edge (design/styles.css) */
   --rail-width: max(300px, 20vw);
   /* layout - the voice input: one line is the pill, and the radius stays half of it at every height */
   --prompt-height: calc(var(--space-7) + var(--space-1));

@@ -80584,6 +80584,21 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "railWidths": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "integer",
+                "minimum": 240,
+                "maximum": 4000
+              },
+              "right": {
+                "type": "integer",
+                "minimum": 240,
+                "maximum": 4000
+              }
+            }
           }
         },
         "required": [
@@ -80737,6 +80752,22 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "railWidths": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 4000
+                  },
+                  "right": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 4000
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -80897,6 +80928,21 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "railWidths": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "integer",
+                "minimum": 240,
+                "maximum": 4000
+              },
+              "right": {
+                "type": "integer",
+                "minimum": 240,
+                "maximum": 4000
+              }
+            }
           }
         },
         "required": [
@@ -82996,6 +83042,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "railWidths": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 4000
+                  },
+                  "right": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 4000
+                  }
+                }
               }
             },
             "required": [
@@ -131160,6 +131221,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "railWidths": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 4000
+                  },
+                  "right": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 4000
+                  }
+                }
               }
             },
             "required": [

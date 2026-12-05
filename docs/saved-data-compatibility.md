@@ -645,6 +645,7 @@ The first start of a build that has the arrangement writes it in from where the 
 Nothing writes `placements` or `panelOrder` after that, and neither is removed: they place only a panel the arrangement does not list yet, and an older build reads them as before.
 A move made in a newer build is therefore not seen by an older one, which draws the panels as they last stood before the arrangement.
 A reset of the panels from Settings → Panels clears both, so an older build then draws every panel where it asks to be.
+The width a person dragged each rail to is in a settings row of its own, `rail-widths`, for the same reason: an older build ignores it and draws the default width.
 No database migration or saved-data format revision is needed; the settings table takes a new key as it is.
 
 ## Antigravity accounts an alpha connected

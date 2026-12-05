@@ -129,11 +129,13 @@ html[data-window-material="translucent"] body {
 /* Side rails: two dock columns framing the home stage. A rail is a flex
    column of host-framed panels at one fixed width token; an EMPTY rail is
    zero-width and paints nothing (no border, no header, no affordance), so a
-   window with nothing docked is pixel-identical to one without rails. Not
-   resizable. The stage insets over one motion token; it is never covered. */
+   window with nothing docked is pixel-identical to one without rails. A
+   rail's width is --rail-width until a person drags its inner edge
+   (--rail-saved-left|right, set by the window from the saved layout); it
+   never goes under --rail-width-min or past 40% of the window. The stage insets over one motion token; it is never covered. */
 /* The two docked widths are REGISTERED as lengths because the thread
    ladder reads them (`app/shellLayout.ts`). An unregistered custom property
-   computes to its own token stream, so `--rail-docked-left: var(--rail-width)`
+   computes to its own token stream, so `--rail-docked-left: var(--rail-width-left)`
    reads back through getComputedStyle as the literal `max(300px, 20vw)` and
    parses as NaN; declared `<length>`, it resolves to an absolute px at
    computed-value time, which is what the ladder's arithmetic is in. */
@@ -149,6 +151,17 @@ html[data-window-material="translucent"] body {
 }
 
 html {
+  --rail-width-min: 240px;
+  --rail-width-left: clamp(
+    var(--rail-width-min),
+    var(--rail-saved-left, var(--rail-width)),
+    max(var(--rail-width-min), 40vw)
+  );
+  --rail-width-right: clamp(
+    var(--rail-width-min),
+    var(--rail-saved-right, var(--rail-width)),
+    max(var(--rail-width-min), 40vw)
+  );
   --rail-docked-left: 0px;
   --rail-docked-right: 0px;
   --occupied-rail-left: var(--rail-docked-left);
@@ -177,10 +190,10 @@ html:has(
       [hidden]
     )
 ) {
-  --rail-docked-left: var(--rail-width);
+  --rail-docked-left: var(--rail-width-left);
 }
 html:has([data-rail="right"] > [data-side-panel]:not([hidden]):not([data-side-panel-collapsed])) {
-  --rail-docked-right: var(--rail-width);
+  --rail-docked-right: var(--rail-width-right);
 }
 
 /* The fold (cards-as-threads phase 1, the captain's tweak 2): while a
@@ -212,7 +225,14 @@ html[data-rails-folded]
     padding var(--dur-med) var(--ease-out),
     visibility 0s linear var(--dur-med);
 }
+[data-rail="left"] {
+  --rail-width: var(--rail-width-left);
+}
+[data-rail="right"] {
+  --rail-width: var(--rail-width-right);
+}
 [data-rail] {
+  position: relative;
   flex: 0 0 auto;
   box-sizing: border-box;
   width: var(--rail-width);
@@ -227,6 +247,54 @@ html[data-rails-folded]
   transition:
     width var(--dur-med) var(--ease-out),
     padding var(--dur-med) var(--ease-out);
+}
+/* The inner edge is the drag handle: a strip in the rail's own padding, so
+   it never covers a panel. Mirrored in a right-to-left window, where the
+   rails keep their physical sides. A drag follows the pointer with no
+   easing. */
+[data-rail-resize] {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--space-2);
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+[data-rail-resize="left"] {
+  inset-inline-end: 0;
+}
+[data-rail-resize="right"] {
+  inset-inline-start: 0;
+}
+[dir="rtl"] [data-rail-resize="left"] {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+[dir="rtl"] [data-rail-resize="right"] {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+[data-rail-resize]::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-8) var(--space-4);
+  inset-inline: calc(var(--space-2) / 2 - 1px) auto;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background var(--dur-med) var(--ease-out);
+}
+[data-rail-resize]:hover::after,
+[data-rail-resize]:focus-visible::after,
+html[data-rail-resizing] [data-rail-resize]::after {
+  background: var(--accent);
+}
+html[data-rail-resizing] {
+  cursor: col-resize;
+  user-select: none;
+}
+html[data-rail-resizing] [data-rail] {
+  transition: none;
 }
 [data-rail]:not(
   :has(> :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden]))

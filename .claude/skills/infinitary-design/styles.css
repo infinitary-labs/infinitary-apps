@@ -135,8 +135,8 @@
 /* Side rails: two dock columns framing the home stage. A rail is a flex
    column of host-framed panels at one fixed width token; an EMPTY rail is
    zero-width and paints nothing (no border, no header, no affordance), so a
-   window with nothing docked is pixel-identical to one without rails. Not
-   resizable. The stage insets over one motion token; it is never covered. */
+   window with nothing docked is pixel-identical to one without rails. The
+   width is --rail-width until a person drags the inner edge. The stage insets over one motion token; it is never covered. */
 [data-rail] {
   flex: 0 0 auto;
   box-sizing: border-box;

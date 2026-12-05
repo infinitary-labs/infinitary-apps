@@ -118,6 +118,8 @@
   "panelMoveNotAsked": "Only your own click or key in this panel moves a task. Nothing was written.",
   "panelRailFolded": "Panels folded for room",
   "panelRailMore": "{count} more",
+  "panelRailResizeLeft": "Resize the left panel column",
+  "panelRailResizeRight": "Resize the right panel column",
   "panelReadsSettings": "your look, music and a few other settings",
   "panelRemoveBuilding": "{title} is being built by {task}. Remove it once that task's turn ends.",
   "panelRemoveBuildingCrew": "{title} is being built by a crewmate. Remove it once that turn ends.",

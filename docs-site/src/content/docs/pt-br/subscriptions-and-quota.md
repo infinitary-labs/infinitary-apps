@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "fb1c6b1ccd68ba45"
   "#name-your-accounts":
     "d61ab5e07429961c"
   "#more-than-one-claude-subscription":
@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "4e05643403a23f26"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6e2a5115b47b93c4"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#deepseek":
+    "93306910e3efb592"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":

@@ -11,7 +11,7 @@ source:
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "d919244368ff7aea"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: التثبيت

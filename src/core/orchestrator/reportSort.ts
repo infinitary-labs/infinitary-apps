@@ -125,6 +125,7 @@ export type ReportSortRule =
   | "review-reread"
   | "proof-unread"
   | "careful-unreviewed"
+  | "answer-up"
   | "captain-card"
   | "put-off"
   | "waits-stopped"
@@ -260,9 +261,12 @@ export type Witnesses = {
   /**
    * Every standing merge approval on the task waits in a line at its
    * current version: this person's batch line or the merge queue where the
-   * project lives (`waitingInLine`, INF-4497 finding 2). The batch or the
-   * host merges it from there, and a send-back, a failed batch or a
-   * removal from the queue wakes its crewmate, so the quiet is the line's.
+   * project lives (`waitingInLine`, INF-4497 finding 2), or on the review
+   * its host requires (`keptMergeRests`, INF-8759). The batch or the host
+   * merges it from there, and a send-back, a failed batch or a removal from
+   * the queue wakes its crewmate, as a reviewer's changes request does only
+   * while the Pull request comments runbook reads the pull request's
+   * comments for it; otherwise the captain is told. The quiet is the line's.
    * An ordinary pull request's checks are `checksWatched`, not this.
    */
   mergeInLine?: boolean;
@@ -350,6 +354,12 @@ export type ReportSortFacts = Witnesses & {
   filedFollowups: boolean;
   /** The report declared its work finished (the report tool's `finished`). */
   finished?: boolean;
+  /**
+   * An answer-up wake (row 1f) already went out for this task, by its
+   * inbox once-name (`ANSWER_UP_ONCE`): its first mate reads a finished
+   * answer once per task, not once per reply (INF-731).
+   */
+  answerHeard?: boolean;
   /** The report declared that the Firstmate must act (the report tool's `needs_firstmate`). */
   needsFirstmate?: boolean;
   /**
@@ -473,6 +483,26 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
         "its Careful work is committed with no review open and no pass covering it; the first mate starts its review.",
     };
   }
+  // A finished answer still waits on the captain, but its first mate reads
+  // what it found, since a finding can show other fleet work falling short
+  // (INF-8358). A decision card or a declared wait on the captain keeps row
+  // 1, and once this wake has gone out for the task every later report does
+  // too (INF-731: "once per task, not once per reply").
+  if (
+    (facts.answerReady || facts.finishedCardUp) &&
+    !facts.decisionCardOpen &&
+    !facts.answerHeard
+  ) {
+    return {
+      rule: "answer-up",
+      verdict: "captain",
+      wake: true,
+      // i18n-exempt: the sort's record for the first mate and the replay scorer
+      reason: facts.answerReady
+        ? "its saved answer waits for the captain's Done in its record; the first mate reads what it found."
+        : "its crewmate finished its work while its own note is still open; the first mate reads what it found, and closes the task once the captain reads the note.",
+    };
+  }
   if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp) {
     return {
       rule: "captain-card",
@@ -564,7 +594,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
             : facts.checksWatched
               ? "the host is watching its change's checks; the crewmate's turn continues when they finish."
               : facts.mergeInLine
-                ? "its approved change waits in the batch line or the host's merge queue; it merges from there, and its crewmate is woken if it is left out or removed."
+                ? "its approved change waits in the batch line, the host's merge queue or the review its host requires; it merges from there, and its crewmate is woken if it is left out or removed, or, while the Pull request comments runbook is on, if a reviewer asks for changes."
                 : facts.waitsOnUnderway
                   ? "it waits on work underway; the crewmate's turn continues when that work closes."
                   : "a timed wait holds this task; the crewmate's turn continues when it ends.",

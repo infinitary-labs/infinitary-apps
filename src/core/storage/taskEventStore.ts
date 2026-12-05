@@ -154,7 +154,8 @@ export function timelineEventIdentity(
  */
 // i18n-exempt: SQL, never shown to a person
 export const ORIGIN_EVENT = `(kind = 'ask' OR (kind = 'note'
-  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.origin') END = 'object'))`;
+  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.origin') END = 'object') OR (kind = 'note'
+  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.startedFromCard') END = 'object'))`;
 
 // i18n-exempt: SQL, never shown to a person
 export const STOP_LINE = `kind IN ('note', 'status') AND CASE WHEN json_valid(data_json) THEN
@@ -566,13 +567,21 @@ export class TaskEventStore {
    * second after a start (INF-5047).
    */
   hasNoteWith(taskId: string, key: string, value: string | number): boolean {
+    return this.hasEventWith(taskId, "note", key, value);
+  }
+
+  /**
+   * `hasNoteWith` for an event of any kind. A JSON true reads back from
+   * SQLite as 1, so a flag set true is asked for with the value 1.
+   */
+  hasEventWith(taskId: string, kind: TaskEventKind, key: string, value: string | number): boolean {
     return (
       prepared(
         this.db,
-        `SELECT 1 FROM task_events WHERE task_id = ? AND kind = 'note'
+        `SELECT 1 FROM task_events WHERE task_id = ? AND kind = ?
          AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.' || ?) END = ?
          LIMIT 1`,
-      ).get(taskId, key, value) !== undefined
+      ).get(taskId, kind, key, value) !== undefined
     );
   }
 

@@ -23,8 +23,8 @@ name: Batch checks
 #
 # The batch stops at its first code-check failure (the captain's pick on
 # INF-3925), and once a confirm fails again on the test files it named (the
-# captain's pick on INF-5113): the watch job reads this run until every other
-# job ended, and on either failure a stop job per sweep job and per Windows
+# captain's pick on INF-5113): the watch job reads this run while a failure
+# can still cancel work, and on either failure a stop job per sweep job and per Windows
 # job enters that job's own concurrency group with cancel-in-progress and
 # cancels it, and the stopped job then fails naming what failed, so the batch
 # ends failed minutes after it did with one red line of its own that points
@@ -204,6 +204,7 @@ jobs:
       hosted: true
       fleet_tests: true
       mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
+      hosted_group_runner: &batch-native ${{ startsWith(fromJSON(vars.MAC_QUEUES || '{}').native, 'macos-') && (fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split) || '' }}
       confirm: true
 
   read-mac-retry:
@@ -252,6 +253,7 @@ jobs:
       all_journeys: true
       hosted: true
       mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
+      hosted_group_runner: *batch-native
       batch_retry_lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The critical path (INF-2507; docs/testing.md, "The critical path") on the
@@ -346,7 +348,7 @@ jobs:
       trigger: ${{ inputs.trigger }}
       ref: ${{ inputs.head }}
 
-  # Reads this run until every other job ended, and names a stop: the
+  # Reads this run while a failure can still cancel work, and names a stop: the
   # sweep's code checks failed, or a confirm failed again on the test files
   # it named. It never fails the batch itself: a watch that cannot read the
   # run leaves the batch to run on. Its output `attempt` is the run attempt
@@ -355,8 +357,7 @@ jobs:
   watch:
     needs: batch
     name: ${{ format('{0} · Watch for a stop', inputs.trigger) }}
-    # A reading every half minute for as long as the batch runs, about 40
-    # minutes, so it takes a kind of its own, which the project's home sends
+    # A reading every half minute on a kind of its own, which the project's home sends
     # to the PC's Linux places, leaving GitHub's Linux machines to the
     # batch's checks (docs/public-ci.md, "The project's own Linux jobs").
     # Only this project's own batch branches reach this file.
@@ -421,6 +422,9 @@ jobs:
           - journeys-full-source-desktop-1
           - journeys-full-source-desktop-2
           - journeys-full-source-desktop-3
+          - journeys-full-source-desktop-4
+          - journeys-full-source-desktop-5
+          - journeys-full-source-desktop-6
           - windows-build
           - windows-check
     concurrency:
@@ -485,11 +489,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.head }}
-          # The failure reader and the job names it reads the run by.
+          # The failure reader, the job names it reads the run by, and the
+          # patience its reads wait out GitHub not answering with.
           sparse-checkout: |
             scripts/batch-failures.mjs
             scripts/batch-pull.mjs
+            scripts/github-patience.mjs
           sparse-checkout-cone-mode: false
+      # Each read waits out a server error or a lost connection, as each Linux
+      # test group's confirm does (verify.yml's linux-tests-confirm), so one
+      # slow answer from GitHub does not hold a batch whose tests passed.
       - id: read
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -497,6 +506,8 @@ jobs:
         with:
           script: |
             const {pathToFileURL} = require('node:url');
+            const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
             const {failures} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-failures.mjs`).href);
             await failures({github, context, core, replaced: JSON.parse(process.env.REPLACED || '[]')});
 
@@ -529,7 +540,9 @@ jobs:
         with:
           ref: ${{ inputs.head }}
           path: Application Support/firstmate
-      - uses: ./Application Support/firstmate/.github/actions/batch-confirm
+      # The watch needs the matrix size before releasing a still-running Windows check.
+      - name: "Confirm failed files (matrix size: ${{ strategy.job-total }})"
+        uses: ./Application Support/firstmate/.github/actions/batch-confirm
         with:
           files: ${{ needs.failures.outputs.files }}
           platform: ${{ matrix.platform }}

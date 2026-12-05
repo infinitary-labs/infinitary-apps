@@ -25,6 +25,7 @@ import { SAVED_SIGN_IN_FAILED_WORDS, UNKNOWN_OUTCOME_WORDS } from "@shared/taskB
 import type { Through } from "@shared/through";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { browserCommand } from "../browser/commandWords";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import { renderAnswerMissing } from "../prompts/answerMissing";
 import { appCardThreadPreamble } from "../prompts/appCardThread";
@@ -95,6 +96,11 @@ export type CaptainFacts =
        * with one computer, from a script, and on older rows.
        */
       from?: string;
+      /**
+       * The structured place the captain chose from, for the first mate's
+       * `captain_at` line; absent with one computer, from a script, and on older rows.
+       */
+      place?: CaptainInputPlace;
       /**
        * The choice was a request card's open-browser action, and the browser
        * the card named was gone (docs/task-browser.md, "Asking for help"): it

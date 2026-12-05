@@ -19,10 +19,18 @@ const partIdSchema = z
   .max(64)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
-/** approved: the need's approved version suffices; merged: the part needs the merged code. */
+/**
+ * approved: the part needs the other work's code, files or output, which its
+ * approved version holds; merged: something outside the part's working copy
+ * must see that work merged or released, and `why` says what. A new card's
+ * merged need carries a why (`mergedNeedRefusal`); a chain saved before
+ * it was asked for has none and still files (docs/saved-data-compatibility.md,
+ * "Plan needs saved without a why").
+ */
 export const planNeedSchema = z.object({
   on: planRefSchema,
   moment: z.enum(["approved", "merged"]).default("approved"),
+  why: z.string().trim().min(1).max(120).optional(),
 });
 export type PlanNeed = z.infer<typeof planNeedSchema>;
 
@@ -67,9 +75,9 @@ export const planPartSchema = z.object({
     .optional(),
   needs: z.array(planNeedSchema).max(20),
   /**
-   * The planner's reason to recommend a careful review of this part: on a
-   * card of two or more parts, its row's careful tick arrives ticked and
-   * marked recommended, with these words under it (`planPartsStrip`).
+   * The planner's reason to recommend a careful review of this part: its
+   * row's careful tick arrives ticked and marked recommended, with these
+   * words under it (`planPartsStrip`).
    */
   review: z.string().trim().min(1).max(300).optional(),
   /** The part starts only once this event came, and its needs are met. */

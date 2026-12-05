@@ -393,6 +393,11 @@ An older build reads the row as before, but refuses the profile on its migration
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.
 The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## The card list view
+
+The card list view (`docs/renderer.md`, "The list view") is the `card-view` settings row, written only while it is `list`, so a profile with nothing chosen needs no migration and an older build ignores the row and shows the stack.
+The appearance it hands a view carries `cardView` only for a view whose hello lists the `card-view` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+
 ## Self-reported merge-card risk
 
 Risk assessments keep only the crewmate's seven declared levels and reasons.
@@ -495,11 +500,12 @@ An older build opens the same database and keeps the index up to date on its own
 
 ## Retired task fields
 
-A work shape's `knowledge_access` and the delivery facts' `landedAt` are retired (INF-1288 piece 3): the first has granted nothing since every crewmate's knowledge became equal, and nothing read the second.
+A work shape's `knowledge_access` and `issue` and the delivery facts' `landedAt` are retired: `knowledge_access` has granted nothing since every crewmate's knowledge became equal (INF-1288 piece 3), nothing read `landedAt`, and `issue`, the outside issue a reader's Build row filed the task for, gave way to the issue's waiting task (INF-6845 piece 3; `docs/agents-reach.md`, "A reader's offer rows").
 A row an older build saved keeps them on disk, and `TaskStore` leaves them out when it reads the row, so no surface shows them.
 The row's next write of its shape or its delivery facts no longer carries them; a closed row that is never written again keeps them on disk, unread.
 An export an older build wrote imports without them, because the export's shapes drop a field they do not list.
-Both were optional, so an older build reads a row without them as before, and no database migration or format revision is needed.
+All three were optional, so an older build reads a row without them as before, and no database migration or format revision is needed.
+The query index an older build made over the saved issue link (`task_contracts_issue`) is dropped at startup with the other query indexes, and an older build makes it again.
 
 ## Task references
 
@@ -719,6 +725,8 @@ Such an ask is saved already taken, so an older build ignores the field and neve
 An integration ask among a task's `writeAsks` may carry an optional `confirm`: a place's own question about that call, its choices and the state that answers it (`docs/integrations.md`, "Google"); it rides the existing JSON and adds no migration.
 An older build shows such an ask as an ordinary approval card, and its Only this time runs the call without the answer, so Google asks again and the call stays unrun.
 `confirm` may also carry `question`, Google's question line, and `asker`, the service that asks (Gmail, Google Calendar, Google Drive, Google Docs, Google Sheets); a question kept before them lacks both, and its card names the place and shows no question line.
+`confirm` may also carry `tool`, the call the place asks about, and `unasked`, set when that call ran with no card of the app's own; a question kept before them lacks both, and its card keeps Allow once the default; an older build ignores them.
+The Always choices sent to a place live in their own file, `place-keeps.json`, in the integrations folder, which an older build never reads (`docs/integrations.md`, "Google").
 A card action's `request_write` effect may carry `pick`, the one Google choice its button sends; it rides the card's existing JSON.
 A Google question card left open from a build before `pick` keeps its old Send to Google button, which carries no pick: its click is refused as picking none of Google's choices, nothing runs, and the asker can call again to raise the new card.
 An older build drops `pick` as an unknown field and reads the choice from the card's form, which the new card has none of, so its click is refused the same way and the call stays unrun.
@@ -732,6 +740,16 @@ A task's `integrationAllowances` may also carry an optional `reason`, the crewma
 Its `card` names the approval card the person clicked, which several rows of a grouped or asked-ahead card share, and an optional `ask` names the row; an allowance kept before names the row in `card` alone, and an older build ignores `ask`.
 A task's delivery facts may carry `integrationDeclines`, one connection and action per entry the person turned down a crewmate's ask of, and a refused write ask's outcome may carry `declined`; a decision model never screens a declined connection and action on that task, a close drops the list, and an older build ignores both.
 An ask kept before `always` keeps the whole action's Always allow its card showed; an older build ignores the field, so its card for a removal kept by this build offers Always allow for the whole action, as every card there does.
+
+## Read a resource's fixed description
+
+An MCP server's `read_resource` grant in `action-approvals.json` and a task's allowance bind its description, which named the server's resource addresses before and is now one fixed sentence (`docs/integrations.md`, "MCP servers").
+A grant saved under the earlier wording for the resources the server offers now is saved again under the fixed sentence the first time this build lists the server, and a task's allowance or waiting ask in that wording still holds; a wording for other resources ends as before.
+No file changes shape and nothing asks the person for a step.
+An older build reads the rewritten grant as a changed description and forgets it, so Read a resource asks once there, and once more back on this build.
+A server that declares resources and lists none is named in `integrations/mcp-no-resources.json`, 0600 beside `mcp.json`, which is there only while some server's list is empty; `mcp.json` keeps the shape it had.
+An older build never reads that file, so it still reads `mcp.json` whole, lists every server and keeps every other yes; only such a server's Read a resource is missing there until it lists a resource again.
+This build reads a damaged or missing mark file as marking no server, so such a server's Read a resource is missing until its next listing, which marks it again, and its Always allow is forgotten, so its next read asks once.
 
 ## Asking ahead
 
@@ -757,6 +775,7 @@ The `decisions` settings row saves a provider's decision model as `{ kind: "prov
 A row saved as `{ kind: "openrouter", model }` reads as the provider `openrouter` with that model, and the next save writes the new shape; nothing asks the person for a step.
 An older build reads a provider pick as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
 A view from before the change reads a Go pick as Auto and an OpenRouter pick in its old shape; a newer view on an older home writes the old shape.
+The models whose test question was refused are kept in a settings row of their own, `decision-refusals`, never in the strict `decisions` row; an older build ignores that row, and removing it only clears the "can't answer" marks.
 
 ## A reword and a full approval card
 
@@ -771,6 +790,20 @@ A migration adds the nullable `schedules.standing_starts` column, empty on every
 It holds the rule's answers as JSON, and a value this build cannot read is treated as none.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 A view from before the change reads a rule without the answers and saves without them, which keeps them.
+
+## Lines carried to a rule's next notes
+
+A migration adds the `schedule_notes_carried` table, empty on every install, which keeps lines a crewmate added to a rule's notes after another task saved a newer page (`docs/automation.md`, "A rule's notes").
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+Dropping the table and removing the migration's history row reverses it; lines still carried then are lost, and the notes themselves stay.
+
+## Reader offers
+
+A no-op migration marks the profile once a reader's offer row can keep the runbook offer it was made from (`docs/runbooks.md`, "Reader offers").
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start"): it would draw such a row with only its own three choices and file a task the row's choice does not.
+A row an older build kept, with only how its task starts, reads as the built-in Outside work items offer of that id, so its click files as before, whether or not that runbook is on now.
+A rule's standing answers keep their JSON and their keys: `reproduce` and `plan` were the built-in offers' ids, and `start` and `later` their choices' ids.
+Removing the migration's history row reverses it.
 
 ## Release waits moved to tags
 
@@ -804,3 +837,52 @@ A chain the readings before the ticks would read as no careful part is left as i
 To undo before any later writes, restore each from that table, drop the table and remove the migration's history row; a retired card stays resolved.
 An older build refuses the upgraded profile until that database migration is undone ("Before services start").
 `planChainTicks.test.ts` covers each kind of saved chain and the backfill rows, and `planCareful.test.ts` files a converted card's part at the Careful level through `start_plan`.
+
+## Plan chains of one part saved without a tick
+
+A plan card of one part draws its careful review tick and keeps `rowTicks` like a card of more parts (`drawsCarefulTicks`, `docs/task-graph.md`, "An approved plan's chain").
+A chain of one part saved by a build that drew no tick on one part has no `rowTicks`, so no migration marks it and no saved row changes: `start_plan` reads no careful answer from it and files its part at the project's default, and its own answers, one named `careful` included, decide what it files as they did.
+A revision of such a card draws the tick and keeps `rowTicks`.
+An older build reads a new one-part chain's `rowTicks` as it reads any chain's, so it files a ticked part at the Careful level too.
+`planCareful.test.ts` files a part of a chain kept without ticks by its own answer named `careful`.
+
+## Plan needs saved without a why
+
+A plan part's merged need takes an optional `why` (`planNeedSchema`, `docs/task-graph.md`, "An approved plan's chain"), saved in the plan's kept chain on its `requiredActionOffer` JSON, so no migration marks it and no saved row changes.
+A chain saved before the `why` was asked for parses as it was, and `start_plan` files it unchanged: only a new card and `start_plan`'s own changes must give one (`mergedNeedRefusal`).
+Its card's strip words such a need as before, with no reason.
+An older build drops the `why` when it reads the chain and files the part as it did.
+
+## A task assigned to the first mate
+
+`doer` on a task's shape (`WorkShape.doer`, `docs/task-graph.md`, "A task assigned to the first mate") rides the existing `task_contracts` JSON, so no migration marks it and no existing row changes.
+A hand-off is an ordinary timeline status line marked `handedToFirstmate`, beside the task's start policy turning `on-request`.
+An older build drops `doer` when it reads the shape and treats such a task as crew work: its Start, or the ready sweep for one still set to start on its own, starts a crewmate on it, and a task handed already is no longer listed for the first mate.
+Nothing asks the person for a step.
+
+## Rules from a repository's own files
+
+A migration (`projectFileMigration.ts`) adds nullable `schedules.source_repo`, `source_key` and `source_commit`, with a unique index on the first two where a rule has them, and nullable `schedule_runs.source_commit` (`docs/project-files.md`).
+Every rule saved before it keeps null and stays a rule of the app, and every run keeps null and shows no source line.
+`Scheduler` is the only writer, as for every other column of the rules.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+A view from before the change never sees a file rule, and its save of one is refused (`automationCompatibility.ts`).
+To undo before any later writes, delete the rules whose `source_repo` is set with their runs, drop the index and the columns, and remove the migration's history row.
+
+## Settings from a repository's own files
+
+A migration (`projectFileSettingsMigration.ts`) adds a nullable `repos.file_settings_json`: the scope, rigor and Require pull request checks a repository's `.infinitary/settings.json` last applied, with that commit and when it applied (`docs/project-files.md`, "Settings").
+Every repository saved before it keeps null and reads its settings from its own columns, as before.
+The file's values never write `repos.scope`, `rigor` or `no_checks_json`: the app's own values stay beneath, so removing a key from the file, or the column, returns them.
+`RepoRegistry.applyFileSettings`, called only by `ProjectFileRules`, is the column's only writer.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+The published `v_repos_v1` reads the file's rigor from the column, so undoing it before any later writes drops the published views first (`docs/ui-plugins.md`), then the column, and removes the migration's history row; the next open re-creates the views, and each repository reads the app's own values.
+
+## Whether a project's merges need a review
+
+A migration adds a nullable `repos.review_gate_json`: whether the project's merges need a person's review, on or off, when and where that was found (its rule sets, a pull request with its task and number, or the person's switch) (`docs/forge.md`, "A project whose merges need a review").
+Every project saved before it keeps null, which opens the crew's pull requests ready, as before.
+`RepoRegistry` is the column's only writer: `configure` for the person's switch, which keeps an off as off, and `recordReviewGate`, which writes only while the column is null.
+A task's delivery may carry `reviewDraft`, the crew's draft pull request and the one time an approved merge marked it ready; an older build ignores it and reads that pull request as any draft, so its merge waits on `draft`.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+No published view reads the column; undoing it drops the column and removes the migration's history row.

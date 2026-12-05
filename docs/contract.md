@@ -119,6 +119,17 @@ A feature names its change once with `contractChange`, which refuses a name no f
 A side that listed nothing, such as one built before changes had names, has no change, so it gets no feature that waits for one.
 The published file does not list the names, since no client written against it needs them.
 
+## Two lists of names
+
+Every build from before `later-changes` refuses a hello or welcome whose `changes` holds more than 256 names (`CHANGES_LIMIT`, `src/shared/connection.ts`), so that list never grows past the 256 major 16 held when the folder reached it.
+Those names are fixed in `CHANGES_LISTED_FIRST` (`src/core/connection/changesListedFirst.ts`), and `changeLists` writes them in `changes` and every other name in `laterChanges`, which has no count of its own: the frame's size bounds it, so a build that reads it never refuses a frame for how many names it lists.
+An older build can know no name outside the fixed list, since a minor file is never removed, and it drops `laterChanges` unread, as a hello and a welcome read unknown fields loosely.
+A reader takes both lists as one where it parses the frame (`listedChanges`; the phone's `PhoneChangeNames`), so `listsChange` and every feature that waits for a name read `changes` alone.
+`listedChanges` sorts the joined names by name, the order a build lists its own (`contractChangeFiles`), so a computer's names read back exactly as it listed them.
+A minor change still adds only its file: its name is not in the fixed list, so it goes in `laterChanges` by itself.
+A phone lists its own few names in `changes`, and the link between copies of the record (`copyLinkFrameSchema`, `src/shared/standbyPeers.ts`) carries only its own two names in `changes`; neither comes near 256.
+A major empties `CHANGES_LISTED_FIRST` with the folder, so every name after a major goes in `laterChanges`.
+
 ## Features that wait for a number
 
 A feature written before changes had names waits for the first version that had it, as a typed `*_SINCE` number beside its check, and a version that does not read as `major.minor.patch` has none of them.
@@ -296,9 +307,10 @@ A crewmate there lists the home's Secrets catalog (`docs/secrets.md`, "Current c
 The home sends `secrets` on the same terms as `integrations`, and its transport is included in the current work major.
 
 A placed card carries the optional `riskDeclaration`, `browserHandoff.signIn`, an action's `declines`, `asking`, `designOnly`, `continues`, `answering` and `request_write` effects, and a placed `check_change` the optional `pull`, `absentChecks` and `skipRules` declarations of a merge review.
-`PlacedToolFieldCoverage` (`src/core/session/tools.ts`) fails the build when a crewmate-declared top-level field of a card, of one of its actions or of its `browserHandoff`, `check_change`, knowledge read or knowledge record has no place in its work request; host-resolved card fields (`attachment`, `risk`) and the first mate's `taskId` and `reviewTaskId` are left out.
+`PlacedToolFieldCoverage` (`src/core/session/toolCrossing.ts`) fails the build when a field of a crewmate tool's host callback has no place in its work request (`WORK_TOOL_REQUESTS`, `src/shared/workTools.ts`), when the callback takes another count of arguments than its request carries plus the tool's cancellation or its last argument is not that cancellation, or when a name its request carries is not one of the request's fields, naming the request and the fault, and checks a card's actions, its `browserHandoff` and the card tool's refusal record one level further; the host-resolved card fields (`attachment`, `risk`, `afterMerge`, `aboutTask`), the first mate's `taskId` and `reviewTaskId`, and `github_write`'s release `file`, which the computer refuses before sending, are left out.
 A placed crewmate's `inf:work:read-workflow` may leave out `jobId` for the run's short read, which saves the home's run watch (`docs/forge.md`, "The run watch").
 A placed crewmate's `inf:work:github-write` may name an `allowance`, the captain's yes the write rests on, which the home checks (`docs/forge.md`, "A write that asks"); an older home drops the field and keeps the write for the captain's click.
+A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`followup-build-rows`), its `inf:work:report` `waitsOn` (`report-waits-on`) and its `inf:work:tasks` `tag` (`tasks-tag`); an older home would drop each, so the computer refuses the call in words before sending it.
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.
 It accepts optional `batchBases` for measuring the merge card's text line count; these do not change the revision's review evidence.

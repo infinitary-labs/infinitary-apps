@@ -1267,7 +1267,9 @@ export function CustomApiForm({
         </div>
         <details
           className="fm-custom-headers"
-          open={headersOpen}
+          // A marked header row is opened, never left inside a section the person
+          // collapsed: the words would point at nothing they can see.
+          open={headersOpen || Boolean(errors.headers)}
           onToggle={(event) => setHeadersOpen(event.currentTarget.open)}
         >
           <summary ref={headersSummary}>{m.accountsCustomApiHeadersTitle()}</summary>

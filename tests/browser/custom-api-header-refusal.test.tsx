@@ -106,9 +106,15 @@ test("a 401 on a secret-header credential names the header at the headers, not t
     await userEvent.fill(labeled(mount, "Address"), ADDRESS);
     await addModel(mount);
     await addSecretHeader(mount, "X-Stub-Credential", "synthetic-wrong-token");
+    // Collapsed before Save, as a person leaves a section they have finished.
+    await openHeaders(mount);
+    const section = mount.querySelector<HTMLDetailsElement>("details.fm-custom-headers");
+    expect(section?.open).toBe(false);
 
     await userEvent.click(button(mount, "Save"));
     await expect.poll(() => headerRefusal(mount)).toBe("The server refused this header.");
+    // The marked rows are shown, never left inside the closed section.
+    expect(section?.open).toBe(true);
     expect(keyRefusal(mount)).toBeNull();
     // The summary says the marked field is the one to fix.
     await expect

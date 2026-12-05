@@ -126,7 +126,7 @@ This is a transport lifetime, not the account Pause policy.
    A Save that changes nothing on a connection whose every check counts tests every model again, so Save is how a check is retried; until that Save's draft tests a model, a later Save from it, such as after Fetch from server, still builds on the checks it set aside.
    Once that draft has tested a model, a later Save builds on the draft, so a model whose check failed or never ran there is tested again rather than counted on its old check; as Save starts, each line shows Checked only where the prepared draft holds a check that counts.
    A line under Save says how many models Save will test and how many keep their checks.
-   A failure keeps the form open and saves nothing, with a plain sentence beside the field at fault: the address (unreachable, redirected, refused, untrusted certificate, or nothing at the path, with a one-press `/v1` when the path has no version), the key (refused, needed, access refused), the extra request headers (a refused secret credential), a model's line (sizes unknown, no tool call, too slow, not offered) or above Save (rate limit, server error, or a refusal with the server's own reason and no advice to try again).
+   A failure keeps the form open and saves nothing, with a plain sentence beside the field at fault: the address (unreachable, redirected, refused, untrusted certificate, or nothing at the path, with a one-press `/v1` when the path has no version), the key (refused, needed, access refused), the extra request headers (a secret header's value refused as a credential), a model's line (sizes unknown, no tool call, too slow, not offered) or above Save (rate limit, server error, or a refusal with the server's own reason and no advice to try again); a 401 on a secret header's value is the one headers' sentence.
    The line under it asks to fix the marked field only when a field is marked, the marked row when only a model's line is, and otherwise says only that nothing was saved.
    The owner returns each failure as a closed category (`customApiFailureSchema`, and `category` on a checked model), never text the form parses; `customApiFailures.ts` places it and words it, and no raw state word reaches the screen.
    A 404 is the model's when the model list answered, and the address's when it did not.
@@ -312,7 +312,8 @@ The connection sends them on every request it makes - the model list, all check 
 - Names the transport sets or that change how a request travels or is read are refused: `Host`, `Content-Length`, `Content-Type`, `Content-Encoding`, `Accept`, `Accept-Encoding`, `Connection`, `Keep-Alive`, `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` and any `Proxy-` name.
   `Authorization` belongs to the key, so a header may set it only on a connection that sends no key.
 - Headers may stand in for the key: like any connection, one with headers may use no key, and its `Authorization` header then carries the credential.
-  A refusal of that credential is then the header's: the form says the server refused this header beside the headers' rows, never beside the empty key field.
+  A server refusing a secret header's value as an unaccepted credential (a 401) is then told at the headers' rows, in words of its own, never beside the empty key field.
+  A 403 keeps the key's words and place, and a credential typed into a visible header is no secret, so it does too.
 - Values are stored beside the key in the account's private `custom-auth.json`.
   A view returns every header's name and visibility, and only a visible header's value; a secret value never returns to the window.
   A same-address edit that leaves a secret value empty keeps the value saved under that name; a changed address never inherits one.

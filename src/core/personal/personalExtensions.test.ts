@@ -705,7 +705,7 @@ describe("PersonalExtensions live build loop (Step 4)", () => {
       capture: {
         capturePanel: async (input) => {
           captureCalls.push(input);
-          return { png, width: 300, height: 120 };
+          return { kind: "captured", png, width: 300, height: 120 };
         },
       },
       captureDirFor: (taskId) => join(h.cacheRoot, "..", "captures", taskId),
@@ -1142,7 +1142,7 @@ describe("PersonalExtensions builds apart from the rails", () => {
       capture: {
         capturePanel: async (input) => {
           captureCalls.push(input);
-          return { png, width: 300, height: 120 };
+          return { kind: "captured", png, width: 300, height: 120 };
         },
       },
     });
@@ -1275,7 +1275,7 @@ describe("PersonalExtensions places a build on the rail", () => {
       capture: {
         capturePanel: async (input) => {
           captureCalls.push(input.panelId);
-          return { png, width: 300, height: 120 };
+          return { kind: "captured", png, width: 300, height: 120 };
         },
       },
     });
@@ -1357,7 +1357,7 @@ describe("PersonalExtensions places a build on the rail", () => {
       capture: {
         capturePanel: async (input) => {
           captureCalls.push(input.panelId);
-          return { png: Buffer.from("89504e47", "hex"), width: 300, height: 120 };
+          return { kind: "captured", png: Buffer.from("89504e47", "hex"), width: 300, height: 120 };
         },
       },
     });
@@ -1413,8 +1413,8 @@ describe("PersonalExtensions places a build on the rail", () => {
       capture: {
         capturePanel: async () =>
           word.state === "gathered"
-            ? null
-            : { png: Buffer.from("89504e47", "hex"), width: 300, height: 40 },
+            ? { kind: "not-on-screen" }
+            : { kind: "captured", png: Buffer.from("89504e47", "hex"), width: 300, height: 40 },
       },
     });
     try {
@@ -1469,8 +1469,8 @@ describe("PersonalExtensions places a build on the rail", () => {
       capture: {
         capturePanel: async () =>
           word.away === "settings"
-            ? null
-            : { png: Buffer.from("89504e47", "hex"), width: 300, height: 120 },
+            ? { kind: "not-on-screen" }
+            : { kind: "captured", png: Buffer.from("89504e47", "hex"), width: 300, height: 120 },
       },
     });
     try {

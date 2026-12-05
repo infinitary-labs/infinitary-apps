@@ -16,12 +16,27 @@ import {
 } from "../../src/main/runCommand";
 import { LocalWindow } from "../../src/main/view/localWindow";
 import { COMMAND_NOTICE_WORDS, type CommandNotice } from "../../src/shared/commandNotice";
+import { OWN_WINDOW_WORDS } from "../../src/shared/ownWindow";
+import { readPngPaint, readPngSize } from "../helpers/pngPaint";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
 import { endCommands, run, runEnv } from "./commandRun";
+import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
+import { pageBackgroundSamples, watchPageBackground } from "./pageBackground";
+import { readSavedData } from "./savedData";
+import {
+  runWindowPanelCapture,
+  SPLIT_PANEL_BUILD_MARKER,
+  SPLIT_PANEL_CLOSED_MARKER,
+  SPLIT_PANEL_DRAWN_MARKER,
+  SPLIT_PANEL_ID,
+  SPLIT_PANEL_SETTINGS_MARKER,
+  SPLIT_PANEL_TEXT,
+  SPLIT_PANEL_TITLE,
+} from "./scenarios/runWindowPanelCapture";
 import { showCard, shownCard } from "./stack";
 import { pressKey, pressKeyEndingApp } from "./windowKeys";
 
@@ -90,6 +105,100 @@ async function expectNotice(page: Page, notice: CommandNotice): Promise<void> {
 
 const ended = (opened: LaunchedApp) =>
   new Promise<void>((resolve) => opened.app.process().once("exit", () => resolve()));
+
+type ChatToolCall = {
+  id?: string;
+  function?: { name?: string; arguments?: string };
+};
+
+type ChatContentPart =
+  | { type?: "text"; text?: string }
+  | { type?: "image_url"; image_url?: { url?: string } };
+
+type ChatMessage = {
+  role?: string;
+  tool_calls?: ChatToolCall[];
+  tool_call_id?: string;
+  content?: string | ChatContentPart[] | null;
+};
+
+type ScopedToolTurn = {
+  callId: string;
+  toolName: string;
+  panelId: string;
+  toolContent: string;
+  imageDataUrls: string[];
+};
+
+const PI_TOOL_IMAGES_HEADER = "Attached image(s) from tool result:";
+
+function readChatText(content: ChatMessage["content"]): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter(
+      (part): part is { type?: "text"; text: string } =>
+        part.type === "text" && typeof part.text === "string",
+    )
+    .map((part) => part.text)
+    .join("\n");
+}
+
+/**
+ * Selects the exact seeded Chat Completions tool call (`assistant.tool_calls`)
+ * for `toolName({ id: panelId })`, its matching `role: "tool"` result by
+ * `tool_call_id`, and (for a single-call turn) the immediately following Pi
+ * `"Attached image(s) from tool result:"` `role: "user"` image attachments.
+ */
+function toolResultTurn(
+  bodies: readonly string[],
+  toolName: "capture_panel" | "place_panel",
+  panelId: string,
+): ScopedToolTurn | null {
+  for (const rawBody of bodies) {
+    const parsed = JSON.parse(rawBody) as { messages?: ChatMessage[] };
+    const messages = parsed.messages;
+    if (!Array.isArray(messages)) continue;
+    for (let i = 0; i < messages.length; i += 1) {
+      const assistant = messages[i];
+      if (assistant?.role !== "assistant" || !Array.isArray(assistant.tool_calls)) continue;
+      if (assistant.tool_calls.length !== 1) continue;
+      const call = assistant.tool_calls[0];
+      if (!call?.id || call.function?.name !== toolName) continue;
+      let args: { id?: unknown };
+      try {
+        args = JSON.parse(call.function.arguments ?? "{}") as { id?: unknown };
+      } catch {
+        continue;
+      }
+      if (args.id !== panelId) continue;
+      const toolMsg = messages[i + 1];
+      if (toolMsg?.role !== "tool" || toolMsg.tool_call_id !== call.id) continue;
+      const imageDataUrls: string[] = [];
+      const nextMsg = messages[i + 2];
+      if (
+        nextMsg?.role === "user" &&
+        Array.isArray(nextMsg.content) &&
+        nextMsg.content[0]?.type === "text" &&
+        nextMsg.content[0]?.text === PI_TOOL_IMAGES_HEADER
+      ) {
+        for (const part of nextMsg.content.slice(1)) {
+          if (part.type === "image_url" && typeof part.image_url?.url === "string") {
+            imageDataUrls.push(part.image_url.url);
+          }
+        }
+      }
+      return {
+        callId: call.id,
+        toolName,
+        panelId,
+        toolContent: readChatText(toolMsg.content),
+        imageDataUrls,
+      };
+    }
+  }
+  return null;
+}
 
 /**
  * INF-1352's plan, piece 6, the captain's answer window_joins=join ("it
@@ -456,6 +565,269 @@ test("a look changed at the first mate reaches the window opened beside it, and 
     } finally {
       other.close();
       await opened.close();
+    }
+    ran.child.kill("SIGTERM");
+    expect(await ran.exited, ran.error()).toBe(0);
+  } finally {
+    await provider.close();
+  }
+});
+
+/**
+ * Split-process `capture_panel` delegation (docs/run.md, "Panels"):
+ * Promised result: a crewmate running inside `<app> run` photographs a placed
+ * disposable panel in both themes through the connected desktop window without
+ * changing the window's theme, hears the Settings absent-rail refusal when
+ * Settings is open, and hears the distinct missing-desktop refusal (never
+ * "not on screen: drawn on the left rail") after the desktop window closes.
+ * Data: throwaway userData with a mock provider and disposable personal panel.
+ * Completion: saved dark/light PNGs with theme luminance and contrast, and
+ * recorded `capture_panel` tool answers for all three states.
+ */
+test("a command's crewmate delegates capture_panel to the connected desktop window and reports a missing desktop distinctly", async () => {
+  test.setTimeout(180_000);
+  const provider = await startMockProvider({ scenarios: [runWindowPanelCapture] });
+  try {
+    const userDataDir = seededDataDir(provider);
+    const ran = run(await runEnv(userDataDir));
+    await ran.started();
+    const opened = await launchApp({ userDataDir });
+    let ownWindowAsks = 0;
+    const other = new LocalWindow({
+      door: appPathsFor(userDataDir).localDoorDir,
+      broadcast: (channel) => {
+        if (channel === "inf:own-window:ask") ownWindowAsks += 1;
+      },
+    });
+    const readDoneWorkTasks = () =>
+      readSavedData(
+        userDataDir,
+        (db) =>
+          db
+            .prepare(
+              "SELECT id, title, status FROM tasks WHERE kind = 'work' AND status = 'done' ORDER BY created_at",
+            )
+            .all() as { id: string; title: string; status: string }[],
+      );
+    let desktopClosed = false;
+    try {
+      const { page } = opened;
+      await showCard(page, RUN_CARD_TITLE);
+      await other.ready();
+
+      // 1. Place a disposable panel and photograph both docked themes across the local door.
+      await watchPageBackground(page);
+      const beforeBuildCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_BUILD_MARKER]);
+      await expect
+        .poll(() => readDoneWorkTasks().find((task) => task.title === SPLIT_PANEL_TITLE), {
+          timeout: 60_000,
+        })
+        .toBeTruthy();
+      const buildTask = readDoneWorkTasks().find((task) => task.title === SPLIT_PANEL_TITLE);
+      expect(buildTask).toBeTruthy();
+
+      const panel = page.locator(`[data-side-panel="${SPLIT_PANEL_ID}"]`);
+      await expect(panel).toBeVisible({ timeout: 30_000 });
+      await expect(panelBody(page, SPLIT_PANEL_ID).getByText(SPLIT_PANEL_TEXT)).toBeVisible({
+        timeout: 30_000,
+      });
+
+      const paints: Record<string, { lum: number; contrast: number }> = {};
+      const captureBytes: Record<string, Buffer> = {};
+      for (const theme of ["dark", "light"] as const) {
+        const file = join(
+          userDataDir,
+          "crewmates",
+          buildTask?.id ?? "",
+          "captures",
+          `${SPLIT_PANEL_ID}-${theme}.png`,
+        );
+        expect(existsSync(file), file).toBe(true);
+        const bytes = readFileSync(file);
+        captureBytes[theme] = bytes;
+        await test.info().attach(`${SPLIT_PANEL_ID}-${theme}.png`, {
+          body: bytes,
+          contentType: "image/png",
+        });
+        const size = readPngSize(file);
+        expect(size.width).toBeGreaterThan(0);
+        expect(size.height).toBeGreaterThan(0);
+        paints[theme] = readPngPaint(file);
+        expect(paints[theme]?.contrast ?? 0).toBeGreaterThan(0.005);
+      }
+      expect(paints.dark?.lum ?? 1).toBeLessThan(0.35);
+      expect(paints.light?.lum ?? 0).toBeGreaterThan(0.6);
+      expect(await page.evaluate(() => document.body.dataset.theme)).toBe("dark");
+      const flash = await pageBackgroundSamples(page);
+      await test.info().attach(`${SPLIT_PANEL_ID}-theme-samples.json`, {
+        body: Buffer.from(JSON.stringify(flash, null, 2), "utf8"),
+        contentType: "application/json",
+      });
+      expect(flash.length).toBeGreaterThan(0);
+      const lightFrames = flash.filter((sample) => sample.theme === "light" || sample.lum > 0.5);
+      expect(
+        lightFrames,
+        `page background while split-process capture ran: ${JSON.stringify(flash)}`,
+      ).toEqual([]);
+      const buildBodies = provider.requestBodies().slice(beforeBuildCount);
+      const captureTurn = toolResultTurn(buildBodies, "capture_panel", SPLIT_PANEL_ID);
+      expect(captureTurn).toBeTruthy();
+      expect(captureTurn?.toolContent).toContain(`Captured "${SPLIT_PANEL_ID}" in both themes`);
+      const darkDataUrl = `data:image/png;base64,${captureBytes.dark?.toString("base64") ?? ""}`;
+      const lightDataUrl = `data:image/png;base64,${captureBytes.light?.toString("base64") ?? ""}`;
+      expect(captureTurn?.imageDataUrls).toEqual([darkDataUrl, lightDataUrl]);
+
+      // 2. Open Settings while desktop is connected: capture_panel must report the absent rail.
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(page.locator("[data-screen-label]")).toHaveAttribute(
+        "data-screen-label",
+        "Settings",
+      );
+      await expect(panel).toHaveCount(0);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      await page.evaluate(() => window.infinitary.plugins.personal.list());
+
+      const beforeSettingsCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_SETTINGS_MARKER]);
+      await expect
+        .poll(
+          () =>
+            readDoneWorkTasks().find((task) => task.title === "Capture split-clock in Settings"),
+          { timeout: 60_000 },
+        )
+        .toBeTruthy();
+      const settingsBodies = provider.requestBodies().slice(beforeSettingsCount);
+      const settingsTurn = toolResultTurn(settingsBodies, "capture_panel", SPLIT_PANEL_ID);
+      expect(settingsTurn).toBeTruthy();
+      expect(settingsTurn?.toolContent).toContain("is not on screen:");
+      expect(settingsTurn?.toolContent).toContain(
+        "the captain has Settings open, where the window draws no rails",
+      );
+      expect(settingsTurn?.imageDataUrls).toEqual([]);
+
+      // 3. Return to the main view and verify via `place_panel` that `<app> run` actually holds
+      // the stored "drawn on the left rail" mount report before closing the desktop window.
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
+        "data-screen-label",
+        "Settings",
+      );
+      await expect(panel).toBeVisible({ timeout: 30_000 });
+      await expect(panelBody(page, SPLIT_PANEL_ID).getByText(SPLIT_PANEL_TEXT)).toBeVisible({
+        timeout: 30_000,
+      });
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      await page.evaluate(() => window.infinitary.plugins.personal.list());
+
+      const beforeDrawnCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_DRAWN_MARKER]);
+      await expect
+        .poll(
+          () => readDoneWorkTasks().find((task) => task.title === "Verify split-clock drawn mount"),
+          { timeout: 60_000 },
+        )
+        .toBeTruthy();
+      const drawnBodies = provider.requestBodies().slice(beforeDrawnCount);
+      const drawnTurn = toolResultTurn(drawnBodies, "place_panel", SPLIT_PANEL_ID);
+      expect(drawnTurn).toBeTruthy();
+      expect(drawnTurn?.toolContent).toContain("The window says it is drawn on the left rail.");
+      expect(drawnTurn?.toolContent).not.toContain("Settings open");
+
+      // Confirm the read-only presence probe delegates while the desktop is open, then stops
+      // emitting `inf:own-window:ask` once the desktop process exits and `<app> run` clears it.
+      const asksWhileOpen = ownWindowAsks;
+      await other.dispatch("inf:presence:get", []);
+      expect(ownWindowAsks).toBeGreaterThan(asksWhileOpen);
+
+      const desktopExited =
+        opened.app.process().exitCode !== null ? Promise.resolve() : ended(opened);
+      await opened.close();
+      desktopClosed = true;
+      await desktopExited;
+      await expect
+        .poll(
+          async () => {
+            const asksBefore = ownWindowAsks;
+            try {
+              await other.dispatch("inf:presence:get", []);
+            } catch {
+              return false;
+            }
+            return ownWindowAsks === asksBefore;
+          },
+          { timeout: 15_000 },
+        )
+        .toBe(true);
+
+      const beforeClosedCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_CLOSED_MARKER]);
+      await expect
+        .poll(
+          () =>
+            readDoneWorkTasks().find(
+              (task) => task.title === "Capture split-clock without desktop",
+            ),
+          { timeout: 60_000 },
+        )
+        .toBeTruthy();
+      const closedBodies = provider.requestBodies().slice(beforeClosedCount);
+      const closedTurn = toolResultTurn(closedBodies, "capture_panel", SPLIT_PANEL_ID);
+      expect(closedTurn).toBeTruthy();
+      expect(closedTurn?.toolContent).toContain(OWN_WINDOW_WORDS.noWindowForCapture);
+      expect(closedTurn?.toolContent).not.toContain("is not on screen");
+      expect(closedTurn?.toolContent).not.toContain("drawn on the left rail");
+      expect(closedTurn?.imageDataUrls).toEqual([]);
+
+      await test.info().attach(`${SPLIT_PANEL_ID}-tool-results.json`, {
+        body: Buffer.from(
+          JSON.stringify(
+            {
+              capture: {
+                callId: captureTurn?.callId,
+                toolContent: captureTurn?.toolContent,
+                imageCount: captureTurn?.imageDataUrls.length ?? 0,
+                darkBytes: captureBytes.dark?.length ?? 0,
+                lightBytes: captureBytes.light?.length ?? 0,
+                exactBytesMatched:
+                  captureTurn?.imageDataUrls[0] === darkDataUrl &&
+                  captureTurn?.imageDataUrls[1] === lightDataUrl,
+              },
+              settings: {
+                callId: settingsTurn?.callId,
+                toolContent: settingsTurn?.toolContent,
+                imageCount: settingsTurn?.imageDataUrls.length ?? 0,
+              },
+              beforeCloseMount: {
+                callId: drawnTurn?.callId,
+                toolContent: drawnTurn?.toolContent,
+              },
+              closedDesktop: {
+                callId: closedTurn?.callId,
+                toolContent: closedTurn?.toolContent,
+                imageCount: closedTurn?.imageDataUrls.length ?? 0,
+              },
+            },
+            null,
+            2,
+          ),
+          "utf8",
+        ),
+        contentType: "application/json",
+      });
+    } finally {
+      other.close();
+      if (!desktopClosed) await opened.close();
     }
     ran.child.kill("SIGTERM");
     expect(await ran.exited, ran.error()).toBe(0);

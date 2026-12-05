@@ -1,4 +1,10 @@
+import { crc32, inflateSync } from "node:zlib";
 import { customHomeDefinition } from "@shared/customApiFile";
+import {
+  OWN_WINDOW_CAPTURE_LIMIT_MS,
+  OWN_WINDOW_CAPTURE_MAX_BYTES,
+  OWN_WINDOW_WORDS,
+} from "@shared/ownWindow";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
@@ -13,6 +19,7 @@ import { OwnWindow } from "./ownWindow";
 import type { AppPaths } from "./paths";
 import { appPanelGatesOf, appPanelsFor, watchAppPanels } from "./personal/appPanelsServed";
 import { followCustomApiFile } from "./pi/customApiFileSource";
+import { readPicture } from "./pictureFormat";
 import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { type Standbys, standbyCopies } from "./standby/wiring";
@@ -71,6 +78,95 @@ export type CoreOptions = {
   accepted?: () => void;
 };
 
+/** Non-interlaced 8-bit PNG color types emitted by desktop screenshots (no indexed palette). */
+const SCREENSHOT_PNG_CHANNELS: Readonly<Record<number, number>> = {
+  0: 1,
+  2: 3,
+  4: 2,
+  6: 4,
+};
+
+/**
+ * Verifies a delegated panel screenshot PNG matches the non-interlaced 8-bit
+ * PNG format the desktop emits: valid PNG structure and matching IHDR
+ * dimensions via `readPicture`, valid per-chunk CRC32, consecutive non-empty
+ * `IDAT` chunks with no unknown critical chunks, bounded zlib inflation to the
+ * exact scanline byte length, and valid PNG filter types (0..4) on every row.
+ */
+function readCapturedPng(
+  bytes: Buffer,
+  expectedWidth: number,
+  expectedHeight: number,
+): { width: number; height: number } | null {
+  const picture = readPicture(bytes);
+  if (
+    picture?.format.extension !== "png" ||
+    picture.size.width !== expectedWidth ||
+    picture.size.height !== expectedHeight
+  ) {
+    return null;
+  }
+  const bitDepth = bytes[24] ?? 0;
+  const colorType = bytes[25] ?? -1;
+  const compression = bytes[26] ?? -1;
+  const filterMethod = bytes[27] ?? -1;
+  const interlace = bytes[28] ?? -1;
+  const channels = SCREENSHOT_PNG_CHANNELS[colorType];
+  if (!channels || bitDepth !== 8 || compression !== 0 || filterMethod !== 0 || interlace !== 0) {
+    return null;
+  }
+  const idat: Buffer[] = [];
+  let idatState: "before" | "in" | "after" = "before";
+  let offset = 8;
+  while (offset + 12 <= bytes.length) {
+    const length = bytes.readUInt32BE(offset);
+    const typeAndDataEnd = offset + 8 + length;
+    if (typeAndDataEnd + 4 > bytes.length) return null;
+    const expectedCrc = bytes.readUInt32BE(typeAndDataEnd);
+    if (crc32(bytes.subarray(offset + 4, typeAndDataEnd)) !== expectedCrc) return null;
+    const type = bytes.toString("ascii", offset + 4, offset + 8);
+    if (type === "IHDR" && offset !== 8) return null;
+    if (type === "IDAT") {
+      if (idatState === "after") return null;
+      idatState = "in";
+      idat.push(bytes.subarray(offset + 8, typeAndDataEnd));
+    } else {
+      if (idatState === "in") idatState = "after";
+      const isCritical = ((bytes[offset + 4] ?? 0) & 0x20) === 0;
+      if (isCritical && type !== "IHDR" && type !== "IEND") {
+        const validSuggestedPlte =
+          type === "PLTE" &&
+          (colorType === 2 || colorType === 6) &&
+          idatState === "before" &&
+          length > 0 &&
+          length % 3 === 0 &&
+          length <= 768;
+        if (!validSuggestedPlte) return null;
+      }
+    }
+    offset = typeAndDataEnd + 4;
+  }
+  if (idat.length === 0) return null;
+  const compressed = Buffer.concat(idat);
+  if (compressed.length === 0) return null;
+  const stride = 1 + expectedWidth * channels;
+  const expectedRaw = expectedHeight * stride;
+  const rawLimit = OWN_WINDOW_CAPTURE_MAX_BYTES * 8;
+  if (!Number.isSafeInteger(expectedRaw) || expectedRaw <= 0 || expectedRaw > rawLimit) {
+    return null;
+  }
+  try {
+    const raw = inflateSync(compressed, { maxOutputLength: expectedRaw });
+    if (raw.length !== expectedRaw) return null;
+    for (let row = 0; row < expectedHeight; row += 1) {
+      if ((raw[row * stride] ?? 255) > 4) return null;
+    }
+    return picture.size;
+  } catch {
+    return null;
+  }
+}
+
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
   const events = new CoreEventBus();
   const signInReturns = new SignInReturns();
@@ -79,7 +175,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // the records and the crew, and only this computer's window, opened
   // beside it in another program, touches the desktop (docs/run.md, "The
   // window opened beside it"). So its own Dock call does nothing, it posts
-  // no notification, and a page's file picker is the window's to show.
+  // no notification, and a page's file picker and panel capture are the
+  // window's to run.
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
@@ -89,6 +186,44 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       ? {
           presence: { ...given.presence, setShowInDock: () => {} },
           notifications: { ...given.notifications, supported: () => false },
+          capture: {
+            capturePanel: async ({ panelId, theme }) => {
+              if (!ownWindow.open()) return { kind: "no-window" };
+              try {
+                const answer = await ownWindow.ask(
+                  { kind: "capture-panel", panelId, theme },
+                  {
+                    timeoutMs: OWN_WINDOW_CAPTURE_LIMIT_MS,
+                    timeoutMessage: OWN_WINDOW_WORDS.captureTimedOut,
+                  },
+                );
+                if (answer.result.kind === "captured") {
+                  const png = Buffer.from(answer.result.data, "base64");
+                  if (png.length > OWN_WINDOW_CAPTURE_MAX_BYTES) {
+                    return { kind: "failed", message: OWN_WINDOW_WORDS.captureTooLarge };
+                  }
+                  const size = readCapturedPng(png, answer.result.width, answer.result.height);
+                  if (!size) {
+                    return { kind: "failed", message: OWN_WINDOW_WORDS.captureInvalid };
+                  }
+                  return {
+                    kind: "captured",
+                    png,
+                    width: size.width,
+                    height: size.height,
+                  };
+                }
+                return answer.result;
+              } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                if (message === OWN_WINDOW_WORDS.noWindow) return { kind: "no-window" };
+                if (message === OWN_WINDOW_WORDS.windowLeft) {
+                  return { kind: "failed", message: OWN_WINDOW_WORDS.windowLeftForCapture };
+                }
+                return { kind: "failed", message };
+              }
+            },
+          },
           ...(given.browser
             ? {
                 browser: {

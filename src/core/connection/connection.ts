@@ -118,6 +118,8 @@ const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
 const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
+/** Panel capture asked only of the registered capable local desktop (`own-window-capture-panel.md`). */
+const OWN_WINDOW_CAPTURE_PANEL = contractChange("own-window-capture-panel");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
 const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
@@ -630,10 +632,32 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       });
     };
     const viewerOf = (client: Client): BrowserViewer => {
-      client.viewer ??= {
-        show: (frame) => showLive(client, frame),
-        onGone: (listener) => client.gone.push(listener),
-      };
+      if (!client.viewer) {
+        const canCapture =
+          client.device.id === LOCAL_CLIENT &&
+          listsChange(client.changes, OWN_WINDOW_CAPTURE_PANEL);
+        client.viewer = {
+          show: (frame) => showLive(client, frame),
+          onGone: (listener) => client.gone.push(listener),
+          ...(canCapture
+            ? {
+                capturePanel: (asked) => {
+                  if (!client.welcomed || client.closing || client.ws.readyState !== WebSocket.OPEN)
+                    return false;
+                  send(
+                    client,
+                    JSON.stringify({
+                      t: "live",
+                      channel: channelIn("inf:own-window:ask", client.spelling),
+                      payload: asked,
+                    }),
+                  );
+                  return true;
+                },
+              }
+            : {}),
+        };
+      }
       return client.viewer;
     };
 

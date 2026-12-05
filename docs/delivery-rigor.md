@@ -934,7 +934,9 @@ The home verifies incoming proof, gives a reviewer readable copies on its own co
 A changed transcript or a displayed attachment that does not name the kept bytes is refused.
 A kept proof file that is gone comes back from another file in the task's cards folder holding exactly its bytes, such as an earlier run's copy of the same picture; only with none left is it refused as missing, asking for fresh evidence.
 
-The existing review assignment binds the commit, evidence revision, scenario revision and validation-state revision.
+The review assignment binds the commit, evidence revision, scenario revision and validation-state revision.
+If the latest run for the current scenarios belongs to another commit, the assignment defaults to revision 0 and lists the earlier run separately as a candidate.
+The reviewer uses the candidate’s revision only after confirming it still applies; otherwise revision 0 records the code judgment without accepting live proof or changing the earlier run.
 A captain-granted gap exception or an effect request recorded after assignment permits re-review at the same commit and evidence revision; no duplicate run is needed.
 The state revision advances for changed validation facts and captain answers, not for reviewer judgments themselves.
 An old assignment cannot reuse its earlier typed judgment to accept changed facts.

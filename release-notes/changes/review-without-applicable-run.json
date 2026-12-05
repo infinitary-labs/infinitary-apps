@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "review-without-applicable-run",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Code review can finish before a new version has live proof",
+      "body": "A reviewer can record a code judgment when an earlier run no longer applies. That run keeps its own result, and the new version still needs live proof.",
+      "noPicture": "This changes which evidence a review records, not how a view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

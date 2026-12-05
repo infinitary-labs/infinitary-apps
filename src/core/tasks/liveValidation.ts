@@ -9,14 +9,17 @@ import {
   LIVE_VALIDATION_WORDS,
   type LiveValidation,
   latestValidationRun,
+  matchesValidationAssignment,
   sameCheckReach,
   sameScenario,
   scenariosOfRun,
   unprovenRequired,
   type ValidationAllowance,
+  type ValidationAssignment,
   type ValidationPermission,
   type ValidationReview,
   type ValidationRun,
+  validationAssignment,
   validationRevision,
   validationStateRevision,
   verdictContradiction,
@@ -61,13 +64,7 @@ export function recordValidation(
     deviceId: string | null;
     at: number;
     reviewer?: string;
-    assignment?: {
-      head: string;
-      revision: number;
-      scenarioRevision: number;
-      stateRevision?: number;
-      effects: string[];
-    };
+    assignment?: ValidationAssignment;
     decision?: { offer: string; lifecycle?: string };
     /** Current directions, standing override and kept yeses for this task. */
     allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
@@ -177,7 +174,7 @@ export function recordValidation(
       const assigned = context.assignment;
       if (!context.reviewer || !assigned)
         fail("Only the independently assigned reviewer may judge validation.");
-      if (input.head !== assigned.head || input.revision !== assigned.revision)
+      if (!matchesValidationAssignment(assigned, input))
         fail("Judge only the version and evidence assigned to this review turn.");
       if (input.effects.some((id) => !assigned.effects.includes(id)))
         fail("Only effects assigned to this review may be cleared.");
@@ -591,11 +588,11 @@ function currentReview(
   state: LiveValidation | undefined,
   head: string,
 ): ValidationReview | undefined {
+  const assigned = validationAssignment(state, head);
   return state?.reviews.findLast(
     (review) =>
-      review.head === head &&
-      review.revision === validationRevision(state) &&
-      review.scenarioRevision === state.scenarioRevision,
+      matchesValidationAssignment(assigned, review) &&
+      review.scenarioRevision === assigned.scenarioRevision,
   );
 }
 

@@ -322,10 +322,28 @@ export const validationRevision = (state: LiveValidation | undefined) =>
   latestValidationRun(state)?.revision ?? 0;
 export const validationStateRevision = (state: LiveValidation | undefined) =>
   state?.stateRevision ?? 0;
-export function validationAssignment(state: LiveValidation | undefined, head: string) {
+export type ValidationAssignment = {
+  head: string;
+  revision: number;
+  earlierRunRevision?: number;
+  scenarioRevision: number;
+  stateRevision?: number;
+  effects: string[];
+};
+
+// An earlier run is a candidate, not evidence for a different commit until its reviewer says so.
+export function validationAssignment(
+  state: LiveValidation | undefined,
+  head: string,
+): ValidationAssignment {
+  const latest = latestValidationRun(state);
+
   return {
     head,
-    revision: validationRevision(state),
+    revision: latest?.head === head ? latest.revision : 0,
+    ...(latest && latest.head !== head && latest.scenarioRevision === state?.scenarioRevision
+      ? { earlierRunRevision: latest.revision }
+      : {}),
     scenarioRevision: state?.scenarioRevision ?? 0,
     stateRevision: validationStateRevision(state),
     effects:
@@ -334,6 +352,16 @@ export function validationAssignment(state: LiveValidation | undefined, head: st
         .map((item) => item.request.id) ?? [],
   };
 }
+export function matchesValidationAssignment(
+  assignment: ValidationAssignment,
+  review: Pick<ValidationReview, "head" | "revision">,
+): boolean {
+  return (
+    review.head === assignment.head &&
+    (review.revision === assignment.revision || review.revision === assignment.earlierRunRevision)
+  );
+}
+
 export const validationPair = (head: string, revision: number) => `${head}:${revision}`;
 export function sameScenario(a: ValidationScenario, b: ValidationScenario): boolean {
   return (Object.keys(validationScenarioSchema.shape) as (keyof ValidationScenario)[]).every(

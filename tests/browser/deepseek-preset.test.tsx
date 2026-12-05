@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { ProviderChips } from "../../src/renderer/src/accounts/ConnectChips";
-import { DEEPSEEK_PRESET } from "../../src/renderer/src/accounts/deepseekPreset";
 import { fakeBridge } from "./bridge";
 import { shown } from "./devicesTab";
 
@@ -40,8 +39,8 @@ test("the DeepSeek chip opens the connection form filled in for DeepSeek's subsc
     const hint = dialog.querySelector<HTMLElement>("[data-custom-preset]");
     expect(hint?.innerText).toBe(m.accountsConnectDeepSeekIntro());
     const field = (tail: string) => dialog.querySelector<HTMLInputElement>(`input[id$="${tail}"]`);
-    expect(field("-label")?.value).toBe(DEEPSEEK_PRESET.label);
-    expect(field("-address")?.value).toBe(DEEPSEEK_PRESET.baseUrl);
+    expect(field("-label")?.value).toBe("DeepSeek");
+    expect(field("-address")?.value).toBe("https://api.deepseek.com/anthropic");
     expect(dialog.querySelector<HTMLSelectElement>('select[id$="-protocol"]')?.value).toBe(
       "anthropic-messages",
     );
@@ -50,7 +49,12 @@ test("the DeepSeek chip opens the connection form filled in for DeepSeek's subsc
     const rows = [...dialog.querySelectorAll("[data-custom-model-row]")].map((row) =>
       row.getAttribute("data-custom-model-row"),
     );
-    expect(rows).toEqual(DEEPSEEK_PRESET.models.map((model) => model.id));
+    expect(rows).toEqual([
+      "deepseek-flash",
+      "deepseek-v4-pro",
+      "deepseek-v4-flash",
+      "deepseek-v4-flash-vision-exp",
+    ]);
     // Nothing was sent and nothing was saved: the only request is the
     // form's own capability-profile read.
     expect(bridge.unanswered).toEqual([]);

@@ -11,8 +11,10 @@ import type { CustomFileDefinition } from "@shared/customApiFile";
  * catalog answers at the site root, not under this base), so a blank size
  * would stop Save and make the person type four numbers: every model then
  * carries 1,000,000 context and 384,000 output, the values Pi's bundled
- * DeepSeek catalog gives the two models it lists, and a server clamps an
- * oversized output cap to its own.
+ * DeepSeek catalog records for the two models it lists, carried over to the
+ * other two as an assumption. These are the sizes a turn asks for (each line
+ * sends its output as max_tokens), so a model that allows less answers with
+ * an error; a person who knows a tighter cap edits that line.
  */
 export const DEEPSEEK_PRESET: CustomFileDefinition = {
   // i18n-exempt: a product's own name

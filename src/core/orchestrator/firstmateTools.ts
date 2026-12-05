@@ -419,12 +419,71 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       refusal,
     };
   };
+  const lintCardWrite = (card: EmittedCard) => {
+    // Someone else's card keeps its own rules: the contribution refuses
+    // what its writer may not change, so this card's lint is not its.
+    if (supervisor.writesOnOthersCard(card.id)) return undefined;
+    let crewCard: { id: string; title: string; taskId: string } | undefined;
+    // A message the turn read from the main message box; one typed under a
+    // card is answered in that card's thread.
+    const typed = host.asks
+      .credited(host.turn.read)
+      .some((askId) => !host.options.tasks.capture.getAsk(askId)?.typedUnder);
+    const refusal = lintFirstmateCard(card, {
+      resolveCardId: resolveFirstmateCardId,
+      taskExists: (taskId) => Boolean(host.options.tasks.get(taskId)),
+      taskResolves: (ref) => Boolean(host.options.tasks.resolve(ref)),
+      taskClosed: (taskId) => {
+        const record = host.options.tasks.get(taskId);
+        return Boolean(record && TaskService.isClosed(record));
+      },
+      // Steer, not answer (WI-12): the stack decides, not a turn flag.
+      openCrewmateCard: (ref) => {
+        // A task closed done keeps its crewmate's notes, but the crewmate
+        // is gone: there is nobody to steer, so its note is no refusal.
+        // A note's related task may be named by its key.
+        const record = host.options.tasks.resolve(ref);
+        if (!record || TaskService.isClosed(record)) return undefined;
+        const crew = supervisor.cards
+          .openCardDigests(record.id)
+          .filter((open) => open.emitter === "crewmate")
+          .at(-1);
+        crewCard = crew ? { id: crew.id, title: crew.title, taskId: ref } : undefined;
+        return crewCard;
+      },
+      // A revision of the first mate's own open card is not a second
+      // answer: one on the task, or one of its own that names no task.
+      isOpenFirstmateCard: (cardId, ref) => {
+        const open = supervisor.cards.get(cardId);
+        if (!open || !cardId.startsWith(FIRSTMATE_CARD_PREFIX)) return false;
+        return open.taskId === undefined || open.taskId === host.options.tasks.resolve(ref)?.id;
+      },
+      openCardOnTask: (cardId, ref) => {
+        const task = host.options.tasks.resolve(ref);
+        return Boolean(task && supervisor.cards.get(cardId)?.taskId === task.id);
+      },
+      // The merge decision is the crewmate's (contract v3.6, captain
+      // lock 3): a settle merge card is refused while its task's own
+      // crewmate has yet to emit its merge card.
+      crewmateOwesCompletion: (taskId) => supervisor.crewmateCards.crewmateOwesCompletion(taskId),
+      readTypedMessage: () => typed,
+    });
+    cardOwner =
+      refusal !== undefined &&
+      crewCard &&
+      refusal === steerNotAnswerRefusal(crewCard.taskId, crewCard, typed)
+        ? { id: crewCard.id }
+        : undefined;
+    return refusal;
+  };
   const emitCard = createEmitCardTool(
     (card) => {
       if (card.id && host.delivery.outputOnly) {
         const redirected = closedRetryWrite(cardTarget(card.id).cardId);
         if (redirected) return redirected;
       }
+      const refusal = lintCardWrite(card);
+      if (refusal) throw new Error(`Card refused: ${refusal}`);
       // A write on someone else's card is a contribution
       // (docs/card-threads.md, "Shared cards"): it keeps that card's
       // author, task and answerer, files nothing and answers its typed result.
@@ -454,63 +513,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       // The receipt says what the line did, so one answer is never written twice.
       return written.line ? { shown: cardId, line: ownCardLineWords(written) } : cardId;
     },
-    (card) => {
-      // Someone else's card keeps its own rules: the contribution refuses
-      // what its writer may not change, so this card's lint is not its.
-      if (supervisor.writesOnOthersCard(card.id)) return undefined;
-      let crewCard: { id: string; title: string; taskId: string } | undefined;
-      // A message the turn read from the main message box; one typed under a
-      // card is answered in that card's thread.
-      const typed = host.asks
-        .credited(host.turn.read)
-        .some((askId) => !host.options.tasks.capture.getAsk(askId)?.typedUnder);
-      const refusal = lintFirstmateCard(card, {
-        resolveCardId: resolveFirstmateCardId,
-        taskExists: (taskId) => Boolean(host.options.tasks.get(taskId)),
-        taskResolves: (ref) => Boolean(host.options.tasks.resolve(ref)),
-        taskClosed: (taskId) => {
-          const record = host.options.tasks.get(taskId);
-          return Boolean(record && TaskService.isClosed(record));
-        },
-        // Steer, not answer (WI-12): the stack decides, not a turn flag.
-        openCrewmateCard: (ref) => {
-          // A task closed done keeps its crewmate's notes, but the crewmate
-          // is gone: there is nobody to steer, so its note is no refusal.
-          // A note's related task may be named by its key.
-          const record = host.options.tasks.resolve(ref);
-          if (!record || TaskService.isClosed(record)) return undefined;
-          const crew = supervisor.cards
-            .openCardDigests(record.id)
-            .filter((open) => open.emitter === "crewmate")
-            .at(-1);
-          crewCard = crew ? { id: crew.id, title: crew.title, taskId: ref } : undefined;
-          return crewCard;
-        },
-        // A revision of the first mate's own open card is not a second
-        // answer: one on the task, or one of its own that names no task.
-        isOpenFirstmateCard: (cardId, ref) => {
-          const open = supervisor.cards.get(cardId);
-          if (!open || !cardId.startsWith(FIRSTMATE_CARD_PREFIX)) return false;
-          return open.taskId === undefined || open.taskId === host.options.tasks.resolve(ref)?.id;
-        },
-        openCardOnTask: (cardId, ref) => {
-          const task = host.options.tasks.resolve(ref);
-          return Boolean(task && supervisor.cards.get(cardId)?.taskId === task.id);
-        },
-        // The merge decision is the crewmate's (contract v3.6, captain
-        // lock 3): a settle merge card is refused while its task's own
-        // crewmate has yet to emit its merge card.
-        crewmateOwesCompletion: (taskId) => supervisor.crewmateCards.crewmateOwesCompletion(taskId),
-        readTypedMessage: () => typed,
-      });
-      cardOwner =
-        refusal !== undefined &&
-        crewCard &&
-        refusal === steerNotAnswerRefusal(crewCard.taskId, crewCard, typed)
-          ? { id: crewCard.id }
-          : undefined;
-      return refusal;
-    },
+    undefined,
     {
       role: "firstmate",
       // Its body left out, the write is a line on the card's thread alone,

@@ -176,6 +176,47 @@ describe("FirstmateAgent answer delivery", () => {
     expect(noticeOf(f)).toBeUndefined();
   });
 
+  it("redirects the retry before lint can reject a dismissed task-linked note revision", async () => {
+    const taskId = "release-check";
+    const cardId = "card-fm-release-check";
+    const title = "Release check";
+    const question = "Which check failed?";
+    const answer = "The release notes check failed.";
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: taskId, title: "Check the release", status: "idle" }],
+      seedCards: [
+        { ...crewCard(cardId, taskId, title, "See the release checks."), author: "firstmate" },
+      ],
+    });
+    const line = f.supervisor.cards.addMessage(cardId, "captain", question);
+    await f.agent.converse({ text: question, aboutCardId: cardId, aboutLine: line.id });
+    await finish(f, "");
+    await drained(f.session, 2);
+    expect(f.session.prompts[1]).toContain("Answer it once, in that card's thread");
+    f.supervisor.pressNote(cardId);
+    expect(f.supervisor.cards.past(cardId)?.ending.how).toBe("chose");
+
+    const result = await toolsOf(f.specs).get("emit_card")?.execute("stale-revision", {
+      id: cardId,
+      title,
+      task_id: taskId,
+      body: "<p>The release notes check failed.</p>",
+      reply: answer,
+      answers_message: line.id,
+    });
+    await finish(f, answer);
+    expect(result?.content[0]?.text).toContain("Answer the original message in your final words");
+    expect(f.supervisor.cards.snapshot().filter((card) => card.title === title)).toEqual([]);
+    expect(f.supervisor.cards.past(cardId)?.body).toBe("See the release checks.");
+    expect(f.tasks.capture.lastTurn()).toMatchObject({ you: question, reply: { text: answer } });
+    expect(f.tasks.capture.listAsks()[0]).toMatchObject({
+      answeredAt: expect.any(Number),
+      noticeCardId: null,
+    });
+    expect(noticeOf(f)).toBeUndefined();
+  });
+
   it("does not let the retry's acknowledgment stand in for the result of work that ended", async () => {
     const f = setup({ silent: true });
     const question = "Find the cause of the missed release note.";

@@ -3,6 +3,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { isFolderRepair } from "@shared/routingPolicy";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import { claudeRunOutTargetThere } from "../accounts/claudeAccountCardsThere";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
@@ -59,7 +60,7 @@ import type { TaskService } from "../tasks/taskService";
 import { taskStopsCommand } from "../tasks/taskStops";
 import type { TaskTimeline } from "../tasks/taskTimeline";
 import { webReadNetwork } from "../web/publicPage";
-import { resolveCommitName } from "../workspace/commitName";
+import { resolveCommitName, sessionCommitName } from "../workspace/commitName";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
@@ -247,7 +248,13 @@ export function startHomeCrew({
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     fileRules: (repoId) => later.fileRules(repoId),
-    commitName: resolveCommitName,
+    commitName: (cwd, branch, taskId) => {
+      const facts = tasks.get(taskId)?.shape?.in_place;
+      if (isFolderRepair(facts) && facts.started_in === cwd) return resolveCommitName(cwd);
+      return sessionCommitName(cwd, branch ? { branch } : { taskId }, (host) =>
+        forgeSignIns.commitIdentity(host),
+      );
+    },
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
     prepareContribution: (taskId) => later.projectContributions().prepareTask(taskId, tasks, false),

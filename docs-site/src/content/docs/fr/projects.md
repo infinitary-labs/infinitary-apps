@@ -1,5 +1,5 @@
 ---
-source: 5fa4be1c984f6ef1
+source: 9aa7344b1ddb35f5
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---
@@ -62,6 +62,10 @@ Votre connexion reste sur cet ordinateur.
 
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.
 Le travail qui en a besoin attend que vous le fassiez.
+
+Dans **Réglages → Intégrations**, ouvrez **Identité des commits** sur une connexion GitHub ou GitLab pour choisir le nom et l’adresse e-mail des nouveaux commits des tâches.
+Choisissez **Utiliser les réglages de Git** pour conserver le comportement par défaut.
+Votre connexion et les commits précédents ne changent pas.
 
 ## Plusieurs dépôts dans un même projet {#several-repositories-in-one-project}
 

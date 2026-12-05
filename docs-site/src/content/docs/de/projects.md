@@ -1,5 +1,5 @@
 ---
-source: 5fa4be1c984f6ef1
+source: 9aa7344b1ddb35f5
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -62,6 +62,10 @@ Deine Anmeldung bleibt auf diesem Computer.
 
 Wenn eine Anmeldung nicht mehr funktioniert, bittet dich eine Karte, dich erneut anzumelden.
 Arbeit, die sie braucht, wartet, bis du das getan hast.
+
+Öffne unter **Einstellungen → Integrationen** die **Commit-Identität** einer GitHub- oder GitLab-Verbindung, um Namen und E-Mail-Adresse für neue Aufgaben-Commits festzulegen.
+Mit **Git-Einstellungen verwenden** behältst du die Voreinstellung.
+Deine Anmeldung und frühere Commits bleiben unverändert.
 
 ## Mehrere Repositorys in einem Projekt {#several-repositories-in-one-project}
 

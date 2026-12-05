@@ -3895,6 +3895,12 @@
                         "detail": {
                           "type": "string"
                         },
+                        "checksRead": {
+                          "type": "string"
+                        },
+                        "rechecked": {
+                          "type": "boolean"
+                        },
                         "notRun": {
                           "type": "array",
                           "items": {
@@ -5704,6 +5710,12 @@
                           },
                           "detail": {
                             "type": "string"
+                          },
+                          "checksRead": {
+                            "type": "string"
+                          },
+                          "rechecked": {
+                            "type": "boolean"
                           },
                           "notRun": {
                             "type": "array",
@@ -7866,6 +7878,12 @@
                       "detail": {
                         "type": "string"
                       },
+                      "checksRead": {
+                        "type": "string"
+                      },
+                      "rechecked": {
+                        "type": "boolean"
+                      },
                       "notRun": {
                         "type": "array",
                         "items": {
@@ -9585,6 +9603,12 @@
                       },
                       "detail": {
                         "type": "string"
+                      },
+                      "checksRead": {
+                        "type": "string"
+                      },
+                      "rechecked": {
+                        "type": "boolean"
                       },
                       "notRun": {
                         "type": "array",
@@ -18688,6 +18712,12 @@
                       },
                       "detail": {
                         "type": "string"
+                      },
+                      "checksRead": {
+                        "type": "string"
+                      },
+                      "rechecked": {
+                        "type": "boolean"
                       },
                       "notRun": {
                         "type": "array",

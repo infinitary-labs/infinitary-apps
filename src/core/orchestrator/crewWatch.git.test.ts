@@ -593,7 +593,8 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     expect(sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "still-moving" });
     const prompts = crewmate.promptCalls.length;
 
-    for (let minute = 1; minute <= 40; minute++) await at(minutes(minute));
+    // Before the watch's ten-minute still-running wake (CHECK_WATCH_STALL_MS).
+    for (let minute = 1; minute <= 8; minute++) await at(minutes(minute));
     expect(crewmate.promptCalls).toHaveLength(prompts);
     expect(crewmate.steer).not.toHaveBeenCalled();
     expect(forge.checkReads).toBeGreaterThan(2);
@@ -601,7 +602,7 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     expect(tasks.timeline(taskId).filter((event) => event.kind === "steered")).toEqual([]);
 
     forge.states = ["success", "success"];
-    await at(minutes(45));
+    await at(minutes(9));
     const wokenAt = hostNow;
     expect(crewmate.promptCalls).toHaveLength(prompts + 1);
     expect(crewmate.promptCalls.at(-1)).toBe(
@@ -634,7 +635,7 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     await tick();
     expect(tasks.get(taskId)?.idleSince).toBeGreaterThanOrEqual(wokenAt);
     const reads = forge.checkReads;
-    for (let minute = 46; minute <= 55; minute++) await at(minutes(minute));
+    for (let minute = 10; minute <= 19; minute++) await at(minutes(minute));
     expect(forge.checkReads).toBe(reads + 2);
     expect(watchWakes(crewmate.promptCalls)).toHaveLength(1);
   });
@@ -683,10 +684,14 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     );
     const record = tasks.get(taskId) as TaskRecord;
     console.log("crew_status ci fact:", ciFactOf(record.delivery, hostNow));
-    // The first failed check woke the crewmate once while one check still runs.
+    // At ten minutes the still-running wake (CHECK_WATCH_STALL_MS) started a
+    // turn; the first failed check reached that turn once as a steer while
+    // one check still runs.
     expect(crewmate.promptCalls).toHaveLength(prompts + 1);
-    expect(crewmate.promptCalls.at(-1)).toContain("linux-checks (failure)");
-    expect(crewmate.promptCalls.at(-1)).toContain("lint (failure)");
+    expect(crewmate.promptCalls.at(-1)).toContain("are still running after 10m");
+    expect(crewmate.steer).toHaveBeenCalledTimes(1);
+    expect(crewmate.steer.mock.calls[0]?.[0]).toContain("linux-checks (failure)");
+    expect(crewmate.steer.mock.calls[0]?.[0]).toContain("lint (failure)");
     crewmate.emit({ type: "turn_end", taskId });
     crewmate.finishPrompt();
     await tick();

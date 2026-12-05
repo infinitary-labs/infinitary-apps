@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -258,6 +258,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+La commande crée les fichiers d’agent Kiro manquants dans le répertoire personnel de Kiro et y conserve les sessions enregistrées de la passerelle après son arrêt.
 
 Sous **Ajouter un compte**, choisissez **Passerelle Kiro**, vérifiez que l’adresse est `http://127.0.0.1:8000/v1` et le protocole **Chat Completions**, puis collez la clé de la passerelle et autorisez HTTP pour cette adresse.
 Choisissez **Récupérer depuis le serveur**, sélectionnez un modèle, gardez son propre réglage de raisonnement et choisissez **Enregistrer** pour le vérifier.

@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -258,6 +258,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+O comando cria os arquivos de agente do Kiro no diretório inicial do Kiro se eles ainda não existirem e mantém ali as sessões salvas do gateway depois que ele para.
 
 Em **Adicionar conta**, escolha **Gateway do Kiro**, confira se o endereço é `http://127.0.0.1:8000/v1` e o protocolo é **Chat Completions**, cole a chave do gateway e autorize o uso de HTTP nesse endereço.
 Escolha **Buscar no servidor**, selecione um modelo, mantenha a configuração de raciocínio do próprio modelo e escolha **Salvar** para verificá-lo.

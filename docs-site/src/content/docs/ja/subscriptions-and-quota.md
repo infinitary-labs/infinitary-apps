@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -259,6 +259,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+このコマンドは、Kiro のホームディレクトリにエージェントファイルがなければ作成し、停止後も保存済みのゲートウェイセッションをそこに残します。
 
 **アカウントを追加** で **Kiro ゲートウェイ** を選び、アドレスが `http://127.0.0.1:8000/v1`、プロトコルが **Chat Completions** であることを確認してから、ゲートウェイのキーを貼り付け、このアドレスでの HTTP の使用を承認します。
 **サーバーから取得** を選んでモデルを選択し、推論はモデルの既定値のまま **保存** を押してモデルを確認します。

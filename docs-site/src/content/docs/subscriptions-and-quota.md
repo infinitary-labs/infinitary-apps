@@ -216,6 +216,8 @@ uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da2
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
 
+The command creates Kiro agent files in the Kiro home if they are missing and keeps the saved gateway sessions there after it stops.
+
 Under **Add account**, choose **Kiro gateway**, check that the address is `http://127.0.0.1:8000/v1` and the protocol is **Chat Completions**, then paste the gateway key and approve HTTP for this address.
 Choose **Fetch from server**, select a model, leave reasoning at the model’s own setting and choose **Save** to check it.
 You can keep Amazon Bedrock as your first mate’s model with its own AWS profile or Bedrock API key and assign Kiro to your crew on the **Models** board.

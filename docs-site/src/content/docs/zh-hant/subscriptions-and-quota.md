@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -258,6 +258,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+如果 Kiro 主目錄中沒有代理程式檔案，此命令會建立這些檔案，並在停止後將已儲存的閘道工作階段保留在該目錄中。
 
 在**新增帳號**下選取 **Kiro 閘道**，確認位址為 `http://127.0.0.1:8000/v1`、通訊協定為 **Chat Completions**，接著貼上閘道金鑰並核准對這個位址使用 HTTP。
 選取**從伺服器取得**，選好模型，保留模型本身的推理設定，再選取**儲存**以檢查模型。

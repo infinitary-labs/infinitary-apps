@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -258,6 +258,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+如果 Kiro 主目录中没有代理文件，此命令会创建这些文件，并在停止后将已保存的网关会话保留在该目录中。
 
 在**添加账户**下选择 **Kiro 网关**，确认地址为 `http://127.0.0.1:8000/v1`、协议为 **Chat Completions**，然后粘贴网关密钥并批准对此地址使用 HTTP。
 选择**从服务器获取**，选中一个模型，保留模型自己的推理设置，再选择**保存**以检查模型。

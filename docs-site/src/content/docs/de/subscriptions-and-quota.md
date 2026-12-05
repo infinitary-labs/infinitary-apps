@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -258,6 +258,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+Der Befehl legt fehlende Kiro-Agentendateien im Kiro-Home-Verzeichnis an und behält dort nach dem Beenden die gespeicherten Gateway-Sitzungen.
 
 Wähle unter **Konto hinzufügen** das **Kiro-Gateway**, prüfe die Adresse `http://127.0.0.1:8000/v1` und das Protokoll **Chat Completions**, füge den Schlüssel des Gateways ein und erlaube HTTP für diese Adresse.
 Wähle **Vom Server abrufen** und dann ein Modell, behalte den Denkaufwand des Modells bei und prüfe es mit **Speichern**.

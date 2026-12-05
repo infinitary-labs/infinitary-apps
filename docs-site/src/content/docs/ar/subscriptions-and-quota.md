@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -258,6 +258,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+ينشئ هذا الأمر ملفات وكلاء Kiro في المجلد الرئيسي لـ Kiro إذا لم تكن موجودة، ويحتفظ بجلسات البوابة المحفوظة هناك بعد توقفه.
 
 تحت **إضافة حساب**، اختر **بوابة Kiro**، وتحقق من أن العنوان هو `http://127.0.0.1:8000/v1` والبروتوكول هو **Chat Completions**، ثم الصق مفتاح البوابة ووافق على استخدام HTTP لهذا العنوان.
 اختر **الجلب من الخادم**، وحدد نموذجًا، واترك الاستدلال على إعداد النموذج نفسه، ثم اختر **حفظ** للتحقق منه.

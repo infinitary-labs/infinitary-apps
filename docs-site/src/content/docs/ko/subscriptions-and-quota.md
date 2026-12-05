@@ -27,7 +27,7 @@ source:
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#kiro-gateway":
-    "d21cce840ede89e7"
+    "d61a23e7f964bd66"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -259,6 +259,8 @@ KIRO_GATEWAY_DELETE_SESSIONS=false \
 uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
   kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
 ```
+
+이 명령은 Kiro 홈 디렉터리에 에이전트 파일이 없으면 만들고, 중지한 뒤에도 저장된 게이트웨이 세션을 그곳에 유지합니다.
 
 **계정 추가**에서 **Kiro 게이트웨이**를 고르고 주소가 `http://127.0.0.1:8000/v1`인지, 프로토콜이 **Chat Completions**인지 확인한 다음 게이트웨이 키를 붙여 넣고 이 주소에 HTTP 사용을 승인하세요.
 **서버에서 가져오기**를 누르고 모델을 고른 다음 추론을 모델 기본값으로 두고 **저장**을 눌러 모델을 확인하세요.

@@ -185,7 +185,12 @@ export const BEDROCK_FIXTURE_USAGE = { inputTokens: 5000, outputTokens: 500, tot
 
 type BedrockFixtureRole = "reply-check" | "decision" | "firstmate" | "crew";
 
-export async function startBedrockStandIn() {
+export async function startBedrockStandIn(
+  dispatch: { words: string; title: string } = {
+    words: BEDROCK_CREW_WORDS,
+    title: BEDROCK_CREW_TITLE,
+  },
+) {
   const inferenceResponses: Array<{
     request: number;
     role: BedrockFixtureRole;
@@ -263,17 +268,16 @@ export async function startBedrockStandIn() {
       return;
     }
     response.writeHead(200, { "content-type": "application/vnd.amazon.eventstream" });
-    const spawn =
-      role === "firstmate" && body.includes(BEDROCK_CREW_WORDS) && !body.includes("toolUseId");
-    const report =
-      !check && role === "crew" && body.includes(BEDROCK_CREW_WORDS) && !body.includes("toolUseId");
+    const startsDispatch = body.includes(dispatch.words) && !body.includes("toolUseId");
+    const spawn = role === "firstmate" && startsDispatch;
+    const report = !check && role === "crew" && startsDispatch;
     const tool = spawn
       ? {
           name: "spawn_crewmate",
           args: {
-            title: BEDROCK_CREW_TITLE,
+            title: dispatch.title,
             goal: "Review the supplied fixture.",
-            user_words: BEDROCK_CREW_WORDS,
+            user_words: dispatch.words,
             constraints: [{ kind: "read-only" }],
             shape: { rigor_ask: "quick" },
           },

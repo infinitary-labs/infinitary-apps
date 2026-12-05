@@ -376,7 +376,15 @@ export function sameCheckReach(a: ValidationScenario, b: ValidationScenario): bo
  * task's Already allowed list (`kept`, the captain's yeses by card and when
  * each was given), so taking that yes back, or replacing it, ends it.
  */
-export type ValidationAllowance = { card: string; at: number; revision?: number };
+export type ValidationAllowance = {
+  card: string;
+  at: number;
+  revision?: number;
+  checkOnly?: {
+    taskId: string;
+    checks: { scenario: string; action: string; resources?: string; cost?: string }[];
+  };
+};
 
 export function checkApproval(
   state: LiveValidation,
@@ -394,7 +402,15 @@ export function checkApproval(
           (entry) =>
             entry.card === permission.yes &&
             entry.at === permission.answer?.at &&
-            entry.revision === permission.allowanceSnapshot?.revision,
+            entry.revision === permission.allowanceSnapshot?.revision &&
+            (!entry.checkOnly ||
+              entry.checkOnly.checks.some(
+                (check) =>
+                  check.scenario === scenario.id &&
+                  check.action === scenario.action &&
+                  check.resources === scenario.resources &&
+                  check.cost === scenario.cost,
+              )),
         )),
   );
 }

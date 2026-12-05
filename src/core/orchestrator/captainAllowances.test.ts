@@ -37,6 +37,7 @@ import { crewmateCardPicturesDir } from "../paths";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
+import { standingYes } from "./keptWriteYes";
 
 fakeCrewTimersEachTest();
 
@@ -64,6 +65,13 @@ const OWN_ACCOUNT: ValidationScenario = {
   boundary: "Your real GitHub account",
   resources: "Your own GitHub account, signed in through the app",
   cost: "One sign-in check; it changes nothing on the account",
+};
+const OTHER_CHECK: ValidationScenario = {
+  ...OWN_ACCOUNT,
+  id: "account-settings",
+  action: "Read your account settings through the fixed sign-in.",
+  expected: "The settings are available.",
+  signal: "The check records the account settings.",
 };
 const REPOSITORY_LIST: ValidationScenario = {
   ...OWN_ACCOUNT,
@@ -202,6 +210,95 @@ async function plannedChecks(
 }
 
 describe("a yes the captain gave on a crewmate's card", () => {
+  it.each(["approve", "hold"])(
+    "MPC-68: a reviewer's %s binds only the builder's named checks",
+    async (choice) => {
+      const reviewer = fakeCrewmate();
+      const h = await startedTask([reviewer], true);
+      const live = await plannedChecks(h, [OWN_ACCOUNT, REPOSITORY_LIST, OTHER_CHECK]);
+      await live.check("account-approval", OWN_ACCOUNT.id);
+      await live.check("repository-approval", REPOSITORY_LIST.id);
+      await live.check("settings-approval", OTHER_CHECK.id);
+      await endTurn(h.crewmate, h.taskId, "The checks are ready for review.");
+      const { taskId: reviewId } = await h.supervisor.intake.commission({
+        title: "Review the sign-in fix",
+        intent: intentOf("review the sign-in fix"),
+        repoId: "sign-in",
+        shape: { review_of: h.taskId },
+      });
+      await vi.waitFor(() => expect(h.specs[1]).toBeDefined());
+      const cardId = await h.specs[1]?.onCard?.({
+        title: "Approve the sign-in checks?",
+        body: "<p>The checks use your account and change nothing on it.</p>",
+        actions: [
+          { id: "approve", label: "Approve the checks", default: true },
+          { id: "hold", label: "Not now" },
+        ],
+        validationDecision: {
+          request: "account-approval",
+          checks: ["repository-approval"],
+          action: "approve",
+        },
+      });
+      await endTurn(reviewer, reviewId, "The check waits on your choice.");
+      const card = h.supervisor.cards.snapshot().find((entry) => entry.id === cardId);
+      if (!card) throw new Error("the reviewer's check card did not go up");
+      expect(card.body).toContain(OWN_ACCOUNT.action);
+      expect(card.body).toContain(REPOSITORY_LIST.action);
+      expect(card.body).not.toContain(OTHER_CHECK.action);
+      h.supervisor.cardActions.act(card.id, choice, "chrome");
+      const permissions = h.tasks.get(h.taskId)?.delivery?.liveValidation?.permissions;
+      expect(permissions?.find((item) => item.request.id === "account-approval")?.state).toBe(
+        choice === "approve" ? "approved" : "declined",
+      );
+      expect(permissions?.find((item) => item.request.id === "repository-approval")?.state).toBe(
+        choice === "approve" ? "approved" : "declined",
+      );
+      expect(permissions?.find((item) => item.request.id === "settings-approval")?.state).toBe(
+        "requested",
+      );
+      expect(h.tasks.get(reviewId)?.delivery?.captainAllowances).toBeUndefined();
+      expect(
+        h.tasks.get(h.taskId)?.delivery?.captainAllowances?.some((yes) => yes.card === card.id) ??
+          false,
+      ).toBe(choice === "approve");
+      if (choice === "approve") {
+        await live.run("approved-review-check", [OWN_ACCOUNT.id, REPOSITORY_LIST.id]);
+        expect(
+          h.tasks.get(h.taskId)?.delivery?.liveValidation?.runs.at(-1)?.checkApprovals,
+        ).toEqual(["account-approval", "repository-approval"]);
+        await expect(live.check("other-check", OTHER_CHECK.id, card.id)).rejects.toThrow(
+          "only its bound checks",
+        );
+        const other = seedTask(h.tasks, {
+          id: "other-builder",
+          title: "Another fix",
+          status: "running",
+        });
+        h.tasks.graph.link(h.taskId, other.id, "replaced-by", "firstmate");
+        expect(alreadyAllowed(h.tasks, other).allowances.some((yes) => yes.card === card.id)).toBe(
+          false,
+        );
+        expect(standingYes(h.tasks, h.taskId, card.id)).toBeUndefined();
+        await h.specs[0]?.onReport?.("The check now uses a different account.", undefined, {
+          validation: {
+            kind: "plan",
+            previousRevision: 1,
+            reason: "The check's resources changed.",
+            scenarios: [
+              { ...OWN_ACCOUNT, resources: "A different account" },
+              REPOSITORY_LIST,
+              OTHER_CHECK,
+            ],
+          },
+        });
+        await expect(live.check("changed-check", OWN_ACCOUNT.id, card.id)).rejects.toThrow(
+          "only its bound checks",
+        );
+      }
+      expect(h.tasks.get(h.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
+    },
+  );
   it("is kept from the captain's own click, quoted on the timeline and served on the task's lane", async () => {
     const h = await askedConsent();
     expect(h.card.body).toContain("is kept as your yes to");

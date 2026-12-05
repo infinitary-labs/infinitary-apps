@@ -16,6 +16,10 @@ export type CaptainAllowance = {
   covers: string;
   card: string;
   at: number;
+  checkOnly?: {
+    taskId: string;
+    checks: { scenario: string; action: string; resources?: string; cost?: string }[];
+  };
 };
 
 /** A crewmate's card whose action, once the captain clicks it, records a yes covering `covers`. */

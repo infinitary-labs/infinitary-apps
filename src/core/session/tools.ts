@@ -152,7 +152,7 @@ export type EmittedCardInput = {
     signIn?: true;
   };
   /** Bind the shown ordinary action to a recorded validation request. */
-  validationDecision?: { request: string; action: string; gaps?: string[] };
+  validationDecision?: { request: string; action: string; gaps?: string[]; checks?: string[] };
   /**
    * The ordinary action whose click the app keeps as the captain's yes, and
    * what that yes covers (`allows`, INF-3170 piece 2).

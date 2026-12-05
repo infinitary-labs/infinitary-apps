@@ -879,6 +879,8 @@ A stand-in names exactly what it leaves unproven; a simulator cannot demonstrate
 A check that needs the captain's consent under the general rule declares, in its own words, its `resources` (what a run uses or reaches) and `cost` (what one run costs) (captain's INF-1824 plan, direction B).
 The approval is generic: it names no sign-in or provider, only what the check itself declares (the captain's written-in answer to that plan).
 The builder records a `request` of kind `check` naming the check and binds it to an ordinary decision through `emit_card.validation_request`.
+A reviewer can bind the builder's check requests to one ordinary action on its own Review finding card, naming the first request in `request` and the rest in `checks`; the resulting yes belongs to the builder and covers only those checks, not another task, check, effect or write.
+The reviewer cannot bind a gap or effect request this way, and the check approval never grants a merge.
 The host appends a Check approval panel naming the check, what it uses and the cost of one run, and saying the approval covers every later run while each run stays inside those.
 A card that already asks the captain which account, model or option to use carries the check request on its default action, so the captain's pick or written-in answer with that click approves it, with no separate approval card.
 A check approval rests on the captain's consent, either through its own card or through a named current source.

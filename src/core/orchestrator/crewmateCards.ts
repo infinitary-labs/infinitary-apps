@@ -25,8 +25,7 @@ import {
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { forgePlace } from "@shared/forge";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
-import type { ValidationPermission } from "@shared/liveValidation";
-import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
+import { VALIDATION_GAPS_FIELD, type ValidationPermission } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
@@ -90,6 +89,7 @@ import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
+import { checkReviewBinding, reviewCardBuilder, validationRequestsOf } from "./reviewValidation";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -554,6 +554,11 @@ export class CrewmateCards {
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
+    const reviewBuilderId = reviewCardBuilder(
+      this.options.tasks.get(task.id),
+      input.actions.length,
+    );
+    const validationTaskId = input.validationDecision ? (reviewBuilderId ?? task.id) : task.id;
     if (input.allows) allowsRefusal(input);
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
@@ -685,15 +690,17 @@ export class CrewmateCards {
         `Use presentation on the merge card so it shows the current ${local ? "committed" : "published"} story, not a second account of the change. ${newest === undefined ? "" : `This task's newest story is revision ${newest}. `}${local ? "After another commit, prepare a new story with prepare_change, then show its revision as presentation; local-only work skips open_change." : hosted ? "After a push since the story was published, show the same revision as presentation: the app republishes it at the pushed version. Prepare and publish a new revision only when what the story says changed." : "After a push since the story was published, prepare a new story revision at the pushed version with prepare_change and publish it with open_change, then show the merge card with the revision prepare_change returns as presentation."}`,
       );
     }
-    const before = this.options.tasks.get(task.id);
+    const before = this.options.tasks.get(validationTaskId);
     const reviewedMerge = before?.delivery?.reviewVerdict === "pass" && mergesOwn(input.actions);
     if (!checkedHead && (input.validationDecision || reviewedMerge)) {
       // INF-994: a validation question is kept at every rigor level, and a
       // merge offered after a passed review reads the version it answers.
-      if (!before) throw new Error("The task no longer exists.");
+      if (!before || TaskService.isClosed(before))
+        throw new Error("The task no longer exists or has closed.");
       return this.host.validationHead(before).then(async (head) => {
-        const current = this.options.tasks.get(task.id);
-        if (!current) throw new Error("The task closed while reading its version.");
+        const current = this.options.tasks.get(validationTaskId);
+        if (!current || TaskService.isClosed(current))
+          throw new Error("The task closed while reading its version.");
         const binding = input.validationDecision;
         if (binding) {
           if (
@@ -708,7 +715,8 @@ export class CrewmateCards {
               "The validation approval must be an ordinary decision action, not a merge or another effect.",
             );
           const requests = validationRequestsOf(binding);
-          if (requests.length > 1) {
+          checkReviewBinding(reviewBuilderId, binding, requests, current);
+          if (requests.length > 1 && !binding.checks?.length) {
             // INF-1824: the checklist's ticks are the captain's own, so no
             // author script or field may share the frame with them.
             const permissions = current.delivery?.liveValidation?.permissions ?? [];
@@ -741,6 +749,7 @@ export class CrewmateCards {
                 deviceId: current.deviceId ?? null,
                 at: this.host.now(),
                 decision: { offer: "pending" },
+                reviewChecks: Boolean(reviewBuilderId && binding.checks?.length),
                 allowances: keptYeses(
                   this.options.tasks,
                   current,
@@ -912,7 +921,7 @@ export class CrewmateCards {
       (this.requestStrip(task.id, shown.actions) ?? "") +
       (input.validationDecision
         ? this.validationRequestStrip(
-            task.id,
+            validationTaskId,
             validationRequestsOf(input.validationDecision),
             shown.actions.find((action) => action.id === input.validationDecision?.action)?.label ??
               input.validationDecision.action,
@@ -1003,7 +1012,7 @@ export class CrewmateCards {
         if (!offered?.offerId) throw new Error("The validation decision has no kept offer.");
         for (const request of validationRequestsOf(input.validationDecision))
           this.options.tasks.delivery.recordLiveValidation(
-            task.id,
+            validationTaskId,
             {
               kind: "decision",
               request,
@@ -1011,13 +1020,14 @@ export class CrewmateCards {
               action: input.validationDecision.action,
             },
             {
-              head: current.delivery?.validationHead ?? "",
+              head: this.options.tasks.get(validationTaskId)?.delivery?.validationHead ?? "",
               allowances: keptYeses(
                 this.options.tasks,
-                this.options.tasks.get(task.id) ?? current,
-                current.delivery?.validationHead,
+                this.options.tasks.get(validationTaskId) ?? current,
+                this.options.tasks.get(validationTaskId)?.delivery?.validationHead,
                 this.options.knowledge?.directions,
               ),
+              reviewChecks: Boolean(reviewBuilderId && input.validationDecision.checks?.length),
               decision: {
                 offer: offered.offerId,
                 ...(offered.lifecycleId ? { lifecycle: offered.lifecycleId } : {}),
@@ -1655,6 +1665,17 @@ export class CrewmateCards {
     requestIds: string[],
     approvalLabel: string,
   ): string {
+    const checkApprovalStrip = (
+      permission: ValidationPermission,
+      approvalLabel: string,
+    ): string => {
+      const entries: [string, string][] = [
+        ["Check", permission.scenario.action],
+        ["What it uses", permission.scenario.resources ?? ""],
+        ["Cost of one run", permission.scenario.cost ?? ""],
+      ];
+      return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p></section>`;
+    };
     const permissions = requestIds.map((requestId) => {
       const permission = this.options.tasks
         .get(taskId)
@@ -1680,6 +1701,8 @@ export class CrewmateCards {
         "</dl></details>",
       ].join("");
     };
+    if (permissions.length > 1 && permissions.every((item) => item.request.kind === "check"))
+      return `<div class="inf-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))">${permissions.map((item) => checkApprovalStrip(item, approvalLabel)).join("")}</div>`;
     if (permissions.length > 1) {
       // INF-1824: one checklist for a version's gaps. Rows start unticked;
       // the click accepts exactly the ticked rows and keeps the rest held.
@@ -1710,16 +1733,7 @@ export class CrewmateCards {
         "</section>",
       ].join("");
     }
-    if (request.kind === "check") {
-      // INF-1824: the approval is kept on the check by its id, for the
-      // resources and cost per run the check declares.
-      const entries: [string, string][] = [
-        ["Check", permission.scenario.action],
-        ["What it uses", permission.scenario.resources ?? ""],
-        ["Cost of one run", permission.scenario.cost ?? ""],
-      ];
-      return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p></section>`;
-    }
+    if (request.kind === "check") return checkApprovalStrip(permission, approvalLabel);
     const entries: [string, string][] = [
       ["Version", request.head.slice(0, 7)],
       ["Scenario", permission.scenario.action],
@@ -1742,10 +1756,6 @@ export class CrewmateCards {
   private isAnswerTask(taskId: string): boolean {
     return deliverableOf(this.options.tasks.get(taskId)) === "answer";
   }
-}
-
-function validationRequestsOf(binding: { request: string; gaps?: string[] }): string[] {
-  return [binding.request, ...(binding.gaps ?? [])];
 }
 
 /** A contribution refused before it reached the card's writer, in its typed shape. */

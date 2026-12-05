@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { presetKeymap, type SavedKeymap } from "@shared/keymap";
+import { OWN_WINDOW_CAPTURE_MAX_BYTES, OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { DEFAULT_SHELL_PREFERENCES } from "@shared/preferences";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -219,6 +220,80 @@ describe("the window beside a command's first mate", () => {
         (push) => push.channel === "inf:own-window:ask" || push.channel === "inf:presence:dock",
       ),
     ).toEqual([]);
+  });
+
+  it("answers panel capture asks from this program's window and bounds oversized or failed answers", async () => {
+    const command = commandRun();
+    await command.open().settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+
+    const png = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+    at.program.capturePanel.mockResolvedValueOnce({
+      kind: "captured",
+      png,
+      width: 310,
+      height: 180,
+    });
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "cap-1",
+      ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
+    });
+    await expect
+      .poll(() => command.there.answers.at(-1))
+      .toEqual([
+        "cap-1",
+        {
+          kind: "capture-panel",
+          result: { kind: "captured", data: png.toString("base64"), width: 310, height: 180 },
+        },
+      ]);
+    expect(at.program.capturePanel).toHaveBeenCalledWith({
+      panelId: "mac-resources",
+      theme: "dark",
+    });
+
+    at.program.capturePanel.mockResolvedValueOnce({ kind: "not-on-screen" });
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "cap-2",
+      ask: { kind: "capture-panel", panelId: "mac-resources", theme: "light" },
+    });
+    await expect
+      .poll(() => command.there.answers.at(-1))
+      .toEqual(["cap-2", { kind: "capture-panel", result: { kind: "not-on-screen" } }]);
+
+    at.program.capturePanel.mockResolvedValueOnce({ kind: "no-window" });
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "cap-3",
+      ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
+    });
+    await expect
+      .poll(() => command.there.answers.at(-1))
+      .toEqual(["cap-3", { kind: "capture-panel", result: { kind: "no-window" } }]);
+
+    at.program.capturePanel.mockResolvedValueOnce({
+      kind: "captured",
+      png: Buffer.alloc(OWN_WINDOW_CAPTURE_MAX_BYTES + 1, 1),
+      width: 310,
+      height: 5000,
+    });
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "cap-4",
+      ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
+    });
+    await expect
+      .poll(() => command.there.answers.at(-1))
+      .toEqual(["cap-4", { kind: "failed", message: OWN_WINDOW_WORDS.captureTooLarge }]);
+
+    const longError = "x".repeat(500);
+    at.program.capturePanel.mockRejectedValueOnce(new Error(longError));
+    command.run.core.events.emit("inf:own-window:ask", {
+      id: "cap-5",
+      ask: { kind: "capture-panel", panelId: "mac-resources", theme: "dark" },
+    });
+    await expect
+      .poll(() => command.there.answers.at(-1))
+      .toEqual(["cap-5", { kind: "failed", message: "x".repeat(400) }]);
   });
 
   // The captain's answer notifications=window: "This computer's window, while Infinitary is

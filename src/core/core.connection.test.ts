@@ -24,7 +24,7 @@ import {
   VIEW_INVOKE_CHANNELS,
 } from "@shared/ipc";
 import { presetKeymap, type SavedKeymap } from "@shared/keymap";
-import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
+import { OWN_WINDOW_WORDS, type OwnWindowAnswer, type OwnWindowAsked } from "@shared/ownWindow";
 import type { AppPanels } from "@shared/personal/appPanels";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -988,6 +988,163 @@ describe("a first mate started by a command, controlled from another computer", 
     detach();
     expect(shell.notified).toEqual([]);
   });
+
+  it("delegates capture_panel to the connected same-computer desktop and reports a missing desktop distinctly", async () => {
+    const workspaceDir = core.paths.personalWorkspaceDir;
+    const panelDir = join(workspaceDir, "clock");
+    mkdirSync(panelDir, { recursive: true });
+    writeFileSync(
+      join(panelDir, "manifest.json"),
+      JSON.stringify({ api: 2, title: "Clock" }, null, 2),
+      "utf8",
+    );
+    writeFileSync(
+      join(panelDir, "panel.tsx"),
+      "export default function Clock() { return <div>Clock</div>; }\n",
+      "utf8",
+    );
+    await core.services.personal.refresh();
+    const version =
+      core.services.personal.snapshot().extensions.find((ext) => ext.id === "clock")?.frame
+        ?.version ?? null;
+    await core.dispatch("inf:plugins:personal:mounts", [
+      {
+        panels: [
+          {
+            id: "clock",
+            kind: "personal",
+            version,
+            state: "drawn",
+            rail: "left",
+            why: null,
+          },
+        ],
+      },
+    ]);
+
+    // No desktop connected: must report missing desktop, not "not on screen: drawn on the left rail".
+    const noDesktop = await core.services.personal.capture("clock", "t-no-desktop");
+    expect(noDesktop).toEqual({
+      ok: false,
+      id: "clock",
+      reason: OWN_WINDOW_WORDS.noWindowForCapture,
+    });
+
+    const attachDesktop = async (
+      changes: readonly string[] | undefined,
+      respond: (id: string, ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>) => void,
+    ) => {
+      const gone: (() => void)[] = [];
+      const viewer: BrowserViewer = {
+        show: () => {},
+        onGone: (listener) => gone.push(listener),
+        ...(changes === undefined ? {} : { changes }),
+      };
+      const detach = core.events.subscribe((channel, payload) => {
+        if (channel !== "inf:own-window:ask") return;
+        const { id, ask } = payload as OwnWindowAsked;
+        if (ask.kind === "capture-panel") respond(id, ask);
+      });
+      await core.dispatch("inf:own-window:here", [], { kind: "captain" }, viewer);
+      return () => {
+        detach();
+        for (const listener of gone.splice(0)) listener();
+      };
+    };
+
+    // An older desktop without `own-window-capture-panel` is refused immediately rather than hanging.
+    const detachOlder = await attachDesktop([], () => {
+      throw new Error("should not ask an older desktop window to capture");
+    });
+    try {
+      expect(await core.services.personal.capture("clock", "t-older")).toEqual({
+        ok: false,
+        id: "clock",
+        reason: OWN_WINDOW_WORDS.captureUnsupported,
+      });
+    } finally {
+      detachOlder();
+    }
+
+    // Connected desktop captures both themes and returns PNG bytes that core saves under the task.
+    const asked: { panelId: string; theme: string }[] = [];
+    const darkPng = Buffer.from("89504e470d0a1a0a0000000d494844520001", "hex");
+    const lightPng = Buffer.from("89504e470d0a1a0a0000000d494844520002", "hex");
+    let answerFor: (
+      ask: Extract<OwnWindowAsked["ask"], { kind: "capture-panel" }>,
+    ) => OwnWindowAnswer = (ask) => ({
+      kind: "capture-panel",
+      result: {
+        kind: "captured",
+        data: (ask.theme === "dark" ? darkPng : lightPng).toString("base64"),
+        width: 280,
+        height: 140,
+      },
+    });
+    const detachCurrent = await attachDesktop(["own-window-capture-panel"], (id, ask) => {
+      asked.push({ panelId: ask.panelId, theme: ask.theme });
+      void core.dispatch("inf:own-window:answer", [id, answerFor(ask)]);
+    });
+    try {
+      const captured = await core.services.personal.capture("clock", "t-delegated");
+      expect(captured.ok).toBe(true);
+      if (!captured.ok) throw new Error("expected delegated capture to succeed");
+      expect(asked).toEqual([
+        { panelId: "clock", theme: "dark" },
+        { panelId: "clock", theme: "light" },
+      ]);
+      expect(captured.images.map((image) => [image.theme, image.width, image.height])).toEqual([
+        ["dark", 280, 140],
+        ["light", 280, 140],
+      ]);
+      expect(readFileSync(captured.images[0]?.path ?? "").equals(darkPng)).toBe(true);
+      expect(readFileSync(captured.images[1]?.path ?? "").equals(lightPng)).toBe(true);
+
+      // Connected desktop with Settings open answers `not-on-screen`: core reports the mount reason.
+      await core.dispatch("inf:plugins:personal:mounts", [
+        {
+          panels: [
+            {
+              id: "clock",
+              kind: "personal",
+              version,
+              state: "drawn",
+              rail: "left",
+              away: "settings",
+              why: null,
+            },
+          ],
+        },
+      ]);
+      answerFor = () => ({ kind: "capture-panel", result: { kind: "not-on-screen" } });
+      const settingsOpen = await core.services.personal.capture("clock", "t-settings");
+      expect(settingsOpen).toMatchObject({ ok: false, id: "clock" });
+      expect(settingsOpen.ok ? "" : settingsOpen.reason).toContain(
+        "the captain has Settings open, where the window draws no rails",
+      );
+
+      // Connected desktop whose BrowserWindow closed answers `no-window`: reported distinctly.
+      answerFor = () => ({ kind: "capture-panel", result: { kind: "no-window" } });
+      expect(await core.services.personal.capture("clock", "t-closed-win")).toEqual({
+        ok: false,
+        id: "clock",
+        reason: OWN_WINDOW_WORDS.noWindowForCapture,
+      });
+    } finally {
+      detachCurrent();
+    }
+
+    // Desktop drops mid-capture: fails distinctly instead of hanging or repeating the mount report.
+    let dropMidCapture: (() => void) | undefined;
+    dropMidCapture = await attachDesktop(["own-window-capture-panel"], () => {
+      dropMidCapture?.();
+    });
+    expect(await core.services.personal.capture("clock", "t-mid-drop")).toEqual({
+      ok: false,
+      id: "clock",
+      reason: OWN_WINDOW_WORDS.windowLeftForCapture,
+    });
+  });
 });
 
 describe("a first mate with its window, asked from another computer", () => {
@@ -1030,6 +1187,51 @@ describe("a first mate with its window, asked from another computer", () => {
 
     await core.dispatch("inf:update:open-release", []);
     expect(shell.opened).toHaveLength(1);
+  });
+
+  it("retains direct host capture without emitting inf:own-window:ask when the desktop owns the core", async () => {
+    const directCalls: { panelId: string; theme: string }[] = [];
+    const directPng = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+    const dir = scratchDir("infinitary-core-direct-capture-");
+    const directCore = await startCore({
+      ...fakeHost(dir).host,
+      capture: {
+        capturePanel: async (input) => {
+          directCalls.push(input);
+          return { kind: "captured", png: directPng, width: 260, height: 110 };
+        },
+      },
+    });
+    const ownWindowAsks: unknown[] = [];
+    const detach = directCore.events.subscribe((channel, payload) => {
+      if (channel === "inf:own-window:ask") ownWindowAsks.push(payload);
+    });
+    try {
+      const panelDir = join(directCore.paths.personalWorkspaceDir, "direct-clock");
+      mkdirSync(panelDir, { recursive: true });
+      writeFileSync(
+        join(panelDir, "manifest.json"),
+        JSON.stringify({ api: 2, title: "Direct clock" }, null, 2),
+        "utf8",
+      );
+      writeFileSync(
+        join(panelDir, "panel.tsx"),
+        "export default function DirectClock() { return <div>Now</div>; }\n",
+        "utf8",
+      );
+      await directCore.services.personal.refresh();
+      const captured = await directCore.services.personal.capture("direct-clock", "t-direct");
+      expect(captured.ok).toBe(true);
+      expect(directCalls).toEqual([
+        { panelId: "direct-clock", theme: "dark" },
+        { panelId: "direct-clock", theme: "light" },
+      ]);
+      expect(ownWindowAsks).toEqual([]);
+    } finally {
+      detach();
+      await directCore.dispose();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

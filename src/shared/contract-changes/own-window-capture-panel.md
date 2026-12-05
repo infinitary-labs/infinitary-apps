@@ -1,0 +1,3 @@
+A first mate started by a command asks this computer's own window to photograph a docked side panel or its out-of-sight draft with the new `capture-panel` kind of `inf:own-window:ask` (`src/shared/ownWindow.ts`).
+The window answers with the new `capture-panel` answer, returning either bounded base64 PNG bytes with dimensions, `not-on-screen` when the window is open without that panel box, or `no-window` when the desktop process has no open window.
+A first mate sends `capture-panel` only to a local window whose hello lists `own-window-capture-panel`; without it, `capture_panel` reports plainly that the desktop window must be reopened from the updated app instead of timing out.

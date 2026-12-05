@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { HostPanelCaptureOutcome } from "@core/host";
 import { COLOR_THEME_ATTRIBUTE, COLOR_THEME_SHEET } from "@shared/colorThemes";
 import { app, BrowserWindow, type WebContents } from "electron";
 import { frontWindows } from "../windows";
@@ -215,11 +216,13 @@ async function readFrames(
 
 async function stablePanelBox(win: BrowserWindow, panelId: string): Promise<Box | null> {
   const measure = panelMeasureScript(panelId);
+  if (win.isDestroyed()) return null;
   let box = (await win.webContents.executeJavaScript(measure, true)) as Box | null;
   if (!box || box.width < 1 || box.height < 1) return null;
   // A framed panel still opening draws nothing yet; a capture waits for it, bounded.
   for (let poll = 0; poll < CAPTURE_STABLE_MAX_POLLS; poll += 1) {
     await new Promise((resolve) => setTimeout(resolve, CAPTURE_STABLE_POLL_MS));
+    if (win.isDestroyed()) return null;
     const next = (await win.webContents.executeJavaScript(measure, true)) as Box | null;
     if (!next || next.width < 1 || next.height < 1) return null;
     const same =
@@ -338,21 +341,30 @@ async function renderSnapshot(
 export async function captureDockedPanel(input: {
   panelId: string;
   theme: CaptureTheme;
-}): Promise<{ png: Buffer; width: number; height: number } | null> {
+}): Promise<HostPanelCaptureOutcome> {
   const win = appWindow();
-  if (!win || win.isDestroyed()) return null;
-  const box = await stablePanelBox(win, input.panelId);
-  if (!box) return null;
-  const snapshot = (await win.webContents.executeJavaScript(
-    panelSnapshotScript(input.panelId),
-    true,
-  )) as Snapshot | null;
-  if (!snapshot || snapshot.width < 1 || snapshot.height < 1) return null;
-  const { frames, grow } = await readFrames(win, snapshot.frames ?? []);
-  return renderSnapshot(
-    win,
-    { ...snapshot, height: Math.max(1, snapshot.height + grow) },
-    frames,
-    input.theme,
-  );
+  if (!win || win.isDestroyed()) return { kind: "no-window" };
+  try {
+    const box = await stablePanelBox(win, input.panelId);
+    if (win.isDestroyed()) return { kind: "no-window" };
+    if (!box) return { kind: "not-on-screen" };
+    const snapshot = (await win.webContents.executeJavaScript(
+      panelSnapshotScript(input.panelId),
+      true,
+    )) as Snapshot | null;
+    if (win.isDestroyed()) return { kind: "no-window" };
+    if (!snapshot || snapshot.width < 1 || snapshot.height < 1) return { kind: "not-on-screen" };
+    const { frames, grow } = await readFrames(win, snapshot.frames ?? []);
+    if (win.isDestroyed()) return { kind: "no-window" };
+    const shot = await renderSnapshot(
+      win,
+      { ...snapshot, height: Math.max(1, snapshot.height + grow) },
+      frames,
+      input.theme,
+    );
+    return { kind: "captured", ...shot };
+  } catch (error) {
+    if (win.isDestroyed()) return { kind: "no-window" };
+    throw error;
+  }
 }

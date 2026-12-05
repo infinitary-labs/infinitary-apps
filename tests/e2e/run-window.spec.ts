@@ -16,12 +16,25 @@ import {
 } from "../../src/main/runCommand";
 import { LocalWindow } from "../../src/main/view/localWindow";
 import { COMMAND_NOTICE_WORDS, type CommandNotice } from "../../src/shared/commandNotice";
+import { OWN_WINDOW_WORDS } from "../../src/shared/ownWindow";
+import { readPngPaint, readPngSize } from "../helpers/pngPaint";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
 import { endCommands, run, runEnv } from "./commandRun";
+import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
+import { readSavedData } from "./savedData";
+import {
+  runWindowPanelCapture,
+  SPLIT_PANEL_BUILD_MARKER,
+  SPLIT_PANEL_CLOSED_MARKER,
+  SPLIT_PANEL_ID,
+  SPLIT_PANEL_SETTINGS_MARKER,
+  SPLIT_PANEL_TEXT,
+  SPLIT_PANEL_TITLE,
+} from "./scenarios/runWindowPanelCapture";
 import { showCard, shownCard } from "./stack";
 import { pressKey, pressKeyEndingApp } from "./windowKeys";
 
@@ -456,6 +469,192 @@ test("a look changed at the first mate reaches the window opened beside it, and 
     } finally {
       other.close();
       await opened.close();
+    }
+    ran.child.kill("SIGTERM");
+    expect(await ran.exited, ran.error()).toBe(0);
+  } finally {
+    await provider.close();
+  }
+});
+
+/**
+ * Split-process `capture_panel` delegation (docs/run.md, "Panels"):
+ * Promised result: a crewmate running inside `<app> run` photographs a placed
+ * disposable panel in both themes through the connected desktop window without
+ * changing the window's theme, hears the Settings absent-rail refusal when
+ * Settings is open, and hears the distinct missing-desktop refusal (never
+ * "not on screen: drawn on the left rail") after the desktop window closes.
+ * Data: throwaway userData with a mock provider and disposable personal panel.
+ * Completion: saved dark/light PNGs with theme luminance and contrast, and
+ * recorded `capture_panel` tool answers for all three states.
+ */
+test("a command's crewmate delegates capture_panel to the connected desktop window and reports a missing desktop distinctly", async () => {
+  test.setTimeout(180_000);
+  const provider = await startMockProvider({ scenarios: [runWindowPanelCapture] });
+  try {
+    const userDataDir = seededDataDir(provider);
+    const ran = run(await runEnv(userDataDir));
+    await ran.started();
+    const opened = await launchApp({ userDataDir });
+    const other = new LocalWindow({
+      door: appPathsFor(userDataDir).localDoorDir,
+      broadcast: () => {},
+    });
+    const readDoneWorkTasks = () =>
+      readSavedData(
+        userDataDir,
+        (db) =>
+          db
+            .prepare(
+              "SELECT id, title, status FROM tasks WHERE kind = 'work' AND status = 'done' ORDER BY created_at",
+            )
+            .all() as { id: string; title: string; status: string }[],
+      );
+    let desktopClosed = false;
+    try {
+      const { page } = opened;
+      await showCard(page, RUN_CARD_TITLE);
+      await other.ready();
+
+      // 1. Place a disposable panel and photograph both docked themes across the local door.
+      await other.dispatch("inf:converse", [SPLIT_PANEL_BUILD_MARKER]);
+      await expect
+        .poll(() => readDoneWorkTasks().find((task) => task.title === SPLIT_PANEL_TITLE), {
+          timeout: 60_000,
+        })
+        .toBeTruthy();
+      const buildTask = readDoneWorkTasks().find((task) => task.title === SPLIT_PANEL_TITLE);
+      expect(buildTask).toBeTruthy();
+
+      const panel = page.locator(`[data-side-panel="${SPLIT_PANEL_ID}"]`);
+      await expect(panel).toBeVisible({ timeout: 30_000 });
+      await expect(panelBody(page, SPLIT_PANEL_ID).getByText(SPLIT_PANEL_TEXT)).toBeVisible({
+        timeout: 30_000,
+      });
+
+      const paints: Record<string, { lum: number; contrast: number }> = {};
+      for (const theme of ["dark", "light"] as const) {
+        const file = join(
+          userDataDir,
+          "crewmates",
+          buildTask?.id ?? "",
+          "captures",
+          `${SPLIT_PANEL_ID}-${theme}.png`,
+        );
+        expect(existsSync(file), file).toBe(true);
+        const size = readPngSize(file);
+        expect(size.width).toBeGreaterThan(0);
+        expect(size.height).toBeGreaterThan(0);
+        paints[theme] = readPngPaint(file);
+        expect(paints[theme]?.contrast ?? 0).toBeGreaterThan(0.005);
+      }
+      expect(paints.dark?.lum ?? 1).toBeLessThan(0.35);
+      expect(paints.light?.lum ?? 0).toBeGreaterThan(0.6);
+      expect(await page.evaluate(() => document.body.dataset.theme)).toBe("dark");
+      expect(
+        provider
+          .requestBodies()
+          .some(
+            (body) =>
+              body.includes(`Captured \\"${SPLIT_PANEL_ID}\\" in both themes`) ||
+              body.includes(`Captured "${SPLIT_PANEL_ID}" in both themes`),
+          ),
+      ).toBe(true);
+
+      // 2. Open Settings while desktop is connected: capture_panel must report the absent rail.
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(page.locator("[data-screen-label]")).toHaveAttribute(
+        "data-screen-label",
+        "Settings",
+      );
+      await expect(panel).toHaveCount(0);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      await page.evaluate(() => window.infinitary.plugins.personal.list());
+
+      const beforeSettingsCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_SETTINGS_MARKER]);
+      await expect
+        .poll(
+          () =>
+            readDoneWorkTasks().find((task) => task.title === "Capture split-clock in Settings"),
+          { timeout: 60_000 },
+        )
+        .toBeTruthy();
+      const settingsBodies = provider.requestBodies().slice(beforeSettingsCount);
+      expect(
+        settingsBodies.some(
+          (body) =>
+            body.includes("is not on screen:") &&
+            body.includes("the captain has Settings open, where the window draws no rails"),
+        ),
+        settingsBodies.join("\n---\n"),
+      ).toBe(true);
+
+      // 3. Return to the main view so the stored mount report is "drawn on the left rail" again,
+      // then close the desktop window completely while `<app> run` keeps running.
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-screen-label]")).not.toHaveAttribute(
+        "data-screen-label",
+        "Settings",
+      );
+      await expect(panel).toBeVisible({ timeout: 30_000 });
+      await expect(panelBody(page, SPLIT_PANEL_ID).getByText(SPLIT_PANEL_TEXT)).toBeVisible({
+        timeout: 30_000,
+      });
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      await page.evaluate(() => window.infinitary.plugins.personal.list());
+
+      const presence = await other.dispatch("inf:presence:get", []);
+      await opened.close();
+      desktopClosed = true;
+      await expect
+        .poll(
+          async () => {
+            try {
+              await other.dispatch("inf:presence:set", [
+                { startAtLogin: !presence.startAtLogin, showInDock: presence.showInDock },
+              ]);
+              return "still-open";
+            } catch (error) {
+              return error instanceof Error ? error.message : String(error);
+            }
+          },
+          { timeout: 15_000 },
+        )
+        .toBe(OWN_WINDOW_WORDS.noWindowForLogin);
+
+      const beforeClosedCount = provider.requestBodies().length;
+      await other.dispatch("inf:converse", [SPLIT_PANEL_CLOSED_MARKER]);
+      await expect
+        .poll(
+          () =>
+            readDoneWorkTasks().find(
+              (task) => task.title === "Capture split-clock without desktop",
+            ),
+          { timeout: 60_000 },
+        )
+        .toBeTruthy();
+      const closedBodies = provider.requestBodies().slice(beforeClosedCount);
+      expect(
+        closedBodies.some((body) => body.includes(OWN_WINDOW_WORDS.noWindowForCapture)),
+        closedBodies.join("\n---\n"),
+      ).toBe(true);
+      expect(
+        closedBodies.some((body) => body.includes("is not on screen: drawn on the left rail")),
+      ).toBe(false);
+    } finally {
+      other.close();
+      if (!desktopClosed) await opened.close();
     }
     ran.child.kill("SIGTERM");
     expect(await ran.exited, ran.error()).toBe(0);

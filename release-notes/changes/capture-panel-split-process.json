@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "capture-panel-split-process",
+      "kind": "fix",
+      "title": "Crewmates can photograph your side panels while Infinitary runs in the background",
+      "body": "When the window ran beside background Infinitary, panel screenshot checks looked in the background process instead of the desktop window and reported drawn panels as off screen. Panel captures now ask the connected desktop window on this computer and report clearly when no desktop window is open.",
+      "area": "crewmates",
+      "noPicture": "Fixes how panel screenshots are taken between the background process and desktop window without changing how panels or the window look.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

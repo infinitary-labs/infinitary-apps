@@ -760,6 +760,17 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/mergeReview.ts": {
     MERGE_REVIEW_CAP: physical("the oldest drops; a card naming it is refused; prepare it again"),
   },
+  "src/shared/ownWindow.ts": {
+    OWN_WINDOW_CAPTURE_MAX_BYTES: physical(
+      "refused in words naming the 8 MB capture transfer cap; reduce panel height or content and capture again",
+    ),
+    OWN_WINDOW_CAPTURE_MAX_BASE64: physical(
+      "base64 wire ceiling for OWN_WINDOW_CAPTURE_MAX_BYTES; oversized captures fail before crossing the local connection",
+    ),
+    OWN_WINDOW_CAPTURE_LIMIT_MS: physical(
+      "panel capture fails in words after 30 s without leaking the pending ask; capture again once the desktop window responds",
+    ),
+  },
   "src/shared/personal/manifest.ts": {
     MIN_BACKGROUND_INTERVAL_MS: physical("clamped up to 60 s; the panel's snapshot shows the clamped cadence"),
     PERSONAL_STORE_MAX_BYTES: physical("the write throws naming the cap; delete something first"),

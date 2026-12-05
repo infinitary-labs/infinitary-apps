@@ -5,6 +5,7 @@ import { HomeLink } from "@core/devices/homeLink";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { DevicePairing } from "@core/devices/pairing";
 import type { AgentRunEnd, KickOutcome, RestartOutcome } from "@core/helper/runAgent";
+import type { HostPanelCaptureOutcome } from "@core/host";
 import type { Core } from "@core/index";
 import type { Card } from "@shared/cards";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap } from "@shared/keymap";
@@ -194,11 +195,22 @@ export function besideShell(
     entry: options.entry ?? (null as StartEntry),
     programReplaced: options.programReplaced ?? false,
   };
-  /** This program's own Dock icon, login item, file picker and Notification Center. */
+  /** This program's own Dock icon, login item, file picker, panel capture and Notification Center. */
   const program = {
     dock: [] as boolean[],
     startAtLogin: false,
     picked: ["/home/kai/report.pdf"],
+    capturePanel: vi.fn(
+      async (_input: {
+        panelId: string;
+        theme: "dark" | "light";
+      }): Promise<HostPanelCaptureOutcome> => ({
+        kind: "captured",
+        png: Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"),
+        width: 280,
+        height: 120,
+      }),
+    ),
     notified: [] as { title: string; body: string }[],
   };
   /** The command's starter (docs/run.md, "The window starts it"), and Stop's signals. */
@@ -242,6 +254,7 @@ export function besideShell(
         setShowInDock: (visible) => program.dock.push(visible),
       },
       chooseFiles: async () => program.picked,
+      capturePanel: (input) => program.capturePanel(input),
       installsUpdates: options.installsUpdates ?? false,
       programReplaced: () => command.programReplaced,
       ...(options.starts ? { starter } : {}),

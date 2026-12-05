@@ -1,5 +1,11 @@
 import { customHomeDefinition } from "@shared/customApiFile";
+import {
+  OWN_WINDOW_CAPTURE_LIMIT_MS,
+  OWN_WINDOW_CAPTURE_MAX_BYTES,
+  OWN_WINDOW_WORDS,
+} from "@shared/ownWindow";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
+import { contractChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
@@ -71,6 +77,9 @@ export type CoreOptions = {
   accepted?: () => void;
 };
 
+/** Panel capture asked of the local desktop window (`own-window-capture-panel.md`). */
+const OWN_WINDOW_CAPTURE_PANEL = contractChange("own-window-capture-panel");
+
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
   const events = new CoreEventBus();
   const signInReturns = new SignInReturns();
@@ -79,7 +88,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // the records and the crew, and only this computer's window, opened
   // beside it in another program, touches the desktop (docs/run.md, "The
   // window opened beside it"). So its own Dock call does nothing, it posts
-  // no notification, and a page's file picker is the window's to show.
+  // no notification, and a page's file picker and panel capture are the
+  // window's to run.
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
@@ -89,6 +99,43 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       ? {
           presence: { ...given.presence, setShowInDock: () => {} },
           notifications: { ...given.notifications, supported: () => false },
+          capture: {
+            capturePanel: async ({ panelId, theme }) => {
+              if (!ownWindow.open()) return { kind: "no-window" };
+              if (!ownWindow.has(OWN_WINDOW_CAPTURE_PANEL)) {
+                return { kind: "failed", message: OWN_WINDOW_WORDS.captureUnsupported };
+              }
+              try {
+                const answer = await ownWindow.ask(
+                  { kind: "capture-panel", panelId, theme },
+                  {
+                    timeoutMs: OWN_WINDOW_CAPTURE_LIMIT_MS,
+                    timeoutMessage: OWN_WINDOW_WORDS.captureTimedOut,
+                  },
+                );
+                if (answer.result.kind === "captured") {
+                  const png = Buffer.from(answer.result.data, "base64");
+                  if (png.length === 0 || png.length > OWN_WINDOW_CAPTURE_MAX_BYTES) {
+                    return { kind: "failed", message: OWN_WINDOW_WORDS.captureTooLarge };
+                  }
+                  return {
+                    kind: "captured",
+                    png,
+                    width: answer.result.width,
+                    height: answer.result.height,
+                  };
+                }
+                return answer.result;
+              } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                if (message === OWN_WINDOW_WORDS.noWindow) return { kind: "no-window" };
+                if (message === OWN_WINDOW_WORDS.windowLeft) {
+                  return { kind: "failed", message: OWN_WINDOW_WORDS.windowLeftForCapture };
+                }
+                return { kind: "failed", message };
+              }
+            },
+          },
           ...(given.browser
             ? {
                 browser: {

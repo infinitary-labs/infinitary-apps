@@ -1,15 +1,22 @@
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
 import { describe, expect, it } from "vitest";
 import type { BrowserViewer } from "./browser/browserViews";
+import { contractChange } from "./connection/contractChanges";
 import { OwnWindow } from "./ownWindow";
+
+const CAPTURE_CHANGE = contractChange("own-window-capture-panel");
 
 // INF-3660's plan, the rule the captain approved: a first mate a command started keeps the
 // settings, and only this computer's window touches the desktop (docs/run.md, "The window
 // opened beside it").
 describe("this computer's window, as a first mate a command started asks it", () => {
-  function connection() {
+  function connection(changes?: readonly string[]) {
     const gone: (() => void)[] = [];
-    const viewer: BrowserViewer = { show: () => {}, onGone: (listener) => gone.push(listener) };
+    const viewer: BrowserViewer = {
+      show: () => {},
+      onGone: (listener) => gone.push(listener),
+      ...(changes === undefined ? {} : { changes }),
+    };
     return {
       viewer,
       drop: () => {
@@ -64,6 +71,69 @@ describe("this computer's window, as a first mate a command started asks it", ()
     const again = connection();
     own.here(again.viewer);
     window.drop();
+    expect(own.open()).toBe(true);
+  });
+
+  it("checks advertised contract changes on the connected local window", () => {
+    const { own } = firstMate();
+    expect(own.has(CAPTURE_CHANGE)).toBe(false);
+
+    // An older window over the wire lists no capture change.
+    const older = connection([]);
+    own.here(older.viewer);
+    expect(own.has(CAPTURE_CHANGE)).toBe(false);
+    older.drop();
+
+    // A current window lists the change in its hello.
+    const current = connection(["own-window-capture-panel"]);
+    own.here(current.viewer);
+    expect(own.has(CAPTURE_CHANGE)).toBe(true);
+    current.drop();
+
+    // An in-process viewer without `changes` is treated as current.
+    own.here(connection().viewer);
+    expect(own.has(CAPTURE_CHANGE)).toBe(true);
+  });
+
+  it("asks the connected window to capture a panel and returns bounded outcomes", async () => {
+    const { own, sent } = firstMate();
+    own.here(connection(["own-window-capture-panel"]).viewer);
+
+    const shot = own.ask({ kind: "capture-panel", panelId: "clock", theme: "dark" });
+    expect(sent.at(-1)?.ask).toEqual({ kind: "capture-panel", panelId: "clock", theme: "dark" });
+    own.answer(sent.at(-1)?.id ?? "", {
+      kind: "capture-panel",
+      result: { kind: "captured", data: "iVBORw0KGgo=", width: 280, height: 120 },
+    });
+    await expect(shot).resolves.toEqual({
+      kind: "capture-panel",
+      result: { kind: "captured", data: "iVBORw0KGgo=", width: 280, height: 120 },
+    });
+
+    const missing = own.ask({ kind: "capture-panel", panelId: "clock", theme: "light" });
+    own.answer(sent.at(-1)?.id ?? "", {
+      kind: "capture-panel",
+      result: { kind: "no-window" },
+    });
+    await expect(missing).resolves.toEqual({
+      kind: "capture-panel",
+      result: { kind: "no-window" },
+    });
+  });
+
+  it("rejects a timed-out ask and ignores a late answer for it", async () => {
+    const { own, sent } = firstMate();
+    own.here(connection(["own-window-capture-panel"]).viewer);
+
+    const asked = own.ask(
+      { kind: "capture-panel", panelId: "clock", theme: "dark" },
+      { timeoutMs: 15, timeoutMessage: OWN_WINDOW_WORDS.captureTimedOut },
+    );
+    await expect(asked).rejects.toThrow(OWN_WINDOW_WORDS.captureTimedOut);
+    own.answer(sent[0]?.id ?? "", {
+      kind: "capture-panel",
+      result: { kind: "not-on-screen" },
+    });
     expect(own.open()).toBe(true);
   });
 });

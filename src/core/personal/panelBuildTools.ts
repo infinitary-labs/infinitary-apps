@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import type { PanelTheme } from "@shared/personal/contracts";
 import type { PersonalError, PersonalSnapshot } from "@shared/personal/manifest";
 import { personalDraftPanelId } from "@shared/personal/manifest";
@@ -184,7 +185,13 @@ export class PanelBuildTools {
         panelId: draft ? personalDraftPanelId(id) : id,
         theme,
       });
-      if (!shot) {
+      if (shot.kind === "no-window") {
+        return { ok: false, id, reason: OWN_WINDOW_WORDS.noWindowForCapture };
+      }
+      if (shot.kind === "failed") {
+        return { ok: false, id, reason: shot.message.replace(/\.+$/, "") };
+      }
+      if (shot.kind === "not-on-screen") {
         return {
           ok: false,
           id,

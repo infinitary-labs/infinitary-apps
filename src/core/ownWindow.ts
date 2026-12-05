@@ -6,6 +6,7 @@ import {
   type OwnWindowAsked,
 } from "@shared/ownWindow";
 import type { BrowserViewer } from "./browser/browserViews";
+import { type ContractChangeName, listsChange } from "./connection/contractChanges";
 
 type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
@@ -13,6 +14,14 @@ type Waiting = {
   kind: Kind;
   resolve: (answer: OwnWindowAnswer) => void;
   reject: (error: Error) => void;
+  timer?: ReturnType<typeof setTimeout>;
+};
+
+export type OwnWindowAskOptions = {
+  /** Maximum time to wait for the window's answer before rejecting. */
+  timeoutMs?: number;
+  /** Plain error message used when `timeoutMs` elapses. */
+  timeoutMessage?: string;
 };
 
 /**
@@ -38,6 +47,7 @@ export class OwnWindow {
       this.window = null;
       for (const [id, ask] of this.waiting) {
         this.waiting.delete(id);
+        if (ask.timer) clearTimeout(ask.timer);
         ask.reject(new Error(OWN_WINDOW_WORDS.windowLeft));
       }
     });
@@ -47,12 +57,35 @@ export class OwnWindow {
     return this.window !== null;
   }
 
-  /** Asks the window one thing; rejects in plain words when none is open, it leaves, or it could not. */
-  async ask<K extends Kind>(ask: Extract<OwnWindowAsk, { kind: K }>): Promise<AnswerOf<K>> {
+  /**
+   * Whether the connected local window advertises `change` in its hello.
+   * An in-process viewer without `changes` is treated as current; a connected
+   * wire viewer always carries its list (possibly empty for an older build).
+   */
+  has(change: ContractChangeName): boolean {
+    return (
+      this.window !== null &&
+      (this.window.changes === undefined || listsChange(this.window.changes, change))
+    );
+  }
+
+  /** Asks the window one thing; rejects in plain words when none is open, it leaves, times out, or fails. */
+  async ask<K extends Kind>(
+    ask: Extract<OwnWindowAsk, { kind: K }>,
+    options?: OwnWindowAskOptions,
+  ): Promise<AnswerOf<K>> {
     if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
     const id = randomUUID();
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
-      this.waiting.set(id, { kind: ask.kind, resolve, reject });
+      const entry: Waiting = { kind: ask.kind, resolve, reject };
+      if (options?.timeoutMs !== undefined) {
+        entry.timer = setTimeout(() => {
+          if (!this.waiting.delete(id)) return;
+          reject(new Error(options.timeoutMessage ?? OWN_WINDOW_WORDS.captureTimedOut));
+        }, options.timeoutMs);
+        entry.timer.unref?.();
+      }
+      this.waiting.set(id, entry);
     });
     this.send({ id, ask });
     const answer = await answered;
@@ -65,6 +98,7 @@ export class OwnWindow {
     const ask = this.waiting.get(id);
     if (!ask || (answer.kind !== "failed" && answer.kind !== ask.kind)) return;
     this.waiting.delete(id);
+    if (ask.timer) clearTimeout(ask.timer);
     ask.resolve(answer);
   }
 }

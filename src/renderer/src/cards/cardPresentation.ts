@@ -343,7 +343,11 @@ export function useCardPresentation(
     // card stops growing at the first height it measured. observe is a no-op
     // on an element already watched.
     const mutations = new MutationObserver(() => {
-      observeParts();
+      // After a page change the shown entry is another one: the previous
+      // entry's parts are dropped first, so watched is never moved ahead of
+      // the observer's own targets.
+      if (shownEntry(shell) !== watched.current) watch.current();
+      else observeParts();
       scheduleRef.current();
     });
     mutations.observe(shell, { childList: true, subtree: true });

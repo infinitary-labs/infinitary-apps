@@ -366,7 +366,8 @@ export function ResponseCard({
                   (taskKey || meta || place || model) && (
                     // The meta line and the model chip share the room after the
                     // chips. The line asks for the key, the place and the chip
-                    // whole; the meta words ask for nothing and take what is left,
+                    // whole; the meta words ask for twelve characters and take
+                    // what is left beyond them,
                     // so a long meta line (a task's title) truncates with an
                     // ellipsis, and it is the one that gives way. When even the
                     // key and the chip do not fit beside the chips, the whole line
@@ -418,9 +419,9 @@ export function ResponseCard({
                             <span
                               data-card-meta=""
                               style={{
-                                // Asks for no room and grows to its words: the
-                                // line breaks on what the rest needs. Its
-                                // floor keeps a long title from being cut to
+                                // Asks for twelve characters and grows to its
+                                // words: the line breaks on what the rest
+                                // needs beyond them. That floor keeps a long title from being cut to
                                 // a letter beside the chip: below it the
                                 // chip moves under the title.
                                 width: 0,

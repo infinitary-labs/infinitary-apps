@@ -185,13 +185,22 @@ export function CardStack({
         ? null
         : frame.querySelector<HTMLElement>(':scope [data-stage-entry="shown"] [data-card-corner]');
       const at = corner ? layoutBox(corner, frame) : null;
+      // The corner's room is on its inline start, so the pager is placed from
+      // that side: its right in a left-to-right window, its left in a
+      // right-to-left one (layout offsets are always from the left).
+      const rtl = getComputedStyle(frame).direction === "rtl";
+      let edge: number;
       if (corner && at) {
-        bar.style.right = `${frame.offsetWidth - at.left - room + PAGER_CORNER_GAP}px`;
+        edge = rtl
+          ? at.left + corner.offsetWidth - room + PAGER_CORNER_GAP
+          : frame.offsetWidth - at.left - room + PAGER_CORNER_GAP;
         bar.style.top = `${at.top + (at.height - PAGER_HEIGHT) / 2}px`;
       } else {
-        bar.style.right = "12px";
+        edge = 12;
         bar.style.top = "8px";
       }
+      bar.style.left = rtl ? `${edge}px` : "auto";
+      bar.style.right = rtl ? "auto" : `${edge}px`;
     };
     place();
     const watch = new ResizeObserver(place);
@@ -248,7 +257,7 @@ export function CardStack({
                 <span
                   style={{
                     position: "absolute",
-                    right: "100%",
+                    insetInlineEnd: "100%",
                     marginInlineEnd: "var(--space-2)",
                     display: "inline-flex",
                     alignItems: "center",

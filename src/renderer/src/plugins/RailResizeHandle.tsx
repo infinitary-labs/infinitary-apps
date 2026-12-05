@@ -35,6 +35,15 @@ export function useRailWidthStyle(side: RailSide): void {
 }
 
 /**
+ * The width a key step starts from: the width the rail is heading to, not
+ * the one it is drawn at, because the rail eases to a new width and a second
+ * press during the ease would otherwise start from a stale one.
+ */
+export function stepStart(saved: number | undefined, drawn: number, windowWidth: number): number {
+  return saved === undefined ? drawn : clampRailWidth(saved, windowWidth);
+}
+
+/**
  * What a key does to a rail's width: a width in px, null for the default
  * width, or undefined when the key is none of the handle's. The rails keep
  * their physical sides in a right-to-left language, so the arrows are
@@ -107,7 +116,12 @@ export function RailResizeHandle({ side }: { side: RailSide }) {
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const next = railWidthAfterKey(side, event, width, window.innerWidth);
+    const next = railWidthAfterKey(
+      side,
+      event,
+      stepStart(railStore.railWidth(side), width, window.innerWidth),
+      window.innerWidth,
+    );
     if (next === undefined) return;
     railStore.setRailWidth(side, next);
     event.preventDefault();

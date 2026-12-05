@@ -235,6 +235,11 @@ describe("resetChangesLayout", () => {
     expect(resetChangesLayout(resetLayout(leftovers, PANELS), PANELS)).toBe(false);
   });
 
+  it("keeps the widths a person dragged the rails to, as it keeps hidden and collapsed panels", () => {
+    const wide = layout({ railWidths: { left: 420 }, morePick: "tokyo-clock" });
+    expect(resetLayout(wide, PANELS).railWidths).toEqual({ left: 420 });
+  });
+
   it("is true while a More pick is saved, even with every panel in its default place", () => {
     expect(resetChangesLayout({ ...atDefault, morePick: "tokyo-clock" }, PANELS)).toBe(true);
   });

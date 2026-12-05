@@ -3,7 +3,7 @@
     {
       "id": "drag-side-rails-wider",
       "kind": "feature",
-      "area": "panels",
+      "area": "other",
       "title": "Drag a side column wider or narrower",
       "body": "Drag the inner edge of the left or right column of panels to make it as wide as you like. Each column keeps its width the next time you open the app. With the keyboard, Tab to the edge and press the arrow keys, or press Enter to go back to the usual width.",
       "picture": {"dark": "drag-side-rails-wider-dark.webp", "light": "drag-side-rails-wider-light.webp", "alt": "The left column of panels widened by dragging its inner edge, the stage narrowed beside it"},

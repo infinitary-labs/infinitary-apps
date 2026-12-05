@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { railWidthAfterKey } from "./RailResizeHandle";
+import { railWidthAfterKey, stepStart } from "./RailResizeHandle";
 
 /**
  * The captain's scope: drag the inner edge of a rail to set its width, with
@@ -30,5 +30,29 @@ describe("the keys of a rail's resize handle", () => {
   it("gives the default width back on Enter and ignores other keys", () => {
     expect(railWidthAfterKey("left", press("Enter"), 400, 1440)).toBeNull();
     expect(railWidthAfterKey("left", press("a"), 400, 1440)).toBeUndefined();
+  });
+});
+
+describe("two presses in a row while the rail still eases", () => {
+  it("steps from the width the first press set, not the width drawn so far", () => {
+    // The rail is drawn at 320 px; the first press sets 336 and the drawn width has not moved yet.
+    const first = railWidthAfterKey(
+      "left",
+      press("ArrowRight"),
+      stepStart(undefined, 320, 1440),
+      1440,
+    );
+    expect(first).toBe(336);
+    const second = railWidthAfterKey(
+      "left",
+      press("ArrowRight"),
+      stepStart(first ?? undefined, 322, 1440),
+      1440,
+    );
+    expect(second).toBe(352);
+  });
+
+  it("starts from a saved width the narrow window has clamped", () => {
+    expect(stepStart(500, 320, 700)).toBe(280);
   });
 });

@@ -85,6 +85,9 @@ const DEVICE_FIELDS = [
   "ownName",
 ];
 
+/** Each side rail's dragged width in the layout (`rail-widths.md`). */
+export const RAIL_WIDTHS = contractChange("rail-widths");
+
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
 export const CARD_ANSWER_SKIPPED = contractChange("card-answer-skipped");
 

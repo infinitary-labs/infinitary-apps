@@ -5,6 +5,7 @@ import {
   RAIL_NARROWEST,
   RAIL_WIDTH_STEP,
   RAIL_WIDTH_STEP_LARGE,
+  widestRail,
 } from "@shared/preferences";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -91,7 +92,13 @@ export function RailResizeHandle({ side }: { side: RailSide }) {
     return () => observer.disconnect();
   }, []);
 
-  const widest = () => clampRailWidth(window.innerWidth, window.innerWidth);
+  // The widest a rail may be follows the window, which can change with the rail's width unchanged.
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const read = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
   const set = (next: number, save: boolean) =>
     railStore.setRailWidth(side, clampRailWidth(next, window.innerWidth), save);
 
@@ -140,7 +147,7 @@ export function RailResizeHandle({ side }: { side: RailSide }) {
       aria-orientation="vertical"
       aria-label={side === "left" ? m.panelRailResizeLeft() : m.panelRailResizeRight()}
       aria-valuemin={RAIL_NARROWEST}
-      aria-valuemax={widest()}
+      aria-valuemax={widestRail(windowWidth)}
       aria-valuenow={width}
       // i18n-exempt: not shown (key names)
       aria-keyshortcuts="ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight Home End Enter"

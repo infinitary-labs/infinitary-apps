@@ -51,10 +51,10 @@ Wenn einer Leiste der Platz ausgeht, klappen zuerst die Panels in ihrer Mitte zu
 Passen auch deren Kopfzeilen nicht mehr, listet eine Zeile wie **2 weitere** den Rest auf.
 Wähl dort eines aus, um es zurück auf die Leiste zu holen.
 
-## Die Breite einer Spalte ändern {#resize-a-rail}
+## Die Breite einer Leiste ändern {#resize-a-rail}
 
-Ziehe die Innenkante einer Spalte, also die Kante zu deinem Gespräch hin, um sie breiter oder schmaler zu machen.
-Jede Spalte behält die Breite, die du ihr gibst, beim nächsten Öffnen der App.
+Ziehe die Innenkante einer Leiste, also die Kante zu deinem Gespräch hin, um sie breiter oder schmaler zu machen.
+Jede Leiste behält die Breite, die du ihr gibst, beim nächsten Öffnen der App.
 Mit der Tastatur erreichst du die Kante mit Tab und bewegst sie mit den Pfeiltasten. Pos1 und Ende gehen zur schmalsten und zur breitesten Breite, und die Eingabetaste stellt die übliche Breite wieder her.
 Mit einem Doppelklick auf die Kante stellst du die übliche Breite per Zeiger wieder her.
 

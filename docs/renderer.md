@@ -400,15 +400,16 @@ A foot the headers lift takes the composer's growth down with it (`promptShellMa
 
 ### Docked rails and the input's room
 
-The input is `min(560px, 100vw - occupied rails - 32px)` wide (`PROMPT_WIDTH`, `HomePrompt.tsx`), centred on the window under the first mate.
+The input is `min(560px, 100vw - 2 * the wider occupied rail - 32px)` wide (`PROMPT_WIDTH`, `HomePrompt.tsx`), centred on the window under the first mate.
 With Activity and Tasks both expanded, the smallest window at 100% leaves it 328px, which is what the design is drawn for: every hint has a form that fits its one line beside Add files (`docs/composer.md`).
-A larger Size makes the page narrower than that window, and between the rails the input would shrink with it: to 241px at 110% in the smallest window, 136px at 125%, and 21px at 150%, where Add files no longer fits.
+A larger Size makes the page narrower than that window, so a rail would leave the input less: 241px at 110% in the smallest window, 136px at 125%, and 21px at 150%, where Add files no longer fits, were the rails still 300px.
+Every rail, dragged or not, is held to `widestRail` (`src/shared/preferences.ts`), the narrower of 40% of the page and half of what the page has beyond 360px, so at 110% the rails narrow to 256px in the smallest window and the input keeps 328px.
 With no card up no card folds the rails, so the input would keep only the room between them.
-`PromptRoom` (in `HomePrompt`) reads what the docked rails ask for (`useShellLayout`, `--rail-docked-*`), never what they take, and `promptFoldsRails` (`app/promptGeometry.ts`) says whether they would leave the input under `PROMPT_MIN_WIDTH`, 328px; the input is centred in the window, so it counts twice the wider rail, and a dragged rail stops at `widestRail` (`src/shared/preferences.ts`), which never leaves it less.
+`PromptRoom` (in `HomePrompt`) reads what the docked rails ask for (`useShellLayout`, `--rail-docked-*`), never what they take, and `promptFoldsRails` (`app/promptGeometry.ts`) says whether they would leave the input under `PROMPT_MIN_WIDTH`, 328px; the input is centred in the window, so it counts twice the wider rail, and a rail held to `widestRail` never leaves it less, so `promptFoldsRails` forgives `FOLD_SLACK`, 1px, for the whole-number window width against a fractional page.
 Then the rails fold as they do for a card, through the same mark (`data-rails-folded`, `design/styles.css`): they give their width back, keep their panels and running pages, and come back when a wider window or a smaller Size gives the room back.
 The mark has one writer, `foldRails` (`app/shellLayout.ts`), which holds it while either the card layer or `PromptRoom` needs it, so a card leaving never unfolds rails the input still needs folded.
 Reading the ask, not the effective width, keeps the fold from undoing itself; saved panel choices never change.
-At 100% it never folds, since the smallest window leaves exactly 328px; with both panels expanded it folds at 110% in a window under 1,056px wide, at 125% under 1,200px, and at 150% under 1,440px, and with one panel expanded only at 150% under 990px.
+At 100% and at 110% it never folds, since the rails narrow to leave the input 328px; at 125% it folds in a window under 1,050px wide and at 150% under 1,260px, the same with one panel expanded as with both, since the input counts the wider rail.
 With no card up there is nothing to give up for the room, so no Show panels edge tab shows.
 Whenever it folds, any card would have folded the rails too, since no card is narrower than 480px, so a card coming up or going changes nothing.
 A folded rail's panels are out of sight, so they are out of reach too: the rail turns `visibility: hidden` once its slide ends, so F6 and Tab skip them (`docs/keyboard.md`, "Parts of the window"), and shows them again at once as it opens.

@@ -44,6 +44,8 @@ describe("the input between unequal rails", () => {
     // 1100 - 2 * 370 - 32 = 328: just fits. A wider left rail leaves 326.
     expect(promptFoldsRails(1100, 370, 300)).toBe(false);
     expect(promptFoldsRails(1100, 372, 300)).toBe(true);
+    // A rail at its widest in a fractional page reads under a pixel short and still narrows.
+    expect(promptFoldsRails(963, 301.6, 300)).toBe(false);
     expect(promptFoldsRails(1100, 0, 0)).toBe(false);
   });
 

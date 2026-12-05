@@ -58,6 +58,14 @@ export const PROMPT_RAIL_MARGIN = 32;
 export const PROMPT_MIN_WIDTH = 328;
 
 /**
+ * The px the fold rule forgives. A rail held to its widest takes exactly what
+ * leaves the input `PROMPT_MIN_WIDTH`, but `windowWidth` is a whole number
+ * where the rail's width has a fraction at any Size above 100%, so the sum
+ * could read a fraction short and fold rails that only narrowed.
+ */
+export const FOLD_SLACK = 1;
+
+/**
  * Whether the docked rails would leave the input narrower than
  * `PROMPT_MIN_WIDTH` in a page `windowWidth` wide, with `left` and `right`
  * the px the rails ask for (`--rail-docked-*`, 0 for a rail with no expanded
@@ -69,7 +77,7 @@ export const PROMPT_MIN_WIDTH = 328;
 export function promptFoldsRails(windowWidth: number, left: number, right: number): boolean {
   return (
     left + right > 0 &&
-    windowWidth - 2 * Math.max(left, right) - PROMPT_RAIL_MARGIN < PROMPT_MIN_WIDTH
+    windowWidth - 2 * Math.max(left, right) - PROMPT_RAIL_MARGIN < PROMPT_MIN_WIDTH - FOLD_SLACK
   );
 }
 

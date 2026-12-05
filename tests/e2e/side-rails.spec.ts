@@ -257,16 +257,39 @@ test("a saved width wider than the window allows is held to what leaves the mess
   await expect.poll(width).toBe(wide);
 });
 
-test("an undragged rail is drawn at its default width, held to the widest a drag may reach", async () => {
+test("at Size 110% an undragged rail narrows to the cap, the rails stay open, and the message box clears both", async () => {
   const { app, page } = launched;
   await commissionFirstTask(page);
-  const width = async () => Math.round((await railBox(page, "left")).width);
-  for (const windowWidth of [1100, 1400, 2200]) {
-    await resizeWindow(app, page, { width: windowWidth, height: 860 });
+  await page.evaluate(async () => {
+    const { appearance } = await window.infinitary.settings.getPreferences();
+    await window.infinitary.settings.setAppearance({ ...appearance, size: 110 });
+  });
+  await expect
+    .poll(() =>
+      app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()[0]?.webContents.getZoomFactor(),
+      ),
+    )
+    .toBeCloseTo(1.1, 2);
+  // 990 is 900 CSS px at 110%, where the 300 px default no longer fits; 963 reads a fractional page.
+  for (const outer of [990, 963]) {
+    await resizeWindow(app, page, { width: outer, height: 860 });
     const inner = await page.evaluate(() => window.innerWidth);
-    // Default is max(300px, 20vw); the cap is the one a drag meets.
-    await expect
-      .poll(width)
-      .toBe(Math.min(Math.max(300, Math.round(0.2 * inner)), widestRail(inner)));
+    // widestRail floors the whole-number window; the page's own width has a fraction.
+    const atCap = (width: number) => Math.floor(width + 0.001) === widestRail(inner);
+    await expect.poll(async () => atCap((await railBox(page, "left")).width)).toBe(true);
+    await expect.poll(async () => atCap((await railBox(page, "right")).width)).toBe(true);
+    const [left, right] = [await railBox(page, "left"), await railBox(page, "right")];
+    const shell = await promptInput(page).evaluate((field) => {
+      for (let box = field.parentElement; box; box = box.parentElement) {
+        if (getComputedStyle(box).borderTopWidth !== "0px") {
+          const { x, width } = box.getBoundingClientRect();
+          return { left: x, right: x + width };
+        }
+      }
+      throw new Error("the message box has no bordered shell");
+    });
+    expect(shell.left).toBeGreaterThanOrEqual(left.x + left.width - 1);
+    expect(shell.right).toBeLessThanOrEqual(right.x + 1);
   }
 });

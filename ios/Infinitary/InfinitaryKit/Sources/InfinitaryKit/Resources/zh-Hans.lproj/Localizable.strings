@@ -2301,8 +2301,8 @@
 "panelMoveNotAsked" = "只有你在这个面板里亲自点击或按键才会移动任务。没有写入任何内容。";
 "panelRailFolded" = "面板已折叠以腾出空间";
 "panelRailMore" = "还有 %1$@ 个";
-"panelRailResizeLeft" = "调整左侧面板栏宽度";
-"panelRailResizeRight" = "调整右侧面板栏宽度";
+"panelRailResizeLeft" = "调整左侧栏宽度";
+"panelRailResizeRight" = "调整右侧栏宽度";
 "panelReadsSettings" = "你的外观、音乐和其他几项设置";
 "panelRemoveBuilding" = "%1$@ 正在构建 %2$@。等这项任务的这一轮结束后再移除。";
 "panelRemoveBuildingCrew" = "一位船员正在构建 %1$@。等这一轮结束后再移除。";

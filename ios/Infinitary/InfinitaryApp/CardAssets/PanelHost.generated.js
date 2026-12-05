@@ -62786,56 +62786,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function panelRailResizeLeft() {
     switch (currentLanguage()) {
       case "ar":
-        return `تغيير عرض عمود اللوحات الأيسر`;
+        return `تغيير عرض الشريط الأيسر`;
       case "de":
-        return `Breite der linken Panelspalte ändern`;
+        return `Breite der linken Leiste ändern`;
       case "es":
-        return `Cambiar el ancho de la columna de paneles izquierda`;
+        return `Cambiar el ancho de la barra izquierda`;
       case "fr":
-        return `Redimensionner la colonne de panneaux de gauche`;
+        return `Redimensionner la colonne de gauche`;
       case "ja":
         return `左のパネル列の幅を変更`;
       case "ko":
-        return `왼쪽 패널 열 너비 조절`;
+        return `왼쪽 레일 너비 조절`;
       case "pt-BR":
-        return `Redimensionar a coluna de painéis da esquerda`;
+        return `Redimensionar a barra lateral esquerda`;
       case "zh-Hans":
-        return `调整左侧面板栏宽度`;
+        return `调整左侧栏宽度`;
       case "zh-Hant":
-        return `調整左側面板欄寬度`;
+        return `調整左側欄寬度`;
       case "en-XA":
-        return `[Ŕéšîžé ţĥé ļéƒţ þáñéļ çöļûɱñ ~~~~~~~~~~]`;
+        return `[Ŕéšîžé ţĥé ļéƒţ ŕáîļ ~~~~~~~]`;
       case "ar-XB":
-        return `‮Resize the left panel column‬`;
+        return `‮Resize the left rail‬`;
     }
-    return `Resize the left panel column`;
+    return `Resize the left rail`;
   }
   function panelRailResizeRight() {
     switch (currentLanguage()) {
       case "ar":
-        return `تغيير عرض عمود اللوحات الأيمن`;
+        return `تغيير عرض الشريط الأيمن`;
       case "de":
-        return `Breite der rechten Panelspalte ändern`;
+        return `Breite der rechten Leiste ändern`;
       case "es":
-        return `Cambiar el ancho de la columna de paneles derecha`;
+        return `Cambiar el ancho de la barra derecha`;
       case "fr":
-        return `Redimensionner la colonne de panneaux de droite`;
+        return `Redimensionner la colonne de droite`;
       case "ja":
         return `右のパネル列の幅を変更`;
       case "ko":
-        return `오른쪽 패널 열 너비 조절`;
+        return `오른쪽 레일 너비 조절`;
       case "pt-BR":
-        return `Redimensionar a coluna de painéis da direita`;
+        return `Redimensionar a barra lateral direita`;
       case "zh-Hans":
-        return `调整右侧面板栏宽度`;
+        return `调整右侧栏宽度`;
       case "zh-Hant":
-        return `調整右側面板欄寬度`;
+        return `調整右側欄寬度`;
       case "en-XA":
-        return `[Ŕéšîžé ţĥé ŕîĝĥţ þáñéļ çöļûɱñ ~~~~~~~~~~]`;
+        return `[Ŕéšîžé ţĥé ŕîĝĥţ ŕáîļ ~~~~~~~]`;
       case "ar-XB":
-        return `‮Resize the right panel column‬`;
+        return `‮Resize the right rail‬`;
     }
-    return `Resize the right panel column`;
+    return `Resize the right rail`;
   }
   function panelReadsSettings() {
     switch (currentLanguage()) {

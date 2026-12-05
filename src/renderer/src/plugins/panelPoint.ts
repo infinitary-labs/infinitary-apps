@@ -1,3 +1,4 @@
+import { cardInventory } from "@shared/cards";
 import { feedLineSchema } from "@shared/feed";
 import { PANEL_DRAFT_MAX, type PanelPoint, type PanelView } from "@shared/personal/contracts";
 import { pointNeedsBoardMessage } from "@shared/personal/manifest";
@@ -20,16 +21,21 @@ import { useLitTaskId } from "./point/litTask";
 import { openTask } from "./point/openTask";
 import { beginPointing, offersSettingsSection, settingsPlaceState } from "./point/settingsPlace";
 import { taskPeek } from "./point/taskPeek";
-import { boardOnScreen, feedOnScreen, searchedTask, searchedTaskByKey } from "./reads/appExecutor";
+import {
+  boardOnScreen,
+  feedOnScreen,
+  inventoriedCard,
+  searchedTask,
+  searchedTaskByKey,
+} from "./reads/appExecutor";
 
 /**
  * Pointing at the app's own tasks and cards, the host's side (FI3-1014
- * piece 3; docs/ui-plugins.md "A panel's cards"): what any panel that
- * reads `tasks.board` gets as `PanelProps.point`, in either realm, and the
- * view the app pushes into it (`PanelProps.view`). A panel names a task or
- * a card only by an id a read gave it - the board, or for a panel that
- * reads `tasks.search` the closed work a search found - and the host
- * checks that against what it presented; a gesture changes nothing in the
+ * piece 3; docs/ui-plugins.md "A panel's cards"): the pointing a panel
+ * gets in either realm and the view the app pushes into it (`PanelProps.view`).
+ * A panel names a task or
+ * card only by an id from its declared board, search or card inventory;
+ * the host checks that against what it presented. A gesture changes nothing in the
  * app's record - it opens, brings forward, rests or aims.
  *
  * Opening, bringing a card forward, aiming and focusing on a project
@@ -176,15 +182,24 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       taskPeek.set({ taskId, box, page: where, pageFrame: frame });
     },
     showCard: async (cardId) => {
-      need("showCard");
+      if (!reads && !page.reads.includes("cards.inventory")) need("showCard");
       const since = pressesSoFar();
       hearFrameOut(page.frame());
       const id = z.string().min(1).max(128).safeParse(cardId);
-      if (!id.success) throw new Error("point.showCard: name the card by its waitingCardId");
-      const waits = boardOnScreen()?.tasks.some(
-        (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
-      );
-      if (!waits || !(await page.gate())) return false;
+      if (!id.success)
+        throw new Error("point.showCard: name the card by its id from a declared read");
+      const waits =
+        reads &&
+        boardOnScreen()?.tasks.some(
+          (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
+        );
+      const fromInventory = page.reads.includes("cards.inventory") && inventoriedCard(id.data);
+      if ((!waits && !fromInventory) || !(await page.gate())) return false;
+      if (
+        fromInventory &&
+        !cardInventory(useShellStore.getState().cards).some((card) => card.id === id.data)
+      )
+        return false;
       return useShellStore.getState().focusCard(id.data, since);
     },
     aim: async (taskId) => {

@@ -12,6 +12,7 @@ import {
 import { PANEL_KEY_CLICK_ACTION } from "@shared/plugins/panelActionIds";
 import { z } from "zod";
 import { remindOfPanelClick } from "../app/keyReminderState";
+import { windowGesture } from "./frames/frameActivation";
 import { frameHoldsFocus } from "./frames/frameFocus";
 import { framePanelCardAction, PANEL_CARD_ACTIONS, PANEL_CARD_VIEW_ACTIONS } from "./panelCards";
 import {
@@ -130,7 +131,11 @@ export function framePanelActions(page: FramePanelPage): {
   const onPage = card === undefined;
   const actions = [
     ...(card === undefined ? PANEL_CARD_ACTIONS : PANEL_CARD_VIEW_ACTIONS),
-    ...(points ? PANEL_POINT_ACTIONS : []),
+    ...(points
+      ? PANEL_POINT_ACTIONS
+      : page.reads.includes("cards.inventory")
+        ? ["point.showCard"]
+        : []),
     ...(page.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : []),
     PANEL_DRAFT_ACTION,
     PANEL_OPEN_SETTINGS_ACTION,
@@ -163,6 +168,8 @@ export function framePanelActions(page: FramePanelPage): {
         onBody(panelBodySaidSchema.parse(value));
         return undefined;
       }
+      if (id === "point.showCard" && page.reads.includes("cards.inventory") && !windowGesture())
+        return false;
       if (id.startsWith("point.")) return point(id, value);
       if (id.startsWith("tasks.")) return tasks(id, value);
       if (id === PANEL_SETTINGS_ACTION && changes) return settings(value);

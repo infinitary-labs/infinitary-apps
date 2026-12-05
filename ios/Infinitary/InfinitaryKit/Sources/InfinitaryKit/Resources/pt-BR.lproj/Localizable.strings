@@ -2321,6 +2321,7 @@
 "panelMoveNotAsked" = "Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.";
 "panelRailFolded" = "Painéis recolhidos por falta de espaço";
 "panelRailMore" = "mais %1$@";
+"panelReadsCards" = "os títulos dos seus cartões abertos e se você os viu";
 "panelReadsSettings" = "sua aparência, sua música e algumas outras configurações";
 "panelRemoveBuilding" = "%1$@ está construindo %2$@. Remova-o quando o turno dessa tarefa terminar.";
 "panelRemoveBuildingCrew" = "Um tripulante está construindo %1$@. Remova-o quando esse turno terminar.";

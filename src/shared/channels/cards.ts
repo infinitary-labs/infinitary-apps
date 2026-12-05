@@ -20,6 +20,7 @@ import {
   CARD_REPLY_MAX_CHARS,
   cardActionSourceSchema,
   cardAnswersSchema,
+  cardInventorySchema,
   cardSchema,
   cardsSnapshotSchema,
   cardThreadSchema,
@@ -31,6 +32,13 @@ import { taskBrowserHandleSchema } from "../taskBrowser";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
 
 export const cardChannels = {
+  "inf:cards:inventory": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: cardInventorySchema,
+  },
   "inf:cards:list": {
     effect: "read",
     surface: "core",

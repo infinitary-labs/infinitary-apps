@@ -34,8 +34,8 @@ import { usageWrappedQuerySchema, WRAPPED_POLL_MS } from "./usageWrapped";
  * protocol lives, and a client other than the Electron renderer could serve
  * it from the same table (the reconciliation the proposal asked for).
  *
- * Deliberately absent, by design: `cards.list` (a plugin must not read other
- * emitters' card content) and anything account- or auth-shaped.
+ * Card metadata is projected separately from card bodies and actions; account-
+ * and auth-shaped data remain outside the catalog.
  *
  * Invalidation is declared per entry and executed by the host
  * (src/renderer/src/plugins/reads/executor.ts): an event predicate, a push
@@ -407,6 +407,13 @@ export const readCatalog = {
     toRequest: () => [],
     invalidate: { pushes: ["inf:quota"] },
     description: "The latest quota reading across signed-in accounts.",
+  }),
+  "cards.inventory": entry({
+    channel: "inf:cards:inventory",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: { pushes: ["inf:cards"] },
+    description: "Open card titles and their current-update viewing state.",
   }),
   "feed.recent": entry({
     channel: "inf:feed:recent",

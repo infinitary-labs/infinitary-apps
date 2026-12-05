@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "title": "Open cards",
+  "placement": { "x": "left", "y": "top" },
+  "reads": ["cards.inventory"]
+}

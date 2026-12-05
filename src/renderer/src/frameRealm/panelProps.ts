@@ -143,7 +143,7 @@ function frameIntegrations(
   };
 }
 
-/** Pointing over the bridge; a panel that does not read the board throws at the call, as in the window. */
+/** Pointing over the bridge enforces the same declared reads as the window. */
 function framePoint(
   config: PanelFrameConfig,
   bridge: FrameBridgeApi,
@@ -178,7 +178,7 @@ function framePoint(
         .catch((error: unknown) => warn("point.peekTask:", error));
     },
     showCard: async (cardId) => {
-      need("showCard");
+      if (!config.reads.includes("cards.inventory")) need("showCard");
       return answer("point.showCard", { cardId });
     },
     aim: async (taskId) => {
@@ -440,13 +440,15 @@ function frameReads(
     name: string,
     args: Record<string, unknown>,
     listener: (value: unknown) => void,
+    unavailable?: () => void,
   ): (() => void) => {
-    const subscription = bridge.subscribe(name, args, listener, (error) =>
+    const failed = (error: unknown) => {
+      unavailable?.();
       // i18n-exempt: not shown (console text)
-      warn(`panel read "${name}" failed:`, error),
-    );
-    // i18n-exempt: not shown (console text)
-    subscription.ready.catch((error: unknown) => warn(`panel read "${name}" refused:`, error));
+      warn(`panel read "${name}" failed:`, error);
+    };
+    const subscription = bridge.subscribe(name, args, listener, failed);
+    subscription.ready.catch(failed);
     return () => {
       void subscription.unsubscribe().catch(() => {});
     };
@@ -460,6 +462,8 @@ function frameReads(
       );
     }
     if (!declared.has(name)) throw new Error(undeclaredReadMessage(name));
+    if (name === "cards.inventory")
+      return open(name, {}, second as (value: unknown) => void, third as (() => void) | undefined);
     // A read that takes arguments - one task by its id, closed work by its
     // words, a knowledge collection by its scope - has its listener third;
     // every other read takes nothing.

@@ -1,3 +1,4 @@
+import { cardInventorySchema } from "@shared/cards";
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { wordedLine } from "@shared/i18n/said";
@@ -121,6 +122,11 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:devices:sign-in": (_channel, listener) => window.infinitary.devices.onSignIn(listener),
 };
 
+let presentedCardIds = new Set<string>();
+export function inventoriedCard(id: string): boolean {
+  return presentedCardIds.has(id);
+}
+
 /** The recorded feed as last presented, for the host's checked line pointing. */
 let presentedFeed: readonly PanelFeedLine[] = [];
 export function feedOnScreen(): readonly PanelFeedLine[] {
@@ -212,6 +218,11 @@ export function firstmateReadApi(): ReadApi {
       const { cards } = useShellStore.getState();
       if (name === "tasks.board") {
         return projectBoard(rememberBoard(value as TaskBoard));
+      }
+      if (name === "cards.inventory") {
+        const inventory = cardInventorySchema.parse(value);
+        presentedCardIds = new Set(inventory.map((card) => card.id));
+        return inventory;
       }
       if (name === "feed.recent") {
         // Each line the app saved as a fact is worded now, in the window's

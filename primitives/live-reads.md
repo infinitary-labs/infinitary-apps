@@ -54,7 +54,9 @@ Reads are read-only; no read changes state.
 Access is declared, and the host enforces it: a plugin manifest's `capabilities.reads`, a panel `manifest.json`'s `reads` (a subset of `PANEL_READ_NAMES`), a crewmate card's `reads` and `sql` on `emit_card` (the same subset and published views, checked when the card is emitted and granted only while it is open), and the `sql` grant naming the views a query may reach.
 The grant is added by the host from the manifest or the card's saved lists (`ReadGrant`, passed to `toRequest`), never by the subscriber, whose args are strict.
 An undeclared read throws at the call in one wording for both realms (`undeclaredReadMessage`), and a frame's undeclared read is refused as `read_not_declared`.
-The catalog deliberately has no card-content read (a plugin must not read other emitters' cards) and nothing account- or auth-shaped; no published view carries an account id or a path.
+The catalog's `cards.inventory` read exposes only live card IDs, titles and current-update viewing state, never card bodies or actions; the rest of the card-content read and anything account- or auth-shaped remain absent.
+A null viewing state means the current update has no authoritative sighting state, never that it was viewed or unviewed.
+No published view carries an account id or a path.
 
 ## Compositions
 

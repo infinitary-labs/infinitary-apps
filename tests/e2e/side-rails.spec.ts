@@ -136,7 +136,6 @@ test("settings is home-only territory for the rails, and the dock survives the t
   await expect(nowFrame(page).locator("[data-now-group]").first()).toBeVisible({ timeout: 10_000 });
 });
 
-/** A rail's width and its stage-side edge, as the window draws it now. */
 /** The message box's bordered shell, which the rails must clear. */
 async function messageBox(page: Page) {
   return promptInput(page).evaluate((field) => {
@@ -150,6 +149,7 @@ async function messageBox(page: Page) {
   });
 }
 
+/** A rail's box, as the window draws it now. */
 async function railBox(page: Page, side: "left" | "right") {
   const box = await page.locator(`[data-rail="${side}"]`).boundingBox();
   if (!box) throw new Error(`the ${side} rail has no box`);
@@ -213,6 +213,17 @@ test("dragging a rail's inner edge sets its width, the arrows step it, and a rel
   await pressKey(reopened.locator('[data-rail-resize="left"]'), "Enter");
   await expect
     .poll(async () => Math.round((await railBox(reopened, "left")).width))
+    .toBe(Math.round(first.width));
+
+  // The default width is saved too: a relaunch does not bring the old width back.
+  await launched.close();
+  launched = await launchApp({ userDataDir, withMockProvider: true });
+  const again = launched.page;
+  await expect(again.locator('[data-rail="left"] [data-rail-resize]')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect
+    .poll(async () => Math.round((await railBox(again, "left")).width))
     .toBe(Math.round(first.width));
 });
 

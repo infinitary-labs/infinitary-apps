@@ -410,7 +410,7 @@ With no card up no card folds the rails, so the input would keep only the room b
 Then the rails fold as they do for a card, through the same mark (`data-rails-folded`, `design/styles.css`): they give their width back, keep their panels and running pages, and come back when a wider window or a smaller Size gives the room back.
 The mark has one writer, `foldRails` (`app/shellLayout.ts`), which holds it while either the card layer or `PromptRoom` needs it, so a card leaving never unfolds rails the input still needs folded.
 Reading the ask, not the effective width, keeps the fold from undoing itself; saved panel choices never change.
-At 100% and at 110% it never folds, since the rails narrow to leave the input 328px; at 125% it folds in a window under 1,050px wide and at 150% under 1,260px, the same with one panel expanded as with both, since the input counts the wider rail.
+At 100% and at 110% it never folds, since the rails narrow to leave the input 328px; at 125% it folds in a window under 1,049px wide and at 150% under 1,259px, the same with one panel expanded as with both, since the input counts the wider rail.
 With no card up there is nothing to give up for the room, so no Show panels edge tab shows.
 Whenever it folds, any card would have folded the rails too, since no card is narrower than 480px, so a card coming up or going changes nothing.
 A folded rail's panels are out of sight, so they are out of reach too: the rail turns `visibility: hidden` once its slide ends, so F6 and Tab skip them (`docs/keyboard.md`, "Parts of the window"), and shows them again at once as it opens.

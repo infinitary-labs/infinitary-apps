@@ -486,6 +486,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "window",
       "The window's project focus is the captain's pick in the top bar's pill or a project chip, and only a hint to the first mate (docs/project-focus.md)",
     ],
+    railWidths: [
+      "window",
+      "A rail's width is the captain's own drag of its inner edge or key press on it, a look of this window's layout that changes no work (docs/renderer.md)",
+    ],
   },
   "inf:settings:routing:set": {
     dynamicRouting: [

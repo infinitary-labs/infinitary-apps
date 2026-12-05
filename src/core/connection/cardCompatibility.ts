@@ -279,7 +279,11 @@ export function threadLinesFor(
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
-  if (channel === "inf:settings:appearance:get" || ADDRESS_CHANNELS.has(channel))
+  if (
+    channel === "inf:settings:appearance:get" ||
+    channel === "inf:settings:layout:get" ||
+    ADDRESS_CHANNELS.has(channel)
+  )
     return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
@@ -318,7 +322,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
-  return { ...look, appearance: without(look.appearance, unread) };
+  return {
+    ...look,
+    appearance: without(look.appearance, unread),
+    ...(look.layout ? { layout: without(look.layout, unread) } : {}),
+  };
 }
 
 function panelsWithoutSettingsRead(value: object): unknown {

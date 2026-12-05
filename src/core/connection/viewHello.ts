@@ -17,6 +17,7 @@ import {
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
+  RAIL_WIDTHS,
   SETTINGS_CURRENT,
   SIGN_IN_ATTEMPTS,
   SYSTEM_PACKAGE_HELLO,
@@ -104,6 +105,8 @@ export function unreadLook(hello: ViewHello): string[] {
     listsChange(hello.changes, AMBIENT_OWN_STYLES_UNCAPPED)
       ? []
       : ["ambientOwnStyles"]),
+    // A rail's dragged width in the layout, which an older view reads strictly.
+    ...(listsChange(hello.changes, RAIL_WIDTHS) ? [] : ["railWidths"]),
     // Not the look, but read as strictly: where devices find a Windows home.
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.

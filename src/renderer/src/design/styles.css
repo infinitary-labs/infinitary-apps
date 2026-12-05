@@ -234,7 +234,6 @@ html[data-rails-folded]
   --rail-width: var(--rail-width-right);
 }
 [data-rail] {
-  position: relative;
   flex: 0 0 auto;
   box-sizing: border-box;
   width: var(--rail-width);
@@ -250,10 +249,13 @@ html[data-rails-folded]
     width var(--dur-med) var(--ease-out),
     padding var(--dur-med) var(--ease-out);
 }
-/* The inner edge is the drag handle: a strip in the rail's own padding, so
-   it never covers a panel. Mirrored in a right-to-left window, where the
-   rails keep their physical sides. A drag follows the pointer with no
-   easing. */
+/* The inner edge is the drag handle: a strip over the rail's own padding, so
+   it never covers a panel. The rail is not positioned (a positioned rail
+   would paint over cards and take their clicks), so the handle is placed
+   against the rail row, which is: at the rail's width, from the rail's
+   physical side. The rails keep their physical sides in a right-to-left
+   window, so these are physical offsets. A drag follows the pointer with no
+   easing; a key's step eases like the rail. */
 [data-rail-resize] {
   position: absolute;
   inset-block: 0;
@@ -261,20 +263,17 @@ html[data-rails-folded]
   cursor: col-resize;
   touch-action: none;
   z-index: 1;
+  transition:
+    left var(--dur-med) var(--ease-out),
+    right var(--dur-med) var(--ease-out);
 }
 [data-rail-resize="left"] {
-  inset-inline-end: 0;
+  /* physical: the rails keep their physical sides in a right-to-left window. */
+  left: calc(var(--rail-width-left) - var(--space-2));
 }
 [data-rail-resize="right"] {
-  inset-inline-start: 0;
-}
-[dir="rtl"] [data-rail-resize="left"] {
-  inset-inline-end: auto;
-  inset-inline-start: 0;
-}
-[dir="rtl"] [data-rail-resize="right"] {
-  inset-inline-start: auto;
-  inset-inline-end: 0;
+  /* physical: the rails keep their physical sides in a right-to-left window. */
+  right: calc(var(--rail-width-right) - var(--space-2));
 }
 [data-rail-resize]::after {
   content: "";
@@ -295,7 +294,8 @@ html[data-rail-resizing] {
   cursor: col-resize;
   user-select: none;
 }
-html[data-rail-resizing] [data-rail] {
+html[data-rail-resizing] [data-rail],
+html[data-rail-resizing] [data-rail-resize] {
   transition: none;
 }
 [data-rail]:not(

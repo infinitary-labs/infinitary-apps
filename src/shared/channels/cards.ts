@@ -8,6 +8,7 @@ import {
   pictureSaveSourceSchema,
   savedCardFilesSchema,
 } from "../cardFiles";
+import { cardInventorySchema } from "../cardInventory";
 import { cardNotesSchema } from "../cardNotes";
 import {
   CARD_DATA_TYPE,
@@ -20,7 +21,6 @@ import {
   CARD_REPLY_MAX_CHARS,
   cardActionSourceSchema,
   cardAnswersSchema,
-  cardInventorySchema,
   cardSchema,
   cardsSnapshotSchema,
   cardThreadSchema,

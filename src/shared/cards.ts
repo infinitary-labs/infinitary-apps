@@ -1053,23 +1053,6 @@ export type Card = z.infer<typeof cardSchema>;
 
 export const cardsSnapshotSchema = z.array(cardSchema);
 
-export const cardInventoryEntrySchema = z.strictObject({
-  id: z.string(),
-  title: z.string(),
-  viewed: z.boolean().nullable(),
-});
-export const cardInventorySchema = z.array(cardInventoryEntrySchema);
-
-export function cardInventory(cards: readonly Card[]): z.infer<typeof cardInventorySchema> {
-  return cards
-    .filter((card) => !card.ended && onStage(card))
-    .map((card) => ({
-      id: card.id,
-      title: card.title,
-      viewed: card.currentUpdateSeen ?? null,
-    }));
-}
-
 /**
  * How a card reads, derived from what it is: a card with actions is a
  * decision, one the host authored an attention, one without actions a

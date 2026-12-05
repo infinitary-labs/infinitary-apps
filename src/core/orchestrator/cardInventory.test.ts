@@ -1,4 +1,4 @@
-import { cardInventory } from "@shared/cards";
+import { cardInventory } from "@shared/cardInventory";
 import { expect, it } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";

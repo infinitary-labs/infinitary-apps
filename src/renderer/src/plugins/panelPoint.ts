@@ -1,4 +1,4 @@
-import { cardInventory } from "@shared/cards";
+import { cardInventory } from "@shared/cardInventory";
 import { feedLineSchema } from "@shared/feed";
 import { PANEL_DRAFT_MAX, type PanelPoint, type PanelView } from "@shared/personal/contracts";
 import { pointNeedsBoardMessage } from "@shared/personal/manifest";

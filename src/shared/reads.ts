@@ -413,6 +413,7 @@ export const readCatalog = {
     args: noArgs,
     toRequest: () => [],
     invalidate: { pushes: ["inf:cards"] },
+    // i18n-exempt: The read description is served to the model, not shown to a person.
     description: "Open card titles and their current-update viewing state.",
   }),
   "feed.recent": entry({

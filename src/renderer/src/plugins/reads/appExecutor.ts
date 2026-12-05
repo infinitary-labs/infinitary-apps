@@ -1,4 +1,4 @@
-import { cardInventorySchema } from "@shared/cards";
+import { cardInventorySchema } from "@shared/cardInventory";
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { wordedLine } from "@shared/i18n/said";

@@ -3,6 +3,7 @@ import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
+import { AccountSelectors, SelectionMarks } from "../computers/accountChoice";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { ServedModels } from "../models/servedModels";
 import { createServedStarters } from "../models/servedStarters";
@@ -19,8 +20,8 @@ import { AccountSelector } from "./accountRouter";
 import { computerBoardModels } from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
-import { type ProjectTasks, projectAccounts, projectSides } from "./projectSide";
 import { Router } from "./router";
+import { type ProjectTasks, taskProjects } from "./taskProjects";
 
 /**
  * The home's routing (docs/model-lists.md): the pool every signed-in
@@ -39,10 +40,16 @@ export type HomeRouting = {
   decisionServedModels: () => ReturnType<ModelSlots["routable"]>["models"];
   /** What a named decision offering may bind. */
   decisionNamedModels: () => { provider: string; id: string }[];
+  /** The home's own account selector (`selectors.at(null)`). */
   accounts: AccountSelector;
+  /** Every computer's account selector, the home's included, by one rule. */
+  selectors: AccountSelectors;
   router: Router;
-  /** Each computer's sign-ins reach the slot record once they exist. */
-  attachComputerSignIns: (view: () => ReturnType<DeviceSignIns["view"]>) => void;
+  /**
+   * Each computer's sign-ins reach the slot record and its account choice
+   * once they exist: what each last said.
+   */
+  attachComputerSignIns: (signIns: Pick<DeviceSignIns, "view" | "lastSaid">) => void;
 };
 
 export function startHomeRouting(options: {
@@ -55,7 +62,7 @@ export function startHomeRouting(options: {
   placedWork: PlacedWorkScores;
   /** The one decision ledger (P6). */
   ledger: DecisionStore;
-  /** The task record a project's plan side is read from (`projectSides`). */
+  /** The task record each task's project is read from, for Use on (`taskProjects`). */
   tasks: ProjectTasks;
   ticker: Ticker;
   /** A committed crew decision dropped a level or waits on these providers' spent allowance. */
@@ -89,7 +96,10 @@ export function startHomeRouting(options: {
   // own, and as what. Seeded from the starter map per offering; live-catalog
   // newcomers arrive off unless the map names them.
   // Filled once device sign-ins exist. The board reads it when it draws, not now.
-  const computerSignIns: { view?: () => ReturnType<DeviceSignIns["view"]> } = {};
+  const computerSignIns: {
+    view?: () => ReturnType<DeviceSignIns["view"]>;
+    lastSaid?: DeviceSignIns["lastSaid"];
+  } = {};
   const slots = new ModelSlots({
     settings,
     speeds: () => {
@@ -200,7 +210,7 @@ export function startHomeRouting(options: {
    */
   const decisionNamedModels = () =>
     availableModels().filter((model) => model.provider !== "anthropic");
-  const projectAccount = projectAccounts(options.tasks, vault);
+  const projectOf = taskProjects(options.tasks);
   const accounts = new AccountSelector({
     pool: vault,
     placedWork,
@@ -208,8 +218,15 @@ export function startHomeRouting(options: {
     flagshipAccountId: () => settings.getFirstmateAccount(),
     decisions: ledger,
     accountModels: () => vault.availableModelsByAccount(),
-    projectSide: projectSides(options.tasks, vault, projectAccount),
-    projectAccount,
+    projectOf,
+  });
+  const selectors = new AccountSelectors({
+    home: accounts,
+    said: (deviceId) => computerSignIns.lastSaid?.(deviceId) ?? null,
+    projectOf,
+    decisions: ledger,
+    marks: new SelectionMarks(ticker.now),
+    now: ticker.now,
   });
   const router = new Router({
     quota,
@@ -221,6 +238,8 @@ export function startHomeRouting(options: {
     slots,
     capabilityFor,
     withheldModels: () => vault.withheldModels(),
+    servesProject: (provider, taskId, modelId, placed) =>
+      accounts.servesProject(provider, taskId, modelId, placed),
     crewAccount: (provider, model, placed, taskId) =>
       accounts.crewAccount(provider, model, placed, taskId),
     ...(options.onSpentAt ? { onSpentAt: options.onSpentAt } : {}),
@@ -234,9 +253,11 @@ export function startHomeRouting(options: {
     decisionServedModels,
     decisionNamedModels,
     accounts,
+    selectors,
     router,
-    attachComputerSignIns: (view) => {
-      computerSignIns.view = view;
+    attachComputerSignIns: (signIns) => {
+      computerSignIns.view = () => signIns.view();
+      computerSignIns.lastSaid = (deviceId) => signIns.lastSaid(deviceId);
     },
   };
 }

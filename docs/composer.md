@@ -243,6 +243,7 @@ A round is one thing the captain did and what came back: a message and the reply
   The same budget holds for the main message, a card reply, a card choice's field, an overlay draft and a Crewmate tab line, in each one's schema and in the window; a marked picture counts against it once it is drawn, at the send.
   A picture that does not fit is refused out loud, naming 25 MB, and those already held stay.
   A view hands its home more than four only while the home's welcome lists `message-picture-sets` (`src/shared/contract-changes/message-picture-sets.md`), which the view's backend reads into `thisMac.pictureSets`; before that a view keeps the count of four and says so, and every send checks its whole set again against the home it reaches then, a marked picture's once it is drawn, keeping the draft when it does not fit.
+  The iPhone and iPad app follows the same rule: its message box, a card's field and a task's steer box take pictures up to the budget from a home whose welcome lists the change, and four from any other (`PhonePictureBudget`; `docs/ios.md`, "Talk and tasks").
   A message whose pictures and files together run past one connection frame still goes behind one Send (`docs/connection.md`, "A request longer than a frame").
   A view whose home does not list the change takes no message in parts, so the main message box keeps such a message whole and says it is too long for the other computer at once (`too-large-for-home`), and says the same when the link refuses one it measured as fitting (`FRAME_REFUSAL`).
   Every text paste over 20 lines or 2,000 characters becomes a remove-only file chip (`file · N lines · N KB`), not inline text.
@@ -420,10 +421,11 @@ The finished words are an ordinary message.
 ## The card reply row
 
 `ReplyRow` is the card's one field (INF-924; `docs/card-authoring.md`, "The card's one field"): the same `ComposerField` at `--text-sm` inside a pill `--reply-height` tall with the constant `--reply-radius` (design skill `components/cards/CardThread.prompt.md`).
-Its send control is Chat (`ChatButton` in the same file): at the right edge of the card's button row while the field sits above the buttons, and beside the clip at the thread's foot.
+Its send control is Chat (`ChatButton` in the same file): at the right edge of the card's button row, after the default, whether the field sits above the buttons on a card alone or the buttons sit under it at the thread's foot, and alone at the right edge of a row under the field where no buttons come there.
+The field's row holds only the field, with the clip inside it at its left end as the prompt holds it (the captain: "i'd also like to move the attachment button INTO the input, placed towards the left end"); Point at sits in the card's head (`docs/card-threads.md`, "Pointing at a card").
 It differs from the prompt only where a card needs it to:
 
-- it grows to 5 lines, then scrolls; the clip, and Chat at the thread's foot, stay centred on the last line;
+- it grows to 5 lines, then scrolls; the clip stays centred in the pill;
 - the limit is `CARD_REPLY_MAX_CHARS` (4,000): the count shows from 80% under the field (`[data-card-reply-limit]`), and past it Chat is off (`aria-disabled`), Enter does nothing, and the too-long words sit beside the count; `sendReply` refuses the same way for any other path, and the draft stays;
 - the text sent is `composeTurnText(draft, [])` plus core-written file previews/pointers, so typed words trim as the prompt does;
 - a long paste becomes the same remove-only file chip (four, 5 MB each); the 4,000-character limit counts only typed words, and there is no hint row and no recall: every key but the dictation key stops at the field (`stopPropagation`), and the dictation key records into the reply ("Voice", "Where the words go"), whose Esc abandons the recording before the reply's own Escape;

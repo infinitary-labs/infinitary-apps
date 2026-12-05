@@ -67,6 +67,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "a run on main fails and starts one trim task, holding nothing; raise the number in a change that says why",
     },
   },
+  // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
+  "src/core/tasks/reportEntry.ts": {
+    DELIVERED_ASK_LIMIT: {
+      rests: "consent",
+      way: "a longer ask is delivered cut with its counts and the read that returns it, and its report keeps it whole",
+    },
+  },
   "scripts/phone-deadlines.ts": {
     PHONE_COMMAND_BUDGET_MS: record(
       "the command is ended and its processes and simulator kept in hung-*.txt; the check fails naming it, retries nothing, and its failed job is requested again",
@@ -81,6 +88,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PHONE_PART_BUDGET_FLOOR_MS: record(
       "a part past twice its recorded time fails naming itself; a part that grew records its new time in scripts/phone-part-times.json",
     ),
+  },
+  "src/core/placed/diskBrakeWindow.ts": {
+    DISK_BRAKE_FLOOR_BYTES: physical("the approved free disk space floor for pausing a sustained writer"),
   },
   "src/core/placed/diskDiagnosis.ts": {
     DIAGNOSIS_LIMIT: physical("if a native reading stalls, tell the warning with the growth facts available so far"),
@@ -113,8 +123,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "captain chose a short bounded history; current and running-request tokens stay guarded independently",
     },
   },
+  "src/shared/accountUseOn.ts": {
+    USE_ON_MAX: physical(
+      "bounds one saved account row and its request; a longer list is refused whole, and All projects covers every project",
+    ),
+  },
   "src/core/antigravity/antigravityUsage.ts": {
     REPORT_OUTPUT_MAX_BYTES: physical("the read stops and counts as unreadable; the last reading is kept"),
+  },
+  // The Antigravity program's own customization_token_budget default, read from the 1.5.23 program.
+  "src/core/antigravity/toolBudget.ts": {
+    AGY_CUSTOMIZATION_BUDGET: outside(
+      "a session whose tool list the program would cut refuses to open naming the tools, and a call of a cut tool stops the turn naming it; the app's tools are made smaller in a change",
+    ),
   },
   "src/core/axi/commandDoor.ts": {
     WATCH_WAIT_CEILING_MS: physical(
@@ -160,6 +181,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/browser/window.ts": {
     FOLD_MIN: physical("a repeat folds to a pointer naming the line of its first copy"),
     CONTEXT_MAX: physical("three lines show above instead; a window from a line reads more"),
+  },
+  "src/core/claude/claudeRenewalRecord.ts": {
+    RENEWAL_RECORD_MAX: physical(
+      "the oldest renewals drop so the local file stays small; the newest 200 are kept",
+    ),
+    RENEWAL_LINES_MAX: physical(
+      "a renewal keeps the client's newest refresh lines; the earlier ones of that run drop",
+    ),
   },
   "src/core/claude/claudeSessionOptions.ts": {
     CLAUDE_THINKING_FLOOR_TOKENS: outside("thinking turns off when the output cap is at or under it"),
@@ -268,6 +297,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
     MAX_CHECK_PAGES: physical("one pending item stands for the rest; never reads green, no way past"),
     MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
+    MAX_PULL_FILE_PAGES: physical("GitHub lists no more; who the click asks reads unknown, never no one"),
   },
   "src/core/forge/providers/gitlab/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),
@@ -379,7 +409,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "read again at the largest page that fits; refused in words naming per_page, one item or a narrower path",
     ),
   },
-  "src/core/orchestrator/scheduler.ts": {
+  "src/core/orchestrator/scheduleTimes.ts": {
     MISSED_COUNT_CAP: physical("none in practice: a longer gap reads as 10,000 missed"),
   },
   "src/core/orchestrator/seat.ts": {
@@ -480,6 +510,31 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/quota/grpcWeb.ts": {
     MAX_FIELD_NUMBER: outside("none needed: the format's own bound; a bad message reads as protocol"),
   },
+  // The approved hub allowance plan's bounds on an allowance reader's run (docs/quota.md, "An allowance reader").
+  "src/shared/allowanceReader.ts": {
+    ALLOWANCE_READER_TIME_LIMIT_MS: record(
+      "the run's process group is stopped and the row says the reader ran longer than a minute, keeping its last reading with its age; the person's command answers sooner",
+    ),
+    ALLOWANCE_READER_OUTPUT_LIMIT: record(
+      "the run is stopped and the row says the reader printed something other than a reading; the command prints one reading",
+    ),
+    ALLOWANCE_READER_COMMAND_MAX: physical(
+      "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
+    ),
+  },
+  // What one reader's reading may carry onto an account's row.
+  "src/core/quota/allowanceReader.ts": {
+    MAX_WINDOWS: physical("more windows than a row has room for is no reading, and the row says so; the hub prints the ones it bounds"),
+    MAX_ID: physical("a longer id is no reading, and the row says so; the hub prints a short id"),
+    MAX_LABEL: physical("a longer label or plan is no reading, and the row says so; the hub prints a short one"),
+  },
+  "src/core/quota/fetchQuota.ts": {
+    // INF-8652's approved plan: a Retry-After past 24 hours waits 24 hours, so a bad value cannot hold an account for days.
+    CLAUDE_RATE_LIMIT_MAX_MS: {
+      rests: "consent",
+      way: "the account is asked again after a day; a person's Refresh asks at once",
+    },
+  },
   "src/core/quota/http.ts": {
     BODY_LIMIT_BYTES: physical("refused unread as oversized; the meter reads unavailable, reason named"),
   },
@@ -515,6 +570,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/storage/scheduleStore.ts": {
     RUN_RETENTION_CAP: physical("the oldest settled runs are deleted for good"),
+  },
+  // A project file's schedule takes the app's own repeating floor (`MIN_INTERVAL_MINUTES`, docs/project-files.md).
+  "src/shared/projectFiles.ts": {
+    FLOOR_MINUTES: record("the rule file is a fault naming the floor; its rule keeps its last applied version"),
   },
   "src/shared/ambientOwn.ts": {
     OWN_STYLE_NOTES_MAX: physical(
@@ -641,6 +700,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PASTE_FILE_MAX_BYTES: physical("refused in a notice beside the field; held files stay"),
   },
   "src/shared/connection.ts": {
+    // Every build from before the second list refuses a hello or welcome listing more (docs/contract.md, "Two lists of names").
+    CHANGES_LIMIT: outside(
+      "an older build reads only these 256; every name added since goes in laterChanges, which has no count",
+    ),
     PAIR_BODY_MAX_BYTES: physical("answered 413; the app's own pairing body never comes close"),
     CONNECTION_MAX_FRAME_BYTES: physical(
       "the home refuses a longer order in words naming its size; a lane delivery goes in parts",
@@ -679,6 +742,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/customApi.ts": {
     CUSTOM_API_REASON_MAX: physical("a longer refusal reason is cut and marked beside Save; the provider's console has the rest"),
+  },
+  // INF-8364's approved plan names the minute.
+  "src/shared/customCheckPool.ts": {
+    CUSTOM_RATE_LIMIT_WAIT_MAX_MS: {
+      rests: "consent",
+      way: "the model is tried once more after a minute; a second refusal shows beside its row and Save can run again later",
+    },
   },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
@@ -927,6 +997,11 @@ export const BASELINE: Record<string, Record<string, string>> = {
   // INF-7222's plan: the card overlay opens with the window's unsent message, waiting no longer than a key press should.
   "src/main/overlayDraft.ts": {
     LEND_LIMIT_MS: "the overlay's message box opens with kept words or empty, and the window keeps its own; what the overlay holds as it goes is kept for the next opening or an empty window",
+  },
+  // INF-8221's project files: the sizes a repository's own files may take before they reach a prompt or a row.
+  "src/shared/projectFiles.ts": {
+    PROJECT_FILE_MAX_BYTES: "the file is a fault named by its path; what it declares keeps its last applied version",
+    KEY_MAX: "the rule file is a fault named by its path; a shorter file name passes",
   },
   "src/shared/accounts.ts": {
     ACCOUNT_LABEL_MAX: "the rename field stops typing at 64; IPC refuses a longer label",

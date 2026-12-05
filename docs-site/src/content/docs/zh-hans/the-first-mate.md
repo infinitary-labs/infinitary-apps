@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: 大副
 description: 你的大副是谁，它做什么、不做什么，如何与它交谈，以及如何选择它用来作答的模型。
 ---
@@ -26,7 +48,7 @@ description: 你的大副是谁，它做什么、不做什么，如何与它交�
 
 在窗口底部的消息框中输入并发送。
 你最近的两条消息和大副的简短回复会留在消息框上方。
-你在卡片上给出的回答也会显示在那里。
+你在卡片上给出的回答也会显示在那里，旁边有一个小卡片标记和卡片标题。
 两条中较早的那条过几秒就会淡出。
 点击这几行，即可阅读[完整对话](#the-whole-conversation)。
 

@@ -29,6 +29,7 @@ import {
   type FetchAppRefusal,
   fetchAppRequestSchema,
   invokeArgs,
+  listedChanges,
   PAIR_BODY_MAX_BYTES,
   PAIR_PATH,
   PAIR_REFUSAL_STATUS,
@@ -73,6 +74,7 @@ import {
   CARD_NOTE_PLACES,
   cardPushFor,
   decisionsFor,
+  FSEVENTSD_AUTO_RESTART,
   FSEVENTSD_RESOURCE_READING,
   legacyCardSnapshot,
   lookFor,
@@ -95,7 +97,7 @@ import type {
   WorkDeviceContact,
   WorkDeviceVersion,
 } from "./connectionTypes";
-import { CONTRACT_CHANGES, contractChange, listsChange } from "./contractChanges";
+import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
 import { readsFrameParts } from "./frameParts";
 import { heldAsks } from "./heldAsks";
 import { answerSource } from "./homeSource";
@@ -712,6 +714,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         sentFiles: listsChange(hello.changes, SENT_FILES),
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
+        fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
       };
       client.sharedCards =
         hello.system === "ios" || readsSharedCards(hello.protocolVersion, hello.changes);
@@ -790,7 +793,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
             ? { startedByCommand: true }
             : {}),
           spellings: SPELLINGS,
-          ...(homeChanges.length ? { changes: homeChanges } : {}),
+          ...changeLists(homeChanges),
         }),
       );
       for (const { entry, replaced } of missed ?? [])
@@ -1083,7 +1086,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         }
         if (frame.t === "hello") {
           if (client.welcomed) cut(client, CONNECTION_CLOSE.protocol, "one hello per connection");
-          else welcome(client, frame);
+          else welcome(client, listedChanges(frame));
         } else if (!client.welcomed) cut(client, CONNECTION_CLOSE.protocol, "hello first");
         else if (frame.t === "leave") leave(client);
         else if (frame.t === "shown") client.catchUp?.shown(frame.ms);

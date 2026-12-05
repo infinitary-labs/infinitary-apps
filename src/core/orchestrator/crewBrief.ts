@@ -22,9 +22,9 @@ import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
 import { checkedOutRefFor } from "../workspace/workspaceService";
-import { folderTagReader, linkedIssuesSection } from "./buildRows";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
+import { programsWithheld } from "./crewmatePrograms";
 import { type CrewmateProcedureFacts, crewmateProcedureFor } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import {
@@ -42,6 +42,7 @@ import {
   renderOperationShapeSection,
   renderPicturesSection,
   renderProgramPartSection,
+  renderProgramsWithheldLine,
   renderResultShapeSection,
   renderReviewedPlanSection,
   renderRigorSection,
@@ -285,13 +286,6 @@ export class CrewBrief {
     }
     if (record?.shape?.unsafe_data_reader) {
       sections.push([UNSAFE_DATA_READER_WORDS]);
-      const folder = record.repoId ? this.options.repos.get(record.repoId)?.path : undefined;
-      const linked = await linkedIssuesSection(
-        this.options.tasks,
-        record,
-        folder ? folderTagReader(folder) : undefined,
-      );
-      if (linked) sections.push([linked]);
     }
     if (deliverable === "operation") sections.push([renderOperationShapeSection()]);
     // The waits' closes are read now, at the start they cleared for.
@@ -326,6 +320,11 @@ export class CrewBrief {
       sections.push([
         renderProgramPartSection({ key: program.key || program.id, title: program.title }),
       ]);
+    const withheld =
+      record && !program && record.shape?.kind !== "review" && !record.shape?.unsafe_data_reader
+        ? programsWithheld(this.options, record)
+        : undefined;
+    if (withheld) sections.push([renderProgramsWithheldLine(withheld)]);
     const branchFrom =
       fromSource && record?.shape?.branch_from
         ? branchFromSource(this.options.tasks, record.shape.branch_from, record.repoId, record.id)
@@ -651,8 +650,9 @@ export class CrewBrief {
    * The rigor a dispatch ships at (delivery rigor phase 2; derivation
    * revised by the captain 2026-09-19), derived by the host from facts it
    * holds - the posture, the captain's words on care, and the repository's
-   * own standing rigor (`repos.rigor`, the column set by talking since
-   * phase 3; null = derive) - and stamped on the shape so the record and a
+   * own standing rigor (the rigor its applied `.infinitary/settings.json`
+   * sets, else `repos.rigor`, the column set by talking since phase 3;
+   * null = derive) - and stamped on the shape so the record and a
    * re-dispatch carry it. Neither the intelligence tier nor an escalation
    * moves it: rejecting a result routes a stronger model, never more
    * ceremony. A shape that already names one keeps it: a pre-phase-2 row
@@ -713,7 +713,7 @@ export class CrewBrief {
   /**
    * The closed facts the runbook selectors read for a task (docs/runbooks.md,
    * "Typed crew reach"): its kind, place, delivery, care, backend, project
-   * and whether it is a side-effect task.
+   * and whether it is a side-effect task or an unsafe data reader.
    */
   runbookFacts(taskId: string, procedure: CrewmateProcedureFacts, backend: string): RunbookFacts {
     const record = this.options.tasks.get(taskId);
@@ -726,6 +726,7 @@ export class CrewBrief {
       backend,
       ...(record?.repoId ? { project: record.repoId } : {}),
       sideEffect: record?.shape?.side_effect === true,
+      reader: record?.shape?.unsafe_data_reader === true,
     };
   }
 

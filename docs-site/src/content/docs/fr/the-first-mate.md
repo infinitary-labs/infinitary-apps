@@ -1,5 +1,27 @@
 ---
-source: 17add309e1496974
+source:
+  start:
+    "92b4fe206b063c18"
+  "#what-your-first-mate-does":
+    "445bb8c333154838"
+  "#what-it-leaves-to-the-crew":
+    "b5449effe754d86b"
+  "#talking-to-your-first-mate":
+    "112ae9108f936249"
+  "#take-back-a-message":
+    "582900af3a0f234f"
+  "#add-pictures-and-files":
+    "0e262ac8b7be877a"
+  "#talk-instead-of-typing":
+    "78d2c6a8f9f154f6"
+  "#answer-it-on-a-card":
+    "82d07dfd17f22414"
+  "#the-whole-conversation":
+    "263cf06d77e02559"
+  "#choosing-its-model":
+    "72df05391e84e110"
+  "#keep-its-computer-on":
+    "08c683de7b7b2fe4"
 title: Le second
 description: Qui est votre second, ce qu’il fait et ne fait pas, comment lui parler et comment choisir le modèle avec lequel il répond.
 ---
@@ -26,7 +48,7 @@ Voir [Tâches et équipiers](/fr/tasks-and-crewmates/).
 
 Tapez dans la zone de message en bas de la fenêtre et envoyez.
 Vos deux derniers messages et les courtes réponses de votre second restent juste au-dessus de la zone.
-Une réponse que vous avez donnée sur une carte s’y affiche aussi.
+Une réponse que vous avez donnée sur une carte s’y affiche aussi, à côté d’une petite marque de carte et du titre de la carte.
 Le plus ancien des deux s’estompe après quelques secondes.
 Appuyez sur ces lignes pour lire [toute la conversation](#the-whole-conversation).
 

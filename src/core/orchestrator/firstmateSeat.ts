@@ -52,7 +52,7 @@ import {
   seatPausedLine,
   seatSessionSpec,
 } from "./seat";
-import { digestFor, seatIdentity } from "./seatDigest";
+import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 
 /**
  * Consecutive flagship runaways (max_time_limit / token-generation /
@@ -82,6 +82,15 @@ export function formatFlagshipError(
 }
 
 /**
+ * The feed line once the seat moves by itself to another account of the
+ * same provider (ladder rung 1, or off credits): the account it moved to,
+ * and why.
+ */
+export function seatSiblingLine(to: string, why: string): string {
+  return `Your first mate moved to ${to} - ${why}`;
+}
+
+/**
  * The first mate's seat (docs/architecture.md §16): which account and
  * model answer, the attachment that opens the rolling session over them,
  * and the admission ladder at each idle boundary - a sibling account, a
@@ -93,7 +102,8 @@ export function formatFlagshipError(
 type FirstmateSeatHost = {
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;
-  tools(): ReturnType<typeof buildFirstmateTools>;
+  /** The tools, paging each answer inside what the seat's client takes whole. */
+  tools(answerWhole: number | undefined): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
   /** A new session read no context of this app's: the next input is complete. */
   contextChanged(): void;
@@ -199,6 +209,16 @@ export class FirstmateSeat {
     this.unsubscribe = undefined;
     this.session?.dispose();
     this.session = undefined;
+  }
+
+  /**
+   * Retry on the first mate's failure card: an idle seat lets go of its
+   * session, so the retried turn opens it again from its saved id, as a
+   * restart does, and nothing a stale open session holds can fail it again.
+   */
+  reopenForRetry(): void {
+    if (this.host.running() || this.session?.isStreaming()) return;
+    this.detach();
   }
 
   /**
@@ -344,8 +364,17 @@ export class FirstmateSeat {
     this.boundLocal = Boolean(local);
     await mkdir(this.options.paths.firstmateHomeDir, { recursive: true });
     await mkdir(this.options.paths.firstmateSessionsDir, { recursive: true });
-    const resume = this.recordedResume(binding.backend);
-    const tools = this.host.tools();
+    // A move from another backend starts a new conversation from the
+    // digest: that backend's own last session may be weeks old and would
+    // read as the current one. Its file stays where it is.
+    const fromBackend = this.pendingMove?.fromIdentity
+      ? seatBackendOf(this.pendingMove.fromIdentity)
+      : undefined;
+    const resume =
+      fromBackend && fromBackend !== binding.backend
+        ? undefined
+        : this.recordedResume(binding.backend);
+    const tools = this.host.tools(factory.controlProfile.toolAnswerWhole);
     this.toolsSha = toolsFingerprint(tools);
     this.promptSha = firstmatePromptSha(binding.backend);
     const sequences = this.host.sequences();
@@ -452,6 +481,10 @@ export class FirstmateSeat {
     this.pendingMove = undefined;
     const carried = move.fromIdentity === seat.identity;
     const to: WakeSeat = { provider: this.providerNameOf(seat.provider), model: seat.model };
+    // Read once the seat names its new model, which decides what is withheld
+    // from it; a renewal keeps the model, so it has nothing new to name.
+    const unserved =
+      move.reason === "instructions" ? [] : (this.options.scheduler?.unservedByFirstmate() ?? []);
     this.options.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       {
@@ -464,6 +497,7 @@ export class FirstmateSeat {
           recent: carried
             ? []
             : digestFor(this.options.settings.getFirstmateSeatDigest(), seat.identity),
+          ...(unserved.length > 0 ? { unserved } : {}),
         },
       },
       "agent",
@@ -659,7 +693,10 @@ export class FirstmateSeat {
         ]);
         return this.rebind(
           sibling.id,
-          `Your first mate moved to ${sibling.label} - ${label} has used up its allowance, and ${sibling.label} still has some.`,
+          seatSiblingLine(
+            sibling.label,
+            `${label} has used up its allowance, and ${sibling.label} still has some.`,
+          ),
         );
       }
       // A saved reset is weighed now, when its switch is on; credits serve this turn until it lands.
@@ -701,7 +738,10 @@ export class FirstmateSeat {
         label && pause.class !== "unavailable"
           ? flagship.pauseSentence(accountId, pause)
           : "its previous account is no longer available.";
-      return this.rebind(sibling.id, `Your first mate moved to ${sibling.label} - ${why}`);
+      // What the cut-off turn read was held for this account's reset or
+      // sign-in; the sibling serves it now (INF-8296).
+      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+      return this.rebind(sibling.id, seatSiblingLine(sibling.label, why));
     }
     // No sibling has room: a saved reset may end the pause, when the account's
     // switch is on and it beats waiting; a higher reading then resumes the seat.
@@ -1226,7 +1266,7 @@ export class FirstmateSeat {
         FIRSTMATE_SIGN_IN_CARD_ID,
         "firstmate",
         this.signInCardBody(),
-        access ? { access } : undefined,
+        { ...(account ? { account } : {}), ...(access ? { access } : {}) },
       );
       return;
     }

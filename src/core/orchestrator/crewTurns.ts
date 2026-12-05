@@ -18,7 +18,7 @@ import { ComputerBehindError } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
-import { NotOpenThere } from "../placed/crewMachines";
+import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { LOCAL_MACHINE_ID, type SessionEvent, StoppedBeforeStartError } from "../session/session";
 import { type InboxRow, STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -33,6 +33,7 @@ import { AccountRefusals } from "./accountRefusals";
 import type { CrewCore } from "./crewCore";
 import { handedDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
+import { handedFold } from "./crewFolds";
 import { type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { signInCardText } from "./crewSignIn";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
@@ -48,6 +49,7 @@ import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
+import { boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import { batchWakeKind, keptReportNote, laneTurnText, type TypedWake, wakeTakenBy } from "./wakes";
 
 /**
@@ -210,6 +212,12 @@ export class CrewTurns {
     images?: TurnImage[],
     options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string } = {},
   ): Promise<void> {
+    // Use on (docs/subscriptions-tab.md) now leaves the project out of this account: no turn; its
+    // rows go back unspent and the lane's reopen binds an allowed account or waits (`openResumed`).
+    if (boundLeftOut(this.core, task.id, task.accountId)) {
+      this.core.options.inbox.reparkUndelivered(inboxIds);
+      return releaseLeftOut(this.core, task);
+    }
     // A new conversation hears why first, on this turn, even when the row
     // was queued after the message it rides.
     const leading = this.core.sessions.claimConversationRestart(task.id, inboxIds);
@@ -220,6 +228,8 @@ export class CrewTurns {
     // after a renewed conversation's reason, so the crewmate checks and
     // reports again instead of redoing the work.
     const kept = this.keptReportToTell(task);
+    // A fold since the last input is told ahead of the words that came after it.
+    const fold = this.core.sessions.foldToTell(task);
     let laneText = text;
     let laneImages = images;
     const compose = (directions?: string, assignment?: string) =>
@@ -227,6 +237,7 @@ export class CrewTurns {
         label: task.key || task.id,
         ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
         ...(kept !== undefined ? { kept } : {}),
+        ...(fold !== undefined ? { fold } : {}),
         lane: laneText,
         laneIds,
         ids,
@@ -241,6 +252,8 @@ export class CrewTurns {
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
       const assignment = await this.core.refreshReview(task);
+      // A limit saved while the review refreshed counts too: nothing is handed over yet.
+      if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
       let { served, lane } = compose(directions, assignment);
       // The rows it delivers name the turn, so a conversation on another
@@ -275,6 +288,8 @@ export class CrewTurns {
       const conversation = task.session?.sessionId;
       if (directions && conversation)
         task.directions = handedDirections(conversation, directions, served);
+      if (fold && task.fold) task.fold = handedFold(task.fold, served);
+      task.turnedIn = conversation;
       // Kept guidance is noted delivered once the session took it. A session on another computer
       // took it only when its read names this prompt's order (`CrewSteer.readInput`): its answer
       // comes for a turn an update stopped before its model, and can come after the turn ended.
@@ -315,6 +330,9 @@ export class CrewTurns {
       // turn: its words go back unspent, as for a turn an update stopped first.
       if (caught instanceof NotOpenThere && !task.turn.pause && !task.turn.closing)
         task.turn.hold({ unstarted: true, notOpen: true });
+      // Use on leaves its project out, as read here or there: no model took its words.
+      if (caught instanceof UseOnRefusal && !task.turn.pause && !task.turn.closing)
+        endTurnLeftOut(this.core, task);
       if (!task.turn.pause) this.core.restarts.recordRestartOutcome(task.id, "stopped", message);
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
@@ -400,7 +418,7 @@ export class CrewTurns {
       where: device ? this.core.options.machines?.placeOf(device).where : undefined,
       provider: signInProvider(task.session?.modelRef()?.provider, record?.model),
       label,
-      access: this.localAccess(task),
+      access: this.accessOf(task),
     });
   }
 
@@ -414,7 +432,11 @@ export class CrewTurns {
    * turn is never counted against the next one's.
    */
   undeliveredSteerRows(task: TaskRuntime): number[] {
-    return task.turn.takeUnheard(task.session?.takeUndeliveredSteers() ?? []);
+    // A fold line no request took stays untold, so the next turn tells it.
+    const unheard = (task.session?.takeUndeliveredSteers() ?? []).filter(
+      (text) => text !== task.foldSteer,
+    );
+    return task.turn.takeUnheard(unheard);
   }
 
   private isLadderTurn(taskId: string, inboxIds: number[]): boolean {
@@ -605,8 +627,11 @@ export class CrewTurns {
     cutOff?: CutOff,
     unheard?: boolean,
     promptUnread?: boolean,
+    leftOut?: boolean,
   ): void {
     if (task.turn.stage !== "continuation" || this.core.tasks.get(task.id) !== task) return;
+    // A prompt its computer refused for Use on, after this home lost its answer (`UseOnRefusal`).
+    if (leftOut && !task.turn.closing) endTurnLeftOut(this.core, task);
     if (error && !task.lastTurnError) {
       task.lastTurnError = error;
       task.lastTurnCutOff = cutOff;
@@ -685,7 +710,11 @@ export class CrewTurns {
       (paused.computer !== undefined
         ? task.lastTurnError !== undefined
         : paused.unstarted === true);
-    const providerError = paused ? undefined : task.lastTurnError;
+    // A stop or crash of the computer that ran the turn cut it, as the
+    // home's own quit does: no provider failed it, and it reported nothing.
+    const cut = !paused && task.lastTurnCut === true;
+    task.lastTurnCut = undefined;
+    const providerError = paused || cut ? undefined : task.lastTurnError;
     let cutOff = paused ? undefined : task.lastTurnCutOff;
     // A turn the model's context limit failed is no outage: the same
     // conversation fails the same way however long the retry waits, and
@@ -712,7 +741,7 @@ export class CrewTurns {
     task.lastTurnRefused = undefined;
     task.lastTurnBypassWithheld = undefined;
     const recoverContext = overflowed && !task.contextRecovered;
-    if (!providerError && !paused) task.contextRecovered = undefined;
+    if (!providerError && !paused && !cut) task.contextRecovered = undefined;
     if (overflowed && !recoverContext) task.contextSpent = true;
     // A cut-off is a fact about the account, not only this turn: it stands
     // there until a fact changes (docs/quota.md "Typed cut-offs"). A turn on
@@ -731,11 +760,12 @@ export class CrewTurns {
     }
     const { text: finalText, headline } = closingWords(this.core.options.tasks.get(task.id), task);
     // A paused turn's last words are where it stopped, never its report.
-    const candidate = providerError
-      ? undefined
-      : paused
-        ? task.explicitReport
-        : (task.explicitReport ?? finalText);
+    const candidate =
+      providerError || cut
+        ? undefined
+        : paused
+          ? task.explicitReport
+          : (task.explicitReport ?? finalText);
     // The tool's own headline belongs to the tool's report, never to a
     // final text that stood in for it.
     const candidateSummary = task.explicitReport !== undefined ? task.explicitSummary : headline;
@@ -821,6 +851,10 @@ export class CrewTurns {
         this.core.watch.releaseTooLong(inFlight, tooLong);
       } else if (providerError) {
         this.core.options.inbox.release(inFlight);
+      } else if (cut) {
+        // As the home's own quit: each goes again, its attempt given back
+        // and the cut said (`resetInFlight`).
+        this.core.options.inbox.releaseCut(inFlight);
       } else if (cutByUpdate) {
         // Cut before it ended there: its words go again, due once its
         // computer is back, with no attempt spent.
@@ -858,14 +892,14 @@ export class CrewTurns {
             ...(stuck ? { stuck: true as const } : {}),
           }
         : undefined;
-    if (!providerError && !paused && outage.failures > 0)
+    if (!providerError && !paused && !cut && outage.failures > 0)
       this.core.ladder.endOutage(task, outage.failures, outage.since);
     // A refusal is told once per account and words (docs/inbox.md, "The
     // same refusal on one account"); a turn that went through ends that.
     // A model's typed refusal belongs to its conversation, never the
     // account, so only a refusal read from its words counts here.
     const account = this.core.ladder.accountOf(task.id);
-    if (account && !providerError && !paused) this.accountRefusals.answered(account);
+    if (account && !providerError && !paused && !cut) this.accountRefusals.answered(account);
     const accountRefusal =
       account &&
       providerError !== undefined &&
@@ -899,7 +933,7 @@ export class CrewTurns {
       let typed: TypedFailure | undefined;
       // A lost sign-in on Claude access set up for Claude Code says so, so
       // its line asks to renew it there, never to sign in here.
-      const access = cutOff?.class === "signed_out" ? this.localAccess(task) : undefined;
+      const access = cutOff?.class === "signed_out" ? this.accessOf(task) : undefined;
       if (providerError !== undefined && task.session?.controlProfile.failureSignals === "typed") {
         typed = cutOff ? { cutOff, ...(access ? { access } : {}) } : {};
       } else if (providerError !== undefined && cutOff) {
@@ -924,7 +958,7 @@ export class CrewTurns {
       // A declared wait places the captain gate before the sort reads it.
       if (declared?.wait) this.core.ladder.syncCaptainGate(task.id, this.core.now());
     }
-    if (!providerError && !cutByUpdate && consumed.length) {
+    if (!providerError && !cutByUpdate && !cut && consumed.length) {
       const missing = this.core.options.inbox.transaction(() => {
         // The ordered remote event lane supplies the same completed-turn
         // boundary. An interrupted, paused or failed turn proves no miss.
@@ -1155,15 +1189,13 @@ export class CrewTurns {
   }
 
   /**
-   * The task's Claude access set up for Claude Code, when it runs here. Only
-   * this Mac's access is known here: a task on another computer ran on that
-   * computer's own sign-in (docs/helper.md, "Its own sign-ins").
+   * The Claude access set up for Claude Code on the account the task's turns
+   * are served by, on whichever computer holds it (docs/helper.md, "Its own
+   * sign-ins").
    */
-  private localAccess(task: TaskRuntime): ClaudeAccessSource | undefined {
-    const local = this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID;
-    return task.accountId && local
-      ? this.core.options.accounts?.accessOf?.(task.accountId)
-      : undefined;
+  private accessOf(task: TaskRuntime): ClaudeAccessSource | undefined {
+    const account = this.servingAccount(task);
+    return account ? this.core.options.accounts?.accessOf?.(account) : undefined;
   }
 
   /**
@@ -1301,12 +1333,14 @@ export class CrewTurns {
     }
     const record = this.core.options.tasks.get(task.id);
     if (!record || TaskService.isClosed(record) || this.core.tasks.get(task.id) !== task) return;
-    const access = this.localAccess(task);
+    const access = this.accessOf(task);
+    const account = this.core.ladder.accountOf(task.id);
+    const facts = { ...(account ? { account } : {}), ...(move ? { move } : {}) };
     this.core.cards.hostCards.addAuthDecisionCard(
       crewSignInCardId(task.id),
       task.title,
       this.signInCardBody(task),
-      { taskId: task.id, ...(move ? { move } : {}), ...(access ? { access } : {}) },
+      { taskId: task.id, ...facts, ...(access ? { access } : {}) },
     );
   }
 
@@ -1648,7 +1682,8 @@ export class CrewTurns {
     record: TaskRecord,
     event: Extract<SessionEvent, { type: "model_served" }>,
   ): void {
-    const asked = this.core.options.router?.servedChoice(task.id)?.model;
+    const choice = this.core.options.router?.servedChoice(task.id);
+    const asked = choice?.model;
     if (!asked || offeringKey(asked) === offeringKey(event.model)) return;
     const named = record.shape?.override_model_id;
     const category = event.fallback?.category;
@@ -1661,9 +1696,7 @@ export class CrewTurns {
           served: this.modelName(event.model),
           cause: event.fallback ? "fallback" : "client",
           ...(category ? { category } : {}),
-          named:
-            named !== undefined &&
-            (named.includes("/") ? named === offeringKey(asked) : named === asked.id),
+          named: named !== undefined && choice?.named === true,
         },
         once: `model-unasked:${offeringKey(asked)}:${offeringKey(event.model)}`,
       },
@@ -1682,7 +1715,7 @@ export class CrewTurns {
     observed = false,
   ): void {
     const model = task.session?.modelRef();
-    const accountId = this.servingAccount(task);
+    const accountId = this.usageAccount(task);
     const wokenBy = wakeTakenBy(usage.request, task.wokenBy);
     if (wokenBy !== undefined) task.wokenBy = undefined;
     this.core.options.recordUsage?.({
@@ -1698,14 +1731,18 @@ export class CrewTurns {
   }
 
   /**
-   * The account a task's turns are served by: the account picked here for a
-   * task on this Mac, and for a task on another computer that computer's
-   * own, as it said - never the account this Mac picked for it
-   * (docs/helper.md, "Its own sign-ins").
+   * The account a task's usage is booked on: the account picked here for a
+   * task on this Mac, and for a task on another computer that computer's own
+   * id as it said, unkeyed, as saved usage rows have always named it.
    */
-  private servingAccount(task: TaskRuntime): string | undefined {
+  private usageAccount(task: TaskRuntime): string | undefined {
     if (this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID) return task.accountId;
     return task.session ? this.core.options.machines?.servingAccount(task.session) : undefined;
+  }
+
+  /** The account a task's turns are served by, on whichever computer it runs (`IdleLadder.accountOf`). */
+  private servingAccount(task: TaskRuntime): string | undefined {
+    return this.core.ladder.accountOf(task.id);
   }
 
   /** A turn began or ended: nothing it had open, or was handed, waits any more. */

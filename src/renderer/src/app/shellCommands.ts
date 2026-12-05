@@ -9,6 +9,7 @@ import {
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
+import { selectCardWords, shownBodyFrame } from "../cards/cardVisual";
 import { askQuestionStep } from "../cards/questionEvent";
 import {
   isRecordView,
@@ -26,11 +27,14 @@ import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
+import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
+import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
+import { askWrapped } from "../settings/wrappedAsk";
 import { cardReadyForCommands, cardStage } from "./cardStage";
-import { commandRefusal, type WindowFacts } from "./commandRefusals";
+import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
@@ -175,8 +179,20 @@ const threadJumpButton = (entryId: string) => shownPart(entryId, "[data-thread-j
 const soundToggle = (entryId: string) =>
   shownPart(entryId, "[data-card-sound] button[data-sound-toggle]:not(:disabled)");
 
+/**
+ * The shown card's Done or Got it, or on the resting list the lit row's
+ * check (docs/renderer.md, "The list view"), which presses the same note.
+ */
 const answerDoneButton = (entryId: string) =>
-  shownPart(entryId, "button[data-answer-done-control]:not(:disabled)");
+  shownPart(entryId, "button[data-answer-done-control]:not(:disabled)") ??
+  litListRowPart(entryId, "button[data-answer-done-control]:not(:disabled)");
+
+function litListRowPart(entryId: string, selector: string): HTMLElement | null {
+  const part = document.querySelector<HTMLElement>(
+    `[data-card-list-resting] [data-list-row-lit][data-list-row-id="${CSS.escape(entryId)}"] ${selector}`,
+  );
+  return part && available(part) ? part : null;
+}
 
 /** The shown decision's way to say no (INF-3108): the app's Decline or the author's own. */
 const declineButton = (entryId: string) =>
@@ -198,6 +214,10 @@ const chatOpens = (entryId: string) => shownPart(entryId, "[data-card-chat-opens
 /** The shown browser's page, while the captain holds it and it takes his keys. */
 const browserPage = (entryId: string) =>
   shownPart(entryId, '[data-browser-page][data-browser-input="captain"]');
+
+/** The shown browser's address field, while the captain holds its page and may type there. */
+const browserAddress = (entryId: string) =>
+  shownPart(entryId, "[data-browser-address] input:not([readonly])");
 
 /** Back to the card docked beside the shown browser's page, where its choices are. */
 const browserCardBack = (entryId: string) =>
@@ -399,6 +419,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (moveToRegionToward("right") && via === "key") noteNativeFocusPress();
   },
   "computers.previous": () => crewOrbit().setPage(crewOrbit().page - 1),
+  "crew.browse": () => window.dispatchEvent(new Event("inf:browse-crew")),
   "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
   "project-focus.open": () => projectFocus.askOpen(),
   "project-focus.clear": () => projectFocus.pick(null),
@@ -406,6 +427,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.previous": () => onShownCard((stage) => stage.page(-1), true),
   "cards.next": () => onShownCard((stage) => stage.page(1), true),
   "cards.next-new": () => onShownCard((stage) => stage.showNew(), true),
+  "cards.view": () => {
+    const s = useShellStore.getState();
+    s.setCardView(s.cardView === "list" ? "stack" : "list");
+  },
   "cards.minimize": () => onShownCard((stage) => stage.minimize?.()),
   // INF-4002: every entry aside, or on an empty stage every card put aside back.
   "cards.minimize-all": () => {
@@ -421,6 +446,11 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.find": () => openCardFind(false),
   "cards.find-next": () => stepCardFind(1),
   "cards.find-previous": () => stepCardFind(-1),
+  "cards.find-or-task": (via) => {
+    if (windowCommandRefusal("cards.find") === null) openCardFind(false);
+    else runWindowCommand(FIND_A_TASK, via);
+  },
+  "cards.select-words": () => selectCardWords(),
   "cards.next-revision": () =>
     toShownPart(cardBody, (body) =>
       body.dispatchEvent(new Event("fm-next-revision", { bubbles: true })),
@@ -451,6 +481,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.show-crewmate": () => toTab("cards.show-crewmate"),
   "browser.control": () => toShownPart(browserControlButton, (button) => button.click()),
   "browser.page": () => toShownPart(browserPage, (page) => focusWithRing(page)),
+  // Focus selects the whole address, so typing or pasting replaces it.
+  // Pressed again in the field, the key selects the whole address once more, as a browser's does.
+  "browser.address": () =>
+    toShownPart(browserAddress, (field) => {
+      field.focus();
+      if (field instanceof HTMLInputElement) field.select();
+    }),
   "browser.card": () => toShownPart(browserCardBack, (button) => button.click()),
   // The click itself: the picker opens with focus on its first computer.
   "task.move-computer": () => toShownPart(moveComputerButton, (button) => button.click()),
@@ -515,6 +552,33 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "allowance.recheck": () => {
     void window.infinitary.quota.refresh().catch(() => {});
   },
+  // The sheet opens on the first Claude Code access row, with focus on its
+  // command; with no such row, Subscriptions opens on its rows.
+  "allowance.reader": () => {
+    void window.infinitary.accounts.list().then(
+      (accounts) => {
+        const access = accounts.find(offersReader);
+        if (!access) {
+          openSettingsAt("subscriptions", "[data-account-row]");
+          return;
+        }
+        openReaderSheet(access.id);
+        openSettingsAt("subscriptions", `[data-reader-command="${CSS.escape(access.id)}"]`);
+      },
+      () => openSettingsAt("subscriptions", "[data-account-row]"),
+    );
+  },
+  // Every row that offers Check for new models checks, and Subscriptions
+  // opens on the first so each row's line is in view.
+  "models.check": () => {
+    openSettingsAt("subscriptions", "[data-account-row]");
+    void window.infinitary.accounts.list().then(
+      (accounts) => {
+        for (const account of accounts.filter(offersModelCheck)) void checkModels(account);
+      },
+      () => {},
+    );
+  },
   // Settings → Devices with the first let-go computer chosen and focus on its
   // Update now: the person's own press updates that one computer with no wait.
   "devices.update-now": () => {
@@ -551,6 +615,14 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     const s = useShellStore.getState();
     s.setUsageUnit(s.usageUnit === "tokens" ? "usd" : "tokens");
     openUsage();
+  },
+  // Usage's Wrapped view, asked before the tab draws so it never waits on
+  // the usage summary; focus lands on its first option.
+  "usage.wrapped": () => {
+    askWrapped();
+    openSettingsAt("usage", "[data-wrapped-view]", (found) =>
+      found.querySelector<HTMLElement>("input:checked")?.focus(),
+    );
   },
 };
 
@@ -632,6 +704,7 @@ function windowFacts(s: ShellState): WindowFacts {
       return !!id && browserPointAt(id) !== null;
     })(),
     cardFinding: useCardFind.getState().open,
+    cardBodyShown: shownBodyFrame() !== null,
     answerDoneReady: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && answerDoneButton(id) !== null;
@@ -651,6 +724,10 @@ function windowFacts(s: ShellState): WindowFacts {
     browserPage: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && browserPage(id) !== null;
+    })(),
+    browserAddress: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && browserAddress(id) !== null;
     })(),
     browserCard: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

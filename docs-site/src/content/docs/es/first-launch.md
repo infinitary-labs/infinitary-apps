@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "d0a2789a48248c92"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ Nada más funciona hasta que una suscripción pueda responder a tu primer oficia
 ## Conectar una suscripción {#connect-a-subscription}
 
 Elige **Esta computadora** para que tu primer oficial se quede aquí.
-Aparece un botón para cada proveedor que tu primer oficial puede usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock y API personalizada.
+Aparece un botón para cada proveedor que tu primer oficial puede usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, [Puerta de enlace de Kiro](/es/subscriptions-and-quota/#kiro-gateway) y API personalizada.
 
 1. Elige el botón de tu proveedor.
 2. Inicia sesión como te lo pida ese proveedor.

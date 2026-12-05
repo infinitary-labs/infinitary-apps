@@ -66,6 +66,7 @@
   "accountsConnectHow": "{provider} にどの方法で接続しますか？",
   "accountsConnectInstallClaudeThere": "先にそちらに Claude Code をインストールしてください",
   "accountsConnectKeyWhere": "{provider} を購読したあと、{site} からキーをコピーしてください。",
+  "accountsConnectKiroGateway": "Kiro ゲートウェイ",
   "accountsConnectNotSignedIn": "未サインイン",
   "accountsConnectNotSignedInYet": "{here} ではまだ {provider} にサインインしていません。",
   "accountsConnectOpenSignIn": "サインインページを開く",
@@ -219,6 +220,7 @@
   "accountsCustomApiKeyNeeded": "このサーバーにはキーが必要です。",
   "accountsCustomApiKeyOptional": "· 任意",
   "accountsCustomApiKeyRefused": "サーバーがこのキーを拒否しました。",
+  "accountsCustomApiKiroSetup": "Kiro ゲートウェイを設定",
   "accountsCustomApiLimits": "このサーバーはこのモデルのサイズを公開していません。コンテキストと出力のトークン数を入力してください。",
   "accountsCustomApiListFailed": "カスタム接続を読み取れませんでした。",
   "accountsCustomApiListed": {

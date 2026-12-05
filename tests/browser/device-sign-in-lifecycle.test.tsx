@@ -667,3 +667,38 @@ test("a computer's custom connection shows that computer's refused Pause under i
     mount.remove();
   }
 });
+
+test("another computer's Kiro gateway dialog keeps what was typed when that computer leaves reach and returns", async () => {
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:custom:profiles": [],
+    "inf:projects:list": [],
+    "inf:devices:sign-ins": [{ ...DEVICE, customApi: true }],
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  const reachable = { ...DEVICE, customApi: true };
+  const publish = (reach: DeviceSignIns["reach"]) =>
+    bridge.push("inf:devices:sign-ins", [{ ...reachable, reach }]);
+  root.render(<ComputerAccountGroups />);
+  try {
+    await userEvent.click(button(await shown('[data-connect-chips="foot"]'), "Kiro gateway"));
+    const dialog = await shown('[role="dialog"]');
+    const name = dialog.querySelector("input") as HTMLInputElement;
+    await userEvent.clear(name);
+    await userEvent.type(name, "Typed before the drop");
+    publish("connecting");
+    await afterNextFrame();
+    expect(document.querySelector('[role="dialog"] input')).toBe(name);
+    expect(name.value).toBe("Typed before the drop");
+    publish("in-reach");
+    await afterNextFrame();
+    expect(document.querySelector('[role="dialog"] input')).toBe(name);
+    expect(name.value).toBe("Typed before the drop");
+  } finally {
+    root.unmount();
+    mount.remove();
+  }
+});

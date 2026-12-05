@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#kiro-gateway":
+    "d21cce840ede89e7"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -240,6 +242,26 @@ ChatGPT 可以給 Codex 帳號一些已儲存的重設。
 選擇它，然後像第一次那樣登入。
 這會更新同一個帳號，它的標籤和選擇都會保留。
 大副也會在卡片上詢問；如果帳號在另一台執行工作的電腦上，卡片會寫明那台電腦。
+
+## Kiro 閘道 {#kiro-gateway}
+
+在要執行 Kiro 的 Mac 或 Linux 電腦上安裝 2.22 或更新版本的 [Kiro CLI](https://kiro.dev/docs/cli/installation/) 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，然後用 `kiro-cli login` 登入。
+在密碼管理器中建立金鑰，並在終端機中將 `KIRO_GATEWAY_API_KEY` 設為這把金鑰。
+從空資料夾啟動[閘道](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800)，並讓它持續執行。
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+在**新增帳號**下選取 **Kiro 閘道**，確認位址為 `http://127.0.0.1:8000/v1`、通訊協定為 **Chat Completions**，接著貼上閘道金鑰並核准對這個位址使用 HTTP。
+選取**從伺服器取得**，選好模型，保留模型本身的推理設定，再選取**儲存**以檢查模型。
+你可以讓大副繼續透過專用的 AWS 設定檔或 Bedrock API 金鑰使用 Amazon Bedrock 模型，並在**模型**看板上把 Kiro 指派給船員。
 
 ## 自訂 API {#custom-api}
 

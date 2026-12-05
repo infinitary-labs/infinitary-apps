@@ -7,9 +7,7 @@ import {
   type CustomCapabilityProfile,
   type CustomListedModel,
   type CustomNetworkMode,
-  type CustomStatedReasoning,
   customDefaultCacheRetention,
-  customExactProfile,
   customNetworkLabel,
   customUnprofiledRetentions,
 } from "@shared/customApi";
@@ -30,12 +28,15 @@ import {
 import "./customApi.css";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
+import { currentLanguage } from "@shared/i18n/current";
 import { formatList, formatNumber } from "@shared/i18n/format";
+import { writtenLanguage } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
+import { docsPage } from "@shared/sitePages";
 import { FirstmateChoice } from "./CustomApiFirstmate";
 import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
 import { CustomListedModels } from "./CustomModelPicker";
-import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
+import { CustomModelPrice, priceText, typedCost } from "./CustomModelPrice";
 import { CustomReaderApproval, CustomReaderField } from "./CustomReaderField";
 import {
   CustomListedLevels,
@@ -51,45 +52,11 @@ import {
   homeCheckedFirst,
   homeChecks,
 } from "./customDefinedLines";
+import { type FormModel, type RowState, withExactProfile } from "./customFormModel";
 import { checkForSave } from "./customSaveChecks";
 import { asPrepared, RemoveFailing, useSavePlan } from "./customSavePlan";
 import { FormInput } from "./FormInput";
 
-type RowState = "run" | "ok" | "bad";
-const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
-export type FormModel = {
-  id: string;
-  context: number;
-  output: number;
-  uiId: string;
-  state?: RowState;
-  /**
-   * A check that still stands saw it reason with no reasoning setting sent.
-   * Dropped once the line or the connection's checked settings change.
-   */
-  reasonsOnItsOwn?: boolean;
-  /** Its check that counts is the first mate's computer's; shown only while the line is Checked. */
-  checkedOnHome?: boolean;
-  reasoningProfile?: string;
-  reasoningChoice?: "find" | "own";
-  statedReasoning?: CustomStatedReasoning;
-  /** A person chose this line's profile, or it was saved: an exact ID match never replaces it. */
-  profileChosen?: boolean;
-  cacheRetention?: "none" | "short" | "long";
-  name?: string;
-  prices?: PriceText;
-};
-/** A line nobody chose a profile for takes its exact catalog match, or none. */
-function withExactProfile(
-  row: FormModel,
-  protocol: CustomApiView["protocol"],
-  profiles: readonly CustomCapabilityProfile[],
-): FormModel {
-  if (row.profileChosen) return row;
-  const pick = customExactProfile(profiles, protocol, row.id);
-  if (pick === row.reasoningProfile) return row;
-  return { ...row, reasoningProfile: pick, cacheRetention: customDefaultCacheRetention(protocol) };
-}
 /** `saved`: a secret value the owner already holds; left empty, it is kept at the same address. */
 const emptyHeader = () => ({
   name: "",
@@ -169,6 +136,7 @@ export function CustomApiForm({
   original,
   fromFile,
   fromHome,
+  kiroGateway = false,
   firstSetup = false,
   onClose,
   onSaved,
@@ -176,6 +144,7 @@ export function CustomApiForm({
   place,
 }: {
   original?: CustomApiView;
+  kiroGateway?: boolean;
   /**
    * A connection the connection file defines, approved here: the file sets its
    * name, address, protocol, visible headers and models, so those stay locked,
@@ -207,13 +176,24 @@ export function CustomApiForm({
   // The first mate keeps its connections where it lives.
   const home = useFirstMatePlace();
   const who = place?.who ?? home.this;
+  const emptyModel = (): FormModel => ({
+    id: "",
+    context: 0,
+    output: 0,
+    uiId: crypto.randomUUID(),
+    ...(kiroGateway && { reasoningChoice: "own", profileChosen: true }),
+  });
   const [profiles, setProfiles] = useState<CustomCapabilityProfile[]>([]);
   const [profileFailure, setProfileFailure] = useState(false);
   const id = useId();
   const defined = (fromFile ?? fromHome)?.definition;
   const locked = Boolean(defined);
-  const [label, setLabel] = useState(defined?.label ?? original?.label ?? "");
-  const [baseUrl, setBase] = useState(defined?.baseUrl ?? original?.baseUrl ?? "");
+  const [label, setLabel] = useState(
+    defined?.label ?? original?.label ?? (kiroGateway ? m.accountsConnectKiroGateway() : ""),
+  );
+  const [baseUrl, setBase] = useState(
+    defined?.baseUrl ?? original?.baseUrl ?? (kiroGateway ? "http://127.0.0.1:8000/v1" : ""),
+  );
   const [protocol, setProtocol] = useState<CustomApiView["protocol"]>(
     defined?.protocol ?? original?.protocol ?? "openai-completions",
   );
@@ -999,6 +979,24 @@ export function CustomApiForm({
           />
           {fieldError("name")}
         </div>
+        {kiroGateway && (
+          <p className="fm-custom-hint">
+            <a
+              className="fm-custom-link"
+              href={docsPage(
+                "subscriptions-and-quota",
+                "kiro-gateway",
+                writtenLanguage(currentLanguage()),
+              )}
+              onClick={(event) => {
+                event.preventDefault();
+                void window.infinitary.app.openExternal(event.currentTarget.href).catch(() => {});
+              }}
+            >
+              {m.accountsCustomApiKiroSetup()}
+            </a>
+          </p>
+        )}
         <div className="fm-custom-field">
           <label htmlFor={`${id}-address`}>{m.accountsCustomApiAddressLabel()}</label>
           <FormInput

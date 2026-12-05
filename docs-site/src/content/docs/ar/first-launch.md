@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "d0a2789a48248c92"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ description: ما يعرضه Infinitary أول مرة تفتحه، وكيف تخ
 ## ربط اشتراك {#connect-a-subscription}
 
 اختر **هذا الحاسوب** ليبقى نائب القبطان هنا.
-يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وOpenRouter وAmazon Bedrock وAPI مخصصة.
+يظهر زر لكل مزوّد يستطيع نائب القبطان استخدامه: Codex وGrok وClaude وKimi Code وCopilot وOpenCode Go وOpenRouter وAmazon Bedrock و[بوابة Kiro](/ar/subscriptions-and-quota/#kiro-gateway) وAPI مخصصة.
 
 1. اختر زر مزوّدك.
 2. سجّل الدخول بالطريقة التي يطلبها ذلك المزوّد.

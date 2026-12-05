@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "kiro-gateway",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Connect Kiro through a local gateway",
+      "body": "Choose Kiro gateway when adding an account, enter your gateway key and pick the models you want to use. You can keep your first mate on Amazon Bedrock and use Kiro for your crew.",
+      "picture": {
+        "dark": "kiro-gateway-dark.webp",
+        "light": "kiro-gateway-light.webp",
+        "alt": "The Kiro gateway connection form with its name and local address already filled in"
+      },
+      "docsSite": ["first-launch", "subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

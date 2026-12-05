@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#kiro-gateway":
+    "d21cce840ede89e7"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -240,6 +242,26 @@ Dans ce cas, la ligne du compte indique **à reconnecter** et affiche un bouton 
 Choisissez-le et connectez-vous comme la première fois.
 Cela renouvelle le même compte, en gardant son libellé et ses choix.
 Votre second vous le demande aussi sur une carte, qui nomme l’ordinateur quand le compte est sur un autre ordinateur qui exécute le travail.
+
+## Passerelle Kiro {#kiro-gateway}
+
+Sur le Mac ou l’ordinateur Linux qui exécutera Kiro, installez [Kiro CLI](https://kiro.dev/docs/cli/installation/) en version 2.22 ou ultérieure et [uv](https://docs.astral.sh/uv/getting-started/installation/), puis connectez-vous avec `kiro-cli login`.
+Créez une clé dans votre gestionnaire de mots de passe et attribuez sa valeur à `KIRO_GATEWAY_API_KEY` dans votre terminal.
+Démarrez la [passerelle](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) depuis un dossier vide et laissez-la tourner.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+Sous **Ajouter un compte**, choisissez **Passerelle Kiro**, vérifiez que l’adresse est `http://127.0.0.1:8000/v1` et le protocole **Chat Completions**, puis collez la clé de la passerelle et autorisez HTTP pour cette adresse.
+Choisissez **Récupérer depuis le serveur**, sélectionnez un modèle, gardez son propre réglage de raisonnement et choisissez **Enregistrer** pour le vérifier.
+Votre second peut continuer à utiliser un modèle Amazon Bedrock avec son profil AWS ou sa clé API Bedrock pendant que vous affectez Kiro à votre équipage sur le tableau **Modèles**.
 
 ## API personnalisée {#custom-api}
 

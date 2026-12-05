@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#kiro-gateway":
+    "d21cce840ede89e7"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -240,6 +242,26 @@ Quando isso acontece, a linha da conta diz **faça login de novo** e mostra um b
 Escolha-o e faça login do mesmo jeito que da primeira vez.
 Isso renova a mesma conta, mantendo o rótulo e as escolhas dela.
 Seu imediato também pede em um cartão, que mostra o computador quando a conta está em outro computador que roda trabalho.
+
+## Gateway do Kiro {#kiro-gateway}
+
+No Mac ou computador com Linux que vai executar o Kiro, instale a versão 2.22 ou posterior do [Kiro CLI](https://kiro.dev/docs/cli/installation/) e o [uv](https://docs.astral.sh/uv/getting-started/installation/) e entre com `kiro-cli login`.
+Crie uma chave no seu gerenciador de senhas e atribua esse valor a `KIRO_GATEWAY_API_KEY` no terminal.
+Inicie o [gateway](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) em uma pasta vazia e deixe-o em execução.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+Em **Adicionar conta**, escolha **Gateway do Kiro**, confira se o endereço é `http://127.0.0.1:8000/v1` e o protocolo é **Chat Completions**, cole a chave do gateway e autorize o uso de HTTP nesse endereço.
+Escolha **Buscar no servidor**, selecione um modelo, mantenha a configuração de raciocínio do próprio modelo e escolha **Salvar** para verificá-lo.
+Seu imediato pode continuar usando um modelo do Amazon Bedrock com um perfil da AWS ou uma chave de API do Bedrock enquanto você atribui o Kiro à sua tripulação no quadro **Modelos**.
 
 ## API personalizada {#custom-api}
 

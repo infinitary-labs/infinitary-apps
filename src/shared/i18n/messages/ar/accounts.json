@@ -66,6 +66,7 @@
   "accountsConnectHow": "كيف تريد ربط {provider}؟",
   "accountsConnectInstallClaudeThere": "ثبّت Claude Code هناك أولًا",
   "accountsConnectKeyWhere": "انسخ مفتاحك من {site} بعد اشتراكك في {provider}.",
+  "accountsConnectKiroGateway": "بوابة Kiro",
   "accountsConnectNotSignedIn": "لم يُسجَّل الدخول",
   "accountsConnectNotSignedInYet": "لم يُسجَّل الدخول إلى {provider} على {here} بعد.",
   "accountsConnectOpenSignIn": "فتح صفحة تسجيل الدخول",
@@ -229,6 +230,7 @@
   "accountsCustomApiKeyNeeded": "يحتاج هذا الخادم إلى مفتاح.",
   "accountsCustomApiKeyOptional": "· اختياري",
   "accountsCustomApiKeyRefused": "رفض الخادم هذا المفتاح.",
+  "accountsCustomApiKiroSetup": "إعداد بوابة Kiro",
   "accountsCustomApiLimits": "لا يذكر هذا الخادم أحجام هذا النموذج. أدخل عدد رموز السياق والمخرجات.",
   "accountsCustomApiListFailed": "تعذّرت قراءة اتصالاتك المخصصة.",
   "accountsCustomApiListed": {

@@ -5,7 +5,7 @@ source:
   "#what-the-window-shows":
     "67dd11e10c6bbc45"
   "#connect-a-subscription":
-    "7a7e19bcb81c8068"
+    "d0a2789a48248c92"
   "#set-it-up-on-another-computer":
     "7d5b8745b4e7e204"
   "#with-commands":
@@ -62,7 +62,7 @@ Nada mais funciona até que uma assinatura consiga responder ao seu imediato.
 ## Conectar uma assinatura {#connect-a-subscription}
 
 Escolha **Este computador** para manter seu imediato aqui.
-Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock e API personalizada.
+Aparece um botão para cada provedor que seu imediato pode usar: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, [Gateway do Kiro](/pt-br/subscriptions-and-quota/#kiro-gateway) e API personalizada.
 
 1. Escolha o botão do seu provedor.
 2. Faça login do jeito que esse provedor pedir.

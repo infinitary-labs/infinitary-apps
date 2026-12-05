@@ -9,7 +9,7 @@ import {
   wordedPlace,
 } from "@shared/signIns";
 import { useEffect, useState } from "react";
-import { CONNECT_CHIP_NOTES } from "../accounts/ConnectChips";
+import { CONNECT_CHIP_NOTES, type CustomConnectionKind } from "../accounts/ConnectChips";
 import {
   ComputerCustomConnection,
   useHomeCustomDefinitions,
@@ -137,7 +137,10 @@ export function ComputerAccountGroups({
   const homeDefinitions = useHomeCustomDefinitions(
     groups.some((device) => device.signIns?.custom?.some((view) => view.home)),
   );
-  const [customFor, setCustomFor] = useState<string | null>(null);
+  const [customFor, setCustomFor] = useState<{
+    deviceId: string;
+    kind: CustomConnectionKind;
+  } | null>(null);
 
   useEffect(() => {
     onGroups?.(groups.length > 0);
@@ -254,7 +257,10 @@ export function ComputerAccountGroups({
                         ...(device.reach === "in-reach"
                           ? {
                               custom: device.customApi
-                                ? { onOpen: () => setCustomFor(device.deviceId) }
+                                ? {
+                                    onOpen: (kind: CustomConnectionKind) =>
+                                      setCustomFor({ deviceId: device.deviceId, kind }),
+                                  }
                                 : { note: CONNECT_CHIP_NOTES.updateThere },
                             }
                           : {}),
@@ -315,12 +321,13 @@ export function ComputerAccountGroups({
               </AccountGroup>
             ) : null}
             {device.signIns && !device.flows && <SignInNeedsUpdate />}
-            {customFor === device.deviceId && (
+            {customFor?.deviceId === device.deviceId && (
               <CustomApiDialog
                 label={m.settingsDevicesSignInsCustomApi({ where: place.where })}
                 onClose={() => setCustomFor(null)}
               >
                 <CustomApiForm
+                  kiroGateway={customFor.kind === "kiro"}
                   client={customClient}
                   place={placeWords}
                   onClose={() => setCustomFor(null)}

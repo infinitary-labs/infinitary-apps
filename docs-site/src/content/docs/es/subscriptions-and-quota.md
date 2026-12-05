@@ -26,6 +26,8 @@ source:
     "3df18a1eafaf612a"
   "#sign-in-again":
     "8db1c0aa66b73938"
+  "#kiro-gateway":
+    "d21cce840ede89e7"
   "#custom-api":
     "77daca82a3b2677b"
   "#reasoning-on-your-own-server":
@@ -240,6 +242,26 @@ Cuando pasa, la fila de la cuenta dice **vuelve a iniciar sesión** y muestra un
 Elígelo e inicia sesión como lo hiciste la primera vez.
 Esto renueva la misma cuenta, conservando su etiqueta y sus opciones.
 Tu primer oficial también te lo pide en una tarjeta, que nombra la computadora cuando la cuenta está en otra computadora que hace trabajo.
+
+## Puerta de enlace de Kiro {#kiro-gateway}
+
+En la computadora Mac o Linux donde se ejecutará Kiro, instala [Kiro CLI](https://kiro.dev/docs/cli/installation/) 2.22 o posterior y [uv](https://docs.astral.sh/uv/getting-started/installation/), e inicia sesión con `kiro-cli login`.
+Crea una clave en tu gestor de contraseñas y asigna su valor a `KIRO_GATEWAY_API_KEY` en tu terminal.
+Inicia la [puerta de enlace](https://github.com/robert-mcdermott/kiro-acp-gateway/tree/f0ef9da260e21b1b3ec7ab9c44495ca706ffd800) desde una carpeta vacía y déjala en ejecución.
+
+```sh
+KIRO_GATEWAY_API_KEY="${KIRO_GATEWAY_API_KEY:?}" \
+KIRO_GATEWAY_AGENT=kiro-gateway-harness \
+KIRO_GATEWAY_MCP_DISCOVERY=false \
+KIRO_GATEWAY_MODEL_FALLBACK=false \
+KIRO_GATEWAY_DELETE_SESSIONS=false \
+uvx --from git+https://github.com/robert-mcdermott/kiro-acp-gateway.git@f0ef9da260e21b1b3ec7ab9c44495ca706ffd800 \
+  kiro-gateway --host 127.0.0.1 --port 8000 --permissions deny
+```
+
+En **Agregar cuenta**, elige **Puerta de enlace de Kiro**, comprueba que la dirección sea `http://127.0.0.1:8000/v1` y el protocolo **Chat Completions**, pega la clave de la puerta de enlace y aprueba el uso de HTTP para esa dirección.
+Elige **Obtener del servidor**, selecciona un modelo, conserva su propio ajuste de razonamiento y elige **Guardar** para comprobarlo.
+Puedes mantener un modelo de Amazon Bedrock para tu primer oficial con su propio perfil de AWS o su clave de API de Bedrock y asignar Kiro a tu tripulación en el tablero **Modelos**.
 
 ## API personalizada {#custom-api}
 

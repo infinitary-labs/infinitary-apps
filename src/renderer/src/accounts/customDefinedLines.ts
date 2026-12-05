@@ -1,6 +1,6 @@
 import type { CustomApiView } from "@shared/customApi";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
-import type { FormModel } from "./CustomApiForm";
+import type { FormModel } from "./customFormModel";
 
 /**
  * A line the connection file or the first mate's computer defines, as the

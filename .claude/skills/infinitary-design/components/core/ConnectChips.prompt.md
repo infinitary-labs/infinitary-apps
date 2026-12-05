@@ -21,9 +21,11 @@ Then the flow itself: Pi's select as a row of small secondary Buttons plus a gho
 On the stage the aside is framed (`--line-1`, `--radius-m`, `--bg-1`, 560px); inside the tab's list box it sits flush.
 Never the word "harness".
 
-Custom API is a separate plus chip after the catalog providers, never a renamed built-in provider.
-On a computer that runs work the same chip ends the Add account row while that computer is in reach, and stays disabled with "update Infinitary there first" until that computer speaks the orders.
-Both entry points open the same connection form, arranged from password Input, labeled select, small Buttons and fieldsets.
+Kiro gateway and Custom API are separate plus chips after the catalog providers, in that order, never renamed built-in providers.
+The Kiro gateway chip opens the Custom API form with its preset (the loopback address, Chat Completions, no key) and a text link to the setup guide in the current language; the link sits after the Name field, so the form opens with focus on Name.
+On a computer that runs work the same two chips end the Add account row while that computer is in reach; the dialog stays open if that computer drops out of reach.
+While that computer has not yet spoken the orders, only the Custom API chip shows, disabled with "update Infinitary there first" once.
+All entry points open the same connection form, arranged from password Input, labeled select, small Buttons and fieldsets.
 Because its explicit destination, model limits and independent approvals do not fit the first-setup caption band, use a focus-contained, Escape-closeable window aside: 560px maximum width, `--bg-1`, `--line-1`, `--radius-m`, `--space-4` padding, scrolling within the viewport rather than through the composer.
 The surrounding window uses `--bg-0` at 80% and `--blur-overlay`; restore focus to the launching chip on close.
 Connection facts and fingerprint text use the mono face and wrap, never truncate the approved full destination.

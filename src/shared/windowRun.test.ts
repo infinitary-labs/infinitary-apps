@@ -19,9 +19,10 @@ describe("which window commands run from outside the window", () => {
     "automation.pause-all",
     "browser.control",
     "viewer.save-picture",
+    "message.take-back",
   ];
 
-  it("refuses the commands whose catalog risk is close or edit and the five that change state, and runs the rest", () => {
+  it("refuses the commands whose catalog risk is close or edit and the six that change state, and runs the rest", () => {
     for (const id of searched) {
       const risk = KEYBOARD_COMMANDS[id].risk;
       const refusal = windowRunRefusal(id);
@@ -47,12 +48,18 @@ describe("which window commands run from outside the window", () => {
     expect(windowRunRefusal("viewer.save-picture")).toContain("writes the open picture");
   });
 
+  it("refuses Revert your last message in words of its own, not the ones that point to card act", () => {
+    const refusal = windowRunRefusal("message.take-back");
+    expect(refusal).toContain("takes back the last message you sent");
+    expect(refusal).not.toContain("card act");
+  });
+
   it("refuses Update later, which saves that the update waits", () => {
     expect(windowRunRefusal("updates.later")).toContain("saves that the update waits");
   });
 
   it("names a card's buttons as closes that card act presses, never a run", () => {
-    for (const id of ["cards.choice-1", "cards.choice-4"])
+    for (const id of ["cards.choice-1", "cards.choice-4", "cards.done", "cards.decline"])
       expect(windowRunRefusal(id)).toContain("card act");
   });
 

@@ -41,6 +41,7 @@ import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { cardReadyForCommands, cardStage } from "./cardStage";
+import { windowCommandLabels } from "./commandLabels";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { commandOffered, commandRows } from "./commandRows";
 import { mainMessageRefusal } from "./composer";
@@ -853,6 +854,7 @@ export function answerWindowRun(ask: WindowRunAsk): WindowRunAnswer {
         sections,
         panels,
         thisDesktop().keys,
+        windowCommandLabels(),
       )
         .filter((row) => windowRunRefusal(row.id, panels) === null)
         .map((row) => ({

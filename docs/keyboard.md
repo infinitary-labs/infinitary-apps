@@ -68,7 +68,7 @@ Each command in `KEYBOARD_COMMANDS` has:
 - a scope, where it works (below), and for a window command who runs it: the main process itself, or the shell page it tells (`runs`);
 - a repeat rule: whether a held key runs it again or only the first press does;
 - a risk, what running it may change: `view` (how the window looks), `edit` (the focused field's words), `navigate` (where focus is and what the window shows, with nothing saved) or `close` (a card it closes).
-  A navigate command that saves state or writes a file goes in `STATE_CHANGES` (`src/shared/windowRun.ts`), which `infinitary-axi window run` refuses;
+  A navigate command that changes saved or running state or writes a file goes in `STATE_CHANGES` (`src/shared/windowRun.ts`), which `infinitary-axi window run` refuses;
 - its default keys, the first of which a menu and a hint show; a window command may have none and is then chosen by name in command search.
 - optionally other words command search finds it by (`searchWords`), the words a person might type for it that its label does not hold.
 - optionally the Settings section it acts in (`section`), which this build may not offer: command search and Keyboard settings list it only where that section shows (`commandOffered`, read from the shell's `devicesShown` and `secretsShown`), and it is refused anywhere else.
@@ -725,8 +725,8 @@ A main-process command chosen there (a size step) is asked of the main process b
 
 - **Which commands.**
   The ones command search lists, by the catalog's risk (`windowRunRefusal`, `src/shared/windowRun.ts`): a command that navigates or shows runs, and a panel's command, which only navigates, runs.
-  `updates.now` (installs and restarts with no wait for running work), `updates.later` (saves that the update waits), `automation.pause-all` (pauses and saves every automation), `browser.control` (takes or hands back the task's browser) and `viewer.save-picture` (writes the open picture to a file) are all marked navigate but change saved or running state, or write a file, at once, so they are refused too (`STATE_CHANGES`, `src/shared/windowRun.ts`).
-  A command that closes a card (the footer choices `cards.choice-1` to `-4`) is refused in words that point to `card act`, one that edits what a person is typing is refused, and command search itself and a name that is no window command say so.
+  `updates.now` (installs and restarts with no wait for running work), `updates.later` (saves that the update waits), `automation.pause-all` (pauses and saves every automation), `browser.control` (takes or hands back the task's browser) and `viewer.save-picture` (writes the open picture to a file) are all marked navigate but change saved or running state, or write a file, at once, and `message.take-back` (takes back the last message you sent) is marked close though no card closes, so all six are refused in words of their own (`STATE_CHANGES`, `src/shared/windowRun.ts`).
+  A command that presses a card's button (the footer choices `cards.choice-1` to `-4`, `cards.done` and `cards.decline`) is refused in words that point to `card act`, one that edits what a person is typing is refused, and command search itself and a name that is no window command say so.
   The core says the catalog's refusals before it asks the window, and the window says them again, so neither relies on the other's check.
 - **Where it runs.**
   `inf:window:run` and `inf:window:commands` (`src/shared/channels/ownWindow.ts`, `reach: "home"`) go as a window ask (`docs/view.md`, "What the first mate asks of a window") to the window on the computer where the first mate lives, the one `LocalWindow` is.

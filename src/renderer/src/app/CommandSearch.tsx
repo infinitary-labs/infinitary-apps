@@ -11,7 +11,6 @@ import {
 } from "react";
 import { cardTaskOf } from "../cards/cardTask";
 import { taskKeyIndex } from "../cards/taskLinks";
-import { crewOrbit } from "../character/crew/crewSignal";
 import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
@@ -23,6 +22,7 @@ import {
   searchableCard,
 } from "./cardSearchRows";
 import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
+import { windowCommandLabels } from "./commandLabels";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { useProjectFocus } from "./projectFocus";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
@@ -102,13 +102,7 @@ function SearchPanel({
         { devices: shell.devicesShown, secrets: shell.secretsShown },
         panels,
         thisDesktop().keys,
-        // The crew's pages are project groups while the crew animation is grouped by project.
-        crewOrbit().byProject
-          ? {
-              "computers.previous": m.crewPreviousProjects(),
-              "computers.next": m.crewNextProjects(),
-            }
-          : {},
+        windowCommandLabels(),
       );
   const cards = includeCards
     ? cardSearchRows(shell, query, (card) => {

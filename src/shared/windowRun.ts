@@ -75,9 +75,11 @@ export const WINDOW_RUN_WORDS = {
 } as const;
 
 /**
- * Commands the catalog marks as navigating that change saved or running state
- * as soon as they run, with no confirm after them: a command from outside the
- * window moves what the person sees, and never does these.
+ * Commands that change saved or running state, or write a file, as soon as
+ * they run, with no confirm after them: five the catalog marks navigate, and
+ * `message.take-back`, which it marks close though no card closes. A command
+ * from outside the window moves what the person sees, and never does these.
+ * Only a card's own buttons get the words that point to `card act`.
  */
 // i18n-exempt: answers of `infinitary-axi window`, read in a terminal or by a script, never in the window
 const STATE_CHANGES: Readonly<Record<string, string>> = {
@@ -86,6 +88,7 @@ const STATE_CHANGES: Readonly<Record<string, string>> = {
   "automation.pause-all": "pauses and saves every automation",
   "browser.control": "takes or hands back the control of the task's browser",
   "viewer.save-picture": "writes the open picture to a file",
+  "message.take-back": "takes back the last message you sent",
 };
 
 /**
@@ -104,9 +107,9 @@ export function windowRunRefusal(id: string, panels?: readonly PanelCommand[]): 
     (isCatalogCommand(id) && KEYBOARD_COMMANDS[id].scope === "window" && id !== "commands.search");
   const risk: CommandRisk | undefined = searched ? commandEntry(id, panels)?.risk : undefined;
   if (risk === undefined) return WINDOW_RUN_WORDS.unknown(id);
-  if (risk === "close") return WINDOW_RUN_WORDS.close(id);
-  if (risk === "edit") return WINDOW_RUN_WORDS.edit(id);
   const changes = STATE_CHANGES[id];
   if (changes !== undefined) return WINDOW_RUN_WORDS.changes(id, changes);
+  if (risk === "close") return WINDOW_RUN_WORDS.close(id);
+  if (risk === "edit") return WINDOW_RUN_WORDS.edit(id);
   return null;
 }

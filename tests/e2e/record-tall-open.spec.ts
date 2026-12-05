@@ -15,13 +15,13 @@ import { shownEntry, stageAtRest } from "./stack";
  * measured as the stage's 4 s hold on a record whose facts push its body
  * frame below the card's scroller (INF-8653). Chromium gives a frame out of
  * sight no drawing frames, so a record that waited for that frame appeared
- * only when the hold ended. A goal of about 1,500 characters does that at
+ * only when the hold ended. In the packed layout, whose cards run nearly the window's height, a goal of about 4,000 characters does that at
  * 1280 x 800, the size the measurement found it at.
  */
 const SIZE = { width: 1280, height: 800 };
 const goal = (what: string) =>
   Array.from(
-    { length: 24 },
+    { length: 60 },
     (_, i) => `Step ${i + 1}: read the ${what} soundings against the last survey.`,
   ).join(" ");
 

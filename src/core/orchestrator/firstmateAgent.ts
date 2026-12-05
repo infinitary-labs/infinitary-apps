@@ -294,7 +294,7 @@ export class FirstmateAgent {
       now: () => this.now(),
       raiseNotice: (card) => options.supervisor.cards.hostCards.raiseHostCard(card),
       withdrawNotice: (id, why) => options.supervisor.cards.hostCards.withdrawHostCard(id, why),
-      ...cardLookups(options.supervisor.cards),
+      ...cardLookups(options.tasks, options.supervisor.cards),
       ending: options.supervisor.askEnding,
       observe: options.answerDelivery === "observe",
     });
@@ -1321,12 +1321,7 @@ export class FirstmateAgent {
     // The turn's end is the Firstmate's close-out: a card of its own it
     // answered since the captain's reply reaches the stage now.
     this.options.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-    const retryReply =
-      !failed &&
-      !pausing &&
-      this.delivery.answerRetryBesideMessage(this.turn.read, this.turn.replyFacts.closing);
-    if (retryReply) this.options.broadcastEvent({ type: "firstmate_reply", ...retryReply });
-    else {
+    if (failed || pausing || !this.keepRetryReply()) {
       this.replyToLastMessage(
         [...this.turn.read],
         failed
@@ -1349,6 +1344,21 @@ export class FirstmateAgent {
     // A cut-off pauses the seat now, not when the next row falls due.
     if (pausing) void this.admitAfterCutOff();
     else void this.drainInbox();
+  }
+
+  private keepRetryReply(): boolean {
+    try {
+      const reply = this.delivery.answerRetryBesideMessage(
+        this.turn.read,
+        this.turn.replyFacts.closing,
+      );
+      if (!reply) return false;
+      this.options.broadcastEvent({ type: "firstmate_reply", ...reply });
+      return true;
+    } catch (caught) {
+      console.warn("[firstmate] the retry reply could not be kept:", caught);
+      return false;
+    }
   }
 
   /**

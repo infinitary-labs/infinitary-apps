@@ -16,6 +16,7 @@ import {
 } from "./answerDelivery";
 import type { AskEnding, AskThread } from "./askEnding";
 import { answerMissingWake } from "./captainWakes";
+import { servedCardLine } from "./readerData";
 import { replyLine, replyWords } from "./replyLine";
 
 /**
@@ -36,14 +37,9 @@ export type AnswerDeliveryHost = {
    * the captain took its message back. Absent, notices stay up.
    */
   withdrawNotice?: (cardId: string, reason: string) => void;
-  /** The title of a card the captain replied under, when it is still on the stack. */
+  /** The served title of a card still on the stack. */
   cardTitle: (cardId: string) => string | undefined;
   pastCard?: (cardId: string) => PastCard | undefined;
-  /**
-   * The title of a closed card when its own author withdrew it before the
-   * captain chose, which the notice names as its reason. Absent, it names none.
-   */
-  withdrawnTitle?: (cardId: string) => string | undefined;
   ending: AskEnding;
   /**
    * Judge nothing: no verdict, no retry, no notice. The replay harness and
@@ -54,18 +50,19 @@ export type AnswerDeliveryHost = {
   observe?: boolean;
 };
 
-/** The card reads the check takes from the card stack: open titles and closed cards' endings. */
-export function cardLookups(cards: {
-  snapshot: () => readonly Pick<Card, "id" | "title">[];
-  past: (cardId: string) => PastCard | undefined;
-}): Pick<AnswerDeliveryHost, "cardTitle" | "pastCard" | "withdrawnTitle"> {
+export function cardLookups(
+  tasks: TaskService,
+  cards: {
+    get: (cardId: string) => Card | undefined;
+    past: (cardId: string) => PastCard | undefined;
+  },
+): Pick<AnswerDeliveryHost, "cardTitle" | "pastCard"> {
   return {
-    cardTitle: (cardId) => cards.snapshot().find((card) => card.id === cardId)?.title,
-    pastCard: (id) => cards.past(id),
-    withdrawnTitle: (cardId) => {
-      const past = cards.past(cardId);
-      return past?.ending.how === "author-withdrawal" ? past.title : undefined;
+    cardTitle: (id) => {
+      const card = cards.get(id);
+      return card && servedCardLine(tasks, card, card.title);
     },
+    pastCard: (id) => cards.past(id),
   };
 }
 
@@ -120,12 +117,10 @@ export class AnswerDeliveryCheck {
       ask.takenBackAt !== undefined ||
       (ask.typedUnder && !this.host.pastCard?.(ask.typedUnder.cardId)) ||
       ask.noticeCardId ||
-      refusalOf(ask.deliveryFacts.entries) ||
+      this.needsRetryAnswerCard(thread) ||
       this.host.ending.state(thread).kind !== "missing"
     )
       return;
-    const card = shownCardOf(ask.deliveryFacts.entries);
-    if (card && this.host.withdrawnTitle?.(card)) return;
     const text = replyLine({ closing });
     if (!text) return;
     const words = replyWords({ closing });
@@ -134,20 +129,53 @@ export class AnswerDeliveryCheck {
     return { ...reply, askId: id };
   }
 
+  redirectClosedRetryReply(cardId: string): string | undefined {
+    if (!this.retryAsk) return;
+    const thread = this.host.ending.thread(this.retryAsk);
+    if (thread?.ask.typedUnder?.cardId !== cardId || !this.host.pastCard?.(cardId)) return;
+    const destination =
+      this.retryRefusedWork || this.needsRetryAnswerCard(thread)
+        ? "Show the answer on a new card with emit_card and answering true, or use link_tasks if another task took the work over."
+        : "Answer the original message in your final words, which appear beside it.";
+    return `Nothing was written. The card is closed; leave it closed. ${destination}`;
+  }
+
+  private startedOwnWork(thread: AskThread) {
+    return this.host.ending.ownWork(thread).filter((task) => task.startedAt !== null);
+  }
+
+  private needsRetryAnswerCard(thread: AskThread): boolean {
+    return Boolean(
+      refusalOf(thread.ask.deliveryFacts.entries) ||
+        this.withdrawnCard(thread.ask) ||
+        this.startedOwnWork(thread).length > 0,
+    );
+  }
+
+  private withdrawnCard(ask: AskRecord): PastCard | undefined {
+    const shown = shownCardOf(ask.deliveryFacts.entries);
+    const card = shown ? this.host.pastCard?.(shown) : undefined;
+    return card?.ending.how === "author-withdrawal" ? card : undefined;
+  }
+
   retryDestination(row: InboxRow): InboxRow {
     const { facts } = row;
     if (facts?.kind !== "answer-missing" || !facts.aboutCard) return row;
-    const card = this.host.pastCard?.(facts.aboutCard.id);
-    if (!card) return row;
+    const id = facts.aboutCard.id;
+    const card = this.host.pastCard?.(id);
     const ask = this.host.tasks.capture.getAsk(facts.askId);
-    const shown = ask && shownCardOf(ask.deliveryFacts.entries);
-    const withdrawn = shown ? this.host.withdrawnTitle?.(shown) : undefined;
+    const withdrawn = ask && this.withdrawnCard(ask);
+    const title = card
+      ? servedCardLine(this.host.tasks, card, card.title)
+      : (this.host.cardTitle(id) ?? id);
     return {
       ...row,
       facts: {
         ...facts,
-        aboutCard: { ...facts.aboutCard, title: card.title, closed: true },
-        ...(withdrawn ? { withdrawnAnswer: withdrawn } : {}),
+        aboutCard: { ...facts.aboutCard, title, ...(card ? { closed: true } : {}) },
+        ...(withdrawn
+          ? { withdrawnAnswer: servedCardLine(this.host.tasks, withdrawn, withdrawn.title) }
+          : {}),
       },
     };
   }
@@ -467,12 +495,9 @@ export class AnswerDeliveryCheck {
     const filed = ask.taskId ? this.host.tasks.get(ask.taskId) : undefined;
     // The card and line the message was typed as, saved with it (INF-6115 piece 3).
     const aboutId = ask.typedUnder?.cardId;
-    const aboutTitle = aboutId ? this.host.cardTitle(aboutId) : undefined;
     const aboutMessage = ask.typedUnder?.line;
     // Work a crewmate ran for it ended: the first mate is asked for the answer it found.
-    const ran = thread
-      ? this.host.ending.ownWork(thread).filter((task) => task.startedAt !== null)
-      : [];
+    const ran = thread ? this.startedOwnWork(thread) : [];
     const queued = this.host.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       answerMissingWake({
@@ -483,7 +508,7 @@ export class AnswerDeliveryCheck {
           ? {
               aboutCard: {
                 id: aboutId,
-                title: aboutTitle ?? aboutId,
+                title: aboutId,
                 ...(aboutMessage !== undefined ? { messageId: aboutMessage } : {}),
               },
             }
@@ -515,8 +540,7 @@ export class AnswerDeliveryCheck {
     const ask = this.host.tasks.capture.getAsk(id);
     if (!ask || ask.delivery === "unresolved") return;
     const entries = ask.deliveryFacts.entries;
-    const shown = shownCardOf(entries);
-    const withdrawnCard = shown ? this.host.withdrawnTitle?.(shown) : undefined;
+    const withdrawnCard = this.withdrawnCard(ask)?.title;
     this.host.raiseNotice(
       noticeCard(id, askReceipt(ask), entries, {
         at: ask.at,

@@ -517,6 +517,12 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
   const emitCardTool = {
     ...emitCard,
     run: async (params: Parameters<typeof emitCard.run>[0]) => {
+      if (host.delivery.outputOnly && params.id) {
+        const target = supervisor.cards.targetOf({ actor: "firstmate" }, params.id);
+        const id = target.kind === "new" ? resolveFirstmateCardId(params.id) : target.id;
+        const redirect = host.delivery.redirectClosedRetryReply(id);
+        if (redirect) return { text: redirect };
+      }
       cardOwner = undefined;
       try {
         return await emitCard.run(params);

@@ -775,6 +775,6 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "browser-returned": (facts) => renderBrowserReturned(facts),
   "page-unanswered": (facts) => pageUnansweredWords(facts),
   "browser-slot-free": () => browserSlotFreeWords(),
-  "answer-missing": renderAnswerMissing,
+  "answer-missing": (facts) => withReaderDataReminder(renderAnswerMissing(facts)),
   "taken-back": (facts) => renderTakenBack(facts),
 };

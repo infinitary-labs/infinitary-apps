@@ -235,6 +235,14 @@ export function toolCallbacks(
           if (newKind && !listsChange(options.homeChanges?.() ?? null, PLAN_PART_ANSWER_KINDS)) {
             throw new Error(
               `Card refused: ${HOME.the} runs an older Infinitary whose plan parts take only the kinds implement and plan, and part ${newKind.id} is ${newKind.kind}. Give implement for a part that ships a change and plan for one that finds something out, or wait until it is updated.`,
+          );
+          }
+          if (
+            card.validationDecision?.checks?.length &&
+            !listsChange(options.homeChanges?.() ?? null, contractChange("review-check-bindings"))
+          ) {
+            throw new Error(
+              `Card refused: ${HOME.the} cannot bind several review checks to one action until it is updated.`,
             );
           }
           await sendCardSounds(media, card.body, signal);

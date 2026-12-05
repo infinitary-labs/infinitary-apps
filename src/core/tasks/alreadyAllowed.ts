@@ -52,13 +52,11 @@ export function alreadyAllowed(
   const override = standingOverride(record.delivery, head);
   const allowances: ServedAllowance[] = sameWorkLineage(tasks, record)
     .flatMap((task) =>
-      (task.delivery?.captainAllowances ?? [])
-        .filter((entry) => !entry.checkOnly || entry.checkOnly.taskId === record.id)
-        .map((entry) =>
-          task.id === record.id
-            ? entry
-            : { ...entry, from: { key: task.key || task.id, title: task.title } },
-        ),
+      (task.delivery?.captainAllowances ?? []).map((entry) =>
+        task.id === record.id
+          ? entry
+          : { ...entry, from: { key: task.key || task.id, title: task.title } },
+      ),
     )
     .sort((a, b) => a.at - b.at);
   return {

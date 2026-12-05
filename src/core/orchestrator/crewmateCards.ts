@@ -724,6 +724,7 @@ export class CrewmateCards {
             !!reviewBuilderId,
           );
           checkReviewBinding(reviewBuilderId, binding, requests, current);
+
           let state = current.delivery?.liveValidation;
           for (const request of requests)
             state = checkValidationTransition(
@@ -759,7 +760,9 @@ export class CrewmateCards {
               task.id,
             );
         }
-        this.options.tasks.delivery.recordChangeEvidence(task.id, { validationHead: head });
+        this.options.tasks.delivery.recordChangeEvidence(validationTaskId, {
+          validationHead: head,
+        });
         return this.addCrewmateCard(task, input, head, presentationChecked);
       });
     }

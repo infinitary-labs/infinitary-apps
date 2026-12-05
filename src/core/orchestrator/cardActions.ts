@@ -998,6 +998,7 @@ export class CardActions {
               card: card.id,
               reason: error.message,
               ...(card.author === "firstmate" ? { firstmateCard: true as const } : {}),
+              ...(asked !== card.taskId ? { reviewCard: true } : {}),
             },
           },
           { ...SUPERVISOR_STEER, cardId: card.id },

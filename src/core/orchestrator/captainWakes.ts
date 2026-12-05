@@ -55,6 +55,7 @@ export type CaptainFacts =
       reason: string;
       /** The first mate's card asked about the task's gaps (INF-11899 part G), not the crewmate's own. */
       firstmateCard?: true;
+      reviewCard?: boolean;
     }
   | {
       /**
@@ -960,11 +961,12 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
       `[fm-op] The captain pressed "${words(facts.label)}" on card "${words(facts.card.title)}" (${facts.card.id}) for task ${facts.task.key} "${task}", and the app could not ${CARD_ACTION_UNDONE_WORDS[facts.undone]}. The reason: ${facts.reason.trim()} Carry out what the captain's click asked for with your own tools, or tell the captain on a card what stops it.`,
     );
   },
+  // i18n-exempt: this wake is served to the crewmate, not shown to the person.
   "validation-question-stale": (facts) =>
     facts.firstmateCard
       ? // i18n-exempt: a wake served to the crewmate's model, never shown to a person
         `The captain tried to accept your gaps on the first mate's card ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh gap request for the current gap and ask about it on your own card.`
-      : `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and revise that same card for the current facts; do not repeat an unknown effect.`,
+      : `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and ${facts.reviewCard ? "ask on your own card" : "revise that same card"} for the current facts; do not repeat an unknown effect.`,
   "validation-gaps-decided": (facts) =>
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
     `The captain answered your gap requests on the first mate's card ${facts.card}. Accepted without live proof: ${facts.accepted.join(", ") || "none"}. Still held: ${facts.held.join(", ") || "none"}. An accepted gap stays accepted on every later version until its check runs and fails or leaves the list of checks, so ask about it on no card again.`,

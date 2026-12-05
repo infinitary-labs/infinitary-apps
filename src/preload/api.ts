@@ -568,6 +568,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       getUsageConnection: () => invoke("inf:settings:usage-connection:get"),
       saveUsageConnection: (input) => invoke("inf:settings:usage-connection:save", input),
       removeUsageConnection: () => invoke("inf:settings:usage-connection:remove"),
+      getRoutineChoices: () => invoke("inf:settings:routine-choices:get"),
+      setRoutineChoices: (mode) => invoke("inf:settings:routine-choices:set", mode),
       getNotifications: () => invoke("inf:settings:notifications:get"),
       setNotifications: (enabled) =>
         readableRequest("inf:settings:notifications:set", () =>

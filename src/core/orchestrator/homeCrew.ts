@@ -257,6 +257,7 @@ export function startHomeCrew({
       programQuestions.answerJson(caller, instruction, text, signal),
     crewSpeed: (model) => slots.speed(model),
     modelName: (model) => slots.nameOf(model),
+    routineChoiceMode: () => settings.getRoutineChoices(),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     summaryPoint: () => settings.getSummaryPoint(),
     personalVersion: async () => (await homePersonalSet.current()).version,

@@ -8,6 +8,8 @@ source:
     "14ed0ede60e3adc8"
   "#notes-and-decisions":
     "2df084835111aaa8"
+  "#routine-choices":
+    "b279667e7d8acba6"
   "#answering-a-decision":
     "f8589edcef5be450"
   "#the-reply-field-and-the-thread":
@@ -74,6 +76,14 @@ Eine Karte ist von einer von zwei Arten, die oben auf ihr steht:
   Sie bietet zwei oder drei Möglichkeiten, und die, die ihr Verfasser empfiehlt, ist die Hauptschaltfläche.
 
 Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um zu allen Möglichkeiten nein zu sagen.
+
+## Routineentscheidungen {#routine-choices}
+
+Unter **Einstellungen** im Bereich **Allgemein** kannst du festlegen, wie dein Erster Offizier umkehrbare Entscheidungen bei bereits genehmigter Arbeit trifft.
+Mit **Mich fragen** entscheidest du selbst.
+Mit **Wählen und anzeigen** wird die empfohlene Option sofort umgesetzt und auf einer Karte angezeigt.
+Antworte unter der Karte, um eine Änderung zu verlangen, oder schließe sie mit **Weiter**.
+Mit **Still wählen** wird die gleiche Option ohne Karte oder Benachrichtigung umgesetzt. Freigaben und erforderliche Fragen gehen weiterhin an dich.
 
 ## Eine Entscheidung beantworten {#answering-a-decision}
 

@@ -45,7 +45,7 @@ import type { CardServiceHost, CloseOut } from "./cardStackTypes";
  * stood before the choice was admitted.
  */
 export type CardInteractionEvidence = {
-  source: CardActionSource;
+  source: CardActionSource | "host";
   submission?: unknown;
   frameValue?: string;
   context?: CardDecisionContext;
@@ -302,7 +302,7 @@ export class CardEvidence {
       lifecycleId,
       taskId: shown.taskId,
       at: this.host.now(),
-      actor: source === "chrome" ? "captain" : "frame",
+      actor: source === "host" ? "firstmate" : source === "chrome" ? "captain" : "frame",
       source,
       offerId,
       interactionId: submission?.id ?? randomUUID(),

@@ -34,6 +34,7 @@ import {
   CREWMATE_EMIT_CARD_DESCRIPTION,
   FIRSTMATE_EMIT_CARD_DESCRIPTION,
 } from "../prompts/cardContract";
+import { isRoutineChoiceResult } from "../prompts/routineChoiceResult";
 import {
   bindTool,
   boundTool,
@@ -208,6 +209,7 @@ export function putOffUntil(until: UntilParam): PutOffUntil {
 export function emittedAction(action: {
   id: string;
   label?: string;
+  routine?: boolean;
   default?: boolean;
   effect?: EffectParam;
   danger?: boolean;
@@ -217,6 +219,7 @@ export function emittedAction(action: {
   return {
     id: action.id,
     ...(action.label !== undefined ? { label: action.label } : {}),
+    ...(action.routine ? { routine: true } : {}),
     ...(action.default ? { default: true } : {}),
     ...(action.effect ? { effect: agentEffect(action.effect) } : {}),
     ...(action.danger ? { danger: true } : {}),
@@ -477,6 +480,7 @@ function actionParam<Effect extends TSchema>(effect: Effect) {
     {
       id: Type.String(),
       label: Type.String(),
+      routine: Type.Optional(Type.Boolean()),
       default: Type.Optional(Type.Boolean()),
       effect: Type.Optional(effect),
       danger: Type.Optional(Type.Boolean()),
@@ -1209,6 +1213,7 @@ async function emitCard(
     ...(params.answers_message !== undefined ? { answersMessage: params.answers_message } : {}),
   };
   const shown = await options.onCard(card);
+  if (typeof shown === "string" && isRoutineChoiceResult(shown)) return shown;
   // A write on someone else's card answers what the host saved, typed.
   if (typeof shown === "object" && "line" in shown)
     return `Card shown: ${params.title} (${shown.shown}). ${shown.line}`;

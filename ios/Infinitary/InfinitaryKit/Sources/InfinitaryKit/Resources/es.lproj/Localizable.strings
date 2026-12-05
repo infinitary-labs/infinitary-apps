@@ -4671,6 +4671,11 @@
 "settingsReasoningSaveFailed" = "No se pudo guardar el razonamiento. Se sigue mostrando tu elección anterior. Inténtalo de nuevo.";
 "settingsReasoningSavedUnavailable" = "%1$@ · guardado, no disponible";
 "settingsReasoningUnavailable" = "Opciones de razonamiento no disponibles";
+"settingsRoutineAsk" = "Preguntarme";
+"settingsRoutineChoices" = "Decisiones rutinarias";
+"settingsRoutineChoicesDescription" = "Tu primer oficial puede elegir la opción recomendada para el trabajo rutinario. Seguirás recibiendo las aprobaciones y las preguntas obligatorias.";
+"settingsRoutineShow" = "Elegir y mostrarme";
+"settingsRoutineSilent" = "Elegir en silencio";
 "settingsRunbookArchitectureDescription" = "Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, y ve qué mueve un cambio en ese mapa. Experimental.";
 "settingsRunbookArchitectureName" = "Arquitectura avanzada";
 "settingsRunbookBatchesDescription" = "Fusiona tus cambios aprobados juntos en una sola solicitud de incorporación de cambios por lotes, para que sus comprobaciones se ejecuten una vez. Actívalo para elegirlo en un proyecto.";

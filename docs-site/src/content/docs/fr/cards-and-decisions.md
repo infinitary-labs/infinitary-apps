@@ -8,6 +8,8 @@ source:
     "14ed0ede60e3adc8"
   "#notes-and-decisions":
     "2df084835111aaa8"
+  "#routine-choices":
+    "b279667e7d8acba6"
   "#answering-a-decision":
     "f8589edcef5be450"
   "#the-reply-field-and-the-thread":
@@ -74,6 +76,14 @@ Une carte est de l’un de deux types, indiqué en haut :
   Elle propose deux ou trois choix, et celui que recommande son auteur est le bouton principal.
 
 La plupart des décisions ont aussi un discret bouton **Refuser**, pour dire non à tous les choix.
+
+## Choix courants {#routine-choices}
+
+Dans **Réglages**, sous **Général**, choisissez comment traiter les décisions réversibles pour un travail déjà autorisé.
+Avec **Me demander**, vous prenez chaque décision.
+**Choisir et me montrer** lance immédiatement l’option recommandée et affiche une note avec le choix.
+Répondez sous la note pour demander une modification, ou cliquez sur **Continuer** pour la fermer.
+**Choisir en silence** fait le même choix sans carte ni notification. Les demandes d’approbation et les questions obligatoires vous parviennent toujours.
 
 ## Répondre à une décision {#answering-a-decision}
 

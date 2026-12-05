@@ -27,6 +27,8 @@ export const placedCardSchema = z.object({
     z.object({
       id: z.string(),
       label: z.string().optional(),
+      routine: z.boolean().optional(),
+
       default: z.boolean().optional(),
       effect: cardEffectSchema.optional(),
       danger: z.boolean().optional(),

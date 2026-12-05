@@ -4671,6 +4671,11 @@
 "settingsReasoningSaveFailed" = "無法儲存推理設定。仍顯示你先前的選擇。請再試一次。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 已儲存，無法使用";
 "settingsReasoningUnavailable" = "無法使用推理選項";
+"settingsRoutineAsk" = "詢問我";
+"settingsRoutineChoices" = "例行選擇";
+"settingsRoutineChoicesDescription" = "大副可以為例行工作選擇推薦選項。核准要求和必答問題仍會交給你。";
+"settingsRoutineShow" = "選擇後告訴我";
+"settingsRoutineSilent" = "靜默選擇";
 "settingsRunbookArchitectureDescription" = "繪製專案的元件、連結和狀態機，並查看一次變更在這張圖上移動了什麼。實驗性。";
 "settingsRunbookArchitectureName" = "進階架構";
 "settingsRunbookBatchesDescription" = "把你核准的變更合在一個批次 pull request 裡一起合併，這樣它們的檢查只執行一次。開啟後可以為專案選擇它。";

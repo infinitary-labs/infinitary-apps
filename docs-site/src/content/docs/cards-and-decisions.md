@@ -46,6 +46,15 @@ A card is one of two kinds, marked at its top:
 
 Most decisions also have a quiet **Decline** button, to say no to every choice.
 
+## Routine choices
+
+In **Settings** under **General**, **Routine choices** controls reversible decisions within work you already authorized.
+**Ask me** keeps every choice with you.
+**Choose and show me** starts the recommended option immediately and shows a note with the choice.
+Reply under the note to ask for a change, or press **Continue** to dismiss it.
+**Choose silently** makes the same choice without a card or notification.
+Approvals and questions that need your input still come to you.
+
 ## Answering a decision
 
 Press a button to choose.

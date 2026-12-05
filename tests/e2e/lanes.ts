@@ -68,6 +68,7 @@ export const APPLICATION_SUITES = [
   "card-departure.spec.ts",
   "card-effect-gate.spec.ts",
   "card-evidence.spec.ts",
+  "routine-choices.spec.ts",
   "card-facts-link.spec.ts",
   "card-keyboard.spec.ts",
   "card-local-links.spec.ts",

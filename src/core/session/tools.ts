@@ -73,6 +73,7 @@ import type { WebReadInput } from "../web/publicPage";
 export type EmittedAction = {
   id: string;
   label: string;
+  routine?: boolean;
   default?: boolean;
   effect?: CardEffect;
   danger?: boolean;

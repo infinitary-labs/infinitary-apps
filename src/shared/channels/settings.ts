@@ -11,6 +11,7 @@ import {
   personalPanelsSchema,
   shellPreferencesSchema,
 } from "../preferences";
+import { routineChoiceModeSchema } from "../routineChoice";
 import { runbookViewSchema } from "../runbooks";
 import {
   phoneDiagnosticSchema,
@@ -334,6 +335,20 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: usageConnectionViewSchema,
+  },
+  "inf:settings:routine-choices:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: routineChoiceModeSchema,
+  },
+  "inf:settings:routine-choices:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([routineChoiceModeSchema]),
+    response: routineChoiceModeSchema,
   },
   // A view of this Mac follows the switch for its own notifications (docs/view.md).
   "inf:settings:notifications:get": {

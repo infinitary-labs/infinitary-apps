@@ -11,6 +11,7 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, providerServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
+import { routineChoiceModeSchema } from "@shared/routineChoice";
 import type { PresenceSettings } from "@shared/update";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
@@ -532,6 +533,7 @@ export function GeneralTab() {
   // Presence (D-17): dock on, start-at-login off by default; both live in
   // main (login item with the OS, dock visibility persisted).
   const presenceSave = useSettingSave(() => window.infinitary.presence.get());
+  const routineSave = useSettingSave(() => window.infinitary.settings.getRoutineChoices());
   const notificationSave = useSettingSave(() => window.infinitary.settings.getNotifications());
   const [presenceField, setPresenceField] = useState<keyof PresenceSettings>("startAtLogin");
   const presence = presenceSave.value;
@@ -548,7 +550,8 @@ export function GeneralTab() {
   useEffect(() => {
     if (!remote) void presenceSave.refresh();
     void notificationSave.refresh();
-  }, [remote, presenceSave.refresh, notificationSave.refresh]);
+    void routineSave.refresh();
+  }, [remote, presenceSave.refresh, notificationSave.refresh, routineSave.refresh]);
 
   useEffect(() => {
     let live = true;
@@ -643,6 +646,28 @@ export function GeneralTab() {
             }
           />
         )}
+        <SettingRow
+          id="routine-choices"
+          title={m.settingsRoutineChoices()}
+          description={m.settingsRoutineChoicesDescription()}
+          error={routineSave.error}
+          control={
+            <select
+              aria-label={m.settingsRoutineChoices()}
+              style={FIRSTMATE_SELECT_STYLE}
+              value={routineSave.value ?? "ask"}
+              disabled={routineSave.value === null || routineSave.saving}
+              onChange={(event) => {
+                const mode = routineChoiceModeSchema.parse(event.currentTarget.value);
+                void routineSave.save(() => window.infinitary.settings.setRoutineChoices(mode));
+              }}
+            >
+              <option value="ask">{m.settingsRoutineAsk()}</option>
+              <option value="show">{m.settingsRoutineShow()}</option>
+              <option value="silent">{m.settingsRoutineSilent()}</option>
+            </select>
+          }
+        />
         <SettingRow
           id="notifications"
           error={notificationSave.error}

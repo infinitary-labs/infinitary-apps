@@ -8,6 +8,8 @@ source:
     "14ed0ede60e3adc8"
   "#notes-and-decisions":
     "2df084835111aaa8"
+  "#routine-choices":
+    "b279667e7d8acba6"
   "#answering-a-decision":
     "f8589edcef5be450"
   "#the-reply-field-and-the-thread":
@@ -74,6 +76,14 @@ Una tarjeta es de uno de dos tipos, marcado en su parte superior:
   Ofrece dos o tres opciones, y la que recomienda su autor es el botón principal.
 
 La mayoría de las decisiones también tienen un discreto botón **Rechazar**, para decir que no a todas las opciones.
+
+## Decisiones rutinarias {#routine-choices}
+
+En **Ajustes**, dentro de **General**, puedes decidir cómo se resuelven las elecciones reversibles en trabajos que ya autorizaste.
+Con **Preguntarme**, sigues tomando todas las decisiones.
+**Elegir y mostrarme** inicia de inmediato la opción recomendada y te la muestra en una nota.
+Responde en la nota para pedir un cambio o pulsa **Continuar** para cerrarla.
+**Elegir en silencio** toma la misma decisión sin tarjeta ni notificación. Las aprobaciones y las preguntas obligatorias siguen llegando a ti.
 
 ## Responder una decisión {#answering-a-decision}
 

@@ -340,6 +340,7 @@ export type CrewSupervisorOptions = {
    */
   bind: (accountId: string | undefined, providerId?: string) => Promise<SessionBinding>;
   /** The home's opt-in; a computer that runs work reads the home's set it keeps. */
+  routineChoiceMode?: () => import("@shared/routineChoice").RoutineChoiceMode;
   personalResourcesEnabled?: () => boolean;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;

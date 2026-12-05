@@ -1,0 +1,1 @@
+`emit_card` accepts `routine: true` on the recommended action for a reversible choice within work the captain already authorized. When the captain enables automatic routine choices, its tool result names the selected option so the author can continue its current turn.

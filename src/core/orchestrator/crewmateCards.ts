@@ -90,6 +90,7 @@ import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
+import { chooseRoutine } from "./routineChoices";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -1068,6 +1069,8 @@ export class CrewmateCards {
           this.showMerging(task.id, shownCard);
       } else
         keepPlanSteps(this.options.tasks, task.id, this.host.cards.get(id), { ...input, ...card });
+      const routine = chooseRoutine(this.host.cards, this.options, id, input);
+      if (routine) return routine;
       const since =
         ownMerge || sinceSeen
           ? sinceSeenNotice({

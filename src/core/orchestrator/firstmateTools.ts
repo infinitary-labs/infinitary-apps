@@ -62,6 +62,7 @@ import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTask
 import { readOpenWork } from "./openWork";
 import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
+import { chooseRoutine } from "./routineChoices";
 import { writeStartedLine } from "./startedFromCard";
 import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
 
@@ -431,6 +432,16 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         tool: "emit_card",
         ref: cardId,
       });
+      const routine = chooseRoutine(
+        supervisor.cards,
+        {
+          tasks: host.options.tasks,
+          routineChoiceMode: () => host.options.settings.getRoutineChoices(),
+        },
+        cardId,
+        card,
+      );
+      if (routine) return routine;
       // The receipt says what the line did, so one answer is never written twice.
       return written.line ? { shown: cardId, line: ownCardLineWords(written) } : cardId;
     },

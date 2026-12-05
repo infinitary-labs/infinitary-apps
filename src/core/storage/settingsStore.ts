@@ -69,6 +69,7 @@ import {
   releaseTrackingSchema,
   UNKNOWN_RELEASE_TRACKING,
 } from "@shared/releaseTracking";
+import { type RoutineChoiceMode, routineChoiceModeSchema } from "@shared/routineChoice";
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
@@ -838,6 +839,16 @@ export class SettingsStore {
   }
 
   /** Notifications when the window is not front (P2): default on. */
+  getRoutineChoices(): RoutineChoiceMode {
+    const saved = routineChoiceModeSchema.safeParse(this.get("routine-choices"));
+    return saved.success ? saved.data : "ask";
+  }
+
+  setRoutineChoices(mode: RoutineChoiceMode): RoutineChoiceMode {
+    this.set("routine-choices", mode);
+    return mode;
+  }
+
   getNotificationsEnabled(): boolean {
     return this.get("notifications") !== false;
   }

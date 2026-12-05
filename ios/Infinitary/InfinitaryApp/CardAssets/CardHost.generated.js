@@ -114223,6 +114223,141 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Reasoning choices unavailable`;
   }
+  function settingsRoutineAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسألني`;
+      case "de":
+        return `Mich fragen`;
+      case "es":
+        return `Preguntarme`;
+      case "fr":
+        return `Me demander`;
+      case "ja":
+        return `自分に確認する`;
+      case "ko":
+        return `나에게 묻기`;
+      case "pt-BR":
+        return `Perguntar a mim`;
+      case "zh-Hans":
+        return `询问我`;
+      case "zh-Hant":
+        return `詢問我`;
+      case "en-XA":
+        return `[Åšķ ɱé ~~]`;
+      case "ar-XB":
+        return `‮Ask me‬`;
+    }
+    return `Ask me`;
+  }
+  function settingsRoutineChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخيارات الروتينية`;
+      case "de":
+        return `Routineentscheidungen`;
+      case "es":
+        return `Decisiones rutinarias`;
+      case "fr":
+        return `Choix courants`;
+      case "ja":
+        return `日常的な選択`;
+      case "ko":
+        return `일상적인 선택`;
+      case "pt-BR":
+        return `Escolhas de rotina`;
+      case "zh-Hans":
+        return `常规选择`;
+      case "zh-Hant":
+        return `例行選擇`;
+      case "en-XA":
+        return `[Ŕöûţîñé çĥöîçéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Routine choices‬`;
+    }
+    return `Routine choices`;
+  }
+  function settingsRoutineChoicesDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لمساعدك الأول اختيار الخيار الموصى به للعمل الروتيني. ستظل طلبات الموافقة والأسئلة الإلزامية تُعرض عليك.`;
+      case "de":
+        return `Dein Erster Offizier kann bei Routinearbeiten die empfohlene Option wählen. Freigaben und erforderliche Fragen gehen weiterhin an dich.`;
+      case "es":
+        return `Tu primer oficial puede elegir la opción recomendada para el trabajo rutinario. Seguirás recibiendo las aprobaciones y las preguntas obligatorias.`;
+      case "fr":
+        return `Votre second peut choisir l’option recommandée pour le travail courant. Les demandes d’approbation et les questions obligatoires vous sont toujours soumises.`;
+      case "ja":
+        return `日常的な作業では一等航海士が推奨項目を選べます。承認や回答が必須の質問は引き続きあなたに届きます。`;
+      case "ko":
+        return `일상 업무에서는 일등 항해사가 권장 옵션을 선택할 수 있습니다. 승인 요청과 필수 질문은 계속 직접 받습니다.`;
+      case "pt-BR":
+        return `Seu imediato pode escolher a opção recomendada em tarefas de rotina. Aprovações e perguntas obrigatórias ainda serão enviadas a você.`;
+      case "zh-Hans":
+        return `大副可以为常规工作选择推荐选项。批准请求和必答问题仍会提交给你。`;
+      case "zh-Hant":
+        return `大副可以為例行工作選擇推薦選項。核准要求和必答問題仍會交給你。`;
+      case "en-XA":
+        return `[Ļéţ ýöûŕ ƒîŕšţ ɱáţé þîçķ ţĥé ŕéçöɱɱéñðéð öþţîöñ ƒöŕ ŕöûţîñé ŵöŕķ. Åþþŕöṽáļš áñð ŕéǫûîŕéð ǫûéšţîöñš šţîļļ çöɱé ţö ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Let your first mate pick the recommended option for routine work. Approvals and required questions still come to you.‬`;
+    }
+    return `Let your first mate pick the recommended option for routine work. Approvals and required questions still come to you.`;
+  }
+  function settingsRoutineShow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر وأطلعني`;
+      case "de":
+        return `Wählen und anzeigen`;
+      case "es":
+        return `Elegir y mostrarme`;
+      case "fr":
+        return `Choisir et me montrer`;
+      case "ja":
+        return `選択して表示する`;
+      case "ko":
+        return `선택 후 표시`;
+      case "pt-BR":
+        return `Escolher e mostrar`;
+      case "zh-Hans":
+        return `选择后告诉我`;
+      case "zh-Hant":
+        return `選擇後告訴我`;
+      case "en-XA":
+        return `[Çĥööšé áñð šĥöŵ ɱé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose and show me‬`;
+    }
+    return `Choose and show me`;
+  }
+  function settingsRoutineSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر بصمت`;
+      case "de":
+        return `Still wählen`;
+      case "es":
+        return `Elegir en silencio`;
+      case "fr":
+        return `Choisir en silence`;
+      case "ja":
+        return `選択して表示しない`;
+      case "ko":
+        return `조용히 선택`;
+      case "pt-BR":
+        return `Escolher em silêncio`;
+      case "zh-Hans":
+        return `静默选择`;
+      case "zh-Hant":
+        return `靜默選擇`;
+      case "en-XA":
+        return `[Çĥööšé šîļéñţļý ~~~~~]`;
+      case "ar-XB":
+        return `‮Choose silently‬`;
+    }
+    return `Choose silently`;
+  }
   function settingsRunbookArchitectureDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -152234,6 +152369,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsReasoningSaveFailed,
     settingsReasoningSavedUnavailable,
     settingsReasoningUnavailable,
+    settingsRoutineAsk,
+    settingsRoutineChoices,
+    settingsRoutineChoicesDescription,
+    settingsRoutineShow,
+    settingsRoutineSilent,
     settingsRunbookArchitectureDescription,
     settingsRunbookArchitectureName,
     settingsRunbookBatchesDescription,
@@ -157065,6 +157205,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsReasoningSaveFailed": [],
     "settingsReasoningSavedUnavailable": ["reasoning"],
     "settingsReasoningUnavailable": [],
+    "settingsRoutineAsk": [],
+    "settingsRoutineChoices": [],
+    "settingsRoutineChoicesDescription": [],
+    "settingsRoutineShow": [],
+    "settingsRoutineSilent": [],
     "settingsRunbookArchitectureDescription": [],
     "settingsRunbookArchitectureName": [],
     "settingsRunbookBatchesDescription": [],

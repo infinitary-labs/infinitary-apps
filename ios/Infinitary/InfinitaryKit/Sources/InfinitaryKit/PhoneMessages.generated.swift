@@ -4867,6 +4867,11 @@ public enum PhoneMessages {
     public static func `settingsReasoningSaveFailed`() -> String { PhoneWords.format("settingsReasoningSaveFailed", []) }
     public static func `settingsReasoningSavedUnavailable`(`reasoning`: String) -> String { PhoneWords.format("settingsReasoningSavedUnavailable", [`reasoning`]) }
     public static func `settingsReasoningUnavailable`() -> String { PhoneWords.format("settingsReasoningUnavailable", []) }
+    public static func `settingsRoutineAsk`() -> String { PhoneWords.format("settingsRoutineAsk", []) }
+    public static func `settingsRoutineChoices`() -> String { PhoneWords.format("settingsRoutineChoices", []) }
+    public static func `settingsRoutineChoicesDescription`() -> String { PhoneWords.format("settingsRoutineChoicesDescription", []) }
+    public static func `settingsRoutineShow`() -> String { PhoneWords.format("settingsRoutineShow", []) }
+    public static func `settingsRoutineSilent`() -> String { PhoneWords.format("settingsRoutineSilent", []) }
     public static func `settingsRunbookArchitectureDescription`() -> String { PhoneWords.format("settingsRunbookArchitectureDescription", []) }
     public static func `settingsRunbookArchitectureName`() -> String { PhoneWords.format("settingsRunbookArchitectureName", []) }
     public static func `settingsRunbookBatchesDescription`() -> String { PhoneWords.format("settingsRunbookBatchesDescription", []) }
@@ -10932,6 +10937,11 @@ extension PhoneWords {
         "settingsReasoningSaveFailed": [],
         "settingsReasoningSavedUnavailable": ["reasoning"],
         "settingsReasoningUnavailable": [],
+        "settingsRoutineAsk": [],
+        "settingsRoutineChoices": [],
+        "settingsRoutineChoicesDescription": [],
+        "settingsRoutineShow": [],
+        "settingsRoutineSilent": [],
         "settingsRunbookArchitectureDescription": [],
         "settingsRunbookArchitectureName": [],
         "settingsRunbookBatchesDescription": [],

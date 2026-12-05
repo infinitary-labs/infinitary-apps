@@ -24,6 +24,11 @@ export type CaptainAllowance = {
   gate?: string;
   /** When that call ran on this yes; a used yes lets no later call run. */
   gateUsed?: number;
+  checkOnly?: {
+    taskId: string;
+    checks: { scenario: string; action: string; resources?: string; cost?: string }[];
+  };
+
 };
 
 /** A crewmate's card whose action, once the captain clicks it, records a yes covering `covers`. */

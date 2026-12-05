@@ -92,6 +92,7 @@ import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { skipRulesStrip, writeAskStrip } from "./requestStrips";
+import { checkReviewBinding, reviewCardBuilder } from "./reviewValidation";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -565,6 +566,8 @@ export class CrewmateCards {
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
     const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
+    const reviewBuilderId = reviewCardBuilder(this.options.tasks.get(task.id), input.actions.length);
+    const validationTaskId = input.validationDecision ? (reviewBuilderId ?? task.id) : task.id;
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
     // (the call that names a presentation comes back here with it).
@@ -695,15 +698,17 @@ export class CrewmateCards {
         `Use presentation on the merge card so it shows the current ${local ? "committed" : "published"} story, not a second account of the change. ${newest === undefined ? "" : `This task's newest story is revision ${newest}. `}${local ? `After another commit, prepare a new story with ${appTool("prepare_change")}, then show its revision as presentation; local-only work skips ${appTool("open_change")}.` : hosted ? "After a push since the story was published, show the same revision as presentation: the app republishes it at the pushed version. Prepare and publish a new revision only when what the story says changed." : `After a push since the story was published, prepare a new story revision at the pushed version with ${appTool("prepare_change")} and publish it with ${appTool("open_change")}, then show the merge card with the revision ${appTool("prepare_change")} returns as presentation.`}`,
       );
     }
-    const before = this.options.tasks.get(task.id);
+    const before = this.options.tasks.get(validationTaskId);
     const reviewedMerge = before?.delivery?.reviewVerdict === "pass" && mergesOwn(input.actions);
     if (!checkedHead && (input.validationDecision || reviewedMerge)) {
       // INF-994: a validation question is kept at every rigor level, and a
       // merge offered after a passed review reads the version it answers.
-      if (!before) throw new Error("The task no longer exists.");
+      if (!before || TaskService.isClosed(before))
+        throw new Error("The task no longer exists or has closed.");
       return this.host.validationHead(before).then(async (head) => {
-        const current = this.options.tasks.get(task.id);
-        if (!current) throw new Error("The task closed while reading its version.");
+        const current = this.options.tasks.get(validationTaskId);
+        if (!current || TaskService.isClosed(current))
+          throw new Error("The task closed while reading its version.");
         const binding = input.validationDecision;
         if (binding) {
           const requests = validationRequestsOf(binding);
@@ -716,7 +721,9 @@ export class CrewmateCards {
               asks: stackAsks(this.host.cards),
               owns: (other) => other.startsWith(crewmateCardId(task.id, "")),
             },
+            !!reviewBuilderId,
           );
+          checkReviewBinding(reviewBuilderId, binding, requests, current);
           let state = current.delivery?.liveValidation;
           for (const request of requests)
             state = checkValidationTransition(
@@ -732,6 +739,7 @@ export class CrewmateCards {
                 deviceId: current.deviceId ?? null,
                 at: this.host.now(),
                 decision: { offer: "pending" },
+                reviewChecks: Boolean(reviewBuilderId && binding.checks?.length),
                 allowances: keptYeses(
                   this.options.tasks,
                   current,
@@ -912,7 +920,7 @@ export class CrewmateCards {
       (input.validationDecision
         ? validationRequestStrip(
             validationPermissionsOf(
-              this.options.tasks.get(task.id),
+              this.options.tasks.get(validationTaskId),
               validationRequestsOf(input.validationDecision),
             ),
             shown.actions.find((action) => action.id === input.validationDecision?.action)?.label ??
@@ -997,7 +1005,7 @@ export class CrewmateCards {
         if (!offered?.offerId) throw new Error("The validation decision has no kept offer.");
         for (const request of validationRequestsOf(input.validationDecision))
           this.options.tasks.delivery.recordLiveValidation(
-            task.id,
+            validationTaskId,
             {
               kind: "decision",
               request,
@@ -1005,13 +1013,14 @@ export class CrewmateCards {
               action: input.validationDecision.action,
             },
             {
-              head: current.delivery?.validationHead ?? "",
+              head: this.options.tasks.get(validationTaskId)?.delivery?.validationHead ?? "",
               allowances: keptYeses(
                 this.options.tasks,
-                this.options.tasks.get(task.id) ?? current,
-                current.delivery?.validationHead,
+                this.options.tasks.get(validationTaskId) ?? current,
+                this.options.tasks.get(validationTaskId)?.delivery?.validationHead,
                 this.options.knowledge?.directions,
               ),
+              reviewChecks: Boolean(reviewBuilderId && input.validationDecision.checks?.length),
               decision: {
                 offer: offered.offerId,
                 ...(offered.lifecycleId ? { lifecycle: offered.lifecycleId } : {}),
@@ -1656,6 +1665,7 @@ export class CrewmateCards {
     if (record.shape?.in_place) return;
     this.options.tasks.delivery.recordCardRefusal(task.id, refusal);
   }
+
 
   private isAnswerTask(taskId: string): boolean {
     return deliverableOf(this.options.tasks.get(taskId)) === "answer";

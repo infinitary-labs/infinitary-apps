@@ -12,7 +12,7 @@ import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 
 /** A card's binding to recorded validation requests (`emit_card.validation_request`). */
-export type ValidationBinding = { request: string; action: string; gaps?: string[] };
+export type ValidationBinding = { request: string; action: string; gaps?: string[]; checks?: string[] };
 
 /**
  * The card a validation question goes up as: its id once shown, when it
@@ -30,8 +30,8 @@ export function stackAsks(cards: { get(id: string): Card | undefined }): ShownQu
   return (cardId, action) => cards.get(cardId)?.actions.some((item) => item.id === action) ?? false;
 }
 
-export function validationRequestsOf(binding: { request: string; gaps?: string[] }): string[] {
-  return [binding.request, ...(binding.gaps ?? [])];
+export function validationRequestsOf(binding: { request: string; gaps?: string[]; checks?: string[] }): string[] {
+  return [binding.request, ...(binding.gaps ?? []), ...(binding.checks ?? [])];
 }
 
 /** The task's recorded requests a binding names, in its order; refused when one is not on that task. */
@@ -59,6 +59,7 @@ export function refuseValidationBinding(
   binding: ValidationBinding,
   permissions: readonly ValidationPermission[],
   shown: ShownQuestion,
+  allowReviewChecks = false,
 ): void {
   if (
     card.actions.some(
@@ -88,7 +89,7 @@ export function refuseValidationBinding(
         `Card refused: ${id} is already asked on card ${decision.card}, which is still up, and the captain answers it there.${shown.owns(decision.card) ? " That card is yours: revise it, or close it and ask the gap here." : ""}`,
       );
   }
-  if (requests.length <= 1) return;
+  if (requests.length <= 1 || (allowReviewChecks && binding.checks?.length)) return;
   if (
     new Set(requests).size !== requests.length ||
     requests.some(
@@ -127,6 +128,8 @@ export function validationRequestStrip(
       "</dl></details>",
     ].join("");
   };
+  if (permissions.length > 1 && permissions.every((item) => item.request.kind === "check"))
+    return `<div class="inf-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))">${permissions.map((item) => validationRequestStrip([item], approvalLabel)).join("")}</div>`;
   if (permissions.length > 1) {
     // INF-1824: one checklist for a version's gaps. Rows start unticked;
     // the click accepts exactly the ticked rows and keeps the rest held.

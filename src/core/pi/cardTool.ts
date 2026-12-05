@@ -369,7 +369,7 @@ export type EmittedCard = {
     signIn?: true;
   };
   /** Bind the shown ordinary action to a recorded validation request. */
-  validationDecision?: { request: string; action: string; gaps?: string[] };
+  validationDecision?: { request: string; action: string; gaps?: string[]; checks?: string[] };
   /** The ordinary action whose click the app keeps as the captain's yes, and what it covers (`allows`). */
   allows?: { action: string; covers: string; gate?: string };
   /** The standing yes a kept write's card offers beside its send, and the direction's words (`standing`). */
@@ -696,7 +696,7 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
   review_task_id?: string;
   related?: string[];
   browser_button?: string;
-  validation_request?: { request: string; action: string; gaps?: string[] };
+  validation_request?: { request: string; action: string; gaps?: string[]; checks?: string[] };
   allows?: { action: string; covers: string; gate?: string };
   standing?: { covers: string };
   browser_handoff?: { site: string; reason: string; after: string; saved_failed?: boolean };
@@ -844,6 +844,7 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
           description: crewCardActionsDescription(mode),
         },
       ),
+
     ),
     body: Type.Optional(sharedCardParams.body),
     risk: Type.Optional(riskParam),
@@ -855,6 +856,7 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
         {
           request: Type.String(),
           action: Type.String(),
+          checks: Type.Optional(Type.Array(Type.String(), { description: "Other check requests on the reviewed builder, approved by the same action." })),
           gaps: Type.Optional(
             Type.Array(Type.String(), {
               description: "Other gaps of this version, on one checklist.",

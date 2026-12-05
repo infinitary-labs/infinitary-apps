@@ -146,3 +146,11 @@ While nobody is there it ends its player as turning it off does, closing its aud
 A hush would not do: a silent player still keeps the computer from sleeping on its own, and a closed audio context lets it go, so a computer set to sleep when idle sleeps by its own setting once nobody is there.
 This pause is never saved.
 Keep playing is `ambientPlaysWhenAway` in the look, in a row of its own, `ambient-away-plays`, kept only while on, and a view from before the change is never sent it (`src/shared/contract-changes/ambient-away.md`).
+
+## The card chime
+
+A card that arrives needing a look or an answer (new to the window, or its author answered) plays a short two-note chime from `src/renderer/src/ambient/cardChime.ts`.
+It is separate from the music: it plays with ambient music off, with the window focused or not, and is not hushed by voice input or presence.
+Arrivals within 1.5 seconds share one chime.
+`reconcileStack` reports the count as `arrived`; `applyCards` plays it.
+A card held back by a project focus chimes when it comes forward, not before.

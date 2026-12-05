@@ -571,6 +571,8 @@ export function reconcileStack(
   > &
     Partial<Pick<StackState, "records">>;
   noticed: number;
+  /** Cards new to this window, or answered, that are shown: each needs a look or an answer. */
+  arrived: number;
   lostCard: boolean;
 } {
   const byId = new Map(cards.map((card) => [card.id, card]));
@@ -697,6 +699,7 @@ export function reconcileStack(
               : arrived.includes(card.id)),
         ).length
       : 0,
+    arrived: arrived.length,
     // Whether the shown entry really departed: a project hold is not a loss, and
     // a question can close behind its retained record.
     lostCard: active !== undefined && !kept.has(active.id),

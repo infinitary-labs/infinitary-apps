@@ -46,7 +46,7 @@ import { readerSavedLine, withReaderDataReminder } from "./readerData";
 import type { KindWords, TypedWake, WakeFacts, WakeLane } from "./wakes";
 
 export type CaptainFacts =
-  | { kind: "validation-question-stale"; card: string; reason: string }
+  | { kind: "validation-question-stale"; card: string; reason: string; reviewCard?: boolean }
   | {
       /**
        * The captain pressed a card button the app could not carry out
@@ -742,8 +742,9 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
       `[fm-op] The captain pressed "${words(facts.label)}" on card "${words(facts.card.title)}" (${facts.card.id}) for task ${facts.task.key} "${task}", and the app could not ${CARD_ACTION_UNDONE_WORDS[facts.undone]}. The reason: ${facts.reason.trim()} Carry out what the captain's click asked for with your own tools, or tell the captain on a card what stops it.`,
     );
   },
+  // i18n-exempt: this wake is served to the crewmate, not shown to the person.
   "validation-question-stale": (facts) =>
-    `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and revise that same card for the current facts; do not repeat an unknown effect.`,
+    `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and ${facts.reviewCard ? "ask on your own card" : "revise that same card"} for the current facts; do not repeat an unknown effect.`,
   "answer-closed": (facts) => {
     const words = readerCardWords(facts.handoff.card.id, facts.readerCard);
     return withReaderDataReminder(

@@ -860,13 +860,14 @@ export class CardActions {
               effect.integration,
               notAllowedAsks(answers),
             );
-          if (validationDecision && card.taskId && card.offerId)
-            checkYes = this.core.options.tasks.delivery.decideLiveValidation(card.taskId, {
+          if (validationDecision && asked && card.offerId)
+            checkYes = this.core.options.tasks.delivery.decideLiveValidation(asked, {
               card: card.id,
               offer: card.offerId,
               action: actionId,
               label: chosen.label,
               words: choiceWords(chosen.label, card.title, anythingElseOf(answers)),
+              reviewCheckOnly: asked !== card.taskId,
               head: associated?.delivery?.validationHead ?? "",
               ticked:
                 answers?.find((answer) => answer.name === VALIDATION_GAPS_FIELD)?.values ?? [],
@@ -899,10 +900,9 @@ export class CardActions {
         },
       );
     } catch (error) {
-      if (!(error instanceof StaleValidationDecisionError) || !card.taskId || !card.offerId)
-        throw error;
+      if (!(error instanceof StaleValidationDecisionError) || !asked || !card.offerId) throw error;
       this.core.options.tasks.delivery.expireValidationDecision(
-        card.taskId,
+        asked,
         card.id,
         card.offerId,
         error.message,
@@ -919,12 +919,13 @@ export class CardActions {
       // no cap either would.
       void this.core.steer
         .steerInternal(
-          card.taskId,
+          asked,
           {
             facts: {
               kind: "validation-question-stale",
               card: card.id,
               reason: error.message,
+              ...(asked !== card.taskId ? { reviewCard: true } : {}),
             },
           },
           { ...SUPERVISOR_STEER, cardId: card.id },
@@ -936,8 +937,8 @@ export class CardActions {
     }
     // The yes waits on the crewmate's lane ahead of the choice, as the
     // whole list it now reads; a yes to a check joins that list (INF-4446).
-    if ((allowanceOffer || checkYes) && card.taskId)
-      this.core.overrides.allowedNoticed(card.taskId);
+    if (allowanceOffer && card.taskId) this.core.overrides.allowedNoticed(card.taskId);
+    if (checkYes && asked) this.core.overrides.allowedNoticed(asked);
     const choice: WakeChoice = {
       id: actionId,
       label: chosen.label,

@@ -69,8 +69,9 @@ export function recordValidation(
       effects: string[];
     };
     decision?: { offer: string; lifecycle?: string };
+    reviewChecks?: boolean;
     /** Current directions, standing override and kept yeses for this task. */
-    allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
+    allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words" | "checkOnly">)[];
   },
 ): LiveValidation {
   const state = structuredClone(previous ?? emptyValidation());
@@ -250,6 +251,20 @@ export function recordValidation(
           ? undefined
           : context.allowances?.find((entry) => entry.card === source);
       if (source !== undefined && !yes) fail(missingAllowance(source));
+      if (
+        yes?.checkOnly &&
+        (request.kind !== "check" ||
+          !yes.checkOnly.checks.some(
+            (check) =>
+              request.scenario === check.scenario &&
+              scenario.resources === check.resources &&
+              scenario.cost === check.cost,
+          ))
+      )
+        // i18n-exempt: this refusal is served to the crewmate, not shown to the person.
+        fail(
+          "This review-card approval covers only its bound checks, not another check or effect.",
+        );
       const allowanceSnapshot = yes
         ? { at: yes.at, ...(yes.revision === undefined ? {} : { revision: yes.revision }) }
         : undefined;
@@ -317,8 +332,6 @@ export function recordValidation(
         !context.decision
       )
         fail("Bind an open decision to a current unanswered request.");
-      // INF-1824: gaps of one version share one checklist card; any other
-      // request keeps its own decision.
       const shared = state.permissions.filter(
         (other) =>
           other !== permission &&
@@ -327,13 +340,25 @@ export function recordValidation(
       );
       if (
         shared.length &&
-        (permission.request.kind !== "gap" ||
-          shared.some(
-            (other) =>
-              other.request.kind !== "gap" || other.request.head !== permission.request.head,
-          ))
+        !(
+          (permission.request.kind === "gap" &&
+            shared.every(
+              (other) =>
+                other.request.kind === "gap" && other.request.head === permission.request.head,
+            )) ||
+          (context.reviewChecks &&
+            permission.request.kind === "check" &&
+            shared.every(
+              (other) =>
+                other.request.kind === "check" &&
+                other.request.head === permission.request.head &&
+                other.decision?.action === input.action,
+            ))
+        )
       )
-        fail("One decision approves only one validation request, or the gaps of one version.");
+        fail(
+          "One decision approves only one validation request, the gaps of one version, or the checks bound to a review finding.",
+        );
       if (permission.request.kind === "gap" && !currentGap(state, permission, context.head))
         fail("The required gap changed; report and ask about the current gap.");
       if (
@@ -421,6 +446,7 @@ export function checklistApprovesNothing(
   );
   return (
     asked.length > 1 &&
+    asked.every((permission) => permission.request.kind === "gap") &&
     asked.some((permission) => permission.decision?.action === input.action) &&
     !asked.some((permission) => input.ticked.includes(permission.request.id))
   );
@@ -447,7 +473,8 @@ export function decideValidation(
       permission.decision?.card === input.card &&
       permission.decision.offer === input.offer,
   );
-  const checklist = asked.length > 1;
+  const checklist =
+    asked.length > 1 && asked.every((permission) => permission.request.kind === "gap");
   for (const permission of asked) {
     const accepting =
       permission.decision?.action === input.action &&

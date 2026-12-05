@@ -29,6 +29,7 @@ import type { CardServiceHost, CardStack } from "./cardStackTypes";
 import type { CardThreads } from "./cardThreads";
 import { waitingCardWords } from "./idleWakes";
 import type { PutOffs } from "./putOffs";
+import { reviewCardBuilder } from "./reviewValidation";
 import { emittedSettleFacts } from "./settleCardFacts";
 
 /**
@@ -107,13 +108,7 @@ export class CardEmits {
     // An independent reviewer's decision is its Review finding card
     // (INF-4338's direction D): the app labels it and draws the builder's
     // facts on it, and its choice goes to the builder (`CardActions.act`).
-    const review = this.host.tasks.get(taskId);
-    const builderId =
-      review?.shape?.kind === "review" &&
-      review.shape.kind_source === "host:review" &&
-      input.actions.length > 0
-        ? review.parentId
-        : null;
+    const builderId = reviewCardBuilder(this.host.tasks.get(taskId), input.actions.length);
     return this.upsertEmitted(builderId ? { ...input, reviewTaskId: taskId } : input, {
       taskId,
       ...(builderId ? { factsOf: builderId } : {}),
@@ -648,7 +643,10 @@ export class CardEmits {
    */
   private renewingValidationQuestion(past: PastCard): boolean {
     if (!past.taskId) return false;
-    const permissions = this.host.tasks.get(past.taskId)?.delivery?.liveValidation?.permissions;
+    const owner = past.reviewTaskId
+      ? (this.host.tasks.get(past.reviewTaskId)?.parentId ?? past.taskId)
+      : past.taskId;
+    const permissions = this.host.tasks.get(owner)?.delivery?.liveValidation?.permissions;
     const newest = permissions?.findLast((item) => item.decision?.card === past.id);
     return newest?.state === "expired" && newest.answer === undefined;
   }

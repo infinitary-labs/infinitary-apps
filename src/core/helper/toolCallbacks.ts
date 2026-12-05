@@ -203,6 +203,14 @@ export function toolCallbacks(
               `Card refused: ${HOME.the} runs an older Infinitary that files at most ${OLDER_HOME_PLAN_PARTS_MAX} parts of one plan, and this card declares ${card.planParts?.length}. Declare at most ${OLDER_HOME_PLAN_PARTS_MAX} parts here and the rest on a later plan card, or wait until it is updated.`,
             );
           }
+          if (
+            card.validationDecision?.checks?.length &&
+            !listsChange(options.homeChanges?.() ?? null, contractChange("review-check-bindings"))
+          ) {
+            throw new Error(
+              `Card refused: ${HOME.the} cannot bind several review checks to one action until it is updated.`,
+            );
+          }
           await sendCardSounds(media, card.body, signal);
           // Work admission requires this major, whose home shows a merge
           // card's summary, keeps a card's files and put-off choices, loads

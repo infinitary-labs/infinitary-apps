@@ -103,7 +103,7 @@ export function keptYeses(
   record: TaskRecord,
   head = record.delivery?.headSha,
   directions?: Pick<StandingDirections, "standing">,
-): (ValidationAllowance & Pick<CaptainAllowance, "words">)[] {
+): (ValidationAllowance & Pick<CaptainAllowance, "words" | "checkOnly">)[] {
   const override = standingOverride(record.delivery, head);
   const projectDirections = record.repoId
     ? (directions?.standing({ kind: "crewmate", taskId: record.id, repoId: record.repoId }) ?? [])

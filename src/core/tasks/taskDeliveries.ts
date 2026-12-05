@@ -210,36 +210,62 @@ export class TaskDeliveries {
     input: Omit<Parameters<typeof decideValidation>[1], "at"> & {
       /** The captain's click as words (`choiceWords`), which a kept yes quotes; the label otherwise. */
       words?: string;
+      reviewCheckOnly?: boolean;
     },
   ): boolean {
     return this.writer.write(() => {
       const task = this.writer.mustGet(id);
       if (!task.delivery?.liveValidation) return false;
       const at = this.writer.now();
-      const { words, ...decision } = input;
+      const { words, reviewCheckOnly, ...decision } = input;
+      const asked = new Set(
+        task.delivery.liveValidation.permissions
+          .filter(
+            (permission) =>
+              permission.state === "requested" &&
+              permission.decision?.card === input.card &&
+              permission.decision.offer === input.offer,
+          )
+          .map((permission) => permission.request.id),
+      );
       const liveValidation = decideValidation(task.delivery.liveValidation, { ...decision, at });
-      const approved = liveValidation.permissions.find(
+      const approved = liveValidation.permissions.filter(
         (permission) =>
+          asked.has(permission.request.id) &&
           permission.request.kind === "check" &&
           permission.state === "approved" &&
           permission.yes === input.card &&
           permission.answer?.at === at,
       );
       const kept = task.delivery.captainAllowances ?? [];
-      const captainAllowances = approved
-        ? [
-            ...kept.filter((entry) => entry.card !== input.card),
-            {
-              words: words ?? decision.label,
-              covers: checkYesCovers(approved.scenario),
-              card: input.card,
-              at,
-            },
-          ]
-        : kept;
+      const captainAllowances =
+        approved.length > 0
+          ? [
+              ...kept.filter((entry) => entry.card !== input.card),
+              {
+                words: words ?? decision.label,
+                covers: approved
+                  .map((permission) => checkYesCovers(permission.scenario))
+                  .join("; "),
+                card: input.card,
+                at,
+                ...(reviewCheckOnly
+                  ? {
+                      checkOnly: {
+                        checks: approved.map(({ scenario }) => ({
+                          scenario: scenario.id,
+                          resources: scenario.resources,
+                          cost: scenario.cost,
+                        })),
+                      },
+                    }
+                  : {}),
+              },
+            ]
+          : kept;
       this.writer.writeDeliveryRecords(
         id,
-        { liveValidation, ...(approved ? { captainAllowances } : {}) },
+        { liveValidation, ...(approved.length > 0 ? { captainAllowances } : {}) },
         {
           kind: "note",
           text: "The captain answered a live-validation request",
@@ -247,7 +273,7 @@ export class TaskDeliveries {
           data: { validationDecision: decision },
         },
       );
-      return approved !== undefined;
+      return approved.length > 0;
     })();
   }
 

@@ -323,25 +323,35 @@ const DECISION_TITLE = MOCK_CHOICE_CARD_TITLE;
 
 /**
  * The shown card's controls, each whole inside the card, inside the window
- * and under nothing else (a trial click lands on it), with the card itself
- * clear of the top bar above it and the input below it.
+ * and under nothing else (a trial click lands on it), read once it is reached:
+ * a control in a row that scrolls is measured after the click that scrolls
+ * to it, so a short row may hide it at rest. The card itself stays clear of
+ * the top bar above it and the input below it.
  */
 async function expectControlsWhole(page: Page, controls: Locator[]) {
   const card = cardSurface(page);
-  for (const control of controls) await control.click({ trial: true });
+  for (const [i, control] of controls.entries()) {
+    await control.click({ trial: true });
+    const reached = await settled(page, async () => ({
+      card: await card.boundingBox(),
+      window: await page.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: innerHeight })),
+      control: await control.boundingBox(),
+    }));
+    if (!reached.card || !reached.control) throw new Error(`${controls[i]} has no box`);
+    expect(within(reached.control, reached.card), `${controls[i]} is cut off by the card`).toEqual(
+      [],
+    );
+    expect(
+      within(reached.control, reached.window as Rect),
+      `${controls[i]} is out of the window`,
+    ).toEqual([]);
+  }
   const boxes = await settled(page, async () => ({
     card: await card.boundingBox(),
     topbar: await page.locator("[data-topbar]").boundingBox(),
     input: await page.locator("[data-prompt-dock]").boundingBox(),
-    window: await page.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: innerHeight })),
-    controls: await Promise.all(controls.map((control) => control.boundingBox())),
   }));
   if (!boxes.card || !boxes.topbar || !boxes.input) throw new Error("The stage is not laid out");
-  for (const [i, box] of boxes.controls.entries()) {
-    if (!box) throw new Error(`${controls[i]} has no box`);
-    expect(within(box, boxes.card), `${controls[i]} is cut off by the card`).toEqual([]);
-    expect(within(box, boxes.window as Rect), `${controls[i]} is out of the window`).toEqual([]);
-  }
   expect(boxes.card.y).toBeGreaterThanOrEqual(boxes.topbar.y + boxes.topbar.height);
   expect(boxes.card.y + boxes.card.height).toBeLessThanOrEqual(boxes.input.y);
 }
@@ -458,8 +468,8 @@ test("a card in a short window keeps its reading room and every control", async 
     await scrollReplyRow("foot");
     const rowAtFoot = await card.locator("[data-card-reply-row]").boundingBox();
     if (!rowAtFoot) throw new Error("The reply row is not laid out");
-    for (const button of [controls[1], controls[2]]) {
-      const box = await button.boundingBox();
+    for (const button of controls.slice(1, 3)) {
+      const box = await button?.boundingBox();
       if (!box) throw new Error("A button has no box");
       expect(within(box, rowAtFoot), "a button is cut off by the reply row").toEqual([]);
     }

@@ -79,6 +79,8 @@ export type TaskWorkspace = {
   repoDir: string;
   /** How a dispatch got this tree; absent on a tree that was already there. */
   acquired?: WorktreeAcquisition;
+  /** Original starting base recovered from branch marks when reusing an existing copy. */
+  recoveredBase?: { ref: string; sha: string; branch?: string };
 };
 
 /**
@@ -106,8 +108,6 @@ export type DispatchBase = {
   ref: string;
   fetch: "fetched" | "failed" | "none";
   fetchError?: string;
-  /** Repository default branch name resolved during custom-base dispatch. */
-  defaultBranch?: string;
 };
 
 /** A warm tree from the pool, or a new one; with the base and the time it took. */
@@ -552,7 +552,31 @@ export class WorkspaceService {
    */
   async routedReviewBase(repoDir: string, branch: string): Promise<string | undefined> {
     const savedBase = await markedTaskBase(repoDir, branch);
-    if (savedBase?.ref.startsWith("refs/remotes/")) return savedBase.ref;
+    if (savedBase?.ref.startsWith("refs/remotes/")) {
+      if (savedBase.branch) {
+        const suffix = `/${savedBase.branch}`;
+        const remoteName = savedBase.ref.endsWith(suffix)
+          ? savedBase.ref.slice("refs/remotes/".length, -suffix.length)
+          : undefined;
+        if (remoteName) {
+          await git(
+            repoDir,
+            [
+              "fetch",
+              "--quiet",
+              "--no-tags",
+              remoteName,
+              `refs/heads/${savedBase.branch}:${savedBase.ref}`,
+            ],
+            {
+              timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
+              env: { GIT_TERMINAL_PROMPT: "0" },
+            },
+          ).catch(() => undefined);
+        }
+      }
+      return savedBase.ref;
+    }
     const remote = await git(repoDir, ["config", "--get", `branch.${branch}.remote`]).catch(
       () => "",
     );
@@ -716,15 +740,7 @@ export class WorkspaceService {
         cwd,
         branch,
         repoDir: repo,
-        ...(savedBase
-          ? {
-              acquired: {
-                source: "new" as const,
-                base: { sha: savedBase.sha, ref: savedBase.ref, fetch: "none" as const },
-                ms: Date.now() - started,
-              },
-            }
-          : {}),
+        ...(savedBase ? { recoveredBase: savedBase } : {}),
       };
     }
     if (existsSync(cwd)) {
@@ -789,7 +805,11 @@ export class WorkspaceService {
         cwd,
         branch,
         repoDir: repo,
-        acquired: { source, base, ms: Date.now() - started },
+        ...(existing
+          ? savedExistingBase
+            ? { recoveredBase: savedExistingBase }
+            : {}
+          : { acquired: { source, base, ms: Date.now() - started } }),
       };
     } catch (error) {
       if (remote && !existing) await releaseTaskRemote(repo, branch);
@@ -977,12 +997,10 @@ export class WorkspaceService {
         `Base branch "${custom}" does not exist on ${remoteName}. Choose an existing branch and try again.`,
       );
     }
-    const defaultBranch = await defaultBranchName(repo).catch(() => undefined);
     return {
       sha: remote,
       ref: `${remoteName}/${custom}`,
       fetch: fetchFirst ? "fetched" : "none",
-      ...(defaultBranch ? { defaultBranch } : {}),
     };
   }
 

@@ -8,6 +8,7 @@ import {
   needsBaseBranchAsk,
   supportsCustomBaseBranch,
 } from "@shared/baseBranch";
+import { deliveryForRecord } from "@shared/repos";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FakeForge,
@@ -17,7 +18,7 @@ import {
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { wayToSend } from "../forge/mergeWays";
 import { customBaseForStart, stampResolvedBase } from "../orchestrator/startBase";
-import { handOffShape, mergesInOwnBatch } from "../orchestrator/workShape";
+import { handOffShape, mergesInOwnBatch, workShape } from "../orchestrator/workShape";
 import { appPathsFor } from "../paths";
 import { PlacedCopies } from "../placed/placedCopies";
 import { openDatabase } from "../storage/db";
@@ -230,8 +231,8 @@ describe("WorkspaceService custom base branch dispatch", () => {
     expect(git(fork, "rev-parse", "refs/heads/inf/rel-one")).toBe(task1Sha);
     expect(() => git(upstream, "rev-parse", "refs/heads/inf/rel-one")).toThrow();
 
-    // Retry of the already-prepared worktree recovers the original starting SHA (not task1Sha)
-    // and routedReviewBase returns the persisted custom base tracking ref
+    // Retry of the already-prepared worktree recovers the original starting SHA via recoveredBase
+    // WITHOUT reporting acquired (no false new-copy), and routedReviewBase returns the persisted custom ref
     const ws1Retry = await workspace.createTaskWorktree(
       "task-rel-1",
       clone,
@@ -240,7 +241,9 @@ describe("WorkspaceService custom base branch dispatch", () => {
       "inf/rel-one",
       "release/2.x",
     );
-    expect(ws1Retry.acquired?.base.sha).toBe(upstreamReleaseSha);
+    expect(ws1Retry.acquired).toBeUndefined();
+    expect(ws1Retry.recoveredBase?.sha).toBe(upstreamReleaseSha);
+    expect(ws1Retry.recoveredBase?.branch).toBe("release/2.x");
     expect(await workspace.routedReviewBase(clone, ws1.branch)).toMatch(
       /^refs\/remotes\/.*\/release\/2\.x$/,
     );
@@ -447,6 +450,27 @@ describe("handOffShape and TaskService base_branch edits", () => {
     expect(
       effectiveBaseBranch({ kind: "work", shape: { kind: "plan" } }, repos.get(repo.id)),
     ).toBeUndefined();
+
+    // Switching project delivery to local-only mid-flight retains PR delivery for prepared custom-base task
+    expect(deliveryForRecord(tasks.get(d.id) ?? {}, "local-only")).toBe("direct-pr");
+
+    // Filing refuses base_branch with in_folder or local-only delivery_ask
+    expect(
+      handOffShape(tasks, { base_branch: "release/2.x", in_folder: true }, repo.id),
+    ).toHaveProperty("refused");
+    expect(
+      handOffShape(tasks, { base_branch: "release/2.x", delivery_ask: "local-only" }, repo.id),
+    ).toHaveProperty("refused");
+
+    // Stronger-model replacement (workShape escalation) inherits recorded base_branch
+    const prevTask = tasks.get(d.id);
+    if (!prevTask) throw new Error("expected task-d");
+    const escalated = workShape(tasks, undefined, {
+      previous: prevTask,
+      stamp: { from: d.id, attempt: 1, floor: "high" },
+      facts: {} as never,
+    });
+    expect(escalated.base_branch).toBe("release/2.x");
 
     db.close();
   });

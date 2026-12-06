@@ -381,10 +381,7 @@ export class ChangeChecks {
     repo: RepoView | undefined,
   ): Promise<ForgeChange | null> {
     const target = record.delivery?.checkTarget;
-    if (!target) {
-      const expectedBase = effectiveBaseBranch(record, repo);
-      return expectedBase ? forge.changeFor(branch, expectedBase) : forge.changeFor(branch);
-    }
+    if (!target) return forge.changeFor(branch);
     const origin = forgeOf(repo?.origin);
     if (
       origin.host !== target.host ||
@@ -554,7 +551,11 @@ export class ChangeChecks {
       const read = hostChecks(await forge.checks(change));
       const checks = batched ? this.withBatchCheck(taskId, batched, change.headSha, read) : read;
       // i18n-exempt: a step name served to the crewmate and the first mate
-      noteStep("reading the default branch's run of each failed check");
+      noteStep(
+        change.base
+          ? `reading the ${change.base} branch's run of each failed check`
+          : "reading the default branch's run of each failed check",
+      );
       const main = await this.mainEvidence(record, forge, change, checks);
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the pull request");

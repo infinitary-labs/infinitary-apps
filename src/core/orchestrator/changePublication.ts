@@ -46,6 +46,7 @@ import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import { readTargetedChange } from "./startBase";
 
 /**
  * A task's change offered where the project lives: its saved change story
@@ -535,17 +536,23 @@ export class ChangePublication {
       // branch from the computer that runs the task at the task's own ref
       // for it (INF-2490).
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
-      const batched = own && !targetBase ? this.context.ownBatch(taskId, "own") : undefined;
+      const defaultBranch = targetBase
+        ? await forge.defaultBranch().catch(() => undefined)
+        : undefined;
+      const distinctTarget = Boolean(
+        targetBase && (!defaultBranch || targetBase !== defaultBranch),
+      );
+      const batched = own && !distinctTarget ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
-      const existing =
-        (targetBase ? await forge.changeFor(branch, targetBase) : null) ??
-        (await forge.changeFor(branch));
+      let existing: ForgeChange | null;
+      try {
+        existing = await readTargetedChange(forge, branch, targetBase, "pull request");
+      } catch (caught) {
+        return caught instanceof Error ? caught.message : String(caught);
+      }
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
-      if (existing && targetBase && (!existing.base || existing.base !== targetBase))
-        // i18n-exempt: a tool refusal served to the crewmate
-        return `An open pull request for ${branch}${existing.number !== undefined ? ` (${numberLabel(forge, existing.number)})` : ""} targets ${existing.base ?? "an unknown branch"}, not ${targetBase}. Close or retarget it before opening a change against ${targetBase}.`;
       if (existing && hasChangeRequests(forge.kind))
         requireNamed(
           changeTitle(forge.kind, existing) ?? "",
@@ -1039,12 +1046,11 @@ export class ChangePublication {
     try {
       requireNamed(input.title, "pull request title", this.options.namingRule?.() ?? null);
       await this.validateElsewhere(record.id, repo.path, branch, forge);
-      const existing =
-        (input.base ? await forge.changeFor(branch, input.base) : null) ??
-        (await forge.changeFor(branch));
-      if (existing && input.base && existing.base && existing.base !== input.base) {
-        // i18n-exempt: a tool refusal served to the crewmate
-        return `An open pull request for ${branch} targets ${existing.base}, not ${input.base}. Retarget or close it before opening a change targeting ${input.base}.`;
+      let existing: ForgeChange | null;
+      try {
+        existing = await readTargetedChange(forge, branch, input.base, "pull request");
+      } catch (caught) {
+        return caught instanceof Error ? caught.message : String(caught);
       }
       let change: ForgeChange;
       let described = "";

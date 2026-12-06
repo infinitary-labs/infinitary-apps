@@ -983,16 +983,15 @@ export class HostOps {
   }
 
   private holdForBaseBranchAsk(taskId: string): void {
-    const record = this.core.options.tasks.get(taskId);
-    if (record?.gate) this.core.options.tasks.placement.setGate(taskId, null);
-    if (record && record.startPolicy !== "on-request") {
-      this.core.options.tasks.updateFields(taskId, { startPolicy: "on-request" }, "host");
-    }
+    const alreadyNoted = this.core.options.tasks
+      .timeline(taskId)
+      .some((event) => event.data?.baseBranchHold === true);
+    if (alreadyNoted) return;
     this.core.options.tasks.note(
       taskId,
       // i18n-exempt: task timeline note explaining why the start held for a base branch choice
       "Waiting for a base branch choice before starting.",
-      { news: true },
+      { news: true, data: { baseBranchHold: true } },
     );
   }
 

@@ -134,14 +134,15 @@ export function prepareStartBase(
 ): {
   customBase: string | undefined;
   expectedOrigin: string | undefined;
-  stamp: (sha?: string) => void;
+  stamp: (sha?: string, recoveredBranch?: string) => void;
 } {
   const repo = repoId ? repos?.get(repoId) : undefined;
   const customBase = customBaseForStart(record, repoId, repos, superseded);
   return {
     customBase,
     expectedOrigin: repo?.origin ?? undefined,
-    stamp: (sha) => stampResolvedBase(tasks, taskId, record, customBase, sha, superseded),
+    stamp: (sha, recoveredBranch) =>
+      stampResolvedBase(tasks, taskId, record, recoveredBranch ?? customBase, sha, superseded),
   };
 }
 

@@ -262,15 +262,6 @@ export class WorkingCopies {
             dir: existing.cwd,
             branch: existing.branch,
             cloned: false,
-            ...(savedBase
-              ? {
-                  acquired: {
-                    source: "new" as const,
-                    base: { sha: savedBase.sha, ref: savedBase.ref, fetch: "none" as const },
-                    ms: 0,
-                  },
-                }
-              : {}),
           };
         }
       }

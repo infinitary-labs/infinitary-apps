@@ -1320,15 +1320,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       options.command?.(request, response);
     };
 
-    // TLS 1.3 only, with the key it is given - the home's own for devices,
-    // the door's own for the local door - on every address including
-    // loopback: a device checks the key before it sends anything, and
-    // shows its own, which pairing reads. No session is resumed, so every
-    // connection shows both keys again.
-    const tlsWith = (identity: { key: string; cert: string }) => ({
+    // The local door admits its file key, not a client certificate. Asking
+    // for one makes the Mac's system curl abort its TLS 1.3 handshake.
+    // Device listeners still ask for the certificate pairing reads.
+    const tlsWith = (identity: { key: string; cert: string }, localDoor: boolean) => ({
       key: identity.key,
       cert: identity.cert,
-      requestCert: true,
+      requestCert: !localDoor,
       rejectUnauthorized: false,
       secureOptions: cryptoConstants.SSL_OP_NO_TICKET,
       minVersion: "TLSv1.3" as const,
@@ -1355,7 +1353,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       // and the socket is handed to the TLS listener that shows that key.
       const choosing = !door && devices.identityFor;
       const serve = (shown: { key: string; cert: string }) => {
-        const made = createServer(tlsWith(shown), (request, response) => {
+        const made = createServer(tlsWith(shown, !!door), (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
           if (door && path === COMMAND_PATH && options.command) command(request, response, door);
           else if (!door && path === PAIR_PATH) void pair(request, response);

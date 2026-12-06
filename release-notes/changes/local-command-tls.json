@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "local-command-tls",
+      "kind": "fix",
+      "area": "settings",
+      "title": "The local command connects on Mac",
+      "body": "The command can connect to the app again on Macs where it could not reach it. The connection remains encrypted and verifies the app's identity.",
+      "noPicture": "This fixes a command connection, not a visible view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

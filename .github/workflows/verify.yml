@@ -486,9 +486,10 @@ jobs:
       # red stage leaves every independent stage's result on the run, and the
       # job still ends red on any failure, which keeps release.yml from signing.
       #
-      # linux-checks: the typecheck, lints and build of ci.yml's jobs, in one
-      # job on hosted Linux; linux-tests runs their tests. Each needs only the
-      # install; its build is the shared one below.
+      # linux-checks: the typecheck, lints, Go Tailscale helper tests and license
+      # check, and build of ci.yml's jobs, in one job on hosted Linux; linux-tests
+      # runs their tests. Each needs only the install; its build is the shared one
+      # below.
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm typecheck
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
@@ -732,12 +733,13 @@ jobs:
         with:
           go-version-file: Application Support/firstmate/tailscale-helper/go.mod
           cache-dependency-path: Application Support/firstmate/tailscale-helper/go.sum
-      - name: Build built-in Tailscale helper
+      - id: build-tailscale
+        name: Build built-in Tailscale helper
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
         run: node scripts/build-tailscale.ts
       - id: package
         name: Package the universal app
-        if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' && steps.build-tailscale.outcome == 'success' }}
         run: |
           node .github/actions/electron-download/zips.mjs darwin arm64 x64
           pnpm exec electron-builder --mac dir --universal --config electron-builder.dev.yml \
@@ -792,6 +794,7 @@ jobs:
             claude-client=${{ steps.claude-client.outcome }}
             replay=${{ steps.replay.outcome }}
             dev-signing=${{ steps.dev-signing.outcome }}
+            build-tailscale=${{ steps.build-tailscale.outcome }}
             package=${{ steps.package.outcome }}
             codesign=${{ steps.codesign.outcome }}
             data-folder=${{ steps.data-folder.outcome }}

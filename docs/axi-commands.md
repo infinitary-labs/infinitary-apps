@@ -156,7 +156,8 @@ Nothing runs; it prints each row's state (asking, allowed, same or refused) unde
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
 Its kept answers follow the shell's limit as the browser's do.
 On this Mac a `call` still running 750 milliseconds before the command process would be stopped (60 seconds in) is kept the same way, even for a shell with no limit of its own, and is never abandoned or sent twice: the next integrations command prints its answer under `earlier:` (one that comes while the call still runs answers `BUSY` before the command process is stopped, and leaves the answer kept), so a call on an MCP server whose line sets a longer `MCP_CALL_TIMEOUT` (`docs/integrations.md`, "MCP servers") still reaches the crewmate.
-On a computer that runs work, a call waits on this Mac at most until 750 milliseconds before the command process would be stopped, so the command always prints an answer, and a call not yet sent then is never sent.
+On a computer that runs work, a list, a show or an ask ahead waits on this Mac at most until 750 milliseconds before the command process would be stopped, so the command always prints an answer, and one not yet sent then is never sent.
+A `call` there has no such end: it waits as long as the task runs and is sent when this Mac can be reached again, so one made while this Mac is asleep goes out when it wakes, and its answer is kept for the next command.
 
 ## The files command
 

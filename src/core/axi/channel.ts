@@ -841,7 +841,8 @@ export class AxiChannel {
   /**
    * One of the integrations' operations, for this task alone
    * (`TaskIntegrations`). `signal` ends, before its command process is
-   * stopped, a wait on the home a computer that runs work asks for each.
+   * stopped, a list, show or ask-ahead wait on the home a computer that runs
+   * work asks for each; a call's signal never ends, so it waits for the home.
    */
   private async integrate(
     grant: Grant,

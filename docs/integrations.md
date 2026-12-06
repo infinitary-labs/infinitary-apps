@@ -584,7 +584,8 @@ A crewmate on a computer that runs work (`docs/helper.md`) runs the same command
 That computer's task channel carries the command (`ComputerBrowsers`, `src/core/helper/browsers.ts`), and each list, show and call is asked of this Mac (`inf:work:integrations` for list and show, `inf:work:use-integration` for a call, `inf:work:ask-integrations-ahead` for an ask ahead, sent only to a home that lists `integrations-ask-ahead`; `integrationsAskedOfHome`, `src/core/helper/integrationsThere.ts`, which `SessionHost` gives each task).
 This Mac answers it through `IntegrationsService.forTask` under the same rules as for a task here, so each call follows this Mac's saved approval rule, and an action at Asks you is kept and presented here.
 A call is a change in the conversation's ledger (`docs/helper.md`, "Holding a conversation"): one asked again after a drop is answered from what this Mac kept, and one this Mac began without a kept answer is never run again.
-A command waiting on this Mac answers before its command process is stopped, and a call not yet sent when it stops is never sent later.
+A list, a show or an ask ahead waiting on this Mac answers before its command process is stopped, and one not yet sent when it stops is never sent later.
+A call has no such end: it waits as long as the task runs and is sent when this Mac can be reached again, so a call made while this Mac is asleep goes out when it wakes, and its answer is kept for the task's next command (`docs/axi-commands.md`, "The integrations command").
 
 The home grants the command, and its one line in the crewmate's instructions, only to a computer that has a task channel (its roster's `browsers`) and runs the current contract major (`PlacedSessions.takesIntegrations`; `docs/contract.md`, "The version rule").
 A computer on another major takes no work, and a computer without a task channel gives its crewmates neither the command nor the line.

@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 /**
  * Generates `tailscale-helper/THIRD_PARTY_LICENSES.txt` from the Go modules
- * linked into `infinitary-tailscale` across all shipped platforms (macOS,
- * Linux, Windows) with `-tags ts_omit_logtail`.
+ * and linked sub-packages of `infinitary-tailscale` across all shipped
+ * platforms (macOS, Linux, Windows) with `-tags ts_omit_logtail`.
+ *
+ * Walks from each linked package's directory up to its module root so
+ * sub-package license files (such as `klauspost/compress/zstd/internal/xxhash`)
+ * are included alongside module-root license files.
  *
  * Pass `--check` to verify the committed file matches what Go resolves.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PLATFORMS: readonly { goos: string; goarch: string }[] = [
@@ -25,6 +29,7 @@ type GoModule = {
   readonly path: string;
   readonly version: string;
   readonly dir: string;
+  readonly pkgDirs: Set<string>;
 };
 
 function collectModules(helperDir: string): GoModule[] {
@@ -38,7 +43,7 @@ function collectModules(helperDir: string): GoModule[] {
         "-tags",
         "ts_omit_logtail",
         "-f",
-        "{{if .Module}}{{.Module.Path}}\t{{.Module.Version}}\t{{.Module.Dir}}{{end}}",
+        "{{if .Module}}{{.Module.Path}}\t{{.Module.Version}}\t{{.Module.Dir}}\t{{.Dir}}{{end}}",
         ".",
       ],
       {
@@ -56,25 +61,47 @@ function collectModules(helperDir: string): GoModule[] {
     for (const raw of out.split("\n")) {
       const line = raw.trim();
       if (!line) continue;
-      const [modPath, version, dir] = line.split("\t");
-      if (!modPath || !version || !dir) continue; // skip main module (no version)
-      if (!byPath.has(modPath)) {
-        byPath.set(modPath, { path: modPath, version, dir });
+      const [modPath, version, modDir, pkgDir] = line.split("\t");
+      if (!modPath || !version || !modDir) continue; // skip main module (no version)
+      let entry = byPath.get(modPath);
+      if (!entry) {
+        entry = { path: modPath, version, dir: modDir, pkgDirs: new Set([modDir]) };
+        byPath.set(modPath, entry);
+      }
+      if (pkgDir) {
+        let cur = resolve(pkgDir);
+        const root = resolve(modDir);
+        while (cur.startsWith(root)) {
+          entry.pkgDirs.add(cur);
+          if (cur === root) break;
+          const parent = dirname(cur);
+          if (parent === cur) break;
+          cur = parent;
+        }
       }
     }
   }
   return [...byPath.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
-function readLicenseTexts(modDir: string): { name: string; text: string }[] {
-  if (!existsSync(modDir)) return [];
-  const names = readdirSync(modDir)
-    .filter((name) => LICENSE_FILE.test(name))
-    .sort((a, b) => a.localeCompare(b));
-  return names.map((name) => ({
-    name,
-    text: readFileSync(join(modDir, name), "utf8").replace(/\r\n/g, "\n").trim(),
-  }));
+function readLicenseTexts(mod: GoModule): { name: string; text: string }[] {
+  const root = resolve(mod.dir);
+  const dirs = [...mod.pkgDirs].sort((a, b) => a.localeCompare(b));
+  const out: { name: string; text: string }[] = [];
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue;
+    const names = readdirSync(dir)
+      .filter((name) => LICENSE_FILE.test(name))
+      .sort((a, b) => a.localeCompare(b));
+    for (const name of names) {
+      const rel = relative(root, join(dir, name)).replaceAll("\\", "/");
+      out.push({
+        name: rel,
+        text: readFileSync(join(dir, name), "utf8").replace(/\r\n/g, "\n").trim(),
+      });
+    }
+  }
+  return out;
 }
 
 export function generateTailscaleLicenses(root: string): string {
@@ -86,7 +113,7 @@ export function generateTailscaleLicenses(root: string): string {
     "",
   ];
   for (const mod of modules) {
-    const files = readLicenseTexts(mod.dir);
+    const files = readLicenseTexts(mod);
     parts.push("================================================================================");
     parts.push(`${mod.path} ${mod.version}`);
     parts.push("================================================================================");

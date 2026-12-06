@@ -441,6 +441,7 @@ describe("electron-builder configuration", () => {
     expect(text).toContain("tailscale.com");
     expect(text).toContain("wireguard-go");
     expect(text).toContain("gvisor");
+    expect(text).toContain("Caleb Spare");
   });
 
   it("ships the offline release-notes catalog and its hero pictures beside the self-source tree", () => {
@@ -841,6 +842,19 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       expect(result.status).toBe(0);
       expect(result.stdout).toContain("10 Mach-O files, 6 single-arch under mac.x64ArchFiles");
       expect(result.stdout).toMatch(/, git version \d+\.\d+\.\d+\)$/m);
+    },
+  );
+
+  it.skipIf(!darwin)(
+    "fails a bundle without the Tailscale helper's license file, naming it",
+    () => {
+      const app = fixtureApp();
+      rmSync(join(app, "Contents/Resources/licenses/Tailscale-helper-LICENSES.txt"));
+      const result = verifyApp(app);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(
+        "the built-in Tailscale helper's third-party license file (Contents/Resources/licenses/Tailscale-helper-LICENSES.txt) is missing or empty",
+      );
     },
   );
 

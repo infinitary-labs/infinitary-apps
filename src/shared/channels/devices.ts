@@ -66,7 +66,7 @@ import {
   standbyReadySchema,
   standbyViewsSchema,
 } from "../standby";
-import { tailscaleStatusSchema } from "../tailscale";
+import { deviceTailscaleSchema, tailscaleStatusSchema } from "../tailscale";
 import { windowAnswerSchema, windowAskSchema } from "../windowAsks";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
@@ -307,7 +307,8 @@ export const deviceChannels = {
     response: ownComputerNamesSchema,
   },
   // Built-in Tailscale device (INF-9620 part 1): off by default, toggled from
-  // Settings -> Devices or via the first mate's consent card.
+  // Settings -> Devices (for the home or any connected computer) or via the
+  // first mate's consent card.
   "inf:devices:tailscale:get": {
     effect: "read",
     surface: "core",
@@ -315,19 +316,45 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: tailscaleStatusSchema,
   },
+  "inf:devices:tailscale:devices": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(deviceTailscaleSchema),
+  },
   "inf:devices:tailscale:set": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.strictObject({ enabled: z.boolean() })]),
+    request: z.tuple([
+      z.strictObject({
+        enabled: z.boolean(),
+        deviceId: z.string().min(1).max(64).optional(),
+      }),
+    ]),
     response: tailscaleStatusSchema,
   },
   "inf:devices:tailscale:logout": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([z.strictObject({ deviceId: z.string().min(1).max(64) }).optional()]),
     response: tailscaleStatusSchema,
+  },
+  "inf:work:tailscale": {
+    effect: "read",
+    surface: "core",
+    reach: "work",
+    request: z.tuple([tailscaleStatusSchema]),
+    response: z.strictObject({ ok: z.literal(true) }),
+  },
+  "inf:view:tailscale": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([tailscaleStatusSchema]),
+    response: z.strictObject({ ok: z.literal(true) }),
   },
   // A computer that runs work out of reach is removed when it is back, or
   // now, as the captain chose; with neither it is refused, so he is asked

@@ -534,6 +534,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         packaged: place.packaged,
         ...(findHome ? { findHome } : {}),
         dialTailscale: workTailscale.dial,
+        tailscale: workTailscale,
         appVersion: context.version,
         ...(context.build ? { build: context.build } : {}),
         ...(context.appDir && runsSourceBuild(dataDir, context.appDir, place.packaged)

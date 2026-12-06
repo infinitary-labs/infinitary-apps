@@ -175,7 +175,7 @@ import type { SummaryPoint, SummaryPointView } from "./summaryPoint";
 import type { TagCheckChange, TagCheckRead, TagCheckView } from "./tagCheck";
 import type { TagSuggestionRequest, TagSuggestionResult } from "./tagSuggestion";
 import type { ProjectTagChange, ProjectTagChangeResult } from "./tags";
-import type { TailscaleStatus } from "./tailscale";
+import type { DeviceTailscale, TailscaleStatus } from "./tailscale";
 import type { TakeBackResult } from "./takeBack";
 import type {
   BrowserMenuPick,
@@ -649,9 +649,11 @@ export type FirstmateApi = {
     onAddresses: (listener: (addresses: DeviceAddresses) => void) => () => void;
     /** Built-in Tailscale device status and controls for the home computer. */
     tailscale: () => Promise<TailscaleStatus>;
-    setTailscale: (enabled: boolean) => Promise<TailscaleStatus>;
-    logoutTailscale: () => Promise<TailscaleStatus>;
+    tailscaleDevices: () => Promise<DeviceTailscale[]>;
+    setTailscale: (enabled: boolean, deviceId?: string) => Promise<TailscaleStatus>;
+    logoutTailscale: (deviceId?: string) => Promise<TailscaleStatus>;
     onTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
+    onTailscaleDevices: (listener: (devices: DeviceTailscale[]) => void) => () => void;
     /** Built-in Tailscale device status and controls for this controlling computer. */
     localTailscale: () => Promise<TailscaleStatus>;
     setLocalTailscale: (enabled: boolean) => Promise<TailscaleStatus>;

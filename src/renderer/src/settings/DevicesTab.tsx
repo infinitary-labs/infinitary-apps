@@ -168,7 +168,8 @@ function canEditAddress(device: DeviceView): boolean {
 }
 
 function HomeDevicesTab() {
-  const fromView = useShellStore((s) => isView(s.thisMac));
+  const thisMac = useShellStore((s) => s.thisMac);
+  const fromView = isView(thisMac);
   const [joinedUbuntuUpdate, setJoinedUbuntuUpdate] = useState(false);
   const [homeTakesPackagePassword, setHomeTakesPackagePassword] = useState(false);
   useEffect(() => {
@@ -196,6 +197,9 @@ function HomeDevicesTab() {
   const [addresses, setAddresses] = useState<DeviceAddresses | null>(null);
   const [tailscale, setTailscale] = useState<TailscaleStatus | null>(null);
   const [tailscaleBusy, setTailscaleBusy] = useState(false);
+  const [deviceTailscales, setDeviceTailscales] = useState<Record<string, TailscaleStatus>>({});
+  const [deviceTailscaleBusy, setDeviceTailscaleBusy] = useState<Record<string, boolean>>({});
+  const deviceTailscalePushes = useRef(0);
   const tailscalePushes = useRef(0);
   const [removing, setRemoving] = useState<string | null>(null);
   const [carrying, setCarrying] = useState<CarryAsk | null>(null);
@@ -329,6 +333,17 @@ function HomeDevicesTab() {
       },
       () => undefined,
     );
+    const initialDeviceTailscalePushes = deviceTailscalePushes.current;
+    void window.infinitary.devices.tailscaleDevices?.().then(
+      (list) => {
+        if (deviceTailscalePushes.current === initialDeviceTailscalePushes) {
+          setDeviceTailscales(
+            Object.fromEntries(list.map((entry) => [entry.deviceId, entry.status])),
+          );
+        }
+      },
+      () => undefined,
+    );
     void window.infinitary.devices.signIns().then(setSignIns, () => undefined);
     const offDevices = window.infinitary.devices.onDevices(updateDevices);
     // This Mac's network moves while the tab is open, and the row follows.
@@ -336,6 +351,10 @@ function HomeDevicesTab() {
     const offTailscale = window.infinitary.devices.onTailscale((status) => {
       tailscalePushes.current += 1;
       setTailscale(status);
+    });
+    const offDeviceTailscales = window.infinitary.devices.onTailscaleDevices?.((list) => {
+      deviceTailscalePushes.current += 1;
+      setDeviceTailscales(Object.fromEntries(list.map((entry) => [entry.deviceId, entry.status])));
     });
     const offSignIns = window.infinitary.devices.onSignIns(setSignIns);
     const offNearby = window.infinitary.devices.onNearby((view) => {
@@ -346,6 +365,7 @@ function HomeDevicesTab() {
       offDevices();
       offAddresses();
       offTailscale();
+      offDeviceTailscales?.();
       offSignIns();
       offNearby();
     };
@@ -1098,6 +1118,38 @@ function HomeDevicesTab() {
             () => undefined,
           )
           .finally(() => setTailscaleBusy(false));
+      }}
+      deviceTailscales={deviceTailscales}
+      deviceTailscaleBusy={deviceTailscaleBusy}
+      onToggleDeviceTailscale={(deviceId, enabled) => {
+        setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: true }));
+        const pushes = deviceTailscalePushes.current;
+        void window.infinitary.devices
+          .setTailscale(enabled, deviceId)
+          .then(
+            (status) => {
+              if (deviceTailscalePushes.current === pushes) {
+                setDeviceTailscales((prev) => ({ ...prev, [deviceId]: status }));
+              }
+            },
+            () => undefined,
+          )
+          .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
+      }}
+      onLogoutDeviceTailscale={(deviceId) => {
+        setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: true }));
+        const pushes = deviceTailscalePushes.current;
+        void window.infinitary.devices
+          .logoutTailscale(deviceId)
+          .then(
+            (status) => {
+              if (deviceTailscalePushes.current === pushes) {
+                setDeviceTailscales((prev) => ({ ...prev, [deviceId]: status }));
+              }
+            },
+            () => undefined,
+          )
+          .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
       }}
       onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
     />

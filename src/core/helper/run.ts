@@ -41,6 +41,7 @@ import {
   STANDBY_PHONE_TAKE_OVER,
   standbyPhoneOrders,
 } from "@shared/standbyPhone";
+import { isTailscaleOrderChannel, tailscaleOrders } from "@shared/tailscale";
 import { worktreesDirOf } from "@shared/work";
 import { isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
@@ -98,6 +99,7 @@ import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
 import { readCopyPeers, StandbyPeers } from "../standby/peers";
 import { askTakeOver, phoneOffer, TakeOverHere } from "../standby/takeOver";
 import { readStandIns } from "../standIns";
+import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import { runKeptJobHere } from "../tasks/keptRunning";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
@@ -276,6 +278,8 @@ export type StartHelperOptions = {
   findHome?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  /** This computer's built-in Tailscale controller, answered remotely when the home toggles or signs it out. */
+  tailscale?: ClientTailscaleDialer;
   retryMs?: readonly number[];
   /** How long a stop waits for what it holds to let go; `HELPER_LET_GO_MS` when left out. */
   letGoMs?: number;
@@ -1145,6 +1149,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onCaughtUp: () => {
       void conversations?.then((held) => held.host.reached());
       void signIns?.then((held) => held.host.reached());
+      if (options.tailscale) {
+        void link.invoke("inf:work:tailscale", [options.tailscale.status()]).catch(() => undefined);
+      }
     },
     onInvoke: async (channel, args) => {
       if (stopped) throw new Error("This computer is stopping.");
@@ -1203,6 +1210,20 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         return resources.read(receipt ?? undefined, skip);
       }
       if (isSignInOrderChannel(channel)) return (await signingIn()).host.answer(channel, args);
+      if (isTailscaleOrderChannel(channel)) {
+        if (!options.tailscale)
+          throw new Error("Built-in Tailscale is not available on this computer.");
+        if (channel === "inf:tailscale:status") {
+          tailscaleOrders[channel].request.parse(args);
+          return options.tailscale.status();
+        }
+        if (channel === "inf:tailscale:set") {
+          const [{ enabled }] = tailscaleOrders[channel].request.parse(args);
+          return options.tailscale.setEnabled(enabled);
+        }
+        tailscaleOrders[channel].request.parse(args);
+        return options.tailscale.logout();
+      }
       if (isFileOrderChannel(channel)) return files.answer(channel, args);
       if (isBrowserOrderChannel(channel)) {
         const held = await holding();
@@ -1325,12 +1346,20 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (!stopped) link.start();
     });
   else link.start();
+  const unsubTailscale = options.tailscale?.subscribe((status) => {
+    if (!stopped && link.state().contact === "in-reach") {
+      void link.invoke("inf:work:tailscale", [status]).catch(() => undefined);
+    }
+  });
   return {
     ok: true,
     run: {
       state: () => link.state(),
       ended,
-      stop: () => end("stopped"),
+      stop: () => {
+        unsubTailscale?.();
+        return end("stopped");
+      },
       askCopy: (deviceId, channel, args) => peers.ask(deviceId, channel, args),
     },
   };

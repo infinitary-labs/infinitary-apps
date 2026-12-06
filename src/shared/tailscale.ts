@@ -44,6 +44,41 @@ export const DEFAULT_TAILSCALE_STATUS: TailscaleStatus = {
   ips: [],
 };
 
+/** Built-in Tailscale status reported for one connected desktop computer. */
+export const deviceTailscaleSchema = z.strictObject({
+  deviceId: z.string().min(1).max(64),
+  status: tailscaleStatusSchema,
+});
+export type DeviceTailscale = z.infer<typeof deviceTailscaleSchema>;
+
+/** Orders the home asks a connected work computer for its own built-in Tailscale device. */
+export const tailscaleOrders = {
+  "inf:tailscale:status": {
+    request: z.tuple([]),
+    response: tailscaleStatusSchema,
+  },
+  "inf:tailscale:set": {
+    request: z.tuple([z.strictObject({ enabled: z.boolean() })]),
+    response: tailscaleStatusSchema,
+  },
+  "inf:tailscale:logout": {
+    request: z.tuple([]),
+    response: tailscaleStatusSchema,
+  },
+} as const;
+
+export type TailscaleOrderChannel = keyof typeof tailscaleOrders;
+export type TailscaleOrderRequest<C extends TailscaleOrderChannel> = z.infer<
+  (typeof tailscaleOrders)[C]["request"]
+>;
+export type TailscaleOrderResponse<C extends TailscaleOrderChannel> = z.infer<
+  (typeof tailscaleOrders)[C]["response"]
+>;
+
+export function isTailscaleOrderChannel(channel: string): channel is TailscaleOrderChannel {
+  return Object.hasOwn(tailscaleOrders, channel);
+}
+
 /**
  * Builds the Tailscale device hostname (`infinitary-` plus the computer's name),
  * normalized to a valid lowercase DNS label of at most 63 characters.

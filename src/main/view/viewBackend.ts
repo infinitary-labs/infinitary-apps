@@ -18,6 +18,7 @@ import type { HostNotifications } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
 import { SIGN_IN_RETURN } from "@core/signInReturns";
+import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import { AppFollowsHome } from "@core/update/appFollowsHome";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { ACTIONS } from "@shared/actions";
@@ -53,7 +54,13 @@ import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferenc
 import type { SecretBringInput } from "@shared/secretBring";
 import { SECRET_COPY_WORDS, type SecretsView, secretActionSchema } from "@shared/secrets";
 import { HOME_GOODBYE_LIVE } from "@shared/standby";
-import { answerKeyReminders, answerWindowAsk, type WindowKeyReminders } from "@shared/windowAnswer";
+import {
+  answerKeyReminders,
+  answerLocalTailscale,
+  answerWindowAsk,
+  isLocalTailscaleWindowChannel,
+  type WindowKeyReminders,
+} from "@shared/windowAnswer";
 import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import {
   type DeviceWorkSetup,
@@ -279,6 +286,8 @@ export type ViewBackendOptions = {
   find?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  /** This computer's built-in Tailscale controller, answered remotely when another controlling app toggles it. */
+  localTailscale?: ClientTailscaleDialer;
   /**
    * When this window carried on as the entry its Mac's work keeps, after the
    * entry it held was removed (`Shell`); the window says so.
@@ -378,6 +387,7 @@ export class ViewBackend {
   /** The one read or join of the list there in flight, after a welcome. */
   private following: Promise<void> | null = null;
   private disposed = false;
+  private readonly unsubLocalTailscale?: () => void;
   /** Whether this Mac's window is in front, as it last said (`front`). */
   private inFront = false;
   /** Whether someone is at this Mac, as its program last read it (`here`). */
@@ -551,9 +561,11 @@ export class ViewBackend {
             payload,
             options.record.grant.deviceId,
             (asked, args) =>
-              WINDOW_ONLY_CHANNELS.has(asked)
-                ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
-                : this.dispatch(asked as CoreInvokeChannel, [...args]),
+              isLocalTailscaleWindowChannel(asked)
+                ? answerLocalTailscale(options.localTailscale, asked, args)
+                : WINDOW_ONLY_CHANNELS.has(asked)
+                  ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
+                  : this.dispatch(asked as CoreInvokeChannel, [...args]),
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
         // A streamed reply piece or a tool's start or end, outside the numbering.
@@ -594,6 +606,11 @@ export class ViewBackend {
         options.onConnected?.();
         // A home on a newer version has this app follow it.
         this.follows.connected();
+        if (options.localTailscale) {
+          void this.link
+            .invoke("inf:view:tailscale", [options.localTailscale.status()])
+            .catch(() => undefined);
+        }
         // Read again whole - at the start too - what the other Mac holds is
         // old news here, as restored cards are there. A replay needs
         // nothing: the missed pushes follow, and a card that became ready
@@ -612,6 +629,11 @@ export class ViewBackend {
         this.changed();
       },
       onState: (state) => this.followed(state),
+    });
+    this.unsubLocalTailscale = options.localTailscale?.subscribe((status) => {
+      if (!this.disposed && this.link.state().contact === "in-reach") {
+        void this.link.invoke("inf:view:tailscale", [status]).catch(() => undefined);
+      }
     });
     this.link.start();
   }
@@ -960,6 +982,7 @@ export class ViewBackend {
     this.pairedClipboard?.close();
     if (this.disposed) return;
     this.disposed = true;
+    this.unsubLocalTailscale?.();
     this.taking?.dispose();
     this.follows.dispose();
     this.notices.stop();

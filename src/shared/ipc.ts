@@ -56,7 +56,7 @@ import { computerResourcesSchema } from "./resources";
 import { sharingViewSchema } from "./sharing";
 import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
-import { tailscaleStatusSchema } from "./tailscale";
+import { deviceTailscaleSchema, tailscaleStatusSchema } from "./tailscale";
 import { taskBrowserFrameSchema } from "./taskBrowser";
 import { taskBoardDeltaSchema, taskBoardSchema } from "./tasks";
 import { voiceDownloadProgressSchema } from "./voice";
@@ -403,6 +403,7 @@ export const pushContract = {
   "inf:devices:addresses": { payload: deviceAddressesSchema, surface: "core" },
   // Built-in Tailscale device status, whole, after every state change.
   "inf:devices:tailscale": { payload: tailscaleStatusSchema, surface: "core" },
+  "inf:devices:tailscale:devices": { payload: z.array(deviceTailscaleSchema), surface: "core" },
   // Where moving the first mate to another computer stands, whole, at each
   // change (docs/devices.md, "Moving the first mate").
   "inf:home-move:progress": { payload: homeMoveProgressSchema, surface: "core" },

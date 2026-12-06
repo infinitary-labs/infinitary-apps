@@ -615,3 +615,13 @@ select.fm-runs-on {
 .fm-devices-notice[data-tone="warn"] .fm-devices-notice-text {
   color: var(--warn);
 }
+
+.fm-devices-tailscale-peer {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--line-1);
+}
+
+.fm-devices-tailscale-peer > .fm-devices-row {
+  padding-inline: 0;
+  padding-bottom: 0;
+}

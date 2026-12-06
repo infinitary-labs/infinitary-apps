@@ -495,5 +495,10 @@ export type DevicesTabViewProps = {
   tailscaleBusy?: boolean;
   onToggleTailscale?: (enabled: boolean) => void;
   onLogoutTailscale?: () => void;
+  /** Built-in Tailscale statuses for connected desktop computers, keyed by deviceId. */
+  deviceTailscales?: Record<string, TailscaleStatus>;
+  deviceTailscaleBusy?: Record<string, boolean>;
+  onToggleDeviceTailscale?: (deviceId: string, enabled: boolean) => void;
+  onLogoutDeviceTailscale?: (deviceId: string) => void;
   onOpenExternal?: (url: string) => void;
 };

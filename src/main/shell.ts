@@ -1085,7 +1085,12 @@ export class Shell {
       ...(workDir && record.grant.via === "ssh"
         ? { dial: (grant) => dialHome(grant, homeDialOptions(workDir, grant)) }
         : {}),
-      ...(this.options.dialTailscale ? { dialTailscale: this.options.dialTailscale.dial } : {}),
+      ...(this.options.dialTailscale
+        ? {
+            dialTailscale: this.options.dialTailscale.dial,
+            localTailscale: this.options.dialTailscale,
+          }
+        : {}),
       joined: this.options.joined,
       record,
       ...(workDir ? { workDir } : {}),

@@ -5,7 +5,7 @@ import {
   offersRestart,
   offersStandby,
 } from "@shared/deviceActs";
-import { HERE } from "@shared/deviceNames";
+import { HERE, hereAs } from "@shared/deviceNames";
 import {
   appBehind,
   approvesSecretUses,
@@ -18,17 +18,20 @@ import {
   deviceRunsWork,
   deviceWords,
   installedThere,
+  isPhone,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { remoteLoginWords } from "@shared/remoteLogin";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { runsForAnotherFirstmate, sshConnectionWords } from "@shared/sshConnection";
 import type { StandbyView } from "@shared/standby";
+import { DEFAULT_TAILSCALE_STATUS } from "@shared/tailscale";
 import type React from "react";
 import { Fragment, useState } from "react";
 import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { TailscaleWayRow } from "./DevicesLinks";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
   addingWords,
@@ -97,6 +100,11 @@ export function DeviceRow({
   onKeepCopy,
   onAskStandbyReady,
   onAskRename,
+  deviceTailscales,
+  deviceTailscaleBusy,
+  onToggleDeviceTailscale,
+  onLogoutDeviceTailscale,
+  onOpenExternal,
 }: DevicesTabViewProps & {
   device: DeviceView;
   /** Opens Rename's question in place of the row; absent where the home cannot rename. */
@@ -369,6 +377,23 @@ export function DeviceRow({
           >
             {m.devicesRestart()}
           </Button>
+        </div>
+      )}
+      {!isPhone(device) && !device.controlling && device.inReach && onToggleDeviceTailscale && (
+        <div className="fm-devices-tailscale-peer" data-device-tailscale={device.id}>
+          <TailscaleWayRow
+            tailscale={deviceTailscales?.[device.id] ?? DEFAULT_TAILSCALE_STATUS}
+            busy={Boolean(deviceTailscaleBusy?.[device.id])}
+            title={m.settingsDevicesTailscaleOnPlace({ place: label })}
+            switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
+            offSummary={hereAs(m.settingsDevicesTailscaleOff(), label)}
+            needsLoginSummary={hereAs(m.settingsDevicesTailscaleNeedsLogin(), label)}
+            onToggle={(enabled) => onToggleDeviceTailscale(device.id, enabled)}
+            onLogout={
+              onLogoutDeviceTailscale ? () => onLogoutDeviceTailscale(device.id) : undefined
+            }
+            onOpenExternal={onOpenExternal}
+          />
         </div>
       )}
       {notices.length > 0 && (

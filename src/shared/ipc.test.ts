@@ -606,6 +606,7 @@ describe("ipc contract", () => {
       "inf:devices:sign-ins",
       "inf:devices:sign-out",
       "inf:devices:stop",
+      "inf:devices:tailscale:devices",
       "inf:devices:tailscale:get",
       "inf:devices:tailscale:logout",
       "inf:devices:tailscale:set",
@@ -789,6 +790,7 @@ describe("ipc contract", () => {
       "inf:usage:tasks",
       "inf:usage:wrapped",
       "inf:view:answer",
+      "inf:view:tailscale",
       "inf:window:front",
       "inf:window:someone-here",
     ]);
@@ -852,6 +854,7 @@ describe("ipc contract", () => {
       "inf:work:speed",
       "inf:work:speed-note",
       "inf:work:start-program",
+      "inf:work:tailscale",
       "inf:work:tasks",
       "inf:work:typeface",
       "inf:work:use-integration",

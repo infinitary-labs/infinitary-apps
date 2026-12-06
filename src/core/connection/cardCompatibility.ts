@@ -47,7 +47,8 @@ export const USAGE_WRAPPED_OPENED = contractChange("usage-wrapped-opened");
  * and `lookFor` leaves out each panel that declares it.
  */
 export const SETTINGS_CURRENT = contractChange("settings-current");
-const SETTINGS_READ = "settings.current";
+export const CARD_INVENTORY = contractChange("card-inventory");
+const PANEL_READS = ["settings.current", "cards.inventory"] as const;
 
 /** Where devices find a home says when it cannot add a computer by its address (`device-adds-by-address.md`). */
 export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
@@ -306,8 +307,14 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const drop = (device: unknown) => without(device, [...fields, ...asked]);
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
-  if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
-    return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
+  if (
+    channel === "inf:plugins:personal:list" ||
+    channel === "inf:plugins:personal" ||
+    channel === "inf:plugins:app-panels"
+  ) {
+    return PANEL_READS.some((read) => unread.includes(read))
+      ? panelsWithoutUnreadReads(value, unread)
+      : value;
   }
   if (integrationRowsRead(channel, unread)) {
     type Listed = { integrations: object[]; signingIn?: object };
@@ -331,16 +338,19 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   return { ...look, appearance: without(look.appearance, unread) };
 }
 
-function panelsWithoutSettingsRead(value: object): unknown {
-  const keep = (panel: { reads?: readonly string[] }) => !panel.reads?.includes(SETTINGS_READ);
+function panelsWithoutUnreadReads(value: object, unread: readonly string[]): unknown {
+  const keep = (panel: { reads?: readonly string[] }) =>
+    !panel.reads?.some((read) => unread.includes(read));
   const snapshot = value as {
     extensions?: { reads?: string[] }[];
     drafts?: { reads?: string[] }[];
+    panels?: { reads?: string[] }[];
   };
   return {
     ...snapshot,
     ...(snapshot.extensions ? { extensions: snapshot.extensions.filter(keep) } : {}),
     ...(snapshot.drafts ? { drafts: snapshot.drafts.filter(keep) } : {}),
+    ...(snapshot.panels ? { panels: snapshot.panels.filter(keep) } : {}),
   };
 }
 
@@ -537,6 +547,7 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
   const looks =
     entry.channel === "inf:shell:preferences" ||
     entry.channel === "inf:plugins:personal" ||
+    entry.channel === "inf:plugins:app-panels" ||
     ADDRESS_CHANNELS.has(entry.channel) ||
     integrationRowsRead(entry.channel, unread) ||
     devicesRead(entry.channel, unread);

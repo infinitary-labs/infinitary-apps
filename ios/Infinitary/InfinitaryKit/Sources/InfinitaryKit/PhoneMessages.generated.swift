@@ -2505,6 +2505,7 @@ public enum PhoneMessages {
     public static func `panelMoveNotAsked`() -> String { PhoneWords.format("panelMoveNotAsked", []) }
     public static func `panelRailFolded`() -> String { PhoneWords.format("panelRailFolded", []) }
     public static func `panelRailMore`(`count`: String) -> String { PhoneWords.format("panelRailMore", [`count`]) }
+    public static func `panelReadsCards`() -> String { PhoneWords.format("panelReadsCards", []) }
     public static func `panelReadsSettings`() -> String { PhoneWords.format("panelReadsSettings", []) }
     public static func `panelRemoveBuilding`(`task`: String, `title`: String) -> String { PhoneWords.format("panelRemoveBuilding", [`task`, `title`]) }
     public static func `panelRemoveBuildingCrew`(`title`: String) -> String { PhoneWords.format("panelRemoveBuildingCrew", [`title`]) }
@@ -8722,6 +8723,7 @@ extension PhoneWords {
         "panelMoveNotAsked": [],
         "panelRailFolded": [],
         "panelRailMore": ["count"],
+        "panelReadsCards": [],
         "panelReadsSettings": [],
         "panelRemoveBuilding": ["task", "title"],
         "panelRemoveBuildingCrew": ["title"],

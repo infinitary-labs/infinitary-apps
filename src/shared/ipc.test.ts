@@ -536,6 +536,7 @@ describe("ipc contract", () => {
       "inf:cards:draft",
       "inf:cards:drafts",
       "inf:cards:file",
+      "inf:cards:inventory",
       "inf:cards:list",
       "inf:cards:log",
       "inf:cards:media",

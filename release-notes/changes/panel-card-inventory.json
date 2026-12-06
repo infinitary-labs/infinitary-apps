@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "panel-card-inventory",
+      "reason": "Adds a panel data and navigation capability; no built-in panel uses it in this change."
+    }
+  ]
+}

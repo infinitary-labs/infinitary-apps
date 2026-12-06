@@ -121,6 +121,7 @@
   "panelMoveNotAsked": "Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.",
   "panelRailFolded": "Painéis recolhidos por falta de espaço",
   "panelRailMore": "mais {count}",
+  "panelReadsCards": "os títulos dos seus cartões abertos e se você os viu",
   "panelReadsSettings": "sua aparência, sua música e algumas outras configurações",
   "panelRemoveBuilding": "{task} está construindo {title}. Remova-o quando o turno dessa tarefa terminar.",
   "panelRemoveBuildingCrew": "Um tripulante está construindo {title}. Remova-o quando esse turno terminar.",

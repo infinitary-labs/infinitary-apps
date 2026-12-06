@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { z } from "zod";
+import type { cardInventoryEntrySchema } from "../cardInventory";
 import type {
   knowledgeCollectionsSchema,
   knowledgeConceptsSchema,
@@ -11,6 +12,7 @@ import type {
 import type { PanelSettingName as SharedPanelSettingName } from "../panelSettingNames";
 import type { PanelSettingValuesRead } from "../panelSettings";
 import type {
+  PanelCardInventoryEntry,
   PanelKnowledgeCollections,
   PanelKnowledgeConcepts,
   PanelKnowledgeDirectionRead,
@@ -42,6 +44,9 @@ describe("personal contracts", () => {
     expectTypeOf<z.infer<typeof personalManifestSchema>>().toEqualTypeOf<PersonalManifest>();
     expectTypeOf<z.infer<typeof personalPresenceSchema>>().toEqualTypeOf<PersonalPresence>();
     expectTypeOf<z.infer<typeof storeValueSchema>>().toEqualTypeOf<StoreValue>();
+    expectTypeOf<
+      z.infer<typeof cardInventoryEntrySchema>
+    >().toEqualTypeOf<PanelCardInventoryEntry>();
     // The knowledge reads a panel is handed are the wire shapes the core answers.
     expectTypeOf<
       z.infer<typeof knowledgeCollectionsSchema>

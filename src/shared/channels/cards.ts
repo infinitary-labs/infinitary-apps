@@ -8,6 +8,7 @@ import {
   pictureSaveSourceSchema,
   savedCardFilesSchema,
 } from "../cardFiles";
+import { cardInventorySchema } from "../cardInventory";
 import { cardNotesSchema } from "../cardNotes";
 import {
   CARD_DATA_TYPE,
@@ -31,6 +32,13 @@ import { taskBrowserHandleSchema } from "../taskBrowser";
 import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
 
 export const cardChannels = {
+  "inf:cards:inventory": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: cardInventorySchema,
+  },
   "inf:cards:list": {
     effect: "read",
     surface: "core",

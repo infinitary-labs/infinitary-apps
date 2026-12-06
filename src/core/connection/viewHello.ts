@@ -6,6 +6,7 @@ import {
   AMBIENT_OWN_STYLES_UNCAPPED,
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
+  CARD_INVENTORY,
   CARD_VIEW,
   COLOR_THEME,
   COMPUTER_RESTARTING,
@@ -104,6 +105,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, USAGE_WRAPPED_CHOICES) ? [] : ["usageWrapped"]),
     ...(listsChange(hello.changes, USAGE_WRAPPED_OPENED) ? [] : ["usageWrappedOpened"]),
     ...(listsChange(hello.changes, SETTINGS_CURRENT) ? [] : ["settings.current"]),
+    ...(listsChange(hello.changes, CARD_INVENTORY) ? [] : ["cards.inventory"]),
     ...(listsChange(hello.changes, AMBIENT_OWN_STYLES) &&
     listsChange(hello.changes, AMBIENT_OWN_STYLES_UNCAPPED)
       ? []

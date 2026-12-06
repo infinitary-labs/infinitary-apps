@@ -191047,6 +191047,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       toRequest: (args) => [args.id],
       invalidate: {
         presentation: true,
+        // The card, its page, the Crewmate tab and every hover on one task read
+        // it together; each would otherwise make a whole-record read of its own.
+        shared: true,
+        // An answer that says the same thing is not delivered again, so the
+        // card and its page do not redraw on a change elsewhere in the fleet.
+        sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next),
         // A card closing or leaving changes the record's Cards row too.
         pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
         // Its own browser's fact moves on every command the crewmate runs,
@@ -191266,7 +191272,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     api;
     catalog;
-    /** The running pushed reads, by name and request, while any reader holds one. */
+    /** The running shared reads, by name and request, while any reader holds one. */
     shared = /* @__PURE__ */ new Map();
     /**
      * Starts one subscription. Throws synchronously when the read is not in
@@ -191288,7 +191294,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       const { narrows } = entry2;
       const asksLess = narrows?.asksLess(args) ?? false;
       const whole = asksLess ? entry2.args.parse({}) : args;
-      const key = invalidate.valueFromPush || invalidate.deltaFromPush ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
+      const key = invalidate.valueFromPush || invalidate.deltaFromPush || invalidate.shared ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
       let source = key === void 0 ? void 0 : this.shared.get(key);
       if (!source) {
         source = this.open(readName, entry2, whole, grant, () => {
@@ -191323,10 +191329,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       let epoch = 0;
       let current;
       let hasValue = false;
+      let failedSince = false;
       const deliver = (value) => {
         epoch += 1;
         current = value;
         hasValue = true;
+        failedSince = false;
         const shown = this.api.present?.(readName, value) ?? value;
         each((listener) => listener.onValue(shown));
       };
@@ -191347,10 +191355,11 @@ ${FRAME_KEYBOARD_SCRIPT}
             if (wantsWhole()) dirty = true;
             return;
           }
-          if (hasValue && sameValue?.(current, value)) return;
+          if (hasValue && !failedSince && sameValue?.(current, value)) return;
           deliver(value);
         }).catch((caught) => {
           if (!disposed) {
+            failedSince = true;
             const error2 = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught)

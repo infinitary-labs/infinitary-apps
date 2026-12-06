@@ -68,6 +68,13 @@ export type ReadInvalidation<A> = {
   };
   /** Reproject held raw values on local presentation changes, without changing the delta base. */
   presentation?: boolean;
+  /**
+   * Every reader of the same request shares one read and one held value,
+   * as a pushed read's readers do, though the value arrives by re-reading:
+   * a reader that joins later takes the held value with no read of its own.
+   * For a read many views of one thing ask at once, such as a task's record.
+   */
+  shared?: boolean;
   pollMs?: number;
   /**
    * When a re-run's value says the same thing as the one the subscriber
@@ -489,6 +496,12 @@ export const readCatalog = {
     toRequest: (args) => [args.id],
     invalidate: {
       presentation: true,
+      // The card, its page, the Crewmate tab and every hover on one task read
+      // it together; each would otherwise make a whole-record read of its own.
+      shared: true,
+      // An answer that says the same thing is not delivered again, so the
+      // card and its page do not redraw on a change elsewhere in the fleet.
+      sameValue: (current, next) => JSON.stringify(current) === JSON.stringify(next),
       // A card closing or leaving changes the record's Cards row too.
       pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
       // Its own browser's fact moves on every command the crewmate runs,

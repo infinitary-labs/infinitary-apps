@@ -266,7 +266,9 @@ export class FrameMountRegistry {
       scripts = inlineScripts(html);
     } else {
       templateScript = request.template.script;
-      scripts = templateScript ? [templateScript] : [];
+      // Match the HTML parser's CRLF/CR-to-LF normalization so the CSP hash
+      // agrees with Chromium when a template script was checked out with CRLF.
+      scripts = templateScript ? [templateScript.replace(/\r\n?/g, "\n")] : [];
     }
     // One source per distinct script: two identical scripts share a hash.
     const hashes = [...new Set(scripts.map(scriptHash))];

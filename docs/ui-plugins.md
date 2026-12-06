@@ -335,6 +335,10 @@ The Activity panel uses both paths; its keys keep `peekTask`, its list keeps key
 Nothing a row's gesture does mutates app data.
 Activity points from each recorded line and from the task keys on its lines (FI3-1271): it reads `tasks.board` and `tasks.search` to know which keys name tasks, and a key is pointed at as a row is.
 
+**A read can share its value without a push.**
+An entry that declares `shared: true` (`ReadInvalidation`) gets one source per request like a pushed read: each reader of the same request shares one read and one held value, and a later reader takes it with no read of its own.
+`tasks.detail` is the one that does, with a `sameValue` that skips an identical answer, because a task's record is read together by its card, page, Crewmate tab and hovers (`executor.test.ts`).
+
 **The board push is the read's value.**
 `tasks.board` now declares `valueFromPush: "inf:tasks"` (`src/shared/reads.ts`): the executor hands the pushed board to every subscriber as it lands, with no second coalescing window and no round trip, and drops a read still in flight from before it as stale (`executor.test.ts`).
 The push is the board the core brought up to date after the commit, equal to a fresh read by construction (`taskProtocol.push.test.ts`), so the shortcut is exact.

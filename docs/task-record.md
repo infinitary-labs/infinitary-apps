@@ -676,7 +676,7 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 7. One closed More row at the end, scrolling with the body: the facts the summary leaves out, with their policy sources, Knowledge used and Live validation; a short dim preview beside its name says what it holds.
 
 The words fold, the parts fold and More are remembered per task while its record stays in the stack, as every record section is (`recordOpenSections`): paging away and back keeps them, and closing the record ends its visit, so reopening starts with the words fold and More closed and the parts fold open.
-Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show (`view` in its state, `[data-record-view]` on each part).
+Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show; while the task is active the window draws Activity's Now row above the body ("The Now line") (`view` in its state, `[data-record-view]` on each part).
 
 ## Live resource use
 
@@ -701,6 +701,16 @@ A message the app sent the crewmate and a compaction stay in Activity and never 
 Before its first doing, Now is the task's own newest row but those, such as the start line; a row another task wrote is Activity's alone.
 Who wrote a row is its kind, a typed fact; Now never reads a row's words to choose.
 The same Now follows `working` in the thread of a crewmate's card the captain replied under, once it is newer than the captain's line, and the record's read re-reads on each of the crewmate's calls so it moves with the work (`docs/card-threads.md`, "The waiting line").
+
+The record's Activity tab starts with the same Now row while the task is active (`activityNowShown` in `src/renderer/src/cards/RecordCard.tsx`), drawn by the one `NowRow` the Info tab uses (`src/renderer/src/design/core/TaskFacts.tsx`), so it shows the same words and age and moves with each call.
+A closed task's Activity has no Now row, and a backlog parent that runs no program leaves it out as Info does.
+
+## Reading the record once
+
+`tasks.detail` declares `shared: true` (`src/shared/reads.ts`), so every reader of one task's record shares one read and one held value: the record card, its page, the Crewmate tab, the crew hover, a card's thread and the browser view.
+A reader that joins later takes the held value with no read, and an answer that says the same as the held one (`sameValue`) is delivered to no one, so the card and its page do not redraw on a change elsewhere in the fleet.
+A part takes its parent's key from the task list the window already holds (`taskKeyIndex.keyOf`) and reads the parent's record only once the list has been read and lacks it (`parentRecordWanted`).
+The record appears once it is ready: its record has loaded and its body frame has drawn, Info's facts are drawn when they push that frame out of sight, or its record could not be read (`docs/renderer.md`).
 
 ## Notes
 

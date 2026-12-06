@@ -19,9 +19,10 @@ import type { z } from "zod";
  * entry names as its VALUE (`valueFromPush`) is different: the payload is
  * handed to the subscriber the moment it arrives, with no window and no
  * read, and a read still in flight from before it is dropped as stale.
- * Such a pushed read runs once however many read it: readers of the same
- * request share one run and one held value, and a reader that arrives
- * later is handed that value with no read of its own.
+ * Such a pushed read runs once however many read it, and so does an entry
+ * that declares `shared` (a task's record, which arrives by re-reading):
+ * readers of the same request share one run and one held value, and a
+ * reader that arrives later is handed that value with no read of its own.
  * Framework-free and built over an injected api, so it is unit-tested
  * against fakes and served in the app over `window.infinitary`.
  */
@@ -67,7 +68,7 @@ type AnyEntry = ReadEntry<never, z.ZodType>;
 type Source = { join: (listener: ReadListener, asksLess?: boolean) => () => void };
 
 export class ReadExecutor {
-  /** The running pushed reads, by name and request, while any reader holds one. */
+  /** The running shared reads, by name and request, while any reader holds one. */
   private readonly shared = new Map<string, Source>();
 
   constructor(
@@ -100,19 +101,21 @@ export class ReadExecutor {
     const args = parsed.data;
     const readName = name as ReadName;
     const { invalidate } = entry;
-    // A pushed read's value is kept current by its pushes, so every reader
-    // of the same request shares one: one read, one held value, and a new
-    // reader takes that value instead of asking the core to rebuild it.
-    // The task board is the one this is for: a hover summary that opens
+    // A pushed read's value is kept current by its pushes, and a `shared`
+    // entry's by its own re-reads, so every reader of the same request
+    // shares one: one read, one held value, and a new reader takes that
+    // value instead of asking the core to rebuild it. The task board is
+    // the pushed one this is for: a hover summary that opens
     // per row, and a Tasks panel remounted on the way back from Settings,
-    // each rebuilt the whole board in the core (INF-1860).
+    // each rebuilt the whole board in the core (INF-1860). A task's record
+    // (`tasks.detail`) is the shared one: its card, page and tabs read it together.
     // Readers that ask for less share the source of those asking for all
     // of it (`narrows`), keyed by the whole request.
     const { narrows } = entry;
     const asksLess = narrows?.asksLess(args) ?? false;
     const whole = asksLess ? entry.args.parse({}) : args;
     const key =
-      invalidate.valueFromPush || invalidate.deltaFromPush
+      invalidate.valueFromPush || invalidate.deltaFromPush || invalidate.shared
         ? `${name}\u0000${JSON.stringify(entry.toRequest(whole as never, grant))}`
         : undefined;
     let source = key === undefined ? undefined : this.shared.get(key);
@@ -164,10 +167,14 @@ export class ReadExecutor {
     // The value the subscriber holds, for a delta push to fold onto.
     let current: unknown;
     let hasValue = false;
+    // A read failed since the last value was delivered: readers hold an error
+    // or nothing, so the next answer is news even when it equals the held one.
+    let failedSince = false;
     const deliver = (value: unknown) => {
       epoch += 1;
       current = value;
       hasValue = true;
+      failedSince = false;
       const shown = this.api.present?.(readName, value) ?? value;
       each((listener) => listener.onValue(shown));
     };
@@ -192,11 +199,12 @@ export class ReadExecutor {
             if (wantsWhole()) dirty = true;
             return;
           }
-          if (hasValue && sameValue?.(current, value)) return;
+          if (hasValue && !failedSince && sameValue?.(current, value)) return;
           deliver(value);
         })
         .catch((caught: unknown) => {
           if (!disposed) {
+            failedSince = true;
             const error: FrameError = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught),

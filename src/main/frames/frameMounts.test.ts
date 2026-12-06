@@ -84,6 +84,17 @@ describe("FrameMountRegistry", () => {
     expect(served?.csp).not.toContain(scriptHash(script));
   });
 
+  it("normalizes template script line endings for CSP without changing the served script", () => {
+    const mounts = new FrameMountRegistry({ newId: () => "windows-template-lines" });
+    const script = "window.__first = 1;\r\nwindow.__second = 2;\rwindow.__third = 3;";
+    const normalized = "window.__first = 1;\nwindow.__second = 2;\nwindow.__third = 3;";
+    mounts.mount(request(script));
+    const served = mounts.document("windows-template-lines");
+    expect(served?.csp).toBe(frameCsp([scriptHash(normalized)]));
+    expect(served?.body).toContain(`<script>${script}</script>`);
+    expect(served?.csp).not.toContain(scriptHash(script));
+  });
+
   it("mounts a verbatim card body containing closing-body text", () => {
     const mounts = new FrameMountRegistry({ newId: () => "closing-body" });
     const html = '<p role="status">mounted</p><script>const sample = "</body>";</script>';

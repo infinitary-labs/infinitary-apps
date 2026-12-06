@@ -17,7 +17,7 @@ import {
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import { resolveFirstmateCardId } from "../pi/cardTool";
-import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
 import { CrewPrograms, ProgramRunner } from "../program/programRunner";
 import { JobEnds, memoryJobRows } from "../session/conversationRules";
@@ -41,11 +41,12 @@ import type { CrewCore } from "./crewCore";
 import { CrewFacts, serveabilityOf } from "./crewFacts";
 import { CrewmateCards } from "./crewmateCards";
 import { QUIT_SETTLE_MS, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { crewSignInCardId } from "./crewServing";
 import { CrewSessions } from "./crewSessions";
 import { CrewSteer } from "./crewSteer";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
 import { CrewToolHooks } from "./crewToolHooks";
-import { CrewTurns, crewSignInCardId } from "./crewTurns";
+import { CrewTurns } from "./crewTurns";
 import { CrewUpdates } from "./crewUpdates";
 import { CrewWatch } from "./crewWatch";
 import { mergeCardBehindWake } from "./deliveryWakes";
@@ -1431,7 +1432,7 @@ export class CrewSupervisor {
     const task = this.tasks.get(taskId);
     if (!task) return undefined;
     const personal = this.facts.isPersonalTask(taskId) ? this.options.personal : undefined;
-    return bindTools(CREWMATE_TOOLS, this.toolHooks.crewmateHooks(task, personal)).map(
+    return bindTools(crewmateToolsFor(), this.toolHooks.crewmateHooks(task, personal)).map(
       (tool) => tool.name,
     );
   }

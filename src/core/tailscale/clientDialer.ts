@@ -139,7 +139,8 @@ export function createClientTailscaleDialer(
       };
     },
     startIfEnabled: async () => {
-      if (!binaryPath || !checkEnabled()) return;
+      if (!binaryPath) return;
+      if (!options.preferExistingProxy && !checkEnabled()) return;
       await ensureService().ensureStarted();
     },
     dial: async (target: string, timeoutMs?: number): Promise<Socket> => {

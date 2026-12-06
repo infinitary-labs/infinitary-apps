@@ -768,4 +768,253 @@ describe("built-in Tailscale helpers and service", () => {
       await windowSvc.close();
     }
   });
+
+  it("watches from launch when off, then starts the work helper after the window turns Tailscale on and closes", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-launch-off-"));
+    dirs.push(dir);
+    const windowBin = writeTailscaleStandIn(dir, { initialState: "Running" });
+    const workBinDir = join(dir, "work-bin");
+    mkdirSync(workBinDir, { recursive: true });
+    const workBin = writeTailscaleStandIn(workBinDir, { initialState: "Running" });
+
+    const workDialer = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: workBin,
+      computerName: () => "Studio",
+      preferExistingProxy: true,
+    });
+    const windowSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: windowBin,
+      listenPort: 0,
+      role: "window",
+      computerName: () => "Studio",
+    });
+
+    try {
+      // Work helper launches while Tailscale is off.
+      await workDialer.startIfEnabled();
+      expect(workDialer.status().enabled).toBe(false);
+      expect(workDialer.status().state).toBe("off");
+
+      // Window turns Tailscale on, reaches running, then closes.
+      await windowSvc.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for window running")),
+          5_000,
+        );
+        const check = () => {
+          if (windowSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        windowSvc.subscribe(check);
+        check();
+      });
+      await windowSvc.close();
+
+      // Work helper's continuous watch sees enabled.json is on with no live window owner and starts its device.
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workDialer to start after launch-off")),
+          5_000,
+        );
+        const check = () => {
+          if (workDialer.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workDialer.subscribe(check);
+        check();
+      });
+      expect(workDialer.status().state).toBe("running");
+    } finally {
+      await workDialer.close();
+      await windowSvc.close();
+    }
+  });
+
+  it("keeps watching across yielded Off then On and starts the work helper when the window closes", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-yield-off-on-"));
+    dirs.push(dir);
+    const windowBin = writeTailscaleStandIn(dir, { initialState: "Running" });
+    const workBinDir = join(dir, "work-bin");
+    mkdirSync(workBinDir, { recursive: true });
+    const workBin = writeTailscaleStandIn(workBinDir, { initialState: "Running" });
+
+    const windowSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: windowBin,
+      listenPort: 0,
+      role: "window",
+      computerName: () => "Studio",
+    });
+    const workSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: workBin,
+      listenPort: 0,
+      role: "work",
+      computerName: () => "Studio",
+    });
+
+    try {
+      await windowSvc.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for window running")),
+          5_000,
+        );
+        const check = () => {
+          if (windowSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        windowSvc.subscribe(check);
+        check();
+      });
+
+      // Work helper starts yielded under the live window owner.
+      await workSvc.start();
+      expect(workSvc.status().state).toBe("off");
+
+      // Window turns Tailscale off (workSvc observes enabled: false), then back on, then closes.
+      await windowSvc.setEnabled(false);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workSvc to observe Off")),
+          5_000,
+        );
+        const check = () => {
+          if (!workSvc.status().enabled && workSvc.status().state === "off") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workSvc.subscribe(check);
+        check();
+      });
+
+      await windowSvc.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for window running again")),
+          5_000,
+        );
+        const check = () => {
+          if (windowSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        windowSvc.subscribe(check);
+        check();
+      });
+      await windowSvc.close();
+
+      // Work helper's continuous watch resumes and reaches running once the window exits.
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workSvc to resume after yielded Off->On")),
+          5_000,
+        );
+        const check = () => {
+          if (workSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workSvc.subscribe(check);
+        check();
+      });
+      expect(workSvc.status().state).toBe("running");
+    } finally {
+      await workSvc.close();
+      await windowSvc.close();
+    }
+  });
+
+  it("resumes a work helper automatically after it owned the device, yielded to a window, and the window closed", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-takeover-resume-"));
+    dirs.push(dir);
+    const windowBin = writeTailscaleStandIn(dir, { initialState: "Running" });
+    const workBinDir = join(dir, "work-bin");
+    mkdirSync(workBinDir, { recursive: true });
+    const workBin = writeTailscaleStandIn(workBinDir, { initialState: "Running" });
+
+    const workSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: workBin,
+      listenPort: 0,
+      role: "work",
+      computerName: () => "Studio",
+    });
+    const windowSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: windowBin,
+      listenPort: 0,
+      role: "window",
+      computerName: () => "Studio",
+    });
+
+    try {
+      // Work helper owns the device first.
+      await workSvc.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for initial work running")),
+          5_000,
+        );
+        const check = () => {
+          if (workSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workSvc.subscribe(check);
+        check();
+      });
+
+      // Window opens and takes ownership; work helper yields to state "off".
+      await windowSvc.start();
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workSvc to yield on takeover")),
+          5_000,
+        );
+        const check = () => {
+          if (workSvc.status().state === "off") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workSvc.subscribe(check);
+        check();
+      });
+
+      // Window closes while enabled.json is still true; work helper resumes automatically.
+      await windowSvc.close();
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workSvc to resume after takeover exit")),
+          5_000,
+        );
+        const check = () => {
+          if (workSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workSvc.subscribe(check);
+        check();
+      });
+      expect(workSvc.status().state).toBe("running");
+    } finally {
+      await workSvc.close();
+      await windowSvc.close();
+    }
+  });
 });

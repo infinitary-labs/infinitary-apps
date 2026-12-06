@@ -386,6 +386,9 @@ export class TailscaleService {
         available: this.options.binaryPath !== null,
         state: "off",
       });
+      if (this.role === "work" && !this.closing) {
+        this.startWorkYieldWatch();
+      }
       return;
     }
     this.updateStatus({
@@ -409,6 +412,9 @@ export class TailscaleService {
         available: this.options.binaryPath !== null,
         state: "off",
       });
+      if (this.role === "work" && !this.closing) {
+        this.startWorkYieldWatch();
+      }
       return this.current;
     }
     this.updateStatus({
@@ -817,7 +823,11 @@ export class TailscaleService {
           available: this.options.binaryPath !== null,
           state: "off",
         });
-        void this.stopHelper();
+        void this.stopHelper().then(() => {
+          if (!this.closing) {
+            this.startWorkYieldWatch();
+          }
+        });
         return;
       }
       const owner = readLiveTailscaleOwner(this.options.userDataDir);
@@ -829,7 +839,7 @@ export class TailscaleService {
           state: "off",
         });
         void this.stopHelper().then(() => {
-          if (!this.closing && this.readEnabledFn()) {
+          if (!this.closing) {
             this.startWorkYieldWatch();
           }
         });
@@ -849,16 +859,14 @@ export class TailscaleService {
         return;
       }
       if (!this.readEnabledFn()) {
-        if (this.ownerWatch) {
-          clearInterval(this.ownerWatch);
-          this.ownerWatch = null;
+        if (this.current.enabled || this.current.state !== "off") {
+          this.updateStatus({
+            ...DEFAULT_TAILSCALE_STATUS,
+            enabled: false,
+            available: this.options.binaryPath !== null,
+            state: "off",
+          });
         }
-        this.updateStatus({
-          ...DEFAULT_TAILSCALE_STATUS,
-          enabled: false,
-          available: this.options.binaryPath !== null,
-          state: "off",
-        });
         return;
       }
       const owner = readLiveTailscaleOwner(this.options.userDataDir);

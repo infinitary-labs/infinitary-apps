@@ -409,6 +409,14 @@ test("a card in a short window keeps its reading room and every control", async 
     await showCard(page, DECISION_TITLE);
     await expect(bodyFrame).toHaveAttribute("data-frame-drawn", "");
     await expectControlsWhole(page, controls);
+    // A grown reply field is taller than the room the row has left here: the
+    // field scrolls inside its own box above the buttons, which stay whole,
+    // and a click still lands on it.
+    await cardReply(page).field.fill("one\ntwo\nthree\nfour");
+    await cardReply(page).field.click({ trial: true });
+    const cell = await card.locator("[data-card-comment-row]").boundingBox();
+    expect(cell?.height ?? 0, "the field's box keeps room to be read").toBeGreaterThanOrEqual(23);
+    await expectControlsWhole(page, controls);
     await capture(launched, "smallest-150.png");
 
     // A 1280 by 720 screen, common on small laptops and remote desktops: the

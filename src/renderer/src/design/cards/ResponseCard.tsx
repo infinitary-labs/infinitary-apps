@@ -1,6 +1,7 @@
 import { ENDED_CHIP_LABEL } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Badge, type BadgeTone } from "../core/Badge";
 import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
@@ -221,6 +222,12 @@ export const CARD_MAX_HEIGHT =
 export const cardFloor = (px: number) => `var(--card-floor, min(${px}px, ${CARD_MAX_HEIGHT}))`;
 
 /**
+ * A reply row narrower than this stacks its field over its buttons. The field
+ * wants 240px and the buttons rarely fit beside it in less.
+ */
+const REPLY_ROW_STACK_WIDTH = 700;
+
+/**
  * The room the middle keeps beside the card's field: a line of the title and
  * a few of the body, so the body stays in sight (a frame out of sight never
  * draws) while the field is what a short card cuts.
@@ -274,6 +281,18 @@ export function ResponseCard({
   // While the find field is open it stands where the meta line, the task's
   // key and the model chip were, so nothing under the head moves.
   const findField = useCardFindField();
+  const replyRow = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
+  const hasReplyRow = !bare && !!comment && !!actions && !facts;
+  useLayoutEffect(() => {
+    const row = replyRow.current;
+    if (!hasReplyRow || !row) return;
+    const measure = () => setStacked(row.clientWidth < REPLY_ROW_STACK_WIDTH);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [hasReplyRow]);
   // The title and the revised line give way to the chrome beside them.
   const asideRoom = aside ? `calc(20px + ${aside.width}px + var(--space-4))` : "20px";
   return (
@@ -599,11 +618,16 @@ export function ResponseCard({
         // card too narrow for both. Like the field's row alone, this one is
         // what gives way once the middle is at its floor.
         <div
+          ref={replyRow}
           data-card-reply-row=""
           style={{
             display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
+            // Stacked, only the field's own box gives way, so the buttons stay
+            // whole in a short card and the field scrolls into reach. Side by
+            // side, the row wraps and scrolls as one.
+            flexDirection: stacked ? "column" : "row",
+            flexWrap: stacked ? "nowrap" : "wrap",
+            alignItems: stacked ? "stretch" : "center",
             // Once the row is shorter than its lines, the field's line above
             // is what gives way and the buttons' lines stay whole: the end
             // edge keeps them, and no scroll position can hide them.
@@ -612,13 +636,20 @@ export function ResponseCard({
             rowGap: "var(--space-2)",
             flexShrink: 1,
             minHeight: 0,
-            overflowY: "auto",
+            overflowY: stacked ? "hidden" : "auto",
             borderTop: "1px solid var(--line-1)",
             // The field's focus glow needs the air on every side.
             padding: `var(--space-2) 16px ${footer ? "var(--space-1)" : "var(--space-2)"}`,
           }}
         >
-          <div data-card-comment-row="" style={{ flex: "1 1 240px", minWidth: 0 }}>
+          <div
+            data-card-comment-row=""
+            style={
+              stacked
+                ? { flex: "1 1 auto", minHeight: 0, overflowY: "auto", padding: "2px" }
+                : { flex: "1 1 240px", minWidth: 0 }
+            }
+          >
             {comment}
           </div>
           <div
@@ -627,7 +658,7 @@ export function ResponseCard({
             data-card-actions=""
             style={{
               display: "flex",
-              flex: "0 1 auto",
+              flex: stacked ? "0 0 auto" : "0 1 auto",
               flexWrap: "wrap",
               justifyContent: "flex-end",
               gap: "var(--space-2)",

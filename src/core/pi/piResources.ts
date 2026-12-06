@@ -364,6 +364,7 @@ The user sees cards and their threads, never a chat of your own. Follow emit_car
     CREWMATE_CARD_AUTHORING,
     CARD_REPLY,
     CREWMATE_HANDOFF,
+    // i18n-exempt: served only to the crewmate's model
     "If you have a shell, run any command that could take more than a few seconds in the background. Use the tool's background option if it has one; otherwise start a tracked background job in the shell. If the tool cannot report job status, keep the output and exit status in the task's temporary folder. Do the next independent piece of your own task and poll the shell job's status or output between steps. Poll shell jobs, not subagents that notify you on completion. Never sleep or loop waiting for a job. If no independent work remains, end your turn for the job's completion notice, or schedule a check-back first if it has none.",
     ...(backend ? [crewmateBackendNote(backend)] : []),
     ...(evidenceDir ? [crewmateEvidenceNote(evidenceDir)] : []),

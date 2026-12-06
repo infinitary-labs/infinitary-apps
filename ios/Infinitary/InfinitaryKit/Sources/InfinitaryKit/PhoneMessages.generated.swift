@@ -967,6 +967,9 @@ public enum PhoneMessages {
     public static func `cardThreadWrittenAfterClose`() -> String { PhoneWords.format("cardThreadWrittenAfterClose", []) }
     public static func `cardThreadWrittenBy`(`label`: String) -> String { PhoneWords.format("cardThreadWrittenBy", [`label`]) }
     public static func `cardThreadWrittenByAfterClose`(`label`: String) -> String { PhoneWords.format("cardThreadWrittenByAfterClose", [`label`]) }
+    public static func `cardTradeoffLevelHigh`() -> String { PhoneWords.format("cardTradeoffLevelHigh", []) }
+    public static func `cardTradeoffLevelLow`() -> String { PhoneWords.format("cardTradeoffLevelLow", []) }
+    public static func `cardTradeoffLevelMedium`() -> String { PhoneWords.format("cardTradeoffLevelMedium", []) }
     public static func `cardTradeoffTable`() -> String { PhoneWords.format("cardTradeoffTable", []) }
     public static func `cardUseSavedReset`() -> String { PhoneWords.format("cardUseSavedReset", []) }
     public static func `cardUseSavedResets`() -> String { PhoneWords.format("cardUseSavedResets", []) }
@@ -7184,6 +7187,9 @@ extension PhoneWords {
         "cardThreadWrittenAfterClose": [],
         "cardThreadWrittenBy": ["label"],
         "cardThreadWrittenByAfterClose": ["label"],
+        "cardTradeoffLevelHigh": [],
+        "cardTradeoffLevelLow": [],
+        "cardTradeoffLevelMedium": [],
         "cardTradeoffTable": [],
         "cardUseSavedReset": [],
         "cardUseSavedResets": [],

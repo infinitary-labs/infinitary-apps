@@ -175724,8 +175724,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pickAnnotation(el, span, focusComment === true, keys);
     return true;
   }
-  document.addEventListener('pointerup', function() { selectedAnnotation(); });
-  document.addEventListener('keyup', function(event) { if (event.shiftKey) selectedAnnotation(); });
+  // The words a Copy button's press selects are copied (./frameCopyScript.ts), never offered for a note.
+  function copyPress(event) { return Boolean(event.target.closest?.('[data-inf-copy-button]')); }
+  document.addEventListener('pointerup', function(event) { if (!copyPress(event)) selectedAnnotation(); });
+  document.addEventListener('keyup', function(event) { if (event.shiftKey && !copyPress(event)) selectedAnnotation(); });
   // A press in the card closes the host's note editor and its Copy and Annotate offer, keeping the note's words.
   document.addEventListener('pointerdown', function(event) { if (event.isTrusted && annotation.enabled) post({ type: 'pointer-down', document: documentId }); }, true);
   // The host's Copy and Annotate offer leaves with the selection it was offered for.
@@ -179406,7 +179408,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-OoSnGpX1om5T1KxcTh++AAhyz3kXEbgpiFOM/PMfDrs=";
+  const FRAME_BRIDGE_SHA256 = "sha256-Brc+QP2lRcFNAEfJV0awMR33ABWT5mCHBikl5Ux4JQs=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";

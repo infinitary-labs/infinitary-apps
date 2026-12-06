@@ -648,6 +648,7 @@ Words in a choice's label can be selected and annotated like any other words, an
 Annotate shows ⏎ as its key: a click on it, or Enter or Tab in the frame while the words are selected, opens the popover with the caret in its comment.
 Words can be selected by keys alone with Select words in the card, v in Vim and tmux, and the buttons follow them as they grow (`docs/keyboard.md`, "Selecting words by keys"); ⇧V there points at the part holding them.
 The buttons leave when a press in the card or the window clears the selection, and on Escape.
+A press on the Copy button of text marked to send shows neither button over the words it selects, since that press already copied them (`docs/card-authoring.md`, "Text to copy and send").
 With Point at on, selecting text or clicking a part opens the popover at once, with the caret in its comment.
 Point at turns off once it has picked a part or words, on the keyboard as with the pointer: the picked part stays lit and its popover open, and pointing at another part means turning Point at on again.
 The host draws the popover outside the authored frame, with the excerpt, an optional comment, Cancel and Queue.

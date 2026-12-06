@@ -100,8 +100,10 @@ export const FRAME_ANNOTATION_SCRIPT = `
     pickAnnotation(el, span, focusComment === true, keys);
     return true;
   }
-  document.addEventListener('pointerup', function() { selectedAnnotation(); });
-  document.addEventListener('keyup', function(event) { if (event.shiftKey) selectedAnnotation(); });
+  // The words a Copy button's press selects are copied (./frameCopyScript.ts), never offered for a note.
+  function copyPress(event) { return Boolean(event.target.closest?.('[data-inf-copy-button]')); }
+  document.addEventListener('pointerup', function(event) { if (!copyPress(event)) selectedAnnotation(); });
+  document.addEventListener('keyup', function(event) { if (event.shiftKey && !copyPress(event)) selectedAnnotation(); });
   // A press in the card closes the host's note editor and its Copy and Annotate offer, keeping the note's words.
   document.addEventListener('pointerdown', function(event) { if (event.isTrusted && annotation.enabled) post({ type: 'pointer-down', document: documentId }); }, true);
   // The host's Copy and Annotate offer leaves with the selection it was offered for.

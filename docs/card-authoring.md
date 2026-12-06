@@ -665,8 +665,8 @@ On a surface that copies, a card in the app's window on a computer, the bridge d
 The button sits in the element's top corner at its inline end, the words flowing beside it, and never sits in an element that cannot hold one: a form field, a link, a button, a picture, a drawing or a media element.
 A press, by pointer or by Enter or Space on the focused button, selects the element's words after the button and posts the bridge's `copy` message; the window runs its own copy command on that selection, as the captain's copy key would, with the button's own word left out.
 The bridge shapes that copy: the clipboard holds the words as plain text and as their bare markup - paragraphs, line breaks, links, emphasis - without the card's colors or fonts, so words pasted into an email take the email's look.
-The window copies only on the captain's own press while the frame holds the window's focus, as it opens a link, so a script that clicks the button or posts the message copies nothing.
-After the copy the host answers `copied`, and the button says Copied for `FRAME_COPIED_MS` before it says Copy again; the words stay selected, showing what was copied.
+The window copies only within the captain's own click or key (`windowGesture`, which holds a few seconds after it) while the frame holds the window's focus, as it opens a link, so a script that clicks the button or posts the message at any other moment copies nothing.
+After the copy the host answers `copied`, and the button says Copied for `FRAME_COPIED_MS` before it says Copy again; the words stay selected, showing what was copied, and a press on the button never offers to annotate them, as selected words otherwise do.
 An element the body adds later, by its own script, gets its button too.
 
 ### Scripting

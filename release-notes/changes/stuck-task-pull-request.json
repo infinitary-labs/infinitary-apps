@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "stuck-task-pull-request",
+      "kind": "fix",
+      "title": "Stuck-task alerts link to the pull request",
+      "body": "Open the saved pull request directly from the alert. If the app has no usable page for it, the pull request number stays visible as plain text.",
+      "area": "tasks",
+      "picture": {
+        "dark": "stuck-task-pull-request-dark.webp",
+        "light": "stuck-task-pull-request-light.webp",
+        "alt": "A stuck-task alert shows a pull request link below the wait reason and above the last report."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

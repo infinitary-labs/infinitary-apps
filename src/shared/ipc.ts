@@ -415,6 +415,7 @@ export const pushContract = {
   "inf:devices:sign-in": { payload: deviceSignInEventSchema, surface: "core" },
   // What this app is on its Mac, whole, after every change (docs/view.md).
   "inf:devices:this-mac": { payload: thisMacSchema, surface: "host" },
+  "inf:devices:local-tailscale": { payload: tailscaleStatusSchema, surface: "host" },
   // A key this window heard for one of the shell's commands, by the command's id.
   "inf:keyboard:command": { payload: shellCommandSchema, surface: "host" },
   // A movement command's key for the frame holding focus, named by the

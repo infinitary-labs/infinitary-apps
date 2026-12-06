@@ -33,6 +33,7 @@ import { DEFAULT_SAVED_KEYMAP, type SavedKeymap, type SavedKeymapRead } from "@s
 import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/personal/panelFiles";
 import type { KeySystem } from "@shared/platform";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import { DEFAULT_TAILSCALE_STATUS, type TailscaleStatus } from "@shared/tailscale";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance, type AttendanceOptions } from "./attendance";
@@ -240,6 +241,7 @@ class SwitchablePreferences implements PreferenceSource {
 
 export class Shell {
   readonly preferences = new SwitchablePreferences();
+  private unsubLocalTailscale: (() => void) | null = null;
   /** The window's keys, this computer's own whichever this app is (docs/keyboard.md). */
   readonly keymap: InstalledKeymap;
   /**
@@ -482,6 +484,16 @@ export class Shell {
       // as one that only controls, and sets nothing up for work there
       // (docs/devices.md, "Joining").
       const system = hostPlatformProfile().system;
+      // F19: When joining from a running home, dial through the home's own
+      // running TailscaleService so a second helper is never started on the
+      // same userData/tailscale state folder.
+      const joinDialTailscale =
+        this.mode?.kind === "home"
+          ? (at: string, timeoutMs?: number) =>
+              this.mode?.kind === "home"
+                ? this.mode.core.services.tailscale.dial(at, timeoutMs)
+                : Promise.reject(new Error("Built-in Tailscale is not running."))
+          : this.options.dialTailscale?.dial;
       return await claimLink(
         text,
         {
@@ -490,7 +502,7 @@ export class Shell {
           ...(user ? { window: true as const, user } : {}),
           ...(system === "windows" || (system && !runsWorkHere()) ? { system } : {}),
         },
-        this.options.dialTailscale ? { dialTailscale: this.options.dialTailscale.dial } : {},
+        joinDialTailscale ? { dialTailscale: joinDialTailscale } : {},
       );
     } catch (error) {
       return { ok: false, refused: joinRefusal(error) };
@@ -657,6 +669,8 @@ export class Shell {
     );
     await this.switchTo(async () => {
       mode.view.dispose();
+      this.unsubLocalTailscale?.();
+      this.unsubLocalTailscale = null;
       await this.options.dialTailscale?.close();
       await this.becomeHomeAgain();
     });
@@ -798,6 +812,8 @@ export class Shell {
     this.attendance?.stop();
     if (mode?.kind === "view") {
       mode.view.dispose();
+      this.unsubLocalTailscale?.();
+      this.unsubLocalTailscale = null;
       await this.options.dialTailscale?.close();
     }
     if (mode?.kind === "beside") mode.beside.close();
@@ -1042,6 +1058,24 @@ export class Shell {
     return fold ? { fold } : {};
   }
 
+  /** This controlling computer's own built-in Tailscale device status and controls. */
+  localTailscaleStatus(): TailscaleStatus {
+    if (this.mode?.kind === "home") return this.mode.core.services.tailscale.status();
+    return this.options.dialTailscale?.status() ?? DEFAULT_TAILSCALE_STATUS;
+  }
+
+  async setLocalTailscale(enabled: boolean): Promise<TailscaleStatus> {
+    if (this.mode?.kind === "home") return this.mode.core.services.tailscale.setEnabled(enabled);
+    if (!this.options.dialTailscale) return DEFAULT_TAILSCALE_STATUS;
+    return this.options.dialTailscale.setEnabled(enabled);
+  }
+
+  async logoutLocalTailscale(): Promise<TailscaleStatus> {
+    if (this.mode?.kind === "home") return this.mode.core.services.tailscale.logout();
+    if (!this.options.dialTailscale) return DEFAULT_TAILSCALE_STATUS;
+    return this.options.dialTailscale.logout();
+  }
+
   private becomeView(carriedOn?: { at: number; from: ViewBackend }): void {
     const record = this.options.joined.read();
     if (!record) throw new Error(`This app has joined no other ${COMPUTER.one}.`);
@@ -1088,6 +1122,13 @@ export class Shell {
       phoneActed: () => this.attendance?.phoneActed(),
     });
     this.mode = { kind: "view", view };
+    if (this.options.dialTailscale) {
+      this.unsubLocalTailscale?.();
+      this.unsubLocalTailscale = this.options.dialTailscale.subscribe((status) => {
+        this.options.broadcast("inf:devices:local-tailscale", status);
+      });
+      void this.options.dialTailscale.startIfEnabled().catch(() => {});
+    }
     if (this.inFront) view.front(true);
     if (this.attendance) view.here(this.attendance.here());
     this.workChecks = { view, connected: false, running: null, again: false };
@@ -1193,6 +1234,8 @@ export class Shell {
     );
     await this.switchTo(async () => {
       mode.view.dispose();
+      this.unsubLocalTailscale?.();
+      this.unsubLocalTailscale = null;
       await this.options.dialTailscale?.close();
       await this.becomeHomeAgain();
     });

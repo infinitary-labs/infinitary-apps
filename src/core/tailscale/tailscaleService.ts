@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection, createServer, type Server as NetServer, type Socket } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -162,6 +162,55 @@ function readHeaderLine(socket: Socket, timeoutMs = HEADER_TIMEOUT_MS): Promise<
  * - Outgoing dials go through the helper's token-authenticated loopback dial proxy
  *   and return a raw socket for `pinnedSocket`.
  */
+export const TAILSCALE_DIAL_PROXY_FILE = "dial-proxy.json";
+
+/**
+ * Dials `target` (`host:port`) through a running `infinitary-tailscale` helper's
+ * token-authenticated loopback dial proxy.
+ */
+export async function dialTailscaleProxy(
+  dialAddr: string,
+  token: string,
+  target: string,
+  timeoutMs = 10_000,
+): Promise<Socket> {
+  const [host, portStr] = dialAddr.split(":");
+  const port = Number(portStr);
+  if (!host || !Number.isFinite(port)) {
+    throw new Error(`Invalid Tailscale dial proxy address: ${dialAddr}`);
+  }
+  const socket = await new Promise<Socket>((resolve, reject) => {
+    const conn = createConnection({ host, port });
+    const timer = setTimeout(() => {
+      conn.destroy();
+      reject(new Error("Timed out connecting to Tailscale dial proxy."));
+    }, timeoutMs);
+    conn.once("connect", () => {
+      clearTimeout(timer);
+      resolve(conn);
+    });
+    conn.once("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+
+  try {
+    socket.write(`${JSON.stringify({ token, target })}\n`);
+    const respLine = await readHeaderLine(socket, timeoutMs);
+    const resp = JSON.parse(respLine) as { ok?: boolean; error?: string };
+    if (!resp.ok) {
+      socket.destroy();
+      throw new Error(resp.error ?? "Tailscale dial failed.");
+    }
+    socket.resume();
+    return socket;
+  } catch (err) {
+    socket.destroy();
+    throw err;
+  }
+}
+
 export class TailscaleService {
   private current: TailscaleStatus;
   private readonly listeners = new Set<(status: TailscaleStatus) => void>();
@@ -301,41 +350,7 @@ export class TailscaleService {
     if (!this.dialAddr || !this.token || !this.current.enabled) {
       throw new Error("Built-in Tailscale is not running.");
     }
-    const [host, portStr] = this.dialAddr.split(":");
-    const port = Number(portStr);
-    const token = this.token;
-
-    const socket = await new Promise<Socket>((resolve, reject) => {
-      const conn = createConnection({ host, port });
-      const timer = setTimeout(() => {
-        conn.destroy();
-        reject(new Error("Timed out connecting to Tailscale dial proxy."));
-      }, timeoutMs);
-      conn.once("connect", () => {
-        clearTimeout(timer);
-        resolve(conn);
-      });
-      conn.once("error", (err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-    });
-
-    try {
-      const reqLine = `${JSON.stringify({ token, target })}\n`;
-      socket.write(reqLine);
-      const respLine = await readHeaderLine(socket, timeoutMs);
-      const resp = JSON.parse(respLine) as { ok?: boolean; error?: string };
-      if (!resp.ok) {
-        socket.destroy();
-        throw new Error(resp.error ?? "Tailscale dial failed.");
-      }
-      socket.resume();
-      return socket;
-    } catch (err) {
-      socket.destroy();
-      throw err;
-    }
+    return dialTailscaleProxy(this.dialAddr, this.token, target, timeoutMs);
   }
 
   /** Stops the helper and closes the private local forward channel. */
@@ -470,6 +485,9 @@ export class TailscaleService {
         throw new Error(ready.message ?? "Failed to start Tailscale.");
       }
       this.dialAddr = ready.dialAddr ?? null;
+      if (this.dialAddr) {
+        this.writeDialProxyInfo(stateDir, this.dialAddr, token);
+      }
     } catch (err) {
       await this.stopHelper();
       this.updateStatus({
@@ -486,6 +504,7 @@ export class TailscaleService {
     this.child = null;
     this.dialAddr = null;
     this.token = null;
+    this.clearDialProxyInfo();
     this.rejectAllPending(new Error("Tailscale helper stopped."));
 
     if (child) {
@@ -614,6 +633,28 @@ export class TailscaleService {
         state: "error",
         error: ev.message,
       });
+    }
+  }
+
+  private writeDialProxyInfo(stateDir: string, addr: string, token: string): void {
+    try {
+      writeFileSync(
+        join(stateDir, TAILSCALE_DIAL_PROXY_FILE),
+        `${JSON.stringify({ addr, token, pid: process.pid })}\n`,
+        { mode: 0o600 },
+      );
+    } catch {
+      // Best-effort discovery for sibling work helper on this computer.
+    }
+  }
+
+  private clearDialProxyInfo(): void {
+    try {
+      rmSync(join(this.options.userDataDir, "tailscale", TAILSCALE_DIAL_PROXY_FILE), {
+        force: true,
+      });
+    } catch {
+      // Ignore cleanup errors.
     }
   }
 

@@ -114,15 +114,19 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
     const offOffered = [offParsed.at, ...(offParsed.also ?? [])];
     expect(offOffered.some((addr) => addr.startsWith("100.64.0.42:"))).toBe(false);
 
-    // First mate app_change for device-tailscale raises the consent card (never mutates directly).
+    // First mate app_change for device-tailscale raises the consent card (never mutates directly),
+    // and pressing Turn on Tailscale opens Devices and turns the switch on.
     await page
       .getByRole("button", { name: "Back", exact: true })
       .click()
       .catch(() => {});
     await ask(page, "device-tailscale", { enabled: true });
-    await expect(
-      page.getByRole("button", { name: "Turn on Tailscale", exact: true }),
-    ).toBeVisible();
+    const turnOnButton = page.getByRole("button", { name: "Turn on Tailscale", exact: true });
+    await expect(turnOnButton).toBeVisible();
+    await turnOnButton.click();
+    await expect(tsRow).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await expect(tsRow).toHaveAttribute("data-on", "yes");
   } finally {
     await app.close();
     rmSync(scratch, { recursive: true, force: true });

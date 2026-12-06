@@ -374,8 +374,10 @@ describe("built-in Tailscale admission equivalence (bounded check)", () => {
       const deviceId = pairOutcome.body.deviceId as string;
       expect(pairing.onThisMac(deviceId)).toBe(false);
       // reachedAt must record the home's own Tailscale address, never the caller's IP (100.64.0.77),
-      // so Devices does not falsely report addressChanged while Tailscale is on.
-      expect(pairing.addressChanged(deviceId, connection.listening())).toBe(false);
+      // so Devices does not falsely report addressChanged while listening on a non-loopback LAN address too.
+      expect(
+        pairing.addressChanged(deviceId, [...connection.listening(), "192.168.1.10:47623"]),
+      ).toBe(false);
 
       // Direct socket from a non-loopback address behaves identically in claim() vs Tailscale-forwarded.
       const nonLoopbackKey = createKeyIdentity("Direct Non-Loopback Mac");
@@ -404,10 +406,12 @@ describe("built-in Tailscale admission equivalence (bounded check)", () => {
       }
 
       // ResetFarewells through KeyFront learns by caller Tailscale IP (100.64.0.77), never 127.0.0.1.
+      // Simulate a reset where the removed computer expects the previous home's key.
+      const oldHome = createKeyIdentity("Old Home Before Reset");
       const awayRemoval = pairing.resetRemoval([deviceId], Date.now());
       expect(awayRemoval).not.toBeNull();
       pairing.remove(deviceId);
-      farewells.add(awayRemoval);
+      farewells.add(awayRemoval ? { ...awayRemoval, home: oldHome } : null);
       await connection.settled();
       nextCaller = { nodeName: "remote-mac", tailscaleIP: "100.64.0.77" };
       const refusedConn = await probeHttp(
@@ -420,6 +424,7 @@ describe("built-in Tailscale admission equivalence (bounded check)", () => {
         { path: CONNECTION_PATH, cert: remoteKey },
       );
       expect(refusedConn).toEqual({ status: 401, upgraded: false });
+      expect(farewells.identityFor("100.64.0.77")?.cert).toBe(oldHome.cert);
       expect(farewells.identityFor("127.0.0.1")).toBeUndefined();
     } finally {
       forwardRelay.close();

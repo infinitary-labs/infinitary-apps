@@ -159,6 +159,16 @@ export const REQUEST_COPY = {
     fallback: "Could not sign out of Tailscale. Please try again.",
     prefix: "",
   },
+  "inf:devices:local-tailscale:set": {
+    // i18n-exempt: preload error fallback alongside existing device channels
+    fallback: "Could not change Tailscale. Please try again.",
+    prefix: "",
+  },
+  "inf:devices:local-tailscale:logout": {
+    // i18n-exempt: preload error fallback alongside existing device channels
+    fallback: "Could not sign out of Tailscale. Please try again.",
+    prefix: "",
+  },
   "inf:repos:folder:set": {
     fallback: "Could not change where new projects go. Please try again.",
     prefix: "",

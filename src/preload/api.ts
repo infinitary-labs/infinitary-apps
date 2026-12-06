@@ -375,6 +375,16 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           invoke("inf:devices:tailscale:logout"),
         ),
       onTailscale: (listener) => subscribe("inf:devices:tailscale", listener),
+      localTailscale: () => invoke("inf:devices:local-tailscale:get"),
+      setLocalTailscale: (enabled) =>
+        readableRequest("inf:devices:local-tailscale:set", () =>
+          invoke("inf:devices:local-tailscale:set", { enabled }),
+        ),
+      logoutLocalTailscale: () =>
+        readableRequest("inf:devices:local-tailscale:logout", () =>
+          invoke("inf:devices:local-tailscale:logout"),
+        ),
+      onLocalTailscale: (listener) => subscribe("inf:devices:local-tailscale", listener),
       setAddress: (address) =>
         readableRequest("inf:devices:address:set", () =>
           invoke("inf:devices:address:set", address),

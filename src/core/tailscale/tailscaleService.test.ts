@@ -2,9 +2,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection, createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parsePairingLink } from "@shared/devices";
 import { isTailscaleDialTarget, tailscaleCallerLabel, tailscaleHostname } from "@shared/tailscale";
 import { afterEach, describe, expect, it } from "vitest";
 import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
+import { startConnection } from "../connection/connection";
+import { claimLink, dialHome } from "../devices/dial";
+import { DevicePairing } from "../devices/pairing";
+import { CoreEventBus } from "../events";
 import { resolveTailscaleBinary } from "./binary";
 import { tailscaleCallerOf } from "./callerTag";
 import { createClientTailscaleDialer } from "./clientDialer";
@@ -238,39 +243,130 @@ describe("built-in Tailscale helpers and service", () => {
     }
   });
 
-  it("dials home through a controlling/work computer's own built-in Tailscale dialer when enabled", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "inf-ts-svc-"));
-    dirs.push(dir);
-    const echoServer = createNetServer((sock) => {
-      sock.once("data", (buf) => {
-        sock.end(`home:${buf.toString("utf8")}`);
-      });
+  it("signs in a controlling computer's built-in device and falls back via dialHome (reusing its proxy for work) when saved direct addresses fail", async () => {
+    const homeDir = mkdtempSync(join(tmpdir(), "inf-ts-home-"));
+    const clientDir = mkdtempSync(join(tmpdir(), "inf-ts-client-"));
+    dirs.push(homeDir, clientDir);
+
+    // 1. Start a real home TLS 1.3 connection server with a paired device.
+    const pairing = new DevicePairing({
+      dir: join(homeDir, "devices"),
+      port: 0,
+      interfaces: () => ({}),
     });
-    await new Promise<void>((resolve) => echoServer.listen(0, "127.0.0.1", resolve));
-    const echoPort = (echoServer.address() as { port: number }).port;
-    const standIn = writeTailscaleStandIn(dir, {
-      initialState: "Running",
-      dialMap: { "100.64.0.10:47623": `127.0.0.1:${echoPort}` },
+    pairing.offerTailscale(() => ["100.64.0.10:47623"]);
+    const events = new CoreEventBus();
+    const connection = startConnection({
+      devices: pairing,
+      events,
+      port: 0,
+      dispatch: (async () => ({})) as unknown as Parameters<typeof startConnection>[0]["dispatch"],
     });
-    const dialer = createClientTailscaleDialer({
-      userDataDir: dir,
-      binaryPath: standIn,
-      computerName: () => "Work Mac",
-      isEnabled: () => true,
-    });
+
+    // Reserve a closed port to simulate an unreachable saved direct address.
+    const deadServer = createNetServer();
+    await new Promise<void>((resolve) => deadServer.listen(0, "127.0.0.1", resolve));
+    const deadPort = (deadServer.address() as { port: number }).port;
+    await new Promise<void>((resolve) => deadServer.close(() => resolve()));
+
+    const triggerFile = join(clientDir, "signed-in.flag");
+    let viewDialer: ReturnType<typeof createClientTailscaleDialer> | null = null;
+    let workDialer: ReturnType<typeof createClientTailscaleDialer> | null = null;
     try {
-      const sock = await dialer.dial("100.64.0.10:47623", 5_000);
-      const reply = await new Promise<string>((resolve, reject) => {
-        const chunks: Buffer[] = [];
-        sock.on("data", (c: Buffer) => chunks.push(c));
-        sock.once("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-        sock.once("error", reject);
-        sock.write("from-work");
+      const inv = pairing.invite({ kind: "mac" });
+      await connection.settled();
+      const homeAddr = connection.listening()[0] as string;
+      expect(homeAddr).toBeTruthy();
+
+      const parsed = parsePairingLink(inv.link);
+      expect([parsed.at, ...(parsed.also ?? [])]).toContain("100.64.0.10:47623");
+      const grant = await claimLink(
+        inv.link,
+        { kind: "mac", name: "Controlling Mac", window: true, user: { uid: 9999, name: "other" } },
+        { target: { address: homeAddr } },
+      );
+
+      // Replace the grant's direct address with the dead port while keeping the Tailscale target.
+      const deadDirectGrant = {
+        ...grant,
+        at: `127.0.0.1:${deadPort}`,
+        also: ["100.64.0.10:47623"],
+      };
+
+      // 2. Controlling computer turns on its own built-in Tailscale (starts in NeedsLogin) and signs in.
+      const standIn = writeTailscaleStandIn(clientDir, {
+        initialState: "NeedsLogin",
+        signInTriggerFile: triggerFile,
+        dialMap: { "100.64.0.10:47623": homeAddr },
       });
-      expect(reply).toBe("home:from-work");
+      viewDialer = createClientTailscaleDialer({
+        userDataDir: clientDir,
+        binaryPath: standIn,
+        computerName: () => "Controlling Mac",
+      });
+      expect(viewDialer.status().enabled).toBe(false);
+      await viewDialer.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timeout waiting for needs-login")), 5_000);
+        const check = () => {
+          if (viewDialer?.status().state === "needs-login" && viewDialer.status().authUrl) {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        viewDialer?.subscribe(check);
+        check();
+      });
+
+      writeFileSync(triggerFile, "ok", "utf8");
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timeout waiting for running")), 5_000);
+        const check = () => {
+          if (viewDialer?.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        viewDialer?.subscribe(check);
+        check();
+      });
+
+      // 3. Work computer on the same machine reuses the controlling window's dial-proxy.json
+      // (no binaryPath needed -> proves it does not spawn a second helper on the state folder!)
+      workDialer = createClientTailscaleDialer({
+        userDataDir: clientDir,
+        binaryPath: null,
+        computerName: () => "Controlling Mac",
+        preferExistingProxy: true,
+      });
+
+      // 4. Real dialHome falls back past the dead direct address and completes pinned TLS 1.3 over Tailscale.
+      let reachedAt: string | undefined;
+      const ws = await dialHome(deadDirectGrant, {
+        dialTailscale: workDialer.dial,
+        timeoutMs: 3_000,
+        reached: (at) => {
+          reachedAt = at;
+        },
+      });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          if (ws.readyState === ws.OPEN) {
+            resolve();
+            return;
+          }
+          ws.once("open", () => resolve());
+          ws.once("error", reject);
+        });
+        expect(reachedAt).toBe("100.64.0.10:47623");
+      } finally {
+        ws.on("error", () => {});
+        ws.close();
+      }
     } finally {
-      await dialer.close();
-      echoServer.close();
+      await workDialer?.close();
+      await viewDialer?.close();
+      await connection.close();
     }
   });
 });

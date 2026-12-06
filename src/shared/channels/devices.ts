@@ -689,6 +689,26 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: thisMacSchema,
   },
+  // Built-in Tailscale controls for THIS controlling computer's own device
+  // (separate from the home's switch in `inf:devices:tailscale:*`).
+  "inf:devices:local-tailscale:get": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: tailscaleStatusSchema,
+  },
+  "inf:devices:local-tailscale:set": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.strictObject({ enabled: z.boolean() })]),
+    response: tailscaleStatusSchema,
+  },
+  "inf:devices:local-tailscale:logout": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: tailscaleStatusSchema,
+  },
   // Joins Firstmate on another Mac with a link its person pasted at this
   // app's first launch, after they confirmed it. On success the shell stops
   // this Mac's own Firstmate and the window starts over as the other Mac's.

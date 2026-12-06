@@ -163226,6 +163226,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // Update now on the card the host raises when a computer's update by itself
     // was let go at its save's limit (docs/devices.md, "Saving work before an update").
     updateNow: string().min(1).max(64).optional(),
+    // Settings -> Devices turns built-in Tailscale on or off on arrival; older views ignore it.
+    tailscale: boolean().optional(),
     privateSite: string().min(1).max(253).optional(),
     signInOn: signInOnSchema.optional(),
     forgeSignInOn: forgeSignInOnSchema.optional(),

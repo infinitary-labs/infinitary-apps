@@ -26,8 +26,10 @@ source:
     "61da125faf22be56"
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
+  "#how-computers-find-each-other":
+    "cfb7966043b960cb"
   "#built-in-tailscale":
-    "776433934c8964a7"
+    "2d2dea5fbd0506a1"
 title: 你的其他电脑
 description: 添加你的其他电脑，这样你就能在其中任何一台上控制大副，让它们运行你的项目的工作，并保留一份可以接手的副本。
 ---
@@ -228,8 +230,19 @@ Infinitary 不得不用密码放入自己密钥的电脑不在其中。
 如果两台电脑都以你的大副的身份应答，设置 → **设备** 会在 **两个大副** 下询问：**保留这个**，或保留另一个。
 在你选择之前，合并、推送和机密使用都会等待；你不保留的那个会停下，并保留另一个的副本。
 
+## 电脑如何互相找到 {#how-computers-find-each-other}
+
+设置 → **设备** 显示 **其他设备如何找到这台电脑**：**在此网络上** 和 **在你的私有网络上**。
+**通过互联网** 显示“从不。Infinitary 不会把这台电脑开放到互联网。”
+要从别处控制你的大副，请把两台电脑放在同一个私有网络中。
+
+
 ## 内置 Tailscale {#built-in-tailscale}
 
-你也可以直接将运行大副的电脑加入 Tailscale 网络，无需在这台电脑上安装单独的 Tailscale 应用。打开**设置 → 设备**并开启 **Tailscale**，然后在 Tailscale 页面登录。
+你也可以直接将运行 Infinitary 的电脑加入 Tailscale 网络，无需在这台电脑上安装单独的 Tailscale 应用。打开**设置 → 设备**并开启 **Tailscale**，然后在 Tailscale 页面登录。
 
-内置 Tailscale 开启期间，这台电脑会在你的 tailnet 中显示为 `infinitary-<computer>`，新的配对链接会包含它的 Tailscale 地址，已开启内置 Tailscale 的其他电脑在本地地址不通时会直接通过它连接。访问权限仍仅由 Infinitary 的配对与固定设备密钥决定，Tailscale 来访名称仅供显示。
+内置 Tailscale 开启期间，这台电脑会在你的 tailnet 中显示为 `infinitary-<computer>`，新的配对链接会包含它的 Tailscale 地址，已开启内置 Tailscale 的控制或工作电脑在本地地址不通时会通过自身内置设备直接连接。访问权限仍仅由 Infinitary 的配对与固定设备密钥决定，Tailscale 来访名称仅供显示。
+
+Tailscale 仅能看到这台电脑在你的 tailnet 中在线，以及直连不通时中继的加密 WireGuard 数据包；它永远看不到你的任务、消息、文件或密钥，且 Tailscale 日志上传在编译时已被移除。
+
+另请参阅 [iPhone 和 iPad](/zh-hans/iphone-and-ipad/) 与[故障排查](/zh-hans/troubleshooting/)。

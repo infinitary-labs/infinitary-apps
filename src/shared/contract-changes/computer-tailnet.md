@@ -1,2 +1,2 @@
-Adds built-in Tailscale device support (`inf:devices:tailscale:get`, `inf:devices:tailscale:set`, `inf:devices:tailscale:logout`, push `inf:devices:tailscale`, and optional `tailscaleCaller` on `DeviceView`).
-An older view ignores the new push and does not read `tailscaleCaller`.
+Adds built-in Tailscale device support (`inf:devices:tailscale:get`, `inf:devices:tailscale:set`, `inf:devices:tailscale:logout`, push `inf:devices:tailscale`, host-local controlling-computer channels `inf:devices:local-tailscale:*`, optional `tailscaleCaller` on `DeviceView`, and optional `tailscale?: boolean` on `shellEffectSchema` open effects for Settings → Devices).
+An older view ignores the new push, does not read `tailscaleCaller`, and ignores `tailscale` on open effects (opening Settings → Devices without toggling the switch).

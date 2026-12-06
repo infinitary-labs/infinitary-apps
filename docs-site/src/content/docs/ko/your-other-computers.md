@@ -26,8 +26,10 @@ source:
     "61da125faf22be56"
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
+  "#how-computers-find-each-other":
+    "cfb7966043b960cb"
   "#built-in-tailscale":
-    "776433934c8964a7"
+    "2d2dea5fbd0506a1"
 title: 다른 컴퓨터
 description: 다른 컴퓨터를 추가해 어느 컴퓨터에서든 일등항해사를 제어하고, 프로젝트의 일을 실행하게 하고, 이어받을 수 있는 사본을 두세요.
 ---
@@ -228,8 +230,19 @@ Mac의 여유 공간이 10 GiB 아래로 떨어지면, 파일이 계속 커져 3
 두 컴퓨터가 모두 일등항해사로 답하면 설정 → **기기**가 **일등항해사 둘** 아래에서 물어봐요: **이쪽 남기기** 또는 다른 쪽 남기기예요.
 고를 때까지 병합, 푸시, 비밀 정보 사용은 기다리고, 남기지 않은 쪽은 멈추고 다른 쪽의 사본을 둬요.
 
+## 컴퓨터가 서로를 찾는 방법 {#how-computers-find-each-other}
+
+설정 → **기기**는 **다른 기기가 이 컴퓨터를 찾는 방법**으로 **이 네트워크에서**와 **개인 네트워크에서**를 보여 줘요.
+**인터넷으로**에는 "안 해요. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요."라고 적혀 있어요.
+다른 곳에서 일등항해사를 제어하려면 두 컴퓨터를 같은 개인 네트워크에 두세요.
+
+
 ## 내장 Tailscale {#built-in-tailscale}
 
-일등항해사가 실행 중인 컴퓨터에 별도의 Tailscale 앱을 설치하지 않고도 Tailscale 네트워크에 직접 참여할 수 있습니다. **설정 → 기기**에서 **Tailscale**을 켜고 Tailscale 페이지에서 로그인하세요.
+Infinitary가 실행 중인 컴퓨터에 별도의 Tailscale 앱을 설치하지 않고도 Tailscale 네트워크에 직접 참여할 수 있습니다. **설정 → 기기**에서 **Tailscale**을 켜고 Tailscale 페이지에서 로그인하세요.
 
-내장 Tailscale이 켜져 있는 동안 이 컴퓨터는 테일넷에 `infinitary-<computer>`로 표시되며, 새 페어링 링크에 Tailscale 주소가 포함되고 내장 Tailscale을 켠 다른 컴퓨터가 로컬 주소로 연결되지 않을 때 직접 연결합니다. 접근 허용은 여전히 Infinitary 페어링과 고정 기기 키로만 결정되며, Tailscale 호출자 이름은 참고용으로만 표시됩니다.
+내장 Tailscale이 켜져 있는 동안 이 컴퓨터는 테일넷에 `infinitary-<computer>`로 표시되며, 새 페어링 링크에 Tailscale 주소가 포함되고 내장 Tailscale을 켠 제어 또는 작업 컴퓨터는 로컬 주소로 연결되지 않을 때 자체 내장 기기를 통해 직접 연결합니다. 접근 허용은 여전히 Infinitary 페어링과 고정 기기 키로만 결정되며, Tailscale 호출자 이름은 참고용으로만 표시됩니다.
+
+Tailscale은 이 컴퓨터가 테일넷에 온라인 상태라는 점과 직접 연결이 안 될 때 암호화된 WireGuard 패킷을 중계한다는 점만 알며, 작업·메시지·파일·키는 결코 볼 수 없고 Tailscale 로그 업로드도 빌드 시 제외되어 있습니다.
+
+[iPhone과 iPad](/ko/iphone-and-ipad/)와 [문제 해결](/ko/troubleshooting/)도 보세요.

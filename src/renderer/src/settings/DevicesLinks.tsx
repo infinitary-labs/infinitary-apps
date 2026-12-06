@@ -195,7 +195,7 @@ export function WaysSection({
   );
 }
 
-function TailscaleWayRow({
+export function TailscaleWayRow({
   tailscale,
   busy,
   onToggle,

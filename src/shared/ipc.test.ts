@@ -361,6 +361,9 @@ describe("ipc contract", () => {
       "inf:devices:join-at",
       "inf:devices:join-held",
       "inf:devices:leave",
+      "inf:devices:local-tailscale:get",
+      "inf:devices:local-tailscale:logout",
+      "inf:devices:local-tailscale:set",
       // Sharing settings and what this computer reads of itself for Set up from your first
       // mate's computer (docs/view.md, "Set up from your first mate's computer").
       "inf:devices:open-sharing",
@@ -430,6 +433,7 @@ describe("ipc contract", () => {
       // The window told to open the card a click on its notification asked for (docs/view.md, "Notifications").
       "inf:cards:notified",
       "inf:devices:this-mac",
+      "inf:devices:local-tailscale",
       "inf:keyboard:command",
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
       "inf:keyboard:move",
@@ -602,6 +606,9 @@ describe("ipc contract", () => {
       "inf:devices:sign-ins",
       "inf:devices:sign-out",
       "inf:devices:stop",
+      "inf:devices:tailscale:get",
+      "inf:devices:tailscale:logout",
+      "inf:devices:tailscale:set",
       "inf:devices:try-again",
       "inf:devices:update",
       "inf:devices:update-app",

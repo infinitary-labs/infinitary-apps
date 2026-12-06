@@ -517,12 +517,15 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       const findHome = homeFinder(
         place.packaged ? undefined : settingFrom(context.env, "DNS_SD")?.trim() || undefined,
       );
+      // Share this computer's single built-in Tailscale state folder beside the
+      // work folder (`dirname(dataDir)/tailscale`), reusing the controlling
+      // window's running helper via `dial-proxy.json` when open.
       const workTailscale = createClientTailscaleDialer({
-        userDataDir: dataDir,
+        userDataDir: dirname(dataDir),
         binaryLocation: { packaged: place.packaged, resourcesDir: process.resourcesPath },
         computerName: () => hostname(),
-        isEnabled: () =>
-          isTailscaleEnabledInDir(dataDir) || isTailscaleEnabledInDir(dirname(dataDir)),
+        isEnabled: () => isTailscaleEnabledInDir(dirname(dataDir)),
+        preferExistingProxy: true,
       });
       const { serviceManager } = context;
       const started = startHelper({

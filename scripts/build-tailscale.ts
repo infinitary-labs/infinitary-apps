@@ -70,6 +70,17 @@ export function buildTailscaleHelper(root: string, args: readonly string[] = [])
   const targets = selectTargets(args);
   const force = args.includes("--force");
 
+  try {
+    execFileSync("go", ["version"], { stdio: "ignore" });
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+      throw new Error(
+        "Go toolchain not found on PATH. Install Go (https://go.dev/dl/) to build the bundled Tailscale helper for packaging.",
+      );
+    }
+    throw err;
+  }
+
   for (const target of targets) {
     const outDir = join(root, "vendor", "tailscale", `${target.platform}-${target.arch}`);
     const outBin = join(outDir, target.binary);
@@ -114,5 +125,10 @@ export function buildTailscaleHelper(root: string, args: readonly string[] = [])
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  buildTailscaleHelper(root, process.argv.slice(2));
+  try {
+    buildTailscaleHelper(root, process.argv.slice(2));
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
 }

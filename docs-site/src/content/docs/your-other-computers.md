@@ -199,8 +199,19 @@ It keeps that record set aside, and nothing opens it again.
 If two computers both answer as your first mate, Settings → **Devices** asks under **Two first mates**: **Keep this one**, or keep the other.
 Merges, pushes and uses of a secret wait until you choose, and the one you do not keep stops and keeps a copy of the other.
 
+## How computers find each other
+
+Settings → **Devices** shows **How other devices find this computer**: **On this network** and **On your private network**.
+**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+To control your first mate from somewhere else, put both computers on the same private network.
+
+
 ## Built-in Tailscale
 
-You can also join the computer running your first mate directly to your Tailscale network without installing the separate Tailscale app on it. Open **Settings → Devices** and turn on **Tailscale**, then sign in on Tailscale’s page.
+You can also join a computer running Infinitary directly to your Tailscale network without installing the separate Tailscale app on it. Open **Settings → Devices** and turn on **Tailscale**, then sign in on Tailscale’s page.
 
-While built-in Tailscale is on, this computer appears in your tailnet as `infinitary-<computer>`, new pairing links include its Tailscale address, and other computers with built-in Tailscale enabled dial it directly when local addresses do not answer. Admission still requires Infinitary’s own pairing and pinned device keys; the Tailscale caller name is shown only for context.
+While built-in Tailscale is on, this computer appears in your tailnet as `infinitary-<computer>`, new pairing links include its Tailscale address, and a controlling or work computer with built-in Tailscale turned on dials it directly through its own device when local addresses do not answer. Admission still requires Infinitary’s own pairing and pinned device keys; the Tailscale caller name is shown only for context.
+
+Tailscale sees only that this computer is online on your tailnet and relays encrypted WireGuard packets when direct peer-to-peer cannot connect; it never sees your tasks, messages, files, or keys, and Tailscale log upload is compiled out.
+
+See also [iPhone and iPad](/iphone-and-ipad/) and [Troubleshooting](/troubleshooting/).

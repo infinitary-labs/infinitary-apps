@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "card-copy-button",
+      "kind": "feature",
+      "title": "Copy an email on a card in one click",
+      "body": "When the first mate or a crewmate writes something for you to send on, such as an email to a customer, a Copy button sits in the corner of those words. Click it, or press Enter on it, and the words are on your clipboard, ready to paste.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-copy-button-dark.webp",
+        "light": "card-copy-button-light.webp",
+        "alt": "A note holding an email to a customer, with a Copy button in the top corner of the email"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "card-note-skips-app-buttons",
+      "kind": "fix",
+      "title": "A note on a sound clip or a demo quotes only the card's words",
+      "body": "Pointing at a sound clip or a demo on a card quoted its Listen or Play button along with the caption. The note now holds only the words the card wrote.",
+      "area": "cards",
+      "noPicture": "The change is in a note's quoted words; a release review takes a picture if this becomes a highlight.",
+      "noDocsSite": "The Cards and decisions page explains pointing at a part and never says what a note quotes from it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -10,8 +10,17 @@ export const FRAME_ANNOTATION_SCRIPT = `
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
     return el.closest('[data-inf-target]');
   }
+  // The buttons the bridge draws into a part (Copy, Listen, a demo's Play) hold none of the card's words: a
+  // note's excerpt and its character offsets leave their words out.
+  var annotationDrawn = '[data-inf-copy-button],[data-inf-sound-play],[data-inf-demo-play]';
+  function annotationText(range) {
+    var words = range.cloneContents();
+    words.querySelectorAll(annotationDrawn).forEach(function(drawn) { drawn.remove(); });
+    return words.textContent;
+  }
+  function annotationWritten(node) { return node.parentElement?.closest(annotationDrawn) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
   function annotationBoundary(el, offset) {
-    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, annotationWritten), node, remaining = offset;
     while ((node = walk.nextNode())) {
       if (remaining <= node.textContent.length) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
@@ -48,7 +57,8 @@ export const FRAME_ANNOTATION_SCRIPT = `
     var range = span ? annotationRange(el, span) : null;
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : el.textContent || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var whole = document.createRange(); whole.selectNodeContents(el);
+    var text = range ? annotationText(range) : annotationText(whole) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
     var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
@@ -92,16 +102,18 @@ export const FRAME_ANNOTATION_SCRIPT = `
     var last = annotationPart(range.endContainer, true);
     if (!el || !last) return false;
     var prefix = document.createRange(); prefix.selectNodeContents(el); prefix.setEnd(range.startContainer,range.startOffset);
-    var start = prefix.toString().length;
+    var start = annotationText(prefix).length;
     prefix.selectNodeContents(last); prefix.setEnd(range.endContainer,range.endOffset);
-    var span = {start:start,end:prefix.toString().length};
+    var span = {start:start,end:annotationText(prefix).length};
     if (last !== el) span.endPart = Number(last.getAttribute('data-inf-target'));
     annotation.offered = focusComment !== true;
     pickAnnotation(el, span, focusComment === true, keys);
     return true;
   }
-  document.addEventListener('pointerup', function() { selectedAnnotation(); });
-  document.addEventListener('keyup', function(event) { if (event.shiftKey) selectedAnnotation(); });
+  // The words a Copy button's press selects are copied (./frameCopyScript.ts), never offered for a note.
+  function copyPress(event) { return Boolean(event.target.closest?.('[data-inf-copy-button]')); }
+  document.addEventListener('pointerup', function(event) { if (!copyPress(event)) selectedAnnotation(); });
+  document.addEventListener('keyup', function(event) { if (event.shiftKey && !copyPress(event)) selectedAnnotation(); });
   // A press in the card closes the host's note editor and its Copy and Annotate offer, keeping the note's words.
   document.addEventListener('pointerdown', function(event) { if (event.isTrusted && annotation.enabled) post({ type: 'pointer-down', document: documentId }); }, true);
   // The host's Copy and Annotate offer leaves with the selection it was offered for.

@@ -648,6 +648,7 @@ Words in a choice's label can be selected and annotated like any other words, an
 Annotate shows ⏎ as its key: a click on it, or Enter or Tab in the frame while the words are selected, opens the popover with the caret in its comment.
 Words can be selected by keys alone with Select words in the card, v in Vim and tmux, and the buttons follow them as they grow (`docs/keyboard.md`, "Selecting words by keys"); ⇧V there points at the part holding them.
 The buttons leave when a press in the card or the window clears the selection, and on Escape.
+A press on the Copy button of text marked to send shows neither button over the words it selects, since that press already copied them (`docs/card-authoring.md`, "Text to copy and send").
 With Point at on, selecting text or clicking a part opens the popover at once, with the caret in its comment.
 Point at turns off once it has picked a part or words, on the keyboard as with the pointer: the picked part stays lit and its popover open, and pointing at another part means turning Point at on again.
 The host draws the popover outside the authored frame, with the excerpt, an optional comment, Cancel and Queue.
@@ -672,6 +673,7 @@ A missing part says “This part is no longer in the card”.
 A view without the body bridge says “This part cannot be shown in this view”, rather than declaring the part missing.
 Edit in that view explains that editing is unavailable, rather than silently doing nothing.
 The author reads a Pointed at block after the captain's words, with the kind, excerpt, range offsets, body line and optional comment.
+The words of the buttons the bridge draws into a part - Copy, Listen and a demo's Play - count in neither the excerpt nor the offsets.
 The captain's reply receipt uses readable note labels and comments, not the model's positional detail or escaped text.
 The saved receipt stays readable after reload and Ask again, while the original detailed text remains the model's input.
 A task's You asked and You said labels and a fallback question's title use the same readable receipt.

@@ -24,6 +24,8 @@ source:
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "258c94a7e72b5fe8"
+  "#copying-text-to-send":
+    "fb896ab95040b885"
   "#merge-cards":
     "a40769bf23778a27"
   "#things-only-you-can-do":
@@ -201,6 +203,13 @@ Das gilt auch für eine Adresse, die ein Crewmitglied als einfachen Text geschri
 Das betrifft Adressen, die mit https:// beginnen, und http://-Adressen auf deinem eigenen Computer.
 Eine lange Adresse bricht innerhalb der Karte um.
 Eine Adresse im Verlauf einer Karte, in deinen Antworten und in denen der Crew, öffnet sich genauso.
+
+## Text zum Weitersenden kopieren {#copying-text-to-send}
+
+Enthält eine Karte Worte, die du weiterschicken sollst, etwa eine E-Mail oder eine Nachricht, steht in der oberen Ecke dieser Worte eine Schaltfläche **Kopieren**.
+Klicke darauf oder drücke auf ihr Enter, und die Worte liegen in deiner Zwischenablage, bereit zum Einfügen.
+Die Schaltfläche zeigt kurz **Kopiert**, und die Worte bleiben markiert, sodass du siehst, was kopiert wurde.
+Auf deinem iPhone oder iPad erscheinen dieselben Worte ohne die Schaltfläche.
 
 ## Karten zum Zusammenführen {#merge-cards}
 

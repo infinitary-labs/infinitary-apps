@@ -133,10 +133,12 @@ export class AnswerDeliveryCheck {
     if (!this.retryAsk) return;
     const thread = this.host.ending.thread(this.retryAsk);
     if (thread?.ask.typedUnder?.cardId !== cardId || !this.host.pastCard?.(cardId)) return;
+    // i18n-exempt: the retry model reads this tool result, not the captain.
     const destination =
       this.retryRefusedWork || this.needsRetryAnswerCard(thread)
         ? "Show the answer on a new card with emit_card and answering true, or use link_tasks if another task took the work over."
         : "Answer the original message in your final words, which appear beside it.";
+    // i18n-exempt: model-only tool instructions stay in English.
     return `The card is closed; leave it closed. ${destination}`;
   }
 

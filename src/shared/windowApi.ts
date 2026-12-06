@@ -72,6 +72,7 @@ import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type {
+  CommitIdentity,
   ForgeBrowserSignIn,
   ForgeChangesView,
   ForgeCliSignInResult,
@@ -1255,6 +1256,12 @@ export type FirstmateApi = {
     signInWithKey: (input: ForgeKeySignIn, deviceId?: string) => Promise<ForgeKeySignInResult>;
     signInWithCli: (address: string, deviceId?: string) => Promise<ForgeCliSignInResult>;
     cancel: (deviceId?: string) => Promise<ForgesView>;
+    setCommitIdentity: (
+      host: string,
+      identity: CommitIdentity | null,
+      revision: string,
+      deviceId?: string,
+    ) => Promise<ForgesView>;
     signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */
     changes: () => Promise<ForgeChangesView>;

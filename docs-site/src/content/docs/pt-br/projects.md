@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "58fa9c4d1d0c5fd9"
+    "f0b5e2f7fc99be54"
   "#how-changes-reach-your-project":
     "abce4929684ec4df"
   "#settings-from-a-projects-files":
@@ -162,6 +162,7 @@ Enquanto um projeto está em foco:
 - Atividade mostra só as linhas sobre esse projeto e as linhas que não são de nenhuma tarefa.
 - Os cartões sobre outros projetos esperam até o foco mudar.
   Nada é fechado, e todos os projetos continuam mandando avisos.
+- As linhas acima da caixa de mensagem e a [conversa inteira](/pt-br/the-first-mate/#the-whole-conversation) mostram só as mensagens e os cartões desse projeto e os que não são de nenhum projeto.
 - Uma linha curta ao lado da pílula diz quantas tarefas aguardam você em outros projetos, como “2 aguardando em outros projetos”.
 - Seu imediato fica sabendo do foco a cada mensagem que você envia.
   A não ser que você cite outro projeto, ele põe o trabalho novo nesse projeto, e suas respostas e ações sobre muitas tarefas cobrem só esse projeto e dizem o que deixaram de fora.

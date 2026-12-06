@@ -736,7 +736,15 @@ export class AxiChannel {
         : tool;
     const parked = grant.parked.get(parkedKey);
     if (parked) {
-      const settled = await within(parked.work, deadline);
+      // Bounded as the first call is, so a command from a shell with no limit
+      // answers BUSY before the command process is stopped: a stopped command's
+      // wait would otherwise remove the kept answer when the call finishes.
+      const settled = await within(
+        parked.work,
+        tool === FILES_COMMAND || tool === INTEGRATIONS_COMMAND
+          ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
+          : deadline,
+      );
       if (settled === TIMEOUT) return { kind: "busy", command: parked.command };
       if (grant.parked.get(parkedKey) === parked) grant.parked.delete(parkedKey);
       return { kind: "earlier", command: parked.command, answer: settled };

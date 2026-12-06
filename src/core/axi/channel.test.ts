@@ -746,6 +746,19 @@ describe("the infinitary-integrations-axi command", () => {
     expect(first.exitCode).toBe(0);
     expect(decode(first.stdout)).toMatchObject({ running: "call" });
 
+    // Another command while the call still runs answers BUSY and leaves the answer kept.
+    // The command's wait counts from when it reaches the channel, so the clock
+    // moves only once the launcher has had real time to get there.
+    const realPause = globalThis.setTimeout;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const again = run(granted, []);
+    await new Promise((pause) => realPause(pause, 2_000));
+    await vi.advanceTimersByTimeAsync(59_500);
+    vi.useRealTimers();
+    const busy = await again;
+    expect(busy.exitCode).toBe(1);
+    expect(decode(busy.stdout)).toMatchObject({ code: "BUSY" });
+
     held.resolve({ text: "done after 100 seconds" });
     const next = await run(granted, []);
     expect(next.exitCode).toBe(0);

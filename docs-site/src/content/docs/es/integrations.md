@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
-    "5cf141af55df4aa3"
+    "1b94fdc4bf3f419a"
   "#a-server-that-asks-you-to-sign-in":
     "a93aa6151a947df2"
   "#what-each-action-may-do-without-asking-you":
@@ -173,7 +173,7 @@ Infinitary pasa la clave a [Secretos](/es/secrets/), y la línea solo conserva u
 El servidor recibe la clave cada vez que se inicia, sin preguntarte.
 Tu primer oficial y tu tripulación nunca la ven.
 Quitar el servidor olvida sus claves.
-Para que un servidor lento pueda tardar más de 60 segundos en responder a una llamada, pon también `MCP_CALL_TIMEOUT=300` (en segundos) al principio de la línea **Ejecuta**; se queda en la línea y no pasa a los secretos.
+Para que un servidor lento que se ejecuta como programa pueda tardar más de 60 segundos en responder a una llamada, pon también `MCP_CALL_TIMEOUT=300` (en segundos) al principio de la línea **Ejecuta**; se queda en la línea y no pasa a los secretos.
 
 Para cambiar el comando de un servidor local, abre el menú al final de su fila y elige **Editar comando** y luego **Guardar**.
 Infinitary conserva las claves guardadas, comprueba las acciones del nuevo programa y solo borra las aprobaciones anteriores cuando el programa responde.

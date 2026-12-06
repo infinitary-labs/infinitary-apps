@@ -155,7 +155,7 @@ The crewmate waits for the existing `write-answered` outcome instead of authorin
 Nothing runs; it prints each row's state (asking, allowed, same or refused) under a note saying what waits on the app's card, and a list that is not JSON, not a list or malformed exits 2.
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
 Its kept answers follow the shell's limit as the browser's do.
-On this Mac a `call` still running 750 milliseconds before the command process would be stopped (60 seconds in) is kept the same way, even for a shell with no limit of its own, and is never abandoned or sent twice: the next integrations command prints its answer under `earlier:`, so a call on an MCP server whose line sets a longer `MCP_CALL_TIMEOUT` (`docs/integrations.md`, "MCP servers") still reaches the crewmate.
+On this Mac a `call` still running 750 milliseconds before the command process would be stopped (60 seconds in) is kept the same way, even for a shell with no limit of its own, and is never abandoned or sent twice: the next integrations command prints its answer under `earlier:` (one that comes while the call still runs answers `BUSY` before the command process is stopped, and leaves the answer kept), so a call on an MCP server whose line sets a longer `MCP_CALL_TIMEOUT` (`docs/integrations.md`, "MCP servers") still reaches the crewmate.
 On a computer that runs work, a call waits on this Mac at most until 750 milliseconds before the command process would be stopped, so the command always prints an answer, and a call not yet sent then is never sent.
 
 ## The files command

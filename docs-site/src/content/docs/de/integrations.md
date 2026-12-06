@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
-    "5cf141af55df4aa3"
+    "1b94fdc4bf3f419a"
   "#a-server-that-asks-you-to-sign-in":
     "a93aa6151a947df2"
   "#what-each-action-may-do-without-asking-you":
@@ -173,7 +173,7 @@ Infinitary verschiebt den Schlüssel in die [Geheimnisse](/de/secrets/), und die
 Der Server bekommt den Schlüssel bei jedem Start, ohne dich zu fragen.
 Dein erster Offizier und deine Crew sehen ihn nie.
 Wenn du den Server entfernst, vergisst Infinitary seine Schlüssel.
-Damit ein langsamer Server länger als 60 Sekunden für die Antwort auf einen Aufruf brauchen darf, setz `MCP_CALL_TIMEOUT=300` (in Sekunden) ebenfalls an den Anfang der Zeile **Führt aus**; es bleibt in der Zeile und wird nicht in die Geheimnisse verschoben.
+Damit ein langsamer Server, der als Programm läuft, länger als 60 Sekunden für die Antwort auf einen Aufruf brauchen darf, setz `MCP_CALL_TIMEOUT=300` (in Sekunden) ebenfalls an den Anfang der Zeile **Führt aus**; es bleibt in der Zeile und wird nicht in die Geheimnisse verschoben.
 
 Um den Befehl eines lokalen Servers zu ändern, öffne das Menü am Ende seiner Zeile, wähle **Befehl bearbeiten** und dann **Speichern**.
 Infinitary behält die gespeicherten Schlüssel, prüft die Aktionen des neuen Programms und widerruft frühere Freigaben erst, wenn das neue Programm antwortet.

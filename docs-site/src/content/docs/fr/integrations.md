@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
-    "5cf141af55df4aa3"
+    "1b94fdc4bf3f419a"
   "#a-server-that-asks-you-to-sign-in":
     "a93aa6151a947df2"
   "#what-each-action-may-do-without-asking-you":
@@ -173,7 +173,7 @@ Infinitary déplace la clé dans [Secrets](/fr/secrets/), et la ligne n’en gar
 Le serveur reçoit la clé à chaque démarrage, sans vous demander.
 Votre second et votre équipage ne la voient jamais.
 Retirer le serveur oublie ses clés.
-Pour qu’un serveur lent puisse mettre plus de 60 secondes à répondre à un appel, placez aussi `MCP_CALL_TIMEOUT=300` (en secondes) au début de la ligne **Exécute** ; il reste sur la ligne et n’est pas déplacé dans Secrets.
+Pour qu’un serveur lent qui s’exécute comme un programme puisse mettre plus de 60 secondes à répondre à un appel, placez aussi `MCP_CALL_TIMEOUT=300` (en secondes) au début de la ligne **Exécute** ; il reste sur la ligne et n’est pas déplacé dans Secrets.
 
 Pour changer la commande d’un serveur local, ouvrez le menu au bout de sa ligne, choisissez **Modifier la commande**, puis **Enregistrer**.
 Infinitary conserve les clés, vérifie les actions du nouveau programme et ne retire les autorisations précédentes qu’après sa réponse.

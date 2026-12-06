@@ -23,7 +23,7 @@ import {
   remoteLoginRefusalLines,
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
-import type { TailscaleStatus } from "@shared/tailscale";
+import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
@@ -197,7 +197,7 @@ function HomeDevicesTab() {
   const [addresses, setAddresses] = useState<DeviceAddresses | null>(null);
   const [tailscale, setTailscale] = useState<TailscaleStatus | null>(null);
   const [tailscaleBusy, setTailscaleBusy] = useState(false);
-  const [deviceTailscales, setDeviceTailscales] = useState<Record<string, TailscaleStatus>>({});
+  const [deviceTailscales, setDeviceTailscales] = useState<Record<string, DeviceTailscale>>({});
   const [deviceTailscaleBusy, setDeviceTailscaleBusy] = useState<Record<string, boolean>>({});
   const deviceTailscalePushes = useRef(0);
   const tailscalePushes = useRef(0);
@@ -337,9 +337,7 @@ function HomeDevicesTab() {
     void window.infinitary.devices.tailscaleDevices?.().then(
       (list) => {
         if (deviceTailscalePushes.current === initialDeviceTailscalePushes) {
-          setDeviceTailscales(
-            Object.fromEntries(list.map((entry) => [entry.deviceId, entry.status])),
-          );
+          setDeviceTailscales(Object.fromEntries(list.map((entry) => [entry.deviceId, entry])));
         }
       },
       () => undefined,
@@ -354,7 +352,7 @@ function HomeDevicesTab() {
     });
     const offDeviceTailscales = window.infinitary.devices.onTailscaleDevices?.((list) => {
       deviceTailscalePushes.current += 1;
-      setDeviceTailscales(Object.fromEntries(list.map((entry) => [entry.deviceId, entry.status])));
+      setDeviceTailscales(Object.fromEntries(list.map((entry) => [entry.deviceId, entry])));
     });
     const offSignIns = window.infinitary.devices.onSignIns(setSignIns);
     const offNearby = window.infinitary.devices.onNearby((view) => {
@@ -1130,7 +1128,10 @@ function HomeDevicesTab() {
           .then(
             (status) => {
               if (deviceTailscalePushes.current === pushes) {
-                setDeviceTailscales((prev) => ({ ...prev, [deviceId]: status }));
+                setDeviceTailscales((prev) => ({
+                  ...prev,
+                  [deviceId]: { deviceId, status },
+                }));
               }
             },
             () => undefined,
@@ -1145,7 +1146,10 @@ function HomeDevicesTab() {
           .then(
             (status) => {
               if (deviceTailscalePushes.current === pushes) {
-                setDeviceTailscales((prev) => ({ ...prev, [deviceId]: status }));
+                setDeviceTailscales((prev) => ({
+                  ...prev,
+                  [deviceId]: { deviceId, status },
+                }));
               }
             },
             () => undefined,

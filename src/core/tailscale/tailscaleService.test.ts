@@ -1,4 +1,12 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createConnection, createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -675,6 +683,89 @@ describe("built-in Tailscale helpers and service", () => {
     } finally {
       await workDialer.close();
       await new Promise<void>((resolve) => echoServer.close(() => resolve()));
+    }
+  });
+
+  it("starts a yielded work helper automatically and reports running once the window owner exits", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-yield-resume-"));
+    dirs.push(dir);
+    const windowBin = writeTailscaleStandIn(dir, { initialState: "Running" });
+    const workBinDir = join(dir, "work-bin");
+    mkdirSync(workBinDir, { recursive: true });
+    const workSpawned = join(dir, "work-spawned.flag");
+    const realWorkBin = writeTailscaleStandIn(workBinDir, {
+      initialState: "Running",
+    });
+    const workBin = join(workBinDir, "work-wrapper.sh");
+    writeFileSync(
+      workBin,
+      `#!/bin/sh\necho spawned > "${workSpawned}"\nexec "${realWorkBin}" "$@"\n`,
+      "utf8",
+    );
+    chmodSync(workBin, 0o755);
+
+    const windowSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: windowBin,
+      listenPort: 0,
+      role: "window",
+      computerName: () => "Studio",
+    });
+    const workSvc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: workBin,
+      listenPort: 0,
+      role: "work",
+      computerName: () => "Studio",
+    });
+
+    try {
+      await windowSvc.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for window running")),
+          5_000,
+        );
+        const check = () => {
+          if (windowSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        windowSvc.subscribe(check);
+        check();
+      });
+
+      // Work helper starts while the window owns the folder -> yields cleanly (state "off", not stuck in "starting") and spawns nothing.
+      await workSvc.start();
+      expect(workSvc.status().state).toBe("off");
+      expect(existsSync(workSpawned)).toBe(false);
+
+      // Once the window owner exits while enabled.json is still true, the work helper's yield watch starts its own device.
+      await windowSvc.close();
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () =>
+            reject(
+              new Error(
+                `timeout waiting for workSvc to resume after window exit (status=${JSON.stringify(workSvc.status())}, spawned=${existsSync(workSpawned)})`,
+              ),
+            ),
+          5_000,
+        );
+        const check = () => {
+          if (workSvc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workSvc.subscribe(check);
+        check();
+      });
+      expect(existsSync(workSpawned)).toBe(true);
+    } finally {
+      await workSvc.close();
+      await windowSvc.close();
     }
   });
 });

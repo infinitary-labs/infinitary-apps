@@ -4120,6 +4120,7 @@
 "settingsDevicesTailscaleMagicDnsOff" = "你的 Tailscale 網路中未開啟 MagicDNS。";
 "settingsDevicesTailscaleNeedsLogin" = "在 Tailscale 頁面登入以將這台電腦加入你的網路。";
 "settingsDevicesTailscaleNeedsLoginPlace" = "在 Tailscale 頁面登入以將 %1$@ 加入你的網路。";
+"settingsDevicesTailscaleNeedsUpdatePlace" = "%1$@ 需要更新 Infinitary 後才能在此處管理內建 Tailscale。";
 "settingsDevicesTailscaleOff" = "已關閉。直接透過 Infinitary 將這台電腦加入你的 Tailscale 網路。";
 "settingsDevicesTailscaleOffPlace" = "已關閉。直接透過 Infinitary 將 %1$@ 加入你的 Tailscale 網路。";
 "settingsDevicesTailscaleOnPlace" = "%1$@ 上的 Tailscale";

@@ -97414,6 +97414,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sign in on Tailscale's page to add ${place} to your network.`;
   }
+  function settingsDevicesTailscaleNeedsUpdatePlace(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج ${place} إلى تحديث Infinitary لإدارة Tailscale المدمج من هنا.`;
+      case "de":
+        return `${place} braucht ein Infinitary-Update, um integriertes Tailscale von hier aus zu verwalten.`;
+      case "es":
+        return `${place} necesita una actualización de Infinitary para administrar Tailscale integrado desde aquí.`;
+      case "fr":
+        return `${place} a besoin d’une mise à jour d’Infinitary pour gérer Tailscale intégré depuis ici.`;
+      case "ja":
+        return `ここから内蔵Tailscaleを管理するには、${place}のInfinitaryをアップデートしてください。`;
+      case "ko":
+        return `여기에서 내장 Tailscale을 관리하려면 ${place}의 Infinitary를 업데이트해야 합니다.`;
+      case "pt-BR":
+        return `${place} precisa de uma atualização do Infinitary para gerenciar o Tailscale integrado por aqui.`;
+      case "zh-Hans":
+        return `${place} 需要更新 Infinitary 后才能在此处管理内置 Tailscale。`;
+      case "zh-Hant":
+        return `${place} 需要更新 Infinitary 後才能在此處管理內建 Tailscale。`;
+      case "en-XA":
+        return `[${place} ñééðš áñ Îñƒîñîţáŕý ûþðáţé ţö ɱáñáĝé ƀûîļţ-îñ Ţáîļšçáļé ƒŕöɱ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ needs an Infinitary update to manage built-in Tailscale from here.‬`;
+    }
+    return `${place} needs an Infinitary update to manage built-in Tailscale from here.`;
+  }
   function settingsDevicesTailscaleOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -154257,6 +154285,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleMagicDnsOff,
     settingsDevicesTailscaleNeedsLogin,
     settingsDevicesTailscaleNeedsLoginPlace,
+    settingsDevicesTailscaleNeedsUpdatePlace,
     settingsDevicesTailscaleOff,
     settingsDevicesTailscaleOffPlace,
     settingsDevicesTailscaleOnPlace,
@@ -159172,6 +159201,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleMagicDnsOff": [],
     "settingsDevicesTailscaleNeedsLogin": [],
     "settingsDevicesTailscaleNeedsLoginPlace": ["place"],
+    "settingsDevicesTailscaleNeedsUpdatePlace": ["place"],
     "settingsDevicesTailscaleOff": [],
     "settingsDevicesTailscaleOffPlace": ["place"],
     "settingsDevicesTailscaleOnPlace": ["place"],

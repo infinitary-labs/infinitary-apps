@@ -69,8 +69,12 @@ export class DeviceTailscaleHub {
           deviceId: device.id,
           status: this.statuses.get(device.id) ?? DEFAULT_TAILSCALE_STATUS,
         });
-      } else if (device.inReach) {
-        out.push({ deviceId: device.id, status: UNAVAILABLE_TAILSCALE_STATUS });
+      } else if (device.inReach || device.controlling) {
+        out.push({
+          deviceId: device.id,
+          status: UNAVAILABLE_TAILSCALE_STATUS,
+          needsUpdate: true,
+        });
       }
     }
     return out;

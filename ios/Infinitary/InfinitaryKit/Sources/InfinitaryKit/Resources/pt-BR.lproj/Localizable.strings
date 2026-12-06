@@ -4120,6 +4120,7 @@
 "settingsDevicesTailscaleMagicDnsOff" = "MagicDNS está desativado na sua rede Tailscale.";
 "settingsDevicesTailscaleNeedsLogin" = "Entre na página do Tailscale para adicionar este computador à sua rede.";
 "settingsDevicesTailscaleNeedsLoginPlace" = "Entre na página do Tailscale para adicionar %1$@ à sua rede.";
+"settingsDevicesTailscaleNeedsUpdatePlace" = "%1$@ precisa de uma atualização do Infinitary para gerenciar o Tailscale integrado por aqui.";
 "settingsDevicesTailscaleOff" = "Desativado. Conecte este computador diretamente à sua rede Tailscale pelo Infinitary.";
 "settingsDevicesTailscaleOffPlace" = "Desativado. Conecte %1$@ diretamente à sua rede Tailscale pelo Infinitary.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale em %1$@";

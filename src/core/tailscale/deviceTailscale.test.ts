@@ -104,7 +104,7 @@ describe("DeviceTailscaleHub", () => {
     ];
     let macWindowOpen = true;
     const workAsk = vi.fn(async (_id: string, channel: string) => {
-      if (channel === "inf:tailscale:status") return OFF;
+      if (channel === "inf:tailscale:status") return NEEDS_LOGIN;
       return OFF;
     });
     const viewAsk = vi.fn(async (target: { deviceId: string }, channel: string) => {
@@ -149,7 +149,7 @@ describe("DeviceTailscaleHub", () => {
     await vi.waitFor(() => {
       expect(workAsk).toHaveBeenCalledWith("mac-1", "inf:tailscale:status", []);
     });
-    expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(OFF);
+    expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(NEEDS_LOGIN);
 
     // Subsequent remote logout routes through the work connection.
     expect(await hub.logout("mac-1")).toEqual(OFF);
@@ -191,10 +191,14 @@ describe("DeviceTailscaleHub", () => {
       { enabled: true },
     ]);
 
-    // Older work computer without computer-tailnet is listed as unavailable and refuses toggles cleanly.
-    expect(hub.list().find((entry) => entry.deviceId === "old-work")?.status).toEqual({
-      ...DEFAULT_TAILSCALE_STATUS,
-      available: false,
+    // Older work computer without computer-tailnet is listed as unavailable with needsUpdate and refuses toggles cleanly.
+    expect(hub.list().find((entry) => entry.deviceId === "old-work")).toEqual({
+      deviceId: "old-work",
+      status: {
+        ...DEFAULT_TAILSCALE_STATUS,
+        available: false,
+      },
+      needsUpdate: true,
     });
     await expect(hub.setEnabled("old-work", true)).rejects.toThrow(/update/i);
 

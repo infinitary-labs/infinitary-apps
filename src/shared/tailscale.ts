@@ -48,6 +48,7 @@ export const DEFAULT_TAILSCALE_STATUS: TailscaleStatus = {
 export const deviceTailscaleSchema = z.strictObject({
   deviceId: z.string().min(1).max(64),
   status: tailscaleStatusSchema,
+  needsUpdate: z.literal(true).optional(),
 });
 export type DeviceTailscale = z.infer<typeof deviceTailscaleSchema>;
 

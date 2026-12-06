@@ -15560,6 +15560,10 @@
                 "available",
                 "ips"
               ]
+            },
+            "needsUpdate": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -149208,6 +149212,10 @@
                 "available",
                 "ips"
               ]
+            },
+            "needsUpdate": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [

@@ -25,7 +25,6 @@ import { remoteLoginWords } from "@shared/remoteLogin";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { runsForAnotherFirstmate, sshConnectionWords } from "@shared/sshConnection";
 import type { StandbyView } from "@shared/standby";
-import { DEFAULT_TAILSCALE_STATUS } from "@shared/tailscale";
 import type React from "react";
 import { Fragment, useState } from "react";
 import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../design";
@@ -122,6 +121,7 @@ export function DeviceRow({
   const here = useHereAs();
   const label = deviceLabel(device);
   const works = deviceRunsWork(device.kind);
+  const peerTailscale = deviceTailscales?.[device.id];
   const own = signIns.find((entry) => entry.deviceId === device.id);
   // Its crew's work being saved before its update is part of that update, whichever window asked it.
   const saving = works && device.updateWork?.state === "saving";
@@ -382,18 +382,22 @@ export function DeviceRow({
       )}
       {!isPhone(device) &&
         device.id !== selfDeviceId &&
-        device.inReach &&
+        (device.inReach || device.controlling) &&
+        peerTailscale &&
         onToggleDeviceTailscale && (
           <div className="fm-devices-tailscale-peer" data-device-tailscale={device.id}>
             <TailscaleWayRow
-              tailscale={
-                deviceTailscales?.[device.id] ?? { ...DEFAULT_TAILSCALE_STATUS, available: false }
-              }
+              tailscale={peerTailscale.status}
               busy={Boolean(deviceTailscaleBusy?.[device.id])}
               title={m.settingsDevicesTailscaleOnPlace({ place: label })}
               switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
               offSummary={m.settingsDevicesTailscaleOffPlace({ place: label })}
               needsLoginSummary={m.settingsDevicesTailscaleNeedsLoginPlace({ place: label })}
+              unavailableSummary={
+                peerTailscale.needsUpdate
+                  ? m.settingsDevicesTailscaleNeedsUpdatePlace({ place: label })
+                  : undefined
+              }
               onToggle={(enabled) => onToggleDeviceTailscale(device.id, enabled)}
               onLogout={
                 onLogoutDeviceTailscale ? () => onLogoutDeviceTailscale(device.id) : undefined

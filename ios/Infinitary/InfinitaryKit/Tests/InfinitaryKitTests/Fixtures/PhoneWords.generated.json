@@ -3362,6 +3362,7 @@
   {"said":{"m":"settingsDevicesTailscaleMagicDnsOff"},"words":"MagicDNS is off in your Tailscale network."},
   {"said":{"m":"settingsDevicesTailscaleNeedsLogin"},"words":"Sign in on Tailscale's page to add this computer to your network."},
   {"said":{"m":"settingsDevicesTailscaleNeedsLoginPlace","a":{"place":"‹place›"}},"words":"Sign in on Tailscale's page to add ‹place› to your network."},
+  {"said":{"m":"settingsDevicesTailscaleNeedsUpdatePlace","a":{"place":"‹place›"}},"words":"‹place› needs an Infinitary update to manage built-in Tailscale from here."},
   {"said":{"m":"settingsDevicesTailscaleOff"},"words":"Off. Join this computer directly to your Tailscale network from Infinitary."},
   {"said":{"m":"settingsDevicesTailscaleOffPlace","a":{"place":"‹place›"}},"words":"Off. Join ‹place› directly to your Tailscale network from Infinitary."},
   {"said":{"m":"settingsDevicesTailscaleOnPlace","a":{"place":"‹place›"}},"words":"Tailscale on ‹place›"},

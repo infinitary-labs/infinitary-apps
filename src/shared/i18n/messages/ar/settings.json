@@ -677,6 +677,7 @@
   "settingsDevicesTailscaleMagicDnsOff": "MagicDNS متوقف في شبكة Tailscale الخاصة بك.",
   "settingsDevicesTailscaleNeedsLogin": "سجّل الدخول على صفحة Tailscale لإضافة هذا الكمبيوتر إلى شبكتك.",
   "settingsDevicesTailscaleNeedsLoginPlace": "سجّل الدخول على صفحة Tailscale لإضافة {place} إلى شبكتك.",
+  "settingsDevicesTailscaleNeedsUpdatePlace": "يحتاج {place} إلى تحديث Infinitary لإدارة Tailscale المدمج من هنا.",
   "settingsDevicesTailscaleOff": "متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.",
   "settingsDevicesTailscaleOffPlace": "متوقف. اربط {place} مباشرةً بشبكة Tailscale من داخل Infinitary.",
   "settingsDevicesTailscaleOnPlace": "Tailscale على {place}",

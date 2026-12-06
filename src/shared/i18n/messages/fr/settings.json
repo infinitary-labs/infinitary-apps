@@ -644,6 +644,7 @@
   "settingsDevicesTailscaleMagicDnsOff": "MagicDNS est désactivé sur votre réseau Tailscale.",
   "settingsDevicesTailscaleNeedsLogin": "Connectez-vous sur la page Tailscale pour ajouter cet ordinateur à votre réseau.",
   "settingsDevicesTailscaleNeedsLoginPlace": "Connectez-vous sur la page Tailscale pour ajouter {place} à votre réseau.",
+  "settingsDevicesTailscaleNeedsUpdatePlace": "{place} a besoin d’une mise à jour d’Infinitary pour gérer Tailscale intégré depuis ici.",
   "settingsDevicesTailscaleOff": "Désactivé. Connectez directement cet ordinateur à votre réseau Tailscale depuis Infinitary.",
   "settingsDevicesTailscaleOffPlace": "Désactivé. Connectez directement {place} à votre réseau Tailscale depuis Infinitary.",
   "settingsDevicesTailscaleOnPlace": "Tailscale sur {place}",

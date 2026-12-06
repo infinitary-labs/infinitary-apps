@@ -11,7 +11,7 @@ import {
   refusalIsAboutReach,
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
-import type { TailscaleStatus } from "@shared/tailscale";
+import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { create } from "zustand";
 import type { AddingMac, DevicePanelMake } from "./devicesWords";
 
@@ -495,9 +495,10 @@ export type DevicesTabViewProps = {
   tailscaleBusy?: boolean;
   onToggleTailscale?: (enabled: boolean) => void;
   onLogoutTailscale?: () => void;
-  /** Built-in Tailscale statuses for connected desktop computers, keyed by deviceId. */
+  /** The computer this window runs on, whose peer Tailscale row Settings omits. */
   selfDeviceId?: string;
-  deviceTailscales?: Record<string, TailscaleStatus>;
+  /** Built-in Tailscale statuses for connected desktop computers, keyed by deviceId. */
+  deviceTailscales?: Record<string, DeviceTailscale>;
   deviceTailscaleBusy?: Record<string, boolean>;
   onToggleDeviceTailscale?: (deviceId: string, enabled: boolean) => void;
   onLogoutDeviceTailscale?: (deviceId: string) => void;

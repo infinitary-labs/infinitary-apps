@@ -633,6 +633,7 @@
   "settingsDevicesTailscaleMagicDnsOff": "MagicDNS is off in your Tailscale network.",
   "settingsDevicesTailscaleNeedsLogin": "Sign in on Tailscale's page to add this computer to your network.",
   "settingsDevicesTailscaleNeedsLoginPlace": "Sign in on Tailscale's page to add {place} to your network.",
+  "settingsDevicesTailscaleNeedsUpdatePlace": "{place} needs an Infinitary update to manage built-in Tailscale from here.",
   "settingsDevicesTailscaleOff": "Off. Join this computer directly to your Tailscale network from Infinitary.",
   "settingsDevicesTailscaleOffPlace": "Off. Join {place} directly to your Tailscale network from Infinitary.",
   "settingsDevicesTailscaleOnPlace": "Tailscale on {place}",

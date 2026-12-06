@@ -509,10 +509,19 @@ export class TailscaleService {
     }
 
     // One helper per state folder: a work helper never spawns a second helper
-    // while a live home or window owner holds `<userDataDir>/tailscale`.
+    // while a live home or window owner holds `<userDataDir>/tailscale`. Report
+    // the yield cleanly and keep watching so the work helper starts its device
+    // once that owner exits while built-in Tailscale is still enabled.
     if (this.role === "work") {
       const existing = readLiveTailscaleOwner(this.options.userDataDir);
       if (existing && (existing.role === "home" || existing.role === "window")) {
+        this.updateStatus({
+          ...DEFAULT_TAILSCALE_STATUS,
+          enabled: true,
+          available: this.options.binaryPath !== null,
+          state: "off",
+        });
+        this.startWorkYieldWatch();
         return;
       }
     }
@@ -819,7 +828,46 @@ export class TailscaleService {
           available: this.options.binaryPath !== null,
           state: "off",
         });
-        void this.stopHelper();
+        void this.stopHelper().then(() => {
+          if (!this.closing && this.readEnabledFn()) {
+            this.startWorkYieldWatch();
+          }
+        });
+      }
+    }, 250);
+    this.ownerWatch.unref?.();
+  }
+
+  private startWorkYieldWatch(): void {
+    if (this.ownerWatch) clearInterval(this.ownerWatch);
+    this.ownerWatch = setInterval(() => {
+      if (this.closing) {
+        if (this.ownerWatch) {
+          clearInterval(this.ownerWatch);
+          this.ownerWatch = null;
+        }
+        return;
+      }
+      if (!this.readEnabledFn()) {
+        if (this.ownerWatch) {
+          clearInterval(this.ownerWatch);
+          this.ownerWatch = null;
+        }
+        this.updateStatus({
+          ...DEFAULT_TAILSCALE_STATUS,
+          enabled: false,
+          available: this.options.binaryPath !== null,
+          state: "off",
+        });
+        return;
+      }
+      const owner = readLiveTailscaleOwner(this.options.userDataDir);
+      if (!owner || (owner.role !== "home" && owner.role !== "window")) {
+        if (this.ownerWatch) {
+          clearInterval(this.ownerWatch);
+          this.ownerWatch = null;
+        }
+        void this.start();
       }
     }, 250);
     this.ownerWatch.unref?.();

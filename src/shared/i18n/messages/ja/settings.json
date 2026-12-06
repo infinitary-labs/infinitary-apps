@@ -622,6 +622,7 @@
   "settingsDevicesTailscaleMagicDnsOff": "Tailscale ネットワークで MagicDNS がオフです。",
   "settingsDevicesTailscaleNeedsLogin": "このコンピューターをネットワークに追加するには Tailscale のページでサインインしてください。",
   "settingsDevicesTailscaleNeedsLoginPlace": "{place}をネットワークに追加するには Tailscale のページでサインインしてください。",
+  "settingsDevicesTailscaleNeedsUpdatePlace": "ここから内蔵Tailscaleを管理するには、{place}のInfinitaryをアップデートしてください。",
   "settingsDevicesTailscaleOff": "オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。",
   "settingsDevicesTailscaleOffPlace": "オフ。Infinitaryから{place}をTailscaleネットワークへ直接参加させます。",
   "settingsDevicesTailscaleOnPlace": "{place}のTailscale",

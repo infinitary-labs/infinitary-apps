@@ -215,6 +215,7 @@ export function TailscaleWayRow({
   switchLabel,
   offSummary,
   needsLoginSummary,
+  unavailableSummary,
 }: {
   tailscale: TailscaleStatus;
   busy: boolean;
@@ -225,6 +226,7 @@ export function TailscaleWayRow({
   switchLabel?: string;
   offSummary?: string;
   needsLoginSummary?: string;
+  unavailableSummary?: string;
 }) {
   const running = tailscale.enabled && tailscale.state === "running";
   const detailParts: string[] = [];
@@ -256,8 +258,9 @@ export function TailscaleWayRow({
           ? m.settingsDevicesTailscaleHttpsOff()
           : null;
 
+  const unavailableText = unavailableSummary ?? m.settingsDevicesTailscaleUnavailable();
   let summary = !tailscale.available
-    ? m.settingsDevicesTailscaleUnavailable()
+    ? unavailableText
     : (offSummary ?? m.settingsDevicesTailscaleOff());
   if (tailscale.enabled) {
     if (tailscale.state === "starting") summary = m.settingsDevicesTailscaleStarting();
@@ -265,9 +268,7 @@ export function TailscaleWayRow({
       summary = needsLoginSummary ?? m.settingsDevicesTailscaleNeedsLogin();
     else if (tailscale.state === "running") summary = metaParts.join(" · ");
     else if (tailscale.state === "error") {
-      summary = tailscale.available
-        ? m.settingsDevicesTailscaleError()
-        : m.settingsDevicesTailscaleUnavailable();
+      summary = tailscale.available ? m.settingsDevicesTailscaleError() : unavailableText;
     }
   }
 

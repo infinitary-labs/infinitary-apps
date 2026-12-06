@@ -622,6 +622,7 @@
   "settingsDevicesTailscaleMagicDnsOff": "Tailscale 네트워크에서 MagicDNS가 꺼져 있습니다.",
   "settingsDevicesTailscaleNeedsLogin": "이 컴퓨터를 네트워크에 추가하려면 Tailscale 페이지에서 로그인하세요.",
   "settingsDevicesTailscaleNeedsLoginPlace": "{place}을(를) 네트워크에 추가하려면 Tailscale 페이지에서 로그인하세요.",
+  "settingsDevicesTailscaleNeedsUpdatePlace": "여기에서 내장 Tailscale을 관리하려면 {place}의 Infinitary를 업데이트해야 합니다.",
   "settingsDevicesTailscaleOff": "꺼짐. Infinitary에서 이 컴퓨터를 Tailscale 네트워크에 직접 연결합니다.",
   "settingsDevicesTailscaleOffPlace": "꺼짐. Infinitary에서 {place}을(를) Tailscale 네트워크에 직접 연결합니다.",
   "settingsDevicesTailscaleOnPlace": "{place}의 Tailscale",

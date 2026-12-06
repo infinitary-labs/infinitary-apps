@@ -4120,6 +4120,7 @@
 "settingsDevicesTailscaleMagicDnsOff" = "MagicDNS متوقف في شبكة Tailscale الخاصة بك.";
 "settingsDevicesTailscaleNeedsLogin" = "سجّل الدخول على صفحة Tailscale لإضافة هذا الكمبيوتر إلى شبكتك.";
 "settingsDevicesTailscaleNeedsLoginPlace" = "سجّل الدخول على صفحة Tailscale لإضافة %1$@ إلى شبكتك.";
+"settingsDevicesTailscaleNeedsUpdatePlace" = "يحتاج %1$@ إلى تحديث Infinitary لإدارة Tailscale المدمج من هنا.";
 "settingsDevicesTailscaleOff" = "متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.";
 "settingsDevicesTailscaleOffPlace" = "متوقف. اربط %1$@ مباشرةً بشبكة Tailscale من داخل Infinitary.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale على %1$@";

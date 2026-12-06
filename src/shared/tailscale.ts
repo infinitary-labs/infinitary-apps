@@ -51,23 +51,30 @@ export const deviceTailscaleSchema = z.strictObject({
 });
 export type DeviceTailscale = z.infer<typeof deviceTailscaleSchema>;
 
+/** Contract change name for built-in Tailscale controls across connected computers. */
+export const COMPUTER_TAILNET_CHANGE = "computer-tailnet";
+
 /** Orders the home asks a connected work computer for its own built-in Tailscale device. */
 export const tailscaleOrders = {
   "inf:tailscale:status": {
+    effect: "read",
     request: z.tuple([]),
     response: tailscaleStatusSchema,
   },
   "inf:tailscale:set": {
+    effect: "change",
     request: z.tuple([z.strictObject({ enabled: z.boolean() })]),
     response: tailscaleStatusSchema,
   },
   "inf:tailscale:logout": {
+    effect: "change",
     request: z.tuple([]),
     response: tailscaleStatusSchema,
   },
 } as const;
 
 export type TailscaleOrderChannel = keyof typeof tailscaleOrders;
+export const TAILSCALE_ORDER_CHANNELS = Object.keys(tailscaleOrders) as TailscaleOrderChannel[];
 export type TailscaleOrderRequest<C extends TailscaleOrderChannel> = z.infer<
   (typeof tailscaleOrders)[C]["request"]
 >;

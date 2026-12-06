@@ -105,8 +105,8 @@ export function WaysSection({
         ? {
             title: m.settingsDevicesTailscaleOnPlace({ place: herePlace }),
             switchLabel: m.settingsDevicesTailscaleSwitchOnPlace({ place: herePlace }),
-            offSummary: here(m.settingsDevicesTailscaleOff()),
-            needsLoginSummary: here(m.settingsDevicesTailscaleNeedsLogin()),
+            offSummary: m.settingsDevicesTailscaleOffPlace({ place: herePlace }),
+            needsLoginSummary: m.settingsDevicesTailscaleNeedsLoginPlace({ place: herePlace }),
           }
         : {})}
     />

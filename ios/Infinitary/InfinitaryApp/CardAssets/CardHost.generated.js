@@ -97159,6 +97159,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sign in on Tailscale's page to add this computer to your network.`;
   }
+  function settingsDevicesTailscaleNeedsLoginPlace(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول على صفحة Tailscale لإضافة ${place} إلى شبكتك.`;
+      case "de":
+        return `Melde dich auf der Tailscale-Seite an, um ${place} zu deinem Netzwerk hinzuzufügen.`;
+      case "es":
+        return `Inicia sesión en la página de Tailscale para añadir ${place} a tu red.`;
+      case "fr":
+        return `Connectez-vous sur la page Tailscale pour ajouter ${place} à votre réseau.`;
+      case "ja":
+        return `${place}をネットワークに追加するには Tailscale のページでサインインしてください。`;
+      case "ko":
+        return `${place}을(를) 네트워크에 추가하려면 Tailscale 페이지에서 로그인하세요.`;
+      case "pt-BR":
+        return `Entre na página do Tailscale para adicionar ${place} à sua rede.`;
+      case "zh-Hans":
+        return `在 Tailscale 页面登录以将 ${place} 加入你的网络。`;
+      case "zh-Hant":
+        return `在 Tailscale 頁面登入以將 ${place} 加入你的網路。`;
+      case "en-XA":
+        return `[Šîĝñ îñ öñ Ţáîļšçáļé'š þáĝé ţö áðð ${place} ţö ýöûŕ ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in on Tailscale's page to add ‬${place}‮ to your network.‬`;
+    }
+    return `Sign in on Tailscale's page to add ${place} to your network.`;
+  }
   function settingsDevicesTailscaleOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -97185,6 +97213,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off. Join this computer directly to your Tailscale network from Infinitary.‬`;
     }
     return `Off. Join this computer directly to your Tailscale network from Infinitary.`;
+  }
+  function settingsDevicesTailscaleOffPlace(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف. اربط ${place} مباشرةً بشبكة Tailscale من داخل Infinitary.`;
+      case "de":
+        return `Aus. Verbinde ${place} direkt aus Infinitary mit deinem Tailscale-Netzwerk.`;
+      case "es":
+        return `Desactivado. Une ${place} directamente a tu red de Tailscale desde Infinitary.`;
+      case "fr":
+        return `Désactivé. Connectez directement ${place} à votre réseau Tailscale depuis Infinitary.`;
+      case "ja":
+        return `オフ。Infinitaryから${place}をTailscaleネットワークへ直接参加させます。`;
+      case "ko":
+        return `꺼짐. Infinitary에서 ${place}을(를) Tailscale 네트워크에 직접 연결합니다.`;
+      case "pt-BR":
+        return `Desativado. Conecte ${place} diretamente à sua rede Tailscale pelo Infinitary.`;
+      case "zh-Hans":
+        return `已关闭。直接通过 Infinitary 将 ${place} 加入你的 Tailscale 网络。`;
+      case "zh-Hant":
+        return `已關閉。直接透過 Infinitary 將 ${place} 加入你的 Tailscale 網路。`;
+      case "en-XA":
+        return `[Öƒƒ. Ĵöîñ ${place} ðîŕéçţļý ţö ýöûŕ Ţáîļšçáļé ñéţŵöŕķ ƒŕöɱ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Join ‬${place}‮ directly to your Tailscale network from Infinitary.‬`;
+    }
+    return `Off. Join ${place} directly to your Tailscale network from Infinitary.`;
   }
   function settingsDevicesTailscaleOnPlace(input2) {
     const place = input2.place;
@@ -153973,7 +154029,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleMagicDnsAndHttpsOff,
     settingsDevicesTailscaleMagicDnsOff,
     settingsDevicesTailscaleNeedsLogin,
+    settingsDevicesTailscaleNeedsLoginPlace,
     settingsDevicesTailscaleOff,
+    settingsDevicesTailscaleOffPlace,
     settingsDevicesTailscaleOnPlace,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
@@ -158886,7 +158944,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],
     "settingsDevicesTailscaleMagicDnsOff": [],
     "settingsDevicesTailscaleNeedsLogin": [],
+    "settingsDevicesTailscaleNeedsLoginPlace": ["place"],
     "settingsDevicesTailscaleOff": [],
+    "settingsDevicesTailscaleOffPlace": ["place"],
     "settingsDevicesTailscaleOnPlace": ["place"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
@@ -174185,6 +174245,7 @@ ${startersHtml()}`;
     }),
     strictObject({
       role: literal("view"),
+      deviceId: string().min(1).max(128).optional(),
       name: string().min(1).max(128),
       address: string().min(1).max(256),
       joinedAt: number().int().nonnegative(),

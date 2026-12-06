@@ -1,6 +1,10 @@
 import type { DeviceView } from "@shared/devices";
-import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
-import { WINDOW_ASK_WORDS } from "@shared/windowAsks";
+import {
+  COMPUTER_TAILNET_CHANGE,
+  DEFAULT_TAILSCALE_STATUS,
+  type DeviceTailscale,
+  type TailscaleStatus,
+} from "@shared/tailscale";
 import { describe, expect, it, vi } from "vitest";
 import { DeviceTailscaleHub } from "./deviceTailscale";
 
@@ -37,6 +41,20 @@ const OFF: TailscaleStatus = {
   ips: [],
 };
 
+const VERSION_WITH_TAILNET = {
+  app: "1.0.0",
+  contract: "16.0.0",
+  takesWork: true,
+  changes: [COMPUTER_TAILNET_CHANGE],
+};
+
+const VERSION_WITHOUT_TAILNET = {
+  app: "0.9.0",
+  contract: "16.0.0",
+  takesWork: true,
+  changes: [],
+};
+
 describe("DeviceTailscaleHub", () => {
   it("controls a headless work computer via work orders and emits live status updates", async () => {
     const devices: DeviceView[] = [makeDevice({ id: "work-1", name: "Linux Box", kind: "work" })];
@@ -51,7 +69,12 @@ describe("DeviceTailscaleHub", () => {
 
     const hub = new DeviceTailscaleHub({
       devices: () => devices,
-      work: { ask: workAsk, inReach: (id) => id === "work-1" },
+      work: {
+        ask: workAsk,
+        inReach: (id) => id === "work-1",
+        version: (id) => (id === "work-1" ? VERSION_WITH_TAILNET : undefined),
+        viewSupports: () => false,
+      },
       hasView: () => false,
       viewWindows: { ask: viewAsk },
       emit: (_channel, payload) => emitted.push(payload as DeviceTailscale[]),
@@ -74,13 +97,16 @@ describe("DeviceTailscaleHub", () => {
     expect(workAsk).toHaveBeenCalledWith("work-1", "inf:tailscale:logout", []);
   });
 
-  it("controls a connected controlling computer via ViewWindows and prefers window over work on a dual-role mac", async () => {
+  it("prefers a capable controlling window, drops its status on disconnect, and refreshes from the work helper", async () => {
     const devices: DeviceView[] = [
       makeDevice({ id: "mac-1", name: "Studio", kind: "mac" }),
       makeDevice({ id: "view-1", name: "Air", kind: "view" }),
     ];
     let macWindowOpen = true;
-    const workAsk = vi.fn(async () => OFF);
+    const workAsk = vi.fn(async (_id: string, channel: string) => {
+      if (channel === "inf:tailscale:status") return OFF;
+      return OFF;
+    });
     const viewAsk = vi.fn(async (target: { deviceId: string }, channel: string) => {
       if (channel === "inf:devices:local-tailscale:set") {
         return { result: target.deviceId === "mac-1" ? RUNNING : NEEDS_LOGIN };
@@ -90,7 +116,14 @@ describe("DeviceTailscaleHub", () => {
 
     const hub = new DeviceTailscaleHub({
       devices: () => devices,
-      work: { ask: workAsk, inReach: (id) => id === "mac-1" },
+      work: {
+        ask: workAsk,
+        inReach: (id) => id === "mac-1",
+        version: (id) => (id === "mac-1" ? VERSION_WITH_TAILNET : undefined),
+        viewSupports: (id, change) =>
+          change === COMPUTER_TAILNET_CHANGE &&
+          (id === "view-1" || (id === "mac-1" && macWindowOpen)),
+      },
       hasView: (id) => id === "view-1" || (id === "mac-1" && macWindowOpen),
       viewWindows: { ask: viewAsk },
       emit: () => undefined,
@@ -110,39 +143,66 @@ describe("DeviceTailscaleHub", () => {
     hub.reportedFromWork("mac-1", OFF);
     expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(RUNNING);
 
-    // Once the Mac's window closes, control falls back to the work connection.
+    // When the Mac's window disconnects, drop stale window status and ask the work helper inf:tailscale:status.
     macWindowOpen = false;
+    hub.devicesChanged();
+    await vi.waitFor(() => {
+      expect(workAsk).toHaveBeenCalledWith("mac-1", "inf:tailscale:status", []);
+    });
+    expect(hub.list().find((entry) => entry.deviceId === "mac-1")?.status).toEqual(OFF);
+
+    // Subsequent remote logout routes through the work connection.
     expect(await hub.logout("mac-1")).toEqual(OFF);
     expect(workAsk).toHaveBeenCalledWith("mac-1", "inf:tailscale:logout", []);
   });
 
-  it("falls back to work when ViewWindows reports no capable window, refuses phones/offline devices, and prunes removed devices", async () => {
+  it("gates routes on computer-tailnet capability, reports older devices unavailable, refuses phones/offline, and prunes removed devices", async () => {
     let devices: DeviceView[] = [
-      makeDevice({ id: "mac-old", name: "Old Mac", kind: "mac" }),
+      makeDevice({ id: "mac-old-window", name: "Mixed Mac", kind: "mac" }),
+      makeDevice({ id: "old-work", name: "Old Box", kind: "work" }),
       makeDevice({ id: "phone-1", name: "iPhone", kind: "view", system: "ios" }),
       makeDevice({ id: "offline-1", name: "Offline Box", kind: "work", inReach: false }),
     ];
     const workAsk = vi.fn(async () => RUNNING);
-    const viewAsk = vi.fn(async (target: { name: string }) => {
-      throw new Error(WINDOW_ASK_WORDS.noWindow(target.name));
-    });
+    const viewAsk = vi.fn();
 
     const hub = new DeviceTailscaleHub({
       devices: () => devices,
-      work: { ask: workAsk, inReach: (id) => id === "mac-old" },
-      hasView: (id) => id === "mac-old",
+      work: {
+        ask: workAsk,
+        inReach: (id) => id === "mac-old-window" || id === "old-work",
+        version: (id) =>
+          id === "mac-old-window"
+            ? VERSION_WITH_TAILNET
+            : id === "old-work"
+              ? VERSION_WITHOUT_TAILNET
+              : undefined,
+        viewSupports: () => false,
+      },
+      hasView: (id) => id === "mac-old-window",
       viewWindows: { ask: viewAsk },
       emit: () => undefined,
     });
 
-    expect(await hub.setEnabled("mac-old", true)).toEqual(RUNNING);
-    expect(workAsk).toHaveBeenCalledWith("mac-old", "inf:tailscale:set", [{ enabled: true }]);
+    // Older window without computer-tailnet is skipped without calling viewWindows.ask; capable work helper handles it.
+    expect(await hub.setEnabled("mac-old-window", true)).toEqual(RUNNING);
+    expect(viewAsk).not.toHaveBeenCalled();
+    expect(workAsk).toHaveBeenCalledWith("mac-old-window", "inf:tailscale:set", [
+      { enabled: true },
+    ]);
+
+    // Older work computer without computer-tailnet is listed as unavailable and refuses toggles cleanly.
+    expect(hub.list().find((entry) => entry.deviceId === "old-work")?.status).toEqual({
+      ...DEFAULT_TAILSCALE_STATUS,
+      available: false,
+    });
+    await expect(hub.setEnabled("old-work", true)).rejects.toThrow(/update/i);
 
     await expect(hub.setEnabled("phone-1", true)).rejects.toThrow(/phones/i);
     await expect(hub.setEnabled("offline-1", true)).rejects.toThrow(/not connected/i);
     await expect(hub.setEnabled("missing", true)).rejects.toThrow(/no longer paired/i);
 
-    // Removing the device prunes its status.
+    // Removing the devices prunes their statuses.
     devices = [];
     hub.devicesChanged();
     expect(hub.list()).toEqual([]);

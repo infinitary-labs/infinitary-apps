@@ -1,18 +1,27 @@
 import { type DeviceView, isPhone } from "@shared/devices";
 import {
+  COMPUTER_TAILNET_CHANGE,
+  DEFAULT_TAILSCALE_STATUS,
   type DeviceTailscale,
   type TailscaleStatus,
   tailscaleStatusSchema,
 } from "@shared/tailscale";
-import { WINDOW_ASK_WORDS } from "@shared/windowAsks";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import type { CoreEventSink } from "../events";
 import type { WorkDevices } from "../placed/workDevices";
 import type { ViewWindows } from "../viewWindows";
 
+const COMPUTER_TAILNET = contractChange(COMPUTER_TAILNET_CHANGE);
+
+const UNAVAILABLE_TAILSCALE_STATUS: TailscaleStatus = {
+  ...DEFAULT_TAILSCALE_STATUS,
+  available: false,
+};
+
 export type DeviceTailscaleHubOptions = {
   devices: () => DeviceView[];
   home?: Pick<import("./tailscaleService").TailscaleService, "setEnabled" | "logout">;
-  work: Pick<WorkDevices, "ask" | "inReach">;
+  work: Pick<WorkDevices, "ask" | "inReach" | "version" | "viewSupports">;
   hasView: (deviceId: string) => boolean;
   viewWindows: Pick<ViewWindows, "ask">;
   emit: CoreEventSink;
@@ -25,23 +34,44 @@ export type DeviceTailscaleHubOptions = {
  * sign out through one consistent flow.
  *
  * Routing order for a connected computer:
- * 1. Connected controlling window via `ViewWindows` (`inf:devices:local-tailscale:*`),
- *    since an open window owns `<userData>/tailscale` via `owner.json`.
- * 2. Connected work helper via `WorkDevices.ask` (`inf:tailscale:*`), used for
- *    headless work computers or Macs whose window is closed.
+ * 1. Connected controlling window that lists `computer-tailnet`, via
+ *    `ViewWindows` (`inf:devices:local-tailscale:*`), since an open window owns
+ *    `<userData>/tailscale` via `owner.json`.
+ * 2. Connected work helper that lists `computer-tailnet`, via `WorkDevices.ask`
+ *    (`inf:tailscale:*`), used for headless work computers or Macs whose window
+ *    is closed.
  */
 export class DeviceTailscaleHub {
   private readonly statuses = new Map<string, TailscaleStatus>();
+  private readonly viewOwned = new Set<string>();
   private lastEmitted = "[]";
 
   constructor(private readonly options: DeviceTailscaleHubOptions) {}
+
+  private viewSupports(deviceId: string): boolean {
+    return (
+      this.options.hasView(deviceId) && this.options.work.viewSupports(deviceId, COMPUTER_TAILNET)
+    );
+  }
+
+  private workSupports(deviceId: string): boolean {
+    if (!this.options.work.inReach(deviceId)) return false;
+    const version = this.options.work.version(deviceId);
+    return !!version && listsChange(version.changes, COMPUTER_TAILNET);
+  }
 
   list(): DeviceTailscale[] {
     const out: DeviceTailscale[] = [];
     for (const device of this.options.devices()) {
       if (isPhone(device)) continue;
-      const status = this.statuses.get(device.id);
-      if (status) out.push({ deviceId: device.id, status });
+      if (this.viewSupports(device.id) || this.workSupports(device.id)) {
+        out.push({
+          deviceId: device.id,
+          status: this.statuses.get(device.id) ?? DEFAULT_TAILSCALE_STATUS,
+        });
+      } else if (device.inReach) {
+        out.push({ deviceId: device.id, status: UNAVAILABLE_TAILSCALE_STATUS });
+      }
     }
     return out;
   }
@@ -49,6 +79,7 @@ export class DeviceTailscaleHub {
   reportedFromView(id: string, status: TailscaleStatus): void {
     const device = this.options.devices().find((d) => d.id === id);
     if (!device || isPhone(device)) return;
+    this.viewOwned.add(id);
     this.statuses.set(id, tailscaleStatusSchema.parse(status));
     this.emitIfChanged();
   }
@@ -58,7 +89,7 @@ export class DeviceTailscaleHub {
     if (!device || isPhone(device)) return;
     // When a controlling window is currently open on the same computer, that
     // window owns userData/tailscale and reports live state directly.
-    if (this.options.hasView(id) && this.statuses.has(id)) return;
+    if (this.options.hasView(id) && this.viewOwned.has(id)) return;
     this.statuses.set(id, tailscaleStatusSchema.parse(status));
     this.emitIfChanged();
   }
@@ -70,14 +101,28 @@ export class DeviceTailscaleHub {
         .filter((d) => !isPhone(d))
         .map((d) => d.id),
     );
-    let changed = false;
     for (const id of [...this.statuses.keys()]) {
       if (!valid.has(id)) {
         this.statuses.delete(id);
-        changed = true;
+        this.viewOwned.delete(id);
       }
     }
-    if (changed) this.emitIfChanged();
+    const refreshWork: string[] = [];
+    for (const id of [...this.viewOwned]) {
+      if (!valid.has(id)) {
+        this.viewOwned.delete(id);
+        continue;
+      }
+      if (!this.options.hasView(id)) {
+        this.viewOwned.delete(id);
+        this.statuses.delete(id);
+        if (this.workSupports(id)) refreshWork.push(id);
+      }
+    }
+    this.emitIfChanged();
+    for (const id of refreshWork) {
+      void this.refreshWorkStatus(id);
+    }
   }
 
   async setEnabled(target: string | undefined, enabled: boolean): Promise<TailscaleStatus> {
@@ -108,6 +153,16 @@ export class DeviceTailscaleHub {
     );
   }
 
+  private async refreshWorkStatus(deviceId: string): Promise<void> {
+    try {
+      const raw = await this.options.work.ask(deviceId, "inf:tailscale:status", []);
+      if (this.options.hasView(deviceId)) return;
+      this.record(deviceId, raw);
+    } catch {
+      // Work helper may have disconnected or not answered; keep state clean.
+    }
+  }
+
   private async runOnDevice(
     deviceId: string,
     windowChannel: "inf:devices:local-tailscale:set" | "inf:devices:local-tailscale:logout",
@@ -121,29 +176,32 @@ export class DeviceTailscaleHub {
       throw new Error("Built-in Tailscale for phones is not available yet.");
     }
 
-    if (this.options.hasView(deviceId)) {
+    if (this.viewSupports(deviceId)) {
       try {
         const { result } = await this.options.viewWindows.ask(
           { deviceId: device.id, name: device.name },
           windowChannel,
           windowArgs,
         );
+        this.viewOwned.add(deviceId);
         return this.record(deviceId, result);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        // Fall through to work connection only if no window was reachable/capable.
-        if (
-          msg !== WINDOW_ASK_WORDS.noWindow(device.name) ||
-          !this.options.work.inReach(deviceId)
-        ) {
+        // Fall through to work only if the window disconnected mid-flight and work supports it.
+        if (this.viewSupports(deviceId) || !this.workSupports(deviceId)) {
           throw err;
         }
       }
     }
 
-    if (this.options.work.inReach(deviceId)) {
+    if (this.workSupports(deviceId)) {
       const raw = await this.options.work.ask(deviceId, workChannel, workArgs);
       return this.record(deviceId, raw);
+    }
+
+    if (this.options.hasView(deviceId) || this.options.work.inReach(deviceId)) {
+      throw new Error(
+        `${device.name} needs an Infinitary update to manage built-in Tailscale from here.`,
+      );
     }
 
     throw new Error(`${device.name} is not connected right now.`);

@@ -1236,6 +1236,7 @@ export const thisMacSchema = z.discriminatedUnion("role", [
   }),
   z.strictObject({
     role: z.literal("view"),
+    deviceId: z.string().min(1).max(128).optional(),
     name: z.string().min(1).max(128),
     address: z.string().min(1).max(256),
     joinedAt: z.number().int().nonnegative(),

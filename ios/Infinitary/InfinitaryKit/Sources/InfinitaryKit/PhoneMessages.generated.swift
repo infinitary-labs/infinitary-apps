@@ -4294,7 +4294,9 @@ public enum PhoneMessages {
     public static func `settingsDevicesTailscaleMagicDnsAndHttpsOff`() -> String { PhoneWords.format("settingsDevicesTailscaleMagicDnsAndHttpsOff", []) }
     public static func `settingsDevicesTailscaleMagicDnsOff`() -> String { PhoneWords.format("settingsDevicesTailscaleMagicDnsOff", []) }
     public static func `settingsDevicesTailscaleNeedsLogin`() -> String { PhoneWords.format("settingsDevicesTailscaleNeedsLogin", []) }
+    public static func `settingsDevicesTailscaleNeedsLoginPlace`(`place`: String) -> String { PhoneWords.format("settingsDevicesTailscaleNeedsLoginPlace", [`place`]) }
     public static func `settingsDevicesTailscaleOff`() -> String { PhoneWords.format("settingsDevicesTailscaleOff", []) }
+    public static func `settingsDevicesTailscaleOffPlace`(`place`: String) -> String { PhoneWords.format("settingsDevicesTailscaleOffPlace", [`place`]) }
     public static func `settingsDevicesTailscaleOnPlace`(`place`: String) -> String { PhoneWords.format("settingsDevicesTailscaleOnPlace", [`place`]) }
     public static func `settingsDevicesTailscaleSignIn`() -> String { PhoneWords.format("settingsDevicesTailscaleSignIn", []) }
     public static func `settingsDevicesTailscaleSignOut`() -> String { PhoneWords.format("settingsDevicesTailscaleSignOut", []) }
@@ -10441,7 +10443,9 @@ extension PhoneWords {
         "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],
         "settingsDevicesTailscaleMagicDnsOff": [],
         "settingsDevicesTailscaleNeedsLogin": [],
+        "settingsDevicesTailscaleNeedsLoginPlace": ["place"],
         "settingsDevicesTailscaleOff": [],
+        "settingsDevicesTailscaleOffPlace": ["place"],
         "settingsDevicesTailscaleOnPlace": ["place"],
         "settingsDevicesTailscaleSignIn": [],
         "settingsDevicesTailscaleSignOut": [],

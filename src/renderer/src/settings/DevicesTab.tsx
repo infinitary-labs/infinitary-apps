@@ -1119,6 +1119,7 @@ function HomeDevicesTab() {
           )
           .finally(() => setTailscaleBusy(false));
       }}
+      selfDeviceId={fromView ? thisMac.deviceId : undefined}
       deviceTailscales={deviceTailscales}
       deviceTailscaleBusy={deviceTailscaleBusy}
       onToggleDeviceTailscale={(deviceId, enabled) => {

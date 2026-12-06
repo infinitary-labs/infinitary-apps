@@ -654,6 +654,7 @@ export class ViewBackend {
     const state = this.link.state();
     return {
       role: "view",
+      deviceId: this.record.grant.deviceId,
       name: this.homeName(),
       address: this.homeAddress(),
       joinedAt: this.record.joinedAt,

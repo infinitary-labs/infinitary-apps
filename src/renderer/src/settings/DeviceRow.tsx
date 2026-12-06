@@ -5,7 +5,7 @@ import {
   offersRestart,
   offersStandby,
 } from "@shared/deviceActs";
-import { HERE, hereAs } from "@shared/deviceNames";
+import { HERE } from "@shared/deviceNames";
 import {
   appBehind,
   approvesSecretUses,
@@ -100,6 +100,7 @@ export function DeviceRow({
   onKeepCopy,
   onAskStandbyReady,
   onAskRename,
+  selfDeviceId,
   deviceTailscales,
   deviceTailscaleBusy,
   onToggleDeviceTailscale,
@@ -379,23 +380,28 @@ export function DeviceRow({
           </Button>
         </div>
       )}
-      {!isPhone(device) && !device.controlling && device.inReach && onToggleDeviceTailscale && (
-        <div className="fm-devices-tailscale-peer" data-device-tailscale={device.id}>
-          <TailscaleWayRow
-            tailscale={deviceTailscales?.[device.id] ?? DEFAULT_TAILSCALE_STATUS}
-            busy={Boolean(deviceTailscaleBusy?.[device.id])}
-            title={m.settingsDevicesTailscaleOnPlace({ place: label })}
-            switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
-            offSummary={hereAs(m.settingsDevicesTailscaleOff(), label)}
-            needsLoginSummary={hereAs(m.settingsDevicesTailscaleNeedsLogin(), label)}
-            onToggle={(enabled) => onToggleDeviceTailscale(device.id, enabled)}
-            onLogout={
-              onLogoutDeviceTailscale ? () => onLogoutDeviceTailscale(device.id) : undefined
-            }
-            onOpenExternal={onOpenExternal}
-          />
-        </div>
-      )}
+      {!isPhone(device) &&
+        device.id !== selfDeviceId &&
+        device.inReach &&
+        onToggleDeviceTailscale && (
+          <div className="fm-devices-tailscale-peer" data-device-tailscale={device.id}>
+            <TailscaleWayRow
+              tailscale={
+                deviceTailscales?.[device.id] ?? { ...DEFAULT_TAILSCALE_STATUS, available: false }
+              }
+              busy={Boolean(deviceTailscaleBusy?.[device.id])}
+              title={m.settingsDevicesTailscaleOnPlace({ place: label })}
+              switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
+              offSummary={m.settingsDevicesTailscaleOffPlace({ place: label })}
+              needsLoginSummary={m.settingsDevicesTailscaleNeedsLoginPlace({ place: label })}
+              onToggle={(enabled) => onToggleDeviceTailscale(device.id, enabled)}
+              onLogout={
+                onLogoutDeviceTailscale ? () => onLogoutDeviceTailscale(device.id) : undefined
+              }
+              onOpenExternal={onOpenExternal}
+            />
+          </div>
+        )}
       {notices.length > 0 && (
         <div className="fm-devices-notices">
           {notices.map((notice) => (

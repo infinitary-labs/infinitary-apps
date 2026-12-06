@@ -17886,6 +17886,7 @@ ${events}` : prompt;
     }),
     strictObject({
       role: literal("view"),
+      deviceId: string().min(1).max(128).optional(),
       name: string().min(1).max(128),
       address: string().min(1).max(256),
       joinedAt: number().int().nonnegative(),

@@ -527,6 +527,9 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         isEnabled: () => isTailscaleEnabledInDir(dirname(dataDir)),
         preferExistingProxy: true,
       });
+      // Start this computer's built-in Tailscale device at launch when enabled;
+      // single-owner locking yields automatically when the app window is open.
+      workTailscale.startIfEnabled();
       const { serviceManager } = context;
       const started = startHelper({
         dataDir,

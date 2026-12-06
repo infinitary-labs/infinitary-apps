@@ -4119,7 +4119,9 @@
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "MagicDNS and HTTPS certificates are off in your Tailscale network.";
 "settingsDevicesTailscaleMagicDnsOff" = "MagicDNS is off in your Tailscale network.";
 "settingsDevicesTailscaleNeedsLogin" = "Sign in on Tailscale's page to add this computer to your network.";
+"settingsDevicesTailscaleNeedsLoginPlace" = "Sign in on Tailscale's page to add %1$@ to your network.";
 "settingsDevicesTailscaleOff" = "Off. Join this computer directly to your Tailscale network from Infinitary.";
+"settingsDevicesTailscaleOffPlace" = "Off. Join %1$@ directly to your Tailscale network from Infinitary.";
 "settingsDevicesTailscaleOnPlace" = "Tailscale on %1$@";
 "settingsDevicesTailscaleSignIn" = "Sign in to Tailscale";
 "settingsDevicesTailscaleSignOut" = "Sign out";

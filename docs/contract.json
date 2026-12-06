@@ -164078,6 +164078,283 @@
       }
     }
   },
+  "tailscaleOrders": {
+    "change": "computer-tailnet",
+    "requests": {
+      "inf:tailscale:status": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "starting",
+                "needs-login",
+                "running",
+                "error"
+              ]
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "authUrl": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "account": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "tailnet": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "deviceName": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "dnsName": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "ips": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "keyExpiry": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "magicDnsEnabled": {
+              "type": "boolean"
+            },
+            "httpsEnabled": {
+              "type": "boolean"
+            },
+            "certDomains": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 255
+              }
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "enabled",
+            "state",
+            "available",
+            "ips"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "inf:tailscale:set": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "enabled"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "starting",
+                "needs-login",
+                "running",
+                "error"
+              ]
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "authUrl": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "account": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "tailnet": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "deviceName": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "dnsName": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "ips": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "keyExpiry": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "magicDnsEnabled": {
+              "type": "boolean"
+            },
+            "httpsEnabled": {
+              "type": "boolean"
+            },
+            "certDomains": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 255
+              }
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "enabled",
+            "state",
+            "available",
+            "ips"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "inf:tailscale:logout": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "starting",
+                "needs-login",
+                "running",
+                "error"
+              ]
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "authUrl": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "account": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "tailnet": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "deviceName": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "dnsName": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "ips": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "keyExpiry": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "magicDnsEnabled": {
+              "type": "boolean"
+            },
+            "httpsEnabled": {
+              "type": "boolean"
+            },
+            "certDomains": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 255
+              }
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "enabled",
+            "state",
+            "available",
+            "ips"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
   "standbyOrders": {
     "change": "standby-copy",
     "requests": {

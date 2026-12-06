@@ -557,7 +557,7 @@ export interface Forge {
    * The merges the project allows, from its own settings and its default
    * branch's rules, as the host answers them now.
    */
-  mergeWays?(): Promise<MergeWays>;
+  mergeWays?(branch?: string): Promise<MergeWays>;
   /**
    * What the project still carries of the team queue the app once shipped,
    * read on its default branch (docs/forge.md, "A project that still

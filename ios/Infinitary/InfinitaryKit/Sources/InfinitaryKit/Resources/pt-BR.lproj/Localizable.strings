@@ -4758,6 +4758,7 @@
 "settingsProjectsTasksLabel" = "Tarefas";
 "settingsProjectsWorkingBranch" = "Branch base padrão";
 "settingsProjectsWorkingBranchDescription" = "Branch a partir da qual novas tarefas começam e contra a qual pull requests são abertos. Deixe vazio para usar a branch padrão do repositório.";
+"settingsProjectsWorkingBranchInvalid" = "Digite um nome de branch válido sem espaços, hífens iniciais ou refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "Branch padrão";
 "settingsProjectsWorkspace" = "Espaço de trabalho";
 "settingsProjectsWorkspaceDescription" = "Feito no local: sem cópia de trabalho e sem solicitação de pull.";

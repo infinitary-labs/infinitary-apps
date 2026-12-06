@@ -692,6 +692,12 @@ export function createCrewTools(delegate: CrewDelegate) {
             "Upstream base branch to start from and target PRs against (e.g. release/2.x); overrides the project default.",
         }),
       ),
+      use_default_base: Type.Optional(
+        Type.Boolean({
+          description:
+            "True when the captain chose the repository's default branch (clears an ask_base_branch hold and overrides working_branch).",
+        }),
+      ),
       branch: Type.Optional(BRANCH_PARAM),
       start_after: Type.Optional(
         Type.Object(
@@ -746,6 +752,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           : {}),
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
         ...(params.base_branch ? { base_branch: params.base_branch } : {}),
+        ...(params.use_default_base ? { use_default_base: true } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
       });
       const intent = parseSpawnIntent({
@@ -1075,6 +1082,7 @@ function shapeAskFrom(params: {
   result_schema?: Record<string, unknown>;
   branch_from?: string;
   base_branch?: string;
+  use_default_base?: boolean;
   branch?: string;
 }): WorkShapeAsk | undefined {
   const basis = params.basis?.trim();
@@ -1114,6 +1122,7 @@ function shapeAskFrom(params: {
     ...(params.result_schema ? { result_schema: params.result_schema } : {}),
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
     ...(params.base_branch?.trim() ? { base_branch: params.base_branch.trim() } : {}),
+    ...(params.use_default_base ? { use_default_base: true } : {}),
     ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
   };
   return Object.keys(ask).length > 0 ? ask : undefined;

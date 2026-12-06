@@ -1,4 +1,4 @@
-import { baseBranchRefusal } from "@shared/baseBranch";
+import { baseBranchRefusal, effectiveBaseBranch } from "@shared/baseBranch";
 import { cardAnswerLines, replyWithSettings } from "@shared/cardAnswerLines";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
@@ -75,6 +75,9 @@ export function mergesInOwnBatch(
   if (!record?.repoId || !repo) return false;
   if (change === "current" && record.delivery?.checkTarget) return false;
   if (taskContributesUpstream(record, repo)) return false;
+  // A task targeting a distinct custom base branch uses per-task direct PR
+  // delivery rather than joining a batch aimed at the default branch.
+  if (effectiveBaseBranch(record, repo)) return false;
   return ownsBatches(deliveryForRecord(record, repo.delivery), repo);
 }
 
@@ -619,11 +622,21 @@ export function branchFromSource(
  */
 export function handOffShape(
   tasks: TaskService,
-  ask: Pick<WorkShapeAsk, "result_schema" | "branch_from" | "base_branch" | "branch"> | undefined,
+  ask:
+    | Pick<
+        WorkShapeAsk,
+        | "result_schema"
+        | "branch_from"
+        | "base_branch"
+        | "use_default_base"
+        | "start_at_approval"
+        | "branch"
+      >
+    | undefined,
   repoId: string | null,
   selfId?: string,
 ):
-  | Pick<WorkShape, "result_schema" | "branch_from" | "base_branch" | "branch">
+  | Pick<WorkShape, "result_schema" | "branch_from" | "base_branch" | "use_default_base" | "branch">
   | { refused: string } {
   const refused = ask?.result_schema ? resultSchemaRefusal(ask.result_schema) : undefined;
   if (refused) return { refused };
@@ -639,6 +652,12 @@ export function handOffShape(
   if (ref && baseBranch)
     // i18n-exempt: tool refusal served to the first mate, never shown to a person
     return { refused: "Choose either branch_from or base_branch, not both." };
+  if (ask?.start_at_approval?.trim() && baseBranch)
+    // i18n-exempt: tool refusal served to the first mate, never shown to a person
+    return { refused: "Choose either start_at_approval or base_branch, not both." };
+  if (ask?.use_default_base && baseBranch)
+    // i18n-exempt: tool refusal served to the first mate, never shown to a person
+    return { refused: "Choose either base_branch or use_default_base, not both." };
   const source = ref ? branchFromSource(tasks, ref, repoId, selfId) : undefined;
   // A step filed behind the step it continues names work that has not
   // started yet: its branch is checked again when this one starts.
@@ -654,6 +673,7 @@ export function handOffShape(
     ...(ask?.result_schema ? { result_schema: ask.result_schema } : {}),
     ...(named ? { branch_from: named.key || named.id } : {}),
     ...(baseBranch ? { base_branch: baseBranch } : {}),
+    ...(ask?.use_default_base ? { use_default_base: true } : {}),
     ...(branch ? { branch } : {}),
   };
 }

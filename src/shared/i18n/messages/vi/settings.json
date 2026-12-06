@@ -1292,6 +1292,7 @@
   "settingsProjectsTasksLabel": "Tác vụ",
   "settingsProjectsWorkingBranch": "Nhánh cơ sở mặc định",
   "settingsProjectsWorkingBranchDescription": "Nhánh mà tác vụ mới bắt đầu từ đó và mở pull request vào đó. Để trống để dùng nhánh mặc định của kho lưu trữ.",
+  "settingsProjectsWorkingBranchInvalid": "Nhập tên nhánh hợp lệ không có khoảng trắng, dấu gạch ngang ở đầu hoặc refs/.",
   "settingsProjectsWorkingBranchPlaceholder": "Nhánh mặc định",
   "settingsProjectsWorkspace": "Không gian làm việc",
   "settingsProjectsWorkspaceDescription": "Xây dựng tại chỗ: không có bản sao làm việc và không có pull request.",

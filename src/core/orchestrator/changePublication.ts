@@ -513,7 +513,16 @@ export class ChangePublication {
       input.branch?.trim() ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
-    const targetBase = input.base?.trim() || effectiveBaseBranch(record, located.repo);
+    const preparedBase = effectiveBaseBranch(record, located.repo);
+    if (
+      own &&
+      record.shape?.resolved_base?.branch &&
+      input.base?.trim() &&
+      input.base.trim() !== record.shape.resolved_base.branch
+    )
+      // i18n-exempt: tool refusal served to the crewmate, never shown to a person
+      return `This task was prepared on ${record.shape.resolved_base.branch} and cannot open its own branch against ${input.base.trim()}.`;
+    const targetBase = input.base?.trim() || preparedBase;
     // A stacked change opens a pull request of its own whatever its branch is called.
     if (!own && !targetBase) {
       const renamed = await this.renamedBranchRefusal(taskId, branch);
@@ -887,8 +896,12 @@ export class ChangePublication {
     if (kept) return kept.state === "on";
     if (!forge.reviewRequired) return false;
     try {
-      const branch = base ?? (await forge.defaultBranch());
+      const defaultBranch = await forge.defaultBranch();
+      const branch = base ?? defaultBranch;
       if (!branch || !(await forge.reviewRequired(branch))) return false;
+      // Only stamp a project-wide review gate from the repository's default branch,
+      // never from a custom release/feature branch's rules.
+      if (base && base !== defaultBranch) return true;
     } catch (caught) {
       if (isSignInForgeFailure(caught)) throw caught;
       return false;

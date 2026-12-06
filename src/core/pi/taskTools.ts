@@ -86,6 +86,10 @@ export type TaskToolsDelegate = {
     resultSchema?: Record<string, unknown> | null;
     /** The task whose last commit it starts at (INF-799); empty clears it. */
     branchFrom?: string;
+    /** The upstream base branch it starts from and targets, before it starts; empty clears it. */
+    baseBranch?: string;
+    /** True when the captain chose the repository default branch, before it starts; false clears it. */
+    useDefaultBase?: boolean;
     /** The branch name the first mate wrote, before it starts; empty clears it. */
     branch?: string;
     /** The blocked_by task whose approved merge starts it, before it starts; empty clears it. */
@@ -273,6 +277,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             "Upstream base branch to start from and target PRs against (e.g. release/2.x); overrides the project default.",
         }),
       ),
+      use_default_base: Type.Optional(
+        Type.Boolean({
+          description:
+            "True when the captain chose the repository's default branch (clears an ask_base_branch hold and overrides working_branch).",
+        }),
+      ),
       start_at_approval: Type.Optional(
         Type.String({
           description:
@@ -330,6 +340,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           : {}),
         ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
         ...(params.base_branch?.trim() ? { base_branch: params.base_branch.trim() } : {}),
+        ...(params.use_default_base ? { use_default_base: true } : {}),
         ...(params.start_at_approval?.trim()
           ? { start_at_approval: params.start_at_approval.trim() }
           : {}),
@@ -427,6 +438,11 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.String({
           description:
             "Upstream base branch to start from and target PRs against, pre-start; empty clears.",
+        }),
+      ),
+      use_default_base: Type.Optional(
+        Type.Boolean({
+          description: "As create_task's use_default_base, pre-start; false clears.",
         }),
       ),
       branch: Type.Optional(
@@ -831,6 +847,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           : {}),
         ...(params.branch_from !== undefined ? { branchFrom: params.branch_from } : {}),
         ...(params.base_branch !== undefined ? { baseBranch: params.base_branch } : {}),
+        ...(params.use_default_base !== undefined
+          ? { useDefaultBase: params.use_default_base }
+          : {}),
         ...(params.branch !== undefined ? { branch: params.branch } : {}),
         ...(params.start_at_approval !== undefined
           ? { startAtApproval: params.start_at_approval }

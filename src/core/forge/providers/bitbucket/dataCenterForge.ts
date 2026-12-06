@@ -266,9 +266,9 @@ export class DataCenterForge implements Forge {
     return this.changeOf(opened.body as PullRequestJson | null);
   }
 
-  /** The main branch's head and the build statuses on it, for the main-failure wake. */
-  async branchChecks(): Promise<{ sha: string; checks: ForgeChecks }> {
-    const branch = await this.defaultBranch();
+  /** The target (or main) branch's head and build statuses, for failure evidence. */
+  async branchChecks(targetBranch?: string): Promise<{ sha: string; checks: ForgeChecks }> {
+    const branch = targetBranch?.trim() || (await this.defaultBranch());
     const sha = await this.headOf(this.repositoryPath(), branch);
     return { sha, checks: await this.checks({ branch, headSha: sha, url: null }) };
   }

@@ -1,4 +1,9 @@
-import { effectiveBaseBranch } from "@shared/baseBranch";
+import {
+  CUSTOM_BASE_UNSUPPORTED_REFUSAL,
+  effectiveBaseBranch,
+  needsBaseBranchAsk,
+  supportsCustomBaseBranch,
+} from "@shared/baseBranch";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -37,30 +42,68 @@ export async function resolveBranchFromBase(
   return { base: await workspace.baseAt(await repo(), source.ref), fromSource: true };
 }
 
-/** Custom base branch when no exact commit, approved base or branch_from supersedes it. */
+/**
+ * Resolves the custom base branch for a task start, enforcing:
+ * - explicit `base_branch` is refused on non-PR / unsupported repos,
+ * - projects with `askBaseBranch` hold unanswered change starts,
+ * - task-to-task starts (`superseded`) keep their existing start rules.
+ */
 export function customBaseForStart(
   record: TaskRecord | undefined,
   repoId: string | null,
   repos: RepoRegistry | undefined,
   superseded: boolean,
 ): string | undefined {
-  return superseded
-    ? undefined
-    : effectiveBaseBranch(record, repoId ? repos?.get(repoId) : undefined);
+  if (superseded) return undefined;
+  const repo = repoId ? repos?.get(repoId) : undefined;
+  if (record?.shape?.base_branch?.trim() && repo && !supportsCustomBaseBranch(repo)) {
+    throw new Error(CUSTOM_BASE_UNSUPPORTED_REFUSAL);
+  }
+  if (needsBaseBranchAsk(record, repo)) {
+    // i18n-exempt: start hold refusal served to the first mate, never shown directly as UI chrome
+    throw new Error(
+      "This project asks for a base branch before starting work. Ask which base branch to use, then set base_branch or use_default_base: true and start again.",
+    );
+  }
+  return effectiveBaseBranch(record, repo);
 }
 
-/** Stamps the resolved custom base branch and starting commit onto the task shape. */
+/**
+ * Stamps the authoritative prepared base (`branch: string | null`) onto the task shape
+ * once at initial preparation so later project setting edits or retries cannot redirect
+ * already-prepared work.
+ */
 export function stampResolvedBase(
   tasks: TaskService,
   taskId: string,
   record: TaskRecord | undefined,
   branch: string | undefined,
   sha: string | undefined,
+  superseded: boolean,
 ): void {
-  if (branch && sha)
-    tasks.placement.recordShape(
-      taskId,
-      { resolved_base: { branch, sha } },
-      record?.difficulty ?? null,
-    );
+  if (superseded || !sha || record?.shape?.resolved_base) return;
+  tasks.placement.recordShape(
+    taskId,
+    { resolved_base: { branch: branch ?? null, sha } },
+    record?.difficulty ?? null,
+  );
+}
+
+/**
+ * Resolves the custom base branch and returns a stamper that locks the
+ * authoritative prepared base once the working copy is acquired.
+ */
+export function prepareStartBase(
+  tasks: TaskService,
+  repos: RepoRegistry | undefined,
+  taskId: string,
+  record: TaskRecord | undefined,
+  repoId: string | null,
+  superseded: boolean,
+): { customBase: string | undefined; stamp: (sha?: string) => void } {
+  const customBase = customBaseForStart(record, repoId, repos, superseded);
+  return {
+    customBase,
+    stamp: (sha) => stampResolvedBase(tasks, taskId, record, customBase, sha, superseded),
+  };
 }

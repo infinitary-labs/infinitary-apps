@@ -779,8 +779,8 @@ function RepositorySettings({
       {!personal && repo.host && hasChangeRequests(repo.host.kind) && (
         <ContributorDisclosure repo={repo} onPatch={onPatch} />
       )}
-      {!personal && <WorkingBranchRow repo={repo} onPatch={onPatch} />}
-      {!personal && (
+      {readsPullRequestChecks(repo) && <WorkingBranchRow repo={repo} onPatch={onPatch} />}
+      {readsPullRequestChecks(repo) && (
         <PolicyRow
           title={PROJECT_POLICY_WORDS.askBaseBranchTitle}
           description={PROJECT_POLICY_WORDS.askBaseBranch(repo.askBaseBranch === true)}
@@ -1209,7 +1209,7 @@ function WorkingBranchRow({
               if (next) {
                 const refused = baseBranchRefusal(next);
                 if (refused) {
-                  setError(refused);
+                  setError(m.settingsProjectsWorkingBranchInvalid());
                   return;
                 }
               }

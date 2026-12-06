@@ -211,6 +211,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             if (
               input.resultSchema === undefined &&
               input.branchFrom === undefined &&
+              input.baseBranch === undefined &&
+              input.useDefaultBase === undefined &&
               input.branch === undefined
             )
               return {};
@@ -221,6 +223,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               {
                 ...(input.resultSchema ? { result_schema: input.resultSchema } : {}),
                 ...(input.branchFrom?.trim() ? { branch_from: input.branchFrom } : {}),
+                ...(input.baseBranch?.trim() ? { base_branch: input.baseBranch } : {}),
+                ...(input.useDefaultBase ? { use_default_base: true } : {}),
+                ...(input.startAtApproval?.trim()
+                  ? { start_at_approval: input.startAtApproval }
+                  : {}),
                 ...(input.branch?.trim() ? { branch: input.branch } : {}),
               },
               record.repoId,
@@ -232,6 +239,10 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 ? { resultSchema: checked.result_schema ?? null }
                 : {}),
               ...(input.branchFrom !== undefined ? { branchFrom: checked.branch_from ?? "" } : {}),
+              ...(input.baseBranch !== undefined ? { baseBranch: checked.base_branch ?? "" } : {}),
+              ...(input.useDefaultBase !== undefined
+                ? { useDefaultBase: checked.use_default_base ?? false }
+                : {}),
               ...(input.branch !== undefined ? { branch: checked.branch ?? "" } : {}),
             };
           })();

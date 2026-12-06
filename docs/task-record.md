@@ -322,6 +322,7 @@ On a computer that runs work the working copy is created at the default branch i
 A task that starts on an approved version (`built_on`) or a review's version starts there, as on this Mac: its source is not checked at the start, and its brief says nothing of the source.
 Both fields change only on open work that has not started, like `basis`, and both are the first mate's own, so no host stamp writes them (`CAPTAIN_OWNED_SHAPE_FIELDS`); `branch_from` is recorded as a `branch-source` reference ("Relationships").
 `update_task` clears either one with an empty value, `{}` or an empty string.
+`base_branch` and `use_default_base` follow the same pre-start rule for PR-delivery projects (`docs/forge.md`, "Custom base branches"): `base_branch` names an explicit upstream branch (refused with `branch_from`, `start_at_approval`, `use_default_base`, or non-PR delivery), `use_default_base: true` records an explicit default-branch choice when a project asks before starting, and at preparation the host stamps the authoritative `resolved_base` (`{ branch, sha }`) onto the task shape so later project setting edits cannot redirect prepared work.
 The tools serve both parameters bare, with no description, and the served sequences guide's preamble says their rule once, to keep the first mate's fixed context inside its boundary (`tests/firstmate-fixed-context.test.ts`).
 
 ## The unified timeline

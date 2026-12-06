@@ -2380,3 +2380,14 @@ Readiness failures remain on the task record and in tool feedback without preven
 Once readiness is recorded as applied for a change number and head, a later return to draft is a person's hold: check, watch and open readings never mark that same version ready again.
 Later commits on the published branch require fresh proof and review, not another prerequisite-publication permission.
 These permissions do not satisfy final live proof or grant a merge (`docs/delivery-rigor.md`, "Careful live validation").
+
+### Custom base branches
+
+Projects whose changes ship through pull requests on GitHub, GitLab or Bitbucket can configure a project-level default custom base branch (`workingBranch`) and an `askBaseBranch` switch in Settings -> Projects, and individual tasks can override the base branch before start with `base_branch` (or explicitly choose the repository default with `use_default_base`).
+At preparation, `WorkspaceService.dispatchBase` fetches the exact ref from the approved upstream remote (even when pushing through a fork) and refuses missing or unreadable branches without falling back to the default branch or a stale cached ref.
+The host stamps `resolved_base` onto the task shape at preparation so later project setting edits cannot redirect already-prepared work.
+Task-to-task starts (`branch_from` and `start_at_approval`) are incompatible with an explicit `base_branch` and do not inherit `workingBranch`.
+Paired computers receive `baseBranch` over `inf:working-copy:prepare` guarded by the `custom-base-branch` contract change, and older computers are refused until updated.
+Throughout delivery, commit-range checks (`ChangeContext.defaultRangeBase`), review diffs (`reviews.ts`), pull request publication and mismatch guards (`ChangePublication.open`), merge target checks (`ChangeMerge`), target-branch check baselines (`ChangeChecks`), merge-method rules (`mergeWays`), and raw-write protection (`guardApiWrite`) all follow the task's effective base branch.
+A task targeting a custom base branch uses direct pull request delivery (`mergesInOwnBatch` returns false) rather than joining a batch aimed at the repository's default branch.
+

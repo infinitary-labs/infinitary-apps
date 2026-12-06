@@ -550,15 +550,7 @@ export class ChangeContext {
     await assertOrigin();
     let name: string | undefined;
     let tip: string | undefined;
-    if (customTarget) {
-      name = customTarget;
-      await assertOrigin();
-      const ref = `refs/heads/${name}`;
-      const [sha, named] = (
-        await readOrigin(["ls-remote", "--exit-code", "--refs", remote, ref])
-      ).split("\t");
-      if (named === ref && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha ?? "")) tip = sha;
-    } else if (pin) {
+    if (pin && !customTarget) {
       const advertised = await readOrigin(["ls-remote", "--exit-code", "--symref", remote, "HEAD"]);
       const lines = advertised.split("\n");
       name = /^ref: refs\/heads\/(.+)\tHEAD$/m.exec(advertised)?.[1];
@@ -566,7 +558,7 @@ export class ChangeContext {
         .find((line) => /^(?:[0-9a-f]{40}|[0-9a-f]{64})\tHEAD$/.test(line))
         ?.split("\t")[0];
     } else {
-      name = await forge.defaultBranch();
+      name = customTarget ?? (await forge.defaultBranch());
       await assertOrigin();
       const ref = `refs/heads/${name}`;
       const [sha, named] = (
@@ -575,7 +567,12 @@ export class ChangeContext {
       if (named === ref && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha ?? "")) tip = sha;
     }
     if (!name || !tip)
-      throw new Error("Could not read the approved project's default branch from origin.");
+      throw new Error(
+        customTarget
+          ? // i18n-exempt: tool/range refusal served to crewmate
+            `Could not read the approved project's base branch (${customTarget}) from origin.`
+          : "Could not read the approved project's default branch from origin.",
+      );
     const tracked = pin ? `refs/infinitary/range/${pin}/${name}` : `refs/remotes/origin/${name}`;
     const cached = await trackedTip(tracked);
     await assertOrigin();

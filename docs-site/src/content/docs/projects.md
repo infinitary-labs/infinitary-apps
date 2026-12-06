@@ -220,6 +220,14 @@ A repository can set its own **Scope**, **Rigor** and **Require pull request che
   Any other change waits on the repository's page with **Before**, **After** and **Apply**.
 - Tags, **Where changes go**, **Ask before merging**, **Decision cards** and the cost limit stay in Settings.
 
+## Choose a custom base branch
+
+For a project that ships through pull requests on GitHub, GitLab or Bitbucket, you can start work from a branch other than the repository's default branch and open pull requests against that same branch:
+
+- **Per task or set of tasks**: tell your first mate which upstream branch to base one task or a named set of tasks on. Those tasks start from that branch and open pull requests targeting it, while other tasks keep their usual base.
+- **Default base branch**: in **Settings → Projects**, set **Default base branch** to make new tasks start from and target that branch by default. Leave it empty to use the repository's default branch.
+- **Ask for base branch before starting**: turn this switch on in **Settings → Projects** so your first mate asks which base branch to use before starting change work in that project whenever you have not already named one.
+
 ## The accounts a project uses
 
 Once an account is limited with **Use on**, a project's page in **Settings → Projects** shows an **Accounts** line: the accounts its work may run on, on this computer and on your other computers.

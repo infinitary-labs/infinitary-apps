@@ -20,6 +20,8 @@ source:
     "b97e98bc7c182292"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
+  "#choose-a-custom-base-branch":
+    "f97eabd34d35a01b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -246,6 +248,14 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado** y **Exigir comprob
 - Un cambio que fusionaste tú surte efecto enseguida.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
 - Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
+
+## Elegir una rama base personalizada {#choose-a-custom-base-branch}
+
+En un proyecto cuyos cambios se entregan mediante solicitudes de incorporación de cambios en GitHub, GitLab o Bitbucket, puedes iniciar el trabajo desde una rama distinta de la predeterminada del repositorio y abrir solicitudes de incorporación de cambios contra esa misma rama:
+
+- **Por tarea o conjunto de tareas**: dile a tu primer oficial en qué rama remota basar una tarea o un conjunto de tareas con nombre. Esas tareas parten de esa rama y abren solicitudes de incorporación de cambios dirigidas a ella, mientras que las demás conservan su base habitual.
+- **Rama base predeterminada**: en **Configuración → Proyectos**, define **Rama base predeterminada** para que las tareas nuevas partan de esa rama y apunten a ella por defecto. Déjalo vacío para usar la rama predeterminada del repositorio.
+- **Preguntar por la rama base antes de empezar**: activa este interruptor en **Configuración → Proyectos** para que tu primer oficial pregunte qué rama base usar antes de iniciar trabajo de cambios en ese proyecto cuando aún no hayas nombrado una.
 
 ## Las cuentas de un proyecto {#the-accounts-a-project-uses}
 

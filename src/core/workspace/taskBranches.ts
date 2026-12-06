@@ -1,3 +1,4 @@
+import { gitBranchSyntaxRefusal } from "@shared/baseBranch";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import { git } from "./git";
 
@@ -62,34 +63,8 @@ export function branchSlug(text: string): string {
   return slug;
 }
 
-/**
- * Why git would refuse `name` as a branch, in words, or undefined when it
- * takes it: the rules of `git check-ref-format --branch`.
- */
-function gitRefusal(name: string): string | undefined {
-  if (!name) return "is empty";
-  if (name === "HEAD") return "is HEAD";
-  if (name.startsWith("-")) return "starts with a hyphen";
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: git refuses control characters.
-  if (/[\x00-\x20\x7f]/.test(name)) return "has a space or a control character";
-  if (/[~^:?*[\\]/.test(name)) return "has one of ~ ^ : ? * [ \\";
-  if (name.includes("..")) return "has two dots in a row";
-  if (name.includes("@{")) return "has @{";
-  if (name.startsWith("/") || name.endsWith("/") || name.includes("//"))
-    return "starts or ends with a slash, or has two in a row";
-  if (name.endsWith(".")) return "ends with a dot";
-  if (name.split("/").some((part) => part.startsWith(".") || part.endsWith(".lock")))
-    return "has a part that starts with a dot or ends with .lock";
-  return undefined;
-}
-
-/**
- * Why a branch name the first mate wrote is refused, in words, or
- * undefined when it is taken as written: a name git refuses, or one under
- * the app's own batch branches. The app never rewrites a name to fit.
- */
 export function branchNameRefusal(name: string): string | undefined {
-  const refused = gitRefusal(name);
+  const refused = gitBranchSyntaxRefusal(name);
   if (refused) return `The branch name "${name}" ${refused}; git takes no such branch name.`;
   if (name.startsWith(BATCH_BRANCH_PREFIX))
     return `The branch name "${name}" starts with ${BATCH_BRANCH_PREFIX}, which the app keeps for its batches.`;

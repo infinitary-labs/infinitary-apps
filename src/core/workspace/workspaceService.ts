@@ -6,7 +6,6 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { promisify } from "node:util";
 import { baseBranchRefusal } from "@shared/baseBranch";
 import { contributionOriginMatches } from "@shared/contributions";
-import { HERE } from "@shared/deviceNames";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import { forgeOf } from "@shared/forge";
@@ -805,19 +804,12 @@ export class WorkspaceService {
     { fetch: fetchFirst = true, baseBranch }: { fetch?: boolean; baseBranch?: string } = {},
   ): Promise<DispatchBase> {
     const custom = baseBranch?.trim() || undefined;
-    if (custom) {
-      const refused = baseBranchRefusal(custom);
-      if (refused) throw new Error(refused);
-    }
+    if (custom) return this.dispatchCustomBase(repo, custom, remoteName, fetchFirst);
     const remotes = await git(repo, ["remote"]).catch(() => "");
     if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
-      const name = custom ?? (await defaultBranchName(repo));
+      const name = await defaultBranchName(repo);
       const sha = await resolveCommit(repo, `refs/heads/${name}`);
       if (sha) return { sha, ref: name, fetch: "none" };
-      if (custom)
-        throw new Error(
-          `Base branch "${custom}" does not exist in this repository. Choose an existing branch and try again.`,
-        );
       return {
         sha: await git(repo, ["rev-parse", "--verify", "HEAD^{commit}"]),
         ref: "HEAD",
@@ -825,7 +817,7 @@ export class WorkspaceService {
       };
     }
     const origin = await git(repo, ["remote", "get-url", remoteName]).catch(() => "");
-    const name = custom ?? (await defaultBranchName(repo));
+    const name = await defaultBranchName(repo);
     let fetch: DispatchBase["fetch"] = fetchFirst ? "fetched" : "none";
     let fetchError: string | undefined;
     try {
@@ -838,10 +830,6 @@ export class WorkspaceService {
     }
     const local = await resolveCommit(repo, `refs/heads/${name}`);
     const remote = await resolveCommit(repo, `refs/remotes/${remoteName}/${name}`);
-    if (custom && fetchError && !remote)
-      throw new Error(
-        `Base branch "${custom}" could not be fetched from ${remoteName}: ${fetchError}`,
-      );
     const failure = fetchError ? { fetchError } : {};
     // The local branch wins only when it is strictly ahead of origin's.
     const pushOrigin = await git(repo, ["config", "--get", `remote.${remoteName}.pushurl`]).catch(
@@ -869,16 +857,56 @@ export class WorkspaceService {
       (await isAncestor(repo, remote, local));
     if (remote && !localAhead)
       return { sha: remote, ref: `${remoteName}/${name}`, fetch, ...failure };
-    if (local && (!custom || samePush)) return { sha: local, ref: name, fetch, ...failure };
-    if (custom)
-      throw new Error(
-        `Base branch "${custom}" does not exist on ${remoteName}. Choose an existing branch and try again.`,
-      );
+    if (local) return { sha: local, ref: name, fetch, ...failure };
     return {
       sha: await git(repo, ["rev-parse", "--verify", "HEAD^{commit}"]),
       ref: "HEAD",
       fetch,
       ...failure,
+    };
+  }
+
+  /**
+   * Strict dispatch for an explicit or project-configured custom base branch:
+   * always fetches the exact ref from the approved upstream remote and never
+   * falls back to a stale cached ref, an ahead local branch, or the default branch.
+   */
+  private async dispatchCustomBase(
+    repo: string,
+    custom: string,
+    remoteName: string,
+    fetchFirst: boolean,
+  ): Promise<DispatchBase> {
+    const refused = baseBranchRefusal(custom);
+    if (refused) throw new Error(refused);
+    const remotes = await git(repo, ["remote"]).catch(() => "");
+    if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
+      throw new Error(
+        `Base branch "${custom}" requires a configured remote (${remoteName}) and cannot fall back to a local branch.`,
+      );
+    }
+    const origin = await git(repo, ["remote", "get-url", remoteName]).catch(() => "");
+    if (fetchFirst) {
+      try {
+        await this.fetchDefaultBranch(repo, custom, remoteName);
+      } catch (caught) {
+        const authRequired = forgeAuthRequired(origin, caught, this.options.knownHosts?.() ?? []);
+        if (authRequired) throw authRequired;
+        throw new Error(
+          `Base branch "${custom}" could not be fetched from ${remoteName}: ${gitFailure(caught)}`,
+        );
+      }
+    }
+    const remote = await resolveCommit(repo, `refs/remotes/${remoteName}/${custom}`);
+    if (!remote) {
+      throw new Error(
+        `Base branch "${custom}" does not exist on ${remoteName}. Choose an existing branch and try again.`,
+      );
+    }
+    return {
+      sha: remote,
+      ref: `${remoteName}/${custom}`,
+      fetch: fetchFirst ? "fetched" : "none",
     };
   }
 

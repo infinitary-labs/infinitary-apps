@@ -36,7 +36,7 @@ export async function wayToSend(
   change: ForgeChange,
 ): Promise<MergeWay | undefined> {
   if (!forge.mergeWays) return undefined;
-  const way = changeMergeWay(await forge.mergeWays());
+  const way = changeMergeWay(await forge.mergeWays(change.base));
   if (way) return way;
   throw new ForgeError(
     "refused",

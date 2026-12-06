@@ -1,3 +1,4 @@
+import { needsBaseBranchAsk } from "@shared/baseBranch";
 import type {
   CardAnswer,
   DropTaskReview,
@@ -973,6 +974,19 @@ export class HostOps {
     if (!pending) return;
     this.pendingStarts.delete(taskId);
     this.core.options.tasks.starts.clearStartAttempt(taskId);
+    const pendingRecord = this.core.options.tasks.get(taskId);
+    const pendingRepo = pendingRecord?.repoId
+      ? this.core.options.repos?.get(pendingRecord.repoId)
+      : undefined;
+    if (needsBaseBranchAsk(pendingRecord, pendingRepo)) {
+      this.core.options.tasks.note(
+        taskId,
+        // i18n-exempt: task timeline note explaining why as-is fallback held the start
+        "Waiting for a base branch choice before starting.",
+        { news: true },
+      );
+      return;
+    }
     if (pending.ready) {
       // The Firstmate's hold stands; anything else starts as the sweep would have.
       if (!this.stillReady(taskId, pending.ready)) return;

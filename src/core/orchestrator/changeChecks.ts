@@ -303,18 +303,19 @@ export class ChangeChecks {
       items.filter((check) => isRedCheckState(check.state)).map((check) => check.name);
     const failed = failedNames(checks.items);
     if (failed.length === 0) return undefined;
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const targetBranch = change.base ?? effectiveBaseBranch(record, repo);
     const before = record.delivery;
     const kept = before?.mainChecks;
     if (
       kept?.head === change.headSha &&
       before?.checks?.headSha === change.headSha &&
+      (!targetBranch || before?.prBase === targetBranch) &&
       JSON.stringify([...failedNames(before.checks.items)].sort()) ===
         JSON.stringify([...failed].sort())
     )
       return kept;
     try {
-      const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-      const targetBranch = change.base ?? effectiveBaseBranch(record, repo);
       const main = await forge.branchChecks(targetBranch);
       return {
         head: change.headSha,
@@ -325,7 +326,10 @@ export class ChangeChecks {
           .map(({ name, state }) => ({ name, state })),
       };
     } catch (caught) {
-      console.warn("[crew] could not read the default branch's run of a failed check:", caught);
+      console.warn(
+        `[crew] could not read the target branch's (${targetBranch ?? "default"}) run of a failed check:`,
+        caught,
+      );
       return undefined;
     }
   }

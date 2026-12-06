@@ -1,4 +1,8 @@
-import { baseBranchRefusal } from "@shared/baseBranch";
+import {
+  baseBranchRefusal,
+  CUSTOM_BASE_UNSUPPORTED_REFUSAL,
+  supportsCustomBaseBranch,
+} from "@shared/baseBranch";
 import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
 import { placementRequirementsSchema } from "@shared/placement";
@@ -200,10 +204,16 @@ export function updateTaskFields(
         "internal_step can only change on open work that has not started.",
       );
     }
-    const handOff = [patch.resultSchema, patch.branchFrom, patch.baseBranch, patch.branch];
+    const handOff = [
+      patch.resultSchema,
+      patch.branchFrom,
+      patch.baseBranch,
+      patch.useDefaultBase,
+      patch.branch,
+    ];
     if (handOff.some((field) => field !== undefined) && !unstarted) {
       throw new TaskGraphRefusal(
-        "A result shape, branch_from, base_branch or branch can only change on open work that has not started.",
+        "A result shape, branch_from, base_branch, use_default_base or branch can only change on open work that has not started.",
       );
     }
     if (patch.startAtApproval !== undefined && !unstarted) {
@@ -338,6 +348,9 @@ export function updateTaskFields(
       if (baseBranch) {
         const refused = baseBranchRefusal(baseBranch);
         if (refused) throw new TaskGraphRefusal(refused);
+        const repo = record.repoId ? service.repoOf?.(record.repoId) : undefined;
+        if (repo && !supportsCustomBaseBranch(repo))
+          throw new TaskGraphRefusal(CUSTOM_BASE_UNSUPPORTED_REFUSAL);
         const effectiveBranchFrom =
           patch.branchFrom !== undefined
             ? patch.branchFrom.trim() || undefined
@@ -345,11 +358,35 @@ export function updateTaskFields(
         if (effectiveBranchFrom)
           // i18n-exempt: tool refusal served to the first mate, never shown to a person
           throw new TaskGraphRefusal("Choose either branch_from or base_branch, not both.");
+        const effectiveStartAtApproval =
+          patch.startAtApproval !== undefined
+            ? patch.startAtApproval.trim() || undefined
+            : record.shape?.start_at_approval;
+        if (effectiveStartAtApproval)
+          // i18n-exempt: tool refusal served to the first mate, never shown to a person
+          throw new TaskGraphRefusal("Choose either start_at_approval or base_branch, not both.");
       }
       if (baseBranch !== record.shape?.base_branch) {
         update.shape = withShapeKey(update.shape ?? record.shape, "base_branch", baseBranch);
+        if (baseBranch && (update.shape ?? record.shape)?.use_default_base)
+          update.shape = withShapeKey(update.shape ?? record.shape, "use_default_base", undefined);
         // i18n-exempt: timeline edit summary served to the first mate, never shown to a person
         changes.push(baseBranch ? `base branch ${baseBranch}` : "base_branch cleared");
+      }
+    }
+    if (patch.useDefaultBase !== undefined) {
+      const useDefault = patch.useDefaultBase ? true : undefined;
+      const effectiveBase =
+        patch.baseBranch !== undefined
+          ? patch.baseBranch.trim() || undefined
+          : (update.shape ?? record.shape)?.base_branch;
+      if (useDefault && effectiveBase)
+        // i18n-exempt: tool refusal served to the first mate, never shown to a person
+        throw new TaskGraphRefusal("Choose either base_branch or use_default_base, not both.");
+      if (useDefault !== (update.shape ?? record.shape)?.use_default_base) {
+        update.shape = withShapeKey(update.shape ?? record.shape, "use_default_base", useDefault);
+        // i18n-exempt: timeline edit summary served to the first mate, never shown to a person
+        changes.push(useDefault ? "uses default base branch" : "use_default_base cleared");
       }
     }
     if (patch.startAtApproval !== undefined) {
@@ -365,6 +402,9 @@ export function updateTaskFields(
         throw new TaskGraphRefusal(startAtApprovalNotABlocker(named));
       if (named && (update.shape ?? record.shape)?.side_effect)
         throw new TaskGraphRefusal(SIDE_EFFECT_START_AT_APPROVAL);
+      if (named && (update.shape ?? record.shape)?.base_branch)
+        // i18n-exempt: tool refusal served to the first mate, never shown to a person
+        throw new TaskGraphRefusal("Choose either start_at_approval or base_branch, not both.");
       const mark = prerequisite ? keyOrId(prerequisite) : undefined;
       const current = update.shape ?? record.shape;
       if (mark !== current?.start_at_approval) {

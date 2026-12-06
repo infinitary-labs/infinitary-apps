@@ -2,7 +2,12 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { baseBranchRefusal, effectiveBaseBranch } from "@shared/baseBranch";
+import {
+  baseBranchRefusal,
+  effectiveBaseBranch,
+  needsBaseBranchAsk,
+  supportsCustomBaseBranch,
+} from "@shared/baseBranch";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FakeForge,
@@ -10,7 +15,9 @@ import {
   setup as setupPrCi,
 } from "../../../tests/helpers/prCiHarness";
 import { guardApiWrite } from "../forge/apiWriteGuard";
-import { handOffShape } from "../orchestrator/workShape";
+import { wayToSend } from "../forge/mergeWays";
+import { customBaseForStart, stampResolvedBase } from "../orchestrator/startBase";
+import { handOffShape, mergesInOwnBatch } from "../orchestrator/workShape";
 import { appPathsFor } from "../paths";
 import { PlacedCopies } from "../placed/placedCopies";
 import { openDatabase } from "../storage/db";
@@ -43,25 +50,70 @@ describe("custom base branch validation and precedence", () => {
     expect(baseBranchRefusal("feat/sub_branch-1")).toBeUndefined();
 
     expect(baseBranchRefusal("")).toMatch(/empty/i);
-    expect(baseBranchRefusal("-bad")).toMatch(/start with "-"/);
+    expect(baseBranchRefusal("-bad")).toMatch(/hyphen/);
     expect(baseBranchRefusal("refs/heads/main")).toMatch(/without "refs\/"/);
-    expect(baseBranchRefusal("a..b")).toMatch(/not a valid git branch name/);
-    expect(baseBranchRefusal("a//b")).toMatch(/invalid slash/);
-    expect(baseBranchRefusal("bad branch")).toMatch(/does not allow/);
-    expect(baseBranchRefusal("foo.lock")).toMatch(/not a valid git branch name/);
+    expect(baseBranchRefusal("a..b")).toMatch(/two dots/);
+    expect(baseBranchRefusal("a//b")).toMatch(/slash/);
+    expect(baseBranchRefusal("bad branch")).toMatch(/space or a control/);
+    expect(baseBranchRefusal("foo.lock")).toMatch(/\.lock/);
   });
 
-  it("prefers per-task base_branch over repository workingBranch and default", () => {
+  it("prefers prepared resolved_base over everything, excludes task-to-task starts, and checks PR support", () => {
+    const prRepo = {
+      kind: "project" as const,
+      delivery: "direct-pr" as const,
+      origin: "https://github.com/o/r.git",
+      host: { kind: "github" as const, name: "github.com" },
+      workingBranch: "staging",
+    };
+    expect(supportsCustomBaseBranch(prRepo)).toBe(true);
+    expect(supportsCustomBaseBranch({ ...prRepo, delivery: "local-only" })).toBe(false);
+
+    // Authoritative resolved_base wins even after project workingBranch changes
     expect(
-      effectiveBaseBranch({ shape: { base_branch: "release/2.x" } }, { workingBranch: "staging" }),
+      effectiveBaseBranch(
+        { shape: { resolved_base: { branch: "release/2.x", sha: "aaa" } } },
+        { ...prRepo, workingBranch: "other" },
+      ),
     ).toBe("release/2.x");
-    expect(effectiveBaseBranch({ shape: {} }, { workingBranch: "staging" })).toBe("staging");
-    expect(effectiveBaseBranch({ shape: {} }, {})).toBeUndefined();
+    expect(
+      effectiveBaseBranch({ shape: { resolved_base: { branch: null, sha: "aaa" } } }, prRepo),
+    ).toBeUndefined();
+
+    // Task-to-task starts never inherit repo.workingBranch
+    expect(effectiveBaseBranch({ shape: { branch_from: "INA-1" } }, prRepo)).toBeUndefined();
+    expect(effectiveBaseBranch({ shape: { start_at_approval: "INA-1" } }, prRepo)).toBeUndefined();
+
+    // Explicit use_default_base overrides repo.workingBranch
+    expect(effectiveBaseBranch({ shape: { use_default_base: true } }, prRepo)).toBeUndefined();
+
+    // Per-task base_branch wins over repo.workingBranch
+    expect(effectiveBaseBranch({ shape: { base_branch: "release/2.x" } }, prRepo)).toBe(
+      "release/2.x",
+    );
+    expect(effectiveBaseBranch({ shape: {} }, prRepo)).toBe("staging");
+    expect(
+      effectiveBaseBranch({ shape: {} }, { ...prRepo, workingBranch: undefined }),
+    ).toBeUndefined();
+
+    // needsBaseBranchAsk holds unanswered change tasks and releases on explicit choice
+    const askRepo = { ...prRepo, askBaseBranch: true };
+    expect(needsBaseBranchAsk({ kind: "work", shape: { kind: "fix" } }, askRepo)).toBe(true);
+    expect(
+      needsBaseBranchAsk(
+        { kind: "work", shape: { kind: "fix", base_branch: "release/2.x" } },
+        askRepo,
+      ),
+    ).toBe(false);
+    expect(
+      needsBaseBranchAsk({ kind: "work", shape: { kind: "fix", use_default_base: true } }, askRepo),
+    ).toBe(false);
+    expect(needsBaseBranchAsk({ kind: "work", shape: { kind: "plan" } }, askRepo)).toBe(false);
   });
 });
 
 describe("project-level workingBranch and askBaseBranch settings", () => {
-  it("persists, clears, validates, and guards personal workspace in RepoRegistry", async () => {
+  it("persists, clears, validates, and guards non-PR and personal workspaces in RepoRegistry", async () => {
     const root = scratch("inf-base-reg-");
     const db = openDatabase(root);
     const paths = appPathsFor(root);
@@ -71,8 +123,17 @@ describe("project-level workingBranch and askBaseBranch settings", () => {
     git(repoDir, "config", "user.name", "Test");
     git(repoDir, "config", "user.email", "test@localhost");
     git(repoDir, "commit", "--allow-empty", "-m", "chore: init");
+    git(repoDir, "remote", "add", "origin", "https://github.com/octo/app.git");
 
     const { repo } = await registry.setup({ kind: "adopt", path: repoDir });
+    // Local-only refuses custom base branch settings
+    registry.configure(repo.id, { delivery: "local-only" });
+    expect(() => registry.configure(repo.id, { workingBranch: "staging" })).toThrow(
+      /pull requests/i,
+    );
+    expect(() => registry.configure(repo.id, { askBaseBranch: true })).toThrow(/pull requests/i);
+
+    registry.configure(repo.id, { delivery: "direct-pr" });
     expect(repo.workingBranch).toBeUndefined();
     expect(repo.askBaseBranch).toBeUndefined();
 
@@ -89,9 +150,7 @@ describe("project-level workingBranch and askBaseBranch settings", () => {
     expect(reloaded?.askBaseBranch).toBe(true);
 
     // Invalid branch refused
-    expect(() => registry.configure(repo.id, { workingBranch: "-invalid" })).toThrow(
-      /start with "-"/,
-    );
+    expect(() => registry.configure(repo.id, { workingBranch: "-invalid" })).toThrow(/hyphen/);
 
     // Clearing restores default
     const cleared = registry.configure(repo.id, { workingBranch: null, askBaseBranch: false });
@@ -151,7 +210,7 @@ describe("WorkspaceService custom base branch dispatch", () => {
     git(root, "clone", upstream, clone);
     const workspace = new WorkspaceService(appPathsFor(root));
 
-    // Named task 1 with fork pushOrigin still fetches upstream release/2.x
+    // Named task 1 with fork pushOrigin still fetches upstream release/2.x and pushes to fork
     const ws1 = await workspace.createTaskWorktree(
       "task-rel-1",
       clone,
@@ -161,6 +220,15 @@ describe("WorkspaceService custom base branch dispatch", () => {
       "release/2.x",
     );
     expect(git(ws1.cwd, "rev-parse", "HEAD")).toBe(upstreamReleaseSha);
+    git(ws1.cwd, "config", "user.name", "Test");
+    git(ws1.cwd, "config", "user.email", "test@localhost");
+    writeFileSync(join(ws1.cwd, "task1.txt"), "hello\n");
+    git(ws1.cwd, "add", "task1.txt");
+    git(ws1.cwd, "commit", "-m", "feat(rel): fork task commit");
+    const task1Sha = git(ws1.cwd, "rev-parse", "HEAD");
+    git(ws1.cwd, "push");
+    expect(git(fork, "rev-parse", "refs/heads/inf/rel-one")).toBe(task1Sha);
+    expect(() => git(upstream, "rev-parse", "refs/heads/inf/rel-one")).toThrow();
 
     // Named task 2 starts at upstream release/2.x
     const ws2 = await workspace.createTaskWorktree(
@@ -194,6 +262,19 @@ describe("WorkspaceService custom base branch dispatch", () => {
         "release/does-not-exist",
       ),
     ).rejects.toThrow(/release\/does-not-exist/);
+
+    // Deleting release/2.x upstream refuses dispatch even though refs/remotes/origin/release/2.x is cached locally
+    git(upstream, "branch", "-D", "release/2.x");
+    await expect(
+      workspace.createTaskWorktree(
+        "task-deleted-upstream",
+        clone,
+        undefined,
+        undefined,
+        "inf/deleted-upstream",
+        "release/2.x",
+      ),
+    ).rejects.toThrow(/release\/2\.x/);
   });
 });
 
@@ -236,7 +317,7 @@ describe("guardApiWrite protects custom base branches", () => {
 });
 
 describe("handOffShape and TaskService base_branch edits", () => {
-  it("validates base_branch, rejects branch_from + base_branch together, and allows pre-start edits", () => {
+  it("validates base_branch, rejects branch_from + base_branch together, enforces askBaseBranch hold, and allows pre-start edits", async () => {
     const root = scratch("inf-base-task-");
     const db = openDatabase(root);
     const tasks = new TaskService({ db });
@@ -274,12 +355,47 @@ describe("handOffShape and TaskService base_branch edits", () => {
     tasks.updateFields(b.id, { baseBranch: "" }, "firstmate");
     expect(tasks.get(b.id)?.shape?.base_branch).toBeUndefined();
 
+    // askBaseBranch holds unanswered change starts and releases on use_default_base or base_branch;
+    // stampResolvedBase locks the prepared base against later repo.workingBranch edits
+    const regRoot = scratch("inf-base-ask-");
+    const paths = appPathsFor(regRoot);
+    const repos = new RepoRegistry(db, paths.fleetDir);
+    const repoDir = join(regRoot, "app");
+    git(regRoot, "init", "--initial-branch=main", repoDir);
+    git(repoDir, "config", "user.name", "Test");
+    git(repoDir, "config", "user.email", "test@localhost");
+    git(repoDir, "commit", "--allow-empty", "-m", "chore: init");
+    git(repoDir, "remote", "add", "origin", "https://github.com/octo/ask-app.git");
+    const { repo } = await repos.setup({ kind: "adopt", path: repoDir });
+    repos.configure(repo.id, {
+      delivery: "direct-pr",
+      askBaseBranch: true,
+      workingBranch: "staging",
+    });
+
+    const c = seedTask(tasks, {
+      id: "task-c",
+      title: "Needs base ask",
+      repoId: repo.id,
+      status: "queued",
+      shape: { kind: "fix" },
+    });
+    expect(() => customBaseForStart(tasks.get(c.id), repo.id, repos, false)).toThrow(
+      /asks for a base branch/i,
+    );
+
+    tasks.updateFields(c.id, { useDefaultBase: true }, "firstmate");
+    expect(customBaseForStart(tasks.get(c.id), repo.id, repos, false)).toBeUndefined();
+    stampResolvedBase(tasks, c.id, tasks.get(c.id), undefined, "deadbeef", false);
+    repos.configure(repo.id, { workingBranch: "release/3.x" });
+    expect(effectiveBaseBranch(tasks.get(c.id), repos.get(repo.id))).toBeUndefined();
+
     db.close();
   });
 });
 
 describe("ChangePublication custom base branch delivery", () => {
-  it("opens PR targeting custom base_branch, refuses mismatched existing PR, and excludes release-only teammate commits from range", async () => {
+  it("opens PR targeting custom base_branch, refuses mismatched existing PR, excludes release-only teammate commits with realRange, and keeps custom PR out of batches", async () => {
     const forge = new FakeForge({ kind: "github" });
     forge.change = null;
     const opened: Array<{ branch: string; base?: string }> = [];
@@ -288,13 +404,23 @@ describe("ChangePublication custom base branch delivery", () => {
       opened.push({ branch: input.branch, base: input.base });
       return origOpen(input);
     };
-    const { tasks, repos, service } = setupPrCi({ forge });
+    const { tasks, repos, service } = setupPrCi({
+      forge,
+      realRange: true,
+      namingRule: () => ({
+        pattern: "^(feat|fix|chore|docs|refactor|test|perf)(\\([^)]+\\))?!?: .+",
+        message: "Use conventional commits",
+      }),
+    });
     await insertDirectPrTask(tasks, repos, {
       shape: { kind: "fix", base_branch: "release/2.x" },
     });
     const task = tasks.get("ab12cd34");
     if (!task) throw new Error("expected seeded task");
     const repo = task.repoId ? repos.get(task.repoId) : undefined;
+    expect(mergesInOwnBatch(task, repo ? { ...repo, delivery: "queue-pr" } : undefined)).toBe(
+      false,
+    );
     const bare = scratch("inf-base-pub-bare-");
     git(bare, "init", "--bare", "--initial-branch=main", ".");
     if (repo?.origin) {
@@ -335,12 +461,38 @@ describe("ChangePublication custom base branch delivery", () => {
     );
     git(task.repoDir, "push", "origin", task.branch);
 
+    // Proof that measuring against main WOULD fail on the teammate commit
+    await expect(
+      service.publication.open(task.id, {
+        title: "fix(base): apply release fix",
+        body: "Targets main",
+        base: "main",
+      }),
+    ).resolves.toMatch(/commit|naming|pattern/i);
+
+    // Measuring against release/2.x excludes the teammate commit and opens targeting release/2.x
     const out = await service.publication.open(task.id, {
       title: "fix(base): apply release fix",
       body: "Targets release/2.x",
     });
     expect(out).not.toMatch(/cannot|refused/i);
     expect(opened).toEqual([{ branch: task.branch, base: "release/2.x" }]);
+
+    // wayToSend passes the PR's target branch to forge.mergeWays
+    const seenBranches: Array<string | undefined> = [];
+    const way = await wayToSend(
+      {
+        place: "GitHub",
+        label: () => "#42",
+        mergeWays: async (branch?: string) => {
+          seenBranches.push(branch);
+          return { squash: true, rebase: false, merge: false };
+        },
+      },
+      { branch: task.branch, base: "release/2.x", headSha: "abc", url: null, number: 42 },
+    );
+    expect(way).toBe("squash");
+    expect(seenBranches).toEqual(["release/2.x"]);
 
     // Mismatched existing PR targeting main instead of release/2.x must be refused
     forge.change = {

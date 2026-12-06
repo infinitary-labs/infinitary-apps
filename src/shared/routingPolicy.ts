@@ -302,16 +302,22 @@ export const workShapeSchema = z.object({
   /**
    * Explicit upstream base branch for this task's worktree start and pull request
    * target (e.g. `release/2.x`). Wins over the repository's `workingBranch` and
-   * default branch; mutually exclusive with `branch_from`.
+   * default branch; mutually exclusive with `branch_from` and `start_at_approval`.
    */
   base_branch: z.string().optional(),
   /**
-   * Host-stamped resolved custom base branch and starting commit recorded at
-   * worktree preparation so restarts and delivery keep the exact prepared base.
+   * Explicit answer to use the repository's default branch (clears `askBaseBranch`
+   * hold and overrides a project's `workingBranch` for this task alone).
+   */
+  use_default_base: z.boolean().optional(),
+  /**
+   * Host-stamped authoritative prepared base recorded at worktree preparation
+   * (`branch: null` when prepared on the repository default branch) so restarts,
+   * delivery and project setting edits never redirect already-prepared work.
    */
   resolved_base: z
     .object({
-      branch: z.string(),
+      branch: z.string().nullable(),
       sha: z.string(),
     })
     .optional(),
@@ -548,6 +554,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "result_schema",
   "branch_from",
   "base_branch",
+  "use_default_base",
   "start_at_approval",
   "needs_merge",
   "side_effect",
@@ -641,6 +648,7 @@ export const workShapeAskSchema = workShapeSchema
     result_schema: true,
     branch_from: true,
     base_branch: true,
+    use_default_base: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

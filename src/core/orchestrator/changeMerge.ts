@@ -1,3 +1,4 @@
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
@@ -311,6 +312,21 @@ export class ChangeMerge {
           text: `Cannot merge yet: the pull request is at ${checked.change.headSha}, and the captain's approval covers ${guard.head}. A repair of the approved change is declared with check_change conflictRepair.`,
           plain: "it changed after the version you approved",
           stop: "moved",
+        };
+      }
+      const mergeTask = this.options.tasks.get(taskId);
+      const expectedBase = effectiveBaseBranch(
+        mergeTask,
+        mergeTask?.repoId ? this.options.repos.get(mergeTask.repoId) : undefined,
+      );
+      if (expectedBase && checked.change.base && checked.change.base !== expectedBase) {
+        return {
+          ok: false,
+          // i18n-exempt: tool/merge guard refusal served to crewmate
+          text: `Cannot merge: the pull request targets ${checked.change.base}, not ${expectedBase}. Retarget it back or get fresh approval.`,
+          // i18n-exempt: internal merge-stop summary
+          plain: "its target branch changed",
+          stop: "identity",
         };
       }
     }
@@ -647,6 +663,25 @@ export class ChangeMerge {
         text: `Cannot merge yet: the branch is at ${checked.change.headSha}, and the captain's approval covers ${guard.head}. A repair of the approved change is declared with check_change conflictRepair.`,
         plain: "it changed after the version you approved",
         stop: "moved",
+      };
+    const batchTask = this.options.tasks.get(taskId);
+    const expectedBatchBase = effectiveBaseBranch(
+      batchTask,
+      batchTask?.repoId ? this.options.repos.get(batchTask.repoId) : undefined,
+    );
+    if (
+      checked &&
+      expectedBatchBase &&
+      checked.change.base &&
+      checked.change.base !== expectedBatchBase
+    )
+      return {
+        ok: false,
+        // i18n-exempt: tool/merge guard refusal served to crewmate
+        text: `Cannot merge: the pull request targets ${checked.change.base}, not ${expectedBatchBase}. Retarget it back or get fresh approval.`,
+        // i18n-exempt: internal merge-stop summary
+        plain: "its target branch changed",
+        stop: "identity",
       };
     const unpushed = await this.unpushedPast(taskId, guard.head, true);
     if (unpushed) return unpushed;

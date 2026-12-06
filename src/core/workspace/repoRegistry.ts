@@ -12,7 +12,11 @@ import {
   unlinkSync,
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
-import { baseBranchRefusal } from "@shared/baseBranch";
+import {
+  baseBranchRefusal,
+  CUSTOM_BASE_UNSUPPORTED_REFUSAL,
+  supportsCustomBaseBranch,
+} from "@shared/baseBranch";
 import { type BatchRecord, batchRecordSchema, normalizeBatchRecord } from "@shared/batches";
 import {
   type ContributionRoute,
@@ -1034,15 +1038,19 @@ export class RepoRegistry {
       throw new Error(BATCHES_OFF_REFUSAL);
     // Only a project that reads pull request checks, as this patch leaves
     // it, may record that it runs none: a local merge reads no checks.
+    const nextRepoView = {
+      kind: repo.kind,
+      delivery: changes.delivery ?? repo.delivery,
+      origin: changes.origin === undefined ? repo.origin : changes.origin,
+      host,
+    };
     if (
-      changes.requireChecks === false &&
-      !readsPullRequestChecks({
-        kind: repo.kind,
-        delivery: changes.delivery ?? repo.delivery,
-        origin: changes.origin === undefined ? repo.origin : changes.origin,
-        host,
-      })
+      ((changes.workingBranch !== undefined && changes.workingBranch !== null) ||
+        changes.askBaseBranch === true) &&
+      !supportsCustomBaseBranch(nextRepoView)
     )
+      throw new Error(CUSTOM_BASE_UNSUPPORTED_REFUSAL);
+    if (changes.requireChecks === false && !readsPullRequestChecks(nextRepoView))
       throw new Error(NO_CHECKS_REFUSAL);
     if (
       name !== repo.name &&

@@ -1326,6 +1326,7 @@
   "settingsProjectsTasksLabel": "Aufgaben",
   "settingsProjectsWorkingBranch": "Standard-Basis-Branch",
   "settingsProjectsWorkingBranchDescription": "Branch, von dem neue Aufgaben starten und gegen den Pull Requests geöffnet werden. Leer lassen für den Standard-Branch des Repositorys.",
+  "settingsProjectsWorkingBranchInvalid": "Gib einen gültigen Branch-Namen ohne Leerzeichen, führende Bindestriche oder refs/ ein.",
   "settingsProjectsWorkingBranchPlaceholder": "Standard-Branch",
   "settingsProjectsWorkspace": "Arbeitsbereich",
   "settingsProjectsWorkspaceDescription": "Baut direkt im Ordner: keine Arbeitskopie und kein Pull Request.",

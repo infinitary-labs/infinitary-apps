@@ -58,7 +58,7 @@ import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
-import { customBaseForStart, resolveBranchFromBase, stampResolvedBase } from "./startBase";
+import { prepareStartBase, resolveBranchFromBase } from "./startBase";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { computerLeftOutWake, namedModelWaitWake, systemWaitWake } from "./startWakes";
 import { heldForUseOn, heldWithNoModel } from "./useOnHold";
@@ -461,10 +461,12 @@ export class CrewStarts {
             repoDir,
             this.branchStem(taskId, record, title),
           ));
-        const customBase = customBaseForStart(
+        const startBase = prepareStartBase(
+          this.core.options.tasks,
+          this.core.options.repos,
+          taskId,
           record,
           spec.repoId,
-          this.core.options.repos,
           Boolean((builder && headSha) || approved || fromSource),
         );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
@@ -475,15 +477,9 @@ export class CrewStarts {
           spec.repoId,
           builder && headSha ? { task: builder.id, headSha } : approved,
           branch,
-          customBase,
+          startBase.customBase,
         );
-        stampResolvedBase(
-          this.core.options.tasks,
-          taskId,
-          record,
-          customBase,
-          elsewhere.acquired?.base.sha,
-        );
+        startBase.stamp(elsewhere.acquired?.base.sha);
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {
         // The personal workspace (Step 4), or a folder repair: the crewmate
@@ -537,10 +533,12 @@ export class CrewStarts {
               repoDir,
             );
         fromSource = branchFrom.fromSource;
-        const customBase = customBaseForStart(
+        const startBase = prepareStartBase(
+          this.core.options.tasks,
+          this.core.options.repos,
+          taskId,
           record,
           spec.repoId,
-          this.core.options.repos,
           Boolean(headSha || branchFrom.base),
         );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
@@ -551,15 +549,9 @@ export class CrewStarts {
           headSha ? { headSha } : branchFrom.base,
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
           record?.branch || this.branchStem(taskId, record, title),
-          customBase,
+          startBase.customBase,
         );
-        stampResolvedBase(
-          this.core.options.tasks,
-          taskId,
-          record,
-          customBase,
-          task.workspace.acquired?.base.sha,
-        );
+        startBase.stamp(task.workspace.acquired?.base.sha);
       }
       cwd ??= task.workspace?.cwd ?? "";
       const routed = spec.routed;

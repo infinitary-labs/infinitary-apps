@@ -4758,6 +4758,7 @@
 "settingsProjectsTasksLabel" = "任务";
 "settingsProjectsWorkingBranch" = "默认基准分支";
 "settingsProjectsWorkingBranchDescription" = "新任务开始及发起拉取请求所基于的分支。留空则使用仓库的默认分支。";
+"settingsProjectsWorkingBranchInvalid" = "请输入有效的分支名称，不能包含空格、前导连字符或 refs/。";
 "settingsProjectsWorkingBranchPlaceholder" = "默认分支";
 "settingsProjectsWorkspace" = "工作区";
 "settingsProjectsWorkspaceDescription" = "就地构建：没有工作副本，也没有拉取请求。";

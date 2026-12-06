@@ -446,8 +446,9 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks" || key === "reviewGate" || key === "askBaseBranch")
-      return value ? "On" : "Off";
+    if (key === "requireChecks" || key === "reviewGate") return value ? "On" : "Off";
+    if (key === "askBaseBranch")
+      return value ? m.projectFilesSettingOn() : m.projectFilesSettingOff();
     if (key === "workingBranch")
       return value == null || value === ""
         ? m.settingsProjectsWorkingBranchPlaceholder()

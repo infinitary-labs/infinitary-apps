@@ -1292,6 +1292,7 @@
   "settingsProjectsTasksLabel": "任務",
   "settingsProjectsWorkingBranch": "預設基準分支",
   "settingsProjectsWorkingBranchDescription": "新任務開始與建立拉取請求所依據的分支。留空則使用儲存庫的預設分支。",
+  "settingsProjectsWorkingBranchInvalid": "請輸入有效的分支名稱，不能包含空格、開頭連字號或 refs/。",
   "settingsProjectsWorkingBranchPlaceholder": "預設分支",
   "settingsProjectsWorkspace": "工作區",
   "settingsProjectsWorkspaceDescription": "就地建置：沒有工作副本，也沒有 pull request。",

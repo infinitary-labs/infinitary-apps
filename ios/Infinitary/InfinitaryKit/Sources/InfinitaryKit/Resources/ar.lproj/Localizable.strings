@@ -4758,6 +4758,7 @@
 "settingsProjectsTasksLabel" = "المهام";
 "settingsProjectsWorkingBranch" = "الفرع الأساسي الافتراضي";
 "settingsProjectsWorkingBranchDescription" = "الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات الدمج نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.";
+"settingsProjectsWorkingBranchInvalid" = "أدخل اسم فرع صالحًا بدون مسافات أو شرطات في البداية أو refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "الفرع الافتراضي";
 "settingsProjectsWorkspace" = "مساحة العمل";
 "settingsProjectsWorkspaceDescription" = "يُبنى في مكانه: لا نسخة عمل ولا طلب سحب.";

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { isRepairAssessment, REPAIR_ASSESSMENT_SOURCE } from "@shared/checkRepair";
 import { COMPUTER } from "@shared/deviceNames";
@@ -159,23 +160,32 @@ export class Reviews {
         await followBase(this.options.tasks, builder.id, headSha);
         builtOn = this.options.tasks.graph.startedOn(this.options.tasks.get(builder.id));
       }
-      // Only while the head still builds on it and took in nothing newer from the default branch.
+      const builderRepo = builder.repoId ? this.options.repos?.get(builder.repoId) : undefined;
+      const customBase = effectiveBaseBranch(builder, builderRepo);
+      const reviewBaseRef = customBase ? `refs/remotes/origin/${customBase}` : undefined;
+      // Only while the head still builds on it and took in nothing newer from the base branch.
       builtOnHead =
         headSha && builtOn
-          ? await this.options.workspace.builtOnAt(builder.repoDir, builtOn.head, headSha)
+          ? await this.options.workspace.builtOnAt(
+              builder.repoDir,
+              builtOn.head,
+              headSha,
+              reviewBaseRef,
+            )
           : undefined;
       changedFiles = headSha
         ? await this.options.workspace.reviewChangedFiles(
             builder.repoDir,
             headSha,
-            ...(builtOnHead ? [builtOnHead] : []),
+            builtOnHead,
+            reviewBaseRef,
           )
         : null;
       changeReading = headSha
         ? ((await this.options.workspace.reviewChangeReading(
             builder.repoDir,
             headSha,
-            undefined,
+            reviewBaseRef,
             readingBases,
           )) ?? undefined)
         : undefined;

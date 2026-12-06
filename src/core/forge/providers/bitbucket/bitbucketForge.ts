@@ -287,9 +287,9 @@ export class BitbucketForge implements Forge {
     return this.changeOf(opened.body as PullRequestJson);
   }
 
-  /** The main branch's head and the build statuses on it, for the main-failure wake. */
-  async branchChecks(): Promise<{ sha: string; checks: ForgeChecks }> {
-    const branch = await this.defaultBranch();
+  /** The target (or main) branch's head and build statuses, for failure evidence. */
+  async branchChecks(targetBranch?: string): Promise<{ sha: string; checks: ForgeChecks }> {
+    const branch = targetBranch?.trim() || (await this.defaultBranch());
     const sha = await this.branchHead(branch);
     return { sha, checks: await this.checks({ branch, headSha: sha, url: null }) };
   }
@@ -430,8 +430,8 @@ export class BitbucketForge implements Forge {
    * merge commit. The fast-forward strategies are none of them, so a branch
    * that allows only those allows no merge the app sends.
    */
-  async mergeWays(): Promise<MergeWays> {
-    const branch = await this.defaultBranch();
+  async mergeWays(targetBranch?: string): Promise<MergeWays> {
+    const branch = targetBranch?.trim() || (await this.defaultBranch());
     const read = await this.read<{ merge_strategies?: unknown } | null>(
       `${this.repositoryPath()}/refs/branches/${encodeURIComponent(branch)}?fields=merge_strategies`,
     );

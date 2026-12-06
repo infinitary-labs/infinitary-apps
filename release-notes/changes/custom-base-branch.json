@@ -11,7 +11,7 @@
         "light": "custom-base-branch-light.webp",
         "alt": "Settings, Projects, showing the Default base branch input set to staging beside Save and the Ask for base branch before starting switch turned on"
       },
-      "noDocsSite": "Project settings rows in Settings → Projects are self-describing; docs-site page updates can follow once upstream confirms the final copy.",
+      "docsSite": ["projects"],
       "provenance": { "origin": "change" }
     }
   ]

@@ -124772,6 +124772,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Branch new tasks start from and open pull requests against. Leave empty for the repository’s default branch.`;
   }
+  function settingsProjectsWorkingBranchInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل اسم فرع صالحًا بدون مسافات أو شرطات في البداية أو refs/.`;
+      case "de":
+        return `Gib einen gültigen Branch-Namen ohne Leerzeichen, führende Bindestriche oder refs/ ein.`;
+      case "es":
+        return `Introduce un nombre de rama válido sin espacios, guiones iniciales ni refs/.`;
+      case "fr":
+        return `Saisissez un nom de branche valide sans espaces, tirets en début ni refs/.`;
+      case "ja":
+        return `スペース、先頭のハイフン、または refs/ を含まない有効なブランチ名を入力してください。`;
+      case "ko":
+        return `공백, 앞선 하이픈 또는 refs/가 없는 유효한 브랜치 이름을 입력하세요.`;
+      case "pt-BR":
+        return `Digite um nome de branch válido sem espaços, hífens iniciais ou refs/.`;
+      case "vi":
+        return `Nhập tên nhánh hợp lệ không có khoảng trắng, dấu gạch ngang ở đầu hoặc refs/.`;
+      case "zh-Hans":
+        return `请输入有效的分支名称，不能包含空格、前导连字符或 refs/。`;
+      case "zh-Hant":
+        return `請輸入有效的分支名稱，不能包含空格、開頭連字號或 refs/。`;
+      case "en-XA":
+        return `[Éñţéŕ á ṽáļîð ƀŕáñçĥ ñáɱé ŵîţĥöûţ šþáçéš, ļéáðîñĝ ðášĥéš, öŕ ŕéƒš/. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter a valid branch name without spaces, leading dashes, or refs/.‬`;
+    }
+    return `Enter a valid branch name without spaces, leading dashes, or refs/.`;
+  }
   function settingsProjectsWorkingBranchPlaceholder() {
     switch (currentLanguage()) {
       case "ar":
@@ -167351,6 +167380,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsTasksLabel,
     settingsProjectsWorkingBranch,
     settingsProjectsWorkingBranchDescription,
+    settingsProjectsWorkingBranchInvalid,
     settingsProjectsWorkingBranchPlaceholder,
     settingsProjectsWorkspace,
     settingsProjectsWorkspaceDescription,
@@ -172337,6 +172367,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsTasksLabel": [],
     "settingsProjectsWorkingBranch": [],
     "settingsProjectsWorkingBranchDescription": [],
+    "settingsProjectsWorkingBranchInvalid": [],
     "settingsProjectsWorkingBranchPlaceholder": [],
     "settingsProjectsWorkspace": [],
     "settingsProjectsWorkspaceDescription": [],
@@ -188209,15 +188240,21 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * Explicit upstream base branch for this task's worktree start and pull request
      * target (e.g. `release/2.x`). Wins over the repository's `workingBranch` and
-     * default branch; mutually exclusive with `branch_from`.
+     * default branch; mutually exclusive with `branch_from` and `start_at_approval`.
      */
     base_branch: string().optional(),
     /**
-     * Host-stamped resolved custom base branch and starting commit recorded at
-     * worktree preparation so restarts and delivery keep the exact prepared base.
+     * Explicit answer to use the repository's default branch (clears `askBaseBranch`
+     * hold and overrides a project's `workingBranch` for this task alone).
+     */
+    use_default_base: boolean().optional(),
+    /**
+     * Host-stamped authoritative prepared base recorded at worktree preparation
+     * (`branch: null` when prepared on the repository default branch) so restarts,
+     * delivery and project setting edits never redirect already-prepared work.
      */
     resolved_base: object({
-      branch: string(),
+      branch: string().nullable(),
       sha: string()
     }).optional(),
     /**
@@ -188419,6 +188456,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     result_schema: true,
     branch_from: true,
     base_branch: true,
+    use_default_base: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

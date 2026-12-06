@@ -4956,6 +4956,7 @@ public enum PhoneMessages {
     public static func `settingsProjectsTasksLabel`() -> String { PhoneWords.format("settingsProjectsTasksLabel", []) }
     public static func `settingsProjectsWorkingBranch`() -> String { PhoneWords.format("settingsProjectsWorkingBranch", []) }
     public static func `settingsProjectsWorkingBranchDescription`() -> String { PhoneWords.format("settingsProjectsWorkingBranchDescription", []) }
+    public static func `settingsProjectsWorkingBranchInvalid`() -> String { PhoneWords.format("settingsProjectsWorkingBranchInvalid", []) }
     public static func `settingsProjectsWorkingBranchPlaceholder`() -> String { PhoneWords.format("settingsProjectsWorkingBranchPlaceholder", []) }
     public static func `settingsProjectsWorkspace`() -> String { PhoneWords.format("settingsProjectsWorkspace", []) }
     public static func `settingsProjectsWorkspaceDescription`() -> String { PhoneWords.format("settingsProjectsWorkspaceDescription", []) }
@@ -11179,6 +11180,7 @@ extension PhoneWords {
         "settingsProjectsTasksLabel": [],
         "settingsProjectsWorkingBranch": [],
         "settingsProjectsWorkingBranchDescription": [],
+        "settingsProjectsWorkingBranchInvalid": [],
         "settingsProjectsWorkingBranchPlaceholder": [],
         "settingsProjectsWorkspace": [],
         "settingsProjectsWorkspaceDescription": [],

@@ -4758,6 +4758,7 @@
 "settingsProjectsTasksLabel" = "Tasks";
 "settingsProjectsWorkingBranch" = "Default base branch";
 "settingsProjectsWorkingBranchDescription" = "Branch new tasks start from and open pull requests against. Leave empty for the repository’s default branch.";
+"settingsProjectsWorkingBranchInvalid" = "Enter a valid branch name without spaces, leading dashes, or refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "Default branch";
 "settingsProjectsWorkspace" = "Workspace";
 "settingsProjectsWorkspaceDescription" = "Builds in place: no working copy and no pull request.";

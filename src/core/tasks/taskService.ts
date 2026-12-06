@@ -167,6 +167,8 @@ export type UpdateTaskPatch = {
   branchFrom?: string;
   /** The upstream base branch unstarted work starts from and targets; empty clears it. */
   baseBranch?: string;
+  /** Explicit answer to use the repository's default branch (clears askBaseBranch hold). */
+  useDefaultBase?: boolean;
   /** The branch name unstarted work's branch starts with, already checked; empty clears it. */
   branch?: string;
   /**

@@ -20,6 +20,8 @@ source:
     "b97e98bc7c182292"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
+  "#choose-a-custom-base-branch":
+    "f97eabd34d35a01b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -246,6 +248,14 @@ Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger le
 - Une modification que tu as fusionnée toi-même s’applique tout de suite.
   Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
 - Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
+
+## Choisir une branche de base personnalisée {#choose-a-custom-base-branch}
+
+Pour un projet dont les changements passent par des demandes de tirage sur GitHub, GitLab ou Bitbucket, vous pouvez démarrer le travail depuis une autre branche que la branche par défaut du dépôt et ouvrir les demandes de tirage vers cette même branche :
+
+- **Par tâche ou lot de tâches** : indiquez à votre second sur quelle branche distante baser une tâche ou un ensemble nommé de tâches. Ces tâches partent de cette branche et ouvrent des demandes de tirage la visant, tandis que les autres conservent leur base habituelle.
+- **Branche de base par défaut** : dans **Réglages → Projets**, définissez **Branche de base par défaut** pour que les nouvelles tâches partent de cette branche et la visent par défaut. Laissez le champ vide pour utiliser la branche par défaut du dépôt.
+- **Demander la branche de base avant de commencer** : activez cet interrupteur dans **Réglages → Projets** afin que votre second vous demande quelle branche de base utiliser avant de lancer un travail de modification dans ce projet lorsque vous n’en avez pas encore nommé une.
 
 ## Les comptes d’un projet {#the-accounts-a-project-uses}
 

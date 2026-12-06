@@ -20,6 +20,8 @@ source:
     "b97e98bc7c182292"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
+  "#choose-a-custom-base-branch":
+    "f97eabd34d35a01b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -246,6 +248,14 @@ Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überpr�
 - Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
   Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
 - Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
+
+## Einen eigenen Basis-Branch wählen {#choose-a-custom-base-branch}
+
+Bei einem Projekt, das Änderungen über Pull Requests auf GitHub, GitLab oder Bitbucket ausliefert, kannst du Arbeit von einem anderen Branch als dem Standard-Branch des Repositorys starten und Pull Requests gegen denselben Branch öffnen:
+
+- **Pro Aufgabe oder Aufgabenreihe**: Sag deinem ersten Offizier, auf welchem Upstream-Branch eine einzelne Aufgabe oder eine benannte Reihe von Aufgaben aufbauen soll. Diese Aufgaben starten von diesem Branch und öffnen Pull Requests gegen ihn, während andere Aufgaben bei ihrer üblichen Basis bleiben.
+- **Standard-Basis-Branch**: Lege unter **Einstellungen → Projekte** einen **Standard-Basis-Branch** fest, damit neue Aufgaben standardmäßig von diesem Branch starten und ihn als Ziel nutzen. Lass das Feld leer, um den Standard-Branch des Repositorys zu verwenden.
+- **Vor dem Start nach dem Basis-Branch fragen**: Schalte diesen Schalter unter **Einstellungen → Projekte** ein, damit dein erster Offizier vor Beginn von Änderungsarbeit in diesem Projekt fragt, welcher Basis-Branch genutzt werden soll, sobald du noch keinen genannt hast.
 
 ## Die Konten eines Projekts {#the-accounts-a-project-uses}
 

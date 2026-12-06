@@ -4758,6 +4758,7 @@
 "settingsProjectsTasksLabel" = "Tâches";
 "settingsProjectsWorkingBranch" = "Branche de base par défaut";
 "settingsProjectsWorkingBranchDescription" = "Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les pull requests sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.";
+"settingsProjectsWorkingBranchInvalid" = "Saisissez un nom de branche valide sans espaces, tirets en début ni refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "Branche par défaut";
 "settingsProjectsWorkspace" = "Espace de travail";
 "settingsProjectsWorkspaceDescription" = "Construit sur place : pas de copie de travail ni de demande de tirage.";

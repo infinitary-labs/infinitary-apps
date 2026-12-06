@@ -20,6 +20,8 @@ source:
     "b97e98bc7c182292"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
+  "#choose-a-custom-base-branch":
+    "f97eabd34d35a01b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -246,6 +248,14 @@ Um repositório pode definir seu próprio **Escopo**, **Cuidado** e **Exigir ver
 - Uma alteração que você mesmo mesclou vale na hora.
   Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
 - Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar**, **Cartões de decisão** e o limite de custo ficam em Ajustes.
+
+## Escolher um branch base personalizado {#choose-a-custom-base-branch}
+
+Num projeto cujas alterações vão por solicitações de pull no GitHub, GitLab ou Bitbucket, você pode iniciar o trabalho a partir de outro branch além do branch padrão do repositório e abrir solicitações de pull mirando esse mesmo branch:
+
+- **Por tarefa ou conjunto de tarefas**: diga ao seu imediato em qual branch remoto basear uma tarefa ou um conjunto nomeado de tarefas. Essas tarefas partem desse branch e abrem solicitações de pull visando ele, enquanto as outras mantêm sua base habitual.
+- **Branch base padrão**: em **Ajustes → Projetos**, defina **Branch base padrão** para que novas tarefas partam desse branch e mirem nele por padrão. Deixe vazio para usar o branch padrão do repositório.
+- **Perguntar o branch base antes de começar**: ligue essa chave em **Ajustes → Projetos** para que seu imediato pergunte qual branch base usar antes de iniciar trabalho de alteração nesse projeto sempre que você ainda não tiver nomeado um.
 
 ## As contas de um projeto {#the-accounts-a-project-uses}
 

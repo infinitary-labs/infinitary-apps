@@ -396,7 +396,10 @@ export class CrewBrief {
         ]);
       if (record?.delivery?.publicationOrigin && record.branch)
         sections.push([
-          "This task's branch has its own saved Git remote. Use git fetch and git push without a remote argument. Its branch.<branch>.remote setting names the saved remote; use that remote's default-branch tracking ref when bringing this branch up to date. Origin belongs to the project folder and may change.",
+          customBase
+            ? // i18n-exempt: served to the crewmate in its brief, never shown to a person
+              `This task's branch has its own saved Git remote. Use git fetch and git push without a remote argument. Its branch.<branch>.remote setting names the saved remote; use that remote's ${customBase} tracking ref when bringing this branch up to date. Origin belongs to the project folder and may change.`
+            : "This task's branch has its own saved Git remote. Use git fetch and git push without a remote argument. Its branch.<branch>.remote setting names the saved remote; use that remote's default-branch tracking ref when bringing this branch up to date. Origin belongs to the project folder and may change.",
         ]);
       if (
         taskContributesUpstream(

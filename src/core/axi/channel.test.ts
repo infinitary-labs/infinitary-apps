@@ -752,7 +752,9 @@ describe("the infinitary-integrations-axi command", () => {
     const realPause = globalThis.setTimeout;
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const again = run(granted, []);
-    await new Promise((pause) => realPause(pause, 2_000));
+    // Its process's bound and its kept-answer wait are both pending once it has arrived.
+    const pending = vi.getTimerCount();
+    while (vi.getTimerCount() < pending + 2) await new Promise((pause) => realPause(pause, 20));
     await vi.advanceTimersByTimeAsync(59_500);
     vi.useRealTimers();
     const busy = await again;

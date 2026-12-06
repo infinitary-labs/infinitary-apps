@@ -44,7 +44,14 @@ import {
   type McpResolver,
   readMcpDestination,
 } from "./guardedFetch";
-import { type McpRuns, McpRunsError, parseRuns, runsWithKeys, STAYS_ON_LINE } from "./runs";
+import {
+  callTimeoutMs,
+  type McpRuns,
+  McpRunsError,
+  parseRuns,
+  runsWithKeys,
+  STAYS_ON_LINE,
+} from "./runs";
 import {
   expiryOf,
   type McpChallenge,
@@ -1287,10 +1294,10 @@ export function mcpIntegration(
       const link = linked();
       let result: CallToolResult;
       try {
-        result = (await link.client.callTool({
-          name: tool.tool,
-          arguments: input as Record<string, unknown>,
-        })) as CallToolResult;
+        result = (await link.client.callTool(
+          { name: tool.tool, arguments: input as Record<string, unknown> },
+          { timeout: callTimeoutMs(server.runs) },
+        )) as CallToolResult;
       } catch (error) {
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);

@@ -604,6 +604,10 @@ export function ResponseCard({
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
+            // Once the row is shorter than its lines, the field's line above
+            // is what gives way and the buttons' lines stay whole: the end
+            // edge keeps them, and no scroll position can hide them.
+            alignContent: "flex-end",
             columnGap: "var(--space-2)",
             rowGap: "var(--space-2)",
             flexShrink: 1,

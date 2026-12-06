@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import type { TurnImage } from "@shared/cards";
 import { inheritedOverrideWords } from "@shared/holds";
@@ -386,6 +387,13 @@ export class CrewBrief {
     }
     if (deliverable === "change") sections.push([CHANGE_AUDIENCE]);
     if (deliverable === "change") {
+      const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
+      const customBase = effectiveBaseBranch(record, repo);
+      if (customBase)
+        sections.push([
+          // i18n-exempt: served to the crewmate in its brief, never shown to a person
+          `This task's base branch is ${customBase} (not the repository's default branch). Bring your branch up to date by rebasing onto ${customBase}'s tracking ref, and open pull requests targeting ${customBase}.`,
+        ]);
       if (record?.delivery?.publicationOrigin && record.branch)
         sections.push([
           "This task's branch has its own saved Git remote. Use git fetch and git push without a remote argument. Its branch.<branch>.remote setting names the saved remote; use that remote's default-branch tracking ref when bringing this branch up to date. Origin belongs to the project folder and may change.",

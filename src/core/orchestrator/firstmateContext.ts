@@ -775,6 +775,8 @@ export class FirstmateContext {
                   delivery: repo.delivery,
                   autonomy: repo.autonomy,
                   ...(repo.rigor ? { rigor: repo.rigor } : {}),
+                  ...(repo.workingBranch ? { working_branch: repo.workingBranch } : {}),
+                  ...(repo.askBaseBranch ? { ask_base_branch: true } : {}),
                 }),
           },
         })),

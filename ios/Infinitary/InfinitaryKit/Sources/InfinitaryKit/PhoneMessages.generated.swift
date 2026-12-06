@@ -4754,6 +4754,9 @@ public enum PhoneMessages {
     public static func `settingsProjectsAccountsName`(`account`: String, `provider`: String) -> String { PhoneWords.format("settingsProjectsAccountsName", [`account`, `provider`]) }
     public static func `settingsProjectsAccountsNone`() -> String { PhoneWords.format("settingsProjectsAccountsNone", []) }
     public static func `settingsProjectsAccountsThere`(`account`: String, `where`: String) -> String { PhoneWords.format("settingsProjectsAccountsThere", [`account`, `where`]) }
+    public static func `settingsProjectsAskBaseBranch`() -> String { PhoneWords.format("settingsProjectsAskBaseBranch", []) }
+    public static func `settingsProjectsAskBaseBranchOff`() -> String { PhoneWords.format("settingsProjectsAskBaseBranchOff", []) }
+    public static func `settingsProjectsAskBaseBranchOn`() -> String { PhoneWords.format("settingsProjectsAskBaseBranchOn", []) }
     public static func `settingsProjectsAutonomyOff`() -> String { PhoneWords.format("settingsProjectsAutonomyOff", []) }
     public static func `settingsProjectsAutonomyOn`() -> String { PhoneWords.format("settingsProjectsAutonomyOn", []) }
     public static func `settingsProjectsAutonomyPersonal`() -> String { PhoneWords.format("settingsProjectsAutonomyPersonal", []) }
@@ -4951,6 +4954,9 @@ public enum PhoneMessages {
     public static func `settingsProjectsTagsSuggestWords`(`project`: String) -> String { PhoneWords.format("settingsProjectsTagsSuggestWords", [`project`]) }
     public static func `settingsProjectsTagsTasks`(`count`: Int) -> String { PhoneWords.format("settingsProjectsTagsTasks", [`count`]) }
     public static func `settingsProjectsTasksLabel`() -> String { PhoneWords.format("settingsProjectsTasksLabel", []) }
+    public static func `settingsProjectsWorkingBranch`() -> String { PhoneWords.format("settingsProjectsWorkingBranch", []) }
+    public static func `settingsProjectsWorkingBranchDescription`() -> String { PhoneWords.format("settingsProjectsWorkingBranchDescription", []) }
+    public static func `settingsProjectsWorkingBranchPlaceholder`() -> String { PhoneWords.format("settingsProjectsWorkingBranchPlaceholder", []) }
     public static func `settingsProjectsWorkspace`() -> String { PhoneWords.format("settingsProjectsWorkspace", []) }
     public static func `settingsProjectsWorkspaceDescription`() -> String { PhoneWords.format("settingsProjectsWorkspaceDescription", []) }
     public static func `settingsReaderApprove`() -> String { PhoneWords.format("settingsReaderApprove", []) }
@@ -10971,6 +10977,9 @@ extension PhoneWords {
         "settingsProjectsAccountsName": ["account", "provider"],
         "settingsProjectsAccountsNone": [],
         "settingsProjectsAccountsThere": ["account", "where"],
+        "settingsProjectsAskBaseBranch": [],
+        "settingsProjectsAskBaseBranchOff": [],
+        "settingsProjectsAskBaseBranchOn": [],
         "settingsProjectsAutonomyOff": [],
         "settingsProjectsAutonomyOn": [],
         "settingsProjectsAutonomyPersonal": [],
@@ -11168,6 +11177,9 @@ extension PhoneWords {
         "settingsProjectsTagsSuggestWords": ["project"],
         "settingsProjectsTagsTasks": ["count"],
         "settingsProjectsTasksLabel": [],
+        "settingsProjectsWorkingBranch": [],
+        "settingsProjectsWorkingBranchDescription": [],
+        "settingsProjectsWorkingBranchPlaceholder": [],
         "settingsProjectsWorkspace": [],
         "settingsProjectsWorkspaceDescription": [],
         "settingsReaderApprove": [],

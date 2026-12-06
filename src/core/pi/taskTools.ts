@@ -267,6 +267,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // Their rule is said once, in the served sequences guide (INF-799).
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      base_branch: Type.Optional(
+        Type.String({
+          description:
+            "Upstream base branch to start from and target PRs against (e.g. release/2.x); overrides the project default.",
+        }),
+      ),
       start_at_approval: Type.Optional(
         Type.String({
           description:
@@ -323,6 +329,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+        ...(params.base_branch?.trim() ? { base_branch: params.base_branch.trim() } : {}),
         ...(params.start_at_approval?.trim()
           ? { start_at_approval: params.start_at_approval.trim() }
           : {}),
@@ -416,6 +423,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      base_branch: Type.Optional(
+        Type.String({
+          description:
+            "Upstream base branch to start from and target PRs against, pre-start; empty clears.",
+        }),
+      ),
       branch: Type.Optional(
         Type.String({
           description: "As spawn_crewmate's branch, pre-start; empty clears.",
@@ -817,6 +830,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             }
           : {}),
         ...(params.branch_from !== undefined ? { branchFrom: params.branch_from } : {}),
+        ...(params.base_branch !== undefined ? { baseBranch: params.base_branch } : {}),
         ...(params.branch !== undefined ? { branch: params.branch } : {}),
         ...(params.start_at_approval !== undefined
           ? { startAtApproval: params.start_at_approval }

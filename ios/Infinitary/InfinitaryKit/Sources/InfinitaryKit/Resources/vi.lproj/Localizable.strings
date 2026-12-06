@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Không có. Công việc của dự án sẽ chờ cho đến khi mục Dùng cho của một tài khoản bao gồm dự án này.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Hỏi nhánh cơ sở trước khi bắt đầu";
+"settingsProjectsAskBaseBranchOff" = "Tác vụ mới bắt đầu từ nhánh cơ sở mặc định trừ khi bạn nêu nhánh khác.";
+"settingsProjectsAskBaseBranchOn" = "Phó thuyền trưởng sẽ hỏi dùng nhánh cơ sở nào trước khi bắt đầu việc ở đây, trừ khi bạn đã nêu sẵn.";
 "settingsProjectsAutonomyOff" = "Công việc đã xong sẽ chờ lời đồng ý của bạn.";
 "settingsProjectsAutonomyOn" = "Công việc vượt qua các kiểm tra có thể tự động gộp mà không cần hỏi bạn.";
 "settingsProjectsAutonomyPersonal" = "Xây dựng tại chỗ. Công việc vượt qua các kiểm tra sẽ được ghi ngay khi hoàn tất.";
@@ -4753,6 +4756,9 @@
 "settingsProjectsTagsSuggestUnknown" = "Dự án này không còn tồn tại nên chưa có gì được gửi.";
 "settingsProjectsTagsSuggestWords" = "Gợi ý nhãn cho %1$@";
 "settingsProjectsTasksLabel" = "Tác vụ";
+"settingsProjectsWorkingBranch" = "Nhánh cơ sở mặc định";
+"settingsProjectsWorkingBranchDescription" = "Nhánh mà tác vụ mới bắt đầu từ đó và mở pull request vào đó. Để trống để dùng nhánh mặc định của kho lưu trữ.";
+"settingsProjectsWorkingBranchPlaceholder" = "Nhánh mặc định";
 "settingsProjectsWorkspace" = "Không gian làm việc";
 "settingsProjectsWorkspaceDescription" = "Xây dựng tại chỗ: không có bản sao làm việc và không có pull request.";
 "settingsReaderApprove" = "Infinitary sẽ chạy lệnh này mỗi năm phút:";

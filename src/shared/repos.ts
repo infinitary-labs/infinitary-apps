@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { baseBranchSchema } from "./baseBranch";
 import { batchRecordSchema } from "./batches";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
@@ -363,11 +364,23 @@ export const repoPolicyPatchSchema = z
      * and the app records nothing more on its own.
      */
     reviewGate: z.boolean().optional(),
+    /**
+     * Settings → Projects' Working branch: default custom base branch for new
+     * tasks and pull requests in this project, or null to use the repository's
+     * default branch.
+     */
+    workingBranch: baseBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Ask for base branch before starting: when true,
+     * the first mate asks which base branch to use before starting work in
+     * this project unless the captain already named one.
+     */
+    askBaseBranch: z.boolean().optional(),
   })
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several",
+      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, askBaseBranch, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -521,6 +534,16 @@ export const repoViewSchema = z.object({
    * found (`reviewGateRecordSchema`); absent while nothing says so.
    */
   reviewGate: reviewGateRecordSchema.optional(),
+  /**
+   * Project-level default custom base branch for new tasks and pull requests;
+   * absent when the project uses the repository's default branch.
+   */
+  workingBranch: baseBranchSchema.optional(),
+  /**
+   * When true, the first mate asks which base branch to use before starting
+   * new work in this project unless the captain already named one.
+   */
+  askBaseBranch: z.boolean().optional(),
   /**
    * Whether a runbook that is on at the home offers batched pull requests,
    * so the project may newly choose them (`deliveryChoices`); absent from an

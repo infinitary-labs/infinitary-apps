@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsAskBaseBranch" = "開始前にベースブランチを確認する";
+"settingsProjectsAskBaseBranchOff" = "別のブランチを指定しない限り、新しいタスクは既定のベースブランチから開始します。";
+"settingsProjectsAskBaseBranchOn" = "あらかじめ指定がない限り、このプロジェクトで作業を始める前にベースブランチを確認します。";
 "settingsProjectsAutonomyOff" = "完了した作業はあなたの承認を待ちます。";
 "settingsProjectsAutonomyOn" = "チェックに合格した作業は、確認なしでマージされることがあります。";
 "settingsProjectsAutonomyPersonal" = "その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。";
@@ -4753,6 +4756,9 @@
 "settingsProjectsTagsSuggestUnknown" = "このプロジェクトはもうないため、何も送信していません。";
 "settingsProjectsTagsSuggestWords" = "%1$@ のタグを提案して";
 "settingsProjectsTasksLabel" = "タスク";
+"settingsProjectsWorkingBranch" = "既定のベースブランチ";
+"settingsProjectsWorkingBranchDescription" = "新しいタスクの開始元およびプルリクエストの作成先となるブランチです。空欄にするとリポジトリの既定ブランチを使います。";
+"settingsProjectsWorkingBranchPlaceholder" = "既定ブランチ";
 "settingsProjectsWorkspace" = "ワークスペース";
 "settingsProjectsWorkspaceDescription" = "その場で作成：作業コピーもプルリクエストもありません。";
 "settingsReaderApprove" = "Infinitary はこのコマンドを5分ごとに実行します:";

@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import { baseBranchRefusal } from "@shared/baseBranch";
 import { contributionOriginMatches } from "@shared/contributions";
 import { HERE } from "@shared/deviceNames";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
@@ -665,6 +666,7 @@ export class WorkspaceService {
     startAt?: DispatchBase | { headSha: string; previousHead?: string },
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem,
+    baseBranch?: string,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
@@ -717,7 +719,9 @@ export class WorkspaceService {
           ? { sha: existingHead ?? "", ref: branch, fetch: "none" }
           : startAt && "sha" in startAt
             ? startAt
-            : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin");
+            : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
+                ...(baseBranch ? { baseBranch } : {}),
+              });
       const checkout = existing ? [branch] : ["-b", branch, base.sha];
       const add = existing ? [cwd, branch] : ["-b", branch, cwd, base.sha];
       let source: WorktreeAcquisition["source"] = "new";
@@ -798,13 +802,22 @@ export class WorkspaceService {
   async dispatchBase(
     repo: string,
     remoteName = "origin",
-    { fetch: fetchFirst = true }: { fetch?: boolean } = {},
+    { fetch: fetchFirst = true, baseBranch }: { fetch?: boolean; baseBranch?: string } = {},
   ): Promise<DispatchBase> {
+    const custom = baseBranch?.trim() || undefined;
+    if (custom) {
+      const refused = baseBranchRefusal(custom);
+      if (refused) throw new Error(refused);
+    }
     const remotes = await git(repo, ["remote"]).catch(() => "");
     if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
-      const name = await defaultBranchName(repo);
+      const name = custom ?? (await defaultBranchName(repo));
       const sha = await resolveCommit(repo, `refs/heads/${name}`);
       if (sha) return { sha, ref: name, fetch: "none" };
+      if (custom)
+        throw new Error(
+          `Base branch "${custom}" does not exist in this repository. Choose an existing branch and try again.`,
+        );
       return {
         sha: await git(repo, ["rev-parse", "--verify", "HEAD^{commit}"]),
         ref: "HEAD",
@@ -812,7 +825,7 @@ export class WorkspaceService {
       };
     }
     const origin = await git(repo, ["remote", "get-url", remoteName]).catch(() => "");
-    const name = await defaultBranchName(repo);
+    const name = custom ?? (await defaultBranchName(repo));
     let fetch: DispatchBase["fetch"] = fetchFirst ? "fetched" : "none";
     let fetchError: string | undefined;
     try {
@@ -825,6 +838,10 @@ export class WorkspaceService {
     }
     const local = await resolveCommit(repo, `refs/heads/${name}`);
     const remote = await resolveCommit(repo, `refs/remotes/${remoteName}/${name}`);
+    if (custom && fetchError && !remote)
+      throw new Error(
+        `Base branch "${custom}" could not be fetched from ${remoteName}: ${fetchError}`,
+      );
     const failure = fetchError ? { fetchError } : {};
     // The local branch wins only when it is strictly ahead of origin's.
     const pushOrigin = await git(repo, ["config", "--get", `remote.${remoteName}.pushurl`]).catch(
@@ -852,7 +869,11 @@ export class WorkspaceService {
       (await isAncestor(repo, remote, local));
     if (remote && !localAhead)
       return { sha: remote, ref: `${remoteName}/${name}`, fetch, ...failure };
-    if (local) return { sha: local, ref: name, fetch, ...failure };
+    if (local && (!custom || samePush)) return { sha: local, ref: name, fetch, ...failure };
+    if (custom)
+      throw new Error(
+        `Base branch "${custom}" does not exist on ${remoteName}. Choose an existing branch and try again.`,
+      );
     return {
       sha: await git(repo, ["rev-parse", "--verify", "HEAD^{commit}"]),
       ref: "HEAD",

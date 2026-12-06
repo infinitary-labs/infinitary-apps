@@ -421,6 +421,8 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     placementRequirements: "Computer requirements",
     requireChecks: "Require pull request checks",
     reviewGate: m.settingsProjectsReviewGate(),
+    workingBranch: m.settingsProjectsWorkingBranch(),
+    askBaseBranch: m.settingsProjectsAskBaseBranch(),
     batchGap: BATCH_GAP_WORDS.title,
     contributorDisclosure: m.settingsProjectsDisclosure(),
   };
@@ -444,7 +446,12 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks" || key === "reviewGate") return value ? "On" : "Off";
+    if (key === "requireChecks" || key === "reviewGate" || key === "askBaseBranch")
+      return value ? "On" : "Off";
+    if (key === "workingBranch")
+      return value == null || value === ""
+        ? m.settingsProjectsWorkingBranchPlaceholder()
+        : String(value);
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);
     if (key === "contributorDisclosure")
       return value == null

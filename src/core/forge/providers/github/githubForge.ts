@@ -458,8 +458,8 @@ export class GitHubForge implements Forge {
     });
   }
 
-  async branchChecks(): Promise<{ sha: string; checks: ForgeChecks }> {
-    const branch = await this.defaultBranch();
+  async branchChecks(targetBranch?: string): Promise<{ sha: string; checks: ForgeChecks }> {
+    const branch = targetBranch?.trim() || (await this.defaultBranch());
     const sha = await this.readBranchHead(branch, this.repoPath());
     return { sha, checks: await this.checks({ branch, headSha: sha, url: null }) };
   }

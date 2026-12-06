@@ -1,5 +1,6 @@
 import { forgeOf } from "@shared/forge";
 import { addColumn } from "./addColumn";
+import { addBaseBranchColumns } from "./baseBranchMigration";
 import {
   addCardAfterMerge,
   addCardAnswerer,
@@ -1678,6 +1679,9 @@ export const MIGRATIONS: readonly Migration[] = [
   guardReaderOffers,
   // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
   (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
+  // Project-level custom base branch defaults: working_branch null uses the default branch,
+  // ask_base_branch 0 starts without asking; RepoRegistry writes both; dropping them reverses.
+  addBaseBranchColumns,
 ];
 
 export function addPluginKind(db: AppDatabase): void {

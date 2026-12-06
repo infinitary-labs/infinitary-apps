@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createReadStream, lstatSync } from "node:fs";
 import { PassThrough, pipeline, Readable } from "node:stream";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { type ForgeKind, forgeOf } from "@shared/forge";
 import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
@@ -565,7 +566,13 @@ export class GithubGatewayService {
         // Merges and default-branch moves keep the merge card, asked or not (piece 1).
         const kind = apiDialectAt(forge.kind, forge.host);
         if ((route.own || target.via === "account") && kind) {
-          await guardApiWrite(kind, route, parsed, () => forge.defaultBranch());
+          await guardApiWrite(
+            kind,
+            route,
+            parsed,
+            () => forge.defaultBranch(),
+            this.protectedBranchesFor(taskId),
+          );
         }
         this.guardPresentationWrite(taskId, forge, route, parsed);
         const keep =
@@ -624,13 +631,26 @@ export class GithubGatewayService {
     const route = this.releaseRoute(api, input.path, located.filename, forge);
     const kind = apiDialectAt(forge.kind, forge.host);
     if ((route.own || target.via === "account") && kind) {
-      await guardApiWrite(kind, route, undefined, () => forge.defaultBranch());
+      await guardApiWrite(
+        kind,
+        route,
+        undefined,
+        () => forge.defaultBranch(),
+        this.protectedBranchesFor(taskId),
+      );
     }
     const keep = this.askReason(taskId, route, target);
     if (keep)
       return this.keepOrPass(taskId, target, route, keep, input.allowance, { file: located.rel });
     const response = await this.sendFile(taskId, api, route, located);
     return `${render(response, api)}${await this.afterWrite(taskId, target, route, response)}`;
+  }
+
+  private protectedBranchesFor(taskId: string): string[] {
+    const task = this.options.tasks.get(taskId);
+    const repo = task?.repoId ? this.options.repos.get(task.repoId) : undefined;
+    const branch = effectiveBaseBranch(task, repo);
+    return branch ? [branch] : [];
   }
 
   /**
@@ -801,6 +821,7 @@ export class GithubGatewayService {
           route,
           ask.body === undefined ? undefined : JSON.parse(ask.body),
           () => forge.defaultBranch(),
+          this.protectedBranchesFor(taskId),
         );
       }
       this.guardPresentationWrite(

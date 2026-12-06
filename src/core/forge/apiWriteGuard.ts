@@ -17,6 +17,7 @@ type WriteGrammar = {
     data: Record<string, unknown>;
     query: URLSearchParams;
     readDefault: () => Promise<string>;
+    protectedBranches: readonly string[];
     refuse: () => never;
   }) => Promise<string | undefined>;
 };
@@ -27,13 +28,18 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
       /^pulls\/\d+\/(?:merge(?:-async)?|update-branch)(?:\/|$)/.test(rest) ||
       rest === "merges" ||
       rest === "merge-upstream",
-    branchOf: async ({ rest, data, readDefault, refuse }) => {
+    branchOf: async ({ rest, data, readDefault, protectedBranches, refuse }) => {
       if (/^git\/refs\/heads\//.test(rest)) return rest.slice("git/refs/heads/".length);
       if (rest === "git/refs" && typeof data.ref === "string" && data.ref.startsWith("refs/heads/"))
         return data.ref.slice("refs/heads/".length);
       if (/^branches\/.+\/rename$/.test(rest)) {
         const branch = rest.slice("branches/".length, -"/rename".length);
-        // Renaming another branch onto the default branch is also a move.
+        // Renaming another branch onto a protected or default branch is also a move.
+        if (
+          protectedBranches.includes(branch) ||
+          (typeof data.new_name === "string" && protectedBranches.includes(data.new_name))
+        )
+          refuse();
         const name = await readDefault();
         if (branch === name || data.new_name === name) refuse();
         return undefined;
@@ -105,6 +111,7 @@ export async function guardApiWrite(
   route: ApiRoute,
   body: unknown,
   defaultBranch: () => Promise<string>,
+  protectedBranches: readonly string[] = [],
 ): Promise<void> {
   const rest = route.rest
     .split("/")
@@ -131,10 +138,12 @@ export async function guardApiWrite(
     data,
     query: new URLSearchParams(route.path.split("?")[1]),
     readDefault,
+    protectedBranches,
     refuse,
   });
   if (branch !== undefined) {
     const name = branch.replace(/^refs\/heads\//, "");
-    if (name === "HEAD" || name === (await readDefault())) refuse();
+    if (name === "HEAD" || protectedBranches.includes(name) || name === (await readDefault()))
+      refuse();
   }
 }

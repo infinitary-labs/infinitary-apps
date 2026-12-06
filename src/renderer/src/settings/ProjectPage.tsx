@@ -1,3 +1,4 @@
+import { baseBranchRefusal } from "@shared/baseBranch";
 import {
   BATCH_GAP_CHOICES,
   BATCH_GAP_WORDS,
@@ -778,6 +779,21 @@ function RepositorySettings({
       {!personal && repo.host && hasChangeRequests(repo.host.kind) && (
         <ContributorDisclosure repo={repo} onPatch={onPatch} />
       )}
+      {!personal && <WorkingBranchRow repo={repo} onPatch={onPatch} />}
+      {!personal && (
+        <PolicyRow
+          title={PROJECT_POLICY_WORDS.askBaseBranchTitle}
+          description={PROJECT_POLICY_WORDS.askBaseBranch(repo.askBaseBranch === true)}
+          wrapsBesideControl
+          control={
+            <Switch
+              checked={repo.askBaseBranch === true}
+              aria-label={PROJECT_POLICY_WORDS.askBaseBranchTitle}
+              onChange={(askBaseBranch) => onPatch({ askBaseBranch })}
+            />
+          }
+        />
+      )}
     </>
   );
   const costLimit = !personal && repo.costLimit !== undefined;
@@ -1158,6 +1174,67 @@ function ContributorDisclosure({
           </Button>
         </form>
       )}
+    </>
+  );
+}
+
+function WorkingBranchRow({
+  repo,
+  onPatch,
+}: {
+  repo: RepoView;
+  onPatch: (changes: RepoPolicyPatch) => void;
+}) {
+  const saved = repo.workingBranch ?? "";
+  const [draft, setDraft] = useState(saved);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setDraft(saved);
+    setError(null);
+  }, [saved]);
+  const next = draft.trim();
+  const changed = next !== saved;
+  return (
+    <>
+      <PolicyRow
+        title={PROJECT_POLICY_WORDS.workingBranchTitle}
+        description={PROJECT_POLICY_WORDS.workingBranchDescription}
+        wrapsBesideControl
+        control={
+          <form
+            style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!changed) return;
+              if (next) {
+                const refused = baseBranchRefusal(next);
+                if (refused) {
+                  setError(refused);
+                  return;
+                }
+              }
+              setError(null);
+              onPatch({ workingBranch: next || null });
+            }}
+          >
+            <Input
+              aria-label={PROJECT_POLICY_WORDS.workingBranchTitle}
+              placeholder={PROJECT_POLICY_WORDS.workingBranchPlaceholder}
+              value={draft}
+              maxLength={255}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                if (error) setError(null);
+              }}
+              style={{ fontFamily: "var(--font-mono)", minWidth: "12rem" }}
+            />
+            <Button type="submit" size="sm" variant="secondary" disabled={!changed}>
+              {m.settingsProjectsFolderSave()}
+            </Button>
+          </form>
+        }
+      />
+      <SettingError error={error} surface="working-branch" />
     </>
   );
 }

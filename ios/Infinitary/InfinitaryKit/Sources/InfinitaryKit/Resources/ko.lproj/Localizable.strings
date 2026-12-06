@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "없습니다. 어떤 계정의 사용 범위에 이 프로젝트가 들어갈 때까지 작업이 기다립니다.";
 "settingsProjectsAccountsThere" = "%1$@ (%2$@)";
+"settingsProjectsAskBaseBranch" = "시작 전에 베이스 브랜치 묻기";
+"settingsProjectsAskBaseBranchOff" = "다른 브랜치를 지정하지 않으면 새 작업은 기본 베이스 브랜치에서 시작합니다.";
+"settingsProjectsAskBaseBranchOn" = "미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 베이스 브랜치를 쓸지 묻습니다.";
 "settingsProjectsAutonomyOff" = "끝난 작업은 선장님의 말을 기다려요.";
 "settingsProjectsAutonomyOn" = "검사를 통과한 작업은 묻지 않고 병합될 수 있어요.";
 "settingsProjectsAutonomyPersonal" = "그 자리에서 만들어요. 검사를 통과한 작업은 끝나는 즉시 기록돼요.";
@@ -4755,6 +4758,9 @@
 "settingsProjectsTagsSuggestUnknown" = "이 프로젝트가 더 이상 없어 아무것도 보내지 않았어요.";
 "settingsProjectsTagsSuggestWords" = "%1$@의 태그를 제안해 줘";
 "settingsProjectsTasksLabel" = "작업";
+"settingsProjectsWorkingBranch" = "기본 베이스 브랜치";
+"settingsProjectsWorkingBranchDescription" = "새 작업이 시작되고 풀 리퀘스트를 여는 대상 브랜치입니다. 비워 두면 저장소의 기본 브랜치를 사용합니다.";
+"settingsProjectsWorkingBranchPlaceholder" = "기본 브랜치";
 "settingsProjectsWorkspace" = "작업 공간";
 "settingsProjectsWorkspaceDescription" = "그 자리에서 만들어요: 작업 사본도, 끌어오기 요청도 없어요.";
 "settingsReaderApprove" = "Infinitary가 이 명령을 5분마다 실행합니다:";

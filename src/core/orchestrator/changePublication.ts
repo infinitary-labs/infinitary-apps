@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import type { OpenChangeInput, StagedChangePresentation } from "@shared/changePresentation";
 import { contributesUpstream } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
@@ -512,8 +513,9 @@ export class ChangePublication {
       input.branch?.trim() ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
+    const targetBase = input.base?.trim() || effectiveBaseBranch(record, located.repo);
     // A stacked change opens a pull request of its own whatever its branch is called.
-    if (!own && !input.base) {
+    if (!own && !targetBase) {
       const renamed = await this.renamedBranchRefusal(taskId, branch);
       if (renamed) return renamed;
     }
@@ -524,12 +526,15 @@ export class ChangePublication {
       // branch from the computer that runs the task at the task's own ref
       // for it (INF-2490).
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
-      const batched = own && !input.base ? this.context.ownBatch(taskId, "own") : undefined;
+      const batched = own && !targetBase ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       const existing = await forge.changeFor(branch);
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
+      if (existing && targetBase && existing.base && existing.base !== targetBase)
+        // i18n-exempt: a tool refusal served to the crewmate
+        return `An open pull request for ${branch}${existing.number !== undefined ? ` (${numberLabel(forge, existing.number)})` : ""} targets ${existing.base}, not ${targetBase}. Close or retarget it before opening a change against ${targetBase}.`;
       if (existing && hasChangeRequests(forge.kind))
         requireNamed(
           changeTitle(forge.kind, existing) ?? "",
@@ -710,6 +715,7 @@ export class ChangePublication {
         forge,
         read,
         batchRoute ? taskId : undefined,
+        targetBase,
       );
       if (batchRoute) {
         if (input.around) return BATCH_OPEN_WORDS.around;
@@ -755,7 +761,7 @@ export class ChangePublication {
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
         hasChangeRequests(forge.kind) &&
-        (await this.reviewGated(current, located.repo, forge, input.base));
+        (await this.reviewGated(current, located.repo, forge, targetBase));
       let change: ForgeChange;
       let described = "";
       if (usesStory) {
@@ -780,7 +786,7 @@ export class ChangePublication {
               : {}),
             ...(reviewDraft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
-            ...(input.base ? { base: input.base } : {}),
+            ...(targetBase ? { base: targetBase } : {}),
             ...(input.record ? { record: true } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),
             ...(read === branch ? {} : { source: read }),
@@ -807,7 +813,7 @@ export class ChangePublication {
           branch,
           title: input.title,
           body: input.body ?? "",
-          ...(input.base ? { base: input.base } : {}),
+          ...(targetBase ? { base: targetBase } : {}),
           ...(read === branch ? {} : { source: read }),
           ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
             ? { draft: true }
@@ -846,7 +852,7 @@ export class ChangePublication {
           ...change,
           url: forge.url(change) ?? null,
         });
-      else if (!own) await this.selectOpened(record, forge, change, input.base);
+      else if (!own) await this.selectOpened(record, forge, change, targetBase);
       this.checks.noteChange(record.id, { change, forge });
       const next = [
         contributesUpstream(current.delivery?.contribution)

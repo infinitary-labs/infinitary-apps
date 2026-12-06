@@ -165,6 +165,8 @@ export type UpdateTaskPatch = {
   resultSchema?: Record<string, unknown> | null;
   /** The task, by key, unstarted work starts from (INF-799), already checked; empty clears it. */
   branchFrom?: string;
+  /** The upstream base branch unstarted work starts from and targets; empty clears it. */
+  baseBranch?: string;
   /** The branch name unstarted work's branch starts with, already checked; empty clears it. */
   branch?: string;
   /**

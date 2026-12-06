@@ -107,6 +107,20 @@ export const PROJECT_POLICY_WORDS = {
   get disclosureLine() {
     return m.settingsProjectsDisclosureLine();
   },
+  get workingBranchTitle() {
+    return m.settingsProjectsWorkingBranch();
+  },
+  get workingBranchDescription() {
+    return m.settingsProjectsWorkingBranchDescription();
+  },
+  get workingBranchPlaceholder() {
+    return m.settingsProjectsWorkingBranchPlaceholder();
+  },
+  get askBaseBranchTitle() {
+    return m.settingsProjectsAskBaseBranch();
+  },
+  askBaseBranch: (on: boolean) =>
+    on ? m.settingsProjectsAskBaseBranchOn() : m.settingsProjectsAskBaseBranchOff(),
 } as const;
 
 /**

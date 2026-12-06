@@ -300,6 +300,22 @@ export const workShapeSchema = z.object({
    */
   branch_from: z.string().optional(),
   /**
+   * Explicit upstream base branch for this task's worktree start and pull request
+   * target (e.g. `release/2.x`). Wins over the repository's `workingBranch` and
+   * default branch; mutually exclusive with `branch_from`.
+   */
+  base_branch: z.string().optional(),
+  /**
+   * Host-stamped resolved custom base branch and starting commit recorded at
+   * worktree preparation so restarts and delivery keep the exact prepared base.
+   */
+  resolved_base: z
+    .object({
+      branch: z.string(),
+      sha: z.string(),
+    })
+    .optional(),
+  /**
    * The earlier part of a plan, by key, whose approved merge starts this
    * task (docs/task-graph.md, "A part that starts at approval"): one of its
    * `blocks` prerequisites, declared by the first mate to name which wait
@@ -531,6 +547,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "skipped_plan_because",
   "result_schema",
   "branch_from",
+  "base_branch",
   "start_at_approval",
   "needs_merge",
   "side_effect",
@@ -550,6 +567,7 @@ export const HOST_STAMP_FIELDS = [
   "rigor",
   "autonomy",
   "in_place",
+  "resolved_base",
 ] as const satisfies readonly (keyof WorkShape)[];
 
 /**
@@ -622,6 +640,7 @@ export const workShapeAskSchema = workShapeSchema
     skipped_plan_because: true,
     result_schema: true,
     branch_from: true,
+    base_branch: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

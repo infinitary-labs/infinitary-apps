@@ -10615,6 +10615,93 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${account} ${where}`;
   }
+  function settingsProjectsAskBaseBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال عن الفرع الأساسي قبل البدء`;
+      case "de":
+        return `Vor dem Start nach dem Basis-Branch fragen`;
+      case "es":
+        return `Preguntar la rama base antes de empezar`;
+      case "fr":
+        return `Demander la branche de base avant de commencer`;
+      case "ja":
+        return `開始前にベースブランチを確認する`;
+      case "ko":
+        return `시작 전에 베이스 브랜치 묻기`;
+      case "pt-BR":
+        return `Perguntar a branch base antes de começar`;
+      case "vi":
+        return `Hỏi nhánh cơ sở trước khi bắt đầu`;
+      case "zh-Hans":
+        return `开始前询问基准分支`;
+      case "zh-Hant":
+        return `開始前詢問基準分支`;
+      case "en-XA":
+        return `[Åšķ ƒöŕ ƀášé ƀŕáñçĥ ƀéƒöŕé šţáŕţîñĝ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask for base branch before starting‬`;
+    }
+    return `Ask for base branch before starting`;
+  }
+  function settingsProjectsAskBaseBranchOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ المهام الجديدة من الفرع الأساسي الافتراضي ما لم تحدد فرعًا آخر.`;
+      case "de":
+        return `Neue Aufgaben starten vom Standard-Basis-Branch, sofern du keinen anderen nennst.`;
+      case "es":
+        return `Las tareas nuevas parten de la rama base predeterminada salvo que indiques otra.`;
+      case "fr":
+        return `Les nouvelles tâches démarrent sur la branche de base par défaut, sauf si vous en nommez une autre.`;
+      case "ja":
+        return `別のブランチを指定しない限り、新しいタスクは既定のベースブランチから開始します。`;
+      case "ko":
+        return `다른 브랜치를 지정하지 않으면 새 작업은 기본 베이스 브랜치에서 시작합니다.`;
+      case "pt-BR":
+        return `Novas tarefas começam na branch base padrão, a menos que você indique outra.`;
+      case "vi":
+        return `Tác vụ mới bắt đầu từ nhánh cơ sở mặc định trừ khi bạn nêu nhánh khác.`;
+      case "zh-Hans":
+        return `除非另有指定，新任务会从默认基准分支开始。`;
+      case "zh-Hant":
+        return `除非另有指定，新任務會從預設基準分支開始。`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš šţáŕţ öñ ţĥé ðéƒáûļţ ƀášé ƀŕáñçĥ ûñļéšš ýöû ñáɱé áñöţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks start on the default base branch unless you name another.‬`;
+    }
+    return `New tasks start on the default base branch unless you name another.`;
+  }
+  function settingsProjectsAskBaseBranchOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسألك مساعدك الأول عن الفرع الأساسي قبل بدء أي عمل هنا ما لم تكن قد حددت فرعًا.`;
+      case "de":
+        return `Dein First Mate fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.`;
+      case "es":
+        return `Tu primer oficial pregunta qué rama base usar antes de iniciar trabajo aquí, salvo que ya hayas indicado una.`;
+      case "fr":
+        return `Votre second demande quelle branche de base utiliser avant de lancer un travail ici, sauf si vous en avez déjà nommé une.`;
+      case "ja":
+        return `あらかじめ指定がない限り、このプロジェクトで作業を始める前にベースブランチを確認します。`;
+      case "ko":
+        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 베이스 브랜치를 쓸지 묻습니다.`;
+      case "pt-BR":
+        return `Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado uma.`;
+      case "vi":
+        return `Phó thuyền trưởng sẽ hỏi dùng nhánh cơ sở nào trước khi bắt đầu việc ở đây, trừ khi bạn đã nêu sẵn.`;
+      case "zh-Hans":
+        return `除非你已指定分支，否则在此项目开始工作前会先询问使用哪个基准分支。`;
+      case "zh-Hant":
+        return `除非你已指定分支，否則在此專案開始工作前會先詢問要使用哪個基準分支。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ášķš ŵĥîçĥ ƀášé ƀŕáñçĥ ţö ûšé ƀéƒöŕé šţáŕţîñĝ ŵöŕķ ĥéŕé, ûñļéšš ýöû áļŕéáðý ñáɱéð öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate asks which base branch to use before starting work here, unless you already named one.‬`;
+    }
+    return `Your first mate asks which base branch to use before starting work here, unless you already named one.`;
+  }
   function settingsProjectsAutonomyOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -12183,6 +12270,93 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮runs ‬${where}`;
     }
     return `runs ${where}`;
+  }
+  function settingsProjectsWorkingBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفرع الأساسي الافتراضي`;
+      case "de":
+        return `Standard-Basis-Branch`;
+      case "es":
+        return `Rama base predeterminada`;
+      case "fr":
+        return `Branche de base par défaut`;
+      case "ja":
+        return `既定のベースブランチ`;
+      case "ko":
+        return `기본 베이스 브랜치`;
+      case "pt-BR":
+        return `Branch base padrão`;
+      case "vi":
+        return `Nhánh cơ sở mặc định`;
+      case "zh-Hans":
+        return `默认基准分支`;
+      case "zh-Hant":
+        return `預設基準分支`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ƀášé ƀŕáñçĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Default base branch‬`;
+    }
+    return `Default base branch`;
+  }
+  function settingsProjectsWorkingBranchDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات الدمج نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.`;
+      case "de":
+        return `Branch, von dem neue Aufgaben starten und gegen den Pull Requests geöffnet werden. Leer lassen für den Standard-Branch des Repositorys.`;
+      case "es":
+        return `Rama desde la que parten las tareas nuevas y contra la que se abren las pull requests. Déjalo vacío para usar la rama predeterminada del repositorio.`;
+      case "fr":
+        return `Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les pull requests sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.`;
+      case "ja":
+        return `新しいタスクの開始元およびプルリクエストの作成先となるブランチです。空欄にするとリポジトリの既定ブランチを使います。`;
+      case "ko":
+        return `새 작업이 시작되고 풀 리퀘스트를 여는 대상 브랜치입니다. 비워 두면 저장소의 기본 브랜치를 사용합니다.`;
+      case "pt-BR":
+        return `Branch a partir da qual novas tarefas começam e contra a qual pull requests são abertos. Deixe vazio para usar a branch padrão do repositório.`;
+      case "vi":
+        return `Nhánh mà tác vụ mới bắt đầu từ đó và mở pull request vào đó. Để trống để dùng nhánh mặc định của kho lưu trữ.`;
+      case "zh-Hans":
+        return `新任务开始及发起拉取请求所基于的分支。留空则使用仓库的默认分支。`;
+      case "zh-Hant":
+        return `新任務開始與建立拉取請求所依據的分支。留空則使用儲存庫的預設分支。`;
+      case "en-XA":
+        return `[Ɓŕáñçĥ ñéŵ ţášķš šţáŕţ ƒŕöɱ áñð öþéñ þûļļ ŕéǫûéšţš áĝáîñšţ. Ļéáṽé éɱþţý ƒöŕ ţĥé ŕéþöšîţöŕý’š ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Branch new tasks start from and open pull requests against. Leave empty for the repository’s default branch.‬`;
+    }
+    return `Branch new tasks start from and open pull requests against. Leave empty for the repository’s default branch.`;
+  }
+  function settingsProjectsWorkingBranchPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفرع الافتراضي`;
+      case "de":
+        return `Standard-Branch`;
+      case "es":
+        return `Rama predeterminada`;
+      case "fr":
+        return `Branche par défaut`;
+      case "ja":
+        return `既定ブランチ`;
+      case "ko":
+        return `기본 브랜치`;
+      case "pt-BR":
+        return `Branch padrão`;
+      case "vi":
+        return `Nhánh mặc định`;
+      case "zh-Hans":
+        return `默认分支`;
+      case "zh-Hant":
+        return `預設分支`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ƀŕáñçĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Default branch‬`;
+    }
+    return `Default branch`;
   }
   function settingsProjectsWorkspace() {
     switch (currentLanguage()) {
@@ -17253,6 +17427,7 @@ ${events}` : prompt;
       return settingsProjectsDecisionCardsConsents();
     }
   };
+  const baseBranchSchema = string().trim().min(1).max(255);
   const batchChangeSchema = object({
     taskId: string(),
     branch: string(),
@@ -20432,9 +20607,21 @@ ${events}` : prompt;
      * drafts that the merge click sends for review; false opens them ready,
      * and the app records nothing more on its own.
      */
-    reviewGate: boolean().optional()
+    reviewGate: boolean().optional(),
+    /**
+     * Settings → Projects' Working branch: default custom base branch for new
+     * tasks and pull requests in this project, or null to use the repository's
+     * default branch.
+     */
+    workingBranch: baseBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Ask for base branch before starting: when true,
+     * the first mate asks which base branch to use before starting work in
+     * this project unless the captain already named one.
+     */
+    askBaseBranch: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, askBaseBranch, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -20524,6 +20711,16 @@ ${events}` : prompt;
      * found (`reviewGateRecordSchema`); absent while nothing says so.
      */
     reviewGate: reviewGateRecordSchema.optional(),
+    /**
+     * Project-level default custom base branch for new tasks and pull requests;
+     * absent when the project uses the repository's default branch.
+     */
+    workingBranch: baseBranchSchema.optional(),
+    /**
+     * When true, the first mate asks which base branch to use before starting
+     * new work in this project unless the captain already named one.
+     */
+    askBaseBranch: boolean().optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an
@@ -22734,7 +22931,20 @@ ${events}` : prompt;
     /** The name of the field holding the project's line. */
     get disclosureLine() {
       return settingsProjectsDisclosureLine();
-    }
+    },
+    get workingBranchTitle() {
+      return settingsProjectsWorkingBranch();
+    },
+    get workingBranchDescription() {
+      return settingsProjectsWorkingBranchDescription();
+    },
+    get workingBranchPlaceholder() {
+      return settingsProjectsWorkingBranchPlaceholder();
+    },
+    get askBaseBranchTitle() {
+      return settingsProjectsAskBaseBranch();
+    },
+    askBaseBranch: (on) => on ? settingsProjectsAskBaseBranchOn() : settingsProjectsAskBaseBranchOff()
   };
   function batchNoHostWords() {
     return settingsProjectsBatchNoHost();

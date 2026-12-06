@@ -1,3 +1,4 @@
+import { baseBranchRefusal } from "@shared/baseBranch";
 import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
 import { placementRequirementsSchema } from "@shared/placement";
@@ -199,10 +200,10 @@ export function updateTaskFields(
         "internal_step can only change on open work that has not started.",
       );
     }
-    const handOff = [patch.resultSchema, patch.branchFrom, patch.branch];
+    const handOff = [patch.resultSchema, patch.branchFrom, patch.baseBranch, patch.branch];
     if (handOff.some((field) => field !== undefined) && !unstarted) {
       throw new TaskGraphRefusal(
-        "A result shape, branch_from or branch can only change on open work that has not started.",
+        "A result shape, branch_from, base_branch or branch can only change on open work that has not started.",
       );
     }
     if (patch.startAtApproval !== undefined && !unstarted) {
@@ -317,6 +318,12 @@ export function updateTaskFields(
     }
     if (patch.branchFrom !== undefined) {
       const branchFrom = patch.branchFrom.trim() || undefined;
+      if (
+        branchFrom &&
+        (patch.baseBranch?.trim() || (patch.baseBranch === undefined && record.shape?.base_branch))
+      )
+        // i18n-exempt: tool refusal served to the first mate, never shown to a person
+        throw new TaskGraphRefusal("Choose either branch_from or base_branch, not both.");
       if (branchFrom !== record.shape?.branch_from) {
         referenceEdits.push([
           "branch-source",
@@ -324,6 +331,25 @@ export function updateTaskFields(
           branchFrom ? service.resolve(branchFrom) : undefined,
         ]);
         changes.push(branchFrom ? `branches from ${branchFrom}` : "branch_from cleared");
+      }
+    }
+    if (patch.baseBranch !== undefined) {
+      const baseBranch = patch.baseBranch.trim() || undefined;
+      if (baseBranch) {
+        const refused = baseBranchRefusal(baseBranch);
+        if (refused) throw new TaskGraphRefusal(refused);
+        const effectiveBranchFrom =
+          patch.branchFrom !== undefined
+            ? patch.branchFrom.trim() || undefined
+            : record.shape?.branch_from;
+        if (effectiveBranchFrom)
+          // i18n-exempt: tool refusal served to the first mate, never shown to a person
+          throw new TaskGraphRefusal("Choose either branch_from or base_branch, not both.");
+      }
+      if (baseBranch !== record.shape?.base_branch) {
+        update.shape = withShapeKey(update.shape ?? record.shape, "base_branch", baseBranch);
+        // i18n-exempt: timeline edit summary served to the first mate, never shown to a person
+        changes.push(baseBranch ? `base branch ${baseBranch}` : "base_branch cleared");
       }
     }
     if (patch.startAtApproval !== undefined) {

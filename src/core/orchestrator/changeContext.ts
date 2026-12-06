@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import type { ChangeRecord } from "@shared/change";
 import { sameRequestLink } from "@shared/forge";
 import { changeRequestKind } from "@shared/forgeKinds";
@@ -423,8 +424,9 @@ export class ChangeContext {
     forge: Forge,
     head = branch,
     fixOf?: string,
+    explicitBase?: string,
   ): Promise<string> {
-    return (await this.checkRange(task, branch, forge, head, fixOf)).dir;
+    return (await this.checkRange(task, branch, forge, head, fixOf, explicitBase)).dir;
   }
 
   /**
@@ -437,6 +439,7 @@ export class ChangeContext {
     forge: Forge,
     head = branch,
     fixOf?: string,
+    explicitBase?: string,
   ): Promise<{ dir: string; heldBase?: string; rangeBase?: string }> {
     const repoId = task?.repoId;
     const dir = this.projectDir(repoId, task?.repoDir);
@@ -476,7 +479,7 @@ export class ChangeContext {
             : `its branch no longer builds on the batch's version ${found.lost} it was verified on`
         }, so its own commits cannot be told from the work it carries. This repair stays measured from that version: ${found.unread ? "once it can be read here again, publish or approve this version again" : "build the fix again on it"}, or leave the batch to a new repair built on its current version.`,
       );
-    const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head));
+    const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head, explicitBase));
     await requireNamedRange(dir, base, head, this.options.namingRule?.() ?? null);
     return { dir, rangeBase: base, ...(found?.held ? { heldBase: found.held } : {}) };
   }
@@ -505,13 +508,15 @@ export class ChangeContext {
     task: TaskRecord | undefined,
     forge: Forge,
     head: string,
+    explicitBase?: string,
   ): Promise<string> {
     const registry = task?.repoId ? this.options.repos.get(task.repoId) : undefined;
+    const customTarget = explicitBase?.trim() || effectiveBaseBranch(task, registry);
     const origin = task && registry ? publicationRepo(task, registry).origin : undefined;
     const trackedTip = (tracked: string) =>
       git(dir, ["rev-parse", "--verify", "--quiet", `${tracked}^{commit}`]).catch(() => "");
     if (!origin || !task) {
-      const name = await forge.defaultBranch();
+      const name = customTarget ?? (await forge.defaultBranch());
       const cached = await trackedTip(`refs/remotes/origin/${name}`);
       return git(dir, ["merge-base", head, cached || name]);
     }
@@ -545,7 +550,15 @@ export class ChangeContext {
     await assertOrigin();
     let name: string | undefined;
     let tip: string | undefined;
-    if (pin) {
+    if (customTarget) {
+      name = customTarget;
+      await assertOrigin();
+      const ref = `refs/heads/${name}`;
+      const [sha, named] = (
+        await readOrigin(["ls-remote", "--exit-code", "--refs", remote, ref])
+      ).split("\t");
+      if (named === ref && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha ?? "")) tip = sha;
+    } else if (pin) {
       const advertised = await readOrigin(["ls-remote", "--exit-code", "--symref", remote, "HEAD"]);
       const lines = advertised.split("\n");
       name = /^ref: refs\/heads\/(.+)\tHEAD$/m.exec(advertised)?.[1];

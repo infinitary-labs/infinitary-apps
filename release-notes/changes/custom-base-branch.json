@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "custom-base-branch",
+      "kind": "feature",
+      "title": "Start tasks and open pull requests against a custom base branch",
+      "body": "You can now specify a custom upstream base branch for a task or set of tasks so Infinitary starts the working copy from that branch, measures commit ranges against it, and opens pull requests targeting it. Settings → Projects also adds a Default base branch setting and an Ask for base branch before starting switch for each project.",
+      "area": "projects",
+      "noDocsSite": "Project settings rows in Settings → Projects are self-describing; docs-site page updates can follow once upstream confirms the final copy.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

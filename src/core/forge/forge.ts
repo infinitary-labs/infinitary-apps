@@ -493,7 +493,7 @@ export interface Forge {
    * apart from a proposed change; the close of the named task remains the
    * resume there.
    */
-  branchChecks?(): Promise<{ sha: string; checks: ForgeChecks }>;
+  branchChecks?(branch?: string): Promise<{ sha: string; checks: ForgeChecks }>;
   /** The open proposed change for a branch, or null when there is none. */
   changeFor(branch: string): Promise<ForgeChange | null>;
   /** Host-owned readiness transition for this version, never the public write gateway. */

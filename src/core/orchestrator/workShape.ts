@@ -1,3 +1,4 @@
+import { baseBranchRefusal } from "@shared/baseBranch";
 import { cardAnswerLines, replyWithSettings } from "@shared/cardAnswerLines";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
@@ -618,10 +619,12 @@ export function branchFromSource(
  */
 export function handOffShape(
   tasks: TaskService,
-  ask: Pick<WorkShapeAsk, "result_schema" | "branch_from" | "branch"> | undefined,
+  ask: Pick<WorkShapeAsk, "result_schema" | "branch_from" | "base_branch" | "branch"> | undefined,
   repoId: string | null,
   selfId?: string,
-): Pick<WorkShape, "result_schema" | "branch_from" | "branch"> | { refused: string } {
+):
+  | Pick<WorkShape, "result_schema" | "branch_from" | "base_branch" | "branch">
+  | { refused: string } {
   const refused = ask?.result_schema ? resultSchemaRefusal(ask.result_schema) : undefined;
   if (refused) return { refused };
   // The first mate's branch name is taken as written or refused in words,
@@ -629,7 +632,13 @@ export function handOffShape(
   const branch = ask?.branch?.trim();
   const branchRefused = branch ? branchNameRefusal(branch) : undefined;
   if (branchRefused) return { refused: branchRefused };
+  const baseBranch = ask?.base_branch?.trim();
+  const baseBranchRefused = baseBranch ? baseBranchRefusal(baseBranch) : undefined;
+  if (baseBranchRefused) return { refused: baseBranchRefused };
   const ref = ask?.branch_from?.trim();
+  if (ref && baseBranch)
+    // i18n-exempt: tool refusal served to the first mate, never shown to a person
+    return { refused: "Choose either branch_from or base_branch, not both." };
   const source = ref ? branchFromSource(tasks, ref, repoId, selfId) : undefined;
   // A step filed behind the step it continues names work that has not
   // started yet: its branch is checked again when this one starts.
@@ -644,6 +653,7 @@ export function handOffShape(
   return {
     ...(ask?.result_schema ? { result_schema: ask.result_schema } : {}),
     ...(named ? { branch_from: named.key || named.id } : {}),
+    ...(baseBranch ? { base_branch: baseBranch } : {}),
     ...(branch ? { branch } : {}),
   };
 }

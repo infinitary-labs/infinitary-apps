@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "沒有。在某個帳號的「用於」包含這個專案之前，它的工作會等待。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsAskBaseBranch" = "開始前詢問基準分支";
+"settingsProjectsAskBaseBranchOff" = "除非另有指定，新任務會從預設基準分支開始。";
+"settingsProjectsAskBaseBranchOn" = "除非你已指定分支，否則在此專案開始工作前會先詢問要使用哪個基準分支。";
 "settingsProjectsAutonomyOff" = "完成的工作會等你同意。";
 "settingsProjectsAutonomyOn" = "通過檢查的工作可以不問你就合併。";
 "settingsProjectsAutonomyPersonal" = "就地建置。通過檢查的工作一完成就會寫入。";
@@ -4753,6 +4756,9 @@
 "settingsProjectsTagsSuggestUnknown" = "這個專案已不存在，因此沒有傳送任何內容。";
 "settingsProjectsTagsSuggestWords" = "為 %1$@ 建議標籤";
 "settingsProjectsTasksLabel" = "任務";
+"settingsProjectsWorkingBranch" = "預設基準分支";
+"settingsProjectsWorkingBranchDescription" = "新任務開始與建立拉取請求所依據的分支。留空則使用儲存庫的預設分支。";
+"settingsProjectsWorkingBranchPlaceholder" = "預設分支";
 "settingsProjectsWorkspace" = "工作區";
 "settingsProjectsWorkspaceDescription" = "就地建置：沒有工作副本，也沒有 pull request。";
 "settingsReaderApprove" = "Infinitary 將每五分鐘執行一次這個指令：";

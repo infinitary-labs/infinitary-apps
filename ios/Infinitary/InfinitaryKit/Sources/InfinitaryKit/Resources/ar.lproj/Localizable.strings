@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "السؤال عن الفرع الأساسي قبل البدء";
+"settingsProjectsAskBaseBranchOff" = "تبدأ المهام الجديدة من الفرع الأساسي الافتراضي ما لم تحدد فرعًا آخر.";
+"settingsProjectsAskBaseBranchOn" = "يسألك مساعدك الأول عن الفرع الأساسي قبل بدء أي عمل هنا ما لم تكن قد حددت فرعًا.";
 "settingsProjectsAutonomyOff" = "العمل المنتهي ينتظر كلمتك.";
 "settingsProjectsAutonomyOn" = "العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.";
 "settingsProjectsAutonomyPersonal" = "يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.";
@@ -4753,6 +4756,9 @@
 "settingsProjectsTagsSuggestUnknown" = "لم يعد هذا المشروع موجودًا، لذا لم يُرسَل شيء.";
 "settingsProjectsTagsSuggestWords" = "اقترح وسومًا لـ %1$@";
 "settingsProjectsTasksLabel" = "المهام";
+"settingsProjectsWorkingBranch" = "الفرع الأساسي الافتراضي";
+"settingsProjectsWorkingBranchDescription" = "الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات الدمج نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.";
+"settingsProjectsWorkingBranchPlaceholder" = "الفرع الافتراضي";
 "settingsProjectsWorkspace" = "مساحة العمل";
 "settingsProjectsWorkspaceDescription" = "يُبنى في مكانه: لا نسخة عمل ولا طلب سحب.";
 "settingsReaderApprove" = "سيشغّل Infinitary هذا الأمر كل خمس دقائق:";

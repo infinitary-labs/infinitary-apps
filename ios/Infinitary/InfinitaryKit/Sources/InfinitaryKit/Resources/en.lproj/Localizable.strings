@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "None. Its work waits until an account's Use on includes this project.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Ask for base branch before starting";
+"settingsProjectsAskBaseBranchOff" = "New tasks start on the default base branch unless you name another.";
+"settingsProjectsAskBaseBranchOn" = "Your first mate asks which base branch to use before starting work here, unless you already named one.";
 "settingsProjectsAutonomyOff" = "Finished work waits for your word.";
 "settingsProjectsAutonomyOn" = "Work that passes the checks may merge without asking you.";
 "settingsProjectsAutonomyPersonal" = "Builds in place. Work that passes the checks is written as soon as it is done.";
@@ -4753,6 +4756,9 @@
 "settingsProjectsTagsSuggestUnknown" = "This project is gone, so nothing was sent.";
 "settingsProjectsTagsSuggestWords" = "Suggest tags for %1$@";
 "settingsProjectsTasksLabel" = "Tasks";
+"settingsProjectsWorkingBranch" = "Default base branch";
+"settingsProjectsWorkingBranchDescription" = "Branch new tasks start from and open pull requests against. Leave empty for the repository’s default branch.";
+"settingsProjectsWorkingBranchPlaceholder" = "Default branch";
 "settingsProjectsWorkspace" = "Workspace";
 "settingsProjectsWorkspaceDescription" = "Builds in place: no working copy and no pull request.";
 "settingsReaderApprove" = "Infinitary will run this command every five minutes:";

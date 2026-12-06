@@ -118,6 +118,9 @@ const HAVE_MAX = 64;
 /** A working copy there reads its unpushed commits (`working-copy-unpushed.md`). */
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
 
+/** A working copy there can start from a custom base branch (`custom-base-branch.md`). */
+const CUSTOM_BASE_BRANCH = contractChange("custom-base-branch");
+
 export class PreparationUnknown extends Error {}
 export class PreparationFailed extends Error {}
 
@@ -149,6 +152,7 @@ export class PlacedCopies {
     repoId: string | null,
     base?: WorkingCopyBase,
     named?: string,
+    baseBranch?: string,
   ): Promise<PlacedCopy> {
     const name = this.options.deviceName(deviceId);
     const committed = this.options.tasks.get(taskId)?.placement?.snapshot;
@@ -178,6 +182,15 @@ export class PlacedCopies {
       throw new PreparationFailed(
         `${name} must be updated before it can push contributions through your fork.`,
       );
+    if (
+      baseBranch &&
+      !base &&
+      !listsChange(this.options.devices.version(deviceId)?.changes, CUSTOM_BASE_BRANCH)
+    )
+      throw new PreparationFailed(
+        // i18n-exempt: preparation refusal matching neighboring computer-update refusals
+        `${name} must be updated before it can start a task from custom base branch ${baseBranch}.`,
+      );
     // A projectless builder starts from the home's workspace. Its reviewer
     // already has the builder's repository there, so sends no seed.
     const seed = repoId || base ? undefined : await this.seed(deviceId, taskId);
@@ -202,6 +215,7 @@ export class PlacedCopies {
           ...(base ? { base } : {}),
           ...(seed ? { seed } : {}),
           ...(branch ? { branch } : {}),
+          ...(baseBranch && !base ? { baseBranch } : {}),
         },
       ]);
     } catch (caught) {

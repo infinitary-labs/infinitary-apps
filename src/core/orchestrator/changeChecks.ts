@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import type { BatchCheckFact, BatchSendBackFact } from "@shared/batches";
 import {
   CHECK_FAILURE_ALLOWED_WORDS,
@@ -312,7 +313,9 @@ export class ChangeChecks {
     )
       return kept;
     try {
-      const main = await forge.branchChecks();
+      const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+      const targetBranch = change.base ?? effectiveBaseBranch(record, repo);
+      const main = await forge.branchChecks(targetBranch);
       return {
         head: change.headSha,
         sha: main.sha,

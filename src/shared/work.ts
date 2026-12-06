@@ -1130,6 +1130,11 @@ export const workOrders = {
        * `fm/task-<task>` without one. The answer's `branch` is the one made.
        */
       branch: taskBranchSchema.optional(),
+      /**
+       * Optional upstream base branch to fetch and start the worktree from
+       * instead of the repository's default branch (`custom-base-branch.md`).
+       */
+      baseBranch: z.string().trim().min(1).max(255).optional(),
     }),
     response: z.union([
       z.object({ refused: z.literal("preparation-unknown") }),

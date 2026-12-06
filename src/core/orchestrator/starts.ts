@@ -34,7 +34,7 @@ import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
-import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
+import type { WorktreeAcquisition } from "../workspace/workspaceService";
 import { isBuildRowShape } from "./buildRows";
 import { briefCarriesPictures, type CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
@@ -58,6 +58,7 @@ import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
+import { customBaseForStart, resolveBranchFromBase, stampResolvedBase } from "./startBase";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { computerLeftOutWake, namedModelWaitWake, systemWaitWake } from "./startWakes";
 import { heldForUseOn, heldWithNoModel } from "./useOnHold";
@@ -231,43 +232,6 @@ export class CrewStarts {
     this.settle = new StartSettle(core, this.lostAt);
     this.reasoning = new ReasoningHolds(core);
     this.spent = new SpentStarts(core);
-  }
-
-  /**
-   * The commit a branching task's working copy starts at, or undefined when
-   * it names none. A task with no project (`repoDir` undefined) branches in
-   * the default workspace, where its source's branch and kept ref live.
-   */
-  private async branchFromBase(
-    record: TaskRecord | undefined,
-    repoDir: string | undefined,
-  ): Promise<{ base?: DispatchBase; fromSource: boolean }> {
-    if (!record) return { fromSource: false };
-    const repo = async () => repoDir ?? (await this.core.options.workspace.ensureDefaultRepo());
-    // A part that starts at an earlier part's approval begins on the version
-    // the captain approved, before it merges (docs/task-graph.md).
-    const approved = this.core.options.tasks.graph.approvedBase(record);
-    if (approved) {
-      const base = await this.core.options.workspace.approvedBaseAt(
-        await repo(),
-        approved.head,
-        approved.branch,
-      );
-      this.core.options.tasks.placement.setBuiltOn(record.id, {
-        task: approved.task.key || approved.task.id,
-        branch: approved.branch,
-        head: approved.head,
-      });
-      return { base, fromSource: false };
-    }
-    const ref = record.shape?.branch_from;
-    if (!ref) return { fromSource: false };
-    const source = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
-    if ("refused" in source) throw new Error(source.refused);
-    return {
-      base: await this.core.options.workspace.baseAt(await repo(), source.ref),
-      fromSource: true,
-    };
   }
 
   /**
@@ -497,6 +461,12 @@ export class CrewStarts {
             repoDir,
             this.branchStem(taskId, record, title),
           ));
+        const customBase = customBaseForStart(
+          record,
+          spec.repoId,
+          this.core.options.repos,
+          Boolean((builder && headSha) || approved || fromSource),
+        );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
         elsewhere = await machines.prepare(
@@ -505,6 +475,14 @@ export class CrewStarts {
           spec.repoId,
           builder && headSha ? { task: builder.id, headSha } : approved,
           branch,
+          customBase,
+        );
+        stampResolvedBase(
+          this.core.options.tasks,
+          taskId,
+          record,
+          customBase,
+          elsewhere.acquired?.base.sha,
         );
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {
@@ -552,8 +530,19 @@ export class CrewStarts {
         // A task that branches from another starts at that task's last commit (INF-799).
         const branchFrom = headSha
           ? { fromSource: false }
-          : await this.branchFromBase(record, repoDir);
+          : await resolveBranchFromBase(
+              this.core.options.tasks,
+              this.core.options.workspace,
+              record,
+              repoDir,
+            );
         fromSource = branchFrom.fromSource;
+        const customBase = customBaseForStart(
+          record,
+          spec.repoId,
+          this.core.options.repos,
+          Boolean(headSha || branchFrom.base),
+        );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
         task.workspace = await this.core.options.workspace.createTaskWorktree(
@@ -562,6 +551,14 @@ export class CrewStarts {
           headSha ? { headSha } : branchFrom.base,
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
           record?.branch || this.branchStem(taskId, record, title),
+          customBase,
+        );
+        stampResolvedBase(
+          this.core.options.tasks,
+          taskId,
+          record,
+          customBase,
+          task.workspace.acquired?.base.sha,
         );
       }
       cwd ??= task.workspace?.cwd ?? "";

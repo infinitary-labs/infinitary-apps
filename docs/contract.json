@@ -5303,6 +5303,14 @@
                 "from"
               ]
             },
+            "workingBranch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "askBaseBranch": {
+              "type": "boolean"
+            },
             "batchesOffered": {
               "type": "boolean"
             },
@@ -7508,6 +7516,14 @@
                   "from"
                 ]
               },
+              "workingBranch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "askBaseBranch": {
+                "type": "boolean"
+              },
               "batchesOffered": {
                 "type": "boolean"
               },
@@ -8106,6 +8122,21 @@
                 ]
               },
               "reviewGate": {
+                "type": "boolean"
+              },
+              "workingBranch": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "askBaseBranch": {
                 "type": "boolean"
               }
             },
@@ -10070,6 +10101,14 @@
               "at",
               "from"
             ]
+          },
+          "workingBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "askBaseBranch": {
+            "type": "boolean"
           },
           "batchesOffered": {
             "type": "boolean"
@@ -12163,6 +12202,14 @@
               "at",
               "from"
             ]
+          },
+          "workingBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "askBaseBranch": {
+            "type": "boolean"
           },
           "batchesOffered": {
             "type": "boolean"
@@ -21639,6 +21686,14 @@
               "at",
               "from"
             ]
+          },
+          "workingBranch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "askBaseBranch": {
+            "type": "boolean"
           },
           "batchesOffered": {
             "type": "boolean"
@@ -156222,6 +156277,11 @@
                   "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
                 },
                 "branch": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "baseBranch": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 255

@@ -14,7 +14,6 @@ import {
   type PlacedRosterTask,
   type PlacedSpec,
   placedTaskFolders,
-  type WorkingCopyBase,
   type WorkOrderChannel,
   type WorkOrderResponse,
   workOrders,
@@ -547,14 +546,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     );
   }
 
-  prepare(
-    machine: string,
-    taskId: string,
-    repoId: string | null,
-    base?: WorkingCopyBase,
-    branch?: string,
-  ): Promise<PlacedCopy> {
-    return this.copies.prepare(machine, taskId, repoId, base, branch);
+  prepare(...args: Parameters<PlacedCopies["prepare"]>): Promise<PlacedCopy> {
+    return this.copies.prepare(...args);
   }
 
   sourceFile(

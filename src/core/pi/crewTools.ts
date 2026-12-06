@@ -686,6 +686,12 @@ export function createCrewTools(delegate: CrewDelegate) {
             "Start from this task’s last commit, held here; for work on another computer, name its pushed version in the brief.",
         }),
       ),
+      base_branch: Type.Optional(
+        Type.String({
+          description:
+            "Upstream base branch to start from and target PRs against (e.g. release/2.x); overrides the project default.",
+        }),
+      ),
       branch: Type.Optional(BRANCH_PARAM),
       start_after: Type.Optional(
         Type.Object(
@@ -739,6 +745,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
+        ...(params.base_branch ? { base_branch: params.base_branch } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
       });
       const intent = parseSpawnIntent({
@@ -1067,6 +1074,7 @@ function shapeAskFrom(params: {
   skipped_plan_because?: string;
   result_schema?: Record<string, unknown>;
   branch_from?: string;
+  base_branch?: string;
   branch?: string;
 }): WorkShapeAsk | undefined {
   const basis = params.basis?.trim();
@@ -1105,6 +1113,7 @@ function shapeAskFrom(params: {
       : {}),
     ...(params.result_schema ? { result_schema: params.result_schema } : {}),
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+    ...(params.base_branch?.trim() ? { base_branch: params.base_branch.trim() } : {}),
     ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
   };
   return Object.keys(ask).length > 0 ? ask : undefined;

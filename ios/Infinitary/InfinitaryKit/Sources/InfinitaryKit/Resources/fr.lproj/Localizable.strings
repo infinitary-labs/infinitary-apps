@@ -4569,6 +4569,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Aucun. Son travail attend qu’un compte inclue ce projet dans « Utiliser pour ».";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Demander la branche de base avant de commencer";
+"settingsProjectsAskBaseBranchOff" = "Les nouvelles tâches démarrent sur la branche de base par défaut, sauf si vous en nommez une autre.";
+"settingsProjectsAskBaseBranchOn" = "Votre second demande quelle branche de base utiliser avant de lancer un travail ici, sauf si vous en avez déjà nommé une.";
 "settingsProjectsAutonomyOff" = "Le travail terminé attend votre accord.";
 "settingsProjectsAutonomyOn" = "Le travail qui passe les vérifications peut être fusionné sans vous demander.";
 "settingsProjectsAutonomyPersonal" = "Construit sur place. Le travail qui passe les vérifications est écrit dès qu’il est terminé.";
@@ -4753,6 +4756,9 @@
 "settingsProjectsTagsSuggestUnknown" = "Ce projet n’existe plus, donc rien n’a été envoyé.";
 "settingsProjectsTagsSuggestWords" = "Suggère des étiquettes pour %1$@";
 "settingsProjectsTasksLabel" = "Tâches";
+"settingsProjectsWorkingBranch" = "Branche de base par défaut";
+"settingsProjectsWorkingBranchDescription" = "Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les pull requests sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.";
+"settingsProjectsWorkingBranchPlaceholder" = "Branche par défaut";
 "settingsProjectsWorkspace" = "Espace de travail";
 "settingsProjectsWorkspaceDescription" = "Construit sur place : pas de copie de travail ni de demande de tirage.";
 "settingsReaderApprove" = "Infinitary exécutera cette commande toutes les cinq minutes :";

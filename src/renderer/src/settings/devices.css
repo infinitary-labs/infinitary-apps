@@ -57,6 +57,23 @@
   background: var(--warn);
 }
 
+.fm-devices-tailscale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+
+.fm-devices-tailscale-warn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 6px;
+  font-size: var(--text-sm);
+  color: var(--warn);
+}
+
 .fm-devices-text {
   display: flex;
   flex-direction: column;

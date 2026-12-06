@@ -27,7 +27,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "f5243383ae11e415"
+    "cfb7966043b960cb"
+  "#built-in-tailscale":
+    "707ca4fe29fb4e92"
 title: 你的其他电脑
 description: 添加你的其他电脑，这样你就能在其中任何一台上控制大副，让它们运行你的项目的工作，并保留一份可以接手的副本。
 ---
@@ -233,5 +235,15 @@ Infinitary 不得不用密码放入自己密钥的电脑不在其中。
 设置 → **设备** 显示 **其他设备如何找到这台电脑**：**在此网络上** 和 **在你的私有网络上**。
 **通过互联网** 显示“从不。Infinitary 不会把这台电脑开放到互联网。”
 要从别处控制你的大副，请把两台电脑放在同一个私有网络中。
+
+
+### 内置 Tailscale {#built-in-tailscale}
+
+Infinitary 可以作为此电脑的独立设备（`infinitary-` 加上电脑名称）加入你的 Tailscale 网络，即使退出或未安装 Tailscale 应用，同一 Tailscale 账号下的手机和其他电脑也能连接到你的大副。
+
+- 默认关闭。你可以在设置 → **设备** 的 **Tailscale** 行开启，或让大副开启（会先弹出确认卡片）。
+- 登录在浏览器中的 Tailscale 页面完成；Infinitary 从不要求粘贴 Tailscale 密钥。
+- 配对与固定密钥仍决定谁能接入；Tailscale 提供的来访设备名仅作为附加信息显示。
+- Tailscale 日志上传保持关闭。开启内置 Tailscale 期间，Tailscale 协调服务器会知晓此设备的名称、地址与在线时间。
 
 另请参阅 [iPhone 和 iPad](/zh-hans/iphone-and-ipad/) 与[故障排查](/zh-hans/troubleshooting/)。

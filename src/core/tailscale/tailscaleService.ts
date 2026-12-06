@@ -1,0 +1,594 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { createConnection, createServer, type Server as NetServer, type Socket } from "node:net";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import {
+  DEFAULT_TAILSCALE_STATUS,
+  type TailscaleCaller,
+  type TailscaleState,
+  type TailscaleStatus,
+  tailscaleCallerSchema,
+  tailscaleHostname,
+} from "@shared/tailscale";
+import { hostEnv } from "../hostEnv";
+import { tagTailscaleCaller } from "./callerTag";
+
+const HEADER_MAX_BYTES = 4096;
+const HEADER_TIMEOUT_MS = 5_000;
+const READY_TIMEOUT_MS = 10_000;
+const CERT_TIMEOUT_MS = 30_000;
+
+export type TailscaleCertPair = {
+  readonly domain: string;
+  readonly certPem: string;
+  readonly keyPem: string;
+};
+
+export interface TailscaleServiceOptions {
+  /** App userData directory; private Tailscale state lives under `<userDataDir>/tailscale` (0700). */
+  readonly userDataDir: string;
+  /** Path to the `infinitary-tailscale` binary, or null when unavailable. */
+  readonly binaryPath: string | null;
+  /** Port the built-in Tailscale device listens on for incoming peer connections. */
+  readonly listenPort: number;
+  /** Returns this computer's display name (used for `infinitary-<name>`). */
+  readonly computerName: () => string;
+  /** Reads whether Tailscale is enabled in saved settings (defaults to false). */
+  readonly readEnabled: () => boolean;
+  /** Persists whether Tailscale is enabled in saved settings. */
+  readonly writeEnabled: (enabled: boolean) => void;
+  /** Optional control URL override for tests only. */
+  readonly controlUrl?: string;
+}
+
+type HelperEvent = {
+  event?: string;
+  id?: string;
+  dialAddr?: string;
+  backendState?: string;
+  authUrl?: string;
+  tailnet?: string;
+  account?: string;
+  selfName?: string;
+  dnsName?: string;
+  tailscaleIPs?: string[];
+  keyExpiry?: string;
+  magicDnsEnabled?: boolean;
+  httpsEnabled?: boolean;
+  certDomains?: string[];
+  domain?: string;
+  certPem?: string;
+  keyPem?: string;
+  ok?: boolean;
+  message?: string;
+  error?: string;
+};
+
+function safeTokenMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+function mapBackendState(backendState: string | undefined): TailscaleState {
+  switch (backendState) {
+    case "Running":
+      return "running";
+    case "NeedsLogin":
+    case "NeedsMachineAuth":
+      return "needs-login";
+    case "Starting":
+    case "NoState":
+      return "starting";
+    case "Stopped":
+      return "off";
+    default:
+      return "starting";
+  }
+}
+
+/**
+ * Reads a single `\n`-terminated line from `socket` (bounded to `HEADER_MAX_BYTES`
+ * and `timeoutMs`), pushing any remaining buffered bytes back onto `socket` so
+ * subsequent TLS or protocol readers see an untouched stream.
+ */
+function readHeaderLine(socket: Socket, timeoutMs = HEADER_TIMEOUT_MS): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    let settled = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      socket.off("data", onData);
+      socket.off("error", onError);
+      socket.off("close", onClose);
+    };
+
+    const fail = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+
+    const onError = (err: Error) => fail(err);
+    const onClose = () => fail(new Error("connection closed before header"));
+    const timer = setTimeout(() => fail(new Error("header read timed out")), timeoutMs);
+
+    const onData = (chunk: Buffer) => {
+      const nl = chunk.indexOf(0x0a);
+      if (nl !== -1) {
+        total += nl;
+        if (total > HEADER_MAX_BYTES) {
+          fail(new Error("header exceeds limit"));
+          return;
+        }
+        chunks.push(chunk.subarray(0, nl));
+        const rest = chunk.subarray(nl + 1);
+        settled = true;
+        cleanup();
+        socket.pause();
+        if (rest.length > 0) {
+          socket.unshift(rest);
+        }
+        resolve(Buffer.concat(chunks).toString("utf8"));
+        return;
+      }
+      total += chunk.length;
+      if (total > HEADER_MAX_BYTES) {
+        fail(new Error("header exceeds limit"));
+        return;
+      }
+      chunks.push(chunk);
+    };
+
+    socket.on("data", onData);
+    socket.on("error", onError);
+    socket.on("close", onClose);
+  });
+}
+
+/**
+ * Owns this computer's built-in Tailscale device (`infinitary-tailscale` on tsnet).
+ *
+ * - Off by default; starts only when enabled in Settings -> Devices or via the
+ *   first mate's consent card.
+ * - Spawns the helper via `hostEnv()` with private state in `userData/tailscale`
+ *   (mode 0700) and log upload compiled out.
+ * - Incoming Tailscale streams arrive over a token-authenticated loopback channel
+ *   and are handed directly into the devices' TLS 1.3 listener unchanged.
+ * - Outgoing dials go through the helper's token-authenticated loopback dial proxy
+ *   and return a raw socket for `pinnedSocket`.
+ */
+export class TailscaleService {
+  private current: TailscaleStatus;
+  private readonly listeners = new Set<(status: TailscaleStatus) => void>();
+  private incomingHandler: ((socket: Socket, caller: TailscaleCaller) => void) | null = null;
+  private child: ChildProcess | null = null;
+  private forwardServer: NetServer | null = null;
+  private token: string | null = null;
+  private dialAddr: string | null = null;
+  private reqSeq = 0;
+  private readonly pending = new Map<
+    string,
+    { resolve: (ev: HelperEvent) => void; reject: (err: Error) => void; timer: NodeJS.Timeout }
+  >();
+  private closing = false;
+  private starting: Promise<void> | null = null;
+
+  constructor(private readonly options: TailscaleServiceOptions) {
+    const enabled = this.options.readEnabled();
+    this.current = {
+      ...DEFAULT_TAILSCALE_STATUS,
+      enabled,
+      available: this.options.binaryPath !== null,
+      state: enabled ? "starting" : "off",
+    };
+  }
+
+  /** Current snapshot of the built-in Tailscale device. */
+  status(): TailscaleStatus {
+    return this.current;
+  }
+
+  /** Subscribes to status updates; returns unsubscribe. */
+  subscribe(listener: (status: TailscaleStatus) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /**
+   * Registers the devices' server handler that receives raw sockets forwarded
+   * from the built-in Tailscale device.
+   */
+  onIncomingSocket(handler: ((socket: Socket, caller: TailscaleCaller) => void) | null): void {
+    this.incomingHandler = handler;
+  }
+
+  /**
+   * Returns `host:port` targets for pairing links and `welcome` while the
+   * built-in Tailscale device is running.
+   */
+  targets(port = this.options.listenPort): string[] {
+    if (!this.current.enabled || this.current.state !== "running") return [];
+    const out: string[] = [];
+    for (const ip of this.current.ips) {
+      if (ip.includes(":")) continue; // Prefer IPv4 Tailscale address first.
+      out.push(`${ip}:${port}`);
+    }
+    if (this.current.dnsName) {
+      out.push(`${this.current.dnsName}:${port}`);
+    }
+    return out;
+  }
+
+  /** Starts the helper if Tailscale is enabled in saved settings. */
+  async start(): Promise<void> {
+    if (this.current.enabled) {
+      await this.startHelper();
+    }
+  }
+
+  /** Turns built-in Tailscale on or off and persists the setting. */
+  async setEnabled(enabled: boolean): Promise<TailscaleStatus> {
+    this.options.writeEnabled(enabled);
+    if (!enabled) {
+      await this.stopHelper();
+      this.updateStatus({
+        ...DEFAULT_TAILSCALE_STATUS,
+        enabled: false,
+        available: this.options.binaryPath !== null,
+        state: "off",
+      });
+      return this.current;
+    }
+    this.updateStatus({
+      ...this.current,
+      enabled: true,
+      available: this.options.binaryPath !== null,
+      state: "starting",
+      error: undefined,
+    });
+    await this.startHelper();
+    return this.current;
+  }
+
+  /** Signs this computer's built-in Tailscale device out. */
+  async logout(): Promise<TailscaleStatus> {
+    if (!this.child?.stdin?.writable) {
+      return this.current;
+    }
+    try {
+      await this.sendRequest({ cmd: "logout" }, 10_000);
+    } catch {
+      // Best effort; status watcher will reflect actual state.
+    }
+    return this.current;
+  }
+
+  /**
+   * Fetches the PEM-encoded HTTPS certificate and private key for this device's
+   * MagicDNS name (used by INF-9492's browser door when HTTPS certificates are on).
+   */
+  async getCertificate(domain?: string): Promise<TailscaleCertPair> {
+    if (!this.child?.stdin?.writable || this.current.state !== "running") {
+      throw new Error("Built-in Tailscale is not running.");
+    }
+    const ev = await this.sendRequest(
+      { cmd: "cert", ...(domain ? { domain } : {}) },
+      CERT_TIMEOUT_MS,
+    );
+    if (ev.error || !ev.certPem || !ev.keyPem || !ev.domain) {
+      throw new Error(ev.error ?? "Failed to fetch Tailscale HTTPS certificate.");
+    }
+    return {
+      domain: ev.domain,
+      certPem: ev.certPem,
+      keyPem: ev.keyPem,
+    };
+  }
+
+  /**
+   * Dials a remote `host:port` through this computer's built-in Tailscale device,
+   * returning a raw TCP socket for `pinnedSocket` TLS 1.3 handshake.
+   */
+  async dial(target: string, timeoutMs = 10_000): Promise<Socket> {
+    if (!this.dialAddr || !this.token || !this.current.enabled) {
+      throw new Error("Built-in Tailscale is not running.");
+    }
+    const [host, portStr] = this.dialAddr.split(":");
+    const port = Number(portStr);
+    const token = this.token;
+
+    const socket = await new Promise<Socket>((resolve, reject) => {
+      const conn = createConnection({ host, port });
+      const timer = setTimeout(() => {
+        conn.destroy();
+        reject(new Error("Timed out connecting to Tailscale dial proxy."));
+      }, timeoutMs);
+      conn.once("connect", () => {
+        clearTimeout(timer);
+        resolve(conn);
+      });
+      conn.once("error", (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+
+    try {
+      const reqLine = `${JSON.stringify({ token, target })}\n`;
+      socket.write(reqLine);
+      const respLine = await readHeaderLine(socket, timeoutMs);
+      const resp = JSON.parse(respLine) as { ok?: boolean; error?: string };
+      if (!resp.ok) {
+        socket.destroy();
+        throw new Error(resp.error ?? "Tailscale dial failed.");
+      }
+      socket.resume();
+      return socket;
+    } catch (err) {
+      socket.destroy();
+      throw err;
+    }
+  }
+
+  /** Stops the helper and closes the private local forward channel. */
+  async close(): Promise<void> {
+    this.closing = true;
+    await this.stopHelper();
+  }
+
+  private async startHelper(): Promise<void> {
+    if (this.starting) return this.starting;
+    this.starting = this.doStartHelper().finally(() => {
+      this.starting = null;
+    });
+    return this.starting;
+  }
+
+  private async doStartHelper(): Promise<void> {
+    if (this.closing) return;
+    if (!this.options.binaryPath) {
+      this.updateStatus({
+        ...this.current,
+        enabled: true,
+        available: false,
+        state: "error",
+        // i18n-exempt: diagnostic fallback; UI shows catalog settingsDevicesTailscaleUnavailable
+        error: "Tailscale helper program is not available in this build.",
+      });
+      return;
+    }
+
+    await this.stopHelper();
+
+    const stateDir = join(this.options.userDataDir, "tailscale");
+    mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+
+    const token = randomBytes(32).toString("hex");
+    this.token = token;
+
+    const forwardServer = createServer((socket) => {
+      void this.handleForwardedSocket(socket, token);
+    });
+    const forwardAddr = await new Promise<string>((resolve, reject) => {
+      forwardServer.once("error", reject);
+      forwardServer.listen({ host: "127.0.0.1", port: 0 }, () => {
+        forwardServer.off("error", reject);
+        const addr = forwardServer.address();
+        if (!addr || typeof addr === "string") {
+          reject(new Error("Failed to bind local Tailscale forward channel."));
+          return;
+        }
+        resolve(`127.0.0.1:${addr.port}`);
+      });
+    });
+    this.forwardServer = forwardServer;
+
+    const env = hostEnv({ TS_NO_LOGS_NO_SUPPORT: "true" });
+    const child = spawn(this.options.binaryPath, [], {
+      stdio: ["pipe", "pipe", "pipe"],
+      env,
+    });
+    this.child = child;
+
+    const rl = createInterface({ input: child.stdout });
+    rl.on("line", (line) => {
+      this.handleHelperLine(line);
+    });
+
+    child.once("exit", (code, signal) => {
+      if (this.child !== child) return;
+      this.child = null;
+      this.dialAddr = null;
+      this.rejectAllPending(new Error(`Tailscale helper exited (${code ?? signal ?? "unknown"}).`));
+      if (this.current.enabled && !this.closing) {
+        this.updateStatus({
+          ...this.current,
+          state: "error",
+          // i18n-exempt: diagnostic exit message from helper process
+          error: "Tailscale stopped unexpectedly.",
+        });
+      }
+    });
+
+    const hostname = tailscaleHostname(this.options.computerName());
+    try {
+      const ready = await this.sendRequest(
+        {
+          cmd: "start",
+          stateDir,
+          hostname,
+          listenPort: this.options.listenPort,
+          forwardAddr,
+          token,
+          ...(this.options.controlUrl ? { controlUrl: this.options.controlUrl } : {}),
+        },
+        READY_TIMEOUT_MS,
+      );
+      if (ready.event === "error") {
+        throw new Error(ready.message ?? "Failed to start Tailscale.");
+      }
+      this.dialAddr = ready.dialAddr ?? null;
+    } catch (err) {
+      await this.stopHelper();
+      this.updateStatus({
+        ...this.current,
+        enabled: true,
+        state: "error",
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  private async stopHelper(): Promise<void> {
+    const child = this.child;
+    this.child = null;
+    this.dialAddr = null;
+    this.token = null;
+    this.rejectAllPending(new Error("Tailscale helper stopped."));
+
+    if (child) {
+      try {
+        if (child.stdin?.writable) {
+          child.stdin.write(`${JSON.stringify({ cmd: "stop" })}\n`);
+          child.stdin.end();
+        }
+      } catch {
+        // Ignore broken pipe on shutdown.
+      }
+      await new Promise<void>((resolve) => {
+        if (child.exitCode !== null || child.signalCode !== null) {
+          resolve();
+          return;
+        }
+        const timer = setTimeout(() => {
+          try {
+            child.kill("SIGKILL");
+          } catch {
+            // Ignore.
+          }
+          resolve();
+        }, 2_000);
+        child.once("exit", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    }
+
+    const forwardServer = this.forwardServer;
+    this.forwardServer = null;
+    if (forwardServer) {
+      await new Promise<void>((resolve) => forwardServer.close(() => resolve()));
+    }
+  }
+
+  private async handleForwardedSocket(socket: Socket, expectedToken: string): Promise<void> {
+    try {
+      const line = await readHeaderLine(socket);
+      const parsed = JSON.parse(line) as { token?: unknown; caller?: unknown };
+      if (typeof parsed.token !== "string" || !safeTokenMatch(parsed.token, expectedToken)) {
+        socket.destroy();
+        return;
+      }
+      const callerParsed = tailscaleCallerSchema.safeParse(parsed.caller ?? {});
+      const caller: TailscaleCaller = callerParsed.success ? callerParsed.data : {};
+      tagTailscaleCaller(socket, caller);
+      const handler = this.incomingHandler;
+      if (!handler) {
+        socket.destroy();
+        return;
+      }
+      handler(socket, caller);
+      socket.resume();
+    } catch {
+      socket.destroy();
+    }
+  }
+
+  private sendRequest(payload: Record<string, unknown>, timeoutMs: number): Promise<HelperEvent> {
+    const stdin = this.child?.stdin;
+    if (!stdin?.writable) {
+      return Promise.reject(new Error("Tailscale helper is not running."));
+    }
+    const id = `req-${++this.reqSeq}`;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error("Tailscale helper request timed out."));
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      stdin.write(`${JSON.stringify({ ...payload, id })}\n`);
+    });
+  }
+
+  private rejectAllPending(err: Error): void {
+    for (const [id, entry] of this.pending) {
+      clearTimeout(entry.timer);
+      entry.reject(err);
+      this.pending.delete(id);
+    }
+  }
+
+  private handleHelperLine(line: string): void {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let ev: HelperEvent;
+    try {
+      ev = JSON.parse(trimmed) as HelperEvent;
+    } catch {
+      return;
+    }
+    if (ev.id) {
+      const entry = this.pending.get(ev.id);
+      if (entry) {
+        clearTimeout(entry.timer);
+        this.pending.delete(ev.id);
+        entry.resolve(ev);
+        return;
+      }
+    }
+    if (ev.event === "status") {
+      if (!this.current.enabled) return;
+      this.updateStatus({
+        enabled: true,
+        available: true,
+        state: mapBackendState(ev.backendState),
+        ...(ev.authUrl ? { authUrl: ev.authUrl } : {}),
+        ...(ev.account ? { account: ev.account } : {}),
+        ...(ev.tailnet ? { tailnet: ev.tailnet } : {}),
+        ...(ev.selfName ? { deviceName: ev.selfName } : {}),
+        ...(ev.dnsName ? { dnsName: ev.dnsName } : {}),
+        ips: Array.isArray(ev.tailscaleIPs) ? ev.tailscaleIPs.slice(0, 8) : [],
+        ...(ev.keyExpiry ? { keyExpiry: ev.keyExpiry } : {}),
+        ...(typeof ev.magicDnsEnabled === "boolean" ? { magicDnsEnabled: ev.magicDnsEnabled } : {}),
+        ...(typeof ev.httpsEnabled === "boolean" ? { httpsEnabled: ev.httpsEnabled } : {}),
+        ...(Array.isArray(ev.certDomains) && ev.certDomains.length > 0
+          ? { certDomains: ev.certDomains.slice(0, 8) }
+          : {}),
+      });
+    } else if (ev.event === "error" && ev.message && this.current.enabled) {
+      this.updateStatus({
+        ...this.current,
+        state: "error",
+        error: ev.message,
+      });
+    }
+  }
+
+  private updateStatus(next: TailscaleStatus): void {
+    if (JSON.stringify(next) === JSON.stringify(this.current)) return;
+    this.current = next;
+    for (const listener of this.listeners) {
+      listener(this.current);
+    }
+  }
+}

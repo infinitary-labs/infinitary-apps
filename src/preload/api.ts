@@ -365,6 +365,16 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),
       onAddresses: (listener) => subscribe("inf:devices:addresses", listener),
+      tailscale: () => invoke("inf:devices:tailscale:get"),
+      setTailscale: (enabled: boolean) =>
+        readableRequest("inf:devices:tailscale:set", () =>
+          invoke("inf:devices:tailscale:set", { enabled }),
+        ),
+      logoutTailscale: () =>
+        readableRequest("inf:devices:tailscale:logout", () =>
+          invoke("inf:devices:tailscale:logout"),
+        ),
+      onTailscale: (listener) => subscribe("inf:devices:tailscale", listener),
       setAddress: (address) =>
         readableRequest("inf:devices:address:set", () =>
           invoke("inf:devices:address:set", address),

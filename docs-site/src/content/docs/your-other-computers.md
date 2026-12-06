@@ -205,4 +205,14 @@ Settings → **Devices** shows **How other devices find this computer**: **On th
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
 To control your first mate from somewhere else, put both computers on the same private network.
 
+
+### Built-in Tailscale
+
+Infinitary can join your Tailscale network as its own device (`infinitary-` plus this computer's name), so your phone and other computers on the same Tailscale account reach your first mate even when the Tailscale app is quit or not installed.
+
+- Off by default. Turn it on in Settings → **Devices** under **Tailscale**, or ask your first mate (which puts up a confirmation card first).
+- Sign in on Tailscale's own page in your browser; Infinitary never asks you to paste a Tailscale key.
+- Pairing and pinned keys still decide who gets in; Tailscale's name for the caller is shown as an extra fact ("reached over Tailscale as ...").
+- Tailscale's log upload stays off. While built-in Tailscale is on, Tailscale's coordination server learns this device's name, addresses and online times.
+
 See also [iPhone and iPad](/iphone-and-ipad/) and [Troubleshooting](/troubleshooting/).

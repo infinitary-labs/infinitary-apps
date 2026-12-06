@@ -27,7 +27,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "f5243383ae11e415"
+    "cfb7966043b960cb"
+  "#built-in-tailscale":
+    "707ca4fe29fb4e92"
 title: 你的其他電腦
 description: 加入你的其他電腦，從任何一台控制大副、讓它們執行專案的工作，並保留一份能接手的副本。
 ---
@@ -233,5 +235,15 @@ Infinitary 不得不用密碼放入自己金鑰的電腦不在其中。
 設定 → **裝置** 會顯示 **其他裝置如何找到這台電腦**：**在這個網路上** 和 **在你的私人網路上**。
 **透過網際網路** 顯示的是「永遠不會。Infinitary 不會把這台電腦開放到網際網路上。」
 想從其他地方控制大副，請讓兩台電腦連上同一個私人網路。
+
+
+### 內建 Tailscale {#built-in-tailscale}
+
+Infinitary 可以作為這台電腦的獨立裝置（`infinitary-` 加上電腦名稱）加入你的 Tailscale 網路，即使結束或未安裝 Tailscale App，同一 Tailscale 帳號下的手機與其他電腦也能連線到你的大副。
+
+- 預設關閉。你可以在設定 → **裝置** 的 **Tailscale** 列開啟，或請大副開啟（會先顯示確認卡片）。
+- 登入在瀏覽器的 Tailscale 頁面完成；Infinitary 絕不要求貼上 Tailscale 金鑰。
+- 配對與固定金鑰仍決定誰能連線；Tailscale 提供的來源裝置名稱僅作為附加資訊顯示。
+- Tailscale 日誌上傳保持關閉。開啟內建 Tailscale 期間，Tailscale 協調伺服器會得知此裝置的名稱、位址與上線時間。
 
 另請參閱 [iPhone 和 iPad](/zh-hant/iphone-and-ipad/) 和 [疑難排解](/zh-hant/troubleshooting/)。

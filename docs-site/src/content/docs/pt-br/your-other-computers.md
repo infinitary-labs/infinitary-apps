@@ -27,7 +27,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "f5243383ae11e415"
+    "cfb7966043b960cb"
+  "#built-in-tailscale":
+    "707ca4fe29fb4e92"
 title: Seus outros computadores
 description: Adicione seus outros computadores para controlar seu imediato de qualquer um deles, deixar que eles rodem o trabalho dos seus projetos e manter uma cópia que possa assumir.
 ---
@@ -233,5 +235,15 @@ Mesclagens, pushes e usos de um segredo esperam até você escolher, e aquele qu
 Ajustes → **Dispositivos** mostra **Como outros dispositivos encontram este computador**: **Nesta rede** e **Na sua rede privada**.
 **Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
 Para controlar seu imediato de outro lugar, coloque os dois computadores na mesma rede privada.
+
+
+### Tailscale integrado {#built-in-tailscale}
+
+O Infinitary pode entrar na sua rede Tailscale como dispositivo próprio (`infinitary-` mais o nome deste computador), para que seu telefone e outros computadores na mesma conta Tailscale alcancem seu imediato mesmo com o app Tailscale fechado ou ausente.
+
+- Desativado por padrão. Ative em Ajustes → **Dispositivos** em **Tailscale**, ou peça ao imediato (que mostra um cartão de confirmação antes).
+- Entre na página do Tailscale no navegador; o Infinitary nunca pede para colar uma chave do Tailscale.
+- O pareamento e as chaves fixadas continuam decidindo quem entra; o nome no Tailscale de quem conecta aparece apenas como informação extra.
+- O envio de logs do Tailscale permanece desativado. Enquanto o Tailscale integrado está ligado, o servidor de coordenação do Tailscale conhece o nome, os endereços e os horários online deste dispositivo.
 
 Veja também [iPhone e iPad](/pt-br/iphone-and-ipad/) e [Solução de problemas](/pt-br/troubleshooting/).

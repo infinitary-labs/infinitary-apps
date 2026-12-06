@@ -624,6 +624,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // its firewall again first (docs/devices.md, "A home's firewall").
     "inf:devices:addresses": () => services.devices.addressesAfterLook(),
     "inf:devices:address:set": (address) => services.devices.setAddress(address),
+    "inf:devices:tailscale:get": () => services.tailscale.status(),
+    "inf:devices:tailscale:set": ({ enabled }) => services.tailscale.setEnabled(enabled),
+    "inf:devices:tailscale:logout": () => services.tailscale.logout(),
     // Where a project's next task starts (docs/helper.md, "Runs on"): only a
     // computer that runs work on the list, or null for this Mac.
     "inf:devices:runs-on": (repoId, deviceId) => {

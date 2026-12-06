@@ -27,7 +27,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "f5243383ae11e415"
+    "cfb7966043b960cb"
+  "#built-in-tailscale":
+    "707ca4fe29fb4e92"
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---
@@ -233,5 +235,15 @@ Les fusions, les envois et les utilisations de secret attendent votre choix, et 
 Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet ordinateur** : **Sur ce réseau** et **Sur votre réseau privé**.
 **Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
 Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé.
+
+
+### Tailscale intégré {#built-in-tailscale}
+
+Infinitary peut rejoindre votre réseau Tailscale en tant qu'appareil propre (`infinitary-` suivi du nom de cet ordinateur), afin que votre téléphone et vos autres ordinateurs sur le même compte Tailscale joignent votre second même si l'app Tailscale est quittée ou absente.
+
+- Désactivé par défaut. Activez-le dans Réglages → **Appareils** sous **Tailscale**, ou demandez à votre second (qui affiche d'abord une carte de confirmation).
+- Connectez-vous sur la page Tailscale dans votre navigateur ; Infinitary ne demande jamais de coller une clé Tailscale.
+- L'appairage et les clés épinglées décident toujours qui entre ; le nom Tailscale de l'appelant s'affiche à titre d'information.
+- L'envoi de journaux Tailscale reste désactivé. Tant que Tailscale intégré est actif, le serveur de coordination Tailscale connaît le nom, les adresses et les horaires de connexion de cet appareil.
 
 Voir aussi [iPhone et iPad](/fr/iphone-and-ipad/) et [Dépannage](/fr/troubleshooting/).

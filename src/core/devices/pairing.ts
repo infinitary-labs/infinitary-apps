@@ -35,6 +35,7 @@ import type {
 } from "@shared/phonePush";
 import { devicePlace } from "@shared/signIns";
 import type { PhoneStandby } from "@shared/standbyPhone";
+import { tailscaleCallerLabel } from "@shared/tailscale";
 import type { z } from "zod";
 import {
   isThisMachine,
@@ -44,6 +45,7 @@ import {
 } from "../connection/addresses";
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
+import { tailscaleCallerOf } from "../tailscale/callerTag";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
 import type { HostKey } from "./hostTrust";
 import {
@@ -164,6 +166,8 @@ export class DevicePairing implements PairedDevices {
   private readonly hostTrust: PairingHostTrust;
   /** Where each device last reached this Mac. */
   private reachedAt = new Map<string, string>();
+  /** Display-only Tailscale caller name for devices admitted over built-in Tailscale. */
+  private readonly tailscaleCallers = new Map<string, string>();
   /**
    * Whether each device listed before the list kept where it joined from
    * dials from this Mac itself, as its newest connection found it.
@@ -410,6 +414,14 @@ export class DevicePairing implements PairedDevices {
     this.whereFound.offerCopies(targets, listens);
   }
 
+  offerTailscale(targets: (() => string[]) | null): void {
+    this.whereFound.offerTailscale(targets);
+  }
+
+  notifyAddressesChanged(): void {
+    this.whereFound.notifyChanged();
+  }
+
   /**
    * Each computer that keeps a copy, as a phone is told it in its welcome
    * (`standby-phone`, docs/devices.md "Taking over from a phone"): its id,
@@ -491,6 +503,7 @@ export class DevicePairing implements PairedDevices {
       this.saveSshRecords();
     }
     if (this.reachedAt.delete(deviceId)) this.saveReached();
+    this.tailscaleCallers.delete(deviceId);
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
@@ -1101,7 +1114,25 @@ export class DevicePairing implements PairedDevices {
     if (!devicePin) return null;
     const entry = this.entries.find((candidate) => candidate.keyPin === devicePin);
     if (entry) {
-      this.noteReached(entry.id, reachedOn(request.socket));
+      const tsCaller = tailscaleCallerOf(request.socket);
+      const tsLabel = tailscaleCallerLabel(tsCaller);
+      if (tsCaller) {
+        if (tsLabel && this.tailscaleCallers.get(entry.id) !== tsLabel) {
+          this.tailscaleCallers.set(entry.id, tsLabel);
+          this.invalidateProjection();
+        } else if (!tsLabel && this.tailscaleCallers.delete(entry.id)) {
+          this.invalidateProjection();
+        }
+        const tsReached = tsCaller.tailscaleIP
+          ? `${tsCaller.tailscaleIP}:${this.port}`
+          : reachedOn(request.socket);
+        this.noteReached(entry.id, tsReached);
+      } else {
+        if (this.tailscaleCallers.delete(entry.id)) {
+          this.invalidateProjection();
+        }
+        this.noteReached(entry.id, reachedOn(request.socket));
+      }
       if (request.headers.upgrade?.toLowerCase() === "websocket") {
         const peer = request.socket.remoteAddress?.replace(/^::ffff:/, "");
         if (
@@ -1511,6 +1542,7 @@ export class DevicePairing implements PairedDevices {
       this.reachedNetworks.set(entry, classified);
     }
     const reachedOn = classified.network;
+    const tailscaleCaller = this.tailscaleCallers.get(entry.id);
     return {
       ...this.names.shown(view),
       ...(remoteLogin ? { remoteLogin } : {}),
@@ -1519,6 +1551,7 @@ export class DevicePairing implements PairedDevices {
       ...(said?.chip ? { chip: said.chip } : {}),
       ...(said?.automaticStartup ? { automaticStartup: said.automaticStartup } : {}),
       ...(reachedOn ? { reachedOn } : {}),
+      ...(tailscaleCaller ? { tailscaleCaller } : {}),
     };
   }
 

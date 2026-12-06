@@ -117,6 +117,7 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:computers:presence": (_channel, listener) =>
     window.infinitary.devices.onDevices((list) => listener(computerPresenceOf(list))),
   "inf:devices:addresses": (_channel, listener) => window.infinitary.devices.onAddresses(listener),
+  "inf:devices:tailscale": (_channel, listener) => window.infinitary.devices.onTailscale(listener),
   "inf:devices:nearby": (_channel, listener) => window.infinitary.devices.onNearby(listener),
   "inf:devices:sign-in": (_channel, listener) => window.infinitary.devices.onSignIn(listener),
 };

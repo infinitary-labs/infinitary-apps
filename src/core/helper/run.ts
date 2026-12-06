@@ -1,4 +1,5 @@
 import { appendFileSync, existsSync } from "node:fs";
+import type { Socket } from "node:net";
 import { homedir, type NetworkInterfaceInfo } from "node:os";
 import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
@@ -273,6 +274,8 @@ export type StartHelperOptions = {
    * dns-sd stand-in (`homeFinder`); none when left out.
    */
   findHome?: () => Promise<readonly string[]>;
+  /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
+  dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
   retryMs?: readonly number[];
   /** How long a stop waits for what it holds to let go; `HELPER_LET_GO_MS` when left out. */
   letGoMs?: number;
@@ -1094,6 +1097,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           ...homeDialOptions(dataDir, grant, options.now),
           reached,
           ...(findHome && routesFor(grant) ? { find: findHome } : {}),
+          ...(options.dialTailscale && routesFor(grant)
+            ? { dialTailscale: options.dialTailscale }
+            : {}),
         })),
     // Every address the home offers, kept for this computer's next run.
     onRoutes: (routes) => {

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "computer-tailnet",
+      "kind": "feature",
+      "title": "Join your Tailscale network from Infinitary itself",
+      "body": "Settings -> Devices now includes a Tailscale switch, off by default. Turn it on and sign in on Tailscale's page to add this computer as its own device so your phone and other computers on the same account can reach your first mate without the Tailscale app running.",
+      "area": "devices",
+      "picture": {
+        "dark": "computer-tailnet-dark.webp",
+        "light": "computer-tailnet-light.webp",
+        "alt": "Settings -> Devices showing the Tailscale row switched on with the computer's Tailscale name, account and key expiry"
+      },
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

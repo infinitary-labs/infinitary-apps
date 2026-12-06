@@ -97,6 +97,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
     "Stops reporting and forgets the connection's kept headers on the captain's click in Settings",
   ],
+  "inf:devices:tailscale:logout": [
+    "consent",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Signs this computer's built-in Tailscale device out on the captain's click in Settings -> Devices",
+  ],
   "inf:converse": ["not-a-setting", "Conversation, not an app setting"],
   "inf:conversation:take-back": ["not-a-setting", "Conversation, not an app setting"],
   "inf:projects:suggest-tags": [

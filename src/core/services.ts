@@ -113,6 +113,8 @@ import { homeUsage, usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
 import { SettingsStore } from "./storage/settingsStore";
+import { resolveTailscaleBinary } from "./tailscale/binary";
+import { TailscaleService } from "./tailscale/tailscaleService";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
 import { startHomeTaskFiles } from "./tasks/homeTaskFiles";
@@ -578,6 +580,20 @@ export async function createServices(
   };
   keepPhones();
   devices.subscribe(keepPhones);
+  const tailscale = new TailscaleService({
+    userDataDir: paths.userData,
+    binaryPath: resolveTailscaleBinary(host.app),
+    listenPort: devices.port,
+    computerName: () => devices.names.own() ?? sourceComputer,
+    readEnabled: () => settings.getTailscaleEnabled(),
+    writeEnabled: (enabled) => settings.setTailscaleEnabled(enabled),
+  });
+  devices.offerTailscale(() => tailscale.targets(devices.port));
+  tailscale.subscribe((status) => {
+    emit("inf:devices:tailscale", status);
+    devices.notifyAddressesChanged();
+  });
+  void tailscale.start();
   readTaskFacts = (read) =>
     settings.readProjection(() =>
       repos.readProjection(() =>
@@ -1606,6 +1622,7 @@ export async function createServices(
     nearbyMacs: homeDevices.nearbyMacs,
     homeAnnouncement: homeDevices.homeAnnouncement,
     ...(homeDevices.phoneDoor ? { phoneDoor: homeDevices.phoneDoor } : {}),
+    tailscale,
     privacyWatch: homeDevices.privacyWatch,
     freezeRecorder,
     sshConnections,

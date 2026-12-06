@@ -175,6 +175,7 @@ import type { SummaryPoint, SummaryPointView } from "./summaryPoint";
 import type { TagCheckChange, TagCheckRead, TagCheckView } from "./tagCheck";
 import type { TagSuggestionRequest, TagSuggestionResult } from "./tagSuggestion";
 import type { ProjectTagChange, ProjectTagChangeResult } from "./tags";
+import type { TailscaleStatus } from "./tailscale";
 import type { TakeBackResult } from "./takeBack";
 import type {
   BrowserMenuPick,
@@ -646,6 +647,11 @@ export type FirstmateApi = {
     addresses: () => Promise<DeviceAddresses>;
     /** Where devices find this Mac, whole, after it reads differently: a choice, or this Mac's network moving. */
     onAddresses: (listener: (addresses: DeviceAddresses) => void) => () => void;
+    /** Built-in Tailscale device status and controls. */
+    tailscale: () => Promise<TailscaleStatus>;
+    setTailscale: (enabled: boolean) => Promise<TailscaleStatus>;
+    logoutTailscale: () => Promise<TailscaleStatus>;
+    onTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
     /** One of this Mac's own private addresses, or null to take the first. */
     setAddress: (address: string | null) => Promise<DeviceAddresses>;
     /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */

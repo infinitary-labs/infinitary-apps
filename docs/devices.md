@@ -2132,3 +2132,12 @@ The connection's `runningVersions` snapshot includes views and computers on inco
 `WorkDevices.runningVersions` forwards that live snapshot without saving an installation claim or using an available update as the running version.
 A disconnected device, or an older client that did not say its app version, has a null version; its contract number is not an app version.
 Distinct live roles or versions on one device keep separate rows rather than picking one as the computer's only running app.
+
+## Built-in Tailscale
+
+The computer app can join the person's Tailscale network as its own device (`infinitary-<computer>`) via a bundled Go helper (`tailscale-helper/`, `tsnet`, BSD-3-Clause) shipped outside `app.asar` beside bundled git (`Contents/Resources/tailscale/`) and started through `hostEnv()`.
+It is off by default, keeps private state under `userData/tailscale` (mode `0700`), and compiles out Tailscale log upload (`ts_omit_logtail`).
+Turning it on in Settings → Devices (or through the first mate's `device-tailscale` consent card) opens sign-in on Tailscale's own page, never with a typed key.
+While running, pairing links and `welcome` carry the built-in device's Tailscale address and MagicDNS name, `TailscaleService.getCertificate()` fetches the device's HTTPS certificate when HTTPS certificates are enabled on the tailnet, and Settings → Devices shows the account, device name, key expiry date, and a link to Tailscale's DNS settings when MagicDNS or HTTPS certificates are off.
+A paired device arriving through the built-in Tailscale device reads "reached over Tailscale as" its Tailscale device name; TLS 1.3, pinned keys, and admission stay unchanged, and the Tailscale app route remains intact.
+

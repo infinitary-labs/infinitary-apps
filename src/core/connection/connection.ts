@@ -1733,6 +1733,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       }));
     },
     settled: () => tail,
+    acceptSocket: (socket: Socket) => {
+      const target = run?.servers[0];
+      if (!target || !devices.any()) {
+        socket.destroy();
+        return false;
+      }
+      target.emit("connection", socket);
+      return true;
+    },
     close: async () => {
       closed = true;
       unsubscribe();

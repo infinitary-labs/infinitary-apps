@@ -1,0 +1,92 @@
+import { z } from "zod";
+
+/** Tailscale admin console DNS page (MagicDNS and HTTPS certificates). */
+export const TAILSCALE_CONSOLE_DNS_URL = "https://login.tailscale.com/admin/dns";
+
+export const tailscaleStateSchema = z.enum(["off", "starting", "needs-login", "running", "error"]);
+export type TailscaleState = z.infer<typeof tailscaleStateSchema>;
+
+/**
+ * Caller facts reported by Tailscale's WhoIs for an incoming connection.
+ * Shown as an extra fact on Settings -> Devices and never used to admit or refuse.
+ */
+export const tailscaleCallerSchema = z.strictObject({
+  nodeName: z.string().max(255).optional(),
+  dnsName: z.string().max(255).optional(),
+  loginName: z.string().max(255).optional(),
+  displayName: z.string().max(255).optional(),
+  tailscaleIP: z.string().max(64).optional(),
+});
+export type TailscaleCaller = z.infer<typeof tailscaleCallerSchema>;
+
+export const tailscaleStatusSchema = z.strictObject({
+  enabled: z.boolean(),
+  state: tailscaleStateSchema,
+  available: z.boolean(),
+  authUrl: z.string().max(2048).optional(),
+  account: z.string().max(255).optional(),
+  tailnet: z.string().max(255).optional(),
+  deviceName: z.string().max(255).optional(),
+  dnsName: z.string().max(255).optional(),
+  ips: z.array(z.string().max(64)).max(8),
+  keyExpiry: z.string().max(64).optional(),
+  magicDnsEnabled: z.boolean().optional(),
+  httpsEnabled: z.boolean().optional(),
+  certDomains: z.array(z.string().max(255)).max(8).optional(),
+  error: z.string().max(500).optional(),
+});
+export type TailscaleStatus = z.infer<typeof tailscaleStatusSchema>;
+
+export const DEFAULT_TAILSCALE_STATUS: TailscaleStatus = {
+  enabled: false,
+  state: "off",
+  available: true,
+  ips: [],
+};
+
+/**
+ * Builds the Tailscale device hostname (`infinitary-` plus the computer's name),
+ * normalized to a valid lowercase DNS label of at most 63 characters.
+ */
+export function tailscaleHostname(computerName: string): string {
+  const cleaned = computerName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const suffix = cleaned.length > 0 ? cleaned : "computer";
+  const prefix = "infinitary-";
+  const combined = `${prefix}${suffix}`;
+  return combined.slice(0, 63).replace(/-+$/g, "") || "infinitary-computer";
+}
+
+/**
+ * Picks the short Tailscale device name to display on a device row
+ * ("reached over Tailscale as <name>").
+ */
+export function tailscaleCallerLabel(caller: TailscaleCaller | undefined): string | undefined {
+  if (!caller) return undefined;
+  const node = caller.nodeName?.trim();
+  if (node) return node;
+  const dns = caller.dnsName?.trim().replace(/\.$/, "");
+  if (dns) return dns.split(".")[0] || dns;
+  const ip = caller.tailscaleIP?.trim();
+  if (ip) return ip;
+  return undefined;
+}
+
+/** True when a `host:port` target looks like a Tailscale IPv4 (`100.64.0.0/10`) or MagicDNS name (`*.ts.net`). */
+export function isTailscaleDialTarget(at: string): boolean {
+  const lastColon = at.lastIndexOf(":");
+  if (lastColon <= 0) return false;
+  let host = at.slice(0, lastColon).trim();
+  if (host.startsWith("[") && host.endsWith("]")) host = host.slice(1, -1);
+  if (host.toLowerCase().endsWith(".ts.net")) return true;
+  const parts = host.split(".");
+  if (parts.length !== 4) return false;
+  const a = Number(parts[0]);
+  const b = Number(parts[1]);
+  const c = Number(parts[2]);
+  const d = Number(parts[3]);
+  if (![a, b, c, d].every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) return false;
+  return a === 100 && b >= 64 && b <= 127;
+}

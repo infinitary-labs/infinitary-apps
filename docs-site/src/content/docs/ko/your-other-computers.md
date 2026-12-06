@@ -27,7 +27,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
   "#how-computers-find-each-other":
-    "f5243383ae11e415"
+    "cfb7966043b960cb"
+  "#built-in-tailscale":
+    "707ca4fe29fb4e92"
 title: 다른 컴퓨터
 description: 다른 컴퓨터를 추가해 어느 컴퓨터에서든 일등항해사를 제어하고, 프로젝트의 일을 실행하게 하고, 이어받을 수 있는 사본을 두세요.
 ---
@@ -233,5 +235,15 @@ Mac의 여유 공간이 10 GiB 아래로 떨어지면, 파일이 계속 커져 3
 설정 → **기기**는 **다른 기기가 이 컴퓨터를 찾는 방법**으로 **이 네트워크에서**와 **개인 네트워크에서**를 보여 줘요.
 **인터넷으로**에는 "안 해요. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요."라고 적혀 있어요.
 다른 곳에서 일등항해사를 제어하려면 두 컴퓨터를 같은 개인 네트워크에 두세요.
+
+
+### 내장 Tailscale {#built-in-tailscale}
+
+Infinitary는 이 컴퓨터의 독립 기기(`infinitary-`와 컴퓨터 이름)로 Tailscale 네트워크에 참여할 수 있어, Tailscale 앱이 종료되었거나 설치되지 않았어도 같은 Tailscale 계정의 휴대폰과 다른 컴퓨터가 일등항해사에 연결할 수 있습니다.
+
+- 기본적으로 꺼져 있습니다. 설정 → **기기**의 **Tailscale**에서 켜거나 일등항해사에게 요청하세요(먼저 확인 카드가 표시됩니다).
+- 브라우저의 Tailscale 페이지에서 로그인합니다. Infinitary는 Tailscale 키 입력을 요구하지 않습니다.
+- 접속 허용 여부는 여전히 페어링과 고정 키가 결정하며, Tailscale 발신자 이름은 추가 정보로만 표시됩니다.
+- Tailscale 로그 업로드는 꺼진 상태를 유지합니다. 내장 Tailscale이 켜져 있는 동안 Tailscale 조정 서버는 이 기기의 이름, 주소 및 온라인 시간을 알 수 있습니다.
 
 [iPhone과 iPad](/ko/iphone-and-ipad/)와 [문제 해결](/ko/troubleshooting/)도 보세요.

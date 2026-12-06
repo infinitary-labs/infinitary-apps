@@ -1423,9 +1423,11 @@ export async function startApp(
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
             ...(commandDoor ? { command: commandDoor.serve } : {}),
           });
+          core.services.tailscale.onIncomingSocket((socket) => connection.acceptSocket?.(socket));
           return {
             ...connection,
             close: async () => {
+              await core.services.tailscale.close();
               commandDoor?.close();
               await connection.close();
             },

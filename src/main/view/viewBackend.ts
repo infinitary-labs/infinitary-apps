@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import type { Socket } from "node:net";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
 import { SIGN_IN_ATTEMPTS } from "@core/connection/cardCompatibility";
@@ -154,6 +155,7 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:sharing",
   "inf:devices",
   "inf:devices:addresses",
+  "inf:devices:tailscale",
   "inf:devices:nearby",
   "inf:devices:sign-ins",
   "inf:devices:sign-in",
@@ -275,6 +277,8 @@ export type ViewBackendOptions = {
    * again"); none when absent.
    */
   find?: () => Promise<readonly string[]>;
+  /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
+  dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
   /**
    * When this window carried on as the entry its Mac's work keeps, after the
    * entry it held was removed (`Shell`); the window says so.
@@ -468,7 +472,11 @@ export class ViewBackend {
       dial:
         options.dial ??
         ((grant, reached) =>
-          dialHome(grant, { reached, ...(options.find ? { find: options.find } : {}) })),
+          dialHome(grant, {
+            reached,
+            ...(options.find ? { find: options.find } : {}),
+            ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
+          })),
       // Every address that Mac offers, kept for the next time this Mac starts.
       onRoutes: (routes) => {
         try {

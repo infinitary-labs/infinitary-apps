@@ -952,6 +952,45 @@ const actionLines = {
     "devices",
     `changed where devices find ${HERE.this}`,
   ),
+  "device-tailscale": {
+    area: "general",
+    tier: "hands",
+    handover: "devices",
+    change: "inf:devices:tailscale:set",
+    current: "inf:devices:tailscale:get",
+    value: z.strictObject({ enabled: z.boolean() }),
+    // i18n-exempt: served to the first mate model (English)
+    line: `Turn ${HERE.this}'s built-in Tailscale device on or off when asked. Off by default. Only the captain's click in Settings → Devices changes it; app_change puts up the consent card.`,
+    toRequest: (v) => [{ enabled: v.enabled }],
+    readValue: (c) => c as Record<string, unknown>,
+    done: (v) =>
+      // i18n-exempt: activity trail line matching sibling device-* actions
+      v.enabled
+        ? `turned built-in Tailscale on for ${HERE.this}`
+        : `turned built-in Tailscale off for ${HERE.this}`,
+    offer: (v) => ({
+      cardId: "app-device-tailscale",
+      // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+      title: v.enabled ? `Turn on Tailscale on ${HERE.this}` : `Turn off Tailscale on ${HERE.this}`,
+      paragraphs: v.enabled
+        ? [
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            `Turning on Tailscale joins ${HERE.this} to your Tailscale network as its own device, so your phone and other computers on the same account can reach it without the Tailscale app running.`,
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            "Open Devices in Settings to switch Tailscale on and sign in on Tailscale's page.",
+          ]
+        : [
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            `Turning off Tailscale stops ${HERE.this}'s built-in Tailscale device.`,
+            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+            "Open Devices in Settings to switch Tailscale off.",
+          ],
+      // i18n-exempt: handover card button matching sibling device offers
+      label: "Open Devices",
+      // i18n-exempt: handover card decline matching sibling device offers
+      decline: "Not now",
+    }),
+  },
   font: {
     fields: ["fonts"],
     area: "appearance",

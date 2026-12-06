@@ -66,6 +66,7 @@ import {
   standbyReadySchema,
   standbyViewsSchema,
 } from "../standby";
+import { tailscaleStatusSchema } from "../tailscale";
 import { windowAnswerSchema, windowAskSchema } from "../windowAsks";
 import { workSetupReportSchema } from "../workSetup";
 import { type ChannelDeclaration, okSchema } from "./common";
@@ -304,6 +305,29 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: ownComputerNamesSchema,
+  },
+  // Built-in Tailscale device (INF-9620 part 1): off by default, toggled from
+  // Settings -> Devices or via the first mate's consent card.
+  "inf:devices:tailscale:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: tailscaleStatusSchema,
+  },
+  "inf:devices:tailscale:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.strictObject({ enabled: z.boolean() })]),
+    response: tailscaleStatusSchema,
+  },
+  "inf:devices:tailscale:logout": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: tailscaleStatusSchema,
   },
   // A computer that runs work out of reach is removed when it is back, or
   // now, as the captain chose; with neither it is refused, so he is asked

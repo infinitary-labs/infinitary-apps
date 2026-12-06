@@ -431,6 +431,18 @@ describe("electron-builder configuration", () => {
     expect(readFileSync(join(root, from), "utf8")).toMatch(/Anthropic/);
   });
 
+  it("ships the Tailscale helper's third-party license texts beside the app's licenses", () => {
+    const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
+      (entry) => ({ from: entry.from, to: entry.to }),
+    );
+    const from = "tailscale-helper/THIRD_PARTY_LICENSES.txt";
+    expect(entries).toContainEqual({ from, to: "licenses/Tailscale-helper-LICENSES.txt" });
+    const text = readFileSync(join(root, from), "utf8");
+    expect(text).toContain("tailscale.com");
+    expect(text).toContain("wireguard-go");
+    expect(text).toContain("gvisor");
+  });
+
   it("ships the offline release-notes catalog and its hero pictures beside the self-source tree", () => {
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
       (entry) => ({ from: entry.from, to: entry.to }),
@@ -688,6 +700,36 @@ function plantAppGit(contents: string): void {
   chmodSync(join(shimDir, "git"), 0o755);
 }
 
+/**
+ * Plants two single-arch Mach-O stubs for the built-in Tailscale helper and
+ * its third-party license file into a synthetic Mac `.app` bundle so
+ * `scripts/verify-app.sh` checks both slices without needing Go in the test runner.
+ */
+function plantAppTailscale(contents: string): void {
+  const srcDir = scratchDir("infinitary-ts-stub-");
+  const srcFile = join(srcDir, "stub.c");
+  writeFileSync(
+    srcFile,
+    '#include <stdio.h>\nint main(void) { puts("infinitary-tailscale 1.106.4"); return 0; }\n',
+  );
+  for (const [arch, clangArch] of [
+    ["arm64", "arm64"],
+    ["x64", "x86_64"],
+  ] as const) {
+    const dir = join(contents, "Resources", "tailscale", `darwin-${arch}`);
+    mkdirSync(dir, { recursive: true });
+    const out = join(dir, "infinitary-tailscale");
+    execFileSync("clang", ["-arch", clangArch, "-O2", "-o", out, srcFile]);
+    chmodSync(out, 0o755);
+  }
+  const licensesDir = join(contents, "Resources", "licenses");
+  mkdirSync(licensesDir, { recursive: true });
+  writeFileSync(
+    join(licensesDir, "Tailscale-helper-LICENSES.txt"),
+    readFileSync(join(root, "tailscale-helper", "THIRD_PARTY_LICENSES.txt")),
+  );
+}
+
 describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
   const unpacked = "Contents/Resources/app.asar.unpacked/node_modules";
   const uncovered = (paths: string[]) =>
@@ -709,6 +751,8 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       `${unpacked}/better-sqlite3/prebuilds/darwin-arm64/better_sqlite3.node`,
       "Contents/Resources/git/darwin-x64/libexec/git-core/git",
       "Contents/Resources/git/darwin-arm64/bin/git",
+      "Contents/Resources/tailscale/darwin-x64/infinitary-tailscale",
+      "Contents/Resources/tailscale/darwin-arm64/infinitary-tailscale",
     ];
     const mustBeUniversal = [
       "Contents/MacOS/Infinitary",
@@ -757,6 +801,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
     writeFileSync(askpass, readFileSync(join(root, "resources", "git-askpass")));
     chmodSync(askpass, 0o755);
     plantAppGit(contents);
+    plantAppTailscale(contents);
     buildFseventsdRestartHelper();
     mkdirSync(join(contents, "Resources", "load-bin"));
     const helper = join(contents, "Resources", "load-bin", "infinitary-fseventsd-restart");
@@ -794,7 +839,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       const result = verifyApp(fixtureApp());
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain("8 Mach-O files, 4 single-arch under mac.x64ArchFiles");
+      expect(result.stdout).toContain("10 Mach-O files, 6 single-arch under mac.x64ArchFiles");
       expect(result.stdout).toMatch(/, git version \d+\.\d+\.\d+\)$/m);
     },
   );

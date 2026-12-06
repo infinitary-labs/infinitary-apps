@@ -38,4 +38,9 @@ VERSION="$(env -i "$APP_DIR/Contents/Resources/tailscale/darwin-$HOST_TS_ARCH/in
   || fail "the built-in Tailscale helper did not run: $VERSION"
 [[ "$VERSION" == "infinitary-tailscale "* ]] \
   || fail "the built-in Tailscale helper answered '$VERSION', not a version"
+
+LICENSES_FILE="$APP_DIR/Contents/Resources/licenses/Tailscale-helper-LICENSES.txt"
+[[ -s "$LICENSES_FILE" ]] \
+  || fail "the built-in Tailscale helper's third-party license file (Contents/Resources/licenses/Tailscale-helper-LICENSES.txt) is missing or empty"
+
 echo "$VERSION"

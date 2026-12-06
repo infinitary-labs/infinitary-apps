@@ -77,6 +77,8 @@ extraResources:
     to: licenses/Infinitary-NOTICE.txt
   - from: ios/Infinitary/InfinitaryApp/Fonts/Font-licenses.txt
     to: licenses/Font-licenses.txt
+  - from: tailscale-helper/THIRD_PARTY_LICENSES.txt
+    to: licenses/Tailscale-helper-LICENSES.txt
   # The Claude Agent SDK's JavaScript ships in the archive, but `files`
   # drops every .md file, its license with them; its terms ride here instead.
   - from: node_modules/@anthropic-ai/claude-agent-sdk/LICENSE.md

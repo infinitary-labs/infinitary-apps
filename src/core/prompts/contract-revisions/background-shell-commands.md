@@ -1,0 +1,31 @@
+# Background shell commands and load reservations
+
+Long shell commands should not interrupt independent work or reserve machine capacity simply because they take time. The crew prompt distinguishes shell jobs from subagents and preserves the existing heavy-run time limit and memory accounting. No first mate instructions change.
+
+By the app’s four-characters-per-token estimate, the shared instruction adds about 158 tokens. The load-enabled instruction adds about 124 tokens when served. On Pi, the backend note and shell tool description together save about 28 tokens.
+
+## Served sentence ledger
+
+### Shared shell-job instructions
+
+- Before: No shared shell-job instruction.
+- After: If you have a shell, run any command that could take more than a few seconds in the background. Use the tool's background option if it has one; otherwise start a tracked background job in the shell. If the tool cannot report job status, keep the output and exit status in the task's temporary folder. Do the next independent piece of your own task and poll the shell job's status or output between steps. Poll shell jobs, not subagents that notify you on completion. Never sleep or loop waiting for a job. If no independent work remains, end your turn for the job's completion notice, or schedule a check-back first if it has none.
+- Mark: Added. Shell jobs and subagent completion notifications are separate.
+
+### Pi backend instruction
+
+- Before: Your bash never blocks a turn: a command that finishes within 3 seconds returns now; anything longer continues as a background job and its result arrives as your next message, so keep working or end your turn instead of waiting. Pass background true for known-long commands like builds and full test suites; a blocking waiter is a fine way to be woken by an outside event.
+- After: Your bash never blocks a turn: a command that finishes within 3 seconds returns now; anything longer continues as a background job and sends its result on exit. Pass background true to start a long command or an outside-event waiter in the background immediately.
+- Mark: Altered. Shared instructions own what to do while a job runs; the backend note still tells Pi how to start one.
+
+### Pi bash tool description
+
+- Before: Run a shell command. Finishes within 3 seconds: you get the output now. Longer: it continues as a background job and its result reaches you as a later message when the process exits - so end your turn instead of waiting. Pass background true for known-long commands (builds, test suites, watchers); a blocking waiter is a fine way to be woken by an outside event.
+- After: Run a shell command. Finishes within 3 seconds: you get the output now. Longer: it continues as a background job and its result reaches you as a later message when the process exits. Pass background true for any command that could take more than a few seconds, including an outside-event waiter. Keep working on your task or end your turn instead of waiting.
+- Mark: Altered. The tool now matches the prompt on which commands to start in the background.
+
+### Load-enabled instructions
+
+- Before: Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process. This includes installs, cold or large checks, chained builds, and test suites. If a command can choose heavy work after launch, reserve for that path before starting it. Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. The command waits in this computer's line and its task shows that wait. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. After verified launch and a complete later processor reading, further starts use measured processor load instead of that processor reservation. Memory growth stays reserved until the group exits; the app never kills, pauses or slows running work for load. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained. The bare command reads this task's declared runs.
+- After: Run without a load reservation by default. Reserve capacity only for a command the delivery gate requires and only when the command is genuinely CPU- or memory-heavy or this computer reports a shortage of memory or CPU. For a reservation, use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`. Declare the whole run's processor and memory needs yourself, including work it starts outside its process tree; the app does not guess. Start the wrapper as a tracked background job and keep its output. The command waits in this computer's line and its task shows that wait. If the reservation is stalled, not just waiting its turn, use the bare `infinitary-load-axi` command to confirm it still reads waiting before stopping your own wrapper. Check the stopped job's output for the admission notice. Run the command directly only if you can confirm the wrapper stopped before admission and a fresh memory reading on this computer shows room for the whole run. If the run cannot fit safely, use a lighter required route or report the blocker. Do not bypass a project's own checks or their capacity controls. When your shell stops a command after a time limit, give a heavy run the longest limit it allows, because its wait in this computer's line counts against that limit. After verified launch and a complete later processor reading, further starts use measured processor load instead of that processor reservation. Memory growth stays reserved until the group exits; the app never kills, pauses or slows running work for load. Keep any external work inside the wrapped run's lifetime. A run that never asked remains visible, not contained. The bare command reads this task's declared runs.
+- Mark: Altered. The eligibility and stalled-reservation instructions change; the time limit and accounting guidance stay.

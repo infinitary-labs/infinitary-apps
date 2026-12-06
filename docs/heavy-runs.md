@@ -34,7 +34,9 @@ A claim that reaches its one-minute deadline, or that the app stops answering be
 A transport timeout on a claim carries that outcome too; a first transport timeout has already waited out its bound, and later attempts reuse the last cadence received.
 The wrapper keeps the same process group and declaration and asks again, without a limit on how long it can remain queued.
 The wrapper waits inside the caller's shell command, so a shell that stops a command after a time limit counts the wait against it.
-The app tells crewmates to cancel their own reservation when the line is not admitting it, confirm the command did not start, and run directly only with enough memory and without bypassing the project's own controls.
+The served words tell a crewmate to give a heavy run the longest limit its shell allows.
+For a stalled reservation, the crewmate confirms the run is still waiting with the bare command, stops its own background wrapper, and checks the output for an admission notice.
+It runs directly only when it confirms admission never happened, a fresh reading shows enough memory, and the project's own controls allow it.
 A Pi crewmate's background commands have no time limit.
 A Claude crewmate's client counts a command's own limit from its start and stops the whole process tree when it passes, so every Claude coding session raises the longest limit a command may ask for to 3 days ([Claude client](claude-client.md), "The crewmate on Claude").
 A lost claim reply may finish on the host later, but neither that reply nor a remembered admission starts the program: the wrapper still requires its own fresh successful admission answer.

@@ -145,9 +145,10 @@ for (const deviceScaleFactor of [1, 2]) {
           // The default window's page at 150% is too narrow to leave the
           // centred input its room beside an expanded rail, so the rails fold
           // (docs/renderer.md); a window a little wider gives them back.
-          await expect(page.locator("html")).toHaveAttribute("data-rails-folded", "");
-          await resizeWindow(app, page, { width: 1270, height: 790 });
-          await expect(page.locator("html")).not.toHaveAttribute("data-rails-folded");
+          const activity = page.locator('[data-side-panel="activity"]');
+          await expect(activity).toBeHidden();
+          await resizeWindow(app, page, { width: 1272, height: 795 });
+          await expect(activity).toBeVisible();
         }
         const rows = activityFrame(page).locator("[data-feed-row]");
         await expect(rows.first()).toBeVisible();

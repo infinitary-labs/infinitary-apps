@@ -1118,12 +1118,16 @@ function StatusLine({ version, children }: { version: string; children: ReactNod
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const now = entry?.contentRect.width ?? 0;
+    // The list's own width, scrollbar included: a classic scrollbar coming
+    // and going over a sub-pixel overflow narrows the row by its width, and
+    // that is no new width for the card to hold a height at.
+    const list = node.parentElement ?? node;
+    const observer = new ResizeObserver(() => {
+      const now = list.getBoundingClientRect().width;
       if (width.current > 0 && Math.abs(now - width.current) > 0.5) setHeld(0);
       width.current = now;
     });
-    observer.observe(node);
+    observer.observe(list);
     const resized = () => setHeld(0);
     window.addEventListener("resize", resized);
     return () => {

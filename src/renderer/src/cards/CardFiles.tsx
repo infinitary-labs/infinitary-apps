@@ -1,5 +1,6 @@
 import { fileSizeWords } from "@shared/attachments";
 import type { CardFile, SavedCardFiles } from "@shared/cardFiles";
+import { viewableKindOf } from "@shared/viewableFiles";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, MicroLabel } from "../design";
 import {
@@ -15,6 +16,7 @@ import {
   cardFilesPartlySavedWords,
   cardFilesSavedAllWords,
 } from "./cardFileWords";
+import { FileViewer } from "./FileViewer";
 
 /**
  * How many rows a card's files fold to: up to `FOLD_AT` files show one row
@@ -74,7 +76,9 @@ function CardFileList({
   folderName: string;
 }) {
   const [open, setOpen] = useState(false);
-  const { saved, pending, notices, busy, act } = useCardFileSaves(cardId, files, folderName);
+  const saves = useCardFileSaves(cardId, files, folderName);
+  const { saved, pending, notices, busy, act } = saves;
+  const viewing = useFileViewing(cardId, saves);
   const list = useRef<HTMLDivElement>(null);
   const folds = files.length > FOLD_AT;
   const shown = folds && !open ? files.slice(0, SHOWN_FOLDED) : files;
@@ -127,10 +131,12 @@ function CardFileList({
               busy={busy}
               notice={notices[file.id]}
               onPress={() => void act(file.id, !!entry, entry?.savedAs ?? file.name)}
+              onView={(opener) => viewing.view(file, opener)}
             />
           );
         })}
       </div>
+      {viewing.viewer}
       {folds && (
         <CardFilesCount
           files={files}
@@ -214,6 +220,54 @@ export function useCardFileSaves(cardId: string, files: readonly CardFile[], fol
     }
   };
   return { saved, pending, notices, busy: saved === null || pending !== null, act };
+}
+
+/**
+ * The app's own file viewer over one of a card's file rows (`FileViewer`):
+ * `view` opens it on a file from the row's View, and its Save to Downloads
+ * is that row's own Save. Close, or the row going, closes it; focus goes
+ * back to the View that opened it.
+ */
+export function useFileViewing(
+  cardId: string,
+  saves: Pick<
+    ReturnType<typeof useCardFileSaves>,
+    "saved" | "pending" | "notices" | "busy" | "act"
+  >,
+) {
+  const [viewing, setViewing] = useState<{ file: CardFile; opener: HTMLElement | null } | null>(
+    null,
+  );
+  const file = viewing?.file;
+  const entry = file && saves.saved?.files.find(({ id }) => id === file.id);
+  const viewer =
+    viewing && file ? (
+      <FileViewer
+        key={file.id}
+        cardId={cardId}
+        file={file}
+        saving={saves.pending?.id === file.id && saves.pending.saving}
+        saveLine={
+          saves.notices[file.id] ||
+          (entry
+            ? entry.folder
+              ? cardFileInFolderWords(entry.folder)
+              : cardFileSavedWords(entry.savedAs)
+            : undefined)
+        }
+        onSave={() => {
+          if (!saves.busy) void saves.act(file.id, false, file.name);
+        }}
+        onClose={() => {
+          setViewing(null);
+          viewing.opener?.focus();
+        }}
+      />
+    ) : null;
+  return {
+    view: (shown: CardFile, opener: HTMLElement | null) => setViewing({ file: shown, opener }),
+    viewer,
+  };
 }
 
 /**
@@ -328,6 +382,7 @@ export function CardFileStrip({
   busy,
   notice,
   onPress,
+  onView,
 }: {
   file: CardFile;
   saved?: SavedCardFiles["files"][number];
@@ -335,7 +390,10 @@ export function CardFileStrip({
   busy: boolean;
   notice?: string;
   onPress: () => void;
+  /** View, on a file whose bytes said the viewer shows it: opens the file viewer. */
+  onView?: (opener: HTMLElement) => void;
 }) {
+  const viewable = onView !== undefined && viewableKindOf(file) !== undefined;
   const detail =
     saved &&
     (saved.folder ? cardFileInFolderWords(saved.folder) : cardFileSavedWords(saved.savedAs));
@@ -381,6 +439,16 @@ export function CardFileStrip({
           </>
         )}
       </span>
+      {viewable && (
+        <Button
+          variant="ghost"
+          size="sm"
+          style={{ flexShrink: 0 }}
+          onClick={(event) => onView(event.currentTarget)}
+        >
+          {CARD_FILE_WORDS.view}
+        </Button>
+      )}
       <Button variant="secondary" size="sm" style={{ flexShrink: 0 }} off={busy} onClick={onPress}>
         {saving ? CARD_FILE_WORDS.saving : saved ? CARD_FILE_WORDS.open : CARD_FILE_WORDS.save}
       </Button>

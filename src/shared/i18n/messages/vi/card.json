@@ -214,6 +214,7 @@
   "cardFileSave": "Lưu",
   "cardFileSaved": "đã lưu trong thư mục Downloads với tên {savedAs}",
   "cardFileSaving": "Đang lưu",
+  "cardFileView": "Xem",
   "cardFilesAll": {
     "plural": "count",
     "other": "{count} tệp"

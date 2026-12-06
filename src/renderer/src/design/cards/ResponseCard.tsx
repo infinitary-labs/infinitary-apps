@@ -292,10 +292,17 @@ export function ResponseCard({
     // the browser paints.
     const measure = () => {
       const style = getComputedStyle(row);
-      const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      // Layout uses fractional widths: whole-pixel clientWidth and offsetWidth
+      // would leave a band under one pixel wide where the row stays wrapped.
+      // The scrollbar's and the border's share is the whole-pixel difference.
+      const room =
+        row.getBoundingClientRect().width -
+        (row.offsetWidth - row.clientWidth) -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight);
       const before = buttons.style.width;
       buttons.style.width = "max-content";
-      const natural = buttons.offsetWidth;
+      const natural = buttons.getBoundingClientRect().width;
       buttons.style.width = before;
       setStacked(REPLY_FIELD_BASIS + (parseFloat(style.columnGap) || 0) + natural > room);
     };
@@ -654,8 +661,8 @@ export function ResponseCard({
             // row's scroll at its foot, so the buttons stay in sight and the
             // field above them is one scroll away.
             flexDirection: stacked ? "column-reverse" : "row",
-            // Side by side the row only wraps if the measure and the layout
-            // disagree for a frame; stacked it never does.
+            // Side by side the row wraps only if the measure and the layout
+            // disagree; stacked it never does.
             flexWrap: stacked ? "nowrap" : "wrap",
             alignItems: stacked ? "stretch" : "center",
             // A scrollbar coming and going must not change the width the

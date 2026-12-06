@@ -469,7 +469,7 @@ test("a card in a short window keeps its reading room and every control", async 
         expect(within(seen, row), `the field's ${which} line is cut off by the reply row`).toEqual(
           [],
         );
-      }).toPass();
+      }).toPass({ timeout: 5_000 });
     await scrollReplyRow("top");
     await fieldLine("first");
     await fieldLine("last");
@@ -511,7 +511,7 @@ test("a card in a short window keeps its reading room and every control", async 
     // card's short buttons share the row with the field.
     await showCard(page, MOCK_PREVIEW_CARD_TITLE);
     const sideRow = card.locator("[data-card-reply-row]");
-    expect(await sideRow.evaluate((row) => getComputedStyle(row).flexDirection)).toBe("row");
+    await expect(sideRow).toHaveCSS("flex-direction", "row");
     await sideRow.evaluate((row) => {
       (row as HTMLElement).style.boxSizing = "border-box";
       (row as HTMLElement).style.maxHeight = `${row.clientHeight * 0.6}px`;

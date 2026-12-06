@@ -706,9 +706,9 @@ export class WorkspaceService {
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       const savedBase = await markedTaskBase(repo, branch);
-      if (baseBranch && savedBase && !savedBase.ref.endsWith(`/${baseBranch}`)) {
+      if (baseBranch && (!savedBase || savedBase.branch !== baseBranch)) {
         throw new Error(
-          `The working copy for ${branch} was prepared from ${savedBase.ref}, not ${baseBranch}; refusing to redirect it.`,
+          `The working copy for ${branch} cannot be verified against base branch "${baseBranch}"; refusing to redirect it.`,
         );
       }
       return {
@@ -736,14 +736,9 @@ export class WorkspaceService {
     const existing = await branchExists(repo, branch);
     const existingHead = existing ? await this.branchHead(repo, branch) : null;
     const savedExistingBase = existing ? await markedTaskBase(repo, branch) : undefined;
-    if (
-      existing &&
-      baseBranch &&
-      savedExistingBase &&
-      !savedExistingBase.ref.endsWith(`/${baseBranch}`)
-    ) {
+    if (existing && baseBranch && (!savedExistingBase || savedExistingBase.branch !== baseBranch)) {
       throw new Error(
-        `Branch ${branch} was prepared from ${savedExistingBase.ref}, not ${baseBranch}; refusing to redirect it.`,
+        `Branch ${branch} cannot be verified against base branch "${baseBranch}"; refusing to redirect it.`,
       );
     }
     if (at && existing && existingHead !== at.headSha)
@@ -783,7 +778,11 @@ export class WorkspaceService {
         const persistedRef = baseBranch
           ? `refs/remotes/${remote ? taskRemoteName(branch) : "origin"}/${baseBranch}`
           : base.ref;
-        await markTaskBase(repo, branch, { ref: persistedRef, sha: base.sha });
+        await markTaskBase(repo, branch, {
+          ref: persistedRef,
+          sha: base.sha,
+          ...(baseBranch ? { branch: baseBranch } : {}),
+        });
       }
       return {
         taskId,

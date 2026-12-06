@@ -35,7 +35,7 @@ import {
   renamedFrom,
   unpushedPast,
 } from "../workspace/git";
-import { branchOfTask, defaultTaskBranch } from "../workspace/taskBranches";
+import { branchOfTask, defaultTaskBranch, markedTaskBase } from "../workspace/taskBranches";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
   type DependencyInstall,
@@ -252,7 +252,26 @@ export class WorkingCopies {
               );
           }
           await this.forgetSavedNames(existing.repoDir);
-          return { dir: existing.cwd, branch: existing.branch, cloned: false };
+          const savedBase = await markedTaskBase(existing.repoDir, existing.branch);
+          if (baseBranch && (!savedBase || savedBase.branch !== baseBranch)) {
+            throw new Error(
+              `The existing working copy for ${existing.branch} cannot be verified against base branch "${baseBranch}"; refusing to reuse it.`,
+            );
+          }
+          return {
+            dir: existing.cwd,
+            branch: existing.branch,
+            cloned: false,
+            ...(savedBase
+              ? {
+                  acquired: {
+                    source: "new" as const,
+                    base: { sha: savedBase.sha, ref: savedBase.ref, fetch: "none" as const },
+                    ms: 0,
+                  },
+                }
+              : {}),
+          };
         }
       }
       const repo = source

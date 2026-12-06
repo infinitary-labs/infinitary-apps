@@ -157,16 +157,18 @@ export async function markTaskBranch(
 
 const BASE_REF_MARK = "infinitary-base-ref";
 const BASE_SHA_MARK = "infinitary-base-sha";
+const BASE_BRANCH_MARK = "infinitary-base-branch";
 
 /**
- * Records the original starting base ref and commit SHA on a newly created task branch
- * so retries (locally or on a paired computer after a lost receipt) recover the exact
- * starting commit rather than omitting acquisition or reporting a later task HEAD.
+ * Records the original starting base ref, commit SHA, and optional custom branch name
+ * on a newly created task branch so retries (locally or on a paired computer after a
+ * lost receipt) recover the exact starting commit rather than omitting acquisition or
+ * reporting a later task HEAD.
  */
 export async function markTaskBase(
   repoDir: string,
   branch: string,
-  base: { ref: string; sha: string },
+  base: { ref: string; sha: string; branch?: string },
 ): Promise<void> {
   const existing = await git(repoDir, [
     "config",
@@ -176,13 +178,16 @@ export async function markTaskBase(
   if (existing.trim()) return;
   await git(repoDir, ["config", `branch.${branch}.${BASE_REF_MARK}`, base.ref]);
   await git(repoDir, ["config", `branch.${branch}.${BASE_SHA_MARK}`, base.sha]);
+  if (base.branch) {
+    await git(repoDir, ["config", `branch.${branch}.${BASE_BRANCH_MARK}`, base.branch]);
+  }
 }
 
-/** Reads the original starting base ref and commit SHA recorded on `branch`, if any. */
+/** Reads the original starting base ref, commit SHA, and custom branch name recorded on `branch`, if any. */
 export async function markedTaskBase(
   repoDir: string,
   branch: string,
-): Promise<{ ref: string; sha: string } | undefined> {
+): Promise<{ ref: string; sha: string; branch?: string } | undefined> {
   const sha = (
     await git(repoDir, ["config", "--get", `branch.${branch}.${BASE_SHA_MARK}`]).catch(() => "")
   ).trim();
@@ -190,7 +195,10 @@ export async function markedTaskBase(
     await git(repoDir, ["config", "--get", `branch.${branch}.${BASE_REF_MARK}`]).catch(() => "")
   ).trim();
   if (!sha || !ref) return undefined;
-  return { ref, sha };
+  const savedBranch = (
+    await git(repoDir, ["config", "--get", `branch.${branch}.${BASE_BRANCH_MARK}`]).catch(() => "")
+  ).trim();
+  return { ref, sha, ...(savedBranch ? { branch: savedBranch } : {}) };
 }
 
 /**

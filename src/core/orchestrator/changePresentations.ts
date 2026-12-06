@@ -667,9 +667,15 @@ export class ChangePresentations {
       attested(
         presentationMarkdown(story, urls, existing ? checks : "pending", this.records(taskId)),
       );
-    const fresh = await forge.changeFor(branch);
+    const fresh =
+      (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
+      (await forge.changeFor(branch));
     if (existing?.number !== fresh?.number)
       throw new Error(`The ${words.change} changed during publication. Read it again.`);
+    if (fresh && expectedBase && (!fresh.base || fresh.base !== expectedBase))
+      throw new Error(
+        `The ${words.change} for ${branch} now targets ${fresh.base ?? "an unknown branch"}, not ${expectedBase}. Publication stops rather than updating another target.`,
+      );
     if (fresh && fresh.headSha !== story.head)
       throw new Error("The pushed code does not match this story.");
     // A person may have added words during upload. Recheck before any description write.
@@ -723,10 +729,13 @@ export class ChangePresentations {
       // Neither GitHub nor GitLab offers an atomic conditional body update. Reread both sides and disclose the race.
       // Only the generated region is the app's: GitLab runs and strips a project
       // template's own quick actions around it, and a person may add words (INF-290 F3).
-      read = await forge.changeFor(branch);
+      read =
+        (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
+        (await forge.changeFor(branch));
       if (
         !read ||
         (publication.number !== undefined && read.number !== publication.number) ||
+        (expectedBase && (!read.base || read.base !== expectedBase)) ||
         read.headSha !== story.head ||
         // A description read back exactly as sent confirms the write even where a person's
         // copies of the story leave none of them told apart as the app's.

@@ -217,6 +217,18 @@ export function workShape(
     const inherited = escalation.previous.shape;
     const basisRef = basis ?? inherited?.basis;
     const deliveryAsk = ask?.delivery_ask ?? inherited?.delivery_ask;
+    const baseBranchChoice =
+      ask?.base_branch !== undefined
+        ? ask.base_branch
+        : ask?.use_default_base
+          ? undefined
+          : (inherited?.resolved_base?.branch ?? inherited?.base_branch);
+    const useDefaultBaseChoice =
+      ask?.use_default_base !== undefined
+        ? ask.use_default_base
+        : baseBranchChoice
+          ? undefined
+          : inherited?.use_default_base;
     // The captain's word on who merges this work is a property of the
     // work, not of the attempt that failed, so it rides the lineage the
     // way the posture does.
@@ -248,6 +260,8 @@ export function workShape(
       ...(basisRef ? { basis: basisRef, basis_verified: tasks.graph.basisHolds(basisRef) } : {}),
       ...(ask?.rigor_ask ? { rigor_ask: ask.rigor_ask } : {}),
       ...(deliveryAsk ? { delivery_ask: deliveryAsk } : {}),
+      ...(baseBranchChoice ? { base_branch: baseBranchChoice } : {}),
+      ...(useDefaultBaseChoice ? { use_default_base: true as const } : {}),
       ...(autonomyAsk !== undefined ? { autonomy_ask: autonomyAsk } : {}),
       ...(runsOnAsk ? { runs_on_ask: runsOnAsk } : {}),
       ...((ask?.placement_requirements ?? inherited?.placement_requirements)
@@ -636,6 +650,8 @@ export function handOffShape(
         | "use_default_base"
         | "start_at_approval"
         | "branch"
+        | "delivery_ask"
+        | "in_folder"
       >
     | undefined,
   repoId: string | null,
@@ -654,6 +670,8 @@ export function handOffShape(
   const baseBranchRefused = baseBranch ? baseBranchRefusal(baseBranch) : undefined;
   if (baseBranchRefused) return { refused: baseBranchRefused };
   if (baseBranch && !repoId) return { refused: CUSTOM_BASE_UNSUPPORTED_REFUSAL };
+  if (baseBranch && (ask?.in_folder || ask?.delivery_ask === "local-only"))
+    return { refused: CUSTOM_BASE_UNSUPPORTED_REFUSAL };
   const baseRepo = baseBranch && repoId ? tasks.repoOf(repoId) : undefined;
   if (baseBranch && baseRepo && !supportsCustomBaseBranch(baseRepo))
     return { refused: CUSTOM_BASE_UNSUPPORTED_REFUSAL };

@@ -64,6 +64,8 @@ export type DeliveryFacts =
       checks: { name: string; state: string }[];
       /** Older saved observations named a single check. */
       check?: string;
+      /** Target branch name when observing a custom base branch; omitted for the default branch. */
+      branch?: string;
       sha: string;
     }
   | {
@@ -1231,7 +1233,8 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "checks-settled": (facts) =>
     facts.approval ? `${renderChecksSettled(facts)} ${facts.approval}` : renderChecksSettled(facts),
   "main-check-observed": (facts) =>
-    `The default branch reports ${facts.check ?? "finished checks"} at ${facts.sha}: ${JSON.stringify(facts.checks)}. Judge whether this clears your declared wait; these facts do not declare your change ready.`,
+    // i18n-exempt: served to the crewmate as its steer, stays English
+    `${facts.branch ? `The ${facts.branch} branch` : "The default branch"} reports ${facts.check ?? "finished checks"} at ${facts.sha}: ${JSON.stringify(facts.checks)}. Judge whether this clears your declared wait; these facts do not declare your change ready.`,
   "main-check-passed": (facts) => renderMainCheckPassed(facts),
   "dependency-closed": (facts) => renderDependencyClosed(facts),
   "base-approval-ended": (facts) =>

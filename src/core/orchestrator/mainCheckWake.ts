@@ -153,7 +153,12 @@ export class MainCheckWatcher {
       if (this.host.inbox.woken(taskId, once)) continue;
       try {
         await this.host.steer(taskId, {
-          facts: { kind: "main-check-observed", sha, checks: read.items },
+          facts: {
+            kind: "main-check-observed",
+            sha,
+            checks: read.items,
+            ...(branch ? { branch } : {}),
+          },
           once,
         });
       } catch (caught) {

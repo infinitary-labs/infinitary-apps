@@ -1056,13 +1056,4 @@ export class SettingsStore {
   setSupervisionSessionFile(path: string | null): void {
     this.set("supervision-session-file", path);
   }
-
-  /** Whether this computer's built-in Tailscale device is turned on (off by default). */
-  getTailscaleEnabled(): boolean {
-    return this.get("tailscale-enabled") === true;
-  }
-
-  setTailscaleEnabled(enabled: boolean): void {
-    this.set("tailscale-enabled", enabled);
-  }
 }

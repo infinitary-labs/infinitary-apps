@@ -4120,10 +4120,14 @@
 "settingsDevicesTailscaleMagicDnsOff" = "MagicDNS متوقف في شبكة Tailscale الخاصة بك.";
 "settingsDevicesTailscaleNeedsLogin" = "سجّل الدخول على صفحة Tailscale لإضافة هذا الكمبيوتر إلى شبكتك.";
 "settingsDevicesTailscaleOff" = "متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.";
+"settingsDevicesTailscaleOnPlace" = "Tailscale على %1$@";
 "settingsDevicesTailscaleSignIn" = "تسجيل الدخول إلى Tailscale";
 "settingsDevicesTailscaleSignOut" = "تسجيل الخروج";
 "settingsDevicesTailscaleStarting" = "جارٍ تشغيل Tailscale…";
 "settingsDevicesTailscaleSwitchLabel" = "Tailscale المدمج";
+"settingsDevicesTailscaleSwitchOnPlace" = "Tailscale المدمج على %1$@";
+"settingsDevicesTailscaleThisComputerSwitch" = "Tailscale المدمج على هذا الحاسوب";
+"settingsDevicesTailscaleThisComputerTitle" = "Tailscale على هذا الحاسوب";
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "Tailscale المدمج غير متاح في هذا الإصدار.";
 "settingsDevicesTakeoverAddress" = "آخر عناوين أُبلغ عنها لتولي العمل";

@@ -4120,10 +4120,14 @@
 "settingsDevicesTailscaleMagicDnsOff" = "你的 Tailscale 网络中未开启 MagicDNS。";
 "settingsDevicesTailscaleNeedsLogin" = "在 Tailscale 页面登录以将此电脑加入你的网络。";
 "settingsDevicesTailscaleOff" = "已关闭。直接通过 Infinitary 将这台电脑加入你的 Tailscale 网络。";
+"settingsDevicesTailscaleOnPlace" = "%1$@ 上的 Tailscale";
 "settingsDevicesTailscaleSignIn" = "登录 Tailscale";
 "settingsDevicesTailscaleSignOut" = "退出登录";
 "settingsDevicesTailscaleStarting" = "正在启动 Tailscale…";
 "settingsDevicesTailscaleSwitchLabel" = "内置 Tailscale";
+"settingsDevicesTailscaleSwitchOnPlace" = "%1$@ 上的内置 Tailscale";
+"settingsDevicesTailscaleThisComputerSwitch" = "这台电脑上的内置 Tailscale";
+"settingsDevicesTailscaleThisComputerTitle" = "这台电脑上的 Tailscale";
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "此版本未包含内置 Tailscale。";
 "settingsDevicesTakeoverAddress" = "最后一次报告的接管地址";

@@ -4120,10 +4120,14 @@
 "settingsDevicesTailscaleMagicDnsOff" = "Tailscale ネットワークで MagicDNS がオフです。";
 "settingsDevicesTailscaleNeedsLogin" = "このコンピューターをネットワークに追加するには Tailscale のページでサインインしてください。";
 "settingsDevicesTailscaleOff" = "オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。";
+"settingsDevicesTailscaleOnPlace" = "%1$@のTailscale";
 "settingsDevicesTailscaleSignIn" = "Tailscale にサインイン";
 "settingsDevicesTailscaleSignOut" = "サインアウト";
 "settingsDevicesTailscaleStarting" = "Tailscale を起動中…";
 "settingsDevicesTailscaleSwitchLabel" = "内蔵 Tailscale";
+"settingsDevicesTailscaleSwitchOnPlace" = "%1$@の内蔵Tailscale";
+"settingsDevicesTailscaleThisComputerSwitch" = "このコンピューターの内蔵Tailscale";
+"settingsDevicesTailscaleThisComputerTitle" = "このコンピューターのTailscale";
 "settingsDevicesTailscaleTitle" = "Tailscale";
 "settingsDevicesTailscaleUnavailable" = "このビルドでは内蔵 Tailscale を利用できません。";
 "settingsDevicesTakeoverAddress" = "引き継ぎ用に最後に報告されたアドレス";

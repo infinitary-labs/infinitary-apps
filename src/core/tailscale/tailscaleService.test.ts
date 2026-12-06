@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection, createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -367,6 +367,104 @@ describe("built-in Tailscale helpers and service", () => {
       await workDialer?.close();
       await viewDialer?.close();
       await connection.close();
+    }
+  });
+
+  it("enforces one helper per state folder, preserves on/off across modes, and never copies status/start state", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-owner-"));
+    dirs.push(dir);
+    const standIn = writeTailscaleStandIn(dir, { initialState: "Running" });
+
+    // F32: Missing binary immediately reports available: false (never stuck on starting).
+    const missing = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: null,
+      computerName: () => "Studio",
+    });
+    expect(missing.status().available).toBe(false);
+    expect(missing.status().state).toBe("off");
+
+    // F35: Turning on via controlling dialer persists to shared enabled.json, read by a home TailscaleService.
+    const viewDialer = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: standIn,
+      computerName: () => "Studio",
+    });
+    const workDialer = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: standIn,
+      computerName: () => "Studio",
+      preferExistingProxy: true,
+    });
+    try {
+      // F30: Work helper starts first, then controlling window takes over the state folder.
+      // Work yields and its shutdown never deletes the window's dial-proxy.json.
+      await viewDialer.setEnabled(false);
+      await workDialer.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for work running")),
+          5_000,
+        );
+        const check = () => {
+          if (workDialer.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workDialer.subscribe(check);
+        check();
+      });
+
+      await viewDialer.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for view running")),
+          5_000,
+        );
+        const check = () => {
+          if (viewDialer.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        viewDialer.subscribe(check);
+        check();
+      });
+
+      const proxyPath = join(dir, "tailscale", "dial-proxy.json");
+      const proxyBefore = readFileSync(proxyPath, "utf8");
+
+      // Closing workDialer after viewDialer took over must never delete viewDialer's dial-proxy.json.
+      await workDialer.close();
+      expect(existsSync(proxyPath)).toBe(true);
+      expect(readFileSync(proxyPath, "utf8")).toBe(proxyBefore);
+
+      // F35: A home TailscaleService on the same userDataDir sees enabled === true from the single store.
+      const homeView = new TailscaleService({
+        userDataDir: dir,
+        binaryPath: standIn,
+        listenPort: 0,
+        role: "home",
+        computerName: () => "Studio",
+      });
+      expect(homeView.status().enabled).toBe(true);
+      await homeView.close();
+
+      // F30: Turning off via viewDialer persists enabled: false to the single store.
+      await viewDialer.setEnabled(false);
+      const homeAfterOff = new TailscaleService({
+        userDataDir: dir,
+        binaryPath: standIn,
+        listenPort: 0,
+        role: "home",
+        computerName: () => "Studio",
+      });
+      expect(homeAfterOff.status().enabled).toBe(false);
+      await homeAfterOff.close();
+    } finally {
+      await workDialer.close();
+      await viewDialer.close();
     }
   });
 });

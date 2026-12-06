@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection, createServer, type Server as NetServer, type Socket } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -26,6 +26,82 @@ export type TailscaleCertPair = {
   readonly keyPem: string;
 };
 
+export const TAILSCALE_ENABLED_MARKER = "enabled.json";
+export const TAILSCALE_OWNER_FILE = "owner.json";
+
+export type TailscaleOwnerRole = "home" | "window" | "work";
+
+export type TailscaleOwnerRecord = {
+  readonly pid: number;
+  readonly role: TailscaleOwnerRole;
+  readonly token: string;
+};
+
+/**
+ * Reads the single on/off store (`<userDataDir>/tailscale/enabled.json`) shared
+ * by home, controlling-window, and work-helper modes. Defaults to false.
+ */
+export function readTailscaleEnabledFile(userDataDir: string): boolean {
+  const marker = join(userDataDir, "tailscale", TAILSCALE_ENABLED_MARKER);
+  if (!existsSync(marker)) return false;
+  try {
+    const parsed = JSON.parse(readFileSync(marker, "utf8")) as { enabled?: unknown };
+    return parsed.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+export function writeTailscaleEnabledFile(userDataDir: string, enabled: boolean): void {
+  const stateDir = join(userDataDir, "tailscale");
+  try {
+    if (enabled) mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+    if (existsSync(stateDir)) {
+      writeFileSync(join(stateDir, TAILSCALE_ENABLED_MARKER), `${JSON.stringify({ enabled })}\n`, {
+        mode: 0o600,
+      });
+    }
+  } catch {
+    // Best-effort persistence when folder cannot be written.
+  }
+}
+
+function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException)?.code === "EPERM";
+  }
+}
+
+/**
+ * Reads `<userDataDir>/tailscale/owner.json` when held by a live process.
+ */
+export function readLiveTailscaleOwner(userDataDir: string): TailscaleOwnerRecord | null {
+  const ownerFile = join(userDataDir, "tailscale", TAILSCALE_OWNER_FILE);
+  if (!existsSync(ownerFile)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(ownerFile, "utf8")) as {
+      pid?: unknown;
+      role?: unknown;
+      token?: unknown;
+    };
+    if (
+      typeof parsed.pid === "number" &&
+      (parsed.role === "home" || parsed.role === "window" || parsed.role === "work") &&
+      typeof parsed.token === "string" &&
+      isPidAlive(parsed.pid)
+    ) {
+      return { pid: parsed.pid, role: parsed.role, token: parsed.token };
+    }
+  } catch {
+    // Corrupt or stale owner file.
+  }
+  return null;
+}
+
 export interface TailscaleServiceOptions {
   /** App userData directory; private Tailscale state lives under `<userDataDir>/tailscale` (0700). */
   readonly userDataDir: string;
@@ -35,10 +111,12 @@ export interface TailscaleServiceOptions {
   readonly listenPort: number;
   /** Returns this computer's display name (used for `infinitary-<name>`). */
   readonly computerName: () => string;
-  /** Reads whether Tailscale is enabled in saved settings (defaults to false). */
-  readonly readEnabled: () => boolean;
-  /** Persists whether Tailscale is enabled in saved settings. */
-  readonly writeEnabled: (enabled: boolean) => void;
+  /** Owner role for single-helper coordination on `<userDataDir>/tailscale`. */
+  readonly role?: TailscaleOwnerRole;
+  /** Optional override for reading on/off state in unit tests (defaults to `enabled.json`). */
+  readonly readEnabled?: () => boolean;
+  /** Optional override for writing on/off state in unit tests (defaults to `enabled.json`). */
+  readonly writeEnabled?: (enabled: boolean) => void;
 }
 
 type HelperEvent = {
@@ -219,6 +297,9 @@ export class TailscaleService {
   private forwardServer: NetServer | null = null;
   private token: string | null = null;
   private dialAddr: string | null = null;
+  private writtenProxyToken: string | null = null;
+  private writtenOwnerToken: string | null = null;
+  private ownerWatch: NodeJS.Timeout | null = null;
   private reqSeq = 0;
   private readonly pending = new Map<
     string,
@@ -226,15 +307,30 @@ export class TailscaleService {
   >();
   private closing = false;
   private starting: Promise<void> | null = null;
+  private readonly role: TailscaleOwnerRole;
+  private readonly readEnabledFn: () => boolean;
+  private readonly writeEnabledFn: (enabled: boolean) => void;
 
   constructor(private readonly options: TailscaleServiceOptions) {
-    const enabled = this.options.readEnabled();
+    this.role = options.role ?? "home";
+    this.readEnabledFn =
+      options.readEnabled ?? (() => readTailscaleEnabledFile(options.userDataDir));
+    this.writeEnabledFn =
+      options.writeEnabled ??
+      ((enabled) => writeTailscaleEnabledFile(options.userDataDir, enabled));
+    const enabled = this.readEnabledFn();
+    const available = this.options.binaryPath !== null;
     this.current = {
       ...DEFAULT_TAILSCALE_STATUS,
       enabled,
-      available: this.options.binaryPath !== null,
-      state: enabled ? "starting" : "off",
+      available,
+      state: enabled ? (available ? "starting" : "error") : "off",
     };
+  }
+
+  /** True while a helper process is running or starting. */
+  isActive(): boolean {
+    return this.child !== null || this.starting !== null;
   }
 
   /** Current snapshot of the built-in Tailscale device. */
@@ -284,8 +380,7 @@ export class TailscaleService {
 
   /** Turns built-in Tailscale on or off and persists the setting. */
   async setEnabled(enabled: boolean): Promise<TailscaleStatus> {
-    this.options.writeEnabled(enabled);
-    this.writeEnabledMarker(enabled);
+    this.writeEnabledFn(enabled);
     if (!enabled) {
       await this.stopHelper();
       this.updateStatus({
@@ -384,7 +479,7 @@ export class TailscaleService {
     const stateDir = join(this.options.userDataDir, "tailscale");
     try {
       mkdirSync(stateDir, { recursive: true, mode: 0o700 });
-      this.writeEnabledMarker(true);
+      this.writeEnabledFn(true);
     } catch {
       this.updateStatus({
         ...this.current,
@@ -394,8 +489,21 @@ export class TailscaleService {
       return;
     }
 
+    // One helper per state folder: a work helper never spawns a second helper
+    // while a live home or window owner holds `<userDataDir>/tailscale`.
+    if (this.role === "work") {
+      const existing = readLiveTailscaleOwner(this.options.userDataDir);
+      if (existing && (existing.role === "home" || existing.role === "window")) {
+        return;
+      }
+    }
+
     const token = randomBytes(32).toString("hex");
     this.token = token;
+    this.writeOwnerInfo(stateDir, token);
+    if (this.role === "work") {
+      this.startWorkOwnerWatch(token);
+    }
 
     let forwardAddr = "";
     if (this.options.listenPort > 0) {
@@ -500,11 +608,16 @@ export class TailscaleService {
   }
 
   private async stopHelper(): Promise<void> {
+    if (this.ownerWatch) {
+      clearInterval(this.ownerWatch);
+      this.ownerWatch = null;
+    }
     const child = this.child;
     this.child = null;
     this.dialAddr = null;
     this.token = null;
     this.clearDialProxyInfo();
+    this.clearOwnerInfo();
     this.rejectAllPending(new Error("Tailscale helper stopped."));
 
     if (child) {
@@ -636,6 +749,50 @@ export class TailscaleService {
     }
   }
 
+  private writeOwnerInfo(stateDir: string, token: string): void {
+    try {
+      writeFileSync(
+        join(stateDir, TAILSCALE_OWNER_FILE),
+        `${JSON.stringify({ pid: process.pid, role: this.role, token })}\n`,
+        { mode: 0o600 },
+      );
+      this.writtenOwnerToken = token;
+    } catch {
+      // Best-effort owner record.
+    }
+  }
+
+  private clearOwnerInfo(): void {
+    const expected = this.writtenOwnerToken;
+    this.writtenOwnerToken = null;
+    if (!expected) return;
+    const ownerFile = join(this.options.userDataDir, "tailscale", TAILSCALE_OWNER_FILE);
+    try {
+      if (!existsSync(ownerFile)) return;
+      const parsed = JSON.parse(readFileSync(ownerFile, "utf8")) as { token?: unknown };
+      if (parsed.token === expected) {
+        rmSync(ownerFile, { force: true });
+      }
+    } catch {
+      // Never delete another owner's file.
+    }
+  }
+
+  private startWorkOwnerWatch(ownToken: string): void {
+    if (this.ownerWatch) clearInterval(this.ownerWatch);
+    this.ownerWatch = setInterval(() => {
+      if (!this.readEnabledFn()) {
+        void this.stopHelper();
+        return;
+      }
+      const owner = readLiveTailscaleOwner(this.options.userDataDir);
+      if (owner && owner.token !== ownToken) {
+        void this.stopHelper();
+      }
+    }, 250);
+    this.ownerWatch.unref?.();
+  }
+
   private writeDialProxyInfo(stateDir: string, addr: string, token: string): void {
     try {
       writeFileSync(
@@ -643,32 +800,25 @@ export class TailscaleService {
         `${JSON.stringify({ addr, token, pid: process.pid })}\n`,
         { mode: 0o600 },
       );
+      this.writtenProxyToken = token;
     } catch {
       // Best-effort discovery for sibling work helper on this computer.
     }
   }
 
   private clearDialProxyInfo(): void {
+    const expected = this.writtenProxyToken;
+    this.writtenProxyToken = null;
+    if (!expected) return;
+    const proxyFile = join(this.options.userDataDir, "tailscale", TAILSCALE_DIAL_PROXY_FILE);
     try {
-      rmSync(join(this.options.userDataDir, "tailscale", TAILSCALE_DIAL_PROXY_FILE), {
-        force: true,
-      });
-    } catch {
-      // Ignore cleanup errors.
-    }
-  }
-
-  private writeEnabledMarker(enabled: boolean): void {
-    const stateDir = join(this.options.userDataDir, "tailscale");
-    try {
-      if (enabled) mkdirSync(stateDir, { recursive: true, mode: 0o700 });
-      if (existsSync(stateDir)) {
-        writeFileSync(join(stateDir, "enabled.json"), `${JSON.stringify({ enabled })}\n`, {
-          mode: 0o600,
-        });
+      if (!existsSync(proxyFile)) return;
+      const parsed = JSON.parse(readFileSync(proxyFile, "utf8")) as { token?: unknown };
+      if (parsed.token === expected) {
+        rmSync(proxyFile, { force: true });
       }
     } catch {
-      // Best-effort marker for view/work dial-only mode.
+      // Never delete another owner's dial-proxy.json.
     }
   }
 

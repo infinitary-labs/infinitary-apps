@@ -60,6 +60,8 @@ export function ControllingTab({ mac }: { mac: ViewMac }) {
           <TailscaleWayRow
             tailscale={localTailscale}
             busy={localTailscaleBusy}
+            title={m.settingsDevicesTailscaleThisComputerTitle()}
+            switchLabel={m.settingsDevicesTailscaleThisComputerSwitch()}
             onToggle={(enabled) => {
               const pushes = localPushes.current;
               setLocalTailscaleBusy(true);
@@ -68,6 +70,7 @@ export function ControllingTab({ mac }: { mac: ViewMac }) {
                 .then((status) => {
                   if (localPushes.current === pushes) setLocalTailscale(status);
                 })
+                .catch(() => {})
                 .finally(() => setLocalTailscaleBusy(false));
             }}
             onLogout={() => {
@@ -78,6 +81,7 @@ export function ControllingTab({ mac }: { mac: ViewMac }) {
                 .then((status) => {
                   if (localPushes.current === pushes) setLocalTailscale(status);
                 })
+                .catch(() => {})
                 .finally(() => setLocalTailscaleBusy(false));
             }}
             onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}

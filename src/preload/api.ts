@@ -366,24 +366,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       addresses: () => invoke("inf:devices:addresses"),
       onAddresses: (listener) => subscribe("inf:devices:addresses", listener),
       tailscale: () => invoke("inf:devices:tailscale:get"),
-      setTailscale: (enabled: boolean) =>
-        readableRequest("inf:devices:tailscale:set", () =>
-          invoke("inf:devices:tailscale:set", { enabled }),
-        ),
-      logoutTailscale: () =>
-        readableRequest("inf:devices:tailscale:logout", () =>
-          invoke("inf:devices:tailscale:logout"),
-        ),
+      setTailscale: (enabled: boolean) => invoke("inf:devices:tailscale:set", { enabled }),
+      logoutTailscale: () => invoke("inf:devices:tailscale:logout"),
       onTailscale: (listener) => subscribe("inf:devices:tailscale", listener),
       localTailscale: () => invoke("inf:devices:local-tailscale:get"),
-      setLocalTailscale: (enabled) =>
-        readableRequest("inf:devices:local-tailscale:set", () =>
-          invoke("inf:devices:local-tailscale:set", { enabled }),
-        ),
-      logoutLocalTailscale: () =>
-        readableRequest("inf:devices:local-tailscale:logout", () =>
-          invoke("inf:devices:local-tailscale:logout"),
-        ),
+      setLocalTailscale: (enabled) => invoke("inf:devices:local-tailscale:set", { enabled }),
+      logoutLocalTailscale: () => invoke("inf:devices:local-tailscale:logout"),
       onLocalTailscale: (listener) => subscribe("inf:devices:local-tailscale", listener),
       setAddress: (address) =>
         readableRequest("inf:devices:address:set", () =>

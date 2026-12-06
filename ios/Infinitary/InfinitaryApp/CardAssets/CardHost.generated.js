@@ -97186,6 +97186,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off. Join this computer directly to your Tailscale network from Infinitary.`;
   }
+  function settingsDevicesTailscaleOnPlace(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `Tailscale على ${place}`;
+      case "de":
+        return `Tailscale auf ${place}`;
+      case "es":
+        return `Tailscale en ${place}`;
+      case "fr":
+        return `Tailscale sur ${place}`;
+      case "ja":
+        return `${place}のTailscale`;
+      case "ko":
+        return `${place}의 Tailscale`;
+      case "pt-BR":
+        return `Tailscale em ${place}`;
+      case "zh-Hans":
+        return `${place} 上的 Tailscale`;
+      case "zh-Hant":
+        return `${place} 上的 Tailscale`;
+      case "en-XA":
+        return `[Ţáîļšçáļé öñ ${place} ~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale on ‬${place}`;
+    }
+    return `Tailscale on ${place}`;
+  }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -97293,6 +97321,88 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Built-in Tailscale‬`;
     }
     return `Built-in Tailscale`;
+  }
+  function settingsDevicesTailscaleSwitchOnPlace(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `Tailscale المدمج على ${place}`;
+      case "de":
+        return `Integriertes Tailscale auf ${place}`;
+      case "es":
+        return `Tailscale integrado en ${place}`;
+      case "fr":
+        return `Tailscale intégré sur ${place}`;
+      case "ja":
+        return `${place}の内蔵Tailscale`;
+      case "ko":
+        return `${place}의 내장 Tailscale`;
+      case "pt-BR":
+        return `Tailscale integrado em ${place}`;
+      case "zh-Hans":
+        return `${place} 上的内置 Tailscale`;
+      case "zh-Hant":
+        return `${place} 上的內建 Tailscale`;
+      case "en-XA":
+        return `[Ɓûîļţ-îñ Ţáîļšçáļé öñ ${place} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Built-in Tailscale on ‬${place}`;
+    }
+    return `Built-in Tailscale on ${place}`;
+  }
+  function settingsDevicesTailscaleThisComputerSwitch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Tailscale المدمج على هذا الحاسوب`;
+      case "de":
+        return `Integriertes Tailscale auf diesem Computer`;
+      case "es":
+        return `Tailscale integrado en esta computadora`;
+      case "fr":
+        return `Tailscale intégré sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターの内蔵Tailscale`;
+      case "ko":
+        return `이 컴퓨터의 내장 Tailscale`;
+      case "pt-BR":
+        return `Tailscale integrado neste computador`;
+      case "zh-Hans":
+        return `这台电脑上的内置 Tailscale`;
+      case "zh-Hant":
+        return `這台電腦上的內建 Tailscale`;
+      case "en-XA":
+        return `[Ɓûîļţ-îñ Ţáîļšçáļé öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Built-in Tailscale on this computer‬`;
+    }
+    return `Built-in Tailscale on this computer`;
+  }
+  function settingsDevicesTailscaleThisComputerTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Tailscale على هذا الحاسوب`;
+      case "de":
+        return `Tailscale auf diesem Computer`;
+      case "es":
+        return `Tailscale en esta computadora`;
+      case "fr":
+        return `Tailscale sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターのTailscale`;
+      case "ko":
+        return `이 컴퓨터의 Tailscale`;
+      case "pt-BR":
+        return `Tailscale neste computador`;
+      case "zh-Hans":
+        return `这台电脑上的 Tailscale`;
+      case "zh-Hant":
+        return `這台電腦上的 Tailscale`;
+      case "en-XA":
+        return `[Ţáîļšçáļé öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale on this computer‬`;
+    }
+    return `Tailscale on this computer`;
   }
   function settingsDevicesTailscaleTitle() {
     switch (currentLanguage()) {
@@ -153864,10 +153974,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleMagicDnsOff,
     settingsDevicesTailscaleNeedsLogin,
     settingsDevicesTailscaleOff,
+    settingsDevicesTailscaleOnPlace,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
     settingsDevicesTailscaleSwitchLabel,
+    settingsDevicesTailscaleSwitchOnPlace,
+    settingsDevicesTailscaleThisComputerSwitch,
+    settingsDevicesTailscaleThisComputerTitle,
     settingsDevicesTailscaleTitle,
     settingsDevicesTailscaleUnavailable,
     settingsDevicesTakeoverAddress,
@@ -158773,10 +158887,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleMagicDnsOff": [],
     "settingsDevicesTailscaleNeedsLogin": [],
     "settingsDevicesTailscaleOff": [],
+    "settingsDevicesTailscaleOnPlace": ["place"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
     "settingsDevicesTailscaleSwitchLabel": [],
+    "settingsDevicesTailscaleSwitchOnPlace": ["place"],
+    "settingsDevicesTailscaleThisComputerSwitch": [],
+    "settingsDevicesTailscaleThisComputerTitle": [],
     "settingsDevicesTailscaleTitle": [],
     "settingsDevicesTailscaleUnavailable": [],
     "settingsDevicesTakeoverAddress": [],

@@ -4295,10 +4295,14 @@ public enum PhoneMessages {
     public static func `settingsDevicesTailscaleMagicDnsOff`() -> String { PhoneWords.format("settingsDevicesTailscaleMagicDnsOff", []) }
     public static func `settingsDevicesTailscaleNeedsLogin`() -> String { PhoneWords.format("settingsDevicesTailscaleNeedsLogin", []) }
     public static func `settingsDevicesTailscaleOff`() -> String { PhoneWords.format("settingsDevicesTailscaleOff", []) }
+    public static func `settingsDevicesTailscaleOnPlace`(`place`: String) -> String { PhoneWords.format("settingsDevicesTailscaleOnPlace", [`place`]) }
     public static func `settingsDevicesTailscaleSignIn`() -> String { PhoneWords.format("settingsDevicesTailscaleSignIn", []) }
     public static func `settingsDevicesTailscaleSignOut`() -> String { PhoneWords.format("settingsDevicesTailscaleSignOut", []) }
     public static func `settingsDevicesTailscaleStarting`() -> String { PhoneWords.format("settingsDevicesTailscaleStarting", []) }
     public static func `settingsDevicesTailscaleSwitchLabel`() -> String { PhoneWords.format("settingsDevicesTailscaleSwitchLabel", []) }
+    public static func `settingsDevicesTailscaleSwitchOnPlace`(`place`: String) -> String { PhoneWords.format("settingsDevicesTailscaleSwitchOnPlace", [`place`]) }
+    public static func `settingsDevicesTailscaleThisComputerSwitch`() -> String { PhoneWords.format("settingsDevicesTailscaleThisComputerSwitch", []) }
+    public static func `settingsDevicesTailscaleThisComputerTitle`() -> String { PhoneWords.format("settingsDevicesTailscaleThisComputerTitle", []) }
     public static func `settingsDevicesTailscaleTitle`() -> String { PhoneWords.format("settingsDevicesTailscaleTitle", []) }
     public static func `settingsDevicesTailscaleUnavailable`() -> String { PhoneWords.format("settingsDevicesTailscaleUnavailable", []) }
     public static func `settingsDevicesTakeoverAddress`() -> String { PhoneWords.format("settingsDevicesTakeoverAddress", []) }
@@ -10438,10 +10442,14 @@ extension PhoneWords {
         "settingsDevicesTailscaleMagicDnsOff": [],
         "settingsDevicesTailscaleNeedsLogin": [],
         "settingsDevicesTailscaleOff": [],
+        "settingsDevicesTailscaleOnPlace": ["place"],
         "settingsDevicesTailscaleSignIn": [],
         "settingsDevicesTailscaleSignOut": [],
         "settingsDevicesTailscaleStarting": [],
         "settingsDevicesTailscaleSwitchLabel": [],
+        "settingsDevicesTailscaleSwitchOnPlace": ["place"],
+        "settingsDevicesTailscaleThisComputerSwitch": [],
+        "settingsDevicesTailscaleThisComputerTitle": [],
         "settingsDevicesTailscaleTitle": [],
         "settingsDevicesTailscaleUnavailable": [],
         "settingsDevicesTakeoverAddress": [],

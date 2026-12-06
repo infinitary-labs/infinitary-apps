@@ -864,6 +864,7 @@ function HomeDevicesTab() {
           .then((status) => {
             if (tailscalePushes.current === pushes) setTailscale(status);
           })
+          .catch(() => {})
           .finally(() => setTailscaleBusy(false));
       }
       return;

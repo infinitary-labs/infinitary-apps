@@ -92,6 +92,8 @@ export function WaysSection({
   const priv = addresses.addresses.filter((entry) => entry.network === "private");
   const tailscaleRunning = tailscale?.enabled === true && tailscale.state === "running";
   const none = local.length === 0 && priv.length === 0 && !tailscaleRunning;
+  const herePlace = here(HERE.this);
+  const fromView = herePlace !== HERE.this;
   const tailscaleRow = tailscale ? (
     <TailscaleWayRow
       tailscale={tailscale}
@@ -99,6 +101,13 @@ export function WaysSection({
       onToggle={onToggleTailscale}
       onLogout={onLogoutTailscale}
       onOpenExternal={onOpenExternal}
+      {...(fromView
+        ? {
+            title: m.settingsDevicesTailscaleOnPlace({ place: herePlace }),
+            switchLabel: m.settingsDevicesTailscaleSwitchOnPlace({ place: herePlace }),
+            offSummary: here(m.settingsDevicesTailscaleOff()),
+          }
+        : {})}
     />
   ) : null;
   const localRow = (
@@ -201,12 +210,18 @@ export function TailscaleWayRow({
   onToggle,
   onLogout,
   onOpenExternal,
+  title,
+  switchLabel,
+  offSummary,
 }: {
   tailscale: TailscaleStatus;
   busy: boolean;
   onToggle?: (enabled: boolean) => void;
   onLogout?: () => void;
   onOpenExternal?: (url: string) => void;
+  title?: string;
+  switchLabel?: string;
+  offSummary?: string;
 }) {
   const running = tailscale.enabled && tailscale.state === "running";
   const detailParts: string[] = [];
@@ -240,7 +255,7 @@ export function TailscaleWayRow({
 
   let summary = !tailscale.available
     ? m.settingsDevicesTailscaleUnavailable()
-    : m.settingsDevicesTailscaleOff();
+    : (offSummary ?? m.settingsDevicesTailscaleOff());
   if (tailscale.enabled) {
     if (tailscale.state === "starting") summary = m.settingsDevicesTailscaleStarting();
     else if (tailscale.state === "needs-login") summary = m.settingsDevicesTailscaleNeedsLogin();
@@ -270,7 +285,7 @@ export function TailscaleWayRow({
         }
       />
       <span className="fm-devices-text">
-        <span className="fm-devices-name">{m.settingsDevicesTailscaleTitle()}</span>
+        <span className="fm-devices-name">{title ?? m.settingsDevicesTailscaleTitle()}</span>
         {detailParts.length > 0 && (
           <span className="fm-devices-detail">{detailParts.join(" · ")}</span>
         )}
@@ -315,7 +330,7 @@ export function TailscaleWayRow({
       <Switch
         checked={tailscale.enabled}
         disabled={busy || (!tailscale.enabled && !tailscale.available)}
-        aria-label={m.settingsDevicesTailscaleSwitchLabel()}
+        aria-label={switchLabel ?? m.settingsDevicesTailscaleSwitchLabel()}
         onChange={(checked) => onToggle?.(checked)}
       />
     </div>

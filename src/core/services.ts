@@ -584,9 +584,8 @@ export async function createServices(
     userDataDir: paths.userData,
     binaryPath: resolveTailscaleBinary(host.app),
     listenPort: devices.port,
+    role: "home",
     computerName: () => devices.names.own() ?? sourceComputer,
-    readEnabled: () => settings.getTailscaleEnabled(),
-    writeEnabled: (enabled) => settings.setTailscaleEnabled(enabled),
   });
   devices.offerTailscale(() => tailscale.targets(devices.port));
   tailscale.subscribe((status) => {

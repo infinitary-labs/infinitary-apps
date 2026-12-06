@@ -1,7 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { claimLink } from "@core/devices/dial";
+import { JoinedHome } from "@core/devices/joinedHome";
 import { expect, test } from "@playwright/test";
 import { parsePairingLink } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -129,6 +130,73 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
     await expect(tsRow).toHaveAttribute("data-on", "yes");
   } finally {
     await app.close();
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("controlling computer shows distinct Tailscale row for this computer and signs in separately from the home", async () => {
+  const scratch = mkdtempSync(join(tmpdir(), "inf-e2e-ts-view-"));
+  const triggerFile = join(scratch, "air-signed-in.flag");
+  const airStandIn = writeTailscaleStandIn(scratch, {
+    initialState: "NeedsLogin",
+    signInTriggerFile: triggerFile,
+    account: "alex@example.com",
+    dnsName: "infinitary-macbook-air.tail1234.ts.net",
+    tailscaleIPs: ["100.64.0.55"],
+    keyExpiry: "2027-08-20T00:00:00Z",
+    magicDnsEnabled: true,
+    httpsEnabled: true,
+  });
+  const proData = join(scratch, "pro");
+  const airData = join(scratch, "air");
+  const pro = await launchApp({
+    userDataDir: proData,
+    env: {
+      INFINITARY_DEVICE_NAME: "MacBook Pro",
+      INFINITARY_JOINS_FROM_ANOTHER_MAC: "1",
+    },
+  });
+  let air: Awaited<ReturnType<typeof launchApp>> | null = null;
+  try {
+    const link = (await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" })))
+      .link;
+    const grant = await claimLink(link, {
+      kind: "mac",
+      name: "MacBook Air",
+      window: true,
+      user: { name: userInfo().username, uid: userInfo().uid },
+    });
+    new JoinedHome(join(airData, "joined")).join(grant, Date.now(), "MacBook Pro");
+
+    air = await launchApp({
+      userDataDir: airData,
+      env: { INFINITARY_TAILSCALE_BIN: airStandIn },
+    });
+    const { page } = air;
+    await openDevices(page);
+
+    // Distinct row and switch label for this controlling computer vs the home computer.
+    const localBox = page.locator("[data-local-tailscale]");
+    await expect(localBox).toBeVisible();
+    await expect(localBox).toContainText(m.settingsDevicesTailscaleThisComputerTitle());
+    const localToggle = localBox.getByRole("switch", {
+      name: m.settingsDevicesTailscaleThisComputerSwitch(),
+    });
+    await expect(localToggle).toHaveAttribute("aria-checked", "false");
+
+    // Toggle this controlling computer's built-in Tailscale on via keyboard and complete sign-in.
+    await pressKey(localToggle, "Space");
+    await expect(localBox.locator("[data-tailscale-sign-in]")).toBeVisible();
+    writeFileSync(triggerFile, "ok", "utf8");
+    await expect(localBox.locator('[data-device-way="tailscale"]')).toHaveAttribute(
+      "data-on",
+      "yes",
+    );
+    await expect(localBox).toContainText("infinitary-macbook-air.tail1234.ts.net");
+    await expect(localBox).toContainText("alex@example.com");
+  } finally {
+    await air?.close();
+    await pro.close();
     rmSync(scratch, { recursive: true, force: true });
   }
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_REPLY_MAX_CHARS, CONVERSE_TEXT_MAX_CHARS } from "./cards";
+import { CARD_REPLY_MAX_CHARS, CONVERSE_TEXT_MAX_CHARS, TURN_IMAGE_MAX_BYTES } from "./cards";
 import {
   COMPOSER_HINTS,
   COMPOSER_NOTICE_WORDS,
@@ -14,6 +14,7 @@ import {
   PASTED_TEXT_WORDS,
   shouldChip,
 } from "./composer";
+import { inLanguage } from "./i18n/current";
 
 describe("composeTurnText", () => {
   it("drops leading blank lines and trailing whitespace", () => {
@@ -101,5 +102,16 @@ describe("the composer's words", () => {
 
   it("says over the limit what the refusal notice says", () => {
     expect(COMPOSER_HINTS["too-long"]).toEqual([{ words: COMPOSER_NOTICE_WORDS["too-long"] }]);
+  });
+
+  it("says the picture was not attached and names the per-picture limit (issue #404)", () => {
+    const max = TURN_IMAGE_MAX_BYTES / (1024 * 1024);
+    const notice = () => COMPOSER_NOTICE_WORDS["picture-too-big"];
+    expect(inLanguage("en", notice)).toBe(
+      `Picture not attached. The limit is ${max} MB per picture.`,
+    );
+    expect(inLanguage("fr", notice)).toBe(
+      `Image non jointe. La limite est de ${max} Mo par image.`,
+    );
   });
 });

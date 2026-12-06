@@ -11,6 +11,7 @@
     "plural": "count",
     "other": "{count}行"
   },
+  "composerPictureTooBig": "画像は添付されませんでした。画像 1 枚あたりの上限は {max} MB です。",
   "composerPicturesBudget": "1 件のメッセージに付けられる画像は合計 {max} MB までです。",
   "composerReplacesLast": "最後のメッセージを置き換えます",
   "composerTooLargeForHome": "このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。",

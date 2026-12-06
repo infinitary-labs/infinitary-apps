@@ -1156,6 +1156,7 @@
 "composerHintFeedback" = "%1$@: tell Infinitary's maker about a problem or an idea";
 "composerHintReplaces" = "replaces ·";
 "composerHintSendsAsNew" = "sends as new";
+"composerPictureTooBig" = "Picture not attached. The limit is %1$@ MB per picture.";
 "composerPicturesBudget" = "A message takes up to %1$@ MB of pictures together.";
 "composerReplacesLast" = "Replaces your last message";
 "composerTooLargeForHome" = "This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.";

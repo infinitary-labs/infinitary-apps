@@ -16,6 +16,7 @@
     "many": "{count} سطرًا",
     "other": "{count} سطر"
   },
+  "composerPictureTooBig": "لم تُرفق الصورة. الحد الأقصى لكل صورة هو {max} ميغابايت.",
   "composerPicturesBudget": "تحمل الرسالة حتى {max} ميغابايت من الصور معًا.",
   "composerReplacesLast": "تحل محل آخر رسالة لك",
   "composerTooLargeForHome": "هذه الرسالة أطول من أن تُرسل إلى الحاسوب الآخر دفعة واحدة. أرسل معها صورًا أقل أو ملفات أقصر، أو حدّث Infinitary هناك.",

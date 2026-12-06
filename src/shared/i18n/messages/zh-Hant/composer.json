@@ -11,6 +11,7 @@
     "plural": "count",
     "other": "{count} 行"
   },
+  "composerPictureTooBig": "圖片未加入。每張圖片最多 {max} MB。",
   "composerPicturesBudget": "一則訊息的圖片合計最多 {max} MB。",
   "composerReplacesLast": "取代你的上一則訊息",
   "composerTooLargeForHome": "這則訊息太長，無法一次傳送到另一台電腦。請少附一些圖片或縮短檔案，或者更新那邊的 Infinitary。",

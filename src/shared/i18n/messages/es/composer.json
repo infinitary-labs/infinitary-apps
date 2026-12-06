@@ -13,6 +13,7 @@
     "many": "{count} de líneas",
     "other": "{count} líneas"
   },
+  "composerPictureTooBig": "No se adjuntó la imagen. El límite es de {max} MB por imagen.",
   "composerPicturesBudget": "Un mensaje lleva hasta {max} MB de imágenes en total.",
   "composerReplacesLast": "Reemplaza tu último mensaje",
   "composerTooLargeForHome": "Este mensaje es demasiado largo para enviarlo de una vez a la otra computadora. Envía menos imágenes o archivos más cortos con él, o actualiza Infinitary allí.",

@@ -255,6 +255,7 @@ The format revision therefore stays at 1.
 
 Where Secrets is offered, an MCP server's line in `integrations/mcp.json` names each key as `NAME={secret:REF}` instead of its value, and at launch a line saved before moves its values into Secrets once (`docs/integrations.md`, "MCP servers").
 `PATH` stays on the line as written, so a moved line reads the same in an older build for it.
+`MCP_CALL_TIMEOUT` stays too, but an older build does not know it: its launch moves the value into Secrets as `MCP_CALL_TIMEOUT={secret:REF}`, and a later build then reads no limit and waits the default 60 seconds until the person writes the word again.
 Such a key's vault record, and its entry in a recovery archive, carries `forProgram: true` (`docs/secrets.md`, "Programs that keep running").
 Lines and records written before read the same, and the lines move.
 An older build reads a moved line as written and passes the reference itself to the program as the variable's value, so the server refuses its key; nothing is rewritten, and the server works again in a build that knows references.

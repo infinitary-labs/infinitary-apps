@@ -148,6 +148,7 @@ Infinitary moves the key into [Secrets](/secrets/), and the line keeps only a re
 The server gets the key each time it starts, without asking you.
 Your first mate and your crew never see it.
 Removing the server forgets its keys.
+To let a slow server that runs as a program take longer than 60 seconds to answer a call, put `MCP_CALL_TIMEOUT=300` (seconds) at the start of the **Runs** line too; it stays on the line and is not moved into Secrets.
 
 To change a local server’s command, open the menu at the end of its row, choose **Edit command**, then **Save**.
 Infinitary keeps the saved keys, checks the new program’s actions, and clears previous approvals only once the new program answers.

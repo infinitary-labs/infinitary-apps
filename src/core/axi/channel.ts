@@ -734,9 +734,18 @@ export class AxiChannel {
       tool === LOAD_COMMAND && (message.op === "load.claim" || message.op === "load.receipt")
         ? `${tool}:${message.command}`
         : tool;
+    // A copy, or an integration's call, may outlast the command's process: it
+    // is kept for the next command before the process is stopped, rather than
+    // lost with it. A later command's wait on that kept answer ends at the same
+    // bound, so it answers BUSY and leaves the answer kept instead of being
+    // stopped with its wait still pending.
+    const waitUntil =
+      tool === FILES_COMMAND || tool === INTEGRATIONS_COMMAND
+        ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
+        : deadline;
     const parked = grant.parked.get(parkedKey);
     if (parked) {
-      const settled = await within(parked.work, deadline);
+      const settled = await within(parked.work, waitUntil);
       if (settled === TIMEOUT) return { kind: "busy", command: parked.command };
       if (grant.parked.get(parkedKey) === parked) grant.parked.delete(parkedKey);
       return { kind: "earlier", command: parked.command, answer: settled };
@@ -748,7 +757,11 @@ export class AxiChannel {
           ? this.integrate(
               grant,
               message,
-              AbortSignal.timeout(Math.max(0, stopsAt - CAP_MARGIN_MS - Date.now())),
+              // A call may outlast the command's process (an MCP server's own call limit
+              // can be longer): it runs on and its answer is kept for the next command.
+              message.op === "integrations.call"
+                ? new AbortController().signal
+                : AbortSignal.timeout(Math.max(0, stopsAt - CAP_MARGIN_MS - Date.now())),
             )
           : tool === SECRETS_COMMAND
             ? this.secret(grant, message, command.cwd)
@@ -763,14 +776,7 @@ export class AxiChannel {
                   : tool === FEEDBACK_COMMAND
                     ? this.feedback(grant, message, command.cwd)
                     : this.operate(grant, message, command.cwd);
-    // A copy may outlast the command's process: it is kept for the next
-    // command before the process is stopped, rather than lost with it.
-    const settled = await within(
-      work,
-      tool === FILES_COMMAND
-        ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
-        : deadline,
-    );
+    const settled = await within(work, waitUntil);
     if (settled === TIMEOUT) {
       grant.parked.set(parkedKey, { command: message.command, work });
       return { kind: "running", command: message.command };
@@ -835,7 +841,8 @@ export class AxiChannel {
   /**
    * One of the integrations' operations, for this task alone
    * (`TaskIntegrations`). `signal` ends, before its command process is
-   * stopped, a wait on the home a computer that runs work asks for each.
+   * stopped, a list, show or ask-ahead wait on the home a computer that runs
+   * work asks for each; a call's signal never ends, so it waits for the home.
    */
   private async integrate(
     grant: Grant,

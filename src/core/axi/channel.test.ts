@@ -722,6 +722,52 @@ describe("the infinitary-integrations-axi command", () => {
     expect((await shell(granted, ["snapshot"])).stdout).toContain("code: NO_TOOL");
   });
 
+  // A call may wait on its server longer than the command's 60-second bound (an MCP server's own call limit): a shell with no limit of its own still gets its answer, on its next command.
+  it("keeps a call that outlasts the command's bound for the next command, never calling twice", async () => {
+    const channel = await openChannel();
+    const entered = deferred<void>();
+    const held = deferred<IntegrationAnswer>();
+    const calls: unknown[][] = [];
+    const integrations: TaskIntegrations = {
+      ...integrationsStandIn(),
+      call: async (name, action, input) => {
+        calls.push([name, action, input]);
+        entered.resolve();
+        return held.promise;
+      },
+    };
+    const granted = channel.grant("task-a", { integrations });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const running = run(granted, ["call", "Aside", "exec", '{"command":"sleep 100"}']);
+    await entered.promise;
+    vi.advanceTimersToNextTimer();
+    vi.useRealTimers();
+    const first = await running;
+    expect(first.exitCode).toBe(0);
+    expect(decode(first.stdout)).toMatchObject({ running: "call" });
+
+    // Another command while the call still runs answers BUSY and leaves the answer kept.
+    // The command's wait counts from when it reaches the channel, so the clock
+    // moves only once the launcher has had real time to get there.
+    const realPause = globalThis.setTimeout;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const again = run(granted, []);
+    // Its process's bound and its kept-answer wait are both pending once it has arrived.
+    const pending = vi.getTimerCount();
+    while (vi.getTimerCount() < pending + 2) await new Promise((pause) => realPause(pause, 20));
+    await vi.advanceTimersByTimeAsync(59_500);
+    vi.useRealTimers();
+    const busy = await again;
+    expect(busy.exitCode).toBe(1);
+    expect(decode(busy.stdout)).toMatchObject({ code: "BUSY" });
+
+    held.resolve({ text: "done after 100 seconds" });
+    const next = await run(granted, []);
+    expect(next.exitCode).toBe(0);
+    expect(next.stdout).toContain("done after 100 seconds");
+    expect(calls).toEqual([["Aside", "exec", { command: "sleep 100" }]]);
+  });
+
   // INF-7339 piece 3: ask-ahead sends one JSON list of rows to the task's integrations, and refuses anything else before asking.
   it("asks ahead with one JSON list of rows, and refuses rows that are not one list", async () => {
     const channel = await openChannel();

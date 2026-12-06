@@ -10,8 +10,9 @@ import { secretRefSchema } from "@shared/secrets";
  * is refused rather than passed on as a word. A value written
  * NAME={secret:REF} names a key kept in Secrets (docs/integrations.md,
  * "Keys"): the line keeps only the reference, and the program gets the
- * key as it starts. PATH is a setting, never a key: it decides which
- * program runs, so it stays on the line as written.
+ * key as it starts. PATH and MCP_CALL_TIMEOUT are settings, never keys:
+ * PATH decides which program runs, and the app reads the call limit, so
+ * both stay on the line as written.
  */
 
 export type McpRuns =
@@ -35,11 +36,34 @@ const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s;
 /** A kept key's reference, in the format Secrets gives one (`secretRefSchema`). */
 const KEPT = /^\{secret:([^{}]+)\}$/;
 /**
- * The variables that stay on the line as written, never kept in Secrets: the
- * program is found, checked and run with them, so each is part of which
- * program runs rather than a key it is given.
+ * The variables that stay on the line as written, never kept in Secrets:
+ * the program is found, checked and run with PATH, so it is part of which
+ * program runs, and the app itself reads MCP_CALL_TIMEOUT, which is no key.
  */
-export const STAYS_ON_LINE: ReadonlySet<string> = new Set(["PATH"]);
+export const STAYS_ON_LINE: ReadonlySet<string> = new Set(["PATH", "MCP_CALL_TIMEOUT"]);
+
+/** How long a call waits for a server's answer when its line sets no limit (the SDK's own default). */
+export const DEFAULT_CALL_TIMEOUT_MS = 60_000;
+
+/**
+ * The limit a program server's line sets with `MCP_CALL_TIMEOUT=seconds`
+ * before the program, in milliseconds; the default for a line without it, an
+ * address, or a value that is not a whole number of seconds a timer can hold.
+ */
+export function callTimeoutMs(line: string): number {
+  let runs: McpRuns;
+  try {
+    runs = parseRuns(line);
+  } catch {
+    return DEFAULT_CALL_TIMEOUT_MS;
+  }
+  if (runs.kind !== "program") return DEFAULT_CALL_TIMEOUT_MS;
+  const text = runs.env.MCP_CALL_TIMEOUT;
+  if (text === undefined || !/^\d+$/.test(text)) return DEFAULT_CALL_TIMEOUT_MS;
+  const seconds = Number(text);
+  // A timer holds at most 2^31 - 1 milliseconds; a longer one would fire at once.
+  return seconds >= 1 && seconds * 1000 <= 2 ** 31 - 1 ? seconds * 1000 : DEFAULT_CALL_TIMEOUT_MS;
+}
 
 function keptRef(value: string): string | undefined {
   const ref = KEPT.exec(value)?.[1];

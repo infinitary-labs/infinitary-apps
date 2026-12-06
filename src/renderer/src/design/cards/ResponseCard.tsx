@@ -300,10 +300,25 @@ export function ResponseCard({
       setStacked(REPLY_FIELD_BASIS + (parseFloat(style.columnGap) || 0) + natural > room);
     };
     measure();
+    // A button's own width changes with its label, in either layout, and the
+    // buttons come and go: each is observed, and again when the set changes.
     const observer = new ResizeObserver(measure);
-    observer.observe(row);
-    observer.observe(buttons);
-    return () => observer.disconnect();
+    const observeButtons = () => {
+      observer.disconnect();
+      observer.observe(row);
+      observer.observe(buttons);
+      for (const button of buttons.children) observer.observe(button);
+    };
+    observeButtons();
+    const changes = new MutationObserver(() => {
+      observeButtons();
+      measure();
+    });
+    changes.observe(buttons, { childList: true });
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+    };
   }, [hasReplyRow]);
   // The title and the revised line give way to the chrome beside them.
   const asideRoom = aside ? `calc(20px + ${aside.width}px + var(--space-4))` : "20px";
@@ -626,21 +641,26 @@ export function ResponseCard({
         </div>
       )}
       {!bare && comment && actions && !facts ? (
-        // The reply field and the buttons share one row, and wrap to two in a
-        // card too narrow for both. Like the field's row alone, this one is
-        // what gives way once the middle is at its floor.
+        // The reply field and the buttons share one row; when they cannot
+        // share it they stack. Like the field's row alone, this one is what
+        // gives way once the middle is at its floor.
         <div
           ref={replyRow}
           data-card-reply-row=""
           style={{
             display: "flex",
             // Side by side, the field and the buttons make one line. When they
-            // cannot share the row they stack, and the reversed column starts the row's scroll at its foot, so
-            // the buttons stay in sight while the field above them is one scroll
-            // away; the buttons' order puts them last in the reading order.
+            // cannot share the row it stacks: a reversed column starts the
+            // row's scroll at its foot, so the buttons stay in sight and the
+            // field above them is one scroll away.
             flexDirection: stacked ? "column-reverse" : "row",
+            // Side by side the row only wraps if the measure and the layout
+            // disagree for a frame; stacked it never does.
             flexWrap: stacked ? "nowrap" : "wrap",
             alignItems: stacked ? "stretch" : "center",
+            // A scrollbar coming and going must not change the width the
+            // stacking rule measures.
+            scrollbarGutter: "stable",
             columnGap: "var(--space-2)",
             rowGap: "var(--space-2)",
             flexShrink: 1,
@@ -676,6 +696,8 @@ export function ResponseCard({
             style={{
               display: "flex",
               flex: stacked ? "0 0 auto" : "0 1 auto",
+              // In the reversed column the buttons' order puts them at the
+              // foot; the reading order and the keys stay as written.
               order: stacked ? -1 : undefined,
               flexWrap: "wrap",
               justifyContent: "flex-end",

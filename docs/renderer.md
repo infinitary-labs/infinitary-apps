@@ -379,7 +379,9 @@ The badge and the switch hang left of the arrows, outside their flow, so the arr
 The card overlay keeps its own arrows (`docs/card-overlay.md`).
 
 Inside the card the chrome is tighter: the top row's top padding is 8px, the title's 4px, the asked row's 4px and the body's 6px and 8px, and the "You asked" label stands on one line with its quote (`AskedLine`).
-A card with a reply field and plain buttons draws them on one row (`data-card-reply-row`, the field's basis 240px), which wraps to two rows in a card too narrow for both.
+A card with a reply field and plain buttons draws them on one row (`data-card-reply-row`, the field's basis 240px).
+The row stacks, field over buttons, only when the field's basis, the column gap and the buttons' natural width are wider than the row's inside width; `ResponseCard` measures that after layout and again when the row, a button or the set of buttons changes size.
+A stacked row is a reversed column that starts scrolled to its foot, so the buttons stay in sight and a short row cuts the field's top, which one scroll up reaches; the field's box keeps a line and the pill's air.
 A short card ends at its words: the stage card's floor is `cardFloor(0)` (`EntrySurface`) and a frame body's floor is 22px (`MIN_BODY_HEIGHT`, `PrototypeBody`).
 A maximized card still fills the window through `--card-floor`.
 

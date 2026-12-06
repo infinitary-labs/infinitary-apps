@@ -36,6 +36,7 @@ import {
   MOCK_CHOICE_CARD_TITLE,
   MOCK_CHOICE_DEFAULT_LABEL,
   MOCK_LONG_ACTION_LABEL,
+  MOCK_PREVIEW_CARD_TITLE,
 } from "./scenarios/everyCardKind";
 import { cardLeave, cardReply, cardSurface, pager, showCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
@@ -424,6 +425,9 @@ test("a card in a short window keeps its reading room and every control", async 
     // and a click still lands on it.
     await cardReply(page).field.fill("one\ntwo\nthree\nfour");
     await cardReply(page).field.click({ trial: true });
+    // A focused field keeps its caret in view and scrolls the row after the
+    // test has; blurred, nothing but the test moves it.
+    await cardReply(page).field.blur();
     // A reversed column scrolls from zero upward into negative values, so a
     // far value either way lands on the end asked for. Scrolled to its top,
     // the row shows the field's box whole, and in it the field's first half
@@ -440,36 +444,32 @@ test("a card in a short window keeps its reading room and every control", async 
         row.scrollTop = end === "top" ? -1e6 : 1e6;
         if (cell) cell.scrollTop = end === "top" ? -1e6 : 1e6;
       }, to);
-    const fieldLine = async (which: "first" | "last") => {
-      // The box scrolls to the line it shows: its first half line at its top, its last line at its end.
-      await card.locator("[data-card-comment-row]").evaluate(async (cell, at) => {
-        const frame = () => new Promise((done) => requestAnimationFrame(done));
-        cell.scrollTop = at === "first" ? -1e6 : 1e6;
-        // Scrolling the box can scroll the row with it, and the field's caret
-        // keeps itself in view over a frame or two: the row goes back to its
-        // top once those have run.
-        await frame();
-        await frame();
-        if (cell.parentElement) cell.parentElement.scrollTop = -1e6;
-        await frame();
-      }, which);
-      const [row, cell, field] = await Promise.all([
-        card.locator("[data-card-reply-row]").boundingBox(),
-        card.locator("[data-card-comment-row]").boundingBox(),
-        cardReply(page).field.boundingBox(),
-      ]);
-      if (!row || !cell || !field) throw new Error("The reply row is not laid out");
-      const line = field.height / 4;
-      const seen =
-        which === "first"
-          ? { ...field, height: line / 2 }
-          : { ...field, y: field.y + field.height - line, height: line };
-      expect(cell.height, "the field's box has room").toBeGreaterThan(0);
-      expect(within(seen, cell), `the field's ${which} line is cut off by its box`).toEqual([]);
-      expect(within(seen, row), `the field's ${which} line is cut off by the reply row`).toEqual(
-        [],
-      );
-    };
+    const fieldLine = (which: "first" | "last") =>
+      // The field grows and the row re-measures after a fill, moving the
+      // scroll the test set; each pass sets it again until the layout holds.
+      expect(async () => {
+        // The box scrolls to the line it shows: its first half line at its top, its last line at its end.
+        await card.locator("[data-card-comment-row]").evaluate((cell, at) => {
+          cell.scrollTop = at === "first" ? -1e6 : 1e6;
+          if (cell.parentElement) cell.parentElement.scrollTop = -1e6;
+        }, which);
+        const [row, cell, field] = await Promise.all([
+          card.locator("[data-card-reply-row]").boundingBox(),
+          card.locator("[data-card-comment-row]").boundingBox(),
+          cardReply(page).field.boundingBox(),
+        ]);
+        if (!row || !cell || !field) throw new Error("The reply row is not laid out");
+        const line = field.height / 4;
+        const seen =
+          which === "first"
+            ? { ...field, height: line / 2 }
+            : { ...field, y: field.y + field.height - line, height: line };
+        expect(cell.height, "the field's box has room").toBeGreaterThan(0);
+        expect(within(seen, cell), `the field's ${which} line is cut off by its box`).toEqual([]);
+        expect(within(seen, row), `the field's ${which} line is cut off by the reply row`).toEqual(
+          [],
+        );
+      }).toPass();
     await scrollReplyRow("top");
     await fieldLine("first");
     await fieldLine("last");
@@ -505,6 +505,36 @@ test("a card in a short window keeps its reading room and every control", async 
     const screen = await roomAt({ width: 1280, height: 650 });
     expect(screen.room).toBeGreaterThanOrEqual(laptop.room - (laptop.page - screen.page) - 1);
     await expectTitleWhole(page);
+    // Side by side, the row held to 60% of its height still shows the field's
+    // first half line at its top, and a click reaches the field.
+    // The decision card's long action label stacks its row; the preview
+    // card's short buttons share the row with the field.
+    await showCard(page, MOCK_PREVIEW_CARD_TITLE);
+    const sideRow = card.locator("[data-card-reply-row]");
+    expect(await sideRow.evaluate((row) => getComputedStyle(row).flexDirection)).toBe("row");
+    await sideRow.evaluate((row) => {
+      (row as HTMLElement).style.boxSizing = "border-box";
+      (row as HTMLElement).style.maxHeight = `${row.clientHeight * 0.6}px`;
+      row.scrollTop = -1e6;
+    });
+    const [sideBox, sideField] = await Promise.all([
+      sideRow.boundingBox(),
+      cardReply(page).field.boundingBox(),
+    ]);
+    if (!sideBox || !sideField) throw new Error("The reply row is not laid out");
+    expect(
+      within({ ...sideField, height: sideField.height / 2 }, sideBox),
+      "the field's top is cut off by a side-by-side row",
+    ).toEqual([]);
+    await cardReply(page).field.blur();
+    await expect(cardReply(page).field).not.toBeFocused();
+    await cardReply(page).field.click();
+    await expect(cardReply(page).field).toBeFocused();
+    await sideRow.evaluate((row) => {
+      (row as HTMLElement).style.maxHeight = "";
+      (row as HTMLElement).style.boxSizing = "";
+    });
+    await showCard(page, DECISION_TITLE);
     await capture(launched, "screen-100.png");
 
     // At 150% a 1200 × 800 window is shorter still to the page; the card

@@ -221,11 +221,8 @@ export const CARD_MAX_HEIGHT =
  */
 export const cardFloor = (px: number) => `var(--card-floor, min(${px}px, ${CARD_MAX_HEIGHT}))`;
 
-/**
- * A reply row narrower than this stacks its field over its buttons. The field
- * wants 240px and the buttons rarely fit beside it in less.
- */
-const REPLY_ROW_STACK_WIDTH = 700;
+/** The room a reply field wants beside the card's buttons, as its flex basis says. */
+const REPLY_FIELD_BASIS = 240;
 
 /**
  * The room the middle keeps beside the card's field: a line of the title and
@@ -282,15 +279,30 @@ export function ResponseCard({
   // key and the model chip were, so nothing under the head moves.
   const findField = useCardFindField();
   const replyRow = useRef<HTMLDivElement>(null);
+  const replyActions = useRef<HTMLDivElement>(null);
   const [stacked, setStacked] = useState(false);
   const hasReplyRow = !bare && !!comment && !!actions && !facts;
   useLayoutEffect(() => {
     const row = replyRow.current;
-    if (!hasReplyRow || !row) return;
-    const measure = () => setStacked(row.clientWidth < REPLY_ROW_STACK_WIDTH);
+    const buttons = replyActions.current;
+    if (!hasReplyRow || !row || !buttons) return;
+    // The row stacks only when the field and the buttons at their natural
+    // width cannot share it, so a card with room keeps one row. The natural
+    // width is read with the buttons let out to one line and put back before
+    // the browser paints.
+    const measure = () => {
+      const style = getComputedStyle(row);
+      const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const before = buttons.style.width;
+      buttons.style.width = "max-content";
+      const natural = buttons.offsetWidth;
+      buttons.style.width = before;
+      setStacked(REPLY_FIELD_BASIS + (parseFloat(style.columnGap) || 0) + natural > room);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(row);
+    observer.observe(buttons);
     return () => observer.disconnect();
   }, [hasReplyRow]);
   // The title and the revised line give way to the chrome beside them.
@@ -622,19 +634,13 @@ export function ResponseCard({
           data-card-reply-row=""
           style={{
             display: "flex",
-            // Stacked, only the field's own box gives way, so the buttons stay
-            // whole in a short card and the field scrolls into reach. Side by
-            // side, the row wraps and scrolls as one.
-            // Stacked, the reversed column starts the row's scroll at its foot, so
+            // Side by side, the field and the buttons make one line. When they
+            // cannot share the row they stack, and the reversed column starts the row's scroll at its foot, so
             // the buttons stay in sight while the field above them is one scroll
             // away; the buttons' order puts them last in the reading order.
             flexDirection: stacked ? "column-reverse" : "row",
             flexWrap: stacked ? "nowrap" : "wrap",
             alignItems: stacked ? "stretch" : "center",
-            // Once the row is shorter than its lines, the field's line above
-            // is what gives way and the buttons' lines stay whole: the end
-            // edge keeps them, and no scroll position can hide them.
-            alignContent: "flex-end",
             columnGap: "var(--space-2)",
             rowGap: "var(--space-2)",
             flexShrink: 1,
@@ -657,7 +663,7 @@ export function ResponseCard({
                     overflowY: "auto",
                     padding: "2px",
                   }
-                : { flex: "1 1 240px", minWidth: 0 }
+                : { flex: `1 1 ${REPLY_FIELD_BASIS}px`, minWidth: 0 }
             }
           >
             {comment}
@@ -666,6 +672,7 @@ export function ResponseCard({
             // The card's buttons: one of the shown card's places a key goes to
             // (docs/keyboard.md, "Cards and frames").
             data-card-actions=""
+            ref={replyActions}
             style={{
               display: "flex",
               flex: stacked ? "0 0 auto" : "0 1 auto",

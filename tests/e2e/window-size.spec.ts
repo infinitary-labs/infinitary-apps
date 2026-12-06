@@ -442,8 +442,16 @@ test("a card in a short window keeps its reading room and every control", async 
       }, to);
     const fieldLine = async (which: "first" | "last") => {
       // The box scrolls to the line it shows: its first half line at its top, its last line at its end.
-      await card.locator("[data-card-comment-row]").evaluate((cell, at) => {
+      await card.locator("[data-card-comment-row]").evaluate(async (cell, at) => {
+        const frame = () => new Promise((done) => requestAnimationFrame(done));
         cell.scrollTop = at === "first" ? -1e6 : 1e6;
+        // Scrolling the box can scroll the row with it, and the field's caret
+        // keeps itself in view over a frame or two: the row goes back to its
+        // top once those have run.
+        await frame();
+        await frame();
+        if (cell.parentElement) cell.parentElement.scrollTop = -1e6;
+        await frame();
       }, which);
       const [row, cell, field] = await Promise.all([
         card.locator("[data-card-reply-row]").boundingBox(),
@@ -473,7 +481,10 @@ test("a card in a short window keeps its reading room and every control", async 
       if (!box) throw new Error("A button has no box");
       expect(within(box, rowAtFoot), "a button is cut off by the reply row").toEqual([]);
     }
-    // With the row held short, a click reaches the field and puts the caret in it.
+    // With the row held short, a click reaches the field and puts the caret
+    // in it; the field is blurred first, so the focus is the click's own.
+    await cardReply(page).field.blur();
+    await expect(cardReply(page).field).not.toBeFocused();
     await cardReply(page).field.click();
     await expect(cardReply(page).field).toBeFocused();
     await capture(launched, "smallest-150.png");

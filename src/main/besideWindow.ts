@@ -4,7 +4,7 @@ import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/home
 import type { JoinedHome } from "@core/devices/joinedHome";
 import { STOPPED_RUN_WAIT_MS } from "@core/helper/lock";
 import type { KickOutcome } from "@core/helper/runAgent";
-import type { HostNotifications, HostPresence } from "@core/host";
+import type { HostNotifications, HostPanelCapture, HostPresence } from "@core/host";
 import { AskedInstall } from "@core/update/homeUpdate";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import type { CommandNotice } from "@shared/commandNotice";
@@ -23,6 +23,8 @@ import type { SavedKeymap, SavedKeymapRead } from "@shared/keymap";
 import { removeFromOwnList } from "@shared/ownList";
 import {
   dockPresenceSchema,
+  OWN_WINDOW_CAPTURE_MAX_BYTES,
+  OWN_WINDOW_WORDS,
   type OwnWindowAnswer,
   type OwnWindowAsk,
   ownWindowAskedSchema,
@@ -112,6 +114,8 @@ export type BesideOptions = {
   presence: HostPresence;
   /** This program's own file picker, over its window. */
   chooseFiles: (options: { multiple: boolean }) => Promise<string[]>;
+  /** Photographs one docked side panel (or its draft) from this program's window. */
+  capturePanel: HostPanelCapture["capturePanel"];
   /**
    * Whether this window installs an update itself, for a first mate that
    * cannot replace the copy with no window (docs/alpha.md, "Saving work
@@ -786,7 +790,10 @@ export class BesideWindow {
 
   /** Answers one thing the first mate asked of this computer's window, from this program. */
   private async answer(id: string, ask: OwnWindowAsk): Promise<void> {
-    const { presence, chooseFiles } = this.options.beside;
+    const { presence, chooseFiles, capturePanel } = this.options.beside;
+    const clampFailure = (message: string) =>
+      // i18n-exempt: raw error fallback when a thrown Error has an empty message
+      message.trim().slice(0, 400) || "request failed";
     let answer: OwnWindowAnswer;
     try {
       if (ask.kind === "start-at-login") {
@@ -799,9 +806,34 @@ export class BesideWindow {
         answer = { kind: "start-at-login", enabled: login.get() };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from, ask.now) };
-      else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
+      else if (ask.kind === "capture-panel") {
+        const outcome = await capturePanel({ panelId: ask.panelId, theme: ask.theme });
+        if (outcome.kind === "captured") {
+          if (outcome.png.length === 0 || outcome.png.length > OWN_WINDOW_CAPTURE_MAX_BYTES) {
+            answer = { kind: "failed", message: OWN_WINDOW_WORDS.captureTooLarge };
+          } else {
+            answer = {
+              kind: "capture-panel",
+              result: {
+                kind: "captured",
+                data: outcome.png.toString("base64"),
+                width: outcome.width,
+                height: outcome.height,
+              },
+            };
+          }
+        } else if (outcome.kind === "failed") {
+          answer = { kind: "failed", message: clampFailure(outcome.message) };
+        } else {
+          answer = { kind: "capture-panel", result: outcome };
+        }
+      } else
+        answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
-      answer = { kind: "failed", message: (error as Error).message };
+      answer = {
+        kind: "failed",
+        message: clampFailure(error instanceof Error ? error.message : String(error)),
+      };
     }
     await this.window.dispatch("inf:own-window:answer", [id, answer]).catch(() => {
       // The first mate left: its ask ended with the connection.

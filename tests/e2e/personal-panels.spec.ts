@@ -1,6 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { inflateSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
 import { reportSummary } from "@shared/feed";
 import {
@@ -17,6 +16,7 @@ import { PANEL_STOPPED_LINE } from "../../src/renderer/src/personal/panelBoundar
 import { PROJECT_ROW_WORDS } from "../../src/renderer/src/settings/projectsWords";
 import { DEFAULT_PERSONAL_PLACEMENT } from "../../src/shared/personal/manifest";
 import { AUTONOMY_SWITCH_NAME, AUTONOMY_WORDS } from "../../src/shared/vocabulary";
+import { readPngPaint, readPngSize } from "../helpers/pngPaint";
 import { scratchDir } from "../helpers/scratchDirs";
 import {
   MOCK_PANEL_ID,
@@ -28,6 +28,7 @@ import {
 import { panelBody, readFrameNow } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
+import { pageBackgroundSamples, watchPageBackground } from "./pageBackground";
 import { openProject, projectLine } from "./projects";
 import { promptInput } from "./prompt";
 import { expandDock, feedLine, reportLine, statusLine, taskKey } from "./rails";
@@ -277,85 +278,6 @@ async function acceptNote(page: Page, mockProvider: MockProviderServer): Promise
   );
 }
 
-/** A PNG's width and height from its IHDR chunk. */
-function pngSize(file: string): { width: number; height: number } {
-  const bytes = readFileSync(file);
-  expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
-}
-
-/** Mean luminance, and the share of pixels that are not the corner color. */
-function pngPaint(file: string): { lum: number; contrast: number } {
-  const bytes = readFileSync(file);
-  let offset = 8;
-  let width = 0;
-  let height = 0;
-  let colorType = 0;
-  const idat: Buffer[] = [];
-  while (offset + 8 <= bytes.length) {
-    const length = bytes.readUInt32BE(offset);
-    const type = bytes.toString("ascii", offset + 4, offset + 8);
-    const data = bytes.subarray(offset + 8, offset + 8 + length);
-    if (type === "IHDR") {
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      colorType = data[9] ?? 0;
-    } else if (type === "IDAT") {
-      idat.push(data);
-    } else if (type === "IEND") {
-      break;
-    }
-    offset += 12 + length;
-  }
-  const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : 0;
-  expect(channels, `png color type ${colorType}`).toBeGreaterThan(0);
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * channels;
-  const pixels = Buffer.alloc(stride * height);
-  let src = 0;
-  let prev = Buffer.alloc(stride);
-  for (let y = 0; y < height; y += 1) {
-    const filter = raw[src] ?? 0;
-    src += 1;
-    const row = Buffer.from(raw.subarray(src, src + stride));
-    src += stride;
-    for (let i = 0; i < stride; i += 1) {
-      const left = i >= channels ? (row[i - channels] ?? 0) : 0;
-      const up = prev[i] ?? 0;
-      const upLeft = i >= channels ? (prev[i - channels] ?? 0) : 0;
-      const value = row[i] ?? 0;
-      if (filter === 1) row[i] = (value + left) & 255;
-      else if (filter === 2) row[i] = (value + up) & 255;
-      else if (filter === 3) row[i] = (value + Math.floor((left + up) / 2)) & 255;
-      else if (filter === 4) {
-        const p = left + up - upLeft;
-        // biome-ignore lint/plugin/e2e-measured-box: PNG Paeth decoding compares byte values, not layout gaps.
-        const pa = Math.abs(p - left);
-        const pb = Math.abs(p - up);
-        const pc = Math.abs(p - upLeft);
-        const pr = pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft;
-        row[i] = (value + pr) & 255;
-      } else row[i] = value;
-    }
-    row.copy(pixels, y * stride);
-    prev = row;
-  }
-  const count = width * height;
-  const bgR = pixels[0] ?? 0;
-  const bgG = pixels[1] ?? 0;
-  const bgB = pixels[2] ?? 0;
-  let lumSum = 0;
-  let contrast = 0;
-  for (let i = 0; i < pixels.length; i += channels) {
-    const r = pixels[i] ?? 0;
-    const g = pixels[i + 1] ?? 0;
-    const b = pixels[i + 2] ?? 0;
-    lumSum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    if (Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB) > 48) contrast += 1;
-  }
-  return { lum: lumSum / count, contrast: contrast / count };
-}
-
 /**
  * Records, in order, every distinct state of a panel on its rail and of its
  * draft out of sight - whether each is drawn, its mock rows, and the
@@ -424,52 +346,6 @@ async function buildStates(page: Page): Promise<string[]> {
 /** Where, in the recorded order, the draft was last drawn: -1 when it never was. */
 function lastDrafted(states: readonly string[]): number {
   return states.map((state) => !state.endsWith("draft none")).lastIndexOf(true);
-}
-
-type FlashSample = { theme: string; bg: string; lum: number };
-
-/**
- * Records every distinct body background while a panel is built. The e2e
- * window stays hidden, so this is the page's own painted background (the
- * surface a shown window would flash), sampled from a mutation observer
- * plus a timer rather than an OS screen recording.
- */
-async function watchPageBackground(page: import("@playwright/test").Page): Promise<void> {
-  await page.evaluate(() => {
-    const target = window as Window & { __fmFlash?: FlashSample[] };
-    target.__fmFlash = [];
-    const record = () => {
-      const theme = document.body?.dataset.theme ?? "";
-      const bg = getComputedStyle(document.body).backgroundColor;
-      const nums = bg.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
-      const lum =
-        (0.2126 * (nums[0] ?? 0) + 0.7152 * (nums[1] ?? 0) + 0.0722 * (nums[2] ?? 0)) / 255;
-      const samples = target.__fmFlash ?? [];
-      const last = samples[samples.length - 1];
-      if (!last || last.theme !== theme || Math.abs(last.lum - lum) > 0.02) {
-        samples.push({ theme, bg, lum });
-      }
-    };
-    record();
-    new MutationObserver(record).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme", "class", "style"],
-    });
-    new MutationObserver(record).observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-theme", "class", "style"],
-    });
-    window.setInterval(record, 32);
-  });
-}
-
-async function pageBackgroundSamples(
-  page: import("@playwright/test").Page,
-): Promise<FlashSample[]> {
-  return page.evaluate(() => {
-    const target = window as Window & { __fmFlash?: FlashSample[] };
-    return target.__fmFlash ?? [];
-  });
 }
 
 test.describe("the build loop: an ask becomes a panel (Step 4)", () => {
@@ -636,11 +512,11 @@ test.describe("the build loop: an ask becomes a panel (Step 4)", () => {
           `${MOCK_PANEL_ID}-${theme}.png`,
         );
         expect(existsSync(file), file).toBe(true);
-        const size = pngSize(file);
+        const size = readPngSize(file);
         expect(size.width).toBeGreaterThan(0);
         expect(size.height).toBeGreaterThan(0);
         if (theme === "dark") regularCaptureHeight = size.height;
-        paints[theme] = pngPaint(file);
+        paints[theme] = readPngPaint(file);
         // A blank window of the theme color has no contrasting pixels. The
         // panel's own text and chrome have to be in the picture.
         expect(paints[theme]?.contrast ?? 0).toBeGreaterThan(0.005);
@@ -795,7 +671,7 @@ test.describe("the build loop: an ask becomes a panel (Step 4)", () => {
       const revisedTask = readTasks(userDataDir).find((task) => task.key === key) as TaskRow;
       // Its last capture photographed the version it placed on the rail:
       // smaller rows make a shorter picture than the first build's.
-      const changed = pngSize(
+      const changed = readPngSize(
         join(userDataDir, "crewmates", revisedTask.id, "captures", `${MOCK_PANEL_ID}-dark.png`),
       );
       expect(changed.height).toBeLessThan(regularCaptureHeight);

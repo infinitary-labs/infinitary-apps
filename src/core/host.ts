@@ -146,14 +146,22 @@ export const absentKeychain: HostKeychain = {
  * A picture of one docked side panel as the captain sees it (talk-to-
  * personalize Step 4, `capture_panel`): the host finds `[data-side-panel]`
  * with that id and photographs a hidden copy in the asked-for token theme.
- * The live window's theme is not changed. Null when no such panel is
- * docked. An effect, not a policy: what to capture and when is the core's.
+ * The live window's theme is not changed. Distinguishes an absent window
+ * (`no-window`) from a panel missing from an open window (`not-on-screen`)
+ * and transport or rendering errors (`failed`). An effect, not a policy:
+ * what to capture and when is the core's.
  */
+export type HostPanelCaptureOutcome =
+  | { kind: "captured"; png: Buffer; width: number; height: number }
+  | { kind: "not-on-screen" }
+  | { kind: "no-window" }
+  | { kind: "failed"; message: string };
+
 export type HostPanelCapture = {
   capturePanel: (input: {
     panelId: string;
     theme: "dark" | "light";
-  }) => Promise<{ png: Buffer; width: number; height: number } | null>;
+  }) => Promise<HostPanelCaptureOutcome>;
 };
 
 /**

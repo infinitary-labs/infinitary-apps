@@ -1,3 +1,4 @@
+import type { OwnWindowAsked } from "@shared/ownWindow";
 import type { TaskBrowserFrame, TaskBrowserSize } from "@shared/taskBrowser";
 import type { BrowserFrameSink } from "./taskBrowsers";
 
@@ -13,6 +14,12 @@ export type BrowserViewer = {
    * connection drops. A viewer that watches again afterwards is heard again.
    */
   onGone(listener: () => void): void;
+  /**
+   * Sends a `capture-panel` ask as an unnumbered live frame exclusively to
+   * this connection; exposed only on a capable same-computer local desktop
+   * connection (absent on older clients and paired views).
+   */
+  capturePanel?(asked: OwnWindowAsked): boolean;
 };
 
 /** The browsers a viewer watches: this computer's and those of tasks on other computers. */

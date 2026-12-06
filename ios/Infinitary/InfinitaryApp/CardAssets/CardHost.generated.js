@@ -36546,6 +36546,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사`;
       case "pt-BR":
         return `Imediatos`;
+      case "vi":
+        return `Thuyền phó`;
       case "zh-Hans":
         return `大副`;
       case "zh-Hant":
@@ -36573,6 +36575,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 전환`;
       case "pt-BR":
         return `Trocar de imediato`;
+      case "vi":
+        return `Chuyển thuyền phó`;
       case "zh-Hans":
         return `切换大副`;
       case "zh-Hant":
@@ -36600,6 +36604,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사, 컴퓨터, 전환, 다른`;
       case "pt-BR":
         return `imediato, computador, trocar, outro`;
+      case "vi":
+        return `thuyền phó, máy tính, chuyển, khác`;
       case "zh-Hans":
         return `大副, 电脑, 切换, 其他`;
       case "zh-Hant":
@@ -36628,6 +36634,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}의 일등항해사 표시`;
       case "pt-BR":
         return `Exibir seu imediato em ${name}`;
+      case "vi":
+        return `Hiện thuyền phó của bạn trên ${name}`;
       case "zh-Hans":
         return `显示 ${name} 上的大副`;
       case "zh-Hant":
@@ -45290,6 +45298,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 일등항해사 추가`;
       case "pt-BR":
         return `Adicionar outro imediato`;
+      case "vi":
+        return `Thêm một thuyền phó khác`;
       case "zh-Hans":
         return `添加另一位大副`;
       case "zh-Hant":
@@ -45317,6 +45327,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지금 응답해요`;
       case "pt-BR":
         return `Responde agora`;
+      case "vi":
+        return `Đang phản hồi`;
       case "zh-Hans":
         return `现在有响应`;
       case "zh-Hant":
@@ -45344,6 +45356,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `확인 중…`;
       case "pt-BR":
         return `Verificando…`;
+      case "vi":
+        return `Đang kiểm tra…`;
       case "zh-Hans":
         return `正在检查…`;
       case "zh-Hant":
@@ -45371,6 +45385,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사:`;
       case "pt-BR":
         return `Seu imediato em`;
+      case "vi":
+        return `Thuyền phó của bạn trên`;
       case "zh-Hans":
         return `大副：`;
       case "zh-Hant":
@@ -45399,6 +45415,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}의 일등항해사`;
       case "pt-BR":
         return `Seu imediato em ${name}`;
+      case "vi":
+        return `Thuyền phó của bạn trên ${name}`;
       case "zh-Hans":
         return `${name} 上的大副`;
       case "zh-Hant":
@@ -45426,6 +45444,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 관리`;
       case "pt-BR":
         return `Gerenciar imediatos`;
+      case "vi":
+        return `Quản lý thuyền phó`;
       case "zh-Hans":
         return `管理大副`;
       case "zh-Hant":
@@ -45453,6 +45473,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 목록`;
       case "pt-BR":
         return `Seus imediatos`;
+      case "vi":
+        return `Các thuyền phó của bạn`;
       case "zh-Hans":
         return `你的大副`;
       case "zh-Hant":
@@ -45480,6 +45502,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `여기서는 응답하지 않아요`;
       case "pt-BR":
         return `Não responde daqui`;
+      case "vi":
+        return `Không phản hồi từ đây`;
       case "zh-Hans":
         return `从这里没有响应`;
       case "zh-Hant":
@@ -45507,6 +45531,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지금 표시 중`;
       case "pt-BR":
         return `Exibido agora`;
+      case "vi":
+        return `Đang hiện`;
       case "zh-Hans":
         return `正在显示`;
       case "zh-Hant":
@@ -45534,6 +45560,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 전환`;
       case "pt-BR":
         return `Trocar de imediato`;
+      case "vi":
+        return `Chuyển thuyền phó`;
       case "zh-Hans":
         return `切换大副`;
       case "zh-Hant":
@@ -45562,6 +45590,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사 전환, 지금 ${name} 표시 중`;
       case "pt-BR":
         return `Trocar de imediato; exibindo ${name}`;
+      case "vi":
+        return `Chuyển thuyền phó, đang hiện ${name}`;
       case "zh-Hans":
         return `切换大副，正在显示 ${name}`;
       case "zh-Hant":
@@ -45589,6 +45619,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에 있어요`;
       case "pt-BR":
         return `Neste computador`;
+      case "vi":
+        return `Trên máy tính này`;
       case "zh-Hans":
         return `在这台电脑上`;
       case "zh-Hant":
@@ -47259,6 +47291,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `다른 일등항해사는 그대로 남아요. 창 위쪽에서 전환하세요.`;
       case "pt-BR":
         return `Seus outros imediatos continuam. Troque entre eles no topo da janela.`;
+      case "vi":
+        return `Các thuyền phó khác của bạn vẫn được giữ. Chuyển giữa họ ở đầu cửa sổ.`;
       case "zh-Hans":
         return `你的其他大副会保留。在窗口顶部切换。`;
       case "zh-Hant":
@@ -80295,6 +80329,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지금 표시 중이에요`;
       case "pt-BR":
         return `Ele já está sendo exibido`;
+      case "vi":
+        return `Thuyền phó này đang được hiện`;
       case "zh-Hans":
         return `已在显示`;
       case "zh-Hant":
@@ -80728,6 +80764,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `여기에는 일등항해사가 한 명뿐이에요`;
       case "pt-BR":
         return `Só há um imediato aqui`;
+      case "vi":
+        return `Ở đây chỉ giữ một thuyền phó`;
       case "zh-Hans":
         return `这里只有一位大副`;
       case "zh-Hant":
@@ -106661,6 +106699,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 일등항해사`;
       case "pt-BR":
         return `Seus imediatos`;
+      case "vi":
+        return `Các thuyền phó của bạn`;
       case "zh-Hans":
         return `你的大副`;
       case "zh-Hant":
@@ -106689,6 +106729,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}은(는) 이 컴퓨터를 작업을 실행하는 컴퓨터로 표시하지만, 여기서는 아무 작업도 실행되지 않아요`;
       case "pt-BR":
         return `${name} lista este computador como um que executa trabalho; nenhum é executado aqui`;
+      case "vi":
+        return `${name} ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây`;
       case "zh-Hans":
         return `${name} 将这台电脑列为运行工作的电脑，但这里没有运行任何工作`;
       case "zh-Hant":
@@ -106716,6 +106758,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터가 작업을 실행해요`;
       case "pt-BR":
         return `Este computador executa o trabalho dele`;
+      case "vi":
+        return `Máy tính này chạy công việc của thuyền phó đó`;
       case "zh-Hans":
         return `这台电脑运行它的工作`;
       case "zh-Hant":
@@ -106743,6 +106787,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `창에는 한 번에 한 명씩 표시돼요. 창 위쪽이나 여기서 전환하세요.`;
       case "pt-BR":
         return `A janela exibe um de cada vez. Troque no topo da janela ou aqui.`;
+      case "vi":
+        return `Cửa sổ hiện từng thuyền phó một. Chuyển ở đầu cửa sổ, hoặc tại đây.`;
       case "zh-Hans":
         return `窗口一次显示一位。在窗口顶部或这里切换。`;
       case "zh-Hant":
@@ -106770,6 +106816,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `표시`;
       case "pt-BR":
         return `Exibir`;
+      case "vi":
+        return `Hiện`;
       case "zh-Hans":
         return `显示`;
       case "zh-Hant":
@@ -106798,6 +106846,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name} 표시`;
       case "pt-BR":
         return `Exibir ${name}`;
+      case "vi":
+        return `Hiện ${name}`;
       case "zh-Hans":
         return `显示 ${name}`;
       case "zh-Hant":

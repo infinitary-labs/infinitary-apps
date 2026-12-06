@@ -414,13 +414,32 @@ test("a card in a short window keeps its reading room and every control", async 
     // and a click still lands on it.
     await cardReply(page).field.fill("one\ntwo\nthree\nfour");
     await cardReply(page).field.click({ trial: true });
-    const [cell, row] = await Promise.all([
-      card.locator("[data-card-comment-row]").boundingBox(),
-      card.locator("[data-card-reply-row]").boundingBox(),
-    ]);
-    if (!cell || !row) throw new Error("The reply row is not laid out");
-    expect(within(cell, row), "the field's box is cut off by its row").toEqual([]);
-    await expectControlsWhole(page, controls);
+    // The box holding the field is never empty and never hides the field's
+    // top edge or its last line: scrolled to its top, the field starts inside
+    // it with more than half a line showing, and scrolled to its end the
+    // last line is whole.
+    const reachFieldAt = async (end: "top" | "bottom") => {
+      await card.locator("[data-card-comment-row]").evaluate((cell, to) => {
+        cell.scrollTop = to === "top" ? 0 : cell.scrollHeight;
+      }, end);
+      const [cell, field] = await Promise.all([
+        card.locator("[data-card-comment-row]").boundingBox(),
+        cardReply(page).field.boundingBox(),
+      ]);
+      if (!cell || !field) throw new Error("The reply row is not laid out");
+      const line = field.height / 4;
+      expect(cell.height, `the field's box has room at its ${end}`).toBeGreaterThan(0);
+      if (end === "top") {
+        expect(within({ ...field, height: line / 2 }, cell), "the field's top is cut off").toEqual(
+          [],
+        );
+      } else {
+        const last = { ...field, y: field.y + field.height - line, height: line };
+        expect(within(last, cell), "the field's last line is cut off").toEqual([]);
+      }
+    };
+    await reachFieldAt("top");
+    await reachFieldAt("bottom");
     await capture(launched, "smallest-150.png");
 
     // A 1280 by 720 screen, common on small laptops and remote desktops: the

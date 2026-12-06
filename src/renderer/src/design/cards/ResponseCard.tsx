@@ -636,17 +636,24 @@ export function ResponseCard({
             rowGap: "var(--space-2)",
             flexShrink: 1,
             minHeight: 0,
-            overflowY: stacked ? "hidden" : "auto",
+            overflowY: "auto",
             borderTop: "1px solid var(--line-1)",
             // The field's focus glow needs the air on every side.
-            padding: `var(--space-2) 16px ${footer ? "var(--space-1)" : "var(--space-2)"}`,
+            padding: `${stacked ? "var(--space-1)" : "var(--space-2)"} 16px ${footer || stacked ? "var(--space-1)" : "var(--space-2)"}`,
           }}
         >
           <div
             data-card-comment-row=""
             style={
               stacked
-                ? { flex: "1 1 auto", minHeight: 0, overflowY: "auto", padding: "2px" }
+                ? {
+                    flex: "1 1 auto",
+                    // A line of the field and the pill's air under it stay in
+                    // sight; a taller field scrolls in this box.
+                    minHeight: "calc(1lh + var(--space-3))",
+                    overflowY: "auto",
+                    padding: "2px",
+                  }
                 : { flex: "1 1 240px", minWidth: 0 }
             }
           >

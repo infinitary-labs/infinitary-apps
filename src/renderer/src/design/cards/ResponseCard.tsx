@@ -224,6 +224,20 @@ export const cardFloor = (px: number) => `var(--card-floor, min(${px}px, ${CARD_
 /** The room a reply field wants beside the card's buttons, as its flex basis says. */
 const REPLY_FIELD_BASIS = 240;
 
+/** An element's border-box width before any ancestor transform, fractional. */
+function layoutWidth(el: HTMLElement): number {
+  const style = getComputedStyle(el);
+  const width = parseFloat(style.width);
+  if (style.boxSizing === "border-box") return width;
+  return (
+    width +
+    parseFloat(style.paddingLeft) +
+    parseFloat(style.paddingRight) +
+    parseFloat(style.borderLeftWidth) +
+    parseFloat(style.borderRightWidth)
+  );
+}
+
 /**
  * The room the middle keeps beside the card's field: a line of the title and
  * a few of the body, so the body stays in sight (a frame out of sight never
@@ -292,17 +306,18 @@ export function ResponseCard({
     // the browser paints.
     const measure = () => {
       const style = getComputedStyle(row);
-      // Layout uses fractional widths: whole-pixel clientWidth and offsetWidth
-      // would leave a band under one pixel wide where the row stays wrapped.
-      // The scrollbar's and the border's share is the whole-pixel difference.
+      // Layout widths, fractional and never the drawn box: a card's entrance
+      // and depth scales shrink getBoundingClientRect, and nothing observes
+      // the end of a transform. The scrollbar's and the border's share is the
+      // whole-pixel difference, which a whole pixel cannot misplace.
       const room =
-        row.getBoundingClientRect().width -
+        layoutWidth(row) -
         (row.offsetWidth - row.clientWidth) -
         parseFloat(style.paddingLeft) -
         parseFloat(style.paddingRight);
       const before = buttons.style.width;
       buttons.style.width = "max-content";
-      const natural = buttons.getBoundingClientRect().width;
+      const natural = layoutWidth(buttons);
       buttons.style.width = before;
       setStacked(REPLY_FIELD_BASIS + (parseFloat(style.columnGap) || 0) + natural > room);
     };

@@ -113,6 +113,7 @@ export class MainCheckWatcher {
           continue;
         this.host.tasks.note(
           taskId,
+          // i18n-exempt: task timeline note naming the unread branch checks
           `The ${branch ? `${branch} branch's` : "default branch's"} checks cannot be read: ${read.problem}`,
           {
             news: true,

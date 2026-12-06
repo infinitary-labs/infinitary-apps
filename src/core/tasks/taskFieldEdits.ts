@@ -214,7 +214,8 @@ export function updateTaskFields(
     if (handOff.some((field) => field !== undefined) && !unstarted) {
       throw new TaskGraphRefusal(
         patch.baseBranch !== undefined || patch.useDefaultBase !== undefined
-          ? "A result shape, branch_from, base_branch, use_default_base or branch can only change on open work that has not started."
+          ? // i18n-exempt: tool refusal served to the first mate
+            "A result shape, branch_from, base_branch, use_default_base or branch can only change on open work that has not started."
           : "A result shape, branch_from or branch can only change on open work that has not started.",
       );
     }

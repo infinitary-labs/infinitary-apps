@@ -72,6 +72,7 @@ import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
 import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
+import { readTargetedChange } from "./startBase";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
 import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
 
@@ -522,15 +523,8 @@ export class ChangePresentations {
       ledger = this.ledger(taskId, branch);
     }
     const expectedBase = opening?.base?.trim() || undefined;
-    const existing =
-      (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
-      (await forge.changeFor(branch));
+    const existing = await readTargetedChange(forge, branch, expectedBase, words.change);
     requireSelected(existing);
-    if (existing && expectedBase && (!existing.base || existing.base !== expectedBase)) {
-      throw new Error(
-        `The open ${words.change} for ${branch} targets ${existing.base ?? "an unknown branch"}, not ${expectedBase}. Publication stops rather than updating another target.`,
-      );
-    }
     if (existing && !ledger.published && ledger.publication?.retryOpening) {
       const reconciled = await this.reconcile(
         story,
@@ -667,15 +661,9 @@ export class ChangePresentations {
       attested(
         presentationMarkdown(story, urls, existing ? checks : "pending", this.records(taskId)),
       );
-    const fresh =
-      (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
-      (await forge.changeFor(branch));
+    const fresh = await readTargetedChange(forge, branch, expectedBase, words.change);
     if (existing?.number !== fresh?.number)
       throw new Error(`The ${words.change} changed during publication. Read it again.`);
-    if (fresh && expectedBase && (!fresh.base || fresh.base !== expectedBase))
-      throw new Error(
-        `The ${words.change} for ${branch} now targets ${fresh.base ?? "an unknown branch"}, not ${expectedBase}. Publication stops rather than updating another target.`,
-      );
     if (fresh && fresh.headSha !== story.head)
       throw new Error("The pushed code does not match this story.");
     // A person may have added words during upload. Recheck before any description write.
@@ -729,13 +717,10 @@ export class ChangePresentations {
       // Neither GitHub nor GitLab offers an atomic conditional body update. Reread both sides and disclose the race.
       // Only the generated region is the app's: GitLab runs and strips a project
       // template's own quick actions around it, and a person may add words (INF-290 F3).
-      read =
-        (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
-        (await forge.changeFor(branch));
+      read = await readTargetedChange(forge, branch, expectedBase, words.change);
       if (
         !read ||
         (publication.number !== undefined && read.number !== publication.number) ||
-        (expectedBase && (!read.base || read.base !== expectedBase)) ||
         read.headSha !== story.head ||
         // A description read back exactly as sent confirms the write even where a person's
         // copies of the story leave none of them told apart as the app's.

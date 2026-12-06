@@ -6,6 +6,7 @@ import {
 } from "@shared/baseBranch";
 import { preparedPublicationRemote } from "@shared/contributions";
 import type { RepoView } from "@shared/repos";
+import type { Forge, ForgeChange } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { taskRemoteName } from "../workspace/git";
@@ -142,4 +143,25 @@ export function prepareStartBase(
     expectedOrigin: repo?.origin ?? undefined,
     stamp: (sha) => stampResolvedBase(tasks, taskId, record, customBase, sha, superseded),
   };
+}
+
+/**
+ * Looks up an open change on `branch` bound to `expectedBase` when set,
+ * throwing if the open change targets another or unknown branch.
+ */
+export async function readTargetedChange(
+  forge: Pick<Forge, "changeFor">,
+  branch: string,
+  expectedBase: string | undefined,
+  changeNoun: string,
+): Promise<ForgeChange | null> {
+  const found =
+    (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
+    (await forge.changeFor(branch));
+  if (found && expectedBase && (!found.base || found.base !== expectedBase)) {
+    throw new Error(
+      `The open ${changeNoun} for ${branch} targets ${found.base ?? "an unknown branch"}, not ${expectedBase}. Publication stops rather than updating another target.`,
+    );
+  }
+  return found;
 }

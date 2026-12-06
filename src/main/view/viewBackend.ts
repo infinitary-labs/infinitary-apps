@@ -163,6 +163,7 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:devices",
   "inf:devices:addresses",
   "inf:devices:tailscale",
+  "inf:devices:tailscale:devices",
   "inf:devices:nearby",
   "inf:devices:sign-ins",
   "inf:devices:sign-in",

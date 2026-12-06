@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "crew-background-commands",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates keep working while long commands run",
+      "body": "Crewmates are told to run slow commands in the background and check them between other work. They reserve capacity for required work only when it is heavy or the computer reports a shortage.",
+      "noPicture": "Only the instructions crewmates receive change; no screen changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

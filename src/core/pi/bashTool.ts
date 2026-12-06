@@ -41,10 +41,9 @@ export function createEventBashTool(runner: BashRunner): ToolDefinition {
     description: [
       "Run a shell command. Finishes within 3 seconds: you get the output now.",
       "Longer: it continues as a background job and its result reaches you as a",
-      "later message when the process exits - so end your turn instead of",
-      "waiting. Pass background true for known-long commands (builds, test",
-      "suites, watchers); a blocking waiter is a fine way to be woken by an",
-      "outside event.",
+      "later message when the process exits. Pass background true for any command",
+      "that could take more than a few seconds, including an outside-event waiter.",
+      "Keep working on your task or end your turn instead of waiting.",
     ].join(" "),
     parameters: BASH_PARAMETERS,
     execute: async (_toolCallId, params) => {

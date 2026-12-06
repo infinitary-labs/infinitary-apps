@@ -2,8 +2,8 @@
 
 The accepted load design (INF-1621 piece 2) puts heavy programs in one admission line on the computer that runs them.
 It does not put crewmates in a load queue or change task placement.
-The caller runs work directly only when it knows before launch that the whole run needs little CPU and memory.
-For heavy or possibly heavy work, the caller judges and declares the entire run's processor and memory needs before launch, independent of process count; the app neither estimates a request nor enforces a running process's use.
+The app tells crewmates to run commands directly by default and reserve only for required commands that are genuinely heavy or when their computer reports a shortage of memory or CPU.
+For a reservation, the caller judges and declares the entire run's processor and memory needs before launch, independent of process count; the app neither estimates a request nor enforces a running process's use.
 `LoadLine` (`src/core/placed/loadLine.ts`) is the one writer of declarations, admission and saved group ownership on each computer.
 The home owns its local line and each work computer owns its own line.
 
@@ -34,7 +34,7 @@ A claim that reaches its one-minute deadline, or that the app stops answering be
 A transport timeout on a claim carries that outcome too; a first transport timeout has already waited out its bound, and later attempts reuse the last cadence received.
 The wrapper keeps the same process group and declaration and asks again, without a limit on how long it can remain queued.
 The wrapper waits inside the caller's shell command, so a shell that stops a command after a time limit counts the wait against it.
-The served words tell a crewmate to give a heavy run the longest limit its shell allows.
+The app tells crewmates to cancel their own reservation when the line is not admitting it, confirm the command did not start, and run directly only with enough memory and without bypassing the project's own controls.
 A Pi crewmate's background commands have no time limit.
 A Claude crewmate's client counts a command's own limit from its start and stops the whole process tree when it passes, so every Claude coding session raises the longest limit a command may ask for to 3 days ([Claude client](claude-client.md), "The crewmate on Claude").
 A lost claim reply may finish on the host later, but neither that reply nor a remembered admission starts the program: the wrapper still requires its own fresh successful admission answer.

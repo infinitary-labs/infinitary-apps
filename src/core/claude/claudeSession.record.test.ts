@@ -174,7 +174,7 @@ describe("the crewmate's record (the session contract's step 6)", () => {
     mkdirSync(dirname(client), { recursive: true });
     try {
       await session.prompt("Read the footer.");
-      const copy = session.recordPath() ?? "";
+      const copy = (await session.recordPath({ refresh: true })) ?? "";
       expect(readFileSync(copy, "utf8")).toBe(line("first"));
       session.serveInstructions({ text: "Count the rivets in pairs.", sha: "rivets-in-pairs" });
       expect(session.sessionId).not.toBe(attached);
@@ -289,7 +289,7 @@ describe("the crewmate's record (the session contract's step 6)", () => {
     await session.prompt("go");
     // The prompt's idle boundary copied what the client had written, into
     // the task's own record dir.
-    const copy = session.recordPath() ?? "";
+    const copy = (await session.recordPath({ refresh: true })) ?? "";
     expect(copy).toBe(join(recordDir, `${session.sessionId}.jsonl`));
     expect(readFileSync(copy, "utf8")).toBe(line(1));
     // The client writes the rest of the turn a moment after its idle, and
@@ -297,7 +297,7 @@ describe("the crewmate's record (the session contract's step 6)", () => {
     appendFileSync(client, line(2));
     expect(readFileSync(copy, "utf8")).toBe(line(1));
     tick?.(Date.now());
-    expect(readFileSync(copy, "utf8")).toBe(line(1) + line(2));
+    await expect.poll(() => readFileSync(copy, "utf8")).toBe(line(1) + line(2));
     session.dispose();
     await session.closed();
   });
@@ -345,11 +345,14 @@ describe("the crewmate's record (the session contract's step 6)", () => {
     );
     mkdirSync(dirname(client), { recursive: true });
     await session.prompt("go");
-    const copy = session.recordPath() ?? "";
+    const copy = (await session.recordPath({ refresh: true })) ?? "";
     expect(readFileSync(copy, "utf8")).toBe(line(1));
     // The client's file is rewritten: it no longer starts with what the app copied.
     writeFileSync(client, line(7) + line(8));
     tick?.(Date.now());
+    await expect
+      .poll(() => notes.filter((note) => note.includes("no longer extends")))
+      .toEqual(["the client's transcript no longer extends the app's copy; the copy is kept"]);
     tick?.(Date.now());
     expect(readFileSync(copy, "utf8")).toBe(line(1));
     expect(notes.filter((note) => note.includes("no longer extends"))).toEqual([

@@ -1,8 +1,20 @@
-import { existsSync } from "node:fs";
+import { access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { SessionCompletionStore } from "../storage/sessionCompletionStore";
 import { sessionCompleteOffset } from "../storage/sessionReader";
 import type { ModelSession, SessionEvent } from "./session";
+
+/** Coalesce bursts of session stream events into a single async mirror and index scan. */
+const SCAN_DEBOUNCE_MS = 50;
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Observe the complete durable source on the computer running the session,
@@ -33,6 +45,7 @@ export async function followCompletions(
   let scheduled = false;
   let requested = false;
   let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let running = Promise.resolve();
   let closing: Promise<void> | undefined;
   const scan = async () => {
@@ -42,15 +55,15 @@ export async function followCompletions(
     // Pi allocates a record's name before creating its file. Do not create
     // directories or indexes for a session that has not written anything.
     if (!store) {
-      if (!existsSync(path) && !existsSync(journal)) return;
+      if (!(await pathExists(path)) && !(await pathExists(journal))) return;
       store = new SessionCompletionStore(journal, now);
       store.activate(initial, baseline);
     }
     if (recovering) {
-      store.recover(listener, dirname(path));
+      await store.recoverAsync(listener, dirname(path));
       recovering = false;
     }
-    store.scan(path, listener);
+    await store.scanAsync(path, listener);
   };
   const safelyScan = async () => {
     try {
@@ -69,9 +82,13 @@ export async function followCompletions(
   const schedule = () => {
     if (stopped) return;
     requested = true;
-    if (scheduled) return;
-    scheduled = true;
-    running = Promise.resolve().then(drain);
+    if (scheduled || timer) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (stopped || scheduled) return;
+      scheduled = true;
+      running = drain();
+    }, SCAN_DEBOUNCE_MS);
   };
   const unsubscribe = session.subscribe((event) => {
     listener(event);
@@ -82,6 +99,10 @@ export async function followCompletions(
     if (closing) return closing;
     unsubscribe();
     stopped = true;
+    if (timer) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
     // Finish the in-flight refresh and one last pass before closing its index.
     // The owner awaits this before deleting a task or closing its database.
     closing = running.then(safelyScan).finally(() => store?.close());

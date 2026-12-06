@@ -46,7 +46,7 @@ The card's minus puts the card and its thread away together without answering th
 The pair is ONE container, not two (the captain's tweak: "the card and chat should feel like just one single container with a border in between, not two disconnected containers").
 One opaque `--bg-2` (`--acrylic-bg`) with no blur (`--acrylic-blur`), one `--line-1` (`--acrylic-border`), one `--radius-l`, one `--acrylic-shadow`, and a single `--line-2` hairline dividing the two columns.
 There is no gap between them and no second shadow.
-The pair is centred on the window as one object, and it carries the card stack's pager under it exactly as a lone card does.
+The pair is centred on the window as one object, and the card stack's pager stands in its card's top row exactly as a lone card's does.
 
 For card and thread sizing, stage width is the window minus twice the larger expanded rail, so one-sided panels never shift the pair.
 Widths: thread `clamp(0.4 × stage, 288px, 360px)`, card `min(requested card width, stage − 32px − thread)` (normally 800px, or 560px for short plain notes).

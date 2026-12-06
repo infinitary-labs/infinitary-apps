@@ -365,16 +365,16 @@ Window minimums and the thread's separate placement ladder are unchanged.
 This fork packs the stage toward the window's edges, so a long card shows more of its words and the message box sits at the bottom (a fork-only layout, never sent upstream).
 The stage's vertical layout is fixed pixels, and the room under them goes to the card first.
 `--stage-squeeze` (`design/styles.css`) is 144px at every window height: all the air the stage can spare.
-It is spent together: the 56px between the top bar and the stack (`--stage-yield-top`, which leaves the card 4px under the bar), 43px of the pager's row and the gap above the last turn (`--stage-yield-lane`, given back once the pager moved into the card), and 84 of the 96px under the input (`--prompt-floor`, which leaves the message box 12px above the window's bottom).
+It is spent together: the 56px between the top bar and the stack (`--stage-yield-top`, which leaves the card 4px under the bar), 43px of the pager's row and the gap above the last turn (`--stage-yield-lane`), and 84 of the 96px under the input (`--prompt-floor`, which leaves the message box 12px above the window's bottom).
 The card's cap (`CARD_MAX_HEIGHT`), the input's foot and the stage's centre (`STAGE_TOP`) read those variables.
-At 1440 × 900 a long card runs from 56px to 773px (717px; it was 534px) and its body shows about 23 lines, and the message box stands 12px from the bottom (it was 96px).
+At 1440 × 900 a long card runs from 56px to 773px (717px), and the message box stands 12px from the bottom.
 The input's foot sits at the same place with a card up or not, so it stands there on the home screen too.
 The notices under the input publish their height (`--prompt-notices`, written by `HomePrompt`'s `usePromptFoot`, `app/promptFoot.ts`), and the input's foot never comes down past what they need, so a notice is never cut off; whenever a notice needs more than the reserved space, the input and the card make room for it.
 `promptShellMax` keeps its own arithmetic: the air given back only moves the input's top further from the first mate's frame, so its bound stays safe.
 
 The pager (the arrows, the page number, the switch to the list and "N new") stands in the shown card's top row, between its meta line and its search and size buttons.
 `CardStack` draws it in the stack's slot, over that row and outside every entry's drawing, so the next card drawing underneath never takes it away or moves it.
-`CardCorner` pads itself by `--pager-room`, which `CardStack` writes on the stack from what the pager holds (the arrows, plus the switch and the badge while they show), so the row's words end before the pager does; the pager takes its place from the shown entry's corner by layout, which an arrival's scale does not move.
+`CardCorner` pads itself by `--pager-room`, which `CardStack` writes on the stack from the pager's own measured width (the arrows, plus the switch and the badge while they show) and the gap before the buttons, so the row's words end before the pager does; the pager takes its place from the shown entry's corner by layout, which an arrival's scale does not move.
 The badge and the switch hang left of the arrows, outside their flow, so the arrows never move under the pointer as the badge comes and goes.
 The card overlay keeps its own arrows (`docs/card-overlay.md`).
 

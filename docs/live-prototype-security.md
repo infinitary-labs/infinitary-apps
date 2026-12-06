@@ -267,7 +267,7 @@ Its gestures are declared from what it was granted (`framePanelActions`; `docs/u
 - A panel the captain agreed may move the captain's tasks - its consent card says so in its own line, and an update that adds it asks again - runs `tasks.run`, one of the task record's six moves through `inf:task:run` and its write-time checks, named on the task's record as coming from that panel.
   Merge and discard are never moves.
 - Its own page speaks to its rail (`rail.summarize`, `rail.show`): words in its own collapsed header, and whether it shows at all when its presence is its code's.
-- A mouse click on one of its controls marked with one of its own commands names that command's key at the bottom of the window (`keys.clicked`, `docs/keyboard.md` "The key reminder"), only for its own panel's commands and only while its frame holds the window's focus; it reads and moves nothing.
+- A mouse click on one of its controls marked with one of its own commands names that command's key in the top bar (`keys.clicked`, `docs/keyboard.md` "The key reminder"), only for its own panel's commands and only while its frame holds the window's focus; it reads and moves nothing.
 
 A card it puts up comes to the front, and opening, bringing forward, aiming and moving count, only while its frame holds the window's focus, which only the captain's click or key gives it (`whenFrameHoldsFocus`); otherwise a card waits behind the one the captain is reading and the rest does nothing, so a script can neither take the stage from the captain, aim the captain's words, nor move the captain's work.
 Any other action id is refused (`action_not_declared`).

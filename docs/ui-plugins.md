@@ -552,7 +552,7 @@ A button or command that `emits` is sent by the app itself (`emitNamedCard`), so
 A command that `asks` names an ask of the panel's own with no button, and is pushed the same way: the Tasks panel's Collapse all parts and Expand all parts.
 An ask says how it came, `click` or `key` (`asks.subscribe((button, via) => ...)`): the Tasks panel's search opens and closes on a click and opens with the caret in it on Find a task.
 The panel's page and its cards read the keys its commands have now as `PanelProps.keys`, by command id, so a control that does what a command does names its key: `<Button {...keys.find}>` (`docs/keyboard.md`, "A panel's commands").
-Each also marks the control with its command (`data-key-command`), so a mouse click on it shows the command's key at the bottom of the window (`docs/keyboard.md`, "The key reminder"); a control that draws the key itself passes the mark on beside `aria-keyshortcuts`.
+Each also marks the control with its command (`data-key-command`), so a mouse click on it shows the command's key in the top bar (`docs/keyboard.md`, "The key reminder"); a control that draws the key itself passes the mark on beside `aria-keyshortcuts`.
 A name that points at nothing the folder has is the panel's error: the captain's own panel draws without its cards, buttons and commands, and one from elsewhere is refused at install (`panelCardsProblem`).
 `api` names the panel API a folder is written for; this app serves 1, and a folder naming another mounts nothing.
 

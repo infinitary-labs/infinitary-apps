@@ -18,14 +18,15 @@ const csIcoS = {
 export const CARD_STACK_WIDTH = 800;
 
 /**
- * The room the shown card's top row keeps free for the pager, px: the arrows
- * and the page number, then the switch to the list and the "N new" badge,
- * which hang left of the arrows. `CardCorner` pads itself by their sum
- * (`--pager-room`), so the title row's words end before the pager does.
+ * The room the shown card's top row keeps free for the pager is the pager's
+ * own measured width (the arrows and the page number, then the switch to the
+ * list and the "N new" badge, which hang left of the arrows) and the gap
+ * below. `CardCorner` pads itself by it (`--pager-room`), so the title row's
+ * words end before the pager does, however many digits the page number has
+ * and however long a language's badge is. Until the pager is measured, the
+ * estimate below stands in.
  */
-const PAGER_ARROWS_ROOM = 106;
-const PAGER_SWITCH_ROOM = 36;
-const PAGER_BADGE_ROOM = 72;
+const PAGER_ESTIMATE_ROOM = 106;
 /** The air between the pager's right edge and the corner's buttons, px. */
 const PAGER_CORNER_GAP = 8;
 /** The pager's height, px: its arrows' size. */
@@ -167,12 +168,13 @@ export function CardStack({
   // still mark the cards that stay new.
   const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
   const paged = count > 1 || Boolean(viewSwitch);
-  const room =
-    (count > 1 ? PAGER_ARROWS_ROOM : 0) +
-    (viewSwitch ? PAGER_SWITCH_ROOM : 0) +
-    (badge ? PAGER_BADGE_ROOM : 0);
+  const [measured, setMeasured] = useState(0);
+  const room = paged ? measured || PAGER_ESTIMATE_ROOM : 0;
+  const roomNow = useRef(room);
+  roomNow.current = room;
   const slot = useRef<HTMLDivElement>(null);
   const pager = useRef<HTMLDivElement>(null);
+  const hung = useRef<HTMLSpanElement>(null);
   // The pager stands outside the card's own drawing, so it stays where it is
   // while the next card draws; it takes its place from the shown card's
   // corner, whose padding keeps the top row's words clear of it.
@@ -181,10 +183,22 @@ export function CardStack({
     const bar = pager.current;
     if (!frame || !bar) return;
     const place = () => {
+      // The pager's width by layout, the part that hangs left of the arrows
+      // and the space between them included.
+      const hang = hung.current;
+      const width =
+        bar.offsetWidth +
+        (hang ? hang.offsetWidth + Number.parseFloat(getComputedStyle(hang).marginInlineEnd) : 0);
+      const need = Math.ceil(width) + PAGER_CORNER_GAP;
+      if (Math.abs(need - roomNow.current) > 0.5) {
+        roomNow.current = need;
+        setMeasured(need);
+      }
       const corner = listing
         ? null
         : frame.querySelector<HTMLElement>(':scope [data-stage-entry="shown"] [data-card-corner]');
       const at = corner ? layoutBox(corner, frame) : null;
+      const room = roomNow.current;
       // The corner's room is on its inline start, so the pager is placed from
       // that side: its right in a left-to-right window, its left in a
       // right-to-left one (layout offsets are always from the left).
@@ -255,6 +269,7 @@ export function CardStack({
                 // under the pointer as the switch changes or the badge comes
                 // and goes.
                 <span
+                  ref={hung}
                   style={{
                     position: "absolute",
                     insetInlineEnd: "100%",

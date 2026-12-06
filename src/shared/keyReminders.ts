@@ -4,7 +4,7 @@ import { type AnyCommandId, type Bindings, keysOf } from "./keyboard";
 /**
  * The key reminder (docs/keyboard.md, "The key reminder"; design skill
  * `components/core/KeyReminder.prompt.md`): after a mouse click on a control
- * whose command has a key, a quiet line at the bottom of the window names
+ * whose command has a key, a quiet line in the top bar names
  * the command and that key. It stops for a command once a person pressed
  * one of its keys, until its keys change. One switch in Keyboard settings
  * turns every reminder off.

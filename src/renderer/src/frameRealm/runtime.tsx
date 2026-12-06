@@ -79,7 +79,7 @@ export async function bootPanel(
   }
   const props = framePanelProps(config, bridge);
   // A mouse click on a control marked with one of its commands names that
-  // command's key at the bottom of the window.
+  // command's key in the top bar.
   followKeyClicks(doc, bridge);
   // A card's page starts from the place the card kept, which rides the
   // first view state the host pushes it.

@@ -25,8 +25,10 @@ const rect = (element: Element | null | undefined, name: string) => {
 };
 
 /** Draws the stack of notes in a window reading `direction` and checks its top row. */
-export async function checkPagerClearOfCorner(direction: "ltr" | "rtl") {
-  const home = subscribed(await seededHome({ titles: TITLES, taskTitle: TASK_TITLE, body: BODY }));
+export async function checkPagerClearOfCorner(direction: "ltr" | "rtl", more = 0) {
+  // `more` extra notes make the page number two digits wide ("1 / 12").
+  const titles = [...TITLES, ...Array.from({ length: more }, (_, at) => `Another note ${at + 4}`)];
+  const home = subscribed(await seededHome({ titles, taskTitle: TASK_TITLE, body: BODY }));
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
   await page.viewport(NARROW_WINDOW.width, NARROW_WINDOW.height);
@@ -68,6 +70,29 @@ export async function checkPagerClearOfCorner(direction: "ltr" | "rtl") {
         pagerRight <= button.left || pagerLeft >= button.right,
         `${when}: the pager (${pagerLeft} to ${pagerRight}) clears the corner button at ${button.left} to ${button.right}`,
       ).toBe(true);
+    // The room the corner keeps for the pager holds the pager and the air
+    // before the corner's buttons (CardStack's PAGER_CORNER_GAP, 8px).
+    const room = Number.parseFloat(
+      getComputedStyle(document.querySelector("[data-card-envelope]") as Element).getPropertyValue(
+        "--pager-room",
+      ),
+    );
+    expect(room - 8, `${when}: the corner keeps room for the whole pager`).toBeGreaterThanOrEqual(
+      pagerRight - pagerLeft - 0.5,
+    );
+    // Nothing the head says runs under the pager either.
+    const pagerBottom = Math.max(...parts.map((box) => box.bottom));
+    const words = [...(entry?.querySelectorAll("[data-card-head] *") ?? [])].filter(
+      (each) => each.children.length === 0 && (each.textContent ?? "").trim() !== "",
+    );
+    for (const word of words) {
+      const box = word.getBoundingClientRect();
+      if (box.width === 0 || box.bottom <= pagerTop || box.top >= pagerBottom) continue;
+      expect(
+        box.right <= pagerLeft + 0.5 || box.left >= pagerRight - 0.5,
+        `${when}: "${word.textContent}" (${box.left} to ${box.right}) stays clear of the pager (${pagerLeft} to ${pagerRight})`,
+      ).toBe(true);
+    }
     return pagerTop;
   };
   const pagerTop = clear("at the card's usual size");

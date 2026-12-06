@@ -29,8 +29,8 @@ const WHEEL_TURN = 400;
  * A body of four sections, about 1,500px tall: more than the 800px default
  * window and a wheel turn together, so the turn stops mid-body however much
  * of that window the stage gives the card. Two sections were about 770px,
- * which stopped overflowing by a turn once a short window gave the card the
- * stage's empty space (docs/renderer.md, "Short windows").
+ * which stopped overflowing by a turn once the stage gave the card its
+ * empty space (docs/renderer.md, "Packed layout").
  */
 const long = (heading: string) =>
   [heading, "During", "After", "Later"]

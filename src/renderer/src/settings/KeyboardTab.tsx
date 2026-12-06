@@ -926,8 +926,8 @@ function PrefixRow({
 
 /**
  * The key reminder's one switch (docs/keyboard.md, "The key reminder"): on,
- * a mouse click on a control whose command has a key names that key at the
- * bottom of the window; off, no reminder shows, from the next click on.
+ * a mouse click on a control whose command has a key names that key in the
+ * top bar; off, no reminder shows, from the next click on.
  */
 function KeyReminderRow() {
   const { on } = useKeyReminders();

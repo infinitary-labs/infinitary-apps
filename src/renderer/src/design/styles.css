@@ -25,8 +25,8 @@
      "Packed layout"). */
   --stage-squeeze: 144px;
   /* The shares, all spent together: the 56px between the top bar and the
-     card (it starts 4px under the bar), the 43px the pager's row and the
-     last turn's gap held, and 84 of the 96px under the input. */
+     card (it starts 4px under the bar), the 43px of the pager's row and the
+     last turn's gap, and 84 of the 96px under the input. */
   --stage-yield-top: 56px;
   --stage-yield-lane: 43px;
   /* How high above the floor the collapsed side panel headers that share

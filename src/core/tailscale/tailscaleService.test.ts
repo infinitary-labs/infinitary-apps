@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection, createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +13,11 @@ import { CoreEventBus } from "../events";
 import { resolveTailscaleBinary } from "./binary";
 import { tailscaleCallerOf } from "./callerTag";
 import { createClientTailscaleDialer } from "./clientDialer";
-import { TailscaleService } from "./tailscaleService";
+import {
+  readTailscaleEnabledFile,
+  TailscaleService,
+  writeTailscaleEnabledFile,
+} from "./tailscaleService";
 
 describe("built-in Tailscale helpers and service", () => {
   const dirs: string[] = [];
@@ -370,21 +374,73 @@ describe("built-in Tailscale helpers and service", () => {
     }
   });
 
-  it("enforces one helper per state folder, preserves on/off across modes, and never copies status/start state", async () => {
+  it("enforces one helper per state folder, preserves on/off across modes, awaits in-flight start, and never copies status/start state", async () => {
     const dir = mkdtempSync(join(tmpdir(), "inf-ts-owner-"));
     dirs.push(dir);
-    const standIn = writeTailscaleStandIn(dir, { initialState: "Running" });
 
-    // F32: Missing binary immediately reports available: false (never stuck on starting).
+    // Start a tiny echo target so we can verify concurrent startIfEnabled() + dial() (F37).
+    const echoServer = createNetServer((sock) => {
+      sock.end("ts-ok");
+    });
+    await new Promise<void>((resolve) => echoServer.listen(0, "127.0.0.1", resolve));
+    const echoPort = (echoServer.address() as { port: number }).port;
+    const standIn = writeTailscaleStandIn(dir, {
+      initialState: "Running",
+      dialMap: { "100.64.0.99:47623": `127.0.0.1:${echoPort}` },
+    });
+
+    // F32 / F39: With Tailscale enabled, a missing binary immediately reports available: false
+    // and state: "error" (never stuck on "starting").
+    writeTailscaleEnabledFile(dir, true);
     const missing = createClientTailscaleDialer({
       userDataDir: dir,
       binaryPath: null,
       computerName: () => "Studio",
     });
+    expect(missing.status().enabled).toBe(true);
     expect(missing.status().available).toBe(false);
-    expect(missing.status().state).toBe("off");
+    expect(missing.status().state).toBe("error");
+    await missing.close();
 
-    // F35: Turning on via controlling dialer persists to shared enabled.json, read by a home TailscaleService.
+    // F37: A dial arriving while startIfEnabled() is in flight awaits that start instead of failing.
+    const concurrentDialer = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: standIn,
+      computerName: () => "Studio",
+    });
+    try {
+      const startPromise = concurrentDialer.startIfEnabled();
+      const sock = await concurrentDialer.dial("100.64.0.99:47623", 3_000);
+      const reply = await new Promise<string>((resolve) => {
+        let data = "";
+        sock.setEncoding("utf8");
+        sock.on("data", (chunk) => {
+          data += chunk;
+        });
+        sock.on("end", () => resolve(data));
+      });
+      await startPromise;
+      expect(reply).toBe("ts-ok");
+    } finally {
+      await concurrentDialer.close();
+    }
+
+    // F38: doStartHelper / start() never overwrites enabled.json back to true when the window turns it off.
+    writeTailscaleEnabledFile(dir, true);
+    const racingWork = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: standIn,
+      listenPort: 0,
+      role: "work",
+      computerName: () => "Studio",
+    });
+    writeTailscaleEnabledFile(dir, false);
+    await racingWork.start();
+    expect(readTailscaleEnabledFile(dir)).toBe(false);
+    await racingWork.close();
+
+    // F30 / F39: Work helper starts first, then controlling window takes over the state folder.
+    // Work helper automatically yields (exits to state "off") and never deletes the window's dial-proxy.json.
     const viewDialer = createClientTailscaleDialer({
       userDataDir: dir,
       binaryPath: standIn,
@@ -396,10 +452,27 @@ describe("built-in Tailscale helpers and service", () => {
       computerName: () => "Studio",
       preferExistingProxy: true,
     });
+    const needsLoginDir = mkdtempSync(join(tmpdir(), "inf-ts-needslogin-"));
+    dirs.push(needsLoginDir);
+    const needsLoginStandIn = writeTailscaleStandIn(needsLoginDir, {
+      initialState: "NeedsLogin",
+    });
+    const spawnedFlag = join(needsLoginDir, "work-spawned.flag");
+    const sentinelBin = join(needsLoginDir, "sentinel-helper.sh");
+    writeFileSync(sentinelBin, `#!/bin/sh\necho spawned > "${spawnedFlag}"\nexit 1\n`, "utf8");
+    chmodSync(sentinelBin, 0o755);
+    const windowNeedsLogin = createClientTailscaleDialer({
+      userDataDir: needsLoginDir,
+      binaryPath: needsLoginStandIn,
+      computerName: () => "Studio",
+    });
+    const workWhileWindowOwns = createClientTailscaleDialer({
+      userDataDir: needsLoginDir,
+      binaryPath: sentinelBin,
+      computerName: () => "Studio",
+      preferExistingProxy: true,
+    });
     try {
-      // F30: Work helper starts first, then controlling window takes over the state folder.
-      // Work yields and its shutdown never deletes the window's dial-proxy.json.
-      await viewDialer.setEnabled(false);
       await workDialer.setEnabled(true);
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(
@@ -432,6 +505,22 @@ describe("built-in Tailscale helpers and service", () => {
         check();
       });
 
+      // Wait for workDialer's ownerWatch to yield and stop its helper automatically.
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for work helper to yield on takeover")),
+          5_000,
+        );
+        const check = () => {
+          if (workDialer.status().state === "off") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workDialer.subscribe(check);
+        check();
+      });
+
       const proxyPath = join(dir, "tailscale", "dial-proxy.json");
       const proxyBefore = readFileSync(proxyPath, "utf8");
 
@@ -439,6 +528,28 @@ describe("built-in Tailscale helpers and service", () => {
       await workDialer.close();
       expect(existsSync(proxyPath)).toBe(true);
       expect(readFileSync(proxyPath, "utf8")).toBe(proxyBefore);
+
+      // F39: While a window owns the folder (even in needs-login with no dial-proxy.json yet),
+      // a work dial refuses and spawns NO second helper.
+      await windowNeedsLogin.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for window needs-login")),
+          5_000,
+        );
+        const check = () => {
+          if (windowNeedsLogin.status().state === "needs-login") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        windowNeedsLogin.subscribe(check);
+        check();
+      });
+      await expect(workWhileWindowOwns.dial("100.64.0.10:47623", 1_000)).rejects.toThrow(
+        /managed by the open app window/,
+      );
+      expect(existsSync(spawnedFlag)).toBe(false);
 
       // F35: A home TailscaleService on the same userDataDir sees enabled === true from the single store.
       const homeView = new TailscaleService({
@@ -463,8 +574,11 @@ describe("built-in Tailscale helpers and service", () => {
       expect(homeAfterOff.status().enabled).toBe(false);
       await homeAfterOff.close();
     } finally {
+      await workWhileWindowOwns.close();
+      await windowNeedsLogin.close();
       await workDialer.close();
       await viewDialer.close();
+      await new Promise<void>((resolve) => echoServer.close(() => resolve()));
     }
   });
 });

@@ -333,6 +333,16 @@ export class TailscaleService {
     return this.child !== null || this.starting !== null;
   }
 
+  /** Starts the helper if not active, or waits for an in-flight start to settle. */
+  async ensureStarted(): Promise<void> {
+    if (this.starting) {
+      await this.starting;
+      return;
+    }
+    if (this.child !== null) return;
+    await this.start();
+  }
+
   /** Current snapshot of the built-in Tailscale device. */
   status(): TailscaleStatus {
     return this.current;
@@ -479,7 +489,6 @@ export class TailscaleService {
     const stateDir = join(this.options.userDataDir, "tailscale");
     try {
       mkdirSync(stateDir, { recursive: true, mode: 0o700 });
-      this.writeEnabledFn(true);
     } catch {
       this.updateStatus({
         ...this.current,
@@ -781,12 +790,25 @@ export class TailscaleService {
   private startWorkOwnerWatch(ownToken: string): void {
     if (this.ownerWatch) clearInterval(this.ownerWatch);
     this.ownerWatch = setInterval(() => {
-      if (!this.readEnabledFn()) {
+      const enabled = this.readEnabledFn();
+      if (!enabled) {
+        this.updateStatus({
+          ...DEFAULT_TAILSCALE_STATUS,
+          enabled: false,
+          available: this.options.binaryPath !== null,
+          state: "off",
+        });
         void this.stopHelper();
         return;
       }
       const owner = readLiveTailscaleOwner(this.options.userDataDir);
       if (owner && owner.token !== ownToken) {
+        this.updateStatus({
+          ...DEFAULT_TAILSCALE_STATUS,
+          enabled: true,
+          available: this.options.binaryPath !== null,
+          state: "off",
+        });
         void this.stopHelper();
       }
     }, 250);

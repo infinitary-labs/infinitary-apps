@@ -140,10 +140,7 @@ export function createClientTailscaleDialer(
     },
     startIfEnabled: async () => {
       if (!binaryPath || !checkEnabled()) return;
-      const ts = ensureService();
-      if (!ts.isActive()) {
-        await ts.start();
-      }
+      await ensureService().ensureStarted();
     },
     dial: async (target: string, timeoutMs?: number): Promise<Socket> => {
       if (!checkEnabled()) {
@@ -169,9 +166,7 @@ export function createClientTailscaleDialer(
         throw new Error("Built-in Tailscale helper is not available on this computer.");
       }
       const ts = ensureService();
-      if (!ts.isActive()) {
-        await ts.start();
-      }
+      await ts.ensureStarted();
       return ts.dial(target, timeoutMs);
     },
     close: async (): Promise<void> => {

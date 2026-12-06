@@ -194,6 +194,14 @@ test("controlling computer shows distinct Tailscale row for this computer and si
     );
     await expect(localBox).toContainText("infinitary-macbook-air.tail1234.ts.net");
     await expect(localBox).toContainText("alex@example.com");
+
+    // Sign out from this controlling computer's built-in Tailscale device.
+    await localBox.getByRole("button", { name: m.settingsDevicesTailscaleSignOut() }).click();
+    await expect(localBox.locator('[data-device-way="tailscale"]')).toHaveAttribute(
+      "data-on",
+      "no",
+    );
+    await expect(localBox.locator("[data-tailscale-sign-in]")).toBeVisible();
   } finally {
     await air?.close();
     await pro.close();

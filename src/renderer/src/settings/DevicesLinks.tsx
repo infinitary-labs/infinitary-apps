@@ -106,6 +106,7 @@ export function WaysSection({
             title: m.settingsDevicesTailscaleOnPlace({ place: herePlace }),
             switchLabel: m.settingsDevicesTailscaleSwitchOnPlace({ place: herePlace }),
             offSummary: here(m.settingsDevicesTailscaleOff()),
+            needsLoginSummary: here(m.settingsDevicesTailscaleNeedsLogin()),
           }
         : {})}
     />
@@ -213,6 +214,7 @@ export function TailscaleWayRow({
   title,
   switchLabel,
   offSummary,
+  needsLoginSummary,
 }: {
   tailscale: TailscaleStatus;
   busy: boolean;
@@ -222,6 +224,7 @@ export function TailscaleWayRow({
   title?: string;
   switchLabel?: string;
   offSummary?: string;
+  needsLoginSummary?: string;
 }) {
   const running = tailscale.enabled && tailscale.state === "running";
   const detailParts: string[] = [];
@@ -258,7 +261,8 @@ export function TailscaleWayRow({
     : (offSummary ?? m.settingsDevicesTailscaleOff());
   if (tailscale.enabled) {
     if (tailscale.state === "starting") summary = m.settingsDevicesTailscaleStarting();
-    else if (tailscale.state === "needs-login") summary = m.settingsDevicesTailscaleNeedsLogin();
+    else if (tailscale.state === "needs-login")
+      summary = needsLoginSummary ?? m.settingsDevicesTailscaleNeedsLogin();
     else if (tailscale.state === "running") summary = metaParts.join(" · ");
     else if (tailscale.state === "error") {
       summary = tailscale.available

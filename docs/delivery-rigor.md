@@ -754,6 +754,7 @@ A refusal written with no kind at all is beyond the check; the weekly audit read
 A yes the captain gives on a crewmate's own consent card is kept and served onward, so no later agent on the same work asks for it again (INF-3170 piece 2).
 The crewmate marks the yes action with `emit_card`'s `allows`: an ordinary action with no effect, and `covers`, what a yes allows, in the card's own words.
 The host refuses a mark on an action with an effect, on an action the card lacks, on the validation approval's own action, and with nothing it covers.
+The host also refuses `allows` on a Review finding card: the reviewed builder asks for general consent on its own card and can use `validation_request` for check approval.
 The host draws a strip under the card's body saying what the click is kept as, and keeps the offer on the task beside the card's offer (`delivery.allowanceOffers`); a revision without a mark offers none.
 Only the captain's own click on that action records the yes (`delivery.captainAllowances`, `CaptainAllowance`): their click as words (`choiceWords`), what it covers and the card.
 A click from the card's own script records nothing, and a click on an older offer of the card is refused, so the card shows its current yes.

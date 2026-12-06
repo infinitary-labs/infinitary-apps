@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
-    "34af06403f7fce52"
+    "5cf141af55df4aa3"
   "#a-server-that-asks-you-to-sign-in":
     "a93aa6151a947df2"
   "#what-each-action-may-do-without-asking-you":
@@ -171,9 +171,9 @@ Infinitary 會立刻連結，並在新的一列打開伺服器自己的動作清
 如果伺服器需要金鑰，請自己把它放在 **執行** 那一行的開頭，例如 `EXAMPLE_KEY=your-key npx -y @example/mcp-server`。
 Infinitary 會把金鑰移到 [機密](/zh-hant/secrets/)，那一行只留下指向它的參照。
 伺服器每次啟動時都會取得這把金鑰，不會詢問你。
-若要讓較慢的伺服器花超過 60 秒回應一次呼叫，也請把 `MCP_CALL_TIMEOUT=300`（單位為秒）放在 **執行** 那一行的開頭；它會留在這一行，不會被移進密鑰。
 你的大副和船員永遠看不到它。
 移除伺服器時，它的金鑰也會一併忘記。
+若要讓較慢的伺服器花超過 60 秒回應一次呼叫，也請把 `MCP_CALL_TIMEOUT=300`（單位為秒）放在 **執行** 那一行的開頭；它會留在這一行，不會被移進密鑰。
 
 若要變更本機伺服器的命令，請開啟該列最後的選單，選擇**編輯命令**，再選擇**儲存**。
 Infinitary 會保留已儲存的金鑰、檢查新程式的動作，並在新程式回應後才清除先前的核准。

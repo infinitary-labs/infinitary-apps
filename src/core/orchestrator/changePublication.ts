@@ -546,6 +546,7 @@ export class ChangePublication {
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       let existing: ForgeChange | null;
       try {
+        // i18n-exempt: tool refusal noun served to the crewmate
         existing = await readTargetedChange(forge, branch, targetBase, "pull request");
       } catch (caught) {
         return caught instanceof Error ? caught.message : String(caught);
@@ -1048,6 +1049,7 @@ export class ChangePublication {
       await this.validateElsewhere(record.id, repo.path, branch, forge);
       let existing: ForgeChange | null;
       try {
+        // i18n-exempt: tool refusal noun served to the crewmate
         existing = await readTargetedChange(forge, branch, input.base, "pull request");
       } catch (caught) {
         return caught instanceof Error ? caught.message : String(caught);

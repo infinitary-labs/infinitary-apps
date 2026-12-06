@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "34af06403f7fce52"
   "#a-server-that-asks-you-to-sign-in":
     "a93aa6151a947df2"
   "#what-each-action-may-do-without-asking-you":
@@ -171,6 +171,7 @@ Infinitary는 곧바로 연결하고, 새 줄을 서버 자체의 동작 목록�
 서버에 키가 필요하면 `EXAMPLE_KEY=your-key npx -y @example/mcp-server`처럼 **실행** 줄의 맨 앞에 직접 넣으세요.
 Infinitary는 키를 [비밀 정보](/ko/secrets/)로 옮기고, 줄에는 그 키를 가리키는 참조만 남겨요.
 서버는 시작할 때마다 묻지 않고 키를 받아요.
+느린 서버가 호출에 60초보다 오래 걸려 응답하도록 하려면 `MCP_CALL_TIMEOUT=300`(초)도 **실행** 줄의 맨 앞에 넣으세요. 이 값은 줄에 그대로 남고 시크릿으로 옮겨지지 않습니다.
 일등항해사와 선원들은 그 키를 절대 보지 않아요.
 서버를 제거하면 그 키도 잊어요.
 

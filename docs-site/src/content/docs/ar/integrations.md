@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "34af06403f7fce52"
   "#a-server-that-asks-you-to-sign-in":
     "a93aa6151a947df2"
   "#what-each-action-may-do-without-asking-you":
@@ -171,6 +171,7 @@ Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs 
 إذا كان الخادم يحتاج إلى مفتاح، فضعه بنفسك في بداية سطر **التشغيل**، مثل `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 ينقل Infinitary المفتاح إلى [الأسرار](/ar/secrets/)، ولا يحتفظ السطر إلا بإشارة إليه.
 يحصل الخادم على المفتاح في كل مرة يبدأ فيها، دون أن يسألك.
+ولكي يتيح لخادم بطيء أكثر من 60 ثانية للرد على استدعاء، ضع `MCP_CALL_TIMEOUT=300` (بالثواني) في بداية سطر **التشغيل** أيضًا؛ يبقى في السطر ولا ينتقل إلى الأسرار.
 لا يراه نائب القبطان ولا الطاقم أبدًا.
 إزالة الخادم تنسى مفاتيحه.
 

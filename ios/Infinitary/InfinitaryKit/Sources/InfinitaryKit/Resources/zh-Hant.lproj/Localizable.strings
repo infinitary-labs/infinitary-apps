@@ -3268,6 +3268,7 @@
 "recordAgeShortHours" = "%1$@ 小時";
 "recordAgeShortMinutes" = "%1$@ 分鐘";
 "recordAgeShortNow" = "現在";
+"recordBaseBranchDefault" = "預設分支";
 "recordCardClosed" = "已關閉";
 "recordCardDecision" = "決定";
 "recordCardNote" = "筆記";

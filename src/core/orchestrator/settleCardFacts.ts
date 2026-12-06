@@ -76,6 +76,7 @@ import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { offeredDraftReview, offeredPullReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
+import { taskReviewBaseRef } from "./startBase";
 
 /**
  * What a settle card carries from the record rather than its author's words
@@ -900,7 +901,16 @@ export class SettleFacts {
       if (!head || (record.delivery?.headSha && record.delivery.headSha !== head)) return;
       const reading = record.deviceId
         ? remote?.changeLines
-        : await workspace.changeLines(record.repoDir, head, builtOn?.head, undefined, batchBases);
+        : await workspace.changeLines(
+            record.repoDir,
+            head,
+            builtOn?.head,
+            taskReviewBaseRef(
+              record,
+              record.repoId ? this.options.repos?.get(record.repoId) : undefined,
+            ),
+            batchBases,
+          );
       if (!reading) return;
       const current = this.options.tasks.get(record.id);
       // A read crossing the connection may finish after the offered version or placement moved.

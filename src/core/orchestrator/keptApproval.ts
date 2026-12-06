@@ -36,6 +36,7 @@ import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import { changeName } from "./settleWords";
 import { originalStackBase } from "./stackApproval";
+import { taskReviewBaseRef } from "./startBase";
 
 /**
  * The captain's click on a merge card's offer, as the click handler read it
@@ -1144,7 +1145,7 @@ export class KeptApproval {
         this.host.workspace,
         dir,
         authorization.approvedHead,
-        undefined,
+        taskReviewBaseRef(fresh, repo),
         readingBasesOf(this.host.repos, fresh),
       );
       if (!reading) return;

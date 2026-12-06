@@ -44,7 +44,9 @@ import { landBesideFolder } from "./localLand";
 import { composedName, requireNamedRange } from "./naming";
 import {
   defaultTaskBranch,
+  markedTaskBase,
   markedTaskBranch,
+  markTaskBase,
   markTaskBranch,
   nameTaskBranch,
   type TaskBranchStem,
@@ -549,6 +551,8 @@ export class WorkspaceService {
    * project.
    */
   async routedReviewBase(repoDir: string, branch: string): Promise<string | undefined> {
+    const savedBase = await markedTaskBase(repoDir, branch);
+    if (savedBase?.ref.startsWith("refs/remotes/")) return savedBase.ref;
     const remote = await git(repoDir, ["config", "--get", `branch.${branch}.remote`]).catch(
       () => "",
     );
@@ -701,7 +705,27 @@ export class WorkspaceService {
       }
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
-      return { taskId, cwd, branch, repoDir: repo };
+      const savedBase = await markedTaskBase(repo, branch);
+      if (baseBranch && savedBase && !savedBase.ref.endsWith(`/${baseBranch}`)) {
+        throw new Error(
+          `The working copy for ${branch} was prepared from ${savedBase.ref}, not ${baseBranch}; refusing to redirect it.`,
+        );
+      }
+      return {
+        taskId,
+        cwd,
+        branch,
+        repoDir: repo,
+        ...(savedBase
+          ? {
+              acquired: {
+                source: "new" as const,
+                base: { sha: savedBase.sha, ref: savedBase.ref, fetch: "none" as const },
+                ms: Date.now() - started,
+              },
+            }
+          : {}),
+      };
     }
     if (existsSync(cwd)) {
       if (at || (await isGitRepo(cwd))) {
@@ -711,6 +735,17 @@ export class WorkspaceService {
     }
     const existing = await branchExists(repo, branch);
     const existingHead = existing ? await this.branchHead(repo, branch) : null;
+    const savedExistingBase = existing ? await markedTaskBase(repo, branch) : undefined;
+    if (
+      existing &&
+      baseBranch &&
+      savedExistingBase &&
+      !savedExistingBase.ref.endsWith(`/${baseBranch}`)
+    ) {
+      throw new Error(
+        `Branch ${branch} was prepared from ${savedExistingBase.ref}, not ${baseBranch}; refusing to redirect it.`,
+      );
+    }
     if (at && existing && existingHead !== at.headSha)
       throw new Error("The task's branch holds another commit; nothing was replaced.");
     if (remote) await inheritWorktreeRemotes(repo, repo, remote, branch);
@@ -718,7 +753,9 @@ export class WorkspaceService {
       const base: DispatchBase = at
         ? { sha: at.headSha, ref: at.headSha, fetch: "none" }
         : existing
-          ? { sha: existingHead ?? "", ref: branch, fetch: "none" }
+          ? savedExistingBase
+            ? { sha: savedExistingBase.sha, ref: savedExistingBase.ref, fetch: "none" }
+            : { sha: existingHead ?? "", ref: branch, fetch: "none" }
           : startAt && "sha" in startAt
             ? startAt
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
@@ -742,6 +779,12 @@ export class WorkspaceService {
       if (source === "new") await git(repo, ["worktree", "add", ...add]);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
+      if (!existing && !at && base.sha) {
+        const persistedRef = baseBranch
+          ? `refs/remotes/${remote ? taskRemoteName(branch) : "origin"}/${baseBranch}`
+          : base.ref;
+        await markTaskBase(repo, branch, { ref: persistedRef, sha: base.sha });
+      }
       return {
         taskId,
         cwd,
@@ -923,10 +966,7 @@ export class WorkspaceService {
       } catch (caught) {
         const authRequired = forgeAuthRequired(origin, caught, this.options.knownHosts?.() ?? []);
         if (authRequired) throw authRequired;
-        console.warn(
-          `[workspace] failed to fetch custom base "${custom}" from ${remoteName}:`,
-          gitFailure(caught),
-        );
+        console.warn(`[workspace] failed to fetch custom base "${custom}" from ${remoteName}`);
         throw new Error(
           `Base branch "${custom}" could not be fetched from ${remoteName}. Verify the branch exists on the approved upstream and try again.`,
         );

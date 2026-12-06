@@ -125,7 +125,9 @@ export function taskDetailOf(
         branch: resolvedBaseBranch,
         source: (record.shape?.base_branch?.trim() ? "task" : "project") as "task" | "project",
       }
-    : undefined;
+    : record.shape?.use_default_base
+      ? { branch: "", source: "task" as const, isDefault: true }
+      : undefined;
   const decisionCards = decisionCardsFor({
     task: taskDecisionCards(record),
     repo: taskRepo,

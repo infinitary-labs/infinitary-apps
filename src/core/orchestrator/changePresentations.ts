@@ -521,8 +521,16 @@ export class ChangePresentations {
       if (reconciled && ledger.publication.revision === revision && !around) return reconciled;
       ledger = this.ledger(taskId, branch);
     }
-    const existing = await forge.changeFor(branch);
+    const expectedBase = opening?.base?.trim() || undefined;
+    const existing =
+      (expectedBase ? await forge.changeFor(branch, expectedBase) : null) ??
+      (await forge.changeFor(branch));
     requireSelected(existing);
+    if (existing && expectedBase && (!existing.base || existing.base !== expectedBase)) {
+      throw new Error(
+        `The open ${words.change} for ${branch} targets ${existing.base ?? "an unknown branch"}, not ${expectedBase}. Publication stops rather than updating another target.`,
+      );
+    }
     if (existing && !ledger.published && ledger.publication?.retryOpening) {
       const reconciled = await this.reconcile(
         story,

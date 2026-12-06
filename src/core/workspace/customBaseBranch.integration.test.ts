@@ -8,7 +8,6 @@ import {
   needsBaseBranchAsk,
   supportsCustomBaseBranch,
 } from "@shared/baseBranch";
-import { deliveryForRecord } from "@shared/repos";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FakeForge,
@@ -231,6 +230,21 @@ describe("WorkspaceService custom base branch dispatch", () => {
     expect(git(fork, "rev-parse", "refs/heads/inf/rel-one")).toBe(task1Sha);
     expect(() => git(upstream, "rev-parse", "refs/heads/inf/rel-one")).toThrow();
 
+    // Retry of the already-prepared worktree recovers the original starting SHA (not task1Sha)
+    // and routedReviewBase returns the persisted custom base tracking ref
+    const ws1Retry = await workspace.createTaskWorktree(
+      "task-rel-1",
+      clone,
+      undefined,
+      { origin: upstream, pushOrigin: fork },
+      "inf/rel-one",
+      "release/2.x",
+    );
+    expect(ws1Retry.acquired?.base.sha).toBe(upstreamReleaseSha);
+    expect(await workspace.routedReviewBase(clone, ws1.branch)).toMatch(
+      /^refs\/remotes\/.*\/release\/2\.x$/,
+    );
+
     // Named task 2 starts at upstream release/2.x
     const ws2 = await workspace.createTaskWorktree(
       "task-rel-2",
@@ -400,21 +414,12 @@ describe("handOffShape and TaskService base_branch edits", () => {
 
     tasks.updateFields(c.id, { useDefaultBase: true }, "firstmate");
     expect(customBaseForStart(tasks.get(c.id), repo.id, repos, false)).toBeUndefined();
-    stampResolvedBase(
-      tasks,
-      c.id,
-      tasks.get(c.id),
-      undefined,
-      "deadbeef",
-      false,
-      repos.get(repo.id),
-      "main",
-    );
+    stampResolvedBase(tasks, c.id, tasks.get(c.id), undefined, "deadbeef", false);
     repos.configure(repo.id, { workingBranch: "release/3.x" });
     expect(effectiveBaseBranch(tasks.get(c.id), repos.get(repo.id))).toBeUndefined();
 
-    // Distinct custom base on a batched repo stamps per-task direct-pr delivery;
-    // selecting the repository's actual default branch preserves same-target batching
+    // Distinct custom base on a batched repo stays outside the default-branch batch
+    // while preserving the exact prepared branch name
     repos.configure(repo.id, { delivery: "queue-pr", askBaseBranch: false, workingBranch: null });
     const d = seedTask(tasks, {
       id: "task-d",
@@ -423,48 +428,24 @@ describe("handOffShape and TaskService base_branch edits", () => {
       status: "queued",
       shape: { kind: "fix", base_branch: "release/2.x" },
     });
-    stampResolvedBase(
-      tasks,
-      d.id,
-      tasks.get(d.id),
-      "release/2.x",
-      "cafebabe",
-      false,
-      repos.get(repo.id),
-      "main",
-    );
-    expect(deliveryForRecord(tasks.get(d.id) ?? {}, repos.get(repo.id)?.delivery)).toBe(
-      "direct-pr",
-    );
+    stampResolvedBase(tasks, d.id, tasks.get(d.id), "release/2.x", "cafebabe", false);
+    expect(tasks.get(d.id)?.shape?.resolved_base).toEqual({
+      branch: "release/2.x",
+      sha: "cafebabe",
+    });
     expect(mergesInOwnBatch(tasks.get(d.id), repos.get(repo.id))).toBe(false);
 
-    const e = seedTask(tasks, {
-      id: "task-e",
-      title: "Explicit default base stays batched",
-      repoId: repo.id,
-      status: "queued",
-      shape: { kind: "fix", base_branch: "main" },
-    });
-    stampResolvedBase(
-      tasks,
-      e.id,
-      tasks.get(e.id),
-      "main",
-      "12345678",
-      false,
-      repos.get(repo.id),
-      "main",
-    );
-    expect(deliveryForRecord(tasks.get(e.id) ?? {}, repos.get(repo.id)?.delivery)).toBe("queue-pr");
-    expect(mergesInOwnBatch(tasks.get(e.id), repos.get(repo.id))).toBe(true);
-
     // Pre-update active task (already has branch, no resolved_base) never inherits a new workingBranch
+    // and non-change tasks (plan) never inherit workingBranch
     repos.configure(repo.id, { workingBranch: "release/4.x" });
     expect(
       effectiveBaseBranch(
         { branch: "inf/old-active", startedAt: 1000, shape: { kind: "fix" } },
         repos.get(repo.id),
       ),
+    ).toBeUndefined();
+    expect(
+      effectiveBaseBranch({ kind: "work", shape: { kind: "plan" } }, repos.get(repo.id)),
     ).toBeUndefined();
 
     db.close();

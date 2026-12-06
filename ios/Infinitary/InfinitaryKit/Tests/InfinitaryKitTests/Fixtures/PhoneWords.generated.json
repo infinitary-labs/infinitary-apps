@@ -2387,6 +2387,7 @@
   {"said":{"m":"recordAgeShortHours","a":{"hours":"‹hours›"}},"words":"‹hours›h"},
   {"said":{"m":"recordAgeShortMinutes","a":{"minutes":"‹minutes›"}},"words":"‹minutes›m"},
   {"said":{"m":"recordAgeShortNow"},"words":"now"},
+  {"said":{"m":"recordBaseBranchDefault"},"words":"Default branch"},
   {"said":{"m":"recordCardClosed"},"words":"Closed"},
   {"said":{"m":"recordCardDecision"},"words":"Decision"},
   {"said":{"m":"recordCardNote"},"words":"Note"},

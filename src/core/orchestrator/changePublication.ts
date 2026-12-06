@@ -543,9 +543,9 @@ export class ChangePublication {
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
-      if (existing && targetBase && existing.base && existing.base !== targetBase)
+      if (existing && targetBase && (!existing.base || existing.base !== targetBase))
         // i18n-exempt: a tool refusal served to the crewmate
-        return `An open pull request for ${branch}${existing.number !== undefined ? ` (${numberLabel(forge, existing.number)})` : ""} targets ${existing.base}, not ${targetBase}. Close or retarget it before opening a change against ${targetBase}.`;
+        return `An open pull request for ${branch}${existing.number !== undefined ? ` (${numberLabel(forge, existing.number)})` : ""} targets ${existing.base ?? "an unknown branch"}, not ${targetBase}. Close or retarget it before opening a change against ${targetBase}.`;
       if (existing && hasChangeRequests(forge.kind))
         requireNamed(
           changeTitle(forge.kind, existing) ?? "",

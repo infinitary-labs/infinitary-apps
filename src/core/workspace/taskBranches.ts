@@ -155,6 +155,44 @@ export async function markTaskBranch(
   await git(repoDir, ["config", `branch.${branch}.${MARK}`, taskId]);
 }
 
+const BASE_REF_MARK = "infinitary-base-ref";
+const BASE_SHA_MARK = "infinitary-base-sha";
+
+/**
+ * Records the original starting base ref and commit SHA on a newly created task branch
+ * so retries (locally or on a paired computer after a lost receipt) recover the exact
+ * starting commit rather than omitting acquisition or reporting a later task HEAD.
+ */
+export async function markTaskBase(
+  repoDir: string,
+  branch: string,
+  base: { ref: string; sha: string },
+): Promise<void> {
+  const existing = await git(repoDir, [
+    "config",
+    "--get",
+    `branch.${branch}.${BASE_SHA_MARK}`,
+  ]).catch(() => "");
+  if (existing.trim()) return;
+  await git(repoDir, ["config", `branch.${branch}.${BASE_REF_MARK}`, base.ref]);
+  await git(repoDir, ["config", `branch.${branch}.${BASE_SHA_MARK}`, base.sha]);
+}
+
+/** Reads the original starting base ref and commit SHA recorded on `branch`, if any. */
+export async function markedTaskBase(
+  repoDir: string,
+  branch: string,
+): Promise<{ ref: string; sha: string } | undefined> {
+  const sha = (
+    await git(repoDir, ["config", "--get", `branch.${branch}.${BASE_SHA_MARK}`]).catch(() => "")
+  ).trim();
+  const ref = (
+    await git(repoDir, ["config", "--get", `branch.${branch}.${BASE_REF_MARK}`]).catch(() => "")
+  ).trim();
+  if (!sha || !ref) return undefined;
+  return { ref, sha };
+}
+
 /**
  * Every task branch the repository holds, with the task it belongs to:
  * each marked branch, and each `fm/task-<id>` branch by its name. A mark

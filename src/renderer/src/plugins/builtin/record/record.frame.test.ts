@@ -857,6 +857,8 @@ describe("compact task record frame", () => {
     expect(frame.fact("base-branch")?.text()).toBe("release/2.xThis task");
     frame.push(task({ baseBranch: { branch: "staging", source: "project" } }));
     expect(frame.fact("base-branch")?.text()).toBe("stagingProject setting");
+    frame.push(task({ baseBranch: { branch: "", source: "task", isDefault: true } }));
+    expect(frame.fact("base-branch")?.text()).toBe("Default branchThis task");
     frame.push(task());
     expect(frame.fact("base-branch")).toBeUndefined();
   });

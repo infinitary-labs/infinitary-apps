@@ -16,6 +16,7 @@ import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { readChangeReading } from "../workspace/changeReading";
 import { readFilesTree } from "../workspace/git";
+import { taskReviewBaseRef } from "./startBase";
 
 /** Reads a version's change reading in a folder; null when it cannot be read. */
 export type ChangeReader = (repoDir: string, sha: string) => Promise<string | null>;
@@ -59,13 +60,20 @@ export function taskChangeReader(
       ): Promise<{ headSha: string; changeReading?: string }>;
     };
   },
-  record: Pick<TaskRecord, "id" | "repoId" | "deviceId">,
+  record: Pick<TaskRecord, "id" | "repoId" | "deviceId"> &
+    Partial<
+      Pick<TaskRecord, "branch" | "worktreeDir" | "startedAt" | "kind" | "shape" | "delivery">
+    >,
 ): ChangeReader {
   const bases = readingBasesOf(host.repos, record);
+  const reviewBaseRef = taskReviewBaseRef(record, undefined);
   return async (repoDir, sha) => {
     const here = await (host.workspace
-      ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases)
-      : readChangeReading(repoDir, sha, { batchBases: bases })
+      ? host.workspace.reviewChangeReading(repoDir, sha, reviewBaseRef, bases)
+      : readChangeReading(repoDir, sha, {
+          ...(reviewBaseRef ? { defaultBranch: reviewBaseRef } : {}),
+          batchBases: bases,
+        })
     ).catch(() => null);
     if (here || !record.deviceId || !host.machines) return here;
     const there = await host.machines

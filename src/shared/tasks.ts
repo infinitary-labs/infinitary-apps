@@ -861,6 +861,7 @@ export const taskDetailSchema = taskViewSchema.extend({
     .object({
       branch: z.string(),
       source: z.enum(["task", "project"]),
+      isDefault: z.boolean().optional(),
     })
     .optional(),
   placement: placementSnapshotSchema.optional(),

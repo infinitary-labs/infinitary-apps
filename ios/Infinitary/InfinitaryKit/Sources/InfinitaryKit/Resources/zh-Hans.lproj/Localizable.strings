@@ -3268,6 +3268,7 @@
 "recordAgeShortHours" = "%1$@ 小时";
 "recordAgeShortMinutes" = "%1$@ 分钟";
 "recordAgeShortNow" = "现在";
+"recordBaseBranchDefault" = "默认分支";
 "recordCardClosed" = "已关闭";
 "recordCardDecision" = "决定";
 "recordCardNote" = "便笺";

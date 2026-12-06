@@ -75571,6 +75571,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `now`;
   }
+  function recordBaseBranchDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفرع الافتراضي`;
+      case "de":
+        return `Standard-Branch`;
+      case "es":
+        return `Rama predeterminada`;
+      case "fr":
+        return `Branche par défaut`;
+      case "ja":
+        return `デフォルトブランチ`;
+      case "ko":
+        return `기본 브랜치`;
+      case "pt-BR":
+        return `Branch padrão`;
+      case "vi":
+        return `Nhánh mặc định`;
+      case "zh-Hans":
+        return `默认分支`;
+      case "zh-Hant":
+        return `預設分支`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ƀŕáñçĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Default branch‬`;
+    }
+    return `Default branch`;
+  }
   function recordCardClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -165644,6 +165673,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordAgeShortHours,
     recordAgeShortMinutes,
     recordAgeShortNow,
+    recordBaseBranchDefault,
     recordCardClosed,
     recordCardDecision,
     recordCardNote,
@@ -170632,6 +170662,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordAgeShortHours": ["hours"],
     "recordAgeShortMinutes": ["minutes"],
     "recordAgeShortNow": [],
+    "recordBaseBranchDefault": [],
     "recordCardClosed": [],
     "recordCardDecision": [],
     "recordCardNote": [],
@@ -194476,7 +194507,8 @@ ${startersHtml()}`;
      */
     baseBranch: object({
       branch: string(),
-      source: _enum(["task", "project"])
+      source: _enum(["task", "project"]),
+      isDefault: boolean().optional()
     }).optional(),
     placement: placementSnapshotSchema.optional(),
     /**

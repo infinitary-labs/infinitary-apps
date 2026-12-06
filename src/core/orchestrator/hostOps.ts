@@ -984,6 +984,7 @@ export class HostOps {
 
   private holdForBaseBranchAsk(taskId: string): void {
     const record = this.core.options.tasks.get(taskId);
+    if (record?.gate) this.core.options.tasks.placement.setGate(taskId, null);
     if (record && record.startPolicy !== "on-request") {
       this.core.options.tasks.updateFields(taskId, { startPolicy: "on-request" }, "host");
     }

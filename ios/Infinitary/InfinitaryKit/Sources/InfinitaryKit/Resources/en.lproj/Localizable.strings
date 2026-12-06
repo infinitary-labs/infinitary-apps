@@ -3268,6 +3268,7 @@
 "recordAgeShortHours" = "%1$@h";
 "recordAgeShortMinutes" = "%1$@m";
 "recordAgeShortNow" = "now";
+"recordBaseBranchDefault" = "Default branch";
 "recordCardClosed" = "Closed";
 "recordCardDecision" = "Decision";
 "recordCardNote" = "Note";

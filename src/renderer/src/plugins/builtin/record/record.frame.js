@@ -963,12 +963,12 @@
           : word("recordDecisionCardsChoose"),
         current.decisionCards.source,
       );
-    // Custom base branch chosen for this task (per-task or from project settings).
+    // Custom base branch (or explicit default-branch choice) for this task.
     if (current.baseBranch) {
       policy(
         "base-branch",
         word("recordFactBaseBranch"),
-        current.baseBranch.branch,
+        current.baseBranch.isDefault ? word("recordBaseBranchDefault") : current.baseBranch.branch,
         current.baseBranch.source,
       );
     }

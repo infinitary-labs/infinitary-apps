@@ -166,6 +166,10 @@ export function effectiveBaseBranch(
   const taskBranch = shape?.base_branch?.trim();
   if (taskBranch) return taskBranch;
   if (task?.branch || task?.worktreeDir || task?.startedAt) return undefined;
+  if (task?.kind && task.kind !== "work") return undefined;
+  if (shape?.deliverable && shape.deliverable !== "change") return undefined;
+  if (shape?.kind && ["plan", "research", "retrieval", "reproduce", "review"].includes(shape.kind))
+    return undefined;
   if (repo && taskSupportsCustomBaseBranch(task, repo)) {
     const repoBranch = repo.workingBranch?.trim();
     if (repoBranch) return repoBranch;

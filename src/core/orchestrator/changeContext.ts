@@ -586,7 +586,10 @@ export class ChangeContext {
       await assertOrigin();
       if ((await trackedTip(tracked)) !== tip)
         throw new Error(
-          "The approved project's default branch changed during the refresh. Try again.",
+          customTarget
+            ? // i18n-exempt: tool/range refusal served to crewmate
+              `The approved project's base branch (${customTarget}) changed during the refresh. Try again.`
+            : "The approved project's default branch changed during the refresh. Try again.",
         );
     }
     return git(dir, ["merge-base", head, tip]);

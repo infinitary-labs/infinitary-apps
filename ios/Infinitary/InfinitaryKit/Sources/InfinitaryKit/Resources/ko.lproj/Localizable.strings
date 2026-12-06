@@ -3268,6 +3268,7 @@
 "recordAgeShortHours" = "%1$@시간";
 "recordAgeShortMinutes" = "%1$@분";
 "recordAgeShortNow" = "지금";
+"recordBaseBranchDefault" = "기본 브랜치";
 "recordCardClosed" = "닫힘";
 "recordCardDecision" = "결정";
 "recordCardNote" = "알림";

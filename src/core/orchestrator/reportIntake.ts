@@ -50,6 +50,7 @@ import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerDat
 import { implausibleReport } from "./reportPlausibility";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { planOpen, savedPlanText } from "./savedPlan";
+import { taskReviewBaseRef } from "./startBase";
 import { carryTakenOverReview } from "./takeoverCarry";
 
 /** What the report intake reaches of the supervisor beyond its options. */
@@ -381,13 +382,15 @@ export class ReportIntake {
     if (input.kind === "request" && input.request.kind === "effect" && input.request.preChange) {
       // A part built on an approved version has changed only what it added to that version.
       const builtOn = this.options.tasks.graph.startedOn(owner)?.head;
+      const ownerRepo = owner.repoId ? this.options.repos?.get(owner.repoId) : undefined;
+      const reviewBaseRef = taskReviewBaseRef(owner, ownerRepo);
       const files = owner.deviceId
         ? (await this.options.machines?.revision(owner.deviceId, owner.id, head, builtOn))
             ?.changedFiles
         : await this.options.workspace.reviewChangedFiles(
             owner.repoDir,
             head,
-            ...(builtOn ? [builtOn] : []),
+            ...(reviewBaseRef ? [builtOn, reviewBaseRef] : builtOn ? [builtOn] : []),
           );
       if (!files || files.length)
         throw new Error(

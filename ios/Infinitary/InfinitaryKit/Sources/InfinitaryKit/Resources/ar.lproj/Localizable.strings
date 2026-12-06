@@ -3268,6 +3268,7 @@
 "recordAgeShortHours" = "%1$@ س";
 "recordAgeShortMinutes" = "%1$@ د";
 "recordAgeShortNow" = "الآن";
+"recordBaseBranchDefault" = "الفرع الافتراضي";
 "recordCardClosed" = "مغلقة";
 "recordCardDecision" = "قرار";
 "recordCardNote" = "ملاحظة";

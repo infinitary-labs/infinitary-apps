@@ -19,6 +19,7 @@
   "recordAgeShortHours": "{hours} Std.",
   "recordAgeShortMinutes": "{minutes} Min.",
   "recordAgeShortNow": "jetzt",
+  "recordBaseBranchDefault": "Standard-Branch",
   "recordCardClosed": "Geschlossen",
   "recordCardDecision": "Entscheidung",
   "recordCardNote": "Notiz",

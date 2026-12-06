@@ -3268,6 +3268,7 @@
 "recordAgeShortHours" = "%1$@ g";
 "recordAgeShortMinutes" = "%1$@ ph";
 "recordAgeShortNow" = "vừa xong";
+"recordBaseBranchDefault" = "Nhánh mặc định";
 "recordCardClosed" = "Đã đóng";
 "recordCardDecision" = "Quyết định";
 "recordCardNote" = "Ghi chú";

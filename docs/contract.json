@@ -70234,6 +70234,9 @@
                   "task",
                   "project"
                 ]
+              },
+              "isDefault": {
+                "type": "boolean"
               }
             },
             "required": [

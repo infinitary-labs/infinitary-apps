@@ -4,9 +4,11 @@ import {
   needsBaseBranchAsk,
   taskSupportsCustomBaseBranch,
 } from "@shared/baseBranch";
+import { preparedPublicationRemote } from "@shared/contributions";
 import type { RepoView } from "@shared/repos";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { taskRemoteName } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { DispatchBase, WorkspaceService } from "../workspace/workspaceService";
 import { branchFromSource } from "./workShape";
@@ -73,11 +75,31 @@ export function customBaseForStart(
 }
 
 /**
+ * The tracking ref (`refs/remotes/<remote>/<base>`) that local review, proof intake,
+ * review carry, approval readings, and line counts measure a custom-base task against,
+ * or undefined when the task targets the repository's default branch.
+ */
+export function taskReviewBaseRef(
+  record:
+    | Partial<
+        Pick<TaskRecord, "branch" | "worktreeDir" | "startedAt" | "kind" | "shape" | "delivery">
+      >
+    | undefined,
+  repo:
+    | Partial<Pick<RepoView, "kind" | "delivery" | "origin" | "host" | "workingBranch">>
+    | undefined,
+): string | undefined {
+  const custom = effectiveBaseBranch(record, repo);
+  if (!custom) return undefined;
+  const remoteName =
+    preparedPublicationRemote(record) && record?.branch ? taskRemoteName(record.branch) : "origin";
+  return `refs/remotes/${remoteName}/${custom}`;
+}
+
+/**
  * Stamps the authoritative prepared base (`branch: string | null`) onto the task shape
  * once at initial preparation so later project setting edits or retries cannot redirect
- * already-prepared work. When the chosen custom base differs from the repository's default
- * branch on a batched (`queue-pr`) project, also stamps the existing per-task `direct-pr`
- * delivery choice so cards, checks, and approval stay consistent with direct PR delivery.
+ * already-prepared work. Preserves the exact chosen branch name without erasing it.
  */
 export function stampResolvedBase(
   tasks: TaskService,
@@ -86,15 +108,12 @@ export function stampResolvedBase(
   branch: string | undefined,
   sha: string | undefined,
   superseded: boolean,
-  _repo?: Pick<RepoView, "delivery"> | undefined,
-  defaultBranch?: string | undefined,
 ): void {
   if (superseded || !sha || record?.shape?.resolved_base) return;
-  const distinctCustom = Boolean(branch && (!defaultBranch || branch !== defaultBranch));
   tasks.placement.recordShape(
     taskId,
     {
-      resolved_base: { branch: distinctCustom ? (branch ?? null) : null, sha },
+      resolved_base: { branch: branch ?? null, sha },
     },
     record?.difficulty ?? null,
   );
@@ -114,14 +133,13 @@ export function prepareStartBase(
 ): {
   customBase: string | undefined;
   expectedOrigin: string | undefined;
-  stamp: (sha?: string, defaultBranch?: string) => void;
+  stamp: (sha?: string) => void;
 } {
   const repo = repoId ? repos?.get(repoId) : undefined;
   const customBase = customBaseForStart(record, repoId, repos, superseded);
   return {
     customBase,
     expectedOrigin: repo?.origin ?? undefined,
-    stamp: (sha, defaultBranch) =>
-      stampResolvedBase(tasks, taskId, record, customBase, sha, superseded, repo, defaultBranch),
+    stamp: (sha) => stampResolvedBase(tasks, taskId, record, customBase, sha, superseded),
   };
 }

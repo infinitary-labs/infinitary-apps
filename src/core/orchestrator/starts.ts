@@ -552,10 +552,7 @@ export class CrewStarts {
           startBase.customBase,
           startBase.expectedOrigin,
         );
-        startBase.stamp(
-          task.workspace.acquired?.base.sha,
-          task.workspace.acquired?.base.defaultBranch,
-        );
+        startBase.stamp(task.workspace.acquired?.base.sha);
       }
       cwd ??= task.workspace?.cwd ?? "";
       const routed = spec.routed;

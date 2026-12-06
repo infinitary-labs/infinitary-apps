@@ -55,7 +55,7 @@ export class MainCheckWatcher {
     for (const record of this.host.tasks.listActive()) {
       if (record.kind !== "work" || !record.repoId) continue;
       if (standingBaselineChecks(record.delivery).length === 0) continue;
-      const branch = record.delivery?.prBase ?? effectiveBaseBranch(record);
+      const branch = effectiveBaseBranch(record) ?? record.delivery?.prBase;
       const key = `${record.repoId}\0${branch ?? ""}`;
       const entry = waiting.get(key) ?? { repoId: record.repoId, branch, taskIds: [] };
       entry.taskIds.push(record.id);
@@ -147,7 +147,9 @@ export class MainCheckWatcher {
     for (const taskId of taskIds) {
       const record = this.host.tasks.get(taskId);
       if (!record || record.status !== "active") continue;
-      const once = `main-check-finished:${sha}`;
+      const currentBranch = effectiveBaseBranch(record) ?? record.delivery?.prBase;
+      if (currentBranch !== branch) continue;
+      const once = branch ? `main-check-finished:${branch}:${sha}` : `main-check-finished:${sha}`;
       if (this.host.inbox.woken(taskId, once)) continue;
       try {
         await this.host.steer(taskId, {

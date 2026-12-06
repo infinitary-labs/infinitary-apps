@@ -16,6 +16,7 @@
   "recordAgeShortHours": "{hours} 小時",
   "recordAgeShortMinutes": "{minutes} 分鐘",
   "recordAgeShortNow": "現在",
+  "recordBaseBranchDefault": "預設分支",
   "recordCardClosed": "已關閉",
   "recordCardDecision": "決定",
   "recordCardNote": "筆記",

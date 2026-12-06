@@ -673,7 +673,10 @@ export class ChangeChecks {
       !record.delivery?.checkTarget &&
       record.delivery?.prNumber === pull.number &&
       !contributesUpstream(record.delivery?.contribution) &&
-      !effectiveBaseBranch(record, repo)
+      !effectiveBaseBranch(record, repo) &&
+      !record.shape?.base_branch &&
+      !record.shape?.resolved_base?.branch &&
+      !repo?.workingBranch
     )
       this.options.repos.recordReviewGate(record.repoId, {
         at: this.context.now(),

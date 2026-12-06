@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { UI_SIZES } from "../../src/shared/preferences";
 import { chooseSize } from "./captureMarkers";
 import { launchApp } from "./launch";
-import { settled } from "./layout";
+import { resizeWindow, settled } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import {
@@ -129,6 +129,10 @@ for (const deviceScaleFactor of [1, 2]) {
     const { app, page } = launched;
     try {
       expect(await page.evaluate(() => window.devicePixelRatio)).toBe(deviceScaleFactor);
+      // Wide enough that the docked rails stay open at every Size: at 150% the
+      // default window's page is too narrow to leave the centred input its room
+      // beside an expanded rail, and the rails fold (docs/renderer.md).
+      await resizeWindow(app, page, { width: 1400, height: 860 });
       const input = promptInput(page);
       await input.click();
       await input.fill(`${SPAWN_PROMPT_MARKER} ${TITLE}`);

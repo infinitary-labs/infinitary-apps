@@ -72,8 +72,10 @@ The floor is code; the ceiling is the prompt, the index, the about line and the 
 
 ## Answer delivery
 
-A captain message the first mate read and then did nothing visible about is a hidden answer: its closing words are never a card, and the reply line (`docs/composer.md` "The last turn") is one sentence beside the message, not an answer the captain can accept, so the message still needs one.
-Each message saved from INF-1610 piece 2 on is followed until a card the captain accepts answers it ("How a message ends" below); a message saved before it keeps the older rule, which only checked that at least one action took effect after the first mate read it.
+A captain message the first mate read and then did nothing visible about is a hidden answer: ordinary closing words are never a card, and the reply line (`docs/composer.md` "The last turn") does not end the message.
+The one answer-only retry can end it by writing the answer beside its original words.
+The app follows each message saved from INF-1610 piece 2 on until it is answered or ends unresolved ("How a message ends" below).
+A message saved before it keeps the older rule, which only checked that at least one action took effect after the first mate read it.
 The host never judges whether an answer is right (`src/core/orchestrator/answerDelivery.ts`, the pure rule and the served words; `askEnding.ts`, how a message stands; `answerDeliveryCheck.ts`, the stateful check; `FirstmateAgent` records the facts).
 
 What the first mate did is recorded where the call succeeds (a typed result, never the words) for every message the running turn had read when it took effect, or, when the call named a message with `ask_id`, for that message alone (`AskCapture.namedAsks`); `emit_card`'s, `spawn_crewmate`'s, `create_task`'s and `steer_crewmate`'s `ask_id` may name a list instead, such as a question and the correction sent after it, and the call is then recorded for each message it names (INF-7157: work started for a correction alone left the question with no work running once its card closed, and the app forced a second answer):
@@ -99,9 +101,16 @@ The check runs at the turn's end, after reply capture and the first mate's close
 1. A failed or paused turn judges nothing: its messages are `held`, the failure keeps its card and its honest retry, and the turn that serves the words again judges them (parked rows carry the message id in their `captain-turn` facts).
 2. A followed message is `covered` while its own work runs, while a request asked for it waits for its answer ("Waiting for an answer" above), while a card that can answer it is up, or once its answer is accepted; a message with none of these is missing its answer.
 3. A missing answer gets one retry: the typed `answer-missing` wake (`docs/inbox.md`), once-name `answer-repair:<askId>`, served alone at the captain thinking level.
-   For a reply under the first mate's own card whose card was not refused, the wake names one place, that card's thread, with the card's id and the captain's message number, and says to change the card only when the answer changes what it says (INF-5202): a wake naming two places had one answer written in both.
+   For a reply under an open card with no card refusal or ended work, the wake names one place, that card's thread, with the card's id and the captain's message number.
+   It says to change the card only when the answer changes what it says (INF-5202): a wake naming two places had one answer written in both.
    During it every tool that starts, steers, stops or closes work or changes a setting answers with a refusal as text (`ANSWER_ONLY_REFUSED_TOOLS`); `emit_card`, `close_card`, `emote`, `link_tasks` and the lookups stay.
-4. A retry that still leaves the answer missing raises one task-less host notice, `card-ask-<askId>`, titled "Your first mate may have missed your message": the host reads only typed facts, so an answer the captain took from a card's thread can escape it.
+   When the source card is already closed, the wake tells the first mate to leave it closed.
+   If the card closes during the retry, `emit_card` redirects a write targeting that card before any thread line or revision is saved.
+   A refused or withdrawn answer card and work that ended keep their own instructions for showing a result card or linking replacement work when applicable.
+4. A clean answer-only retry can deliver its final words beside the original composer message, including when a newer message has arrived or the source card has closed.
+   Work that ended needs its result, not a closing acknowledgment.
+   A retry that tries a refused work action cannot use its final words as the answer.
+   A retry that still leaves the answer missing raises one task-less host notice, `card-ask-<askId>`, titled "Your first mate may have missed your message": the host reads only typed facts, so an answer the captain took from a card's thread can escape it.
    It shows the captain's own words escaped, in a lit quote labelled with when they sent it, then one reason line from typed facts: the newest card shown for the message when its own author closed it before the captain chose (named by title), else a typed refusal, else, with no card or reply at all, that the app saw none; a message with other cards or replies gets no reason line.
    Its words are saved facts (`docs/i18n.md`, "Saved facts"), so each window and the phone word them in their own language.
    It offers **Ask again** (default; host op `ask-again`, a fresh captain turn with the same hint, linked `retryOf`) and **Leave it** (runs nothing).
@@ -211,6 +220,7 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   An answering card still up keeps the message waiting on it as before; a seen answer counts only when none is up.
 - **Answered.**
   An accepted answer becomes `answered_at` once the first mate has nothing queued that could start more work for it.
+  An eligible retry that answers beside the original message records `answered_at` with the reply.
 
 Who writes a missing answer, in the captain's order:
 

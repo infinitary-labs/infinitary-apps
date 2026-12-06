@@ -301,7 +301,9 @@ A required body made the first mate resend a card only to answer under it, and a
 A call with no body and no `reply` or no `id` is refused naming the fix, and nothing is shown.
 Its closing words land as prose (`recordFirstmateThreadAnswer`) only while the reply still waits and it wrote no line there since the captain's, and they leave the question open.
 A parked idle turn keeps the card on its inbox ref (`captain-turn:card:<id>`); a mid-turn reply rides the existing steer with the about line in context, and since v4.14 the turn's closing words land under it too, because the card now waits for an answer across restarts.
-Closing words written into a card's replies count as the action the answer-delivery check looks for (`docs/task-capture.md`); a reply the turn answered with nothing is retried once, under the same card.
+Closing words written into a card's replies count as the action the answer-delivery check looks for (`docs/task-capture.md`).
+An unanswered reply gets one retry under the same card while it stays open.
+If the card closes before or during the retry, the app leaves it closed and directs the first mate to the original message or to a new answer card when the result requires one.
 A write that adds a line and leaves the card as it was counts as that line, a reply on the card, never as the card shown again (INF-5202).
 `CARD_REPLY` says the thread line is the answer and the card's body never repeats it.
 The `emit_card` receipt for a write that adds a line keeps "Card shown: title (id)" and says what the line did, in the words a shared card's receipt uses (`cardMutationText.ts`): it answers the captain's message, or it is a comment because someone already answered that message, or the captain's message is still open because the line named none.

@@ -452,6 +452,7 @@
         "!src/core/orchestrator/firstmateAgent.lane.test.ts",
         "!src/core/orchestrator/firstmateAgent.provenance.test.ts",
         "!src/core/orchestrator/firstmateAgent.reply.test.ts",
+        "!src/core/orchestrator/firstmateAgent.retry.test.ts",
         "!src/core/orchestrator/firstmateAgent.seat.test.ts",
         "!src/core/orchestrator/firstmateAgent.tools.test.ts",
         "!src/core/orchestrator/firstmateAgent.turns.test.ts",

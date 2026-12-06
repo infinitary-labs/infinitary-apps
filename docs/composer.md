@@ -174,11 +174,14 @@ A round is one thing the captain did and what came back: a message and the reply
   Refused and unchanged record writes supply no success reply.
   A reply under the first mate's own card whose closing words land in the card's thread shows those words on the line as well; another action supplies Got it when nothing else replied.
   When the turn closed with no words and nothing took effect, the line stays absent.
-  The answer check judges the message apart from the line, so a words-only turn still gets its retry when nothing answers the message (`docs/task-capture.md`).
-  An unread message receives no line, and a later turn that never reads the newest message leaves its saved reply untouched, except the undo turn for a message taken back (below), whose line stands on that message.
+  The answer check judges the message apart from the line, so an ordinary words-only turn still gets its retry when nothing answers the message (`docs/task-capture.md`).
+  The one answer-only retry can itself answer beside the original message, even if a newer message has arrived or the card it was typed under has closed.
+  An unread message receives no line.
+  The retry and the undo turn for a message taken back (below) can update their own earlier message; other turns that do not read the newest message leave its saved reply untouched.
   A failed or paused turn's line is `plainProblem`'s words for it, in `--danger`.
   A message the paused seat keeps says so at once: its receipt (`keptMessageWords`) is the reply line as well as a feed line.
-  The core sends it as `firstmate_reply` before the busy signal falls, so the working words turn straight into it as it arrives, and an operational wake never sends one.
+  The core sends it as `firstmate_reply` before the busy signal falls, so the working words turn straight into it as it arrives.
+  An operational wake only sends a line when it serves a message to answer or take back.
   When the closing words are the line and differ from it, the core keeps them as written beside it (`replyWords`, the reply's optional `words`), line breaks included, for the conversation.
 - **Taking back.**
   The newest message may be taken back for one minute after the core accepted it (INF-6763's plan; `TAKE_BACK_WINDOW_MS`, `docs/task-capture.md`, "Taking back a message").

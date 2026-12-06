@@ -27,6 +27,7 @@ import type { WriteAskOutcome } from "@shared/writeAsk";
 import { browserCommand } from "../browser/commandWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
+import { renderAnswerMissing } from "../prompts/answerMissing";
 import { appCardThreadPreamble } from "../prompts/appCardThread";
 import { browserSlotFreeWords } from "../prompts/browserSlotFree";
 import {
@@ -45,6 +46,8 @@ import { pageUnansweredWords } from "../prompts/pageUnanswered";
 import { morePicturesOnChoiceHint } from "./handedPictures";
 import { readerSavedLine, withReaderDataReminder } from "./readerData";
 import type { KindWords, TypedWake, WakeFacts, WakeLane } from "./wakes";
+
+export { ANSWER_MISSING_ENDED_OPENING, ANSWER_MISSING_OPENING } from "../prompts/answerMissing";
 
 export type CaptainFacts =
   | { kind: "validation-question-stale"; card: string; reason: string }
@@ -297,9 +300,10 @@ export type CaptainFacts =
       excerpt: string;
       filedOn?: { id: string; title: string };
       /** The Firstmate card the message was a reply under, when it was. */
-      aboutCard?: { id: string; title: string; messageId?: number };
+      aboutCard?: { id: string; title: string; messageId?: number; closed?: true };
       /** Why the card was refused, when a refusal is typed. */
       refusal?: "crewmate-owns" | "card-refused";
+      withdrawnAnswer?: string;
       /** The card that owns the work, when a refused card named it. */
       ownedBy?: string;
       /** The work a crewmate ran for the message, all ended with no card answering it. */
@@ -708,37 +712,6 @@ export const CAPTAIN_MESSAGE_OPENINGS: readonly string[] = [
   THREAD_APP_CARD_PREAMBLE,
 ].map((lead) => lead.split("\n")[0] ?? lead);
 
-/** How the answer-delivery retry's wake opens; a scripted stand-in recognizes the retry by it. */
-export const ANSWER_MISSING_OPENING = "Nothing took effect after the captain's message";
-
-function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" }>): string {
-  const about = facts.aboutCard
-    ? ` It was ${facts.aboutCard.messageId !== undefined ? `the captain's message ${facts.aboutCard.messageId}, ` : ""}a reply under your card "${facts.aboutCard.title}" (${facts.aboutCard.id}).`
-    : facts.filedOn
-      ? ` It was filed on task ${facts.filedOn.id} "${facts.filedOn.title}".`
-      : "";
-  const refused = facts.refusal
-    ? facts.refusal === "crewmate-owns"
-      ? ` Your card was refused because ${facts.ownedBy ? `the crewmate's card ${facts.ownedBy}` : "the crewmate's card"} is already on screen for that work: write on it with emit_card and its id.`
-      : " Your card was refused."
-    : "";
-  if (facts.workEnded?.length) {
-    const work = facts.workEnded.map((task) => `${task.id} "${task.title}"`).join(", ");
-    return `[fm-op] ${ANSWER_MISSING_ENDED_OPENING}: ${work}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about} Show them the answer the work found now with emit_card and answering true, from its record. If another task took the work over, link it as the replacement with link_tasks instead. Starting, steering, stopping or closing work and changing settings are refused this turn.`;
-  }
-  // Under a card, its thread is the one place for the answer (INF-5202):
-  // a wake naming two places had the first mate answer in both. A refused
-  // card already names where its answer goes.
-  const answer =
-    facts.aboutCard && !facts.refusal
-      ? ` Answer it once, in that card's thread: emit_card with id ${facts.aboutCard.id}, reply and answers_message ${facts.aboutCard.messageId ?? "naming their message"}. Change the card itself only when the answer changes what it says. A reaction may stand in only when the message asks for nothing.`
-      : " Show them the answer now with emit_card and answering true, or answer in the card's thread; a reaction may stand in only when the message asks for nothing.";
-  return `[fm-op] ${ANSWER_MISSING_OPENING}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about}${refused}${answer} Starting, steering, stopping or closing work and changing settings are refused this turn.`;
-}
-
-export const ANSWER_MISSING_ENDED_OPENING =
-  "The work for the captain's message ended with no card that answers it";
-
 /**
  * Where the captain's choice or reply came from (docs/devices.md, "Where
  * the captain is"): the computer or phone whose window they used, which is
@@ -847,6 +820,6 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   "browser-returned": (facts) => renderBrowserReturned(facts),
   "page-unanswered": (facts) => pageUnansweredWords(facts),
   "browser-slot-free": () => browserSlotFreeWords(),
-  "answer-missing": (facts) => renderAnswerMissing(facts),
+  "answer-missing": (facts) => withReaderDataReminder(renderAnswerMissing(facts)),
   "taken-back": (facts) => renderTakenBack(facts),
 };

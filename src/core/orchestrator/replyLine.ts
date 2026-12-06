@@ -11,7 +11,7 @@ import { AUTOMATIC_EMOTE_WORDS } from "@shared/emotes";
  * show up"). When the turn closed with no words, the typed facts it recorded
  * where each call succeeded give the line: the latest card it showed, else
  * the app's own words, else Got it when something took effect. No words and
- * nothing took effect: no line. The answer check judges the message apart.
+ * nothing took effect: no line.
  */
 export type ReplyFacts = {
   closing?: string;

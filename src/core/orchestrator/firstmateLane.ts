@@ -202,7 +202,7 @@ export class FirstmateLane {
     const batch = choice
       ? [choice]
       : retry
-        ? [retry]
+        ? [this.host.delivery.retryDestination(retry)]
         : answer
           ? [answer]
           : pending.filter((row) => this.host.delivery.waitingOn(row).length === 0);

@@ -294,7 +294,7 @@ export class FirstmateAgent {
       now: () => this.now(),
       raiseNotice: (card) => options.supervisor.cards.hostCards.raiseHostCard(card),
       withdrawNotice: (id, why) => options.supervisor.cards.hostCards.withdrawHostCard(id, why),
-      ...cardLookups(options.supervisor.cards),
+      ...cardLookups(options.tasks, options.supervisor.cards),
       ending: options.supervisor.askEnding,
       observe: options.answerDelivery === "observe",
     });
@@ -1290,11 +1290,6 @@ export class FirstmateAgent {
     const tookIn = this.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();
-    // The closing words are the line under every card reply this turn read -
-    // its own about card, and one the captain sent while it ran - unless it
-    // already wrote there. They name no captain message, so they answer
-    // none: a handoff stays open (the captain's choice), and an answer is an
-    // emit_card reply naming the message.
     const threadAnswer = (this.turn.closingText ?? "").trim();
     const repliedUnder = new Set(
       [this.turn.aboutCardId, ...tookIn.map((steer) => steer.aboutCardId)].filter(
@@ -1311,16 +1306,6 @@ export class FirstmateAgent {
       failed && cutOff?.class === "signed_out" && this.seat.boundAccountId
         ? this.options.flagship?.accessOf(this.seat.boundAccountId)
         : undefined;
-    this.replyToLastMessage(
-      [...this.turn.read],
-      failed
-        ? plainProblem(
-            end.failure?.error,
-            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
-          )
-        : undefined,
-    );
-    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     if (!failed && threadAnswer) {
       for (const cardId of repliedUnder) {
         try {
@@ -1336,6 +1321,18 @@ export class FirstmateAgent {
     // The turn's end is the Firstmate's close-out: a card of its own it
     // answered since the captain's reply reaches the stage now.
     this.options.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    if (failed || pausing || !this.keepRetryReply()) {
+      this.replyToLastMessage(
+        [...this.turn.read],
+        failed
+          ? plainProblem(
+              end.failure?.error,
+              cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
+            )
+          : undefined,
+      );
+    }
+    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     // Answer delivery: the normal capture above is done, so each message
     // this turn read is judged by what took effect after it.
     const unread = [...this.unreadAsks];
@@ -1347,6 +1344,21 @@ export class FirstmateAgent {
     // A cut-off pauses the seat now, not when the next row falls due.
     if (pausing) void this.admitAfterCutOff();
     else void this.drainInbox();
+  }
+
+  private keepRetryReply(): boolean {
+    try {
+      const reply = this.delivery.answerRetryBesideMessage(
+        this.turn.read,
+        this.turn.replyFacts.closing,
+      );
+      if (!reply) return false;
+      this.options.broadcastEvent({ type: "firstmate_reply", ...reply });
+      return true;
+    } catch (caught) {
+      console.warn("[firstmate] the retry reply could not be kept:", caught);
+      return false;
+    }
   }
 
   /**

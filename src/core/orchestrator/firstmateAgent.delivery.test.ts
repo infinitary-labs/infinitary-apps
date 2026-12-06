@@ -553,7 +553,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse({ text: "is PR 58 merged?", taskId: "t58" });
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
     const first = f.tasks.capture.listAsks()[0];
     const prompts = f.session.prompts.length;
@@ -575,7 +575,7 @@ describe("FirstmateAgent answer delivery", () => {
     await g.agent.converse({ text: "is PR 58 merged?", taskId: "t58", messageFiles });
     await finish(g);
     await drained(g.session, 2);
-    await finish(g);
+    await finish(g, "");
     await vi.waitFor(() => expect(noticeOf(g)).toBeDefined());
     const original = g.tasks.capture.listAsks()[0];
     g.supervisor.cardActions.act(`card-ask-${original?.id}`, "ask-again");
@@ -663,7 +663,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse({ text: "is PR 58 merged?", taskId: "t58" });
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
     const ask = f.tasks.capture.listAsks()[0];
     const notice = `card-ask-${ask?.id}`;
@@ -885,7 +885,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse({ text: "is PR 58 merged?", taskId: "t58" });
     await finish(f);
     await drained(f.session, 2);
-    await finish(f);
+    await finish(f, "");
     await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
     const ask = f.tasks.capture.listAsks()[0];
 
@@ -1054,7 +1054,7 @@ describe("FirstmateAgent answer delivery", () => {
       await f.agent.converse({ text, images });
       await finish(f);
       await drained(f.session, 2);
-      await finish(f);
+      await finish(f, "");
       await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
       const original = f.tasks.capture.listAsks()[0];
       expect(original?.attachments).toHaveLength(2);
@@ -1102,7 +1102,7 @@ describe("FirstmateAgent answer delivery", () => {
       });
       await finish(f);
       await drained(f.session, 2);
-      await finish(f);
+      await finish(f, "");
       await vi.waitFor(() => expect(noticeOf(f)).toBeDefined());
       const original = f.tasks.capture.listAsks()[0];
       const attachment = original?.attachments?.[1] as AttachmentRef;
@@ -1494,6 +1494,35 @@ describe("FirstmateAgent answer delivery", () => {
       expect(again?.content[0]?.text).toContain(
         `added as a comment: your first mate had already answered the captain's message ${asked} ("It is more than cosmetic, but nothing is blocked.")`,
       );
+    });
+
+    it("redirects a stale retry reply addressed to the dismissed card by a padded short ID", async () => {
+      const f = setup({ silent: true });
+      const { cardId, asked } = await replyUnderNote(f);
+      await finish(f, "");
+      await drained(f.session, 3);
+      expect(f.session.prompts[2]).toContain("Answer it once, in that card's thread");
+      f.supervisor.pressNote(cardId);
+      expect(f.supervisor.cards.past(cardId)?.ending.how).toBe("chose");
+
+      const answer = "It is more than cosmetic, but nothing is blocked.";
+      const result = await toolsOf(f.specs)
+        .get("emit_card")
+        ?.execute("stale-reply", {
+          id: ` ${card.id} `,
+          title: card.title,
+          reply: answer,
+          answers_message: asked,
+        });
+      await finish(f, answer);
+      expect(result?.content[0]?.text).toContain("Answer the original message in your final words");
+      expect(firstmateLines(f, cardId)).toHaveLength(0);
+      expect(f.tasks.capture.lastTurn()?.reply?.text).toBe(answer);
+      expect(f.tasks.capture.listAsks().at(-1)).toMatchObject({
+        answeredAt: expect.any(Number),
+        noticeCardId: null,
+      });
+      expect(noticeOf(f)).toBeUndefined();
     });
 
     it("counts a line that names no message as the reply too, and says the message is still open", async () => {

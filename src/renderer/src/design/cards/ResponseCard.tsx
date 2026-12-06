@@ -224,20 +224,6 @@ export const cardFloor = (px: number) => `var(--card-floor, min(${px}px, ${CARD_
 /** The room a reply field wants beside the card's buttons, as its flex basis says. */
 const REPLY_FIELD_BASIS = 240;
 
-/** An element's border-box width before any ancestor transform, fractional. */
-function layoutWidth(el: HTMLElement): number {
-  const style = getComputedStyle(el);
-  const width = parseFloat(style.width);
-  if (style.boxSizing === "border-box") return width;
-  return (
-    width +
-    parseFloat(style.paddingLeft) +
-    parseFloat(style.paddingRight) +
-    parseFloat(style.borderLeftWidth) +
-    parseFloat(style.borderRightWidth)
-  );
-}
-
 /**
  * The room the middle keeps beside the card's field: a line of the title and
  * a few of the body, so the body stays in sight (a frame out of sight never
@@ -306,18 +292,14 @@ export function ResponseCard({
     // the browser paints.
     const measure = () => {
       const style = getComputedStyle(row);
-      // Layout widths, fractional and never the drawn box: a card's entrance
-      // and depth scales shrink getBoundingClientRect, and nothing observes
-      // the end of a transform. The scrollbar's and the border's share is the
-      // whole-pixel difference, which a whole pixel cannot misplace.
-      const room =
-        layoutWidth(row) -
-        (row.offsetWidth - row.clientWidth) -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight);
+      // Computed widths are layout widths: fractional, without the scrollbar's
+      // gutter and the padding of this content-box row, and never the drawn
+      // box, which a card's entrance and depth scales shrink while nothing
+      // observes the end of a transform.
+      const room = parseFloat(style.width);
       const before = buttons.style.width;
       buttons.style.width = "max-content";
-      const natural = layoutWidth(buttons);
+      const natural = parseFloat(getComputedStyle(buttons).width);
       buttons.style.width = before;
       setStacked(REPLY_FIELD_BASIS + (parseFloat(style.columnGap) || 0) + natural > room);
     };

@@ -328,11 +328,6 @@ export class TailscaleService {
     };
   }
 
-  /** True while a helper process is running or starting. */
-  isActive(): boolean {
-    return this.child !== null || this.starting !== null;
-  }
-
   /** Starts the helper if not active, or waits for an in-flight start to settle. */
   async ensureStarted(): Promise<void> {
     if (this.starting) {
@@ -383,9 +378,24 @@ export class TailscaleService {
 
   /** Starts the helper if Tailscale is enabled in saved settings. */
   async start(): Promise<void> {
-    if (this.current.enabled) {
-      await this.startHelper();
+    const enabled = this.readEnabledFn();
+    if (!enabled) {
+      this.updateStatus({
+        ...DEFAULT_TAILSCALE_STATUS,
+        enabled: false,
+        available: this.options.binaryPath !== null,
+        state: "off",
+      });
+      return;
     }
+    this.updateStatus({
+      ...this.current,
+      enabled: true,
+      available: this.options.binaryPath !== null,
+      state: this.options.binaryPath ? "starting" : "error",
+      error: undefined,
+    });
+    await this.startHelper();
   }
 
   /** Turns built-in Tailscale on or off and persists the setting. */

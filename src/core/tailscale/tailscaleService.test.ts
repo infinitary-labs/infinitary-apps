@@ -425,22 +425,38 @@ describe("built-in Tailscale helpers and service", () => {
       await concurrentDialer.close();
     }
 
-    // F38: doStartHelper / start() never overwrites enabled.json back to true when the window turns it off.
+    // F38: doStartHelper / start() never overwrites enabled.json back to true when the window turns it off
+    // after start() passed its initial enabled check.
     writeTailscaleEnabledFile(dir, true);
+    let readCalls = 0;
     const racingWork = new TailscaleService({
       userDataDir: dir,
       binaryPath: standIn,
       listenPort: 0,
       role: "work",
       computerName: () => "Studio",
+      readEnabled: () => {
+        readCalls += 1;
+        if (readCalls === 2) {
+          writeTailscaleEnabledFile(dir, false);
+          return true;
+        }
+        return readTailscaleEnabledFile(dir);
+      },
     });
-    writeTailscaleEnabledFile(dir, false);
     await racingWork.start();
     expect(readTailscaleEnabledFile(dir)).toBe(false);
     await racingWork.close();
 
     // F30 / F39: Work helper starts first, then controlling window takes over the state folder.
-    // Work helper automatically yields (exits to state "off") and never deletes the window's dial-proxy.json.
+    // Work helper's child process actually exits on takeover and never deletes the window's dial-proxy.json.
+    const workPidFile = join(dir, "work-helper.pid");
+    const workStandInDir = join(dir, "work-bin");
+    const workStandIn = writeTailscaleStandIn(workStandInDir, {
+      initialState: "Running",
+      dialMap: { "100.64.0.99:47623": `127.0.0.1:${echoPort}` },
+      pidFile: workPidFile,
+    });
     const viewDialer = createClientTailscaleDialer({
       userDataDir: dir,
       binaryPath: standIn,
@@ -448,7 +464,7 @@ describe("built-in Tailscale helpers and service", () => {
     });
     const workDialer = createClientTailscaleDialer({
       userDataDir: dir,
-      binaryPath: standIn,
+      binaryPath: workStandIn,
       computerName: () => "Studio",
       preferExistingProxy: true,
     });
@@ -489,6 +505,41 @@ describe("built-in Tailscale helpers and service", () => {
         check();
       });
 
+      // F41: Window turns Tailscale off while workDialer is running (so workDialer's ownerWatch
+      // sets its in-memory enabled to false and stops its helper), then turns it back on and closes.
+      // The long-lived workDialer must read enabled.json in start() and start its helper again.
+      writeTailscaleEnabledFile(dir, false);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workDialer to stop on Off")),
+          5_000,
+        );
+        const check = () => {
+          if (!workDialer.status().enabled && workDialer.status().state === "off") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workDialer.subscribe(check);
+        check();
+      });
+      writeTailscaleEnabledFile(dir, true);
+      const postCloseSock = await workDialer.dial("100.64.0.99:47623", 3_000);
+      const postCloseReply = await new Promise<string>((resolve) => {
+        let data = "";
+        postCloseSock.setEncoding("utf8");
+        postCloseSock.on("data", (chunk) => {
+          data += chunk;
+        });
+        postCloseSock.on("end", () => resolve(data));
+      });
+      expect(postCloseReply).toBe("ts-ok");
+
+      // F39: Now viewDialer takes over the state folder; wait for workDialer's helper child PID
+      // to actually exit (ESRCH), not just its in-memory status.
+      const workHelperPid = Number.parseInt(readFileSync(workPidFile, "utf8").trim(), 10);
+      expect(Number.isInteger(workHelperPid) && workHelperPid > 0).toBe(true);
+
       await viewDialer.setEnabled(true);
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(
@@ -505,20 +556,23 @@ describe("built-in Tailscale helpers and service", () => {
         check();
       });
 
-      // Wait for workDialer's ownerWatch to yield and stop its helper automatically.
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(
-          () => reject(new Error("timeout waiting for work helper to yield on takeover")),
+          () =>
+            reject(new Error("timeout waiting for work helper child process to exit on takeover")),
           5_000,
         );
-        const check = () => {
-          if (workDialer.status().state === "off") {
-            clearTimeout(timer);
-            resolve();
+        const poll = setInterval(() => {
+          try {
+            process.kill(workHelperPid, 0);
+          } catch {
+            if (workDialer.status().state === "off") {
+              clearInterval(poll);
+              clearTimeout(timer);
+              resolve();
+            }
           }
-        };
-        workDialer.subscribe(check);
-        check();
+        }, 50);
       });
 
       const proxyPath = join(dir, "tailscale", "dial-proxy.json");

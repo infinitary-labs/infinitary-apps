@@ -28,6 +28,8 @@ export type StandInTailscaleConfig = {
   signInAfterMs?: number;
   /** Optional target redirect map for outgoing dial proxy: target -> "127.0.0.1:port". */
   dialMap?: Record<string, string>;
+  /** Optional file path where the stand-in writes its own process PID on startup. */
+  pidFile?: string;
 };
 
 /**
@@ -60,6 +62,7 @@ export function writeTailscaleStandIn(dir: string, config: StandInTailscaleConfi
     signInTriggerFile: config.signInTriggerFile ?? "",
     signInAfterMs: config.signInAfterMs ?? 0,
     dialMap: config.dialMap ?? {},
+    pidFile: config.pidFile ?? "",
   });
 
   const source = `#!${process.execPath}
@@ -68,6 +71,9 @@ import { createConnection, createServer } from "node:net";
 import { createInterface } from "node:readline";
 
 const cfg = ${cfgJson};
+if (cfg.pidFile) {
+  writeFileSync(cfg.pidFile, String(process.pid), "utf8");
+}
 
 function emit(obj) {
   process.stdout.write(JSON.stringify(obj) + "\\n");

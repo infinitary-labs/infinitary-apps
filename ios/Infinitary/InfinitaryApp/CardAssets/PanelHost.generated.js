@@ -177887,8 +177887,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
     return el.closest('[data-inf-target]');
   }
+  // The buttons the bridge draws into a part (Copy, Listen, Play) hold none of the card's words: a note's
+  // excerpt and its character offsets count only the words the card's body wrote.
+  var annotationDrawn = '[data-inf-copy-button],[data-inf-sound-play],[data-inf-demo-play]';
+  function annotationText(range) {
+    var words = range.cloneContents();
+    words.querySelectorAll(annotationDrawn).forEach(function(drawn) { drawn.remove(); });
+    return words.textContent;
+  }
+  function annotationWritten(node) { return node.parentElement?.closest(annotationDrawn) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
   function annotationBoundary(el, offset) {
-    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, annotationWritten), node, remaining = offset;
     while ((node = walk.nextNode())) {
       if (remaining <= node.textContent.length) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
@@ -177925,7 +177934,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var range = span ? annotationRange(el, span) : null;
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : el.textContent || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var whole = document.createRange(); whole.selectNodeContents(el);
+    var text = range ? annotationText(range) : annotationText(whole) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
     var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
@@ -177969,9 +177979,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var last = annotationPart(range.endContainer, true);
     if (!el || !last) return false;
     var prefix = document.createRange(); prefix.selectNodeContents(el); prefix.setEnd(range.startContainer,range.startOffset);
-    var start = prefix.toString().length;
+    var start = annotationText(prefix).length;
     prefix.selectNodeContents(last); prefix.setEnd(range.endContainer,range.endOffset);
-    var span = {start:start,end:prefix.toString().length};
+    var span = {start:start,end:annotationText(prefix).length};
     if (last !== el) span.endPart = Number(last.getAttribute('data-inf-target'));
     annotation.offered = focusComment !== true;
     pickAnnotation(el, span, focusComment === true, keys);
@@ -181661,7 +181671,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-Brc+QP2lRcFNAEfJV0awMR33ABWT5mCHBikl5Ux4JQs=";
+  const FRAME_BRIDGE_SHA256 = "sha256-DUN9Wa5CVMCvPtF216uEu8yH+eryONKx6aMS3n6UjZI=";
   const APP_FRAME_SCHEME = "app-frame";
   const FRAME_LIB_HOST = "lib";
   const FRAME_LIB_BOOT = "boot.mjs";

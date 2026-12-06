@@ -673,6 +673,7 @@ A missing part says “This part is no longer in the card”.
 A view without the body bridge says “This part cannot be shown in this view”, rather than declaring the part missing.
 Edit in that view explains that editing is unavailable, rather than silently doing nothing.
 The author reads a Pointed at block after the captain's words, with the kind, excerpt, range offsets, body line and optional comment.
+The excerpt and the offsets hold only the words the card's body wrote: the words of a button the bridge draws into a part, such as Copy, Listen or a demo's Play, count in neither.
 The captain's reply receipt uses readable note labels and comments, not the model's positional detail or escaped text.
 The saved receipt stays readable after reload and Ask again, while the original detailed text remains the model's input.
 A task's You asked and You said labels and a fallback question's title use the same readable receipt.

@@ -13,6 +13,16 @@
       },
       "docsSite": ["cards-and-decisions"],
       "provenance": { "origin": "change" }
+    },
+    {
+      "id": "card-note-skips-app-buttons",
+      "kind": "fix",
+      "title": "A note on a sound clip or a demo quotes only the card's words",
+      "body": "Pointing at a sound clip or a demo on a card quoted its Listen or Play button along with the caption. The note now holds only the words the card wrote.",
+      "area": "cards",
+      "noPicture": "The change is in a note's quoted words; a release review takes a picture if this becomes a highlight.",
+      "noDocsSite": "The Cards and decisions page explains pointing at a part and never says what a note quotes from it.",
+      "provenance": { "origin": "change" }
     }
   ],
   "exclusions": []

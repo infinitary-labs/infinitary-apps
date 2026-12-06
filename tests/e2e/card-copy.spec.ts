@@ -1,18 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { ANNOTATE } from "../../src/shared/cardNotes";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { COPY_CARD_TITLE, COPY_EMAIL_MARKUP, COPY_EMAIL_TEXT } from "../fixtures/cardCopy";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { mainProcessSettled } from "./mainProcess";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import {
-  COPY_CARD_TITLE,
-  COPY_EMAIL_MARKUP,
-  COPY_EMAIL_TEXT,
-  COPY_PROMPT_MARKER,
-  copyCard,
-} from "./scenarios/copyCard";
+import { COPY_PROMPT_MARKER, copyCard } from "./scenarios/copyCard";
 import { shownCard, stageAtRest } from "./stack";
 import { pressKey } from "./windowKeys";
 import {

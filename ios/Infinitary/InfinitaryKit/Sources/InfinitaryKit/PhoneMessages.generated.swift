@@ -4288,6 +4288,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesStrandedThere`() -> String { PhoneWords.format("settingsDevicesStrandedThere", []) }
     public static func `settingsDevicesTailscaleAccount`(`account`: String) -> String { PhoneWords.format("settingsDevicesTailscaleAccount", [`account`]) }
     public static func `settingsDevicesTailscaleConsoleLink`() -> String { PhoneWords.format("settingsDevicesTailscaleConsoleLink", []) }
+    public static func `settingsDevicesTailscaleError`() -> String { PhoneWords.format("settingsDevicesTailscaleError", []) }
     public static func `settingsDevicesTailscaleHttpsOff`() -> String { PhoneWords.format("settingsDevicesTailscaleHttpsOff", []) }
     public static func `settingsDevicesTailscaleKeyExpiry`(`when`: String) -> String { PhoneWords.format("settingsDevicesTailscaleKeyExpiry", [`when`]) }
     public static func `settingsDevicesTailscaleMagicDnsAndHttpsOff`() -> String { PhoneWords.format("settingsDevicesTailscaleMagicDnsAndHttpsOff", []) }
@@ -10430,6 +10431,7 @@ extension PhoneWords {
         "settingsDevicesStrandedThere": [],
         "settingsDevicesTailscaleAccount": ["account"],
         "settingsDevicesTailscaleConsoleLink": [],
+        "settingsDevicesTailscaleError": [],
         "settingsDevicesTailscaleHttpsOff": [],
         "settingsDevicesTailscaleKeyExpiry": ["when"],
         "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],

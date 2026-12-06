@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
 import { resolveTailscaleBinary } from "./binary";
 import { tailscaleCallerOf } from "./callerTag";
+import { createClientTailscaleDialer } from "./clientDialer";
 import { TailscaleService } from "./tailscaleService";
 
 describe("built-in Tailscale helpers and service", () => {
@@ -183,6 +184,92 @@ describe("built-in Tailscale helpers and service", () => {
       expect(svc.targets()).toEqual([]);
     } finally {
       await svc.close();
+      echoServer.close();
+    }
+  });
+
+  it("refuses forwarded sockets presenting a wrong token on the loopback channel", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-svc-"));
+    dirs.push(dir);
+    const standIn = writeTailscaleStandIn(dir, { initialState: "Running" });
+    const svc = new TailscaleService({
+      userDataDir: dir,
+      binaryPath: standIn,
+      listenPort: 47623,
+      computerName: () => "Home",
+      readEnabled: () => false,
+      writeEnabled: () => {},
+    });
+    let received = 0;
+    svc.onIncomingSocket(() => {
+      received += 1;
+    });
+    try {
+      await svc.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timeout waiting for running")), 5_000);
+        const check = () => {
+          if (svc.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        svc.subscribe(check);
+        check();
+      });
+      const forwardServer = (
+        svc as unknown as { forwardServer: { address(): { port: number } | null } | null }
+      ).forwardServer;
+      const port = forwardServer?.address()?.port;
+      expect(port).toBeGreaterThan(0);
+
+      const closed = await new Promise<boolean>((resolve) => {
+        const s = createConnection({ host: "127.0.0.1", port: port as number });
+        s.once("connect", () => {
+          s.write(`${JSON.stringify({ token: "wrong-token", caller: { nodeName: "evil" } })}\n`);
+        });
+        s.once("close", () => resolve(true));
+        s.once("error", () => resolve(true));
+      });
+      expect(closed).toBe(true);
+      expect(received).toBe(0);
+    } finally {
+      await svc.close();
+    }
+  });
+
+  it("dials home through a controlling/work computer's own built-in Tailscale dialer when enabled", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-svc-"));
+    dirs.push(dir);
+    const echoServer = createNetServer((sock) => {
+      sock.once("data", (buf) => {
+        sock.end(`home:${buf.toString("utf8")}`);
+      });
+    });
+    await new Promise<void>((resolve) => echoServer.listen(0, "127.0.0.1", resolve));
+    const echoPort = (echoServer.address() as { port: number }).port;
+    const standIn = writeTailscaleStandIn(dir, {
+      initialState: "Running",
+      dialMap: { "100.64.0.10:47623": `127.0.0.1:${echoPort}` },
+    });
+    const dialer = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: standIn,
+      computerName: () => "Work Mac",
+      isEnabled: () => true,
+    });
+    try {
+      const sock = await dialer.dial("100.64.0.10:47623", 5_000);
+      const reply = await new Promise<string>((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        sock.on("data", (c: Buffer) => chunks.push(c));
+        sock.once("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+        sock.once("error", reject);
+        sock.write("from-work");
+      });
+      expect(reply).toBe("home:from-work");
+    } finally {
+      await dialer.close();
       echoServer.close();
     }
   });

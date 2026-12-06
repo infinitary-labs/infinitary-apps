@@ -26,6 +26,11 @@ type command struct {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--version" {
+		fmt.Println("infinitary-tailscale 1.106.4")
+		return
+	}
+
 	var outMu sync.Mutex
 	emit := func(v any) {
 		payload, err := json.Marshal(v)
@@ -92,21 +97,6 @@ func main() {
 			bridge = b
 			bridgeMu.Unlock()
 			emit(map[string]any{"event": "ready", "id": cmd.ID, "dialAddr": b.DialAddr()})
-
-		case "status":
-			bridgeMu.Lock()
-			b := bridge
-			bridgeMu.Unlock()
-			if b == nil {
-				emit(map[string]any{"event": "error", "id": cmd.ID, "message": "not started"})
-				continue
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			_, err := b.EmitStatus(ctx)
-			cancel()
-			if err != nil {
-				emit(map[string]any{"event": "error", "id": cmd.ID, "message": err.Error()})
-			}
 
 		case "cert":
 			bridgeMu.Lock()

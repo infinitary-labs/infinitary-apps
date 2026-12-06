@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createConnection, createServer, type Server as NetServer, type Socket } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -31,7 +31,7 @@ export interface TailscaleServiceOptions {
   readonly userDataDir: string;
   /** Path to the `infinitary-tailscale` binary, or null when unavailable. */
   readonly binaryPath: string | null;
-  /** Port the built-in Tailscale device listens on for incoming peer connections. */
+  /** Port the built-in Tailscale device listens on (0 for dial-only mode). */
   readonly listenPort: number;
   /** Returns this computer's display name (used for `infinitary-<name>`). */
   readonly computerName: () => string;
@@ -39,8 +39,6 @@ export interface TailscaleServiceOptions {
   readonly readEnabled: () => boolean;
   /** Persists whether Tailscale is enabled in saved settings. */
   readonly writeEnabled: (enabled: boolean) => void;
-  /** Optional control URL override for tests only. */
-  readonly controlUrl?: string;
 }
 
 type HelperEvent = {
@@ -219,7 +217,7 @@ export class TailscaleService {
     if (!this.current.enabled || this.current.state !== "running") return [];
     const out: string[] = [];
     for (const ip of this.current.ips) {
-      if (ip.includes(":")) continue; // Prefer IPv4 Tailscale address first.
+      if (ip.includes(":")) continue; // Offer IPv4 Tailscale addresses; IPv6 addresses are omitted.
       out.push(`${ip}:${port}`);
     }
     if (this.current.dnsName) {
@@ -238,6 +236,7 @@ export class TailscaleService {
   /** Turns built-in Tailscale on or off and persists the setting. */
   async setEnabled(enabled: boolean): Promise<TailscaleStatus> {
     this.options.writeEnabled(enabled);
+    this.writeEnabledMarker(enabled);
     if (!enabled) {
       await this.stopHelper();
       this.updateStatus({
@@ -361,8 +360,6 @@ export class TailscaleService {
         enabled: true,
         available: false,
         state: "error",
-        // i18n-exempt: diagnostic fallback; UI shows catalog settingsDevicesTailscaleUnavailable
-        error: "Tailscale helper program is not available in this build.",
       });
       return;
     }
@@ -370,27 +367,50 @@ export class TailscaleService {
     await this.stopHelper();
 
     const stateDir = join(this.options.userDataDir, "tailscale");
-    mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+    try {
+      mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+      this.writeEnabledMarker(true);
+    } catch {
+      this.updateStatus({
+        ...this.current,
+        enabled: true,
+        state: "error",
+      });
+      return;
+    }
 
     const token = randomBytes(32).toString("hex");
     this.token = token;
 
-    const forwardServer = createServer((socket) => {
-      void this.handleForwardedSocket(socket, token);
-    });
-    const forwardAddr = await new Promise<string>((resolve, reject) => {
-      forwardServer.once("error", reject);
-      forwardServer.listen({ host: "127.0.0.1", port: 0 }, () => {
-        forwardServer.off("error", reject);
-        const addr = forwardServer.address();
-        if (!addr || typeof addr === "string") {
-          reject(new Error("Failed to bind local Tailscale forward channel."));
-          return;
-        }
-        resolve(`127.0.0.1:${addr.port}`);
+    let forwardAddr = "";
+    if (this.options.listenPort > 0) {
+      const forwardServer = createServer((socket) => {
+        void this.handleForwardedSocket(socket, token);
       });
-    });
-    this.forwardServer = forwardServer;
+      try {
+        forwardAddr = await new Promise<string>((resolve, reject) => {
+          forwardServer.once("error", reject);
+          forwardServer.listen({ host: "127.0.0.1", port: 0 }, () => {
+            forwardServer.off("error", reject);
+            const addr = forwardServer.address();
+            if (!addr || typeof addr === "string") {
+              reject(new Error("Failed to bind local Tailscale forward channel."));
+              return;
+            }
+            resolve(`127.0.0.1:${addr.port}`);
+          });
+        });
+      } catch {
+        forwardServer.close();
+        this.updateStatus({
+          ...this.current,
+          enabled: true,
+          state: "error",
+        });
+        return;
+      }
+      this.forwardServer = forwardServer;
+    }
 
     const env = hostEnv({ TS_NO_LOGS_NO_SUPPORT: "true" });
     const child = spawn(this.options.binaryPath, [], {
@@ -398,6 +418,22 @@ export class TailscaleService {
       env,
     });
     this.child = child;
+
+    child.on("error", (err) => {
+      if (this.child !== child) return;
+      this.child = null;
+      this.dialAddr = null;
+      this.rejectAllPending(err);
+      if (this.current.enabled && !this.closing) {
+        this.updateStatus({
+          ...this.current,
+          state: "error",
+        });
+      }
+    });
+    child.stdin?.on("error", () => {
+      // Handled by child exit/error listeners; prevent uncaught EPIPE.
+    });
 
     const rl = createInterface({ input: child.stdout });
     rl.on("line", (line) => {
@@ -413,8 +449,6 @@ export class TailscaleService {
         this.updateStatus({
           ...this.current,
           state: "error",
-          // i18n-exempt: diagnostic exit message from helper process
-          error: "Tailscale stopped unexpectedly.",
         });
       }
     });
@@ -429,7 +463,6 @@ export class TailscaleService {
           listenPort: this.options.listenPort,
           forwardAddr,
           token,
-          ...(this.options.controlUrl ? { controlUrl: this.options.controlUrl } : {}),
         },
         READY_TIMEOUT_MS,
       );
@@ -581,6 +614,20 @@ export class TailscaleService {
         state: "error",
         error: ev.message,
       });
+    }
+  }
+
+  private writeEnabledMarker(enabled: boolean): void {
+    const stateDir = join(this.options.userDataDir, "tailscale");
+    try {
+      if (enabled) mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+      if (existsSync(stateDir)) {
+        writeFileSync(join(stateDir, "enabled.json"), `${JSON.stringify({ enabled })}\n`, {
+          mode: 0o600,
+        });
+      }
+    } catch {
+      // Best-effort marker for view/work dial-only mode.
     }
   }
 

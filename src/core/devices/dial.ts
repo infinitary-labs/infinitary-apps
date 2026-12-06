@@ -289,7 +289,44 @@ async function answeredAt(
       else last = error;
     }
   }
+  if (options.dialTailscale) {
+    const viaTs = await dialOverTailscale(linkAddresses(reach), homeKey, device, options);
+    if (viaTs.ok) return viaTs.result;
+    if (viaTs.mismatch) mismatch = viaTs.mismatch;
+    else if (viaTs.failure) last = viaTs.failure;
+  }
   throw mismatch ?? last ?? new Error(`Could not reach the ${COMPUTER.one}.`);
+}
+
+async function dialOverTailscale(
+  addresses: readonly string[],
+  homeKey: string,
+  device: DeviceKey | null,
+  options: DialOptions,
+): Promise<
+  | { ok: true; result: { at: string; socket: TLSSocket } }
+  | { ok: false; mismatch: HomeKeyMismatchError | null; failure: unknown }
+> {
+  if (!options.dialTailscale) return { ok: false, mismatch: null, failure: undefined };
+  let failure: unknown;
+  let mismatch: HomeKeyMismatchError | null = null;
+  for (const at of addresses.filter(isTailscaleDialTarget)) {
+    try {
+      const parsed = addressOf(at);
+      const raw = await options.dialTailscale(at, options.timeoutMs ?? HOME_DIAL_TIMEOUT_MS);
+      const socket = await pinnedSocket(
+        { stream: raw, servername: !isIP(parsed.host) ? parsed.host : "" },
+        homeKey,
+        device,
+        options,
+      );
+      return { ok: true, result: { at, socket } };
+    } catch (error) {
+      if (error instanceof HomeKeyMismatchError) mismatch = error;
+      else failure = error;
+    }
+  }
+  return { ok: false, mismatch, failure };
 }
 
 /**
@@ -398,22 +435,10 @@ async function pinnedRoute(
     }
   }
   if (options.dialTailscale) {
-    const tsTargets = kept.filter(isTailscaleDialTarget);
-    for (const at of tsTargets) {
-      try {
-        const parsed = addressOf(at);
-        const raw = await options.dialTailscale(at, options.timeoutMs ?? HOME_DIAL_TIMEOUT_MS);
-        const socket = await pinnedSocket(
-          { stream: raw, servername: !isIP(parsed.host) ? parsed.host : "" },
-          grant.homeKey,
-          grant,
-          options,
-        );
-        return { at, socket };
-      } catch (error) {
-        failed(error);
-      }
-    }
+    const viaTs = await dialOverTailscale(kept, grant.homeKey, grant, options);
+    if (viaTs.ok) return viaTs.result;
+    if (viaTs.mismatch) mismatch = viaTs.mismatch;
+    else if (viaTs.failure) failure = viaTs.failure;
   }
   throw mismatch ?? failure ?? new Error(`Could not reach the ${COMPUTER.one}.`);
 }

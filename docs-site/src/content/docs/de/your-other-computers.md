@@ -26,10 +26,8 @@ source:
     "61da125faf22be56"
   "#if-the-lost-computer-comes-back":
     "1e3636cfd5fa6a15"
-  "#how-computers-find-each-other":
-    "cfb7966043b960cb"
   "#built-in-tailscale":
-    "707ca4fe29fb4e92"
+    "776433934c8964a7"
 title: Deine anderen Computer
 description: Füge deine anderen Computer hinzu, damit du deinen ersten Offizier von jedem aus steuern kannst, sie die Arbeit deiner Projekte ausführen lassen kannst und eine Kopie behältst, die übernehmen kann.
 ---
@@ -230,20 +228,8 @@ Er legt dieses Protokoll beiseite, und nichts öffnet es je wieder.
 Wenn zwei Computer beide als dein erster Offizier antworten, fragt dich Einstellungen → **Geräte** unter **Zwei erste Offiziere**: **Diesen behalten** oder den anderen behalten.
 Zusammenführungen, Pushes und Nutzungen eines Geheimnisses warten, bis du wählst, und der, den du nicht behältst, stoppt und behält eine Kopie des anderen.
 
-## Wie Computer einander finden {#how-computers-find-each-other}
+## Integriertes Tailscale {#built-in-tailscale}
 
-Einstellungen → **Geräte** zeigt **Wie andere Geräte diesen Computer finden**: **In diesem Netzwerk** und **In deinem privaten Netzwerk**.
-**Über das Internet** lautet „Nie. Infinitary öffnet diesen Computer nicht zum Internet.“
-Um deinen ersten Offizier von anderswo zu steuern, bring beide Computer in dasselbe private Netzwerk.
+Du kannst den Computer mit deinem Ersten Offizier auch direkt mit deinem Tailscale-Netzwerk verbinden, ohne die separate Tailscale-App darauf zu installieren. Öffne **Einstellungen → Geräte**, schalte **Tailscale** ein und melde dich auf der Tailscale-Seite an.
 
-
-### Integriertes Tailscale {#built-in-tailscale}
-
-Infinitary kann deinem Tailscale-Netzwerk als eigenes Gerät (`infinitary-` plus Name dieses Computers) beitreten, sodass dein Telefon und andere Computer im selben Tailscale-Konto deinen Ersten Offizier auch dann erreichen, wenn die Tailscale-App beendet oder nicht installiert ist.
-
-- Standardmäßig aus. Schalte es in den Einstellungen → **Geräte** unter **Tailscale** ein oder bitte deinen Ersten Offizier (der zuerst eine Bestätigungskarte zeigt).
-- Melde dich auf der Tailscale-Seite in deinem Browser an; Infinitary verlangt niemals das Einfügen eines Tailscale-Schlüssels.
-- Kopplung und gepinnte Schlüssel entscheiden weiterhin, wer hereinkommt; der Tailscale-Name des Aufrufers wird als zusätzliche Information angezeigt.
-- Der Tailscale-Log-Upload bleibt aus. Solange das integrierte Tailscale eingeschaltet ist, erfährt der Tailscale-Koordinationsserver Gerätename, Adressen und Online-Zeiten.
-
-Siehe auch [iPhone und iPad](/de/iphone-and-ipad/) und [Fehlerbehebung](/de/troubleshooting/).
+Solange das integrierte Tailscale aktiv ist, erscheint dieser Computer in deinem Tailnet als `infinitary-<computer>`, neue Kopplungslinks enthalten seine Tailscale-Adresse und andere Computer mit aktiviertem integriertem Tailscale wählen ihn direkt an, wenn lokale Adressen nicht antworten. Der Zugriff erfordert weiterhin die Infinitary-Kopplung und gepinnte Geräteschlüssel; der Tailscale-Anrufername dient nur als Hinweis.

@@ -68,6 +68,7 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
     await expect(tsRow).toHaveAttribute("data-on", "yes");
     await expect(tsRow).toContainText("infinitary-studio.tail1234.ts.net");
     await expect(tsRow).toContainText("alex@example.com");
+    await expect(tsRow).toContainText("2027");
     await expect(tsRow.locator("[data-tailscale-dns-warning]")).toBeVisible();
     await expect(tsRow.locator("[data-tailscale-console]")).toBeVisible();
 
@@ -103,13 +104,25 @@ test("built-in Tailscale switch, sign-in, link address, caller label, and first-
     await pressKey(toggle, "Space");
     await expect(tsRow).toHaveAttribute("data-on", "no");
 
+    // Verify a new pairing link no longer carries the Tailscale address once off.
+    await page.locator('[data-device-add="mac"]').click();
+    await page
+      .getByRole("button", { name: "Paste a link into Infinitary there", exact: true })
+      .click();
+    const offLink = (await linkInTab(page).textContent()) ?? "";
+    const offParsed = parsePairingLink(offLink);
+    const offOffered = [offParsed.at, ...(offParsed.also ?? [])];
+    expect(offOffered.some((addr) => addr.startsWith("100.64.0.42:"))).toBe(false);
+
     // First mate app_change for device-tailscale raises the consent card (never mutates directly).
     await page
       .getByRole("button", { name: "Back", exact: true })
       .click()
       .catch(() => {});
     await ask(page, "device-tailscale", { enabled: true });
-    await expect(page.getByRole("button", { name: "Open Devices", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Turn on Tailscale", exact: true }),
+    ).toBeVisible();
   } finally {
     await app.close();
     rmSync(scratch, { recursive: true, force: true });

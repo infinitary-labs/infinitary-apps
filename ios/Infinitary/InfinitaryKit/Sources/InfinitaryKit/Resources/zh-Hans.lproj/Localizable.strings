@@ -4113,12 +4113,13 @@
 "settingsDevicesStrandedThere" = "它仍在用旧地址寻找这台电脑。在那里运行一条新命令，就能让它重新连上。";
 "settingsDevicesTailscaleAccount" = "账号：%1$@";
 "settingsDevicesTailscaleConsoleLink" = "打开 Tailscale DNS 设置";
+"settingsDevicesTailscaleError" = "Tailscale 无法连接。请尝试关闭后再重新打开。";
 "settingsDevicesTailscaleHttpsOff" = "你的 Tailscale 网络中未开启 HTTPS 证书。";
 "settingsDevicesTailscaleKeyExpiry" = "密钥到期日：%1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "你的 Tailscale 网络中未开启 MagicDNS 和 HTTPS 证书。";
 "settingsDevicesTailscaleMagicDnsOff" = "你的 Tailscale 网络中未开启 MagicDNS。";
 "settingsDevicesTailscaleNeedsLogin" = "在 Tailscale 页面登录以将此电脑加入你的网络。";
-"settingsDevicesTailscaleOff" = "作为此电脑的独立设备加入你的 Tailscale 网络，无需运行 Tailscale 应用即可让手机和其他电脑连接到这里。";
+"settingsDevicesTailscaleOff" = "已关闭。直接通过 Infinitary 将这台电脑加入你的 Tailscale 网络。";
 "settingsDevicesTailscaleSignIn" = "登录 Tailscale";
 "settingsDevicesTailscaleSignOut" = "退出登录";
 "settingsDevicesTailscaleStarting" = "正在启动 Tailscale…";

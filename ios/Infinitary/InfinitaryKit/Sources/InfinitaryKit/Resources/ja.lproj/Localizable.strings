@@ -4113,12 +4113,13 @@
 "settingsDevicesStrandedThere" = "このコンピューターを古いアドレスで探し続けています。そちらで新しいコマンドを実行すると、再び接続されます。";
 "settingsDevicesTailscaleAccount" = "アカウント: %1$@";
 "settingsDevicesTailscaleConsoleLink" = "Tailscale DNS 設定を開く";
+"settingsDevicesTailscaleError" = "Tailscaleに接続できませんでした。オフにしてから再度オンにしてみてください。";
 "settingsDevicesTailscaleHttpsOff" = "Tailscale ネットワークで HTTPS 証明書がオフです。";
 "settingsDevicesTailscaleKeyExpiry" = "キーの有効期限: %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "Tailscale ネットワークで MagicDNS と HTTPS 証明書がオフです。";
 "settingsDevicesTailscaleMagicDnsOff" = "Tailscale ネットワークで MagicDNS がオフです。";
 "settingsDevicesTailscaleNeedsLogin" = "このコンピューターをネットワークに追加するには Tailscale のページでサインインしてください。";
-"settingsDevicesTailscaleOff" = "このコンピューター固有のデバイスとして Tailscale ネットワークに参加し、Tailscale アプリなしでスマートフォンや他のコンピューターから接続できるようにします。";
+"settingsDevicesTailscaleOff" = "オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。";
 "settingsDevicesTailscaleSignIn" = "Tailscale にサインイン";
 "settingsDevicesTailscaleSignOut" = "サインアウト";
 "settingsDevicesTailscaleStarting" = "Tailscale を起動中…";

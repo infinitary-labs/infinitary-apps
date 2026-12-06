@@ -717,10 +717,17 @@ jobs:
       # against Electron's bundled checksums first
       # (.github/actions/electron-download/zips.mjs), so electron-builder
       # reads them there and downloads no checksum file.
+      - name: Set up Go for built-in Tailscale helper
+        if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
+        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
+        with:
+          go-version-file: tailscale-helper/go.mod
+          cache-dependency-path: tailscale-helper/go.sum
       - id: package
         name: Package the universal app
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
         run: |
+          node scripts/build-tailscale.ts
           node .github/actions/electron-download/zips.mjs darwin arm64 x64
           pnpm exec electron-builder --mac dir --universal --config electron-builder.dev.yml \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
@@ -742,6 +749,9 @@ jobs:
       - id: bundled-git
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
         run: scripts/check-bundled-git.sh "dist/mac-universal/Infinitary Dev.app"
+      - id: bundled-tailscale
+        if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
+        run: scripts/check-bundled-tailscale.sh "dist/mac-universal/Infinitary Dev.app"
       # The app runs work for another Mac with no window (docs/helper.md):
       # started as `<app> work`, on the runner's own architecture and on
       # Intel through Rosetta when the runner has it.

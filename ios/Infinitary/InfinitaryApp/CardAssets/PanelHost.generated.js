@@ -97223,6 +97223,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open Tailscale DNS settings`;
   }
+  function settingsDevicesTailscaleError() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر اتصال Tailscale. جرّب إيقافه وتشغيله مجدداً.`;
+      case "de":
+        return `Tailscale konnte keine Verbindung herstellen. Schalte es aus und wieder ein.`;
+      case "es":
+        return `Tailscale no pudo conectarse. Intenta desactivarlo y volver a activarlo.`;
+      case "fr":
+        return `Tailscale n’a pas pu se connecter. Essayez de le désactiver puis de le réactiver.`;
+      case "ja":
+        return `Tailscaleに接続できませんでした。オフにしてから再度オンにしてみてください。`;
+      case "ko":
+        return `Tailscale에 연결할 수 없습니다. 껐다가 다시 켜 보세요.`;
+      case "pt-BR":
+        return `O Tailscale não conseguiu se conectar. Tente desativar e ativar novamente.`;
+      case "zh-Hans":
+        return `Tailscale 无法连接。请尝试关闭后再重新打开。`;
+      case "zh-Hant":
+        return `Tailscale 無法連線。請嘗試關閉後再重新開啟。`;
+      case "en-XA":
+        return `[Ţáîļšçáļé çöûļð ñöţ çöññéçţ. Ţŕý ţûŕñîñĝ îţ öƒƒ áñð öñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale could not connect. Try turning it off and on again.‬`;
+    }
+    return `Tailscale could not connect. Try turning it off and on again.`;
+  }
   function settingsDevicesTailscaleHttpsOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -97362,29 +97389,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesTailscaleOff() {
     switch (currentLanguage()) {
       case "ar":
-        return `انضم إلى شبكة Tailscale كجهاز مستقل لهذا الكمبيوتر ليصل إليه هاتفك وأجهزتك دون تطبيق Tailscale.`;
+        return `متوقف. اربط هذا الحاسوب مباشرةً بشبكة Tailscale من داخل Infinitary.`;
       case "de":
-        return `Tritt deinem Tailscale-Netzwerk als eigenes Gerät dieses Computers bei, damit dein Telefon und andere Computer ihn ohne Tailscale-App erreichen.`;
+        return `Aus. Verbinde diesen Computer direkt aus Infinitary mit deinem Tailscale-Netzwerk.`;
       case "es":
-        return `Une este equipo a tu red de Tailscale como dispositivo propio para que tu teléfono y otros equipos puedan conectarse sin la app de Tailscale.`;
+        return `Desactivado. Une esta computadora directamente a tu red de Tailscale desde Infinitary.`;
       case "fr":
-        return `Rejoint votre réseau Tailscale en tant qu'appareil propre à cet ordinateur afin que votre téléphone et vos ordinateurs le joignent sans l'app Tailscale.`;
+        return `Désactivé. Connectez directement cet ordinateur à votre réseau Tailscale depuis Infinitary.`;
       case "ja":
-        return `このコンピューター固有のデバイスとして Tailscale ネットワークに参加し、Tailscale アプリなしでスマートフォンや他のコンピューターから接続できるようにします。`;
+        return `オフ。InfinitaryからこのコンピューターをTailscaleネットワークへ直接参加させます。`;
       case "ko":
-        return `이 컴퓨터를 독립 기기로 Tailscale 네트워크에 연결해 Tailscale 앱 없이도 휴대폰과 다른 컴퓨터에서 접속할 수 있습니다.`;
+        return `꺼짐. Infinitary에서 이 컴퓨터를 Tailscale 네트워크에 직접 연결합니다.`;
       case "pt-BR":
-        return `Entra na sua rede Tailscale como dispositivo próprio deste computador para que seu telefone e outros computadores o alcancem sem o app Tailscale.`;
+        return `Desativado. Conecte este computador diretamente à sua rede Tailscale pelo Infinitary.`;
       case "zh-Hans":
-        return `作为此电脑的独立设备加入你的 Tailscale 网络，无需运行 Tailscale 应用即可让手机和其他电脑连接到这里。`;
+        return `已关闭。直接通过 Infinitary 将这台电脑加入你的 Tailscale 网络。`;
       case "zh-Hant":
-        return `作為這台電腦的獨立裝置加入你的 Tailscale 網路，無須執行 Tailscale App 即可讓手機與其他電腦連線到這裡。`;
+        return `已關閉。直接透過 Infinitary 將這台電腦加入你的 Tailscale 網路。`;
       case "en-XA":
-        return `[Ĵöîñ ýöûŕ Ţáîļšçáļé ñéţŵöŕķ áš ţĥîš çöɱþûţéŕ'š öŵñ ðéṽîçé šö ýöûŕ þĥöñé áñð çöɱþûţéŕš çáñ ŕéáçĥ îţ ŵîţĥöûţ ţĥé Ţáîļšçáļé áþþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öƒƒ. Ĵöîñ ţĥîš çöɱþûţéŕ ðîŕéçţļý ţö ýöûŕ Ţáîļšçáļé ñéţŵöŕķ ƒŕöɱ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Join your Tailscale network as this computer's own device so your phone and computers can reach it without the Tailscale app.‬`;
+        return `‮Off. Join this computer directly to your Tailscale network from Infinitary.‬`;
     }
-    return `Join your Tailscale network as this computer's own device so your phone and computers can reach it without the Tailscale app.`;
+    return `Off. Join this computer directly to your Tailscale network from Infinitary.`;
   }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
@@ -154057,6 +154084,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesStrandedThere,
     settingsDevicesTailscaleAccount,
     settingsDevicesTailscaleConsoleLink,
+    settingsDevicesTailscaleError,
     settingsDevicesTailscaleHttpsOff,
     settingsDevicesTailscaleKeyExpiry,
     settingsDevicesTailscaleMagicDnsAndHttpsOff,
@@ -158965,6 +158993,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesStrandedThere": [],
     "settingsDevicesTailscaleAccount": ["account"],
     "settingsDevicesTailscaleConsoleLink": [],
+    "settingsDevicesTailscaleError": [],
     "settingsDevicesTailscaleHttpsOff": [],
     "settingsDevicesTailscaleKeyExpiry": ["when"],
     "settingsDevicesTailscaleMagicDnsAndHttpsOff": [],
@@ -164170,6 +164199,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     update: string().optional(),
     updateNow: string().optional(),
     // Update now; an older view only opens Devices.
+    /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
+    tailscale: boolean().optional(),
     /** Settings -> General adds this private site for task browsers on arrival; the add checks it again. */
     privateSite: string().optional(),
     /** Settings -> Intelligence starts this sign-in on that computer on arrival. */

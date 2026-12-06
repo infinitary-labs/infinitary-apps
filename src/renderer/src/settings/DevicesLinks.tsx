@@ -90,7 +90,8 @@ export function WaysSection({
   if (!addresses) return null;
   const local = addresses.addresses.filter((entry) => entry.network === "local");
   const priv = addresses.addresses.filter((entry) => entry.network === "private");
-  const none = local.length === 0 && priv.length === 0;
+  const tailscaleRunning = tailscale?.enabled === true && tailscale.state === "running";
+  const none = local.length === 0 && priv.length === 0 && !tailscaleRunning;
   const tailscaleRow = tailscale ? (
     <TailscaleWayRow
       tailscale={tailscale}
@@ -237,13 +238,17 @@ function TailscaleWayRow({
           ? m.settingsDevicesTailscaleHttpsOff()
           : null;
 
-  let summary = m.settingsDevicesTailscaleOff();
+  let summary = !tailscale.available
+    ? m.settingsDevicesTailscaleUnavailable()
+    : m.settingsDevicesTailscaleOff();
   if (tailscale.enabled) {
     if (tailscale.state === "starting") summary = m.settingsDevicesTailscaleStarting();
     else if (tailscale.state === "needs-login") summary = m.settingsDevicesTailscaleNeedsLogin();
     else if (tailscale.state === "running") summary = metaParts.join(" · ");
     else if (tailscale.state === "error") {
-      summary = tailscale.error ?? m.settingsDevicesTailscaleUnavailable();
+      summary = tailscale.available
+        ? m.settingsDevicesTailscaleError()
+        : m.settingsDevicesTailscaleUnavailable();
     }
   }
 

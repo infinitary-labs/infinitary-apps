@@ -4113,12 +4113,13 @@
 "settingsDevicesStrandedThere" = "아직 예전 주소로 이 컴퓨터를 찾고 있어요. 그곳에서 새 명령을 실행하면 다시 연결돼요.";
 "settingsDevicesTailscaleAccount" = "계정: %1$@";
 "settingsDevicesTailscaleConsoleLink" = "Tailscale DNS 설정 열기";
+"settingsDevicesTailscaleError" = "Tailscale에 연결할 수 없습니다. 껐다가 다시 켜 보세요.";
 "settingsDevicesTailscaleHttpsOff" = "Tailscale 네트워크에서 HTTPS 인증서가 꺼져 있습니다.";
 "settingsDevicesTailscaleKeyExpiry" = "키 만료일: %1$@";
 "settingsDevicesTailscaleMagicDnsAndHttpsOff" = "Tailscale 네트워크에서 MagicDNS와 HTTPS 인증서가 꺼져 있습니다.";
 "settingsDevicesTailscaleMagicDnsOff" = "Tailscale 네트워크에서 MagicDNS가 꺼져 있습니다.";
 "settingsDevicesTailscaleNeedsLogin" = "이 컴퓨터를 네트워크에 추가하려면 Tailscale 페이지에서 로그인하세요.";
-"settingsDevicesTailscaleOff" = "이 컴퓨터를 독립 기기로 Tailscale 네트워크에 연결해 Tailscale 앱 없이도 휴대폰과 다른 컴퓨터에서 접속할 수 있습니다.";
+"settingsDevicesTailscaleOff" = "꺼짐. Infinitary에서 이 컴퓨터를 Tailscale 네트워크에 직접 연결합니다.";
 "settingsDevicesTailscaleSignIn" = "Tailscale에 로그인";
 "settingsDevicesTailscaleSignOut" = "로그아웃";
 "settingsDevicesTailscaleStarting" = "Tailscale 시작 중…";

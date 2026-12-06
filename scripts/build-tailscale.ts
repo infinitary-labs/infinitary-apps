@@ -31,11 +31,6 @@ export const TAILSCALE_TARGETS: readonly TailscaleTarget[] = [
 
 export const TAILSCALE_HELPER_STAMP = ".infinitary-source";
 
-export function tailscaleBinaryRelPath(platform: string, arch: string): string {
-  const binary = platform === "win32" ? "infinitary-tailscale.exe" : "infinitary-tailscale";
-  return join("tailscale", `${platform}-${arch}`, binary);
-}
-
 export function sourceStamp(helperDir: string): string {
   const hash = createHash("sha256");
   const files = readdirSync(helperDir)

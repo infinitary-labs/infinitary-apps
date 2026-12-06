@@ -199,20 +199,8 @@ It keeps that record set aside, and nothing opens it again.
 If two computers both answer as your first mate, Settings → **Devices** asks under **Two first mates**: **Keep this one**, or keep the other.
 Merges, pushes and uses of a secret wait until you choose, and the one you do not keep stops and keeps a copy of the other.
 
-## How computers find each other
+## Built-in Tailscale
 
-Settings → **Devices** shows **How other devices find this computer**: **On this network** and **On your private network**.
-**Over the internet** reads "Never. Infinitary does not open this computer to the internet."
-To control your first mate from somewhere else, put both computers on the same private network.
+You can also join the computer running your first mate directly to your Tailscale network without installing the separate Tailscale app on it. Open **Settings → Devices** and turn on **Tailscale**, then sign in on Tailscale’s page.
 
-
-### Built-in Tailscale
-
-Infinitary can join your Tailscale network as its own device (`infinitary-` plus this computer's name), so your phone and other computers on the same Tailscale account reach your first mate even when the Tailscale app is quit or not installed.
-
-- Off by default. Turn it on in Settings → **Devices** under **Tailscale**, or ask your first mate (which puts up a confirmation card first).
-- Sign in on Tailscale's own page in your browser; Infinitary never asks you to paste a Tailscale key.
-- Pairing and pinned keys still decide who gets in; Tailscale's name for the caller is shown as an extra fact ("reached over Tailscale as ...").
-- Tailscale's log upload stays off. While built-in Tailscale is on, Tailscale's coordination server learns this device's name, addresses and online times.
-
-See also [iPhone and iPad](/iphone-and-ipad/) and [Troubleshooting](/troubleshooting/).
+While built-in Tailscale is on, this computer appears in your tailnet as `infinitary-<computer>`, new pairing links include its Tailscale address, and other computers with built-in Tailscale enabled dial it directly when local addresses do not answer. Admission still requires Infinitary’s own pairing and pinned device keys; the Tailscale caller name is shown only for context.

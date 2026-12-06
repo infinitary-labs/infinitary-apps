@@ -13,7 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"tailscale.com/feature/buildfeatures"
 	"tailscale.com/tstest/integration"
 	"tailscale.com/tstest/integration/testcontrol"
 )
@@ -205,17 +204,37 @@ func TestBridgeForwardingDialAndTokenAuth(t *testing.T) {
 		t.Fatal("timed out waiting for forwarded caller header")
 	}
 
-	// 3. EmitStatus responds on demand without error.
+	// 3. CertPair reports HTTPS disabled cleanly when the testcontrol tailnet has no CertDomains.
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if _, err := homeBridge.EmitStatus(ctx); err != nil {
-		t.Fatalf("EmitStatus failed: %v", err)
+	if _, _, _, err := homeBridge.CertPair(ctx, ""); err == nil {
+		t.Fatal("expected CertPair to fail when HTTPS certificates are not enabled")
+	} else if !strings.Contains(err.Error(), "HTTPS certificates are not enabled") {
+		t.Fatalf("unexpected CertPair error: %v", err)
+	}
+
+	// 4. Logout signs out and restarts interactive login so a fresh sign-in state is emitted.
+	logoutCtx, logoutCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer logoutCancel()
+	if err := homeBridge.Logout(logoutCtx); err != nil {
+		t.Fatalf("Logout failed: %v", err)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	gotNeedsLogin := false
+	for time.Now().Before(deadline) {
+		select {
+		case ev := <-homeEvents:
+			if ev.BackendState == "NeedsLogin" && ev.AuthURL != "" {
+				gotNeedsLogin = true
+			}
+		case <-time.After(100 * time.Millisecond):
+		}
+		if gotNeedsLogin {
+			break
+		}
+	}
+	if !gotNeedsLogin {
+		t.Fatal("expected NeedsLogin status after Logout")
 	}
 	acceptWG.Wait()
-}
-
-func TestLogUploadCompiledOutWhenTagged(t *testing.T) {
-	if buildfeatures.HasLogTail {
-		t.Log("built without -tags ts_omit_logtail; production builds must pass -tags ts_omit_logtail")
-	}
 }

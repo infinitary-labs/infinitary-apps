@@ -26611,6 +26611,9 @@
               "updateNow": {
                 "type": "string"
               },
+              "tailscale": {
+                "type": "boolean"
+              },
               "privateSite": {
                 "type": "string"
               },

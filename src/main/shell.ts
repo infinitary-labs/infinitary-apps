@@ -13,6 +13,7 @@ import { HOME_MOVING, setAsideRecord, WAY_BACK_KEY } from "@core/homeMove/record
 import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
 import { hostPlatform, hostPlatformProfile } from "@core/platform";
+import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
@@ -172,6 +173,8 @@ export type ShellOptions = {
   openPage?: (url: string) => Promise<void>;
   /** Where a view catches a sign-in's return (`ViewBackendOptions.returnHost`). */
   returnHost?: string;
+  /** Optional built-in Tailscale dialer used in view mode when direct routes fail. */
+  dialTailscale?: ClientTailscaleDialer;
   /** This Mac's approver of Secrets uses, made when it becomes a view (`ViewBackendOptions.approver`). */
   approver?: ViewBackendOptions["approver"];
   secretClipboard?: ViewBackendOptions["secretClipboard"];
@@ -479,12 +482,16 @@ export class Shell {
       // as one that only controls, and sets nothing up for work there
       // (docs/devices.md, "Joining").
       const system = hostPlatformProfile().system;
-      return await claimLink(text, {
-        kind,
-        name: await this.options.deviceName(),
-        ...(user ? { window: true as const, user } : {}),
-        ...(system === "windows" || (system && !runsWorkHere()) ? { system } : {}),
-      });
+      return await claimLink(
+        text,
+        {
+          kind,
+          name: await this.options.deviceName(),
+          ...(user ? { window: true as const, user } : {}),
+          ...(system === "windows" || (system && !runsWorkHere()) ? { system } : {}),
+        },
+        this.options.dialTailscale ? { dialTailscale: this.options.dialTailscale.dial } : {},
+      );
     } catch (error) {
       return { ok: false, refused: joinRefusal(error) };
     }
@@ -650,6 +657,7 @@ export class Shell {
     );
     await this.switchTo(async () => {
       mode.view.dispose();
+      await this.options.dialTailscale?.close();
       await this.becomeHomeAgain();
     });
   }
@@ -788,7 +796,10 @@ export class Shell {
     const mode = this.mode;
     this.mode = null;
     this.attendance?.stop();
-    if (mode?.kind === "view") mode.view.dispose();
+    if (mode?.kind === "view") {
+      mode.view.dispose();
+      await this.options.dialTailscale?.close();
+    }
     if (mode?.kind === "beside") mode.beside.close();
     if (mode?.kind === "home") {
       mode.detach();
@@ -1040,6 +1051,7 @@ export class Shell {
       ...(workDir && record.grant.via === "ssh"
         ? { dial: (grant) => dialHome(grant, homeDialOptions(workDir, grant)) }
         : {}),
+      ...(this.options.dialTailscale ? { dialTailscale: this.options.dialTailscale.dial } : {}),
       joined: this.options.joined,
       record,
       ...(workDir ? { workDir } : {}),
@@ -1181,6 +1193,7 @@ export class Shell {
     );
     await this.switchTo(async () => {
       mode.view.dispose();
+      await this.options.dialTailscale?.close();
       await this.becomeHomeAgain();
     });
   }

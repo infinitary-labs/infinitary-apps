@@ -45,7 +45,7 @@ import {
 } from "../connection/addresses";
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
-import { tailscaleCallerOf } from "../tailscale/callerTag";
+import { isTailscaleSocket, socketPeerAddress, tailscaleCallerOf } from "../tailscale/callerTag";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
 import type { HostKey } from "./hostTrust";
 import {
@@ -709,7 +709,14 @@ export class DevicePairing implements PairedDevices {
     if (this.sshRecords.get(deviceId)?.connection === "ssh") return false;
     const reached = this.reachedAt.get(deviceId);
     const where = reached ? splitDialAddress(reached) : null;
-    if (!reached || !where || listening.length === 0 || listening.includes(reached)) return false;
+    if (
+      !reached ||
+      !where ||
+      listening.length === 0 ||
+      listening.includes(reached) ||
+      this.whereFound.tailscaleTargetsList().includes(reached)
+    )
+      return false;
     if (where.host === LOOPBACK_ADDRESS) return true;
     return listening.some((at) => splitDialAddress(at)?.host !== LOOPBACK_ADDRESS);
   }
@@ -948,11 +955,12 @@ export class DevicePairing implements PairedDevices {
     if (deviceRunsWork(link.kind) && !isPhone({ system }) && !user) return refuse("malformed");
     // Where it joins from, as this Mac found it - over SSH before the link
     // existed, or where its socket dialed from - never what the device says.
-    const onThisMac = this.joinsFromAnotherMac
-      ? false
-      : link.locality
-        ? link.locality === "this-mac"
-        : this.dialsFromThisMac(on.socket.remoteAddress);
+    const onThisMac =
+      this.joinsFromAnotherMac || isTailscaleSocket(on.socket)
+        ? false
+        : link.locality
+          ? link.locality === "this-mac"
+          : this.dialsFromThisMac(on.socket.remoteAddress);
     const kind = joinedKind(link.kind, onThisMac, request.data.window === true, system);
     // Work run as the home's own user on this Mac could read and change
     // everything the captain can: it must run as another user here.
@@ -962,7 +970,9 @@ export class DevicePairing implements PairedDevices {
     const devicePin = peerPin(on.socket);
     if (!devicePin) return refuse("unproven");
     const listed = this.entries.find((entry) => entry.keyPin === devicePin);
-    const reached = reachedOn(on.socket);
+    const reached = isTailscaleSocket(on.socket)
+      ? this.whereFound.tailscaleTargetsList()[0]
+      : reachedOn(on.socket);
     if (request.data.again)
       return this.foundAgain(link, listed, devicePin, request.data.found, reached, system);
     // One entry per key, so Remove always cuts the key off.
@@ -1114,19 +1124,18 @@ export class DevicePairing implements PairedDevices {
     if (!devicePin) return null;
     const entry = this.entries.find((candidate) => candidate.keyPin === devicePin);
     if (entry) {
-      const tsCaller = tailscaleCallerOf(request.socket);
-      const tsLabel = tailscaleCallerLabel(tsCaller);
-      if (tsCaller) {
+      if (isTailscaleSocket(request.socket)) {
+        const tsCaller = tailscaleCallerOf(request.socket);
+        const tsLabel = tailscaleCallerLabel(tsCaller);
         if (tsLabel && this.tailscaleCallers.get(entry.id) !== tsLabel) {
           this.tailscaleCallers.set(entry.id, tsLabel);
           this.invalidateProjection();
         } else if (!tsLabel && this.tailscaleCallers.delete(entry.id)) {
           this.invalidateProjection();
         }
-        const tsReached = tsCaller.tailscaleIP
-          ? `${tsCaller.tailscaleIP}:${this.port}`
-          : reachedOn(request.socket);
-        this.noteReached(entry.id, tsReached);
+        // Record this home's own built-in Tailscale address (not the caller's IP)
+        // so Devices knows the device reached this computer on an active address.
+        this.noteReached(entry.id, this.whereFound.tailscaleTargetsList()[0]);
       } else {
         if (this.tailscaleCallers.delete(entry.id)) {
           this.invalidateProjection();
@@ -1134,7 +1143,7 @@ export class DevicePairing implements PairedDevices {
         this.noteReached(entry.id, reachedOn(request.socket));
       }
       if (request.headers.upgrade?.toLowerCase() === "websocket") {
-        const peer = request.socket.remoteAddress?.replace(/^::ffff:/, "");
+        const peer = socketPeerAddress(request.socket)?.replace(/^::ffff:/, "");
         if (
           peer &&
           !this.sshRecords.has(entry.id) &&
@@ -1147,7 +1156,8 @@ export class DevicePairing implements PairedDevices {
       if (entry.onThisMac === undefined)
         this.dialsHere.set(
           entry.id,
-          this.sshRecords.get(entry.id)?.connection !== "ssh" &&
+          !isTailscaleSocket(request.socket) &&
+            this.sshRecords.get(entry.id)?.connection !== "ssh" &&
             this.dialsFromThisMac(request.socket.remoteAddress),
         );
       return {

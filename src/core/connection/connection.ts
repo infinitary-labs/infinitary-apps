@@ -64,6 +64,7 @@ import type { BrowserViewer } from "../browser/browserViews";
 import { copyStream, type FarBuild } from "../devices/farBuilds";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
+import { socketPeerAddress } from "../tailscale/callerTag";
 import { listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
 import {
@@ -1366,7 +1367,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         made.on("upgrade", (request, socket, head) => void upgrade(request, socket, head, door));
         if (!door && (devices.noticed || devices.abandoned))
           made.on("secureConnection", (socket) => {
-            handshaking.delete(`${socket.remoteAddress}|${socket.remotePort}`);
+            handshaking.delete(`${socketPeerAddress(socket)}|${socket.remotePort}`);
             devices.noticed?.(socket, shown.cert);
           });
         // Node starts a server's header and request timers only when it
@@ -1378,7 +1379,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const shownBy = new Map<string, Server>([[identity.cert, tls]]);
       const server: NetServer = choosing
         ? new KeyFront(shownBy, (socket) => {
-            const address = socket.remoteAddress;
+            const address = socketPeerAddress(socket);
             const other = devices.identityFor?.(address);
             const shown = other ?? identity;
             let listener = shownBy.get(shown.cert);

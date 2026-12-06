@@ -25,6 +25,7 @@ import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
 import type { StandbyLockHost } from "../standby/lock";
+import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
 import {
   agentProbe,
@@ -516,12 +517,20 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       const findHome = homeFinder(
         place.packaged ? undefined : settingFrom(context.env, "DNS_SD")?.trim() || undefined,
       );
+      const workTailscale = createClientTailscaleDialer({
+        userDataDir: dataDir,
+        binaryLocation: { packaged: place.packaged, resourcesDir: process.resourcesPath },
+        computerName: () => hostname(),
+        isEnabled: () =>
+          isTailscaleEnabledInDir(dataDir) || isTailscaleEnabledInDir(dirname(dataDir)),
+      });
       const { serviceManager } = context;
       const started = startHelper({
         dataDir,
         say: io.say,
         packaged: place.packaged,
         ...(findHome ? { findHome } : {}),
+        dialTailscale: workTailscale.dial,
         appVersion: context.version,
         ...(context.build ? { build: context.build } : {}),
         ...(context.appDir && runsSourceBuild(dataDir, context.appDir, place.packaged)
@@ -577,8 +586,12 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       // not waited for again, and the run exits with "try again"
       // (`EX_TEMPFAIL`), which every service manager here starts again on
       // (docs/helper.md, "Restarted by its home").
-      if (how === "restarted") return RESTARTED_EXIT;
+      if (how === "restarted") {
+        await workTailscale.close();
+        return RESTARTED_EXIT;
+      }
       await started.run.stop();
+      await workTailscale.close();
       return 0;
     }
     case undefined:

@@ -174,16 +174,6 @@ func (b *Bridge) DialAddr() string {
 	return b.dialLn.Addr().String()
 }
 
-// EmitStatus reads current status from tsnet and emits a StatusEvent.
-func (b *Bridge) EmitStatus(ctx context.Context) (StatusEvent, error) {
-	ev, err := b.readStatus(ctx, "")
-	if err != nil {
-		return StatusEvent{}, err
-	}
-	b.publishStatus(ev, true)
-	return ev, nil
-}
-
 // CertPair fetches the PEM-encoded TLS certificate and private key for the given
 // MagicDNS domain (or this device's first CertDomain when domain is empty).
 func (b *Bridge) CertPair(ctx context.Context, domain string) (string, []byte, []byte, error) {
@@ -205,9 +195,13 @@ func (b *Bridge) CertPair(ctx context.Context, domain string) (string, []byte, [
 	return target, certPEM, keyPEM, nil
 }
 
-// Logout signs this device out of its Tailscale network.
+// Logout signs this device out of its Tailscale network and immediately starts
+// interactive login so a fresh sign-in link is emitted without toggling off/on.
 func (b *Bridge) Logout(ctx context.Context) error {
-	return b.lc.Logout(ctx)
+	if err := b.lc.Logout(ctx); err != nil {
+		return err
+	}
+	return b.lc.StartLoginInteractive(ctx)
 }
 
 // Close shuts down listeners and the tsnet server cleanly.

@@ -855,6 +855,19 @@ function HomeDevicesTab() {
       shell.clearPendingDeviceArrival();
       return true;
     };
+    if ("tailscale" in arrival) {
+      if (takeArrival()) {
+        const pushes = tailscalePushes.current;
+        setTailscaleBusy(true);
+        void window.infinitary.devices
+          .setTailscale(arrival.tailscale)
+          .then((status) => {
+            if (tailscalePushes.current === pushes) setTailscale(status);
+          })
+          .finally(() => setTailscaleBusy(false));
+      }
+      return;
+    }
     if ("make" in arrival && arrival.make !== "phone") {
       if (takeArrival()) void make(arrival.make);
       return;

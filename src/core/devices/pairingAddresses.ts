@@ -195,6 +195,11 @@ export class PairingAddresses {
     this.host.changed();
   }
 
+  /** Returns the current built-in Tailscale `host:port` targets for this home. */
+  tailscaleTargetsList(): string[] {
+    return this.tailscaleTargets();
+  }
+
   /** Notifies pairing's listeners when an external address source (such as Tailscale) changed. */
   notifyChanged(): void {
     this.host.changed();

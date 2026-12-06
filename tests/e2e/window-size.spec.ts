@@ -473,6 +473,9 @@ test("a card in a short window keeps its reading room and every control", async 
       if (!box) throw new Error("A button has no box");
       expect(within(box, rowAtFoot), "a button is cut off by the reply row").toEqual([]);
     }
+    // With the row held short, a click reaches the field and puts the caret in it.
+    await cardReply(page).field.click();
+    await expect(cardReply(page).field).toBeFocused();
     await capture(launched, "smallest-150.png");
 
     // A 1280 by 720 screen, common on small laptops and remote desktops: the

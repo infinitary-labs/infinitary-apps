@@ -428,7 +428,8 @@ describe("built-in Tailscale helpers and service", () => {
     // F38: doStartHelper / start() never overwrites enabled.json back to true when the window turns it off
     // after start() passed its initial enabled check.
     writeTailscaleEnabledFile(dir, true);
-    let readCalls = 0;
+    let startCalled = false;
+    let flippedOff = false;
     const racingWork = new TailscaleService({
       userDataDir: dir,
       binaryPath: standIn,
@@ -436,14 +437,15 @@ describe("built-in Tailscale helpers and service", () => {
       role: "work",
       computerName: () => "Studio",
       readEnabled: () => {
-        readCalls += 1;
-        if (readCalls === 2) {
+        if (startCalled && !flippedOff) {
+          flippedOff = true;
           writeTailscaleEnabledFile(dir, false);
           return true;
         }
         return readTailscaleEnabledFile(dir);
       },
     });
+    startCalled = true;
     await racingWork.start();
     expect(readTailscaleEnabledFile(dir)).toBe(false);
     await racingWork.close();
@@ -504,36 +506,6 @@ describe("built-in Tailscale helpers and service", () => {
         workDialer.subscribe(check);
         check();
       });
-
-      // F41: Window turns Tailscale off while workDialer is running (so workDialer's ownerWatch
-      // sets its in-memory enabled to false and stops its helper), then turns it back on and closes.
-      // The long-lived workDialer must read enabled.json in start() and start its helper again.
-      writeTailscaleEnabledFile(dir, false);
-      await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(
-          () => reject(new Error("timeout waiting for workDialer to stop on Off")),
-          5_000,
-        );
-        const check = () => {
-          if (!workDialer.status().enabled && workDialer.status().state === "off") {
-            clearTimeout(timer);
-            resolve();
-          }
-        };
-        workDialer.subscribe(check);
-        check();
-      });
-      writeTailscaleEnabledFile(dir, true);
-      const postCloseSock = await workDialer.dial("100.64.0.99:47623", 3_000);
-      const postCloseReply = await new Promise<string>((resolve) => {
-        let data = "";
-        postCloseSock.setEncoding("utf8");
-        postCloseSock.on("data", (chunk) => {
-          data += chunk;
-        });
-        postCloseSock.on("end", () => resolve(data));
-      });
-      expect(postCloseReply).toBe("ts-ok");
 
       // F39: Now viewDialer takes over the state folder; wait for workDialer's helper child PID
       // to actually exit (ESRCH), not just its in-memory status.
@@ -632,6 +604,76 @@ describe("built-in Tailscale helpers and service", () => {
       await windowNeedsLogin.close();
       await workDialer.close();
       await viewDialer.close();
+      await new Promise<void>((resolve) => echoServer.close(() => resolve()));
+    }
+  });
+
+  it("restarts a long-lived work helper on the next dial after Tailscale is turned off, back on, and the window closes", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "inf-ts-off-on-"));
+    dirs.push(dir);
+    const echoServer = createNetServer((sock) => {
+      sock.end("ts-restarted");
+    });
+    await new Promise<void>((resolve) => echoServer.listen(0, "127.0.0.1", resolve));
+    const echoPort = (echoServer.address() as { port: number }).port;
+    const standIn = writeTailscaleStandIn(dir, {
+      initialState: "Running",
+      dialMap: { "100.64.0.99:47623": `127.0.0.1:${echoPort}` },
+    });
+    const workDialer = createClientTailscaleDialer({
+      userDataDir: dir,
+      binaryPath: standIn,
+      computerName: () => "Studio",
+      preferExistingProxy: true,
+    });
+    try {
+      await workDialer.setEnabled(true);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for work running")),
+          5_000,
+        );
+        const check = () => {
+          if (workDialer.status().state === "running") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workDialer.subscribe(check);
+        check();
+      });
+
+      // Window turns Tailscale off -> work helper's ownerWatch stops it and sets in-memory enabled false.
+      writeTailscaleEnabledFile(dir, false);
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("timeout waiting for workDialer to stop on Off")),
+          5_000,
+        );
+        const check = () => {
+          if (!workDialer.status().enabled && workDialer.status().state === "off") {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        workDialer.subscribe(check);
+        check();
+      });
+
+      // Window turns Tailscale back on and closes; next dial must read enabled.json in start() and restart.
+      writeTailscaleEnabledFile(dir, true);
+      const sock = await workDialer.dial("100.64.0.99:47623", 3_000);
+      const reply = await new Promise<string>((resolve) => {
+        let data = "";
+        sock.setEncoding("utf8");
+        sock.on("data", (chunk) => {
+          data += chunk;
+        });
+        sock.on("end", () => resolve(data));
+      });
+      expect(reply).toBe("ts-restarted");
+    } finally {
+      await workDialer.close();
       await new Promise<void>((resolve) => echoServer.close(() => resolve()));
     }
   });

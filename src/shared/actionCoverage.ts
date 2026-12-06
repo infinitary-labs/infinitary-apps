@@ -617,6 +617,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     `The window of a ${COMPUTER.one} sets up its own work half there; device-fix-work asks it from the first mate's computer`,
   ],
+  "inf:devices:local-tailscale:set": [
+    "window",
+    `Turns ${HERE.this}'s own built-in Tailscale device on or off from its window; device-tailscale asks for the home ${COMPUTER.one}'s`,
+  ],
+  "inf:devices:local-tailscale:logout": [
+    "window",
+    `Signs ${HERE.this}'s own built-in Tailscale device out of its Tailscale account from its window`,
+  ],
   "inf:devices:open-sharing": [
     "window",
     `Opens the Sharing settings on the ${COMPUTER.one} whose window asked, to turn on Remote Login there`,

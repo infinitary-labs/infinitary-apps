@@ -1158,6 +1158,9 @@ jobs:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
 
+      - name: Build built-in Tailscale helper
+        run: node scripts/build-tailscale.ts
+
       - name: Package and sign the universal app
         id: package
         env:
@@ -1176,7 +1179,6 @@ jobs:
         # downloading only a missing one, so electron-builder reads them
         # there and downloads no checksum file.
         run: |
-          node scripts/build-tailscale.ts
           node .release-tooling/.github/actions/electron-download/zips.mjs darwin arm64 x64
           pnpm exec electron-builder --mac dir --universal --publish never \
             -c.extraMetadata.version="$VERSION" \

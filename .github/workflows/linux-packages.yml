@@ -272,11 +272,12 @@ jobs:
         with:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
+      - name: Build built-in Tailscale helper
+        run: node scripts/build-tailscale.ts --target=linux-x64
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          node scripts/build-tailscale.ts --target=linux-x64
           node .release-tooling/.github/actions/electron-download/zips.mjs linux x64
           pnpm exec electron-builder --linux --x64 --config electron-builder.linux.yml --publish never \
             -c.extraMetadata.version="$VERSION" \
@@ -532,11 +533,12 @@ jobs:
         with:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
+      - name: Build built-in Tailscale helper
+        run: node scripts/build-tailscale.ts --target=linux-arm64
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          node scripts/build-tailscale.ts --target=linux-arm64
           node .release-tooling/.github/actions/electron-download/zips.mjs linux arm64
           # electron-builder's legacy FUSE 2 arm64 AppImage runtime links
           # against unversioned libz.so, which runtime Linux systems lack;

@@ -495,6 +495,15 @@ jobs:
         run: pnpm check
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm lint:adherence
+      - name: Set up Go for Tailscale helper tests
+        if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
+        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
+        with:
+          go-version-file: Application Support/firstmate/tailscale-helper/go.mod
+          cache-dependency-path: Application Support/firstmate/tailscale-helper/go.sum
+      - name: Test built-in Tailscale helper
+        if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
+        run: (cd tailscale-helper && GOTOOLCHAIN=auto go test -v -tags ts_omit_logtail -count=1 ./...) && node scripts/generate-tailscale-licenses.ts --check
       # linux-tests runs every Vitest file on Linux, every probe included. Mac repeats
       # only files with Mac-specific cases/readings; keep mixed files whole so
       # none of their Mac-only cases is lost (scripts/mac-unit-tests.ts).
@@ -721,13 +730,15 @@ jobs:
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
         uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
         with:
-          go-version-file: tailscale-helper/go.mod
-          cache-dependency-path: tailscale-helper/go.sum
+          go-version-file: Application Support/firstmate/tailscale-helper/go.mod
+          cache-dependency-path: Application Support/firstmate/tailscale-helper/go.sum
+      - name: Build built-in Tailscale helper
+        if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
+        run: node scripts/build-tailscale.ts
       - id: package
         name: Package the universal app
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.build.outcome == 'success' && steps.dev-signing.outcome == 'success' }}
         run: |
-          node scripts/build-tailscale.ts
           node .github/actions/electron-download/zips.mjs darwin arm64 x64
           pnpm exec electron-builder --mac dir --universal --config electron-builder.dev.yml \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
@@ -785,6 +796,7 @@ jobs:
             codesign=${{ steps.codesign.outcome }}
             data-folder=${{ steps.data-folder.outcome }}
             bundled-git=${{ steps.bundled-git.outcome }}
+            bundled-tailscale=${{ steps.bundled-tailscale.outcome }}
             helper=${{ steps.helper.outcome }}
         run: |
           first_failed=none

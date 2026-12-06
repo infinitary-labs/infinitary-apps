@@ -625,7 +625,10 @@ export function ResponseCard({
             // Stacked, only the field's own box gives way, so the buttons stay
             // whole in a short card and the field scrolls into reach. Side by
             // side, the row wraps and scrolls as one.
-            flexDirection: stacked ? "column" : "row",
+            // Stacked, the reversed column starts the row's scroll at its foot, so
+            // the buttons stay in sight while the field above them is one scroll
+            // away; the buttons' order puts them last in the reading order.
+            flexDirection: stacked ? "column-reverse" : "row",
             flexWrap: stacked ? "nowrap" : "wrap",
             alignItems: stacked ? "stretch" : "center",
             // Once the row is shorter than its lines, the field's line above
@@ -666,6 +669,7 @@ export function ResponseCard({
             style={{
               display: "flex",
               flex: stacked ? "0 0 auto" : "0 1 auto",
+              order: stacked ? -1 : undefined,
               flexWrap: "wrap",
               justifyContent: "flex-end",
               gap: "var(--space-2)",

@@ -414,32 +414,55 @@ test("a card in a short window keeps its reading room and every control", async 
     // and a click still lands on it.
     await cardReply(page).field.fill("one\ntwo\nthree\nfour");
     await cardReply(page).field.click({ trial: true });
-    // The box holding the field is never empty and never hides the field's
-    // top edge or its last line: scrolled to its top, the field starts inside
-    // it with more than half a line showing, and scrolled to its end the
-    // last line is whole.
-    const reachFieldAt = async (end: "top" | "bottom") => {
-      await card.locator("[data-card-comment-row]").evaluate((cell, to) => {
-        cell.scrollTop = to === "top" ? 0 : cell.scrollHeight;
-      }, end);
-      const [cell, field] = await Promise.all([
+    // A reversed column scrolls from zero upward into negative values, so a
+    // far value either way lands on the end asked for. Scrolled to its top,
+    // the row shows the field's box whole, and in it the field's first half
+    // line and its last line, each inside both the row that clips the box and
+    // the box itself. Scrolled to its foot, the row shows every button whole.
+    // Hold the row a third shorter than it asks for, so its field has to be
+    // scrolled to whatever the machine's fonts make of the room.
+    await card.locator("[data-card-reply-row]").evaluate((row) => {
+      (row as HTMLElement).style.maxHeight = `${(row.scrollHeight * 2) / 3}px`;
+    });
+    const scrollReplyRow = (to: "top" | "foot") =>
+      card.locator("[data-card-reply-row]").evaluate((row, end) => {
+        const cell = row.querySelector("[data-card-comment-row]");
+        row.scrollTop = end === "top" ? -1e6 : 1e6;
+        if (cell) cell.scrollTop = end === "top" ? -1e6 : 1e6;
+      }, to);
+    const fieldLine = async (which: "first" | "last") => {
+      // The box scrolls to the line it shows: its first half line at its top, its last line at its end.
+      await card.locator("[data-card-comment-row]").evaluate((cell, at) => {
+        cell.scrollTop = at === "first" ? -1e6 : 1e6;
+      }, which);
+      const [row, cell, field] = await Promise.all([
+        card.locator("[data-card-reply-row]").boundingBox(),
         card.locator("[data-card-comment-row]").boundingBox(),
         cardReply(page).field.boundingBox(),
       ]);
-      if (!cell || !field) throw new Error("The reply row is not laid out");
+      if (!row || !cell || !field) throw new Error("The reply row is not laid out");
       const line = field.height / 4;
-      expect(cell.height, `the field's box has room at its ${end}`).toBeGreaterThan(0);
-      if (end === "top") {
-        expect(within({ ...field, height: line / 2 }, cell), "the field's top is cut off").toEqual(
-          [],
-        );
-      } else {
-        const last = { ...field, y: field.y + field.height - line, height: line };
-        expect(within(last, cell), "the field's last line is cut off").toEqual([]);
-      }
+      const seen =
+        which === "first"
+          ? { ...field, height: line / 2 }
+          : { ...field, y: field.y + field.height - line, height: line };
+      expect(cell.height, "the field's box has room").toBeGreaterThan(0);
+      expect(within(seen, cell), `the field's ${which} line is cut off by its box`).toEqual([]);
+      expect(within(seen, row), `the field's ${which} line is cut off by the reply row`).toEqual(
+        [],
+      );
     };
-    await reachFieldAt("top");
-    await reachFieldAt("bottom");
+    await scrollReplyRow("top");
+    await fieldLine("first");
+    await fieldLine("last");
+    await scrollReplyRow("foot");
+    const rowAtFoot = await card.locator("[data-card-reply-row]").boundingBox();
+    if (!rowAtFoot) throw new Error("The reply row is not laid out");
+    for (const button of [controls[1], controls[2]]) {
+      const box = await button.boundingBox();
+      if (!box) throw new Error("A button has no box");
+      expect(within(box, rowAtFoot), "a button is cut off by the reply row").toEqual([]);
+    }
     await capture(launched, "smallest-150.png");
 
     // A 1280 by 720 screen, common on small laptops and remote desktops: the

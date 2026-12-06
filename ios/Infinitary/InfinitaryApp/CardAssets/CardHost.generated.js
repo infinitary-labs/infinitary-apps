@@ -104497,29 +104497,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsKeyboardRemindersDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `بعد النقر بالماوس، يُظهر أسفل النافذة المفتاح الذي يفعل الشيء نفسه. يتوقف ذلك لأي إجراء بمجرد أن تضغط مفتاحه.`;
+        return `بعد النقر بالماوس، يُظهر الشريط العلوي المفتاح الذي يفعل الشيء نفسه. يتوقف ذلك لأي إجراء بمجرد أن تضغط مفتاحه.`;
       case "de":
-        return `Nach einem Mausklick nennt der untere Fensterrand die Taste, die dasselbe tut. Für eine Aktion endet das, sobald du ihre Taste drückst.`;
+        return `Nach einem Mausklick nennt die obere Leiste die Taste, die dasselbe tut. Für eine Aktion endet das, sobald du ihre Taste drückst.`;
       case "es":
-        return `Tras un clic, la parte inferior de la ventana nombra la tecla que hace lo mismo. Deja de salir para una acción en cuanto presionas su tecla.`;
+        return `Tras un clic, la barra superior nombra la tecla que hace lo mismo. Deja de salir para una acción en cuanto presionas su tecla.`;
       case "fr":
-        return `Après un clic de souris, le bas de la fenêtre indique le raccourci qui fait la même chose. Il s’arrête pour une action dès que vous appuyez sur son raccourci.`;
+        return `Après un clic de souris, la barre supérieure indique le raccourci qui fait la même chose. Il s’arrête pour une action dès que vous appuyez sur son raccourci.`;
       case "ja":
-        return `マウスでクリックすると、同じことをするキーをウインドウの下部に表示します。その操作のキーを一度押すと、表示されなくなります。`;
+        return `マウスでクリックすると、同じことをするキーをウインドウの上部のバーに表示します。その操作のキーを一度押すと、表示されなくなります。`;
       case "ko":
-        return `마우스로 클릭하면 같은 일을 하는 키를 창 아래쪽에 보여 줘요. 그 동작의 키를 한 번 누르면 더 이상 보이지 않아요.`;
+        return `마우스로 클릭하면 같은 일을 하는 키를 창 위쪽 막대에 보여 줘요. 그 동작의 키를 한 번 누르면 더 이상 보이지 않아요.`;
       case "pt-BR":
-        return `Depois de um clique do mouse, a parte de baixo da janela mostra a tecla que faz o mesmo. Para uma ação, isso para assim que você pressiona a tecla dela.`;
+        return `Depois de um clique do mouse, a barra superior mostra a tecla que faz o mesmo. Para uma ação, isso para assim que você pressiona a tecla dela.`;
       case "zh-Hans":
-        return `用鼠标点击后，窗口底部会显示能做同样事情的按键。按过一次该操作的按键后，就不再显示。`;
+        return `用鼠标点击后，窗口顶部栏会显示能做同样事情的按键。按过一次该操作的按键后，就不再显示。`;
       case "zh-Hant":
-        return `用滑鼠點按後，視窗底部會顯示能做同樣事情的按鍵。按過一次該動作的按鍵後，就不再顯示。`;
+        return `用滑鼠點按後，視窗頂端列會顯示能做同樣事情的按鍵。按過一次該動作的按鍵後，就不再顯示。`;
       case "en-XA":
-        return `[Åƒţéŕ á ɱöûšé çļîçķ, ţĥé ƀöţţöɱ öƒ ţĥé ŵîñðöŵ ñáɱéš ţĥé ķéý ţĥáţ ðöéš ţĥé šáɱé. Îţ šţöþš ƒöŕ áñ áçţîöñ öñçé ýöû þŕéšš îţš ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åƒţéŕ á ɱöûšé çļîçķ, ţĥé ţöþ ƀáŕ ñáɱéš ţĥé ķéý ţĥáţ ðöéš ţĥé šáɱé. Îţ šţöþš ƒöŕ áñ áçţîöñ öñçé ýöû þŕéšš îţš ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮After a mouse click, the bottom of the window names the key that does the same. It stops for an action once you press its key.‬`;
+        return `‮After a mouse click, the top bar names the key that does the same. It stops for an action once you press its key.‬`;
     }
-    return `After a mouse click, the bottom of the window names the key that does the same. It stops for an action once you press its key.`;
+    return `After a mouse click, the top bar names the key that does the same. It stops for an action once you press its key.`;
   }
   function settingsKeyboardRemove() {
     switch (currentLanguage()) {

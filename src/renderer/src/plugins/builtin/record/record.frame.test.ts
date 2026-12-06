@@ -851,6 +851,16 @@ describe("compact task record frame", () => {
     expect(frame.fact("runs-on")).toBeUndefined();
   });
 
+  it("shows the chosen custom base branch and its source in the task record", () => {
+    const frame = mount();
+    frame.push(task({ baseBranch: { branch: "release/2.x", source: "task" } }));
+    expect(frame.fact("base-branch")?.text()).toBe("release/2.xThis task");
+    frame.push(task({ baseBranch: { branch: "staging", source: "project" } }));
+    expect(frame.fact("base-branch")?.text()).toBe("stagingProject setting");
+    frame.push(task());
+    expect(frame.fact("base-branch")).toBeUndefined();
+  });
+
   it("names the version of the personal instructions the task read, and on which computer", () => {
     const frame = mount();
     const version = "c0ffee".repeat(10).concat("abcd");

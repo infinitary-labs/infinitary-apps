@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import type { FiledAfterMergeStep, FirstmateAfterMergeStep } from "@shared/afterMerge";
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { isRoutineMergeCard, isStoryNote, keepsTaskOpen } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { currentCheckStatus } from "@shared/checkSnapshot";
@@ -324,6 +325,14 @@ export class SettleService {
       // A merge into a folder that is gone is refused, and the folder's
       // repair filed (INF-572).
       const repo = record.repoId ? this.host.repos.get(record.repoId) : undefined;
+      const customBase = effectiveBaseBranch(record, repo);
+      if (customBase) {
+        // i18n-exempt: settle refusal served to the model/host when a custom-base task tries local merge
+        return {
+          ok: false,
+          text: `Cannot merge locally: this task targets custom base branch "${customBase}" and cannot land onto the default branch.`,
+        };
+      }
       if (repo && repoDir && !existsSync(repoDir) && this.host.folderMissing) {
         const text = this.host.folderMissing(repo.id, "land", record);
         return { ok: false, text: `Cannot merge: ${text}`, problem: text };

@@ -529,13 +529,14 @@ export class GitHubForge implements Forge {
       throw changeWriteError(answer.status, "replacing the description", answer.body);
   }
 
-  async changeFor(branch: string): Promise<ForgeChange | null> {
+  async changeFor(branch: string, base?: string): Promise<ForgeChange | null> {
     const head = encodeURIComponent(
       `${this.location.source?.fullName.split("/")[0] ?? this.owner()}:${branch}`,
     );
+    const baseParam = base ? `&base=${encodeURIComponent(base)}` : "";
     const pulls = (await this.request(
       "GET",
-      `${this.repoPath()}/pulls?head=${head}&state=open&per_page=1`,
+      `${this.repoPath()}/pulls?head=${head}${baseParam}&state=open&per_page=1`,
     )) as PullJson[];
     const pull = this.location.source
       ? pulls.find((item) => item.head.repo?.full_name === this.location.source?.fullName)

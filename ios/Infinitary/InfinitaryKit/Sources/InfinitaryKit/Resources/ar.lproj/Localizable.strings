@@ -3285,6 +3285,7 @@
 "recordDropCancel" = "إلغاء";
 "recordDropReviewStale" = "تغيّرت هذه المهمة. راجعها مرة أخرى قبل إسقاطها.";
 "recordDropTask" = "إسقاط المهمة";
+"recordFactBaseBranch" = "فرع الأساس";
 "recordFactBranch" = "الفرع";
 "recordFactCare" = "العناية";
 "recordFactComputerChoice" = "اختيار الحاسوب";

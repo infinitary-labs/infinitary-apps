@@ -10,6 +10,7 @@ export type RecordFact =
   | "delivery"
   | "merging"
   | "care"
+  | "base-branch"
   | "runs-on"
   | "decision-cards"
   | "computer-choice"

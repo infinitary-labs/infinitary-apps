@@ -1,3 +1,4 @@
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { mergeEffectOf } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
 import { decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
@@ -117,9 +118,17 @@ export function taskDetailOf(
   const modelReason = options.modelReason?.(record);
   const modelChoice = options.modelChoice?.(record);
   const runsOn = options.runsOn?.(record);
+  const taskRepo = record.repoId ? options.repos.get(record.repoId) : undefined;
+  const resolvedBaseBranch = effectiveBaseBranch(record, taskRepo);
+  const baseBranch = resolvedBaseBranch
+    ? {
+        branch: resolvedBaseBranch,
+        source: (record.shape?.base_branch?.trim() ? "task" : "project") as "task" | "project",
+      }
+    : undefined;
   const decisionCards = decisionCardsFor({
     task: taskDecisionCards(record),
-    repo: record.repoId ? options.repos.get(record.repoId) : undefined,
+    repo: taskRepo,
   });
   const personal = personalReadOf(timeline);
   const reasoning = reasoningOf(record, timeline);
@@ -213,6 +222,7 @@ export function taskDetailOf(
     ...(decisionCards.value !== "ask" ? { decisionCards } : {}),
     ...(record.placement ? { placement: record.placement.snapshot } : {}),
     ...(personal ? { personal } : {}),
+    ...(baseBranch ? { baseBranch } : {}),
     rigor: record.shape?.rigor ?? null,
     // What the host derived the task DELIVERS (Task B); null on a row
     // shaped before the axis existed, which shipped as a change.

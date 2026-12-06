@@ -102,6 +102,7 @@ export function recordWords(home?: string): RecordWords {
       recordMergingOnItsOwn: m.recordMergingOnItsOwn(),
       recordMergingAsksFirst: m.recordMergingAsksFirst(),
       recordFactCare: m.recordFactCare(),
+      recordFactBaseBranch: m.recordFactBaseBranch(),
       recordFactRunsOn: m.recordFactRunsOn(),
       recordFactDecisionCards: DECISION_CARDS_WORDS.title,
       recordDecisionCardsChoose: DECISION_CARDS_WORDS.label("choose"),

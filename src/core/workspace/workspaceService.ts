@@ -104,6 +104,8 @@ export type DispatchBase = {
   ref: string;
   fetch: "fetched" | "failed" | "none";
   fetchError?: string;
+  /** Repository default branch name resolved during custom-base dispatch. */
+  defaultBranch?: string;
 };
 
 /** A warm tree from the pool, or a new one; with the base and the time it took. */
@@ -666,6 +668,7 @@ export class WorkspaceService {
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem,
     baseBranch?: string,
+    expectedOrigin?: string,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
@@ -719,12 +722,14 @@ export class WorkspaceService {
           : startAt && "sha" in startAt
             ? startAt
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
-                ...(baseBranch ? { baseBranch } : {}),
+                ...(baseBranch
+                  ? { baseBranch, expectedOrigin: remote ? undefined : expectedOrigin }
+                  : {}),
               });
       const checkout = existing ? [branch] : ["-b", branch, base.sha];
       const add = existing ? [cwd, branch] : ["-b", branch, cwd, base.sha];
       let source: WorktreeAcquisition["source"] = "new";
-      if (this.pool && (await this.pool.acquire(repo, cwd))) {
+      if (!baseBranch && this.pool && (await this.pool.acquire(repo, cwd))) {
         try {
           await git(cwd, ["checkout", "--quiet", ...checkout]);
           source = "pool";
@@ -801,10 +806,15 @@ export class WorkspaceService {
   async dispatchBase(
     repo: string,
     remoteName = "origin",
-    { fetch: fetchFirst = true, baseBranch }: { fetch?: boolean; baseBranch?: string } = {},
+    {
+      fetch: fetchFirst = true,
+      baseBranch,
+      expectedOrigin,
+    }: { fetch?: boolean; baseBranch?: string; expectedOrigin?: string } = {},
   ): Promise<DispatchBase> {
     const custom = baseBranch?.trim() || undefined;
-    if (custom) return this.dispatchCustomBase(repo, custom, remoteName, fetchFirst);
+    if (custom)
+      return this.dispatchCustomBase(repo, custom, remoteName, fetchFirst, expectedOrigin);
     const remotes = await git(repo, ["remote"]).catch(() => "");
     if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
       const name = await defaultBranchName(repo);
@@ -876,6 +886,7 @@ export class WorkspaceService {
     custom: string,
     remoteName: string,
     fetchFirst: boolean,
+    expectedOrigin?: string,
   ): Promise<DispatchBase> {
     const refused = baseBranchRefusal(custom);
     if (refused) throw new Error(refused);
@@ -886,14 +897,38 @@ export class WorkspaceService {
       );
     }
     const origin = await git(repo, ["remote", "get-url", remoteName]).catch(() => "");
+    if (expectedOrigin && remoteName === "origin" && origin) {
+      const where = forgeOf(expectedOrigin, this.options.knownHosts?.() ?? []);
+      const same =
+        origin.trim() === expectedOrigin.trim() ||
+        Boolean(
+          where.host &&
+            where.owner &&
+            where.name &&
+            contributionOriginMatches(
+              { origin: expectedOrigin, fullName: `${where.owner}/${where.name}` },
+              origin,
+              where.kind,
+            ),
+        );
+      if (!same) {
+        throw new Error(
+          `This repository's origin no longer matches the approved project address; confirm the project address before starting from "${custom}".`,
+        );
+      }
+    }
     if (fetchFirst) {
       try {
         await this.fetchDefaultBranch(repo, custom, remoteName);
       } catch (caught) {
         const authRequired = forgeAuthRequired(origin, caught, this.options.knownHosts?.() ?? []);
         if (authRequired) throw authRequired;
+        console.warn(
+          `[workspace] failed to fetch custom base "${custom}" from ${remoteName}:`,
+          gitFailure(caught),
+        );
         throw new Error(
-          `Base branch "${custom}" could not be fetched from ${remoteName}: ${gitFailure(caught)}`,
+          `Base branch "${custom}" could not be fetched from ${remoteName}. Verify the branch exists on the approved upstream and try again.`,
         );
       }
     }
@@ -903,10 +938,12 @@ export class WorkspaceService {
         `Base branch "${custom}" does not exist on ${remoteName}. Choose an existing branch and try again.`,
       );
     }
+    const defaultBranch = await defaultBranchName(repo).catch(() => undefined);
     return {
       sha: remote,
       ref: `${remoteName}/${custom}`,
       fetch: fetchFirst ? "fetched" : "none",
+      ...(defaultBranch ? { defaultBranch } : {}),
     };
   }
 

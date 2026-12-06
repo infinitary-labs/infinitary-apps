@@ -36,6 +36,7 @@
   "recordDropCancel": "Cancel",
   "recordDropReviewStale": "This task changed. Review it again before dropping it.",
   "recordDropTask": "Drop task",
+  "recordFactBaseBranch": "Base branch",
   "recordFactBranch": "Branch",
   "recordFactCare": "Rigor",
   "recordFactComputerChoice": "Computer choice",

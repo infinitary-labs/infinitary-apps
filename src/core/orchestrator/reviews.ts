@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { effectiveBaseBranch } from "@shared/baseBranch";
+import { preparedPublicationRemote } from "@shared/contributions";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { isRepairAssessment, REPAIR_ASSESSMENT_SOURCE } from "@shared/checkRepair";
 import { COMPUTER } from "@shared/deviceNames";
@@ -33,6 +34,7 @@ import type {
 } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
+import { taskRemoteName } from "../workspace/git";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import type { CardService } from "./cardService";
 import { checkedOutHead } from "./checkedOutHead";
@@ -162,24 +164,35 @@ export class Reviews {
       }
       const builderRepo = builder.repoId ? this.options.repos?.get(builder.repoId) : undefined;
       const customBase = effectiveBaseBranch(builder, builderRepo);
-      const reviewBaseRef = customBase ? `refs/remotes/origin/${customBase}` : undefined;
+      const remoteName =
+        preparedPublicationRemote(builder) && builder.branch
+          ? taskRemoteName(builder.branch)
+          : "origin";
+      const reviewBaseRef = customBase ? `refs/remotes/${remoteName}/${customBase}` : undefined;
+      if (reviewBaseRef) base = reviewBaseRef;
       // Only while the head still builds on it and took in nothing newer from the base branch.
       builtOnHead =
         headSha && builtOn
-          ? await this.options.workspace.builtOnAt(
-              builder.repoDir,
-              builtOn.head,
-              headSha,
-              reviewBaseRef,
-            )
+          ? reviewBaseRef
+            ? await this.options.workspace.builtOnAt(
+                builder.repoDir,
+                builtOn.head,
+                headSha,
+                reviewBaseRef,
+              )
+            : await this.options.workspace.builtOnAt(builder.repoDir, builtOn.head, headSha)
           : undefined;
       changedFiles = headSha
-        ? await this.options.workspace.reviewChangedFiles(
-            builder.repoDir,
-            headSha,
-            builtOnHead,
-            reviewBaseRef,
-          )
+        ? reviewBaseRef
+          ? await this.options.workspace.reviewChangedFiles(
+              builder.repoDir,
+              headSha,
+              builtOnHead,
+              reviewBaseRef,
+            )
+          : builtOnHead !== undefined
+            ? await this.options.workspace.reviewChangedFiles(builder.repoDir, headSha, builtOnHead)
+            : await this.options.workspace.reviewChangedFiles(builder.repoDir, headSha)
         : null;
       changeReading = headSha
         ? ((await this.options.workspace.reviewChangeReading(

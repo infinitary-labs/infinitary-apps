@@ -545,7 +545,12 @@ export class ChangeContext {
         timeoutMs: 30_000,
       }).catch(() => {
         // Transport diagnostics may contain the configured URL and its sign-in.
-        throw new Error("Could not refresh the approved project's default branch from origin.");
+        throw new Error(
+          customTarget
+            ? // i18n-exempt: tool/range refusal served to crewmate
+              `Could not refresh the approved project's base branch (${customTarget}) from origin.`
+            : "Could not refresh the approved project's default branch from origin.",
+        );
       });
     await assertOrigin();
     let name: string | undefined;

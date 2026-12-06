@@ -138,17 +138,23 @@ export function deliveryFor(input: DeliveryInput): DeliveryDecision {
 
 export function deliveryForRecord(
   record: {
-    shape?: { delivery_ask?: RepoDelivery; policies?: { delivery?: RepoDelivery | null } } | null;
+    shape?: {
+      delivery_ask?: RepoDelivery;
+      policies?: { delivery?: RepoDelivery | null };
+      resolved_base?: { branch: string | null; sha: string } | null;
+    } | null;
   },
   repo?: RepoDelivery,
 ): RepoDelivery {
-  return deliveryFor({
+  const resolved = deliveryFor({
     repo,
     ask:
       record.shape?.policies?.delivery === undefined
         ? record.shape?.delivery_ask
         : (record.shape.policies.delivery ?? undefined),
   }).delivery;
+  if (resolved === "queue-pr" && record.shape?.resolved_base?.branch?.trim()) return "direct-pr";
+  return resolved;
 }
 
 /**

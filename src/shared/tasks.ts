@@ -853,6 +853,16 @@ export const taskDetailSchema = taskViewSchema.extend({
    * for a task that only ever runs on this Mac.
    */
   runsOn: taskRunsOnSchema.optional(),
+  /**
+   * Custom base branch chosen for this task (per-task or from project settings),
+   * shown in the task record so the captain can verify the target before starting.
+   */
+  baseBranch: z
+    .object({
+      branch: z.string(),
+      source: z.enum(["task", "project"]),
+    })
+    .optional(),
   placement: placementSnapshotSchema.optional(),
   /**
    * The version of the home's personal instructions and skills the task's

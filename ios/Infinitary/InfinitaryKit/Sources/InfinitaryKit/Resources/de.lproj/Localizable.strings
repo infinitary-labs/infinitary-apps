@@ -3285,6 +3285,7 @@
 "recordDropCancel" = "Abbrechen";
 "recordDropReviewStale" = "Diese Aufgabe hat sich geändert. Sieh sie dir noch einmal an, bevor du sie aufgibst.";
 "recordDropTask" = "Aufgabe aufgeben";
+"recordFactBaseBranch" = "Basis-Branch";
 "recordFactBranch" = "Branch";
 "recordFactCare" = "Sorgfalt";
 "recordFactComputerChoice" = "Wahl des Computers";

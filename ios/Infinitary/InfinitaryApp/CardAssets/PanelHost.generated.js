@@ -76288,6 +76288,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Drop task`;
   }
+  function recordFactBaseBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فرع الأساس`;
+      case "de":
+        return `Basis-Branch`;
+      case "es":
+        return `Rama base`;
+      case "fr":
+        return `Branche de base`;
+      case "ja":
+        return `ベースブランチ`;
+      case "ko":
+        return `기준 브랜치`;
+      case "pt-BR":
+        return `Branch base`;
+      case "vi":
+        return `Nhánh gốc`;
+      case "zh-Hans":
+        return `基准分支`;
+      case "zh-Hant":
+        return `基準分支`;
+      case "en-XA":
+        return `[Ɓášé ƀŕáñçĥ ~~~~]`;
+      case "ar-XB":
+        return `‮Base branch‬`;
+    }
+    return `Base branch`;
+  }
   function recordFactBranch() {
     switch (currentLanguage()) {
       case "ar":
@@ -165854,6 +165883,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordDropCancel,
     recordDropReviewStale,
     recordDropTask,
+    recordFactBaseBranch,
     recordFactBranch,
     recordFactCare,
     recordFactComputerChoice,
@@ -170841,6 +170871,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordDropCancel": [],
     "recordDropReviewStale": [],
     "recordDropTask": [],
+    "recordFactBaseBranch": [],
     "recordFactBranch": [],
     "recordFactCare": [],
     "recordFactComputerChoice": [],
@@ -190168,6 +190199,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * for a task that only ever runs on this Mac.
      */
     runsOn: taskRunsOnSchema.optional(),
+    /**
+     * Custom base branch chosen for this task (per-task or from project settings),
+     * shown in the task record so the captain can verify the target before starting.
+     */
+    baseBranch: object({
+      branch: string(),
+      source: _enum(["task", "project"])
+    }).optional(),
     placement: placementSnapshotSchema.optional(),
     /**
      * The version of the home's personal instructions and skills the task's

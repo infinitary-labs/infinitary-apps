@@ -2,8 +2,9 @@ import {
   CUSTOM_BASE_UNSUPPORTED_REFUSAL,
   effectiveBaseBranch,
   needsBaseBranchAsk,
-  supportsCustomBaseBranch,
+  taskSupportsCustomBaseBranch,
 } from "@shared/baseBranch";
+import type { RepoView } from "@shared/repos";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -56,7 +57,10 @@ export function customBaseForStart(
 ): string | undefined {
   if (superseded) return undefined;
   const repo = repoId ? repos?.get(repoId) : undefined;
-  if (record?.shape?.base_branch?.trim() && repo && !supportsCustomBaseBranch(repo)) {
+  if (
+    record?.shape?.base_branch?.trim() &&
+    (!repo || !taskSupportsCustomBaseBranch(record, repo))
+  ) {
     throw new Error(CUSTOM_BASE_UNSUPPORTED_REFUSAL);
   }
   if (needsBaseBranchAsk(record, repo)) {
@@ -71,7 +75,9 @@ export function customBaseForStart(
 /**
  * Stamps the authoritative prepared base (`branch: string | null`) onto the task shape
  * once at initial preparation so later project setting edits or retries cannot redirect
- * already-prepared work.
+ * already-prepared work. When the chosen custom base differs from the repository's default
+ * branch on a batched (`queue-pr`) project, also stamps the existing per-task `direct-pr`
+ * delivery choice so cards, checks, and approval stay consistent with direct PR delivery.
  */
 export function stampResolvedBase(
   tasks: TaskService,
@@ -80,11 +86,16 @@ export function stampResolvedBase(
   branch: string | undefined,
   sha: string | undefined,
   superseded: boolean,
+  _repo?: Pick<RepoView, "delivery"> | undefined,
+  defaultBranch?: string | undefined,
 ): void {
   if (superseded || !sha || record?.shape?.resolved_base) return;
+  const distinctCustom = Boolean(branch && (!defaultBranch || branch !== defaultBranch));
   tasks.placement.recordShape(
     taskId,
-    { resolved_base: { branch: branch ?? null, sha } },
+    {
+      resolved_base: { branch: distinctCustom ? (branch ?? null) : null, sha },
+    },
     record?.difficulty ?? null,
   );
 }
@@ -100,10 +111,17 @@ export function prepareStartBase(
   record: TaskRecord | undefined,
   repoId: string | null,
   superseded: boolean,
-): { customBase: string | undefined; stamp: (sha?: string) => void } {
+): {
+  customBase: string | undefined;
+  expectedOrigin: string | undefined;
+  stamp: (sha?: string, defaultBranch?: string) => void;
+} {
+  const repo = repoId ? repos?.get(repoId) : undefined;
   const customBase = customBaseForStart(record, repoId, repos, superseded);
   return {
     customBase,
-    stamp: (sha) => stampResolvedBase(tasks, taskId, record, customBase, sha, superseded),
+    expectedOrigin: repo?.origin ?? undefined,
+    stamp: (sha, defaultBranch) =>
+      stampResolvedBase(tasks, taskId, record, customBase, sha, superseded, repo, defaultBranch),
   };
 }

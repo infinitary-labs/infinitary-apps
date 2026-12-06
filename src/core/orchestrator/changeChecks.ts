@@ -340,13 +340,13 @@ export class ChangeChecks {
    * a branch's checks apart from a proposed change is unsupported, and the
    * named task's close remains the resume.
    */
-  async readDefaultBranchChecks(repoId: string): Promise<MainBranchReading> {
+  async readDefaultBranchChecks(repoId: string, branch?: string): Promise<MainBranchReading> {
     const repo = this.options.repos.get(repoId);
     if (!repo) return { kind: "unsupported" };
     const forge = this.options.forgeFor(repo);
     if (!forge.hasChecks || !forge.branchChecks) return { kind: "unsupported" };
     try {
-      const read = await forge.branchChecks();
+      const read = await forge.branchChecks(branch);
       return {
         kind: "read",
         sha: read.sha,
@@ -355,7 +355,7 @@ export class ChangeChecks {
         problem: read.checks.problem,
       };
     } catch (caught) {
-      console.warn("[crew] could not read the default branch's checks:", caught);
+      console.warn(`[crew] could not read the ${branch ?? "default"} branch's checks:`, caught);
       const retryAt = allowanceResetOf(caught);
       return {
         kind: "failed",
@@ -381,7 +381,10 @@ export class ChangeChecks {
     repo: RepoView | undefined,
   ): Promise<ForgeChange | null> {
     const target = record.delivery?.checkTarget;
-    if (!target) return forge.changeFor(branch);
+    if (!target) {
+      const expectedBase = effectiveBaseBranch(record, repo);
+      return expectedBase ? forge.changeFor(branch, expectedBase) : forge.changeFor(branch);
+    }
     const origin = forgeOf(repo?.origin);
     if (
       origin.host !== target.host ||
@@ -663,12 +666,14 @@ export class ChangeChecks {
     // the project's merges need one: its next pull requests open as drafts
     // (docs/forge.md, "A project whose merges need a review").
     const record = this.options.tasks.get(taskId);
+    const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
     if (
       record?.repoId &&
       reviewHolds(pull.review) &&
       !record.delivery?.checkTarget &&
       record.delivery?.prNumber === pull.number &&
-      !contributesUpstream(record.delivery?.contribution)
+      !contributesUpstream(record.delivery?.contribution) &&
+      !effectiveBaseBranch(record, repo)
     )
       this.options.repos.recordReviewGate(record.repoId, {
         at: this.context.now(),
@@ -951,13 +956,15 @@ export class ChangeChecks {
     if (known === label && !replaced) {
       const headMoved = task.delivery?.headSha !== change.headSha;
       const baseMoved = change.base !== undefined && task.delivery?.prBase !== change.base;
-      // A refresh keeps the opening event and only drops checks from a different head.
+      const baseRetargeted =
+        baseMoved && task.delivery?.prBase !== undefined && task.delivery.prBase !== change.base;
+      // A refresh keeps the opening event and drops checks when head or target base moved.
       if (headMoved || baseMoved || (url && oldURL !== url) || task.delivery?.changeLabel !== label)
         this.options.tasks.delivery.recordChangeEvidence(taskId, {
           changeLabel: label,
           ...(url ? { prUrl: url } : {}),
           ...(change.base !== undefined ? { prBase: change.base } : {}),
-          ...(headMoved ? { headSha: change.headSha, ...resetChecks } : {}),
+          ...(headMoved || baseRetargeted ? { headSha: change.headSha, ...resetChecks } : {}),
         });
       return;
     }

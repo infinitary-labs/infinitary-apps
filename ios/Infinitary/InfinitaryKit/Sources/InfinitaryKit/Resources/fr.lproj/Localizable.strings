@@ -3285,6 +3285,7 @@
 "recordDropCancel" = "Annuler";
 "recordDropReviewStale" = "Cette tâche a changé. Regardez-la de nouveau avant de l’écarter.";
 "recordDropTask" = "Écarter la tâche";
+"recordFactBaseBranch" = "Branche de base";
 "recordFactBranch" = "Branche";
 "recordFactCare" = "Soin";
 "recordFactComputerChoice" = "Choix de l’ordinateur";

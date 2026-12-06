@@ -1,7 +1,7 @@
 import {
   baseBranchRefusal,
   CUSTOM_BASE_UNSUPPORTED_REFUSAL,
-  supportsCustomBaseBranch,
+  taskSupportsCustomBaseBranch,
 } from "@shared/baseBranch";
 import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
@@ -213,7 +213,9 @@ export function updateTaskFields(
     ];
     if (handOff.some((field) => field !== undefined) && !unstarted) {
       throw new TaskGraphRefusal(
-        "A result shape, branch_from, base_branch, use_default_base or branch can only change on open work that has not started.",
+        patch.baseBranch !== undefined || patch.useDefaultBase !== undefined
+          ? "A result shape, branch_from, base_branch, use_default_base or branch can only change on open work that has not started."
+          : "A result shape, branch_from or branch can only change on open work that has not started.",
       );
     }
     if (patch.startAtApproval !== undefined && !unstarted) {
@@ -348,8 +350,8 @@ export function updateTaskFields(
       if (baseBranch) {
         const refused = baseBranchRefusal(baseBranch);
         if (refused) throw new TaskGraphRefusal(refused);
-        const repo = record.repoId ? service.repoOf?.(record.repoId) : undefined;
-        if (repo && !supportsCustomBaseBranch(repo))
+        const repo = record.repoId ? service.repoOf(record.repoId) : undefined;
+        if (!record.repoId || (repo && !taskSupportsCustomBaseBranch(record, repo)))
           throw new TaskGraphRefusal(CUSTOM_BASE_UNSUPPORTED_REFUSAL);
         const effectiveBranchFrom =
           patch.branchFrom !== undefined
@@ -568,6 +570,12 @@ export function updateTaskFields(
       update.shape = { ...shape, policies };
       const next = service.policiesOf({ ...record, shape: update.shape });
       if (!next) throw new TaskGraphRefusal("This task has no delivery policies.");
+      if (
+        next.delivery.value === "local-only" &&
+        (update.shape?.base_branch?.trim() || update.shape?.resolved_base?.branch?.trim())
+      ) {
+        throw new TaskGraphRefusal(CUSTOM_BASE_UNSUPPORTED_REFUSAL);
+      }
       for (const key of ["delivery", "autonomy", "rigor"] as const) {
         if (mergePolicies[key] === undefined) continue;
         const value =

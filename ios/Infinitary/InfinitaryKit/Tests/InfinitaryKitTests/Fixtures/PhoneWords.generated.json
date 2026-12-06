@@ -2404,6 +2404,7 @@
   {"said":{"m":"recordDropCancel"},"words":"Cancel"},
   {"said":{"m":"recordDropReviewStale"},"words":"This task changed. Review it again before dropping it."},
   {"said":{"m":"recordDropTask"},"words":"Drop task"},
+  {"said":{"m":"recordFactBaseBranch"},"words":"Base branch"},
   {"said":{"m":"recordFactBranch"},"words":"Branch"},
   {"said":{"m":"recordFactCare"},"words":"Rigor"},
   {"said":{"m":"recordFactComputerChoice"},"words":"Computer choice"},

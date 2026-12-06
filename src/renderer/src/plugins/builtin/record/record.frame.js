@@ -916,7 +916,7 @@
       parent: word("recordPolicyParentTask"),
       project: word("recordPolicyProject"),
     };
-    /** @param {"delivery" | "merging" | "care" | "runs-on" | "decision-cards"} id
+    /** @param {"delivery" | "merging" | "care" | "base-branch" | "runs-on" | "decision-cards"} id
      * @param {string} label
      * @param {string} value
      * @param {"task" | "parent" | "project"} source */
@@ -963,6 +963,15 @@
           : word("recordDecisionCardsChoose"),
         current.decisionCards.source,
       );
+    // Custom base branch chosen for this task (per-task or from project settings).
+    if (current.baseBranch) {
+      policy(
+        "base-branch",
+        word("recordFactBaseBranch"),
+        current.baseBranch.branch,
+        current.baseBranch.source,
+      );
+    }
     // Where it runs (docs/helper.md, "A task's own Runs on"), once another Mac runs work.
     if (current.runsOn) {
       policy("runs-on", word("recordFactRunsOn"), current.runsOn.label, current.runsOn.source);

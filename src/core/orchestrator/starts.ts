@@ -550,8 +550,12 @@ export class CrewStarts {
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
           record?.branch || this.branchStem(taskId, record, title),
           startBase.customBase,
+          startBase.expectedOrigin,
         );
-        startBase.stamp(task.workspace.acquired?.base.sha);
+        startBase.stamp(
+          task.workspace.acquired?.base.sha,
+          task.workspace.acquired?.base.defaultBranch,
+        );
       }
       cwd ??= task.workspace?.cwd ?? "";
       const routed = spec.routed;

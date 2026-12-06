@@ -8,6 +8,7 @@ import {
   needsBaseBranchAsk,
   supportsCustomBaseBranch,
 } from "@shared/baseBranch";
+import { deliveryForRecord } from "@shared/repos";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FakeForge,
@@ -263,6 +264,19 @@ describe("WorkspaceService custom base branch dispatch", () => {
       ),
     ).rejects.toThrow(/release\/does-not-exist/);
 
+    // Mismatched expectedOrigin is refused before checkout
+    await expect(
+      workspace.createTaskWorktree(
+        "task-wrong-origin",
+        clone,
+        undefined,
+        undefined,
+        "inf/wrong-origin",
+        "release/2.x",
+        "https://github.com/other/repo.git",
+      ),
+    ).rejects.toThrow(/no longer matches the approved project address/i);
+
     // Deleting release/2.x upstream refuses dispatch even though refs/remotes/origin/release/2.x is cached locally
     git(upstream, "branch", "-D", "release/2.x");
     await expect(
@@ -386,9 +400,72 @@ describe("handOffShape and TaskService base_branch edits", () => {
 
     tasks.updateFields(c.id, { useDefaultBase: true }, "firstmate");
     expect(customBaseForStart(tasks.get(c.id), repo.id, repos, false)).toBeUndefined();
-    stampResolvedBase(tasks, c.id, tasks.get(c.id), undefined, "deadbeef", false);
+    stampResolvedBase(
+      tasks,
+      c.id,
+      tasks.get(c.id),
+      undefined,
+      "deadbeef",
+      false,
+      repos.get(repo.id),
+      "main",
+    );
     repos.configure(repo.id, { workingBranch: "release/3.x" });
     expect(effectiveBaseBranch(tasks.get(c.id), repos.get(repo.id))).toBeUndefined();
+
+    // Distinct custom base on a batched repo stamps per-task direct-pr delivery;
+    // selecting the repository's actual default branch preserves same-target batching
+    repos.configure(repo.id, { delivery: "queue-pr", askBaseBranch: false, workingBranch: null });
+    const d = seedTask(tasks, {
+      id: "task-d",
+      title: "Batched custom base",
+      repoId: repo.id,
+      status: "queued",
+      shape: { kind: "fix", base_branch: "release/2.x" },
+    });
+    stampResolvedBase(
+      tasks,
+      d.id,
+      tasks.get(d.id),
+      "release/2.x",
+      "cafebabe",
+      false,
+      repos.get(repo.id),
+      "main",
+    );
+    expect(deliveryForRecord(tasks.get(d.id) ?? {}, repos.get(repo.id)?.delivery)).toBe(
+      "direct-pr",
+    );
+    expect(mergesInOwnBatch(tasks.get(d.id), repos.get(repo.id))).toBe(false);
+
+    const e = seedTask(tasks, {
+      id: "task-e",
+      title: "Explicit default base stays batched",
+      repoId: repo.id,
+      status: "queued",
+      shape: { kind: "fix", base_branch: "main" },
+    });
+    stampResolvedBase(
+      tasks,
+      e.id,
+      tasks.get(e.id),
+      "main",
+      "12345678",
+      false,
+      repos.get(repo.id),
+      "main",
+    );
+    expect(deliveryForRecord(tasks.get(e.id) ?? {}, repos.get(repo.id)?.delivery)).toBe("queue-pr");
+    expect(mergesInOwnBatch(tasks.get(e.id), repos.get(repo.id))).toBe(true);
+
+    // Pre-update active task (already has branch, no resolved_base) never inherits a new workingBranch
+    repos.configure(repo.id, { workingBranch: "release/4.x" });
+    expect(
+      effectiveBaseBranch(
+        { branch: "inf/old-active", startedAt: 1000, shape: { kind: "fix" } },
+        repos.get(repo.id),
+      ),
+    ).toBeUndefined();
 
     db.close();
   });
@@ -461,14 +538,14 @@ describe("ChangePublication custom base branch delivery", () => {
     );
     git(task.repoDir, "push", "origin", task.branch);
 
-    // Proof that measuring against main WOULD fail on the teammate commit
+    // Proof that measuring against main WOULD fail specifically on the teammate's non-conventional commit
     await expect(
       service.publication.open(task.id, {
         title: "fix(base): apply release fix",
         body: "Targets main",
         base: "main",
       }),
-    ).resolves.toMatch(/commit|naming|pattern/i);
+    ).resolves.toMatch(/teammate release prep without conventional prefix/i);
 
     // Measuring against release/2.x excludes the teammate commit and opens targeting release/2.x
     const out = await service.publication.open(task.id, {

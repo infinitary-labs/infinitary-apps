@@ -33,6 +33,7 @@
   "recordDropCancel": "취소",
   "recordDropReviewStale": "이 작업이 바뀌었어요. 중단하기 전에 다시 검토하세요.",
   "recordDropTask": "작업 중단",
+  "recordFactBaseBranch": "기준 브랜치",
   "recordFactBranch": "분기",
   "recordFactCare": "주의 수준",
   "recordFactComputerChoice": "컴퓨터 선택",

@@ -1,4 +1,8 @@
-import { baseBranchRefusal, effectiveBaseBranch } from "@shared/baseBranch";
+import {
+  baseBranchRefusal,
+  CUSTOM_BASE_UNSUPPORTED_REFUSAL,
+  effectiveBaseBranch,
+} from "@shared/baseBranch";
 import { cardAnswerLines, replyWithSettings } from "@shared/cardAnswerLines";
 import { cardPictureFiles } from "@shared/cardPictures";
 import { type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
@@ -648,6 +652,7 @@ export function handOffShape(
   const baseBranch = ask?.base_branch?.trim();
   const baseBranchRefused = baseBranch ? baseBranchRefusal(baseBranch) : undefined;
   if (baseBranchRefused) return { refused: baseBranchRefused };
+  if (baseBranch && !repoId) return { refused: CUSTOM_BASE_UNSUPPORTED_REFUSAL };
   const ref = ask?.branch_from?.trim();
   if (ref && baseBranch)
     // i18n-exempt: tool refusal served to the first mate, never shown to a person

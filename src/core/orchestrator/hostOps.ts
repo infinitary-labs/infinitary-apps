@@ -827,6 +827,10 @@ export class HostOps {
     if (this.cardQuestionHolds(record.id)) return true;
     const cannot = hooks.firstmateCannotAnswer();
     if (cannot) {
+      if (this.needsBaseBranchChoice(record)) {
+        this.holdForBaseBranchAsk(record.id);
+        return true;
+      }
       this.sayStartedAsIs(record.id, cannot);
       return false;
     }
@@ -947,6 +951,10 @@ export class HostOps {
     const cannot = hooks.firstmateCannotAnswer();
     // A saved plan's build never starts whole: its Start waits for the first mate's start_plan.
     if (cannot && !this.unfiledPlanOf(record)) {
+      if (this.needsBaseBranchChoice(record)) {
+        this.holdForBaseBranchAsk(record.id);
+        return true;
+      }
       this.sayStartedAsIs(record.id, cannot);
       return false;
     }
@@ -969,22 +977,32 @@ export class HostOps {
     else this.core.options.tasks.note(taskId, text, { news: true });
   }
 
+  private needsBaseBranchChoice(record: TaskRecord | undefined): boolean {
+    const repo = record?.repoId ? this.core.options.repos?.get(record.repoId) : undefined;
+    return needsBaseBranchAsk(record, repo);
+  }
+
+  private holdForBaseBranchAsk(taskId: string): void {
+    const record = this.core.options.tasks.get(taskId);
+    if (record && record.startPolicy !== "on-request") {
+      this.core.options.tasks.updateFields(taskId, { startPolicy: "on-request" }, "host");
+    }
+    this.core.options.tasks.note(
+      taskId,
+      // i18n-exempt: task timeline note explaining why the start held for a base branch choice
+      "Waiting for a base branch choice before starting.",
+      { news: true },
+    );
+  }
+
   private startPendingAsIs(taskId: string, why: string): void {
     const pending = this.pendingStarts.get(taskId);
     if (!pending) return;
     this.pendingStarts.delete(taskId);
     this.core.options.tasks.starts.clearStartAttempt(taskId);
     const pendingRecord = this.core.options.tasks.get(taskId);
-    const pendingRepo = pendingRecord?.repoId
-      ? this.core.options.repos?.get(pendingRecord.repoId)
-      : undefined;
-    if (needsBaseBranchAsk(pendingRecord, pendingRepo)) {
-      this.core.options.tasks.note(
-        taskId,
-        // i18n-exempt: task timeline note explaining why as-is fallback held the start
-        "Waiting for a base branch choice before starting.",
-        { news: true },
-      );
+    if (this.needsBaseBranchChoice(pendingRecord)) {
+      this.holdForBaseBranchAsk(taskId);
       return;
     }
     if (pending.ready) {

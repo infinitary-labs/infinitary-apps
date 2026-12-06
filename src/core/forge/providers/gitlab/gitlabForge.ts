@@ -320,15 +320,17 @@ export class GitLabForge implements Forge {
     );
   }
 
-  async changeFor(branch: string): Promise<ForgeChange | null> {
+  async changeFor(branch: string, base?: string): Promise<ForgeChange | null> {
+    const targetParam = base ? `&target_branch=${encodeURIComponent(base)}` : "";
     const listed = (await this.read(
-      `${this.projectPath()}/merge_requests?state=opened&source_branch=${encodeURIComponent(branch)}&per_page=20`,
+      `${this.projectPath()}/merge_requests?state=opened&source_branch=${encodeURIComponent(branch)}${targetParam}&per_page=20`,
     )) as MergeRequestJson[];
     if (!Array.isArray(listed)) throw unreadable(this.place, "its merge requests");
     // Source identity disambiguates a fork from an upstream branch with the same name.
     const open = listed.find(
       (request) =>
         request.source_branch === branch &&
+        (!base || request.target_branch === base) &&
         (this.location.source
           ? request.source_project_id === this.location.source.id
           : request.source_project_id === undefined ||

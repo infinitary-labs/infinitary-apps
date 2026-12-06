@@ -1,3 +1,4 @@
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
@@ -903,10 +904,24 @@ export class MergeReviews {
       };
     }
     const { forge, pull } = fresh;
+    const ownTask = this.options.tasks.get(taskId);
+    const ownRepo = ownTask?.repoId ? this.options.repos.get(ownTask.repoId) : undefined;
+    const expectedBase =
+      !isForkReview(review) && (pull.branch ?? review.branch) === ownTask?.branch
+        ? effectiveBaseBranch(ownTask, ownRepo)
+        : undefined;
+    if (expectedBase && (!pull.base || pull.base !== expectedBase)) {
+      return {
+        ok: false,
+        // i18n-exempt: merge refusal served to host/crewmate when PR target changed
+        text: `Cannot merge: pull request #${pull.number} targets ${pull.base ?? "an unknown branch"}, not the expected base branch ${expectedBase}.`,
+      };
+    }
     let change: ForgeChange = {
       number: pull.number,
       url: null,
       branch: pull.branch ?? review.branch,
+      ...(pull.base ? { base: pull.base } : {}),
       headSha: pull.headSha,
       title: pull.title ?? review.title,
       body: "",

@@ -364,7 +364,7 @@ export class BitbucketForge implements Forge {
     );
   }
 
-  async changeFor(branch: string): Promise<ForgeChange | null> {
+  async changeFor(branch: string, base?: string): Promise<ForgeChange | null> {
     const query = `source.branch.name="${branch.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
     const listed = await this.read<{ values?: PullRequestJson[] } | null>(
       `${this.repositoryPath()}/pullrequests?state=OPEN&pagelen=50&q=${encodeURIComponent(query)}`,
@@ -378,6 +378,7 @@ export class BitbucketForge implements Forge {
     const open = listed.values.find(
       (request) =>
         request.source?.branch?.name === branch &&
+        (!base || request.destination?.branch?.name === base) &&
         (request.source?.repository?.full_name === undefined
           ? !this.location.source
           : request.source.repository.full_name.toLowerCase() === from),

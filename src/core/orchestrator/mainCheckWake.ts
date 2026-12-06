@@ -1,3 +1,4 @@
+import { effectiveBaseBranch } from "@shared/baseBranch";
 import { allowanceResetOf, type ForgeCheckState } from "../forge";
 import type { InboxStore } from "../storage/inboxStore";
 import { standingBaselineChecks } from "../tasks/dependencyWaits";
@@ -31,7 +32,7 @@ export type MainBranchReading =
 export type MainCheckWakeHost = {
   tasks: TaskService;
   inbox: Pick<InboxStore, "woken">;
-  read(repoId: string): Promise<MainBranchReading>;
+  read(repoId: string, branch?: string): Promise<MainBranchReading>;
   /** The supervisor's own steer on the task's durable lane. */
   steer(taskId: string, wake: TypedWake): Promise<unknown>;
 };
@@ -48,34 +49,47 @@ export class MainCheckWatcher {
 
   constructor(private readonly host: MainCheckWakeHost) {}
 
-  /** One pass on the shared tick: each project with a standing baseline wait is read once. */
+  /** One pass on the shared tick: each project+branch with a standing baseline wait is read once. */
   async poll(now: number): Promise<void> {
-    const waiting = new Map<string, string[]>();
+    const waiting = new Map<string, { repoId: string; branch?: string; taskIds: string[] }>();
     for (const record of this.host.tasks.listActive()) {
       if (record.kind !== "work" || !record.repoId) continue;
       if (standingBaselineChecks(record.delivery).length === 0) continue;
-      const ids = waiting.get(record.repoId) ?? [];
-      ids.push(record.id);
-      waiting.set(record.repoId, ids);
+      const branch = record.delivery?.prBase ?? effectiveBaseBranch(record);
+      const key = `${record.repoId}\0${branch ?? ""}`;
+      const entry = waiting.get(key) ?? { repoId: record.repoId, branch, taskIds: [] };
+      entry.taskIds.push(record.id);
+      waiting.set(key, entry);
     }
     await Promise.all(
-      [...waiting].map(([repoId, taskIds]) =>
-        this.pollRepo(repoId, taskIds, now).catch((caught: unknown) => {
-          console.warn("[crew] main check wake could not read a project:", caught);
-        }),
+      [...waiting].map(([key, entry]) =>
+        this.pollRepo(key, entry.repoId, entry.branch, entry.taskIds, now).catch(
+          (caught: unknown) => {
+            console.warn("[crew] main check wake could not read a project:", caught);
+          },
+        ),
       ),
     );
   }
 
-  private async pollRepo(repoId: string, taskIds: readonly string[], now: number): Promise<void> {
-    if (this.reading.has(repoId) || this.unsupported.has(repoId)) return;
-    if ((this.retryAfter.get(repoId) ?? 0) > now) return;
-    this.reading.add(repoId);
+  private async pollRepo(
+    key: string,
+    repoId: string,
+    branch: string | undefined,
+    taskIds: readonly string[],
+    now: number,
+  ): Promise<void> {
+    if (this.reading.has(key) || this.unsupported.has(key)) return;
+    if ((this.retryAfter.get(key) ?? 0) > now) return;
+    this.reading.add(key);
     let read: MainBranchReading;
     try {
-      read = await this.host.read(repoId);
+      read = await this.host.read(repoId, branch);
     } catch (caught) {
-      console.warn("[crew] main check wake could not read the default branch:", caught);
+      console.warn(
+        `[crew] main check wake could not read the ${branch ?? "default"} branch:`,
+        caught,
+      );
       const retryAt = allowanceResetOf(caught);
       read = {
         kind: "failed",
@@ -83,7 +97,7 @@ export class MainCheckWatcher {
         ...(retryAt !== undefined ? { retryAt } : {}),
       };
     } finally {
-      this.reading.delete(repoId);
+      this.reading.delete(key);
     }
     // Captain F14: retain the reason on each waiting task without creating a
     // non-final main-check wake (F5). The existing task record deduplicates it.
@@ -99,7 +113,7 @@ export class MainCheckWatcher {
           continue;
         this.host.tasks.note(
           taskId,
-          `The default branch's checks cannot be read: ${read.problem}`,
+          `The ${branch ? `${branch} branch's` : "default branch's"} checks cannot be read: ${read.problem}`,
           {
             news: true,
             feed: false,
@@ -109,18 +123,18 @@ export class MainCheckWatcher {
       }
     }
     if (read.kind === "unsupported") {
-      this.unsupported.add(repoId);
+      this.unsupported.add(key);
       return;
     }
     if (read.kind !== "read" || !BRANCH_SHA.test(read.sha)) {
       this.retryAfter.set(
-        repoId,
+        key,
         Math.max(now + CHECK_WATCH_SLOW_MS, read.kind === "failed" ? (read.retryAt ?? 0) : 0),
       );
       return;
     }
     const sha = read.sha;
-    this.retryAfter.delete(repoId);
+    this.retryAfter.delete(key);
     // Captain F5: absence and incomplete/running readings are not final results.
     if (
       read.complete === false ||

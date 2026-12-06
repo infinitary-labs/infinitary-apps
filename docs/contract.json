@@ -70222,6 +70222,25 @@
               "source"
             ]
           },
+          "baseBranch": {
+            "type": "object",
+            "properties": {
+              "branch": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "task",
+                  "project"
+                ]
+              }
+            },
+            "required": [
+              "branch",
+              "source"
+            ]
+          },
           "placement": {
             "type": "object",
             "properties": {

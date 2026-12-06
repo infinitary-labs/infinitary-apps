@@ -33,6 +33,7 @@
   "recordDropCancel": "キャンセル",
   "recordDropReviewStale": "このタスクは変更されました。取りやめる前にもう一度確認してください。",
   "recordDropTask": "タスクを取りやめ",
+  "recordFactBaseBranch": "ベースブランチ",
   "recordFactBranch": "ブランチ",
   "recordFactCare": "慎重さ",
   "recordFactComputerChoice": "コンピューターの選択",

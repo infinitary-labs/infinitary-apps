@@ -422,7 +422,7 @@ export class DataCenterForge implements Forge {
    * contribution's is listed in the person's fork, as the requests going
    * out of it.
    */
-  async changeFor(branch: string): Promise<ForgeChange | null> {
+  async changeFor(branch: string, base?: string): Promise<ForgeChange | null> {
     const listed = await this.read<{ values?: PullRequestJson[] } | null>(
       `${this.sourcePath()}/pull-requests?state=OPEN&direction=OUTGOING&at=${encodeURIComponent(`refs/heads/${branch}`)}&limit=50`,
     );
@@ -432,6 +432,9 @@ export class DataCenterForge implements Forge {
     const open = listed.values.find(
       (request) =>
         request.fromRef?.id === `refs/heads/${branch}` &&
+        (!base ||
+          request.toRef?.displayId === base ||
+          request.toRef?.id === `refs/heads/${base}`) &&
         (source
           ? this.isRepository(request.fromRef, source.key, source.slug) &&
             this.isRepository(request.toRef, this.projectKey(), this.slug(), false)

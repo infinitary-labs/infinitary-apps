@@ -495,7 +495,7 @@ export interface Forge {
    */
   branchChecks?(branch?: string): Promise<{ sha: string; checks: ForgeChecks }>;
   /** The open proposed change for a branch, or null when there is none. */
-  changeFor(branch: string): Promise<ForgeChange | null>;
+  changeFor(branch: string, base?: string): Promise<ForgeChange | null>;
   /** Host-owned readiness transition for this version, never the public write gateway. */
   markReady?(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange>;
   /**

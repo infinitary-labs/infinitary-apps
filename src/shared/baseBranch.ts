@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { forgeOf, hasChangeRequests } from "./forge";
-import { opensPullRequest, type RepoView } from "./repos";
+import { deliveryForRecord, opensPullRequest, type RepoDelivery, type RepoView } from "./repos";
 
 /**
  * A custom base branch name (without `refs/heads/`), validated against git ref rules
@@ -101,7 +101,44 @@ export type BaseBranchTaskShape = {
   base_branch?: string | null;
   deliverable?: string | null;
   kind?: string | null;
+  delivery_ask?: RepoDelivery;
+  policies?: { delivery?: RepoDelivery | null };
 };
+
+export type BaseBranchTask = {
+  branch?: string | null;
+  worktreeDir?: string | null;
+  startedAt?: number | null;
+  kind?: string;
+  shape?: BaseBranchTaskShape | null;
+};
+
+/**
+ * Task-level custom base branch eligibility: requires a non-personal PR-delivery
+ * repository on a change-request host AND an effective task delivery that ships
+ * through pull requests (never local-only or projectless tasks).
+ */
+export function taskSupportsCustomBaseBranch(
+  task: BaseBranchTask | null | undefined,
+  repo:
+    | {
+        kind?: RepoView["kind"] | null;
+        delivery?: RepoView["delivery"] | null;
+        origin?: string | null;
+        host?: RepoView["host"];
+      }
+    | null
+    | undefined,
+): boolean {
+  if (!repo || repo.kind === "personal" || !repo.origin) return false;
+  const effectiveDelivery = deliveryForRecord(
+    { shape: task?.shape ?? undefined },
+    repo.delivery ?? undefined,
+  );
+  if (!opensPullRequest(effectiveDelivery)) return false;
+  const hostKind = repo.host !== undefined ? repo.host?.kind : forgeOf(repo.origin).kind;
+  return hasChangeRequests(hostKind);
+}
 
 /**
  * The custom base branch for a task, or undefined when it uses the repository's
@@ -112,11 +149,13 @@ export type BaseBranchTaskShape = {
  *    the project's `workingBranch`.
  * 3. Explicit `use_default_base` overrides `workingBranch`.
  * 4. Explicit per-task `base_branch` wins over `repo.workingBranch`.
- * 5. `repo.workingBranch` applies only on repositories that support custom base branches.
+ * 5. Already-prepared/active tasks without `resolved_base` never retroactively inherit
+ *    a newly edited `repo.workingBranch`.
+ * 6. `repo.workingBranch` applies only when the task's effective delivery supports custom bases.
  */
 export function effectiveBaseBranch(
-  task?: { shape?: BaseBranchTaskShape | null } | null,
-  repo?: Pick<RepoView, "kind" | "delivery" | "origin" | "host" | "workingBranch"> | null,
+  task?: BaseBranchTask | null,
+  repo?: Partial<Pick<RepoView, "kind" | "delivery" | "origin" | "host" | "workingBranch">> | null,
 ): string | undefined {
   const shape = task?.shape;
   if (shape?.resolved_base !== undefined && shape.resolved_base !== null) {
@@ -126,7 +165,8 @@ export function effectiveBaseBranch(
   if (shape?.use_default_base) return undefined;
   const taskBranch = shape?.base_branch?.trim();
   if (taskBranch) return taskBranch;
-  if (repo && supportsCustomBaseBranch(repo)) {
+  if (task?.branch || task?.worktreeDir || task?.startedAt) return undefined;
+  if (repo && taskSupportsCustomBaseBranch(task, repo)) {
     const repoBranch = repo.workingBranch?.trim();
     if (repoBranch) return repoBranch;
   }
@@ -139,13 +179,13 @@ export function effectiveBaseBranch(
  * an explicit `use_default_base: true`) and must wait before dispatch.
  */
 export function needsBaseBranchAsk(
-  task: { branch?: string | null; kind?: string; shape?: BaseBranchTaskShape | null } | undefined,
+  task: BaseBranchTask | undefined,
   repo: Pick<RepoView, "kind" | "delivery" | "origin" | "host" | "askBaseBranch"> | undefined,
 ): boolean {
-  if (!task || !repo || repo.askBaseBranch !== true || !supportsCustomBaseBranch(repo))
+  if (!task || !repo || repo.askBaseBranch !== true || !taskSupportsCustomBaseBranch(task, repo))
     return false;
   if (task.kind && task.kind !== "work") return false;
-  if (task.branch) return false;
+  if (task.branch || task.worktreeDir || task.startedAt) return false;
   const shape = task.shape;
   if (shape?.deliverable && shape.deliverable !== "change") return false;
   if (shape?.kind && ["plan", "research", "retrieval", "reproduce", "review"].includes(shape.kind))

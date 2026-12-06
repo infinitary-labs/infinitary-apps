@@ -537,7 +537,9 @@ export class ChangePublication {
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
       const batched = own && !targetBase ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
-      const existing = await forge.changeFor(branch);
+      const existing =
+        (targetBase ? await forge.changeFor(branch, targetBase) : null) ??
+        (await forge.changeFor(branch));
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
@@ -893,15 +895,25 @@ export class ChangePublication {
   ): Promise<boolean> {
     if (!repo || repo.kind === "personal") return false;
     const kept = this.options.repos.get(repo.id)?.reviewGate;
+    // An explicit person override applies to every branch in this repository.
+    if (kept?.from === "person") return kept.state === "on";
+    // For a custom target branch, check that branch's own review rules directly
+    // without inheriting or stamping a default-branch inferred gate.
+    if (base) {
+      if (!forge.reviewRequired) return false;
+      try {
+        const defaultBranch = await forge.defaultBranch();
+        if (base !== defaultBranch) return Boolean(await forge.reviewRequired(base));
+      } catch (caught) {
+        if (isSignInForgeFailure(caught)) throw caught;
+        return false;
+      }
+    }
     if (kept) return kept.state === "on";
     if (!forge.reviewRequired) return false;
     try {
       const defaultBranch = await forge.defaultBranch();
-      const branch = base ?? defaultBranch;
-      if (!branch || !(await forge.reviewRequired(branch))) return false;
-      // Only stamp a project-wide review gate from the repository's default branch,
-      // never from a custom release/feature branch's rules.
-      if (base && base !== defaultBranch) return true;
+      if (!defaultBranch || !(await forge.reviewRequired(defaultBranch))) return false;
     } catch (caught) {
       if (isSignInForgeFailure(caught)) throw caught;
       return false;
@@ -1027,7 +1039,13 @@ export class ChangePublication {
     try {
       requireNamed(input.title, "pull request title", this.options.namingRule?.() ?? null);
       await this.validateElsewhere(record.id, repo.path, branch, forge);
-      const existing = await forge.changeFor(branch);
+      const existing =
+        (input.base ? await forge.changeFor(branch, input.base) : null) ??
+        (await forge.changeFor(branch));
+      if (existing && input.base && existing.base && existing.base !== input.base) {
+        // i18n-exempt: a tool refusal served to the crewmate
+        return `An open pull request for ${branch} targets ${existing.base}, not ${input.base}. Retarget or close it before opening a change targeting ${input.base}.`;
+      }
       let change: ForgeChange;
       let described = "";
       if (existing) {

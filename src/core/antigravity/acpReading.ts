@@ -184,7 +184,12 @@ export function chooseGeminiModel(
 }
 
 /** The thinking levels a session offers, by the config option that sets them. */
-export type ThinkingChoice = { configId: string; levels: Map<ThinkingLevel, string> };
+export type ThinkingChoice = {
+  configId: string;
+  levels: Map<ThinkingLevel, string>;
+  /** The value the program says the conversation runs at now. */
+  current?: string;
+};
 
 const LEVEL_WORDS: readonly [ThinkingLevel, RegExp][] = [
   ["low", /\blow\b/i],
@@ -208,7 +213,40 @@ export function thinkingChoiceOf(response: unknown): ThinkingChoice | undefined 
     )?.[0];
     if (level && !levels.has(level)) levels.set(level, value.id);
   }
-  return levels.size > 0 ? { configId: option.id, levels } : undefined;
+  return levels.size > 0
+    ? { configId: option.id, levels, ...(option.current ? { current: option.current } : {}) }
+    : undefined;
+}
+
+/**
+ * What the program said about a conversation's thinking levels: an answer
+ * (which carries an option list or not), an update with the model it named
+ * and the one heard before, or a move to another model that lists none.
+ */
+export type LevelsHeard =
+  | { reply: unknown }
+  | { update: Record<string, unknown>; was: string | undefined; now: string | undefined }
+  | "moved";
+
+/**
+ * The levels a conversation offers after the program speaks. An option list
+ * (in an answer or an option update) replaces them; an answer or update with
+ * no list and no change of model leaves them; a move to another model with no
+ * list leaves none, so no level the new model may lack is ever sent.
+ */
+export function levelsAfter(
+  previous: ThinkingChoice | undefined,
+  heard: LevelsHeard,
+): ThinkingChoice | undefined {
+  if (heard === "moved") return undefined;
+  if ("reply" in heard) {
+    return isRecord(heard.reply) && Array.isArray(heard.reply.configOptions)
+      ? thinkingChoiceOf(heard.reply)
+      : previous;
+  }
+  if (heard.update.sessionUpdate === "config_option_update") return thinkingChoiceOf(heard.update);
+  const moved = heard.was !== undefined && heard.now !== undefined && heard.now !== heard.was;
+  return moved ? undefined : previous;
 }
 
 /**

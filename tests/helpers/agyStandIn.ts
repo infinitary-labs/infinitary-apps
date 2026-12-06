@@ -69,6 +69,8 @@ export type AgyStep =
   | { contextUsed: number }
   /** The program moves the conversation to another model on its own. */
   | { moveModel: string }
+  /** The program says the model changed with a bare model update, listing no levels. */
+  | { moveModelBare: string }
   /** The program sends its plan, an update the app does not show. */
   | { plan: string }
   /** The program updates a call it never announced in this conversation. */
@@ -126,6 +128,8 @@ export type AgyScenario = {
   models?: { id: string; name: string }[];
   currentModel?: string;
   thoughtLevels?: string[];
+  /** Each model's own thinking levels, as agy 1.5.25 keeps them per model; wins over `thoughtLevels`. */
+  levelsByModel?: Record<string, string[]>;
   /** How many model changes it refuses, counted across every process the log holds. */
   refuseModelSets?: number;
   /** How many model changes it answers as done while keeping its current model. */
@@ -290,14 +294,17 @@ function configOptions(): unknown[] {
       options: models.map((model) => ({ value: model.id, name: model.name })),
     },
   ];
-  if (scenario.thoughtLevels) {
+  const levels = scenario.levelsByModel
+    ? scenario.levelsByModel[currentModel]
+    : scenario.thoughtLevels;
+  if (levels && levels.length > 0) {
     options.push({
       id: "thinking",
       name: "Thinking",
       category: "thought_level",
       type: "select",
-      currentValue: scenario.thoughtLevels[0],
-      options: scenario.thoughtLevels.map((level) => ({ value: level, name: level })),
+      currentValue: levels[0],
+      options: levels.map((level) => ({ value: level, name: level })),
     });
   }
   return options;
@@ -556,6 +563,9 @@ async function runTurn(id: number | string, sessionId: string, steps: AgyStep[])
       });
     } else if ("noStopReason" in step) {
       stopReason = undefined;
+    } else if ("moveModelBare" in step) {
+      currentModel = step.moveModelBare;
+      update(sessionId, { sessionUpdate: "current_model_update", currentModelId: currentModel });
     } else if ("moveModel" in step) {
       currentModel = step.moveModel;
       update(sessionId, { sessionUpdate: "config_option_update", configOptions: configOptions() });
@@ -675,6 +685,21 @@ async function handle(message: Message): Promise<void> {
       return;
     }
     case "session/set_config_option":
+      if (scenario.levelsByModel && params.configId === "thinking") {
+        const offered = scenario.levelsByModel[currentModel] ?? [];
+        log({ thinkingSet: { model: currentModel, value: params.value } });
+        if (!offered.includes(String(params.value))) {
+          const name = models.find((model) => model.id === currentModel)?.name ?? currentModel;
+          send({
+            id: message.id,
+            error: {
+              code: -32603,
+              message: `Thinking level "${params.value}" is not offered for model "${name}"`,
+            },
+          });
+          return;
+        }
+      }
       if (
         scenario.configCall &&
         (scenario.configCall.value ?? params.value) === params.value &&

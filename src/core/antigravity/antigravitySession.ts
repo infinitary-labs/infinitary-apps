@@ -36,12 +36,12 @@ import {
   chooseGeminiModel,
   contentText,
   isOfferedAntigravityModel,
+  levelsAfter,
   type ModelChoice,
   modelChoiceOf,
   type OfferedModel,
   openingThinking,
   type ThinkingChoice,
-  thinkingChoiceOf,
   toolArgsOf,
   toolNameOf,
   toolResultText,
@@ -414,6 +414,8 @@ export class AntigravitySession implements ModelSession {
     | {
         acp: AcpConnection;
         models: Map<string, string | undefined>;
+        /** The thinking levels each conversation's model offers, by its latest option list. */
+        levels: Map<string, ThinkingChoice | undefined>;
         /**
          * The slash commands each conversation's agent named, by conversation
          * (`openSeat`); a list it named malformed is held as empty.
@@ -717,7 +719,13 @@ export class AntigravitySession implements ModelSession {
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
-    this.startup = { acp, models: new Map(), commands: new Map(), worked: new Set() };
+    this.startup = {
+      acp,
+      models: new Map(),
+      levels: new Map(),
+      commands: new Map(),
+      worked: new Set(),
+    };
     try {
       return await this.handshake(acp);
     } catch (caught) {
@@ -801,13 +809,17 @@ export class AntigravitySession implements ModelSession {
             method,
             { sessionId: reopen, cwd, mcpServers },
             this.openWaitMs,
-            (result) => this.heardModel(acp, reopen, modelChoiceOf(result).current),
+            (result) => {
+              this.heardModel(acp, reopen, modelChoiceOf(result).current);
+              this.heardLevels(acp, reopen, result);
+            },
           );
           sessionId = reopen;
         } catch (caught) {
           if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) throw signedOut();
           if (!acp.alive) throw caught;
           this.startup?.models.delete(reopen);
+          this.startup?.levels.delete(reopen);
           // i18n-exempt: a log line for developers
           this.note(`the program could not reopen conversation ${reopen}; starting fresh`);
         } finally {
@@ -823,6 +835,7 @@ export class AntigravitySession implements ModelSession {
       opened = await acp.request("session/new", { cwd, mcpServers }, this.openWaitMs, (result) => {
         if (isRecord(result) && typeof result.sessionId === "string") {
           this.heardModel(acp, result.sessionId, modelChoiceOf(result).current);
+          this.heardLevels(acp, result.sessionId, result);
         }
       });
       sessionId = isRecord(opened) && typeof opened.sessionId === "string" ? opened.sessionId : "";
@@ -936,19 +949,33 @@ export class AntigravitySession implements ModelSession {
         models.set(live.sessionId, id);
       },
     };
+    // The levels belong to the model the conversation runs: the program opens
+    // on its own model, so once a switch is asked, only its answer's list (or
+    // a later option update) counts.
+    const levels =
+      this.startup?.acp === live.acp
+        ? this.startup.levels
+        : new Map<string, ThinkingChoice | undefined>();
+    // An open reply or an update heard in wire order already set them.
+    if (!levels.has(live.sessionId))
+      levels.set(live.sessionId, levelsAfter(undefined, { reply: opened }));
     if (chosen.id !== said.current) {
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
       // the switch.
       said.current = undefined;
+      levels.set(live.sessionId, levelsAfter(levels.get(live.sessionId), "moved"));
       await this.setModel(live, chosen.id, (reply) => {
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
+        if (isRecord(reply) && Array.isArray(reply.configOptions)) {
+          levels.set(live.sessionId, levelsAfter(levels.get(live.sessionId), { reply }));
+        }
       });
     }
-    const choiceOfThinking = thinkingChoiceOf(opened);
+    const choiceOfThinking = levels.get(live.sessionId);
     const thinking = openingThinking(
       choiceOfThinking,
       this.wantedThinking ?? this.spec.thinking.level,
@@ -981,7 +1008,7 @@ export class AntigravitySession implements ModelSession {
     }
     this.opened = thinking.reasoning;
     this.thinking = choiceOfThinking
-      ? { choice: choiceOfThinking, value: thinking.value }
+      ? { choice: choiceOfThinking, value: thinking.value ?? choiceOfThinking.current }
       : undefined;
     this.serve(chosen);
   }
@@ -1026,6 +1053,17 @@ export class AntigravitySession implements ModelSession {
   private heardModel(acp: AcpConnection, sessionId: string, current: string | undefined): void {
     if (this.startup?.acp === acp && current !== undefined)
       this.startup.models.set(sessionId, current);
+  }
+
+  /** The levels an answer's option list gives a conversation while this attachment starts, in wire order. */
+  private heardLevels(acp: AcpConnection, sessionId: string, answer: unknown): void {
+    if (this.startup?.acp !== acp || !isRecord(answer) || !Array.isArray(answer.configOptions)) {
+      return;
+    }
+    this.startup.levels.set(
+      sessionId,
+      levelsAfter(this.startup.levels.get(sessionId), { reply: answer }),
+    );
   }
 
   /** The model the conversation runs on now, said to the owner inside a turn. */
@@ -1105,7 +1143,14 @@ export class AntigravitySession implements ModelSession {
     if (this.startup?.acp === acp) {
       if (isRecord(params.update) && typeof params.sessionId === "string") {
         const update = params.update;
-        this.heardModel(acp, params.sessionId, currentModelOf(update));
+        const was = this.startup.models.get(params.sessionId);
+        const now = currentModelOf(update);
+        this.heardModel(acp, params.sessionId, now);
+        const held = this.startup.levels.get(params.sessionId);
+        const next = levelsAfter(held, { update, was, now });
+        if (update.sessionUpdate === "config_option_update" || next !== held) {
+          this.startup.levels.set(params.sessionId, next);
+        }
         if (update.sessionUpdate === "available_commands_update") {
           this.startup.commands.set(params.sessionId, commandNames(update.availableCommands));
           this.startup.heard?.(params.sessionId);
@@ -1253,6 +1298,7 @@ export class AntigravitySession implements ModelSession {
       name: this.model?.id === choice.current ? this.model.name : choice.current,
     };
     if (isOfferedAntigravityModel(known)) {
+      this.refreshLevels(update, known);
       this.serve(known);
       return;
     }
@@ -1270,6 +1316,19 @@ export class AntigravitySession implements ModelSession {
     }
     this.live = undefined;
     void live.acp.close(500);
+  }
+
+  /**
+   * A model move after startup changes which levels the conversation offers:
+   * an option list replaces them and the level the program says it runs at, and
+   * a bare model change, which lists none, clears them so no level the new
+   * model lacks is sent (`turnThinking`).
+   */
+  private refreshLevels(update: Record<string, unknown>, now: OfferedModel): void {
+    const held = this.thinking?.choice;
+    const choice = levelsAfter(held, { update, was: this.model?.id, now: now.id });
+    if (choice === held) return;
+    this.thinking = choice ? { choice, value: choice.current } : undefined;
   }
 
   // ---- a turn -----------------------------------------------------------------

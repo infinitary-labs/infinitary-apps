@@ -43,12 +43,11 @@ export const STAYS_ON_LINE: ReadonlySet<string> = new Set(["PATH", "MCP_CALL_TIM
 
 /** How long a call waits for a server's answer when its line sets no limit (the SDK's own default). */
 export const DEFAULT_CALL_TIMEOUT_MS = 60_000;
-const MAX_CALL_TIMEOUT_SECONDS = 3600;
 
 /**
  * The limit a program server's line sets with `MCP_CALL_TIMEOUT=seconds`
  * before the program, in milliseconds; the default for a line without it, an
- * address, or a value that is not a whole number of seconds from 1 to 3600.
+ * address, or a value that is not a whole number of seconds a timer can hold.
  */
 export function callTimeoutMs(line: string): number {
   let runs: McpRuns;
@@ -61,9 +60,8 @@ export function callTimeoutMs(line: string): number {
   const text = runs.env.MCP_CALL_TIMEOUT;
   if (text === undefined || !/^\d+$/.test(text)) return DEFAULT_CALL_TIMEOUT_MS;
   const seconds = Number(text);
-  return seconds >= 1 && seconds <= MAX_CALL_TIMEOUT_SECONDS
-    ? seconds * 1000
-    : DEFAULT_CALL_TIMEOUT_MS;
+  // A timer holds at most 2^31 - 1 milliseconds; a longer one would fire at once.
+  return seconds >= 1 && seconds * 1000 <= 2 ** 31 - 1 ? seconds * 1000 : DEFAULT_CALL_TIMEOUT_MS;
 }
 
 function keptRef(value: string): string | undefined {

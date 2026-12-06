@@ -18,7 +18,7 @@ describe("callTimeoutMs", () => {
       "MCP_CALL_TIMEOUT=soon node s.js",
       "MCP_CALL_TIMEOUT=1.5 node s.js",
       "MCP_CALL_TIMEOUT=0 node s.js",
-      "MCP_CALL_TIMEOUT=99999 node s.js",
+      "MCP_CALL_TIMEOUT=9999999999 node s.js",
       "https://example.com/mcp",
       "",
     ])

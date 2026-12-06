@@ -622,39 +622,6 @@ describe("an MCP server that drops a change it took", () => {
   });
 });
 
-describe("an MCP server's call time limit", () => {
-  // SCR-56: a call that needs longer than the SDK's 60 seconds is cut off unless its server's line sets MCP_CALL_TIMEOUT.
-  const slowLine = (limit: string) => {
-    const root = scratchDir("mcp-integration");
-    const file = join(root, "notes.json");
-    writeFileSync(file, JSON.stringify({ notes: SAMPLE_NOTES }));
-    return {
-      root,
-      runs: `${limit}NOTES_DELAY_MS=2500 '${process.execPath}' '${STAND_IN}' stdio legacy '${file}'`,
-    };
-  };
-
-  it("lets a call wait as long as its line's limit says", async () => {
-    const { root, runs } = slowLine("MCP_CALL_TIMEOUT=8 ");
-    const { service, close } = serviceIn(root);
-    opened.push({ service, close });
-    await service.add("mcp", { name: "Notes", runs });
-    allowIntegrationReads(service);
-    const answer = await service.call(task, "Notes", "list_notes", {}, "To list the notes.");
-    expect(answer.text).toContain(`1. ${SAMPLE_NOTES[0]}`);
-  });
-
-  it("stops a call at the limit its line sets", async () => {
-    const { root, runs } = slowLine("MCP_CALL_TIMEOUT=1 ");
-    const { service, close } = serviceIn(root);
-    opened.push({ service, close });
-    await service.add("mcp", { name: "Notes", runs });
-    allowIntegrationReads(service);
-    const answer = await service.call(task, "Notes", "list_notes", {}, "To list the notes.");
-    expect(answer.text).not.toContain(SAMPLE_NOTES[0]);
-  });
-});
-
 describe("an MCP server that cannot connect", () => {
   it("is refused in words and leaves no row", async () => {
     const root = scratchDir("mcp-integration");

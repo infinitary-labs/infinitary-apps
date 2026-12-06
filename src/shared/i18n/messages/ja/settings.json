@@ -935,7 +935,7 @@
   "settingsKeyboardRecordingLabel": "{command} のキーを記録中",
   "settingsKeyboardRecordingWait": "記録中…",
   "settingsKeyboardReminders": "クリックした操作のキーを表示",
-  "settingsKeyboardRemindersDescription": "マウスでクリックすると、同じことをするキーをウインドウの下部に表示します。その操作のキーを一度押すと、表示されなくなります。",
+  "settingsKeyboardRemindersDescription": "マウスでクリックすると、同じことをするキーをウインドウの上部のバーに表示します。その操作のキーを一度押すと、表示されなくなります。",
   "settingsKeyboardRemove": "削除",
   "settingsKeyboardRemoveLabel": "{command} のキーを削除",
   "settingsKeyboardReset": "リセット",

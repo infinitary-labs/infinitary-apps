@@ -4351,7 +4351,7 @@
 "settingsKeyboardRecordingLabel" = "正在為 %1$@ 錄製按鍵";
 "settingsKeyboardRecordingWait" = "錄製中…";
 "settingsKeyboardReminders" = "點按後顯示該動作的按鍵";
-"settingsKeyboardRemindersDescription" = "用滑鼠點按後，視窗底部會顯示能做同樣事情的按鍵。按過一次該動作的按鍵後，就不再顯示。";
+"settingsKeyboardRemindersDescription" = "用滑鼠點按後，視窗頂端列會顯示能做同樣事情的按鍵。按過一次該動作的按鍵後，就不再顯示。";
 "settingsKeyboardRemove" = "移除";
 "settingsKeyboardRemoveLabel" = "移除 %1$@ 的按鍵";
 "settingsKeyboardReset" = "重設";

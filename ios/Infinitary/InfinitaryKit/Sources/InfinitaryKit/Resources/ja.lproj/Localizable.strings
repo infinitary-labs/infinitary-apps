@@ -4351,7 +4351,7 @@
 "settingsKeyboardRecordingLabel" = "%1$@ のキーを記録中";
 "settingsKeyboardRecordingWait" = "記録中…";
 "settingsKeyboardReminders" = "クリックした操作のキーを表示";
-"settingsKeyboardRemindersDescription" = "マウスでクリックすると、同じことをするキーをウインドウの下部に表示します。その操作のキーを一度押すと、表示されなくなります。";
+"settingsKeyboardRemindersDescription" = "マウスでクリックすると、同じことをするキーをウインドウの上部のバーに表示します。その操作のキーを一度押すと、表示されなくなります。";
 "settingsKeyboardRemove" = "削除";
 "settingsKeyboardRemoveLabel" = "%1$@ のキーを削除";
 "settingsKeyboardReset" = "リセット";

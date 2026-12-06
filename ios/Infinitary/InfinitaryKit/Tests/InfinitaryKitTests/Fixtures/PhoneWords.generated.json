@@ -3634,7 +3634,7 @@
   {"said":{"m":"settingsKeyboardRecordingLabel","a":{"command":"‹command›"}},"words":"Recording a key for ‹command›"},
   {"said":{"m":"settingsKeyboardRecordingWait"},"words":"Recording…"},
   {"said":{"m":"settingsKeyboardReminders"},"words":"Show an action's key after I click it"},
-  {"said":{"m":"settingsKeyboardRemindersDescription"},"words":"After a mouse click, the bottom of the window names the key that does the same. It stops for an action once you press its key."},
+  {"said":{"m":"settingsKeyboardRemindersDescription"},"words":"After a mouse click, the top bar names the key that does the same. It stops for an action once you press its key."},
   {"said":{"m":"settingsKeyboardRemove"},"words":"Remove"},
   {"said":{"m":"settingsKeyboardRemoveLabel","a":{"command":"‹command›"}},"words":"Remove the keys of ‹command›"},
   {"said":{"m":"settingsKeyboardReset"},"words":"Reset"},

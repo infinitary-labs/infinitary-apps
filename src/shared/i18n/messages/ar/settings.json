@@ -1035,7 +1035,7 @@
   "settingsKeyboardRecordingLabel": "جارٍ تسجيل مفتاح لـ {command}",
   "settingsKeyboardRecordingWait": "جارٍ التسجيل…",
   "settingsKeyboardReminders": "إظهار مفتاح الإجراء بعد النقر عليه",
-  "settingsKeyboardRemindersDescription": "بعد النقر بالماوس، يُظهر أسفل النافذة المفتاح الذي يفعل الشيء نفسه. يتوقف ذلك لأي إجراء بمجرد أن تضغط مفتاحه.",
+  "settingsKeyboardRemindersDescription": "بعد النقر بالماوس، يُظهر الشريط العلوي المفتاح الذي يفعل الشيء نفسه. يتوقف ذلك لأي إجراء بمجرد أن تضغط مفتاحه.",
   "settingsKeyboardRemove": "إزالة",
   "settingsKeyboardRemoveLabel": "إزالة مفاتيح {command}",
   "settingsKeyboardReset": "إعادة تعيين",

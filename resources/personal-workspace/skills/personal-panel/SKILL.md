@@ -219,7 +219,7 @@ that points at nothing it has is reported and its cards, buttons and commands ar
 changes when the captain changes one in Settings → Keyboard: spread it onto the control that
 does the same, as `<Button {...keys.find}>`, `<IconButton {...keys.find}>` or
 `<RowMenu {...keys.move}>`, so the control names its key and a mouse click on it shows that key
-at the bottom of the window. On a search field pass only its `aria-keyshortcuts`, never the
+in the top bar. On a search field pass only its `aria-keyshortcuts`, never the
 whole entry: a click into a field is a click to type, not a time to name its key. A command
 with no key is not listed.
 Reach every control with Tab, or the arrows inside a list, and draw the focus ring.

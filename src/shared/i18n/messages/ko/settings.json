@@ -935,7 +935,7 @@
   "settingsKeyboardRecordingLabel": "{command}에 쓸 키를 기록하는 중",
   "settingsKeyboardRecordingWait": "기록 중…",
   "settingsKeyboardReminders": "클릭한 동작의 키 보여 주기",
-  "settingsKeyboardRemindersDescription": "마우스로 클릭하면 같은 일을 하는 키를 창 아래쪽에 보여 줘요. 그 동작의 키를 한 번 누르면 더 이상 보이지 않아요.",
+  "settingsKeyboardRemindersDescription": "마우스로 클릭하면 같은 일을 하는 키를 창 위쪽 막대에 보여 줘요. 그 동작의 키를 한 번 누르면 더 이상 보이지 않아요.",
   "settingsKeyboardRemove": "제거",
   "settingsKeyboardRemoveLabel": "{command}의 키 제거",
   "settingsKeyboardReset": "재설정",

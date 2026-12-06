@@ -975,7 +975,7 @@
   "settingsKeyboardRecordingLabel": "Gravando uma tecla para {command}",
   "settingsKeyboardRecordingWait": "Gravando…",
   "settingsKeyboardReminders": "Mostrar a tecla de uma ação depois de clicar",
-  "settingsKeyboardRemindersDescription": "Depois de um clique do mouse, a parte de baixo da janela mostra a tecla que faz o mesmo. Para uma ação, isso para assim que você pressiona a tecla dela.",
+  "settingsKeyboardRemindersDescription": "Depois de um clique do mouse, a barra superior mostra a tecla que faz o mesmo. Para uma ação, isso para assim que você pressiona a tecla dela.",
   "settingsKeyboardRemove": "Remover",
   "settingsKeyboardRemoveLabel": "Remover as teclas de {command}",
   "settingsKeyboardReset": "Redefinir",

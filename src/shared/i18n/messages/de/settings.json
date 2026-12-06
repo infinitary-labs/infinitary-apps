@@ -955,7 +955,7 @@
   "settingsKeyboardRecordingLabel": "Eine Taste für {command} wird aufgenommen",
   "settingsKeyboardRecordingWait": "Wird aufgenommen …",
   "settingsKeyboardReminders": "Nach einem Klick die Taste der Aktion zeigen",
-  "settingsKeyboardRemindersDescription": "Nach einem Mausklick nennt der untere Fensterrand die Taste, die dasselbe tut. Für eine Aktion endet das, sobald du ihre Taste drückst.",
+  "settingsKeyboardRemindersDescription": "Nach einem Mausklick nennt die obere Leiste die Taste, die dasselbe tut. Für eine Aktion endet das, sobald du ihre Taste drückst.",
   "settingsKeyboardRemove": "Entfernen",
   "settingsKeyboardRemoveLabel": "Die Tasten von {command} entfernen",
   "settingsKeyboardReset": "Zurücksetzen",

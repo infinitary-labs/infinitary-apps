@@ -955,7 +955,7 @@
   "settingsKeyboardRecordingLabel": "Recording a key for {command}",
   "settingsKeyboardRecordingWait": "Recording…",
   "settingsKeyboardReminders": "Show an action's key after I click it",
-  "settingsKeyboardRemindersDescription": "After a mouse click, the bottom of the window names the key that does the same. It stops for an action once you press its key.",
+  "settingsKeyboardRemindersDescription": "After a mouse click, the top bar names the key that does the same. It stops for an action once you press its key.",
   "settingsKeyboardRemove": "Remove",
   "settingsKeyboardRemoveLabel": "Remove the keys of {command}",
   "settingsKeyboardReset": "Reset",

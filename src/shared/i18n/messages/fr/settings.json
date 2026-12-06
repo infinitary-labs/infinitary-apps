@@ -975,7 +975,7 @@
   "settingsKeyboardRecordingLabel": "Capture d’une touche pour {command}",
   "settingsKeyboardRecordingWait": "Capture…",
   "settingsKeyboardReminders": "Montrer le raccourci d’une action après un clic",
-  "settingsKeyboardRemindersDescription": "Après un clic de souris, le bas de la fenêtre indique le raccourci qui fait la même chose. Il s’arrête pour une action dès que vous appuyez sur son raccourci.",
+  "settingsKeyboardRemindersDescription": "Après un clic de souris, la barre supérieure indique le raccourci qui fait la même chose. Il s’arrête pour une action dès que vous appuyez sur son raccourci.",
   "settingsKeyboardRemove": "Retirer",
   "settingsKeyboardRemoveLabel": "Retirer les raccourcis de {command}",
   "settingsKeyboardReset": "Réinitialiser",

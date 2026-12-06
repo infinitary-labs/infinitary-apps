@@ -4351,7 +4351,7 @@
 "settingsKeyboardRecordingLabel" = "Grabando una tecla para %1$@";
 "settingsKeyboardRecordingWait" = "Grabando…";
 "settingsKeyboardReminders" = "Mostrar la tecla de una acción después de hacer clic";
-"settingsKeyboardRemindersDescription" = "Tras un clic, la parte inferior de la ventana nombra la tecla que hace lo mismo. Deja de salir para una acción en cuanto presionas su tecla.";
+"settingsKeyboardRemindersDescription" = "Tras un clic, la barra superior nombra la tecla que hace lo mismo. Deja de salir para una acción en cuanto presionas su tecla.";
 "settingsKeyboardRemove" = "Quitar";
 "settingsKeyboardRemoveLabel" = "Quitar las teclas de %1$@";
 "settingsKeyboardReset" = "Restablecer";

@@ -10,8 +10,8 @@ export const FRAME_ANNOTATION_SCRIPT = `
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
     return el.closest('[data-inf-target]');
   }
-  // The buttons the bridge draws into a part (Copy, Listen, Play) hold none of the card's words: a note's
-  // excerpt and its character offsets count only the words the card's body wrote.
+  // The buttons the bridge draws into a part (Copy, Listen, a demo's Play) hold none of the card's words: a
+  // note's excerpt and its character offsets leave their words out.
   var annotationDrawn = '[data-inf-copy-button],[data-inf-sound-play],[data-inf-demo-play]';
   function annotationText(range) {
     var words = range.cloneContents();

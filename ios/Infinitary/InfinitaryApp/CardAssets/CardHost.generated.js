@@ -175634,8 +175634,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
     return el.closest('[data-inf-target]');
   }
-  // The buttons the bridge draws into a part (Copy, Listen, Play) hold none of the card's words: a note's
-  // excerpt and its character offsets count only the words the card's body wrote.
+  // The buttons the bridge draws into a part (Copy, Listen, a demo's Play) hold none of the card's words: a
+  // note's excerpt and its character offsets leave their words out.
   var annotationDrawn = '[data-inf-copy-button],[data-inf-sound-play],[data-inf-demo-play]';
   function annotationText(range) {
     var words = range.cloneContents();
@@ -179418,7 +179418,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-DUN9Wa5CVMCvPtF216uEu8yH+eryONKx6aMS3n6UjZI=";
+  const FRAME_BRIDGE_SHA256 = "sha256-e0G30p6YBP+xqFqHGZXTFtQhD/QOkNoeuqPvWpNxGhQ=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";

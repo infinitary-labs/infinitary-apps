@@ -193,6 +193,7 @@ LEFT JOIN routing_decisions d ON d.id = (
     // payload is published.
     name: "v_task_events_v1",
     columns: ["task_id", "key", "at", "kind", "text", "feed"],
+    // i18n-exempt: SQL, never shown to a person
     select: `SELECT
   e.task_id AS task_id,
   t.key AS key,
@@ -229,6 +230,7 @@ WHERE e.kind <> 'decided'`,
       "cache_read",
       "cache_write",
       "cost",
+      "reasoning",
     ],
     select: `WITH labels AS MATERIALIZED (
   SELECT json_extract(p.value, '$.accountId') AS account_id,
@@ -252,7 +254,8 @@ SELECT
   u.output AS output,
   u.cache_read AS cache_read,
   u.cache_write AS cache_write,
-  u.cost AS cost
+  u.cost AS cost,
+  u.reasoning AS reasoning
 FROM usage_events u
 LEFT JOIN tasks t ON t.id = u.task_id
 LEFT JOIN labels l ON l.account_id = u.account_id`,
@@ -336,6 +339,74 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
     name: "v_repos_v1",
     columns: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
     select: `SELECT id AS id, name AS name, kind AS kind, delivery AS delivery, autonomy AS autonomy, ${REPO_RIGOR} AS rigor FROM repos`,
+  },
+  {
+    // Tool-call rankings (round 2 composition truth): one row per task and
+    // tool over the completed calls the sessions observed, with how many
+    // failed where the record said so. `calls` counts every completion,
+    // identical operations included; `failed` stays null where no call
+    // ever said, rather than zero that proves nothing.
+    name: "v_tool_calls_v1",
+    columns: ["task_id", "key", "tool", "calls", "operations", "failed", "first_at", "latest_at"],
+    select: `SELECT
+  e.task_id AS task_id,
+  CASE WHEN e.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  e.tool AS tool,
+  COUNT(*) AS calls,
+  COUNT(DISTINCT e.operation) AS operations,
+  CASE WHEN COUNT(e.failed) = 0 THEN NULL ELSE SUM(CASE WHEN e.failed = 1 THEN 1 ELSE 0 END) END AS failed,
+  MIN(e.at) AS first_at,
+  MAX(e.at) AS latest_at
+FROM tool_call_events e
+LEFT JOIN tasks t ON t.id = e.task_id
+GROUP BY e.task_id, e.tool`,
+  },
+  {
+    // Composition truth (round 2 of the composition-truth plan): one row
+    // per session launch, with what filled the model's context as a JSON
+    // array of parts - prompt, served text, each tool schema, each skill
+    // and instruction file, every one with its byte size and hash and the
+    // text itself. The texts are deduplicated in `composition_parts` by
+    // hash, so the view reassembles each launch's parts - the array order
+    // is `json_each`'s array order, the subquery scanning it once per row.
+    // `resumed` is null for a fresh conversation.
+    name: "v_composition_v1",
+    columns: [
+      "id",
+      "at",
+      "task_id",
+      "key",
+      "backend",
+      "provider",
+      "model",
+      "resumed",
+      "composition_json",
+    ],
+    // i18n-exempt: SQL, never shown to a person
+    select: `SELECT
+  c.id AS id,
+  c.at AS at,
+  c.task_id AS task_id,
+  CASE WHEN c.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  c.backend AS backend,
+  c.provider AS provider,
+  c.model AS model,
+  c.resumed AS resumed,
+  (
+    SELECT json_group_array(
+      json_object(
+        'kind', je.value ->> 'kind',
+        'name', je.value ->> 'name',
+        'bytes', je.value ->> 'bytes',
+        'sha256', je.value ->> 'sha256',
+        'text', COALESCE(p.text, '')
+      )
+    )
+    FROM json_each(c.composition_json) je
+    LEFT JOIN composition_parts p ON p.sha256 = je.value ->> 'sha256'
+  ) AS composition_json
+FROM composition_snapshots c
+LEFT JOIN tasks t ON t.id = c.task_id`,
   },
 ];
 

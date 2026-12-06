@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "9909b1685cbe180d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -78,6 +78,8 @@ GitHub 的話，你要在瀏覽器裡的 GitHub 頁面輸入一組代碼。
 GitLab 的話，你可以在瀏覽器裡登入，或貼上金鑰，gitlab.com 或你自己的 GitLab 伺服器都可以。
 Bitbucket 的話，你要在 Atlassian 帳號上建立一個 API token 並貼上，適用於 bitbucket.org 上的專案。
 金鑰表單會列出你要在 Atlassian 頁面上勾選的權限範圍。
+對於 Forgejo,無論是在你自己的伺服器上還是在 Codeberg 上,輸入伺服器位址,然後貼上在伺服器上你的使用者設定中建立的權杖。
+Forgejo 專案的變更會像在 GitHub 和 GitLab 上一樣以拉取請求的形式提出，其檢查是拉取請求版本上的提交狀態。
 如果是你自己的 Bitbucket Data Center 伺服器（8.19 或更新版本），你要輸入它的位址，並貼上一個具有 Project read 和 Repository write 權限的 HTTP 存取權杖。
 Data Center 專案的變更會以 pull request 提出，而且只會在你核准的版本上合併：如果有人在這段期間推送，就不會合併任何東西，任務也會註明這一點。
 Data Center 專案也可以選擇批次 pull request，你的船員可以在伺服器上讀寫、透過你的 fork 貢獻，並在它的 pull request 有新留言、主要分支上有檢查失敗時被喚醒。

@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "9909b1685cbe180d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -78,6 +78,8 @@ No GitHub, você digita um código na página do GitHub no seu navegador.
 No GitLab, você pode fazer login no navegador ou colar uma chave, no gitlab.com ou no seu próprio servidor GitLab.
 No Bitbucket, você cria um token de API na sua conta da Atlassian e cola, para projetos no bitbucket.org.
 O formulário da chave diz quais escopos marcar na página da Atlassian.
+Para Forgejo, no seu próprio servidor ou no Codeberg, você digita o endereço do servidor e cola um token que cria nas configurações do seu usuário no servidor.
+As alterações de um projeto no Forgejo são oferecidas como pull requests, como no GitHub e no GitLab, e suas verificações são os status de commit na versão do pull request.
 Para o seu próprio servidor Bitbucket Data Center, versão 8.19 ou mais recente, você informa o endereço dele e cola um token de acesso HTTP com as permissões Project read e Repository write.
 As mudanças de um projeto do Data Center são oferecidas como solicitações de pull, e a mesclagem só acontece na versão que você aprovou: se alguém fizer push nesse meio-tempo, nada é mesclado e a tarefa avisa.
 Um projeto do Data Center também pode escolher solicitações de pull em lote, e sua tripulação pode ler e escrever no servidor, contribuir pelo seu fork e acordar com comentários novos na solicitação de pull dela e com uma verificação que falhou no branch principal.

@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "9267803a718b9a80"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "aaf85f26d19f3420"
+    "eb30fc2c687c6508"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
@@ -64,6 +64,7 @@ Infinitary がこのサインインを使ってプロジェクトをクローン
   このコンピューターに GitHub CLI があり、組織が Infinitary のようなアプリをブロックしている場合は、**GitHub CLI を使う** で GitHub CLI がすでに持っているサインインを使います。
 - **GitLab**：gitlab.com またはあなた自身の GitLab サーバーで、ブラウザでサインインするか、キーを貼り付けます。
 - **GitHub Enterprise**：あなた自身のサーバーでキーを作成し、ここに貼り付けます。
+- **Forgejo**: サーバーのアドレス（または Codeberg のもの）を入力し、サーバー上のユーザー設定で作成したトークンを貼り付けます。
 - **Bitbucket**：bitbucket.org 用に、Atlassian アカウントで API トークンを作成し、ここに貼り付けます。
   自分の Bitbucket Data Center サーバー（バージョン 8.19 以降）の場合は、そのアドレスを入力し、そのサーバーで作成した HTTP アクセストークンを Project read と Repository write の権限付きで貼り付けます。
   Data Center の行にも同じ読み取りと書き込みの操作があり、サーバー自身のパスを使います。**このタスクで許可** は 1 つのリポジトリに適用されます。

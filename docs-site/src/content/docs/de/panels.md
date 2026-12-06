@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "2f9c28c9439a8fdc"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Panels
@@ -99,6 +99,9 @@ Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht 
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.
 Klick darauf, um die Bitte im Nachrichtenfeld zu beginnen.
 Mit **Ausblenden** darin räumst du ihn für immer weg.
+
+Ein Panel liest die Aufzeichnung der App selbst und kann daher aufzeichnen, was deine Crew tut: wie oft jedes Werkzeug aufgerufen wurde und wie oft ein Aufruf fehlschlug, wie viele Reasoning-Token ein Modell verwendet hat und was genau die App einem Modell beim Start einer Sitzung bereitstellt.
+Frage nach einem Panel, wenn du etwas davon sehen möchtest.
 
 Ein Panel, um das du gebeten hast, landet oben auf der linken Leiste, wenn du nichts anderes sagst.
 Du verschiebst es wie jedes andere Panel.

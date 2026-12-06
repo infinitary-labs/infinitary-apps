@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "2f9c28c9439a8fdc"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Panneaux
@@ -99,6 +99,9 @@ Un équipier le construit à partir des éléments de l’app elle-même, si bie
 Une fois que votre équipage a terminé trois tâches, un cadre vide **Créez votre propre panneau** apparaît en haut de la colonne de gauche.
 Cliquez dessus pour commencer la demande dans la zone de message.
 Cliquez sur son **Masquer** pour le ranger définitivement.
+
+Un panneau lit le journal de l’application elle-même, il peut donc tracer ce que fait votre équipage : combien de fois chaque outil a été appelé et combien de fois un appel a échoué, combien de jetons de raisonnement un modèle a utilisés, et exactement ce que l’application sert à un modèle au démarrage d’une session.
+Demandez un panneau quand vous voulez voir l'un de ces éléments.
 
 Un panneau que vous avez demandé se place en haut de la colonne de gauche, sauf si vous dites où.
 Vous le déplacez comme n’importe quel autre panneau.

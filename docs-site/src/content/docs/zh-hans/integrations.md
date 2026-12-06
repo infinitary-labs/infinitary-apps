@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "9267803a718b9a80"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "aaf85f26d19f3420"
+    "eb30fc2c687c6508"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "fc0d3e6655c274bc"
   "#mcp-servers":
@@ -64,6 +64,7 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
   如果这台电脑上装有 GitHub CLI，而你的组织阻止 Infinitary 这类应用，“**使用 GitHub CLI**”会使用 GitHub CLI 已有的登录。
 - **GitLab**：你在浏览器中登录或粘贴密钥，可以在 gitlab.com 上，也可以在你自己的 GitLab 服务器上。
 - **GitHub Enterprise**：你在自己的服务器上生成一个密钥并粘贴到这里。
+- **Forgejo**：输入你的服务器地址（或 Codeberg 的地址），然后粘贴在服务器上你的用户设置中创建的令牌。
 - **Bitbucket**：你在 Atlassian 账户中生成一个 API 令牌并粘贴到这里，用于 bitbucket.org。
   对于你自己的 Bitbucket Data Center 服务器（8.19 或更新版本），你输入它的地址，并粘贴你在上面生成的 HTTP 访问令牌，令牌需要 Project read 和 Repository write 权限。
   Data Center 这一行也提供同样的读取和写入操作，使用服务器自己的路径，“**在此任务中允许**”只覆盖一个仓库。

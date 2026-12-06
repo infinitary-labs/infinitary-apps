@@ -12,6 +12,8 @@ import type { Forge, ForgeLocation } from "./forge";
 import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { createBitbucketServer } from "./providers/bitbucket/signIn";
+import { forgejoApiBaseFor } from "./providers/forgejo/client";
+import { createForgejoServer } from "./providers/forgejo/signIn";
 import { githubApiBaseFor, githubApiBaseUrl } from "./providers/github/githubForge";
 import {
   createGitHubServer,
@@ -206,6 +208,9 @@ export function forgeSignInServers(options: {
     createBitbucketServer({
       apiBaseFor: (host) => bitbucketApiBaseFor(host, options),
       dataCenterBaseFor: (host) => bitbucketDataCenterBaseFor(host, options),
+    }),
+    createForgejoServer({
+      apiBaseFor: (host) => forgejoApiBaseFor(host, options),
     }),
   ];
 }

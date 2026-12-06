@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "9909b1685cbe180d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -78,6 +78,8 @@ GitHub の場合は、ブラウザで開いた GitHub のページにコード�
 GitLab の場合は、gitlab.com でも自分の GitLab サーバーでも、ブラウザでサインインするか、キーを貼り付けられます。
 Bitbucket の場合は、bitbucket.org のプロジェクトについて、Atlassian アカウントで API トークンを作成して貼り付けます。
 キーの入力欄には、Atlassian のページでチェックを入れるスコープが示されています。
+Forgejo では、自分のサーバーまたは Codeberg で、サーバーのアドレスを入力し、サーバー上のユーザー設定で作成したトークンを貼り付けます。
+Forgejo プロジェクトの変更は GitHub や GitLab と同じように pull request として提示され、そのチェックは pull request のバージョンに対するコミットステータスです。
 自分の Bitbucket Data Center サーバー（バージョン 8.19 以降）の場合は、そのアドレスを入力し、Project read と Repository write の権限を持つ HTTP アクセストークンを貼り付けます。
 Data Center のプロジェクトの変更はプルリクエストとして提出され、マージはあなたが承認したバージョンでのみ行われます。その間に誰かがプッシュした場合は何もマージされず、タスクにそう表示されます。
 Data Center のプロジェクトでも一括プルリクエストを選べます。乗組員はサーバー上で読み書きし、あなたのフォークを通じて貢献し、プルリクエストへの新しいコメントやメインブランチでの失敗したチェックで起動します。

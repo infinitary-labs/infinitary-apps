@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "9909b1685cbe180d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -78,6 +78,8 @@ Para GitHub, escribes un código en la página de GitHub en tu navegador.
 Para GitLab, puedes iniciar sesión en tu navegador o pegar una clave, en gitlab.com o en tu propio servidor de GitLab.
 Para Bitbucket, creas un token de API en tu cuenta de Atlassian y lo pegas, para proyectos en bitbucket.org.
 El formulario de la clave nombra los permisos que debes marcar en la página de Atlassian.
+Para Forgejo, en tu propio servidor o en Codeberg, introduces la dirección del servidor y pegas un token que creas en la configuración de tu usuario en el servidor.
+Los cambios de un proyecto en Forgejo se ofrecen como pull requests, como en GitHub y GitLab, y sus comprobaciones son los estados de commit en la versión del pull request.
 Para tu propio servidor de Bitbucket Data Center, versión 8.19 o posterior, escribes su dirección y pegas un token de acceso HTTP con los permisos Project read y Repository write.
 Los cambios de un proyecto de Data Center se ofrecen como solicitudes de incorporación de cambios, y la fusión se hace solo en la versión que aprobaste: si alguien inserta cambios mientras tanto, no se fusiona nada y la tarea lo dice.
 Un proyecto de Data Center también puede elegir solicitudes de incorporación de cambios por lotes, y tu tripulación puede leer y escribir en el servidor, contribuir a través de tu bifurcación y despertar con los comentarios nuevos en su solicitud de incorporación de cambios y con una comprobación fallida en su rama principal.

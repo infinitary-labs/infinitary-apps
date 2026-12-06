@@ -13,6 +13,11 @@ import {
   migrateOneMergeEffect,
   restoreCloseControls,
 } from "./cardMigrations";
+import {
+  addCompositionParts,
+  addCompositionSnapshots,
+  addToolCallEvents,
+} from "./compositionMigrations";
 import { computerCleanupStaysOn } from "./computerCleanupMigration";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import type { AppDatabase } from "./db";
@@ -1106,9 +1111,9 @@ export const MIGRATIONS: readonly Migration[] = [
         snapshot?: { candidates?: Record<string, unknown>[] };
       };
       const candidates = placement.snapshot?.candidates;
-      if (!Array.isArray(candidates)) continue;
+      if (!placement.snapshot || !Array.isArray(candidates)) continue;
       let changed = false;
-      placement.snapshot!.candidates = candidates.map((candidate) => {
+      placement.snapshot.candidates = candidates.map((candidate) => {
         if (!("connecting" in candidate)) return candidate;
         const { connecting, ...kept } = candidate;
         changed = true;
@@ -1678,6 +1683,14 @@ export const MIGRATIONS: readonly Migration[] = [
   guardReaderOffers,
   // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
   (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
+  // Round 2 of the composition-truth plan: the completed tool-call rows,
+  // the per-launch composition snapshots, and the part texts those rows
+  // reference deduplicated by hash. Their migrations live in
+  // `compositionMigrations.ts` because this file is past its size warning
+  // line; dropping each table reverses it.
+  addToolCallEvents,
+  addCompositionSnapshots,
+  addCompositionParts,
 ];
 
 export function addPluginKind(db: AppDatabase): void {

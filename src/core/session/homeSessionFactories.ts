@@ -10,6 +10,7 @@ import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { claudeStoreDirOf } from "../quota/homeQuota";
+import type { CompositionLaunch } from "../storage/compositionStore";
 import { BoundsWatcher, type SessionClock } from "./bounds";
 import type { SessionFactories } from "./session";
 
@@ -38,6 +39,7 @@ export function startHomeSessionFactories({
   onLimitRefused,
   noteCutOff,
   addBypassCard,
+  recordComposition,
 }: {
   paths: Pick<AppPaths, "piAgentDir" | "firstmateAntigravityDir">;
   version: string;
@@ -55,6 +57,12 @@ export function startHomeSessionFactories({
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
   /** Late-bound: the crew whose stack holds the card is built after the factories. */
   addBypassCard: () => void;
+  /**
+   * Records what one launch serves the model (round 2 composition truth),
+   * once per session open, for the Crucible and Fleet panels' reads.
+   * Absent, the launch records nothing.
+   */
+  recordComposition?: (owner: string, launch: CompositionLaunch) => void;
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
   return {
@@ -64,6 +72,7 @@ export function startHomeSessionFactories({
         runBash: (input) => jobs.run(input),
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
+        recordComposition,
       }),
     ),
     claude: bounds.factory(

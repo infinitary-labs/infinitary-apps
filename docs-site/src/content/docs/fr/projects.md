@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "9909b1685cbe180d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -78,6 +78,8 @@ Pour GitHub, vous saisissez un code sur la page de GitHub dans votre navigateur.
 Pour GitLab, vous pouvez vous connecter dans votre navigateur ou coller une clé, sur gitlab.com ou sur votre propre serveur GitLab.
 Pour Bitbucket, vous créez un jeton d’API sur votre compte Atlassian et vous le collez, pour les projets sur bitbucket.org.
 Le formulaire de clé nomme les autorisations à cocher sur la page d’Atlassian.
+Pour Forgejo, sur votre propre serveur ou sur Codeberg, vous saisissez l’adresse du serveur et collez un jeton que vous créez dans vos paramètres utilisateur sur le serveur.
+Les modifications d'un projet Forgejo sont proposées sous forme de pull requests, comme sur GitHub et GitLab, et ses vérifications sont les statuts de commit sur la version de la pull request.
 Pour votre propre serveur Bitbucket Data Center, en version 8.19 ou plus récente, vous saisissez son adresse et collez un jeton d’accès HTTP avec les autorisations Project read et Repository write.
 Les changements d’un projet Data Center sont proposés en demandes de tirage, et la fusion ne se fait qu’à la version que vous avez approuvée : si quelqu’un pousse entre-temps, rien n’est fusionné et la tâche le signale.
 Un projet Data Center peut aussi choisir les demandes de tirage groupées, et votre équipage peut lire et écrire sur le serveur, contribuer par votre fork, et se réveiller sur les nouveaux commentaires de sa demande de tirage et sur une vérification échouée sur sa branche principale.

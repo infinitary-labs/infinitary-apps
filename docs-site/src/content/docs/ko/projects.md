@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "9909b1685cbe180d"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -78,6 +78,8 @@ GitHub는 브라우저에서 GitHub 페이지에 코드를 입력해요.
 GitLab은 gitlab.com이나 자체 GitLab 서버에서, 브라우저로 로그인하거나 키를 붙여 넣을 수 있어요.
 Bitbucket은 bitbucket.org의 프로젝트를 위해 Atlassian 계정에서 API 토큰을 만들어 붙여 넣어요.
 키 양식에 Atlassian 페이지에서 체크할 범위가 적혀 있어요.
+Forgejo에서는 자체 서버 또는 Codeberg에서 서버 주소를 입력하고 서버의 사용자 설정에서 만든 토큰을 붙여넣습니다.
+Forgejo 프로젝트의 변경 사항은 GitHub나 GitLab과 마찬가지로 풀 리퀘스트로 제안되며, 검사는 풀 리퀘스트 버전의 커밋 상태입니다.
 선장님의 Bitbucket Data Center 서버(버전 8.19 이상)는 그 주소를 입력하고 Project read 및 Repository write 권한이 있는 HTTP 액세스 토큰을 붙여 넣어요.
 Data Center 프로젝트의 변경은 끌어오기 요청으로 올라가고, 병합은 선장님이 승인한 버전에서만 이뤄져요: 그 사이에 누군가 푸시하면 아무것도 병합되지 않고 작업에 그렇다고 표시돼요.
 Data Center 프로젝트도 일괄 끌어오기 요청을 고를 수 있고, 선원들은 서버에서 읽고 쓰고, 선장님의 포크로 기여하고, 끌어오기 요청에 새 댓글이 달리거나 기본 분기에서 검사가 실패하면 깨어나요.

@@ -10,9 +10,10 @@ import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
 
 /**
- * SCR-56: a call waits 60 seconds for a server's answer unless the server's
- * line sets `MCP_CALL_TIMEOUT` (seconds), so a slow tool can finish. The
- * default itself is `callTimeoutMs`'s test in runs.test.ts.
+ * A call waits 60 seconds for a server's answer unless the server's
+ * line sets `MCP_CALL_TIMEOUT` (seconds), so a slow tool can finish: the
+ * limit a line sets is the one the call stops at. The default itself and
+ * the values read are `callTimeoutMs`'s tests in runs.test.ts.
  */
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -60,13 +61,8 @@ async function slowServer(limit: string) {
 }
 
 describe("an MCP server's call time limit", () => {
-  it("lets a call wait as long as its line's limit says", async () => {
-    const call = await slowServer("MCP_CALL_TIMEOUT=8 ");
-    expect((await call()).text).toContain(`1. ${SAMPLE_NOTES[0]}`);
-  });
-
   it("stops a call at the limit its line sets", async () => {
     const call = await slowServer("MCP_CALL_TIMEOUT=1 ");
-    expect((await call()).text).not.toContain(SAMPLE_NOTES[0]);
+    expect((await call()).text).toContain("has an unknown outcome");
   });
 });

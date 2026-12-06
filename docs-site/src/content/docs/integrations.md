@@ -146,6 +146,7 @@ If it cannot connect, the form says why.
 If the server needs a key, put it at the start of the **Runs** line yourself, such as `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 Infinitary moves the key into [Secrets](/secrets/), and the line keeps only a reference to it.
 The server gets the key each time it starts, without asking you.
+To let a slow server take longer than 60 seconds to answer a call, put `MCP_CALL_TIMEOUT=300` (seconds) at the start of the **Runs** line too; it stays on the line and is not moved into Secrets.
 Your first mate and your crew never see it.
 Removing the server forgets its keys.
 

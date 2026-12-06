@@ -7,7 +7,7 @@
       "title": "A slow MCP server can take longer than 60 seconds to answer",
       "body": "Write MCP_CALL_TIMEOUT=300 before a program server's command and its calls wait up to 300 seconds. Servers without it still stop at 60.",
       "noPicture": "The limit is a word on the server's command line; no view changes.",
-      "noDocsSite": "No docs site page describes the MCP command line's settings.",
+      "docsSite": ["integrations"],
       "provenance": { "origin": "change" }
     }
   ],

@@ -87,8 +87,8 @@ import {
  * when nobody has used it for a while; a server nobody uses is a row, not
  * a process.
  *
- * A NAME=value word before the program is a key, but for PATH, which
- * stays on the line: it goes into Secrets as the server is added, or as an
+ * A NAME=value word before the program is a key, but for PATH and
+ * MCP_CALL_TIMEOUT, which stay on the line: it goes into Secrets as the server is added, or as an
  * earlier version's line moves, and the line keeps NAME={secret:REF}. Such
  * a program starts inside Secrets, through the broker this binding
  * registers. Putting a key on the line is the captain's consent to the
@@ -911,7 +911,7 @@ export function mcpIntegration(
   /**
    * Keep a line's values in Secrets, each under a fresh reference labelled
    * with the server and its variable, and answer the line naming them; a
-   * line with no values, or only those that stay on it such as PATH, is
+   * line with no values, or only those that stay on it such as PATH or MCP_CALL_TIMEOUT, is
    * answered as it is. Undefined when Secrets cannot keep them now, with
    * none of them kept.
    */

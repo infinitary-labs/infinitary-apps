@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { callTimeoutMs, DEFAULT_CALL_TIMEOUT_MS, parseRuns, STAYS_ON_LINE } from "./runs";
+import { callTimeoutMs, DEFAULT_CALL_TIMEOUT_MS, runsWithKeys } from "./runs";
 
-// SCR-56: each server may set a call time limit above 60 seconds; a server without one keeps 60.
+// A program server may set a call time limit above 60 seconds; a server without one keeps 60.
 describe("callTimeoutMs", () => {
   it("keeps 60 seconds for a line with no setting", () => {
     expect(callTimeoutMs("node server.js --stdio")).toBe(60_000);
@@ -25,11 +25,9 @@ describe("callTimeoutMs", () => {
       expect(callTimeoutMs(line)).toBe(60_000);
   });
 
-  it("stays on the line, never kept as a key", () => {
-    expect(STAYS_ON_LINE.has("MCP_CALL_TIMEOUT")).toBe(true);
-    expect(parseRuns("MCP_CALL_TIMEOUT=300 node s.js")).toMatchObject({
-      kind: "program",
-      command: "node",
-    });
+  it("stays on the line as written when other values move into Secrets", () => {
+    expect(runsWithKeys("MCP_CALL_TIMEOUT=300 TOKEN=abc node s.js", { TOKEN: "ref-1" })).toBe(
+      "MCP_CALL_TIMEOUT=300 TOKEN={secret:ref-1} node s.js",
+    );
   });
 });

@@ -129,10 +129,6 @@ for (const deviceScaleFactor of [1, 2]) {
     const { app, page } = launched;
     try {
       expect(await page.evaluate(() => window.devicePixelRatio)).toBe(deviceScaleFactor);
-      // Wide enough that the docked rails stay open at every Size: at 150% the
-      // default window's page is too narrow to leave the centred input its room
-      // beside an expanded rail, and the rails fold (docs/renderer.md).
-      await resizeWindow(app, page, { width: 1400, height: 860 });
       const input = promptInput(page);
       await input.click();
       await input.fill(`${SPAWN_PROMPT_MARKER} ${TITLE}`);
@@ -145,6 +141,14 @@ for (const deviceScaleFactor of [1, 2]) {
         const where = `${deviceScaleFactor}x, Size ${size}%`;
 
         await expandDock(page, "activity");
+        if (size === 150) {
+          // The default window's page at 150% is too narrow to leave the
+          // centred input its room beside an expanded rail, so the rails fold
+          // (docs/renderer.md); a window a little wider gives them back.
+          await expect(page.locator("html")).toHaveAttribute("data-rails-folded", "");
+          await resizeWindow(app, page, { width: 1270, height: 790 });
+          await expect(page.locator("html")).not.toHaveAttribute("data-rails-folded");
+        }
         const rows = activityFrame(page).locator("[data-feed-row]");
         await expect(rows.first()).toBeVisible();
         expectOneCentre(

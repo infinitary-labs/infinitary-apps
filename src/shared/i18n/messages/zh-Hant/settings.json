@@ -328,6 +328,7 @@
   "settingsDecisionsKeyLabel": "{model} 金鑰",
   "settingsDecisionsKeyPlaceholder": "你的 {vendor} 金鑰",
   "settingsDecisionsKeyRejected": "金鑰被拒 · 正在使用你自己的一個模型",
+  "settingsDecisionsKeySaving": "正在儲存金鑰…",
   "settingsDecisionsKeysFrom": "金鑰可在 {url} 取得",
   "settingsDecisionsLastAnswer": "上次回覆 {value} · {tokens} 個 token",
   "settingsDecisionsLineNative": "{model} · {vendor} · 已開啟",

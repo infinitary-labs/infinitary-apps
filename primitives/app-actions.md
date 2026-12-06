@@ -61,6 +61,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
   The first mate refuses that click from any paired window, an older one or a phone included, so the card stays up wherever it was sent from.
   A computer card is offered only where its row shows the act, read by the row's own checks (`src/shared/deviceActs.ts`).
 - Catalog writes are ordered, so overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
+  The Decisions writes (`DECISION_CHANNELS`: a model's key, its pick and its uses) keep their own order beside it, so an account sign-in a person has left unfinished never holds Turn on Jev; credential operations stay in arrival order on the catalog queue.
 
 ## Authority
 

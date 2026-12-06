@@ -3899,6 +3899,7 @@
 "settingsDecisionsKeyLabel" = "Schlüssel für %1$@";
 "settingsDecisionsKeyPlaceholder" = "Dein %1$@-Schlüssel";
 "settingsDecisionsKeyRejected" = "Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet";
+"settingsDecisionsKeySaving" = "Schlüssel wird gespeichert …";
 "settingsDecisionsKeysFrom" = "Schlüssel bekommst du unter %1$@";
 "settingsDecisionsLastAnswer" = "letzte Antwort %2$@ · %1$@ Tokens";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · an";

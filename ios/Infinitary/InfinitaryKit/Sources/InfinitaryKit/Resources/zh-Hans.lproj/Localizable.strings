@@ -3899,6 +3899,7 @@
 "settingsDecisionsKeyLabel" = "%1$@ 密钥";
 "settingsDecisionsKeyPlaceholder" = "你的 %1$@ 密钥";
 "settingsDecisionsKeyRejected" = "密钥被拒绝 · 正在使用你自己的一个模型";
+"settingsDecisionsKeySaving" = "正在保存密钥…";
 "settingsDecisionsKeysFrom" = "密钥可在 %1$@ 获取";
 "settingsDecisionsLastAnswer" = "上次回答 %2$@ · %1$@ 个 token";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · 已开启";

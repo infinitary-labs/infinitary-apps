@@ -333,6 +333,7 @@
   "settingsDecisionsKeyLabel": "Schlüssel für {model}",
   "settingsDecisionsKeyPlaceholder": "Dein {vendor}-Schlüssel",
   "settingsDecisionsKeyRejected": "Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet",
+  "settingsDecisionsKeySaving": "Schlüssel wird gespeichert …",
   "settingsDecisionsKeysFrom": "Schlüssel bekommst du unter {url}",
   "settingsDecisionsLastAnswer": "letzte Antwort {value} · {tokens} Tokens",
   "settingsDecisionsLineNative": "{model} · {vendor} · an",

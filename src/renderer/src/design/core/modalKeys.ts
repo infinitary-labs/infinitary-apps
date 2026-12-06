@@ -15,7 +15,7 @@ export function useModalKeys(root: RefObject<HTMLElement | null>, onClose: () =>
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const controls = () => [...(root.current?.querySelectorAll<HTMLElement>(CONTROLS) ?? [])];
-    controls()[0]?.focus();
+    (controls()[0] ?? root.current)?.focus();
     const keys = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -25,6 +25,12 @@ export function useModalKeys(root: RefObject<HTMLElement | null>, onClose: () =>
       }
       if (event.key !== "Tab") return;
       const items = controls();
+      // With every control disabled (a pending act) focus rests on the dialog itself.
+      if (!items.length) {
+        event.preventDefault();
+        root.current?.focus();
+        return;
+      }
       const head = items[0];
       const tail = items.at(-1);
       if (event.shiftKey && document.activeElement === head) {

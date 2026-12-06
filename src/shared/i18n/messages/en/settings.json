@@ -333,6 +333,7 @@
   "settingsDecisionsKeyLabel": "{model} key",
   "settingsDecisionsKeyPlaceholder": "Your {vendor} key",
   "settingsDecisionsKeyRejected": "key rejected · using one of your own models",
+  "settingsDecisionsKeySaving": "Saving the key…",
   "settingsDecisionsKeysFrom": "Keys come from {url}",
   "settingsDecisionsLastAnswer": "last answer {value} · {tokens} tokens",
   "settingsDecisionsLineNative": "{model} · {vendor} · on",

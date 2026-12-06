@@ -3899,6 +3899,7 @@
 "settingsDecisionsKeyLabel" = "Chave do %1$@";
 "settingsDecisionsKeyPlaceholder" = "Sua chave do %1$@";
 "settingsDecisionsKeyRejected" = "chave recusada · usando um dos seus próprios modelos";
+"settingsDecisionsKeySaving" = "Salvando a chave…";
 "settingsDecisionsKeysFrom" = "As chaves vêm de %1$@";
 "settingsDecisionsLastAnswer" = "última resposta %2$@ · %1$@ tokens";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · ativado";

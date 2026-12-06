@@ -338,6 +338,7 @@
   "settingsDecisionsKeyLabel": "Chave do {model}",
   "settingsDecisionsKeyPlaceholder": "Sua chave do {vendor}",
   "settingsDecisionsKeyRejected": "chave recusada · usando um dos seus próprios modelos",
+  "settingsDecisionsKeySaving": "Salvando a chave…",
   "settingsDecisionsKeysFrom": "As chaves vêm de {url}",
   "settingsDecisionsLastAnswer": "última resposta {value} · {tokens} tokens",
   "settingsDecisionsLineNative": "{model} · {vendor} · ativado",

@@ -414,8 +414,12 @@ test("a card in a short window keeps its reading room and every control", async 
     // and a click still lands on it.
     await cardReply(page).field.fill("one\ntwo\nthree\nfour");
     await cardReply(page).field.click({ trial: true });
-    const cell = await card.locator("[data-card-comment-row]").boundingBox();
-    expect(cell?.height ?? 0, "the field's box keeps room to be read").toBeGreaterThanOrEqual(23);
+    const [cell, row] = await Promise.all([
+      card.locator("[data-card-comment-row]").boundingBox(),
+      card.locator("[data-card-reply-row]").boundingBox(),
+    ]);
+    if (!cell || !row) throw new Error("The reply row is not laid out");
+    expect(within(cell, row), "the field's box is cut off by its row").toEqual([]);
     await expectControlsWhole(page, controls);
     await capture(launched, "smallest-150.png");
 

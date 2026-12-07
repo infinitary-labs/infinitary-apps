@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "espera a escolha de um branch base antes de começar",
+  "taskBaseBranchHoldStale": "aguarda um novo branch base antes de começar: {branch} não serve mais",
   "taskBaseBranchHoldStart": "Você pressionou Iniciar: espera a escolha de um branch base",
+  "taskBaseBranchHoldStartStale": "Você pressionou Iniciar: aguarda um novo branch base, pois {branch} não serve mais",
   "taskBrowserDriverCaptain": "você tem o controle",
   "taskBrowserDriverCrewmate": "o tripulante está conduzindo",
   "taskBrowserDriverNobody": "ninguém está conduzindo",

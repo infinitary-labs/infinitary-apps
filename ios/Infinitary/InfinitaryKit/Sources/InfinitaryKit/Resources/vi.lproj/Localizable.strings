@@ -5831,7 +5831,9 @@
 "starAskLabel" = "Mã nguồn mở";
 "starAskWords" = "Infinitary là phần mềm mã nguồn mở. Nếu bạn thấy ứng dụng hữu ích, một ngôi sao trên GitHub sẽ giúp nhiều người biết đến hơn.";
 "taskBaseBranchHold" = "chờ chọn nhánh gốc trước khi bắt đầu";
+"taskBaseBranchHoldStale" = "đang chờ nhánh gốc mới trước khi bắt đầu: %1$@ không còn phù hợp";
 "taskBaseBranchHoldStart" = "Bạn đã nhấn Bắt đầu: đang chờ chọn nhánh gốc";
+"taskBaseBranchHoldStartStale" = "Bạn đã nhấn Bắt đầu: đang chờ nhánh gốc mới vì %1$@ không còn phù hợp";
 "taskBrowserDriverCaptain" = "bạn đang điều khiển";
 "taskBrowserDriverCrewmate" = "thủy thủ đang điều khiển";
 "taskBrowserDriverNobody" = "không ai đang điều khiển";

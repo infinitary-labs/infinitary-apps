@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "開始前にベースブランチの選択を待っています",
+  "taskBaseBranchHoldStale": "開始する前に新しいベースブランチを待っています: {branch} はもう合いません",
   "taskBaseBranchHoldStart": "開始を押しました: ベースブランチの選択を待っています",
+  "taskBaseBranchHoldStartStale": "開始を押しました: {branch} はもう合わないため、新しいベースブランチを待っています",
   "taskBrowserDriverCaptain": "あなたが操作中",
   "taskBrowserDriverCrewmate": "乗組員が操作中",
   "taskBrowserDriverNobody": "誰も操作していません",

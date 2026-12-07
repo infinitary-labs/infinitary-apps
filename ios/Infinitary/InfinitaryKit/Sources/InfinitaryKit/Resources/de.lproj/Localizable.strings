@@ -5831,7 +5831,9 @@
 "starAskLabel" = "Open Source";
 "starAskWords" = "Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.";
 "taskBaseBranchHold" = "wartet vor dem Start auf die Wahl eines Basisbranches";
+"taskBaseBranchHoldStale" = "wartet vor dem Start auf einen neuen Basisbranch: %1$@ passt nicht mehr";
 "taskBaseBranchHoldStart" = "Du hast Starten gedrückt: Es wartet auf die Wahl eines Basisbranches";
+"taskBaseBranchHoldStartStale" = "Du hast Starten gedrückt: Es wartet auf einen neuen Basisbranch, da %1$@ nicht mehr passt";
 "taskBrowserDriverCaptain" = "du hast die Steuerung";
 "taskBrowserDriverCrewmate" = "das Crewmitglied steuert";
 "taskBrowserDriverNobody" = "niemand steuert";

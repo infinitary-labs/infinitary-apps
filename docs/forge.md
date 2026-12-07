@@ -84,7 +84,7 @@ A named `base_branch` that no longer fits the project when the task starts - its
 A move of planned or started work to a repository that cannot take its named branch is refused, while a carried `use_default_base` stays neutral on repository moves and in-place delivery changes (a newly submitted `use_default_base` in a project that takes no choice is still refused).
 A spawn into such a project is recorded and answers that it waits; the first mate's start is refused with what to ask; the captain's Start goes to the first mate, which asks it; and the ready sweep starts nothing, noting the wait once on the task's timeline.
 While it is held, its row, tile, record, the first mate's task list and crew status read "Waiting for a base branch choice", or "Waiting for a new base branch" naming a branch that no longer fits, once nothing else it waits on is unfinished, a crew filing's wait and the first mate's go included (`queueWaitOf`, `HostOps.baseBranchWait`); the line is saved with its fact so the phone words it in its own language, and Settings changing what the project takes redraws it.
-The captain's Start on held work is answered with a receipt of its own each time, "You pressed Start: it waits for a base branch choice", beside the one timeline note.
+The timeline notes each wait once, a branch that no longer fits by its name, and the captain's Start on held work is answered with a receipt of its own each time naming the same wait, such as "You pressed Start: it waits for a base branch choice".
 The first mate asks the captain on a decision card, then sets `base_branch` or `use_default_base` with `update_task` and starts the task.
 
 ## Contributing through an owned fork

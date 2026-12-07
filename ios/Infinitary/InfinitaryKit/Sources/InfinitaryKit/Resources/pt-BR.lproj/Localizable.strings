@@ -5831,7 +5831,9 @@
 "starAskLabel" = "Código aberto";
 "starAskWords" = "O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.";
 "taskBaseBranchHold" = "espera a escolha de um branch base antes de começar";
+"taskBaseBranchHoldStale" = "aguarda um novo branch base antes de começar: %1$@ não serve mais";
 "taskBaseBranchHoldStart" = "Você pressionou Iniciar: espera a escolha de um branch base";
+"taskBaseBranchHoldStartStale" = "Você pressionou Iniciar: aguarda um novo branch base, pois %1$@ não serve mais";
 "taskBrowserDriverCaptain" = "você tem o controle";
 "taskBrowserDriverCrewmate" = "o tripulante está conduzindo";
 "taskBrowserDriverNobody" = "ninguém está conduzindo";

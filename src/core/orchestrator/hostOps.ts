@@ -840,12 +840,18 @@ export class HostOps {
    * starting"), and its timeline says so once.
    */
   holdForBaseBranch(record: TaskRecord): boolean {
-    if (!this.baseBranchHold(record)) return false;
-    if (!this.core.options.tasks.hasNoteWith(record.id, "baseBranchHold", 1))
-      this.core.options.tasks.note(record.id, m.taskBaseBranchHold(), {
-        news: true,
-        data: { baseBranchHold: 1 },
-      });
+    const wait = this.baseBranchWait(record);
+    if (!wait) return false;
+    // A choice nobody made and a named branch that no longer fits are each noted once.
+    const mark = wait.kind === "stale" ? 2 : 1;
+    if (!this.core.options.tasks.hasNoteWith(record.id, "baseBranchHold", mark))
+      this.core.options.tasks.note(
+        record.id,
+        wait.kind === "stale"
+          ? m.taskBaseBranchHoldStale({ branch: wait.branch })
+          : m.taskBaseBranchHold(),
+        { news: true, data: { baseBranchHold: mark } },
+      );
     return true;
   }
 

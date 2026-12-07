@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "ينتظر اختيار الفرع الأساسي قبل أن يبدأ",
+  "taskBaseBranchHoldStale": "ينتظر فرعًا أساسيًا جديدًا قبل أن يبدأ: لم يعد {branch} مناسبًا",
   "taskBaseBranchHoldStart": "ضغطت على بدء: ينتظر اختيار الفرع الأساسي",
+  "taskBaseBranchHoldStartStale": "ضغطت على بدء: ينتظر فرعًا أساسيًا جديدًا، لأن {branch} لم يعد مناسبًا",
   "taskBrowserDriverCaptain": "التحكم بيدك",
   "taskBrowserDriverCrewmate": "فرد الطاقم يتحكم فيه",
   "taskBrowserDriverNobody": "لا أحد يتحكم فيه",

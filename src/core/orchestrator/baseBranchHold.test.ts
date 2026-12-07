@@ -111,6 +111,34 @@ describe("a project that asks for a base branch before starting", () => {
     for (const line of lines(h.taskId)) expect(line).not.toContain("base branch");
   });
 
+  it("notes a named branch that no longer fits in its own words, and answers the captain's Start so", async () => {
+    const h = await held();
+    await h.supervisor.watch.sweepGates(Date.now());
+    await tick();
+    h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate");
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    await h.supervisor.watch.sweepGates(Date.now());
+    await h.supervisor.watch.sweepGates(Date.now());
+    await tick();
+    const answer = await h.supervisor.starts.startQueuedNow(h.taskId, {
+      audience: "captain",
+      direct: true,
+    });
+    await tick();
+    expect(answer).toBe(m.taskBaseBranchHoldStartStale({ branch: "release" }));
+    const notes = h.tasks
+      .timeline(h.taskId)
+      .map((event) => event.text)
+      .filter((text) => text.startsWith("waits for"));
+    expect(notes).toEqual([
+      m.taskBaseBranchHold(),
+      m.taskBaseBranchHoldStale({ branch: "release" }),
+    ]);
+    expect(h.specs).toHaveLength(0);
+    expect(h.tasks.get(h.taskId)?.status).toBe("open");
+  });
+
   // docs/task-graph.md: a crew filing waits for the first mate to read it,
   // and on-request work for the first mate's go, before any start of it
   // checks its base branch (`CrewStarts.dispatchOnce`).

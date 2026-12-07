@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "attend le choix d'une branche de base avant de commencer",
+  "taskBaseBranchHoldStale": "attend une nouvelle branche de base avant de démarrer : {branch} ne convient plus",
   "taskBaseBranchHoldStart": "Vous avez appuyé sur Démarrer : la tâche attend le choix d'une branche de base",
+  "taskBaseBranchHoldStartStale": "Vous avez appuyé sur Démarrer : la tâche attend une nouvelle branche de base, car {branch} ne convient plus",
   "taskBrowserDriverCaptain": "vous avez la main",
   "taskBrowserDriverCrewmate": "l’équipier pilote",
   "taskBrowserDriverNobody": "personne ne pilote",

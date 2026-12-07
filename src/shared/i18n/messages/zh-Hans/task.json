@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "开始前等待选择基础分支",
+  "taskBaseBranchHoldStale": "开始前正在等待新的基础分支：{branch} 已不再适用",
   "taskBaseBranchHoldStart": "你按下了开始：正在等待选择基础分支",
+  "taskBaseBranchHoldStartStale": "你按下了开始：{branch} 已不再适用，正在等待新的基础分支",
   "taskBrowserDriverCaptain": "由你操作",
   "taskBrowserDriverCrewmate": "船员正在操作",
   "taskBrowserDriverNobody": "没有人在操作",

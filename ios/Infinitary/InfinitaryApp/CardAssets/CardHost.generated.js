@@ -168057,6 +168057,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `waits for a base branch choice before it starts`;
   }
+  function taskBaseBranchHoldStale(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر فرعًا أساسيًا جديدًا قبل أن يبدأ: لم يعد ${branch} مناسبًا`;
+      case "de":
+        return `wartet vor dem Start auf einen neuen Basisbranch: ${branch} passt nicht mehr`;
+      case "es":
+        return `espera una nueva rama base antes de empezar: ${branch} ya no encaja`;
+      case "fr":
+        return `attend une nouvelle branche de base avant de démarrer : ${branch} ne convient plus`;
+      case "ja":
+        return `開始する前に新しいベースブランチを待っています: ${branch} はもう合いません`;
+      case "ko":
+        return `시작하기 전에 새 기준 브랜치를 기다려요: ${branch}은(는) 더 이상 맞지 않아요`;
+      case "pt-BR":
+        return `aguarda um novo branch base antes de começar: ${branch} não serve mais`;
+      case "vi":
+        return `đang chờ nhánh gốc mới trước khi bắt đầu: ${branch} không còn phù hợp`;
+      case "zh-Hans":
+        return `开始前正在等待新的基础分支：${branch} 已不再适用`;
+      case "zh-Hant":
+        return `開始前正在等待新的基礎分支：${branch} 已不再適用`;
+      case "en-XA":
+        return `[ŵáîţš ƒöŕ á ñéŵ ƀášé ƀŕáñçĥ ƀéƒöŕé îţ šţáŕţš: ${branch} ñö ļöñĝéŕ ƒîţš ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮waits for a new base branch before it starts: ‬${branch}‮ no longer fits‬`;
+    }
+    return `waits for a new base branch before it starts: ${branch} no longer fits`;
+  }
   function taskBaseBranchHoldStart() {
     switch (currentLanguage()) {
       case "ar":
@@ -168085,6 +168115,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮You pressed Start: it waits for a base branch choice‬`;
     }
     return `You pressed Start: it waits for a base branch choice`;
+  }
+  function taskBaseBranchHoldStartStale(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغطت على بدء: ينتظر فرعًا أساسيًا جديدًا، لأن ${branch} لم يعد مناسبًا`;
+      case "de":
+        return `Du hast Starten gedrückt: Es wartet auf einen neuen Basisbranch, da ${branch} nicht mehr passt`;
+      case "es":
+        return `Pulsaste Iniciar: espera una nueva rama base, porque ${branch} ya no encaja`;
+      case "fr":
+        return `Vous avez appuyé sur Démarrer : la tâche attend une nouvelle branche de base, car ${branch} ne convient plus`;
+      case "ja":
+        return `開始を押しました: ${branch} はもう合わないため、新しいベースブランチを待っています`;
+      case "ko":
+        return `시작을 눌렀어요: ${branch}이(가) 더 이상 맞지 않아 새 기준 브랜치를 기다려요`;
+      case "pt-BR":
+        return `Você pressionou Iniciar: aguarda um novo branch base, pois ${branch} não serve mais`;
+      case "vi":
+        return `Bạn đã nhấn Bắt đầu: đang chờ nhánh gốc mới vì ${branch} không còn phù hợp`;
+      case "zh-Hans":
+        return `你按下了开始：${branch} 已不再适用，正在等待新的基础分支`;
+      case "zh-Hant":
+        return `你按下了開始：${branch} 已不再適用，正在等待新的基礎分支`;
+      case "en-XA":
+        return `[Ýöû þŕéššéð Šţáŕţ: îţ ŵáîţš ƒöŕ á ñéŵ ƀášé ƀŕáñçĥ, šîñçé ${branch} ñö ļöñĝéŕ ƒîţš ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You pressed Start: it waits for a new base branch, since ‬${branch}‮ no longer fits‬`;
+    }
+    return `You pressed Start: it waits for a new base branch, since ${branch} no longer fits`;
   }
   function taskBrowserDriverCaptain() {
     switch (currentLanguage()) {
@@ -186477,7 +186537,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     starAskLabel,
     starAskWords,
     taskBaseBranchHold,
+    taskBaseBranchHoldStale,
     taskBaseBranchHoldStart,
+    taskBaseBranchHoldStartStale,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
     taskBrowserDriverNobody,
@@ -191662,7 +191724,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "starAskLabel": [],
     "starAskWords": [],
     "taskBaseBranchHold": [],
+    "taskBaseBranchHoldStale": ["branch"],
     "taskBaseBranchHoldStart": [],
+    "taskBaseBranchHoldStartStale": ["branch"],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
     "taskBrowserDriverNobody": [],

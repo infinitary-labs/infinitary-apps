@@ -5833,7 +5833,9 @@
 "starAskLabel" = "오픈 소스";
 "starAskWords" = "Infinitary는 오픈 소스예요. 유용하다고 느끼셨다면 GitHub에서 별을 눌러 주세요. 더 많은 사람이 찾는 데 도움이 돼요.";
 "taskBaseBranchHold" = "시작하기 전에 기준 브랜치 선택을 기다려요";
+"taskBaseBranchHoldStale" = "시작하기 전에 새 기준 브랜치를 기다려요: %1$@은(는) 더 이상 맞지 않아요";
 "taskBaseBranchHoldStart" = "시작을 눌렀어요: 기준 브랜치 선택을 기다려요";
+"taskBaseBranchHoldStartStale" = "시작을 눌렀어요: %1$@이(가) 더 이상 맞지 않아 새 기준 브랜치를 기다려요";
 "taskBrowserDriverCaptain" = "선장님이 조작 중이에요";
 "taskBrowserDriverCrewmate" = "선원이 조작 중이에요";
 "taskBrowserDriverNobody" = "조작하는 사람이 없어요";

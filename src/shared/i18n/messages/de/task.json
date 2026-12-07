@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "wartet vor dem Start auf die Wahl eines Basisbranches",
+  "taskBaseBranchHoldStale": "wartet vor dem Start auf einen neuen Basisbranch: {branch} passt nicht mehr",
   "taskBaseBranchHoldStart": "Du hast Starten gedrückt: Es wartet auf die Wahl eines Basisbranches",
+  "taskBaseBranchHoldStartStale": "Du hast Starten gedrückt: Es wartet auf einen neuen Basisbranch, da {branch} nicht mehr passt",
   "taskBrowserDriverCaptain": "du hast die Steuerung",
   "taskBrowserDriverCrewmate": "das Crewmitglied steuert",
   "taskBrowserDriverNobody": "niemand steuert",

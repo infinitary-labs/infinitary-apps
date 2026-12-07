@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "espera a que se elija una rama base antes de empezar",
+  "taskBaseBranchHoldStale": "espera una nueva rama base antes de empezar: {branch} ya no encaja",
   "taskBaseBranchHoldStart": "Pulsaste Iniciar: espera a que se elija una rama base",
+  "taskBaseBranchHoldStartStale": "Pulsaste Iniciar: espera una nueva rama base, porque {branch} ya no encaja",
   "taskBrowserDriverCaptain": "tienes el control",
   "taskBrowserDriverCrewmate": "el tripulante lo está manejando",
   "taskBrowserDriverNobody": "nadie lo está manejando",

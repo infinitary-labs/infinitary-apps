@@ -1,6 +1,8 @@
 {
   "taskBaseBranchHold": "chờ chọn nhánh gốc trước khi bắt đầu",
+  "taskBaseBranchHoldStale": "đang chờ nhánh gốc mới trước khi bắt đầu: {branch} không còn phù hợp",
   "taskBaseBranchHoldStart": "Bạn đã nhấn Bắt đầu: đang chờ chọn nhánh gốc",
+  "taskBaseBranchHoldStartStale": "Bạn đã nhấn Bắt đầu: đang chờ nhánh gốc mới vì {branch} không còn phù hợp",
   "taskBrowserDriverCaptain": "bạn đang điều khiển",
   "taskBrowserDriverCrewmate": "thủy thủ đang điều khiển",
   "taskBrowserDriverNobody": "không ai đang điều khiển",

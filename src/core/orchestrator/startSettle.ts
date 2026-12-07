@@ -280,13 +280,22 @@ export class StartSettle {
         return told(updateStartRefusal(handle, place?.who ?? "the computer it runs on"));
       }
     }
-    // Held for the captain's base branch choice: the first mate is told what to ask.
-    // The captain's Start is answered as a receipt of its own, since the hold
-    // itself is already on the timeline once (`HostOps.holdForBaseBranch`).
-    if (now && now.status !== "active" && this.core.hostOps.baseBranchHold(now))
+    // Held for its base branch: the first mate is told what to ask or clear.
+    // The captain's Start is answered as a receipt of its own, naming the same
+    // wait, since the hold itself is already on the timeline once
+    // (`HostOps.holdForBaseBranch`).
+    const baseWait =
+      now && now.status !== "active" ? this.core.hostOps.baseBranchWait(now) : undefined;
+    if (now && baseWait)
       return audience === "tool"
         ? told(this.core.hostOps.startRefusal(now, "tool", handle) ?? m.taskBaseBranchHold())
-        : { text: m.taskBaseBranchHoldStart(), shown: true };
+        : {
+            text:
+              baseWait.kind === "stale"
+                ? m.taskBaseBranchHoldStartStale({ branch: baseWait.branch })
+                : m.taskBaseBranchHoldStart(),
+            shown: true,
+          };
     const automaticWait = now?.shape?.placement_wait?.words;
     if (now?.status !== "active" && automaticWait)
       return { text: `${handle}: ${automaticWait}`, shown: true };

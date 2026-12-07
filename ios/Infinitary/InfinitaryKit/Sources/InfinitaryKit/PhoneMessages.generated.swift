@@ -6046,7 +6046,9 @@ public enum PhoneMessages {
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
     public static func `taskBaseBranchHold`() -> String { PhoneWords.format("taskBaseBranchHold", []) }
+    public static func `taskBaseBranchHoldStale`(`branch`: String) -> String { PhoneWords.format("taskBaseBranchHoldStale", [`branch`]) }
     public static func `taskBaseBranchHoldStart`() -> String { PhoneWords.format("taskBaseBranchHoldStart", []) }
+    public static func `taskBaseBranchHoldStartStale`(`branch`: String) -> String { PhoneWords.format("taskBaseBranchHoldStartStale", [`branch`]) }
     public static func `taskBrowserDriverCaptain`() -> String { PhoneWords.format("taskBrowserDriverCaptain", []) }
     public static func `taskBrowserDriverCrewmate`() -> String { PhoneWords.format("taskBrowserDriverCrewmate", []) }
     public static func `taskBrowserDriverNobody`() -> String { PhoneWords.format("taskBrowserDriverNobody", []) }
@@ -12494,7 +12496,9 @@ extension PhoneWords {
         "starAskLabel": [],
         "starAskWords": [],
         "taskBaseBranchHold": [],
+        "taskBaseBranchHoldStale": ["branch"],
         "taskBaseBranchHoldStart": [],
+        "taskBaseBranchHoldStartStale": ["branch"],
         "taskBrowserDriverCaptain": [],
         "taskBrowserDriverCrewmate": [],
         "taskBrowserDriverNobody": [],

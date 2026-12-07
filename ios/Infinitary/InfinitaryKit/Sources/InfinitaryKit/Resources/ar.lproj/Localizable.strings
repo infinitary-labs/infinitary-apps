@@ -5831,7 +5831,9 @@
 "starAskLabel" = "مفتوح المصدر";
 "starAskWords" = "Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.";
 "taskBaseBranchHold" = "ينتظر اختيار الفرع الأساسي قبل أن يبدأ";
+"taskBaseBranchHoldStale" = "ينتظر فرعًا أساسيًا جديدًا قبل أن يبدأ: لم يعد %1$@ مناسبًا";
 "taskBaseBranchHoldStart" = "ضغطت على بدء: ينتظر اختيار الفرع الأساسي";
+"taskBaseBranchHoldStartStale" = "ضغطت على بدء: ينتظر فرعًا أساسيًا جديدًا، لأن %1$@ لم يعد مناسبًا";
 "taskBrowserDriverCaptain" = "التحكم بيدك";
 "taskBrowserDriverCrewmate" = "فرد الطاقم يتحكم فيه";
 "taskBrowserDriverNobody" = "لا أحد يتحكم فيه";

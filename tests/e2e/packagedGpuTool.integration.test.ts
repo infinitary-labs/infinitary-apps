@@ -18,8 +18,17 @@ it.skipIf(process.platform === "win32")(
     writeFileSync(join(competing, "nvidia-smi"), "#!/bin/sh\nexit 7\n");
     chmodSync(join(competing, "nvidia-smi"), 0o755);
 
-    const env = noGpuToolEnv(dir, `${competing}:/usr/bin:/bin`);
-    const answer = await readLoginShellPath({ ...env, PATH: env.PATH }, "login");
+    // The developer's own shell puts the competing folder first, as a profile can.
+    const developerShell = join(dir, "developer-shell");
+    writeFileSync(
+      developerShell,
+      `#!/bin/sh\nprintf '%s%s%s' '__INFINITARY_LOGIN_PATH__' '${competing}:/usr/bin:/bin' '__INFINITARY_LOGIN_PATH__'\n`,
+    );
+    chmodSync(developerShell, 0o755);
+
+    const path = `${competing}:/usr/bin:/bin`;
+    const env = { SHELL: developerShell, PATH: path, ...noGpuToolEnv(dir, path) };
+    const answer = await readLoginShellPath(env, "login");
     if ("miss" in answer) throw new Error(`login shell missed: ${answer.miss}`);
     const found = await promisify(execFile)("nvidia-smi", [], {
       env: { PATH: answer.entries.join(":") },

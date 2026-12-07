@@ -319,9 +319,17 @@ export function noGpuToolPath(dir: string, path = process.env.PATH ?? ""): strin
 export function noGpuToolEnv(dir: string, path = process.env.PATH ?? ""): Record<string, string> {
   const merged = noGpuToolPath(dir, path);
   const shell = join(dir, "no-gpu-bin", "login-shell");
+  // Answers only the app's path ask (`-lc`/`-ilc` with the path marks); any other command fails.
   writeFileSync(
     shell,
-    "#!/bin/sh\nprintf '%s%s%s' '__INFINITARY_LOGIN_PATH__' \"$PATH\" '__INFINITARY_LOGIN_PATH__'\n",
+    [
+      "#!/bin/sh",
+      'case "$2" in',
+      "  *__INFINITARY_LOGIN_PATH__*) printf '%s%s%s' '__INFINITARY_LOGIN_PATH__' \"$PATH\" '__INFINITARY_LOGIN_PATH__' ;;",
+      "  *) exit 1 ;;",
+      "esac",
+      "",
+    ].join("\n"),
   );
   chmodSync(shell, 0o755);
   return { PATH: merged, SHELL: shell };

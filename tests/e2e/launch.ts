@@ -18,6 +18,7 @@ import {
 } from "@playwright/test";
 import { CONNECTION_PORT } from "@shared/connection";
 import type { PresetId } from "@shared/keyPresets";
+import { writeLoginShellStub } from "../../src/core/loginShellStub";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
 import { budgetTimer } from "../helpers/budgets";
 import { claimedPort } from "../helpers/claimedPort";
@@ -311,28 +312,16 @@ export function noGpuToolPath(dir: string, path = process.env.PATH ?? ""): strin
 }
 
 /**
- * The environment of a packaged launch that cannot reach the installed `nvidia-smi`: the
- * stub first on PATH, and a login shell that answers with that same PATH. The app puts
- * its login shell's order ahead of the process's for every folder both hold, so a
- * developer's real shell profile could otherwise put another NVIDIA folder before the stub.
+ * The environment of a packaged Linux launch that cannot reach the installed `nvidia-smi`:
+ * the stub first on PATH, and a login shell that runs the app's requests under /bin/sh
+ * with no startup files. The app puts its login shell's order ahead of the process's for
+ * every folder both hold, so a developer's profile could otherwise put another NVIDIA
+ * folder before the stub. Other platforms never read graphics devices and get nothing.
  */
 export function noGpuToolEnv(dir: string, path = process.env.PATH ?? ""): Record<string, string> {
-  const merged = noGpuToolPath(dir, path);
-  const shell = join(dir, "no-gpu-bin", "login-shell");
-  // Answers only the app's path ask (`-lc`/`-ilc` with the path marks); any other command fails.
-  writeFileSync(
-    shell,
-    [
-      "#!/bin/sh",
-      'case "$2" in',
-      "  *__INFINITARY_LOGIN_PATH__*) printf '%s%s%s' '__INFINITARY_LOGIN_PATH__' \"$PATH\" '__INFINITARY_LOGIN_PATH__' ;;",
-      "  *) exit 1 ;;",
-      "esac",
-      "",
-    ].join("\n"),
-  );
-  chmodSync(shell, 0o755);
-  return { PATH: merged, SHELL: shell };
+  if (process.platform !== "linux") return {};
+  const { shell } = writeLoginShellStub(join(dir, "no-gpu-shell"), {});
+  return { PATH: noGpuToolPath(dir, path), SHELL: shell };
 }
 
 /**

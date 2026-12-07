@@ -20,7 +20,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../helpers/socketForward";
 import type { SshServer } from "../helpers/sshServer";
 import { trackChildTree } from "../helpers/stopChildTree";
-import { builtAppDir, noGpuToolPath, packagedEntry } from "./launch";
+import { builtAppDir, noGpuToolEnv, packagedEntry } from "./launch";
 import { signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
 import type { MockProviderServer } from "./mockProvider";
 import { writeWorkServiceManager } from "./workFixtures";
@@ -268,7 +268,7 @@ export function work(args: string[], env: NodeJS.ProcessEnv, input = "", package
     electronPath as unknown as string,
     [packaged ? packagedEntry() : builtAppDir(), "work", ...args],
     {
-      env: packaged ? { ...env, PATH: noGpuToolPath(cwd, env.PATH) } : env,
+      env: packaged ? { ...env, ...noGpuToolEnv(cwd, env.PATH) } : env,
       cwd,
       detached: process.platform !== "win32",
     },

@@ -311,6 +311,23 @@ export function noGpuToolPath(dir: string, path = process.env.PATH ?? ""): strin
 }
 
 /**
+ * The environment of a packaged launch that cannot reach the installed `nvidia-smi`: the
+ * stub first on PATH, and a login shell that answers with that same PATH. The app puts
+ * its login shell's order ahead of the process's for every folder both hold, so a
+ * developer's real shell profile could otherwise put another NVIDIA folder before the stub.
+ */
+export function noGpuToolEnv(dir: string, path = process.env.PATH ?? ""): Record<string, string> {
+  const merged = noGpuToolPath(dir, path);
+  const shell = join(dir, "no-gpu-bin", "login-shell");
+  writeFileSync(
+    shell,
+    "#!/bin/sh\nprintf '%s%s%s' '__INFINITARY_LOGIN_PATH__' \"$PATH\" '__INFINITARY_LOGIN_PATH__'\n",
+  );
+  chmodSync(shell, 0o755);
+  return { PATH: merged, SHELL: shell };
+}
+
+/**
  * How long a graceful Electron quit gets before the harness stops waiting,
  * in load time on an ordinary run (`budgetTimer`). Well under Playwright's 60 s hook timeout, so a quit that never lands is
  * reported as one warning rather than failing the file's `afterAll`.
@@ -739,7 +756,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
       ...options.env,
-      ...(options.packaged ? { PATH: noGpuToolPath(userDataDir, options.env?.PATH) } : {}),
+      ...(options.packaged ? noGpuToolEnv(userDataDir, options.env?.PATH) : {}),
     },
   });
   const app = await opening.catch(async (error: unknown) => {

@@ -6,6 +6,7 @@ import { type BuildFlavor, userDataFolderFor } from "@shared/userDataFolders";
 import { app, clipboard, dialog, Notification, shell } from "electron";
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
+import { relaunchApp } from "../relaunch";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
@@ -250,7 +251,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     relaunch:
       options.relaunch ??
       ((execPath) => {
-        if (!isolatedUserDataDir) app.relaunch(execPath ? { execPath, args: [] } : undefined);
+        if (!isolatedUserDataDir) relaunchApp(app, execPath ? { execPath, args: [] } : undefined);
         app.quit();
       }),
     // A Windows installer's hand-over opens the new copy: a window only quits,

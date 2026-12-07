@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { removeAll } from "@core/removeWhole";
 import * as m from "@shared/i18n/messages.generated";
 import { languageOverride, startLanguage } from "@shared/i18n/start";
+import { relaunchApp } from "../relaunch";
 
 /** Try again, the box's first and default answer. */
 export const RESET_HELD_TRY_AGAIN = 0;
@@ -38,7 +39,7 @@ export async function showResetHeld(): Promise<void> {
   } catch (error) {
     console.warn(`[reset] could not show that the folder is held: ${(error as Error).message}`);
   }
-  if (answer === RESET_HELD_TRY_AGAIN) app.relaunch();
+  if (answer === RESET_HELD_TRY_AGAIN) relaunchApp(app);
   removeAll(profile);
   app.exit(0);
 }

@@ -116,6 +116,9 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   The app downloads the build into its own data folder, refuses bytes whose SHA-256 is not the published one, saves the crew's work ("Saving work before an update" below), and asks the system for the person's password (`pkexec`).
   The command that runs then copies the package into a folder only the superuser can write, checks that copy's checksum again before the folder opens for the installer to read, so the bytes it installs are the bytes it checked, and hands it to `apt-get` or `dnf`, which bring anything the package needs; it is the one root install a computer that runs work runs too (`rootInstallScript`, `src/core/update/rootInstall.ts`).
   The app then writes its channel marker with the version it installed and starts again.
+- **Starting again.**
+  Every restart the app makes itself on Linux, after an update or for any other reason, starts the new copy from a shell the app starts, which waits for the app to end (`relaunchApp`, `src/main/relaunch.ts`).
+  Electron's own relaunch starts the new copy with no-new-privileges set, which it keeps for its whole life, and `pkexec` cannot ask for the password from such a copy.
 - **An AppImage.**
   The panel offers Install; the app downloads the build beside the AppImage it runs from, checks its checksum, saves the crew's work, replaces the file in one rename and starts the new one, with no password.
   An AppImage in a folder the person cannot write is refused in plain words.
@@ -125,6 +128,7 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   The recipes publish on the configured public release; nothing publishes to the Arch User Repository.
 - **When installing cannot finish.**
   A closed password prompt, a computer with no way to ask, a refused checksum or a stopped installer each say so in the panel, nothing changes, the crew's work carries on, and the panel shows the command that installs the same build by hand, checksum first.
+  A copy that runs with no-new-privileges, as one an earlier version restarted does, says before it downloads anything that it cannot ask for the password and asks the person to quit Infinitary and open it again (`runsWithoutNewPrivileges`).
 - **Development and tests.**
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_LINUX_PACKAGE` (with `APPIMAGE` for an AppImage), which point the reader at a stand-in download source and stand in for a package; a run from source on Linux without them reads what a Mac reads.
 

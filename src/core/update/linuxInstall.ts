@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { chmod, mkdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { cutTextEnd } from "@shared/textCut";
 import type { UpdateChannel } from "@shared/update";
 import { type BuildDownload, isLinuxPackage, type LinuxPackage } from "./releaseBuilds";
@@ -149,7 +150,22 @@ export type LinuxInstallerOptions = {
   /** Quits and starts the app again, from `execPath` when the program moved. */
   relaunch: (execPath?: string) => void;
   spawnImpl?: typeof spawn;
+  /** Whether this program runs with no-new-privileges set (`runsWithoutNewPrivileges`). */
+  noNewPrivileges?: () => boolean;
 };
+
+/**
+ * Whether this program runs with Linux's no-new-privileges flag, which its
+ * children inherit: `pkexec` then cannot become the superuser and exits 127
+ * without asking for the password. Only a fresh start clears it.
+ */
+export function runsWithoutNewPrivileges(status = "/proc/self/status"): boolean {
+  try {
+    return /^NoNewPrivs:\s*1\s*$/m.test(readFileSync(status, "utf8"));
+  } catch {
+    return false;
+  }
+}
 
 /**
  * The installer an update notice runs. It downloads the offered build,
@@ -161,6 +177,7 @@ export function createLinuxInstaller(
   options: LinuxInstallerOptions,
 ): (plan: LinuxInstallPlan, beforeReplace?: () => Promise<void>) => Promise<void> {
   const spawnImpl = options.spawnImpl ?? spawn;
+  const noNewPrivileges = options.noNewPrivileges ?? (() => runsWithoutNewPrivileges());
 
   const download = (plan: LinuxInstallPlan, file: string) =>
     downloadChecked(options.fetchImpl, plan.download, file);
@@ -237,6 +254,8 @@ export function createLinuxInstaller(
   // there replaces nothing.
   return async (plan, beforeReplace) => {
     if (plan.package === "deb" || plan.package === "rpm") {
+      // Said before the download and the crew's save, which it would waste.
+      if (noNewPrivileges()) throw new UpdateInstallProblem(m.updateLinuxReopenToInstall());
       const folder = join(options.dataRoot, "updates");
       await rm(folder, { recursive: true, force: true });
       await mkdir(folder, { recursive: true, mode: 0o700 });

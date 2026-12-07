@@ -10,6 +10,7 @@
   "updateLetGoFeedUnnamed": "Infinitary wurde nicht aktualisiert: Nach {minutes} Minuten lief noch Arbeit. Deine Arbeit läuft weiter, und „Jetzt aktualisieren“ im Update-Bereich aktualisiert ohne zu warten.",
   "updateLetGoLimit": "Das Update wurde zurückgestellt: {tasks} lief nach {minutes} Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.",
   "updateLetGoLimitUnnamed": "Das Update wurde zurückgestellt: Nach {minutes} Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.",
+  "updateLinuxReopenToInstall": "Infinitary wurde so gestartet, dass es nicht nach deinem Passwort fragen kann, daher wurde nichts installiert. Beende Infinitary, öffne es erneut und versuche es noch einmal.",
   "updateNow": "Jetzt aktualisieren",
   "updateSavingUntil": "Läuft um {time} noch Arbeit, wird das Update zurückgestellt und wartet auf dich.",
   "updateSourceAhead": "Diese Kopie hat Commits, die {branch} nicht hat, und kann daher nicht vorrücken.",

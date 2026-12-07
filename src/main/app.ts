@@ -100,6 +100,7 @@ import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStar
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, followPresence, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
+import { relaunchApp } from "./relaunch";
 import { followRendererRecovery } from "./rendererRecovery";
 import { resetsFor } from "./reset/wiring";
 import {
@@ -486,7 +487,7 @@ export async function startApp(
   const relaunchNote =
     isDev && isolatedUserDataDir ? settingFrom(process.env, "RELAUNCH_NOTE") : undefined;
   const relaunchWith = (args: string[], execPath?: string) => {
-    if (!isolatedUserDataDir) app.relaunch({ args, ...(execPath ? { execPath } : {}) });
+    if (!isolatedUserDataDir) relaunchApp(app, { args, ...(execPath ? { execPath } : {}) });
     else if (relaunchNote) writeFileSync(relaunchNote, JSON.stringify(args));
   };
   // The e2e that launches from source without an isolated dir still keeps
@@ -1067,7 +1068,7 @@ export async function startApp(
           ...handOverReach(move, work),
           startAtLogin: () => carryStartAtLogin(move),
           relaunch: () => {
-            app.relaunch();
+            relaunchApp(app);
             app.quit();
           },
           quit: () => app.quit(),

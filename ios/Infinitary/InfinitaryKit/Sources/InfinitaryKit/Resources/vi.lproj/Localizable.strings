@@ -5977,6 +5977,7 @@
 "updateLetGoFeedUnnamed" = "Infinitary chưa được cập nhật: công việc vẫn đang chạy sau %1$@ phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.";
 "updateLetGoLimit" = "Bản cập nhật đã được tạm gác: %2$@ vẫn đang chạy sau %1$@ phút, và công việc của bạn vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.";
 "updateLetGoLimitUnnamed" = "Bản cập nhật đã được tạm gác: công việc vẫn đang chạy sau %1$@ phút và vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.";
+"updateLinuxReopenToInstall" = "Infinitary được khởi chạy theo cách không thể hỏi mật khẩu của bạn, nên chưa có gì được cài đặt. Hãy thoát Infinitary, mở lại rồi thử lại.";
 "updateNow" = "Cập nhật ngay";
 "updateSavingUntil" = "Nếu công việc vẫn đang chạy lúc %1$@, bản cập nhật sẽ được tạm gác và chờ bạn.";
 "updateSourceAhead" = "Bản sao này có các commit mà %1$@ chưa có, nên không thể tiến lên.";

@@ -162440,6 +162440,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The update was let go: work still ran after ${minutes} minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.`;
   }
+  function updateLinuxReopenToInstall() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ Infinitary بطريقة لا يمكنها طلب كلمة مرورك، لذا لم يُثبَّت شيء. أنهِ Infinitary وافتحه من جديد، ثم أعد المحاولة.`;
+      case "de":
+        return `Infinitary wurde so gestartet, dass es nicht nach deinem Passwort fragen kann, daher wurde nichts installiert. Beende Infinitary, öffne es erneut und versuche es noch einmal.`;
+      case "es":
+        return `Infinitary se inició de una forma que no puede pedir tu contraseña, así que no se instaló nada. Sal de Infinitary, vuelve a abrirlo e inténtalo de nuevo.`;
+      case "fr":
+        return `Infinitary a été lancé d’une manière qui ne lui permet pas de demander votre mot de passe ; rien n’a donc été installé. Quittez Infinitary, rouvrez-le, puis réessayez.`;
+      case "ja":
+        return `Infinitary がパスワードを求められない方法で起動されたため、何もインストールしませんでした。Infinitary を終了してもう一度開き、再度お試しください。`;
+      case "ko":
+        return `Infinitary가 암호를 물어볼 수 없는 방식으로 시작되어 아무것도 설치하지 않았습니다. Infinitary를 종료하고 다시 연 다음 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Infinitary foi iniciado de um jeito que não consegue pedir sua senha, então nada foi instalado. Saia do Infinitary, abra-o de novo e tente outra vez.`;
+      case "vi":
+        return `Infinitary được khởi chạy theo cách không thể hỏi mật khẩu của bạn, nên chưa có gì được cài đặt. Hãy thoát Infinitary, mở lại rồi thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 的启动方式无法询问你的密码，因此未安装任何内容。请退出 Infinitary，重新打开后再试一次。`;
+      case "zh-Hant":
+        return `Infinitary 的啟動方式無法詢問你的密碼，因此未安裝任何內容。請結束 Infinitary，重新開啟後再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŵáš šţáŕţéð îñ á ŵáý ţĥáţ çáññöţ ášķ ƒöŕ ýöûŕ þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. Ǫûîţ Îñƒîñîţáŕý, öþéñ îţ áĝáîñ, áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary was started in a way that cannot ask for your password, so nothing was installed. Quit Infinitary, open it again, and try again.‬`;
+    }
+    return `Infinitary was started in a way that cannot ask for your password, so nothing was installed. Quit Infinitary, open it again, and try again.`;
+  }
   function updateNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -171939,6 +171968,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateLetGoFeedUnnamed,
     updateLetGoLimit,
     updateLetGoLimitUnnamed,
+    updateLinuxReopenToInstall,
     updateNow,
     updateSavingUntil,
     updateSourceAhead,
@@ -177035,6 +177065,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateLetGoFeedUnnamed": ["minutes"],
     "updateLetGoLimit": ["minutes", "tasks"],
     "updateLetGoLimitUnnamed": ["minutes"],
+    "updateLinuxReopenToInstall": [],
     "updateNow": [],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],

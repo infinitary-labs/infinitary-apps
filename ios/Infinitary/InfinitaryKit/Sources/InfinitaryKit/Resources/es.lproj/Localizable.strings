@@ -5977,6 +5977,7 @@
 "updateLetGoFeedUnnamed" = "Infinitary no se actualizó: había trabajo en curso después de %1$@ minutos. Tu trabajo continúa, y Actualizar ahora en el panel de actualización actualiza sin esperar.";
 "updateLetGoLimit" = "La actualización se dejó pasar: %2$@ seguía ejecutándose después de %1$@ minutos, y tu trabajo continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.";
 "updateLetGoLimitUnnamed" = "La actualización se dejó pasar: había trabajo en curso después de %1$@ minutos, y continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.";
+"updateLinuxReopenToInstall" = "Infinitary se inició de una forma que no puede pedir tu contraseña, así que no se instaló nada. Sal de Infinitary, vuelve a abrirlo e inténtalo de nuevo.";
 "updateNow" = "Actualizar ahora";
 "updateSavingUntil" = "Si a las %1$@ sigue habiendo trabajo en curso, la actualización se deja pasar y te espera.";
 "updateSourceAhead" = "Esta copia tiene confirmaciones que %1$@ no tiene, así que no puede avanzar.";

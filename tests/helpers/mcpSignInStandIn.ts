@@ -22,8 +22,14 @@ export type SignInStandInOptions = {
   register?: boolean;
   /** Each renewal hands a new lasting key and ends the one before. */
   rotate?: boolean;
-  /** The sign-in's document lists `offline_access`, and a code asked without it gets no lasting key. */
+  /**
+   * The sign-in's document lists `offline_access`, a code asked without it gets
+   * no lasting key, and the server's 401 names no scope, so only the server's
+   * own document does (issue #799).
+   */
   offline?: boolean;
+  /** The `prompt` the sign-in's page address already carries. */
+  prompt?: string;
   /** Seconds an access key lasts. */
   lifetime?: number;
   /** Addresses the sign-in's document names in place of its own, as a hostile or broken one might. */
@@ -208,7 +214,7 @@ export async function serveSignIn<Server extends SignedInServer>(
         if (options.silent) return;
         json(reply, 200, {
           issuer,
-          authorization_endpoint: `${issuer}/authorize`,
+          authorization_endpoint: `${issuer}/authorize${options.prompt ? `?prompt=${options.prompt}` : ""}`,
           token_endpoint: options.endpoints?.token ?? tokenAddress,
           revocation_endpoint: `${issuer}/revoke`,
           ...(options.register === false ? {} : { registration_endpoint: `${issuer}/register` }),
@@ -362,7 +368,7 @@ export async function serveSignIn<Server extends SignedInServer>(
     bearer !== undefined && access.has(bearer) && !options.refuseKeys;
   const refuse = (reply: ServerResponse) => {
     reply.writeHead(401, {
-      "www-authenticate": `Bearer resource_metadata="${notesOrigin}${documentPath}"${options.listed ? "" : `, scope="${SCOPE}"`}`,
+      "www-authenticate": `Bearer resource_metadata="${notesOrigin}${documentPath}"${options.offline || options.listed ? "" : `, scope="${SCOPE}"`}`,
     });
     reply.end();
   };

@@ -959,9 +959,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
-    // Kiro is local-root only until its placed account transport is defined.
-    if (backend === "kiro") return undefined;
-    const profile = this.options.profiles[backend];
+    const profile = (this.options.profiles as Partial<Record<SessionBackend, ControlProfile>>)[
+      backend
+    ];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the
     // stall clock watches it, as for Claude here.
@@ -1032,7 +1032,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       state.backend === backend
         ? controlProfile
         : {
-            ...(this.options.profiles[state.backend] ?? state.controlProfile),
+            ...((this.options.profiles as Partial<Record<SessionBackend, ControlProfile>>)[
+              state.backend
+            ] ?? state.controlProfile),
             backgroundWork: "client" as const,
           };
     let turnOrigin: string | undefined;

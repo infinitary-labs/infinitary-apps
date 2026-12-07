@@ -75,10 +75,10 @@ export class KiroSession implements ModelSession {
   static async open(spec: SessionSpec, deps: KiroSessionDeps): Promise<KiroSession> {
     // i18n-exempt: developer-facing factory boundary error.
     if (spec.binding.backend !== "kiro")
-      throw new Error(`Kiro cannot open a ${spec.binding.backend} binding.`);
+      throw new Error(`Kiro cannot open a ${spec.binding.backend} binding.`); // i18n-exempt: developer-facing factory boundary error.
     // i18n-exempt: developer-facing factory boundary error.
     if (spec.machine !== "local")
-      throw new Error(`A Kiro session cannot run on machine ${spec.machine}.`);
+      throw new Error(`A Kiro session cannot run on machine ${spec.machine}.`); // i18n-exempt: developer-facing factory boundary error.
     const session = new KiroSession(spec, deps);
     try {
       await session.attach();
@@ -186,7 +186,7 @@ export class KiroSession implements ModelSession {
 
   private async attach(): Promise<void> {
     // i18n-exempt: developer-facing invariant.
-    if (this.sessionSpec.binding.backend !== "kiro") throw new Error("Kiro binding required.");
+    if (this.sessionSpec.binding.backend !== "kiro") throw new Error("Kiro binding required."); // i18n-exempt: developer-facing invariant.
     const env = withTaskShell(hostEnv(), this.sessionSpec.shell);
     const launch = (
       this.deps.launch ??
@@ -198,7 +198,7 @@ export class KiroSession implements ModelSession {
       }))
     )(env, this.sessionSpec.binding.rootDir);
     // i18n-exempt: developer-facing missing-client error.
-    if (!launch) throw new Error("Kiro CLI is not installed.");
+    if (!launch) throw new Error("Kiro CLI is not installed."); // i18n-exempt: developer-facing missing-client error.
     this.acp = new AcpConnection(launch, async () => null);
     this.acp.onNotification((method, params) => this.onNotification(method, params));
     this.acp.onExit(() => {
@@ -238,7 +238,7 @@ export class KiroSession implements ModelSession {
           ? resume.sessionId
           : "";
     // i18n-exempt: developer-facing protocol error.
-    if (!this.id) throw new Error("Kiro opened no conversation.");
+    if (!this.id) throw new Error("Kiro opened no conversation."); // i18n-exempt: developer-facing protocol error.
     this.record?.stamp(
       this.sessionSpec.shape.turns === "rolling" ? this.sessionSpec.shape.record.stamp : undefined,
     );

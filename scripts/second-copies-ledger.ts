@@ -22,7 +22,6 @@ const DEVICES = "Settings, Devices acts on one named computer: its setup, update
 export const LEDGER: Ledger = {
   branches: {
     "src/core/antigravity/session.ts": [stands("owns", OWN_SESSION, 1)],
-    "src/core/kiro/kiroSession.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/claude/session.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/pi/session.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/codex/autoSavedResets.ts": [merges("computer-port", 2)],

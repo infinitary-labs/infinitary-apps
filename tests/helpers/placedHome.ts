@@ -55,6 +55,7 @@ import type { SecretsCommand } from "../../src/core/secrets/requests";
 import { homePersonalSetOver } from "../../src/core/session/homePersonalSet";
 import type {
   ControlProfile,
+  SessionBackend,
   SessionBinding,
   SessionFactory,
 } from "../../src/core/session/session";
@@ -375,7 +376,7 @@ export function startPlacedHome(options: {
     log: options.log ?? (() => {}),
   });
   const backend = options.binding.backend;
-  const profile = options.profiles[backend];
+  const profile = (options.profiles as Partial<Record<SessionBackend, ControlProfile>>)[backend];
   if (!profile) throw new Error(`No ${backend} control plane was named.`);
   const nothingHere = {
     backend,

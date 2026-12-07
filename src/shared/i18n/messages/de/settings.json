@@ -1074,7 +1074,7 @@
   "settingsProjectsAccountsThere": "{account} {where}",
   "settingsProjectsAskBaseBranch": "Vor dem Start nach dem Basis-Branch fragen",
   "settingsProjectsAskBaseBranchOff": "Neue Aufgaben starten vom Standard-Basis-Branch, sofern du keinen anderen nennst.",
-  "settingsProjectsAskBaseBranchOn": "Dein First Mate fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.",
+  "settingsProjectsAskBaseBranchOn": "Dein erster Offizier fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.",
   "settingsProjectsAutonomyOff": "Fertige Arbeit wartet auf dein Wort.",
   "settingsProjectsAutonomyOn": "Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.",
   "settingsProjectsAutonomyPersonal": "Baut direkt im Ordner. Arbeit, die die Überprüfungen besteht, wird geschrieben, sobald sie fertig ist.",

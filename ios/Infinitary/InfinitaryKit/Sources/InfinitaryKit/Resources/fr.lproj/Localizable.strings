@@ -4759,7 +4759,7 @@
 "settingsProjectsTagsSuggestWords" = "Suggère des étiquettes pour %1$@";
 "settingsProjectsTasksLabel" = "Tâches";
 "settingsProjectsWorkingBranch" = "Branche de base par défaut";
-"settingsProjectsWorkingBranchDescription" = "Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les pull requests sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.";
+"settingsProjectsWorkingBranchDescription" = "Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les demandes de tirage sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.";
 "settingsProjectsWorkingBranchInvalid" = "Saisissez un nom de branche valide sans espaces, tirets en début ni refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "Branche par défaut";
 "settingsProjectsWorkspace" = "Espace de travail";
@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · depuis %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · début de l’attente non enregistré";
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
-"taskStartNeedsBaseBranch" = "%1$@ attend le choix d’une branche de base avant de commencer. Attends que ton second puisse répondre, ou désactive « Demander la branche de base avant de commencer » dans les Réglages.";
+"taskStartNeedsBaseBranch" = "%1$@ attend le choix d’une branche de base avant de commencer. Attendez que votre second puisse répondre, ou désactivez « Demander la branche de base avant de commencer » dans les Réglages.";
 "taskStartWaitsTag" = "Impossible de démarrer %1$@ pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.";
 "taskStartWithFirstmate" = "%1$@ est déjà chez votre second : il fait le travail avec ses propres outils, donc aucun membre d’équipage ne la démarre.";
 "taskStatusComputerRestarting" = "%1$@ redémarre";

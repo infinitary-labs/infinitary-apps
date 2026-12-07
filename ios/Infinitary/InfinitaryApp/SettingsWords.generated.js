@@ -10628,9 +10628,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `開始前にベースブランチを確認する`;
       case "ko":
-        return `시작 전에 기준 브랜치 묻기`;
+        return `시작 전에 기준 분기 묻기`;
       case "pt-BR":
-        return `Perguntar a branch base antes de começar`;
+        return `Perguntar o branch base antes de começar`;
       case "vi":
         return `Hỏi nhánh cơ sở trước khi bắt đầu`;
       case "zh-Hans":
@@ -10657,9 +10657,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `別のブランチを指定しない限り、新しいタスクは既定のベースブランチから開始します。`;
       case "ko":
-        return `다른 브랜치를 지정하지 않으면 새 작업은 기본 기준 브랜치에서 시작합니다.`;
+        return `다른 분기를 지정하지 않으면 새 작업은 기본 기준 분기에서 시작합니다.`;
       case "pt-BR":
-        return `Novas tarefas começam na branch base padrão, a menos que você indique outra.`;
+        return `Novas tarefas começam no branch base padrão, a menos que você indique outro.`;
       case "vi":
         return `Tác vụ mới bắt đầu từ nhánh cơ sở mặc định trừ khi bạn nêu nhánh khác.`;
       case "zh-Hans":
@@ -10676,9 +10676,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsAskBaseBranchOn() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسألك مساعدك الأول عن الفرع الأساسي قبل بدء أي عمل هنا ما لم تكن قد حددت فرعًا.`;
+        return `يسألك نائب القبطان عن الفرع الأساسي قبل بدء أي عمل هنا ما لم تكن قد حددت فرعًا.`;
       case "de":
-        return `Dein First Mate fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.`;
+        return `Dein erster Offizier fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.`;
       case "es":
         return `Tu primer oficial pregunta qué rama base usar antes de iniciar trabajo aquí, salvo que ya hayas indicado una.`;
       case "fr":
@@ -10686,11 +10686,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `あらかじめ指定がない限り、このプロジェクトで作業を始める前にベースブランチを確認します。`;
       case "ko":
-        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 기준 브랜치를 쓸지 묻습니다.`;
+        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 기준 분기를 쓸지 묻습니다.`;
       case "pt-BR":
-        return `Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado uma.`;
+        return `Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado um.`;
       case "vi":
-        return `Phó thuyền trưởng sẽ hỏi dùng nhánh cơ sở nào trước khi bắt đầu việc ở đây, trừ khi bạn đã nêu sẵn.`;
+        return `Thuyền phó sẽ hỏi dùng nhánh cơ sở nào trước khi bắt đầu việc ở đây, trừ khi bạn đã nêu sẵn.`;
       case "zh-Hans":
         return `除非你已指定分支，否则在此项目开始工作前会先询问使用哪个基准分支。`;
       case "zh-Hant":
@@ -12284,7 +12284,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `既定のベースブランチ`;
       case "ko":
-        return `기본 기준 브랜치`;
+        return `기본 기준 분기`;
       case "pt-BR":
         return `Branch base padrão`;
       case "vi":
@@ -12303,25 +12303,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsWorkingBranchDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات الدمج نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.`;
+        return `الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات السحب نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.`;
       case "de":
         return `Branch, von dem neue Aufgaben starten und gegen den Pull Requests geöffnet werden. Leer lassen für den Standard-Branch des Repositorys.`;
       case "es":
-        return `Rama desde la que parten las tareas nuevas y contra la que se abren las pull requests. Déjalo vacío para usar la rama predeterminada del repositorio.`;
+        return `Rama desde la que parten las tareas nuevas y contra la que se abren las solicitudes de incorporación de cambios. Déjalo vacío para usar la rama predeterminada del repositorio.`;
       case "fr":
-        return `Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les pull requests sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.`;
+        return `Branche à partir de laquelle les nouvelles tâches démarrent et vers laquelle les demandes de tirage sont ouvertes. Laissez vide pour utiliser la branche par défaut du dépôt.`;
       case "ja":
-        return `新しいタスクの開始元およびプルリクエストの作成先となるブランチです。空欄にするとリポジトリの既定ブランチを使います。`;
+        return `新しいタスクの開始元およびプルリクエストの作成先となるブランチです。空欄にするとリポジトリのデフォルトブランチを使います。`;
       case "ko":
-        return `새 작업이 시작되고 풀 리퀘스트를 여는 대상 브랜치입니다. 비워 두면 저장소의 기본 브랜치를 사용합니다.`;
+        return `새 작업이 시작되고 끌어오기 요청을 여는 대상 분기입니다. 비워 두면 저장소의 기본 분기를 사용합니다.`;
       case "pt-BR":
-        return `Branch a partir da qual novas tarefas começam e contra a qual pull requests são abertos. Deixe vazio para usar a branch padrão do repositório.`;
+        return `Branch do qual novas tarefas começam e contra o qual solicitações de pull são abertas. Deixe vazio para usar o branch padrão do repositório.`;
       case "vi":
         return `Nhánh mà tác vụ mới bắt đầu từ đó và mở pull request vào đó. Để trống để dùng nhánh mặc định của kho lưu trữ.`;
       case "zh-Hans":
         return `新任务开始及发起拉取请求所基于的分支。留空则使用仓库的默认分支。`;
       case "zh-Hant":
-        return `新任務開始與建立拉取請求所依據的分支。留空則使用儲存庫的預設分支。`;
+        return `新任務開始與建立 pull request 所依據的分支。留空則使用存放庫的預設分支。`;
       case "en-XA":
         return `[Ɓŕáñçĥ ñéŵ ţášķš šţáŕţ ƒŕöɱ áñð öþéñ þûļļ ŕéǫûéšţš áĝáîñšţ. Ļéáṽé éɱþţý ƒöŕ ţĥé ŕéþöšîţöŕý’š ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
@@ -12340,9 +12340,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Branche par défaut`;
       case "ja":
-        return `既定ブランチ`;
+        return `デフォルトブランチ`;
       case "ko":
-        return `기본 브랜치`;
+        return `기본 분기`;
       case "pt-BR":
         return `Branch padrão`;
       case "vi":

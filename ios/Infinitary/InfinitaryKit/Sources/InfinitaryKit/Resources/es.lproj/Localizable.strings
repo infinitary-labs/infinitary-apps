@@ -4759,7 +4759,7 @@
 "settingsProjectsTagsSuggestWords" = "Sugiere etiquetas para %1$@";
 "settingsProjectsTasksLabel" = "Tareas";
 "settingsProjectsWorkingBranch" = "Rama base predeterminada";
-"settingsProjectsWorkingBranchDescription" = "Rama desde la que parten las tareas nuevas y contra la que se abren las pull requests. Déjalo vacío para usar la rama predeterminada del repositorio.";
+"settingsProjectsWorkingBranchDescription" = "Rama desde la que parten las tareas nuevas y contra la que se abren las solicitudes de incorporación de cambios. Déjalo vacío para usar la rama predeterminada del repositorio.";
 "settingsProjectsWorkingBranchInvalid" = "Introduce un nombre de rama válido sin espacios, guiones iniciales ni refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "Rama predeterminada";
 "settingsProjectsWorkspace" = "Espacio de trabajo";
@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · inicio de la espera no registrado";
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
-"taskStartNeedsBaseBranch" = "%1$@ espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o desactiva «Preguntar la rama base antes de empezar» en Ajustes.";
+"taskStartNeedsBaseBranch" = "%1$@ espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o desactiva «Preguntar la rama base antes de empezar» en Configuración.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";
 "taskStartWithFirstmate" = "%1$@ ya está con tu primer oficial: hace el trabajo con sus propias herramientas, así que ningún tripulante la inicia.";
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";

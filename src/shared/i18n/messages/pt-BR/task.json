@@ -75,7 +75,7 @@
   "taskQueueWaitSince": "{wait} · desde {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · início da espera não registrado",
   "taskQueueWaitTag": "Aguardando uma tag que contenha {tasks}",
-  "taskStartNeedsBaseBranch": "{task} aguarda a escolha de uma branch base antes de começar. Aguarde até que seu imediato possa responder ou desative “Perguntar a branch base antes de começar” nos Ajustes.",
+  "taskStartNeedsBaseBranch": "{task} aguarda a escolha de um branch base antes de começar. Aguarde até que seu imediato possa responder ou desative “Perguntar o branch base antes de começar” nos Ajustes.",
   "taskStartWaitsTag": "Ainda não é possível iniciar {task}: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.",
   "taskStartWithFirstmate": "{task} já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.",
   "taskStatusComputerRestarting": "{computer} está reiniciando",

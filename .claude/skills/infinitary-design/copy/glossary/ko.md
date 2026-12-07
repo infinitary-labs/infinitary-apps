@@ -27,7 +27,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Automation | 자동화 | |
 | autonomy | (not used) | 알아서 병합 / 먼저 물어봄 instead |
 | backlog | 백로그 | |
-| base branch | 기준 브랜치 | Branch a task starts from and opens its pull request against. |
+| base branch | 기준 분기 | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | 일괄 끌어오기 요청 | The batch is named by its pull request; 배치 is avoided as jargon |
 | batch / batch run | 일괄 실행 | Matches 일괄 끌어오기 요청 and 일괄 검사 |
 | borderless (a game's display mode) | 테두리 없음 | As games name it in their display settings. |

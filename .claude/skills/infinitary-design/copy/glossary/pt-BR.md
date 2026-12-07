@@ -25,7 +25,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
 | automation | automação | The Settings section and each scheduled prompt in it; feminine ("criada pelo seu imediato"). |
 | backlog | backlog | Common in Brazilian software teams. |
-| base branch | branch base | Feminine; branch a task starts from and opens its pull request against. |
+| base branch | branch base | Masculine (o branch base); branch a task starts from and opens its pull request against. |
 | batch | lote | "solicitação de pull em lote", "verificação em lote". |
 | borderless (a game's display mode) | sem bordas | As games name it in their display settings. |
 | branch | branch | GitHub's Portuguese docs keep "branch"; masculine ("o branch principal"). |

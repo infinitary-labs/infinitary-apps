@@ -4571,9 +4571,9 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
-"settingsProjectsAskBaseBranch" = "Perguntar a branch base antes de começar";
-"settingsProjectsAskBaseBranchOff" = "Novas tarefas começam na branch base padrão, a menos que você indique outra.";
-"settingsProjectsAskBaseBranchOn" = "Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado uma.";
+"settingsProjectsAskBaseBranch" = "Perguntar o branch base antes de começar";
+"settingsProjectsAskBaseBranchOff" = "Novas tarefas começam no branch base padrão, a menos que você indique outro.";
+"settingsProjectsAskBaseBranchOn" = "Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado um.";
 "settingsProjectsAutonomyOff" = "O trabalho concluído espera sua palavra.";
 "settingsProjectsAutonomyOn" = "O trabalho que passa nas verificações pode ser mesclado sem perguntar a você.";
 "settingsProjectsAutonomyPersonal" = "Feito no local. O trabalho que passa nas verificações é gravado assim que fica pronto.";
@@ -4759,7 +4759,7 @@
 "settingsProjectsTagsSuggestWords" = "Sugira etiquetas para %1$@";
 "settingsProjectsTasksLabel" = "Tarefas";
 "settingsProjectsWorkingBranch" = "Branch base padrão";
-"settingsProjectsWorkingBranchDescription" = "Branch a partir da qual novas tarefas começam e contra a qual pull requests são abertos. Deixe vazio para usar a branch padrão do repositório.";
+"settingsProjectsWorkingBranchDescription" = "Branch do qual novas tarefas começam e contra o qual solicitações de pull são abertas. Deixe vazio para usar o branch padrão do repositório.";
 "settingsProjectsWorkingBranchInvalid" = "Digite um nome de branch válido sem espaços, hífens iniciais ou refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "Branch padrão";
 "settingsProjectsWorkspace" = "Espaço de trabalho";
@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · início da espera não registrado";
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
-"taskStartNeedsBaseBranch" = "%1$@ aguarda a escolha de uma branch base antes de começar. Aguarde até que seu imediato possa responder ou desative “Perguntar a branch base antes de começar” nos Ajustes.";
+"taskStartNeedsBaseBranch" = "%1$@ aguarda a escolha de um branch base antes de começar. Aguarde até que seu imediato possa responder ou desative “Perguntar o branch base antes de começar” nos Ajustes.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
 "taskStartWithFirstmate" = "%1$@ já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";

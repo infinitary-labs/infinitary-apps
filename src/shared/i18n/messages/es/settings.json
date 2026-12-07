@@ -1359,7 +1359,7 @@
   },
   "settingsProjectsTasksLabel": "Tareas",
   "settingsProjectsWorkingBranch": "Rama base predeterminada",
-  "settingsProjectsWorkingBranchDescription": "Rama desde la que parten las tareas nuevas y contra la que se abren las pull requests. Déjalo vacío para usar la rama predeterminada del repositorio.",
+  "settingsProjectsWorkingBranchDescription": "Rama desde la que parten las tareas nuevas y contra la que se abren las solicitudes de incorporación de cambios. Déjalo vacío para usar la rama predeterminada del repositorio.",
   "settingsProjectsWorkingBranchInvalid": "Introduce un nombre de rama válido sin espacios, guiones iniciales ni refs/.",
   "settingsProjectsWorkingBranchPlaceholder": "Rama predeterminada",
   "settingsProjectsWorkspace": "Espacio de trabajo",

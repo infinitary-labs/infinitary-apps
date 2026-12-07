@@ -4573,7 +4573,7 @@
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
 "settingsProjectsAskBaseBranch" = "Vor dem Start nach dem Basis-Branch fragen";
 "settingsProjectsAskBaseBranchOff" = "Neue Aufgaben starten vom Standard-Basis-Branch, sofern du keinen anderen nennst.";
-"settingsProjectsAskBaseBranchOn" = "Dein First Mate fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.";
+"settingsProjectsAskBaseBranchOn" = "Dein erster Offizier fragt vor Arbeitsbeginn nach dem Basis-Branch, sofern du keinen genannt hast.";
 "settingsProjectsAutonomyOff" = "Fertige Arbeit wartet auf dein Wort.";
 "settingsProjectsAutonomyOn" = "Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.";
 "settingsProjectsAutonomyPersonal" = "Baut direkt im Ordner. Arbeit, die die Überprüfungen besteht, wird geschrieben, sobald sie fertig ist.";
@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · seit %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · Beginn der Wartezeit nicht erfasst";
 "taskQueueWaitTag" = "Wartet auf ein Tag, das %1$@ enthält";
-"taskStartNeedsBaseBranch" = "%1$@ wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein Erster Offizier antworten kann, oder deaktiviere „Vor dem Start nach dem Basis-Branch fragen“ in den Einstellungen.";
+"taskStartNeedsBaseBranch" = "%1$@ wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein erster Offizier antworten kann, oder deaktiviere „Vor dem Start nach dem Basis-Branch fragen“ in den Einstellungen.";
 "taskStartWaitsTag" = "%1$@ kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.";
 "taskStartWithFirstmate" = "%1$@ liegt schon bei deinem ersten Offizier: Er erledigt sie mit seinen eigenen Werkzeugen, daher startet sie kein Crewmitglied.";
 "taskStatusComputerRestarting" = "%1$@ wird neu gestartet";

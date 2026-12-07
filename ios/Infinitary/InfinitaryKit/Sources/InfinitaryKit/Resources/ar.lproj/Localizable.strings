@@ -4573,7 +4573,7 @@
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
 "settingsProjectsAskBaseBranch" = "السؤال عن الفرع الأساسي قبل البدء";
 "settingsProjectsAskBaseBranchOff" = "تبدأ المهام الجديدة من الفرع الأساسي الافتراضي ما لم تحدد فرعًا آخر.";
-"settingsProjectsAskBaseBranchOn" = "يسألك مساعدك الأول عن الفرع الأساسي قبل بدء أي عمل هنا ما لم تكن قد حددت فرعًا.";
+"settingsProjectsAskBaseBranchOn" = "يسألك نائب القبطان عن الفرع الأساسي قبل بدء أي عمل هنا ما لم تكن قد حددت فرعًا.";
 "settingsProjectsAutonomyOff" = "العمل المنتهي ينتظر كلمتك.";
 "settingsProjectsAutonomyOn" = "العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.";
 "settingsProjectsAutonomyPersonal" = "يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.";
@@ -4759,7 +4759,7 @@
 "settingsProjectsTagsSuggestWords" = "اقترح وسومًا لـ %1$@";
 "settingsProjectsTasksLabel" = "المهام";
 "settingsProjectsWorkingBranch" = "الفرع الأساسي الافتراضي";
-"settingsProjectsWorkingBranchDescription" = "الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات الدمج نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.";
+"settingsProjectsWorkingBranchDescription" = "الفرع الذي تبدأ منه المهام الجديدة وتُفتح طلبات السحب نحوه. اتركه فارغًا لاستخدام الفرع الافتراضي للمستودع.";
 "settingsProjectsWorkingBranchInvalid" = "أدخل اسم فرع صالحًا بدون مسافات أو شرطات في البداية أو refs/.";
 "settingsProjectsWorkingBranchPlaceholder" = "الفرع الافتراضي";
 "settingsProjectsWorkspace" = "مساحة العمل";
@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · منذ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · لم يُسجَّل بدء الانتظار";
 "taskQueueWaitTag" = "بانتظار وسم يتضمن %1$@";
-"taskStartNeedsBaseBranch" = "ينتظر %1$@ اختيار الفرع الأساسي قبل البدء. انتظر حتى يتمكن المساعد الأول من الرد، أو أوقف «السؤال عن الفرع الأساسي قبل البدء» في الإعدادات.";
+"taskStartNeedsBaseBranch" = "ينتظر %1$@ اختيار الفرع الأساسي قبل البدء. انتظر حتى يتمكن نائب القبطان من الرد، أو أوقف «السؤال عن الفرع الأساسي قبل البدء» في الإعدادات.";
 "taskStartWaitsTag" = "لا يمكن بدء %1$@ بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.";
 "taskStartWithFirstmate" = "%1$@ لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.";
 "taskStatusComputerRestarting" = "%1$@ قيد إعادة التشغيل";

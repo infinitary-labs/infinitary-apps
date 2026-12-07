@@ -119,8 +119,10 @@ export async function signInToServer(options: {
     );
   const resource = resourceOf(server, info.resourceMetadata?.resource, name);
   await checkEndpoints(metadata, network, options.resolve);
-  const scope =
-    options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
+  const scope = withOfflineAccess(
+    options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" "),
+    metadata,
+  );
 
   const state = randomBytes(16).toString("base64url");
   const ended = new AbortController();
@@ -201,6 +203,19 @@ export async function signInToServer(options: {
     ended.abort();
     loopback.close();
   }
+}
+
+/**
+ * Some sign-ins give a lasting key only when `offline_access` is asked
+ * (SEP-2207). It only joins scopes already asked for: asked alone it would
+ * replace the sign-in's own default scopes.
+ */
+function withOfflineAccess(
+  scope: string | undefined,
+  metadata: AuthorizationServerMetadata,
+): string | undefined {
+  if (!scope || !metadata.scopes_supported?.includes("offline_access")) return scope;
+  return scope.split(" ").includes("offline_access") ? scope : `${scope} offline_access`;
 }
 
 /**

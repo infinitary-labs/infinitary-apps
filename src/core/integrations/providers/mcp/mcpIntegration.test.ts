@@ -1517,6 +1517,28 @@ describe("an MCP server that asks for a sign-in", () => {
     expect(world.row()?.health).toBe("ok");
   });
 
+  // Issue #799: a sign-in that gives a lasting key only for `offline_access` ended with its first access key.
+  it("asks offline_access of a sign-in that lists it, so the lasting key it gets renews", async () => {
+    const world = await signInWorld("modern", { offline: true });
+    await world.add();
+    allowIntegrationReads(world.service);
+    expect(new URL(world.pages[0] ?? "").searchParams.get("scope")).toBe(
+      "notes:read notes:write offline_access",
+    );
+
+    world.standIn.expireAccess();
+    expect((await world.list()).refused).toBeUndefined();
+    expect(world.standIn.renewals).toHaveLength(1);
+    expect(world.row()?.health).toBe("ok");
+  });
+
+  // Issue #799 adds the scope only where the sign-in lists it.
+  it("asks only the server's own scopes of a sign-in that does not list offline_access", async () => {
+    const world = await signInWorld("modern");
+    await world.add();
+    expect(new URL(world.pages[0] ?? "").searchParams.get("scope")).toBe("notes:read notes:write");
+  });
+
   it("turns signed out when the sign-in refuses its lasting key, and signs in again keeping its switches", async () => {
     const world = await signInWorld("modern");
     await world.add();

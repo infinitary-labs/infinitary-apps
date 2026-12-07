@@ -22,6 +22,8 @@ export type SignInStandInOptions = {
   register?: boolean;
   /** Each renewal hands a new lasting key and ends the one before. */
   rotate?: boolean;
+  /** The sign-in's document lists `offline_access`, and a code asked without it gets no lasting key. */
+  offline?: boolean;
   /** Seconds an access key lasts. */
   lifetime?: number;
   /** Addresses the sign-in's document names in place of its own, as a hostile or broken one might. */
@@ -113,7 +115,8 @@ export async function serveSignInNotes(
     const accessToken = token();
     access.add(accessToken);
     let refreshToken = refresh;
-    if (!refreshToken || options.rotate) {
+    const withheld = options.offline && !code.scope?.split(" ").includes("offline_access");
+    if ((!refreshToken && !withheld) || options.rotate) {
       if (refreshToken) lasting.delete(refreshToken);
       refreshToken = token();
       lasting.add(refreshToken);
@@ -122,7 +125,7 @@ export async function serveSignInNotes(
       access_token: accessToken,
       token_type: "Bearer",
       expires_in: options.lifetime ?? 3600,
-      ...(refresh && !options.rotate ? {} : { refresh_token: refreshToken }),
+      ...(!refreshToken || (refresh && !options.rotate) ? {} : { refresh_token: refreshToken }),
       ...(code.scope ? { scope: code.scope } : {}),
     };
   };
@@ -144,6 +147,7 @@ export async function serveSignInNotes(
           response_types_supported: ["code"],
           grant_types_supported: ["authorization_code", "refresh_token"],
           code_challenge_methods_supported: ["S256"],
+          ...(options.offline ? { scopes_supported: [...SCOPE.split(" "), "offline_access"] } : {}),
           token_endpoint_auth_methods_supported: [options.clientAuth ?? "none"],
           authorization_response_iss_parameter_supported: true,
         });

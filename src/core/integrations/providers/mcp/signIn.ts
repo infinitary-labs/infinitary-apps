@@ -161,16 +161,16 @@ export async function signInToServer(options: {
         token: new URL(metadata.token_endpoint).host,
       }),
     );
-  const named =
+  const raw =
     options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
   const declared = options.declared;
   const asked =
-    declared && named !== undefined
-      ? named
+    declared && raw !== undefined
+      ? raw
           .split(" ")
           .filter((one) => declared.includes(one))
           .join(" ") || undefined
-      : named;
+      : raw;
   const scope = withOfflineAccess(asked, metadata);
 
   const state = randomBytes(16).toString("base64url");
@@ -223,7 +223,7 @@ export async function signInToServer(options: {
         ...(resource ? { resource } : {}),
       },
     );
-    joinPrompts(authorizationUrl);
+    if (scope !== asked) joinPrompts(authorizationUrl);
     await options.open(authorizationUrl.href, { port: loopback.port, ended: ended.signal });
     const answer = await loopback.answered;
     const kept = app?.kept;
@@ -299,7 +299,7 @@ function withOfflineAccess(
 function joinPrompts(page: URL) {
   const sent = page.searchParams.getAll("prompt");
   if (sent.length < 2) return;
-  const values = new Set(sent.flatMap((value) => value.split(" ")));
+  const values = new Set(sent.flatMap((value) => value.split(" ")).filter(Boolean));
   values.delete("none");
   page.searchParams.set("prompt", [...values].join(" "));
 }

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "cbfc714bd7172f69"
+    "80a5991438eaf4cd"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -198,7 +198,7 @@ Infinitary 重新启动后会记住你的聚焦。
 **开始前询问基础分支** 让以拉取请求发出更改的项目里的每个新更改都等待，直到你选择它从哪个分支开始、提交到哪个分支。
 你的大副会在卡片上问你；你可以只为这个任务指定一个分支，也可以选择项目自己的分支。
 你也可以自己为某个任务指定分支，例如"从 release/2.x 开始这个"。
-使用自己分支的任务会打开自己的拉取请求，从不加入项目的批量拉取请求。
+使用项目工作分支以外分支的任务会打开自己的拉取请求，从不加入项目的批量拉取请求。
 **改动去向** 提供：
 
 - **拉取请求**：每个改动都在 GitHub、GitLab 或 Bitbucket 上以拉取请求提交。

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "cbfc714bd7172f69"
+    "80a5991438eaf4cd"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -198,7 +198,7 @@ Một pull request bạn nhắm vào một nhánh khác vẫn được nhắm v�
 **Hỏi nhánh gốc trước khi bắt đầu** khiến mỗi thay đổi mới trong một dự án có thay đổi được gửi dưới dạng pull request phải chờ cho đến khi bạn chọn nhánh mà nó bắt đầu từ đó và được đề xuất vào.
 Thuyền phó của bạn hỏi bạn trên một thẻ; bạn có thể đặt một nhánh chỉ cho tác vụ đó hoặc chọn nhánh của dự án.
 Bạn cũng có thể tự đặt nhánh cho một tác vụ, chẳng hạn "bắt đầu việc này từ release/2.x".
-Một tác vụ trên nhánh riêng mở pull request riêng và không bao giờ vào lô của dự án.
+Một tác vụ trên nhánh khác với nhánh làm việc của dự án mở pull request riêng và không bao giờ vào lô của dự án.
 **Nơi chuyển các thay đổi** có các lựa chọn:
 
 - **Pull request**: mỗi thay đổi được đề xuất dưới dạng một pull request trên GitHub, GitLab hoặc Bitbucket.

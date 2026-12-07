@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "cbfc714bd7172f69"
+    "80a5991438eaf4cd"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -198,7 +198,7 @@ Ein Pull Request, den du auf einen anderen Branch zielst, bleibt dort gezielt.
 **Vor dem Start nach dem Basisbranch fragen** lässt jede neue Änderung in einem Projekt, dessen Änderungen als Pull Requests rausgehen, warten, bis du den Branch wählst, von dem sie startet und auf den sie angeboten wird.
 Dein Erster Offizier fragt dich auf einer Karte; du kannst einen Branch nur für diese Aufgabe nennen oder den des Projekts wählen.
 Du kannst auch selbst einen Branch für eine Aufgabe nennen, etwa „starte das von release/2.x“.
-Eine Aufgabe auf einem eigenen Branch öffnet einen eigenen Pull Request und kommt nie in das Bündel des Projekts.
+Eine Aufgabe auf einem anderen Branch als dem Arbeitsbranch des Projekts öffnet einen eigenen Pull Request und kommt nie in das Bündel des Projekts.
 **Wohin Änderungen gehen** bietet:
 
 - **Pull Requests**: Jede Änderung wird als Pull Request auf GitHub, GitLab oder Bitbucket angeboten.

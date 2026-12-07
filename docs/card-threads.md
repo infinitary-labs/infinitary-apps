@@ -49,7 +49,7 @@ The minimize minus puts the card away and says what stays on rest (`docs/card-au
 An author may declare `holds_place` on `emit_card` (`Card.holdsPlace`): each newly arriving marked card comes forward, including the same stable id raised again as a note after a choice, but a revision or thread answer never undoes the captain's paging away.
 Every choice still closes the card immediately; nothing keeps its page running while its author writes.
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
-Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away (`docs/composer.md`, "The card reply row").
+Its field moves from above the card's buttons to the thread's foot and keeps the focus through the send and the move, so a second reply is typed straight away; with keys used when not typing installed, a taken reply leaves the field for the card instead, so the next such key pages (`docs/composer.md`, "The card reply row").
 The card's buttons move with it, under the field: `StackedCard` draws them into the thread column's reply slot (`choicesIn`), so a button plainly carries the field's words, and its keys and Go to the card's buttons still find them there.
 Chat comes with them and ends their row after the default, as on a card alone, and the field's row keeps only the field, with Add files inside it at its left end (the captain, INF-9039: "i wonder why the chat button is not on the right side of the close button?").
 The slot is narrower than the card, so its buttons wrap as one row, the default and Chat together on the last line at the trailing edge.

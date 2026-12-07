@@ -1001,6 +1001,7 @@ A not-typing binding has no menu accelerator, which would otherwise bypass the t
 Not-typing bindings may share a message-editing key because their places do not overlap; two window commands still cannot share a key.
 
 When such a binding is installed, the last unused Escape in a main message or card reply moves focus to the shown card, or the bare stage if there is none, preserving the draft.
+A card reply the core took leaves its field the same way, so the next not-typing key, such as Vim's Shift+L, pages with no Escape between (`docs/composer.md`, "The card reply row").
 The reply's key isolation (`CardThread.tsx`) lends only an unused, non-composing Escape to that chain while such keys are installed; every other reply key but the dictation key stays the reply's own.
 All earlier Escape actions retain priority, and maps without a not-typing binding retain the old chain.
 The unfocused empty main message shows its Go to the main message key in its existing placeholder.

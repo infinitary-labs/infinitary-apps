@@ -157,8 +157,14 @@ export type CardSlice = {
   showReplyNotice: (cardId: string, notice: ComposerNotice) => void;
   dismissReplyNotice: (cardId: string) => void;
   removeReplyImage: (cardId: string, id: string) => void;
-  /** Send the captain's reply under a card; the core routes it to the author. */
-  sendReply: (cardId: string, collect?: () => Promise<FrameAnswers | undefined>) => Promise<void>;
+  /**
+   * Send the captain's reply under a card; the core routes it to the author.
+   * True once the core took it; false when nothing left or it was refused.
+   */
+  sendReply: (
+    cardId: string,
+    collect?: () => Promise<FrameAnswers | undefined>,
+  ) => Promise<boolean>;
   /** Collapse the thread beside a card into its foot; the messages stay on the record. */
   closeThread: (cardId: string) => void;
   openThread: (cardId: string) => void;
@@ -818,21 +824,21 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           notes.length === 0) ||
         get().sendingReplies[cardId]
       )
-        return;
+        return false;
       if (isPreparing(cardId)) {
         set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: "files-preparing" as const } }));
-        return;
+        return false;
       }
       if (changesOff(get().thisMac)) {
         // As for the input: the reply stays, and nothing is sent later.
         set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: "away" as const } }));
-        return;
+        return false;
       }
       // The offer the reply was typed under, as the stage shows it now.
       const submission = submissionFor(get().cards.find((card) => card.id === cardId));
       // Past a reply's limit nothing leaves and the draft stays; the row
       // already says so under the field.
-      if (text.length > CARD_REPLY_MAX_CHARS) return;
+      if (text.length > CARD_REPLY_MAX_CHARS) return false;
       // One picture per marked picture rides the reply beside the attached ones (docs/card-threads.md,
       // "Pointing at a place"): past a message's pictures nothing leaves, and the row says so.
       const sets = takesPictureSets(get());
@@ -844,11 +850,11 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         )
       ) {
         set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: picturesRefusal(sets) } }));
-        return;
+        return false;
       }
       if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
         set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: "file-other-mac" as const } }));
-        return;
+        return false;
       }
       // Drawn now, from each picture as it was marked, before the queue is cleared.
       const marked = markedPictures(cardId, notes);
@@ -911,6 +917,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         get().applyThread(thread.cardId, thread.messages);
         // A Firstmate-thread reply is also a first accepted captain turn.
         void get().loadFirstRun();
+        return true;
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : String(caught);
         // The field stays held until this settles, so restore the exact draft
@@ -924,6 +931,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           replyErrors: { ...s.replyErrors, [cardId]: message },
           sendingReplies: withoutKey(s.sendingReplies, cardId),
         }));
+        return false;
       } finally {
         set((s) => ({
           sendingReplies: withoutKey(s.sendingReplies, cardId),

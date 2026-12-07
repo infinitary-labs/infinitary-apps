@@ -415,6 +415,8 @@ export class Runbooks {
     ];
     for (const { dir, source } of folders) {
       try {
+        // Checked here, not in the listing, so an entry that cannot be read fails alone.
+        if (basename(dir) === FINDER_METADATA && lstatSync(dir).isFile()) continue;
         const { rules, ...manifest } = checkRunbookFiles(
           dir,
           undefined,
@@ -531,9 +533,7 @@ export class Runbooks {
       if (strict) throw new Error("Your runbooks folder must be a plain folder.");
       return [];
     }
-    return readdirSync(root, { withFileTypes: true })
-      .filter((entry) => !(entry.isFile() && entry.name === FINDER_METADATA))
-      .map((entry) => entry.name)
+    return readdirSync(root)
       .sort()
       .map((name) => join(root, name));
   }

@@ -18,7 +18,7 @@ import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
 import { servedNewestBody, servedResolutionForTask } from "./readerResolution";
 import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
-import { handOffShape, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
+import { baseBranchShape, handOffShape, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
 
 export type FirstmateTaskToolsHost = {
   readonly options: FirstmateAgentOptions;
@@ -235,6 +235,41 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               ...(input.branch !== undefined ? { branch: checked.branch ?? "" } : {}),
             };
           })();
+          // A base branch choice is checked as a new task's is; naming one
+          // clears the other, so the task holds one choice at a time.
+          const baseEdit = (() => {
+            if (input.baseBranch === undefined && input.useDefaultBase === undefined) return {};
+            const named = input.baseBranch?.trim();
+            const useDefault =
+              input.useDefaultBase ?? (named ? false : record.shape?.use_default_base === true);
+            const branch =
+              input.useDefaultBase === true
+                ? ""
+                : (named ?? (input.baseBranch === undefined ? record.shape?.base_branch : "")) ||
+                  "";
+            const branchFrom =
+              input.branchFrom !== undefined ? input.branchFrom : record.shape?.branch_from;
+            const startAt =
+              input.startAtApproval !== undefined
+                ? input.startAtApproval
+                : record.shape?.start_at_approval;
+            const checked = baseBranchShape(
+              {
+                ...(branch ? { base_branch: branch } : {}),
+                ...(useDefault ? { use_default_base: true } : {}),
+              },
+              {
+                repo: record.repoId ? host.options.repos.get(record.repoId) : undefined,
+                delivery: record.shape?.policies?.delivery ?? record.shape?.delivery_ask,
+                startsFromTask: Boolean(branchFrom?.trim() || startAt?.trim()),
+              },
+            );
+            if ("refused" in checked) throw new TaskGraphRefusal(checked.refused);
+            return {
+              baseBranch: checked.base_branch ?? "",
+              useDefaultBase: checked.use_default_base === true,
+            };
+          })();
           // What updateFields applies first - a reopening, a move to another
           // project or under another parent - lands before where it runs is
           // judged, in one transaction: it is judged, and its words written,
@@ -267,6 +302,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ...(input.programBound !== undefined ? { programBound: input.programBound } : {}),
             ...(input.basis !== undefined ? { basis: input.basis } : {}),
             ...handOff,
+            ...baseEdit,
             ...(input.startAtApproval !== undefined
               ? { startAtApproval: input.startAtApproval }
               : {}),

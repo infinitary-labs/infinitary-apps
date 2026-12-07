@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsAskBaseBranch" = "開始前にベースブランチを尋ねる";
+"settingsProjectsAskBaseBranchDescription" = "新しい変更はそれぞれ、開始元であり提案先となるブランチを指定するか、このプロジェクトのブランチを選ぶまで待ちます。";
 "settingsProjectsAutonomyOff" = "完了した作業はあなたの承認を待ちます。";
 "settingsProjectsAutonomyOn" = "チェックに合格した作業は、確認なしでマージされることがあります。";
 "settingsProjectsAutonomyPersonal" = "その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "GitHub でスターを付ける";
 "starAskLabel" = "オープンソース";
 "starAskWords" = "Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。";
+"taskBaseBranchHold" = "開始前にベースブランチの選択を待っています";
 "taskBrowserDriverCaptain" = "あなたが操作中";
 "taskBrowserDriverCrewmate" = "乗組員が操作中";
 "taskBrowserDriverNobody" = "誰も操作していません";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "30分間使われず停止しました";
 "taskBrowserStoppedQuit" = "Infinitary の終了時に停止しました";
 "taskBrowserStoppedTaskClosed" = "タスクの終了とともに停止しました";
+"taskEditBaseBranch" = "%1$@ から始まり、%1$@ に提案されます";
+"taskEditBaseBranchCleared" = "独自のベースブランチを解除しました";
+"taskEditUseDefaultBase" = "プロジェクトのブランチを使います";
+"taskEditUseDefaultBaseCleared" = "プロジェクトのブランチの選択を解除しました";
 "taskFilesListen" = "聴く";
 "taskFilesNone" = "このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。";
 "taskFilesOpenPicture" = "画像を開く: %1$@";

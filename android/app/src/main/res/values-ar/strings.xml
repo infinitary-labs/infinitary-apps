@@ -6183,6 +6183,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsAskBaseBranch">اسأل عن الفرع الأساسي قبل البدء</string>
+    <string name="settingsProjectsAskBaseBranchDescription">ينتظر كل تغيير جديد حتى تسمّي الفرع الذي يبدأ منه ويُعرض عليه، أو تختار فرع هذا المشروع.</string>
     <string name="settingsProjectsAutonomyOff">العمل المنتهي ينتظر كلمتك.</string>
     <string name="settingsProjectsAutonomyOn">العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.</string>
     <string name="settingsProjectsAutonomyPersonal">يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.</string>
@@ -7510,6 +7512,7 @@
     <string name="starAskButton">ضع نجمة على GitHub</string>
     <string name="starAskLabel">مفتوح المصدر</string>
     <string name="starAskWords">Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.</string>
+    <string name="taskBaseBranchHold">ينتظر اختيار الفرع الأساسي قبل أن يبدأ</string>
     <string name="taskBrowserDriverCaptain">التحكم بيدك</string>
     <string name="taskBrowserDriverCrewmate">فرد الطاقم يتحكم فيه</string>
     <string name="taskBrowserDriverNobody">لا أحد يتحكم فيه</string>
@@ -7522,6 +7525,10 @@
     <string name="taskBrowserStoppedIdle">أُوقف بعد 30 دقيقة دون استخدام</string>
     <string name="taskBrowserStoppedQuit">توقف عند إغلاق Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">أُوقف عند إغلاق المهمة</string>
+    <string name="taskEditBaseBranch">يبدأ من %1$s ويُعرَض عليه</string>
+    <string name="taskEditBaseBranchCleared">أُزيل الفرع الأساسي الخاص</string>
+    <string name="taskEditUseDefaultBase">يستخدم فرع المشروع نفسه</string>
+    <string name="taskEditUseDefaultBaseCleared">أُزيل اختيار فرع المشروع نفسه</string>
     <string name="taskFilesListen">استمع</string>
     <string name="taskFilesNone">لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.</string>
     <string name="taskFilesOpenPicture">فتح الصورة: %1$s</string>

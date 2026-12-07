@@ -1091,6 +1091,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "없습니다. 어떤 계정의 사용 범위에 이 프로젝트가 들어갈 때까지 작업이 기다립니다.",
   "settingsProjectsAccountsThere": "{account} ({where})",
+  "settingsProjectsAskBaseBranch": "시작 전에 기준 브랜치 묻기",
+  "settingsProjectsAskBaseBranchDescription": "새 변경은 시작하고 제안될 브랜치를 지정하거나 이 프로젝트의 브랜치를 고를 때까지 기다립니다.",
   "settingsProjectsAutonomyOff": "끝난 작업은 선장님의 말을 기다려요.",
   "settingsProjectsAutonomyOn": "검사를 통과한 작업은 묻지 않고 병합될 수 있어요.",
   "settingsProjectsAutonomyPersonal": "그 자리에서 만들어요. 검사를 통과한 작업은 끝나는 즉시 기록돼요.",

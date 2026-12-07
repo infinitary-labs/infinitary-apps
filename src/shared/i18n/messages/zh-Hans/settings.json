@@ -1091,6 +1091,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "没有。在某个账户的“用于”包含此项目之前，它的工作会等待。",
   "settingsProjectsAccountsThere": "{account}（{where}）",
+  "settingsProjectsAskBaseBranch": "开始前询问基础分支",
+  "settingsProjectsAskBaseBranchDescription": "每个新变更都会等待，直到你指定它的起始分支和提交目标分支，或选择该项目自己的分支。",
   "settingsProjectsAutonomyOff": "完成的工作会等你确认。",
   "settingsProjectsAutonomyOn": "通过检查的工作可以不经询问直接合并。",
   "settingsProjectsAutonomyPersonal": "就地构建。通过检查的工作一完成就会写入。",

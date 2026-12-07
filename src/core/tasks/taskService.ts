@@ -77,7 +77,7 @@ import { TaskArchive } from "./taskArchive";
 import { TaskCapture } from "./taskCapture";
 import { type TaskCardClick, taskCardClicksSince } from "./taskCardClicks";
 import { TaskDeliveries } from "./taskDeliveries";
-import { recordReference, updateTaskFields } from "./taskFieldEdits";
+import { type BaseBranchPatch, recordReference, updateTaskFields } from "./taskFieldEdits";
 import { TaskGraph, TaskGraphRefusal } from "./taskGraph";
 import { TaskPlacement } from "./taskPlacement";
 import { TaskStarts } from "./taskStarts";
@@ -148,7 +148,7 @@ export type { TaskCardClick } from "./taskCardClicks";
  * errors; a plain Error is a programming fault or an unknown id.
  */
 
-export type UpdateTaskPatch = {
+export type UpdateTaskPatch = BaseBranchPatch & {
   placementRequirements?: PlacementRequirements | null;
   correctRequiredAction?: boolean;
   policies?: TaskPolicyEdits;

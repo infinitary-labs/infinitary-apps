@@ -4906,6 +4906,8 @@ settingsProjectsAccountsLine	accounts
 settingsProjectsAccountsName	account,provider	
 settingsProjectsAccountsNone		
 settingsProjectsAccountsThere	account,where	
+settingsProjectsAskBaseBranch		
+settingsProjectsAskBaseBranchDescription		
 settingsProjectsAutonomyOff		
 settingsProjectsAutonomyOn		
 settingsProjectsAutonomyPersonal		
@@ -6037,6 +6039,7 @@ shellVoiceOpenWindowsSettings
 starAskButton		
 starAskLabel		
 starAskWords		
+taskBaseBranchHold		
 taskBrowserDriverCaptain		
 taskBrowserDriverCrewmate		
 taskBrowserDriverNobody		
@@ -6049,6 +6052,10 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskEditBaseBranch	branch	
+taskEditBaseBranchCleared		
+taskEditUseDefaultBase		
+taskEditUseDefaultBaseCleared		
 taskFilesListen		
 taskFilesNone		
 taskFilesOpenPicture	alt	

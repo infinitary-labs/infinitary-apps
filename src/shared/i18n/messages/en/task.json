@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "waits for a base branch choice before it starts",
   "taskBrowserDriverCaptain": "you have control",
   "taskBrowserDriverCrewmate": "the crewmate is driving",
   "taskBrowserDriverNobody": "nobody is driving",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "stopped after 30 minutes unused",
   "taskBrowserStoppedQuit": "stopped when Infinitary quit",
   "taskBrowserStoppedTaskClosed": "stopped when the task closed",
+  "taskEditBaseBranch": "starts from and is offered onto {branch}",
+  "taskEditBaseBranchCleared": "own base branch cleared",
+  "taskEditUseDefaultBase": "uses the project's own branch",
+  "taskEditUseDefaultBaseCleared": "choice of the project's own branch cleared",
   "taskFilesListen": "Listen",
   "taskFilesNone": "No card of this task holds a file, picture, recording or sound clip yet.",
   "taskFilesOpenPicture": "Open picture: {alt}",

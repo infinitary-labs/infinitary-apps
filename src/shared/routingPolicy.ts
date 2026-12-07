@@ -300,6 +300,20 @@ export const workShapeSchema = z.object({
    */
   branch_from: z.string().optional(),
   /**
+   * The branch this task's work goes into, in place of the project's
+   * working branch (docs/forge.md, "A task's own base branch"): its working
+   * copy starts from it, and its pull request, checks, review and merge
+   * target it. Declared by the first mate before the task starts, on the
+   * captain's words; only on work whose changes go out as pull requests.
+   */
+  base_branch: z.string().optional(),
+  /**
+   * The captain chose the project's own branch for this task: its working
+   * branch, else the host's default. It names no other branch; it answers a
+   * project's ask for a base branch before starting (`askBaseBranch`).
+   */
+  use_default_base: z.boolean().optional(),
+  /**
    * The earlier part of a plan, by key, whose approved merge starts this
    * task (docs/task-graph.md, "A part that starts at approval"): one of its
    * `blocks` prerequisites, declared by the first mate to name which wait
@@ -531,6 +545,8 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "skipped_plan_because",
   "result_schema",
   "branch_from",
+  "base_branch",
+  "use_default_base",
   "start_at_approval",
   "needs_merge",
   "side_effect",
@@ -622,6 +638,8 @@ export const workShapeAskSchema = workShapeSchema
     skipped_plan_because: true,
     result_schema: true,
     branch_from: true,
+    base_branch: true,
+    use_default_base: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

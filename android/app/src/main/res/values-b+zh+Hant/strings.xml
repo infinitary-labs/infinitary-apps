@@ -5273,6 +5273,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">沒有。在某個帳號的「用於」包含這個專案之前，它的工作會等待。</string>
     <string name="settingsProjectsAccountsThere">%1$s（%2$s）</string>
+    <string name="settingsProjectsAskBaseBranch">開始前詢問基礎分支</string>
+    <string name="settingsProjectsAskBaseBranchDescription">每個新變更都會等待，直到你指定它的起始分支與提交目標分支，或選擇該專案自己的分支。</string>
     <string name="settingsProjectsAutonomyOff">完成的工作會等你同意。</string>
     <string name="settingsProjectsAutonomyOn">通過檢查的工作可以不問你就合併。</string>
     <string name="settingsProjectsAutonomyPersonal">就地建置。通過檢查的工作一完成就會寫入。</string>
@@ -6460,6 +6462,7 @@
     <string name="starAskButton">在 GitHub 上點星</string>
     <string name="starAskLabel">開源</string>
     <string name="starAskWords">Infinitary 是開源的。如果你覺得它有用，在 GitHub 上點一顆星能幫助更多人發現它。</string>
+    <string name="taskBaseBranchHold">開始前等待選擇基礎分支</string>
     <string name="taskBrowserDriverCaptain">你正在操作</string>
     <string name="taskBrowserDriverCrewmate">船員正在操作</string>
     <string name="taskBrowserDriverNobody">沒有人在操作</string>
@@ -6472,6 +6475,10 @@
     <string name="taskBrowserStoppedIdle">閒置 30 分鐘後已停止</string>
     <string name="taskBrowserStoppedQuit">Infinitary 結束時已停止</string>
     <string name="taskBrowserStoppedTaskClosed">任務關閉時已停止</string>
+    <string name="taskEditBaseBranch">從 %1$s 開始並提交到該分支</string>
+    <string name="taskEditBaseBranchCleared">已清除自己的基礎分支</string>
+    <string name="taskEditUseDefaultBase">使用專案自己的分支</string>
+    <string name="taskEditUseDefaultBaseCleared">已清除對專案自己分支的選擇</string>
     <string name="taskFilesListen">收聽</string>
     <string name="taskFilesNone">這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。</string>
     <string name="taskFilesOpenPicture">開啟圖片：%1$s</string>

@@ -21936,10 +21936,17 @@ ${events}` : prompt;
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
      */
-    workingBranch: workingBranchSchema.nullable().optional()
+    workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Ask for a base branch before starting: true holds
+     * each new change task of a pull-request project until the captain
+     * names its base branch or chooses the project's own (docs/forge.md,
+     * "Asking for a base branch before starting"); false starts as before.
+     */
+    askBaseBranch: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, askBaseBranch, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -22034,6 +22041,11 @@ ${events}` : prompt;
      * offered onto; absent, the host's default branch.
      */
     workingBranch: workingBranchSchema.optional(),
+    /**
+     * True when each new change task waits for the captain's base branch
+     * choice before it starts; absent, tasks start as before.
+     */
+    askBaseBranch: literal(true).optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an

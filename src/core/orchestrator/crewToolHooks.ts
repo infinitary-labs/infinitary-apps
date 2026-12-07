@@ -7,6 +7,7 @@ import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
 import { planOf } from "@shared/taskPlan";
+import { taskWorkingBranch } from "@shared/workingBranch";
 import {
   CARD_AXI_COMMAND,
   CHANGE_AXI_COMMAND,
@@ -182,9 +183,10 @@ export class CrewToolHooks {
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
     const record = this.core.options.tasks.get(task.id);
     const reader = record?.shape?.unsafe_data_reader === true;
-    const workBranch = record?.repoId
-      ? this.core.options.repos.get(record.repoId)?.workingBranch
-      : undefined;
+    const workBranch = taskWorkingBranch(
+      record?.shape,
+      record?.repoId ? this.core.options.repos.get(record.repoId)?.workingBranch : undefined,
+    );
     return {
       ...(workBranch ? { workBranch } : {}),
       ...(reader ? { fenced: true as const } : {}),

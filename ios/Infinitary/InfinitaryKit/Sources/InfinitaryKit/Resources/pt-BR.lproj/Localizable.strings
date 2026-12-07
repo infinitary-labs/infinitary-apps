@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Perguntar o branch base antes de começar";
+"settingsProjectsAskBaseBranchDescription" = "Cada mudança nova espera até você nomear o branch de onde ela começa e para onde é oferecida, ou escolher o do projeto.";
 "settingsProjectsAutonomyOff" = "O trabalho concluído espera sua palavra.";
 "settingsProjectsAutonomyOn" = "O trabalho que passa nas verificações pode ser mesclado sem perguntar a você.";
 "settingsProjectsAutonomyPersonal" = "Feito no local. O trabalho que passa nas verificações é gravado assim que fica pronto.";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "Dar uma estrela no GitHub";
 "starAskLabel" = "Código aberto";
 "starAskWords" = "O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.";
+"taskBaseBranchHold" = "espera a escolha de um branch base antes de começar";
 "taskBrowserDriverCaptain" = "você tem o controle";
 "taskBrowserDriverCrewmate" = "o tripulante está conduzindo";
 "taskBrowserDriverNobody" = "ninguém está conduzindo";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "parou após 30 minutos sem uso";
 "taskBrowserStoppedQuit" = "parou quando o Infinitary foi fechado";
 "taskBrowserStoppedTaskClosed" = "parou quando a tarefa foi encerrada";
+"taskEditBaseBranch" = "começa de %1$@ e é oferecida para ele";
+"taskEditBaseBranchCleared" = "branch base próprio removido";
+"taskEditUseDefaultBase" = "usa o branch do próprio projeto";
+"taskEditUseDefaultBaseCleared" = "escolha do branch do projeto removida";
 "taskFilesListen" = "Ouvir";
 "taskFilesNone" = "Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.";
 "taskFilesOpenPicture" = "Abrir imagem: %1$@";

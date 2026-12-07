@@ -19,6 +19,7 @@ import {
   workOrders,
 } from "@shared/work";
 import type { BundledRef, CheckedOut, ReadableRef, Unpushed } from "@shared/workCopies";
+import { taskWorkingBranch } from "@shared/workingBranch";
 import { type ComputerCopiesSide, retireCopy } from "../computers/copies";
 import { retireClosedCopy } from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -190,7 +191,7 @@ export class PlacedCopies {
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
-    const from = repoId && !base ? this.options.workingBranch?.(repoId)?.trim() : undefined;
+    const from = repoId && !base ? this.workBranchOf(taskId, repoId) : undefined;
     if (from && !this.takesWorkingBranch(deviceId))
       throw new PreparationFailed(m.projectsWorkingBranchUpdate({ name, branch: from }));
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
@@ -291,7 +292,7 @@ export class PlacedCopies {
         FOLLOWS_PROJECT_ADDRESS,
       );
     const from = this.takesWorkingBranch(deviceId)
-      ? this.options.workingBranch?.(record.repoId)?.trim()
+      ? this.workBranchOf(taskId, record.repoId)
       : undefined;
     const answer = await this.ask(deviceId, "inf:working-copy:prepare", [
       {
@@ -311,6 +312,18 @@ export class PlacedCopies {
     return listsChange(this.options.devices.version(deviceId)?.changes, FOLLOWS_PROJECT_ADDRESS);
   }
 
+  /**
+   * The branch a task's work goes into: its own base branch, else the
+   * project's working branch (docs/forge.md, "A task's own base branch").
+   * A computer that takes a working branch takes either.
+   */
+  private workBranchOf(taskId: string, repoId: string): string | undefined {
+    return taskWorkingBranch(
+      this.options.tasks.get(taskId)?.shape,
+      this.options.workingBranch?.(repoId),
+    );
+  }
+
   private takesWorkingBranch(deviceId: string): boolean {
     return listsChange(this.options.devices.version(deviceId)?.changes, WORKING_BRANCH_PREPARE);
   }
@@ -325,7 +338,7 @@ export class PlacedCopies {
     freshReading?: boolean,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
-    const working = repoId ? this.options.workingBranch?.(repoId)?.trim() : undefined;
+    const working = repoId ? this.workBranchOf(taskId, repoId) : undefined;
     if (working && !this.takesWorkingBranch(deviceId))
       throw new ComputerBehindError(
         m.projectsWorkingBranchUpdate({ name: this.options.deviceName(deviceId), branch: working }),

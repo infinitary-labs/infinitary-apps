@@ -11,10 +11,12 @@ import {
   type WorkShape,
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
+import { isWorkingBranchName } from "@shared/workingBranch";
 import { withoutFirstmateHint } from "../overflow";
 import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
 import { KIND_SOURCE, type KindInput, resolveKind } from "../routing/kindClassifier";
 import { escalationFloor } from "../routing/policy";
+import { isHostRaisedShape } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { elsewhereWords } from "../tasks/taskRelationships";
 import { resultSchemaRefusal } from "../tasks/taskResult";
@@ -74,7 +76,101 @@ export function mergesInOwnBatch(
   if (!record?.repoId || !repo) return false;
   if (change === "current" && record.delivery?.checkTarget) return false;
   if (taskContributesUpstream(record, repo)) return false;
+  // A batch combines onto the project's working branch; a task offered onto
+  // another branch of its own opens a pull request of its own instead.
+  if (ownBaseBranch(record, repo)) return false;
   return ownsBatches(deliveryForRecord(record, repo.delivery), repo);
+}
+
+/**
+ * The base branch a task names for itself when it differs from the
+ * project's working branch (docs/forge.md, "A task's own base branch").
+ */
+export function ownBaseBranch(
+  record: Pick<TaskRecord, "shape"> | undefined,
+  repo: Pick<RepoView, "workingBranch"> | undefined,
+): string | undefined {
+  const own = record?.shape?.base_branch?.trim();
+  return own && own !== repo?.workingBranch?.trim() ? own : undefined;
+}
+
+/** Work kinds that change no code, so no base branch is asked for. */
+const ANSWER_KINDS = new Set(["plan", "research", "retrieval", "reproduce", "review"]);
+
+/** What a base branch choice may be given on, in words the first mate is served. */
+// i18n-exempt: served to the first mate's tools, never shown to a person
+const BASE_BRANCH_PULL_REQUESTS =
+  "base_branch and use_default_base apply only to work in a project whose changes go out as pull requests where it lives.";
+
+/**
+ * A task's base branch choice as the first mate declared it, checked before
+ * anything is filed or changed (docs/forge.md, "A task's own base branch"):
+ * a branch name, or the project's own branch, never both; only for pull
+ * request work in a project that lives on a host; and never beside
+ * branch_from or start_at_approval, whose work already fixes where it starts.
+ * Whether the branch exists where the project lives is checked at the start.
+ */
+export function baseBranchShape(
+  ask: Pick<WorkShapeAsk, "base_branch" | "use_default_base"> | undefined,
+  project: {
+    repo: Pick<RepoView, "kind" | "origin" | "delivery"> | undefined;
+    delivery?: WorkShapeAsk["delivery_ask"];
+    startsFromTask: boolean;
+  },
+): Pick<WorkShape, "base_branch" | "use_default_base"> | { refused: string } {
+  const branch = ask?.base_branch?.trim();
+  const useDefault = ask?.use_default_base === true;
+  if (!branch && !useDefault) return {};
+  if (branch && useDefault)
+    return {
+      // i18n-exempt: served to the first mate's tools, never shown to a person
+      refused: "Name either base_branch or use_default_base, not both.",
+    };
+  const { repo } = project;
+  if (
+    !repo ||
+    repo.kind === "personal" ||
+    !repo.origin ||
+    !opensPullRequest(project.delivery ?? repo.delivery)
+  )
+    return { refused: BASE_BRANCH_PULL_REQUESTS };
+  if (branch && project.startsFromTask)
+    return {
+      // i18n-exempt: served to the first mate's tools, never shown to a person
+      refused:
+        "base_branch cannot go with branch_from or start_at_approval: that task's work already says where this one starts.",
+    };
+  if (branch && !isWorkingBranchName(branch))
+    return {
+      // i18n-exempt: served to the first mate's tools, never shown to a person
+      refused: `base_branch "${branch}" is not a branch name: one path with no spaces, such as release/2.x.`,
+    };
+  return branch ? { base_branch: branch } : { use_default_base: true };
+}
+
+/**
+ * Whether a task waits for the captain's base branch choice before it
+ * starts (docs/forge.md, "Asking for a base branch before starting"): its
+ * project asks for one, it is change work going out as a pull request that
+ * has never started, and nothing chose its base yet - its own base branch,
+ * the project's own by use_default_base, or another task's work it
+ * starts from. A review, a repair's assessment and a program's part follow
+ * the task they belong to.
+ */
+export function needsBaseBranchChoice(
+  record: TaskRecord | undefined,
+  repo: RepoView | undefined,
+): boolean {
+  if (!record || !repo || repo.askBaseBranch !== true) return false;
+  if (record.kind !== "work" || record.status !== "open" || record.startedAt != null) return false;
+  if (repo.kind === "personal" || !repo.origin) return false;
+  if (!opensPullRequest(deliveryForRecord(record, repo.delivery))) return false;
+  const shape = record.shape;
+  if (shape?.deliverable && shape.deliverable !== "change") return false;
+  if (shape?.kind && ANSWER_KINDS.has(shape.kind)) return false;
+  if (shape?.program || shape?.program_part !== undefined || isHostRaisedShape(shape)) return false;
+  if (shape?.base_branch?.trim() || shape?.use_default_base === true) return false;
+  return !(shape?.branch_from || shape?.start_at_approval);
 }
 
 /**
@@ -251,6 +347,9 @@ export function workShape(
       ...(unsafeDataReader ? { unsafe_data_reader: true } : {}),
       ...(inFolder ? { in_place: { folder: true as const } } : {}),
       ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
+      // The branch the captain chose for the work, not for the attempt.
+      ...(inherited?.base_branch ? { base_branch: inherited.base_branch } : {}),
+      ...(inherited?.use_default_base ? { use_default_base: true } : {}),
       escalate_from: escalation.stamp.from,
       escalation: escalation.stamp,
     };
@@ -659,4 +758,16 @@ function keptRefOf(tasks: TaskService, taskId: string): string | undefined {
     .map((event) => (event.data as { saved?: { ref?: unknown } } | null)?.saved?.ref)
     .filter((ref): ref is string => typeof ref === "string" && ref.length > 0);
   return saves.at(-1);
+}
+
+/**
+ * Whether an edit since `before` named or cleared a queued row's model or
+ * its basis: the asks of its shape that decide its tier and its model
+ * (INF-83).
+ */
+export function routingAskMoved(
+  before: WorkShape | null | undefined,
+  after: WorkShape | null | undefined,
+): boolean {
+  return before?.override_model_id !== after?.override_model_id || before?.basis !== after?.basis;
 }

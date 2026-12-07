@@ -407,13 +407,15 @@ export class WorkspaceService {
     builtOn?: string,
     /** The default branch read in place of `origin`'s (`routedReviewBase`). */
     defaultBranch?: string,
+    /** The task's own base branch, read in place of the project's working branch. */
+    ownBase?: string,
   ): Promise<string[] | null> {
     // A named commit that is not in this checkout has no local checklist.
     // The reviewer reports that gap; it does not substitute another head.
     if (!(await resolveCommit(repoDir, headSha))) return null;
     const base =
-      (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ??
-      (await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)));
+      (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch, ownBase)) ??
+      (await reviewDiffBase(repoDir, defaultBranch, this.workOf(repoDir, ownBase)));
     const out = await git(
       repoDir,
       ["diff", "--ignore-submodules=none", "--name-only", "-z", `${base}...${headSha}`],
@@ -436,13 +438,15 @@ export class WorkspaceService {
     headSha: string,
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
+    /** The task's own base branch, read in place of the project's working branch. */
+    ownBase?: string,
   ): Promise<string | undefined> {
     if (!builtOn) return undefined;
     const sha = await resolveCommit(repoDir, builtOn);
     if (!sha || !(await isAncestor(repoDir, sha, headSha))) return undefined;
     const fork = await git(repoDir, [
       "merge-base",
-      await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
+      await reviewDiffBase(repoDir, defaultBranch, this.workOf(repoDir, ownBase)),
       headSha,
     ]).catch(() => null);
     return fork && (await isAncestor(repoDir, fork, sha)) ? sha : undefined;
@@ -468,8 +472,10 @@ export class WorkspaceService {
      * reading compared with another; a read that only shows it skips the fetch.
      */
     fresh = true,
+    /** The task's own base branch, read in place of the project's working branch. */
+    ownBase?: string,
   ): Promise<string | null> {
-    const working = defaultBranch ? undefined : this.options.workingBranch?.(repoDir)?.trim();
+    const working = defaultBranch ? undefined : this.workOf(repoDir, ownBase);
     return readChangeReading(repoDir, headSha, {
       ...(defaultBranch ? { defaultBranch } : {}),
       ...(working ? { workingBranch: working } : {}),
@@ -501,16 +507,18 @@ export class WorkspaceService {
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
     batchBases: readonly string[] = [],
+    /** The task's own base branch, read in place of the project's working branch. */
+    ownBase?: string,
   ): Promise<ChangeLineCount | null> {
     if (!(await resolveCommit(repoDir, headSha))) return null;
     try {
       const fork = await git(repoDir, [
         "merge-base",
-        await reviewDiffBase(repoDir, defaultBranch, this.options.workingBranch?.(repoDir)),
+        await reviewDiffBase(repoDir, defaultBranch, this.workOf(repoDir, ownBase)),
         headSha,
       ]);
       const startingPoint =
-        (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch)) ?? fork;
+        (await this.builtOnAt(repoDir, builtOn, headSha, defaultBranch, ownBase)) ?? fork;
       const batch = await nearestAncestor(repoDir, headSha, batchBases);
       const base =
         batch && !(await isAncestor(repoDir, batch, startingPoint)) ? batch : startingPoint;
@@ -1057,6 +1065,11 @@ export class WorkspaceService {
   /** The branch work goes into, or "" when the folder is gone or names none. */
   async folderDefaultBranch(repoDir: string): Promise<string> {
     return existsSync(repoDir) ? this.branchWorkFollows(repoDir) : "";
+  }
+
+  /** The task's own base branch when it names one, else the project's working branch. */
+  private workOf(repoDir: string, ownBase?: string): string | undefined {
+    return ownBase?.trim() || this.options.workingBranch?.(repoDir)?.trim() || undefined;
   }
 
   /** The working branch when set, otherwise the default branch origin declares. */

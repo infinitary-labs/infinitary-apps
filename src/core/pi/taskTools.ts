@@ -86,6 +86,10 @@ export type TaskToolsDelegate = {
     resultSchema?: Record<string, unknown> | null;
     /** The task whose last commit it starts at (INF-799); empty clears it. */
     branchFrom?: string;
+    /** The branch it starts from and is offered onto, before it starts; empty clears it. */
+    baseBranch?: string;
+    /** The captain chose the project's own branch, before it starts; false clears it. */
+    useDefaultBase?: boolean;
     /** The branch name the first mate wrote, before it starts; empty clears it. */
     branch?: string;
     /** The blocked_by task whose approved merge starts it, before it starts; empty clears it. */
@@ -267,6 +271,10 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // Their rule is said once, in the served sequences guide (INF-799).
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      base_branch: Type.Optional(Type.String({ description: "As spawn_crewmate's base_branch." })),
+      use_default_base: Type.Optional(
+        Type.Boolean({ description: "As spawn_crewmate's use_default_base." }),
+      ),
       start_at_approval: Type.Optional(
         Type.String({
           description:
@@ -323,6 +331,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+        ...(params.base_branch?.trim() ? { base_branch: params.base_branch.trim() } : {}),
+        ...(params.use_default_base ? { use_default_base: true } : {}),
         ...(params.start_at_approval?.trim()
           ? { start_at_approval: params.start_at_approval.trim() }
           : {}),
@@ -416,6 +426,16 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      base_branch: Type.Optional(
+        Type.String({
+          description: "As spawn_crewmate's base_branch, pre-start; empty clears.",
+        }),
+      ),
+      use_default_base: Type.Optional(
+        Type.Boolean({
+          description: "As spawn_crewmate's use_default_base, pre-start; false clears.",
+        }),
+      ),
       branch: Type.Optional(
         Type.String({
           description: "As spawn_crewmate's branch, pre-start; empty clears.",
@@ -817,6 +837,10 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             }
           : {}),
         ...(params.branch_from !== undefined ? { branchFrom: params.branch_from } : {}),
+        ...(params.base_branch !== undefined ? { baseBranch: params.base_branch } : {}),
+        ...(params.use_default_base !== undefined
+          ? { useDefaultBase: params.use_default_base }
+          : {}),
         ...(params.branch !== undefined ? { branch: params.branch } : {}),
         ...(params.start_at_approval !== undefined
           ? { startAtApproval: params.start_at_approval }

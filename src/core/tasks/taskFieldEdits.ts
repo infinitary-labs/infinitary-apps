@@ -1,5 +1,6 @@
 import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
+import * as m from "@shared/i18n/messages.generated";
 import { placementRequirementsSchema } from "@shared/placement";
 import { reasoningWordInEnglish } from "@shared/reasoning";
 import { tagExpressionRefusal } from "@shared/tagExpression";
@@ -107,6 +108,13 @@ export function needsMergeKeys(
   return keys;
 }
 
+/**
+ * Unstarted work's own base branch (docs/forge.md, "A task's own base
+ * branch"), or the project's own by useDefaultBase, already checked; empty
+ * or false clears it.
+ */
+export type BaseBranchPatch = { baseBranch?: string; useDefaultBase?: boolean };
+
 /** Edit the plain fields of a record; one `note` event lists what changed. */
 export function updateTaskFields(
   { writer, projects, service }: TaskFieldEditContext,
@@ -203,6 +211,12 @@ export function updateTaskFields(
     if (handOff.some((field) => field !== undefined) && !unstarted) {
       throw new TaskGraphRefusal(
         "A result shape, branch_from or branch can only change on open work that has not started.",
+      );
+    }
+    if ((patch.baseBranch !== undefined || patch.useDefaultBase !== undefined) && !unstarted) {
+      // i18n-exempt: a tool answer served to the first mate, not shown to a person
+      throw new TaskGraphRefusal(
+        "base_branch and use_default_base can only change on open work that has not started; started work keeps the branch it started from.",
       );
     }
     if (patch.startAtApproval !== undefined && !unstarted) {
@@ -324,6 +338,25 @@ export function updateTaskFields(
           branchFrom ? service.resolve(branchFrom) : undefined,
         ]);
         changes.push(branchFrom ? `branches from ${branchFrom}` : "branch_from cleared");
+      }
+    }
+    if (patch.baseBranch !== undefined) {
+      const base = patch.baseBranch.trim() || undefined;
+      if (base !== record.shape?.base_branch) {
+        update.shape = withShapeKey(update.shape ?? record.shape, "base_branch", base);
+        changes.push(base ? m.taskEditBaseBranch({ branch: base }) : m.taskEditBaseBranchCleared());
+      }
+    }
+    if (patch.useDefaultBase !== undefined) {
+      if (patch.useDefaultBase !== (record.shape?.use_default_base === true)) {
+        update.shape = withShapeKey(
+          update.shape ?? record.shape,
+          "use_default_base",
+          patch.useDefaultBase ? true : undefined,
+        );
+        changes.push(
+          patch.useDefaultBase ? m.taskEditUseDefaultBase() : m.taskEditUseDefaultBaseCleared(),
+        );
       }
     }
     if (patch.startAtApproval !== undefined) {

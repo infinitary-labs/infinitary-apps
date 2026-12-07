@@ -11,6 +11,7 @@ import {
 } from "@shared/presentationDestination";
 import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
+import { withTaskBase } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   AttachmentUploadError,
@@ -1241,7 +1242,8 @@ export class ChangePublication {
     asked: string | undefined,
     elsewhere?: RepoView,
   ): Promise<void> {
-    const repo = elsewhere ?? (record.repoId ? this.options.repos.get(record.repoId) : undefined);
+    const own = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const repo = elsewhere ?? (own ? withTaskBase(record, own) : undefined);
     const origin = forgeOf(repo?.origin);
     if (
       change.number === undefined ||

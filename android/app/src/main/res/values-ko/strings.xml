@@ -5273,6 +5273,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">없습니다. 어떤 계정의 사용 범위에 이 프로젝트가 들어갈 때까지 작업이 기다립니다.</string>
     <string name="settingsProjectsAccountsThere">%1$s (%2$s)</string>
+    <string name="settingsProjectsAskBaseBranch">시작 전에 기준 브랜치 묻기</string>
+    <string name="settingsProjectsAskBaseBranchDescription">새 변경은 시작하고 제안될 브랜치를 지정하거나 이 프로젝트의 브랜치를 고를 때까지 기다립니다.</string>
     <string name="settingsProjectsAutonomyOff">끝난 작업은 선장님의 말을 기다려요.</string>
     <string name="settingsProjectsAutonomyOn">검사를 통과한 작업은 묻지 않고 병합될 수 있어요.</string>
     <string name="settingsProjectsAutonomyPersonal">그 자리에서 만들어요. 검사를 통과한 작업은 끝나는 즉시 기록돼요.</string>
@@ -6460,6 +6462,7 @@
     <string name="starAskButton">GitHub에서 별 누르기</string>
     <string name="starAskLabel">오픈 소스</string>
     <string name="starAskWords">Infinitary는 오픈 소스예요. 유용하다고 느끼셨다면 GitHub에서 별을 눌러 주세요. 더 많은 사람이 찾는 데 도움이 돼요.</string>
+    <string name="taskBaseBranchHold">시작하기 전에 기준 브랜치 선택을 기다려요</string>
     <string name="taskBrowserDriverCaptain">선장님이 조작 중이에요</string>
     <string name="taskBrowserDriverCrewmate">선원이 조작 중이에요</string>
     <string name="taskBrowserDriverNobody">조작하는 사람이 없어요</string>
@@ -6472,6 +6475,10 @@
     <string name="taskBrowserStoppedIdle">30분간 쓰지 않아 중지됨</string>
     <string name="taskBrowserStoppedQuit">Infinitary가 종료될 때 중지됨</string>
     <string name="taskBrowserStoppedTaskClosed">작업이 닫히면서 중지됨</string>
+    <string name="taskEditBaseBranch">%1$s에서 시작하고 %1$s에 제안돼요</string>
+    <string name="taskEditBaseBranchCleared">자체 기준 브랜치를 지웠어요</string>
+    <string name="taskEditUseDefaultBase">프로젝트의 브랜치를 써요</string>
+    <string name="taskEditUseDefaultBaseCleared">프로젝트 브랜치 선택을 지웠어요</string>
     <string name="taskFilesListen">듣기</string>
     <string name="taskFilesNone">이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.</string>
     <string name="taskFilesOpenPicture">사진 열기: %1$s</string>

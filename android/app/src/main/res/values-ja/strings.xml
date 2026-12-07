@@ -5273,6 +5273,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。</string>
     <string name="settingsProjectsAccountsThere">%1$s（%2$s）</string>
+    <string name="settingsProjectsAskBaseBranch">開始前にベースブランチを尋ねる</string>
+    <string name="settingsProjectsAskBaseBranchDescription">新しい変更はそれぞれ、開始元であり提案先となるブランチを指定するか、このプロジェクトのブランチを選ぶまで待ちます。</string>
     <string name="settingsProjectsAutonomyOff">完了した作業はあなたの承認を待ちます。</string>
     <string name="settingsProjectsAutonomyOn">チェックに合格した作業は、確認なしでマージされることがあります。</string>
     <string name="settingsProjectsAutonomyPersonal">その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。</string>
@@ -6460,6 +6462,7 @@
     <string name="starAskButton">GitHub でスターを付ける</string>
     <string name="starAskLabel">オープンソース</string>
     <string name="starAskWords">Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。</string>
+    <string name="taskBaseBranchHold">開始前にベースブランチの選択を待っています</string>
     <string name="taskBrowserDriverCaptain">あなたが操作中</string>
     <string name="taskBrowserDriverCrewmate">乗組員が操作中</string>
     <string name="taskBrowserDriverNobody">誰も操作していません</string>
@@ -6472,6 +6475,10 @@
     <string name="taskBrowserStoppedIdle">30分間使われず停止しました</string>
     <string name="taskBrowserStoppedQuit">Infinitary の終了時に停止しました</string>
     <string name="taskBrowserStoppedTaskClosed">タスクの終了とともに停止しました</string>
+    <string name="taskEditBaseBranch">%1$s から始まり、%1$s に提案されます</string>
+    <string name="taskEditBaseBranchCleared">独自のベースブランチを解除しました</string>
+    <string name="taskEditUseDefaultBase">プロジェクトのブランチを使います</string>
+    <string name="taskEditUseDefaultBaseCleared">プロジェクトのブランチの選択を解除しました</string>
     <string name="taskFilesListen">聴く</string>
     <string name="taskFilesNone">このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。</string>
     <string name="taskFilesOpenPicture">画像を開く: %1$s</string>

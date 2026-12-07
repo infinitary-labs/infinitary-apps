@@ -65,6 +65,7 @@ import {
   branchFromSource,
   classifyShape,
   deliverableOf,
+  routingAskMoved,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -563,6 +564,8 @@ export class CrewStarts {
           headSha ? { headSha } : branchFrom.base,
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
           record?.branch || this.branchStem(taskId, record, title),
+          // The task's own base branch, in place of the project's working branch.
+          record?.shape?.base_branch?.trim() || undefined,
         );
       }
       cwd ??= task.workspace?.cwd ?? "";
@@ -1078,6 +1081,13 @@ export class CrewStarts {
     if (assignedToFirstmate(record))
       return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
     if (heldForGo(this.core, record, options.requested)) return;
+    // Its project asks for a base branch first: nothing starts until the
+    // task names one or the project's own (docs/forge.md, "Asking for a base
+    // branch before starting"). The first mate hears it at its go or its start.
+    if (this.core.hostOps.baseBranchHold(record)) {
+      this.core.hostOps.noteBaseBranchHold(record.id);
+      return;
+    }
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
@@ -1501,16 +1511,4 @@ export class CrewStarts {
       startedAt: since,
     };
   }
-}
-
-/**
- * Whether an edit since `before` named or cleared a queued row's model or
- * its basis: the asks of its shape that decide its tier and its model
- * (INF-83).
- */
-function routingAskMoved(
-  before: WorkShape | null | undefined,
-  after: WorkShape | null | undefined,
-): boolean {
-  return before?.override_model_id !== after?.override_model_id || before?.basis !== after?.basis;
 }

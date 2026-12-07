@@ -15,6 +15,7 @@ import { hasChangeRequests } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import {
   hostTakesBatches,
+  opensPullRequest,
   ownsBatches,
   projectDeliveryChoices,
   type RepoMoveResult,
@@ -578,6 +579,21 @@ function RepositorySettings({
     <>
       {!personal && <FileSettingsWaiting repo={repo} />}
       {!personal && <WorkingBranchField repo={repo} onPatch={onPatch} />}
+      {/* Beside Working branch: both say which branch new work starts from. */}
+      {!personal && opensPullRequest(repo.delivery) && repo.origin && (
+        <PolicyRow
+          title={m.settingsProjectsAskBaseBranch()}
+          description={m.settingsProjectsAskBaseBranchDescription()}
+          wrapsBesideControl
+          control={
+            <Switch
+              checked={repo.askBaseBranch === true}
+              aria-label={m.settingsProjectsAskBaseBranch()}
+              onChange={(askBaseBranch) => onPatch({ askBaseBranch })}
+            />
+          }
+        />
+      )}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
         // its first row is not a Delivery at all - naming it one is the

@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "None. Its work waits until an account's Use on includes this project.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Ask for a base branch before starting";
+"settingsProjectsAskBaseBranchDescription" = "Each new change waits until you name the branch it starts from and is offered onto, or choose this project's own.";
 "settingsProjectsAutonomyOff" = "Finished work waits for your word.";
 "settingsProjectsAutonomyOn" = "Work that passes the checks may merge without asking you.";
 "settingsProjectsAutonomyPersonal" = "Builds in place. Work that passes the checks is written as soon as it is done.";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "Star on GitHub";
 "starAskLabel" = "Open source";
 "starAskWords" = "Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.";
+"taskBaseBranchHold" = "waits for a base branch choice before it starts";
 "taskBrowserDriverCaptain" = "you have control";
 "taskBrowserDriverCrewmate" = "the crewmate is driving";
 "taskBrowserDriverNobody" = "nobody is driving";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "stopped after 30 minutes unused";
 "taskBrowserStoppedQuit" = "stopped when Infinitary quit";
 "taskBrowserStoppedTaskClosed" = "stopped when the task closed";
+"taskEditBaseBranch" = "starts from and is offered onto %1$@";
+"taskEditBaseBranchCleared" = "own base branch cleared";
+"taskEditUseDefaultBase" = "uses the project's own branch";
+"taskEditUseDefaultBaseCleared" = "choice of the project's own branch cleared";
 "taskFilesListen" = "Listen";
 "taskFilesNone" = "No card of this task holds a file, picture, recording or sound clip yet.";
 "taskFilesOpenPicture" = "Open picture: %1$@";

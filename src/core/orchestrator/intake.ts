@@ -62,8 +62,10 @@ import type { TaskPlacement } from "./taskPlacement";
 import { unknownRepoRefusal } from "./unknownRepoRefusal";
 import { limitWaitFor } from "./useOnHold";
 import {
+  baseBranchShape,
   type EscalationPlan,
   handOffShape,
+  needsBaseBranchChoice,
   resolveEscalation,
   UNSAFE_DATA_READER_ANSWERS,
   UNSAFE_DATA_READER_ANSWERS_RULE,
@@ -255,7 +257,10 @@ export class TaskIntake {
     origin?: SavedOrigin;
   }): Promise<{
     taskId: string;
-    /** `starting` for a start behind the answer (INF-3060), or `queued` for a wait. */
+    /**
+     * `starting` for a start behind the answer (INF-3060), `queued` for a
+     * wait, or `base-branch` while its project asks for a base branch first.
+     */
     crewmate: string;
     /** Settles once a start behind the answer has started, waited or failed. */
     started?: Promise<void>;
@@ -396,6 +401,13 @@ export class TaskIntake {
     if (runsOnRefused) throw new Error(`${NOTHING_SPAWNED} ${runsOnRefused}`);
     const handOff = handOffShape(this.options.tasks, input.shape, boundRepoId);
     if ("refused" in handOff) throw new Error(`${NOTHING_SPAWNED} ${handOff.refused}`);
+    const base = baseBranchShape(input.shape, {
+      repo: boundRepoId ? this.options.repos.get(boundRepoId) : undefined,
+      delivery: input.shape?.delivery_ask,
+      startsFromTask: Boolean(input.shape?.branch_from?.trim()),
+    });
+    // i18n-exempt: a tool refusal served to the first mate, never shown to a person
+    if ("refused" in base) throw new Error(`${NOTHING_SPAWNED} ${base.refused}`);
     // The personal workspace's files are the captain's own: a reader runs in
     // another project, or with none in an empty folder of its own.
     if (input.shape?.unsafe_data_reader && placement.personal)
@@ -406,6 +418,7 @@ export class TaskIntake {
         ...workShape(this.options.tasks, input.shape, escalation),
         ...crewStarted,
         ...handOff,
+        ...base,
         ...(runsOnAsk ? { runs_on_ask: runsOnAsk } : {}),
       },
       intent,
@@ -448,6 +461,17 @@ export class TaskIntake {
       this.options.tasks.capture.saveOrigin(taskId, input.origin, crewStarted.internal_step);
     if (escalation) await this.applyEscalation(escalation, taskId);
     this.announcePlanSkip(shape);
+    // Its project asks for a base branch before work starts: it is recorded
+    // and waits for the captain's choice (docs/forge.md, "Asking for a base
+    // branch before starting"), and the spawn's answer says so.
+    const filed = this.options.tasks.get(taskId);
+    if (
+      filed &&
+      needsBaseBranchChoice(filed, boundRepoId ? this.options.repos.get(boundRepoId) : undefined)
+    ) {
+      this.host.broadcastCrewCounts();
+      return { taskId, crewmate: "base-branch" };
+    }
     const started = this.host.startBehind(taskId, {
       requested: { by: "firstmate", spawned: true },
       message: { attachments: input.attachments ?? [], files: input.messageFiles ?? [] },
@@ -820,6 +844,15 @@ export class TaskIntake {
     const title = input.title.trim() || shortTaskTitle(input.intent.goal || "Task");
     const handOff = handOffShape(this.options.tasks, input.shape, placement.repoId);
     if ("refused" in handOff) throw new TaskGraphRefusal(`Nothing was filed. ${handOff.refused}`);
+    const base = baseBranchShape(input.shape, {
+      repo: placement.repoId ? this.options.repos.get(placement.repoId) : undefined,
+      delivery: input.shape?.delivery_ask,
+      startsFromTask: Boolean(
+        input.shape?.branch_from?.trim() || input.shape?.start_at_approval?.trim(),
+      ),
+    });
+    // i18n-exempt: a tool refusal served to the first mate, never shown to a person
+    if ("refused" in base) throw new TaskGraphRefusal(`Nothing was filed. ${base.refused}`);
     const program = input.shape?.program
       ? programShape(input.shape, placement.personal, this.options.programProcess)
       : undefined;
@@ -850,6 +883,7 @@ export class TaskIntake {
       ...workShape(this.options.tasks, input.shape),
       ...crewStarted,
       ...handOff,
+      ...base,
       ...(startAt ? { start_at_approval: startAt } : {}),
       ...(needsMerge.length ? { needs_merge: needsMerge } : {}),
       ...(sideEffect ? { side_effect: true } : {}),

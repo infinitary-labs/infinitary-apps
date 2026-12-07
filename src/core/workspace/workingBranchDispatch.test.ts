@@ -117,6 +117,55 @@ describe("dispatchBase working branch", () => {
     );
   });
 
+  // Issue #336's first ask: a task's own base branch. Its working copy
+  // starts from that branch's tip on origin, in place of the project's
+  // working branch, its review is measured from it, and a name missing
+  // where the project lives refuses the start.
+  it("starts a task from its own base branch on origin and measures its review from there", async () => {
+    const origin = isolated();
+    git(origin, ["init", "-q", "--bare", "-b", "main"]);
+    const dir = isolated();
+    git(dir, ["init", "-q", "-b", "main"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "main"]);
+    git(dir, ["remote", "add", "origin", origin]);
+    git(dir, ["push", "-q", "origin", "main"]);
+    git(dir, ["checkout", "-q", "-b", "staging"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "staging"]);
+    git(dir, ["push", "-q", "origin", "staging"]);
+    git(dir, ["checkout", "-q", "-b", "release/1.x", "main"]);
+    writeFileSync(join(dir, "RELEASE.md"), "release\n");
+    git(dir, ["add", "RELEASE.md"]);
+    git(dir, ["commit", "-q", "-m", "release fix"]);
+    const release = git(dir, ["rev-parse", "HEAD"]);
+    git(dir, ["push", "-q", "origin", "release/1.x"]);
+    git(dir, ["checkout", "-q", "main"]);
+    const home = isolated();
+    const service = new WorkspaceService(
+      { worktreesDir: join(home, "worktrees"), worktreePoolDir: join(home, "pool") } as never,
+      { pool: false, workingBranch: () => "staging" },
+    );
+    const made = await service.createTaskWorktree(
+      "task-own",
+      dir,
+      undefined,
+      undefined,
+      "fm/task-own",
+      "release/1.x",
+    );
+    expect(git(made.cwd, ["rev-parse", "HEAD"])).toBe(release);
+    writeFileSync(join(made.cwd, "FIX.md"), "fix\n");
+    git(made.cwd, ["add", "FIX.md"]);
+    git(made.cwd, ["commit", "-q", "-m", "the task's work"]);
+    const head = git(made.cwd, ["rev-parse", "HEAD"]);
+    expect(
+      await service.reviewChangedFiles(dir, head, undefined, undefined, "release/1.x"),
+    ).toEqual(["FIX.md"]);
+    expect(await service.reviewChangedFiles(dir, head)).toEqual(["FIX.md", "RELEASE.md"]);
+    await expect(
+      service.createTaskWorktree("task-gone", dir, undefined, undefined, "fm/task-gone", "absent"),
+    ).rejects.toThrow(/absent/);
+  });
+
   it("uses the last-seen commit when a fetch of a branch already seen fails", async () => {
     const origin = isolated();
     git(origin, ["init", "-q", "--bare", "-b", "main"]);

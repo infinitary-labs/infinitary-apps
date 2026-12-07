@@ -370,12 +370,19 @@ export const repoPolicyPatchSchema = z
      * an empty setting keeps the host's default branch.
      */
     workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Ask for a base branch before starting: true holds
+     * each new change task of a pull-request project until the captain
+     * names its base branch or chooses the project's own (docs/forge.md,
+     * "Asking for a base branch before starting"); false starts as before.
+     */
+    askBaseBranch: z.boolean().optional(),
   })
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     // i18n-exempt: a tool answer served to the first mate
     message:
-      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several",
+      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, askBaseBranch, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -534,6 +541,11 @@ export const repoViewSchema = z.object({
    * offered onto; absent, the host's default branch.
    */
   workingBranch: workingBranchSchema.optional(),
+  /**
+   * True when each new change task waits for the captain's base branch
+   * choice before it starts; absent, tasks start as before.
+   */
+  askBaseBranch: z.literal(true).optional(),
   /**
    * Whether a runbook that is on at the home offers batched pull requests,
    * so the project may newly choose them (`deliveryChoices`); absent from an

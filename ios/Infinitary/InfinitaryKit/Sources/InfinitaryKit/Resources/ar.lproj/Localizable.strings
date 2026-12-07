@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "اسأل عن الفرع الأساسي قبل البدء";
+"settingsProjectsAskBaseBranchDescription" = "ينتظر كل تغيير جديد حتى تسمّي الفرع الذي يبدأ منه ويُعرض عليه، أو تختار فرع هذا المشروع.";
 "settingsProjectsAutonomyOff" = "العمل المنتهي ينتظر كلمتك.";
 "settingsProjectsAutonomyOn" = "العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.";
 "settingsProjectsAutonomyPersonal" = "يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "ضع نجمة على GitHub";
 "starAskLabel" = "مفتوح المصدر";
 "starAskWords" = "Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.";
+"taskBaseBranchHold" = "ينتظر اختيار الفرع الأساسي قبل أن يبدأ";
 "taskBrowserDriverCaptain" = "التحكم بيدك";
 "taskBrowserDriverCrewmate" = "فرد الطاقم يتحكم فيه";
 "taskBrowserDriverNobody" = "لا أحد يتحكم فيه";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "أُوقف بعد 30 دقيقة دون استخدام";
 "taskBrowserStoppedQuit" = "توقف عند إغلاق Infinitary";
 "taskBrowserStoppedTaskClosed" = "أُوقف عند إغلاق المهمة";
+"taskEditBaseBranch" = "يبدأ من %1$@ ويُعرَض عليه";
+"taskEditBaseBranchCleared" = "أُزيل الفرع الأساسي الخاص";
+"taskEditUseDefaultBase" = "يستخدم فرع المشروع نفسه";
+"taskEditUseDefaultBaseCleared" = "أُزيل اختيار فرع المشروع نفسه";
 "taskFilesListen" = "استمع";
 "taskFilesNone" = "لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.";
 "taskFilesOpenPicture" = "فتح الصورة: %1$@";

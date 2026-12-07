@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
@@ -8,7 +9,7 @@ import { heroShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { projectLine, projectSettings } from "./projects";
 import { readSavedData } from "./savedData";
-import { pressKey } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * The captain's working-branch setting: Settings → Projects shows Working
@@ -110,6 +111,94 @@ test("a project's working branch is saved by keys and a space is refused", async
     await pressKey(field, "Enter");
     await expect(row.getByRole("alert")).toContainText("branch name");
     await expect.poll(saved).toBeNull();
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * Issue #336's second ask: Settings → Projects' Ask for a base branch before
+ * starting, beside Working branch. Space turns it on and off, it reads back
+ * after the project page is closed and reopened, and a local-only project
+ * does not offer it. The completion signal is the saved `ask_base_branch`.
+ * Requires desktop Electron and local git; no sign-in or shared project.
+ */
+test("a project's ask for a base branch is switched by keys and kept", async () => {
+  test.setTimeout(120_000);
+  const userDataDir = scratchDir("infinitary-ask-base-branch-");
+  const { repoDir } = seedRepo(userDataDir);
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: "repo-meterlab",
+    path: repoDir,
+    name: "meterlab",
+    setupKind: "clone",
+    origin: "https://github.com/o/meterlab.git",
+    runsOn: null,
+    delivery: "direct-pr",
+    rigor: "quick",
+  });
+  seedProject(db, {
+    id: "repo-notes",
+    path: scratchDir("infinitary-ask-base-local-"),
+    name: "notes",
+    setupKind: "init",
+    origin: null,
+    runsOn: null,
+    delivery: "local-only",
+    rigor: "quick",
+  });
+  seedHostedOrigins(db, userDataDir);
+  db.close();
+  const launched = await launchApp({ withMockProvider: true, userDataDir });
+  try {
+    const { page, app } = launched;
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.setSize(1100, 900);
+    });
+    const saved = () =>
+      readSavedData(
+        userDataDir,
+        (savedDb) =>
+          (
+            savedDb
+              .prepare("SELECT ask_base_branch FROM repos WHERE id = ?")
+              .get("repo-meterlab") as { ask_base_branch: number | null }
+          ).ask_base_branch,
+      );
+    const name = m.settingsProjectsAskBaseBranch();
+
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Projects", exact: true }).click();
+    const line = projectLine(page, "repo-meterlab").getByRole("button");
+    await pressKey(line, "Enter");
+    const ask = projectSettings(page, "repo-meterlab").getByRole("switch", { name });
+    await expect(ask).not.toBeChecked();
+    expect(await saved()).toBeNull();
+
+    await focusOn(ask);
+    await pressKey(ask, "Space");
+    await expect(ask).toBeChecked();
+    await expect.poll(saved).toBe(1);
+
+    // Leaving Projects closes the project's page; opening it again reads the saved value.
+    await page.getByRole("tab", { name: "General", exact: true }).click();
+    await expect(ask).toBeHidden();
+    await page.getByRole("tab", { name: "Projects", exact: true }).click();
+    await pressKey(line, "Enter");
+    await expect(ask).toBeChecked();
+
+    await focusOn(ask);
+    await pressKey(ask, "Space");
+    await expect(ask).not.toBeChecked();
+    await expect.poll(saved).toBeNull();
+
+    await page.getByRole("tab", { name: "General", exact: true }).click();
+    await page.getByRole("tab", { name: "Projects", exact: true }).click();
+    await pressKey(projectLine(page, "repo-notes").getByRole("button"), "Enter");
+    const notes = projectSettings(page, "repo-notes");
+    await expect(notes.getByText("Where changes go", { exact: true })).toBeVisible();
+    await expect(notes.getByRole("switch", { name })).toHaveCount(0);
   } finally {
     await launched.close();
   }

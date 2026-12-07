@@ -17,7 +17,7 @@ import {
 } from "@shared/presentationDestination";
 import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
-import { resolvedWorkBranch } from "@shared/workingBranch";
+import { resolvedWorkBranch, taskWorkingBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   BATCH_WAITING_WORDS,
@@ -1270,8 +1270,11 @@ export class ChangeMerge {
     | { ok: false; text: string; stop?: MergeStop }
   > {
     const place = forge.place ?? "GitHub";
-    const repoId = this.options.tasks.get(taskId)?.repoId;
-    const work = repoId ? this.options.repos.get(repoId)?.workingBranch : undefined;
+    const task = this.options.tasks.get(taskId);
+    const work = taskWorkingBranch(
+      task?.shape,
+      task?.repoId ? this.options.repos.get(task.repoId)?.workingBranch : undefined,
+    );
     const destination = await resolvedWorkBranch(work, () => forge.defaultBranch()).catch(
       () => undefined,
     );

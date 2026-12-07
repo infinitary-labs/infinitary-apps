@@ -1112,6 +1112,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "None. Its work waits until an account's Use on includes this project.",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "Ask for a base branch before starting",
+  "settingsProjectsAskBaseBranchDescription": "Each new change waits until you name the branch it starts from and is offered onto, or choose this project's own.",
   "settingsProjectsAutonomyOff": "Finished work waits for your word.",
   "settingsProjectsAutonomyOn": "Work that passes the checks may merge without asking you.",
   "settingsProjectsAutonomyPersonal": "Builds in place. Work that passes the checks is written as soon as it is done.",

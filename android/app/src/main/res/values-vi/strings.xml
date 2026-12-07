@@ -5273,6 +5273,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Không có. Công việc của dự án sẽ chờ cho đến khi mục Dùng cho của một tài khoản bao gồm dự án này.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsAskBaseBranch">Hỏi nhánh gốc trước khi bắt đầu</string>
+    <string name="settingsProjectsAskBaseBranchDescription">Mỗi thay đổi mới chờ đến khi bạn nêu nhánh nó bắt đầu từ đó và được đề xuất vào, hoặc chọn nhánh của dự án này.</string>
     <string name="settingsProjectsAutonomyOff">Công việc đã xong sẽ chờ lời đồng ý của bạn.</string>
     <string name="settingsProjectsAutonomyOn">Công việc vượt qua các kiểm tra có thể tự động gộp mà không cần hỏi bạn.</string>
     <string name="settingsProjectsAutonomyPersonal">Xây dựng tại chỗ. Công việc vượt qua các kiểm tra sẽ được ghi ngay khi hoàn tất.</string>
@@ -6460,6 +6462,7 @@
     <string name="starAskButton">Tặng sao trên GitHub</string>
     <string name="starAskLabel">Mã nguồn mở</string>
     <string name="starAskWords">Infinitary là phần mềm mã nguồn mở. Nếu bạn thấy ứng dụng hữu ích, một ngôi sao trên GitHub sẽ giúp nhiều người biết đến hơn.</string>
+    <string name="taskBaseBranchHold">chờ chọn nhánh gốc trước khi bắt đầu</string>
     <string name="taskBrowserDriverCaptain">bạn đang điều khiển</string>
     <string name="taskBrowserDriverCrewmate">thủy thủ đang điều khiển</string>
     <string name="taskBrowserDriverNobody">không ai đang điều khiển</string>
@@ -6472,6 +6475,10 @@
     <string name="taskBrowserStoppedIdle">đã dừng sau 30 phút không dùng</string>
     <string name="taskBrowserStoppedQuit">đã dừng khi Infinitary thoát</string>
     <string name="taskBrowserStoppedTaskClosed">đã dừng khi tác vụ đóng</string>
+    <string name="taskEditBaseBranch">bắt đầu từ %1$s và được đề xuất vào đó</string>
+    <string name="taskEditBaseBranchCleared">đã xóa nhánh gốc riêng</string>
+    <string name="taskEditUseDefaultBase">dùng nhánh của chính dự án</string>
+    <string name="taskEditUseDefaultBaseCleared">đã xóa lựa chọn nhánh của dự án</string>
     <string name="taskFilesListen">Nghe</string>
     <string name="taskFilesNone">Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.</string>
     <string name="taskFilesOpenPicture">Mở ảnh: %1$s</string>

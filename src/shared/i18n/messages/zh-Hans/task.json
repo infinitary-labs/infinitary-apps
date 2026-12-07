@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "开始前等待选择基础分支",
   "taskBrowserDriverCaptain": "由你操作",
   "taskBrowserDriverCrewmate": "船员正在操作",
   "taskBrowserDriverNobody": "没有人在操作",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "闲置 30 分钟后已停止",
   "taskBrowserStoppedQuit": "Infinitary 退出时已停止",
   "taskBrowserStoppedTaskClosed": "任务关闭时已停止",
+  "taskEditBaseBranch": "从 {branch} 开始并提交到该分支",
+  "taskEditBaseBranchCleared": "已清除自己的基础分支",
+  "taskEditUseDefaultBase": "使用项目自己的分支",
+  "taskEditUseDefaultBaseCleared": "已清除对项目自己分支的选择",
   "taskFilesListen": "收听",
   "taskFilesNone": "这个任务的卡片还没有文件、图片、录屏或声音片段。",
   "taskFilesOpenPicture": "打开图片：{alt}",

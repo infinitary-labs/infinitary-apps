@@ -1133,6 +1133,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "Aucun. Son travail attend qu’un compte inclue ce projet dans « Utiliser pour ».",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "Demander la branche de base avant de commencer",
+  "settingsProjectsAskBaseBranchDescription": "Chaque nouveau changement attend que vous nommiez la branche dont il part et à laquelle il est proposé, ou que vous choisissiez celle du projet.",
   "settingsProjectsAutonomyOff": "Le travail terminé attend votre accord.",
   "settingsProjectsAutonomyOn": "Le travail qui passe les vérifications peut être fusionné sans vous demander.",
   "settingsProjectsAutonomyPersonal": "Construit sur place. Le travail qui passe les vérifications est écrit dès qu’il est terminé.",

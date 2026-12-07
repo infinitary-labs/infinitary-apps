@@ -39,6 +39,7 @@ import {
   type NoChecksChange,
   type NoChecksRecord,
   noChecksRecordSchema,
+  opensPullRequest,
   type ProjectsFolderView,
   type RepoDelivery,
   type RepoKind,
@@ -161,6 +162,7 @@ type Row = {
   file_settings_json?: string | null;
   review_gate_json?: string | null;
   working_branch?: string | null;
+  ask_base_branch?: number | null;
 };
 
 /** Where a new repository goes: a task key of its own, or the existing project it joins by key. */
@@ -170,7 +172,7 @@ type Into = { key?: string | undefined; project?: string | undefined };
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, working_branch, ask_base_branch";
 
 function fromRow(
   row: Row,
@@ -212,6 +214,7 @@ function fromRow(
     ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
     decisionCards: decisionCardsOf(row.decision_cards),
     ...(row.working_branch ? { workingBranch: row.working_branch } : {}),
+    ...(row.ask_base_branch ? { askBaseBranch: true as const } : {}),
   };
 }
 
@@ -951,6 +954,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
             .run(changes.workingBranch, id);
+        if (changes.askBaseBranch !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET ask_base_branch = ? WHERE id = ?")
+            .run(changes.askBaseBranch ? 1 : null, id);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);
@@ -992,6 +1000,14 @@ export class RepoRegistry {
       );
     if (changes.workingBranch && !workingBranchSchema.safeParse(changes.workingBranch).success)
       throw new Error(m.settingsProjectsWorkingBranchInvalid());
+    if (
+      changes.askBaseBranch === true &&
+      (!opensPullRequest(changes.delivery ?? repo.delivery) || !(changes.origin ?? repo.origin))
+    )
+      // i18n-exempt: a tool answer; Settings offers the switch only on a pull-request project
+      throw new Error(
+        "askBaseBranch applies only to a project whose changes go out as pull requests where it lives.",
+      );
     const fromFile = fileSettingsRefusal(repo, changes);
     if (fromFile) throw new Error(fromFile);
     const name = changes.name ?? repo.name;

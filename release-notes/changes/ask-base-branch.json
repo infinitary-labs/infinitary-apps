@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "ask-base-branch",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Choose a base branch for each change",
+      "body": "You can now name the branch one task starts from and is offered onto, such as \"start this from release/2.x\", in place of the project's working branch. That task opens a pull request of its own and does not join the project's batch. Settings → Projects also has Ask for a base branch before starting: each new change in that project waits until you name a branch for it or choose the project's own, and your first mate asks you on a card.",
+      "picture": {
+        "dark": "ask-base-branch-dark.png",
+        "light": "ask-base-branch-light.png",
+        "alt": "Settings for meterlab, on the Changes group, with Ask for a base branch before starting switched off below Working branch"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

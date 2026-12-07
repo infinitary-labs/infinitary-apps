@@ -5637,6 +5637,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsAskBaseBranch">Perguntar o branch base antes de começar</string>
+    <string name="settingsProjectsAskBaseBranchDescription">Cada mudança nova espera até você nomear o branch de onde ela começa e para onde é oferecida, ou escolher o do projeto.</string>
     <string name="settingsProjectsAutonomyOff">O trabalho concluído espera sua palavra.</string>
     <string name="settingsProjectsAutonomyOn">O trabalho que passa nas verificações pode ser mesclado sem perguntar a você.</string>
     <string name="settingsProjectsAutonomyPersonal">Feito no local. O trabalho que passa nas verificações é gravado assim que fica pronto.</string>
@@ -6880,6 +6882,7 @@
     <string name="starAskButton">Dar uma estrela no GitHub</string>
     <string name="starAskLabel">Código aberto</string>
     <string name="starAskWords">O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.</string>
+    <string name="taskBaseBranchHold">espera a escolha de um branch base antes de começar</string>
     <string name="taskBrowserDriverCaptain">você tem o controle</string>
     <string name="taskBrowserDriverCrewmate">o tripulante está conduzindo</string>
     <string name="taskBrowserDriverNobody">ninguém está conduzindo</string>
@@ -6892,6 +6895,10 @@
     <string name="taskBrowserStoppedIdle">parou após 30 minutos sem uso</string>
     <string name="taskBrowserStoppedQuit">parou quando o Infinitary foi fechado</string>
     <string name="taskBrowserStoppedTaskClosed">parou quando a tarefa foi encerrada</string>
+    <string name="taskEditBaseBranch">começa de %1$s e é oferecida para ele</string>
+    <string name="taskEditBaseBranchCleared">branch base próprio removido</string>
+    <string name="taskEditUseDefaultBase">usa o branch do próprio projeto</string>
+    <string name="taskEditUseDefaultBaseCleared">escolha do branch do projeto removida</string>
     <string name="taskFilesListen">Ouvir</string>
     <string name="taskFilesNone">Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.</string>
     <string name="taskFilesOpenPicture">Abrir imagem: %1$s</string>

@@ -1133,6 +1133,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "Ninguna. Su trabajo espera hasta que el «Usar en» de una cuenta incluya este proyecto.",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "Preguntar la rama base antes de empezar",
+  "settingsProjectsAskBaseBranchDescription": "Cada cambio nuevo espera hasta que nombres la rama desde la que empieza y hacia la que se ofrece, o elijas la de este proyecto.",
   "settingsProjectsAutonomyOff": "El trabajo terminado espera tu palabra.",
   "settingsProjectsAutonomyOn": "El trabajo que supera las comprobaciones puede fusionarse sin preguntarte.",
   "settingsProjectsAutonomyPersonal": "Se construye en el lugar. El trabajo que supera las comprobaciones se escribe en cuanto está terminado.",

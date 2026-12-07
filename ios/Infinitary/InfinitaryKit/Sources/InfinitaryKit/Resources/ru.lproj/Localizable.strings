@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Нет. Работа проекта ждёт, пока этот проект не появится в «Использовать в» какого-либо аккаунта.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Спрашивать базовую ветку перед началом";
+"settingsProjectsAskBaseBranchDescription" = "Каждое новое изменение ждёт, пока вы не назовёте ветку, с которой оно начинается и в которую предлагается, или не выберете ветку этого проекта.";
 "settingsProjectsAutonomyOff" = "Готовая работа ждёт вашего слова.";
 "settingsProjectsAutonomyOn" = "Работа, которая прошла проверки, может сливаться, не спрашивая вас.";
 "settingsProjectsAutonomyPersonal" = "Собирается прямо в папке. Работа, которая прошла проверки, записывается сразу, как только готова.";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "Поставить звезду на GitHub";
 "starAskLabel" = "Открытый код";
 "starAskWords" = "Infinitary — проект с открытым кодом. Если он вам полезен, звезда на GitHub поможет большему числу людей узнать о нём.";
+"taskBaseBranchHold" = "ждёт выбора базовой ветки перед началом";
 "taskBrowserDriverCaptain" = "управляете вы";
 "taskBrowserDriverCrewmate" = "управляет член экипажа";
 "taskBrowserDriverNobody" = "никто не управляет";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "остановлен после 30 минут простоя";
 "taskBrowserStoppedQuit" = "остановлен при выходе из Infinitary";
 "taskBrowserStoppedTaskClosed" = "остановлен при закрытии задачи";
+"taskEditBaseBranch" = "начинается с ветки %1$@ и предлагается в неё";
+"taskEditBaseBranchCleared" = "собственная базовая ветка снята";
+"taskEditUseDefaultBase" = "использует ветку проекта";
+"taskEditUseDefaultBaseCleared" = "выбор ветки проекта снят";
 "taskFilesListen" = "Слушать";
 "taskFilesNone" = "Ни в одной карточке этой задачи пока нет файла, изображения, записи или звукового фрагмента.";
 "taskFilesOpenPicture" = "Открыть изображение: %1$@";

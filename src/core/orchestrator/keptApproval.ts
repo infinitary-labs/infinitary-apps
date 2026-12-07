@@ -1146,6 +1146,8 @@ export class KeptApproval {
         authorization.approvedHead,
         undefined,
         readingBasesOf(this.host.repos, fresh),
+        true,
+        fresh.shape?.base_branch,
       );
       if (!reading) return;
       const current = standingAuthorization(this.host.tasks.get(taskId)?.delivery);

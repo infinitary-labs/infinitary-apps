@@ -691,6 +691,18 @@ export function createCrewTools(delegate: CrewDelegate) {
             "Start from this task’s last commit, held here; for work on another computer, name its pushed version in the brief.",
         }),
       ),
+      base_branch: Type.Optional(
+        Type.String({
+          description:
+            "On the captain's words, the branch this task starts from and offers its pull request onto, in place of the project's working branch; it opens a pull request of its own, never a batch's. Pull-request work only; not with branch_from or start_at_approval.",
+        }),
+      ),
+      use_default_base: Type.Optional(
+        Type.Boolean({
+          description:
+            "True when the captain chose the project's own branch for this task, answering its askBaseBranch hold.",
+        }),
+      ),
       branch: Type.Optional(BRANCH_PARAM),
       start_after: Type.Optional(
         Type.Object(
@@ -744,6 +756,8 @@ export function createCrewTools(delegate: CrewDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
+        ...(params.base_branch ? { base_branch: params.base_branch } : {}),
+        ...(params.use_default_base ? { use_default_base: true } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
       });
       const intent = parseSpawnIntent({
@@ -773,6 +787,10 @@ export function createCrewTools(delegate: CrewDelegate) {
       // A named model routes only when it can serve, so which model took
       // the task is told once it runs, never the named one on its own
       // (FI3-444).
+      if (crewmate === "base-branch")
+        return {
+          text: `Recorded task ${taskId}${named}; it waits for a base branch choice before it starts, since its project asks for one. Ask the captain on a decision card which branch it starts from and is offered onto, then update_task it with base_branch, or use_default_base for the project's own branch, and start_now.${line}`,
+        };
       if (queued) {
         return {
           text: `Queued task ${taskId}${named}; it starts when its wait ends and you will hear about it as [fm-op] messages.${shape?.override_model_id ? " Which model takes it is known only once it starts." : ""}${line}`,
@@ -1072,6 +1090,8 @@ function shapeAskFrom(params: {
   skipped_plan_because?: string;
   result_schema?: Record<string, unknown>;
   branch_from?: string;
+  base_branch?: string;
+  use_default_base?: boolean;
   branch?: string;
 }): WorkShapeAsk | undefined {
   const basis = params.basis?.trim();
@@ -1110,6 +1130,8 @@ function shapeAskFrom(params: {
       : {}),
     ...(params.result_schema ? { result_schema: params.result_schema } : {}),
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+    ...(params.base_branch?.trim() ? { base_branch: params.base_branch.trim() } : {}),
+    ...(params.use_default_base ? { use_default_base: true } : {}),
     ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
   };
   return Object.keys(ask).length > 0 ? ask : undefined;

@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "ждёт выбора базовой ветки перед началом",
   "taskBrowserDriverCaptain": "управляете вы",
   "taskBrowserDriverCrewmate": "управляет член экипажа",
   "taskBrowserDriverNobody": "никто не управляет",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "остановлен после 30 минут простоя",
   "taskBrowserStoppedQuit": "остановлен при выходе из Infinitary",
   "taskBrowserStoppedTaskClosed": "остановлен при закрытии задачи",
+  "taskEditBaseBranch": "начинается с ветки {branch} и предлагается в неё",
+  "taskEditBaseBranchCleared": "собственная базовая ветка снята",
+  "taskEditUseDefaultBase": "использует ветку проекта",
+  "taskEditUseDefaultBaseCleared": "выбор ветки проекта снят",
   "taskFilesListen": "Слушать",
   "taskFilesNone": "Ни в одной карточке этой задачи пока нет файла, изображения, записи или звукового фрагмента.",
   "taskFilesOpenPicture": "Открыть изображение: {alt}",

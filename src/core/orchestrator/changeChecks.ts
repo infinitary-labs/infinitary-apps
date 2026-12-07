@@ -18,6 +18,7 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
 import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
+import { taskWorkingBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   allowanceResetOf,
@@ -320,7 +321,7 @@ export class ChangeChecks {
       return kept;
     try {
       const repo = record.repoId ? this.context.options.repos.get(record.repoId) : undefined;
-      const main = await forge.branchChecks(repo?.workingBranch);
+      const main = await forge.branchChecks(taskWorkingBranch(record.shape, repo?.workingBranch));
       return {
         head: change.headSha,
         sha: main.sha,

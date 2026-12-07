@@ -1133,6 +1133,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "Nenhuma. O trabalho espera até que o “Usar em” de uma conta inclua este projeto.",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "Perguntar o branch base antes de começar",
+  "settingsProjectsAskBaseBranchDescription": "Cada mudança nova espera até você nomear o branch de onde ela começa e para onde é oferecida, ou escolher o do projeto.",
   "settingsProjectsAutonomyOff": "O trabalho concluído espera sua palavra.",
   "settingsProjectsAutonomyOn": "O trabalho que passa nas verificações pode ser mesclado sem perguntar a você.",
   "settingsProjectsAutonomyPersonal": "Feito no local. O trabalho que passa nas verificações é gravado assim que fica pronto.",

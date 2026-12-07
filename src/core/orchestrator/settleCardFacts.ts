@@ -912,7 +912,14 @@ export class SettleFacts {
       if (!head || (record.delivery?.headSha && record.delivery.headSha !== head)) return;
       const reading = record.deviceId
         ? remote?.changeLines
-        : await workspace.changeLines(record.repoDir, head, builtOn?.head, undefined, batchBases);
+        : await workspace.changeLines(
+            record.repoDir,
+            head,
+            builtOn?.head,
+            undefined,
+            batchBases,
+            record.shape?.base_branch,
+          );
       if (!reading) return;
       const current = this.options.tasks.get(record.id);
       // A read crossing the connection may finish after the offered version or placement moved.

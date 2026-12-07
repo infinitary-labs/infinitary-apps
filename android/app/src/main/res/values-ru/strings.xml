@@ -5819,6 +5819,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Нет. Работа проекта ждёт, пока этот проект не появится в «Использовать в» какого-либо аккаунта.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsAskBaseBranch">Спрашивать базовую ветку перед началом</string>
+    <string name="settingsProjectsAskBaseBranchDescription">Каждое новое изменение ждёт, пока вы не назовёте ветку, с которой оно начинается и в которую предлагается, или не выберете ветку этого проекта.</string>
     <string name="settingsProjectsAutonomyOff">Готовая работа ждёт вашего слова.</string>
     <string name="settingsProjectsAutonomyOn">Работа, которая прошла проверки, может сливаться, не спрашивая вас.</string>
     <string name="settingsProjectsAutonomyPersonal">Собирается прямо в папке. Работа, которая прошла проверки, записывается сразу, как только готова.</string>
@@ -7090,6 +7092,7 @@
     <string name="starAskButton">Поставить звезду на GitHub</string>
     <string name="starAskLabel">Открытый код</string>
     <string name="starAskWords">Infinitary — проект с открытым кодом. Если он вам полезен, звезда на GitHub поможет большему числу людей узнать о нём.</string>
+    <string name="taskBaseBranchHold">ждёт выбора базовой ветки перед началом</string>
     <string name="taskBrowserDriverCaptain">управляете вы</string>
     <string name="taskBrowserDriverCrewmate">управляет член экипажа</string>
     <string name="taskBrowserDriverNobody">никто не управляет</string>
@@ -7102,6 +7105,10 @@
     <string name="taskBrowserStoppedIdle">остановлен после 30 минут простоя</string>
     <string name="taskBrowserStoppedQuit">остановлен при выходе из Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">остановлен при закрытии задачи</string>
+    <string name="taskEditBaseBranch">начинается с ветки %1$s и предлагается в неё</string>
+    <string name="taskEditBaseBranchCleared">собственная базовая ветка снята</string>
+    <string name="taskEditUseDefaultBase">использует ветку проекта</string>
+    <string name="taskEditUseDefaultBaseCleared">выбор ветки проекта снят</string>
     <string name="taskFilesListen">Слушать</string>
     <string name="taskFilesNone">Ни в одной карточке этой задачи пока нет файла, изображения, записи или звукового фрагмента.</string>
     <string name="taskFilesOpenPicture">Открыть изображение: %1$s</string>

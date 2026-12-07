@@ -1154,6 +1154,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "Нет. Работа проекта ждёт, пока этот проект не появится в «Использовать в» какого-либо аккаунта.",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "Спрашивать базовую ветку перед началом",
+  "settingsProjectsAskBaseBranchDescription": "Каждое новое изменение ждёт, пока вы не назовёте ветку, с которой оно начинается и в которую предлагается, или не выберете ветку этого проекта.",
   "settingsProjectsAutonomyOff": "Готовая работа ждёт вашего слова.",
   "settingsProjectsAutonomyOn": "Работа, которая прошла проверки, может сливаться, не спрашивая вас.",
   "settingsProjectsAutonomyPersonal": "Собирается прямо в папке. Работа, которая прошла проверки, записывается сразу, как только готова.",

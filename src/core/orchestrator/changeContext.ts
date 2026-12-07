@@ -9,7 +9,7 @@ import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
-import { resolvedWorkBranch } from "@shared/workingBranch";
+import { resolvedWorkBranch, taskWorkingBranch, withTaskBase } from "@shared/workingBranch";
 import type { NamingRule } from "../../shared/runbooks";
 import type { Batches } from "../batches/batches";
 import { fixBase } from "../batches/combine";
@@ -330,7 +330,8 @@ export class ChangeContext {
       record,
       branch: record.branch,
       forge: this.options.forgeFor(destination, dir),
-      repo,
+      // Every reader of this change's working branch reads the task's own base branch.
+      repo: repo ? withTaskBase(record, repo) : repo,
       dir,
       elsewhere: false,
     };
@@ -521,7 +522,7 @@ export class ChangeContext {
     const origin = task && registry ? publicationRepo(task, registry).origin : undefined;
     const trackedTip = (tracked: string) =>
       git(dir, ["rev-parse", "--verify", "--quiet", `${tracked}^{commit}`]).catch(() => "");
-    const work = registry?.workingBranch?.trim() || undefined;
+    const work = taskWorkingBranch(task?.shape, registry?.workingBranch);
     if (!origin || !task) {
       const name = work || (await forge.defaultBranch());
       const cached = await trackedTip(`refs/remotes/origin/${name}`);

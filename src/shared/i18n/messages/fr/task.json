@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "attend le choix d'une branche de base avant de commencer",
   "taskBrowserDriverCaptain": "vous avez la main",
   "taskBrowserDriverCrewmate": "l’équipier pilote",
   "taskBrowserDriverNobody": "personne ne pilote",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "arrêté après 30 min sans usage",
   "taskBrowserStoppedQuit": "arrêté quand Infinitary a quitté",
   "taskBrowserStoppedTaskClosed": "arrêté à la clôture de la tâche",
+  "taskEditBaseBranch": "part de {branch} et y est proposée",
+  "taskEditBaseBranchCleared": "branche de base propre retirée",
+  "taskEditUseDefaultBase": "utilise la branche du projet",
+  "taskEditUseDefaultBaseCleared": "choix de la branche du projet retiré",
   "taskFilesListen": "Écouter",
   "taskFilesNone": "Aucune carte de cette tâche ne contient encore de fichier, d'image, d'enregistrement ou d'extrait sonore.",
   "taskFilesOpenPicture": "Ouvrir l'image : {alt}",

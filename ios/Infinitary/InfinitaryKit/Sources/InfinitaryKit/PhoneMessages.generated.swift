@@ -4912,6 +4912,8 @@ public enum PhoneMessages {
     public static func `settingsProjectsAccountsName`(`account`: String, `provider`: String) -> String { PhoneWords.format("settingsProjectsAccountsName", [`account`, `provider`]) }
     public static func `settingsProjectsAccountsNone`() -> String { PhoneWords.format("settingsProjectsAccountsNone", []) }
     public static func `settingsProjectsAccountsThere`(`account`: String, `where`: String) -> String { PhoneWords.format("settingsProjectsAccountsThere", [`account`, `where`]) }
+    public static func `settingsProjectsAskBaseBranch`() -> String { PhoneWords.format("settingsProjectsAskBaseBranch", []) }
+    public static func `settingsProjectsAskBaseBranchDescription`() -> String { PhoneWords.format("settingsProjectsAskBaseBranchDescription", []) }
     public static func `settingsProjectsAutonomyOff`() -> String { PhoneWords.format("settingsProjectsAutonomyOff", []) }
     public static func `settingsProjectsAutonomyOn`() -> String { PhoneWords.format("settingsProjectsAutonomyOn", []) }
     public static func `settingsProjectsAutonomyPersonal`() -> String { PhoneWords.format("settingsProjectsAutonomyPersonal", []) }
@@ -6043,6 +6045,7 @@ public enum PhoneMessages {
     public static func `starAskButton`() -> String { PhoneWords.format("starAskButton", []) }
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
+    public static func `taskBaseBranchHold`() -> String { PhoneWords.format("taskBaseBranchHold", []) }
     public static func `taskBrowserDriverCaptain`() -> String { PhoneWords.format("taskBrowserDriverCaptain", []) }
     public static func `taskBrowserDriverCrewmate`() -> String { PhoneWords.format("taskBrowserDriverCrewmate", []) }
     public static func `taskBrowserDriverNobody`() -> String { PhoneWords.format("taskBrowserDriverNobody", []) }
@@ -6055,6 +6058,10 @@ public enum PhoneMessages {
     public static func `taskBrowserStoppedIdle`() -> String { PhoneWords.format("taskBrowserStoppedIdle", []) }
     public static func `taskBrowserStoppedQuit`() -> String { PhoneWords.format("taskBrowserStoppedQuit", []) }
     public static func `taskBrowserStoppedTaskClosed`() -> String { PhoneWords.format("taskBrowserStoppedTaskClosed", []) }
+    public static func `taskEditBaseBranch`(`branch`: String) -> String { PhoneWords.format("taskEditBaseBranch", [`branch`]) }
+    public static func `taskEditBaseBranchCleared`() -> String { PhoneWords.format("taskEditBaseBranchCleared", []) }
+    public static func `taskEditUseDefaultBase`() -> String { PhoneWords.format("taskEditUseDefaultBase", []) }
+    public static func `taskEditUseDefaultBaseCleared`() -> String { PhoneWords.format("taskEditUseDefaultBaseCleared", []) }
     public static func `taskFilesListen`() -> String { PhoneWords.format("taskFilesListen", []) }
     public static func `taskFilesNone`() -> String { PhoneWords.format("taskFilesNone", []) }
     public static func `taskFilesOpenPicture`(`alt`: String) -> String { PhoneWords.format("taskFilesOpenPicture", [`alt`]) }
@@ -11350,6 +11357,8 @@ extension PhoneWords {
         "settingsProjectsAccountsName": ["account", "provider"],
         "settingsProjectsAccountsNone": [],
         "settingsProjectsAccountsThere": ["account", "where"],
+        "settingsProjectsAskBaseBranch": [],
+        "settingsProjectsAskBaseBranchDescription": [],
         "settingsProjectsAutonomyOff": [],
         "settingsProjectsAutonomyOn": [],
         "settingsProjectsAutonomyPersonal": [],
@@ -12481,6 +12490,7 @@ extension PhoneWords {
         "starAskButton": [],
         "starAskLabel": [],
         "starAskWords": [],
+        "taskBaseBranchHold": [],
         "taskBrowserDriverCaptain": [],
         "taskBrowserDriverCrewmate": [],
         "taskBrowserDriverNobody": [],
@@ -12493,6 +12503,10 @@ extension PhoneWords {
         "taskBrowserStoppedIdle": [],
         "taskBrowserStoppedQuit": [],
         "taskBrowserStoppedTaskClosed": [],
+        "taskEditBaseBranch": ["branch"],
+        "taskEditBaseBranchCleared": [],
+        "taskEditUseDefaultBase": [],
+        "taskEditUseDefaultBaseCleared": [],
         "taskFilesListen": [],
         "taskFilesNone": [],
         "taskFilesOpenPicture": ["alt"],

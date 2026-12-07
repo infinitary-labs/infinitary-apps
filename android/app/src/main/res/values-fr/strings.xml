@@ -5637,6 +5637,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">Aucun. Son travail attend qu’un compte inclue ce projet dans « Utiliser pour ».</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsAskBaseBranch">Demander la branche de base avant de commencer</string>
+    <string name="settingsProjectsAskBaseBranchDescription">Chaque nouveau changement attend que vous nommiez la branche dont il part et à laquelle il est proposé, ou que vous choisissiez celle du projet.</string>
     <string name="settingsProjectsAutonomyOff">Le travail terminé attend votre accord.</string>
     <string name="settingsProjectsAutonomyOn">Le travail qui passe les vérifications peut être fusionné sans vous demander.</string>
     <string name="settingsProjectsAutonomyPersonal">Construit sur place. Le travail qui passe les vérifications est écrit dès qu’il est terminé.</string>
@@ -6880,6 +6882,7 @@
     <string name="starAskButton">Ajouter une étoile sur GitHub</string>
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary est open source. Si vous le trouvez utile, une étoile sur GitHub aide davantage de personnes à le découvrir.</string>
+    <string name="taskBaseBranchHold">attend le choix d\'une branche de base avant de commencer</string>
     <string name="taskBrowserDriverCaptain">vous avez la main</string>
     <string name="taskBrowserDriverCrewmate">l’équipier pilote</string>
     <string name="taskBrowserDriverNobody">personne ne pilote</string>
@@ -6892,6 +6895,10 @@
     <string name="taskBrowserStoppedIdle">arrêté après 30 min sans usage</string>
     <string name="taskBrowserStoppedQuit">arrêté quand Infinitary a quitté</string>
     <string name="taskBrowserStoppedTaskClosed">arrêté à la clôture de la tâche</string>
+    <string name="taskEditBaseBranch">part de %1$s et y est proposée</string>
+    <string name="taskEditBaseBranchCleared">branche de base propre retirée</string>
+    <string name="taskEditUseDefaultBase">utilise la branche du projet</string>
+    <string name="taskEditUseDefaultBaseCleared">choix de la branche du projet retiré</string>
     <string name="taskFilesListen">Écouter</string>
     <string name="taskFilesNone">Aucune carte de cette tâche ne contient encore de fichier, d\'image, d\'enregistrement ou d\'extrait sonore.</string>
     <string name="taskFilesOpenPicture">Ouvrir l\'image : %1$s</string>

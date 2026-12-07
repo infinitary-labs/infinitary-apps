@@ -1196,6 +1196,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "لا شيء. ينتظر عمله حتى يشمل «الاستخدام في» لأحد الحسابات هذا المشروع.",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "اسأل عن الفرع الأساسي قبل البدء",
+  "settingsProjectsAskBaseBranchDescription": "ينتظر كل تغيير جديد حتى تسمّي الفرع الذي يبدأ منه ويُعرض عليه، أو تختار فرع هذا المشروع.",
   "settingsProjectsAutonomyOff": "العمل المنتهي ينتظر كلمتك.",
   "settingsProjectsAutonomyOn": "العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.",
   "settingsProjectsAutonomyPersonal": "يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.",

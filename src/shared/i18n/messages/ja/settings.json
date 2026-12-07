@@ -1091,6 +1091,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "ありません。どれかのアカウントの使用先にこのプロジェクトが入るまで、作業は待機します。",
   "settingsProjectsAccountsThere": "{account}（{where}）",
+  "settingsProjectsAskBaseBranch": "開始前にベースブランチを尋ねる",
+  "settingsProjectsAskBaseBranchDescription": "新しい変更はそれぞれ、開始元であり提案先となるブランチを指定するか、このプロジェクトのブランチを選ぶまで待ちます。",
   "settingsProjectsAutonomyOff": "完了した作業はあなたの承認を待ちます。",
   "settingsProjectsAutonomyOn": "チェックに合格した作業は、確認なしでマージされることがあります。",
   "settingsProjectsAutonomyPersonal": "その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。",

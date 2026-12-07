@@ -11,6 +11,7 @@ import {
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
+import { taskWorkingBranch } from "@shared/workingBranch";
 import { readingBatchBases } from "../batches/line";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
@@ -45,6 +46,8 @@ export function taskChangeReader(
         headSha: string,
         defaultBranch?: string,
         batchBases?: readonly string[],
+        fresh?: boolean,
+        ownBase?: string,
       ): Promise<string | null>;
     };
     repos: {
@@ -61,15 +64,19 @@ export function taskChangeReader(
       ): Promise<{ headSha: string; changeReading?: string }>;
     };
   },
-  record: Pick<TaskRecord, "id" | "repoId" | "deviceId">,
+  record: Pick<TaskRecord, "id" | "repoId" | "deviceId"> & Partial<Pick<TaskRecord, "shape">>,
 ): ChangeReader {
   const bases = readingBasesOf(host.repos, record);
+  const ownBase = record.shape?.base_branch?.trim() || undefined;
   return async (repoDir, sha) => {
     const here = await (host.workspace
-      ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases)
+      ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases, true, ownBase)
       : readChangeReading(repoDir, sha, {
           batchBases: bases,
-          workingBranch: record.repoId ? host.repos.get(record.repoId)?.workingBranch : undefined,
+          workingBranch: taskWorkingBranch(
+            record.shape,
+            record.repoId ? host.repos.get(record.repoId)?.workingBranch : undefined,
+          ),
         })
     ).catch(() => null);
     if (here || !record.deviceId || !host.machines) return here;

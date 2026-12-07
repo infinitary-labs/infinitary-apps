@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "没有。在某个账户的“用于”包含此项目之前，它的工作会等待。";
 "settingsProjectsAccountsThere" = "%1$@（%2$@）";
+"settingsProjectsAskBaseBranch" = "开始前询问基础分支";
+"settingsProjectsAskBaseBranchDescription" = "每个新变更都会等待，直到你指定它的起始分支和提交目标分支，或选择该项目自己的分支。";
 "settingsProjectsAutonomyOff" = "完成的工作会等你确认。";
 "settingsProjectsAutonomyOn" = "通过检查的工作可以不经询问直接合并。";
 "settingsProjectsAutonomyPersonal" = "就地构建。通过检查的工作一完成就会写入。";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "在 GitHub 上点星";
 "starAskLabel" = "开源";
 "starAskWords" = "Infinitary 是开源的。如果你觉得它有用，在 GitHub 上点一颗星能帮助更多人发现它。";
+"taskBaseBranchHold" = "开始前等待选择基础分支";
 "taskBrowserDriverCaptain" = "由你操作";
 "taskBrowserDriverCrewmate" = "船员正在操作";
 "taskBrowserDriverNobody" = "没有人在操作";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "闲置 30 分钟后已停止";
 "taskBrowserStoppedQuit" = "Infinitary 退出时已停止";
 "taskBrowserStoppedTaskClosed" = "任务关闭时已停止";
+"taskEditBaseBranch" = "从 %1$@ 开始并提交到该分支";
+"taskEditBaseBranchCleared" = "已清除自己的基础分支";
+"taskEditUseDefaultBase" = "使用项目自己的分支";
+"taskEditUseDefaultBaseCleared" = "已清除对项目自己分支的选择";
 "taskFilesListen" = "收听";
 "taskFilesNone" = "这个任务的卡片还没有文件、图片、录屏或声音片段。";
 "taskFilesOpenPicture" = "打开图片：%1$@";

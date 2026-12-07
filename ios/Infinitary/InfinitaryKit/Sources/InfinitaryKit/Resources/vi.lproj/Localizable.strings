@@ -4725,6 +4725,8 @@
 "settingsProjectsAccountsName" = "%2$@ %1$@";
 "settingsProjectsAccountsNone" = "Không có. Công việc của dự án sẽ chờ cho đến khi mục Dùng cho của một tài khoản bao gồm dự án này.";
 "settingsProjectsAccountsThere" = "%1$@ %2$@";
+"settingsProjectsAskBaseBranch" = "Hỏi nhánh gốc trước khi bắt đầu";
+"settingsProjectsAskBaseBranchDescription" = "Mỗi thay đổi mới chờ đến khi bạn nêu nhánh nó bắt đầu từ đó và được đề xuất vào, hoặc chọn nhánh của dự án này.";
 "settingsProjectsAutonomyOff" = "Công việc đã xong sẽ chờ lời đồng ý của bạn.";
 "settingsProjectsAutonomyOn" = "Công việc vượt qua các kiểm tra có thể tự động gộp mà không cần hỏi bạn.";
 "settingsProjectsAutonomyPersonal" = "Xây dựng tại chỗ. Công việc vượt qua các kiểm tra sẽ được ghi ngay khi hoàn tất.";
@@ -5828,6 +5830,7 @@
 "starAskButton" = "Tặng sao trên GitHub";
 "starAskLabel" = "Mã nguồn mở";
 "starAskWords" = "Infinitary là phần mềm mã nguồn mở. Nếu bạn thấy ứng dụng hữu ích, một ngôi sao trên GitHub sẽ giúp nhiều người biết đến hơn.";
+"taskBaseBranchHold" = "chờ chọn nhánh gốc trước khi bắt đầu";
 "taskBrowserDriverCaptain" = "bạn đang điều khiển";
 "taskBrowserDriverCrewmate" = "thủy thủ đang điều khiển";
 "taskBrowserDriverNobody" = "không ai đang điều khiển";
@@ -5840,6 +5843,10 @@
 "taskBrowserStoppedIdle" = "đã dừng sau 30 phút không dùng";
 "taskBrowserStoppedQuit" = "đã dừng khi Infinitary thoát";
 "taskBrowserStoppedTaskClosed" = "đã dừng khi tác vụ đóng";
+"taskEditBaseBranch" = "bắt đầu từ %1$@ và được đề xuất vào đó";
+"taskEditBaseBranchCleared" = "đã xóa nhánh gốc riêng";
+"taskEditUseDefaultBase" = "dùng nhánh của chính dự án";
+"taskEditUseDefaultBaseCleared" = "đã xóa lựa chọn nhánh của dự án";
 "taskFilesListen" = "Nghe";
 "taskFilesNone" = "Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.";
 "taskFilesOpenPicture" = "Mở ảnh: %1$@";

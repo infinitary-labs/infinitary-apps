@@ -16,6 +16,7 @@ import type { Slot } from "@shared/modelSlots";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
+import { taskWorkingBranch } from "@shared/workingBranch";
 import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { capWithOverflow } from "../overflow";
@@ -130,6 +131,8 @@ export class Reviews {
     let base: string | undefined;
     // The reading measures from the batch or practice version a rebuild was built on (INF-8988).
     const readingBases = readingBasesOf(this.options.repos, builder);
+    // The base branch the builder's task names for itself (docs/forge.md, "A task's own base branch").
+    const ownBase = builder.shape?.base_branch?.trim() || undefined;
     if (device) {
       const folders = machines?.folders(device, builder.id);
       if (!machines?.ready(device, builder.id) || !folders)
@@ -163,13 +166,21 @@ export class Reviews {
       // Only while the head still builds on it and took in nothing newer from the default branch.
       builtOnHead =
         headSha && builtOn
-          ? await this.options.workspace.builtOnAt(builder.repoDir, builtOn.head, headSha)
+          ? await this.options.workspace.builtOnAt(
+              builder.repoDir,
+              builtOn.head,
+              headSha,
+              undefined,
+              ownBase,
+            )
           : undefined;
       changedFiles = headSha
         ? await this.options.workspace.reviewChangedFiles(
             builder.repoDir,
             headSha,
-            ...(builtOnHead ? [builtOnHead] : []),
+            builtOnHead,
+            undefined,
+            ownBase,
           )
         : null;
       changeReading = headSha
@@ -178,16 +189,20 @@ export class Reviews {
             headSha,
             undefined,
             readingBases,
+            true,
+            ownBase,
           )) ?? undefined)
         : undefined;
       filesTree = headSha
         ? ((await this.options.workspace.filesTree(builder.repoDir, headSha)) ?? undefined)
         : undefined;
       evidenceDir = crewmateEvidenceDir(this.options.paths, builder.id);
-      // The reading above measured from the project's working branch; the brief names the same ref.
-      const working = builder.repoId
-        ? this.options.repos.get(builder.repoId)?.workingBranch?.trim()
-        : undefined;
+      // The reading above measured from the task's own base branch, else the project's
+      // working branch; the brief names the same ref.
+      const working = taskWorkingBranch(
+        builder.shape,
+        builder.repoId ? this.options.repos.get(builder.repoId)?.workingBranch : undefined,
+      );
       if (working)
         base = await this.options.workspace.workingReviewBase(builder.repoDir, working, false);
     }

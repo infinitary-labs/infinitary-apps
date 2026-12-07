@@ -31,3 +31,35 @@ export async function resolvedWorkBranch(
   if (name) return name;
   return hostDefault();
 }
+
+/** The two fields a task's shape keeps for its own base branch choice. */
+export type TaskBaseShape =
+  | { base_branch?: string | null; use_default_base?: boolean | null }
+  | null
+  | undefined;
+
+/**
+ * The branch a task's work goes into: the base branch the task names for
+ * itself, else the project's working branch; undefined keeps the host's
+ * default branch. A task's own name wins over the project's
+ * (docs/forge.md, "A task's own base branch").
+ */
+export function taskWorkingBranch(
+  shape: TaskBaseShape,
+  projectBranch: string | null | undefined,
+): string | undefined {
+  return shape?.base_branch?.trim() || projectBranch?.trim() || undefined;
+}
+
+/**
+ * The project as one task sees it: its working branch replaced by the
+ * task's own base branch when the task names one, so every reader of
+ * `workingBranch` for that task's change reads the task's choice.
+ */
+export function withTaskBase<T extends { workingBranch?: string | null }>(
+  record: { shape?: TaskBaseShape } | null | undefined,
+  repo: T,
+): T {
+  const own = record?.shape?.base_branch?.trim();
+  return own && own !== repo.workingBranch ? { ...repo, workingBranch: own } : repo;
+}

@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "開始前にベースブランチの選択を待っています",
   "taskBrowserDriverCaptain": "あなたが操作中",
   "taskBrowserDriverCrewmate": "乗組員が操作中",
   "taskBrowserDriverNobody": "誰も操作していません",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "30分間使われず停止しました",
   "taskBrowserStoppedQuit": "Infinitary の終了時に停止しました",
   "taskBrowserStoppedTaskClosed": "タスクの終了とともに停止しました",
+  "taskEditBaseBranch": "{branch} から始まり、{branch} に提案されます",
+  "taskEditBaseBranchCleared": "独自のベースブランチを解除しました",
+  "taskEditUseDefaultBase": "プロジェクトのブランチを使います",
+  "taskEditUseDefaultBaseCleared": "プロジェクトのブランチの選択を解除しました",
   "taskFilesListen": "聴く",
   "taskFilesNone": "このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。",
   "taskFilesOpenPicture": "画像を開く: {alt}",

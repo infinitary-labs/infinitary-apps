@@ -1091,6 +1091,8 @@
   "settingsProjectsAccountsName": "{provider} {account}",
   "settingsProjectsAccountsNone": "Không có. Công việc của dự án sẽ chờ cho đến khi mục Dùng cho của một tài khoản bao gồm dự án này.",
   "settingsProjectsAccountsThere": "{account} {where}",
+  "settingsProjectsAskBaseBranch": "Hỏi nhánh gốc trước khi bắt đầu",
+  "settingsProjectsAskBaseBranchDescription": "Mỗi thay đổi mới chờ đến khi bạn nêu nhánh nó bắt đầu từ đó và được đề xuất vào, hoặc chọn nhánh của dự án này.",
   "settingsProjectsAutonomyOff": "Công việc đã xong sẽ chờ lời đồng ý của bạn.",
   "settingsProjectsAutonomyOn": "Công việc vượt qua các kiểm tra có thể tự động gộp mà không cần hỏi bạn.",
   "settingsProjectsAutonomyPersonal": "Xây dựng tại chỗ. Công việc vượt qua các kiểm tra sẽ được ghi ngay khi hoàn tất.",

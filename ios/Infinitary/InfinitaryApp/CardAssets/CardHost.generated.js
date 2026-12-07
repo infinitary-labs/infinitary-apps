@@ -130392,6 +130392,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${account} ${where}`;
   }
+  function settingsProjectsAskBaseBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسأل عن الفرع الأساسي قبل البدء`;
+      case "de":
+        return `Vor dem Start nach dem Basisbranch fragen`;
+      case "es":
+        return `Preguntar la rama base antes de empezar`;
+      case "fr":
+        return `Demander la branche de base avant de commencer`;
+      case "ja":
+        return `開始前にベースブランチを尋ねる`;
+      case "ko":
+        return `시작 전에 기준 브랜치 묻기`;
+      case "pt-BR":
+        return `Perguntar o branch base antes de começar`;
+      case "ru":
+        return `Спрашивать базовую ветку перед началом`;
+      case "vi":
+        return `Hỏi nhánh gốc trước khi bắt đầu`;
+      case "zh-Hans":
+        return `开始前询问基础分支`;
+      case "zh-Hant":
+        return `開始前詢問基礎分支`;
+      case "en-XA":
+        return `[Åšķ ƒöŕ á ƀášé ƀŕáñçĥ ƀéƒöŕé šţáŕţîñĝ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask for a base branch before starting‬`;
+    }
+    return `Ask for a base branch before starting`;
+  }
+  function settingsProjectsAskBaseBranchDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر كل تغيير جديد حتى تسمّي الفرع الذي يبدأ منه ويُعرض عليه، أو تختار فرع هذا المشروع.`;
+      case "de":
+        return `Jede neue Änderung wartet, bis du den Branch nennst, auf dem sie beginnt und dem sie vorgeschlagen wird, oder den des Projekts wählst.`;
+      case "es":
+        return `Cada cambio nuevo espera hasta que nombres la rama desde la que empieza y hacia la que se ofrece, o elijas la de este proyecto.`;
+      case "fr":
+        return `Chaque nouveau changement attend que vous nommiez la branche dont il part et à laquelle il est proposé, ou que vous choisissiez celle du projet.`;
+      case "ja":
+        return `新しい変更はそれぞれ、開始元であり提案先となるブランチを指定するか、このプロジェクトのブランチを選ぶまで待ちます。`;
+      case "ko":
+        return `새 변경은 시작하고 제안될 브랜치를 지정하거나 이 프로젝트의 브랜치를 고를 때까지 기다립니다.`;
+      case "pt-BR":
+        return `Cada mudança nova espera até você nomear o branch de onde ela começa e para onde é oferecida, ou escolher o do projeto.`;
+      case "ru":
+        return `Каждое новое изменение ждёт, пока вы не назовёте ветку, с которой оно начинается и в которую предлагается, или не выберете ветку этого проекта.`;
+      case "vi":
+        return `Mỗi thay đổi mới chờ đến khi bạn nêu nhánh nó bắt đầu từ đó và được đề xuất vào, hoặc chọn nhánh của dự án này.`;
+      case "zh-Hans":
+        return `每个新变更都会等待，直到你指定它的起始分支和提交目标分支，或选择该项目自己的分支。`;
+      case "zh-Hant":
+        return `每個新變更都會等待，直到你指定它的起始分支與提交目標分支，或選擇該專案自己的分支。`;
+      case "en-XA":
+        return `[Éáçĥ ñéŵ çĥáñĝé ŵáîţš ûñţîļ ýöû ñáɱé ţĥé ƀŕáñçĥ îţ šţáŕţš ƒŕöɱ áñð îš öƒƒéŕéð öñţö, öŕ çĥööšé ţĥîš þŕöĵéçţ'š öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each new change waits until you name the branch it starts from and is offered onto, or choose this project's own.‬`;
+    }
+    return `Each new change waits until you name the branch it starts from and is offered onto, or choose this project's own.`;
+  }
   function settingsProjectsAutonomyOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -167964,6 +168026,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.`;
   }
+  function taskBaseBranchHold() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر اختيار الفرع الأساسي قبل أن يبدأ`;
+      case "de":
+        return `wartet vor dem Start auf die Wahl eines Basisbranches`;
+      case "es":
+        return `espera a que se elija una rama base antes de empezar`;
+      case "fr":
+        return `attend le choix d'une branche de base avant de commencer`;
+      case "ja":
+        return `開始前にベースブランチの選択を待っています`;
+      case "ko":
+        return `시작하기 전에 기준 브랜치 선택을 기다려요`;
+      case "pt-BR":
+        return `espera a escolha de um branch base antes de começar`;
+      case "ru":
+        return `ждёт выбора базовой ветки перед началом`;
+      case "vi":
+        return `chờ chọn nhánh gốc trước khi bắt đầu`;
+      case "zh-Hans":
+        return `开始前等待选择基础分支`;
+      case "zh-Hant":
+        return `開始前等待選擇基礎分支`;
+      case "en-XA":
+        return `[ŵáîţš ƒöŕ á ƀášé ƀŕáñçĥ çĥöîçé ƀéƒöŕé îţ šţáŕţš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮waits for a base branch choice before it starts‬`;
+    }
+    return `waits for a base branch choice before it starts`;
+  }
   function taskBrowserDriverCaptain() {
     switch (currentLanguage()) {
       case "ar":
@@ -168335,6 +168428,131 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮stopped when the task closed‬`;
     }
     return `stopped when the task closed`;
+  }
+  function taskEditBaseBranch(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدأ من ${branch} ويُعرَض عليه`;
+      case "de":
+        return `startet von ${branch} und wird darauf angeboten`;
+      case "es":
+        return `empieza desde ${branch} y se ofrece hacia ella`;
+      case "fr":
+        return `part de ${branch} et y est proposée`;
+      case "ja":
+        return `${branch} から始まり、${branch} に提案されます`;
+      case "ko":
+        return `${branch}에서 시작하고 ${branch}에 제안돼요`;
+      case "pt-BR":
+        return `começa de ${branch} e é oferecida para ele`;
+      case "ru":
+        return `начинается с ветки ${branch} и предлагается в неё`;
+      case "vi":
+        return `bắt đầu từ ${branch} và được đề xuất vào đó`;
+      case "zh-Hans":
+        return `从 ${branch} 开始并提交到该分支`;
+      case "zh-Hant":
+        return `從 ${branch} 開始並提交到該分支`;
+      case "en-XA":
+        return `[šţáŕţš ƒŕöɱ áñð îš öƒƒéŕéð öñţö ${branch} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮starts from and is offered onto ‬${branch}`;
+    }
+    return `starts from and is offered onto ${branch}`;
+  }
+  function taskEditBaseBranchCleared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل الفرع الأساسي الخاص`;
+      case "de":
+        return `eigener Basisbranch entfernt`;
+      case "es":
+        return `rama base propia quitada`;
+      case "fr":
+        return `branche de base propre retirée`;
+      case "ja":
+        return `独自のベースブランチを解除しました`;
+      case "ko":
+        return `자체 기준 브랜치를 지웠어요`;
+      case "pt-BR":
+        return `branch base próprio removido`;
+      case "ru":
+        return `собственная базовая ветка снята`;
+      case "vi":
+        return `đã xóa nhánh gốc riêng`;
+      case "zh-Hans":
+        return `已清除自己的基础分支`;
+      case "zh-Hant":
+        return `已清除自己的基礎分支`;
+      case "en-XA":
+        return `[öŵñ ƀášé ƀŕáñçĥ çļéáŕéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮own base branch cleared‬`;
+    }
+    return `own base branch cleared`;
+  }
+  function taskEditUseDefaultBase() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم فرع المشروع نفسه`;
+      case "de":
+        return `nutzt den Branch des Projekts`;
+      case "es":
+        return `usa la rama del propio proyecto`;
+      case "fr":
+        return `utilise la branche du projet`;
+      case "ja":
+        return `プロジェクトのブランチを使います`;
+      case "ko":
+        return `프로젝트의 브랜치를 써요`;
+      case "pt-BR":
+        return `usa o branch do próprio projeto`;
+      case "ru":
+        return `использует ветку проекта`;
+      case "vi":
+        return `dùng nhánh của chính dự án`;
+      case "zh-Hans":
+        return `使用项目自己的分支`;
+      case "zh-Hant":
+        return `使用專案自己的分支`;
+      case "en-XA":
+        return `[ûšéš ţĥé þŕöĵéçţ'š öŵñ ƀŕáñçĥ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮uses the project's own branch‬`;
+    }
+    return `uses the project's own branch`;
+  }
+  function taskEditUseDefaultBaseCleared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل اختيار فرع المشروع نفسه`;
+      case "de":
+        return `Wahl des Projektbranches entfernt`;
+      case "es":
+        return `elección de la rama del proyecto quitada`;
+      case "fr":
+        return `choix de la branche du projet retiré`;
+      case "ja":
+        return `プロジェクトのブランチの選択を解除しました`;
+      case "ko":
+        return `프로젝트 브랜치 선택을 지웠어요`;
+      case "pt-BR":
+        return `escolha do branch do projeto removida`;
+      case "ru":
+        return `выбор ветки проекта снят`;
+      case "vi":
+        return `đã xóa lựa chọn nhánh của dự án`;
+      case "zh-Hans":
+        return `已清除对项目自己分支的选择`;
+      case "zh-Hant":
+        return `已清除對專案自己分支的選擇`;
+      case "en-XA":
+        return `[çĥöîçé öƒ ţĥé þŕöĵéçţ'š öŵñ ƀŕáñçĥ çļéáŕéð ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮choice of the project's own branch cleared‬`;
+    }
+    return `choice of the project's own branch cleared`;
   }
   function taskFilesListen() {
     switch (currentLanguage()) {
@@ -185037,6 +185255,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsAccountsName,
     settingsProjectsAccountsNone,
     settingsProjectsAccountsThere,
+    settingsProjectsAskBaseBranch,
+    settingsProjectsAskBaseBranchDescription,
     settingsProjectsAutonomyOff,
     settingsProjectsAutonomyOn,
     settingsProjectsAutonomyPersonal,
@@ -186168,6 +186388,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     starAskButton,
     starAskLabel,
     starAskWords,
+    taskBaseBranchHold,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
     taskBrowserDriverNobody,
@@ -186180,6 +186401,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskEditBaseBranch,
+    taskEditBaseBranchCleared,
+    taskEditUseDefaultBase,
+    taskEditUseDefaultBaseCleared,
     taskFilesListen,
     taskFilesNone,
     taskFilesOpenPicture,
@@ -190212,6 +190437,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsAccountsName": ["account", "provider"],
     "settingsProjectsAccountsNone": [],
     "settingsProjectsAccountsThere": ["account", "where"],
+    "settingsProjectsAskBaseBranch": [],
+    "settingsProjectsAskBaseBranchDescription": [],
     "settingsProjectsAutonomyOff": [],
     "settingsProjectsAutonomyOn": [],
     "settingsProjectsAutonomyPersonal": [],
@@ -191343,6 +191570,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "starAskButton": [],
     "starAskLabel": [],
     "starAskWords": [],
+    "taskBaseBranchHold": [],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
     "taskBrowserDriverNobody": [],
@@ -191355,6 +191583,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskEditBaseBranch": ["branch"],
+    "taskEditBaseBranchCleared": [],
+    "taskEditUseDefaultBase": [],
+    "taskEditUseDefaultBaseCleared": [],
     "taskFilesListen": [],
     "taskFilesNone": [],
     "taskFilesOpenPicture": ["alt"],
@@ -209337,10 +209569,17 @@ ${startersHtml()}`;
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
      */
-    workingBranch: workingBranchSchema.nullable().optional()
+    workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Ask for a base branch before starting: true holds
+     * each new change task of a pull-request project until the captain
+     * names its base branch or chooses the project's own (docs/forge.md,
+     * "Asking for a base branch before starting"); false starts as before.
+     */
+    askBaseBranch: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, askBaseBranch, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -209435,6 +209674,11 @@ ${startersHtml()}`;
      * offered onto; absent, the host's default branch.
      */
     workingBranch: workingBranchSchema.optional(),
+    /**
+     * True when each new change task waits for the captain's base branch
+     * choice before it starts; absent, tasks start as before.
+     */
+    askBaseBranch: literal(true).optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an
@@ -211252,6 +211496,20 @@ ${startersHtml()}`;
      */
     branch_from: string().optional(),
     /**
+     * The branch this task's work goes into, in place of the project's
+     * working branch (docs/forge.md, "A task's own base branch"): its working
+     * copy starts from it, and its pull request, checks, review and merge
+     * target it. Declared by the first mate before the task starts, on the
+     * captain's words; only on work whose changes go out as pull requests.
+     */
+    base_branch: string().optional(),
+    /**
+     * The captain chose the project's own branch for this task: its working
+     * branch, else the host's default. It names no other branch; it answers a
+     * project's ask for a base branch before starting (`askBaseBranch`).
+     */
+    use_default_base: boolean().optional(),
+    /**
      * The earlier part of a plan, by key, whose approved merge starts this
      * task (docs/task-graph.md, "A part that starts at approval"): one of its
      * `blocks` prerequisites, declared by the first mate to name which wait
@@ -211449,6 +211707,8 @@ ${startersHtml()}`;
     skipped_plan_because: true,
     result_schema: true,
     branch_from: true,
+    base_branch: true,
+    use_default_base: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

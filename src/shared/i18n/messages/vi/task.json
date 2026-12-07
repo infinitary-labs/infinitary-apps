@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "chờ chọn nhánh gốc trước khi bắt đầu",
   "taskBrowserDriverCaptain": "bạn đang điều khiển",
   "taskBrowserDriverCrewmate": "thủy thủ đang điều khiển",
   "taskBrowserDriverNobody": "không ai đang điều khiển",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "đã dừng sau 30 phút không dùng",
   "taskBrowserStoppedQuit": "đã dừng khi Infinitary thoát",
   "taskBrowserStoppedTaskClosed": "đã dừng khi tác vụ đóng",
+  "taskEditBaseBranch": "bắt đầu từ {branch} và được đề xuất vào đó",
+  "taskEditBaseBranchCleared": "đã xóa nhánh gốc riêng",
+  "taskEditUseDefaultBase": "dùng nhánh của chính dự án",
+  "taskEditUseDefaultBaseCleared": "đã xóa lựa chọn nhánh của dự án",
   "taskFilesListen": "Nghe",
   "taskFilesNone": "Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.",
   "taskFilesOpenPicture": "Mở ảnh: {alt}",

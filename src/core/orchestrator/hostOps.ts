@@ -48,6 +48,7 @@ import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
+import { needsBaseBranchChoice } from "./workShape";
 
 function startWaitRefusal(
   record: TaskRecord,
@@ -779,7 +780,28 @@ export class HostOps {
     if (blockers.length > 0) return startWaitRefusal(record, handle, blockers, audience);
     if (!this.core.options.tasks.graph.tagStartable(record))
       return tagWaitRefusal(handle, audience);
+    // The first mate's start waits for the captain's choice; the captain's
+    // own Start goes to the first mate, which asks it (docs/forge.md,
+    // "Asking for a base branch before starting").
+    if (audience === "tool" && this.baseBranchHold(record))
+      // i18n-exempt: served to the first mate's start tools, never shown to a person
+      return `${handle} waits for a base branch choice: its project asks for one before work starts. Ask the captain on a decision card which branch it starts from and is offered onto, then update_task it with base_branch, or use_default_base for the project's own branch, and start it again.`;
     return undefined;
+  }
+
+  /** Whether a task waits for the captain's base branch choice before it starts (`needsBaseBranchChoice`). */
+  baseBranchHold(record: TaskRecord): boolean {
+    const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+    return needsBaseBranchChoice(record, repo);
+  }
+
+  /** The task's timeline says once that it waits for a base branch choice. */
+  noteBaseBranchHold(taskId: string): void {
+    if (this.core.options.tasks.hasNoteWith(taskId, "baseBranchHold", 1)) return;
+    this.core.options.tasks.note(taskId, m.taskBaseBranchHold(), {
+      news: true,
+      data: { baseBranchHold: 1 },
+    });
   }
 
   private tellFirstmate(

@@ -5455,6 +5455,8 @@
     <string name="settingsProjectsAccountsName">%2$s %1$s</string>
     <string name="settingsProjectsAccountsNone">None. Its work waits until an account\'s Use on includes this project.</string>
     <string name="settingsProjectsAccountsThere">%1$s %2$s</string>
+    <string name="settingsProjectsAskBaseBranch">Ask for a base branch before starting</string>
+    <string name="settingsProjectsAskBaseBranchDescription">Each new change waits until you name the branch it starts from and is offered onto, or choose this project\'s own.</string>
     <string name="settingsProjectsAutonomyOff">Finished work waits for your word.</string>
     <string name="settingsProjectsAutonomyOn">Work that passes the checks may merge without asking you.</string>
     <string name="settingsProjectsAutonomyPersonal">Builds in place. Work that passes the checks is written as soon as it is done.</string>
@@ -6670,6 +6672,7 @@
     <string name="starAskButton">Star on GitHub</string>
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.</string>
+    <string name="taskBaseBranchHold">waits for a base branch choice before it starts</string>
     <string name="taskBrowserDriverCaptain">you have control</string>
     <string name="taskBrowserDriverCrewmate">the crewmate is driving</string>
     <string name="taskBrowserDriverNobody">nobody is driving</string>
@@ -6682,6 +6685,10 @@
     <string name="taskBrowserStoppedIdle">stopped after 30 minutes unused</string>
     <string name="taskBrowserStoppedQuit">stopped when Infinitary quit</string>
     <string name="taskBrowserStoppedTaskClosed">stopped when the task closed</string>
+    <string name="taskEditBaseBranch">starts from and is offered onto %1$s</string>
+    <string name="taskEditBaseBranchCleared">own base branch cleared</string>
+    <string name="taskEditUseDefaultBase">uses the project\'s own branch</string>
+    <string name="taskEditUseDefaultBaseCleared">choice of the project\'s own branch cleared</string>
     <string name="taskFilesListen">Listen</string>
     <string name="taskFilesNone">No card of this task holds a file, picture, recording or sound clip yet.</string>
     <string name="taskFilesOpenPicture">Open picture: %1$s</string>

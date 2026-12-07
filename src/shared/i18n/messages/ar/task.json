@@ -1,4 +1,5 @@
 {
+  "taskBaseBranchHold": "ينتظر اختيار الفرع الأساسي قبل أن يبدأ",
   "taskBrowserDriverCaptain": "التحكم بيدك",
   "taskBrowserDriverCrewmate": "فرد الطاقم يتحكم فيه",
   "taskBrowserDriverNobody": "لا أحد يتحكم فيه",
@@ -11,6 +12,10 @@
   "taskBrowserStoppedIdle": "أُوقف بعد 30 دقيقة دون استخدام",
   "taskBrowserStoppedQuit": "توقف عند إغلاق Infinitary",
   "taskBrowserStoppedTaskClosed": "أُوقف عند إغلاق المهمة",
+  "taskEditBaseBranch": "يبدأ من {branch} ويُعرَض عليه",
+  "taskEditBaseBranchCleared": "أُزيل الفرع الأساسي الخاص",
+  "taskEditUseDefaultBase": "يستخدم فرع المشروع نفسه",
+  "taskEditUseDefaultBaseCleared": "أُزيل اختيار فرع المشروع نفسه",
   "taskFilesListen": "استمع",
   "taskFilesNone": "لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.",
   "taskFilesOpenPicture": "فتح الصورة: {alt}",

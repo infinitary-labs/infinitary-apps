@@ -73,9 +73,12 @@ export class KiroSession implements ModelSession {
   }
 
   static async open(spec: SessionSpec, deps: KiroSessionDeps): Promise<KiroSession> {
+    // i18n-exempt: developer-facing factory boundary error.
     if (spec.shape.turns !== "rolling") throw new Error("Kiro ACP supports rolling sessions only.");
+    // i18n-exempt: developer-facing factory boundary error.
     if (spec.binding.backend !== "kiro")
       throw new Error(`Kiro cannot open a ${spec.binding.backend} binding.`);
+    // i18n-exempt: developer-facing factory boundary error.
     if (spec.machine !== "local")
       throw new Error(`A Kiro session cannot run on machine ${spec.machine}.`);
     const session = new KiroSession(spec, deps);
@@ -184,6 +187,7 @@ export class KiroSession implements ModelSession {
   }
 
   private async attach(): Promise<void> {
+    // i18n-exempt: developer-facing invariant.
     if (this.sessionSpec.binding.backend !== "kiro") throw new Error("Kiro binding required.");
     const env = withTaskShell(hostEnv(), this.sessionSpec.shell);
     const launch = (
@@ -195,6 +199,7 @@ export class KiroSession implements ModelSession {
         env: { ...base, XDG_DATA_HOME: root },
       }))
     )(env, this.sessionSpec.binding.rootDir);
+    // i18n-exempt: developer-facing missing-client error.
     if (!launch) throw new Error("Kiro CLI is not installed.");
     this.acp = new AcpConnection(launch, async () => null);
     this.acp.onNotification((method, params) => this.onNotification(method, params));
@@ -234,6 +239,7 @@ export class KiroSession implements ModelSession {
         : resume?.backend === "kiro"
           ? resume.sessionId
           : "";
+    // i18n-exempt: developer-facing protocol error.
     if (!this.id) throw new Error("Kiro opened no conversation.");
     this.record?.stamp(
       this.sessionSpec.shape.turns === "rolling" ? this.sessionSpec.shape.record.stamp : undefined,

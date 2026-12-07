@@ -28,6 +28,7 @@ export const ACP_AUTH_REQUIRED = -32000;
 /** A request the program did not answer in time; the program is stopped. */
 export class AcpTimeout extends Error {
   constructor() {
+    // i18n-exempt: developer-facing ACP transport error.
     super("Kiro ACP stopped.");
     this.name = "AcpTimeout";
   }
@@ -205,6 +206,7 @@ export class AcpConnection {
   /** The sentence a stop is told with, with the program's last words when it left any. */
   stoppedText(): string {
     const tail = this.stderr.slice(-3).join(" ").trim();
+    // i18n-exempt: developer-facing ACP transport error.
     return tail ? `Kiro ACP stopped: ${tail}` : "Kiro ACP stopped.";
   }
 

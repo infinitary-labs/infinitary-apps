@@ -168,12 +168,7 @@ export type PlacedSessionsOptions = {
   /** The home's record of kept jobs, at `<userData>/kept` when absent (docs/leftover-programs.md). */
   keptJobs?: KeptJobs;
   /** Each backend's control plane on this Mac, which it presents from there. */
-  profiles: {
-    pi: ControlProfile;
-    claude?: ControlProfile;
-    antigravity?: ControlProfile;
-    kiro?: ControlProfile;
-  };
+  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
   /** A paired computer's name, as Devices lists it. */
   deviceName: (deviceId: string) => string | undefined;
   /** A paired computer as the list shows it, for its own name and its user (`ownNameOf`, `ownWordOf`). */
@@ -964,6 +959,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
+    // Kiro is local-root only until its placed account transport is defined.
+    if (backend === "kiro") return undefined;
     const profile = this.options.profiles[backend];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the

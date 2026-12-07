@@ -25,6 +25,7 @@ import {
 } from "@shared/managedPolicy";
 import { type RunbookRule, runbookRuleId } from "@shared/runbookRules";
 import { runbookName } from "@shared/runbookWords";
+import { FINDER_METADATA } from "../../shared/finderMetadata";
 import {
   crewSectionsOf,
   projectRunbookOf,
@@ -531,6 +532,7 @@ export class Runbooks {
       return [];
     }
     return readdirSync(root)
+      .filter((name) => name !== FINDER_METADATA)
       .sort()
       .map((name) => join(root, name));
   }
@@ -1192,7 +1194,7 @@ function textFiles(root: string, prefix = ""): Record<string, string> {
     const stat = lstatSync(join(root, file));
     if (stat.isSymbolicLink()) throw new Error("A runbook cannot link outside its folder.");
     if (stat.isDirectory()) Object.assign(files, textFiles(root, file));
-    else if (stat.isFile()) {
+    else if (stat.isFile() && name !== FINDER_METADATA) {
       const full = join(root, file);
       if (extname(name).toLowerCase() === ".md") {
         const rendered = renderAppToolMentions(readFileSync(full, "utf8"));

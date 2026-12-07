@@ -1,5 +1,6 @@
 import { type Dirent, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
+import { FINDER_METADATA } from "../../shared/finderMetadata";
 import {
   RUNBOOK_RULES_FOLDER,
   type RunbookRule,
@@ -113,6 +114,7 @@ export function checkRunbookFiles(
       if (stat.isSymbolicLink()) throw new Error("A runbook cannot hold symbolic links.");
       if (dir === root && name === RUNBOOK_RULES_FOLDER) holdsRules = true;
       if (stat.isDirectory()) walk(path);
+      else if (stat.isFile() && name === FINDER_METADATA) continue;
       else if (
         !stat.isFile() ||
         (!inPanel(path) && !GUIDANCE_FILES.has(extname(name).toLowerCase()))

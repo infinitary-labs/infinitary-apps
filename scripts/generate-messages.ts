@@ -33,6 +33,7 @@
  *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem, or a phone file out of step
  *   node scripts/generate-messages.ts --compiled  writes only the desktop's compiled modules
  */
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -180,6 +181,30 @@ type Message = { kind: "text"; parts: Part[] } | { kind: "plural"; selector: str
 const IDENTIFIER = /^[a-z][A-Za-z0-9]*$/;
 const PLURAL_CATEGORIES = new Set(["zero", "one", "two", "few", "many", "other"]);
 
+/**
+ * The plural forms each catalog language's messages give: the ones the app's
+ * own runtime, Electron, picks among (`pluralCategory` in
+ * src/shared/i18n/format.ts). They are recorded rather than read from the
+ * Node that runs this script, whose plural rules can be newer than
+ * Electron's: Node 26 gives Vietnamese `one`, which Electron 43 never picks,
+ * so read from that Node the check would ask every Vietnamese plural message
+ * for a form the app never shows. `electronPluralFormProblems` holds the
+ * record to Electron's own rules.
+ */
+export const PLURAL_FORMS: ReadonlyMap<string, readonly string[]> = new Map([
+  ["ar", ["few", "many", "one", "other", "two", "zero"]],
+  ["de", ["one", "other"]],
+  ["en", ["one", "other"]],
+  ["es", ["many", "one", "other"]],
+  ["fr", ["many", "one", "other"]],
+  ["ja", ["other"]],
+  ["ko", ["other"]],
+  ["pt-BR", ["many", "one", "other"]],
+  ["vi", ["other"]],
+  ["zh-Hans", ["other"]],
+  ["zh-Hant", ["other"]],
+]);
+
 /** A message's words split into runs; `{{` and `}}` write a brace. */
 export function parseParts(source: string, where: string, problems: string[]): Part[] {
   const parts: Part[] = [];
@@ -245,14 +270,10 @@ function placeholdersOf(message: Message): string[] {
   return [...names].sort();
 }
 
-/** The plural forms a language's messages must each give, from the runtime's own plural rules. */
-function categoriesOf(tag: string): string[] {
-  return [...new Intl.PluralRules(tag).resolvedOptions().pluralCategories].sort();
-}
-
 function checkPluralForms(message: Message, tag: string, where: string, problems: string[]): void {
-  if (message.kind !== "plural") return;
-  const wanted = categoriesOf(tag);
+  const wanted = PLURAL_FORMS.get(tag);
+  // A language with no recorded forms is refused once, for its folder (`compileCatalogs`).
+  if (message.kind !== "plural" || !wanted) return;
   const given = [...message.forms.keys()].sort();
   const missing = wanted.filter((category) => !given.includes(category));
   const unused = given.filter((category) => !wanted.includes(category));
@@ -739,6 +760,10 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
       problems.push(`${CATALOG_DIR}/${tag}: ${tag} is not a language tag`);
       continue;
     }
+    if (!PLURAL_FORMS.has(tag))
+      problems.push(
+        `${CATALOG_DIR}/${tag}: ${tag}'s plural forms are not recorded; add the ones Electron's Intl.PluralRules gives it to PLURAL_FORMS in scripts/generate-messages.ts`,
+      );
     const catalog = parseCatalog(tag, source, problems);
     checkTranslation(tag, catalog, english, problems);
     translations.push([tag, catalog]);
@@ -1262,6 +1287,33 @@ async function phoneWordsFixture(facts: Fact[]): Promise<string> {
   return `[\n${cases.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`;
 }
 
+/**
+ * Each language whose `PLURAL_FORMS` record differs from the plural forms the
+ * app's Electron gives it, read by running Electron as plain Node. Only
+ * `--check` and a plain run ask, never `--compiled`: install writes the
+ * compiled modules before Electron's binary is downloaded.
+ */
+async function electronPluralFormProblems(): Promise<string[]> {
+  const { default: electron } = await import("electron");
+  const tags = [...PLURAL_FORMS.keys()];
+  const read = `console.log(JSON.stringify(${JSON.stringify(tags)}.map((tag) => [...new Intl.PluralRules(tag).resolvedOptions().pluralCategories].sort())))`;
+  const given = JSON.parse(
+    execFileSync(electron as unknown as string, ["-e", read], {
+      encoding: "utf8",
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+    }),
+  ) as string[][];
+  return tags.flatMap((tag, at) => {
+    const recorded = (PLURAL_FORMS.get(tag) ?? []).join(", ");
+    const runtime = (given[at] ?? []).join(", ");
+    return recorded === runtime
+      ? []
+      : [
+          `scripts/generate-messages.ts: PLURAL_FORMS gives ${tag} the plural forms ${recorded}, but the app's Electron gives ${runtime}; record Electron's, and give each ${tag} plural message those forms`,
+        ];
+  });
+}
+
 async function main(): Promise<void> {
   if (process.argv.includes("--compiled")) {
     writeCompiledMessages();
@@ -1280,7 +1332,12 @@ async function main(): Promise<void> {
       readFileSync(PHONE_INFO_PLIST, "utf8"),
       readFileSync(PHONE_SHORTCUTS_SWIFT, "utf8"),
     );
-    const problems = [...layoutProblems(files, strays), ...glossaryProblems(readGlossaries()), ...compiled.problems];
+    const problems = [
+      ...layoutProblems(files, strays),
+      ...glossaryProblems(readGlossaries()),
+      ...compiled.problems,
+      ...(await electronPluralFormProblems()),
+    ];
     // The desktop's modules are built, never committed: written in every mode, before the fixture words facts with them.
     writeCompiled(".", compiled);
     const phone: Record<string, string> = compiled.output ? compiled.phone : {};

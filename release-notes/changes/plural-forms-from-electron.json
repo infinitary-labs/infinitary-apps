@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "plural-forms-from-electron",
+      "reason": "Developer-only message check: each catalog language's plural forms now come from a record held to the app's Electron rather than from the Node that runs the check, so the check passes on Node 26, whose newer rules give Vietnamese a form the app never uses; nothing in the app changes."
+    }
+  ]
+}

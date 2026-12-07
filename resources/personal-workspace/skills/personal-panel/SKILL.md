@@ -169,11 +169,13 @@ Any other setting is unreadable: settings that name projects, computers, account
 Naming one does not throw: the host refuses the read, the panel's console logs the refusal, and the listener is never called.
 Only an undeclared read throws at the call.
 
-`computers.resources` is the shared live CPU and RAM read: declare it in `reads`, then call `reads.subscribe("computers.resources", listener)`.
+`computers.resources` is the shared live CPU, RAM and GPU read: declare it in `reads`, then call `reads.subscribe("computers.resources", listener)`.
 Its `computers` array names the home with `computerId: null` and each paired work computer by id and label.
-A fresh `reading` carries `ageMs`, `memoryUsedBytes` when the reading has a figure, and an `observation` with CPU idle fraction, logical CPU count, installed memory and Mac pressure.
+A fresh `reading` carries `ageMs`, `memoryUsedBytes` when the reading has a figure, and an `observation` with CPU idle fraction, logical CPU count, installed memory and Mac pressure, and `gpus` where the computer has readable NVIDIA devices.
 Show `memoryUsedBytes` divided by installed memory as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown: show RAM as unavailable, never as zero and never by adding the raw counts.
+`gpus` is optional: one entry per device with `utilization` from 0 to 1 and `memoryUsedBytes` and `memoryTotalBytes` in bytes, absent when the computer has no NVIDIA tools or the read failed; absent is unread, never idle, and only Linux computers send it.
+Only the raw system RAM counts stay private; GPU figures are handed to a panel as read.
 `memoryPressure` is an optional Mac fact (`normal`, `warning` or `critical`); absent is not zero and not a capacity number.
 These are computer readings, not task limits or guaranteed capacity.
 All screens and panels share one sampling source; do not add a server poller or write live refreshes to the store.

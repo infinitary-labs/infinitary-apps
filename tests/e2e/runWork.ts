@@ -245,6 +245,9 @@ export function user(model?: MockProviderServer) {
         ? { XDG_CONFIG_HOME: join(homeDir, ".config"), INFINITARY_SYSTEMCTL: manager }
         : { INFINITARY_LAUNCHCTL: manager }),
       INFINITARY_DEVICE_NAME: "Studio Mac",
+      // No graphics devices unless a test overrides it, so no work app runs
+      // the NVIDIA program installed on this computer.
+      INFINITARY_NVIDIA_SMI: "/bin/false",
       ELECTRON_RENDERER_URL: "",
       PI_OFFLINE: "1",
       ...(model

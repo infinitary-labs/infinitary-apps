@@ -563,6 +563,9 @@ export function hermeticEnv(input: {
     // browsers, where a small runner would run one or two. A spec names
     // another size in `env`.
     INFINITARY_COMPUTER_SIZE: "16gb/8",
+    // No graphics devices unless the spec names its own stand-in, so no test
+    // runs the NVIDIA program installed on this computer (src/main/host/resourceGpu.ts).
+    INFINITARY_NVIDIA_SMI: "/bin/false",
     // No GitHub CLI unless the spec names its own stand-in, so no test finds
     // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
     INFINITARY_GITHUB_CLI: "none",

@@ -12,6 +12,7 @@ import {
   RESOURCE_READ_TIMEOUT_MS,
   type ResourceObservation,
   resourceObservationSchema,
+  type SampledResourceObservation,
   validResourceMemory,
 } from "@shared/resources";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -24,6 +25,20 @@ export type { ComputerResourceReading } from "@shared/resources";
 const IDLE_DISK = contractChange("idle-disk-observation");
 /** A computer that lists this skips its file change service reading when asked to. */
 const UNWATCHED_FSEVENTSD = contractChange("resource-read-without-fseventsd");
+
+/**
+ * The graphics reading is older than its sample: it keeps its own age, and once that plus the
+ * time since the ask passes `RESOURCE_MAX_AGE_MS` it goes, so CPU and memory stay fresh without it.
+ */
+function withFreshGpus(
+  observation: SampledResourceObservation,
+  ageMs: number,
+): SampledResourceObservation {
+  if (!observation.gpus) return observation;
+  if ((observation.gpuAgeMs ?? 0) + ageMs <= RESOURCE_MAX_AGE_MS) return observation;
+  const { gpus: _stale, gpuAgeMs: _age, ...rest } = observation;
+  return rest;
+}
 
 type UnknownReading = Extract<ComputerResourceReading, { status: "unknown" }>;
 
@@ -93,7 +108,7 @@ export class ComputerResources {
     const used = memoryUsedBytes(held.observation.memory);
     return {
       status: "fresh",
-      observation: held.observation,
+      observation: withFreshGpus(held.observation, ageMs),
       ageMs,
       ...(used === undefined ? {} : { memoryUsedBytes: used }),
     };

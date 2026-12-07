@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "computer-gpu-readings",
+      "reason": "Adds GPU use and memory to the computer reading that panels already subscribe to; no built-in screen shows it yet, so a person notices it only in a panel that draws it."
+    }
+  ]
+}

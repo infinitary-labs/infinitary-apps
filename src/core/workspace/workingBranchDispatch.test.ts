@@ -169,8 +169,9 @@ describe("dispatchBase working branch", () => {
 
   // INA-14's finding on issue #336's first ask: a task's pull request goes onto
   // its own base branch, so the host answering that it has no such branch
-  // refuses the start, even with the branch and its last-seen copy here.
-  it("refuses a task's own base branch the host no longer has", async () => {
+  // refuses the start, even with the branch and its last-seen copy here; the
+  // project's working branch keeps #348's fallback to the last commit seen.
+  it("refuses a task's own base branch the host no longer has, and only that", async () => {
     const origin = isolated();
     git(origin, ["init", "-q", "--bare", "-b", "main"]);
     const dir = isolated();
@@ -180,6 +181,7 @@ describe("dispatchBase working branch", () => {
     git(dir, ["push", "-q", "origin", "main"]);
     git(dir, ["checkout", "-q", "-b", "release/2.x"]);
     git(dir, ["commit", "-q", "--allow-empty", "-m", "release"]);
+    const release = git(dir, ["rev-parse", "HEAD"]);
     git(dir, ["push", "-q", "origin", "release/2.x"]);
     git(dir, ["checkout", "-q", "main"]);
     git(origin, ["branch", "-D", "release/2.x"]);
@@ -196,8 +198,20 @@ describe("dispatchBase working branch", () => {
         undefined,
         "fm/task-own",
         "release/2.x",
+        true,
       ),
     ).rejects.toThrow(m.projectsWorkingBranchMissing({ branch: "release/2.x" }));
+    // The same branch sent as the project's working branch, as a paired
+    // computer's order names it, keeps the last commit seen.
+    const working = await service.createTaskWorktree(
+      "task-working",
+      dir,
+      undefined,
+      undefined,
+      "fm/task-working",
+      "release/2.x",
+    );
+    expect(git(working.cwd, ["rev-parse", "HEAD"])).toBe(release);
   });
 
   it("uses the last-seen commit when a fetch of a branch already seen fails", async () => {

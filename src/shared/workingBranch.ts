@@ -52,6 +52,20 @@ export function taskWorkingBranch(
 }
 
 /**
+ * The base branch a task names when `change` is the task's own pull request
+ * and the newest read of it names another base; undefined when it may go
+ * where it was read. A separately selected or stacked change keeps its base.
+ */
+export function movedOffTaskBase(
+  record: { branch?: string | null; shape?: TaskBaseShape } | null | undefined,
+  change: { branch?: string | null; base?: string | null },
+): string | undefined {
+  const own = record?.shape?.base_branch?.trim();
+  if (!own || !record?.branch || change.branch !== record.branch) return undefined;
+  return change.base && change.base !== own ? own : undefined;
+}
+
+/**
  * The project as one task sees it: its working branch replaced by the
  * task's own base branch when the task names one, so every reader of
  * `workingBranch` for that task's change reads the task's choice.

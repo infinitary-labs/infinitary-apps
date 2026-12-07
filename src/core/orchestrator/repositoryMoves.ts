@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import type { RepoView } from "@shared/repos";
 import { errorText } from "../personal/errorText";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
@@ -6,6 +7,7 @@ import { TaskService } from "../tasks/taskService";
 import { defaultTaskBranch } from "../workspace/taskBranches";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
+import { baseChoiceRefusal } from "./workShape";
 
 /** What a move to another repository needs beside what settling has (`CrewSupervisor`). */
 export type RepositoryMoveHost = Pick<
@@ -21,6 +23,8 @@ export type RepositoryMoveHost = Pick<
   /** The moved task goes where its next start runs (`TaskPlacement.runsOnChanged`). */
   repoint: (taskId: string) => void;
   sweepGates: (now: number) => unknown;
+  /** The repository a task would start again in, to check its base branch choice there. */
+  repo?: (repoId: string) => RepoView | undefined;
 };
 
 export type RepositoryMoveOutcome = { ok: boolean; text: string };
@@ -120,6 +124,10 @@ export class RepositoryMoves {
     if (!RepositoryMoves.started(record))
       // i18n-exempt: a tool answer served to the first mate, not shown to a person
       return `${key} is not started work, so this move does not apply: update_task's repository moves open work that has not started on its own.`;
+    // Its base branch choice goes with it, so the repository it starts again in must take it.
+    const base = this.host.repo ? baseChoiceRefusal(record, this.host.repo(target.id)) : undefined;
+    // i18n-exempt: a tool answer served to the first mate, not shown to a person
+    if (base) return `${key} cannot move to the ${name} repository: ${base}`;
     const holder = this.locks.holder(record.id);
     // i18n-exempt: a tool answer served to the first mate, not shown to a person
     if (holder) return `${key} cannot move now: ${holder} is in progress. Wait for its outcome.`;

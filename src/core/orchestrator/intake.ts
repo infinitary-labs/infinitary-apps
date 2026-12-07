@@ -971,6 +971,10 @@ export class TaskIntake {
       // i18n-exempt: a tool answer served to the first mate, as the other waiting words are
       return "is handed to the first mate, since nothing it waits for is open";
     if (record.startPolicy === "on-request") return "waits in the backlog";
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    if (needsBaseBranchChoice(record, repo))
+      // i18n-exempt: a tool answer served to the first mate, as the other waiting words are
+      return "waits for a base branch choice: its project asks for one before work starts. Ask the captain on a decision card, then update_task it with base_branch, or use_default_base for the project's own branch";
     const waiting = this.options.tasks.graph.waitingOn(record.id);
     const event = eventStartWait(record);
     // i18n-exempt: a tool answer served to the first mate, as the other waiting words are

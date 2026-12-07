@@ -33,6 +33,8 @@ export type MainCheckWakeHost = {
   inbox: Pick<InboxStore, "woken">;
   /** `branch` is a task's own base branch; absent, the project's working branch. */
   read(repoId: string, branch?: string): Promise<MainBranchReading>;
+  /** The project's working branch, which a task naming it as its own reads in the project's one read. */
+  workingBranch?: (repoId: string) => string | undefined;
   /** The supervisor's own steer on the task's durable lane. */
   steer(taskId: string, wake: TypedWake): Promise<unknown>;
 };
@@ -59,7 +61,9 @@ export class MainCheckWatcher {
     for (const record of this.host.tasks.listActive()) {
       if (record.kind !== "work" || !record.repoId) continue;
       if (standingBaselineChecks(record.delivery).length === 0) continue;
-      const branch = record.shape?.base_branch?.trim() || undefined;
+      const named = record.shape?.base_branch?.trim() || undefined;
+      const branch =
+        named && named !== this.host.workingBranch?.(record.repoId)?.trim() ? named : undefined;
       const key = branch ? `${record.repoId}\n${branch}` : record.repoId;
       const group = waiting.get(key) ?? { repoId: record.repoId, branch, taskIds: [] };
       group.taskIds.push(record.id);

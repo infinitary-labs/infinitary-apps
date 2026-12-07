@@ -6,7 +6,7 @@ import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
-import { resolvedWorkBranch } from "@shared/workingBranch";
+import { movedOffTaskBase, resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
 import {
@@ -46,6 +46,7 @@ import {
   MergeWithdrawn,
   otherMerged,
   otherMergedFacts,
+  ownBaseRefused,
   type PrOutcome,
   readDecided,
   readinessStop,
@@ -975,6 +976,13 @@ export class MergeReviews {
         const lined = await this.merges.outsideInLine(taskId, review, forge, change, guard);
         if (lined) return lined;
       }
+      // The task's own pull request merges only into the base branch the task
+      // names, read on the newest identity before the write.
+      const read = { ...change, base: change.base ?? pull.base };
+      const moved = isForkReview(review)
+        ? undefined
+        : movedOffTaskBase(this.options.tasks.get(taskId), read);
+      if (moved) return ownBaseRefused(forge, read, moved);
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, change);
       const leaving = atDispatch(

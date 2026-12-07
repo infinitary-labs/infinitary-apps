@@ -113,6 +113,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
             prepare.base,
             prepare.branch,
             prepare.workingBranch,
+            prepare.taskBase === true,
           );
         } catch (caught) {
           // The host wants this computer's own sign-in: a typed answer, so

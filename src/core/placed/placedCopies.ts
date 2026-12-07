@@ -212,6 +212,9 @@ export class PlacedCopies {
           ...(seed ? { seed } : {}),
           ...(branch ? { branch } : {}),
           ...(from ? { workingBranch: from } : {}),
+          ...(from && this.options.tasks.get(taskId)?.shape?.base_branch?.trim()
+            ? { taskBase: true as const }
+            : {}),
         },
       ]);
     } catch (caught) {

@@ -1149,6 +1149,12 @@ export const workOrders = {
        * (`working-branch-prepare.md`). An older computer never receives it.
        */
       workingBranch: z.string().min(1).max(250).optional(),
+      /**
+       * `workingBranch` is the task's own base branch, so where the project
+       * lives must still have it; absent, it is the project's working branch.
+       * An older computer reads it as the project's.
+       */
+      taskBase: z.literal(true).optional(),
     }),
     response: z.union([
       z.object({ refused: z.literal("preparation-unknown") }),

@@ -609,6 +609,7 @@ export class CrewSupervisor {
         moving: (taskId) => this.moves.isMoving(taskId),
         repoint: (taskId) => this.placement.runsOnChanged(taskId),
         sweepGates: (at) => this.watch.sweepGates(at),
+        repo: (repoId) => options.repos.get(repoId),
       },
       this.settling.locks,
     );

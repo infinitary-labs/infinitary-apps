@@ -2,6 +2,7 @@ import { COMPUTER, HERE } from "@shared/deviceNames";
 import { noSignInsStartRefusal, updateStartRefusal } from "@shared/deviceSetup";
 import { noNewWorkStartRefusal } from "@shared/deviceUpdateNudge";
 import { forgeSignInCardId } from "@shared/forges";
+import * as m from "@shared/i18n/messages.generated";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
@@ -191,10 +192,12 @@ export class StartSettle {
     const setup = now.deviceId
       ? await this.core.placement.placedWaitFor(now.deviceId, now.repoId)
       : undefined;
+    // A wait for the captain's base branch choice is a wait, never a failed start.
     if (
       now.gate ||
       signIn ||
       setup ||
+      this.core.hostOps.baseBranchHold(now) ||
       (now.deviceId && this.core.placement.waitsForComputer(now.id, now.deviceId))
     ) {
       this.core.options.tasks.starts.clearStartAttempt(now.id);
@@ -277,6 +280,11 @@ export class StartSettle {
         return told(updateStartRefusal(handle, place?.who ?? "the computer it runs on"));
       }
     }
+    // Held for the captain's base branch choice: the first mate is told what to ask.
+    if (now && now.status !== "active" && this.core.hostOps.baseBranchHold(now))
+      return audience === "tool"
+        ? told(this.core.hostOps.startRefusal(now, "tool", handle) ?? m.taskBaseBranchHold())
+        : { text: m.taskBaseBranchHold(), shown: true };
     const automaticWait = now?.shape?.placement_wait?.words;
     if (now?.status !== "active" && automaticWait)
       return { text: `${handle}: ${automaticWait}`, shown: true };

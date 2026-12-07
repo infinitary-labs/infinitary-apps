@@ -143,6 +143,7 @@ export class CrewWatch {
           tasks: options.tasks,
           inbox: options.inbox,
           read: readMainChecks,
+          workingBranch: (repoId) => options.repos.get(repoId)?.workingBranch ?? undefined,
           steer: async (taskId, wake) => {
             this.core.options.tasks.turns.endIdle(taskId);
             await this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER);

@@ -9,7 +9,7 @@ import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
-import { resolvedWorkBranch, taskWorkingBranch, withTaskBase } from "@shared/workingBranch";
+import { resolvedWorkBranch, taskWorkingBranch } from "@shared/workingBranch";
 import type { NamingRule } from "../../shared/runbooks";
 import type { Batches } from "../batches/batches";
 import { fixBase } from "../batches/combine";
@@ -330,8 +330,7 @@ export class ChangeContext {
       record,
       branch: record.branch,
       forge: this.options.forgeFor(destination, dir),
-      // Every reader of this change's working branch reads the task's own base branch.
-      repo: repo ? withTaskBase(record, repo) : repo,
+      repo,
       dir,
       elsewhere: false,
     };

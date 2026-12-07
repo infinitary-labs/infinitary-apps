@@ -48,7 +48,7 @@ import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
-import { needsBaseBranchChoice } from "./workShape";
+import { baseChoiceRefusal, needsBaseBranchChoice } from "./workShape";
 
 function startWaitRefusal(
   record: TaskRecord,
@@ -783,16 +783,37 @@ export class HostOps {
     // The first mate's start waits for the captain's choice; the captain's
     // own Start goes to the first mate, which asks it (docs/forge.md,
     // "Asking for a base branch before starting").
+    const stale = audience === "tool" ? this.staleBaseChoice(record) : undefined;
+    if (stale)
+      // i18n-exempt: served to the first mate's start tools, never shown to a person
+      return `${handle} waits: its base branch choice no longer fits. ${stale} Ask the captain again on a decision card, then update_task it with base_branch, or use_default_base for the project's own branch, and start it again.`;
     if (audience === "tool" && this.baseBranchHold(record))
       // i18n-exempt: served to the first mate's start tools, never shown to a person
       return `${handle} waits for a base branch choice: its project asks for one before work starts. Ask the captain on a decision card which branch it starts from and is offered onto, then update_task it with base_branch, or use_default_base for the project's own branch, and start it again.`;
     return undefined;
   }
 
-  /** Whether a task waits for the captain's base branch choice before it starts (`needsBaseBranchChoice`). */
+  /**
+   * Whether a task waits for the captain's base branch choice before it
+   * starts (`needsBaseBranchChoice`), or for a new one because the choice it
+   * holds no longer fits its project as it is now (`staleBaseChoice`).
+   */
   baseBranchHold(record: TaskRecord): boolean {
     const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-    return needsBaseBranchChoice(record, repo);
+    return needsBaseBranchChoice(record, repo) || this.staleBaseChoice(record) !== undefined;
+  }
+
+  /**
+   * Why the base branch choice an unstarted task holds no longer fits its
+   * project - its delivery or repository changed since it was chosen - or
+   * undefined. Nothing carries a pull-request-only choice into local work.
+   */
+  staleBaseChoice(record: TaskRecord): string | undefined {
+    if (record.kind !== "work" || record.status !== "open" || record.startedAt != null) return;
+    // Choosing the project's own branch fits any project, so only a named branch goes stale.
+    if (!record.shape?.base_branch?.trim()) return;
+    const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+    return baseChoiceRefusal(record, repo);
   }
 
   /**

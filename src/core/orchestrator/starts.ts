@@ -566,6 +566,7 @@ export class CrewStarts {
           record?.branch || this.branchStem(taskId, record, title),
           // The task's own base branch, in place of the project's working branch.
           record?.shape?.base_branch?.trim() || undefined,
+          true,
         );
       }
       cwd ??= task.workspace?.cwd ?? "";

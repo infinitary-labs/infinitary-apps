@@ -83,6 +83,58 @@ describe("a project that asks for a base branch before starting", () => {
     expect(h.tasks.get(h.taskId)?.status).toBe("active");
   });
 
+  // INA-14's second round: the captain's own Start that skips the first mate
+  // reaches the held task as a wait for the choice, never a failed start.
+  it("answers the captain's direct Start with the wait, not a failure", async () => {
+    const h = await held();
+    const answer = await h.supervisor.starts.startQueuedNow(h.taskId, {
+      audience: "captain",
+      direct: true,
+    });
+    await tick();
+    expect(answer).toBe(m.taskBaseBranchHold());
+    expect(h.specs).toHaveLength(0);
+    expect(h.tasks.get(h.taskId)?.status).toBe("open");
+    expect(
+      h.tasks.timeline(h.taskId).filter((event) => event.text === m.taskBaseBranchHold()),
+    ).toHaveLength(1);
+  });
+
+  // The backlog's own Start: the captain's Start on work filed to wait for one.
+  it("answers the captain's Start on backlog work with the wait, keeping it in the backlog", async () => {
+    const h = await held();
+    const filed = h.supervisor.intake.plan({
+      title: "Read the meter readings",
+      intent: intentOf("read the meter readings"),
+      repoId: "meter",
+    });
+    const answer = await h.supervisor.starts.startQueuedNow(filed.id, {
+      audience: "captain",
+      direct: true,
+    });
+    await tick();
+    expect(answer).toBe(m.taskBaseBranchHold());
+    const now = h.tasks.get(filed.id);
+    expect(now?.status).toBe("open");
+    expect(now?.startNotice).toBeFalsy();
+    expect(h.tasks.starts.startAttemptOf(filed.id)).toBeUndefined();
+  });
+
+  it("holds a named branch that no longer fits once the project stops opening pull requests", async () => {
+    const h = await held();
+    h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate");
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    expect(await h.supervisor.starts.startQueuedNow(h.taskId)).toContain(
+      "its base branch choice no longer fits",
+    );
+    // The captain's own Start, which no first mate answers first, is held at the start itself.
+    await h.supervisor.starts.startQueuedNow(h.taskId, { audience: "captain", direct: true });
+    await tick();
+    expect(h.specs).toHaveLength(0);
+    expect(h.tasks.get(h.taskId)?.status).toBe("open");
+  });
+
   it("refuses a base branch change once the work started", async () => {
     const h = await held();
     h.tasks.updateFields(h.taskId, { useDefaultBase: true }, "firstmate");

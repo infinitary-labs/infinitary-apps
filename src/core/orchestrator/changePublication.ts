@@ -522,6 +522,8 @@ export class ChangePublication {
     // The task's own pull request goes onto the base branch the task names;
     // a stacked or other branch keeps the base it is offered onto.
     const ownBase = own ? record.shape?.base_branch?.trim() : undefined;
+    // The project as the task's own pull request sees it; any other branch reads the project's.
+    const ownRepo = own && located.repo ? withTaskBase(record, located.repo) : located.repo;
     if (ownBase && input.base?.trim() && input.base.trim() !== ownBase)
       // i18n-exempt: a tool refusal served to the crewmate
       return `This task's pull request goes onto ${ownBase}, the base branch the task names, not ${input.base.trim()}.`;
@@ -771,7 +773,7 @@ export class ChangePublication {
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
         hasChangeRequests(forge.kind) &&
-        (await this.reviewGated(current, located.repo, forge, input.base));
+        (await this.reviewGated(current, ownRepo, forge, input.base));
       let change: ForgeChange;
       let described = "";
       if (usesStory) {
@@ -796,7 +798,7 @@ export class ChangePublication {
               : {}),
             ...(reviewDraft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
-            base: input.base?.trim() || (await this.context.workBranch(located.repo, forge)),
+            base: input.base?.trim() || (await this.context.workBranch(ownRepo, forge)),
             ...(input.record ? { record: true } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),
             ...(read === branch ? {} : { source: read }),
@@ -823,7 +825,7 @@ export class ChangePublication {
           branch,
           title: input.title,
           body: input.body ?? "",
-          base: input.base?.trim() || (await this.context.workBranch(located.repo, forge)),
+          base: input.base?.trim() || (await this.context.workBranch(ownRepo, forge)),
           ...(read === branch ? {} : { source: read }),
           ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
             ? { draft: true }
@@ -1251,8 +1253,7 @@ export class ChangePublication {
     asked: string | undefined,
     elsewhere?: RepoView,
   ): Promise<void> {
-    const own = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const repo = elsewhere ?? (own ? withTaskBase(record, own) : undefined);
+    const repo = elsewhere ?? (record.repoId ? this.options.repos.get(record.repoId) : undefined);
     const origin = forgeOf(repo?.origin);
     if (
       change.number === undefined ||

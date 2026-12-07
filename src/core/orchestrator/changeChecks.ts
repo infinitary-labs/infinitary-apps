@@ -321,7 +321,12 @@ export class ChangeChecks {
       return kept;
     try {
       const repo = record.repoId ? this.context.options.repos.get(record.repoId) : undefined;
-      const main = await forge.branchChecks(taskWorkingBranch(record.shape, repo?.workingBranch));
+      // The task's own change waits on its own base branch; a selected one on the project's.
+      const main = await forge.branchChecks(
+        change.branch === record.branch
+          ? taskWorkingBranch(record.shape, repo?.workingBranch)
+          : repo?.workingBranch,
+      );
       return {
         head: change.headSha,
         sha: main.sha,

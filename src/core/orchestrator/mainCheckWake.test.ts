@@ -86,6 +86,7 @@ function setup(ownBase?: string) {
       branches.push(branch);
       return (branch && onBranch.get(branch)) || reading;
     },
+    workingBranch: () => "staging",
     steer: async (taskId: string, wake: TypedWake) => {
       steers.push({ taskId, wake });
       if (wake.once) inbox.enqueueSteerOnce(taskId, { ...wake, once: wake.once });
@@ -262,6 +263,20 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
         steers.map(({ taskId, wake }) => [taskId, (wake.facts as { sha: string }).sha]),
       );
       expect(observed).toEqual({ [waiters[0]!.id]: MAIN, [waiters[1]!.id]: LATER });
+    } finally {
+      db.close();
+    }
+  });
+
+  // INA-14's second finding on the same ask: a task naming the working branch itself shares the project's read.
+  it("reads the working branch once for a task that names it and one that follows it", async () => {
+    const { db, waiters, branches, steers, poll } = setup("staging");
+    try {
+      await poll();
+      expect(branches).toEqual([undefined]);
+      expect(steers.map(({ taskId }) => taskId).sort()).toEqual(
+        waiters.map((task) => task.id).sort(),
+      );
     } finally {
       db.close();
     }

@@ -52,7 +52,7 @@ export const SKIPPABLE: ForgeRuleset = {
  * `host` between calls. A shape puts the project's delivery ask on the task.
  */
 export async function onGitHub(
-  shape?: { delivery_ask: "queue-pr" },
+  shape?: { delivery_ask?: "queue-pr"; base_branch?: string },
   prepareContribution?: (taskId: string) => Promise<string | undefined>,
   batches?: () => Batches | undefined,
 ) {

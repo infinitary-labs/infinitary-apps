@@ -22,6 +22,7 @@ import {
   BASE_CHOICE_BOTH,
   baseChoiceRefusal,
   handOffShape,
+  needsBaseBranchChoice,
   UNSAFE_DATA_READER_ANSWERS,
 } from "./workShape";
 
@@ -527,7 +528,12 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 : "its card shows when your turn ends"
               : all.length
                 ? `waits for ${all.join(", ")}`
-                : "starts now");
+                : needsBaseBranchChoice(
+                      task,
+                      task.repoId ? host.options.repos.get(task.repoId) : undefined,
+                    )
+                  ? "waits for a base branch choice; ask the captain, then update_task it with base_branch or use_default_base"
+                  : "starts now");
           return `${task.key} (${id}): ${task.title} - ${when}${careful.has(id) ? ", Careful" : ""}`;
         });
         const left = started.left.map(({ id, why }) => `${id} not filed: ${why}`);

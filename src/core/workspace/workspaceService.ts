@@ -713,6 +713,8 @@ export class WorkspaceService {
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem,
     fromBranch?: string,
+    /** `fromBranch` is the task's own base branch, which must be where the project lives. */
+    fromTaskBase = false,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
@@ -766,7 +768,7 @@ export class WorkspaceService {
           : startAt && "sha" in startAt
             ? startAt
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
-                ...(fromBranch ? { named: fromBranch } : {}),
+                ...(fromBranch ? { named: fromBranch, mustBeAtHost: fromTaskBase } : {}),
               });
       const checkout = existing ? [branch] : ["-b", branch, base.sha];
       const add = existing ? [cwd, branch] : ["-b", branch, cwd, base.sha];
@@ -858,11 +860,14 @@ export class WorkspaceService {
     {
       fetch: fetchFirst = true,
       named,
+      mustBeAtHost = false,
       hostDefault = false,
     }: {
       fetch?: boolean;
       /** The branch to start from, in place of the project's working branch. */
       named?: string;
+      /** Refuse `named` when where the project lives answers that it has no such branch. */
+      mustBeAtHost?: boolean;
       /** Read the host default even when a working branch is set, as project files are. */
       hostDefault?: boolean;
     } = {},
@@ -895,11 +900,11 @@ export class WorkspaceService {
       fetch = "failed";
       fetchError = gitFailure(caught);
     }
-    // A branch the start names must be where the project lives, since its
+    // A task's own base branch must be where the project lives, since its
     // pull request goes onto it: the host saying it has no such branch
     // refuses the start, while a fetch that failed for any other reason
-    // keeps the last commit seen, as the working branch does.
-    if (named?.trim() && fetchError && /couldn't find remote ref/i.test(fetchError))
+    // keeps the last commit seen, as the project's working branch does.
+    if (mustBeAtHost && named?.trim() && fetchError && /couldn't find remote ref/i.test(fetchError))
       throw new Error(m.projectsWorkingBranchMissing({ branch: named.trim() }));
     const local = await resolveCommit(repo, `refs/heads/${name}`);
     const remote = await resolveCommit(repo, `refs/remotes/${remoteName}/${name}`);

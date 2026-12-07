@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { onGitHub, openPull } from "../../../tests/helpers/mergeReviewsHarness";
 import { FakeForge, insertDirectPrTask, recordPr, setup } from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { WorkShape } from "../../shared/routingPolicy";
@@ -119,6 +120,29 @@ describe("a merge of the task's own pull request", () => {
   it("merges one on the task's base branch", async () => {
     const { answer, sent } = await merging("release/2.x");
     expect(answer.ok).toBe(true);
+    expect(sent).toHaveLength(1);
+  });
+});
+
+describe("a named merge review of the task's own pull request", () => {
+  async function reviewed(base: string) {
+    const at = await onGitHub({ base_branch: "release/2.x" });
+    at.host.pull = openPull({ base });
+    const review = await at.prepare();
+    const answer = await at.service.reviews.mergeReview(at.task.id, review.id);
+    return { answer, sent: at.forge.calls.filter((call) => call.startsWith("putIn")) };
+  }
+
+  it("refuses a review that reads the pull request on another base", async () => {
+    const { answer, sent } = await reviewed("main");
+    expect(answer.ok).toBe(false);
+    expect(answer.text).toContain("merges into main, not release/2.x");
+    expect(sent).toEqual([]);
+  });
+
+  it("merges a review that reads it on the task's base branch", async () => {
+    const { answer, sent } = await reviewed("release/2.x");
+    expect(answer.ok, answer.text).toBe(true);
     expect(sent).toHaveLength(1);
   });
 });

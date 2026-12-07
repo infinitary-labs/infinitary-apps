@@ -5,6 +5,7 @@ import {
   type SavedCardSection,
   savedCardSectionSchema,
 } from "@shared/cardSections";
+import { FINDER_METADATA } from "@shared/finderMetadata";
 import { inLanguage } from "@shared/i18n/current";
 import { formatNumber, pluralCategory } from "@shared/i18n/format";
 import { isPseudoLanguage, languageFormatTag } from "@shared/i18n/languages";
@@ -86,7 +87,9 @@ export function folderFiles(root: string): SectionFiles {
       const dir = join(root, "messages");
       if (!existsSync(dir)) return undefined;
       if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
-      return readdirSync(dir).sort();
+      return readdirSync(dir)
+        .filter((name) => name !== FINDER_METADATA)
+        .sort();
     },
   };
 }

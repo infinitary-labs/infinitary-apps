@@ -1525,4 +1525,24 @@ describe("the first mate's explainer rules for a quick answer's replies", () => 
     expect(listed?.error).toContain("{{tool:not_a_real_tool}}");
     expect(() => books.crew(code)).not.toThrow();
   });
+  // Intent: issue #751, the .DS_Store Finder writes into any folder it opens breaks no runbook.
+  it("ignores Finder's .DS_Store in the personal folder and in a runbook, and serves none of it", () => {
+    const personal = join(scratchDir("inf-finder-runbook-"), "runbooks");
+    const books = new Runbooks(root, fixture().settings, () => [], personal);
+    books.copy("formal-verification", "my-checks", "My checks");
+    const dir = join(personal, "my-checks");
+    for (const folder of [".", "messages", "skills/formal-verification"])
+      writeFileSync(join(dir, folder, ".DS_Store"), "Bud1");
+    writeFileSync(join(personal, ".DS_Store"), "Bud1");
+    const yours = books.list().filter((book) => book.source !== "builtin");
+    expect(yours.map((book) => [book.name, book.error])).toEqual([["My checks", undefined]]);
+    books.set("my-checks", true);
+    const skill = books.crew(code).skills.find((skill) => skill.name === "formal-verification");
+    expect(Object.keys(skill?.files ?? {})).toEqual([
+      "SKILL.md",
+      "models.md",
+      "proofs.md",
+      "property-tests.md",
+    ]);
+  });
 });

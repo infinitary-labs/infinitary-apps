@@ -1,5 +1,6 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve, sep } from "node:path";
+import { FINDER_METADATA } from "../../shared/finderMetadata";
 import { crewSectionsOf, type RunbookManifest, runbookManifestSchema } from "../../shared/runbooks";
 import { findUnknownAppToolPlaceholders } from "../axi/appToolWords";
 import { readCardSections } from "./cardSections";
@@ -60,6 +61,7 @@ export function checkRunbookFiles(
       const stat = lstatSync(path);
       if (stat.isSymbolicLink()) throw new Error("A runbook cannot hold symbolic links.");
       if (stat.isDirectory()) walk(path);
+      else if (stat.isFile() && name === FINDER_METADATA) continue;
       else if (
         !stat.isFile() ||
         (!inPanel(path) && !GUIDANCE_FILES.has(extname(name).toLowerCase()))

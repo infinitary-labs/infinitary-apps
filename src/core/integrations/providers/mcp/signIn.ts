@@ -119,10 +119,8 @@ export async function signInToServer(options: {
     );
   const resource = resourceOf(server, info.resourceMetadata?.resource, name);
   await checkEndpoints(metadata, network, options.resolve);
-  const scope = withOfflineAccess(
-    options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" "),
-    metadata,
-  );
+  const named = options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ");
+  const scope = withOfflineAccess(named, metadata);
 
   const state = randomBytes(16).toString("base64url");
   const ended = new AbortController();
@@ -167,7 +165,7 @@ export async function signInToServer(options: {
         ...(resource ? { resource } : {}),
       },
     );
-    joinPrompts(authorizationUrl);
+    if (scope !== named) joinPrompts(authorizationUrl);
     await options.open(authorizationUrl.href, { port: loopback.port, ended: ended.signal });
     const answer = await loopback.answered;
     const tokens = await exchangeAuthorization(info.authorizationServerUrl, {
@@ -227,7 +225,7 @@ function withOfflineAccess(
 function joinPrompts(page: URL) {
   const sent = page.searchParams.getAll("prompt");
   if (sent.length < 2) return;
-  const values = new Set(sent.flatMap((value) => value.split(" ")));
+  const values = new Set(sent.flatMap((value) => value.split(" ")).filter(Boolean));
   values.delete("none");
   page.searchParams.set("prompt", [...values].join(" "));
 }

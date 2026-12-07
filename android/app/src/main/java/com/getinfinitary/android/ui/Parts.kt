@@ -39,7 +39,7 @@ fun Panel(modifier: Modifier = Modifier, raised: Boolean = true, content: @Compo
 }
 
 /** The Mac's button row on a phone: the control radius, 40 dp tall in a 48 dp touch area, never the full width. */
-enum class Choice { Primary, Secondary, Danger }
+enum class Choice { Primary, Secondary }
 
 @Composable
 fun ChoiceButton(label: String, kind: Choice, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -54,10 +54,9 @@ fun ChoiceButton(label: String, kind: Choice, enabled: Boolean = true, modifier:
             Text(label, style = Type.callout)
         }
     } else {
-        val tint = if (kind == Choice.Danger) palette.danger else palette.text
         OutlinedButton(onClick, size, enabled, shape = shape, contentPadding = padding,
-            border = BorderStroke(1.dp, if (kind == Choice.Danger) palette.danger else palette.lineStrong),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = tint, disabledContentColor = palette.muted)) {
+            border = BorderStroke(1.dp, palette.lineStrong),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.text, disabledContentColor = palette.muted)) {
             Text(label, style = Type.callout)
         }
     }

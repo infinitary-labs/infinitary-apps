@@ -49,18 +49,13 @@ fun InfinitaryTheme(look: Look, shown: ShownTheme? = null, content: @Composable 
     val dark = shown?.dark ?: when (look) { Look.Device -> isSystemInDarkTheme(); Look.Dark -> true; Look.Light -> false }
     val palette = shown?.palette ?: if (dark) DesignTokens.dark else DesignTokens.light
     val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-        primary = palette.accent, onPrimary = palette.onAccent, secondary = palette.accent, onSecondary = palette.onAccent,
-        background = palette.background, onBackground = palette.text, surface = palette.panel, onSurface = palette.text,
-        surfaceVariant = palette.surface, onSurfaceVariant = palette.secondary, surfaceContainer = palette.panel,
-        surfaceContainerHigh = palette.surface, surfaceContainerHighest = palette.raised, surfaceContainerLow = palette.panel,
-        surfaceContainerLowest = palette.background, outline = palette.lineStrong, outlineVariant = palette.line,
-        secondaryContainer = palette.accentDim, onSecondaryContainer = palette.accent, error = palette.danger,
-        primaryContainer = palette.accentDim, onPrimaryContainer = palette.accent, surfaceTint = Color.Transparent,
+        primary = palette.accent, onPrimary = palette.onAccent, background = palette.background, onBackground = palette.text,
+        surface = palette.panel, onSurface = palette.text, surfaceVariant = palette.surface, onSurfaceVariant = palette.secondary,
+        outline = palette.lineStrong, outlineVariant = palette.line, error = palette.danger, surfaceTint = Color.Transparent,
     )
     val type = Typography(
         bodyLarge = Type.body, bodyMedium = Type.callout, bodySmall = Type.caption, titleLarge = Type.title,
         titleMedium = Type.headline, labelLarge = Type.callout.copy(fontWeight = FontWeight.Medium),
-        labelMedium = Type.caption.copy(fontWeight = FontWeight.Medium), headlineSmall = Type.display,
     )
     CompositionLocalProvider(LocalPalette provides palette, LocalDark provides dark) {
         MaterialTheme(colorScheme = scheme, typography = type, content = content)

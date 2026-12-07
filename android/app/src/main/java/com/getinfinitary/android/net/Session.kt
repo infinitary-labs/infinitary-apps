@@ -44,6 +44,8 @@ class Session(private val context: Context, val mac: JoinedMac, private val onRe
     var computerName by mutableStateOf(mac.name); private set
     /** Whether the computer was in reach on this connection's last turn, so its loss redials at once instead of backing off. */
     private var welcomed = false
+    /** Which of the computer's routes the next dial takes; it moves on only after a dial that never reached the computer. */
+    private var route = 0
     private var wake = CompletableDeferred<Unit>()
     private var network: ConnectivityManager.NetworkCallback? = null
 
@@ -58,6 +60,7 @@ class Session(private val context: Context, val mac: JoinedMac, private val onRe
                 open(closed)
                 closed.await()
                 failPending()
+                if (!welcomed) route++
                 wait = redialWait(welcomed, wait)
                 reach = if (welcomed) Reach.Reaching else Reach.OutOfReach
                 welcomed = false
@@ -104,7 +107,7 @@ class Session(private val context: Context, val mac: JoinedMac, private val onRe
     }
 
     private suspend fun open(closed: CompletableDeferred<Unit>) {
-        val address = mac.addresses.firstOrNull() ?: return closed.complete(Unit).let { }
+        val address = routeAt(mac.addresses, route) ?: return closed.complete(Unit).let { }
         val request = runCatching { Request.Builder().url(transport.url(address, PinnedTransport.CONNECTION_PATH, websocket = true)).build() }
             .getOrElse { closed.complete(Unit); return }
         withContext(Dispatchers.IO) {
@@ -176,6 +179,9 @@ class Session(private val context: Context, val mac: JoinedMac, private val onRe
 fun helloFrame(appVersion: String): JSONObject = JSONObject()
     .put("t", "hello").put("protocolVersion", Session.PROTOCOL_VERSION).put("as", "view").put("viewFloor", Session.VIEW_FLOOR)
     .put("system", "ios").put("spellings", JSONArray(listOf("inf"))).put("changes", JSONArray()).put("appVersion", appVersion)
+
+/** The route a dial takes: the link's routes in order, wrapping, so one that stops answering hands over to the next. */
+fun routeAt(routes: List<String>, attempt: Int): String? = routes.getOrNull(attempt % routes.size.coerceAtLeast(1))
 
 /** The pause before dialing again: a connection that was in reach tries again soon, one that never was waits 1, 2, 4 s and so on up to 15. */
 fun redialWait(afterWelcome: Boolean, last: Long): Long = if (afterWelcome) 1_000L else (last * 2).coerceAtMost(15_000L)

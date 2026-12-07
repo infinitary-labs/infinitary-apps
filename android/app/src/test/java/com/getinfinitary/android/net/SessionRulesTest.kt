@@ -19,4 +19,10 @@ class SessionRulesTest {
     fun aConnectionThatNeverWasInReachBacksOffAndStopsAtFifteenSeconds() {
         assertEquals(listOf(1_000L, 2_000L, 4_000L, 8_000L, 15_000L, 15_000L), generateSequence(500L) { redialWait(false, it) }.drop(1).take(6).toList())
     }
+
+    @Test
+    fun aDialThatNeverReachedTheComputerTriesTheNextRouteAndWrapsAround() {
+        val routes = listOf("100.101.102.103:47623", "192.168.1.20:47623", "studio.local:47623")
+        assertEquals(routes + routes.first(), (0..3).map { routeAt(routes, it) })
+    }
 }

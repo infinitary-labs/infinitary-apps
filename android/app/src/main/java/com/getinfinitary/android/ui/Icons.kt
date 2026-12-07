@@ -1,17 +1,14 @@
 package com.getinfinitary.android.ui
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 
-/**
- * The few Lucide symbols the app shows (the design skill's icon set, ISC license), drawn as 24-unit strokes at
- * Lucide's 1.5 weight in the current color, as the desktop's components draw theirs inline.
- */
+/** The few Lucide symbols the app shows (the design skill's icon set, ISC license), as 24-unit strokes at weight 1.5. */
 object Icons {
     private fun lucide(name: String, vararg paths: String): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
         for (data in paths) {

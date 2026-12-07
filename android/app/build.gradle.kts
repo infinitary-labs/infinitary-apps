@@ -57,9 +57,12 @@ dependencies {
 val repoRoot: File = rootDir.parentFile
 val catalogLanguages = mapOf(
     "en" to "values", "ar" to "values-ar", "de" to "values-de", "es" to "values-es", "fr" to "values-fr",
-    "ja" to "values-ja", "ko" to "values-ko", "pt-BR" to "values-b+pt+BR",
+    "ja" to "values-ja", "ko" to "values-ko", "pt-BR" to "values-b+pt+BR", "vi" to "values-vi",
     "zh-Hans" to "values-b+zh+Hans", "zh-Hant" to "values-b+zh+Hant",
 )
+
+// A catalog language this list lacks would reach its readers in English, so the build refuses it.
+check(repoRoot.resolve("src/shared/i18n/messages").listFiles { f -> f.isDirectory }!!.all { it.name in catalogLanguages }) { "A catalog language has no Android folder in catalogLanguages" }
 
 abstract class SharedResources : DefaultTask() {
     @get:InputDirectory abstract val catalog: DirectoryProperty

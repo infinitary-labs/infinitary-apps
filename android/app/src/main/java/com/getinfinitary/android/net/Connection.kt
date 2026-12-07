@@ -3,10 +3,7 @@ package com.getinfinitary.android.net
 import android.content.Context
 import com.getinfinitary.android.Saved
 
-/**
- * The one connection the app holds, to the computer it shows, shared by every screen that reads it. Each holder takes it
- * with [open] and gives it back with [release]; it ends when the last one has.
- */
+/** The one connection the app holds, shared by every screen that reads it: each holder takes it with [open] and gives it back with [release]. */
 object Connection {
     private var session: Session? = null
     private var holders = 0

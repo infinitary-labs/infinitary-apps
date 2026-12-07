@@ -1,3 +1,4 @@
+import { cardInventorySchema } from "@shared/cardInventory";
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { wordedLine } from "@shared/i18n/said";
@@ -213,6 +214,7 @@ export function firstmateReadApi(): ReadApi {
       if (name === "tasks.board") {
         return projectBoard(rememberBoard(value as TaskBoard));
       }
+      if (name === "cards.inventory") return cardInventorySchema.parse(value);
       if (name === "feed.recent") {
         // Each line the app saved as a fact is worded now, in the window's
         // language (docs/i18n.md, "Saved facts"); a panel reads the words.

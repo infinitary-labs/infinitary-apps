@@ -9,6 +9,7 @@
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { cardInventory } from "@shared/cardInventory";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { cardWindowLength } from "@shared/cardSize";
 import {
@@ -178,6 +179,12 @@ describe("a run's card", () => {
     expect(stack.map((entry) => entry.id)).not.toContain(one.cardId);
     expect(stack.map((entry) => entry.id)).not.toContain(two.cardId);
     expect(stack.map((entry) => entry.id)).toContain(theirs.cardId);
+    // The approved Cards panel lists the run card, not its grouped decision rows.
+    const inventory = cardInventory(stack).map((entry) => entry.id);
+    expect(inventory).toContain(RUN_CARD);
+    expect(inventory).not.toContain(one.cardId);
+    expect(inventory).not.toContain(two.cardId);
+    expect(inventory).toContain(theirs.cardId);
     // The record keeps each task's own card, so its thread and gate stay its own.
     expect(h.supervisor.cards.get(one.cardId)?.taskId).toBe(one.taskId);
   });

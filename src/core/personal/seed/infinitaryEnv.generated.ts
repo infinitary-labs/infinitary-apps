@@ -71,6 +71,7 @@ declare module "@infinitary/contracts" {
   export type PanelReadName =
     | "computers.resources"
     | "quota.snapshot"
+    | "cards.inventory"
     | "tasks.board"
     | "tasks.detail"
     | "tasks.search"
@@ -994,42 +995,47 @@ declare module "@infinitary/contracts" {
     [K in N]: PanelSettingValues[K];
   };
 
+  /** One live stage card; null means the current update's viewing state is unavailable. */
+  export type PanelCardInventoryEntry = { id: string; title: string; viewed: boolean | null };
+
   /** The value each read delivers. */
   export type PanelReadValue<N extends PanelReadName> = N extends "computers.resources"
     ? PanelComputerResources
     : N extends "quota.snapshot"
       ? PanelQuotaSnapshot
-      : N extends "tasks.board"
-        ? PanelTaskBoard
-        : N extends "tasks.detail"
-          ? PanelTaskDetail
-          : N extends "tasks.search"
-            ? PanelTaskSearch
-            : N extends "forge.changes"
-              ? PanelForgeChanges
-              : N extends "automation.list"
-                ? PanelAutomationRules
-                : N extends "automation.kept"
-                  ? PanelKeptJobs
-                  : N extends "batches.list"
-                    ? PanelBatches
-                    : N extends "knowledge.collections"
-                      ? PanelKnowledgeCollections
-                      : N extends "knowledge.graph"
-                        ? PanelKnowledgeGraph
-                        : N extends "knowledge.concepts"
-                          ? PanelKnowledgeConcepts
-                          : N extends "knowledge.findings"
-                            ? PanelKnowledgeFindings
-                            : N extends "knowledge.entry"
-                              ? PanelKnowledgeEntryRead
-                              : N extends "knowledge.directions"
-                                ? PanelKnowledgeDirections
-                                : N extends "knowledge.direction"
-                                  ? PanelKnowledgeDirectionRead
-                                  : N extends "settings.current"
-                                    ? PanelSettings
-                                    : PanelFeedLine[];
+      : N extends "cards.inventory"
+        ? PanelCardInventoryEntry[]
+        : N extends "tasks.board"
+          ? PanelTaskBoard
+          : N extends "tasks.detail"
+            ? PanelTaskDetail
+            : N extends "tasks.search"
+              ? PanelTaskSearch
+              : N extends "forge.changes"
+                ? PanelForgeChanges
+                : N extends "automation.list"
+                  ? PanelAutomationRules
+                  : N extends "automation.kept"
+                    ? PanelKeptJobs
+                    : N extends "batches.list"
+                      ? PanelBatches
+                      : N extends "knowledge.collections"
+                        ? PanelKnowledgeCollections
+                        : N extends "knowledge.graph"
+                          ? PanelKnowledgeGraph
+                          : N extends "knowledge.concepts"
+                            ? PanelKnowledgeConcepts
+                            : N extends "knowledge.findings"
+                              ? PanelKnowledgeFindings
+                              : N extends "knowledge.entry"
+                                ? PanelKnowledgeEntryRead
+                                : N extends "knowledge.directions"
+                                  ? PanelKnowledgeDirections
+                                  : N extends "knowledge.direction"
+                                    ? PanelKnowledgeDirectionRead
+                                    : N extends "settings.current"
+                                      ? PanelSettings
+                                      : PanelFeedLine[];
 
   // --- the app's own record, through SQL -------------------------------------
 
@@ -1101,6 +1107,9 @@ declare module "@infinitary/contracts" {
    * served: any other name throws, so the declaration is the grant. A panel
    * renders these; it never writes the app.
    *
+   * \`subscribe("cards.inventory", listener, onError)\` reads live card titles and current-update viewing state, without bodies or actions.
+   * The optional error callback reports an unavailable read; it is never an empty inventory.
+   *
    * \`subscribe("tasks.detail", { id }, listener)\` reads one task in full,
    * by the id \`tasks.board\` gave it, again whenever it changes.
    *
@@ -1117,6 +1126,11 @@ declare module "@infinitary/contracts" {
    */
   export type PanelReads = {
     subscribe: {
+      (
+        name: "cards.inventory",
+        listener: (value: PanelCardInventoryEntry[]) => void,
+        onError?: () => void,
+      ): () => void;
       <
         N extends Exclude<
           PanelReadName,
@@ -1321,8 +1335,8 @@ declare module "@infinitary/contracts" {
   export type PanelBox = { top: number; right: number; bottom: number; left: number };
 
   /**
-   * Pointing at the app's own tasks and cards, for a panel that reads
-   * \`tasks.board\`: each names a task or a card by the id that read gave it.
+   * Pointing at the app's own tasks and cards: a panel names a task through
+   * \`tasks.board\`, or a card through \`tasks.board\` or \`cards.inventory\`.
    * Opening a task, bringing a card forward and aiming count only from the
    * captain's own click or key in this panel or card; one made otherwise
    * does nothing and answers false. Resting on a task needs no click.
@@ -1345,8 +1359,8 @@ declare module "@infinitary/contracts" {
     /** Rest on a line returned by feed.recent; the host checks the recorded line. */
     peekLine: (peek: { line: PanelFeedLine; box: PanelBox } | null) => void;
     /**
-     * Brings a task's waiting card forward on the stack, by the
-     * \`waitingCardId\` the read gave; answers whether it came forward.
+     * Brings a live card forward by an id from \`cards.inventory\` or a task's
+     * \`waitingCardId\` from \`tasks.board\`; answers whether it came forward.
      */
     showCard: (cardId: string) => Promise<boolean>;
     /**

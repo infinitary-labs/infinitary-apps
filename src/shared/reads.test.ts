@@ -8,7 +8,7 @@ import { DEFAULT_USAGE_WRAPPED_QUERY } from "./usageWrapped";
 /**
  * The read catalog is named once, in the protocol's own terms: every entry
  * rides a core channel, its args map onto that channel's request tuple,
- * and nothing account-, auth-, or card-shaped is in it.
+ * and account and authentication data stay outside it.
  */
 describe("the read catalog", () => {
   it("freezes the names (v0, the three task reads of task-system P3, the preferences of talk-to-personalize Step 1, the open changes of git integration PR 1.2, and the record through SQL of Phase B, Settings → Usage, the knowledge browser, and a card's knowledge references and a task's knowledge used, and the task card's Crewmate tab, and the window's lookup of task keys, and an automation rule's notes, and the jobs kept running past their task's close, and the settings a panel reads, and the Batches panel's batches)", () => {
@@ -18,6 +18,7 @@ describe("the read catalog", () => {
       "automation.list",
       "automation.notes",
       "batches.list",
+      "cards.inventory",
       "computers.resources",
       "crew.counts",
       "feed.recent",
@@ -262,10 +263,13 @@ describe("the read catalog", () => {
     expect(readCatalog["tasks.detail"].args.safeParse({ id: "t1", extra: 1 }).success).toBe(false);
   });
 
-  it("names nothing account-, auth-, or card-shaped", () => {
+  it("excludes account and authentication reads and other card read names", () => {
     for (const name of READ_NAMES) {
-      expect(name).not.toMatch(/account|auth|card|secret|token/);
-      expect(readCatalog[name].channel).not.toMatch(/accounts|auth|cards/);
+      expect(name).not.toMatch(/account|auth|secret|token/);
+      expect(readCatalog[name].channel).not.toMatch(/accounts|auth/);
+      if (name.includes("card")) expect(name).toBe("cards.inventory");
+      if (readCatalog[name].channel.includes("cards"))
+        expect(readCatalog[name].channel).toBe("inf:cards:inventory");
     }
   });
 });

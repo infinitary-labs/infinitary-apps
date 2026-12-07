@@ -26923,6 +26923,44 @@
         ]
       }
     },
+    "inf:cards:inventory": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "viewed": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "viewed"
+          ]
+        }
+      }
+    },
     "inf:cards:list": {
       "effect": "read",
       "reach": "views",
@@ -116296,6 +116334,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "cards.inventory",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -116982,6 +117021,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "cards.inventory",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -117799,6 +117839,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "cards.inventory",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -144971,6 +145012,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "cards.inventory",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -145657,6 +145699,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "cards.inventory",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
@@ -146334,6 +146377,7 @@
                     "enum": [
                       "computers.resources",
                       "quota.snapshot",
+                      "cards.inventory",
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",

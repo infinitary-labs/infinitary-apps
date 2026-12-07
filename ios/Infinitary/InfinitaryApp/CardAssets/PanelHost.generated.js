@@ -70339,6 +70339,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} more`;
   }
+  function panelReadsCards() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عناوين بطاقاتك المفتوحة وما إذا كنت قد شاهدتها`;
+      case "de":
+        return `Titel deiner offenen Karten und ob du sie angesehen hast`;
+      case "es":
+        return `los títulos de tus tarjetas abiertas y si las has visto`;
+      case "fr":
+        return `les titres de vos cartes ouvertes et si vous les avez vues`;
+      case "ja":
+        return `開いているカードのタイトルと閲覧状況`;
+      case "ko":
+        return `열려 있는 카드의 제목과 확인 여부`;
+      case "pt-BR":
+        return `os títulos dos seus cartões abertos e se você os viu`;
+      case "zh-Hans":
+        return `你打开的卡片标题及其查看状态`;
+      case "zh-Hant":
+        return `你開啟的卡片標題及其檢視狀態`;
+      case "en-XA":
+        return `[ýöûŕ öþéñ çáŕð ţîţļéš áñð ŵĥéţĥéŕ ýöû ṽîéŵéð ţĥéɱ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your open card titles and whether you viewed them‬`;
+    }
+    return `your open card titles and whether you viewed them`;
+  }
   function panelReadsSettings() {
     switch (currentLanguage()) {
       case "ar":
@@ -167080,6 +167107,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsCards,
     panelReadsSettings,
     panelRemoveBuilding,
     panelRemoveBuildingCrew,
@@ -172110,6 +172138,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsCards": [],
     "panelReadsSettings": [],
     "panelRemoveBuilding": ["task", "title"],
     "panelRemoveBuildingCrew": ["title"],
@@ -176967,6 +176996,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const PANEL_READ_NAMES = [
     "computers.resources",
     "quota.snapshot",
+    "cards.inventory",
     "tasks.board",
     "tasks.detail",
     "tasks.search",
@@ -192783,6 +192813,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       toRequest: () => [],
       invalidate: { pushes: ["inf:quota"] },
       description: "The latest quota reading across signed-in accounts."
+    }),
+    "cards.inventory": entry({
+      channel: "inf:cards:inventory",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { pushes: ["inf:cards"] },
+      // i18n-exempt: The read description is served to the model, not shown to a person.
+      description: "Open card titles and their current-update viewing state."
     }),
     "feed.recent": entry({
       channel: "inf:feed:recent",

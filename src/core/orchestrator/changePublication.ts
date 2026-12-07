@@ -536,14 +536,7 @@ export class ChangePublication {
       // branch from the computer that runs the task at the task's own ref
       // for it (INF-2490).
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
-      const defaultBranch = targetBase
-        ? await forge.defaultBranch().catch(() => undefined)
-        : undefined;
-      const distinctTarget = Boolean(
-        targetBase && (!defaultBranch || targetBase !== defaultBranch),
-      );
-      const batched =
-        own && !distinctTarget ? this.context.ownBatch(taskId, "own", defaultBranch) : undefined;
+      const batched = own && !targetBase ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       let existing: ForgeChange | null;
       try {

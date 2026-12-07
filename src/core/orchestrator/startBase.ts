@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import {
   CUSTOM_BASE_UNSUPPORTED_REFUSAL,
   effectiveBaseBranch,
@@ -9,9 +10,11 @@ import type { RepoView } from "@shared/repos";
 import type { Forge, ForgeChange } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { defaultBranchName } from "../workspace/changeReading";
 import { taskRemoteName } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import type { DispatchBase, WorkspaceService } from "../workspace/workspaceService";
+import { installMovedTaskBase } from "../workspace/taskBranches";
+import type { DispatchBase, TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
 import { branchFromSource } from "./workShape";
 
 /**
@@ -100,7 +103,8 @@ export function taskReviewBaseRef(
 /**
  * Stamps the authoritative prepared base (`branch: string | null`) onto the task shape
  * once at initial preparation so later project setting edits or retries cannot redirect
- * already-prepared work. Preserves the exact chosen branch name without erasing it.
+ * already-prepared work. When the chosen branch matches `defaultBranch`, it is normalized
+ * to `null` (repository default) so batching, checks, cards, and merge all agree.
  */
 export function stampResolvedBase(
   tasks: TaskService,
@@ -109,41 +113,86 @@ export function stampResolvedBase(
   branch: string | undefined,
   sha: string | undefined,
   superseded: boolean,
+  defaultBranch?: string,
 ): void {
   if (superseded || !sha || record?.shape?.resolved_base) return;
+  const resolvedBranch = branch && (!defaultBranch || branch !== defaultBranch) ? branch : null;
   tasks.placement.recordShape(
     taskId,
     {
-      resolved_base: { branch: branch ?? null, sha },
+      resolved_base: { branch: resolvedBranch, sha },
     },
     record?.difficulty ?? null,
   );
 }
 
 /**
- * Resolves the custom base branch and returns a stamper that locks the
- * authoritative prepared base once the working copy is acquired.
+ * Resolves the custom base branch (normalizing an explicit default branch to
+ * undefined so every downstream caller agrees) and returns a stamper that locks
+ * the authoritative prepared base once the working copy is acquired.
  */
-export function prepareStartBase(
+export async function prepareStartBase(
   tasks: TaskService,
   repos: RepoRegistry | undefined,
   taskId: string,
   record: TaskRecord | undefined,
   repoId: string | null,
   superseded: boolean,
-): {
+  repoDir?: string,
+): Promise<{
   customBase: string | undefined;
   expectedOrigin: string | undefined;
   stamp: (sha?: string, recoveredBranch?: string) => void;
-} {
+}> {
   const repo = repoId ? repos?.get(repoId) : undefined;
-  const customBase = customBaseForStart(record, repoId, repos, superseded);
+  const rawCustomBase = customBaseForStart(record, repoId, repos, superseded);
+  const defaultBranch =
+    rawCustomBase && repoDir && existsSync(repoDir)
+      ? await defaultBranchName(repoDir).catch(() => "")
+      : "";
+  const customBase =
+    rawCustomBase && defaultBranch && rawCustomBase === defaultBranch ? undefined : rawCustomBase;
   return {
     customBase,
     expectedOrigin: repo?.origin ?? undefined,
     stamp: (sha, recoveredBranch) =>
-      stampResolvedBase(tasks, taskId, record, recoveredBranch ?? customBase, sha, superseded),
+      stampResolvedBase(
+        tasks,
+        taskId,
+        record,
+        recoveredBranch ?? customBase,
+        sha,
+        superseded,
+        defaultBranch || undefined,
+      ),
   };
+}
+
+/**
+ * Creates a home working copy for a moved task and restores its persisted custom
+ * base marks from `record.shape.resolved_base` without refusing already-home branches.
+ */
+export async function prepareMovedHomeWorktree(
+  workspace: WorkspaceService,
+  taskId: string,
+  record: TaskRecord,
+  out: { repoDir: string; head: string; branch: string },
+): Promise<TaskWorkspace> {
+  const remote = preparedPublicationRemote(record);
+  const copy = await workspace.createTaskWorktree(
+    taskId,
+    out.repoDir,
+    { headSha: out.head },
+    remote,
+    out.branch,
+  );
+  await installMovedTaskBase(
+    out.repoDir,
+    copy.branch,
+    record.shape?.resolved_base,
+    Boolean(remote),
+  );
+  return copy;
 }
 
 /**

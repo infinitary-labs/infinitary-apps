@@ -5095,6 +5095,7 @@
   {"said":{"m":"taskQueueWaitSince","a":{"since":"‹since›","wait":"‹wait›"}},"words":"‹wait› · since ‹since›"},
   {"said":{"m":"taskQueueWaitSinceUnrecorded","a":{"wait":"‹wait›"}},"words":"‹wait› · start of wait not recorded"},
   {"said":{"m":"taskQueueWaitTag","a":{"tasks":"‹tasks›"}},"words":"Waiting for a tag holding ‹tasks›"},
+  {"said":{"m":"taskStartNeedsBaseBranch","a":{"task":"‹task›"}},"words":"‹task› waits for a base branch choice before starting. Wait until your first mate can answer, or set a base branch on the task first."},
   {"said":{"m":"taskStartWaitsTag","a":{"task":"‹task›"}},"words":"Cannot start ‹task› yet: it starts once one of its project's tags holds all the merged work it waits on."},
   {"said":{"m":"taskStartWithFirstmate","a":{"task":"‹task›"}},"words":"‹task› is with your first mate already: it does the work with its own tools, so no crewmate starts it."},
   {"said":{"m":"taskStatusComputerRestarting","a":{"computer":"‹computer›"}},"words":"‹computer› is restarting"},

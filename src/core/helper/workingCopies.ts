@@ -35,7 +35,12 @@ import {
   renamedFrom,
   unpushedPast,
 } from "../workspace/git";
-import { branchOfTask, defaultTaskBranch, markedTaskBase } from "../workspace/taskBranches";
+import {
+  branchOfTask,
+  defaultTaskBranch,
+  installMovedTaskBase,
+  markedTaskBase,
+} from "../workspace/taskBranches";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
   type DependencyInstall,
@@ -742,6 +747,7 @@ export class WorkingCopies {
           )
         ).cwd;
       }
+      await installMovedTaskBase(repoDir, branch, request.resolvedBase, Boolean(remote));
       await unpackWork(dir, pack, folders, request.pack);
       if (files.bundle) await rm(files.bundle, { force: true });
       await rm(pack, { force: true });

@@ -153740,6 +153740,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for a tag holding ${tasks}`;
   }
+  function taskStartNeedsBaseBranch(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر ${task} اختيار فرع أساسي قبل البدء. انتظر حتى يتمكن المساعد الأول من الرد، أو حدد فرعًا أساسيًا للمهمة أولاً.`;
+      case "de":
+        return `${task} wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein Erster Offizier antworten kann, oder lege zuerst einen Basis-Branch für die Aufgabe fest.`;
+      case "es":
+        return `${task} espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o establece primero una rama base en la tarea.`;
+      case "fr":
+        return `${task} attend le choix d’une branche de base avant de démarrer. Attends que ton second puisse répondre, ou définis d’abord une branche de base sur la tâche.`;
+      case "ja":
+        return `${task} は開始前にベースブランチの選択を待っています。一等航海士が応答できるようになるまで待つか、先にタスクにベースブランチを設定してください。`;
+      case "ko":
+        return `${task}은(는) 시작하기 전에 기준 브랜치 선택을 기다리고 있습니다. 일등항해사가 응답할 수 있을 때까지 기다리거나 작업에 기준 브랜치를 먼저 설정하세요.`;
+      case "pt-BR":
+        return `${task} aguarda a escolha de uma branch base antes de iniciar. Aguarde até que seu imediato possa responder ou defina primeiro uma branch base na tarefa.`;
+      case "vi":
+        return `${task} đang chờ chọn nhánh cơ sở trước khi bắt đầu. Hãy đợi đến khi phó thuyền trưởng có thể trả lời, hoặc đặt nhánh cơ sở cho tác vụ trước.`;
+      case "zh-Hans":
+        return `${task} 在开始前正在等待选择基础分支。请等待大副可以响应，或先为任务设置基础分支。`;
+      case "zh-Hant":
+        return `${task} 在開始前正在等待選擇基礎分支。請等待大副可以回應，或先為任務設定基礎分支。`;
+      case "en-XA":
+        return `[${task} ŵáîţš ƒöŕ á ƀášé ƀŕáñçĥ çĥöîçé ƀéƒöŕé šţáŕţîñĝ. Ŵáîţ ûñţîļ ýöûŕ ƒîŕšţ ɱáţé çáñ áñšŵéŕ, öŕ šéţ á ƀášé ƀŕáñçĥ öñ ţĥé ţášķ ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ waits for a base branch choice before starting. Wait until your first mate can answer, or set a base branch on the task first.‬`;
+    }
+    return `${task} waits for a base branch choice before starting. Wait until your first mate can answer, or set a base branch on the task first.`;
+  }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -168180,6 +168210,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskStartNeedsBaseBranch,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerRestarting,
@@ -173169,6 +173200,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskStartNeedsBaseBranch": ["task"],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerRestarting": ["computer"],

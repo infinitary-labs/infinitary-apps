@@ -76,16 +76,14 @@ export function mergesInOwnBatch(
   record: TaskRecord | undefined,
   repo: RepoView | undefined,
   change: "current" | "own" = "current",
-  defaultBranch?: string,
 ): boolean {
   if (!record?.repoId || !repo) return false;
   if (change === "current" && record.delivery?.checkTarget) return false;
   if (taskContributesUpstream(record, repo)) return false;
   // A task targeting a distinct custom base branch uses per-task direct PR
-  // delivery rather than joining a batch aimed at the default branch; when
-  // the chosen branch matches the repository's default branch, batching stays intact.
-  const base = effectiveBaseBranch(record, repo);
-  if (base && (!defaultBranch || base !== defaultBranch)) return false;
+  // delivery rather than joining a batch aimed at the default branch; an
+  // explicit default branch is normalized to no custom base at preparation.
+  if (effectiveBaseBranch(record, repo)) return false;
   return ownsBatches(deliveryForRecord(record, repo.delivery), repo);
 }
 

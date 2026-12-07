@@ -5708,6 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · depuis %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · début de l’attente non enregistré";
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
+"taskStartNeedsBaseBranch" = "%1$@ attend le choix d’une branche de base avant de démarrer. Attends que ton second puisse répondre, ou définis d’abord une branche de base sur la tâche.";
 "taskStartWaitsTag" = "Impossible de démarrer %1$@ pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.";
 "taskStartWithFirstmate" = "%1$@ est déjà chez votre second : il fait le travail avec ses propres outils, donc aucun membre d’équipage ne la démarre.";
 "taskStatusComputerRestarting" = "%1$@ redémarre";

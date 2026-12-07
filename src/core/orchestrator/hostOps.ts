@@ -772,6 +772,15 @@ export class HostOps {
     if (blockers.length > 0) return startWaitRefusal(record, handle, blockers, audience);
     if (!this.core.options.tasks.graph.tagStartable(record))
       return tagWaitRefusal(handle, audience);
+    if (
+      audience === "captain" &&
+      this.needsBaseBranchChoice(record) &&
+      this.core.hooks().firstmateCannotAnswer?.() &&
+      !this.unfiledPlanOf(record)
+    ) {
+      this.noteBaseBranchHold(record.id);
+      return m.taskStartNeedsBaseBranch({ task: handle });
+    }
     return undefined;
   }
 
@@ -834,7 +843,7 @@ export class HostOps {
     const cannot = hooks.firstmateCannotAnswer();
     if (cannot) {
       if (this.needsBaseBranchChoice(record)) {
-        this.holdForBaseBranchAsk(record.id);
+        this.noteBaseBranchHold(record.id);
         return true;
       }
       this.sayStartedAsIs(record.id, cannot);
@@ -954,18 +963,14 @@ export class HostOps {
     if (!hooks.firstmateCannotAnswer) return false;
     this.restoreSavedStarts();
     if (this.pendingStarts.has(record.id)) return true;
-    // A task held for a missing base-branch choice waits silently until an explicit
-    // base_branch or use_default_base answer clears the hold, avoiding repeated wakes.
-    if (this.baseBranchHeld.has(record.id)) {
-      if (this.needsBaseBranchChoice(record)) return true;
-      this.baseBranchHeld.delete(record.id);
-    }
+    // The captain's explicit Start clears any earlier silent hold and asks again.
+    this.baseBranchHeld.delete(record.id);
     const cannot = hooks.firstmateCannotAnswer();
     // A saved plan's build never starts whole: its Start waits for the first mate's start_plan.
     if (cannot && !this.unfiledPlanOf(record)) {
       if (this.needsBaseBranchChoice(record)) {
-        this.holdForBaseBranchAsk(record.id);
-        return true;
+        this.noteBaseBranchHold(record.id);
+        return false;
       }
       this.sayStartedAsIs(record.id, cannot);
       return false;
@@ -998,6 +1003,10 @@ export class HostOps {
 
   private holdForBaseBranchAsk(taskId: string): void {
     this.baseBranchHeld.add(taskId);
+    this.noteBaseBranchHold(taskId);
+  }
+
+  private noteBaseBranchHold(taskId: string): void {
     const alreadyNoted = this.core.options.tasks
       .timeline(taskId)
       .some((event) => event.data?.baseBranchHold === true);

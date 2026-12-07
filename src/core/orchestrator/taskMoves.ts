@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
-import { preparedPublicationRemote } from "@shared/contributions";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
 import { englishOf, type SaidPart, said } from "@shared/i18n/said";
@@ -39,6 +38,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { moveAccount } from "./moveAccount";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
+import { prepareMovedHomeWorktree } from "./startBase";
 import type { TaskPlacement } from "./taskPlacement";
 import { limitWaitFor } from "./useOnHold";
 
@@ -1537,13 +1537,11 @@ export class TaskMoves {
           throw new Error(
             `${HERE.this} has no signed-in account that serves ${this.host.modelName(model)}`,
           );
-        const workspace = await this.options.workspace.createTaskWorktree(
+        const workspace = await prepareMovedHomeWorktree(
+          this.options.workspace,
           taskId,
-          out.repoDir,
-          { headSha: out.head },
-          preparedPublicationRemote(record),
-          out.branch,
-          record.shape?.resolved_base?.branch ?? undefined,
+          record,
+          out,
         );
         // Its folders here are already the ones a move off a computer out of reach carries.
         if (!away) await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));

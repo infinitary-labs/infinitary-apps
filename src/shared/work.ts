@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { baseBranchSchema } from "./baseBranch";
 import {
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
@@ -1448,6 +1449,12 @@ export const workOrders = {
       pack: sourceFileSchema.optional(),
       /** The task's branch as the home names it, as `inf:working-copy:prepare` takes it. */
       branch: taskBranchSchema.optional(),
+      /**
+       * The task's prepared custom base branch and starting commit, when it
+       * started from one, so the receiving computer restores the same base
+       * marks and tracking ref.
+       */
+      resolvedBase: z.object({ branch: baseBranchSchema, sha: commitSchema }).optional(),
     }),
     response: z.discriminatedUnion("outcome", [
       z.object({ outcome: z.literal("need"), have: z.array(commitSchema).max(64) }),

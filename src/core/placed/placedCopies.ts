@@ -960,7 +960,12 @@ export class PlacedCopies {
       // no origin that computer can clone: its commits all cross in the
       // bundle, and its repository there starts on this one's branch at the
       // commit the task's branch left it at.
-      const prepared = preparedPublicationRemote(this.options.tasks.get(taskId));
+      const record = this.options.tasks.get(taskId);
+      const prepared = preparedPublicationRemote(record);
+      const resolvedBase =
+        record?.shape?.resolved_base?.branch && record.shape.resolved_base.sha
+          ? { branch: record.shape.resolved_base.branch, sha: record.shape.resolved_base.sha }
+          : undefined;
       const origin =
         prepared?.origin ??
         (input.repoId
@@ -989,6 +994,7 @@ export class PlacedCopies {
         ...(seed ? { seed } : {}),
         head: input.head,
         branch: input.branch,
+        ...(resolvedBase ? { resolvedBase } : {}),
       };
       const asked = await this.ask(deviceId, "inf:working-copy:move-in", [
         { orderId: `move-in:${taskId}:${attempt}:ask`, ...base },

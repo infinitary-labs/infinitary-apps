@@ -17,6 +17,7 @@ import {
 } from "../../../tests/helpers/prCiHarness";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { wayToSend } from "../forge/mergeWays";
+import { HostOps } from "../orchestrator/hostOps";
 import { customBaseForStart, stampResolvedBase } from "../orchestrator/startBase";
 import { handOffShape, mergesInOwnBatch, workShape } from "../orchestrator/workShape";
 import { appPathsFor } from "../paths";
@@ -25,6 +26,7 @@ import { openDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "./repoRegistry";
+import { installMovedTaskBase, markedTaskBase } from "./taskBranches";
 import { WorkspaceService } from "./workspaceService";
 
 const git = (cwd: string, ...args: string[]) =>
@@ -461,9 +463,11 @@ describe("handOffShape and TaskService base_branch edits", () => {
       ),
     ).toBe("local-only");
 
-    // Explicit default branch ("main") stays eligible for batching when defaultBranch is known,
-    // while distinct custom base ("release/2.x") stays outside the default-branch batch
-    expect(mergesInOwnBatch(tasks.get(d.id), repos.get(repo.id), "own", "main")).toBe(false);
+    // Distinct custom base on a batched repo ships as direct-pr and stays outside batches,
+    // while an explicit default branch ("main") is normalized at preparation so every caller
+    // (publication, checks, cards, merge) keeps it batched without an extra defaultBranch arg.
+    expect(deliveryForRecord(tasks.get(d.id) ?? {}, "queue-pr")).toBe("direct-pr");
+    expect(mergesInOwnBatch(tasks.get(d.id), repos.get(repo.id), "own")).toBe(false);
     const eMain = seedTask(tasks, {
       id: "task-e-main",
       title: "Explicit main stays batched",
@@ -471,7 +475,10 @@ describe("handOffShape and TaskService base_branch edits", () => {
       status: "queued",
       shape: { kind: "fix", base_branch: "main" },
     });
-    expect(mergesInOwnBatch(tasks.get(eMain.id), repos.get(repo.id), "own", "main")).toBe(true);
+    stampResolvedBase(tasks, eMain.id, tasks.get(eMain.id), "main", "1234abcd", false, "main");
+    expect(tasks.get(eMain.id)?.shape?.resolved_base).toEqual({ branch: null, sha: "1234abcd" });
+    expect(deliveryForRecord(tasks.get(eMain.id) ?? {}, "queue-pr")).toBe("queue-pr");
+    expect(mergesInOwnBatch(tasks.get(eMain.id), repos.get(repo.id), "own")).toBe(true);
 
     // Filing refuses base_branch with in_folder or local-only delivery_ask
     expect(
@@ -659,7 +666,7 @@ describe("PlacedCopies custom base branch contract guard", () => {
       older.prepare("dev-1", task.id, "repo-1", undefined, "inf/placed-1", "release/2.x"),
     ).rejects.toThrow(/Studio Mac must be updated.*release\/2\.x/);
 
-    // Updated paired computer receives baseBranch
+    // Updated paired computer receives baseBranch and forwards recoveredBase
     const updated = makeCopies(["custom-base-branch"]);
     const copy = await updated.prepare(
       "dev-1",
@@ -672,6 +679,207 @@ describe("PlacedCopies custom base branch contract guard", () => {
     expect(copy.branch).toBe("inf/placed-1");
     expect(sent).toHaveLength(1);
     expect((sent[0] as [{ baseBranch?: string }])[0].baseBranch).toBe("release/2.x");
+
+    // Reused paired copy returns recoveredBase without claiming a new acquisition
+    const recoveredCopies = new PlacedCopies({
+      tasks,
+      devices: {
+        takesCurrentWork: () => true,
+        version: () => ({ major: 15, changes: ["custom-base-branch"] }),
+        ask: async () => ({
+          dir: "/remote/wt",
+          branch: "inf/placed-1",
+          cloned: false,
+          recoveredBase: {
+            ref: "refs/remotes/origin/release/2.x",
+            sha: "a".repeat(40),
+            branch: "release/2.x",
+          },
+        }),
+      } as unknown as ConstructorParameters<typeof PlacedCopies>[0]["devices"],
+      paths,
+      homeRepo: async () => repoDir,
+      projectOrigin: () => "https://github.com/octo/meterlab.git",
+      projects: () => ["repo-1"],
+      deviceName: () => "Studio Mac",
+      projectName: () => "meterlab",
+      broadcastEvent: vi.fn(),
+      now: () => 1_000,
+      log: vi.fn(),
+      closeThere: async () => {},
+      copyRecordThere: async () => {},
+    });
+    const reused = await recoveredCopies.prepare(
+      "dev-1",
+      task.id,
+      "repo-1",
+      undefined,
+      "inf/placed-1",
+      "release/2.x",
+    );
+    expect(reused.acquired).toBeUndefined();
+    expect(reused.recoveredBase).toEqual({
+      ref: "refs/remotes/origin/release/2.x",
+      sha: "a".repeat(40),
+      branch: "release/2.x",
+    });
+
+    db.close();
+  });
+});
+
+describe("Moves, reattached branches, routedReviewBase refusal, and base-branch hold", () => {
+  it("restores starting base marks on already-home moved branches, preserves reattached branch wording, and refuses unreadable routedReviewBase", async () => {
+    const bare = scratch("inf-base-move-bare-");
+    const repo = scratch("inf-base-move-repo-");
+    const worktrees = scratch("inf-base-move-wt-");
+    git(bare, "init", "--bare", "--initial-branch=main", ".");
+    git(repo, "init", "--initial-branch=main", ".");
+    git(repo, "remote", "add", "origin", bare);
+    writeFileSync(join(repo, "README.md"), "main\n");
+    git(repo, "add", "README.md");
+    git(repo, "-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-m", "main");
+    git(repo, "push", "origin", "main");
+
+    git(repo, "checkout", "-b", "release/2.x");
+    writeFileSync(join(repo, "release.txt"), "r2\n");
+    git(repo, "add", "release.txt");
+    git(repo, "-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-m", "r2");
+    git(repo, "push", "origin", "release/2.x");
+    const releaseSha = git(repo, "rev-parse", "HEAD");
+    git(repo, "checkout", "main");
+
+    const ws = new WorkspaceService(appPathsFor(worktrees));
+    // Create branch, then remove worktree to test reattaching an existing branch
+    const created = await ws.createTaskWorktree(
+      "reattach-1",
+      repo,
+      undefined,
+      undefined,
+      "inf/reattach-1",
+      "release/2.x",
+    );
+    writeFileSync(join(created.cwd, "work.txt"), "work\n");
+    git(created.cwd, "add", "work.txt");
+    git(
+      created.cwd,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@localhost",
+      "commit",
+      "-m",
+      "feat: work",
+    );
+    const taskHead = git(created.cwd, "rev-parse", "HEAD");
+    git(repo, "worktree", "remove", "--force", created.cwd);
+
+    // Reattaching keeps main's timeline wording (acquired.base.ref === branch) while
+    // recoveredBase still carries the original starting SHA and branch name.
+    const reattached = await ws.createTaskWorktree(
+      "reattach-1",
+      repo,
+      undefined,
+      undefined,
+      "inf/reattach-1",
+      "release/2.x",
+    );
+    expect(reattached.acquired?.base.ref).toBe("inf/reattach-1");
+    expect(reattached.recoveredBase).toEqual({
+      ref: "refs/remotes/origin/release/2.x",
+      sha: releaseSha,
+      branch: "release/2.x",
+    });
+
+    // Simulate a branch already brought home without base marks (e.g. out-of-reach move):
+    // installMovedTaskBase restores the original resolved_base SHA (not taskHead).
+    git(repo, "branch", "inf/moved-1", taskHead);
+    expect(await markedTaskBase(repo, "inf/moved-1")).toBeUndefined();
+    await installMovedTaskBase(
+      repo,
+      "inf/moved-1",
+      { branch: "release/2.x", sha: releaseSha },
+      false,
+    );
+    expect(await markedTaskBase(repo, "inf/moved-1")).toEqual({
+      ref: "refs/remotes/origin/release/2.x",
+      sha: releaseSha,
+      branch: "release/2.x",
+    });
+    expect(await ws.routedReviewBase(repo, "inf/moved-1")).toBe("refs/remotes/origin/release/2.x");
+
+    // When both upstream and local tracking ref are gone, routedReviewBase refuses instead of falling back to main.
+    git(bare, "branch", "-D", "release/2.x");
+    git(repo, "update-ref", "-d", "refs/remotes/origin/release/2.x");
+    await expect(ws.routedReviewBase(repo, "inf/moved-1")).rejects.toThrow(
+      /release\/2\.x.*could not be read/i,
+    );
+  });
+
+  it("distinguishes first-mate unavailability from a declined base-branch ask and lets captain Start ask again", async () => {
+    const root = scratch("inf-base-hold-");
+    const db = openDatabase(root);
+    const paths = appPathsFor(root);
+    const tasks = new TaskService({ db });
+    const repos = new RepoRegistry(db, paths.fleetDir);
+    const repoDir = join(root, "repo");
+    git(root, "init", "--initial-branch=main", repoDir);
+    git(repoDir, "config", "user.name", "Test");
+    git(repoDir, "config", "user.email", "test@localhost");
+    git(repoDir, "commit", "--allow-empty", "-m", "chore: init");
+    git(repoDir, "remote", "add", "origin", "https://github.com/octo/hold-repo.git");
+    const { repo } = await repos.setup({ kind: "adopt", path: repoDir });
+    repos.configure(repo.id, { delivery: "direct-pr", askBaseBranch: true });
+    const task = seedTask(tasks, {
+      id: "hold-1",
+      title: "Ask before start",
+      repoId: repo.id,
+      status: "queued",
+      shape: { kind: "fix" },
+    });
+
+    let cannotReason: string | undefined = "first mate is paused";
+    const notified: unknown[] = [];
+    const core = {
+      options: { tasks, repos, inbox: { allFor: () => [], inFlight: () => [] } },
+      hooks: () => ({
+        firstmateCannotAnswer: () => cannotReason,
+        notifyOp: (payload: unknown) => {
+          notified.push(payload);
+          return notified.length;
+        },
+      }),
+      now: () => 1_000,
+      cards: new Map(),
+      tasks: new Map(),
+      starts: { dispatchQueuedTask: vi.fn(async () => {}) },
+    } as unknown as ConstructorParameters<typeof HostOps>[0];
+    const hostOps = new HostOps(core);
+
+    const record = tasks.get(task.id);
+    if (!record) throw new Error("expected seeded task");
+
+    // 1. While first mate cannot answer: ready sweep holds without locking baseBranchHeld,
+    // and captain Start refuses cleanly instead of claiming "is starting".
+    expect(hostOps.askFirstmateForGo(record)).toBe(true);
+    expect(notified).toHaveLength(0);
+    expect(hostOps.startRefusal(record, "captain")).toMatch(/base branch choice/i);
+
+    // 2. Once first mate returns: ready sweep DOES ask the first mate!
+    cannotReason = undefined;
+    expect(hostOps.askFirstmateForGo(record)).toBe(true);
+    expect(notified).toHaveLength(1);
+
+    // 3. After the first mate turn ends without recording a base choice, ready sweeps stay silent...
+    (
+      hostOps as unknown as { startPendingAsIs: (id: string, why: string) => void }
+    ).startPendingAsIs(record.id, "turn ended");
+    expect(hostOps.askFirstmateForGo(record)).toBe(true);
+    expect(notified).toHaveLength(1);
+
+    // 4. ...but captain pressing Start clears the silent hold and asks the first mate again!
+    expect(hostOps.askFirstmateFirst(record)).toBe(true);
+    expect(notified).toHaveLength(2);
 
     db.close();
   });

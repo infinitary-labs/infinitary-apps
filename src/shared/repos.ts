@@ -151,8 +151,10 @@ export function deliveryForRecord(
       ? record.shape?.delivery_ask
       : (record.shape.policies.delivery ?? undefined);
   const resolved = deliveryFor({ repo, ask }).delivery;
-  // Retain PR delivery for an already-prepared custom-base task only when
-  // local-only came from the project (never masking an explicit task-level edit).
+  // A task targeting a distinct custom base branch ships as a direct PR rather than
+  // joining a default-branch batch, and retains PR delivery if its project later turns local-only
+  // (never masking an explicit task-level local-only edit).
+  if (resolved === "queue-pr" && record.shape?.resolved_base?.branch?.trim()) return "direct-pr";
   if (!ask && resolved === "local-only" && record.shape?.resolved_base?.branch?.trim())
     return "direct-pr";
   return resolved;

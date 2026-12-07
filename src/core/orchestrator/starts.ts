@@ -461,13 +461,14 @@ export class CrewStarts {
             repoDir,
             this.branchStem(taskId, record, title),
           ));
-        const startBase = prepareStartBase(
+        const startBase = await prepareStartBase(
           this.core.options.tasks,
           this.core.options.repos,
           taskId,
           record,
           spec.repoId,
           Boolean((builder && headSha) || approved || fromSource),
+          repoDir,
         );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
@@ -480,7 +481,7 @@ export class CrewStarts {
           startBase.customBase,
         );
         startBase.stamp(
-          elsewhere.acquired?.base.sha ?? elsewhere.recoveredBase?.sha,
+          elsewhere.recoveredBase?.sha ?? elsewhere.acquired?.base.sha,
           elsewhere.recoveredBase?.branch,
         );
         cwd = elsewhere.cwd;
@@ -536,13 +537,14 @@ export class CrewStarts {
               repoDir,
             );
         fromSource = branchFrom.fromSource;
-        const startBase = prepareStartBase(
+        const startBase = await prepareStartBase(
           this.core.options.tasks,
           this.core.options.repos,
           taskId,
           record,
           spec.repoId,
           Boolean(headSha || branchFrom.base),
+          repoDir,
         );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
@@ -556,7 +558,7 @@ export class CrewStarts {
           startBase.expectedOrigin,
         );
         startBase.stamp(
-          task.workspace.acquired?.base.sha ?? task.workspace.recoveredBase?.sha,
+          task.workspace.recoveredBase?.sha ?? task.workspace.acquired?.base.sha,
           task.workspace.recoveredBase?.branch,
         );
       }

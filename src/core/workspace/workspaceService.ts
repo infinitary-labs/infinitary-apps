@@ -777,9 +777,7 @@ export class WorkspaceService {
       const base: DispatchBase = at
         ? { sha: at.headSha, ref: at.headSha, fetch: "none" }
         : existing
-          ? savedExistingBase
-            ? { sha: savedExistingBase.sha, ref: savedExistingBase.ref, fetch: "none" }
-            : { sha: existingHead ?? "", ref: branch, fetch: "none" }
+          ? { sha: existingHead ?? "", ref: branch, fetch: "none" }
           : startAt && "sha" in startAt
             ? startAt
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
@@ -803,7 +801,7 @@ export class WorkspaceService {
       if (source === "new") await git(repo, ["worktree", "add", ...add]);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
-      if (!existing && base.sha && (!at || baseBranch)) {
+      if (!existing && base.sha && !at) {
         const persistedRef = baseBranch
           ? `refs/remotes/${remote ? taskRemoteName(branch) : "origin"}/${baseBranch}`
           : base.ref;

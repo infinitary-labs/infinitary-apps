@@ -1,6 +1,7 @@
 import { gitBranchSyntaxRefusal } from "@shared/baseBranch";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
-import { git } from "./git";
+import { resolveCommit } from "./changeReading";
+import { git, taskRemoteName } from "./git";
 
 /**
  * A task's branch (docs/architecture.md, "A task's branch"): how a new one
@@ -240,6 +241,36 @@ export async function taskOfBranch(repoDir: string, branch: string): Promise<str
 export async function branchOfTask(repoDir: string, taskId: string): Promise<string> {
   const found = (await taskBranches(repoDir)).find((entry) => entry.taskId === taskId);
   return found?.branch ?? defaultTaskBranch(taskId);
+}
+
+/**
+ * Restores a moved task's persisted custom base marks and tracking ref in `repoDir`
+ * using the task's authoritative `resolved_base` (its original starting commit, never
+ * the moved head). Safe when the branch was already brought home without marks.
+ */
+export async function installMovedTaskBase(
+  repoDir: string,
+  branch: string,
+  resolvedBase: { branch: string | null; sha: string } | null | undefined,
+  hasTaskRemote = false,
+): Promise<void> {
+  const baseBranch = resolvedBase?.branch?.trim();
+  const baseSha = resolvedBase?.sha?.trim();
+  if (!baseBranch || !baseSha) return;
+  const remoteName = hasTaskRemote ? taskRemoteName(branch) : "origin";
+  const ref = `refs/remotes/${remoteName}/${baseBranch}`;
+  await markTaskBase(repoDir, branch, { ref, sha: baseSha, branch: baseBranch });
+  const fetched = await git(
+    repoDir,
+    ["fetch", "--quiet", "--no-tags", remoteName, `+refs/heads/${baseBranch}:${ref}`],
+    { env: { GIT_TERMINAL_PROMPT: "0" } },
+  ).then(
+    () => true,
+    () => false,
+  );
+  if (!fetched && !(await resolveCommit(repoDir, ref)) && (await resolveCommit(repoDir, baseSha))) {
+    await git(repoDir, ["update-ref", ref, baseSha]).catch(() => {});
+  }
 }
 
 async function marks(repoDir: string): Promise<Map<string, string>> {

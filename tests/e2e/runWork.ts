@@ -20,7 +20,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../helpers/socketForward";
 import type { SshServer } from "../helpers/sshServer";
 import { trackChildTree } from "../helpers/stopChildTree";
-import { builtAppDir, packagedEntry } from "./launch";
+import { builtAppDir, noGpuToolPath, packagedEntry } from "./launch";
 import { signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
 import type { MockProviderServer } from "./mockProvider";
 import { writeWorkServiceManager } from "./workFixtures";
@@ -267,7 +267,11 @@ export function work(args: string[], env: NodeJS.ProcessEnv, input = "", package
   const child = spawn(
     electronPath as unknown as string,
     [packaged ? packagedEntry() : builtAppDir(), "work", ...args],
-    { env, cwd, detached: process.platform !== "win32" },
+    {
+      env: packaged ? { ...env, PATH: noGpuToolPath(cwd, env.PATH) } : env,
+      cwd,
+      detached: process.platform !== "win32",
+    },
   );
   children.push(trackChildTree(child, cwd));
   let out = "";

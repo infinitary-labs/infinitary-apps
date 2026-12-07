@@ -1,10 +1,12 @@
+import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
+import { nvidiaSmiStandIn } from "../src/main/host/resourceGpu";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
-import { builtAppDir, hermeticEnv } from "./e2e/launch";
+import { builtAppDir, hermeticEnv, noGpuToolPath } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const temporaryDirs: string[] = [];
@@ -70,4 +72,23 @@ describe("the hermetic environment", () => {
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
   });
+
+  it("stands in a program that finds no graphics device, so no run asks the installed one", () => {
+    const dir = temporaryCheckout();
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+    const program = nvidiaSmiStandIn(env, false);
+
+    expect(program).toBeDefined();
+    expect(spawnSync(program ?? "", []).status).not.toBe(0);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "puts a no-device nvidia-smi first on a packaged launch's search path",
+    () => {
+      const dir = temporaryCheckout();
+      const path = noGpuToolPath(dir, "/usr/bin:/bin");
+
+      expect(spawnSync("nvidia-smi", [], { env: { PATH: path } }).status).toBe(1);
+    },
+  );
 });

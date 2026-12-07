@@ -1,6 +1,14 @@
 import type { ChildProcess } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { delimiter, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   type ElectronApplication,
@@ -287,6 +295,19 @@ export type LaunchOptions = {
 /** Where the default Claude stub lives in a run's userData (its Keychain record too). */
 export function defaultClaudeStubDir(userDataDir: string): string {
   return join(userDataDir, "claude-stub");
+}
+
+/**
+ * A packaged launch ignores INFINITARY_NVIDIA_SMI (src/main/host/resourceGpu.ts), so it
+ * would run the `nvidia-smi` installed on this computer. This puts one that finds no
+ * device first on the search path, under `dir`, and returns that path.
+ */
+export function noGpuToolPath(dir: string, path = process.env.PATH ?? ""): string {
+  const bin = join(dir, "no-gpu-bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "nvidia-smi"), "#!/bin/sh\nexit 1\n");
+  chmodSync(join(bin, "nvidia-smi"), 0o755);
+  return [bin, path].join(delimiter);
 }
 
 /**
@@ -717,6 +738,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.env?.INFINITARY_CODEX_CLI === undefined
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
+      ...(options.packaged ? { PATH: noGpuToolPath(userDataDir) } : {}),
       ...options.env,
     },
   });

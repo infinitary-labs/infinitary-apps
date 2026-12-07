@@ -14,7 +14,9 @@ import { endRunWork, user, work } from "./runWork";
  * replay data, not a capture. The real app reads it through its host probe, and a paired
  * work app, started as `<app> work run`, reads it through its own host probe.
  * Signal: both computers' readings carry the devices; once the program stops answering,
- * both drop them within the reading window while the rest of the reading stays fresh.
+ * both eventually read fresh with no devices (each poll waits up to 40 s). The 10 s expiry
+ * limit itself is owned by the clock-driven tests in resourceSampler.test.ts and
+ * computerResources.test.ts.
  * Prerequisites: Linux (the only platform that reads graphics devices) and a virtual
  * display where there is none; no NVIDIA card, account or sign-in.
  */

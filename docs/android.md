@@ -8,7 +8,7 @@ It is a Kotlin and Jetpack Compose project built with Gradle, kept beside `ios/`
 The app joins a computer as a phone and shows how far it reaches that computer.
 It carries only that base; the iPhone's other screens, Home's cards among them, are not built yet.
 - **Join** scans the code under A phone in Devices with Google's code scanner, or takes the pasted link, and opens `infinitary://join` links handed to it.
-  A damaged link, one this phone may not use, a computer out of reach and one with another key each say so in the catalog's words.
+  A damaged link, one this phone may not use, a computer out of reach and one with another key each say so in the catalog's words; the manifest asks at install for the scanner's module from Play services, so the first scan waits on no download.
 - **Home** names the computer and says whether it is Live, Reaching it or Out of reach.
 - **Appearance** follows the phone's own Device, Dark or Light setting, or a built-in color theme kept on this phone alone; with no settings screen yet, a theme is chosen through `Appearance` in code.
 

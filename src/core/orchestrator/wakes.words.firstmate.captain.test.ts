@@ -279,6 +279,49 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         '[fm-op] Nothing took effect after the captain\'s message, so they have no answer yet. Their words, verbatim: "Is that cosmetic or legal?". It was the captain\'s message 5897, a reply under your card "Google sign-in ownership" (card-fm-11). Answer it once, in that card\'s thread: emit_card with id card-fm-11, reply and answers_message 5897. Change the card itself only when the answer changes what it says. A reaction may stand in only when the message asks for nothing. Starting, steering, stopping or closing work and changing settings are refused this turn.',
     },
     {
+      name: "a closed reply card keeps the refusal and the retry's work restrictions",
+      wake: {
+        facts: {
+          kind: "answer-missing",
+          askId: "ask-closed",
+          excerpt: "Which file changed?",
+          aboutCard: { id: "source", title: "File review", closed: true },
+          refusal: "crewmate-owns",
+          ownedBy: "review",
+        },
+      },
+      words:
+        '[fm-op] Nothing took effect after the captain\'s message, so they have no answer yet. Their words, verbatim: "Which file changed?". The card "File review" (source) is closed. Leave it closed. Your card was refused because the crewmate\'s card review is already on screen for that work: write on it with emit_card and its id. Show the answer with emit_card and answering true. Starting, steering, stopping or closing work and changing settings are refused this turn.',
+    },
+    {
+      name: "a withdrawn answer cannot be replaced by plain words under a closed card",
+      wake: {
+        facts: {
+          kind: "answer-missing",
+          askId: "ask-withdrawn",
+          excerpt: "Where is the result?",
+          aboutCard: { id: "source", title: "File review", closed: true },
+          withdrawnAnswer: "Preliminary result",
+        },
+      },
+      words:
+        '[fm-op] Nothing took effect after the captain\'s message, so they have no answer yet. Their words, verbatim: "Where is the result?". The card "File review" (source) is closed. Leave it closed. The answer card "Preliminary result" was withdrawn. Show the answer with emit_card and answering true. Starting, steering, stopping or closing work and changing settings are refused this turn.',
+    },
+    {
+      name: "work that ended while the reply card was closed",
+      wake: {
+        facts: {
+          kind: "answer-missing",
+          askId: "ask-closed-work",
+          excerpt: "What did the review find?",
+          aboutCard: { id: "source", title: "File review", closed: true },
+          workEnded: [{ id: "review", title: "Read the patch" }],
+        },
+      },
+      words:
+        '[fm-op] The work for the captain\'s message ended with no card that answers it: review "Read the patch", so they have no answer yet. Their words, verbatim: "What did the review find?". The card "File review" (source) is closed. Leave it closed. Show them the answer the work found now with emit_card and answering true, from its record. If another task took the work over, link it as the replacement with link_tasks instead. Starting, steering, stopping or closing work and changing settings are refused this turn.',
+    },
+    {
       name: "filed on a task, owner unnamed",
       wake: {
         facts: {

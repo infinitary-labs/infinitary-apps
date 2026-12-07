@@ -7,7 +7,7 @@ source:
   "#your-plans-allowance-ran-out":
     "a6055740cf71959b"
   "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
+    "ad19596f57734798"
   "#a-crewmate-is-waiting":
     "cc82fce1890bbc60"
   "#the-checks-failed-on-a-pull-request":
@@ -63,8 +63,9 @@ Bei Claude und Codex lässt **Mit Guthaben weitermachen** ein Konto mit Guthaben
 
 ## Dein erster Offizier antwortet nicht {#your-first-mate-is-not-answering}
 
-Wenn eine Nachricht nichts zurückgebracht hat, steht auf einer Karte „Dein erster Offizier hat deine Nachricht nicht beantwortet“.
-Drück **Erneut fragen**, um sie noch einmal zu senden, oder **Lassen**.
+Wenn dein erster Offizier seine Antwort fertigstellt, nachdem du eine weitere Nachricht gesendet oder eine Karte geschlossen hast, kannst du die Antwort im Gespräch neben der zugehörigen Nachricht lesen.
+
+Findet die App weiterhin keine Antwort, zitiert die Karte „Dein erster Offizier hat deine Nachricht vielleicht übersehen“ die empfangene Nachricht. Drück **Erneut fragen**, um sie noch einmal zu senden, oder **Lassen**, wenn du schon hast, was du brauchst.
 
 Wenn der Anbieter selbst nicht antwortet, steht auf einer Karte, dass er „deinem ersten Offizier gerade nicht antwortet“.
 Drück **Claude erneut versuchen**, oder dieselbe Schaltfläche mit dem Namen deines Anbieters, oder **Einstellungen öffnen**, um ein anderes Abo zu wählen.

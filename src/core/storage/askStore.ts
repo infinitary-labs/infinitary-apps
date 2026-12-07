@@ -378,7 +378,6 @@ export class AskStore {
       .run(cardId, at, id);
   }
 
-  /** The message is answered, on a card or by a reaction; set once and never moved. */
   setAnswered(id: string, cardId: string | null, at: number): void {
     this.db
       .prepare(

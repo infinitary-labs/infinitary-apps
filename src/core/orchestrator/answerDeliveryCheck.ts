@@ -1,4 +1,5 @@
 import { type Card, onStage, type PastCard } from "@shared/cards";
+import type { LastTurnReply } from "@shared/lastTurn";
 import { type AskRecord, askReceipt } from "../storage/askStore";
 import { FIRSTMATE_RECIPIENT, type InboxRow, type InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
@@ -15,6 +16,7 @@ import {
 } from "./answerDelivery";
 import type { AskEnding, AskThread } from "./askEnding";
 import { answerMissingWake } from "./captainWakes";
+import { replyLine, replyWords } from "./replyLine";
 
 /**
  * The inbox ref the answer-missing wake rides. The wake's once-name
@@ -36,6 +38,7 @@ export type AnswerDeliveryHost = {
   withdrawNotice?: (cardId: string, reason: string) => void;
   /** The title of a card the captain replied under, when it is still on the stack. */
   cardTitle: (cardId: string) => string | undefined;
+  pastCard?: (cardId: string) => PastCard | undefined;
   /**
    * The title of a closed card when its own author withdrew it before the
    * captain chose, which the notice names as its reason. Absent, it names none.
@@ -55,9 +58,10 @@ export type AnswerDeliveryHost = {
 export function cardLookups(cards: {
   snapshot: () => readonly Pick<Card, "id" | "title">[];
   past: (cardId: string) => PastCard | undefined;
-}): Pick<AnswerDeliveryHost, "cardTitle" | "withdrawnTitle"> {
+}): Pick<AnswerDeliveryHost, "cardTitle" | "pastCard" | "withdrawnTitle"> {
   return {
     cardTitle: (cardId) => cards.snapshot().find((card) => card.id === cardId)?.title,
+    pastCard: (id) => cards.past(id),
     withdrawnTitle: (cardId) => {
       const past = cards.past(cardId);
       return past?.ending.how === "author-withdrawal" ? past.title : undefined;
@@ -91,6 +95,7 @@ export type DeliveryTurnEnd = {
 export class AnswerDeliveryCheck {
   private adopted = new Set<string>();
   private retryAsk: string | undefined;
+  private retryRefusedWork = false;
   /** The running turn reads an answer a captain's message waits on. */
   private answerTurn = false;
 
@@ -101,6 +106,52 @@ export class AnswerDeliveryCheck {
     return this.retryAsk !== undefined;
   }
 
+  answerRetryBesideMessage(
+    read: ReadonlySet<string>,
+    closing: string | undefined,
+  ): (LastTurnReply & { askId: string }) | undefined {
+    const id = this.retryAsk;
+    if (!closing || this.host.observe || this.retryRefusedWork || !id || !read.has(id)) return;
+    const thread = this.host.ending.thread(id);
+    if (!thread) return;
+    const { ask } = thread;
+    if (
+      ask.delivery !== "retrying" ||
+      ask.takenBackAt !== undefined ||
+      (ask.typedUnder && !this.host.pastCard?.(ask.typedUnder.cardId)) ||
+      ask.noticeCardId ||
+      refusalOf(ask.deliveryFacts.entries) ||
+      this.host.ending.state(thread).kind !== "missing"
+    )
+      return;
+    const card = shownCardOf(ask.deliveryFacts.entries);
+    if (card && this.host.withdrawnTitle?.(card)) return;
+    const text = replyLine({ closing });
+    if (!text) return;
+    const words = replyWords({ closing });
+    const reply: LastTurnReply = { text, eligibility: "completed", ...(words ? { words } : {}) };
+    this.host.tasks.capture.answerWithReply(id, reply);
+    return { ...reply, askId: id };
+  }
+
+  retryDestination(row: InboxRow): InboxRow {
+    const { facts } = row;
+    if (facts?.kind !== "answer-missing" || !facts.aboutCard) return row;
+    const card = this.host.pastCard?.(facts.aboutCard.id);
+    if (!card) return row;
+    const ask = this.host.tasks.capture.getAsk(facts.askId);
+    const shown = ask && shownCardOf(ask.deliveryFacts.entries);
+    const withdrawn = shown ? this.host.withdrawnTitle?.(shown) : undefined;
+    return {
+      ...row,
+      facts: {
+        ...facts,
+        aboutCard: { ...facts.aboutCard, title: card.title, closed: true },
+        ...(withdrawn ? { withdrawnAnswer: withdrawn } : {}),
+      },
+    };
+  }
+
   /**
    * The running turn is served alone - the one retry, or an answer a
    * captain's message waits on - so a new message of his waits on the lane
@@ -108,6 +159,12 @@ export class AnswerDeliveryCheck {
    */
   get servedAlone(): boolean {
     return this.outputOnly || this.answerTurn;
+  }
+
+  refuseWorkDuringRetry(): boolean {
+    if (!this.outputOnly) return false;
+    this.retryRefusedWork = true;
+    return true;
   }
 
   /**
@@ -258,6 +315,7 @@ export class AnswerDeliveryCheck {
   clear(): void {
     this.adopted.clear();
     this.retryAsk = undefined;
+    this.retryRefusedWork = false;
     this.answerTurn = false;
   }
 

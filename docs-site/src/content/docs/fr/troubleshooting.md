@@ -7,7 +7,7 @@ source:
   "#your-plans-allowance-ran-out":
     "a6055740cf71959b"
   "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
+    "ad19596f57734798"
   "#a-crewmate-is-waiting":
     "cc82fce1890bbc60"
   "#the-checks-failed-on-a-pull-request":
@@ -63,8 +63,9 @@ Pour Claude et Codex, **Continuer avec les crédits** permet à un compte de pou
 
 ## Votre second ne répond pas {#your-first-mate-is-not-answering}
 
-Si un message n’a rien donné, une carte indique « Votre second n’a pas répondu à votre message ».
-Appuyez sur **Redemander** pour l’envoyer une nouvelle fois, ou sur **Laisser**.
+Si votre second termine sa réponse après l’envoi d’un autre message ou la fermeture d’une carte, vous pouvez la lire dans la conversation à côté du message auquel il répond.
+
+Si l’application n’a toujours pas de réponse à afficher, la carte « Votre second a peut-être manqué votre message » cite le message reçu. Appuyez sur **Redemander** pour le renvoyer, ou sur **Laisser** si vous avez déjà ce qu’il vous faut.
 
 Si c’est le fournisseur lui-même qui ne répond pas, une carte indique qu’il « ne répond pas à votre second pour le moment ».
 Appuyez sur **Réessayer Claude**, ou sur le même bouton avec le nom de votre fournisseur, ou sur **Ouvrir les Réglages** pour choisir un autre abonnement.

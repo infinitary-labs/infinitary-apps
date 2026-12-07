@@ -956,7 +956,8 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       ...attributed,
       run: (params: Parameters<typeof tool.run>[0], signal?: AbortSignal) => {
         if (!ANSWER_ONLY_REFUSED_TOOLS.has(tool.name)) return attributed.run(params, signal);
-        if (host.delivery.outputOnly) return Promise.resolve({ text: ANSWER_ONLY_REFUSAL });
+        if (host.delivery.refuseWorkDuringRetry())
+          return Promise.resolve({ text: ANSWER_ONLY_REFUSAL });
         const takenBack = takenBackOf(host.options.tasks, creditedAsks(params, host.turn.read));
         return takenBack
           ? Promise.resolve({ text: takenBackRefusalText(takenBack) })

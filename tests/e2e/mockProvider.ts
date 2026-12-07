@@ -995,7 +995,9 @@ export async function startMockProvider(
             latestUserTail.includes(ANSWER_MISSING_OPENING) ||
             latestUserTail.includes(ANSWER_MISSING_ENDED_OPENING)
           ) {
-            if (latestUserTail.includes(RETRY_SILENT_MARKER) || hasToolResults) {
+            if (latestUserTail.includes(RETRY_SILENT_MARKER)) {
+              streamText("");
+            } else if (hasToolResults) {
               streamText(MOCK_FM_DONE_TEXT);
             } else if (latestUserTail.includes(RETRY_ACTS_MARKER)) {
               // Tries to put work on the record; the retry refuses it, and the

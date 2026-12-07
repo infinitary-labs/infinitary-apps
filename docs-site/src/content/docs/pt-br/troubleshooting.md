@@ -7,7 +7,7 @@ source:
   "#your-plans-allowance-ran-out":
     "a6055740cf71959b"
   "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
+    "ad19596f57734798"
   "#a-crewmate-is-waiting":
     "cc82fce1890bbc60"
   "#the-checks-failed-on-a-pull-request":
@@ -63,8 +63,9 @@ Para o Claude e o Codex, **Continuar com créditos** deixa uma conta seguir usan
 
 ## Seu imediato não está respondendo {#your-first-mate-is-not-answering}
 
-Se uma mensagem não trouxe nada de volta, um cartão diz “Seu imediato não respondeu à sua mensagem”.
-Pressione **Perguntar de novo** para enviá-la mais uma vez, ou **Deixar assim**.
+Se o imediato terminar a resposta depois que você enviar outra mensagem ou fechar um cartão, você pode lê-la na conversa ao lado da mensagem original.
+
+Se o app ainda não tiver uma resposta para mostrar, o cartão “Seu imediato pode ter deixado passar sua mensagem” cita a mensagem recebida. Pressione **Perguntar de novo** para reenviá-la ou **Deixar assim** se já tiver o que precisa.
 
 Se o próprio provedor não está respondendo, um cartão diz que ele “não está respondendo ao seu imediato agora”.
 Pressione **Tentar o Claude de novo**, ou o mesmo botão com o nome do seu provedor, ou **Abrir Ajustes** para escolher outra assinatura.

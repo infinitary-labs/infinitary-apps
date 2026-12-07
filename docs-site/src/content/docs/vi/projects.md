@@ -253,7 +253,7 @@ Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng*
 
 Trong một dự án chuyển các thay đổi qua pull request trên GitHub, GitLab hoặc Bitbucket, bạn có thể bắt đầu công việc từ một nhánh khác với nhánh mặc định của kho lưu trữ và mở pull request vào chính nhánh đó:
 
-- **Theo từng tác vụ hoặc nhóm tác vụ**: cho thuyền phó biết cần đặt một tác vụ hoặc một nhóm tác vụ có tên dựa trên nhánh gốc nào. Các tác vụ đó bắt đầu từ nhánh đó và mở pull request nhắm vào nhánh đó, còn các tác vụ khác giữ nguyên nhánh cơ sở thông thường.
+- **Theo từng tác vụ hoặc nhóm tác vụ**: cho thuyền phó biết cần đặt một tác vụ hoặc một nhóm tác vụ có tên dựa trên nhánh cơ sở nào trên kho lưu trữ đích của pull request. Các tác vụ đó bắt đầu từ nhánh đó và mở pull request nhắm vào nhánh đó, còn các tác vụ khác giữ nguyên nhánh cơ sở thông thường.
 - **Nhánh cơ sở mặc định**: trong **Cài đặt → Dự án**, đặt **Nhánh cơ sở mặc định** để các tác vụ mới bắt đầu từ nhánh đó và nhắm vào nhánh đó theo mặc định. Để trống để dùng nhánh mặc định của kho lưu trữ.
 - **Hỏi nhánh cơ sở trước khi bắt đầu**: bật công tắc này trong **Cài đặt → Dự án** để thuyền phó hỏi dùng nhánh cơ sở nào trước khi bắt đầu công việc thay đổi trong dự án đó mỗi khi bạn chưa nêu sẵn một nhánh.
 

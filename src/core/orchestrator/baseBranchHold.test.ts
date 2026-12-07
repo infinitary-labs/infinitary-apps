@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -7,6 +7,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { deferred } from "../../../tests/helpers/deferred";
 import { setup as firstmate, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedTask } from "../tasks/seedTask";
@@ -20,12 +21,24 @@ fakeCrewTimersEachTest();
 describe("a project that asks for a base branch before starting", () => {
   async function held() {
     const h = setup(fakeCrewmate());
-    seedProject(h.db, {
+    const meter = seedProject(h.db, {
       id: "meter",
       name: "meter",
       path: scratchDir("infinitary-meter-"),
       origin: "https://github.com/meter-co/meter.git",
       delivery: "direct-pr",
+    });
+    const meterProject = (
+      h.db.prepare("SELECT project_id FROM repos WHERE id = ?").get(meter.id) as {
+        project_id: string;
+      }
+    ).project_id;
+    seedProject(h.db, {
+      id: "local-repo",
+      name: "local-repo",
+      path: scratchDir("infinitary-local-repo-"),
+      delivery: "local-only",
+      project: meterProject,
     });
     h.repos.configure("meter", { askBaseBranch: true });
     const filed = await h.supervisor.intake.commission({
@@ -149,6 +162,89 @@ describe("a project that asks for a base branch before starting", () => {
       /started work keeps the branch it started from/,
     );
   });
+
+  // Issue #336: moving an unstarted task between eligible PR repositories on the
+  // same computer while routing awaits restarts/binds preparation to the new
+  // repository and base choice, never the earlier repository's checkout.
+  it("prepares in the new repository when an unstarted task moves between eligible PR repositories during routing", async () => {
+    const firstRoute = deferred<void>();
+    let routeCalls = 0;
+    const h = setup(fakeCrewmate(), {
+      realRouter: () =>
+        ({
+          inOrder: <T>(run: () => Promise<T>) => run(),
+          prepare: async (options: unknown) => {
+            routeCalls += 1;
+            if (routeCalls === 1) await firstRoute.promise;
+            return options;
+          },
+          decide: () => ({
+            choice: { provider: "openai-codex", id: "gpt-5.4" },
+            bucket: "medium",
+            rule: "R8",
+          }),
+          holdsAtALevel: () => true,
+          reasoningChoice: () => undefined,
+          servedProvider: () => "openai-codex",
+          servedChoice: () => undefined,
+        }) as never,
+    });
+    const dirA = scratchDir("infinitary-move-a-");
+    const dirB = scratchDir("infinitary-move-b-");
+    const repoA = seedProject(h.db, {
+      id: "repo-a",
+      name: "repo-a",
+      path: dirA,
+      origin: "https://github.com/meter-co/repo-a.git",
+      delivery: "direct-pr",
+    });
+    const projectId = (
+      h.db.prepare("SELECT project_id FROM repos WHERE id = ?").get(repoA.id) as {
+        project_id: string;
+      }
+    ).project_id;
+    const repoB = seedProject(h.db, {
+      id: "repo-b",
+      name: "repo-b",
+      path: dirB,
+      origin: "https://github.com/meter-co/repo-b.git",
+      delivery: "direct-pr",
+      project: projectId,
+    });
+    const created = h.tasks.create({
+      id: "t-move-route",
+      title: "Fix release checkout",
+      prompt: "fix it",
+      repoId: repoA.id,
+      shape: { kind: "implement", base_branch: "release/a" },
+    });
+    const dispatch = h.supervisor.starts.dispatchQueuedTask(created.id);
+    await vi.waitFor(() => expect(routeCalls).toBe(1));
+
+    // Move to repo-b and update base_branch while routing awaits.
+    h.tasks.updateFields(
+      created.id,
+      { repository: repoB.name, baseBranch: "release/b" },
+      "firstmate",
+    );
+    firstRoute.resolve();
+    await dispatch;
+    await tick();
+
+    expect(routeCalls).toBe(2);
+    expect(h.workspace.createTaskWorktree).toHaveBeenCalledTimes(1);
+    expect(h.workspace.createTaskWorktree).toHaveBeenCalledWith(
+      created.id,
+      dirB,
+      undefined,
+      undefined,
+      expect.objectContaining({ stem: expect.any(String) }),
+      "release/b",
+      true,
+    );
+    expect(h.tasks.get(created.id)?.repoId).toBe(repoB.id);
+    await h.supervisor.disposeAll();
+  });
 });
 
 // Intent: issue #336's second ask, answered through the first mate's own
@@ -157,12 +253,24 @@ describe("a project that asks for a base branch before starting", () => {
 describe("the first mate's update_task answering the ask", () => {
   async function asking() {
     const h = firstmate({ silent: true });
-    seedProject(h.db, {
+    const meter = seedProject(h.db, {
       id: "meter",
       name: "meter",
       path: scratchDir("infinitary-meter-"),
       origin: "https://github.com/meter-co/meter.git",
       delivery: "direct-pr",
+    });
+    const meterProject = (
+      h.db.prepare("SELECT project_id FROM repos WHERE id = ?").get(meter.id) as {
+        project_id: string;
+      }
+    ).project_id;
+    seedProject(h.db, {
+      id: "local-repo",
+      name: "local-repo",
+      path: scratchDir("infinitary-local-repo-"),
+      delivery: "local-only",
+      project: meterProject,
     });
     h.repos.configure("meter", { askBaseBranch: true });
     seedTask(h.tasks, {
@@ -218,5 +326,51 @@ describe("the first mate's update_task answering the ask", () => {
     expect(h.tasks.get("t-store")?.shape?.base_branch).toBe("release/2.x");
     await update({ task: "t-store", base_branch: "" });
     expect(h.tasks.get("t-store")?.shape?.base_branch).toBeUndefined();
+  });
+
+  it("treats a carried use_default_base as neutral on planned repository moves and in-place delivery changes, while refusing newly submitted selectors", async () => {
+    const { h, update } = await asking();
+    seedTask(h.tasks, {
+      id: "t-move",
+      title: "Moveable readings",
+      status: "queued",
+      repoId: "meter",
+    });
+    await update({ task: "t-move", use_default_base: true });
+    expect(h.tasks.get("t-move")?.shape?.use_default_base).toBe(true);
+
+    // Moving a planned task carrying use_default_base to a local-only repo succeeds.
+    expect(await update({ task: "t-move", repository: "local-repo" })).not.toContain("Refused");
+    expect(h.tasks.get("t-move")?.repoId).toBe("local-repo");
+
+    // Newly submitting use_default_base in that local-only repo is still refused.
+    expect(await update({ task: "t-move", use_default_base: true })).toContain("pull requests");
+
+    // Switching a project's delivery to local-only in place still permits ordinary edits on a task carrying use_default_base.
+    seedTask(h.tasks, {
+      id: "t-inplace",
+      title: "Original title",
+      status: "queued",
+      repoId: "meter",
+      shape: { kind: "implement", use_default_base: true },
+    });
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    await update({ task: "t-inplace", title: "Updated title" });
+    expect(h.tasks.get("t-inplace")?.title).toBe("Updated title");
+    expect(await update({ task: "t-inplace", use_default_base: true })).toContain("pull requests");
+
+    // A planned task with a named base_branch is still refused when moving to local-only, unchanged.
+    h.repos.configure("meter", { delivery: "direct-pr" });
+    seedTask(h.tasks, {
+      id: "t-named",
+      title: "Named release work",
+      status: "queued",
+      repoId: "meter",
+      shape: { kind: "implement", base_branch: "release/2.x" },
+    });
+    expect(await update({ task: "t-named", repository: "local-repo" })).toContain("pull requests");
+    expect(h.tasks.get("t-named")?.repoId).toBe("meter");
+    expect(h.tasks.get("t-named")?.shape?.base_branch).toBe("release/2.x");
   });
 });

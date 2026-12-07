@@ -14,7 +14,13 @@ describe("a placed start from the working branch", () => {
   ) {
     const sent: unknown[] = [];
     const placed = new PlacedCopies({
-      tasks: { get: () => ({ repoId: "repo-meter", ...(shape ? { shape } : {}) }) },
+      tasks: {
+        get: () => ({
+          repoId: "repo-meter",
+          branch: "fm/task-staged",
+          ...(shape ? { shape } : {}),
+        }),
+      },
       devices: {
         version: () => ({ changes }),
         ask: async (_deviceId: string, _channel: string, args: unknown) => {
@@ -123,5 +129,25 @@ describe("a placed start from the working branch", () => {
     const { placed, sent } = copies([], null, reading);
     await placed.revision("device-1", "t-staged", head);
     expect(sent).toEqual([[{ task: "t-staged", headSha: head }]]);
+  });
+
+  it("sends staging for a separate branch's revision order and the task's base for its own branch", async () => {
+    const { placed, sent } = copies(["working-branch-prepare"], "staging", reading, {
+      base_branch: "release/2.x",
+    });
+    await placed.revision(
+      "device-1",
+      "t-staged",
+      head,
+      undefined,
+      undefined,
+      undefined,
+      "stacked/part",
+    );
+    await placed.revision("device-1", "t-staged", head);
+    expect(sent).toEqual([
+      [{ task: "t-staged", headSha: head, workingBranch: "staging" }],
+      [{ task: "t-staged", headSha: head, workingBranch: "release/2.x" }],
+    ]);
   });
 });

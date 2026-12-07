@@ -19,7 +19,7 @@ import {
   workOrders,
 } from "@shared/work";
 import type { BundledRef, CheckedOut, ReadableRef, Unpushed } from "@shared/workCopies";
-import { taskWorkingBranch } from "@shared/workingBranch";
+import { changeWorkingBranch, taskWorkingBranch } from "@shared/workingBranch";
 import { type ComputerCopiesSide, retireCopy } from "../computers/copies";
 import { retireClosedCopy } from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -324,15 +324,17 @@ export class PlacedCopies {
   }
 
   /**
-   * The branch a task's work goes into: its own base branch, else the
-   * project's working branch (docs/forge.md, "A task's own base branch").
-   * A computer that takes a working branch takes either.
+   * The branch a task's work goes into: its own base branch only for the
+   * task's own branch, else the project's working branch (docs/forge.md,
+   * "A task's own base branch"). A computer that takes a working branch
+   * takes either.
    */
-  private workBranchOf(taskId: string, repoId: string): string | undefined {
-    return taskWorkingBranch(
-      this.options.tasks.get(taskId)?.shape,
-      this.options.workingBranch?.(repoId),
-    );
+  private workBranchOf(taskId: string, repoId: string, branch?: string): string | undefined {
+    const record = this.options.tasks.get(taskId);
+    const working = this.options.workingBranch?.(repoId);
+    return branch !== undefined
+      ? changeWorkingBranch(record, branch, working)
+      : taskWorkingBranch(record?.shape, working);
   }
 
   private takesWorkingBranch(deviceId: string): boolean {
@@ -347,9 +349,10 @@ export class PlacedCopies {
     builtOn?: string,
     batchBases?: readonly string[],
     freshReading?: boolean,
+    branch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
-    const working = repoId ? this.workBranchOf(taskId, repoId) : undefined;
+    const working = repoId ? this.workBranchOf(taskId, repoId, branch) : undefined;
     if (working && !this.takesWorkingBranch(deviceId))
       throw new ComputerBehindError(
         m.projectsWorkingBranchUpdate({ name: this.options.deviceName(deviceId), branch: working }),

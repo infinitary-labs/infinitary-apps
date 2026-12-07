@@ -1,9 +1,20 @@
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import {
+  completionBody,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  intentOf,
+  METER_RISK,
+  SETTLE_MERGE,
+  setup as setupCrew,
+  tick,
+} from "../../../tests/helpers/crewHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { onGitHub, openPull } from "../../../tests/helpers/mergeReviewsHarness";
 import { FakeForge, insertDirectPrTask, recordPr, setup } from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkShape } from "../../shared/routingPolicy";
 import { changeWorkingBranch } from "../../shared/workingBranch";
 import type { ForgePull } from "../forge";
@@ -11,11 +22,10 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
+import { createChangeDelivery } from "./changeDelivery";
 import { baseBranchShape, mergesInOwnBatch, needsBaseBranchChoice } from "./workShape";
 
-vi.mock("../utilityQos", async (importOriginal) =>
-  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
-);
+fakeCrewTimersEachTest();
 
 // Intent: issue #336's two asks on top of the project's working branch. A
 // task can name its own base branch, which its pull request is offered onto
@@ -329,5 +339,120 @@ describe("needsBaseBranchChoice", () => {
         origin: "ssh://git.example.com/srv/meter.git",
       }),
     ).toThrow(/pull request/);
+  });
+});
+
+// Intent: issue #336 — a green check run (or checks override) must never offer
+// a merge card for the task's own pull request while its base moved off the
+// chosen branch, without changing the recorded CI result.
+describe("the merge card offer gate for an off-base own pull request", () => {
+  async function offerSetup(base: string) {
+    const forge = new FakeForge();
+    if (!forge.change) throw new Error("the fake has a pull request");
+    forge.change = { ...forge.change, base };
+    const crewmate = fakeCrewmate();
+    let delivery: ReturnType<typeof createChangeDelivery> | undefined;
+    const h = setupCrew(crewmate, {
+      checkCi: (id) => delivery!.checks.readForOffer(id),
+    });
+    const dir = scratchDir("infinitary-offer-gate-");
+    const repo = seedProject(h.db, {
+      id: "repo-meter",
+      name: "meter",
+      path: dir,
+      origin: "https://github.com/acme/meter.git",
+      delivery: "direct-pr",
+      rigor: "quick",
+    });
+    delivery = createChangeDelivery({
+      tasks: h.tasks,
+      repos: h.repos,
+      forgeFor: () => forge,
+      validateRange: async () => {},
+    });
+    const { taskId, started } = await h.supervisor.intake.commission({
+      title: "Fix meter reading",
+      intent: intentOf("fix meter reading"),
+      repoId: repo.id,
+      shape: { base_branch: "release/2.x" },
+    });
+    await started;
+    await tick();
+    const branch = h.tasks.get(taskId)?.branch ?? "";
+    forge.change = {
+      ...forge.change,
+      branch,
+      base,
+      url: "https://github.com/acme/meter/pull/23",
+    };
+    Object.assign(forge, {
+      pull: async (number: number): Promise<ForgePull> =>
+        openPull({
+          number,
+          branch,
+          base: forge.change?.base ?? base,
+          headSha: forge.change?.headSha ?? "",
+        }),
+    });
+    seedDelivery(h.tasks, taskId, {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: forge.change.headSha,
+    });
+    const emitMerge = async (id: string) =>
+      h.specs[0]?.onCard?.({
+        id,
+        title: "Merge the meter fix",
+        body: completionBody("fix meter reading"),
+        requiredActions: [],
+        risk: { declared: METER_RISK },
+        actions: [{ id: "merge", label: "Merge", default: true, effect: SETTLE_MERGE }],
+      });
+    return { h, forge, delivery, taskId, emitMerge };
+  }
+
+  it("refuses a merge card on a green off-base PR even with a checks override, keeping CI green, then publishes back on release/2.x", async () => {
+    const { h, forge, delivery, taskId, emitMerge } = await offerSetup("main");
+    const read = await delivery.checks.readForOffer(taskId);
+    expect(read.overall).toBe("green");
+    expect(read.offBase).toContain("merges into main, not release/2.x");
+
+    await expect(emitMerge("merge-off-base")).rejects.toThrow(
+      /Card refused: .*merges into main, not release\/2\.x/,
+    );
+    expect(h.cards()).toEqual([]);
+    expect(h.tasks.get(taskId)?.delivery?.ci).toBe("green");
+
+    // A checks override never passes a wrong destination.
+    h.tasks.delivery.recordPermissionRecords(taskId, {
+      override: {
+        words: "captain approved checks override",
+        holds: ["checks"],
+        until: "version",
+        head: forge.change!.headSha,
+        prNumber: 23,
+        prUrl: "https://github.com/acme/meter/pull/23",
+        at: 1,
+      },
+    });
+    await expect(emitMerge("merge-off-base-override")).rejects.toThrow(
+      /Card refused: .*merges into main, not release\/2\.x/,
+    );
+    expect(h.cards()).toEqual([]);
+    expect(h.tasks.get(taskId)?.delivery?.ci).toBe("green");
+
+    // Positive path: back on release/2.x, the merge card publishes.
+    forge.change = { ...forge.change!, base: "release/2.x" };
+    await emitMerge("merge-on-base");
+    await tick();
+    expect(h.cards().some((card) => card.title === "Merge the meter fix")).toBe(true);
+
+    // Revising that open merge card while the PR moved off-base is also refused.
+    forge.change = { ...forge.change!, base: "main" };
+    forge.states = ["pending"];
+    await expect(emitMerge("merge-on-base")).rejects.toThrow(
+      /Card refused: .*merges into main, not release\/2\.x/,
+    );
+    await h.supervisor.disposeAll();
   });
 });

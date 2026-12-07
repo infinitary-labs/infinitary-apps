@@ -43,7 +43,7 @@ import { crewmateAnswerAsk } from "./answerDelivery";
 import type { AskEnding } from "./askEnding";
 import { cardEmitter, crewmateCardId } from "./cardEmit";
 import type { CardService } from "./cardService";
-import { checkedOutHead } from "./checkedOutHead";
+import { checkedOutHead, otherCheckedOutBranch } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { type PersonalBriefFacts, renderFollowupBrief } from "./intentBrief";
@@ -272,13 +272,14 @@ export class ReportIntake {
     // A pass carries to a rebase of the same change only when it is
     // published or merged; carrying it here keeps a rebase-only version
     // from asking for a second review.
+    const otherBranch = await otherCheckedOutBranch(this.options, record);
     await carryPassedReview({
       tasks: this.options.tasks,
       taskId: record.id,
       record,
       repoDir: record.repoDir,
       head,
-      read: taskChangeReader(this.options, record),
+      read: taskChangeReader(this.options, record, otherBranch ?? record.branch ?? undefined),
     });
     return head;
   }
@@ -384,16 +385,31 @@ export class ReportIntake {
     if (input.kind === "request" && input.request.kind === "effect" && input.request.preChange) {
       // A part built on an approved version has changed only what it added to that version.
       const builtOn = this.options.tasks.graph.startedOn(owner)?.head;
+      const otherBranch = await otherCheckedOutBranch(this.options, owner);
+      const ownBase = otherBranch ? undefined : owner.shape?.base_branch?.trim() || undefined;
       const files = owner.deviceId
-        ? (await this.options.machines?.revision(owner.deviceId, owner.id, head, builtOn))
-            ?.changedFiles
-        : await this.options.workspace.reviewChangedFiles(
-            owner.repoDir,
-            head,
-            builtOn,
-            undefined,
-            owner.shape?.base_branch,
-          );
+        ? (
+            await (otherBranch
+              ? this.options.machines?.revision(
+                  owner.deviceId,
+                  owner.id,
+                  head,
+                  builtOn,
+                  undefined,
+                  undefined,
+                  otherBranch,
+                )
+              : this.options.machines?.revision(owner.deviceId, owner.id, head, builtOn))
+          )?.changedFiles
+        : await (ownBase
+            ? this.options.workspace.reviewChangedFiles(
+                owner.repoDir,
+                head,
+                builtOn,
+                undefined,
+                ownBase,
+              )
+            : this.options.workspace.reviewChangedFiles(owner.repoDir, head, builtOn));
       if (!files || files.length)
         throw new Error(
           "A changed branch needs code review before a validation effect; it is not a pre-change reproduction.",

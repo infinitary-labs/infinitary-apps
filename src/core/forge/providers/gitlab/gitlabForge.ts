@@ -11,6 +11,7 @@ import {
   type ForgeCheck,
   type ForgeCheckState,
   type ForgeComment,
+  ForgeDestinationMoved,
   ForgeError,
   type ForgeLocation,
   type ForgePull,
@@ -18,6 +19,8 @@ import {
   ForgeWriteError,
   isFullCommitId,
   isSignInForgeFailure,
+  movedDestination,
+  movedDestinationMessage,
   type TeamQueueLeftovers,
 } from "../../forge";
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
@@ -297,6 +300,18 @@ export class GitLabForge implements Forge {
         `Could not reread merge request !${iid}; no description was sent.`,
       );
     }
+    if (movedDestination(change, fresh.target_branch))
+      throw new ForgeWriteError(
+        "failed",
+        "refused",
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          fresh.target_branch,
+          change.destination as string,
+          "description",
+        ),
+      );
     if (
       fresh.state !== "opened" ||
       (fresh.sha ?? fresh.diff_refs?.head_sha) !== change.headSha ||
@@ -517,6 +532,16 @@ export class GitLabForge implements Forge {
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
     const request = await this.mergeRequest(numbered(change, this.place));
     const current = this.changeOf(request);
+    if (movedDestination(change, current.base))
+      throw new ForgeDestinationMoved(
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          current.base,
+          change.destination as string,
+          "ready",
+        ),
+      );
     if (
       current.headSha !== change.headSha ||
       current.branch !== change.branch ||

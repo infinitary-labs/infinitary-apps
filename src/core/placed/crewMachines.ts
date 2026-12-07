@@ -342,6 +342,8 @@ export type CrewMachines = {
     batchBases?: readonly string[],
     /** The reading is compared with another, so the default branch is brought up to date first. */
     freshReading?: boolean,
+    /** The branch being read, when it is not the task's own: drops a task-only base override. */
+    branch?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent

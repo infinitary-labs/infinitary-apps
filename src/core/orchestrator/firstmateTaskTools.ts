@@ -365,6 +365,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 const baseRefused = baseChoiceRefusal(
                   edited,
                   repoId ? host.options.repos.get(repoId) : undefined,
+                  { defaultSubmitted: input.useDefaultBase === true },
                 );
                 if (baseRefused) throw new TaskGraphRefusal(baseRefused);
               }

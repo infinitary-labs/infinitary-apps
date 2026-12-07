@@ -389,6 +389,10 @@ export class CrewmateCards {
         } catch (caught) {
           if (caught instanceof CardRefusedError && caught.reason === "checks")
             return checksStop(caught, walk.ready.title);
+          if (caught instanceof CardRefusedError) {
+            this.recordCardRefusal(task, { title: walk.ready.title, ...cardRefusalOf(caught) });
+            return stop("card", caught.message, "crewmate");
+          }
           throw caught;
         }
         return stop("waits", waiting.text, "first-mate");
@@ -1538,6 +1542,10 @@ export class CrewmateCards {
           why,
         );
       }
+      // The task's own pull request moved off the base the task names: no
+      // reading, revision or override on the checks offers its merge.
+      if ("offBase" in read && read.offBase)
+        throw new CardRefusedError(`Card refused: ${read.offBase}`, "other", read.offBase);
       // A pull request merged outside the app has nothing left to check:
       // the captain's click closes the task as merged (FI3-213).
       if (read.overall === "green" || read.overall === "merged") return "checked" as const;

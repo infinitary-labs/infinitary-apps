@@ -1140,15 +1140,30 @@ export class KeptApproval {
       const repo = fresh.repoId ? this.host.repos.get(fresh.repoId) : undefined;
       const dir = home ?? repo?.path ?? fresh.repoDir;
       if (!dir) return;
-      const reading = await read.call(
-        this.host.workspace,
-        dir,
-        authorization.approvedHead,
-        undefined,
-        readingBasesOf(this.host.repos, fresh),
-        true,
-        fresh.shape?.base_branch,
-      );
+      const approvedBranch =
+        authorization.review?.branch ?? fresh.delivery?.checkTarget?.branch ?? fresh.branch;
+      const ownBase =
+        approvedBranch && approvedBranch === fresh.branch
+          ? fresh.shape?.base_branch?.trim() || undefined
+          : undefined;
+      const reading = await (ownBase
+        ? read.call(
+            this.host.workspace,
+            dir,
+            authorization.approvedHead,
+            undefined,
+            readingBasesOf(this.host.repos, fresh),
+            true,
+            ownBase,
+          )
+        : read.call(
+            this.host.workspace,
+            dir,
+            authorization.approvedHead,
+            undefined,
+            readingBasesOf(this.host.repos, fresh),
+            true,
+          ));
       if (!reading) return;
       const current = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
       if (

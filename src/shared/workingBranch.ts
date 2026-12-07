@@ -93,15 +93,30 @@ export function ownBaseWords(
 
 /**
  * Refuses a write to the task's own pull request while the host reads it on
- * another base than the task names; a contributor's review keeps its own.
+ * another base than the task names, and binds it to that base for the host's
+ * last reread; a contributor's review keeps its own.
  */
-export function assertOnTaskBase(
-  record: Parameters<typeof movedOffTaskBase>[0],
-  change: { branch?: string | null; base?: string | null },
-  label: string,
-): void {
+export function assertOnTaskBase<
+  T extends { branch?: string | null; base?: string | null; destination?: string },
+>(record: Parameters<typeof movedOffTaskBase>[0], change: T, label: string): T {
   const moved = movedOffTaskBase(record, change);
   if (moved) throw new Error(ownBaseWords(label, change.base, moved));
+  return bindTaskBase(record, change);
+}
+
+/**
+ * The task's own pull request bound to the base the task names, so the
+ * host's last reread before a merge, ready request or description write
+ * refuses it once the request targets another branch.
+ */
+export function bindTaskBase<T extends { branch?: string | null; destination?: string }>(
+  record: Parameters<typeof movedOffTaskBase>[0],
+  change: T,
+): T {
+  const own = record?.shape?.base_branch?.trim();
+  return own && record?.branch && change.branch === record.branch
+    ? { ...change, destination: own }
+    : change;
 }
 
 /**

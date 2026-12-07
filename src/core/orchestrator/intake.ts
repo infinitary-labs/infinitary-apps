@@ -3,7 +3,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { formatDateTime } from "@shared/i18n/format";
 import { latestValidationRun, validationAssignment } from "@shared/liveValidation";
 import type { InterruptEventData } from "@shared/provenance";
-import { deliveryFor, type RepoDelivery, type RepoView } from "@shared/repos";
+import { deliveryFor, type RepoDelivery, type RepoView, takesBaseChoice } from "@shared/repos";
 import {
   assignedToFirstmate,
   isFolderWork,
@@ -35,6 +35,7 @@ import { TaskGraphRefusal } from "../tasks/taskGraph";
 import type { SavedOrigin } from "../tasks/taskOrigin";
 import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
+import { otherCheckedOutBranch } from "./checkedOutHead";
 import { briefCarriesPictures } from "./crewBrief";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -403,12 +404,20 @@ export class TaskIntake {
     const handOff = handOffShape(this.options.tasks, input.shape, boundRepoId);
     if ("refused" in handOff) throw new Error(`${NOTHING_SPAWNED} ${handOff.refused}`);
     // A stronger-model retry keeps its attempt's choice unless this ask names another.
+    // A carried default answer is dropped if the repository no longer takes a choice.
     const asksBase = input.shape?.base_branch?.trim() || input.shape?.use_default_base === true;
-    const base = baseBranchShape(asksBase ? input.shape : baseChoice(escalation?.previous.shape), {
-      repo: boundRepoId ? this.options.repos.get(boundRepoId) : undefined,
-      delivery: inheritedDeliveryAsk,
-      startsFromTask: Boolean(input.shape?.branch_from?.trim()),
-    });
+    const baseRepo = boundRepoId ? this.options.repos.get(boundRepoId) : undefined;
+    const inheritedBase = asksBase ? undefined : baseChoice(escalation?.previous.shape);
+    const base =
+      !asksBase &&
+      inheritedBase?.use_default_base === true &&
+      !takesBaseChoice(baseRepo, inheritedDeliveryAsk ?? baseRepo?.delivery)
+        ? {}
+        : baseBranchShape(asksBase ? input.shape : inheritedBase, {
+            repo: baseRepo,
+            delivery: inheritedDeliveryAsk,
+            startsFromTask: Boolean(input.shape?.branch_from?.trim()),
+          });
     // i18n-exempt: a tool refusal served to the first mate, never shown to a person
     if ("refused" in base) throw new Error(`${NOTHING_SPAWNED} ${base.refused}`);
     // The personal workspace's files are the captain's own: a reader runs in
@@ -525,7 +534,9 @@ export class TaskIntake {
     const reviewed =
       builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
     if (!reviewed) return undefined;
-    const read = taskChangeReader(this.options, builder);
+    const reviewedBranch =
+      (await otherCheckedOutBranch(this.options, builder)) ?? builder.branch ?? undefined;
+    const read = taskChangeReader(this.options, builder, reviewedBranch);
     const covered = await carryPassedReview({
       tasks: this.options.tasks,
       taskId: builder.id,

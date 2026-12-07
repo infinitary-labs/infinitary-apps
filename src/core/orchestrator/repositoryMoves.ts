@@ -126,12 +126,7 @@ export class RepositoryMoves {
       return `${key} is not started work, so this move does not apply: update_task's repository moves open work that has not started on its own.`;
     // A named base branch goes with it, so the repository it starts again in must take it.
     // The project's own branch, its recorded other answer, fits any repository.
-    const base = this.host.repo
-      ? baseChoiceRefusal(
-          record.shape ? { shape: { ...record.shape, use_default_base: undefined } } : record,
-          this.host.repo(target.id),
-        )
-      : undefined;
+    const base = this.host.repo ? baseChoiceRefusal(record, this.host.repo(target.id)) : undefined;
     // i18n-exempt: a tool answer served to the first mate, not shown to a person
     if (base) return `${key} cannot move to the ${name} repository: ${base}`;
     const holder = this.locks.holder(record.id);

@@ -11,7 +11,7 @@ import {
 } from "@shared/presentationDestination";
 import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
-import { withTaskBase } from "@shared/workingBranch";
+import { assertOnTaskBase, withTaskBase } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   AttachmentUploadError,
@@ -818,7 +818,9 @@ export class ChangePublication {
           .filter(Boolean)
           .join(" ");
       } else if (existing) {
-        ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
+        // The task's own request keeps the base the task names through the host's last reread.
+        const bound = assertOnTaskBase(current, existing, forge.label(existing));
+        ({ change, said: described } = await this.redescribe(forge, branch, bound, input));
       } else {
         beginPublication(validationHead ?? "");
         change = await forge.openChange({

@@ -6,13 +6,19 @@ import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
-import { movedOffTaskBase, ownBaseWords, resolvedWorkBranch } from "@shared/workingBranch";
+import {
+  bindTaskBase,
+  movedOffTaskBase,
+  ownBaseWords,
+  resolvedWorkBranch,
+} from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
 import {
   type Forge,
   ForgeBaseMoved,
   type ForgeChange,
+  ForgeDestinationMoved,
   ForgeError,
   ForgeMergeUnconfirmed,
   type ForgePull,
@@ -631,8 +637,9 @@ export class MergeReviews {
       };
     };
     try {
+      const bound = bindTaskBase(this.options.tasks.get(taskId), change);
       const result = await (forge.putInSkippingRules as NonNullable<Forge["putInSkippingRules"]>)(
-        change,
+        bound,
         review.headSha,
       );
       if (result.status === "merged") return confirmed(result.sha);
@@ -1006,9 +1013,12 @@ export class MergeReviews {
           dispatched = true;
         },
       );
+      const bound = isForkReview(review)
+        ? change
+        : bindTaskBase(this.options.tasks.get(taskId), change);
       const sent = leaving
-        ? await forge.putIn(change, candidate.headSha, way, leaving)
-        : await forge.putIn(change, candidate.headSha, way);
+        ? await forge.putIn(bound, candidate.headSha, way, leaving)
+        : await forge.putIn(bound, candidate.headSha, way);
       if (sent?.queued) return hostQueued(forge, change);
       return merged(sent?.sha, sent?.mergedHead);
     } catch (caught) {
@@ -1027,9 +1037,11 @@ export class MergeReviews {
       const stop = guard
         ? ((await this.merges.refusalStop(forge, guard, caught, message, taskId)) ??
           (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
-        : /Head branch was modified/i.test(message)
-          ? "moved"
-          : undefined;
+        : caught instanceof ForgeDestinationMoved
+          ? "identity"
+          : /Head branch was modified/i.test(message)
+            ? "moved"
+            : undefined;
       return {
         ok: false,
         text: `Cannot merge: ${message}`,

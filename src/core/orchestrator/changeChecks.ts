@@ -81,6 +81,8 @@ export type CheckRun = {
   signIn?: SignInFact;
   checked?: CheckedChange;
   merged?: { pull: ForgePull; forge: Forge };
+  /** Why the task's own pull request now targets another base than the task names. */
+  offBase?: string;
 };
 
 /**
@@ -146,12 +148,14 @@ export class ChangeChecks {
     overall: PrCiOverall;
     recorded: boolean;
     problem?: string;
+    offBase?: string;
   }> {
     const run = await this.run(taskId);
     return {
       overall: run.recorded ? (this.reading(taskId)?.overall ?? "pending") : "pending",
       recorded: run.recorded,
       ...(run.problem ? { problem: run.problem } : {}),
+      ...(run.offBase ? { offBase: run.offBase } : {}),
     };
   }
 
@@ -599,13 +603,12 @@ export class ChangeChecks {
       const watched = stillRunning && after?.ciWatch?.head === change.headSha;
       const earlyOwed = watched && after?.ciWatch?.failureSeen !== true;
       const empty = watched && noneStarted(checks);
-      const offBase = record.delivery?.checkTarget ? undefined : movedOffTaskBase(record, change);
+      const ownBase = record.delivery?.checkTarget ? undefined : movedOffTaskBase(record, change);
+      const offBase = ownBase ? ownBaseWords(forge.label(change), change.base, ownBase) : undefined;
       const held = [
         this.readiness.readinessProblem(taskId, change),
         // i18n-exempt: served to the crewmate and the first mate as check_change's answer
-        offBase
-          ? `Not ready to merge: ${ownBaseWords(forge.label(change), change.base, offBase)}`
-          : "",
+        offBase ? `Not ready to merge: ${offBase}` : "",
       ]
         .filter(Boolean)
         .join("\n");
@@ -659,6 +662,7 @@ export class ChangeChecks {
         ].join("\n"),
         recorded: true,
         checked,
+        ...(offBase ? { offBase } : {}),
       };
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);

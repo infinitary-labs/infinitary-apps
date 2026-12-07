@@ -61,6 +61,7 @@ export function taskChangeReader(
         builtOn?: string,
         batchBases?: readonly string[],
         freshReading?: boolean,
+        branch?: string,
       ): Promise<{ headSha: string; changeReading?: string }>;
     };
   },
@@ -70,11 +71,14 @@ export function taskChangeReader(
 ): ChangeReader {
   const bases = readingBasesOf(host.repos, record);
   // A separately selected change reads from the project's working branch, not the task's own base.
-  const shape = branch && branch === record.branch ? record.shape : undefined;
+  const own = Boolean(branch && branch === record.branch);
+  const shape = own ? record.shape : undefined;
   const ownBase = shape?.base_branch?.trim() || undefined;
   return async (repoDir, sha) => {
     const here = await (host.workspace
-      ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases, true, ownBase)
+      ? ownBase
+        ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases, true, ownBase)
+        : host.workspace.reviewChangeReading(repoDir, sha, undefined, bases, true)
       : readChangeReading(repoDir, sha, {
           batchBases: bases,
           workingBranch: taskWorkingBranch(
@@ -85,7 +89,15 @@ export function taskChangeReader(
     ).catch(() => null);
     if (here || !record.deviceId || !host.machines) return here;
     const there = await host.machines
-      .revision(record.deviceId, record.id, sha, undefined, bases, true)
+      .revision(
+        record.deviceId,
+        record.id,
+        sha,
+        undefined,
+        bases,
+        true,
+        ...(own ? [] : [branch ?? ""]),
+      )
       .catch(() => undefined);
     return there?.headSha === sha ? (there.changeReading ?? null) : null;
   };

@@ -1,5 +1,5 @@
 import { acceptedValidation } from "@shared/liveValidation";
-import { movedOffTaskBase } from "@shared/workingBranch";
+import { bindTaskBase, movedOffTaskBase } from "@shared/workingBranch";
 import { type Forge, type ForgeChange, ForgeError } from "../forge";
 import type { ChangeContext, ChangeDeliveryOptions } from "./changeContext";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
@@ -85,6 +85,16 @@ export class DraftReadiness {
         return change;
       }
       if (!allowed()) return change;
+      const task = this.options.tasks.get(taskId);
+      if (task?.branch === change.branch && task.shape?.base_branch?.trim()) {
+        // Refresh the destination from the host before any ready request leaves.
+        const latest =
+          forge.pull && change.number !== undefined
+            ? await forge.pull(change.number)
+            : await forge.changeFor(change.branch);
+        if (latest?.base) change = { ...change, base: latest.base };
+        if (!allowed()) return change;
+      }
       if (!forge.markReady)
         throw new ForgeError("unsupported", "This host cannot mark the prerequisite draft ready.");
       if (
@@ -92,7 +102,9 @@ export class DraftReadiness {
         this.options.tasks.get(taskId)?.delivery?.liveValidation?.runs.at(-1)?.evidence.length
       )
         throw new ForgeError("refused", "Kept proof cannot be verified here.");
-      const ready = await forge.markReady(change, () => {
+      // The host's own reread compares the base the task names before the ready request leaves.
+      const bound = bindTaskBase(this.options.tasks.get(taskId), change);
+      const ready = await forge.markReady(bound, () => {
         if (!allowed())
           throw new ForgeError(
             "refused",

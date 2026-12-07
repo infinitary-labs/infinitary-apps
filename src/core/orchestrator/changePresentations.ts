@@ -75,7 +75,13 @@ import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
 import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
-import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
+import {
+  atVersion,
+  completionWayOut,
+  pushFirst,
+  sameStoryWords,
+  shownRevision,
+} from "./storyRevisions";
 import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
 
 export type PresentationLedger = Pick<TaskService, "get"> & {
@@ -564,8 +570,11 @@ export class ChangePresentations {
     const kept = around && ledger.published?.revision === revision ? ledger.published : undefined;
     await this.validateCurrent(story, forge, branch, remoteOnly);
     if (story.liveValidation?.verdict) this.currentValidation(taskId, story);
-    // A person's rename stops the story before any file is sent, not only before the write.
+    // A person's rename, or the task's own request moved off the base the task
+    // names, stops the story before any file is sent, not only before the write.
     this.renameFor(story, ledger, existing, forge, title);
+    if (existing && !forge.storyInComment)
+      assertOnTaskBase(this.options.tasks.get(taskId), existing, forge.label(existing));
     const previousRegion =
       recovery?.replaceRegion ?? ledger.reconciled?.region ?? ledger.published?.region;
     if (opening?.record && !ledger.pipelineRecord) {
@@ -666,8 +675,11 @@ export class ChangePresentations {
     const fresh = await forge.changeFor(branch);
     if (existing?.number !== fresh?.number)
       throw new Error(`The ${words.change} changed during publication. Read it again.`);
-    if (fresh && !forge.storyInComment)
-      assertOnTaskBase(this.options.tasks.get(taskId), fresh, forge.label(fresh));
+    // Bound to the base the task names, so the host's last reread refuses a request moved off it.
+    const bound =
+      fresh && !forge.storyInComment
+        ? assertOnTaskBase(this.options.tasks.get(taskId), fresh, forge.label(fresh))
+        : fresh;
     if (fresh && fresh.headSha !== story.head)
       throw new Error("The pushed code does not match this story.");
     // A person may have added words during upload. Recheck before any description write.
@@ -707,7 +719,7 @@ export class ChangePresentations {
     try {
       if (fresh) {
         if (!forge.updateChangeBody) throw new Error("This host cannot replace a saved story.");
-        await forge.updateChangeBody(fresh, body, rename);
+        await forge.updateChangeBody(bound ?? fresh, body, rename);
       } else {
         const opened = await forge.openChange({
           branch,
@@ -1757,33 +1769,6 @@ export class ChangePresentations {
       this.active.delete(taskId);
     }
   }
-}
-
-/**
- * The way to a refused completion card, said from the ledger's typed facts
- * (INF-961): a crewmate refused without these words took its story as lost
- * (INF-899). A published story follows a later push on its own (INF-2509);
- * a story its author prepared and never published does not.
- */
-function completionWayOut(
-  record: ChangePresentationRecord,
-  newest: ChangePresentation,
-  head: string,
-): string {
-  const published = record.published?.revision === newest.revision;
-  // INF-2509: a published story follows its pull request's later versions on its own.
-  if (published && record.published?.head !== head)
-    return `Story revision ${newest.revision} was published at ${record.published?.head}, and the pushed branch is now at ${head}: show the merge card with presentation ${newest.revision}, and the app republishes it at the pushed version.`;
-  if (newest.head !== head)
-    return `Story revision ${newest.revision} was prepared at ${newest.head} and never published, and the pushed branch is now at ${head}. Prepare a new story revision at the pushed version with ${appTool("prepare_change")}, keeping its base and title, publish it with ${appTool("open_change")}, then show the merge card with the revision ${appTool("prepare_change")} returns as presentation.`;
-  if (!published || record.publication?.state !== "confirmed")
-    return `Story revision ${newest.revision} is prepared at the pushed version but not yet published and read back: publish it with ${appTool("open_change")}, then show the merge card with presentation ${newest.revision}.`;
-  return `The newest story is revision ${newest.revision}: show the merge card with presentation ${newest.revision}.`;
-}
-
-/** The refusal when the committed code is ahead of the pushed branch. */
-function pushFirst(committed: string, pushed: string): string {
-  return `The current code changed before the merge card: the branch is at ${committed}, and the pushed branch at ${pushed}. Push it; the app republishes the published story at the pushed version.`;
 }
 
 function receiptMatches(

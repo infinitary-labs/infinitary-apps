@@ -18,6 +18,7 @@ import {
 import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import {
+  bindTaskBase,
   changeWorkingBranch,
   movedOffTaskBase,
   ownBaseWords,
@@ -29,6 +30,7 @@ import {
   type Forge,
   ForgeBaseMoved,
   type ForgeChange,
+  ForgeDestinationMoved,
   ForgeError,
   ForgeMergeUnconfirmed,
   type ForgePull,
@@ -515,9 +517,10 @@ export class ChangeMerge {
           dispatched = true;
         },
       );
+      const sent = fork ? publishedChange : bindTaskBase(record, publishedChange);
       const receipt = leaving
-        ? await forge.putIn(publishedChange, publishedChange.headSha, way, leaving)
-        : await forge.putIn(publishedChange, publishedChange.headSha, way);
+        ? await forge.putIn(sent, publishedChange.headSha, way, leaving)
+        : await forge.putIn(sent, publishedChange.headSha, way);
       if (receipt?.queued) return hostQueued(forge, change);
       // A host whose merge names no version says which one it merged: a
       // push between the app's read and the merge went in too, is told, and
@@ -1463,6 +1466,7 @@ export class ChangeMerge {
   ): Promise<MergeStop | undefined> {
     if (isSignInForgeFailure(caught)) return "sign-in";
     if (isTransientForgeFailure(caught)) return undefined;
+    if (caught instanceof ForgeDestinationMoved) return "identity";
     if (!(caught instanceof ForgeError) || caught.failure !== "refused") return undefined;
     if (
       /^GitHub (?:answered 409 to PUT \S+\/merge(?:-async)?|did not merge \S+): Head branch was modified/i.test(

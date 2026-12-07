@@ -17,6 +17,7 @@ import {
   type ForgeCheck,
   type ForgeCheckState,
   type ForgeChecks,
+  ForgeDestinationMoved,
   ForgeError,
   type ForgeLocation,
   ForgeMergeUnconfirmed,
@@ -26,6 +27,8 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  movedDestination,
+  movedDestinationMessage,
 } from "../../forge";
 import {
   BITBUCKET_PAGE_PARAM,
@@ -344,6 +347,18 @@ export class BitbucketForge implements Forge {
         `Could not reread pull request #${id}; no description was sent.`,
       );
     }
+    if (movedDestination(change, fresh.base))
+      throw new ForgeWriteError(
+        "failed",
+        "refused",
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          fresh.base,
+          change.destination as string,
+          "description",
+        ),
+      );
     if (
       request.state !== "OPEN" ||
       fresh.headSha !== change.headSha ||
@@ -683,6 +698,16 @@ export class BitbucketForge implements Forge {
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
     const request = await this.pullRequest(numbered(change, this.place));
     const current = await this.changeOf(request);
+    if (movedDestination(change, current.base))
+      throw new ForgeDestinationMoved(
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          current.base,
+          change.destination as string,
+          "ready",
+        ),
+      );
     if (
       current.headSha !== change.headSha ||
       current.branch !== change.branch ||

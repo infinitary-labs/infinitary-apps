@@ -343,6 +343,7 @@ export class CrewStarts {
     title: string;
     brief: string | (() => string);
     repoId: string | null;
+    baseBranch?: string;
     routed: RouteResult | undefined;
     placementAccount?: string;
     /** A record born this instant (immediate commission) vs a dispatched queued row. */
@@ -564,8 +565,7 @@ export class CrewStarts {
           headSha ? { headSha } : branchFrom.base,
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
           record?.branch || this.branchStem(taskId, record, title),
-          // The task's own base branch, in place of the project's working branch.
-          record?.shape?.base_branch?.trim() || undefined,
+          spec.baseBranch ?? (record?.shape?.base_branch?.trim() || undefined),
           true,
         );
       }
@@ -1107,18 +1107,19 @@ export class CrewStarts {
       // the row routes from its own shape as the record now holds it.
       record = this.core.options.tasks.get(taskId);
       if (record?.status !== "open" || record.kind !== "work") return;
+      if (this.core.hostOps.holdForBaseBranch(record)) return;
       const shape = this.queuedShape(record);
       this.restampGroundedTier(record.id, shape);
-      // Placement and routing can wait on a computer, and a model or basis
-      // named or cleared meanwhile (INF-83), or a move of where it runs
-      // (INF-409), decides this start: it starts over from the record as it
-      // now stands.
+      // Placement and routing can wait; a model, basis, placement or repository move
+      // meanwhile restarts dispatch from the record as it now stands (INF-83, INF-409).
       const routedFrom = record.shape;
+      const routedRepo = record.repoId;
       const startsAt = this.core.placement.startPlace(record);
       const moved = () => {
         const now = this.core.options.tasks.get(taskId);
         return (
           !now ||
+          now.repoId !== routedRepo ||
           routingAskMoved(routedFrom, now.shape) ||
           this.core.placement.startPlace(now) !== startsAt
         );
@@ -1299,6 +1300,7 @@ export class CrewStarts {
       // A base branch choice cleared, or the project's ask turned on, while it routed holds it too.
       const standing = this.core.options.tasks.get(taskId);
       if (!standing || !this.core.options.tasks.graph.tagStartable(standing)) return;
+      if (standing.repoId !== routedRepo) return this.dispatchOnce(taskId, options);
       if (this.core.hostOps.holdForBaseBranch(standing)) return;
       if (
         !this.core.options.tasks.starts.claimForDispatch(
@@ -1314,10 +1316,11 @@ export class CrewStarts {
       const captainStart = this.captainStarts.has(taskId);
       const start = await this.startTask({
         taskId,
-        title: record.title,
-        brief: this.queuedBrief.bind(this, record, shape),
+        title: standing.title,
+        brief: this.queuedBrief.bind(this, standing, this.queuedShape(standing)),
         ...(captainStart ? { captainStart } : {}),
-        repoId: record.repoId,
+        repoId: standing.repoId,
+        baseBranch: standing.shape?.base_branch?.trim() || undefined,
         routed,
         placementAccount: selected?.accountId,
         fresh: false,

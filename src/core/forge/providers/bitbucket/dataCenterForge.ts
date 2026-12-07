@@ -15,6 +15,7 @@ import {
   type ForgeCheckState,
   type ForgeChecks,
   type ForgeComment,
+  ForgeDestinationMoved,
   ForgeError,
   type ForgeLocation,
   type ForgePull,
@@ -23,6 +24,8 @@ import {
   ForgeWriteError,
   isFullCommitId,
   type MergeAnswer,
+  movedDestination,
+  movedDestinationMessage,
 } from "../../forge";
 import {
   DATA_CENTER_DEFAULT_PAGE_LENGTH,
@@ -397,6 +400,18 @@ export class DataCenterForge implements Forge {
         `Could not reread pull request #${id}; no description was sent.`,
       );
     }
+    if (movedDestination(change, fresh.base))
+      throw new ForgeWriteError(
+        "failed",
+        "refused",
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          fresh.base,
+          change.destination as string,
+          "description",
+        ),
+      );
     if (
       request.state !== "OPEN" ||
       fresh.headSha !== change.headSha ||
@@ -546,6 +561,18 @@ export class DataCenterForge implements Forge {
         `${this.place} holds a newer version of ${change.branch} than the one whose checks were read, so nothing was merged. Read the pull request again.`,
         true,
       );
+    // The version precondition below binds the merge to this read, destination included.
+    const target = branchOf(request.toRef);
+    if (movedDestination(change, target))
+      throw new ForgeDestinationMoved(
+        movedDestinationMessage(
+          `#${id}`,
+          this.place,
+          target,
+          change.destination as string,
+          "merge",
+        ),
+      );
     let answer: PullRequestJson | null;
     // Whether the merge request left: a failure before it (the sign-in, the
     // caller's last check) sent nothing, and says so (`ForgeError.beforeSend`).
@@ -589,6 +616,16 @@ export class DataCenterForge implements Forge {
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
     const request = await this.pullRequest(numbered(change, this.place));
     const current = this.changeOf(request);
+    if (movedDestination(change, current.base))
+      throw new ForgeDestinationMoved(
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          current.base,
+          change.destination as string,
+          "ready",
+        ),
+      );
     if (
       current.headSha !== change.headSha ||
       current.branch !== change.branch ||
@@ -652,7 +689,14 @@ export class DataCenterForge implements Forge {
       ...(change.branch ? { branch: change.branch } : {}),
       ...(request.title ? { title: request.title } : {}),
       ...(typeof from?.project?.key === "string" && typeof from.slug === "string"
-        ? { headRepo: `${from.project.key}/${from.slug}` }
+        ? {
+            headRepo:
+              this.location.owner &&
+              this.location.name &&
+              this.isRepository(request.fromRef, this.projectKey(), this.slug(), false)
+                ? `${this.location.owner}/${this.location.name}`
+                : `${from.project.key}/${from.slug}`,
+          }
         : {}),
       ...(typeof from?.id === "number" ? { headRepoId: from.id } : {}),
       readiness,

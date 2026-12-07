@@ -171,20 +171,30 @@ export function baseChoice(
 /**
  * Why a task's base branch choice cannot stand as the record now is, in
  * `repo` - checked as a new task's is, on the task after an edit, so the
- * edit is refused whichever field moved.
+ * edit is refused whichever field moved. A carried `use_default_base`
+ * answer ("use the project's own branch") is neutral across repository
+ * moves and delivery changes unless this edit newly submitted it.
  */
 export function baseChoiceRefusal(
   record: Pick<TaskRecord, "shape">,
   repo: RepoView | undefined,
+  options: { defaultSubmitted?: boolean } = {},
 ): string | undefined {
   const shape = record.shape;
-  const choice = { base_branch: shape?.base_branch, use_default_base: shape?.use_default_base };
-  if (!choice.base_branch?.trim() && choice.use_default_base !== true) return undefined;
-  const checked = baseBranchShape(choice, {
-    repo,
-    ...(repo ? { delivery: deliveryForRecord(record, repo.delivery) } : {}),
-    startsFromTask: Boolean(shape?.branch_from?.trim() || shape?.start_at_approval?.trim()),
-  });
+  const branch = shape?.base_branch?.trim();
+  const useDefault = options.defaultSubmitted === true && shape?.use_default_base === true;
+  if (!branch && !useDefault) return undefined;
+  const checked = baseBranchShape(
+    {
+      ...(branch ? { base_branch: branch } : {}),
+      ...(useDefault ? { use_default_base: true } : {}),
+    },
+    {
+      repo,
+      ...(repo ? { delivery: deliveryForRecord(record, repo.delivery) } : {}),
+      startsFromTask: Boolean(shape?.branch_from?.trim() || shape?.start_at_approval?.trim()),
+    },
+  );
   return "refused" in checked ? checked.refused : undefined;
 }
 

@@ -2,9 +2,11 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said } from "@shared/i18n/said";
 import { type ReviewDraft, reviewerHandle } from "@shared/pullReview";
+import { bindTaskBase, movedOffTaskBase, ownBaseWords } from "@shared/workingBranch";
 import {
   type Forge,
   type ForgeChange,
+  ForgeDestinationMoved,
   type ForgePull,
   isSignInForgeFailure,
   isTransientForgeFailure,
@@ -58,10 +60,23 @@ export async function sendForReview(
       plain: sentHere.unanswered ? m.settleChangeDraftUnanswered() : m.settleChangeDraftAgain(),
       stop: "draft",
     };
+  // The task's own draft goes for review only on the base the task names, read
+  // fresh here and again in the host's last look; a refusal keeps the draft and
+  // its approval unspent.
+  const record = context.options.tasks.get(taskId);
+  const base = pull.base ?? change.base;
+  const moved = movedOffTaskBase(record, { branch: change.branch, base });
+  if (moved)
+    return {
+      ok: false,
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
+      text: `Cannot merge: ${ownBaseWords(label, base, moved)}`,
+      stop: "identity",
+    };
   const attempt = { head: change.headSha, at: context.now(), approval, unanswered: true as const };
   let held: string | undefined;
   try {
-    await forge.markReady(change, () => {
+    await forge.markReady(bindTaskBase(record, change), () => {
       held = guard.held?.() ?? guard.beforeDispatch(change.headSha, true);
       if (held) throw new Error(held);
       context.options.tasks.delivery.recordChangeEvidence(taskId, {
@@ -77,6 +92,7 @@ export async function sendForReview(
       // i18n-exempt: served to the crewmate in the merge answer, stays English
       text: `Cannot send ${label} for review: ${message}`,
       problem: message,
+      ...(caught instanceof ForgeDestinationMoved ? { stop: "identity" as const } : {}),
       ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
       ...(isSignInForgeFailure(caught)
         ? { signIn: context.signInFact(forge, context.options.tasks.get(taskId)?.repoId) }

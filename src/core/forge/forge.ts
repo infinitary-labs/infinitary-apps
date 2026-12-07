@@ -71,7 +71,47 @@ export type ForgeChange = {
   squashMessage?: string;
   /** The branch the change targets, where the host names one (INF-1873). */
   base?: string;
+  /**
+   * The base a task names for its own request: a host's final reread before a merge, a ready
+   * request or a description write refuses when the request now targets another branch.
+   */
+  destination?: string;
 };
+
+/** True when a request the task bound to `change.destination` does not confirm that branch. */
+export function movedDestination(
+  change: ForgeChange,
+  readBase: string | undefined | null,
+): boolean {
+  const target = readBase?.trim();
+  return Boolean(change.destination && target !== change.destination);
+}
+
+const MOVED_DESTINATION_ACTION = {
+  // i18n-exempt: a tool/host refusal served to the crew, not shown in the window
+  merge: "nothing was merged",
+  // i18n-exempt: a tool/host refusal served to the crew, not shown in the window
+  ready: "the draft was not marked ready",
+  // i18n-exempt: a tool/host refusal served to the crew, not shown in the window
+  description: "its description was not replaced",
+} as const;
+
+/** Why a host's final reread refused a write bound to `change.destination`. */
+export function movedDestinationMessage(
+  label: string,
+  place: string | undefined,
+  readBase: string | undefined | null,
+  expected: string,
+  action: keyof typeof MOVED_DESTINATION_ACTION,
+): string {
+  const where = place ? ` on ${place}` : "";
+  const target = readBase?.trim();
+  const notDone = MOVED_DESTINATION_ACTION[action];
+  // i18n-exempt: a tool/host refusal served to the crew, not shown in the window
+  return target
+    ? `${label}${where} now targets ${target}, not ${expected}, so ${notDone}. Read it again.`
+    : `${label}${where} did not confirm its target branch ${expected}, so ${notDone}. Read it again.`;
+}
 
 /**
  * One check's state, normalised: `success`, `skipped` and a finished
@@ -358,6 +398,17 @@ export class ForgeBaseMoved extends ForgeError {
   constructor(message: string) {
     super("refused", message);
     this.name = "ForgeBaseMoved";
+  }
+}
+
+/**
+ * The host's final reread found the task's own request no longer targets the
+ * base branch `change.destination` named: nothing was sent (`beforeSend: true`).
+ */
+export class ForgeDestinationMoved extends ForgeError {
+  constructor(message: string) {
+    super("refused", message, true);
+    this.name = "ForgeDestinationMoved";
   }
 }
 

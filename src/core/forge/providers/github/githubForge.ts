@@ -22,6 +22,7 @@ import {
   type ForgeChange,
   type ForgeChecks,
   type ForgeComment,
+  ForgeDestinationMoved,
   ForgeError,
   type ForgeLocation,
   ForgeMovedError,
@@ -35,6 +36,8 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  movedDestination,
+  movedDestinationMessage,
   type TeamQueueLeftovers,
 } from "../../forge";
 import { waysUnderRules } from "../../mergeWays";
@@ -509,6 +512,18 @@ export class GitHubForge implements Forge {
         "GitHub did not return a readable pull request; no description was sent.",
       );
     }
+    if (movedDestination(change, pull.base?.ref))
+      throw new ForgeWriteError(
+        "failed",
+        "refused",
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          pull.base?.ref,
+          change.destination as string,
+          "description",
+        ),
+      );
     if (
       pull?.state !== "open" ||
       pull.head?.sha !== change.headSha ||
@@ -817,6 +832,16 @@ export class GitHubForge implements Forge {
       "GET",
       `${this.repoPath()}/pulls/${change.number}`,
     )) as PullStateJson;
+    if (movedDestination(change, pull.base?.ref))
+      throw new ForgeDestinationMoved(
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          pull.base?.ref,
+          change.destination as string,
+          "ready",
+        ),
+      );
     if (
       pull.head.sha !== change.headSha ||
       pull.head.ref !== change.branch ||

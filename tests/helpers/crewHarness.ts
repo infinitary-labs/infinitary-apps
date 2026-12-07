@@ -5,7 +5,7 @@
  * Each test file that drives a supervisor imports what it needs from here.
  */
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
 import { CardDrafts } from "@core/orchestrator/cardDrafts";
@@ -515,7 +515,6 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
       async () => null as import("@core/workspace/workspaceService").ChangeLineCount | null,
     ),
   } as unknown as WorkspaceService;
-  const realWorkspace = extras.realWorkspace ? new RealWorkspaceService(paths) : undefined;
   const specs: CrewmateSpec[] = [];
   const sessionSpecs: SessionSpec[] = [];
   const open = vi.fn(async (spec: SessionSpec): Promise<ModelSession> => {
@@ -529,6 +528,12 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const db = openInMemoryDatabase();
   const clock = extras.now ? { now: extras.now } : {};
   const repos = new RepoRegistry(db, paths.fleetDir);
+  const realWorkspace = extras.realWorkspace
+    ? new RealWorkspaceService(paths, {
+        workingBranch: (repoDir) =>
+          repos.list().find((repo) => resolve(repo.path) === resolve(repoDir))?.workingBranch,
+      })
+    : undefined;
   const tasks = new TaskService({ db, repos, strict: true, ...clock });
   const cardStore = new CardStore(db);
   const cardDrafts = new CardDrafts(db, () => {});

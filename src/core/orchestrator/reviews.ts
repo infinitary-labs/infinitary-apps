@@ -16,7 +16,7 @@ import type { Slot } from "@shared/modelSlots";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { taskWorkingBranch } from "@shared/workingBranch";
+import { changeWorkingBranch } from "@shared/workingBranch";
 import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { capWithOverflow } from "../overflow";
@@ -36,7 +36,7 @@ import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import type { CardService } from "./cardService";
-import { checkedOutHead } from "./checkedOutHead";
+import { checkedOutHead, otherCheckedOutBranch } from "./checkedOutHead";
 import { briefCarriesPictures } from "./crewBrief";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
@@ -131,8 +131,6 @@ export class Reviews {
     let base: string | undefined;
     // The reading measures from the batch or practice version a rebuild was built on (INF-8988).
     const readingBases = readingBasesOf(this.options.repos, builder);
-    // The base branch the builder's task names for itself (docs/forge.md, "A task's own base branch").
-    const ownBase = builder.shape?.base_branch?.trim() || undefined;
     if (device) {
       const folders = machines?.folders(device, builder.id);
       if (!machines?.ready(device, builder.id) || !folders)
@@ -140,13 +138,18 @@ export class Reviews {
           "The builder's computer is out of reach; the review must wait for it, not run here instead.",
           { deviceId: device },
         );
+      // A separately checked-out branch measures from the project's working branch, not the task's own base.
+      const checked = await machines.checkedOut?.(builder.id);
+      const otherBranch =
+        checked?.branch && checked.branch !== builder.branch ? checked.branch : undefined;
       const read = await machines.revision(
         device,
         builder.id,
-        await checkedOutHead(this.options, builder),
+        checked?.head,
         builtOn?.head,
         readingBases,
         true,
+        ...(otherBranch ? [otherBranch] : []),
       );
       ({ headSha, changedFiles, changeReading, filesTree } = read);
       // Named only where that computer read from it: an older one reads from the default branch.
@@ -154,6 +157,9 @@ export class Reviews {
       base = read.base;
       evidenceDir = folders.evidence;
     } else {
+      const otherBranch = await otherCheckedOutBranch(this.options, builder);
+      // The base branch the builder's task names applies only to its own branch.
+      const ownBase = otherBranch ? undefined : builder.shape?.base_branch?.trim() || undefined;
       headSha = builder.branch
         ? ((await checkedOutHead(this.options, builder)) ??
           (await this.options.workspace.branchHead(builder.repoDir, builder.branch)))
@@ -166,41 +172,56 @@ export class Reviews {
       // Only while the head still builds on it and took in nothing newer from the default branch.
       builtOnHead =
         headSha && builtOn
-          ? await this.options.workspace.builtOnAt(
-              builder.repoDir,
-              builtOn.head,
-              headSha,
-              undefined,
-              ownBase,
-            )
+          ? await (ownBase
+              ? this.options.workspace.builtOnAt(
+                  builder.repoDir,
+                  builtOn.head,
+                  headSha,
+                  undefined,
+                  ownBase,
+                )
+              : this.options.workspace.builtOnAt(builder.repoDir, builtOn.head, headSha))
           : undefined;
       changedFiles = headSha
-        ? await this.options.workspace.reviewChangedFiles(
-            builder.repoDir,
-            headSha,
-            builtOnHead,
-            undefined,
-            ownBase,
-          )
+        ? await (ownBase
+            ? this.options.workspace.reviewChangedFiles(
+                builder.repoDir,
+                headSha,
+                builtOnHead,
+                undefined,
+                ownBase,
+              )
+            : builtOnHead !== undefined
+              ? this.options.workspace.reviewChangedFiles(builder.repoDir, headSha, builtOnHead)
+              : this.options.workspace.reviewChangedFiles(builder.repoDir, headSha))
         : null;
       changeReading = headSha
-        ? ((await this.options.workspace.reviewChangeReading(
-            builder.repoDir,
-            headSha,
-            undefined,
-            readingBases,
-            true,
-            ownBase,
-          )) ?? undefined)
+        ? ((await (ownBase
+            ? this.options.workspace.reviewChangeReading(
+                builder.repoDir,
+                headSha,
+                undefined,
+                readingBases,
+                true,
+                ownBase,
+              )
+            : this.options.workspace.reviewChangeReading(
+                builder.repoDir,
+                headSha,
+                undefined,
+                readingBases,
+                true,
+              ))) ?? undefined)
         : undefined;
       filesTree = headSha
         ? ((await this.options.workspace.filesTree(builder.repoDir, headSha)) ?? undefined)
         : undefined;
       evidenceDir = crewmateEvidenceDir(this.options.paths, builder.id);
-      // The reading above measured from the task's own base branch, else the project's
-      // working branch; the brief names the same ref.
-      const working = taskWorkingBranch(
-        builder.shape,
+      // The reading above measured from the task's own base branch on its own branch,
+      // else the project's working branch; the brief names the same ref.
+      const working = changeWorkingBranch(
+        builder,
+        otherBranch ?? builder.branch,
         builder.repoId ? this.options.repos.get(builder.repoId)?.workingBranch : undefined,
       );
       if (working)

@@ -896,30 +896,45 @@ export class SettleFacts {
       const batchBases = batch
         ? changeLineBatchBases(batch, record.id, record.delivery?.headSha)
         : [];
+      const targetBranch = record.delivery?.checkTarget?.branch ?? record.branch;
+      const otherBranch = targetBranch && targetBranch !== record.branch ? targetBranch : undefined;
       const remote = record.deviceId
-        ? await this.options.machines?.revision(
-            record.deviceId,
-            record.id,
-            record.delivery?.headSha,
-            builtOn?.head,
-            ...(batchBases.length ? [batchBases] : []),
-          )
+        ? await (otherBranch
+            ? this.options.machines?.revision(
+                record.deviceId,
+                record.id,
+                record.delivery?.headSha,
+                builtOn?.head,
+                batchBases.length ? batchBases : undefined,
+                undefined,
+                otherBranch,
+              )
+            : this.options.machines?.revision(
+                record.deviceId,
+                record.id,
+                record.delivery?.headSha,
+                builtOn?.head,
+                ...(batchBases.length ? [batchBases] : []),
+              ))
         : undefined;
       const head = record.deviceId
         ? remote?.headSha
         : (record.delivery?.headSha ??
           (await workspace.branchHead(record.repoDir, record.branch as string)));
       if (!head || (record.delivery?.headSha && record.delivery.headSha !== head)) return;
+      const ownBase = otherBranch ? undefined : record.shape?.base_branch?.trim() || undefined;
       const reading = record.deviceId
         ? remote?.changeLines
-        : await workspace.changeLines(
-            record.repoDir,
-            head,
-            builtOn?.head,
-            undefined,
-            batchBases,
-            record.shape?.base_branch,
-          );
+        : await (ownBase
+            ? workspace.changeLines(
+                record.repoDir,
+                head,
+                builtOn?.head,
+                undefined,
+                batchBases,
+                ownBase,
+              )
+            : workspace.changeLines(record.repoDir, head, builtOn?.head, undefined, batchBases));
       if (!reading) return;
       const current = this.options.tasks.get(record.id);
       // A read crossing the connection may finish after the offered version or placement moved.

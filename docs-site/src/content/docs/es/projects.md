@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "cbfc714bd7172f69"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,10 @@ Se pide a un ordenador emparejado que se actualice antes de que el trabajo nuevo
 Déjala vacía para usar la rama predeterminada del proyecto.
 Un nombre que no es una rama donde vive el proyecto se rechaza, y el trabajo no empieza desde otra rama.
 Una solicitud de incorporación que apuntes a otra rama sigue apuntando allí.
+**Preguntar la rama base antes de empezar** hace que cada cambio nuevo en un proyecto cuyos cambios salen como solicitudes de incorporación espere hasta que elijas la rama de la que empieza y hacia la que se ofrece.
+Tu primer oficial te lo pregunta en una tarjeta; puedes nombrar una rama solo para esa tarea o elegir la del proyecto.
+También puedes nombrar tú una rama para una tarea, como «empieza esto desde release/2.x».
+Una tarea en una rama propia abre su propia solicitud de incorporación y nunca se une al lote del proyecto.
 **Adónde van los cambios** ofrece:
 
 - **solicitudes de incorporación de cambios**: cada cambio se ofrece como una solicitud de incorporación de cambios en GitHub, GitLab o Bitbucket.

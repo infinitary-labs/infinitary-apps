@@ -431,6 +431,15 @@ A working branch a repository's own settings file sets lays over the column and 
 Dropping the column reverses it.
 An older build refuses the profile on its migration history ("Before services start").
 
+`repos.ask_base_branch` stores whether each new change in a project waits for a base branch choice before it starts (`docs/forge.md`, "Asking for a base branch before starting").
+Null on every existing project, which asks nothing; 1 while it is on.
+`RepoRegistry` is the only writer; no published view reads the column.
+Dropping the column reverses it.
+An older build refuses the profile on its migration history ("Before services start").
+
+A task's own `base_branch` and `use_default_base` are optional fields of its work shape, so no migration adds them, and a task saved before them follows its project's working branch.
+An older build reads such a shape as before and does not act on the two fields, so its task starts from the project's working branch.
+
 ## Grouping the crew animation by project
 
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.

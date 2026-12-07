@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "cbfc714bd7172f69"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,10 @@ Um computador pareado é pedido a atualizar antes que o trabalho novo desse proj
 Deixe vazio para usar o branch padrão do projeto.
 Um nome que não é um branch onde o projeto vive é recusado, e o trabalho não começa de outro branch.
 Uma pull request que você aponta para outro branch continua apontada para lá.
+**Perguntar o branch base antes de começar** faz cada mudança nova num projeto cujas mudanças saem como pull requests esperar até você escolher o branch de onde ela começa e para o qual é oferecida.
+Seu imediato pergunta num cartão; você pode nomear um branch só para essa tarefa ou escolher o do projeto.
+Você também pode nomear um branch para uma tarefa, como "comece isto de release/2.x".
+Uma tarefa num branch próprio abre a sua própria pull request e nunca entra no lote do projeto.
 **Para onde vão as alterações** oferece:
 
 - **solicitações de pull**: cada mudança é oferecida como uma solicitação de pull no GitHub, no GitLab ou no Bitbucket.

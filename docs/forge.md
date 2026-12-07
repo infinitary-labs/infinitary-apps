@@ -59,6 +59,23 @@ An independent review measures the change from where it meets the working branch
 A repository's own `.infinitary/settings.json` can set the working branch instead, and then wins over the project's own setting (`docs/project-files.md`, "Settings").
 Rules and settings from a repository's own `.infinitary` files are still read from the default branch (`docs/project-files.md`).
 
+### A task's own base branch
+
+On the captain's words, `spawn_crewmate`, `create_task` and `update_task` take `base_branch`: the branch that one task starts from and offers its pull request onto, in place of the project's working branch.
+It is for work in a project whose changes go out as pull requests where it lives, never beside `branch_from` or `start_at_approval`, and it changes only before the task starts; a name that is not a branch name is refused as tool text, and one missing where the project lives refuses the start as the working branch does.
+Everything the working branch reaches for a task reads the task's own base branch instead: where its working copy starts on this Mac and on a paired computer, the base its pull request targets, its commit range, its check baselines, its merge destination, its review's diff and the crew prompt's rebase sentence.
+A task whose base branch is not the project's working branch opens a pull request of its own and never joins the project's batch, which combines onto the working branch.
+The project's merge batches, its folder's update after a merge and the branches `github_write` guards stay on the project's working branch.
+`use_default_base` records that the captain chose the project's own branch for a task, its working branch or else the host's default; it only answers the ask below.
+
+### Asking for a base branch before starting
+
+Settings → Projects' Ask for a base branch before starting makes each new change in that project wait for the captain's base branch choice before it starts.
+It is offered only for a project whose changes go out as pull requests where it lives, and the host refuses it on any other.
+A held task is unstarted change work with no `base_branch`, no `use_default_base`, no `branch_from` and no `start_at_approval`; plans, research, reviews, a program's parts and work the host raises are never held.
+A spawn into such a project is recorded and answers that it waits; the first mate's start is refused with what to ask; the captain's Start goes to the first mate, which asks it; and the ready sweep starts nothing, noting the wait once on the task's timeline.
+The first mate asks the captain on a decision card, then sets `base_branch` or `use_default_base` with `update_task` and starts the task.
+
 ## Contributing through an owned fork
 
 On GitHub, GitLab, Bitbucket Cloud and Bitbucket Data Center, `ProjectContributions` reads the sign-in's project access and the host's fork relationship through `Forge.contributions` for pull-request delivery, never to prepare a local-only change.

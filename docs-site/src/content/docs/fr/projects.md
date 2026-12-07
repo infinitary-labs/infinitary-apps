@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "cbfc714bd7172f69"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,10 @@ Un ordinateur jumelé est invité à se mettre à jour avant que le nouveau trav
 Laissez-la vide pour utiliser la branche par défaut du projet.
 Un nom qui n'est pas une branche là où le projet vit est refusé, et le travail ne part pas d'une autre branche.
 Une demande de fusion que vous visez vers une autre branche y reste visée.
+**Demander la branche de base avant de commencer** fait attendre chaque nouveau changement d'un projet dont les changements partent en demandes de fusion, jusqu'à ce que vous choisissiez la branche d'où il part et vers laquelle il est proposé.
+Votre second vous le demande sur une carte ; vous pouvez nommer une branche pour cette seule tâche ou choisir celle du projet.
+Vous pouvez aussi nommer vous-même une branche pour une tâche, par exemple « pars de release/2.x ».
+Une tâche sur sa propre branche ouvre sa propre demande de fusion et ne rejoint jamais le lot du projet.
 **Où vont les modifications** propose :
 
 - **demandes de tirage** : chaque changement est proposé en demande de tirage sur GitHub, GitLab ou Bitbucket.

@@ -168,6 +168,10 @@ A paired computer is asked to update before new work in that project starts ther
 Leave it empty to use the project's default branch.
 A name that is not a branch where the project lives is refused, and work does not start from another branch instead.
 A pull request you aim at a different branch stays aimed there.
+**Ask for a base branch before starting** makes each new change in a project whose changes go out as pull requests wait until you choose the branch it starts from and is offered onto.
+Your first mate asks you on a card; you can name a branch for that one task or choose the project's own.
+You can also name a branch for one task yourself, such as "start this from release/2.x".
+A task on a branch of its own opens its own pull request and never joins the project's batch.
 **Where changes go** offers:
 
 - **pull requests**: each change is offered as a pull request on GitHub, GitLab or Bitbucket.

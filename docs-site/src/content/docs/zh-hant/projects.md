@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "cbfc714bd7172f69"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,10 @@ Infinitary 重新啟動後會記得你的聚焦設定。
 留空則使用專案的預設分支。
 如果這個名字不是專案所在位置的分支，會被拒絕，工作也不會改從別的分支開始。
 你指向另一個分支的拉取請求仍指向那裡。
+**開始前詢問基礎分支** 讓以拉取請求送出變更的專案裡的每個新變更都等待，直到你選擇它從哪個分支開始、提交到哪個分支。
+你的大副會在卡片上問你；你可以只為這個任務指定一個分支，也可以選擇專案自己的分支。
+你也可以自己為某個任務指定分支，例如「從 release/2.x 開始這個」。
+使用自己分支的任務會開啟自己的拉取請求，從不加入專案的批次。
 **變更去向** 提供這些選項：
 
 - **pull request**：每個變更都會在 GitHub、GitLab 或 Bitbucket 上以 pull request 提出。

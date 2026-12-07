@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "239d92b1862960ed"
+    "cbfc714bd7172f69"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -195,6 +195,10 @@ Một máy tính đã ghép nối được yêu cầu cập nhật trước khi 
 Để trống để dùng nhánh mặc định của dự án.
 Một tên không phải là nhánh tại nơi lưu trữ dự án sẽ bị từ chối, và công việc không bắt đầu từ một nhánh khác thay thế.
 Một pull request bạn nhắm vào một nhánh khác vẫn được nhắm vào nhánh đó.
+**Hỏi nhánh gốc trước khi bắt đầu** khiến mỗi thay đổi mới trong một dự án có thay đổi được gửi dưới dạng pull request phải chờ cho đến khi bạn chọn nhánh mà nó bắt đầu từ đó và được đề xuất vào.
+Thuyền phó của bạn hỏi bạn trên một thẻ; bạn có thể đặt một nhánh chỉ cho tác vụ đó hoặc chọn nhánh của dự án.
+Bạn cũng có thể tự đặt nhánh cho một tác vụ, chẳng hạn "bắt đầu việc này từ release/2.x".
+Một tác vụ trên nhánh riêng mở pull request riêng và không bao giờ vào lô của dự án.
 **Nơi chuyển các thay đổi** có các lựa chọn:
 
 - **Pull request**: mỗi thay đổi được đề xuất dưới dạng một pull request trên GitHub, GitLab hoặc Bitbucket.

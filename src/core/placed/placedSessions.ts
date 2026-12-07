@@ -168,7 +168,12 @@ export type PlacedSessionsOptions = {
   /** The home's record of kept jobs, at `<userData>/kept` when absent (docs/leftover-programs.md). */
   keptJobs?: KeptJobs;
   /** Each backend's control plane on this Mac, which it presents from there. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
+  profiles: {
+    pi: ControlProfile;
+    claude?: ControlProfile;
+    antigravity?: ControlProfile;
+    kiro?: ControlProfile;
+  };
   /** A paired computer's name, as Devices lists it. */
   deviceName: (deviceId: string) => string | undefined;
   /** A paired computer as the list shows it, for its own name and its user (`ownNameOf`, `ownWordOf`). */

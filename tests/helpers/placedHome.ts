@@ -182,7 +182,12 @@ export function startPlacedHome(options: {
   /** The package this Mac's connection sends a computer for its system (`startConnection`'s `build`). */
   build?: Parameters<typeof startConnection>[0]["build"];
   /** The backends' control planes, as this Mac's factories declare them. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
+  profiles: {
+    pi: ControlProfile;
+    claude?: ControlProfile;
+    antigravity?: ControlProfile;
+    kiro?: ControlProfile;
+  };
   /** Where each project lives, for the crew's change and artifact tools. */
   forgeFor?: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   /**

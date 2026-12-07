@@ -52,6 +52,10 @@ describe("restarting the app on Linux", () => {
     if (!waiter?.stdin) throw new Error("no restart was started");
     const exit = ended(waiter);
     // This program still runs: its end of the pipe is open, so nothing has started yet.
+    // A shell that did not wait would have started the stand-in within a few
+    // milliseconds; the window only gives it that chance, and a shell that waits
+    // passes however long it is.
+    await new Promise((resolve) => setTimeout(resolve, 300));
     expect(waiter.exitCode).toBeNull();
     expect(existsSync(said)).toBe(false);
     // This program ends: its end of the pipe closes.

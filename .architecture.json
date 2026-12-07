@@ -65,6 +65,12 @@
       "group": "Phone"
     },
     {
+      "name": "android",
+      "path": "android",
+      "about": "An unsupported experiment that joins a paired Mac as a phone",
+      "group": "Phone"
+    },
+    {
       "name": "runbooks",
       "path": "resources/runbooks",
       "about": "Bundled guidance the crew reads",
@@ -291,6 +297,11 @@
       "from": "personal workspace",
       "to": "renderer",
       "why": "the lesson panel draws with the design library"
+    },
+    {
+      "from": "android",
+      "to": "core",
+      "why": "joins and reads a paired Mac over the connection"
     },
     {
       "from": "ios",

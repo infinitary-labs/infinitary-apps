@@ -7,6 +7,7 @@ import {
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
 import { claudeAvailableModels } from "../claude/claudeModels";
+import type { KiroAccountBackend } from "../kiro/kiroAccountBackend";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
@@ -142,6 +143,9 @@ export function createAccountStore(
   let served: ServedModels | undefined;
   // Held here too, so one account's catalog can be asked for alone.
   const pi = vaultOptions.pi ?? new PiAccountBackend();
+  const kiro = vaultOptions.backends?.find((backend) => backend.id === "kiro") as
+    | KiroAccountBackend
+    | undefined;
   const vault = AccountVault.create(paths, {
     ...vaultOptions,
     pi,
@@ -155,6 +159,8 @@ export function createAccountStore(
         }));
       if (providerId === CLAUDE_PROVIDER_ID) return claudeAvailableModels();
       if (providerId === ANTIGRAVITY_PROVIDER_ID) return antigravityAvailableModels();
+      if (providerId === "kiro" && kiro)
+        return kiro.models(accountId).map((model) => ({ provider: providerId, ...model }));
       return [];
     },
     ...(rail === "home"

@@ -44,6 +44,7 @@ import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type JobExit, JobManager } from "./jobs/jobManager";
+import { KiroAccountBackend } from "./kiro/kiroAccountBackend";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { CATALOG_REFRESH_EVERY_MS, SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { isObserveEnabled } from "./observe/gate";
@@ -187,6 +188,7 @@ export async function createServices(
   void loginPath.then(() => primeClaudeExecutable());
   const renewalRecord = paths.claudeRenewalRecordPath;
   const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain, renewalRecord });
+  const kiroBackend = new KiroAccountBackend();
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -199,7 +201,7 @@ export async function createServices(
     clientVersion: host.app.version,
     store: {
       pi: piBackend,
-      backends: [claudeBackend],
+      backends: [claudeBackend, kiroBackend],
       holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
       signOutCodex: (home) => signOutCodexHome(home, host.app.version),
       packaged: host.app.packaged,

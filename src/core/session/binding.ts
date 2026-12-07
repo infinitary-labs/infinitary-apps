@@ -36,6 +36,9 @@ export class SessionBinder {
     if (backend === "claude") return { backend: "claude", accountId };
     // The installed Antigravity's own sign-in, which only the program reads.
     if (backend === "antigravity") return { backend: "antigravity", accountId };
+    // Kiro's account store lands before its ACP session factory. Never run a
+    // Kiro account through Pi while that later seam is still absent.
+    if (backend === "kiro") throw new Error("Kiro sessions are not available yet.");
     return { backend: "pi", accountId, runtime: await this.options.runtimeFor(accountId) };
   }
 

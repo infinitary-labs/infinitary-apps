@@ -339,7 +339,11 @@ export class QuestionTurns {
    */
   private answers(model: { provider: string }): boolean {
     const backend = backendForProvider(model.provider);
-    return backend !== "antigravity" && this.options.sessions[backend] !== undefined;
+    return (
+      backend !== "antigravity" &&
+      backend !== "kiro" &&
+      this.options.sessions[backend] !== undefined
+    );
   }
 
   /**

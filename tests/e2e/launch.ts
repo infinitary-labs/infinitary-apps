@@ -738,8 +738,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.env?.INFINITARY_CODEX_CLI === undefined
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
-      ...(options.packaged ? { PATH: noGpuToolPath(userDataDir) } : {}),
       ...options.env,
+      ...(options.packaged ? { PATH: noGpuToolPath(userDataDir, options.env?.PATH) } : {}),
     },
   });
   const app = await opening.catch(async (error: unknown) => {

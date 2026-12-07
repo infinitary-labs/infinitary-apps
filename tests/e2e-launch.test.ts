@@ -73,20 +73,21 @@ describe("the hermetic environment", () => {
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
   });
 
-  it("stands in a program that finds no graphics device, so no run asks the installed one", () => {
+  it("names an inert program for the graphics reader, so no unpackaged run asks the installed one", () => {
     const dir = temporaryCheckout();
     const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
-    const program = nvidiaSmiStandIn(env, false);
 
-    expect(program).toBeDefined();
-    expect(spawnSync(program ?? "", []).status).not.toBe(0);
+    expect(nvidiaSmiStandIn(env, false)).toBe("/bin/false");
   });
 
   it.skipIf(process.platform === "win32")(
-    "puts a no-device nvidia-smi first on a packaged launch's search path",
+    "puts a no-device nvidia-smi ahead of the caller's search path on a packaged launch",
     () => {
       const dir = temporaryCheckout();
-      const path = noGpuToolPath(dir, "/usr/bin:/bin");
+      const fallback = join(dir, "fallback-bin");
+      mkdirSync(fallback);
+      writeFileSync(join(fallback, "nvidia-smi"), "#!/bin/sh\nexit 7\n", { mode: 0o755 });
+      const path = noGpuToolPath(dir, fallback);
 
       expect(spawnSync("nvidia-smi", [], { env: { PATH: path } }).status).toBe(1);
     },

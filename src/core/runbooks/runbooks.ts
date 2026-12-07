@@ -406,8 +406,9 @@ export class Runbooks {
       if (strict) throw new Error("Your runbooks folder must be a plain folder.");
       return [];
     }
-    return readdirSync(root)
-      .filter((name) => name !== FINDER_METADATA)
+    return readdirSync(root, { withFileTypes: true })
+      .filter((entry) => !(entry.isFile() && entry.name === FINDER_METADATA))
+      .map((entry) => entry.name)
       .sort()
       .map((name) => join(root, name));
   }

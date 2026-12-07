@@ -9,6 +9,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { presentationBodyLimit, presentationCommentLimit } from "../../src/core/forge/presentation";
+import { gitHubStubHistory } from "./githubStubHistory";
 import {
   type GitHubStub,
   STUB_REVIEW_REFUSAL,
@@ -44,9 +45,9 @@ import {
  * A change is coherent the way GitHub's is (docs/e2e-contracts.md): it
  * carries the title and body it was opened or served with, never one the
  * stand-in makes up; its head is the branch's own commit in the disposable
- * repository (`headOf`) wherever the app puts it in; and a merge is
- * GitHub's squash at the head the app asks for, refused (409) when the head
- * has moved on since. A change with a wrong title, an unknown head or
+ * repository (`headOf` or `gitRepository`) wherever the app puts it in;
+ * and a merge is refused (409) when the head has moved on since.
+ * A change with a wrong title, an unknown head or
  * failing checks is a refusal case its spec names, never a happy path.
  */
 
@@ -77,13 +78,18 @@ export const STUB_JOB_FAILURE_LINE = "Missing measurement input";
 export const stubRefreshToken = (n: number) => `ghr_e2e_refresh_${n}`;
 export const stubRenewedToken = (n: number) => `gho_e2e_renewed_${n}`;
 
+const DEFAULT_BRANCH = "main";
+
 export async function startGitHubStub(
   options: {
     /** The host the stand-in is: github.com, or a GitHub Enterprise host's name. */
     host?: string;
+    /** An isolated bare repository owned by the test. Ordinary direct merges write its target ref. */
+    gitRepository?: string;
   } = {},
 ): Promise<GitHubStub> {
   const webHost = options.host ?? "github.com";
+  const history = options.gitRepository ? gitHubStubHistory(options.gitRepository) : undefined;
   const log: string[] = [];
   const openedIssues: Array<{ path: string; body: string }> = [];
   /** The open issue's state, which a PATCH closes or opens again. */
@@ -119,7 +125,8 @@ export async function startGitHubStub(
     const decision = reviewsHeld.get(number)?.decision;
     return decision === "REVIEW_REQUIRED" || decision === "CHANGES_REQUESTED";
   };
-  let rulesets: StubRuleset[] = [];
+  const rulesets = new Map<string, StubRuleset[]>();
+  const branchRulesFailures = new Map<string, 403 | 404>();
   let checkFiles: Record<string, string> = {};
   let checkFileReadFailure: number | undefined;
   // The default branch's version follows its check files, as a commit id follows its tree, so
@@ -194,7 +201,7 @@ export async function startGitHubStub(
     };
   };
   let projects = [{ fullName: "octo/meterlab", private: true, updatedAt: "2026-09-20T10:00:00Z" }];
-  let headOf: ((branch: string) => string) | null = null;
+  let headOf: ((branch: string) => string) | null = history?.head ?? null;
   let onMergeRequest: () => void = () => {};
   let onPutIn: (sha: string) => void = () => {};
   let onBranchDelete: (branch: string) => void = () => {};
@@ -228,7 +235,7 @@ export async function startGitHubStub(
    * GitHub's pull request does.
    */
   const headOfPull = (pull: StubPull): string | undefined => {
-    if (!pull.branch || !headOf) return pull.headSha;
+    if (pull.mergeCommitSha || !pull.branch || !headOf) return pull.headSha;
     try {
       return headOf(pull.branch) ?? pull.headSha;
     } catch (caught) {
@@ -237,11 +244,46 @@ export async function startGitHubStub(
     }
   };
 
+  const targetOf = (pull: StubPull) => pull.base ?? DEFAULT_BRANCH;
+  const mergeSha = (pull: StubPull) => pull.mergeCommitSha ?? `squash-${headOfPull(pull)}`;
+
+  function applyMerge(
+    pull: StubPull,
+    merge: StubMerge,
+    ordinary: boolean,
+  ): { sha: string } | { message: string } {
+    if (!history || !ordinary) return { sha: ordinary ? merge.sha : `squash-${merge.sha}` };
+    if (pull.closed || pull.draft || pull.mergeableState === "blocked")
+      return { message: "Pull Request is not mergeable" };
+    const target = targetOf(pull);
+    const allowedInRepo = Object.entries(mergeButtons).some(
+      ([method, allowed]) => allowed && method === merge.method,
+    );
+    const allowedOnBranch = (rulesets.get(target) ?? []).every((set) =>
+      set.rules.every((rule) => {
+        const methods = rule.parameters?.allowed_merge_methods;
+        return (
+          rule.type !== "pull_request" || !Array.isArray(methods) || methods.includes(merge.method)
+        );
+      }),
+    );
+    if (!allowedInRepo || !allowedOnBranch)
+      return { message: `Merge method ${merge.method} is not allowed on ${target}` };
+    return history.apply(target, merge);
+  }
+
+  function finishMerge(pull: StubPull, merge: StubMerge, sha: string, ordinary: boolean) {
+    pull.merged = true;
+    if (ordinary) pull.headSha = merge.sha;
+    if (history && ordinary) pull.mergeCommitSha = sha;
+    else onPutIn(merge.sha);
+  }
+
   const pullJson = (pull: StubPull, owner: string, name: string) => ({
     number: pull.number,
     title: pull.title,
     html_url: `https://${webHost}/${owner}/${name}/pull/${pull.number}`,
-    base: { ref: "main" },
+    base: { ref: targetOf(pull) },
     head: {
       sha: headOfPull(pull),
       ref: pull.branch ?? "",
@@ -802,7 +844,7 @@ export async function startGitHubStub(
           send(200, {
             id: index + 2,
             full_name: fullName,
-            default_branch: "main",
+            default_branch: DEFAULT_BRANCH,
             private: project?.private ?? true,
             visibility: (project?.private ?? true) ? "private" : "public",
             permissions: { push: true },
@@ -892,18 +934,34 @@ export async function startGitHubStub(
         if (method === "POST" && rest === "/pulls") {
           const body = JSON.parse(raw || "{}") as {
             head?: string;
+            base?: string;
             title?: string;
             body?: string;
             draft?: boolean;
           };
           if (tooLong(body.body, presentationBodyLimit("github.com"))) return;
           const branch = body.head ?? "";
+          const target = body.base ?? DEFAULT_BRANCH;
           if (!headOf) {
             // GitHub opens a change only for a branch it has: the spec names it.
-            send(422, { message: `No commits between main and ${branch}` });
+            send(422, { message: `No commits between ${target} and ${branch}` });
             return;
           }
-          const pull: StubPull = { number: nextNumber++, branch, title: body.title ?? "" };
+          if (history) {
+            try {
+              history.head(target);
+              headOf(branch);
+            } catch {
+              send(422, { message: "The pull request head or base branch does not exist" });
+              return;
+            }
+          }
+          const pull: StubPull = {
+            number: nextNumber++,
+            branch,
+            base: target,
+            title: body.title ?? "",
+          };
           if (body.body !== undefined) pull.body = body.body;
           if (openedChecks) pull.checks = openedChecks;
           if (openedFiles) pull.files = [...openedFiles];
@@ -940,11 +998,10 @@ export async function startGitHubStub(
             ...pullJson(pull, owner, name),
             state: pull.merged || pull.closed ? "closed" : "open",
             merged: pull.merged === true,
-            merge_commit_sha: pull.merged ? `squash-${headOfPull(pull)}` : null,
+            merge_commit_sha: pull.merged ? mergeSha(pull) : null,
             draft: pull.draft === true,
             node_id: `PR_${number}`,
             user: { login: "octo-crew" },
-            base: { ref: "main" },
             mergeable: undecided ? null : !conflict,
             mergeable_state: undecided
               ? "unknown"
@@ -1073,12 +1130,21 @@ export async function startGitHubStub(
           send(200, { state, statuses, total_count: statuses.length });
           return;
         }
-        if (method === "GET" && rest === "/branches/main") {
-          send(200, {
-            name: "main",
-            commit: { sha: checkFilesVersion },
-          });
-          return;
+        const branchPath = /^\/branches\/(.+)$/.exec(rest);
+        if (method === "GET" && branchPath) {
+          const branch = decodeURIComponent(branchPath[1] ?? "");
+          if (history) {
+            try {
+              send(200, { name: branch, commit: { sha: history.head(branch) } });
+            } catch {
+              send(404, { message: "Branch not found" });
+            }
+            return;
+          }
+          if (branch === DEFAULT_BRANCH) {
+            send(200, { name: branch, commit: { sha: checkFilesVersion } });
+            return;
+          }
         }
         if (method === "GET" && rest === "/contents/.github/workflows") {
           const listed = Object.keys(checkFiles).filter((file) =>
@@ -1099,10 +1165,17 @@ export async function startGitHubStub(
           send(answer.status, answer.json);
           return;
         }
-        if (method === "GET" && /^\/rules\/branches\/.+$/.test(rest)) {
+        const branchRules = /^\/rules\/branches\/(.+)$/.exec(rest);
+        if (method === "GET" && branchRules) {
+          const branch = decodeURIComponent(branchRules[1] ?? "");
+          const failure = branchRulesFailures.get(branch);
+          if (failure) {
+            send(failure, { message: failure === 404 ? "Not Found" : "Resource not accessible" });
+            return;
+          }
           send(
             200,
-            rulesets.flatMap((set) =>
+            (rulesets.get(branch) ?? []).flatMap((set) =>
               set.rules.map((rule) => ({
                 type: rule.type,
                 ruleset_source_type: "Repository",
@@ -1116,7 +1189,9 @@ export async function startGitHubStub(
         }
         const ruleset = /^\/rulesets\/(\d+)$/.exec(rest);
         if (method === "GET" && ruleset) {
-          const set = rulesets.find((entry) => entry.id === Number(ruleset[1]));
+          const set = [...rulesets.values()]
+            .flat()
+            .find((entry) => entry.id === Number(ruleset[1]));
           if (!set) send(404, { message: "Not Found" });
           else
             send(200, {
@@ -1174,7 +1249,7 @@ export async function startGitHubStub(
           if (pull.merged || (ordinary && hostQueue.has(number))) {
             send(200, {
               status: pull.merged ? "merged" : "enqueued",
-              details: pull.merged ? { sha: `squash-${headOfPull(pull)}` } : {},
+              details: pull.merged ? { sha: mergeSha(pull) } : {},
             });
             return;
           }
@@ -1192,7 +1267,12 @@ export async function startGitHubStub(
             failed("Pull Request has merge conflicts");
           } else if (ordinary && reviewHolds(number) && !reviewsHeld.get(number)?.adminMayMerge) {
             failed(STUB_REVIEW_REFUSAL);
-          } else if (ordinary && mergeQueue && body.merge_action !== "direct_merge") {
+          } else if (
+            ordinary &&
+            mergeQueue &&
+            targetOf(pull) === DEFAULT_BRANCH &&
+            body.merge_action !== "direct_merge"
+          ) {
             // A merge queue merges its own way and writes its own commit
             // words: GitHub's answer, read on a real queue, to a request
             // that names either.
@@ -1217,24 +1297,22 @@ export async function startGitHubStub(
               title: body.commit_title ?? pull.title,
               message: body.commit_message ?? "",
             };
-            if (ordinary) merges.push(merged);
-            else
-              asyncMerges.push({
-                ...merged,
-                action: body.merge_action ?? "default",
-                bypass: true,
+            const applied = applyMerge(pull, merged, ordinary);
+            if ("message" in applied) failed(applied.message);
+            else {
+              if (ordinary) merges.push(merged);
+              else
+                asyncMerges.push({
+                  ...merged,
+                  action: body.merge_action ?? "default",
+                  bypass: true,
+                });
+              finishMerge(pull, merged, applied.sha, ordinary);
+              asyncResults.set(uuid, {
+                status: "merged",
+                details: { uuid, sha: applied.sha, message: "Pull request merged" },
               });
-            pull.merged = true;
-            if (ordinary) pull.headSha = body.sha;
-            onPutIn(body.sha);
-            asyncResults.set(uuid, {
-              status: "merged",
-              details: {
-                uuid,
-                sha: ordinary ? body.sha : `squash-${body.sha}`,
-                message: "Pull request merged",
-              },
-            });
+            }
           }
           // Accepted to run in the background: the result is read by its id.
           send(202, {
@@ -1290,17 +1368,21 @@ export async function startGitHubStub(
             send(405, { message: STUB_REVIEW_REFUSAL });
             return;
           }
-          merges.push({
+          const merged = {
             number,
             sha: body.sha,
             method: body.merge_method ?? "merge",
             title: body.commit_title ?? pull.title,
             message: body.commit_message ?? "",
-          });
-          pull.merged = true;
-          pull.headSha = body.sha;
-          onPutIn(body.sha);
-          send(200, { merged: true, sha: body.sha });
+          };
+          const applied = applyMerge(pull, merged, true);
+          if ("message" in applied) {
+            send(405, { message: applied.message });
+            return;
+          }
+          merges.push(merged);
+          finishMerge(pull, merged, applied.sha, true);
+          send(200, { merged: true, sha: applied.sha });
           return;
         }
         if (method === "PATCH" && numbered) {
@@ -1390,8 +1472,12 @@ export async function startGitHubStub(
       pull.body = edit(pull.body ?? "");
     },
     comments: (number) => (issueComments.get(number) ?? []).map(({ id, body }) => ({ id, body })),
-    setRulesets: (sets) => {
-      rulesets = sets;
+    setRulesets: (sets, branch = DEFAULT_BRANCH) => {
+      rulesets.set(branch, sets);
+    },
+    setBranchRulesFailure: (branch, status) => {
+      if (status === undefined) branchRulesFailures.delete(branch);
+      else branchRulesFailures.set(branch, status);
     },
     setCheckFileReadFailure: (status) => {
       checkFileReadFailure = status;
@@ -1406,20 +1492,7 @@ export async function startGitHubStub(
     serveNext: (pull) => {
       queued.push({ ...pull });
     },
-    serveNumbered(pull: {
-      number: number;
-      branch: string;
-      title: string;
-      body?: string;
-      headSha: string;
-      headRepo?: string;
-      headRepoId?: number;
-      mergeableState?: string;
-      undecidedReads?: number;
-      draft?: boolean;
-      files?: string[];
-      readyReview?: StubReview;
-    }) {
+    serveNumbered(pull) {
       opened.set(pull.branch, { ...pull });
     },
     priorPullRequestWorkflows(on: boolean) {

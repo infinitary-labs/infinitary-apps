@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "disposable-github-target-history",
+      "reason": "Test only: the disposable GitHub fixture serves target-specific rules and applies ordinary direct merges to a scratch repository. No shipped behavior changes."
+    }
+  ]
+}

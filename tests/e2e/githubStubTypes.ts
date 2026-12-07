@@ -4,6 +4,8 @@ export type StubPull = {
   /** A contributor source, named by the host independently of its branch. */
   headRepo?: string;
   headRepoId?: number;
+  /** The pull request's target branch; omitted means the default branch. */
+  base?: string;
   /** GitHub's `mergeable_state` for this change: `clean` unless a spec names another. */
   mergeableState?: string;
   /**
@@ -20,6 +22,7 @@ export type StubPull = {
   title: string;
   body?: string;
   merged?: boolean;
+  mergeCommitSha?: string;
   closed?: boolean;
   /** The check runs on this change's head, where they are not every head's (`setChecks`). */
   checks?: StubCheckRun[];
@@ -153,8 +156,10 @@ export type GitHubStub = {
   editDescription: (number: number, edit: (body: string) => string) => void;
   /** A pull request's conversation comments, oldest first, as the host holds them. */
   comments: (number: number) => { id: number; body: string }[];
-  /** The rule sets holding the default branch; none by default. */
-  setRulesets: (sets: StubRuleset[]) => void;
+  /** The rule sets holding this branch; omit the branch to configure the default branch. */
+  setRulesets: (sets: StubRuleset[], branch?: string) => void;
+  /** A forced error for reads of this branch's rules, independent of other branches. */
+  setBranchRulesFailure: (branch: string, status: 403 | 404 | undefined) => void;
   /**
    * The project's check files on its default branch, by path, such as
    * `.github/workflows/ci.yml`; none by default. Different files are a new
@@ -171,19 +176,18 @@ export type GitHubStub = {
    * `headSha` is a head for a change whose checks are read and that is
    * never put in.
    */
-  servePull: (pull: { number: number; title: string; body?: string; headSha?: string }) => void;
+  servePull: (
+    pull: Pick<StubPull, "number" | "title" | "body" | "headSha" | "base" | "mergeableState">,
+  ) => void;
   /**
    * Serve this change for the next branch the app asks about that has no
    * change yet, in the order queued: a later task's change, in a journey
    * whose earlier task already holds the one `servePull` serves. Its head is
    * that branch's own commit (`headOf`).
    */
-  serveNext: (pull: {
-    number: number;
-    title: string;
-    body?: string;
-    mergeableState?: string;
-  }) => void;
+  serveNext: (
+    pull: Pick<StubPull, "number" | "title" | "body" | "base" | "mergeableState">,
+  ) => void;
   /**
    * Serve a pull request that is not the task's branch. `changeFor` of
    * another branch does not return it.
@@ -196,6 +200,7 @@ export type GitHubStub = {
     headSha: string;
     headRepo?: string;
     headRepoId?: number;
+    base?: string;
     mergeableState?: string;
     undecidedReads?: number;
     draft?: boolean;
@@ -274,7 +279,7 @@ export type GitHubStub = {
    * that lands between the app's check and its put-in.
    */
   onMergeRequest: (apply: () => void) => void;
-  /** Move a local stand-in's main ref when GitHub accepts a put-in. */
+  /** Move a legacy fixture's main ref when GitHub accepts a put-in; not used for Git-backed direct merges. */
   onPutIn: (apply: (sha: string) => void) => void;
   /** Every pull request the app opened here, in the order opened, as GitHub holds each now. */
   pulls: () => StubOpenedPull[];

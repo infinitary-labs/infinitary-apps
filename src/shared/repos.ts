@@ -82,6 +82,13 @@ export const repoKindSchema = z.enum(["project", "personal"]);
 export type RepoKind = z.infer<typeof repoKindSchema>;
 
 /**
+ * A custom base branch name (without `refs/heads/`), validated against git ref rules
+ * in `baseBranchRefusal` (`baseBranch.ts`). Kept as a plain string schema so JSON
+ * Schema contract generation stays expressible.
+ */
+export const baseBranchSchema = z.string().trim().min(1).max(255);
+
+/**
  * How the agent ships finished work on the repo. `direct-pr` pushes a
  * branch and opens a PR; `queue-pr` is batched pull requests: the captain's
  * merge click puts the approved version in line, and the app at the captain's
@@ -91,9 +98,6 @@ export type RepoKind = z.infer<typeof repoKindSchema>;
  * machine. New postures extend this enum - the registry and display render
  * whatever it carries.
  */
-/** A custom base branch name (without `refs/heads/`), validated against git ref rules in `baseBranch.ts`. */
-export const baseBranchSchema = z.string().trim().min(1).max(255);
-
 export const repoDeliverySchema = z.enum(["direct-pr", "queue-pr", "local-only"]);
 
 export type RepoDelivery = z.infer<typeof repoDeliverySchema>;

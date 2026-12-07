@@ -5900,6 +5900,7 @@
 "taskPostureReview" = "Attend la revue de %1$@";
 "taskPostureReviewUnnamed" = "Attend une revue requise";
 "taskPostureWaitingFor" = "Attend %1$@";
+"taskQueueWaitBaseBranch" = "Attend le choix d'une branche de base";
 "taskQueueWaitEvent" = "Attend %1$@";
 "taskQueueWaitFilingUnread" = "Votre second ne l’a pas encore examinée";
 "taskQueueWaitFilingYours" = "Attend que vous appuyiez sur Démarrer";

@@ -77,6 +77,7 @@
   "taskPostureReview": "{who} のレビュー待ち",
   "taskPostureReviewUnnamed": "必須のレビュー待ち",
   "taskPostureWaitingFor": "{who} 待ち",
+  "taskQueueWaitBaseBranch": "ベースブランチの選択を待っています",
   "taskQueueWaitEvent": "{event} を待っています",
   "taskQueueWaitFilingUnread": "一等航海士はまだ確認していません",
   "taskQueueWaitFilingYours": "あなたが開始を押すのを待っています",

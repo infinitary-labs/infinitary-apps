@@ -83,6 +83,7 @@ A held task is unstarted work whose recorded deliverable is a change - or, on a 
 A named `base_branch` that no longer fits the project when the task starts - its delivery or repository changed since - holds it the same way; where the project takes no choice any more, the first mate clears it with `update_task` and an empty `base_branch`.
 A move of planned or started work to a repository that cannot take its named branch is refused, while a carried `use_default_base` stays neutral on repository moves and in-place delivery changes (a newly submitted `use_default_base` in a project that takes no choice is still refused).
 A spawn into such a project is recorded and answers that it waits; the first mate's start is refused with what to ask; the captain's Start goes to the first mate, which asks it; and the ready sweep starts nothing, noting the wait once on the task's timeline.
+While it is held, its row, tile, record, the first mate's task list and crew status read "Waiting for a base branch choice" once nothing else it waits on is unfinished (`queueWaitOf`, `HostOps.baseBranchHold`), saved with its fact so the phone words it in its own language.
 The first mate asks the captain on a decision card, then sets `base_branch` or `use_default_base` with `update_task` and starts the task.
 
 ## Contributing through an owned fork

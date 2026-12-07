@@ -170680,6 +170680,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitBaseBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار اختيار الفرع الأساسي`;
+      case "de":
+        return `Wartet auf die Wahl eines Basisbranches`;
+      case "es":
+        return `Esperando a que se elija una rama base`;
+      case "fr":
+        return `Attend le choix d'une branche de base`;
+      case "ja":
+        return `ベースブランチの選択を待っています`;
+      case "ko":
+        return `기준 브랜치 선택 대기 중`;
+      case "pt-BR":
+        return `Aguardando a escolha de um branch base`;
+      case "vi":
+        return `Đang chờ chọn nhánh gốc`;
+      case "zh-Hans":
+        return `正在等待选择基础分支`;
+      case "zh-Hant":
+        return `正在等待選擇基礎分支`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ƀášé ƀŕáñçĥ çĥöîçé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a base branch choice‬`;
+    }
+    return `Waiting for a base branch choice`;
+  }
   function taskQueueWaitEvent(input2) {
     const event = input2.event;
     switch (currentLanguage()) {
@@ -186691,6 +186720,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPostureReview,
     taskPostureReviewUnnamed,
     taskPostureWaitingFor,
+    taskQueueWaitBaseBranch,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
@@ -191873,6 +191903,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPostureReview": ["who"],
     "taskPostureReviewUnnamed": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitBaseBranch": [],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],

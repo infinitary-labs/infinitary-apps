@@ -686,6 +686,7 @@ export class TaskProtocol {
         waits: this.options.waitFacts?.(record),
         place: this.options.place?.(record),
         computerMove: record.kind === "work" ? this.options.computerMove?.(record) : undefined,
+        baseBranchHold: record.kind === "work" && (this.options.baseBranchHold?.(record) ?? false),
         startAttempt:
           this.options.startAttempt?.(record.id) ??
           this.options.tasks.starts.startAttemptOf(record.id),

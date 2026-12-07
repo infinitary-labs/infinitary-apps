@@ -5900,6 +5900,7 @@
 "taskPostureReview" = "Waiting for review from %1$@";
 "taskPostureReviewUnnamed" = "Waiting for a required review";
 "taskPostureWaitingFor" = "Waiting for %1$@";
+"taskQueueWaitBaseBranch" = "Waiting for a base branch choice";
 "taskQueueWaitEvent" = "Waiting for %1$@";
 "taskQueueWaitFilingUnread" = "Your first mate has not looked at it yet";
 "taskQueueWaitFilingYours" = "Waits for your Start";

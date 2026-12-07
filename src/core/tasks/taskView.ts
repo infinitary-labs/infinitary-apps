@@ -36,6 +36,8 @@ export type LiveFacts = {
   posture: WorkPosture | undefined;
   place: TaskPlace | undefined;
   computerMove: Pick<TaskView, "movable" | "computerMove"> | undefined;
+  /** Whether it waits for a base branch choice before it starts (`HostOps.baseBranchHold`). */
+  baseBranchHold: boolean;
   startAttempt: { phase: "preparing" | "checking"; since: number } | undefined;
 };
 
@@ -72,6 +74,7 @@ export function factsKey(facts: LiveFacts): string {
     facts.waits,
     facts.place,
     facts.computerMove,
+    facts.baseBranchHold,
     facts.startAttempt,
   ]);
 }
@@ -228,7 +231,7 @@ export function viewOf(
     ...untagged,
   ];
   const liveBlockers = blockers.filter(TaskService.blockerHoldsClose);
-  const { repo, posture, place, startAttempt, computerMove } = facts;
+  const { repo, posture, place, startAttempt, computerMove, baseBranchHold } = facts;
   const baseline = TaskService.isClosed(record)
     ? []
     : standingDependencyWaits(graph.byId, record.delivery, options.tasks);
@@ -356,6 +359,7 @@ export function viewOf(
           awaitsGo,
           untagged,
           filing,
+          baseBranchHold,
         ),
     flags: {
       blocked,

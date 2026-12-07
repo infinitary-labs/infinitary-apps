@@ -5900,6 +5900,7 @@
 "taskPostureReview" = "Đang chờ %1$@ rà soát";
 "taskPostureReviewUnnamed" = "Đang chờ một lượt rà soát bắt buộc";
 "taskPostureWaitingFor" = "Đang chờ %1$@";
+"taskQueueWaitBaseBranch" = "Đang chờ chọn nhánh gốc";
 "taskQueueWaitEvent" = "Đang chờ %1$@";
 "taskQueueWaitFilingUnread" = "Thuyền phó của bạn chưa xem qua";
 "taskQueueWaitFilingYours" = "Đang chờ bạn nhấn Bắt đầu";

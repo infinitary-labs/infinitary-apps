@@ -81,6 +81,7 @@
   "taskPostureReview": "Attend la revue de {who}",
   "taskPostureReviewUnnamed": "Attend une revue requise",
   "taskPostureWaitingFor": "Attend {who}",
+  "taskQueueWaitBaseBranch": "Attend le choix d'une branche de base",
   "taskQueueWaitEvent": "Attend {event}",
   "taskQueueWaitFilingUnread": "Votre second ne l’a pas encore examinée",
   "taskQueueWaitFilingYours": "Attend que vous appuyiez sur Démarrer",

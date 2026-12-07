@@ -113,6 +113,11 @@ export type TaskProtocolOptions = {
    * "Moving a started task").
    */
   computerMove?: (record: TaskRecord) => Pick<TaskView, "movable" | "computerMove">;
+  /**
+   * Whether nothing starts this unstarted task until a base branch is
+   * chosen (`HostOps.baseBranchHold`), which its queued wait names.
+   */
+  baseBranchHold?: (record: TaskRecord) => boolean;
   /** An accepted start the board should show before the row is claimed. */
   startAttempt?: (taskId: string) => { phase: "preparing" | "checking"; since: number } | undefined;
   /** The event seam every FmEvent crosses (feed persistence, Observe, clients). */

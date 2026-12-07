@@ -77,6 +77,7 @@
   "taskPostureReview": "Đang chờ {who} rà soát",
   "taskPostureReviewUnnamed": "Đang chờ một lượt rà soát bắt buộc",
   "taskPostureWaitingFor": "Đang chờ {who}",
+  "taskQueueWaitBaseBranch": "Đang chờ chọn nhánh gốc",
   "taskQueueWaitEvent": "Đang chờ {event}",
   "taskQueueWaitFilingUnread": "Thuyền phó của bạn chưa xem qua",
   "taskQueueWaitFilingYours": "Đang chờ bạn nhấn Bắt đầu",

@@ -103,6 +103,8 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
+  /** Whether nothing starts this unstarted task until a base branch is chosen (`HostOps.baseBranchHold`). */
+  baseBranchHold?: (record: TaskRecord) => boolean;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
@@ -437,7 +439,9 @@ export function queryTasks(
     const found = new Map(tasks.getMany(wanted).map((record) => [record.id, record]));
     const rows = wanted.flatMap((id) => {
       const record = found.get(id);
-      return record ? [toRow(tasks, record, projectKeys, repoName)] : [];
+      return record
+        ? [toRow(tasks, record, projectKeys, repoName, undefined, reach.baseBranchHold)]
+        : [];
     });
     return { rows, total: rows.length };
   }
@@ -502,7 +506,14 @@ export function queryTasks(
         // compact index and never carries bodies in bulk.
         .map((record) => {
           const resolved = one ? resolution(record.id) : undefined;
-          const row = toRow(tasks, record, projectKeys, repoName, one ? cardBody : undefined);
+          const row = toRow(
+            tasks,
+            record,
+            projectKeys,
+            repoName,
+            one ? cardBody : undefined,
+            reach.baseBranchHold,
+          );
           return {
             ...row,
             ...(one
@@ -574,6 +585,7 @@ function toRow(
   projectKeys: Map<string, string>,
   repoName: (repoId: string) => string | undefined,
   cardBody?: (taskId: string) => string | undefined,
+  baseBranchHold?: (record: TaskRecord) => boolean,
 ): TaskQueryRow {
   const history = cardBody ? tasks.timeline(record.id) : [];
   const reports = cardBody ? tasks.reportEntries(record.id).map(reportRead) : [];
@@ -624,6 +636,7 @@ function toRow(
             crewFilingStateOf(record, tasks.crewFilingOrigin(record.id) !== undefined, () =>
               tasks.starts.stoppedByCaptain(record),
             ),
+            baseBranchHold?.(record),
           ),
         )?.line
       : undefined) ??

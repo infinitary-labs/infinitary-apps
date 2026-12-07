@@ -11,6 +11,8 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { setup as firstmate, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedTask } from "../tasks/seedTask";
+import { TaskProtocol } from "../tasks/taskProtocol";
+import { queryTasks } from "../tasks/taskQuery";
 import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
@@ -60,6 +62,37 @@ describe("a project that asks for a base branch before starting", () => {
     );
     await tick();
     expect(h.specs).toHaveLength(0);
+  });
+
+  // The live proof found the held task's record and Tasks row reading as
+  // waiting for a computer, which no computer would change.
+  it("words its wait as the base branch choice on its record, the first mate's list and crew status", async () => {
+    const h = await held();
+    const records = new TaskProtocol({
+      tasks: h.tasks,
+      repos: { get: () => undefined },
+      cards: { listOpen: () => [], snapshot: () => [] },
+      broadcastEvent: () => {},
+      emit: () => {},
+      baseBranchHold: (record) => h.supervisor.hostOps.baseBranchHold(record),
+    });
+    const listed = () =>
+      queryTasks(
+        h.tasks,
+        { ids: [h.taskId] },
+        undefined,
+        undefined,
+        undefined,
+        h.supervisor.toolHooks.taskQueryReach(),
+      ).rows[0]?.waiting;
+    const waits = () => [
+      records.detail(h.taskId).queueWait?.line,
+      listed(),
+      h.supervisor.facts.crewStatus(h.taskId)[0]?.gate,
+    ];
+    for (const line of waits()) expect(line).toMatch(/^Waiting for a base branch choice · since /);
+    h.repos.configure("meter", { askBaseBranch: false });
+    for (const line of waits()) expect(line).not.toContain("base branch");
   });
 
   it("notes the wait once on the timeline however often the ready sweep looks", async () => {

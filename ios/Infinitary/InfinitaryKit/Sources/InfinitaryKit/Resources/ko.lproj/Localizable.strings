@@ -5902,6 +5902,7 @@
 "taskPostureReview" = "%1$@님의 검토 기다리는 중";
 "taskPostureReviewUnnamed" = "필수 검토 기다리는 중";
 "taskPostureWaitingFor" = "%1$@ 기다리는 중";
+"taskQueueWaitBaseBranch" = "기준 브랜치 선택 대기 중";
 "taskQueueWaitEvent" = "%1$@ 대기 중";
 "taskQueueWaitFilingUnread" = "일등항해사가 아직 살펴보지 않았어요";
 "taskQueueWaitFilingYours" = "시작을 누르기를 기다려요";

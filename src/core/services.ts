@@ -986,6 +986,7 @@ export async function createServices(
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
   taskFacts.place = (record) => supervisor.placement.taskPlace(record);
   taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
+  taskFacts.baseBranchHold = (record) => supervisor.hostOps.baseBranchHold(record);
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   taskFacts.cardStack = supervisor;
   const { secrets, secretBrings } = startSecrets({

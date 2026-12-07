@@ -935,6 +935,7 @@ export class CrewToolHooks {
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,
+      baseBranchHold: (record) => this.core.hostOps.baseBranchHold(record),
       sessionFolderOf: (record) => ({
         dir: crewmateSessionsDir(this.core.options.paths, record.id),
         computer: HOME.the,

@@ -87,6 +87,11 @@ export function queueWaitOf(
   untagged: readonly TaskRecord[] = [],
   /** Its crew filing state (`crewFilingStateOf`), which words an on-request wait. */
   filing?: CrewFilingState,
+  /**
+   * Nothing starts it until a base branch is chosen (`HostOps.baseBranchHold`),
+   * which no computer, model or go of the first mate's would change.
+   */
+  baseBranchHold = false,
 ): TaskView["queueWait"] {
   if (!hasStartQueueWait(record)) return undefined;
   const dated = (reason: string, since?: number): NonNullable<TaskView["queueWait"]> => ({
@@ -159,6 +164,13 @@ export function queueWaitOf(
     ...blockers.map((task) => task.closedAt ?? record.createdAt),
     ...parts.map((part) => part.closedAt ?? record.createdAt),
   );
+  if (baseBranchHold)
+    // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
+    return {
+      line: m.taskQueueWaitSince({ wait: m.taskQueueWaitBaseBranch(), since: sinceWords(since) }),
+      said: { m: "taskQueueWaitBaseBranch" },
+      since,
+    };
   if (filing) {
     // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
     return {

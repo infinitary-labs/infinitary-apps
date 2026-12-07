@@ -24,7 +24,14 @@ import type { TaskService } from "./taskService";
 export type LateTaskFacts = Partial<
   Pick<
     TaskProtocolOptions,
-    "workPosture" | "waitFacts" | "browser" | "cost" | "runsOn" | "place" | "computerMove"
+    | "workPosture"
+    | "waitFacts"
+    | "browser"
+    | "cost"
+    | "runsOn"
+    | "place"
+    | "computerMove"
+    | "baseBranchHold"
   >
 > & {
   /** Task readers can run during async boot, before the supervisor restores the stack. */
@@ -106,6 +113,7 @@ export function startHomeTaskProtocol({
     runsOn: (record) => late.runsOn?.(record),
     place: (record) => late.place?.(record),
     computerMove: (record) => late.computerMove?.(record) ?? {},
+    baseBranchHold: (record) => late.baseBranchHold?.(record) ?? false,
     startAttempt: (taskId) => tasks.starts.startAttemptOf(taskId),
     // The crewmate's solid on the orbit: the slot its newest routing chose.
     tiers: (taskIds) => servedSlots(ledger, taskIds),

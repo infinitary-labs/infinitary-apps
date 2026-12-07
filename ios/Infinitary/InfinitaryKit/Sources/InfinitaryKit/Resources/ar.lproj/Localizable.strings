@@ -5900,6 +5900,7 @@
 "taskPostureReview" = "بانتظار مراجعة %1$@";
 "taskPostureReviewUnnamed" = "بانتظار مراجعة مطلوبة";
 "taskPostureWaitingFor" = "بانتظار %1$@";
+"taskQueueWaitBaseBranch" = "بانتظار اختيار الفرع الأساسي";
 "taskQueueWaitEvent" = "بانتظار %1$@";
 "taskQueueWaitFilingUnread" = "لم يطّلع عليها نائب القبطان بعد";
 "taskQueueWaitFilingYours" = "تنتظر أن تضغط على بدء";

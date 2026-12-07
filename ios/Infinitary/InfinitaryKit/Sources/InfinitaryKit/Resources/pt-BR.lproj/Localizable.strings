@@ -5900,6 +5900,7 @@
 "taskPostureReview" = "Aguardando a revisão de %1$@";
 "taskPostureReviewUnnamed" = "Aguardando uma revisão obrigatória";
 "taskPostureWaitingFor" = "Aguardando %1$@";
+"taskQueueWaitBaseBranch" = "Aguardando a escolha de um branch base";
 "taskQueueWaitEvent" = "Aguardando %1$@";
 "taskQueueWaitFilingUnread" = "Seu imediato ainda não olhou";
 "taskQueueWaitFilingYours" = "Aguarda você pressionar Iniciar";

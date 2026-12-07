@@ -77,6 +77,7 @@
   "taskPostureReview": "正在等待 {who} 審查",
   "taskPostureReviewUnnamed": "正在等待必要的審查",
   "taskPostureWaitingFor": "正在等待 {who}",
+  "taskQueueWaitBaseBranch": "正在等待選擇基礎分支",
   "taskQueueWaitEvent": "正在等待 {event}",
   "taskQueueWaitFilingUnread": "你的大副還沒看過",
   "taskQueueWaitFilingYours": "等待你按下開始",

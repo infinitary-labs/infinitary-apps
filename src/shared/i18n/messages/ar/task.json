@@ -87,6 +87,7 @@
   "taskPostureReview": "بانتظار مراجعة {who}",
   "taskPostureReviewUnnamed": "بانتظار مراجعة مطلوبة",
   "taskPostureWaitingFor": "بانتظار {who}",
+  "taskQueueWaitBaseBranch": "بانتظار اختيار الفرع الأساسي",
   "taskQueueWaitEvent": "بانتظار {event}",
   "taskQueueWaitFilingUnread": "لم يطّلع عليها نائب القبطان بعد",
   "taskQueueWaitFilingYours": "تنتظر أن تضغط على بدء",

@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -17,6 +18,11 @@ import { git } from "../workspace/git";
 import { packWork } from "../workspace/workMove";
 import { keptRefFor, keptRefsFor, WorkspaceService } from "../workspace/workspaceService";
 import { WorkingCopies } from "./workingCopies";
+import {
+  type CopyingConversation,
+  type WorkingCopyHost,
+  workingCopyOrder,
+} from "./workingCopyOrders";
 
 /**
  * The working copies a computer that runs work keeps for its home
@@ -119,6 +125,59 @@ describe("the working copies a computer that runs work keeps", () => {
     });
     expect(await git(made.dir, ["rev-parse", "HEAD"])).toBe(staging);
     expect(staging).not.toBe(main);
+  });
+
+  // Issue #336: a task's own base branch must still be where the project
+  // lives, since its pull request goes onto it. The project's working branch
+  // keeps starting from the last commit this computer saw. Each start goes
+  // through the prepare order as the home sends it.
+  it("refuses a task's own base branch the origin deleted, and keeps the working branch's fallback", async () => {
+    const { origin, seed } = await project();
+    await git(seed, ["checkout", "-b", "release/2.x"]);
+    writeFileSync(join(seed, "RELEASE.md"), "release\n");
+    await commitAll(seed, "fix: patch the release");
+    await git(seed, ["push", "--quiet", "origin", "HEAD:release/2.x"]);
+    const release = await git(seed, ["rev-parse", "HEAD"]);
+    const { copies } = computer();
+    const held = new Map<string, CopyingConversation>();
+    const host: WorkingCopyHost<CopyingConversation> = {
+      copies,
+      tasks: {} as never,
+      hold: (task) => {
+        const known = held.get(task) ?? {
+          task,
+          state: { running: false, closed: false } as never,
+          session: null,
+          opening: null,
+          orders: new Map(),
+          copying: new Map(),
+        };
+        held.set(task, known);
+        return known;
+      },
+      remember: (conversation, orderId, answer) => conversation.orders.set(orderId, answer),
+      busy: () => false,
+      releaseConversation: async () => {},
+    };
+    const prepare = (task: string, taskBase: boolean) =>
+      workingCopyOrder(host, "inf:working-copy:prepare", [
+        {
+          orderId: `prepare:${task}`,
+          task,
+          project: { origin },
+          workingBranch: "release/2.x",
+          ...(taskBase ? { taskBase: true } : {}),
+        },
+      ]) as Promise<{ dir?: string; refused?: string; message?: string }>;
+    const first = await prepare("t-first", true);
+    expect(await git(first.dir ?? "", ["rev-parse", "HEAD"])).toBe(release);
+    await git(seed, ["push", "--quiet", "origin", "--delete", "release/2.x"]);
+    expect(await prepare("t-own", true)).toEqual({
+      refused: "preparation-failed",
+      message: m.projectsWorkingBranchMissing({ branch: "release/2.x" }),
+    });
+    const working = await prepare("t-working", false);
+    expect(await git(working.dir ?? "", ["rev-parse", "HEAD"])).toBe(release);
   });
 
   // The captain's choice on the review of a project's working branch: a

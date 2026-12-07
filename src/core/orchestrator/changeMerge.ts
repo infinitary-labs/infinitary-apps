@@ -17,7 +17,12 @@ import {
 } from "@shared/presentationDestination";
 import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
-import { movedOffTaskBase, resolvedWorkBranch, taskWorkingBranch } from "@shared/workingBranch";
+import {
+  changeWorkingBranch,
+  movedOffTaskBase,
+  ownBaseWords,
+  resolvedWorkBranch,
+} from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   BATCH_WAITING_WORDS,
@@ -378,6 +383,8 @@ export class ChangeMerge {
       };
     }
     const { change, forge } = checked;
+    // Each later read of the pull request replaces the base an earlier one named.
+    let newestBase = change.base;
     let dispatched = false;
     try {
       const record = this.options.tasks.get(taskId);
@@ -408,7 +415,7 @@ export class ChangeMerge {
           record: fresh,
           repoDir: dir,
           head: change.headSha,
-          read: taskChangeReader(this.options, fresh),
+          read: taskChangeReader(this.options, fresh, change.branch),
         });
       }
       // A merge the host runs on the captain's kept approval goes only where
@@ -432,6 +439,7 @@ export class ChangeMerge {
           head,
           settle ? UNDECIDED_REREAD_MS : [],
         );
+        newestBase = pull.base ?? newestBase;
         // The host's own merge queue merges whenever its checks pass: a merge
         // made since the checks were read is the merge, never a closed pull request.
         if (pull.merged) return alreadyMerged(forge, pull, head);
@@ -491,8 +499,10 @@ export class ChangeMerge {
       }
       // The task's own pull request merges only into the base branch the task
       // names, read on the newest identity before the write.
-      const moved = fork ? undefined : movedOffTaskBase(record, publishedChange);
-      if (moved) return ownBaseRefused(forge, publishedChange, moved);
+      if (publishedChange !== change) newestBase = publishedChange.base ?? newestBase;
+      const newest = { ...publishedChange, base: newestBase };
+      const moved = fork ? undefined : movedOffTaskBase(record, newest);
+      if (moved) return ownBaseRefused(forge, newest, moved);
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();
@@ -844,7 +854,7 @@ export class ChangeMerge {
     review: MergeReview,
     guard: MergeGuard,
   ): Promise<MergeAttempt | undefined> {
-    const repo = this.context.ownBatch(taskId, "own");
+    const repo = this.context.ownBatch(taskId, "outside");
     const batches = this.context.batches;
     const located = this.context.locate(taskId, "check", review);
     if (!repo || !batches || "said" in located) return undefined;
@@ -885,7 +895,7 @@ export class ChangeMerge {
     guard: MergeGuard,
     boundary?: MergeBoundary,
   ): Promise<MergeAttempt | undefined> {
-    const repo = this.context.ownBatch(taskId, "own");
+    const repo = this.context.ownBatch(taskId, "outside");
     const batches = this.context.batches;
     if (!repo || !batches || !forge.mergeWays || !(await forge.mergeWays()).merge) return undefined;
     const story = this.options.tasks.delivery
@@ -1061,7 +1071,7 @@ export class ChangeMerge {
     const own = this.context.ownBatch(taskId);
     if (own?.id === removal.target.repoId && removal.target.branch === record.branch)
       return batches.withdraw(own.id, taskId);
-    const outside = this.context.ownBatch(taskId, "own");
+    const outside = this.context.ownBatch(taskId, "outside");
     if (!outside || outside.id !== removal.target.repoId) return;
     const number = removal.review?.number ?? removal.target.prNumber;
     const fork = removal.review?.headRepo;
@@ -1279,10 +1289,7 @@ export class ChangeMerge {
       ? this.options.repos.get(task.repoId)?.workingBranch
       : undefined;
     // The task's own pull request goes into its own base branch; another, the project's.
-    const work =
-      pull.branch && pull.branch === task?.branch
-        ? taskWorkingBranch(task.shape, projectBranch)
-        : projectBranch?.trim() || undefined;
+    const work = changeWorkingBranch(task, pull.branch, projectBranch);
     const destination = await resolvedWorkBranch(work, () => forge.defaultBranch()).catch(
       () => undefined,
     );
@@ -1770,10 +1777,10 @@ export function ownBaseRefused(
   change: ForgeChange,
   ownBase: string,
 ): { ok: false; text: string; stop: "identity" } {
+  // i18n-exempt: a tool answer, not shown in the window
   return {
     ok: false,
-    // i18n-exempt: a tool answer, not shown in the window
-    text: `Cannot merge: ${forge.label(change)} merges into ${change.base}, not ${ownBase}, the base branch this task names.`,
+    text: `Cannot merge: ${ownBaseWords(forge.label(change), change.base, ownBase)}`,
     stop: "identity",
   };
 }

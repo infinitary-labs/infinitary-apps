@@ -52,6 +52,22 @@ export function taskWorkingBranch(
 }
 
 /**
+ * The branch `branch` goes into for a task: the task's own base branch only
+ * when `branch` is the task's own, else the project's working branch, so a
+ * separately selected or stacked change keeps the project's.
+ */
+export function changeWorkingBranch(
+  record: { branch?: string | null; shape?: TaskBaseShape } | null | undefined,
+  branch: string | null | undefined,
+  projectBranch: string | null | undefined,
+): string | undefined {
+  return taskWorkingBranch(
+    branch && branch === record?.branch ? record.shape : undefined,
+    projectBranch,
+  );
+}
+
+/**
  * The base branch a task names when `change` is the task's own pull request
  * and the newest read of it names another base; undefined when it may go
  * where it was read. A separately selected or stacked change keeps its base.
@@ -63,6 +79,29 @@ export function movedOffTaskBase(
   const own = record?.shape?.base_branch?.trim();
   if (!own || !record?.branch || change.branch !== record.branch) return undefined;
   return change.base && change.base !== own ? own : undefined;
+}
+
+/** Why the task's own pull request may not go where the host now reads it. */
+export function ownBaseWords(
+  label: string,
+  base: string | null | undefined,
+  ownBase: string,
+): string {
+  // i18n-exempt: a tool answer served to the crew, not shown in the window
+  return `${label} merges into ${base}, not ${ownBase}, the base branch this task names. Change its base back to ${ownBase} where the project lives.`;
+}
+
+/**
+ * Refuses a write to the task's own pull request while the host reads it on
+ * another base than the task names; a contributor's review keeps its own.
+ */
+export function assertOnTaskBase(
+  record: Parameters<typeof movedOffTaskBase>[0],
+  change: { branch?: string | null; base?: string | null },
+  label: string,
+): void {
+  const moved = movedOffTaskBase(record, change);
+  if (moved) throw new Error(ownBaseWords(label, change.base, moved));
 }
 
 /**

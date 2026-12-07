@@ -39,7 +39,6 @@ import {
   type NoChecksChange,
   type NoChecksRecord,
   noChecksRecordSchema,
-  opensPullRequest,
   type ProjectsFolderView,
   type RepoDelivery,
   type RepoKind,
@@ -56,6 +55,7 @@ import {
   reviewGateOn,
   reviewGateRecordSchema,
   runsHereOnly,
+  takesBaseChoice,
 } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { NamingRule } from "@shared/runbooks";
@@ -1002,7 +1002,16 @@ export class RepoRegistry {
       throw new Error(m.settingsProjectsWorkingBranchInvalid());
     if (
       changes.askBaseBranch === true &&
-      (!opensPullRequest(changes.delivery ?? repo.delivery) || !(changes.origin ?? repo.origin))
+      !takesBaseChoice(
+        changes.origin === undefined
+          ? repo
+          : {
+              kind: repo.kind,
+              origin: changes.origin,
+              host: repoHostFrom(forgeOf(changes.origin, this.options.knownHosts?.())),
+            },
+        changes.delivery ?? repo.delivery,
+      )
     )
       // i18n-exempt: a tool answer; Settings offers the switch only on a pull-request project
       throw new Error(

@@ -83,7 +83,7 @@ describe("a project that asks for a base branch before starting", () => {
     expect(h.tasks.get(h.taskId)?.status).toBe("active");
   });
 
-  // INA-14's second round: the captain's own Start that skips the first mate
+  // The captain's own Start that skips the first mate
   // reaches the held task as a wait for the choice, never a failed start.
   it("answers the captain's direct Start with the wait, not a failure", async () => {
     const h = await held();
@@ -125,14 +125,19 @@ describe("a project that asks for a base branch before starting", () => {
     h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate");
     h.repos.configure("meter", { askBaseBranch: false });
     h.repos.configure("meter", { delivery: "local-only" });
-    expect(await h.supervisor.starts.startQueuedNow(h.taskId)).toContain(
-      "its base branch choice no longer fits",
-    );
+    const refusal = await h.supervisor.starts.startQueuedNow(h.taskId);
+    expect(refusal).toContain("its base branch choice no longer fits");
+    // A local-only project takes no choice, so the way out is clearing it.
+    expect(refusal).toContain("Clear it with update_task base_branch set to an empty string");
     // The captain's own Start, which no first mate answers first, is held at the start itself.
     await h.supervisor.starts.startQueuedNow(h.taskId, { audience: "captain", direct: true });
     await tick();
     expect(h.specs).toHaveLength(0);
     expect(h.tasks.get(h.taskId)?.status).toBe("open");
+    h.tasks.updateFields(h.taskId, { baseBranch: "" }, "firstmate");
+    await h.supervisor.starts.startQueuedNow(h.taskId);
+    await tick();
+    expect(h.specs).toHaveLength(1);
   });
 
   it("refuses a base branch change once the work started", async () => {
@@ -202,5 +207,16 @@ describe("the first mate's update_task answering the ask", () => {
     expect(h.tasks.get("t-store")?.shape?.base_branch).toBeUndefined();
     expect(await update({ task: "t-after", base_branch: "release/2.x" })).toContain("branch_from");
     expect(h.tasks.get("t-after")?.shape?.base_branch).toBeUndefined();
+  });
+
+  it("accepts clearing a named branch the project no longer takes, and refuses naming one there", async () => {
+    const { h, update } = await asking();
+    await update({ task: "t-store", base_branch: "release/2.x" });
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    expect(await update({ task: "t-store", use_default_base: true })).toContain("pull requests");
+    expect(h.tasks.get("t-store")?.shape?.base_branch).toBe("release/2.x");
+    await update({ task: "t-store", base_branch: "" });
+    expect(h.tasks.get("t-store")?.shape?.base_branch).toBeUndefined();
   });
 });

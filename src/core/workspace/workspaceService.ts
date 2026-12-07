@@ -927,7 +927,11 @@ export class WorkspaceService {
             where.kind,
           ),
       );
+    // A task's own base branch takes the host's fresh tip: its pull request
+    // measures from there, so unpublished local commits stay out of its range.
+    const hostTip = mustBeAtHost && fetch === "fetched" && !fetchError;
     const localAhead =
+      !hostTip &&
       samePush &&
       local !== null &&
       remote !== null &&

@@ -590,7 +590,7 @@ export class ChangePublication {
           record: current,
           repoDir: dir,
           head,
-          read: taskChangeReader(this.options, current),
+          read: taskChangeReader(this.options, current, branch),
         });
         validationHead = head;
         this.options.tasks.delivery.recordChangeEvidence(taskId, { validationHead: head });

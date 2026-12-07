@@ -1,4 +1,5 @@
 import { acceptedValidation } from "@shared/liveValidation";
+import { movedOffTaskBase } from "@shared/workingBranch";
 import { type Forge, type ForgeChange, ForgeError } from "../forge";
 import type { ChangeContext, ChangeDeliveryOptions } from "./changeContext";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
@@ -24,6 +25,7 @@ export class DraftReadiness {
       const task = this.options.tasks.get(taskId);
       return (
         task?.branch === change.branch &&
+        !movedOffTaskBase(task, change) &&
         reviewCoversHead(task.delivery, change.headSha) &&
         acceptedValidation(
           task.delivery?.liveValidation,

@@ -35,6 +35,7 @@ import {
   storyAtOrigin,
   widenedAudience,
 } from "@shared/presentationDestination";
+import { assertOnTaskBase } from "@shared/workingBranch";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import type { NamingRule } from "../../shared/runbooks";
 import { appTool } from "../axi/appToolWords";
@@ -665,6 +666,8 @@ export class ChangePresentations {
     const fresh = await forge.changeFor(branch);
     if (existing?.number !== fresh?.number)
       throw new Error(`The ${words.change} changed during publication. Read it again.`);
+    if (fresh && !forge.storyInComment)
+      assertOnTaskBase(this.options.tasks.get(taskId), fresh, forge.label(fresh));
     if (fresh && fresh.headSha !== story.head)
       throw new Error("The pushed code does not match this story.");
     // A person may have added words during upload. Recheck before any description write.

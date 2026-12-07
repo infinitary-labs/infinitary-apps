@@ -10,10 +10,11 @@ describe("a placed start from the working branch", () => {
     changes: string[],
     branch: string | null = "staging",
     answer: unknown = { dir: "/copies/t-staged", branch: "fm/task-staged", cloned: false },
+    shape?: { base_branch: string },
   ) {
     const sent: unknown[] = [];
     const placed = new PlacedCopies({
-      tasks: { get: () => ({ repoId: "repo-meter" }) },
+      tasks: { get: () => ({ repoId: "repo-meter", ...(shape ? { shape } : {}) }) },
       devices: {
         version: () => ({ changes }),
         ask: async (_deviceId: string, _channel: string, args: unknown) => {
@@ -69,6 +70,33 @@ describe("a placed start from the working branch", () => {
     const made = await placed.prepare("device-1", "t-staged", "repo-meter");
     expect(made).toMatchObject({ cwd: "/copies/t-staged", branch: "fm/task-staged" });
     expect(sent).toEqual([[expect.not.objectContaining({ workingBranch: expect.anything() })]]);
+  });
+
+  // Issue #336: a task's own base branch must still be where the project
+  // lives. Only a computer that lists the task-base change checks that, so an
+  // older one is asked to update instead of starting from a cached copy.
+  const ownBase = { base_branch: "release/2.x" };
+  const made = { dir: "/copies/t-staged", branch: "fm/task-staged", cloned: false };
+
+  it("sends a task's own base branch, marked as the task's, to a computer that lists both changes", async () => {
+    const { placed, sent } = copies(
+      ["working-branch-prepare", "task-base-prepare"],
+      "staging",
+      made,
+      ownBase,
+    );
+    await placed.prepare("device-1", "t-staged", "repo-meter");
+    expect(sent).toEqual([
+      [expect.objectContaining({ workingBranch: "release/2.x", taskBase: true })],
+    ]);
+  });
+
+  it("asks a computer without the task-base change to update before a task's own base starts there", async () => {
+    const { placed, sent } = copies(["working-branch-prepare"], "staging", made, ownBase);
+    await expect(placed.prepare("device-1", "t-staged", "repo-meter")).rejects.toThrow(
+      /the other computer must be updated before new work can start from release\/2\.x/i,
+    );
+    expect(sent).toEqual([]);
   });
 
   // The captain's choice on the review of a project's working branch: a

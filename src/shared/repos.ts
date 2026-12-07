@@ -105,6 +105,26 @@ export function opensPullRequest(
 }
 
 /**
+ * Whether a project's work goes out as a numbered pull or merge request
+ * where it lives, so a task may name the base branch it is offered onto and
+ * the project may ask for one before work starts (docs/forge.md, "A task's
+ * own base branch"). A plain Git host takes a pushed branch, never a request
+ * with a base, so it is left out like a project kept on this Mac.
+ */
+export function takesBaseChoice(
+  repo: Pick<RepoView, "kind" | "origin" | "host"> | undefined,
+  delivery: string | null | undefined,
+): boolean {
+  return Boolean(
+    repo &&
+      repo.kind !== "personal" &&
+      repo.origin &&
+      hasChangeRequests(repo.host?.kind) &&
+      opensPullRequest(delivery),
+  );
+}
+
+/**
  * The delivery a single task ships at. The captain's ask (in words, as
  * `delivery_ask`) overrides the repository's default for that task alone;
  * omit it and the repo stands. The personal workspace's tasks carry a

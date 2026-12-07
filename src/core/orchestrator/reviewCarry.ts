@@ -64,17 +64,21 @@ export function taskChangeReader(
       ): Promise<{ headSha: string; changeReading?: string }>;
     };
   },
-  record: Pick<TaskRecord, "id" | "repoId" | "deviceId"> & Partial<Pick<TaskRecord, "shape">>,
+  record: Pick<TaskRecord, "id" | "repoId" | "deviceId"> &
+    Partial<Pick<TaskRecord, "shape" | "branch">>,
+  branch: string | undefined = record.branch ?? undefined,
 ): ChangeReader {
   const bases = readingBasesOf(host.repos, record);
-  const ownBase = record.shape?.base_branch?.trim() || undefined;
+  // A separately selected change reads from the project's working branch, not the task's own base.
+  const shape = branch && branch === record.branch ? record.shape : undefined;
+  const ownBase = shape?.base_branch?.trim() || undefined;
   return async (repoDir, sha) => {
     const here = await (host.workspace
       ? host.workspace.reviewChangeReading(repoDir, sha, undefined, bases, true, ownBase)
       : readChangeReading(repoDir, sha, {
           batchBases: bases,
           workingBranch: taskWorkingBranch(
-            record.shape,
+            shape,
             record.repoId ? host.repos.get(record.repoId)?.workingBranch : undefined,
           ),
         })

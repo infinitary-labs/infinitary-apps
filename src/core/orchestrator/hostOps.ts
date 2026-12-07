@@ -27,6 +27,7 @@ import {
   dropMissingRefusal,
   dropStartedRefusal,
 } from "@shared/recordDrop";
+import { deliveryForRecord, takesBaseChoice } from "@shared/repos";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import {
   queueMissingRefusal,
@@ -784,9 +785,15 @@ export class HostOps {
     // own Start goes to the first mate, which asks it (docs/forge.md,
     // "Asking for a base branch before starting").
     const stale = audience === "tool" ? this.staleBaseChoice(record) : undefined;
-    if (stale)
-      // i18n-exempt: served to the first mate's start tools, never shown to a person
-      return `${handle} waits: its base branch choice no longer fits. ${stale} Ask the captain again on a decision card, then update_task it with base_branch, or use_default_base for the project's own branch, and start it again.`;
+    if (stale) {
+      const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+      // A project that takes no base branch choice now is answered by clearing the old one.
+      return takesBaseChoice(repo, deliveryForRecord(record, repo?.delivery))
+        ? // i18n-exempt: served to the first mate's start tools, never shown to a person
+          `${handle} waits: its base branch choice no longer fits. ${stale} Ask the captain again on a decision card, then update_task it with base_branch, or use_default_base for the project's own branch, and start it again.`
+        : // i18n-exempt: served to the first mate's start tools, never shown to a person
+          `${handle} waits: its base branch choice no longer fits. ${stale} Clear it with update_task base_branch set to an empty string, then start it again.`;
+    }
     if (audience === "tool" && this.baseBranchHold(record))
       // i18n-exempt: served to the first mate's start tools, never shown to a person
       return `${handle} waits for a base branch choice: its project asks for one before work starts. Ask the captain on a decision card which branch it starts from and is offered onto, then update_task it with base_branch, or use_default_base for the project's own branch, and start it again.`;

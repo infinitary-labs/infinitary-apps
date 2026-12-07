@@ -9,7 +9,7 @@ import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
-import { resolvedWorkBranch, taskWorkingBranch } from "@shared/workingBranch";
+import { changeWorkingBranch, resolvedWorkBranch } from "@shared/workingBranch";
 import type { NamingRule } from "../../shared/runbooks";
 import type { Batches } from "../batches/batches";
 import { fixBase } from "../batches/combine";
@@ -168,7 +168,10 @@ export class ChangeContext {
    * through a fork; `change` "own" asks about the task's own branch, whatever
    * pull request is selected (`mergesInOwnBatch`).
    */
-  ownBatch(taskId: string, change: "current" | "own" = "current"): RepoView | undefined {
+  ownBatch(
+    taskId: string,
+    change: "current" | "own" | "outside" = "current",
+  ): RepoView | undefined {
     const record = this.options.tasks.get(taskId);
     const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
     return mergesInOwnBatch(record, repo, change) ? repo : undefined;
@@ -487,7 +490,7 @@ export class ChangeContext {
             : `its branch no longer builds on the batch's version ${found.lost} it was verified on`
         }, so its own commits cannot be told from the work it carries. This repair stays measured from that version: ${found.unread ? "once it can be read here again, publish or approve this version again" : "build the fix again on it"}, or leave the batch to a new repair built on its current version.`,
       );
-    const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head));
+    const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head, branch));
     await requireNamedRange(dir, base, head, this.options.namingRule?.() ?? null);
     return { dir, rangeBase: base, ...(found?.held ? { heldBase: found.held } : {}) };
   }
@@ -516,12 +519,13 @@ export class ChangeContext {
     task: TaskRecord | undefined,
     forge: Forge,
     head: string,
+    branch: string,
   ): Promise<string> {
     const registry = task?.repoId ? this.options.repos.get(task.repoId) : undefined;
     const origin = task && registry ? publicationRepo(task, registry).origin : undefined;
     const trackedTip = (tracked: string) =>
       git(dir, ["rev-parse", "--verify", "--quiet", `${tracked}^{commit}`]).catch(() => "");
-    const work = taskWorkingBranch(task?.shape, registry?.workingBranch);
+    const work = changeWorkingBranch(task, branch, registry?.workingBranch);
     if (!origin || !task) {
       const name = work || (await forge.defaultBranch());
       const cached = await trackedTip(`refs/remotes/origin/${name}`);

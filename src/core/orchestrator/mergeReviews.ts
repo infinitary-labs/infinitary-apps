@@ -6,7 +6,7 @@ import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
-import { movedOffTaskBase, resolvedWorkBranch } from "@shared/workingBranch";
+import { movedOffTaskBase, ownBaseWords, resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
 import { appTool } from "../axi/appToolWords";
 import {
@@ -186,7 +186,7 @@ export class MergeReviews {
     if (located.elsewhere || forge.kind !== "github" || !forge.mergeWays || !this.context.batches)
       return false;
     if (!pull.headRepo || pull.headRepo.toLowerCase() === project.toLowerCase()) return false;
-    if (!mergesInOwnBatch(record, repo, "own")) return false;
+    if (!mergesInOwnBatch(record, repo, "outside")) return false;
     try {
       if (
         pull.base !== (await resolvedWorkBranch(repo?.workingBranch, () => forge.defaultBranch()))
@@ -318,6 +318,14 @@ export class MergeReviews {
         said: `Merge review refused: pull request ${number} did not name its source repository.`,
       };
     }
+    const moved = branchInProject(pull, project)
+      ? movedOffTaskBase(located.record, pull)
+      : undefined;
+    if (moved)
+      return {
+        // i18n-exempt: a tool answer served to the crewmate, never shown in the window
+        said: `Merge review refused: ${ownBaseWords(changeNumberLabel(forge.kind, number), pull.base, moved)}`,
+      };
     return { pull, branch: pull.branch };
   }
 
@@ -591,12 +599,15 @@ export class MergeReviews {
       headSha: pull.headSha,
       title: pull.title ?? review.title,
       body: "",
+      ...(pull.base ? { base: pull.base } : {}),
     };
     try {
       requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
       const storied = await this.merges.withPublishedStory(taskId, forge, change);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
-      change = storied.change;
+      change = { ...storied.change, base: storied.change.base ?? change.base };
+      const moved = movedOffTaskBase(this.options.tasks.get(taskId), change);
+      if (moved) return ownBaseRefused(forge, change, moved);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       return { ok: false, text: `Cannot merge: ${message}`, problem: message };
@@ -917,6 +928,7 @@ export class MergeReviews {
       headSha: pull.headSha,
       title: pull.title ?? review.title,
       body: "",
+      ...(pull.base ? { base: pull.base } : {}),
     };
     // The receipt names the version that merged: on a host whose merge names
     // no version, a push after the read may have gone in instead, and is told.
@@ -944,7 +956,8 @@ export class MergeReviews {
       // finishing merge sends it.
       if (!isForkReview(review) && change.branch === this.options.tasks.get(taskId)?.branch) {
         const own = await forge.changeFor(change.branch);
-        if (own && own.number === change.number) change = { ...change, body: own.body ?? "" };
+        if (own && own.number === change.number)
+          change = { ...change, body: own.body ?? "", base: own.base ?? change.base };
       }
       const hasStory = this.options.tasks.delivery.changePresentation(
         taskId,
@@ -961,7 +974,8 @@ export class MergeReviews {
           : forge;
       const storied = await this.merges.withPublishedStory(taskId, storyForge, change, guard);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
-      change = storied.change;
+      // Each later read of the pull request replaces the base an earlier one named.
+      change = { ...storied.change, base: storied.change.base ?? change.base };
       // The story publisher applies the active naming runbook; a fork adds no wording rule.
       const held = guard?.held?.();
       if (held) return { ok: false, stop: "guidance", text: held };
@@ -978,11 +992,10 @@ export class MergeReviews {
       }
       // The task's own pull request merges only into the base branch the task
       // names, read on the newest identity before the write.
-      const read = { ...change, base: change.base ?? pull.base };
       const moved = isForkReview(review)
         ? undefined
-        : movedOffTaskBase(this.options.tasks.get(taskId), read);
-      if (moved) return ownBaseRefused(forge, read, moved);
+        : movedOffTaskBase(this.options.tasks.get(taskId), change);
+      if (moved) return ownBaseRefused(forge, change, moved);
       // The merge the project allows, read where it lives before anything is sent.
       const way = await wayToSend(forge, change);
       const leaving = atDispatch(

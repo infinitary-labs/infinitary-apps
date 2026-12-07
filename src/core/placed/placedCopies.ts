@@ -123,6 +123,8 @@ const HAVE_MAX = 64;
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
 /** A placed start uses the project's working branch (`working-branch-prepare.md`). */
 const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
+/** A placed start checks a task's own base branch where the project lives (`task-base-prepare.md`). */
+const TASK_BASE_PREPARE = contractChange("task-base-prepare");
 
 export class PreparationUnknown extends Error {}
 export class PreparationFailed extends Error {}
@@ -194,6 +196,14 @@ export class PlacedCopies {
     const from = repoId && !base ? this.workBranchOf(taskId, repoId) : undefined;
     if (from && !this.takesWorkingBranch(deviceId))
       throw new PreparationFailed(m.projectsWorkingBranchUpdate({ name, branch: from }));
+    // An older computer would start a task's own base branch from a cached copy the host
+    // no longer has; the project's working branch keeps that fallback.
+    const taskBase = Boolean(from && this.options.tasks.get(taskId)?.shape?.base_branch?.trim());
+    if (
+      taskBase &&
+      !listsChange(this.options.devices.version(deviceId)?.changes, TASK_BASE_PREPARE)
+    )
+      throw new PreparationFailed(m.projectsWorkingBranchUpdate({ name, branch: from! }));
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {
       answer = await this.ask(deviceId, "inf:working-copy:prepare", [
@@ -212,9 +222,7 @@ export class PlacedCopies {
           ...(seed ? { seed } : {}),
           ...(branch ? { branch } : {}),
           ...(from ? { workingBranch: from } : {}),
-          ...(from && this.options.tasks.get(taskId)?.shape?.base_branch?.trim()
-            ? { taskBase: true as const }
-            : {}),
+          ...(taskBase ? { taskBase: true as const } : {}),
         },
       ]);
     } catch (caught) {

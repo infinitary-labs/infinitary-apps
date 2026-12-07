@@ -15,7 +15,6 @@ import { hasChangeRequests } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import {
   hostTakesBatches,
-  opensPullRequest,
   ownsBatches,
   projectDeliveryChoices,
   type RepoMoveResult,
@@ -23,6 +22,7 @@ import {
   type RepoView,
   readsPullRequestChecks,
   reviewGateOn,
+  takesBaseChoice,
 } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { DeviceSignIns } from "@shared/signIns";
@@ -580,7 +580,7 @@ function RepositorySettings({
       {!personal && <FileSettingsWaiting repo={repo} />}
       {!personal && <WorkingBranchField repo={repo} onPatch={onPatch} />}
       {/* Beside Working branch: both say which branch new work starts from. */}
-      {!personal && opensPullRequest(repo.delivery) && repo.origin && (
+      {takesBaseChoice(repo, repo.delivery) && (
         <PolicyRow
           title={m.settingsProjectsAskBaseBranch()}
           description={m.settingsProjectsAskBaseBranchDescription()}

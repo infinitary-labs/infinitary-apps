@@ -18,7 +18,7 @@ import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
 import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
-import { taskWorkingBranch } from "@shared/workingBranch";
+import { changeWorkingBranch, movedOffTaskBase, ownBaseWords } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
   allowanceResetOf,
@@ -323,9 +323,7 @@ export class ChangeChecks {
       const repo = record.repoId ? this.context.options.repos.get(record.repoId) : undefined;
       // The task's own change waits on its own base branch; a selected one on the project's.
       const main = await forge.branchChecks(
-        change.branch === record.branch
-          ? taskWorkingBranch(record.shape, repo?.workingBranch)
-          : repo?.workingBranch,
+        changeWorkingBranch(record, change.branch, repo?.workingBranch),
       );
       return {
         head: change.headSha,
@@ -571,6 +569,8 @@ export class ChangeChecks {
       const mergeability =
         change.number !== undefined && forge.pull ? await forge.pull(change.number) : undefined;
       this.assertCheckTarget(record);
+      // The newest read of the pull request names where it now goes.
+      if (mergeability?.base) change = { ...change, base: mergeability.base };
       if (mergeability) {
         this.observeContribution(record, forge, mergeability);
         this.observeReview(taskId, mergeability);
@@ -599,7 +599,16 @@ export class ChangeChecks {
       const watched = stillRunning && after?.ciWatch?.head === change.headSha;
       const earlyOwed = watched && after?.ciWatch?.failureSeen !== true;
       const empty = watched && noneStarted(checks);
-      const held = this.readiness.readinessProblem(taskId, change);
+      const offBase = record.delivery?.checkTarget ? undefined : movedOffTaskBase(record, change);
+      const held = [
+        this.readiness.readinessProblem(taskId, change),
+        // i18n-exempt: served to the crewmate and the first mate as check_change's answer
+        offBase
+          ? `Not ready to merge: ${ownBaseWords(forge.label(change), change.base, offBase)}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
       return {
         text: [
           `${changeWords(forge, change)} head ${change.headSha}`,
@@ -1010,7 +1019,7 @@ export class ChangeChecks {
     const target = record.delivery?.checkTarget;
     if (target && isForkReview(target))
       return target.batch && target.branch === branch
-        ? this.context.ownBatch(record.id, "own")
+        ? this.context.ownBatch(record.id, "outside")
         : undefined;
     return branch === record.branch ? this.context.ownBatch(record.id) : undefined;
   }

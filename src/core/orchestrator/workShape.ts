@@ -3,7 +3,13 @@ import { cardPictureFiles } from "@shared/cardPictures";
 import { type CardAnswer, cardAnswersSchema, cardMessageText } from "@shared/cards";
 import { type ContributionRoute, contributesUpstream } from "@shared/contributions";
 import { softHoldWords } from "@shared/holds";
-import { deliveryForRecord, opensPullRequest, ownsBatches, type RepoView } from "@shared/repos";
+import {
+  deliveryForRecord,
+  opensPullRequest,
+  ownsBatches,
+  type RepoView,
+  takesBaseChoice,
+} from "@shared/repos";
 import {
   type Deliverable,
   type Escalation,
@@ -67,19 +73,23 @@ export function taskContributesUpstream(
  * a contribution through a fork. `change` "own" asks about the task's own
  * branch, which a pull request selected by number leaves batched: a held
  * batch's repair selects the batch's pull request to read its checks, and
- * its own branch still joins that batch as its fix (INF-6910).
+ * its own branch still joins that batch as its fix (INF-6910). "outside"
+ * asks about a contributor's pull request the task reviews, which the
+ * task's own base branch leaves to the project's batch.
  */
 export function mergesInOwnBatch(
   record: TaskRecord | undefined,
   repo: RepoView | undefined,
-  change: "current" | "own" = "current",
+  change: "current" | "own" | "outside" = "current",
 ): boolean {
   if (!record?.repoId || !repo) return false;
   if (change === "current" && record.delivery?.checkTarget) return false;
   if (taskContributesUpstream(record, repo)) return false;
   // A batch combines onto the project's working branch; a task offered onto
-  // another branch of its own opens a pull request of its own instead.
-  if (ownBaseBranch(record, repo)) return false;
+  // another branch of its own opens a pull request of its own instead. An
+  // outside pull request the task reviews is not the task's branch, so the
+  // project's own batch decides for it.
+  if (change !== "outside" && ownBaseBranch(record, repo)) return false;
   return ownsBatches(deliveryForRecord(record, repo.delivery), repo);
 }
 
@@ -115,7 +125,7 @@ const BASE_BRANCH_PULL_REQUESTS =
 export function baseBranchShape(
   ask: Pick<WorkShapeAsk, "base_branch" | "use_default_base"> | undefined,
   project: {
-    repo: Pick<RepoView, "kind" | "origin" | "delivery"> | undefined;
+    repo: Pick<RepoView, "kind" | "origin" | "host" | "delivery"> | undefined;
     delivery?: WorkShapeAsk["delivery_ask"];
     startsFromTask: boolean;
   },
@@ -125,12 +135,7 @@ export function baseBranchShape(
   if (!branch && !useDefault) return {};
   if (branch && useDefault) return { refused: BASE_CHOICE_BOTH };
   const { repo } = project;
-  if (
-    !repo ||
-    repo.kind === "personal" ||
-    !repo.origin ||
-    !opensPullRequest(project.delivery ?? repo.delivery)
-  )
+  if (!takesBaseChoice(repo, project.delivery ?? repo?.delivery))
     return { refused: BASE_BRANCH_PULL_REQUESTS };
   if (branch && project.startsFromTask)
     return {
@@ -198,8 +203,7 @@ export function needsBaseBranchChoice(
 ): boolean {
   if (!record || !repo || repo.askBaseBranch !== true) return false;
   if (record.kind !== "work" || record.status !== "open" || record.startedAt != null) return false;
-  if (repo.kind === "personal" || !repo.origin) return false;
-  if (!opensPullRequest(deliveryForRecord(record, repo.delivery))) return false;
+  if (!takesBaseChoice(repo, deliveryForRecord(record, repo.delivery))) return false;
   const shape = record.shape;
   // The recorded deliverable decides; a row saved before it was stamped
   // falls back to its kind, as `deliverableFor` reads one with no intent.

@@ -243,7 +243,7 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
     }
   });
 
-  // INA-14's finding on issue #336's first ask: a task offered onto its own base branch waits on that branch's
+  // Issue #336's first ask: a task offered onto its own base branch waits on that branch's
   // checks, and the project's other waiters keep reading the working branch, each read once per pass.
   it("reads a task's own base branch apart from the project's working branch", async () => {
     const { db, waiters, branches, steers, answer, answerOn, poll } = setup("release/2.x");
@@ -268,7 +268,7 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
     }
   });
 
-  // INA-14's second finding on the same ask: a task naming the working branch itself shares the project's read.
+  // A task naming the working branch itself shares the project's read.
   it("reads the working branch once for a task that names it and one that follows it", async () => {
     const { db, waiters, branches, steers, poll } = setup("staging");
     try {

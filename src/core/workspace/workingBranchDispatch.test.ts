@@ -167,7 +167,7 @@ describe("dispatchBase working branch", () => {
     ).rejects.toThrow(/absent/);
   });
 
-  // INA-14's finding on issue #336's first ask: a task's pull request goes onto
+  // Issue #336's first ask: a task's pull request goes onto
   // its own base branch, so the host answering that it has no such branch
   // refuses the start, even with the branch and its last-seen copy here; the
   // project's working branch keeps #348's fallback to the last commit seen.
@@ -212,6 +212,50 @@ describe("dispatchBase working branch", () => {
       "release/2.x",
     );
     expect(git(working.cwd, ["rev-parse", "HEAD"])).toBe(release);
+  });
+
+  // A task's own base branch starts from the host's tip, so unpublished local
+  // commits on that branch stay out of its pull request's range; the
+  // project's working branch keeps taking a local branch that is ahead.
+  it("starts a task's own base branch from the fetched tip, not a local one ahead of it", async () => {
+    const origin = isolated();
+    git(origin, ["init", "-q", "--bare", "-b", "main"]);
+    const dir = isolated();
+    git(dir, ["init", "-q", "-b", "main"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "main"]);
+    git(dir, ["remote", "add", "origin", origin]);
+    git(dir, ["push", "-q", "origin", "main"]);
+    git(dir, ["checkout", "-q", "-b", "release/2.x"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "release"]);
+    const published = git(dir, ["rev-parse", "HEAD"]);
+    git(dir, ["push", "-q", "origin", "release/2.x"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "unpublished local work"]);
+    const local = git(dir, ["rev-parse", "HEAD"]);
+    git(dir, ["checkout", "-q", "main"]);
+    const home = isolated();
+    const service = new WorkspaceService(
+      { worktreesDir: join(home, "worktrees"), worktreePoolDir: join(home, "pool") } as never,
+      { pool: false },
+    );
+    const own = await service.createTaskWorktree(
+      "task-own",
+      dir,
+      undefined,
+      undefined,
+      "fm/task-own",
+      "release/2.x",
+      true,
+    );
+    expect(git(own.cwd, ["rev-parse", "HEAD"])).toBe(published);
+    const working = await service.createTaskWorktree(
+      "task-working",
+      dir,
+      undefined,
+      undefined,
+      "fm/task-working",
+      "release/2.x",
+    );
+    expect(git(working.cwd, ["rev-parse", "HEAD"])).toBe(local);
   });
 
   it("uses the last-seen commit when a fetch of a branch already seen fails", async () => {

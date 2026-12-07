@@ -103,6 +103,7 @@ Rest the pointer on a meter to see when it resets.
 **Refresh**, at the top of the list, reads every allowance again.
 Infinitary does not read an allowance for OpenRouter, or for a custom API without an allowance reader, and the row says so.
 Amazon Bedrock is billed by use on your AWS account; its row shows this month’s estimate from work Infinitary recorded.
+When you connect or reconnect an Amazon Bedrock account, Infinitary checks GPT-6.2 Astra and the Claude models in your AWS region. You can use the models that answer.
 
 ### Claude Code access through a hub
 

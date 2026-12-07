@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "749013664cf80dde"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6d67611edc0732dd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -144,6 +144,7 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 **Aktualisieren** oben in der Liste liest jedes Kontingent erneut.
 Infinitary liest kein Kontingent für OpenRouter oder eine eigene API ohne Kontingent-Leser, und die Zeile sagt das.
 Amazon Bedrock wird nach Nutzung über dein AWS-Konto abgerechnet; seine Zeile zeigt die Schätzung dieses Monats aus der Arbeit, die Infinitary erfasst hat.
+Wenn du ein Amazon-Bedrock-Konto verbindest oder erneut verbindest, prüft Infinitary, welche Claude-Modelle in der ausgewählten AWS-Region antworten können und ob GPT-6.2 Astra dort verfügbar ist.
 
 ### Claude-Code-Zugang über einen Hub {#claude-code-access-through-a-hub}
 

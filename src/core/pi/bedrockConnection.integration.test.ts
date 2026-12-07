@@ -8,6 +8,7 @@ import { normalizeContext } from "@earendil-works/pi-ai";
 import * as m from "@shared/i18n/messages.generated";
 import { STARTER_SLOTS } from "@shared/modelSlots";
 import { type AuthPromptView, BEDROCK_PROVIDER_ID, BEDROCK_SIGN_IN } from "@shared/providers";
+import { Type } from "typebox";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { bedrockEvent } from "../../../tests/helpers/bedrockEventStream";
 import { collectorTlsFixture } from "../../../tests/helpers/collectorTlsFixture";
@@ -22,6 +23,7 @@ import { bedrockConnection, bedrockConnectionFailure } from "./bedrockConnection
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
 import { PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge } from "./piAuth";
+import { usageFromMessage } from "./piEvents";
 
 /**
  * The approved plan for an Amazon Bedrock account sent through an
@@ -102,12 +104,23 @@ afterEach(async () => {
 });
 
 /** A one-word Bedrock answer in AWS's event-stream format. */
-const answer = () =>
+const answer = (tool?: string) =>
   Buffer.concat([
     bedrockEvent("messageStart", { role: "assistant" }),
-    bedrockEvent("contentBlockDelta", { contentBlockIndex: 0, delta: { text: "Hi" } }),
+    ...(tool
+      ? [
+          bedrockEvent("contentBlockStart", {
+            contentBlockIndex: 0,
+            start: { toolUse: { toolUseId: "report-1", name: tool } },
+          }),
+          bedrockEvent("contentBlockDelta", {
+            contentBlockIndex: 0,
+            delta: { toolUse: { input: '{"text":"Ready"}' } },
+          }),
+        ]
+      : [bedrockEvent("contentBlockDelta", { contentBlockIndex: 0, delta: { text: "Hi" } })]),
     bedrockEvent("contentBlockStop", { contentBlockIndex: 0 }),
-    bedrockEvent("messageStop", { stopReason: "end_turn" }),
+    bedrockEvent("messageStop", { stopReason: tool ? "tool_use" : "end_turn" }),
     bedrockEvent("metadata", {
       usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
       metrics: { latencyMs: 1 },
@@ -117,10 +130,14 @@ const answer = () =>
 type Seen = { model: string; httpVersion: string; authorization?: string; signed: boolean };
 
 /** The organization's address: answers the one model, refuses the rest. */
-async function organization() {
+async function organization(allowedModel = MODEL) {
   const seen: Seen[] = [];
+  const payloads: unknown[] = [];
   const server = createServer({ cert: tls.leaf, key: tls.leafKey }, async (request, response) => {
-    for await (const _ of request);
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    payloads.push(payload);
     const model = decodeURIComponent(request.url?.split("/")[2] ?? "");
     seen.push({
       model,
@@ -128,7 +145,7 @@ async function organization() {
       ...(request.headers.authorization ? { authorization: request.headers.authorization } : {}),
       signed: Object.keys(request.headers).some((name) => name.startsWith("x-amz-security")),
     });
-    if (model !== MODEL) {
+    if (model !== allowedModel) {
       response.writeHead(403, {
         "content-type": "application/json",
         "x-amzn-errortype": "AccessDeniedException",
@@ -137,12 +154,12 @@ async function organization() {
       return;
     }
     response.writeHead(200, { "content-type": "application/vnd.amazon.eventstream" });
-    response.end(answer());
+    response.end(answer(payload.toolConfig?.tools?.[0]?.toolSpec?.name));
   });
   servers.push(server);
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const port = (server.address() as AddressInfo).port;
-  return { address: `https://${HOST}:${port}`, host: `${HOST}:${port}`, seen };
+  return { address: `https://${HOST}:${port}`, host: `${HOST}:${port}`, seen, payloads };
 }
 
 type Answer = (prompt: AuthPromptView) => string;
@@ -186,17 +203,35 @@ function vaultWith(options: { claudeSetup?: () => Promise<BedrockClaudeSetup | u
 }
 
 /** One request with the account's saved sign-in, through the account's own runtime. */
-async function ask(vault: AccountVault, accountId: string) {
+async function ask(vault: AccountVault, accountId: string, modelId = MODEL, report = false) {
   const runtime = await vault.runtimeFor(accountId);
   const saved = await runtime.getAuth(BEDROCK_PROVIDER_ID);
   const provider = runtime.getProvider(BEDROCK_PROVIDER_ID);
-  const model = provider?.getModels().find(({ id }) => id === MODEL);
+  const model = runtime.getModel(BEDROCK_PROVIDER_ID, modelId);
   if (!saved || !provider || !model) throw new Error("Missing saved Bedrock account");
   return provider
     .streamSimple(
       model,
-      normalizeContext({ messages: [{ role: "user", content: "Hi", timestamp: 0 }] }),
-      { ...(saved.auth.apiKey ? { apiKey: saved.auth.apiKey } : {}), env: saved.env, maxTokens: 1 },
+      normalizeContext({
+        messages: [{ role: "user", content: "Hi", timestamp: 0 }],
+        ...(report
+          ? {
+              tools: [
+                {
+                  name: "report",
+                  description: "Report",
+                  parameters: Type.Object({ text: Type.String() }),
+                },
+              ],
+            }
+          : {}),
+      }),
+      {
+        ...(saved.auth.apiKey ? { apiKey: saved.auth.apiKey } : {}),
+        env: saved.env,
+        maxTokens: report ? 32 : 16,
+        ...(report ? { reasoning: "xhigh" } : {}),
+      },
     )
     .result();
 }
@@ -243,6 +278,60 @@ describe("an Amazon Bedrock account sent through an organization's address", () 
     expect(credential).toMatch(
       new RegExp(`^AWS4-HMAC-SHA256 Credential=${PROFILE_KEY_ID}/\\d{8}/us-west-2/bedrock/`),
     );
+  }, 30_000);
+
+  it("checks GPT access and serves a tool call through the saved AWS profile", async () => {
+    const id = "global.openai.gpt-6.2-astra";
+    const gateway = await organization(id);
+    const vault = vaultWith();
+    const { bridge } = person([
+      pick(BEDROCK_SIGN_IN.profile),
+      type("us-west-2"),
+      pick(m.bedrockSignInOrganization()),
+      type(gateway.address),
+      approve,
+      type("fixture"),
+    ]);
+    const account = await vault.add(BEDROCK_PROVIDER_ID, "api_key", bridge);
+    const runtime = await vault.runtimeFor(account.id);
+    expect(runtime.getAvailableSnapshot().map((entry) => entry.id)).toEqual([id]);
+    for (const [index, check] of gateway.seen.entries()) {
+      expect(gateway.payloads[index]).toMatchObject({
+        inferenceConfig: { maxTokens: check.model === id ? 16 : 1 },
+      });
+    }
+    const result = await ask(vault, account.id, id);
+    expect(result).toMatchObject({
+      model: id,
+      provider: BEDROCK_PROVIDER_ID,
+      api: "bedrock-converse-stream",
+      stopReason: "stop",
+      content: [{ type: "text", text: "Hi" }],
+      usage: { input: 1, output: 1, cost: { total: expect.closeTo(0.000048, 10) } },
+    });
+    const turn = await ask(vault, account.id, id, true);
+    expect(gateway.payloads.at(-1)).toMatchObject({
+      additionalModelRequestFields: { reasoning: { effort: "xhigh" } },
+      toolConfig: { tools: [{ toolSpec: { name: "report" } }] },
+    });
+    expect(turn).toMatchObject({
+      provider: BEDROCK_PROVIDER_ID,
+      model: id,
+      stopReason: "toolUse",
+      content: [{ type: "toolCall", name: "report", arguments: { text: "Ready" } }],
+    });
+    expect(usageFromMessage(turn)).toMatchObject({
+      input: 1,
+      output: 1,
+      cost: expect.closeTo(0.000048, 10),
+    });
+    const signed = gateway.seen.filter((request) => request.model === id);
+    expect(signed).toHaveLength(3);
+    for (const request of signed) {
+      expect(request.authorization).toMatch(
+        new RegExp(`^AWS4-HMAC-SHA256 Credential=${PROFILE_KEY_ID}/\\d{8}/us-west-2/bedrock/`),
+      );
+    }
   }, 30_000);
 
   it("refuses a request once the name answers outside the approved network, before connecting", async () => {

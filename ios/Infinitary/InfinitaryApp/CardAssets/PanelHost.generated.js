@@ -19153,6 +19153,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${host} points somewhere Infinitary does not connect to.`;
   }
+  function bedrockGptAstraGlobal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `GPT-6.2 Astra (عالمي)`;
+      case "de":
+        return `GPT-6.2 Astra (Global)`;
+      case "es":
+        return `GPT-6.2 Astra (global)`;
+      case "fr":
+        return `GPT-6.2 Astra (mondial)`;
+      case "ja":
+        return `GPT-6.2 Astra（グローバル）`;
+      case "ko":
+        return `GPT-6.2 Astra(글로벌)`;
+      case "pt-BR":
+        return `GPT-6.2 Astra (global)`;
+      case "zh-Hans":
+        return `GPT-6.2 Astra（全球）`;
+      case "zh-Hant":
+        return `GPT-6.2 Astra（全球）`;
+      case "en-XA":
+        return `[ĜÞŢ-6.2 Åšţŕá (Ĝļöƀáļ) ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮GPT-6.2 Astra (Global)‬`;
+    }
+    return `GPT-6.2 Astra (Global)`;
+  }
   function bedrockSecureConnectionFailed(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
@@ -19302,6 +19329,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Requests will go to ${host}, on the public internet.`;
   }
+  function bedrockSignInCheckingModels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحقق من النماذج التي يمكنك استخدامها بحساب AWS. قد تفرض AWS رسومًا على هذه الطلبات الصغيرة.`;
+      case "de":
+        return `Es wird geprüft, welche Modelle du mit deiner AWS-Anmeldung verwenden kannst. AWS kann diese kleinen Anfragen berechnen.`;
+      case "es":
+        return `Comprobando qué modelos puedes usar con tu cuenta de AWS. AWS puede cobrar por estas pequeñas solicitudes.`;
+      case "fr":
+        return `Vérification des modèles accessibles avec votre compte AWS. AWS peut facturer ces petites requêtes.`;
+      case "ja":
+        return `AWS アカウントで使用できるモデルを確認しています。これらの小さなリクエストには AWS の料金がかかる場合があります。`;
+      case "ko":
+        return `AWS 계정으로 사용할 수 있는 모델을 확인하고 있어요. AWS에서 이 짧은 요청에 요금을 부과할 수 있어요.`;
+      case "pt-BR":
+        return `Verificando quais modelos você pode usar com sua conta da AWS. A AWS pode cobrar por essas pequenas solicitações.`;
+      case "zh-Hans":
+        return `正在检查你的 AWS 账号可以使用哪些模型。AWS 可能会对这些小请求收费。`;
+      case "zh-Hant":
+        return `正在檢查你的 AWS 帳號可以使用哪些模型。AWS 可能會對這些小請求收費。`;
+      case "en-XA":
+        return `[Çĥéçķîñĝ ŵĥîçĥ ɱöðéļš ýöûŕ ÅŴŠ šîĝñ-îñ çáñ ûšé. ÅŴŠ ɱáý ƀîļļ ţĥéšé šɱáļļ çĥéçķš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Checking which models your AWS sign-in can use. AWS may bill these small checks.‬`;
+    }
+    return `Checking which models your AWS sign-in can use. AWS may bill these small checks.`;
+  }
   function bedrockSignInChooseWhere() {
     switch (currentLanguage()) {
       case "ar":
@@ -19417,6 +19471,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No key: my organization's address signs requests‬`;
     }
     return `No key: my organization's address signs requests`;
+  }
+  function bedrockSignInNoModelsAnswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستجب أي نموذج في منطقة AWS هذه. تحقّق من تسجيل الدخول إلى AWS ومن صلاحيات الوصول إلى النماذج.`;
+      case "de":
+        return `In dieser AWS-Region hat kein Modell geantwortet. Prüfe deine AWS-Anmeldung und deinen Modellzugriff.`;
+      case "es":
+        return `Ningún modelo respondió en esa región de AWS. Comprueba tu inicio de sesión en AWS y tu acceso a los modelos.`;
+      case "fr":
+        return `Aucun modèle n’a répondu dans cette région AWS. Vérifiez votre connexion à AWS et vos droits d’accès aux modèles.`;
+      case "ja":
+        return `この AWS リージョンで応答したモデルがありません。AWS へのサインインとモデルへのアクセス権を確認してください。`;
+      case "ko":
+        return `이 AWS 리전에서 응답한 모델이 없어요. AWS 로그인과 모델 접근 권한을 확인하세요.`;
+      case "pt-BR":
+        return `Nenhum modelo respondeu nessa região da AWS. Verifique seu login na AWS e seu acesso aos modelos.`;
+      case "zh-Hans":
+        return `该 AWS 区域中没有模型响应。请检查你的 AWS 登录状态和模型访问权限。`;
+      case "zh-Hant":
+        return `該 AWS 區域中沒有模型回應。請檢查你的 AWS 登入狀態和模型存取權限。`;
+      case "en-XA":
+        return `[Ñö ɱöðéļš áñšŵéŕéð îñ ţĥáţ ÅŴŠ ŕéĝîöñ. Çĥéçķ ýöûŕ ÅŴŠ šîĝñ-îñ áñð ɱöðéļ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No models answered in that AWS region. Check your AWS sign-in and model access.‬`;
+    }
+    return `No models answered in that AWS region. Check your AWS sign-in and model access.`;
   }
   function bedrockSignInOrganization() {
     switch (currentLanguage()) {
@@ -166413,15 +166494,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     bedrockAddressNotFound,
     bedrockAddressPlainHttp,
     bedrockAddressRefused,
+    bedrockGptAstraGlobal,
     bedrockSecureConnectionFailed,
     bedrockSignInAddress,
     bedrockSignInApproveLocal,
     bedrockSignInApprovePrivate,
     bedrockSignInApprovePublic,
+    bedrockSignInCheckingModels,
     bedrockSignInChooseWhere,
     bedrockSignInFromClaudeSettings,
     bedrockSignInFromOrganization,
     bedrockSignInNoKey,
+    bedrockSignInNoModelsAnswered,
     bedrockSignInOrganization,
     bedrockSignInSend,
     bedrockSignInSettingsNoKey,
@@ -171475,15 +171559,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "bedrockAddressNotFound": ["host"],
     "bedrockAddressPlainHttp": [],
     "bedrockAddressRefused": ["host"],
+    "bedrockGptAstraGlobal": [],
     "bedrockSecureConnectionFailed": ["host"],
     "bedrockSignInAddress": [],
     "bedrockSignInApproveLocal": ["host"],
     "bedrockSignInApprovePrivate": ["host"],
     "bedrockSignInApprovePublic": ["host"],
+    "bedrockSignInCheckingModels": [],
     "bedrockSignInChooseWhere": [],
     "bedrockSignInFromClaudeSettings": [],
     "bedrockSignInFromOrganization": [],
     "bedrockSignInNoKey": [],
+    "bedrockSignInNoModelsAnswered": [],
     "bedrockSignInOrganization": [],
     "bedrockSignInSend": [],
     "bedrockSignInSettingsNoKey": [],

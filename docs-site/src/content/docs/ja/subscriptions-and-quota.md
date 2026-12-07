@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "749013664cf80dde"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6d67611edc0732dd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -144,6 +144,7 @@ Antigravity の Orchestrator モデルは Antigravity 内でのみ動作する�
 一覧の上部にある **更新** を押すと、すべての利用枠をもう一度読み取ります。
 OpenRouter と、利用枠リーダーのないカスタム API の利用枠は Infinitary が読み取らず、行にもそう表示されます。
 Amazon Bedrock は AWS アカウントで使用量に応じて請求されます。その行には、Infinitary が記録した作業から推定した今月の金額が表示されます。
+Amazon Bedrock アカウントを接続または再接続すると、Infinitary は選択した AWS リージョンで利用できる Claude モデルと、GPT-6.2 Astra が応答できるかどうかを確認します。
 
 ### ハブ経由の Claude Code アクセス {#claude-code-access-through-a-hub}
 

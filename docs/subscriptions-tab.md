@@ -191,7 +191,7 @@ See `custom-api.md`.
 ## Amazon Bedrock
 
 Add Amazon Bedrock under Add account with a named AWS profile already on this computer or a long-term Bedrock API key and an AWS region.
-Infinitary checks which Claude models that sign-in can use in the chosen region; AWS may bill those small requests.
+Infinitary checks GPT-6.2 Astra and the Claude models available in the chosen region; AWS may bill those small requests.
 The first mate and crew run them through the built-in agent, not through Claude Code.
 After the region the sign-in asks where requests go: straight to AWS, or the organization's own address.
 The person types the address; Infinitary reads the network class from every DNS answer of its name (this computer, a private network or the public internet, as a custom API's address is read) and shows the host and class with one button, Send requests there.

@@ -540,15 +540,18 @@ public enum PhoneMessages {
     public static func `bedrockAddressNotFound`(`host`: String) -> String { PhoneWords.format("bedrockAddressNotFound", [`host`]) }
     public static func `bedrockAddressPlainHttp`() -> String { PhoneWords.format("bedrockAddressPlainHttp", []) }
     public static func `bedrockAddressRefused`(`host`: String) -> String { PhoneWords.format("bedrockAddressRefused", [`host`]) }
+    public static func `bedrockGptAstraGlobal`() -> String { PhoneWords.format("bedrockGptAstraGlobal", []) }
     public static func `bedrockSecureConnectionFailed`(`host`: String) -> String { PhoneWords.format("bedrockSecureConnectionFailed", [`host`]) }
     public static func `bedrockSignInAddress`() -> String { PhoneWords.format("bedrockSignInAddress", []) }
     public static func `bedrockSignInApproveLocal`(`host`: String) -> String { PhoneWords.format("bedrockSignInApproveLocal", [`host`]) }
     public static func `bedrockSignInApprovePrivate`(`host`: String) -> String { PhoneWords.format("bedrockSignInApprovePrivate", [`host`]) }
     public static func `bedrockSignInApprovePublic`(`host`: String) -> String { PhoneWords.format("bedrockSignInApprovePublic", [`host`]) }
+    public static func `bedrockSignInCheckingModels`() -> String { PhoneWords.format("bedrockSignInCheckingModels", []) }
     public static func `bedrockSignInChooseWhere`() -> String { PhoneWords.format("bedrockSignInChooseWhere", []) }
     public static func `bedrockSignInFromClaudeSettings`() -> String { PhoneWords.format("bedrockSignInFromClaudeSettings", []) }
     public static func `bedrockSignInFromOrganization`() -> String { PhoneWords.format("bedrockSignInFromOrganization", []) }
     public static func `bedrockSignInNoKey`() -> String { PhoneWords.format("bedrockSignInNoKey", []) }
+    public static func `bedrockSignInNoModelsAnswered`() -> String { PhoneWords.format("bedrockSignInNoModelsAnswered", []) }
     public static func `bedrockSignInOrganization`() -> String { PhoneWords.format("bedrockSignInOrganization", []) }
     public static func `bedrockSignInSend`() -> String { PhoneWords.format("bedrockSignInSend", []) }
     public static func `bedrockSignInSettingsNoKey`() -> String { PhoneWords.format("bedrockSignInSettingsNoKey", []) }
@@ -6856,15 +6859,18 @@ extension PhoneWords {
         "bedrockAddressNotFound": ["host"],
         "bedrockAddressPlainHttp": [],
         "bedrockAddressRefused": ["host"],
+        "bedrockGptAstraGlobal": [],
         "bedrockSecureConnectionFailed": ["host"],
         "bedrockSignInAddress": [],
         "bedrockSignInApproveLocal": ["host"],
         "bedrockSignInApprovePrivate": ["host"],
         "bedrockSignInApprovePublic": ["host"],
+        "bedrockSignInCheckingModels": [],
         "bedrockSignInChooseWhere": [],
         "bedrockSignInFromClaudeSettings": [],
         "bedrockSignInFromOrganization": [],
         "bedrockSignInNoKey": [],
+        "bedrockSignInNoModelsAnswered": [],
         "bedrockSignInOrganization": [],
         "bedrockSignInSend": [],
         "bedrockSignInSettingsNoKey": [],

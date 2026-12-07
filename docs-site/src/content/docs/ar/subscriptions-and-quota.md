@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "749013664cf80dde"
   "#read-your-plans-allowance":
-    "768b25fe184bdda6"
+    "6d67611edc0732dd"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -144,6 +144,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 **تحديث**، في أعلى القائمة، يقرأ كل رصيد من جديد.
 لا يقرأ Infinitary الرصيد لـ OpenRouter أو لـ API مخصصة بلا قارئ رصيد، ويذكر الصف ذلك.
 يُحاسَب Amazon Bedrock حسب الاستخدام على حسابك في AWS؛ ويعرض صفه تقدير هذا الشهر من العمل الذي سجّله Infinitary.
+عند ربط حساب Amazon Bedrock أو إعادة ربطه، يتحقق Infinitary من نماذج Claude التي يمكنها الإجابة في منطقة AWS المحددة، ومن إمكانية استخدام GPT-6.2 Astra فيها.
 
 ### الوصول إلى Claude Code عبر مركز وسيط {#claude-code-access-through-a-hub}
 

@@ -14,7 +14,7 @@ import type { PartCounts, TaskRecord } from "../storage/taskRecords";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { holdingWaits, waitsSince } from "./holdingWaits";
-import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { type BaseBranchWait, crewFilingStateOf, queueWaitOf } from "./queueWait";
 import { reportHeadline } from "./recordActivity";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
@@ -36,8 +36,8 @@ export type LiveFacts = {
   posture: WorkPosture | undefined;
   place: TaskPlace | undefined;
   computerMove: Pick<TaskView, "movable" | "computerMove"> | undefined;
-  /** Whether it waits for a base branch choice before it starts (`HostOps.baseBranchHold`). */
-  baseBranchHold: boolean;
+  /** Why it waits for its base branch before it starts, if it does (`HostOps.baseBranchWait`). */
+  baseBranchWait: BaseBranchWait | undefined;
   startAttempt: { phase: "preparing" | "checking"; since: number } | undefined;
 };
 
@@ -74,7 +74,7 @@ export function factsKey(facts: LiveFacts): string {
     facts.waits,
     facts.place,
     facts.computerMove,
-    facts.baseBranchHold,
+    facts.baseBranchWait,
     facts.startAttempt,
   ]);
 }
@@ -231,7 +231,7 @@ export function viewOf(
     ...untagged,
   ];
   const liveBlockers = blockers.filter(TaskService.blockerHoldsClose);
-  const { repo, posture, place, startAttempt, computerMove, baseBranchHold } = facts;
+  const { repo, posture, place, startAttempt, computerMove, baseBranchWait } = facts;
   const baseline = TaskService.isClosed(record)
     ? []
     : standingDependencyWaits(graph.byId, record.delivery, options.tasks);
@@ -359,7 +359,7 @@ export function viewOf(
           awaitsGo,
           untagged,
           filing,
-          baseBranchHold,
+          baseBranchWait,
         ),
     flags: {
       blocked,

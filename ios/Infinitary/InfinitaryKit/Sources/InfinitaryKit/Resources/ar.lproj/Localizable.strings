@@ -5831,6 +5831,7 @@
 "starAskLabel" = "مفتوح المصدر";
 "starAskWords" = "Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.";
 "taskBaseBranchHold" = "ينتظر اختيار الفرع الأساسي قبل أن يبدأ";
+"taskBaseBranchHoldStart" = "ضغطت على بدء: ينتظر اختيار الفرع الأساسي";
 "taskBrowserDriverCaptain" = "التحكم بيدك";
 "taskBrowserDriverCrewmate" = "فرد الطاقم يتحكم فيه";
 "taskBrowserDriverNobody" = "لا أحد يتحكم فيه";
@@ -5907,6 +5908,7 @@
 "taskQueueWaitPlanParts" = "بانتظار إنشاء أجزاء الخطة";
 "taskQueueWaitSince" = "%2$@ · منذ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · لم يُسجَّل بدء الانتظار";
+"taskQueueWaitStaleBase" = "بانتظار فرع أساسي جديد: لم يعد %1$@ مناسبًا";
 "taskQueueWaitTag" = "بانتظار وسم يتضمن %1$@";
 "taskRecordCrashHeldGuidance" = "قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.";
 "taskRecordCrashHeldNote" = "موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.";

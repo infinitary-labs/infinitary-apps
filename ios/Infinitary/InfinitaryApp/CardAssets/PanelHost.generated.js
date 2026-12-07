@@ -168288,6 +168288,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `waits for a base branch choice before it starts`;
   }
+  function taskBaseBranchHoldStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغطت على بدء: ينتظر اختيار الفرع الأساسي`;
+      case "de":
+        return `Du hast Starten gedrückt: Es wartet auf die Wahl eines Basisbranches`;
+      case "es":
+        return `Pulsaste Iniciar: espera a que se elija una rama base`;
+      case "fr":
+        return `Vous avez appuyé sur Démarrer : la tâche attend le choix d'une branche de base`;
+      case "ja":
+        return `開始を押しました: ベースブランチの選択を待っています`;
+      case "ko":
+        return `시작을 눌렀어요: 기준 브랜치 선택을 기다려요`;
+      case "pt-BR":
+        return `Você pressionou Iniciar: espera a escolha de um branch base`;
+      case "vi":
+        return `Bạn đã nhấn Bắt đầu: đang chờ chọn nhánh gốc`;
+      case "zh-Hans":
+        return `你按下了开始：正在等待选择基础分支`;
+      case "zh-Hant":
+        return `你按下了開始：正在等待選擇基礎分支`;
+      case "en-XA":
+        return `[Ýöû þŕéššéð Šţáŕţ: îţ ŵáîţš ƒöŕ á ƀášé ƀŕáñçĥ çĥöîçé ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You pressed Start: it waits for a base branch choice‬`;
+    }
+    return `You pressed Start: it waits for a base branch choice`;
+  }
   function taskBrowserDriverCaptain() {
     switch (currentLanguage()) {
       case "ar":
@@ -170898,6 +170927,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${wait}‮ · start of wait not recorded‬`;
     }
     return `${wait} · start of wait not recorded`;
+  }
+  function taskQueueWaitStaleBase(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار فرع أساسي جديد: لم يعد ${branch} مناسبًا`;
+      case "de":
+        return `Wartet auf einen neuen Basisbranch: ${branch} passt nicht mehr`;
+      case "es":
+        return `Esperando una nueva rama base: ${branch} ya no encaja`;
+      case "fr":
+        return `Attend une nouvelle branche de base : ${branch} ne convient plus`;
+      case "ja":
+        return `新しいベースブランチを待っています: ${branch} はもう合いません`;
+      case "ko":
+        return `새 기준 브랜치 대기 중: ${branch}은(는) 더 이상 맞지 않아요`;
+      case "pt-BR":
+        return `Aguardando um novo branch base: ${branch} não serve mais`;
+      case "vi":
+        return `Đang chờ nhánh gốc mới: ${branch} không còn phù hợp`;
+      case "zh-Hans":
+        return `正在等待新的基础分支：${branch} 已不再适用`;
+      case "zh-Hant":
+        return `正在等待新的基礎分支：${branch} 已不再適用`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ñéŵ ƀášé ƀŕáñçĥ: ${branch} ñö ļöñĝéŕ ƒîţš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a new base branch: ‬${branch}‮ no longer fits‬`;
+    }
+    return `Waiting for a new base branch: ${branch} no longer fits`;
   }
   function taskQueueWaitTag(input2) {
     const tasks = input2.tasks;
@@ -186649,6 +186708,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     starAskLabel,
     starAskWords,
     taskBaseBranchHold,
+    taskBaseBranchHoldStart,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
     taskBrowserDriverNobody,
@@ -186727,6 +186787,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitPlanParts,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
+    taskQueueWaitStaleBase,
     taskQueueWaitTag,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
@@ -191832,6 +191893,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "starAskLabel": [],
     "starAskWords": [],
     "taskBaseBranchHold": [],
+    "taskBaseBranchHoldStart": [],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
     "taskBrowserDriverNobody": [],
@@ -191910,6 +191972,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitPlanParts": [],
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
+    "taskQueueWaitStaleBase": ["branch"],
     "taskQueueWaitTag": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],

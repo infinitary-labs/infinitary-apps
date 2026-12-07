@@ -5831,6 +5831,7 @@
 "starAskLabel" = "Mã nguồn mở";
 "starAskWords" = "Infinitary là phần mềm mã nguồn mở. Nếu bạn thấy ứng dụng hữu ích, một ngôi sao trên GitHub sẽ giúp nhiều người biết đến hơn.";
 "taskBaseBranchHold" = "chờ chọn nhánh gốc trước khi bắt đầu";
+"taskBaseBranchHoldStart" = "Bạn đã nhấn Bắt đầu: đang chờ chọn nhánh gốc";
 "taskBrowserDriverCaptain" = "bạn đang điều khiển";
 "taskBrowserDriverCrewmate" = "thủy thủ đang điều khiển";
 "taskBrowserDriverNobody" = "không ai đang điều khiển";
@@ -5907,6 +5908,7 @@
 "taskQueueWaitPlanParts" = "Đang chờ các phần của kế hoạch được đưa vào kho chờ";
 "taskQueueWaitSince" = "%2$@ · từ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · chưa ghi nhận thời điểm bắt đầu chờ";
+"taskQueueWaitStaleBase" = "Đang chờ nhánh gốc mới: %1$@ không còn phù hợp";
 "taskQueueWaitTag" = "Đang chờ một tag chứa %1$@";
 "taskRecordCrashHeldGuidance" = "Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.";
 "taskRecordCrashHeldNote" = "Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.";

@@ -246,6 +246,7 @@ export class TaskProtocol {
         current.place,
         current.computerMove,
         current.waits,
+        current.baseBranchWait,
       ]);
       if (this.postures.get(record.id) === posture) continue;
       this.postures.set(record.id, posture);
@@ -686,7 +687,7 @@ export class TaskProtocol {
         waits: this.options.waitFacts?.(record),
         place: this.options.place?.(record),
         computerMove: record.kind === "work" ? this.options.computerMove?.(record) : undefined,
-        baseBranchHold: record.kind === "work" && (this.options.baseBranchHold?.(record) ?? false),
+        baseBranchWait: record.kind === "work" ? this.options.baseBranchWait?.(record) : undefined,
         startAttempt:
           this.options.startAttempt?.(record.id) ??
           this.options.tasks.starts.startAttemptOf(record.id),

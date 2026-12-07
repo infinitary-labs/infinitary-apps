@@ -281,10 +281,12 @@ export class StartSettle {
       }
     }
     // Held for the captain's base branch choice: the first mate is told what to ask.
+    // The captain's Start is answered as a receipt of its own, since the hold
+    // itself is already on the timeline once (`HostOps.holdForBaseBranch`).
     if (now && now.status !== "active" && this.core.hostOps.baseBranchHold(now))
       return audience === "tool"
         ? told(this.core.hostOps.startRefusal(now, "tool", handle) ?? m.taskBaseBranchHold())
-        : { text: m.taskBaseBranchHold(), shown: true };
+        : { text: m.taskBaseBranchHoldStart(), shown: true };
     const automaticWait = now?.shape?.placement_wait?.words;
     if (now?.status !== "active" && automaticWait)
       return { text: `${handle}: ${automaticWait}`, shown: true };

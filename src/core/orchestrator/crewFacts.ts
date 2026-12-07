@@ -663,7 +663,7 @@ export class CrewFacts {
                   this.core.options.tasks.crewFilingOrigin(record.id) !== undefined,
                   () => this.core.options.tasks.starts.stoppedByCaptain(record),
                 ),
-                this.core.hostOps.baseBranchHold(record),
+                this.core.hostOps.baseBranchWait(record),
               ),
             );
       // A started task in the backlog (INF-2062) waits for start_now, with how long it has.

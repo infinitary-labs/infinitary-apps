@@ -1,5 +1,6 @@
 {
   "taskBaseBranchHold": "espera a escolha de um branch base antes de começar",
+  "taskBaseBranchHoldStart": "Você pressionou Iniciar: espera a escolha de um branch base",
   "taskBrowserDriverCaptain": "você tem o controle",
   "taskBrowserDriverCrewmate": "o tripulante está conduzindo",
   "taskBrowserDriverNobody": "ninguém está conduzindo",
@@ -88,6 +89,7 @@
   "taskQueueWaitPlanParts": "Aguardando a criação das partes do plano",
   "taskQueueWaitSince": "{wait} · desde {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · início da espera não registrado",
+  "taskQueueWaitStaleBase": "Aguardando um novo branch base: {branch} não serve mais",
   "taskQueueWaitTag": "Aguardando uma tag que contenha {tasks}",
   "taskRecordCrashHeldGuidance": "Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.",
   "taskRecordCrashHeldNote": "Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.",

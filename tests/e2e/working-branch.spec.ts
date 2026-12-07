@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -119,8 +120,9 @@ test("a project's working branch is saved by keys and a space is refused", async
 /**
  * Issue #336's second ask: Settings → Projects' Ask for a base branch before
  * starting, beside Working branch. Space turns it on and off, it reads back
- * after the project page is closed and reopened, and a local-only project
- * does not offer it. The completion signal is the saved `ask_base_branch`.
+ * after the project page is closed and reopened, and neither a local-only
+ * project nor one on a plain Git host, which opens no pull request, offers
+ * it. The completion signal is the saved `ask_base_branch`.
  * Requires desktop Electron and local git; no sign-in or shared project.
  */
 test("a project's ask for a base branch is switched by keys and kept", async () => {
@@ -146,6 +148,23 @@ test("a project's ask for a base branch is switched by keys and kept", async () 
     origin: null,
     runsOn: null,
     delivery: "local-only",
+    rigor: "quick",
+  });
+  const relayDir = join(userDataDir, "relay");
+  const relayGit = (...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@localhost", ...args], {
+      stdio: "pipe",
+    });
+  relayGit("init", "--quiet", "--initial-branch=main", relayDir);
+  relayGit("-C", relayDir, "commit", "--quiet", "--allow-empty", "-m", "init");
+  seedProject(db, {
+    id: "repo-relay",
+    path: relayDir,
+    name: "relay",
+    setupKind: "clone",
+    origin: "ssh://git.example.com/srv/relay.git",
+    runsOn: null,
+    delivery: "direct-pr",
     rigor: "quick",
   });
   seedHostedOrigins(db, userDataDir);
@@ -193,12 +212,14 @@ test("a project's ask for a base branch is switched by keys and kept", async () 
     await expect(ask).not.toBeChecked();
     await expect.poll(saved).toBeNull();
 
-    await page.getByRole("tab", { name: "General", exact: true }).click();
-    await page.getByRole("tab", { name: "Projects", exact: true }).click();
-    await pressKey(projectLine(page, "repo-notes").getByRole("button"), "Enter");
-    const notes = projectSettings(page, "repo-notes");
-    await expect(notes.getByText("Where changes go", { exact: true })).toBeVisible();
-    await expect(notes.getByRole("switch", { name })).toHaveCount(0);
+    for (const id of ["repo-notes", "repo-relay"]) {
+      await page.getByRole("tab", { name: "General", exact: true }).click();
+      await page.getByRole("tab", { name: "Projects", exact: true }).click();
+      await pressKey(projectLine(page, id).getByRole("button"), "Enter");
+      const other = projectSettings(page, id);
+      await expect(other.getByText("Where changes go", { exact: true })).toBeVisible();
+      await expect(other.getByRole("switch", { name })).toHaveCount(0);
+    }
   } finally {
     await launched.close();
   }

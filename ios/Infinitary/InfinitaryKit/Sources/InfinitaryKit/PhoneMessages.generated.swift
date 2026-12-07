@@ -6046,6 +6046,7 @@ public enum PhoneMessages {
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
     public static func `taskBaseBranchHold`() -> String { PhoneWords.format("taskBaseBranchHold", []) }
+    public static func `taskBaseBranchHoldStart`() -> String { PhoneWords.format("taskBaseBranchHoldStart", []) }
     public static func `taskBrowserDriverCaptain`() -> String { PhoneWords.format("taskBrowserDriverCaptain", []) }
     public static func `taskBrowserDriverCrewmate`() -> String { PhoneWords.format("taskBrowserDriverCrewmate", []) }
     public static func `taskBrowserDriverNobody`() -> String { PhoneWords.format("taskBrowserDriverNobody", []) }
@@ -6124,6 +6125,7 @@ public enum PhoneMessages {
     public static func `taskQueueWaitPlanParts`() -> String { PhoneWords.format("taskQueueWaitPlanParts", []) }
     public static func `taskQueueWaitSince`(`since`: String, `wait`: String) -> String { PhoneWords.format("taskQueueWaitSince", [`since`, `wait`]) }
     public static func `taskQueueWaitSinceUnrecorded`(`wait`: String) -> String { PhoneWords.format("taskQueueWaitSinceUnrecorded", [`wait`]) }
+    public static func `taskQueueWaitStaleBase`(`branch`: String) -> String { PhoneWords.format("taskQueueWaitStaleBase", [`branch`]) }
     public static func `taskQueueWaitTag`(`tasks`: String) -> String { PhoneWords.format("taskQueueWaitTag", [`tasks`]) }
     public static func `taskRecordCrashHeldGuidance`() -> String { PhoneWords.format("taskRecordCrashHeldGuidance", []) }
     public static func `taskRecordCrashHeldNote`() -> String { PhoneWords.format("taskRecordCrashHeldNote", []) }
@@ -12492,6 +12494,7 @@ extension PhoneWords {
         "starAskLabel": [],
         "starAskWords": [],
         "taskBaseBranchHold": [],
+        "taskBaseBranchHoldStart": [],
         "taskBrowserDriverCaptain": [],
         "taskBrowserDriverCrewmate": [],
         "taskBrowserDriverNobody": [],
@@ -12570,6 +12573,7 @@ extension PhoneWords {
         "taskQueueWaitPlanParts": [],
         "taskQueueWaitSince": ["since", "wait"],
         "taskQueueWaitSinceUnrecorded": ["wait"],
+        "taskQueueWaitStaleBase": ["branch"],
         "taskQueueWaitTag": ["tasks"],
         "taskRecordCrashHeldGuidance": [],
         "taskRecordCrashHeldNote": [],

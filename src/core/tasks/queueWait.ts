@@ -1,7 +1,7 @@
 import { regionalLocale } from "@shared/i18n/current";
 import { dateTimeFormat, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { wordSaid } from "@shared/i18n/said";
+import { saidPart, wordSaid } from "@shared/i18n/said";
 import { providerLabel } from "@shared/modelSlots";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { TaskView } from "@shared/tasks";
@@ -68,6 +68,13 @@ function sinceWords(since: number): string {
   return sinceFormat.format.format(since);
 }
 
+/**
+ * Why nothing starts an unstarted task until its base branch is settled
+ * (`HostOps.baseBranchWait`): its project asks for a choice nobody made yet,
+ * or the branch it names no longer fits the project as it is now.
+ */
+export type BaseBranchWait = { kind: "choice" } | { kind: "stale"; branch: string };
+
 /** A start wait reads typed sources only. No scheduler decision or cached readiness. */
 export function queueWaitOf(
   record: TaskRecord,
@@ -88,10 +95,10 @@ export function queueWaitOf(
   /** Its crew filing state (`crewFilingStateOf`), which words an on-request wait. */
   filing?: CrewFilingState,
   /**
-   * Nothing starts it until a base branch is chosen (`HostOps.baseBranchHold`),
-   * which no computer, model or go of the first mate's would change.
+   * Nothing starts it until its base branch is settled (`HostOps.baseBranchWait`),
+   * which no computer or model would change.
    */
-  baseBranchHold = false,
+  baseBranchWait?: BaseBranchWait,
 ): TaskView["queueWait"] {
   if (!hasStartQueueWait(record)) return undefined;
   const dated = (reason: string, since?: number): NonNullable<TaskView["queueWait"]> => ({
@@ -164,13 +171,6 @@ export function queueWaitOf(
     ...blockers.map((task) => task.closedAt ?? record.createdAt),
     ...parts.map((part) => part.closedAt ?? record.createdAt),
   );
-  if (baseBranchHold)
-    // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
-    return {
-      line: m.taskQueueWaitSince({ wait: m.taskQueueWaitBaseBranch(), since: sinceWords(since) }),
-      said: { m: "taskQueueWaitBaseBranch" },
-      since,
-    };
   if (filing) {
     // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
     return {
@@ -181,6 +181,19 @@ export function queueWaitOf(
   }
   if (record.startPolicy === "on-request" || awaitsGo)
     return dated("Waiting for the first mate’s go", since);
+  // After the first mate’s go, as a start checks it (`CrewStarts.dispatchOnce`).
+  if (baseBranchWait) {
+    const fact =
+      baseBranchWait.kind === "stale"
+        ? saidPart("taskQueueWaitStaleBase", { branch: baseBranchWait.branch })
+        : saidPart("taskQueueWaitBaseBranch");
+    const wait =
+      baseBranchWait.kind === "stale"
+        ? m.taskQueueWaitStaleBase({ branch: baseBranchWait.branch })
+        : m.taskQueueWaitBaseBranch();
+    // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
+    return { line: m.taskQueueWaitSince({ wait, since: sinceWords(since) }), said: fact, since };
+  }
   const placement = record.shape?.placement_wait;
   if (placement) {
     const at = placement.since === undefined ? undefined : Math.max(since, placement.since);

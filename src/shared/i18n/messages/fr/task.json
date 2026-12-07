@@ -1,5 +1,6 @@
 {
   "taskBaseBranchHold": "attend le choix d'une branche de base avant de commencer",
+  "taskBaseBranchHoldStart": "Vous avez appuyé sur Démarrer : la tâche attend le choix d'une branche de base",
   "taskBrowserDriverCaptain": "vous avez la main",
   "taskBrowserDriverCrewmate": "l’équipier pilote",
   "taskBrowserDriverNobody": "personne ne pilote",
@@ -88,6 +89,7 @@
   "taskQueueWaitPlanParts": "Attend la création des parties du plan",
   "taskQueueWaitSince": "{wait} · depuis {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · début de l’attente non enregistré",
+  "taskQueueWaitStaleBase": "Attend une nouvelle branche de base : {branch} ne convient plus",
   "taskQueueWaitTag": "Attend un tag qui contienne {tasks}",
   "taskRecordCrashHeldGuidance": "Son tour est peut-être ce qui a fait tomber l'app : l'app a donc cessé de l'exécuter et garde son message. Votre second choisit s'il faut l'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.",
   "taskRecordCrashHeldNote": "Retenue au lieu de reprendre, car l'app s'est arrêtée de façon inattendue deux fois pendant son tour.",

@@ -7,7 +7,7 @@ import {
   realpathSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
@@ -86,6 +86,43 @@ function computer(pool = false) {
   return { dataDir, copies: new WorkingCopies(dataDir, pool ? {} : { pool: false }) };
 }
 
+/**
+ * The prepare order as the home sends it for a task in a project whose
+ * working branch is release/2.x, marked as the task's own base when `taskBase`.
+ */
+function prepareOrder(copies: WorkingCopies, origin: string) {
+  const held = new Map<string, CopyingConversation>();
+  const host: WorkingCopyHost<CopyingConversation> = {
+    copies,
+    tasks: {} as never,
+    hold: (task) => {
+      const known = held.get(task) ?? {
+        task,
+        state: { running: false, closed: false } as never,
+        session: null,
+        opening: null,
+        orders: new Map(),
+        copying: new Map(),
+      };
+      held.set(task, known);
+      return known;
+    },
+    remember: (conversation, orderId, answer) => conversation.orders.set(orderId, answer),
+    busy: () => false,
+    releaseConversation: async () => {},
+  };
+  return (task: string, taskBase: boolean) =>
+    workingCopyOrder(host, "inf:working-copy:prepare", [
+      {
+        orderId: `prepare:${task}`,
+        task,
+        project: { origin },
+        workingBranch: "release/2.x",
+        ...(taskBase ? { taskBase: true } : {}),
+      },
+    ]) as Promise<{ dir?: string; refused?: string; message?: string }>;
+}
+
 /** A bundle read whole through the order the home reads it with. */
 function readBundle(copies: WorkingCopies, task: string, ref: "branch" | "kept", into: string) {
   const parts: Buffer[] = [];
@@ -139,36 +176,7 @@ describe("the working copies a computer that runs work keeps", () => {
     await git(seed, ["push", "--quiet", "origin", "HEAD:release/2.x"]);
     const release = await git(seed, ["rev-parse", "HEAD"]);
     const { copies } = computer();
-    const held = new Map<string, CopyingConversation>();
-    const host: WorkingCopyHost<CopyingConversation> = {
-      copies,
-      tasks: {} as never,
-      hold: (task) => {
-        const known = held.get(task) ?? {
-          task,
-          state: { running: false, closed: false } as never,
-          session: null,
-          opening: null,
-          orders: new Map(),
-          copying: new Map(),
-        };
-        held.set(task, known);
-        return known;
-      },
-      remember: (conversation, orderId, answer) => conversation.orders.set(orderId, answer),
-      busy: () => false,
-      releaseConversation: async () => {},
-    };
-    const prepare = (task: string, taskBase: boolean) =>
-      workingCopyOrder(host, "inf:working-copy:prepare", [
-        {
-          orderId: `prepare:${task}`,
-          task,
-          project: { origin },
-          workingBranch: "release/2.x",
-          ...(taskBase ? { taskBase: true } : {}),
-        },
-      ]) as Promise<{ dir?: string; refused?: string; message?: string }>;
+    const prepare = prepareOrder(copies, origin);
     const first = await prepare("t-first", true);
     expect(await git(first.dir ?? "", ["rev-parse", "HEAD"])).toBe(release);
     await git(seed, ["push", "--quiet", "origin", "--delete", "release/2.x"]);
@@ -178,6 +186,32 @@ describe("the working copies a computer that runs work keeps", () => {
     });
     const working = await prepare("t-working", false);
     expect(await git(working.dir ?? "", ["rev-parse", "HEAD"])).toBe(release);
+  });
+
+  // Issue #336, as at home: a task's own base branch starts from the host's
+  // tip, so a local branch ahead of it stays out of its pull request, while
+  // the project's working branch keeps that local tip.
+  it("starts a task's own base branch from the fetched tip when its copy holds a local branch ahead", async () => {
+    const { origin, seed } = await project();
+    await git(seed, ["checkout", "-b", "release/2.x"]);
+    writeFileSync(join(seed, "RELEASE.md"), "release\n");
+    const published = await commitAll(seed, "fix: patch the release");
+    await git(seed, ["push", "--quiet", "origin", "HEAD:release/2.x"]);
+    const { copies } = computer();
+    const prepare = prepareOrder(copies, origin);
+    const first = await prepare("t-first", true);
+    expect(await git(first.dir ?? "", ["rev-parse", "HEAD"])).toBe(published);
+    writeFileSync(join(first.dir ?? "", "LOCAL.md"), "local\n");
+    const local = await commitAll(first.dir ?? "", "chore: unpublished local work");
+    const clone = resolve(
+      first.dir ?? "",
+      await git(first.dir ?? "", ["rev-parse", "--git-common-dir"]),
+    );
+    await git(clone, ["update-ref", "refs/heads/release/2.x", local]);
+    const own = await prepare("t-own", true);
+    expect(await git(own.dir ?? "", ["rev-parse", "HEAD"])).toBe(published);
+    const working = await prepare("t-working", false);
+    expect(await git(working.dir ?? "", ["rev-parse", "HEAD"])).toBe(local);
   });
 
   // The captain's choice on the review of a project's working branch: a

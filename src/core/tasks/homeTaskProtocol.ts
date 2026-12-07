@@ -31,7 +31,7 @@ export type LateTaskFacts = Partial<
     | "runsOn"
     | "place"
     | "computerMove"
-    | "baseBranchHold"
+    | "baseBranchWait"
   >
 > & {
   /** Task readers can run during async boot, before the supervisor restores the stack. */
@@ -113,7 +113,7 @@ export function startHomeTaskProtocol({
     runsOn: (record) => late.runsOn?.(record),
     place: (record) => late.place?.(record),
     computerMove: (record) => late.computerMove?.(record) ?? {},
-    baseBranchHold: (record) => late.baseBranchHold?.(record) ?? false,
+    baseBranchWait: (record) => late.baseBranchWait?.(record),
     startAttempt: (taskId) => tasks.starts.startAttemptOf(taskId),
     // The crewmate's solid on the orbit: the slot its newest routing chose.
     tiers: (taskIds) => servedSlots(ledger, taskIds),

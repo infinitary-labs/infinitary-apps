@@ -5831,6 +5831,7 @@
 "starAskLabel" = "オープンソース";
 "starAskWords" = "Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。";
 "taskBaseBranchHold" = "開始前にベースブランチの選択を待っています";
+"taskBaseBranchHoldStart" = "開始を押しました: ベースブランチの選択を待っています";
 "taskBrowserDriverCaptain" = "あなたが操作中";
 "taskBrowserDriverCrewmate" = "乗組員が操作中";
 "taskBrowserDriverNobody" = "誰も操作していません";
@@ -5907,6 +5908,7 @@
 "taskQueueWaitPlanParts" = "計画のパートの作成待ち";
 "taskQueueWaitSince" = "%2$@ · %1$@ から";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 待機開始時刻は記録されていません";
+"taskQueueWaitStaleBase" = "新しいベースブランチを待っています: %1$@ はもう合いません";
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
 "taskRecordCrashHeldGuidance" = "このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。";
 "taskRecordCrashHeldNote" = "このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。";

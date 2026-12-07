@@ -1,5 +1,6 @@
 {
   "taskBaseBranchHold": "espera a que se elija una rama base antes de empezar",
+  "taskBaseBranchHoldStart": "Pulsaste Iniciar: espera a que se elija una rama base",
   "taskBrowserDriverCaptain": "tienes el control",
   "taskBrowserDriverCrewmate": "el tripulante lo está manejando",
   "taskBrowserDriverNobody": "nadie lo está manejando",
@@ -88,6 +89,7 @@
   "taskQueueWaitPlanParts": "Esperando a que se creen las partes del plan",
   "taskQueueWaitSince": "{wait} · desde {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · inicio de la espera no registrado",
+  "taskQueueWaitStaleBase": "Esperando una nueva rama base: {branch} ya no encaja",
   "taskQueueWaitTag": "Esperando un tag que contenga {tasks}",
   "taskRecordCrashHeldGuidance": "Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.",
   "taskRecordCrashHeldNote": "Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.",

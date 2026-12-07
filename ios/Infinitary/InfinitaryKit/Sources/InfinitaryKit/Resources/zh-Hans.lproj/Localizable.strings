@@ -5831,6 +5831,7 @@
 "starAskLabel" = "开源";
 "starAskWords" = "Infinitary 是开源的。如果你觉得它有用，在 GitHub 上点一颗星能帮助更多人发现它。";
 "taskBaseBranchHold" = "开始前等待选择基础分支";
+"taskBaseBranchHoldStart" = "你按下了开始：正在等待选择基础分支";
 "taskBrowserDriverCaptain" = "由你操作";
 "taskBrowserDriverCrewmate" = "船员正在操作";
 "taskBrowserDriverNobody" = "没有人在操作";
@@ -5907,6 +5908,7 @@
 "taskQueueWaitPlanParts" = "正在等待创建计划的各个部分";
 "taskQueueWaitSince" = "%2$@ · 自 %1$@ 起";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 未记录等待开始时间";
+"taskQueueWaitStaleBase" = "正在等待新的基础分支：%1$@ 已不再适用";
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的标签";
 "taskRecordCrashHeldGuidance" = "可能正是这个回合让应用停止了，所以应用不再运行它，并保留它的消息。你的大副正在选择是给它指引、在新对话中重新开始，还是换到另一个模型。";
 "taskRecordCrashHeldNote" = "已暂停而未继续，因为应用在它的回合中意外停止了两次。";

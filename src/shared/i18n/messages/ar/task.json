@@ -1,5 +1,6 @@
 {
   "taskBaseBranchHold": "ينتظر اختيار الفرع الأساسي قبل أن يبدأ",
+  "taskBaseBranchHoldStart": "ضغطت على بدء: ينتظر اختيار الفرع الأساسي",
   "taskBrowserDriverCaptain": "التحكم بيدك",
   "taskBrowserDriverCrewmate": "فرد الطاقم يتحكم فيه",
   "taskBrowserDriverNobody": "لا أحد يتحكم فيه",
@@ -94,6 +95,7 @@
   "taskQueueWaitPlanParts": "بانتظار إنشاء أجزاء الخطة",
   "taskQueueWaitSince": "{wait} · منذ {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · لم يُسجَّل بدء الانتظار",
+  "taskQueueWaitStaleBase": "بانتظار فرع أساسي جديد: لم يعد {branch} مناسبًا",
   "taskQueueWaitTag": "بانتظار وسم يتضمن {tasks}",
   "taskRecordCrashHeldGuidance": "قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.",
   "taskRecordCrashHeldNote": "موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.",

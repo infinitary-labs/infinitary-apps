@@ -38,6 +38,7 @@ import { isUnstartedWork } from "@shared/tasks";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
+import type { BaseBranchWait } from "../tasks/queueWait";
 import { TaskService } from "../tasks/taskService";
 import { QUEUED_GO_LINE } from "../tasks/taskStarts";
 import { CardChoiceUnavailableError } from "./cardActions";
@@ -806,8 +807,17 @@ export class HostOps {
    * holds no longer fits its project as it is now (`staleBaseChoice`).
    */
   baseBranchHold(record: TaskRecord): boolean {
+    return this.baseBranchWait(record) !== undefined;
+  }
+
+  /** Which of `baseBranchHold`'s two waits holds the task, which its queued wait names. */
+  baseBranchWait(record: TaskRecord): BaseBranchWait | undefined {
     const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-    return needsBaseBranchChoice(record, repo) || this.staleBaseChoice(record) !== undefined;
+    if (needsBaseBranchChoice(record, repo)) return { kind: "choice" };
+    const branch = record.shape?.base_branch?.trim();
+    return branch && this.staleBaseChoice(record) !== undefined
+      ? { kind: "stale", branch }
+      : undefined;
   }
 
   /**

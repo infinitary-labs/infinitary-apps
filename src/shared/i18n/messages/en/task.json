@@ -1,5 +1,6 @@
 {
   "taskBaseBranchHold": "waits for a base branch choice before it starts",
+  "taskBaseBranchHoldStart": "You pressed Start: it waits for a base branch choice",
   "taskBrowserDriverCaptain": "you have control",
   "taskBrowserDriverCrewmate": "the crewmate is driving",
   "taskBrowserDriverNobody": "nobody is driving",
@@ -86,6 +87,7 @@
   "taskQueueWaitPlanParts": "Waiting for the plan's parts to be filed",
   "taskQueueWaitSince": "{wait} · since {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · start of wait not recorded",
+  "taskQueueWaitStaleBase": "Waiting for a new base branch: {branch} no longer fits",
   "taskQueueWaitTag": "Waiting for a tag holding {tasks}",
   "taskRecordCrashHeldGuidance": "Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.",
   "taskRecordCrashHeldNote": "Held, not carried on, because the app stopped unexpectedly twice during its turn.",

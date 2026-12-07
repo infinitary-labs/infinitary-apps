@@ -536,7 +536,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return services.repos.configure(repoId, changes);
+        const configured = services.repos.configure(repoId, changes);
+        // Which unstarted tasks wait for a base branch follows these settings
+        // (`HostOps.baseBranchWait`), and no task write reports the change.
+        if (
+          changes.askBaseBranch !== undefined ||
+          changes.delivery !== undefined ||
+          changes.origin !== undefined
+        )
+          services.tasks.invalidatePresentation();
+        return configured;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({

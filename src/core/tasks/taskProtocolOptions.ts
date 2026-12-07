@@ -15,6 +15,7 @@ import type { CoreEventSink } from "../events";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { ClosedTaskSearch, ClosedTaskSearchInput } from "../storage/taskSelection";
+import type { BaseBranchWait } from "./queueWait";
 import type { TaskService } from "./taskService";
 import type { TaskTimeline } from "./taskTimeline";
 import type { TaskWaitFacts } from "./taskWaits";
@@ -114,10 +115,10 @@ export type TaskProtocolOptions = {
    */
   computerMove?: (record: TaskRecord) => Pick<TaskView, "movable" | "computerMove">;
   /**
-   * Whether nothing starts this unstarted task until a base branch is
-   * chosen (`HostOps.baseBranchHold`), which its queued wait names.
+   * Why nothing starts this unstarted task until its base branch is settled
+   * (`HostOps.baseBranchWait`), which its queued wait names.
    */
-  baseBranchHold?: (record: TaskRecord) => boolean;
+  baseBranchWait?: (record: TaskRecord) => BaseBranchWait | undefined;
   /** An accepted start the board should show before the row is claimed. */
   startAttempt?: (taskId: string) => { phase: "preparing" | "checking"; since: number } | undefined;
   /** The event seam every FmEvent crosses (feed persistence, Observe, clients). */

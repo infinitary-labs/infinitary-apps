@@ -14,7 +14,7 @@ import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecord
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
 import { alreadyAllowed } from "./alreadyAllowed";
 import { firstTag } from "./firstTag";
-import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { type BaseBranchWait, crewFilingStateOf, queueWaitOf } from "./queueWait";
 import type { ReportEntry } from "./reportEntry";
 import { TaskService } from "./taskService";
 import type { TaskTimeline } from "./taskTimeline";
@@ -103,8 +103,8 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
-  /** Whether nothing starts this unstarted task until a base branch is chosen (`HostOps.baseBranchHold`). */
-  baseBranchHold?: (record: TaskRecord) => boolean;
+  /** Why nothing starts this unstarted task until its base branch is settled (`HostOps.baseBranchWait`). */
+  baseBranchWait?: (record: TaskRecord) => BaseBranchWait | undefined;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
@@ -440,7 +440,7 @@ export function queryTasks(
     const rows = wanted.flatMap((id) => {
       const record = found.get(id);
       return record
-        ? [toRow(tasks, record, projectKeys, repoName, undefined, reach.baseBranchHold)]
+        ? [toRow(tasks, record, projectKeys, repoName, undefined, reach.baseBranchWait)]
         : [];
     });
     return { rows, total: rows.length };
@@ -512,7 +512,7 @@ export function queryTasks(
             projectKeys,
             repoName,
             one ? cardBody : undefined,
-            reach.baseBranchHold,
+            reach.baseBranchWait,
           );
           return {
             ...row,
@@ -585,7 +585,7 @@ function toRow(
   projectKeys: Map<string, string>,
   repoName: (repoId: string) => string | undefined,
   cardBody?: (taskId: string) => string | undefined,
-  baseBranchHold?: (record: TaskRecord) => boolean,
+  baseBranchWait?: (record: TaskRecord) => BaseBranchWait | undefined,
 ): TaskQueryRow {
   const history = cardBody ? tasks.timeline(record.id) : [];
   const reports = cardBody ? tasks.reportEntries(record.id).map(reportRead) : [];
@@ -636,7 +636,7 @@ function toRow(
             crewFilingStateOf(record, tasks.crewFilingOrigin(record.id) !== undefined, () =>
               tasks.starts.stoppedByCaptain(record),
             ),
-            baseBranchHold?.(record),
+            baseBranchWait?.(record),
           ),
         )?.line
       : undefined) ??

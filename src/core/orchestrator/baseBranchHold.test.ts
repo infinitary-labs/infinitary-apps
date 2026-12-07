@@ -64,35 +64,82 @@ describe("a project that asks for a base branch before starting", () => {
     expect(h.specs).toHaveLength(0);
   });
 
-  // The live proof found the held task's record and Tasks row reading as
-  // waiting for a computer, which no computer would change.
-  it("words its wait as the base branch choice on its record, the first mate's list and crew status", async () => {
-    const h = await held();
+  /** The three readers of a queued wait: the record and board, the first mate's task list, crew status. */
+  function readers(h: Awaited<ReturnType<typeof held>>) {
     const records = new TaskProtocol({
       tasks: h.tasks,
       repos: { get: () => undefined },
       cards: { listOpen: () => [], snapshot: () => [] },
       broadcastEvent: () => {},
       emit: () => {},
-      baseBranchHold: (record) => h.supervisor.hostOps.baseBranchHold(record),
+      baseBranchWait: (record) => h.supervisor.hostOps.baseBranchWait(record),
     });
-    const listed = () =>
-      queryTasks(
-        h.tasks,
-        { ids: [h.taskId] },
-        undefined,
-        undefined,
-        undefined,
-        h.supervisor.toolHooks.taskQueryReach(),
-      ).rows[0]?.waiting;
-    const waits = () => [
-      records.detail(h.taskId).queueWait?.line,
-      listed(),
-      h.supervisor.facts.crewStatus(h.taskId)[0]?.gate,
+    const reach = h.supervisor.toolHooks.taskQueryReach();
+    const lines = (id: string) => [
+      records.detail(id).queueWait?.line,
+      queryTasks(h.tasks, { ids: [id] }, undefined, undefined, undefined, reach).rows[0]?.waiting,
+      h.supervisor.facts.crewStatus(id)[0]?.gate,
     ];
-    for (const line of waits()) expect(line).toMatch(/^Waiting for a base branch choice · since /);
+    return { records, lines };
+  }
+
+  it("words its wait as the base branch choice on its record, the first mate's list and crew status", async () => {
+    const h = await held();
+    const { records, lines } = readers(h);
+    for (const line of lines(h.taskId))
+      expect(line).toMatch(/^Waiting for a base branch choice · since /);
+    expect(records.detail(h.taskId).queueWait?.said).toEqual({ m: "taskQueueWaitBaseBranch" });
     h.repos.configure("meter", { askBaseBranch: false });
-    for (const line of waits()) expect(line).not.toContain("base branch");
+    for (const line of lines(h.taskId)) expect(line).not.toContain("base branch");
+  });
+
+  // docs/forge.md: a named branch that no longer fits is cleared or chosen
+  // again, which is not the same wait as a choice nobody made.
+  it("words a named branch that no longer fits as its own wait", async () => {
+    const h = await held();
+    const { records, lines } = readers(h);
+    h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate");
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    for (const line of lines(h.taskId))
+      expect(line).toMatch(/^Waiting for a new base branch: release no longer fits · since /);
+    expect(records.detail(h.taskId).queueWait?.said).toEqual({
+      m: "taskQueueWaitStaleBase",
+      a: { branch: "release" },
+    });
+    h.tasks.updateFields(h.taskId, { baseBranch: "" }, "firstmate");
+    for (const line of lines(h.taskId)) expect(line).not.toContain("base branch");
+  });
+
+  // docs/task-graph.md: a crew filing waits for the first mate to read it,
+  // and on-request work for the first mate's go, before any start of it
+  // checks its base branch (`CrewStarts.dispatchOnce`).
+  it("keeps a crew filing's wait and the first mate's go ahead of the base branch choice", async () => {
+    const h = await held();
+    const { lines } = readers(h);
+    const filed = h.supervisor.intake.plan({
+      title: "Read the meter readings",
+      intent: intentOf("read the meter readings"),
+      repoId: "meter",
+    });
+    const record = h.tasks.get(filed.id);
+    expect(record && h.supervisor.hostOps.baseBranchWait(record)).toEqual({ kind: "choice" });
+    for (const line of lines(filed.id))
+      expect(line).toMatch(/^Waiting for the first mate’s go · since /);
+    h.tasks.graph.link(filed.id, h.taskId, "discovered-from", "crewmate");
+    for (const line of lines(filed.id))
+      expect(line).toMatch(/^Your first mate has not looked at it yet · since /);
+  });
+
+  it("redraws a held row on a presentation refresh once its project stops asking", async () => {
+    const h = await held();
+    const { records } = readers(h);
+    const row = () => records.board().tasks.find((task) => task.id === h.taskId)?.queueWait?.line;
+    expect(row()).toMatch(/^Waiting for a base branch choice · since /);
+    records.refreshPresentation();
+    h.repos.configure("meter", { askBaseBranch: false });
+    expect(records.refreshPresentation()).toBe(true);
+    expect(row()).not.toContain("base branch");
   });
 
   it("notes the wait once on the timeline however often the ready sweep looks", async () => {
@@ -138,12 +185,34 @@ describe("a project that asks for a base branch before starting", () => {
       direct: true,
     });
     await tick();
-    expect(answer).toBe(m.taskBaseBranchHold());
+    expect(answer).toBe(m.taskBaseBranchHoldStart());
     expect(h.specs).toHaveLength(0);
     expect(h.tasks.get(h.taskId)?.status).toBe("open");
     expect(
       h.tasks.timeline(h.taskId).filter((event) => event.text === m.taskBaseBranchHold()),
     ).toHaveLength(1);
+  });
+
+  // The ask-card journey's timeline: the hold is noted once, and each of the
+  // captain's Starts is answered as a receipt of its own, never a failure.
+  it("answers each of the captain's Starts with its own receipt beside the one hold note", async () => {
+    const h = await held();
+    const receipts = () =>
+      h.events.filter((event) => event.type === "firstmate_note" && event.taskId === h.taskId);
+    for (const round of [1, 2]) {
+      expect(h.supervisor.hostOps.runTaskOp(h.taskId, "start-task")).toBeUndefined();
+      await tick();
+      expect(receipts().map((event) => event.type === "firstmate_note" && event.text)).toEqual(
+        Array(round).fill(m.taskBaseBranchHoldStart()),
+      );
+      expect(
+        h.tasks.timeline(h.taskId).filter((event) => event.text === m.taskBaseBranchHold()),
+      ).toHaveLength(1);
+    }
+    expect(m.taskBaseBranchHoldStart()).not.toBe(m.taskBaseBranchHold());
+    expect(h.specs).toHaveLength(0);
+    expect(h.tasks.get(h.taskId)?.status).toBe("open");
+    expect(h.tasks.get(h.taskId)?.startNotice).toBeFalsy();
   });
 
   // The backlog's own Start: the captain's Start on work filed to wait for one.
@@ -159,7 +228,7 @@ describe("a project that asks for a base branch before starting", () => {
       direct: true,
     });
     await tick();
-    expect(answer).toBe(m.taskBaseBranchHold());
+    expect(answer).toBe(m.taskBaseBranchHoldStart());
     const now = h.tasks.get(filed.id);
     expect(now?.status).toBe("open");
     expect(now?.startNotice).toBeFalsy();
@@ -184,6 +253,37 @@ describe("a project that asks for a base branch before starting", () => {
     await h.supervisor.starts.startQueuedNow(h.taskId);
     await tick();
     expect(h.specs).toHaveLength(1);
+  });
+
+  // A started task's named base branch goes with it when it moves, so a
+  // repository that takes no choice refuses it; the project's own branch fits any.
+  it("moves started work carrying the project's own branch to a local-only repository, and refuses a named branch there", async () => {
+    const h = await held();
+    seedTask(h.tasks, {
+      id: "t-own",
+      title: "Store the readings from main",
+      status: "idle",
+      repoId: "meter",
+      shape: { kind: "implement", use_default_base: true },
+    });
+    seedTask(h.tasks, {
+      id: "t-named",
+      title: "Store the readings from release",
+      status: "idle",
+      repoId: "meter",
+      shape: { kind: "implement", base_branch: "release/2.x" },
+    });
+    const refused = await h.supervisor.repositoryMoves.move("t-named", "local-repo", "firstmate");
+    expect(refused).toEqual({
+      ok: false,
+      text: `${h.tasks.get("t-named")?.key} cannot move to the local-repo repository: base_branch and use_default_base apply only to work in a project whose changes go out as pull requests where it lives.`,
+    });
+    expect(h.tasks.get("t-named")?.repoId).toBe("meter");
+    expect(h.tasks.get("t-named")?.shape?.base_branch).toBe("release/2.x");
+    const moved = await h.supervisor.repositoryMoves.move("t-own", "local-repo", "firstmate");
+    expect(moved.ok).toBe(true);
+    expect(h.tasks.get("t-own")?.repoId).toBe("local-repo");
+    expect(h.tasks.get("t-own")?.shape?.use_default_base).toBe(true);
   });
 
   it("refuses a base branch change once the work started", async () => {
@@ -319,16 +419,83 @@ describe("the first mate's update_task answering the ask", () => {
       repoId: "meter",
       shape: { kind: "implement", branch_from: h.tasks.get("t-store")?.key ?? "" },
     });
-    const update = async (input: Record<string, unknown>) =>
+    const call = async (tool: string, input: Record<string, unknown>) =>
       (
         await toolsOf(h.specs)
-          .get("update_task")
-          ?.execute("update", { ...input })
+          .get(tool)
+          ?.execute(tool, { ...input })
       )?.content[0]?.text ?? "";
+    const update = (input: Record<string, unknown>) => call("update_task", input);
     // The first mate is served its tools once its first turn runs.
     await h.agent.converse("Start the meter readings from release/2.x.");
-    return { h, update };
+    return { h, update, call };
   }
+
+  // Issue #336's first ask: the choice is explicit wherever the first mate
+  // files or starts work, a named branch or the project's own.
+  it("records the choice create_task and spawn_crewmate name, and starts a spawn that names one", async () => {
+    const { h, call } = await asking();
+    const shapeOf = (title: string) =>
+      h.tasks.list().find((task) => task.title === title)?.shape ?? undefined;
+    await call("create_task", {
+      title: "Read the readings from release",
+      goal: "Read the stored meter readings.",
+      repo_id: "meter",
+      base_branch: "release/2.x",
+    });
+    expect(shapeOf("Read the readings from release")?.base_branch).toBe("release/2.x");
+    await call("create_task", {
+      title: "Read the readings from main",
+      goal: "Read the stored meter readings.",
+      repo_id: "meter",
+      use_default_base: true,
+    });
+    expect(shapeOf("Read the readings from main")?.use_default_base).toBe(true);
+    for (const [title, choice] of [
+      ["Chart the readings from release", { base_branch: "release/2.x" }],
+      ["Chart the readings from main", { use_default_base: true }],
+    ] as const) {
+      const answer = await call("spawn_crewmate", {
+        title,
+        goal: "Chart the stored meter readings.",
+        repo_id: "meter",
+        ...choice,
+      });
+      expect(answer).not.toContain("waits for a base branch choice");
+      expect(shapeOf(title)).toMatchObject(choice);
+    }
+  });
+
+  it("refuses both choices at once, or either in a local-only repository, through create_task and spawn_crewmate, filing nothing", async () => {
+    const { h, call } = await asking();
+    const before = h.tasks.list().length;
+    expect(
+      await call("create_task", {
+        title: "Read the readings twice",
+        goal: "Read the stored meter readings.",
+        repo_id: "meter",
+        base_branch: "release/2.x",
+        use_default_base: true,
+      }),
+    ).toContain("not both");
+    expect(
+      await call("create_task", {
+        title: "Read the local readings",
+        goal: "Read the stored meter readings.",
+        repo_id: "local-repo",
+        use_default_base: true,
+      }),
+    ).toContain("pull requests");
+    await expect(
+      call("spawn_crewmate", {
+        title: "Chart the local readings",
+        goal: "Chart the stored meter readings.",
+        repo_id: "local-repo",
+        base_branch: "release/2.x",
+      }),
+    ).rejects.toThrow("Nothing was spawned. base_branch and use_default_base apply only");
+    expect(h.tasks.list()).toHaveLength(before);
+  });
 
   it("records a named branch, then the project's own in its place", async () => {
     const { h, update } = await asking();

@@ -5831,6 +5831,7 @@
 "starAskLabel" = "Open Source";
 "starAskWords" = "Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.";
 "taskBaseBranchHold" = "wartet vor dem Start auf die Wahl eines Basisbranches";
+"taskBaseBranchHoldStart" = "Du hast Starten gedrückt: Es wartet auf die Wahl eines Basisbranches";
 "taskBrowserDriverCaptain" = "du hast die Steuerung";
 "taskBrowserDriverCrewmate" = "das Crewmitglied steuert";
 "taskBrowserDriverNobody" = "niemand steuert";
@@ -5907,6 +5908,7 @@
 "taskQueueWaitPlanParts" = "Wartet, bis die Teile des Plans angelegt sind";
 "taskQueueWaitSince" = "%2$@ · seit %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · Beginn der Wartezeit nicht erfasst";
+"taskQueueWaitStaleBase" = "Wartet auf einen neuen Basisbranch: %1$@ passt nicht mehr";
 "taskQueueWaitTag" = "Wartet auf ein Tag, das %1$@ enthält";
 "taskRecordCrashHeldGuidance" = "Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.";
 "taskRecordCrashHeldNote" = "Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.";

@@ -5831,6 +5831,7 @@
 "starAskLabel" = "Código aberto";
 "starAskWords" = "O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.";
 "taskBaseBranchHold" = "espera a escolha de um branch base antes de começar";
+"taskBaseBranchHoldStart" = "Você pressionou Iniciar: espera a escolha de um branch base";
 "taskBrowserDriverCaptain" = "você tem o controle";
 "taskBrowserDriverCrewmate" = "o tripulante está conduzindo";
 "taskBrowserDriverNobody" = "ninguém está conduzindo";
@@ -5907,6 +5908,7 @@
 "taskQueueWaitPlanParts" = "Aguardando a criação das partes do plano";
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · início da espera não registrado";
+"taskQueueWaitStaleBase" = "Aguardando um novo branch base: %1$@ não serve mais";
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
 "taskRecordCrashHeldGuidance" = "Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.";
 "taskRecordCrashHeldNote" = "Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.";

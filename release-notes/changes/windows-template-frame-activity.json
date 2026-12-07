@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "windows-template-frame-activity",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Task Activity, Cards and Info details load on a Windows PC",
+      "body": "Opening a task's Activity tab, Cards tab, or the More section on Info on a Windows PC no longer leaves the view blank. The app now displays the task timeline, cards, and extra task details as expected.",
+      "picture": {
+        "dark": "windows-template-frame-activity-dark.webp",
+        "light": "windows-template-frame-activity-light.webp",
+        "alt": "A task card open to its Activity tab showing the timeline rows and an expanded crewmate report"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

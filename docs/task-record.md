@@ -676,7 +676,7 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 7. One closed More row at the end, scrolling with the body: the facts the summary leaves out, with their policy sources, Knowledge used and Live validation; a short dim preview beside its name says what it holds.
 
 The words fold, the parts fold and More are remembered per task while its record stays in the stack, as every record section is (`recordOpenSections`): paging away and back keeps them, and closing the record ends its visit, so reopening starts with the words fold and More closed and the parts fold open.
-Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show (`view` in its state, `[data-record-view]` on each part).
+Cards and Activity are the record's own tabs (`docs/task-card-tabs.md`): the record's sandboxed body draws them and More, and the window tells it which view to show; while the task is active the window draws Activity's Now row above the body ("The Now line") (`view` in its state, `[data-record-view]` on each part).
 
 ## Live resource use
 
@@ -701,6 +701,16 @@ A message the app sent the crewmate and a compaction stay in Activity and never 
 Before its first doing, Now is the task's own newest row but those, such as the start line; a row another task wrote is Activity's alone.
 Who wrote a row is its kind, a typed fact; Now never reads a row's words to choose.
 The same Now follows `working` in the thread of a crewmate's card the captain replied under, once it is newer than the captain's line, and the record's read re-reads on each of the crewmate's calls so it moves with the work (`docs/card-threads.md`, "The waiting line").
+
+The record's Activity tab starts with the same Now row while the task is active (`activityNowShown` in `src/renderer/src/cards/RecordCard.tsx`), drawn by the one `NowRow` the Info tab uses (`src/renderer/src/design/core/TaskFacts.tsx`), so it shows the same words and age and moves with each call.
+A closed task's Activity has no Now row, and a backlog parent that runs no program leaves it out as Info does.
+
+## Reading the record once
+
+`tasks.detail` declares `shared: true` (`src/shared/reads.ts`), so every reader of one task's record shares one read and one held value: the record card, its page, the Crewmate tab, the crew hover, a card's thread and the browser view.
+A reader that joins later takes the held value with no read, and an answer that says the same as the held one (`sameValue`) is delivered to no one, so the card and its page do not redraw on a change elsewhere in the fleet.
+A part takes its parent's key from the task list the window already holds (`taskKeyIndex.keyOf`) and reads the parent's record only once the list has been read and lacks it (`parentRecordWanted`).
+The record appears once it is ready: its record has loaded and its body frame has drawn, Info's facts are drawn when they push that frame out of sight, or its record could not be read (`docs/renderer.md`).
 
 ## Notes
 
@@ -728,7 +738,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A push that builds the board from nothing (the first, or the one after a purge or an import) runs its parts - the rows the board shows, what joins them, and their views - on separate turns of the main process, so other work runs between them (INF-3453).
   It reads the rows the board shows, and builds their views, a page of `BOARD_PAGE_ROWS` (200) at a time, each page on its own turn: it reads their ids first, oldest first, then a page of rows by id, since one part holding a long record's whole week, thousands of rows and tens of megabytes of saved words, keeps the main thread past the freeze line on a slower Mac (INF-9305).
   Rows written meanwhile reach the pushed board as any change does, and a read that comes before the last part finishes the parts at once (`taskProtocol.push.test.ts`).
-  A record's `tasks.detail` reads the same way: the record, the rows its concerning events, standing waits and gate's card name, its parts and the open parts beneath its open ones, the rows at the other ends of their links, and one row on its own for any other task its Activity names, never the whole history, since each open of the Info tab reads it several times (INF-939).
+  A record's `tasks.detail` reads the same way: the record, the rows its concerning events, standing waits and gate's card name, its parts and the open parts beneath its open ones, the rows at the other ends of their links, and one row on its own for any other task its Activity names, never the whole history, so opening a task record never scans the closed history (INF-939).
   The one exception is the Tasks filter: typed text also asks `inf:tasks:search` / `tasks.search` (`TaskProtocol.search`) for closed work older than the window, for dropped work, and for questions, decisions and operations closed within the window (the panel never lists those), matched on key, title and goal only, newest closed first, at most 50, empty text finding nothing, with the graph read around the found rows alone; the panel paints them as an `earlier` group and a row opens the record through `tasks.detail` like any row.
   That search finds its matches in the read-only record process below (`selectClosedTasks`), which returns only their ids, and the main process composes views for those rows alone; a key a panel looks up is one such search, so a burst of lookups never walks the closed history on the main thread, where it would stall the window (`docs/freeze-recorder.md`).
   A host with no record process reads the same selection in its own process.

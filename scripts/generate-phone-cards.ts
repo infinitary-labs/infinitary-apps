@@ -17,10 +17,21 @@ function keep(name: string, contents: string | Buffer) {
     if (!readFileSync(path).equals(bytes)) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-cards.ts");
   } else { mkdirSync(directory, { recursive: true }); writeFileSync(path, bytes); }
 }
+/** Normalize CRLF/CR in `?raw` imports so Windows checkouts match Linux byte-for-byte. */
+const normalizeRawLineEndings = {
+  name: "normalize-raw-line-endings",
+  enforce: "pre" as const,
+  load(id: string) {
+    if (!id.endsWith("?raw")) return null;
+    const text = readFileSync(id.slice(0, -"?raw".length), "utf8").replace(/\r\n?/g, "\n");
+    return `export default ${JSON.stringify(text)};`;
+  },
+};
 /** One parent page's script, bundled from its entry as one readable classic script. */
 async function bundle(entry: string, name: string, file: string) {
   const result = await build({
     configFile: false, root: REPO_ROOT, logLevel: "error",
+    plugins: [normalizeRawLineEndings],
     resolve: { alias: { "@shared": join(REPO_ROOT, "src/shared") } },
     build: { write: false, minify: false, target: "safari18", lib: {
       entry: join(REPO_ROOT, "ios/Infinitary/CardRuntime", entry), name, formats: ["iife"],

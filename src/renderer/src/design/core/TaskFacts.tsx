@@ -722,6 +722,40 @@ function NowWords({
 }
 
 /**
+ * The Now row: the crewmate's newest doing and its age. The task facts draw
+ * it on Info and the record draws it again at the top of Activity, so one
+ * task reads the same line on both. `undefined` holds the row open, empty,
+ * while the record is read, so the panel does not jump.
+ */
+export function NowRow({
+  now,
+  nowWords,
+  onOpenChange,
+  clock,
+  focusable = false,
+}: {
+  now: TaskFacts["now"];
+  nowWords?: (text: string) => ReactNode;
+  onOpenChange?: (url: string) => void;
+  clock: number;
+  focusable?: boolean;
+}) {
+  return (
+    <div className="row">
+      <div className="label" data-task-fact-label="">
+        {m.uiTaskFactsNow()}
+      </div>
+      <div className="now">
+        <span className="note" data-task-fact="now">
+          {now ? <NowWords now={now} words={nowWords} onOpen={onOpenChange} /> : " "}
+        </span>
+        {now && <Age at={now.at} now={clock} focusable={focusable} />}
+      </div>
+    </div>
+  );
+}
+
+/**
  * The shared task facts after the status (the design skill's NowPanel
  * "Shared task facts"): the task, Now, Progress, the task's own browser,
  * then the fact strip - the model, its intelligence and reasoning, the
@@ -831,21 +865,13 @@ export function TaskFactRows({
       {afterProject}
       {/* Held open while the record is read, so the panel does not jump. */}
       {facts.now !== null && (
-        <div className="row">
-          <div className="label" data-task-fact-label="">
-            {m.uiTaskFactsNow()}
-          </div>
-          <div className="now">
-            <span className="note" data-task-fact="now">
-              {facts.now ? (
-                <NowWords now={facts.now} words={nowWords} onOpen={onOpenChange} />
-              ) : (
-                " "
-              )}
-            </span>
-            {facts.now && <Age at={facts.now.at} now={now} focusable={focusable} />}
-          </div>
-        </div>
+        <NowRow
+          now={facts.now}
+          nowWords={nowWords}
+          onOpenChange={onOpenChange}
+          clock={now}
+          focusable={focusable}
+        />
       )}
       {plan && (
         <div className="row">

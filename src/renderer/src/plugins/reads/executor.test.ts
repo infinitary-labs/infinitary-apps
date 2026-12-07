@@ -341,6 +341,80 @@ describe("ReadExecutor", () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  // The record card, its page and the Crewmate tab each read one task's
+  // record; one read serves them all, and an unchanged answer is not news.
+  it("shares one read of a task's record among its readers and skips an answer that says the same", async () => {
+    const { fake, read, set, emit } = api();
+    const record = (title: string) => ({ id: "t1", key: "SCR-1", title });
+    set(record("Fix search"));
+    const executor = new ReadExecutor(fake);
+    const card: unknown[] = [];
+    const page: unknown[] = [];
+    executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => card.push(v), onError: () => {} },
+    );
+    executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => page.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(card).toEqual([record("Fix search")]);
+    expect(page).toEqual([record("Fix search")]);
+    // A reader that joins later takes the held value with no read of its own.
+    const late: unknown[] = [];
+    executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => late.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(late).toEqual([record("Fix search")]);
+    // Another task is its own read.
+    executor.subscribe("tasks.detail", { id: "t2" }, { onValue: () => {}, onError: () => {} });
+    await flush();
+    expect(read).toHaveBeenCalledTimes(2);
+    // A change elsewhere re-reads once for all, and the same answer reaches no one.
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(card).toHaveLength(1);
+    expect(page).toHaveLength(1);
+    // A changed record reaches every reader once.
+    set(record("Fix search by key"));
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(card).toEqual([record("Fix search"), record("Fix search by key")]);
+    expect(page).toEqual([record("Fix search"), record("Fix search by key")]);
+    expect(late).toEqual([record("Fix search"), record("Fix search by key")]);
+  });
+
+  it("delivers the first answer after a failed read even when it equals the value held before", async () => {
+    const { fake, read, emit } = api();
+    const record = { id: "t1", key: "SCR-1" };
+    read.mockResolvedValueOnce(record);
+    const values: unknown[] = [];
+    const errors: unknown[] = [];
+    new ReadExecutor(fake).subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => values.push(v), onError: (e) => errors.push(e) },
+    );
+    await flush();
+    read.mockRejectedValueOnce(new Error("link dropped"));
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(errors).toHaveLength(1);
+    // The core answers the same record again: the reader that holds an error needs it.
+    read.mockResolvedValueOnce({ ...record });
+    emit({ type: "turn_end" } as FmEvent);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(values).toEqual([record, record]);
+  });
+
   it("joins a reader that arrives mid-read to that read, and retries one that follows a failure", async () => {
     const { fake } = api();
     let settle: { resolve: (v: unknown) => void; reject: (e: Error) => void } | undefined;
@@ -526,6 +600,104 @@ describe("ReadExecutor", () => {
     push("inf:tasks", { seq: 20, n: 0 });
     push("inf:tasks:delta", { baseSeq: 20, seq: 21, add: 2 });
     expect(values.at(-1)).toEqual({ seq: 21, n: 2 });
+    stop();
+  });
+
+  it("retries when a reader joins after a failed re-read instead of handing out stale data", async () => {
+    const { fake, emit } = api();
+    let attempt = 0;
+    const read = vi.fn(async () => {
+      attempt += 1;
+      if (attempt === 2) throw new Error("boom");
+      return { id: "t1", status: "active" };
+    });
+    const executor = new ReadExecutor({ ...fake, read });
+    const firstValues: unknown[] = [];
+    const firstErrors: unknown[] = [];
+    const stopFirst = executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => firstValues.push(v), onError: (e) => firstErrors.push(e) },
+    );
+    await flush();
+    expect(firstValues).toEqual([{ id: "t1", status: "active" }]);
+    // Trigger a re-read that fails, leaving the existing reader in an error state.
+    emit({ type: "turn_end", taskId: "t1" });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(firstErrors).toHaveLength(1);
+    // A late reader joining while failedSince is true triggers a retry instead of
+    // receiving the stale pre-failure value and leaving the first reader stuck.
+    const secondValues: unknown[] = [];
+    const stopSecond = executor.subscribe(
+      "tasks.detail",
+      { id: "t1" },
+      { onValue: (v) => secondValues.push(v), onError: () => {} },
+    );
+    await flush();
+    expect(secondValues).toEqual([]);
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(firstValues).toHaveLength(2);
+    expect(secondValues).toEqual([{ id: "t1", status: "active" }]);
+    stopFirst();
+    stopSecond();
+  });
+
+  it("delivers a matching valueFromPush and skips stale presentation repaints after a failed re-read", async () => {
+    const { fake, emit, push } = api();
+    const presentation = new Set<() => void>();
+    const catalog = {
+      "tasks.board": {
+        channel: "inf:tasks:board",
+        args: z.strictObject({}),
+        toRequest: () => [],
+        invalidate: {
+          presentation: true,
+          valueFromPush: "inf:tasks",
+          events: () => true,
+          sameValue: (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b),
+        },
+        description: "",
+      },
+    } as unknown as ConstructorParameters<typeof ReadExecutor>[1];
+    let attempt = 0;
+    const read = vi.fn(async () => {
+      attempt += 1;
+      if (attempt === 2) throw new Error("boom");
+      return { seq: 1 };
+    });
+    const values: unknown[] = [];
+    const errors: unknown[] = [];
+    const executor = new ReadExecutor(
+      {
+        ...fake,
+        read,
+        onPresentation: (listener) => {
+          presentation.add(listener);
+          return () => presentation.delete(listener);
+        },
+      },
+      catalog,
+    );
+    const stop = executor.subscribe(
+      "tasks.board",
+      {},
+      { onValue: (v) => values.push(v), onError: (e) => errors.push(e) },
+    );
+    await flush();
+    expect(values).toEqual([{ seq: 1 }]);
+    emit({ type: "turn_end", taskId: "t1" });
+    await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
+    expect(errors).toHaveLength(1);
+    // Presentation must not repaint the stale pre-failure value over the error.
+    for (const listener of presentation) listener();
+    expect(values).toHaveLength(1);
+    // A matching push is recovery news and must be delivered, clearing failedSince.
+    push("inf:tasks", { seq: 1 });
+    expect(values).toEqual([{ seq: 1 }, { seq: 1 }]);
+    // Once recovered, an identical push is deduplicated again.
+    push("inf:tasks", { seq: 1 });
+    expect(values).toHaveLength(2);
     stop();
   });
 });

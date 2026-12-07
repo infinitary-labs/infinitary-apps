@@ -101,10 +101,15 @@ async function repository({ host = "github.com", conflict = false } = {}) {
   ];
   stub.setRulesets(rules(35, "Main integration", ["squash"]));
   stub.setRulesets(rules(91, "Release backports", ["rebase", "merge"]), RELEASE);
-  return { stub, forge, open, read, before };
+  const pushCorrection = () => {
+    commit("calibration.test", "raw=1 offset=2 reading=3", "-m", "test(meter): correct the sample");
+    git("push", bare, BACKPORT);
+    return git("rev-parse", BACKPORT);
+  };
+  return { stub, forge, open, read, before, pushCorrection };
 }
 
-// INA-40: a numbered or branch-based pull read must agree with the original release target and its rules.
+// A numbered or branch-based pull read must agree with the original release target and its rules.
 it("serves a release pull request and branch-specific rules through the real forge", async () => {
   const { stub, forge, open, before } = await repository();
   const opened = await open();
@@ -128,16 +133,16 @@ it("serves a release pull request and branch-specific rules through the real for
   expect(await forge.branchRules(RELEASE)).toMatchObject([
     { name: "Release backports", mergeMethods: ["rebase", "merge"] },
   ]);
+  stub.setBranchRulesFailure(RELEASE, 403);
+  await expect(forge.branchRules(RELEASE)).rejects.toMatchObject({ failure: "permission" });
   expect(await forge.branchRules("main")).toMatchObject([
     { name: "Main integration", mergeMethods: ["squash"] },
   ]);
-  stub.setBranchRulesFailure(RELEASE, 403);
   stub.setBranchRulesFailure("main", 404);
-  await expect(forge.branchRules(RELEASE)).rejects.toMatchObject({ failure: "permission" });
   await expect(forge.branchRules("main")).rejects.toMatchObject({ failure: "not-found" });
 });
 
-// INA-40: replay each authored backport on its release target, independently of main's queue.
+// Replay each authored backport on its release target, independently of main's queue.
 it("rebases both backports with provenance and returns the new release tip", async () => {
   const { stub, forge, open, read, before } = await repository();
   stub.setMergeQueue(true);
@@ -159,7 +164,7 @@ it("rebases both backports with provenance and returns the new release tip", asy
   expect(read("show", `${RELEASE}:calibration.test`)).toBe("raw=0 offset=2 reading=2");
 });
 
-// INA-40: merge commits and squash merges must produce different ancestry, not just different labels.
+// Merge commits and squash merges must produce different ancestry, not just different labels.
 it("creates a two-parent merge on the direct Enterprise endpoint", async () => {
   const { forge, open, read, before } = await repository({ host: "git.example.test" });
   const merged = await forge.putIn(await open(), before.backport, "merge");
@@ -169,7 +174,7 @@ it("creates a two-parent merge on the direct Enterprise endpoint", async () => {
   expect(read("log", "-1", "--format=%B", RELEASE)).toBe(`${TITLE}\n\n${BODY}`);
 });
 
-// INA-40: a request contrary to the release target's rules must not change its ref.
+// A request contrary to the release target's rules must not change its ref.
 it("refuses a squash on a release target that allows only rebase or merge commits", async () => {
   const { forge, open, read, before } = await repository();
   await expect(forge.putIn(await open(), before.backport, "squash")).rejects.toThrow(
@@ -189,7 +194,20 @@ it("applies a permitted squash on main as a single commit", async () => {
   expect(read("show", "main:calibration.test")).toBe("raw=0 offset=2 reading=2");
 });
 
-// INA-40: an actual Git conflict must not become a successful pull request or leave a scratch worktree.
+// A later push invalidates approval at the old head before Git can move the release ref.
+it("refuses an outdated release merge after the source branch is pushed again", async () => {
+  const { stub, forge, open, read, before, pushCorrection } = await repository();
+  const approved = await open();
+  const newer = pushCorrection();
+  expect(await forge.pull(approved.number)).toMatchObject({ headSha: newer });
+  await expect(forge.putIn(approved, before.backport, "rebase")).rejects.toThrow(
+    "Head branch was modified",
+  );
+  expect(stub.merges()).toEqual([]);
+  expect(read("rev-parse", RELEASE)).toBe(before.release);
+});
+
+// An actual Git conflict must not become a successful pull request or leave a scratch worktree.
 it("refuses a conflicting rebase without mutating the release ref or leaving a worktree", async () => {
   const { stub, forge, open, read, before } = await repository({ conflict: true });
   const pull = await open();

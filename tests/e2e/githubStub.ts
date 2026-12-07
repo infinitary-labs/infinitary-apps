@@ -1130,21 +1130,9 @@ export async function startGitHubStub(
           send(200, { state, statuses, total_count: statuses.length });
           return;
         }
-        const branchPath = /^\/branches\/(.+)$/.exec(rest);
-        if (method === "GET" && branchPath) {
-          const branch = decodeURIComponent(branchPath[1] ?? "");
-          if (history) {
-            try {
-              send(200, { name: branch, commit: { sha: history.head(branch) } });
-            } catch {
-              send(404, { message: "Branch not found" });
-            }
-            return;
-          }
-          if (branch === DEFAULT_BRANCH) {
-            send(200, { name: branch, commit: { sha: checkFilesVersion } });
-            return;
-          }
+        if (method === "GET" && rest === `/branches/${DEFAULT_BRANCH}`) {
+          send(200, { name: DEFAULT_BRANCH, commit: { sha: checkFilesVersion } });
+          return;
         }
         if (method === "GET" && rest === "/contents/.github/workflows") {
           const listed = Object.keys(checkFiles).filter((file) =>

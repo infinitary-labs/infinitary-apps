@@ -660,7 +660,10 @@ export class GitHubForge implements Forge {
     };
     const first = await this.asyncMerge(`${path}-async`, body, {
       ordinary: true,
-      direct: () => this.putInDirect(change, path, body),
+      direct: async () => {
+        await this.confirmDestination(change);
+        return this.putInDirect(change, path, body);
+      },
     });
     if (first && "direct" in first) return first.direct;
     // A merge queue merges its own way and writes its own commit words, and
@@ -668,14 +671,15 @@ export class GitHubForge implements Forge {
     // failed, with nothing sent on. The version alone then goes to the
     // queue by name, an action that takes it into the queue or refuses it
     // and can never merge it another way.
-    const reading =
-      first?.status === "failed" && /\bmerge queue\b/i.test(first.details?.message ?? "")
-        ? await this.asyncMerge(
-            `${path}-async`,
-            { sha: headSha, merge_action: "merge_queue" },
-            { ordinary: true },
-          )
-        : first;
+    let reading = first;
+    if (first?.status === "failed" && /\bmerge queue\b/i.test(first.details?.message ?? "")) {
+      await this.confirmDestination(change);
+      reading = await this.asyncMerge(
+        `${path}-async`,
+        { sha: headSha, merge_action: "merge_queue" },
+        { ordinary: true },
+      );
+    }
     if (reading?.status === "merged")
       return reading.details?.sha ? { sha: reading.details.sha } : {};
     if (reading?.status === "enqueued") return { queued: true };
@@ -691,6 +695,29 @@ export class GitHubForge implements Forge {
       "transient",
       `${this.place} had not finished merging ${this.label(change)} when the app stopped reading`,
     );
+  }
+
+  /**
+   * Recheck a bound pull request's destination before a fallback merge send
+   * (`putInDirect` or the merge-queue retry): a fresh-read guard before the
+   * second send, not an atomic destination guarantee from GitHub.
+   */
+  private async confirmDestination(change: ForgeChange): Promise<void> {
+    if (!change.destination) return;
+    const pull = (await this.request(
+      "GET",
+      `${this.repoPath()}/pulls/${numbered(change)}`,
+    )) as PullStateJson | null;
+    if (movedDestination(change, pull?.base?.ref))
+      throw new ForgeDestinationMoved(
+        movedDestinationMessage(
+          this.label(change),
+          this.place,
+          pull?.base?.ref,
+          change.destination,
+          "merge",
+        ),
+      );
   }
 
   /** The direct merge (`PUT .../merge`), for a GitHub without the asynchronous one. */

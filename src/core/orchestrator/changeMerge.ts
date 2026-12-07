@@ -21,7 +21,6 @@ import {
   bindTaskBase,
   changeWorkingBranch,
   movedOffTaskBase,
-  ownBaseWords,
   resolvedWorkBranch,
 } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
@@ -62,7 +61,17 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
-import type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
+import {
+  branchInProject,
+  type MergeBoundary,
+  type MergeGuard,
+  type MergeStop,
+  mergedReceipt,
+  ownBaseRefused,
+  type PrOutcome,
+  readDecided,
+  sleep,
+} from "./mergeOutcome";
 import { approveOnce } from "./outsideApproval";
 import {
   pinnedRequestRepo,
@@ -76,7 +85,16 @@ import { sendForReview } from "./reviewDraftSend";
 import { admittedStack } from "./stackApproval";
 import { taskContributesUpstream } from "./workShape";
 
-export type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
+export {
+  branchInProject,
+  type MergeBoundary,
+  type MergeGuard,
+  type MergeStop,
+  mergedReceipt,
+  type PrOutcome,
+  readDecided,
+  sleep,
+} from "./mergeOutcome";
 
 /**
  * Backoff between put-in attempts retried for a transient host/network
@@ -94,9 +112,6 @@ export const MERGE_RETRY_DELAYS_MS = [300, 900];
  * minute in all; still undecided after the last read, nothing is sent.
  */
 export const UNDECIDED_REREAD_MS = [1_000, 2_000, 3_000, 5_000, 8_000, 11_000];
-
-export const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * A merge attempt with what decides whether it is tried again: `transient`
@@ -331,8 +346,18 @@ export class ChangeMerge {
     // The host's own merge queue took this version: its place there is read
     // before any gate, since the checks and the branch's rules are the
     // queue's to hold now (docs/forge.md, "The host's merge queue").
+    const current = this.options.tasks.get(taskId);
     const handed =
-      guard && checked ? await this.handedOver(checked.forge, checked.change, guard) : undefined;
+      guard && checked
+        ? await this.handedOver(
+            checked.forge,
+            checked.change,
+            guard,
+            current?.delivery?.checkTarget && isForkReview(current.delivery.checkTarget)
+              ? undefined
+              : current,
+          )
+        : undefined;
     if (handed) return handed;
     // The crew's review draft goes for review first, whatever its checks
     // read: checks that skip drafts start only once it is ready, so the
@@ -669,6 +694,13 @@ export class ChangeMerge {
       };
     const unpushed = await this.unpushedPast(taskId, guard.head, true);
     if (unpushed) return unpushed;
+    if (status.offBase)
+      return {
+        ok: false,
+        // i18n-exempt: a tool answer, not shown in the window
+        text: `Cannot merge: ${status.offBase}`,
+        stop: "identity",
+      };
     const unfinished = reading?.overall === "red" || reading?.overall === "pending";
     const passed =
       unfinished &&
@@ -712,10 +744,12 @@ export class ChangeMerge {
       // A change that still has a pull request of its own carries that
       // pull request's story; a pushed branch carries the one confirmed on it.
       let commit: { title: string; body: string };
+      let newestBase = change.base;
       if (change.number !== undefined) {
         const storied = await this.withPublishedStory(taskId, forge, change, guard);
         if ("held" in storied)
           return { ok: false, text: `Cannot merge yet: ${storied.held}.`, stop: "guidance" };
+        if (storied.change !== change) newestBase = storied.change.base ?? newestBase;
         commit = { title: change.title ?? "", body: storied.change.squashMessage ?? "" };
       } else {
         if (!this.options.presentations)
@@ -742,6 +776,9 @@ export class ChangeMerge {
       }
       requireNamed(commit.title, "change title", this.options.namingRule?.() ?? null);
       const fresh = this.options.tasks.get(taskId) ?? record;
+      const newest = { ...change, base: newestBase };
+      const moved = movedOffTaskBase(fresh, newest);
+      if (moved) return ownBaseRefused(forge, newest, moved);
       if (fresh)
         await carryPassedReview({
           tasks: this.options.tasks,
@@ -749,15 +786,13 @@ export class ChangeMerge {
           record: fresh,
           repoDir: dir,
           head: change.headSha,
-          read: taskChangeReader(this.options, fresh),
+          read: taskChangeReader(this.options, fresh, change.branch),
         });
       // A stacked pull request joins the combine only once that branch's work is in.
       const work = located.repo?.workingBranch;
       const into = await resolvedWorkBranch(work, () => forge.defaultBranch());
       const stacked =
-        change.number !== undefined && change.base && change.base !== into
-          ? change.base
-          : undefined;
+        change.number !== undefined && newestBase && newestBase !== into ? newestBase : undefined;
       // A part built on an earlier part's approved version waits in line
       // behind it until that work is in (docs/task-graph.md, "A part that
       // starts at approval"), and keeps naming it once it merged, so the
@@ -834,6 +869,7 @@ export class ChangeMerge {
         ok: false,
         text: `Cannot merge: ${message}`,
         problem: message,
+        ...(caught instanceof ForgeDestinationMoved ? { stop: "identity" as const } : {}),
         ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
         ...(isSignInForgeFailure(caught)
           ? { signIn: this.context.signInFact(forge, repo.id), stop: "sign-in" as const }
@@ -1210,6 +1246,7 @@ export class ChangeMerge {
     forge: Forge,
     change: ForgeChange,
     guard: MergeGuard,
+    ownRecord?: TaskRecord,
   ): Promise<PrOutcome | undefined> {
     const handed = guard.handed?.();
     if (!handed || !forge.inHostQueue || change.number === undefined) return undefined;
@@ -1218,6 +1255,9 @@ export class ChangeMerge {
     const pull = await this.context.pullOf(forge, change.number);
     if (pull.merged) return alreadyMerged(forge, pull, guard.head);
     if (pull.state !== "open") return closedUnmerged(forge, pull);
+    const base = pull.base ?? change.base;
+    const moved = movedOffTaskBase(ownRecord, { branch: change.branch, base });
+    if (moved) return ownBaseRefused(forge, { ...change, base }, moved);
     return guard.unattended && !handed.answered ? hostRemoved(forge, change) : undefined;
   }
 
@@ -1651,14 +1691,6 @@ export function otherMergedFacts(
   };
 }
 
-export function mergedReceipt(pull: ForgePull): NonNullable<PrOutcome["receipt"]> {
-  return {
-    head: pull.headSha,
-    ...(pull.mergedSha ? { sha: pull.mergedSha } : {}),
-    already: true,
-  };
-}
-
 export function stripAttempt(attempt: MergeAttempt): PrOutcome {
   const {
     transient: _transient,
@@ -1667,43 +1699,6 @@ export function stripAttempt(attempt: MergeAttempt): PrOutcome {
     ...outcome
   } = attempt;
   return outcome;
-}
-
-/**
- * A pull request read until GitHub decides whether it can merge `head`: while
- * it reads computing at that head and stays open, it is read again after each
- * of `gaps` in turn (INF-457). The last read comes back with how long the
- * gaps took, and the caller checks it as it would a single read, so a moved
- * head or a closed pull request still stops the merge. Throws as a read does.
- */
-export async function readDecided(
-  read: () => Promise<ForgePull>,
-  head: string,
-  gaps: readonly number[],
-): Promise<{ pull: ForgePull; waited: number }> {
-  let pull = await read();
-  let waited = 0;
-  for (const gap of gaps) {
-    if (
-      pull.readiness !== "computing" ||
-      pull.state !== "open" ||
-      pull.merged ||
-      pull.headSha !== head
-    )
-      break;
-    await sleep(gap);
-    waited += gap;
-    pull = await read();
-  }
-  return { pull, waited };
-}
-
-/**
- * Whether a pull request's branch lives in `project` (owner/name) itself: a
- * merge past the branch rules is never prepared for a fork's branch.
- */
-export function branchInProject(pull: ForgePull, project: string): boolean {
-  return pull.headRepo?.toLowerCase() === project.toLowerCase();
 }
 
 export function readinessStops(
@@ -1772,19 +1767,5 @@ export function readinessStop(
     text: `Cannot merge yet: ${place} reads ${label} as ${pull.readiness}. ${fixedHoldWords("host-rules")}`,
     plain,
     stop,
-  };
-}
-
-/** A merge of the task's own pull request refused for a base moved off the task's choice. */
-export function ownBaseRefused(
-  forge: Pick<Forge, "label">,
-  change: ForgeChange,
-  ownBase: string,
-): { ok: false; text: string; stop: "identity" } {
-  // i18n-exempt: a tool answer, not shown in the window
-  return {
-    ok: false,
-    text: `Cannot merge: ${ownBaseWords(forge.label(change), change.base, ownBase)}`,
-    stop: "identity",
   };
 }

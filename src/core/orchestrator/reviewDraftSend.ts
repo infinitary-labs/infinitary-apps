@@ -1,8 +1,9 @@
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said } from "@shared/i18n/said";
+import { isForkReview } from "@shared/mergeReview";
 import { type ReviewDraft, reviewerHandle } from "@shared/pullReview";
-import { bindTaskBase, movedOffTaskBase, ownBaseWords } from "@shared/workingBranch";
+import { bindTaskBase, movedOffTaskBase } from "@shared/workingBranch";
 import {
   type Forge,
   type ForgeChange,
@@ -14,7 +15,7 @@ import {
 import type { ChangeChecks } from "./changeChecks";
 import type { ChangeContext } from "./changeContext";
 import type { MergeAttempt } from "./changeMerge";
-import type { MergeGuard } from "./mergeOutcome";
+import { type MergeGuard, ownBaseRefused } from "./mergeOutcome";
 
 /**
  * Mark the crew's review draft ready for review on the captain's approved
@@ -48,7 +49,7 @@ export async function sendForReview(
   if (pull.readiness !== "draft") {
     // A send whose answer never came, and the host reads it ready: it went.
     if (sentHere?.unanswered) noteSent(context, taskId, forge, label, kept.number, sentHere, pull);
-    return undefined;
+    return offBaseDraft(context, taskId, forge, change, pull.base);
   }
   if (sentHere)
     return {
@@ -63,16 +64,9 @@ export async function sendForReview(
   // The task's own draft goes for review only on the base the task names, read
   // fresh here and again in the host's last look; a refusal keeps the draft and
   // its approval unspent.
+  const offBase = offBaseDraft(context, taskId, forge, change, pull.base);
+  if (offBase) return offBase;
   const record = context.options.tasks.get(taskId);
-  const base = pull.base ?? change.base;
-  const moved = movedOffTaskBase(record, { branch: change.branch, base });
-  if (moved)
-    return {
-      ok: false,
-      // i18n-exempt: served to the crewmate in the merge answer, stays English
-      text: `Cannot merge: ${ownBaseWords(label, base, moved)}`,
-      stop: "identity",
-    };
   const attempt = { head: change.headSha, at: context.now(), approval, unanswered: true as const };
   let held: string | undefined;
   try {
@@ -103,6 +97,22 @@ export async function sendForReview(
   if (after) checks.observeReview(taskId, after);
   noteSent(context, taskId, forge, label, kept.number, attempt, after);
   return "sent";
+}
+
+/** Refuse the task's own pull request when its fresh read targets another base than the task names. */
+function offBaseDraft(
+  context: ChangeContext,
+  taskId: string,
+  forge: Forge,
+  change: ForgeChange,
+  pullBase: string | undefined,
+): MergeAttempt | undefined {
+  const record = context.options.tasks.get(taskId);
+  const target = record?.delivery?.checkTarget;
+  if (target && isForkReview(target)) return undefined;
+  const base = pullBase ?? change.base;
+  const moved = movedOffTaskBase(record, { branch: change.branch, base });
+  return moved ? ownBaseRefused(forge, { ...change, base }, moved) : undefined;
 }
 
 /**

@@ -1,5 +1,7 @@
 import type { Said } from "@shared/i18n/said";
 import type { SkippedRule } from "@shared/mergeReview";
+import { ownBaseWords } from "@shared/workingBranch";
+import type { ForgePull } from "../forge";
 import type { SignInFact } from "./changeContext";
 
 /**
@@ -142,3 +144,65 @@ export type MergeGuard = {
   place?: { host: string; owner: string; name: string };
   beforeDispatch: (head: string, mark?: boolean) => string | undefined;
 };
+
+/** A merge of the task's own pull request refused for a base moved off the task's choice. */
+export function ownBaseRefused<T extends { base?: string | null }>(
+  forge: { label(change: T): string },
+  change: T,
+  ownBase: string,
+): { ok: false; text: string; stop: "identity" } {
+  // i18n-exempt: a tool answer, not shown in the window
+  return {
+    ok: false,
+    text: `Cannot merge: ${ownBaseWords(forge.label(change), change.base, ownBase)}`,
+    stop: "identity",
+  };
+}
+
+export const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+export function mergedReceipt(pull: ForgePull): NonNullable<PrOutcome["receipt"]> {
+  return {
+    head: pull.headSha,
+    ...(pull.mergedSha ? { sha: pull.mergedSha } : {}),
+    already: true,
+  };
+}
+
+/**
+ * A pull request read until GitHub decides whether it can merge `head`: while
+ * it reads computing at that head and stays open, it is read again after each
+ * of `gaps` in turn (INF-457). The last read comes back with how long the
+ * gaps took, and the caller checks it as it would a single read, so a moved
+ * head or a closed pull request still stops the merge. Throws as a read does.
+ */
+export async function readDecided(
+  read: () => Promise<ForgePull>,
+  head: string,
+  gaps: readonly number[],
+): Promise<{ pull: ForgePull; waited: number }> {
+  let pull = await read();
+  let waited = 0;
+  for (const gap of gaps) {
+    if (
+      pull.readiness !== "computing" ||
+      pull.state !== "open" ||
+      pull.merged ||
+      pull.headSha !== head
+    )
+      break;
+    await sleep(gap);
+    waited += gap;
+    pull = await read();
+  }
+  return { pull, waited };
+}
+
+/**
+ * Whether a pull request's branch lives in `project` (owner/name) itself: a
+ * merge past the branch rules is never prepared for a fork's branch.
+ */
+export function branchInProject(pull: ForgePull, project: string): boolean {
+  return pull.headRepo?.toLowerCase() === project.toLowerCase();
+}

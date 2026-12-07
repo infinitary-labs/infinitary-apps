@@ -10,8 +10,15 @@ import {
   setup as setupCrew,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
+import {
+  FakeForge,
+  insertDirectPrTask,
+  insertTask,
+  setup,
+} from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { standingApproval } from "../../../tests/helpers/settleHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { WorkingCopies } from "../helper/workingCopies";
 import {
   type CopyingConversation,
@@ -22,7 +29,11 @@ import { PlacedCopies } from "../placed/placedCopies";
 import { readChangeReading } from "../workspace/changeReading";
 import { APP_GIT_EMAIL, APP_GIT_NAME } from "../workspace/git";
 import { seedProject } from "../workspace/seedProject";
+import { WorkspaceService } from "../workspace/workspaceService";
+import { KeptApproval } from "./keptApproval";
 import { taskChangeReader } from "./reviewCarry";
+import type { SettleServiceHost } from "./settleHost";
+import { SettleLocks } from "./settleLocks";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -410,5 +421,251 @@ describe("review ranges for a task with its own base branch", () => {
       "fm/task-paired",
     )(emptyHome, ownHead);
     expect(ownCarry).toBe(expectedOwnReading);
+  });
+
+  it("scopes conflict-repair and approval change readings to the pinned branch while keeping the task override for its own branch", async () => {
+    const root = scratchDir("infinitary-repair-scope-");
+    const bare = join(root, "origin.git");
+    const repo = join(root, "repo");
+    execFileSync("git", ["init", "--bare", "--initial-branch=main", bare], { stdio: "pipe" });
+    execFileSync("git", ["clone", bare, repo], { stdio: "pipe" });
+    git(repo, "config", "user.name", "Test");
+    git(repo, "config", "user.email", "test@localhost");
+
+    writeFileSync(join(repo, "README.md"), "base\n");
+    git(repo, "add", "README.md");
+    git(repo, "commit", "-m", "chore: init");
+    git(repo, "push", "origin", "HEAD:refs/heads/main");
+
+    // Distinct project Working branch (staging) vs task override (release/2.x).
+    git(repo, "checkout", "-b", "staging");
+    writeFileSync(join(repo, "STAGING.md"), "staging line\n");
+    git(repo, "add", "STAGING.md");
+    git(repo, "commit", "-m", "chore: staging base");
+    git(repo, "push", "origin", "HEAD:refs/heads/staging");
+
+    git(repo, "checkout", "-b", "release/2.x", "main");
+    writeFileSync(join(repo, "RELEASE.md"), "release line\n");
+    git(repo, "add", "RELEASE.md");
+    git(repo, "commit", "-m", "chore: release base");
+    git(repo, "push", "origin", "HEAD:refs/heads/release/2.x");
+
+    // Separately selected branch built on staging, then rebased onto a newer staging commit.
+    git(repo, "checkout", "-b", "stacked/part", "staging");
+    writeFileSync(join(repo, "PART.md"), "separate part\n");
+    git(repo, "add", "PART.md");
+    git(repo, "commit", "-m", "feat: separate part");
+    const partApproved = git(repo, "rev-parse", "HEAD");
+
+    git(repo, "checkout", "staging");
+    writeFileSync(join(repo, "STAGING2.md"), "newer staging\n");
+    git(repo, "add", "STAGING2.md");
+    git(repo, "commit", "-m", "chore: advance staging");
+    const newStagingBase = git(repo, "rev-parse", "HEAD");
+    git(repo, "push", "origin", "HEAD:refs/heads/staging");
+
+    git(repo, "checkout", "stacked/part");
+    git(repo, "rebase", "staging");
+    const partRepaired = git(repo, "rev-parse", "HEAD");
+
+    // Task's own branch built on release/2.x, then rebased onto a newer release/2.x commit.
+    git(repo, "checkout", "-b", "fm/task-ab12cd34", "release/2.x");
+    writeFileSync(join(repo, "OWN.md"), "own change\n");
+    git(repo, "add", "OWN.md");
+    git(repo, "commit", "-m", "feat: own change");
+    const ownApproved = git(repo, "rev-parse", "HEAD");
+
+    git(repo, "checkout", "release/2.x");
+    writeFileSync(join(repo, "RELEASE2.md"), "newer release\n");
+    git(repo, "add", "RELEASE2.md");
+    git(repo, "commit", "-m", "chore: advance release");
+    const newReleaseBase = git(repo, "rev-parse", "HEAD");
+    git(repo, "push", "origin", "HEAD:refs/heads/release/2.x");
+
+    git(repo, "checkout", "fm/task-ab12cd34");
+    git(repo, "rebase", "release/2.x");
+    const ownRepaired = git(repo, "rev-parse", "HEAD");
+    git(repo, "fetch", "origin");
+
+    const expectedPartApproved = await readChangeReading(repo, partApproved, {
+      workingBranch: "staging",
+    });
+    const expectedPartRepaired = await readChangeReading(repo, partRepaired, {
+      workingBranch: "staging",
+    });
+    const wrongPartApproved = await readChangeReading(repo, partApproved, {
+      workingBranch: "release/2.x",
+    });
+    const wrongPartRepaired = await readChangeReading(repo, partRepaired, {
+      workingBranch: "release/2.x",
+    });
+    expect(expectedPartApproved).toBeTruthy();
+    expect(expectedPartRepaired).toBeTruthy();
+    expect(expectedPartApproved).not.toBe(wrongPartApproved);
+    expect(expectedPartRepaired).not.toBe(wrongPartRepaired);
+
+    const expectedOwnApproved = await readChangeReading(repo, ownApproved, {
+      workingBranch: "release/2.x",
+    });
+    const expectedOwnRepaired = await readChangeReading(repo, ownRepaired, {
+      workingBranch: "release/2.x",
+    });
+    const wrongOwnApproved = await readChangeReading(repo, ownApproved, {
+      workingBranch: "staging",
+    });
+    const wrongOwnRepaired = await readChangeReading(repo, ownRepaired, {
+      workingBranch: "staging",
+    });
+    expect(expectedOwnApproved).toBeTruthy();
+    expect(expectedOwnRepaired).toBeTruthy();
+    expect(expectedOwnApproved).not.toBe(wrongOwnApproved);
+    expect(expectedOwnRepaired).not.toBe(wrongOwnRepaired);
+
+    const forge = new FakeForge();
+    const { db, tasks, repos, service } = setup({ forge });
+    seedProject(db, {
+      id: "repo-meter",
+      name: "meter",
+      path: repo,
+      origin: "https://github.com/acme/meter.git",
+      delivery: "direct-pr",
+    });
+    repos.configure("repo-meter", { workingBranch: "staging" });
+    insertTask(tasks, {
+      repoId: "repo-meter",
+      repoDir: repo,
+      worktreeDir: repo,
+      shape: { kind: "implement", base_branch: "release/2.x" },
+    });
+    const repoId = "repo-meter";
+    const workspace = new WorkspaceService(
+      {
+        worktreesDir: join(root, "wt"),
+        worktreePoolDir: join(root, "pool"),
+        worktreeTrashDir: join(root, "trash"),
+        defaultWorkspaceDir: join(root, "ws"),
+      },
+      { pool: false, workingBranch: () => repos.get(repoId)?.workingBranch },
+    );
+
+    // 1. conflictRepair for a separately selected branch uses staging, not release/2.x.
+    const partAuth = standingApproval({
+      id: "appr-part",
+      approvedHead: partApproved,
+      target: {
+        repoId,
+        host: "github.com",
+        owner: "acme",
+        name: "meter",
+        prNumber: 77,
+        branch: "stacked/part",
+        delivery: "direct-pr",
+        method: "squash",
+      },
+    });
+    seedDelivery(tasks, "ab12cd34", {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: ownApproved,
+      reviewSha: partApproved,
+      reviewVerdict: "pass",
+      mergeAuthorization: partAuth,
+    });
+    const partReply = await service.checkTool.checkForCrew("ab12cd34", {
+      conflictRepair: {
+        fromHead: partApproved,
+        toHead: partRepaired,
+        newBase: newStagingBase,
+        impact: "none",
+        changedPaths: [],
+        evidence: "Rebased stacked/part cleanly onto staging.",
+        validation: "Unit suite passed after rebase.",
+      },
+    });
+    expect(partReply).not.toContain("refused");
+    expect(partReply).not.toContain("former address");
+    const afterPart = tasks.get("ab12cd34")?.delivery;
+    expect(afterPart?.mergeAuthorization?.changeReading).toBe(expectedPartApproved);
+    expect(afterPart?.mergeAuthorization?.changeReading).not.toBe(wrongPartApproved);
+    expect(afterPart?.mergeAuthorization?.lineage[0]?.changeReading).toBe(expectedPartRepaired);
+    expect(afterPart?.mergeAuthorization?.lineage[0]?.changeReading).not.toBe(wrongPartRepaired);
+    expect(afterPart?.versionReadings?.[partApproved]).toBe(expectedPartApproved);
+    expect(afterPart?.versionReadings?.[partRepaired]).toBe(expectedPartRepaired);
+
+    // 2. Positive path: conflictRepair for the task's own branch keeps release/2.x.
+    const ownAuth = standingApproval({
+      id: "appr-own",
+      approvedHead: ownApproved,
+      target: {
+        repoId,
+        host: "github.com",
+        owner: "acme",
+        name: "meter",
+        prNumber: 23,
+        branch: "fm/task-ab12cd34",
+        delivery: "direct-pr",
+        method: "squash",
+      },
+    });
+    seedDelivery(tasks, "ab12cd34", {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: ownApproved,
+      reviewSha: ownApproved,
+      reviewVerdict: "pass",
+      mergeAuthorization: ownAuth,
+      versionReadings: {},
+    });
+    const ownReply = await service.checkTool.checkForCrew("ab12cd34", {
+      conflictRepair: {
+        fromHead: ownApproved,
+        toHead: ownRepaired,
+        newBase: newReleaseBase,
+        impact: "none",
+        changedPaths: [],
+        evidence: "Rebased own branch cleanly onto release/2.x.",
+        validation: "Unit suite passed after rebase.",
+      },
+    });
+    expect(ownReply).not.toContain("refused");
+    expect(ownReply).not.toContain("former address");
+    const afterOwn = tasks.get("ab12cd34")?.delivery;
+    expect(afterOwn?.mergeAuthorization?.changeReading).toBe(expectedOwnApproved);
+    expect(afterOwn?.mergeAuthorization?.changeReading).not.toBe(wrongOwnApproved);
+    expect(afterOwn?.mergeAuthorization?.lineage[0]?.changeReading).toBe(expectedOwnRepaired);
+    expect(afterOwn?.mergeAuthorization?.lineage[0]?.changeReading).not.toBe(wrongOwnRepaired);
+    expect(afterOwn?.versionReadings?.[ownApproved]).toBe(expectedOwnApproved);
+    expect(afterOwn?.versionReadings?.[ownRepaired]).toBe(expectedOwnRepaired);
+
+    // 3. KeptApproval.storeApprovalReading pins authorization.target.branch even without checkTarget.
+    const keptHost = { tasks, repos, workspace } as unknown as SettleServiceHost;
+    const kept = new KeptApproval(keptHost, new SettleLocks(keptHost));
+    seedDelivery(tasks, "ab12cd34", {
+      prNumber: 23,
+      headSha: ownApproved,
+      reviewSha: partApproved,
+      reviewVerdict: "pass",
+      checkTarget: undefined,
+      mergeAuthorization: partAuth,
+      versionReadings: {},
+    });
+    await kept.storeApprovalReading("ab12cd34", partAuth);
+    expect(tasks.get("ab12cd34")?.delivery?.mergeAuthorization?.changeReading).toBe(
+      expectedPartApproved,
+    );
+
+    seedDelivery(tasks, "ab12cd34", {
+      prNumber: 23,
+      headSha: ownApproved,
+      reviewSha: ownApproved,
+      reviewVerdict: "pass",
+      checkTarget: undefined,
+      mergeAuthorization: ownAuth,
+      versionReadings: {},
+    });
+    await kept.storeApprovalReading("ab12cd34", ownAuth);
+    expect(tasks.get("ab12cd34")?.delivery?.mergeAuthorization?.changeReading).toBe(
+      expectedOwnApproved,
+    );
   });
 });

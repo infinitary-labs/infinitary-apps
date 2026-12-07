@@ -1,6 +1,7 @@
 import { repairTrialOf } from "@shared/batches";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
+import { isForkReview } from "@shared/mergeReview";
 import { appTool } from "../axi/appToolWords";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
@@ -274,7 +275,22 @@ export class CheckChangeTool {
       const located = this.context.locate(taskId);
       if ("said" in located) return located.said;
       const { record, dir } = located;
-      const approvedHead = record.delivery?.mergeAuthorization?.approvedHead;
+      const authorization = record.delivery?.mergeAuthorization;
+      const approvedHead = authorization?.approvedHead;
+      // Scope change readings to the branch pinned by the standing approval,
+      // keeping the task's own base branch only for the task's own branch.
+      const ownApproved =
+        !(authorization?.review && isForkReview(authorization.review)) &&
+        (!authorization?.target.repoId ||
+          !record.repoId ||
+          authorization.target.repoId === record.repoId);
+      const approvedBranch = ownApproved
+        ? (authorization?.review?.branch ??
+          authorization?.target.branch ??
+          record.delivery?.checkTarget?.branch ??
+          record.branch ??
+          undefined)
+        : "";
       const builtOn = approvedBaseCandidates(this.options.tasks, record, this.options.repos);
       await this.context.branchHome(record);
       const facts: LineageFacts =
@@ -286,7 +302,7 @@ export class CheckChangeTool {
               toHead: conflictRepair.toHead,
               newBase: conflictRepair.newBase,
               ...(builtOn.length ? { builtOn } : {}),
-              read: taskChangeReader(this.options, record),
+              read: taskChangeReader(this.options, record, approvedBranch),
             }).catch(
               (caught: unknown): LineageFacts => ({
                 known: false,

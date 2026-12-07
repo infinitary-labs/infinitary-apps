@@ -52,7 +52,6 @@ import {
   MergeWithdrawn,
   otherMerged,
   otherMergedFacts,
-  ownBaseRefused,
   type PrOutcome,
   readDecided,
   readinessStop,
@@ -61,6 +60,7 @@ import {
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
+import { ownBaseRefused } from "./mergeOutcome";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
 /**
@@ -877,6 +877,7 @@ export class MergeReviews {
                 body: "",
               },
               guard,
+              isForkReview(review) ? undefined : this.options.tasks.get(taskId),
             );
       if (handed && !handed.ok) return handed;
     }

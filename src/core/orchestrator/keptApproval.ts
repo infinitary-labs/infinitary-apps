@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { removalAnswer } from "@shared/checkRepair";
 import { failedBatch } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
+import { isForkReview } from "@shared/mergeReview";
 import { deliveryForRecord, opensPullRequest, ownsBatches } from "@shared/repos";
 import { forgeLocationOf } from "../forge";
 import { currentChange } from "../storage/changeProjection";
@@ -1140,10 +1141,18 @@ export class KeptApproval {
       const repo = fresh.repoId ? this.host.repos.get(fresh.repoId) : undefined;
       const dir = home ?? repo?.path ?? fresh.repoDir;
       if (!dir) return;
+      const sameRepo =
+        !(authorization.review && isForkReview(authorization.review)) &&
+        (!authorization.target.repoId ||
+          !fresh.repoId ||
+          authorization.target.repoId === fresh.repoId);
       const approvedBranch =
-        authorization.review?.branch ?? fresh.delivery?.checkTarget?.branch ?? fresh.branch;
+        authorization.review?.branch ??
+        authorization.target.branch ??
+        fresh.delivery?.checkTarget?.branch ??
+        fresh.branch;
       const ownBase =
-        approvedBranch && approvedBranch === fresh.branch
+        sameRepo && approvedBranch && approvedBranch === fresh.branch
           ? fresh.shape?.base_branch?.trim() || undefined
           : undefined;
       const reading = await (ownBase

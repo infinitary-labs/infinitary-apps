@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   completionBody,
   fakeCrewmate,
@@ -17,12 +17,15 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkShape } from "../../shared/routingPolicy";
 import { changeWorkingBranch } from "../../shared/workingBranch";
+import type { Batches } from "../batches/batches";
 import type { ForgePull } from "../forge";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { createChangeDelivery } from "./changeDelivery";
+import type { ChangePresentations } from "./changePresentations";
+import type { MergeGuard } from "./mergeOutcome";
 import { baseBranchShape, mergesInOwnBatch, needsBaseBranchChoice } from "./workShape";
 
 fakeCrewTimersEachTest();
@@ -230,6 +233,137 @@ describe("a task with its own base branch and the project's batch", () => {
     const record = { branch: "fm/task-own", shape: { base_branch: "release/2.x" } };
     expect(changeWorkingBranch(record, "fm/task-own", "staging")).toBe("release/2.x");
     expect(changeWorkingBranch(record, "stacked/part", "staging")).toBe("staging");
+  });
+
+  it("refuses real batch admission after a kept-approval retarget while keeping on-base PRs and pushed branches eligible", async () => {
+    const { tasks, repos, file } = project({ delivery: "queue-pr" });
+    repos.configure("repo-meter", { workingBranch: "staging" });
+    const head = "a".repeat(40);
+    const prTask = file("batchpr1", { base_branch: "staging" }, "running");
+    const prBranch = prTask.branch ?? "fm/task-batchpr1";
+    const pushedTask = file("batchbr2", undefined, "running");
+    const enqueued: Array<{ repoId: string; entry: Parameters<Batches["enqueue"]>[1] }> = [];
+    const batches = {
+      standing: () => undefined,
+      status: () => undefined,
+      sentBack: () => [],
+      enqueue: vi.fn(async (repoId: string, entry: Parameters<Batches["enqueue"]>[1]) => {
+        enqueued.push({ repoId, entry });
+      }),
+    } as unknown as Batches;
+
+    let readIndex = 0;
+    let bases: Array<string | undefined> = ["main"];
+    let activeNumber: number | undefined = 23;
+    const forge = new FakeForge();
+    forge.defaultBranch = async () => "main";
+    forge.changeFor = async (branch: string) => {
+      const base = bases[Math.min(readIndex, bases.length - 1)];
+      readIndex += 1;
+      return {
+        ...(activeNumber === undefined ? {} : { number: activeNumber }),
+        url:
+          activeNumber === undefined ? null : `https://github.com/acme/meter/pull/${activeNumber}`,
+        branch,
+        headSha: head,
+        title: "fix: keep batch destination",
+        body: "Story body.",
+        ...(base === undefined ? {} : { base }),
+      };
+    };
+    Object.assign(forge, {
+      pull: async (number: number): Promise<ForgePull> => {
+        const base = bases[Math.min(Math.max(readIndex - 1, 0), bases.length - 1)] ?? "staging";
+        return openPull({ number, branch: prBranch, base, headSha: head });
+      },
+    });
+    const presentations = {
+      startingCommitsFrom: () => {},
+      assertPublished: async (_taskId: string, change: { base?: string; body?: string }) => ({
+        ...change,
+        squashMessage: change.body ?? "",
+      }),
+      batchCommit: () => ({ title: "fix: pushed batch branch", body: "Pushed branch body." }),
+    } as unknown as ChangePresentations;
+    const delivery = createChangeDelivery({
+      tasks,
+      repos,
+      batches: () => batches,
+      presentations,
+      forgeFor: () => forge,
+      validateRange: async () => {},
+    });
+    const guard: MergeGuard = {
+      approval: "appr-batch",
+      head,
+      prNumber: 23,
+      unattended: true,
+      approvedAt: 100,
+      beforeDispatch: () => undefined,
+    };
+
+    // 1. Retargeted to main before checks.run: refused before enqueue, never enqueued as stacked.
+    seedDelivery(tasks, prTask.id, {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: head,
+    });
+    const checkRefused = await delivery.merges.merge(prTask.id, guard);
+    expect(checkRefused).toMatchObject({ ok: false, stop: "identity" });
+    expect(checkRefused.text).toContain("merges into main, not staging");
+    expect(enqueued).toEqual([]);
+
+    // 2. On-base (staging) at checks.run, retargeted to main on withPublishedStory's reread: refused.
+    seedDelivery(tasks, prTask.id, {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: head,
+      presentations: [
+        {
+          branch: prBranch,
+          revisions: [],
+          receipts: [],
+          published: {
+            number: 23,
+            head,
+            revision: 1,
+            state: "confirmed",
+            region: "story",
+            regionHash: "rhash-1",
+            contentHash: "hash-1",
+          },
+        },
+      ],
+    });
+    readIndex = 0;
+    bases = ["staging", "main"];
+    const storyRefused = await delivery.merges.merge(prTask.id, guard);
+    expect(storyRefused).toMatchObject({ ok: false, stop: "identity" });
+    expect(storyRefused.text).toContain("merges into main, not staging");
+    expect(enqueued).toEqual([]);
+
+    // 3. Positive path: on-base PR targeting staging joins the batch with no stacked base.
+    readIndex = 0;
+    bases = ["staging", "staging"];
+    const onBase = await delivery.merges.merge(prTask.id, guard);
+    expect(onBase).toMatchObject({ ok: false, stop: "queue" });
+    expect(enqueued).toHaveLength(1);
+    expect(enqueued[0]?.entry).toMatchObject({ taskId: prTask.id, number: 23, head });
+    expect(enqueued[0]?.entry.base).toBeUndefined();
+
+    // 4. Positive path: an ordinary pushed branch (no PR number) stays batch-eligible.
+    activeNumber = undefined;
+    readIndex = 0;
+    bases = [undefined];
+    const pushed = await delivery.merges.merge(pushedTask.id, {
+      ...guard,
+      prNumber: undefined,
+    });
+    expect(pushed).toMatchObject({ ok: false, stop: "queue" });
+    expect(enqueued).toHaveLength(2);
+    expect(enqueued[1]?.entry).toMatchObject({ taskId: pushedTask.id, head });
+    expect(enqueued[1]?.entry.number).toBeUndefined();
+    expect(enqueued[1]?.entry.base).toBeUndefined();
   });
 });
 

@@ -18,7 +18,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
-import { type ForgeChange, ForgeDestinationMoved } from "./forge";
+import { type ForgeChange, ForgeDestinationMoved, ForgeError } from "./forge";
 import { BitbucketForge } from "./providers/bitbucket/bitbucketForge";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
 import { GitHubForge } from "./providers/github/githubForge";
@@ -858,5 +858,229 @@ describe("saved-story, plain-description and draft readiness refusals on same-he
     expect(third.draft).toBe(false);
     expect(readyMutations()).toHaveLength(1);
     expect(tasks.get(TASK_ID)?.delivery?.validationReadiness?.state).toBe("ready");
+  });
+
+  it("refuses an ordinary captain-click merge on a ready review-draft reread or queue-removal resume retarget, then merges back on release/2.x", async () => {
+    let secondPullBase = "main";
+    const { fetcher, calls } = recordFetch((method, path, body) => {
+      if (method === "GET" && path === "/repos/acme/meter")
+        return Response.json({
+          allow_squash_merge: true,
+          allow_merge_commit: false,
+          allow_rebase_merge: false,
+          default_branch: "main",
+        });
+      if (method === "GET" && path.startsWith("/repos/acme/meter/pulls?"))
+        return Response.json([githubPr({ draft: false, base: { ref: "release/2.x" } })]);
+      if (method === "GET" && path === "/repos/acme/meter/pulls/23") {
+        const count = calls.filter(
+          (c) => c.method === "GET" && c.path === "/repos/acme/meter/pulls/23",
+        ).length;
+        // Call 1 is checks.run (on-base); call 2 is sendForReview or handedOver (fresh read).
+        return Response.json(
+          githubPr({
+            draft: false,
+            mergeable_state: "clean",
+            base: { ref: count >= 2 ? secondPullBase : "release/2.x" },
+          }),
+        );
+      }
+      if (method === "GET" && path.includes("/check-runs"))
+        return Response.json({
+          total_count: 1,
+          check_runs: [{ name: "ci", status: "completed", conclusion: "success" }],
+        });
+      if (method === "GET" && path.includes("/status")) return Response.json({ statuses: [] });
+      if (method === "GET" && path.includes("/actions/runs"))
+        return Response.json({ total_count: 0, workflow_runs: [] });
+      if (method === "GET" && path.includes("/contents/"))
+        return Response.json({ message: "not found" }, { status: 404 });
+      if (method === "POST" && path === "/graphql") {
+        const query = String((body as { query?: string })?.query ?? "");
+        if (query.includes("isInMergeQueue"))
+          return Response.json({
+            data: { repository: { pullRequest: { isInMergeQueue: false } } },
+          });
+        return Response.json({
+          data: {
+            repository: {
+              pullRequest: {
+                reviewDecision: null,
+                reviewRequests: { nodes: [] },
+                latestReviews: { nodes: [] },
+              },
+            },
+          },
+        });
+      }
+      if (method === "PUT" && path === "/repos/acme/meter/pulls/23/merge-async")
+        return Response.json({ status: "merged", details: { sha: MERGED } });
+      return Response.json({ message: `unexpected ${method} ${path}` }, { status: 404 });
+    });
+    const forge = new GitHubForge(
+      { kind: "github", host: "github.com", owner: "acme", name: "meter", dir: "" },
+      { token: async () => "gh-token", fetch: fetcher, sleep: async () => {} },
+    );
+    const { tasks, delivery } = taskHarness({
+      origin: "https://github.com/acme/meter.git",
+      forge: () => forge,
+      baseBranch: "release/2.x",
+    });
+    const mergeWrites = () =>
+      calls.filter(
+        (c) => c.method === "PUT" && (c.path.endsWith("/merge") || c.path.endsWith("/merge-async")),
+      );
+
+    // 1. Ordinary captain-click merge (no saved story): recorded review draft is already ready,
+    // and sendForReview's fresh pull read sees a retarget to main.
+    seedDelivery(tasks, TASK_ID, {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: HEAD,
+      reviewDraft: { number: 23, draft: false },
+    });
+    const draftGuard: MergeGuard = {
+      approval: "appr-ready-draft",
+      head: HEAD,
+      prNumber: 23,
+      unattended: false,
+      beforeDispatch: vi.fn(() => undefined),
+    };
+    const draftRefused = await delivery.merges.merge(TASK_ID, draftGuard);
+    expect(draftRefused).toMatchObject({ ok: false, stop: "identity" });
+    expect(draftRefused.text).toContain("merges into main, not release/2.x");
+    expect(mergeWrites()).toEqual([]);
+
+    // 2. Host merge-queue removal resume: handedOver's fresh pull read sees a retarget to main.
+    calls.length = 0;
+    seedDelivery(tasks, TASK_ID, {
+      prNumber: 23,
+      prUrl: "https://github.com/acme/meter/pull/23",
+      headSha: HEAD,
+      reviewDraft: undefined,
+    });
+    const handedGuard: MergeGuard = {
+      approval: "appr-handed",
+      head: HEAD,
+      prNumber: 23,
+      unattended: false,
+      handed: () => ({ answered: true }),
+      beforeDispatch: vi.fn(() => undefined),
+    };
+    const handedRefused = await delivery.merges.merge(TASK_ID, handedGuard);
+    expect(handedRefused).toMatchObject({ ok: false, stop: "identity" });
+    expect(handedRefused.text).toContain("merges into main, not release/2.x");
+    expect(mergeWrites()).toEqual([]);
+
+    // 3. Positive path back on release/2.x: merges cleanly.
+    calls.length = 0;
+    secondPullBase = "release/2.x";
+    const merged = await delivery.merges.merge(TASK_ID, handedGuard);
+    expect(merged).toMatchObject({ ok: true, receipt: { head: HEAD, sha: MERGED } });
+    expect(mergeWrites()).toHaveLength(1);
+  });
+
+  it("rechecks a bound destination before GitHub's delayed queue and Enterprise direct fallbacks without replaying an unknown result", async () => {
+    const bound: ForgeChange = {
+      number: 23,
+      url: "https://github.com/acme/meter/pull/23",
+      branch: BRANCH,
+      headSha: HEAD,
+      title: "fix: meter reading",
+      base: "release/2.x",
+      destination: "release/2.x",
+    };
+
+    // 1. Delayed merge-queue fallback: poll reports merge-queue refusal, reread sees main -> no 2nd send.
+    let rereadBase = "main";
+    let asyncSends = 0;
+    const queue = recordFetch((method, path, body) => {
+      if (method === "PUT" && path === "/repos/acme/meter/pulls/23/merge-async") {
+        asyncSends += 1;
+        if ((body as { merge_action?: string })?.merge_action === "merge_queue")
+          return Response.json({ status: "enqueued" });
+        return Response.json({ status: "pending", details: { uuid: "op-queue" } });
+      }
+      if (method === "GET" && path === "/repos/acme/meter/pulls/23/merge-async/op-queue")
+        return Response.json({
+          status: "failed",
+          details: { message: "Changes must be made through a merge queue." },
+        });
+      if (method === "GET" && path === "/repos/acme/meter/pulls/23")
+        return Response.json(githubPr({ base: { ref: rereadBase } }));
+      return Response.json({ message: `unexpected ${method} ${path}` }, { status: 404 });
+    });
+    const queueForge = new GitHubForge(
+      { kind: "github", host: "github.com", owner: "acme", name: "meter", dir: "" },
+      { token: async () => "gh-token", fetch: queue.fetcher, sleep: async () => {} },
+    );
+    const queueErr = await queueForge.putIn(bound, HEAD, "squash").catch((e: unknown) => e);
+    expect(queueErr).toBeInstanceOf(ForgeDestinationMoved);
+    expect((queueErr as ForgeDestinationMoved).beforeSend).toBe(true);
+    expect((queueErr as Error).message).toContain("now targets main, not release/2.x");
+    expect(asyncSends).toBe(1);
+
+    // Positive path: back on release/2.x, sends merge_action: "merge_queue" and returns queued.
+    asyncSends = 0;
+    rereadBase = "release/2.x";
+    const queued = await queueForge.putIn(bound, HEAD, "squash");
+    expect(queued).toEqual({ queued: true });
+    expect(asyncSends).toBe(2);
+
+    // 2. Enterprise Server direct fallback (404 on merge-async): reread sees main -> no PUT /merge.
+    let directBase = "main";
+    const enterprise = recordFetch((method, path) => {
+      if (method === "PUT" && path === "/repos/acme/meter/pulls/23/merge-async")
+        return Response.json({ message: "Not Found" }, { status: 404 });
+      if (method === "GET" && path === "/repos/acme/meter/pulls/23")
+        return Response.json(githubPr({ base: { ref: directBase } }));
+      if (method === "PUT" && path === "/repos/acme/meter/pulls/23/merge")
+        return Response.json({ merged: true, sha: MERGED });
+      return Response.json({ message: `unexpected ${method} ${path}` }, { status: 404 });
+    });
+    const enterpriseForge = new GitHubForge(
+      { kind: "github", host: "github.com", owner: "acme", name: "meter", dir: "" },
+      { token: async () => "gh-token", fetch: enterprise.fetcher, sleep: async () => {} },
+    );
+    const directErr = await enterpriseForge.putIn(bound, HEAD, "squash").catch((e: unknown) => e);
+    expect(directErr).toBeInstanceOf(ForgeDestinationMoved);
+    expect((directErr as ForgeDestinationMoved).beforeSend).toBe(true);
+    expect((directErr as Error).message).toContain("now targets main, not release/2.x");
+    expect(
+      enterprise.calls.filter(
+        (c) => c.method === "PUT" && c.path === "/repos/acme/meter/pulls/23/merge",
+      ),
+    ).toEqual([]);
+
+    // Positive path: back on release/2.x, sends direct PUT /merge once.
+    enterprise.calls.length = 0;
+    directBase = "release/2.x";
+    const directMerged = await enterpriseForge.putIn(bound, HEAD, "squash");
+    expect(directMerged).toEqual({ sha: MERGED });
+    expect(
+      enterprise.calls.filter(
+        (c) => c.method === "PUT" && c.path === "/repos/acme/meter/pulls/23/merge",
+      ),
+    ).toHaveLength(1);
+
+    // 3. Unknown outcome (poll loses track with 404): never replays or triggers fallback.
+    const unknown = recordFetch((method, path) => {
+      if (method === "PUT" && path === "/repos/acme/meter/pulls/23/merge-async")
+        return Response.json({ status: "pending", details: { uuid: "op-lost" } });
+      if (method === "GET" && path === "/repos/acme/meter/pulls/23/merge-async/op-lost")
+        return Response.json({ message: "Not Found" }, { status: 404 });
+      return Response.json({ message: `unexpected ${method} ${path}` }, { status: 404 });
+    });
+    const unknownForge = new GitHubForge(
+      { kind: "github", host: "github.com", owner: "acme", name: "meter", dir: "" },
+      { token: async () => "gh-token", fetch: unknown.fetcher, sleep: async () => {} },
+    );
+    const unknownErr = await unknownForge.putIn(bound, HEAD, "squash").catch((e: unknown) => e);
+    expect(unknownErr).toBeInstanceOf(ForgeError);
+    expect((unknownErr as ForgeError).failure).toBe("transient");
+    expect(unknown.calls.filter((c) => c.method === "PUT")).toHaveLength(1);
+    expect(
+      unknown.calls.filter((c) => c.method === "GET" && c.path === "/repos/acme/meter/pulls/23"),
+    ).toEqual([]);
   });
 });

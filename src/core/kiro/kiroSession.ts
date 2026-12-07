@@ -74,8 +74,6 @@ export class KiroSession implements ModelSession {
 
   static async open(spec: SessionSpec, deps: KiroSessionDeps): Promise<KiroSession> {
     // i18n-exempt: developer-facing factory boundary error.
-    if (spec.shape.turns !== "rolling") throw new Error("Kiro ACP supports rolling sessions only.");
-    // i18n-exempt: developer-facing factory boundary error.
     if (spec.binding.backend !== "kiro")
       throw new Error(`Kiro cannot open a ${spec.binding.backend} binding.`);
     // i18n-exempt: developer-facing factory boundary error.

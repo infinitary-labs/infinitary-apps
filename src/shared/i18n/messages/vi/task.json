@@ -71,7 +71,7 @@
   "taskQueueWaitSince": "{wait} · từ {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · chưa ghi nhận thời điểm bắt đầu chờ",
   "taskQueueWaitTag": "Đang chờ một tag chứa {tasks}",
-  "taskStartNeedsBaseBranch": "{task} đang chờ chọn nhánh cơ sở trước khi bắt đầu. Hãy đợi đến khi phó thuyền trưởng có thể trả lời, hoặc đặt nhánh cơ sở cho tác vụ trước.",
+  "taskStartNeedsBaseBranch": "{task} đang chờ chọn nhánh cơ sở trước khi bắt đầu. Hãy đợi đến khi phó thuyền trưởng có thể trả lời, hoặc tắt mục “Hỏi nhánh cơ sở trước khi bắt đầu” trong Cài đặt.",
   "taskStartWaitsTag": "Chưa thể khởi chạy {task}: tác vụ sẽ khởi chạy khi một tag của dự án chứa tất cả công việc đã gộp mà nó đang chờ.",
   "taskStartWithFirstmate": "{task} đã ở chỗ thuyền phó của bạn: thuyền phó tự thực hiện bằng các công cụ của mình, nên không có thủy thủ nào khởi chạy nó.",
   "taskStatusComputerRestarting": "{computer} đang khởi động lại",

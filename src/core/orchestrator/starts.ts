@@ -469,6 +469,7 @@ export class CrewStarts {
           spec.repoId,
           Boolean((builder && headSha) || approved || fromSource),
           repoDir,
+          this.core.options.readHostDefaultBranch,
         );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
@@ -545,6 +546,7 @@ export class CrewStarts {
           spec.repoId,
           Boolean(headSha || branchFrom.base),
           repoDir,
+          this.core.options.readHostDefaultBranch,
         );
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";

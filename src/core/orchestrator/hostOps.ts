@@ -1007,15 +1007,12 @@ export class HostOps {
   }
 
   private noteBaseBranchHold(taskId: string): void {
-    const alreadyNoted = this.core.options.tasks
-      .timeline(taskId)
-      .some((event) => event.data?.baseBranchHold === true);
-    if (alreadyNoted) return;
+    if (this.core.options.tasks.hasNoteWith(taskId, "baseBranchHold", 1)) return;
     this.core.options.tasks.note(
       taskId,
       // i18n-exempt: task timeline note explaining why the start held for a base branch choice
       "Waiting for a base branch choice before starting.",
-      { news: true, data: { baseBranchHold: true } },
+      { news: true, data: { baseBranchHold: 1 } },
     );
   }
 

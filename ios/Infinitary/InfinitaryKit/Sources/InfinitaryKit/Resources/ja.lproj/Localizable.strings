@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · %1$@ から";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 待機開始時刻は記録されていません";
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
-"taskStartNeedsBaseBranch" = "%1$@ は開始前にベースブランチの選択を待っています。一等航海士が応答できるようになるまで待つか、先にタスクにベースブランチを設定してください。";
+"taskStartNeedsBaseBranch" = "%1$@ は開始前にベースブランチの選択を待っています。一等航海士が応答できるようになるまで待つか、設定で「開始前にベースブランチを確認する」をオフにしてください。";
 "taskStartWaitsTag" = "%1$@ はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。";
 "taskStartWithFirstmate" = "%1$@ はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。";
 "taskStatusComputerRestarting" = "%1$@ は再起動中";

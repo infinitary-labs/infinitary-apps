@@ -68,6 +68,7 @@ import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { runBatchFacts } from "./ownBatches";
+import { publicationRepo } from "./publicationRepo";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
 import type { Ticker } from "./ticker";
@@ -422,6 +423,10 @@ export function startHomeCrew({
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
+    readHostDefaultBranch: (record, repo, repoDir) =>
+      forgeFor(record ? publicationRepo(record, repo) : repo, repoDir)
+        .defaultBranch()
+        .catch(() => undefined),
     killJobs: (taskId) => jobs.killForOwner(taskId),
     leftovers: leftoverPrograms,
     step,

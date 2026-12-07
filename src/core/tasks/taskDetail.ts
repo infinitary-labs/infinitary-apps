@@ -120,13 +120,25 @@ export function taskDetailOf(
   const runsOn = options.runsOn?.(record);
   const taskRepo = record.repoId ? options.repos.get(record.repoId) : undefined;
   const resolvedBaseBranch = effectiveBaseBranch(record, taskRepo);
+  const explicitDefaultChoice = Boolean(
+    record.shape?.use_default_base ||
+      (record.shape?.resolved_base &&
+        !record.shape.resolved_base.branch &&
+        (record.shape.base_branch?.trim() || taskRepo?.workingBranch?.trim())),
+  );
   const baseBranch = resolvedBaseBranch
     ? {
         branch: resolvedBaseBranch,
         source: (record.shape?.base_branch?.trim() ? "task" : "project") as "task" | "project",
       }
-    : record.shape?.use_default_base
-      ? { branch: "", source: "task" as const, isDefault: true }
+    : explicitDefaultChoice
+      ? {
+          branch: "",
+          source: (record.shape?.base_branch?.trim() || record.shape?.use_default_base
+            ? "task"
+            : "project") as "task" | "project",
+          isDefault: true,
+        }
       : undefined;
   const decisionCards = decisionCardsFor({
     task: taskDecisionCards(record),

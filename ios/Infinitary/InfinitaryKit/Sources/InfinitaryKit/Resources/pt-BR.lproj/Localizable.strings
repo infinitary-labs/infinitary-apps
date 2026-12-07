@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · início da espera não registrado";
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
-"taskStartNeedsBaseBranch" = "%1$@ aguarda a escolha de uma branch base antes de iniciar. Aguarde até que seu imediato possa responder ou defina primeiro uma branch base na tarefa.";
+"taskStartNeedsBaseBranch" = "%1$@ aguarda a escolha de uma branch base antes de iniciar. Aguarde até que seu imediato possa responder ou desative “Perguntar pela branch base antes de iniciar” nos Ajustes.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
 "taskStartWithFirstmate" = "%1$@ já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";

@@ -75,7 +75,7 @@
   "taskQueueWaitSince": "{wait} · depuis {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · début de l’attente non enregistré",
   "taskQueueWaitTag": "Attend un tag qui contienne {tasks}",
-  "taskStartNeedsBaseBranch": "{task} attend le choix d’une branche de base avant de démarrer. Attends que ton second puisse répondre, ou définis d’abord une branche de base sur la tâche.",
+  "taskStartNeedsBaseBranch": "{task} attend le choix d’une branche de base avant de démarrer. Attends que ton second puisse répondre, ou désactive « Demander la branche de base avant de démarrer » dans les Réglages.",
   "taskStartWaitsTag": "Impossible de démarrer {task} pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.",
   "taskStartWithFirstmate": "{task} est déjà chez votre second : il fait le travail avec ses propres outils, donc aucun membre d’équipage ne la démarre.",
   "taskStatusComputerRestarting": "{computer} redémarre",

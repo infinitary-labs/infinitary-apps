@@ -18,7 +18,12 @@ import {
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { wayToSend } from "../forge/mergeWays";
 import { HostOps } from "../orchestrator/hostOps";
-import { customBaseForStart, stampResolvedBase } from "../orchestrator/startBase";
+import {
+  customBaseForStart,
+  prepareMovedHomeWorktree,
+  prepareStartBase,
+  stampResolvedBase,
+} from "../orchestrator/startBase";
 import { handOffShape, mergesInOwnBatch, workShape } from "../orchestrator/workShape";
 import { appPathsFor } from "../paths";
 import { PlacedCopies } from "../placed/placedCopies";
@@ -26,7 +31,7 @@ import { openDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "./repoRegistry";
-import { installMovedTaskBase, markedTaskBase } from "./taskBranches";
+import { markedTaskBase } from "./taskBranches";
 import { WorkspaceService } from "./workspaceService";
 
 const git = (cwd: string, ...args: string[]) =>
@@ -463,9 +468,11 @@ describe("handOffShape and TaskService base_branch edits", () => {
       ),
     ).toBe("local-only");
 
-    // Distinct custom base on a batched repo ships as direct-pr and stays outside batches,
-    // while an explicit default branch ("main") is normalized at preparation so every caller
-    // (publication, checks, cards, merge) keeps it batched without an extra defaultBranch arg.
+    // prepareStartBase compares against the host default branch (not local origin/HEAD):
+    // 1) When local origin/HEAD is main but host default is develop, explicit "main" stays custom!
+    // 2) When host default is unreadable (undefined), explicit "main" stays custom!
+    // 3) When host default IS "main", explicit "main" normalizes to resolved_base.branch = null
+    //    so every caller (publication, checks, cards, merge) keeps it batched without an extra arg.
     expect(deliveryForRecord(tasks.get(d.id) ?? {}, "queue-pr")).toBe("direct-pr");
     expect(mergesInOwnBatch(tasks.get(d.id), repos.get(repo.id), "own")).toBe(false);
     const eMain = seedTask(tasks, {
@@ -475,7 +482,40 @@ describe("handOffShape and TaskService base_branch edits", () => {
       status: "queued",
       shape: { kind: "fix", base_branch: "main" },
     });
-    stampResolvedBase(tasks, eMain.id, tasks.get(eMain.id), "main", "1234abcd", false, "main");
+    const prepDevelop = await prepareStartBase(
+      tasks,
+      repos,
+      eMain.id,
+      tasks.get(eMain.id),
+      repo.id,
+      false,
+      repoDir,
+      async () => "develop",
+    );
+    expect(prepDevelop.customBase).toBe("main");
+    const prepUnreadable = await prepareStartBase(
+      tasks,
+      repos,
+      eMain.id,
+      tasks.get(eMain.id),
+      repo.id,
+      false,
+      repoDir,
+      async () => undefined,
+    );
+    expect(prepUnreadable.customBase).toBe("main");
+    const prepMain = await prepareStartBase(
+      tasks,
+      repos,
+      eMain.id,
+      tasks.get(eMain.id),
+      repo.id,
+      false,
+      repoDir,
+      async () => "main",
+    );
+    expect(prepMain.customBase).toBeUndefined();
+    prepMain.stamp("1234abcd");
     expect(tasks.get(eMain.id)?.shape?.resolved_base).toEqual({ branch: null, sha: "1234abcd" });
     expect(deliveryForRecord(tasks.get(eMain.id) ?? {}, "queue-pr")).toBe("queue-pr");
     expect(mergesInOwnBatch(tasks.get(eMain.id), repos.get(repo.id), "own")).toBe(true);
@@ -660,10 +700,19 @@ describe("PlacedCopies custom base branch contract guard", () => {
         copyRecordThere: async () => {},
       });
 
-    // Older paired computer without custom-base-branch is refused
+    // Older paired computer without custom-base-branch is refused both prepare AND moveIn
     const older = makeCopies([]);
     await expect(
       older.prepare("dev-1", task.id, "repo-1", undefined, "inf/placed-1", "release/2.x"),
+    ).rejects.toThrow(/Studio Mac must be updated.*release\/2\.x/);
+    stampResolvedBase(tasks, task.id, tasks.get(task.id), "release/2.x", "b".repeat(40), false);
+    await expect(
+      older.moveIn("dev-1", task.id, "attempt-1", {
+        repoId: "repo-1",
+        head: "c".repeat(40),
+        branch: "inf/placed-1",
+        pack: join(root, "missing.pack"),
+      }),
     ).rejects.toThrow(/Studio Mac must be updated.*release\/2\.x/);
 
     // Updated paired computer receives baseBranch and forwards recoveredBase
@@ -792,15 +841,19 @@ describe("Moves, reattached branches, routedReviewBase refusal, and base-branch 
     });
 
     // Simulate a branch already brought home without base marks (e.g. out-of-reach move):
-    // installMovedTaskBase restores the original resolved_base SHA (not taskHead).
+    // prepareMovedHomeWorktree (TaskMoves' home path) creates the worktree without refusing
+    // and restores the original resolved_base SHA (not taskHead).
     git(repo, "branch", "inf/moved-1", taskHead);
     expect(await markedTaskBase(repo, "inf/moved-1")).toBeUndefined();
-    await installMovedTaskBase(
-      repo,
-      "inf/moved-1",
-      { branch: "release/2.x", sha: releaseSha },
-      false,
+    const movedCopy = await prepareMovedHomeWorktree(
+      ws,
+      "moved-1",
+      {
+        shape: { resolved_base: { branch: "release/2.x", sha: releaseSha } },
+      } as Parameters<typeof prepareMovedHomeWorktree>[2],
+      { repoDir: repo, head: taskHead, branch: "inf/moved-1" },
     );
+    expect(movedCopy.branch).toBe("inf/moved-1");
     expect(await markedTaskBase(repo, "inf/moved-1")).toEqual({
       ref: "refs/remotes/origin/release/2.x",
       sha: releaseSha,

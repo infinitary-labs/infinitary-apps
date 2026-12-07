@@ -30,9 +30,14 @@ export type TaskProtocolOptions = {
   validationEvidence?: (taskId: string, evidence: ValidationEvidence[]) => ValidationEvidence[];
   /** Repo facts the views denormalize; absent repos read as none. */
   repos: {
-    get(
-      id: string,
-    ): ({ name: string; delivery: RepoDelivery; autonomy: boolean } & PolicyRepo) | undefined;
+    get(id: string):
+      | ({
+          name: string;
+          delivery: RepoDelivery;
+          autonomy: boolean;
+          workingBranch?: string;
+        } & PolicyRepo)
+      | undefined;
   };
   /** The open card stack: which decision card a task waits on. */
   cards: {

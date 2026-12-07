@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import {
   CUSTOM_BASE_UNSUPPORTED_REFUSAL,
   effectiveBaseBranch,
@@ -10,7 +9,6 @@ import type { RepoView } from "@shared/repos";
 import type { Forge, ForgeChange } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
-import { defaultBranchName } from "../workspace/changeReading";
 import { taskRemoteName } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { installMovedTaskBase } from "../workspace/taskBranches";
@@ -127,9 +125,10 @@ export function stampResolvedBase(
 }
 
 /**
- * Resolves the custom base branch (normalizing an explicit default branch to
- * undefined so every downstream caller agrees) and returns a stamper that locks
- * the authoritative prepared base once the working copy is acquired.
+ * Resolves the custom base branch — comparing against the publication route's host
+ * default branch (`readHostDefaultBranch`) rather than local `origin/HEAD`, and keeping
+ * the explicit branch whenever the host default cannot be read — and returns a stamper
+ * that locks the authoritative prepared base once the working copy is acquired.
  */
 export async function prepareStartBase(
   tasks: TaskService,
@@ -139,6 +138,11 @@ export async function prepareStartBase(
   repoId: string | null,
   superseded: boolean,
   repoDir?: string,
+  readHostDefaultBranch?: (
+    record: TaskRecord | undefined,
+    repo: RepoView,
+    repoDir: string,
+  ) => Promise<string | undefined>,
 ): Promise<{
   customBase: string | undefined;
   expectedOrigin: string | undefined;
@@ -146,10 +150,11 @@ export async function prepareStartBase(
 }> {
   const repo = repoId ? repos?.get(repoId) : undefined;
   const rawCustomBase = customBaseForStart(record, repoId, repos, superseded);
-  const defaultBranch =
-    rawCustomBase && repoDir && existsSync(repoDir)
-      ? await defaultBranchName(repoDir).catch(() => "")
-      : "";
+  const hostDefault =
+    rawCustomBase && repo && repoDir && readHostDefaultBranch
+      ? await readHostDefaultBranch(record, repo, repoDir).catch(() => undefined)
+      : undefined;
+  const defaultBranch = hostDefault?.trim() || undefined;
   const customBase =
     rawCustomBase && defaultBranch && rawCustomBase === defaultBranch ? undefined : rawCustomBase;
   return {
@@ -163,7 +168,7 @@ export async function prepareStartBase(
         recoveredBranch ?? customBase,
         sha,
         superseded,
-        defaultBranch || undefined,
+        defaultBranch,
       ),
   };
 }

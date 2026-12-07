@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · seit %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · Beginn der Wartezeit nicht erfasst";
 "taskQueueWaitTag" = "Wartet auf ein Tag, das %1$@ enthält";
-"taskStartNeedsBaseBranch" = "%1$@ wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein Erster Offizier antworten kann, oder lege zuerst einen Basis-Branch für die Aufgabe fest.";
+"taskStartNeedsBaseBranch" = "%1$@ wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein Erster Offizier antworten kann, oder deaktiviere „Vor dem Start nach Basis-Branch fragen“ in den Einstellungen.";
 "taskStartWaitsTag" = "%1$@ kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.";
 "taskStartWithFirstmate" = "%1$@ liegt schon bei deinem ersten Offizier: Er erledigt sie mit seinen eigenen Werkzeugen, daher startet sie kein Crewmitglied.";
 "taskStatusComputerRestarting" = "%1$@ wird neu gestartet";

@@ -802,6 +802,16 @@ export type CrewSupervisorOptions = {
     elsewhere?: (taskId: string) => SecretUsesElsewhere;
   };
   /**
+   * Reads the host's default branch on the task's publication route (`forge.defaultBranch()`),
+   * or undefined when unreadable. Used at preparation to normalize an explicitly named default
+   * branch without relying on local `origin/HEAD`.
+   */
+  readHostDefaultBranch?: (
+    record: import("../storage/taskRecords").TaskRecord | undefined,
+    repo: RepoView,
+    repoDir: string,
+  ) => Promise<string | undefined>;
+  /**
    * Each task's own browser (docs/task-browser.md), on this Mac or on the
    * computer its task runs on ("On another computer"): absent, its crewmate
    * has no browser. Its fact names the browser a card's browser button

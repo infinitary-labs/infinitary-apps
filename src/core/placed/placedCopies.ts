@@ -966,6 +966,14 @@ export class PlacedCopies {
         record?.shape?.resolved_base?.branch && record.shape.resolved_base.sha
           ? { branch: record.shape.resolved_base.branch, sha: record.shape.resolved_base.sha }
           : undefined;
+      if (
+        resolvedBase &&
+        !listsChange(this.options.devices.version(deviceId)?.changes, CUSTOM_BASE_BRANCH)
+      )
+        throw new PreparationFailed(
+          // i18n-exempt: paired preparation refusal matching prepare's update guard
+          `${this.options.deviceName(deviceId)} must be updated before it can run a task targeting custom base branch "${resolvedBase.branch}".`,
+        );
       const origin =
         prepared?.origin ??
         (input.repoId

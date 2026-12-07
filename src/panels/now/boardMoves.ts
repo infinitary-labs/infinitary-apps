@@ -46,7 +46,7 @@ type DropEffects = NonNullable<PanelTaskDetail["dropEffects"]>;
  * - The Drop task tray is the record's Drop task: it asks once in the
  *   record's words and refuses open parts.
  * - A waiting tile, and a step only the captain can do that rests in
- *   Working on open work, goes nowhere but Drop task (and Done, to its
+ *   Working on its prerequisites, goes nowhere but Drop task (and Done, to its
  *   completion card); Done and Dropped tiles never move; a drop on its own
  *   lane changes nothing.
  */
@@ -131,6 +131,18 @@ function keyList(keys: readonly string[]): string {
 }
 
 const blockedOf = (task: PanelTaskRow) => task.flags.blocked || task.blockedBy.length > 0;
+
+/** No move starts a task while other work holds it: the refusal names that work. */
+function blockedRefusal(task: PanelTaskRow): BoardMove {
+  const waitsOn = keyList(task.blockedBy);
+  return {
+    kind: "refused",
+    text:
+      task.blockedBy.length > 1
+        ? m.nowPanelBoardMoveBlockedMany({ waitsOn })
+        : m.nowPanelBoardMoveBlockedOne({ waitsOn }),
+  };
+}
 const hasParts = (task: PanelTaskRow) => task.children.total > 0;
 
 /** Whether a tile in `lane` can be picked up at all: Done and Dropped tiles never move. */
@@ -181,18 +193,9 @@ export function boardMoveOf(
         : m.nowPanelBoardMoveWaitsForYou(),
     };
   }
-  // A step only the captain can do rests in Working while it waits on open
-  // work, but no move starts or queues it: its card goes up once they close.
-  if (stepWaitsOnWork(task)) {
-    const waitsOn = keyList(task.blockedBy);
-    return {
-      kind: "refused",
-      text:
-        task.blockedBy.length > 1
-          ? m.nowPanelBoardMoveBlockedMany({ waitsOn })
-          : m.nowPanelBoardMoveBlockedOne({ waitsOn }),
-    };
-  }
+  // A step only the captain can do rests in Working while it waits on its
+  // prerequisites, but no move starts or queues it: its card goes up once they finish.
+  if (stepWaitsOnWork(task)) return blockedRefusal(task);
   if (from === "queued" && taskStatusOf(task).mark === "starting") {
     return { kind: "refused", text: m.nowPanelBoardMoveStarting() };
   }
@@ -240,15 +243,7 @@ export function boardMoveOf(
     };
   }
   // Working: the record's Start.
-  if (blocked) {
-    return {
-      kind: "refused",
-      text:
-        task.blockedBy.length > 1
-          ? m.nowPanelBoardMoveBlockedMany({ waitsOn })
-          : m.nowPanelBoardMoveBlockedOne({ waitsOn }),
-    };
-  }
+  if (blocked) return blockedRefusal(task);
   if (task.flags.held) {
     return {
       kind: "refused",

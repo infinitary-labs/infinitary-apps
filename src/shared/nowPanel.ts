@@ -17,8 +17,8 @@ import type { TaskView } from "./tasks";
  * - `waiting` - a live task with a reachable ready decision. Rows shown by default.
  * - `working` - active, whether still working or idle with unmerged work.
  *               Rows shown by default. A task still starting is not here.
- *               A step only the captain can do that still waits on open
- *               work rests here too (`stepWaitsOnWork`).
+ *               A step only the captain can do that still waits on its
+ *               prerequisites rests here too (`stepWaitsOnWork`).
  *               The panel lists a working task's live tree beside it
  *               (`nowGroupsOf`); its finished parts stay under `landed`.
  * - `queued`  - open work that starts by itself when nothing holds it (start
@@ -90,7 +90,7 @@ export type NowGroupInput = Pick<
   | "startAttempt"
   | "activity"
 > &
-  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate" | "blockedBy">>;
+  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate" | "blockedBy" | "flags">>;
 
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
@@ -135,7 +135,7 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
  * not"): `others` while only someone outside the captain and crew can move
  * it - another project's maintainers, an event something connected tells,
  * or a person its crewmate declared - or while a step only the captain can
- * do still waits on open work (`stepWaitsOnWork`), and `you` while a card
+ * do still waits on its prerequisites (`stepWaitsOnWork`), and `you` while a card
  * of it waits for the captain's own word. Null for every other task, a
  * timed wait included. The host's posture already ranks a running turn, a
  * job, queued guidance and a check still running above these, so a rest is
@@ -158,7 +158,9 @@ export const WORKING_REST_TITLES: Readonly<Record<WorkingRest, string>> = {
 
 export function workingRestOf(
   task: Pick<TaskView, "status"> &
-    Partial<Pick<TaskView, "workPosture" | "requiredAction" | "waitingCardId" | "blockedBy">>,
+    Partial<
+      Pick<TaskView, "workPosture" | "requiredAction" | "waitingCardId" | "blockedBy" | "flags">
+    >,
 ): WorkingRest | null {
   if (stepWaitsOnWork(task)) return "others";
   const posture = task.workPosture;
@@ -244,7 +246,9 @@ export function nowGroupsOf(board: { tasks: readonly PlacedTask[] }): Map<string
     task.parentId ? live(byId.get(task.parentId)) : undefined;
   const workingTrees = new Set<string>();
   for (const task of board.tasks) {
-    if (nowGroupOf(task) !== "working") continue;
+    // A step resting on its prerequisites is no work underway, so it never carries
+    // an unstarted parent or its parts into Working.
+    if (nowGroupOf(task) !== "working" || stepWaitsOnWork(task)) continue;
     for (let member = live(task); member; member = liveParentOf(member)) {
       workingTrees.add(member.id);
     }

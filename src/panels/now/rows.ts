@@ -137,7 +137,7 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
  * The one dim word a row may carry. A crew filing reads "found on X"; work
  * waiting on its checks reads "checks", or "batch" for a pending batch status;
  * work resting on someone outside names who, a step only the captain can do
- * that waits on open work reads "waiting", work the captain put off
+ * that waits on its prerequisites reads "waiting", work the captain put off
  * reads "put off", and a task assigned to the first mate reads "first mate".
  */
 export function wordOf(task: PanelTaskRow): string {
@@ -651,7 +651,7 @@ export function tagGroupsOf(
  */
 export function tagGroupBarOf(group: TagGroup): PartSegment[] {
   return group.rows.map(({ task, group: home }) => ({
-    state: home === "waiting" ? "waiting" : home === "working" ? "working" : "rest",
+    state: segmentStateOf(task, home),
     id: task.id,
   }));
 }
@@ -790,6 +790,15 @@ export function partsCountOf(task: PanelTaskRow): { closed: number; total: numbe
 /** What one part reads as on a collapsed parent's bar: the row marks' own states. */
 export type PartState = "done" | "waiting" | "working" | "rest";
 
+/**
+ * An open task's segment by the group it lists under; a step resting on its
+ * prerequisites is not working, so it reads as not finished.
+ */
+function segmentStateOf(task: PanelTaskRow, group: PanelGroup | null): PartState {
+  if (group === "waiting") return "waiting";
+  return group === "working" && !stepWaitsOnWork(task) ? "working" : "rest";
+}
+
 /** The open parts of each task the board holds, by priority then age, read once per board. */
 const openPartsByBoard = new WeakMap<PanelTaskBoard, ReadonlyMap<string, PanelTaskRow[]>>();
 
@@ -837,9 +846,7 @@ export function partsBarOf(board: PanelTaskBoard, task: PanelTaskRow): PartSegme
   }));
   for (const part of openPartsOf(board).get(task.id) ?? []) {
     if (bar.length >= count.total) break;
-    const group = nowGroupOf(part);
-    const state = group === "waiting" ? "waiting" : group === "working" ? "working" : "rest";
-    bar.push({ state, id: part.id });
+    bar.push({ state: segmentStateOf(part, nowGroupOf(part)), id: part.id });
   }
   while (bar.length < count.total) bar.push({ state: "rest", id: null });
   return bar;

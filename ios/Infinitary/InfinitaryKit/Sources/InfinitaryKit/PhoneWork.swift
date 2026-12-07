@@ -231,12 +231,14 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
-                 backlog: backlogSince != nil, handed: firstmate == "handed", blocked: !blockedBy.isEmpty)
+                 backlog: backlogSince != nil, handed: firstmate == "handed", blocked: !blockedBy.isEmpty || flags?.blocked == true)
     }
     /// The Mac's `stepWaitsOnWork` (src/shared/taskPresentation.ts): a step only the captain can do whose card goes up
-    /// only once the open tasks it waits on close. It rests under waiting on others until then, never Waiting on you.
+    /// only once every task it waits on finished. It rests under waiting on others until then, never Waiting on you;
+    /// `flags.blocked` keeps a dropped prerequisite holding it, which `blockedBy` no longer names.
     public var stepWaitsOnWork: Bool {
-        requiredAction != nil && (status == "open" || status == "active") && waitingCardId == nil && !blockedBy.isEmpty
+        requiredAction != nil && (status == "open" || status == "active") && waitingCardId == nil
+            && (!blockedBy.isEmpty || flags?.blocked == true)
     }
     public struct StartAttempt: Decodable, Sendable {
         public let phase: String
@@ -503,7 +505,8 @@ public struct PhoneBoard: Decodable, Sendable {
         func live(_ task: PhoneTask?) -> PhoneTask? { task.flatMap { $0.status == "done" || $0.status == "dropped" ? nil : $0 } }
         func liveParent(_ task: PhoneTask) -> PhoneTask? { live(task.parentId.flatMap { byID[$0] }) }
         var working = Set<String>()
-        for task in tasks where task.group == .working {
+        // A step resting on its prerequisites is no work underway, so it never carries an unstarted parent into Working.
+        for task in tasks where task.group == .working && !task.stepWaitsOnWork {
             var member = live(task)
             while let next = member, working.insert(next.id).inserted { member = liveParent(next) }
         }

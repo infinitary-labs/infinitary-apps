@@ -98,27 +98,31 @@ export const PRESSING_STATUS = [
 
 /**
  * A step only the captain can do (docs/required-actions.md) that still waits
- * on open work: its card goes up only once every task blocking it closes, so
+ * on its prerequisites: its card goes up only once every one of them finished, so
  * until then the crew holds its next move, not the captain (the captain's
  * "the fact that they are awaiting crew work to finish and not waiting on me
  * is very misleading"). It lists under Working's "waiting on others"
  * (`workingRestOf`) and leaves Waiting on you. A card of it already up still
- * waits on the captain.
+ * waits on the captain. `flags.blocked` stays set while a prerequisite that
+ * was dropped holds it, which `blockedBy` no longer names, since a dropped
+ * prerequisite never clears the wait.
  */
 export function stepWaitsOnWork(
   task: Pick<TaskView, "status"> &
-    Partial<Pick<TaskView, "requiredAction" | "waitingCardId" | "blockedBy">>,
+    Partial<Pick<TaskView, "requiredAction" | "waitingCardId" | "blockedBy" | "flags">>,
 ): boolean {
   return (
     task.requiredAction !== undefined &&
     (task.status === "open" || task.status === "active") &&
     !task.waitingCardId &&
-    (task.blockedBy?.length ?? 0) > 0
+    ((task.blockedBy?.length ?? 0) > 0 || task.flags?.blocked === true)
   );
 }
 
 /** The reason beside Backlog on started work that went back there (INF-2062). */
 export const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
+
+const PREREQUISITES_REASON = "Waiting for prerequisites";
 
 const words: Record<TaskStatus, string> = {
   backlog: "Backlog",
@@ -199,6 +203,8 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   }
   if (stepWaitsOnWork(task)) {
     const waits = task.blockedBy ?? [];
+    // Only a dropped prerequisite holds it: no task it waits on is underway.
+    if (waits.length === 0) return reading("idle", PREREQUISITES_REASON);
     const since = waits.length === 1 ? task.blockedSince?.[waits[0] ?? ""] : undefined;
     return {
       ...reading("idle", dependencyWaitWords(waits)),
@@ -207,10 +213,7 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     };
   }
   if (task.requiredAction)
-    return reading(
-      "waiting",
-      task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : "",
-    );
+    return reading("waiting", task.requiredAction.state === "blocked" ? PREREQUISITES_REASON : "");
   if (task.answerNoteId)
     return {
       ...reading(

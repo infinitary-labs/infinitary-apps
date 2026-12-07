@@ -139,7 +139,6 @@ describe("the task board's moves", () => {
     }
   });
 
-  // The captain: "the fact that they are awaiting crew work to finish and not waiting on me is very misleading".
   it("rests a captain step on its open prerequisite in Working, where no move starts or queues it", () => {
     const step = task({
       kind: "operation",

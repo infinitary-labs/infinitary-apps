@@ -62,12 +62,14 @@ describe("a captain step that waits on open crew work", () => {
         presented: waitingOnYou(presentProjects(board.projects, board.tasks)),
       };
     };
-    return { f, build, read };
+    const ready = () => f.tasks.delivery.captainActionReady(stepId);
+    return { f, build, read, ready };
   }
 
   it("lists under waiting on others and counts nowhere while its prerequisite is open", () => {
-    const { build, read } = declared();
+    const { build, read, ready } = declared();
     const { step, counted, presented } = read();
+    expect(ready()).toBe(false);
     expect(step.blockedBy).toEqual([build.key]);
     expect(nowGroupOf(step)).toBe("working");
     expect(workingRestOf(step)).toBe("others");
@@ -80,12 +82,15 @@ describe("a captain step that waits on open crew work", () => {
       `Waiting on ${build.key}`,
       [build.key],
     ]);
+    // Its record names the work it waits on, and neither a decision nor a Start.
+    expect(step.waits?.map((wait) => wait.kind)).toEqual(["dependency"]);
   });
 
   it("waits on the captain once its prerequisite closes", () => {
-    const { f, build, read } = declared();
+    const { f, build, read, ready } = declared();
     f.tasks.close(build.id, { status: "done", reason: "merged", actor: "host" });
     const { step, counted, presented } = read();
+    expect(ready()).toBe(true);
     expect(step.blockedBy).toEqual([]);
     expect(nowGroupOf(step)).toBe("waiting");
     expect(workingRestOf(step)).toBeNull();
@@ -93,5 +98,23 @@ describe("a captain step that waits on open crew work", () => {
     expect(counted).toBe(1);
     expect(presented).toBe(1);
     expect(taskStatusOf(step).word).toBe("Waiting on you");
+    expect(step.waits?.map((wait) => wait.label)).toEqual(["Waiting for your decision"]);
+  });
+
+  // docs/required-actions.md: a dropped prerequisite never clears the wait.
+  it("keeps resting under waiting on others when its prerequisite is dropped", () => {
+    const { f, build, read, ready } = declared();
+    f.tasks.close(build.id, { status: "dropped", reason: "cancelled", actor: "captain" });
+    const { step, counted, presented } = read();
+    expect(ready()).toBe(false);
+    expect(step.blockedBy).toEqual([]);
+    expect(nowGroupOf(step)).toBe("working");
+    expect(workingRestOf(step)).toBe("others");
+    expect(countedAs(step)).toBeNull();
+    expect(counted).toBe(0);
+    expect(presented).toBe(0);
+    const reading = taskStatusOf(step);
+    expect([reading.word, reading.reason]).toEqual(["Idle", "Waiting for prerequisites"]);
+    expect(step.waits?.map((wait) => wait.label)).toEqual([`${build.key} (dropped)`]);
   });
 });

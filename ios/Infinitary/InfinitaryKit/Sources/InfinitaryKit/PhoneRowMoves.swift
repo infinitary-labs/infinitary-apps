@@ -66,6 +66,10 @@ public enum PhoneRowMoves {
     }
 
     private static func blocked(_ task: PhoneTask) -> Bool { task.flags?.blocked == true || !task.blockedBy.isEmpty }
+    /// No move starts a task while other work holds it: the refusal names that work (the Mac's `blockedRefusal`).
+    private static func blockedRefusal(_ task: PhoneTask) -> Move {
+        .refused(PhoneMessages.phoneRowMoveMustFinishFirst(count: max(1, task.blockedBy.count), waitsOn: keyList(task.blockedBy)))
+    }
     private static func hasParts(_ task: PhoneTask) -> Bool { (task.children?.total ?? 0) > 0 }
     /// The task's completion card while it is up: its waiting card settles with a merge (`moveContextOf`).
     private static func completionCard(_ task: PhoneTask) -> String? {
@@ -91,10 +95,8 @@ public enum PhoneRowMoves {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        // A step only the captain can do rests in Working on open work; no move starts or queues it.
-        if task.stepWaitsOnWork {
-            return .refused(PhoneMessages.phoneRowMoveMustFinishFirst(count: max(1, task.blockedBy.count), waitsOn: keyList(task.blockedBy)))
-        }
+        // A step only the captain can do rests in Working on its prerequisites; no move starts or queues it.
+        if task.stepWaitsOnWork { return blockedRefusal(task) }
         if from == .queued && PhoneTaskFacts.status(task).mark == "starting" { return .refused(PhoneMessages.phoneRowMoveIsStarting()) }
         if task.status == "active" { return startedMove(task, from: from, to: target) }
         if from == .working || !PhoneRecord.unstartedWork(task) { return .refused(PhoneMessages.phoneRowMoveAlreadyStarted()) }
@@ -118,9 +120,7 @@ public enum PhoneRowMoves {
                         confirm: PhoneRowMoveWords.queue)
         }
         // Working: the record's Start.
-        if blocked(task) {
-            return .refused(PhoneMessages.phoneRowMoveMustFinishFirst(count: max(1, task.blockedBy.count), waitsOn: waitsOn))
-        }
+        if blocked(task) { return blockedRefusal(task) }
         if task.flags?.held == true { return .refused(PhoneMessages.phoneRowMoveHeldNoDrag()) }
         if hasParts(task) { return .refused(PhoneMessages.phoneRowMovePartsStart()) }
         if task.startPolicy == "when-ready" { return .refused(PhoneMessages.phoneRowMoveAlreadyQueued()) }

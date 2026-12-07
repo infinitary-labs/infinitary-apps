@@ -142,9 +142,11 @@ public struct PhoneTaskFacts: Sendable {
         let onRequest = task.startPolicy == "on-request"
         if task.status == "done" { return reading("done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }
         if task.status == "dropped" { return reading("dropped", task.requiredAction?.result ?? (task.closedReason == "failed" ? PhoneMessages.phoneTaskFactsClosedFailed() : "")) }
-        // A step only the captain can do that still waits on open work names that work, as on the Mac (`taskStatusOf`).
+        // A step only the captain can do that still waits on its prerequisites names them, as on the Mac (`taskStatusOf`).
         if task.stepWaitsOnWork {
             let waits = task.blockedBy
+            // Only a dropped prerequisite holds it: no task it waits on is underway.
+            if waits.isEmpty { return reading("idle", PhoneMessages.phoneTaskFactsWaitingPrerequisites()) }
             return reading("idle", dependencyWaitWords(waits), since: waits.count == 1 ? task.blockedSince?[waits[0]] : nil, waitsOn: waits)
         }
         if let required = task.requiredAction { return reading("waiting", required.state == "blocked" ? PhoneMessages.phoneTaskFactsWaitingPrerequisites() : "") }

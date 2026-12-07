@@ -213,7 +213,7 @@ try {
   // INF-1517: a minimized card's task (`minimizedCardId`, src/shared/taskWaiting.ts) is the sixth input.
   // INF-2928 piece 1: started work sent back to the backlog (`backlogSince`) is the seventh.
   // INF-8452: a task handed to the first mate (`firstmate` handed) is the eighth.
-  // A step only the captain can do that still waits on open work (`blockedBy`, `stepWaitsOnWork`) is the ninth.
+  // A step only the captain can do that still waits on its prerequisites (`stepWaitsOnWork`) is the ninth.
   const groups = statuses.flatMap((status) => Array.from({ length: 512 }, (_, bits) => nowGroupOf({
     status, ...(bits & 256 ? { blockedBy: ["task"] } : {}), ...(bits & 128 ? { firstmate: "handed" } : {}), ...(bits & 64 ? { backlogSince: 1 } : {}),
     minimizedCardId: bits & 32 ? "card" : undefined, kind: bits & 16 ? "work" : "operation",

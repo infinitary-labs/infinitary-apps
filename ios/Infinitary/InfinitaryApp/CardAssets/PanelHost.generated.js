@@ -194471,9 +194471,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     sounds: array(taskCardSoundSchema).min(1).optional()
   };
   function stepWaitsOnWork(task) {
-    return task.requiredAction !== void 0 && (task.status === "open" || task.status === "active") && !task.waitingCardId && (task.blockedBy?.length ?? 0) > 0;
+    return task.requiredAction !== void 0 && (task.status === "open" || task.status === "active") && !task.waitingCardId && ((task.blockedBy?.length ?? 0) > 0 || task.flags?.blocked === true);
   }
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
+  const PREREQUISITES_REASON = "Waiting for prerequisites";
   const words = {
     backlog: "Backlog",
     queued: "Queued",
@@ -194514,6 +194515,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     if (stepWaitsOnWork(task)) {
       const waits2 = task.blockedBy ?? [];
+      if (waits2.length === 0) return reading("idle", PREREQUISITES_REASON);
       const since2 = waits2.length === 1 ? task.blockedSince?.[waits2[0] ?? ""] : void 0;
       return {
         ...reading("idle", dependencyWaitWords(waits2)),
@@ -194522,10 +194524,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       };
     }
     if (task.requiredAction)
-      return reading(
-        "waiting",
-        task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : ""
-      );
+      return reading("waiting", task.requiredAction.state === "blocked" ? PREREQUISITES_REASON : "");
     if (task.answerNoteId)
       return {
         ...reading(

@@ -151,9 +151,13 @@ export function taskWaitsOf(input: {
         : {}),
       next: { kind: "start", at: gate.until },
     });
+  // A step only the captain can do (docs/required-actions.md) carries a
+  // captain gate that reserves its card until every prerequisite finished:
+  // while one still holds it, that gate is no decision waiting yet.
+  const step = record.delivery?.captainAction !== undefined;
   if (
     decision ||
-    (record.status === "open" && gate?.kind === "captain") ||
+    (record.status === "open" && gate?.kind === "captain" && !(step && holding.length > 0)) ||
     (posture?.state === "idle" && posture.reason === "captain")
   )
     waits.push({
@@ -164,9 +168,14 @@ export function taskWaitsOf(input: {
     });
   // A parent's parts do its work and it has no Start, so it never waits for
   // one: its record names what its parts do (INF-6805's plan, item 2). A task
-  // handed to the first mate is being done and waits for no Start either.
+  // handed to the first mate is being done and waits for no Start either,
+  // nor does a step only the captain can do, which its card completes.
   if (
-    (record.status === "open" && record.startPolicy === "on-request" && !parts && !handed) ||
+    (record.status === "open" &&
+      record.startPolicy === "on-request" &&
+      !parts &&
+      !handed &&
+      !step) ||
     (record.status === "active" && record.backlogSince != null)
   )
     waits.push({

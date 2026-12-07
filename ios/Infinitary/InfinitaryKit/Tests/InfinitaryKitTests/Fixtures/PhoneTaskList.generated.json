@@ -3712,6 +3712,84 @@
               "cardId": "card-2962",
               "state": "blocked"
             }
+          },
+          {
+            "id": "t-2963",
+            "key": "INF-2963",
+            "projectId": "p-inf",
+            "parentId": null,
+            "kind": "work",
+            "title": "Publish the release notes",
+            "goal": "Publish the release notes",
+            "priority": 2,
+            "status": "open",
+            "activity": null,
+            "closedReason": null,
+            "startPolicy": "on-request",
+            "flags": {
+              "blocked": false,
+              "held": false,
+              "needsYou": false,
+              "ready": false
+            },
+            "blockedBy": [],
+            "blocks": [],
+            "children": {
+              "total": 0,
+              "closed": 0
+            },
+            "assignee": null,
+            "model": null,
+            "tier": null,
+            "repo": null,
+            "delivery": null,
+            "outcomeSummary": null,
+            "waitingCardId": null,
+            "createdAt": 1793982180000,
+            "updatedAt": 1793984340000,
+            "startedAt": null,
+            "closedAt": null
+          },
+          {
+            "id": "t-2964",
+            "key": "INF-2964",
+            "projectId": "p-inf",
+            "parentId": "t-2963",
+            "kind": "operation",
+            "title": "Approve the release notes",
+            "goal": "Approve the release notes",
+            "priority": 2,
+            "status": "open",
+            "activity": null,
+            "closedReason": null,
+            "startPolicy": "on-request",
+            "flags": {
+              "blocked": true,
+              "held": false,
+              "needsYou": false,
+              "ready": false
+            },
+            "blockedBy": [],
+            "blocks": [],
+            "children": {
+              "total": 0,
+              "closed": 0
+            },
+            "assignee": null,
+            "model": null,
+            "tier": null,
+            "repo": null,
+            "delivery": null,
+            "outcomeSummary": null,
+            "waitingCardId": null,
+            "createdAt": 1793982240000,
+            "updatedAt": 1793984340000,
+            "startedAt": null,
+            "closedAt": null,
+            "requiredAction": {
+              "cardId": "card-2964",
+              "state": "blocked"
+            }
           }
         ],
         "projects": [
@@ -3741,7 +3819,7 @@
         {
           "section": "working",
           "folds": false,
-          "count": 13,
+          "count": 14,
           "rows": [
             {
               "key": "INF-2953",
@@ -3908,6 +3986,20 @@
               "home": "working"
             },
             {
+              "key": "INF-2964",
+              "depth": 0,
+              "rest": "others",
+              "word": "waiting",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "idle",
+              "reason": "Waiting for prerequisites",
+              "home": "working"
+            },
+            {
               "key": "INF-2951",
               "depth": 0,
               "rest": "you",
@@ -3920,6 +4012,26 @@
               "mark": "idle",
               "reason": "Put off until your word",
               "home": "working"
+            }
+          ]
+        },
+        {
+          "section": "backlog",
+          "folds": true,
+          "count": 1,
+          "rows": [
+            {
+              "key": "INF-2963",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "backlog",
+              "reason": "Starts when you press Start",
+              "home": "backlog"
             }
           ]
         }

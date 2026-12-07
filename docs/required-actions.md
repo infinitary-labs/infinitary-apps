@@ -40,7 +40,8 @@ Prerequisites use existing blocks links; dropped prerequisites never clear a wai
 A card may leave `prerequisites` out of a step that has none, as a plan's step before any of its tasks exist; the app reads it as an empty list (`declaredRequiredActionsSchema`).
 The blocked action stays visible in its record, but its card appears only when prerequisites finish successfully.
 Until then the crew holds its next move, not the captain: Tasks lists it at Working's end under "waiting on others", its status naming the open task it waits on, and no count of what waits on the captain includes it (`stepWaitsOnWork` in `src/shared/taskPresentation.ts`).
-Once every prerequisite closes it lists under Waiting on you; a prerequisite dropped instead keeps it there, since a dropped prerequisite never clears the wait.
+Its record names the work it waits on and neither a decision nor a Start, since its captain gate only reserves the card (`taskWaitsOf`), and it never carries an unstarted parent into Working.
+A dropped prerequisite keeps it resting there, its status reading Waiting for prerequisites and its record naming the dropped task, since a dropped prerequisite never clears the wait; once every prerequisite is done it lists under Waiting on you.
 
 ## A plan's steps
 

@@ -183769,7 +183769,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     continues: string().min(1).max(64).optional()
   });
   const remoteLoginDoingSchema = _enum(["add", "update", "remove", "address"]);
-  const baseBranchSchema = string().trim().min(1).max(255);
   const batchChangeSchema = object({
     taskId: string(),
     branch: string(),
@@ -186376,6 +186375,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     })
   ]);
   const repoKindSchema = _enum(["project", "personal"]);
+  const baseBranchSchema = string().trim().min(1).max(255);
   const repoDeliverySchema = _enum(["direct-pr", "queue-pr", "local-only"]);
   const repoHostSchema = object({
     kind: _enum(["github", "gitlab", "bitbucket", "git"]),

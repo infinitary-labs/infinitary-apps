@@ -795,13 +795,20 @@ export class HostOps {
     return needsBaseBranchChoice(record, repo);
   }
 
-  /** The task's timeline says once that it waits for a base branch choice. */
-  noteBaseBranchHold(taskId: string): void {
-    if (this.core.options.tasks.hasNoteWith(taskId, "baseBranchHold", 1)) return;
-    this.core.options.tasks.note(taskId, m.taskBaseBranchHold(), {
-      news: true,
-      data: { baseBranchHold: 1 },
-    });
+  /**
+   * A start's own check, made as it begins and again just before it claims
+   * the work: nothing starts until the task names a base branch or the
+   * project's own (docs/forge.md, "Asking for a base branch before
+   * starting"), and its timeline says so once.
+   */
+  holdForBaseBranch(record: TaskRecord): boolean {
+    if (!this.baseBranchHold(record)) return false;
+    if (!this.core.options.tasks.hasNoteWith(record.id, "baseBranchHold", 1))
+      this.core.options.tasks.note(record.id, m.taskBaseBranchHold(), {
+        news: true,
+        data: { baseBranchHold: 1 },
+      });
+    return true;
   }
 
   private tellFirstmate(
@@ -991,6 +998,9 @@ export class HostOps {
   }
 
   private sayStartedAsIs(taskId: string, why: string): void {
+    // Its start then waits for a base branch choice, which its timeline says instead.
+    const record = this.core.options.tasks.get(taskId);
+    if (record && this.holdForBaseBranch(record)) return;
     const text = `started without applying your standing directions: ${why}`;
     // The first start's go is this line; a later Start only says it.
     if (!this.core.options.tasks.starts.hadGo(taskId))

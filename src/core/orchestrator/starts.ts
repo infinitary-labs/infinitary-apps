@@ -1081,13 +1081,7 @@ export class CrewStarts {
     if (assignedToFirstmate(record))
       return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
     if (heldForGo(this.core, record, options.requested)) return;
-    // Its project asks for a base branch first: nothing starts until the
-    // task names one or the project's own (docs/forge.md, "Asking for a base
-    // branch before starting"). The first mate hears it at its go or its start.
-    if (this.core.hostOps.baseBranchHold(record)) {
-      this.core.hostOps.noteBaseBranchHold(record.id);
-      return;
-    }
+    if (this.core.hostOps.holdForBaseBranch(record)) return;
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
@@ -1301,8 +1295,10 @@ export class CrewStarts {
       // Checked again as the record stands now: a wait added or an expression
       // changed while it routed holds it, and the tag watcher's look starts it
       // again once a matching tag holds its merged work.
+      // A base branch choice cleared, or the project's ask turned on, while it routed holds it too.
       const standing = this.core.options.tasks.get(taskId);
       if (!standing || !this.core.options.tasks.graph.tagStartable(standing)) return;
+      if (this.core.hostOps.holdForBaseBranch(standing)) return;
       if (
         !this.core.options.tasks.starts.claimForDispatch(
           taskId,

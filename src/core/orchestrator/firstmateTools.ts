@@ -200,7 +200,9 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       // Attach first (P1): the ask that caused the spawn is about the new task.
       host.asks.attach(handle.taskId, "spawn_crewmate", true);
       const record = host.options.tasks.get(handle.taskId);
-      if (record?.title) host.turn.replyFacts.app = startedReply(record.title);
+      // A spawn waiting for its base branch choice has not started, so its reply is the first mate's own words.
+      if (record?.title && handle.crewmate !== "base-branch")
+        host.turn.replyFacts.app = startedReply(record.title);
       host.noteDelivery({
         outcome: "action",
         kind: "work",

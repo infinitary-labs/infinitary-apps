@@ -694,7 +694,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       base_branch: Type.Optional(
         Type.String({
           description:
-            "On the captain's words, the branch this task starts from and offers its pull request onto, in place of the project's working branch; it opens a pull request of its own, never a batch's. Pull-request work only; not with branch_from or start_at_approval.",
+            "On the captain's words, the branch this task starts from and offers its pull request onto, in place of the project's working branch; a branch other than the working branch opens a pull request of its own, never a batch's. Pull-request work only; not with branch_from or start_at_approval.",
         }),
       ),
       use_default_base: Type.Optional(
@@ -779,7 +779,8 @@ export function createCrewTools(delegate: CrewDelegate) {
           : {}),
         ...(params.priority !== undefined ? { priority: params.priority } : {}),
       });
-      const queued = crewmate === "queued";
+      // A spawn waiting for its base branch choice is told to its card as queued, never as started.
+      const queued = crewmate === "queued" || crewmate === "base-branch";
       const named = `${key ? `, key ${key}` : ""}${title ? `, titled "${title}"` : ""}`;
       const fromCard = params.from_card?.trim();
       const started = fromCard ? (delegate.startedFrom?.(fromCard, taskId, queued) ?? "") : "";

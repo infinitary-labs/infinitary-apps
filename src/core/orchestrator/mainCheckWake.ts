@@ -8,7 +8,7 @@ import type { TypedWake } from "./wakes";
 /**
  * Default-branch observations for tasks waiting on baseline checks.
  * Each commit is relayed once when its checks finish; the crew judges whether it clears the wait.
- * One read per project per tick shares the check watch's clock.
+ * One read per project and branch work goes into per tick shares the check watch's clock.
  * A host that cannot read these checks leaves the task-close notification in place.
  */
 
@@ -31,7 +31,8 @@ export type MainBranchReading =
 export type MainCheckWakeHost = {
   tasks: TaskService;
   inbox: Pick<InboxStore, "woken">;
-  read(repoId: string): Promise<MainBranchReading>;
+  /** `branch` is a task's own base branch; absent, the project's working branch. */
+  read(repoId: string, branch?: string): Promise<MainBranchReading>;
   /** The supervisor's own steer on the task's durable lane. */
   steer(taskId: string, wake: TypedWake): Promise<unknown>;
 };
@@ -39,7 +40,7 @@ export type MainCheckWakeHost = {
 const BRANCH_SHA = /^[0-9a-f]{40,64}$/;
 
 export class MainCheckWatcher {
-  /** Projects whose read is out: a slow read is never doubled by the next tick. */
+  /** Branches (keyed as `poll` groups them) whose read is out: a slow read is never doubled by the next tick. */
   private readonly reading = new Set<string>();
   /** Hosts that cannot read a default branch's checks: the close remains the resume. */
   private readonly unsupported = new Set<string>();
@@ -48,32 +49,44 @@ export class MainCheckWatcher {
 
   constructor(private readonly host: MainCheckWakeHost) {}
 
-  /** One pass on the shared tick: each project with a standing baseline wait is read once. */
+  /**
+   * One pass on the shared tick: each branch work goes into with a standing
+   * baseline wait is read once - a task's own base branch, else its
+   * project's working branch.
+   */
   async poll(now: number): Promise<void> {
-    const waiting = new Map<string, string[]>();
+    const waiting = new Map<string, { repoId: string; branch?: string; taskIds: string[] }>();
     for (const record of this.host.tasks.listActive()) {
       if (record.kind !== "work" || !record.repoId) continue;
       if (standingBaselineChecks(record.delivery).length === 0) continue;
-      const ids = waiting.get(record.repoId) ?? [];
-      ids.push(record.id);
-      waiting.set(record.repoId, ids);
+      const branch = record.shape?.base_branch?.trim() || undefined;
+      const key = branch ? `${record.repoId}\n${branch}` : record.repoId;
+      const group = waiting.get(key) ?? { repoId: record.repoId, branch, taskIds: [] };
+      group.taskIds.push(record.id);
+      waiting.set(key, group);
     }
     await Promise.all(
-      [...waiting].map(([repoId, taskIds]) =>
-        this.pollRepo(repoId, taskIds, now).catch((caught: unknown) => {
+      [...waiting].map(([key, { repoId, branch, taskIds }]) =>
+        this.pollRepo(key, repoId, branch, taskIds, now).catch((caught: unknown) => {
           console.warn("[crew] main check wake could not read a project:", caught);
         }),
       ),
     );
   }
 
-  private async pollRepo(repoId: string, taskIds: readonly string[], now: number): Promise<void> {
-    if (this.reading.has(repoId) || this.unsupported.has(repoId)) return;
-    if ((this.retryAfter.get(repoId) ?? 0) > now) return;
-    this.reading.add(repoId);
+  private async pollRepo(
+    key: string,
+    repoId: string,
+    branch: string | undefined,
+    taskIds: readonly string[],
+    now: number,
+  ): Promise<void> {
+    if (this.reading.has(key) || this.unsupported.has(repoId)) return;
+    if ((this.retryAfter.get(key) ?? 0) > now) return;
+    this.reading.add(key);
     let read: MainBranchReading;
     try {
-      read = await this.host.read(repoId);
+      read = await this.host.read(repoId, branch);
     } catch (caught) {
       console.warn("[crew] main check wake could not read the default branch:", caught);
       const retryAt = allowanceResetOf(caught);
@@ -83,7 +96,7 @@ export class MainCheckWatcher {
         ...(retryAt !== undefined ? { retryAt } : {}),
       };
     } finally {
-      this.reading.delete(repoId);
+      this.reading.delete(key);
     }
     // Captain F14: retain the reason on each waiting task without creating a
     // non-final main-check wake (F5). The existing task record deduplicates it.
@@ -114,13 +127,13 @@ export class MainCheckWatcher {
     }
     if (read.kind !== "read" || !BRANCH_SHA.test(read.sha)) {
       this.retryAfter.set(
-        repoId,
+        key,
         Math.max(now + CHECK_WATCH_SLOW_MS, read.kind === "failed" ? (read.retryAt ?? 0) : 0),
       );
       return;
     }
     const sha = read.sha;
-    this.retryAfter.delete(repoId);
+    this.retryAfter.delete(key);
     // Captain F5: absence and incomplete/running readings are not final results.
     if (
       read.complete === false ||

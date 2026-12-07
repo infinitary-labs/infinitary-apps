@@ -519,6 +519,12 @@ export class ChangePublication {
       input.branch?.trim() ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
+    // The task's own pull request goes onto the base branch the task names;
+    // a stacked or other branch keeps the base it is offered onto.
+    const ownBase = own ? record.shape?.base_branch?.trim() : undefined;
+    if (ownBase && input.base?.trim() && input.base.trim() !== ownBase)
+      // i18n-exempt: a tool refusal served to the crewmate
+      return `This task's pull request goes onto ${ownBase}, the base branch the task names, not ${input.base.trim()}.`;
     // A stacked change opens a pull request of its own whatever its branch is called.
     if (!own && !input.base) {
       const renamed = await this.renamedBranchRefusal(taskId, branch);
@@ -534,6 +540,9 @@ export class ChangePublication {
       const batched = own && !input.base ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       const existing = await forge.changeFor(branch);
+      if (ownBase && existing?.base && existing.base !== ownBase)
+        // i18n-exempt: a tool refusal served to the crewmate
+        return `${forge.label(existing)} goes onto ${existing.base}, and this task names ${ownBase} as its base branch. Change its base to ${ownBase} where the project lives, then call ${appTool("open_change")} again.`;
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;

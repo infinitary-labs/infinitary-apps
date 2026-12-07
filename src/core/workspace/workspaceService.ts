@@ -895,6 +895,12 @@ export class WorkspaceService {
       fetch = "failed";
       fetchError = gitFailure(caught);
     }
+    // A branch the start names must be where the project lives, since its
+    // pull request goes onto it: the host saying it has no such branch
+    // refuses the start, while a fetch that failed for any other reason
+    // keeps the last commit seen, as the working branch does.
+    if (named?.trim() && fetchError && /couldn't find remote ref/i.test(fetchError))
+      throw new Error(m.projectsWorkingBranchMissing({ branch: named.trim() }));
     const local = await resolveCommit(repo, `refs/heads/${name}`);
     const remote = await resolveCommit(repo, `refs/remotes/${remoteName}/${name}`);
     const failure = fetchError ? { fetchError } : {};
@@ -1150,7 +1156,8 @@ export class WorkspaceService {
           ["fetch", "--quiet", "--no-tags", remoteName, `+refs/heads/${branch}:${tracking}`],
           {
             timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
-            env: { GIT_TERMINAL_PROMPT: "0" },
+            // git's own English words, which dispatchBase reads for a missing branch.
+            env: { GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
           },
         );
         return;

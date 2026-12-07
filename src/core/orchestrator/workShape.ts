@@ -7,6 +7,7 @@ import { deliveryForRecord, opensPullRequest, ownsBatches, type RepoView } from 
 import {
   type Deliverable,
   type Escalation,
+  isAnswerKind,
   isFolderWork,
   type WorkShape,
   type WorkShapeAsk,
@@ -94,8 +95,9 @@ export function ownBaseBranch(
   return own && own !== repo?.workingBranch?.trim() ? own : undefined;
 }
 
-/** Work kinds that change no code, so no base branch is asked for. */
-const ANSWER_KINDS = new Set(["plan", "research", "retrieval", "reproduce", "review"]);
+/** A base branch choice names one branch, in words the first mate is served. */
+// i18n-exempt: served to the first mate's tools, never shown to a person
+export const BASE_CHOICE_BOTH = "Name either base_branch or use_default_base, not both.";
 
 /** What a base branch choice may be given on, in words the first mate is served. */
 // i18n-exempt: served to the first mate's tools, never shown to a person
@@ -121,11 +123,7 @@ export function baseBranchShape(
   const branch = ask?.base_branch?.trim();
   const useDefault = ask?.use_default_base === true;
   if (!branch && !useDefault) return {};
-  if (branch && useDefault)
-    return {
-      // i18n-exempt: served to the first mate's tools, never shown to a person
-      refused: "Name either base_branch or use_default_base, not both.",
-    };
+  if (branch && useDefault) return { refused: BASE_CHOICE_BOTH };
   const { repo } = project;
   if (
     !repo ||
@@ -149,6 +147,43 @@ export function baseBranchShape(
 }
 
 /**
+ * The one base branch choice that carries to a new attempt: the first of
+ * `shapes` that makes one, its own branch before the project's own, so a
+ * retry keeps the captain's choice unless its ask names another, and never
+ * holds both.
+ */
+export function baseChoice(
+  ...shapes: (Pick<WorkShapeAsk, "base_branch" | "use_default_base"> | null | undefined)[]
+): Pick<WorkShape, "base_branch" | "use_default_base"> {
+  for (const shape of shapes) {
+    const branch = shape?.base_branch?.trim();
+    if (branch) return { base_branch: branch };
+    if (shape?.use_default_base === true) return { use_default_base: true };
+  }
+  return {};
+}
+
+/**
+ * Why a task's base branch choice cannot stand as the record now is, in
+ * `repo` - checked as a new task's is, on the task after an edit, so the
+ * edit is refused whichever field moved.
+ */
+export function baseChoiceRefusal(
+  record: Pick<TaskRecord, "shape">,
+  repo: RepoView | undefined,
+): string | undefined {
+  const shape = record.shape;
+  const choice = { base_branch: shape?.base_branch, use_default_base: shape?.use_default_base };
+  if (!choice.base_branch?.trim() && choice.use_default_base !== true) return undefined;
+  const checked = baseBranchShape(choice, {
+    repo,
+    ...(repo ? { delivery: deliveryForRecord(record, repo.delivery) } : {}),
+    startsFromTask: Boolean(shape?.branch_from?.trim() || shape?.start_at_approval?.trim()),
+  });
+  return "refused" in checked ? checked.refused : undefined;
+}
+
+/**
  * Whether a task waits for the captain's base branch choice before it
  * starts (docs/forge.md, "Asking for a base branch before starting"): its
  * project asks for one, it is change work going out as a pull request that
@@ -166,8 +201,10 @@ export function needsBaseBranchChoice(
   if (repo.kind === "personal" || !repo.origin) return false;
   if (!opensPullRequest(deliveryForRecord(record, repo.delivery))) return false;
   const shape = record.shape;
-  if (shape?.deliverable && shape.deliverable !== "change") return false;
-  if (shape?.kind && ANSWER_KINDS.has(shape.kind)) return false;
+  // The recorded deliverable decides; a row saved before it was stamped
+  // falls back to its kind, as `deliverableFor` reads one with no intent.
+  if (shape?.deliverable ? shape.deliverable !== "change" : isAnswerKind(shape?.kind)) return false;
+  if (shape?.kind === "review") return false;
   if (shape?.program || shape?.program_part !== undefined || isHostRaisedShape(shape)) return false;
   if (shape?.base_branch?.trim() || shape?.use_default_base === true) return false;
   return !(shape?.branch_from || shape?.start_at_approval);
@@ -348,8 +385,7 @@ export function workShape(
       ...(inFolder ? { in_place: { folder: true as const } } : {}),
       ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
       // The branch the captain chose for the work, not for the attempt.
-      ...(inherited?.base_branch ? { base_branch: inherited.base_branch } : {}),
-      ...(inherited?.use_default_base ? { use_default_base: true } : {}),
+      ...baseChoice(ask, inherited),
       escalate_from: escalation.stamp.from,
       escalation: escalation.stamp,
     };
@@ -374,6 +410,7 @@ export function workShape(
     ...(ask?.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
     ...(ask?.in_folder ? { in_place: { folder: true as const } } : {}),
     ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
+    ...baseChoice(ask),
   };
 }
 

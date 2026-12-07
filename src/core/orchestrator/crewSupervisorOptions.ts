@@ -685,7 +685,7 @@ export type CrewSupervisorOptions = {
    * (INF-833 Fix 4, `ChangeChecks.readDefaultBranchChecks`). Absent means a
    * main failure still resumes only when the named task closes.
    */
-  readMainChecks?: (repoId: string) => Promise<MainBranchReading>;
+  readMainChecks?: (repoId: string, branch?: string) => Promise<MainBranchReading>;
   readRunWatch?: (taskId: string, runId: number) => Promise<RunReading>;
   /**
    * The batch of the captain's approved changes a watched run checks, read

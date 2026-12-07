@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
-import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
+import { FakeForge, insertDirectPrTask, recordPr, setup } from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { WorkShape } from "../../shared/routingPolicy";
 import { seedTask } from "../tasks/seedTask";
@@ -58,7 +58,7 @@ function project(input: { delivery?: "direct-pr" | "queue-pr" | "local-only"; or
 }
 
 describe("a pull request offered onto the task's own base branch", () => {
-  async function opened(shape: Partial<WorkShape>) {
+  async function opened(shape: Partial<WorkShape>, base?: string) {
     const forge = new FakeForge();
     forge.change = null;
     forge.defaultBranch = async () => {
@@ -69,7 +69,11 @@ describe("a pull request offered onto the task's own base branch", () => {
     const record = tasks.get("ab12cd34");
     if (!record?.repoId) throw new Error("the task has no project");
     repos.configure(record.repoId, { workingBranch: "staging" });
-    const answer = await service.publication.open("ab12cd34", { title: "fix: ship it", body: "w" });
+    const answer = await service.publication.open("ab12cd34", {
+      title: "fix: ship it",
+      body: "w",
+      ...(base ? { base } : {}),
+    });
     return { answer, bases: forge.bases };
   }
 
@@ -79,9 +83,43 @@ describe("a pull request offered onto the task's own base branch", () => {
     expect(bases).toEqual(["release/2.x"]);
   });
 
+  it("refuses another base for the task's own pull request and opens nothing", async () => {
+    const { answer, bases } = await opened({ base_branch: "release/2.x" }, "main");
+    expect(answer).toContain("goes onto release/2.x, the base branch the task names, not main");
+    expect(bases).toEqual([]);
+  });
+
   it("offers onto the working branch when the captain chose the project's own", async () => {
     const { bases } = await opened({ use_default_base: true });
     expect(bases).toEqual(["staging"]);
+  });
+});
+
+describe("a merge of the task's own pull request", () => {
+  async function merging(base: string) {
+    const forge = new FakeForge();
+    if (!forge.change) throw new Error("the fake has a pull request");
+    forge.change = { ...forge.change, base };
+    const { tasks, repos, service } = setup({ forge });
+    await insertDirectPrTask(tasks, repos, {
+      shape: { kind: "implement", base_branch: "release/2.x" },
+    });
+    recordPr(tasks, 23);
+    const answer = await service.merges.merge("ab12cd34");
+    return { answer, sent: forge.calls.filter((call) => call.startsWith("putIn")) };
+  }
+
+  it("refuses one whose base was moved off the task's base branch", async () => {
+    const { answer, sent } = await merging("main");
+    expect(answer.ok).toBe(false);
+    expect(answer.text).toContain("merges into main, not release/2.x");
+    expect(sent).toEqual([]);
+  });
+
+  it("merges one on the task's base branch", async () => {
+    const { answer, sent } = await merging("release/2.x");
+    expect(answer.ok).toBe(true);
+    expect(sent).toHaveLength(1);
   });
 });
 

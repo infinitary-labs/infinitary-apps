@@ -387,6 +387,16 @@ export class ChangeMerge {
       // commit. Any other change the task names was opened elsewhere or
       // checked when the task opened it; its title is checked below.
       const own = !fork && change.branch === record?.branch;
+      // The task's own pull request merges only into the base branch the task
+      // names, whoever moved it, on every merge path that reaches here.
+      const ownBase = own ? record?.shape?.base_branch?.trim() : undefined;
+      if (ownBase && change.base && change.base !== ownBase)
+        return {
+          ok: false,
+          // i18n-exempt: a tool answer, not shown in the window
+          text: `Cannot merge: ${forge.label(change)} merges into ${change.base}, not ${ownBase}, the base branch this task names.`,
+          stop: "identity",
+        };
       if (own && record && !record.delivery?.presentation) await this.context.branchHome(record);
       // Another change is read in the project it is in (INF-2510).
       const elsewhere =

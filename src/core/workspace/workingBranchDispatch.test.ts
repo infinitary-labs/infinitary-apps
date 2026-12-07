@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { unclampedQos } from "../../../tests/helpers/unclampedQos";
@@ -164,6 +165,39 @@ describe("dispatchBase working branch", () => {
     await expect(
       service.createTaskWorktree("task-gone", dir, undefined, undefined, "fm/task-gone", "absent"),
     ).rejects.toThrow(/absent/);
+  });
+
+  // INA-14's finding on issue #336's first ask: a task's pull request goes onto
+  // its own base branch, so the host answering that it has no such branch
+  // refuses the start, even with the branch and its last-seen copy here.
+  it("refuses a task's own base branch the host no longer has", async () => {
+    const origin = isolated();
+    git(origin, ["init", "-q", "--bare", "-b", "main"]);
+    const dir = isolated();
+    git(dir, ["init", "-q", "-b", "main"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "main"]);
+    git(dir, ["remote", "add", "origin", origin]);
+    git(dir, ["push", "-q", "origin", "main"]);
+    git(dir, ["checkout", "-q", "-b", "release/2.x"]);
+    git(dir, ["commit", "-q", "--allow-empty", "-m", "release"]);
+    git(dir, ["push", "-q", "origin", "release/2.x"]);
+    git(dir, ["checkout", "-q", "main"]);
+    git(origin, ["branch", "-D", "release/2.x"]);
+    const home = isolated();
+    const service = new WorkspaceService(
+      { worktreesDir: join(home, "worktrees"), worktreePoolDir: join(home, "pool") } as never,
+      { pool: false },
+    );
+    await expect(
+      service.createTaskWorktree(
+        "task-own",
+        dir,
+        undefined,
+        undefined,
+        "fm/task-own",
+        "release/2.x",
+      ),
+    ).rejects.toThrow(m.projectsWorkingBranchMissing({ branch: "release/2.x" }));
   });
 
   it("uses the last-seen commit when a fetch of a branch already seen fails", async () => {

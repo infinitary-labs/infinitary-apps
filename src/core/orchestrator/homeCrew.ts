@@ -434,7 +434,8 @@ export function startHomeCrew({
     readerOpenIssue: (taskId, issue) => githubGateway.readerOpenIssue(taskId, issue),
     readCheckWatch: (taskId) => changeDelivery.checks.readWatched(taskId),
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),
-    readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
+    readMainChecks: (repoId, branch) =>
+      changeDelivery.checks.readDefaultBranchChecks(repoId, branch),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),

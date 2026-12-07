@@ -343,13 +343,13 @@ export class ChangeChecks {
    * a branch's checks apart from a proposed change is unsupported, and the
    * named task's close remains the resume.
    */
-  async readDefaultBranchChecks(repoId: string): Promise<MainBranchReading> {
+  async readDefaultBranchChecks(repoId: string, branch?: string): Promise<MainBranchReading> {
     const repo = this.options.repos.get(repoId);
     if (!repo) return { kind: "unsupported" };
     const forge = this.options.forgeFor(repo);
     if (!forge.hasChecks || !forge.branchChecks) return { kind: "unsupported" };
     try {
-      const read = await forge.branchChecks(repo.workingBranch);
+      const read = await forge.branchChecks(branch ?? repo.workingBranch);
       return {
         kind: "read",
         sha: read.sha,

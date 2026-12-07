@@ -63,6 +63,7 @@ import { unknownRepoRefusal } from "./unknownRepoRefusal";
 import { limitWaitFor } from "./useOnHold";
 import {
   baseBranchShape,
+  baseChoice,
   type EscalationPlan,
   handOffShape,
   needsBaseBranchChoice,
@@ -401,9 +402,11 @@ export class TaskIntake {
     if (runsOnRefused) throw new Error(`${NOTHING_SPAWNED} ${runsOnRefused}`);
     const handOff = handOffShape(this.options.tasks, input.shape, boundRepoId);
     if ("refused" in handOff) throw new Error(`${NOTHING_SPAWNED} ${handOff.refused}`);
-    const base = baseBranchShape(input.shape, {
+    // A stronger-model retry keeps its attempt's choice unless this ask names another.
+    const asksBase = input.shape?.base_branch?.trim() || input.shape?.use_default_base === true;
+    const base = baseBranchShape(asksBase ? input.shape : baseChoice(escalation?.previous.shape), {
       repo: boundRepoId ? this.options.repos.get(boundRepoId) : undefined,
-      delivery: input.shape?.delivery_ask,
+      delivery: inheritedDeliveryAsk,
       startsFromTask: Boolean(input.shape?.branch_from?.trim()),
     });
     // i18n-exempt: a tool refusal served to the first mate, never shown to a person

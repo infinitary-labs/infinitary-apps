@@ -18,7 +18,12 @@ import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
 import { servedNewestBody, servedResolutionForTask } from "./readerResolution";
 import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
-import { baseBranchShape, handOffShape, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
+import {
+  BASE_CHOICE_BOTH,
+  baseChoiceRefusal,
+  handOffShape,
+  UNSAFE_DATA_READER_ANSWERS,
+} from "./workShape";
 
 export type FirstmateTaskToolsHost = {
   readonly options: FirstmateAgentOptions;
@@ -235,39 +240,17 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               ...(input.branch !== undefined ? { branch: checked.branch ?? "" } : {}),
             };
           })();
-          // A base branch choice is checked as a new task's is; naming one
-          // clears the other, so the task holds one choice at a time.
+          // Naming one base branch choice clears the other, so the task holds
+          // one at a time; the choice is checked on the edited task below.
           const baseEdit = (() => {
-            if (input.baseBranch === undefined && input.useDefaultBase === undefined) return {};
             const named = input.baseBranch?.trim();
-            const useDefault =
-              input.useDefaultBase ?? (named ? false : record.shape?.use_default_base === true);
-            const branch =
-              input.useDefaultBase === true
-                ? ""
-                : (named ?? (input.baseBranch === undefined ? record.shape?.base_branch : "")) ||
-                  "";
-            const branchFrom =
-              input.branchFrom !== undefined ? input.branchFrom : record.shape?.branch_from;
-            const startAt =
-              input.startAtApproval !== undefined
-                ? input.startAtApproval
-                : record.shape?.start_at_approval;
-            const checked = baseBranchShape(
-              {
-                ...(branch ? { base_branch: branch } : {}),
-                ...(useDefault ? { use_default_base: true } : {}),
-              },
-              {
-                repo: record.repoId ? host.options.repos.get(record.repoId) : undefined,
-                delivery: record.shape?.policies?.delivery ?? record.shape?.delivery_ask,
-                startsFromTask: Boolean(branchFrom?.trim() || startAt?.trim()),
-              },
-            );
-            if ("refused" in checked) throw new TaskGraphRefusal(checked.refused);
+            if (named && input.useDefaultBase === true)
+              throw new TaskGraphRefusal(BASE_CHOICE_BOTH);
+            if (named) return { baseBranch: named, useDefaultBase: false };
+            if (input.useDefaultBase === true) return { baseBranch: "", useDefaultBase: true };
             return {
-              baseBranch: checked.base_branch ?? "",
-              useDefaultBase: checked.use_default_base === true,
+              ...(input.baseBranch !== undefined ? { baseBranch: "" } : {}),
+              ...(input.useDefaultBase !== undefined ? { useDefaultBase: false } : {}),
             };
           })();
           // What updateFields applies first - a reopening, a move to another
@@ -366,6 +349,24 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 ...tasks.updateFields(record.id, { ...rest, ...where }, "firstmate"),
                 ...added,
               ];
+              // The base branch choice is checked on the task as this edit leaves
+              // it, in the repository it moves to, whichever field moved; a
+              // refusal rolls the whole edit back.
+              const edited = tasks.get(record.id);
+              if (edited && edited.startedAt == null) {
+                let repoId = edited.repoId;
+                try {
+                  if (toRepository !== undefined)
+                    repoId = tasks.repositoryInProject(record.id, toRepository).id;
+                } catch {
+                  // The move itself refuses that repository after this edit, in its own words.
+                }
+                const baseRefused = baseChoiceRefusal(
+                  edited,
+                  repoId ? host.options.repos.get(repoId) : undefined,
+                );
+                if (baseRefused) throw new TaskGraphRefusal(baseRefused);
+              }
               // INF-6091 finding 1: an edit that leaves when-ready work waiting
               // on nothing - needs_merge, start_at_approval or a move that lets
               // an approved base answer its wait - lets the ready sweep start

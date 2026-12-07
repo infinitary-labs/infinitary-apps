@@ -7,7 +7,9 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { setup as firstmate, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
@@ -89,5 +91,64 @@ describe("a project that asks for a base branch before starting", () => {
     expect(() => h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate")).toThrow(
       /started work keeps the branch it started from/,
     );
+  });
+});
+
+// Intent: issue #336's second ask, answered through the first mate's own
+// update_task: the captain's choice is checked on the task as the edit leaves
+// it, and a refused choice changes nothing.
+describe("the first mate's update_task answering the ask", () => {
+  async function asking() {
+    const h = firstmate({ silent: true });
+    seedProject(h.db, {
+      id: "meter",
+      name: "meter",
+      path: scratchDir("infinitary-meter-"),
+      origin: "https://github.com/meter-co/meter.git",
+      delivery: "direct-pr",
+    });
+    h.repos.configure("meter", { askBaseBranch: true });
+    seedTask(h.tasks, {
+      id: "t-store",
+      title: "Store the meter readings",
+      status: "queued",
+      repoId: "meter",
+    });
+    seedTask(h.tasks, {
+      id: "t-after",
+      title: "Read the stored readings",
+      status: "queued",
+      repoId: "meter",
+      shape: { kind: "implement", branch_from: h.tasks.get("t-store")?.key ?? "" },
+    });
+    const update = async (input: Record<string, unknown>) =>
+      (
+        await toolsOf(h.specs)
+          .get("update_task")
+          ?.execute("update", { ...input })
+      )?.content[0]?.text ?? "";
+    // The first mate is served its tools once its first turn runs.
+    await h.agent.converse("Start the meter readings from release/2.x.");
+    return { h, update };
+  }
+
+  it("records a named branch, then the project's own in its place", async () => {
+    const { h, update } = await asking();
+    await update({ task: "t-store", base_branch: "release/2.x" });
+    expect(h.tasks.get("t-store")?.shape?.base_branch).toBe("release/2.x");
+    await update({ task: "t-store", use_default_base: true });
+    const shape = h.tasks.get("t-store")?.shape;
+    expect(shape?.base_branch).toBeUndefined();
+    expect(shape?.use_default_base).toBe(true);
+  });
+
+  it("refuses both choices at once and a branch beside branch_from, changing nothing", async () => {
+    const { h, update } = await asking();
+    expect(
+      await update({ task: "t-store", base_branch: "release/2.x", use_default_base: true }),
+    ).toContain("not both");
+    expect(h.tasks.get("t-store")?.shape?.base_branch).toBeUndefined();
+    expect(await update({ task: "t-after", base_branch: "release/2.x" })).toContain("branch_from");
+    expect(h.tasks.get("t-after")?.shape?.base_branch).toBeUndefined();
   });
 });

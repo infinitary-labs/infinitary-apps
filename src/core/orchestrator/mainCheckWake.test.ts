@@ -20,7 +20,8 @@ const MAIN = "a".repeat(40);
 const LATER = "b".repeat(40);
 const CHECK = "linux-checks";
 
-function setup() {
+/** `ownBase` names the second waiter's own base branch (docs/forge.md, "A task's own base branch"). */
+function setup(ownBase?: string) {
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db, strict: true, now: () => 1_700_000_000_000 });
   const inbox = new InboxStore(db, { now: () => 1_700_000_000_000 });
@@ -36,6 +37,7 @@ function setup() {
       title: `Waiting pull request ${index + 1}`,
       status: "running",
       repoId: "infinitary",
+      ...(ownBase && index === 1 ? { shape: { kind: "implement", base_branch: ownBase } } : {}),
     });
     seedDelivery(tasks, task.id, {
       headSha: HEAD,
@@ -73,13 +75,16 @@ function setup() {
     items: [{ name: CHECK, state: "failure" }],
   };
   const reads: string[] = [];
+  const branches: (string | undefined)[] = [];
+  const onBranch = new Map<string, MainBranchReading>();
   const steers: { taskId: string; wake: TypedWake }[] = [];
   const host = {
     tasks,
     inbox,
-    read: async (repoId: string) => {
+    read: async (repoId: string, branch?: string) => {
       reads.push(repoId);
-      return reading;
+      branches.push(branch);
+      return (branch && onBranch.get(branch)) || reading;
     },
     steer: async (taskId: string, wake: TypedWake) => {
       steers.push({ taskId, wake });
@@ -93,9 +98,13 @@ function setup() {
     owner,
     waiters,
     reads,
+    branches,
     steers,
     answer: (next: MainBranchReading) => {
       reading = next;
+    },
+    answerOn: (branch: string, next: MainBranchReading) => {
+      onBranch.set(branch, next);
     },
     poll: (at = 1_700_000_060_000) => watcher.poll(at),
     restart: () => {
@@ -228,6 +237,31 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
       answer({ kind: "read", sha: LATER, items: [{ name: CHECK, state: "success" }] });
       await poll();
       expect(steers.slice(waiters.length).map((entry) => entry.taskId)).toEqual([waiters[0]!.id]);
+    } finally {
+      db.close();
+    }
+  });
+
+  // INA-14's finding on issue #336's first ask: a task offered onto its own base branch waits on that branch's
+  // checks, and the project's other waiters keep reading the working branch, each read once per pass.
+  it("reads a task's own base branch apart from the project's working branch", async () => {
+    const { db, waiters, branches, steers, answer, answerOn, poll } = setup("release/2.x");
+    try {
+      answer({ kind: "read", sha: MAIN, items: [{ name: CHECK, state: "failure" }] });
+      answerOn("release/2.x", {
+        kind: "read",
+        sha: LATER,
+        items: [{ name: CHECK, state: "success" }],
+      });
+      await poll();
+      expect(branches.map((branch) => branch ?? "working").sort()).toEqual([
+        "release/2.x",
+        "working",
+      ]);
+      const observed = Object.fromEntries(
+        steers.map(({ taskId, wake }) => [taskId, (wake.facts as { sha: string }).sha]),
+      );
+      expect(observed).toEqual({ [waiters[0]!.id]: MAIN, [waiters[1]!.id]: LATER });
     } finally {
       db.close();
     }

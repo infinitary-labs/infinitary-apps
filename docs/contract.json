@@ -156416,6 +156416,25 @@
                     "base",
                     "ms"
                   ]
+                },
+                "recoveredBase": {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string"
+                    },
+                    "sha": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                    },
+                    "branch": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ref",
+                    "sha"
+                  ]
                 }
               },
               "required": [

@@ -822,6 +822,12 @@ export class HostOps {
     // After a quit, a saved row is this start's wake: it is not sent twice.
     this.restoreSavedStarts();
     if (this.pendingStarts.has(record.id)) return true;
+    // A task held for a missing base-branch choice waits silently until an explicit
+    // base_branch or use_default_base answer clears the hold, avoiding repeated wakes.
+    if (this.baseBranchHeld.has(record.id)) {
+      if (this.needsBaseBranchChoice(record)) return true;
+      this.baseBranchHeld.delete(record.id);
+    }
     // The captain's pick on its review: while the first mate's own card asks
     // about the task, or the answer is unread, it stays queued, asked nothing.
     if (this.cardQuestionHolds(record.id)) return true;
@@ -948,6 +954,12 @@ export class HostOps {
     if (!hooks.firstmateCannotAnswer) return false;
     this.restoreSavedStarts();
     if (this.pendingStarts.has(record.id)) return true;
+    // A task held for a missing base-branch choice waits silently until an explicit
+    // base_branch or use_default_base answer clears the hold, avoiding repeated wakes.
+    if (this.baseBranchHeld.has(record.id)) {
+      if (this.needsBaseBranchChoice(record)) return true;
+      this.baseBranchHeld.delete(record.id);
+    }
     const cannot = hooks.firstmateCannotAnswer();
     // A saved plan's build never starts whole: its Start waits for the first mate's start_plan.
     if (cannot && !this.unfiledPlanOf(record)) {
@@ -982,7 +994,10 @@ export class HostOps {
     return needsBaseBranchAsk(record, repo);
   }
 
+  private readonly baseBranchHeld = new Set<string>();
+
   private holdForBaseBranchAsk(taskId: string): void {
+    this.baseBranchHeld.add(taskId);
     const alreadyNoted = this.core.options.tasks
       .timeline(taskId)
       .some((event) => event.data?.baseBranchHold === true);

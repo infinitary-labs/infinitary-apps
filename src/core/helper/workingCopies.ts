@@ -262,6 +262,7 @@ export class WorkingCopies {
             dir: existing.cwd,
             branch: existing.branch,
             cloned: false,
+            ...(savedBase ? { recoveredBase: savedBase } : {}),
           };
         }
       }
@@ -290,6 +291,7 @@ export class WorkingCopies {
         cloned: repo?.cloned ?? false,
         ...(repo?.cloned && host && this.signedInTo(host) ? { signedIn: true } : {}),
         ...(made.acquired ? { acquired: made.acquired } : {}),
+        ...(made.recoveredBase ? { recoveredBase: made.recoveredBase } : {}),
       };
     });
   }

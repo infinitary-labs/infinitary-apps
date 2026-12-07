@@ -451,8 +451,27 @@ describe("handOffShape and TaskService base_branch edits", () => {
       effectiveBaseBranch({ kind: "work", shape: { kind: "plan" } }, repos.get(repo.id)),
     ).toBeUndefined();
 
-    // Switching project delivery to local-only mid-flight retains PR delivery for prepared custom-base task
+    // Switching project delivery to local-only mid-flight retains PR delivery for prepared custom-base task,
+    // while an explicit task-level local-only ask is NOT masked (so taskFieldEdits refusal still fires)
     expect(deliveryForRecord(tasks.get(d.id) ?? {}, "local-only")).toBe("direct-pr");
+    expect(
+      deliveryForRecord(
+        { shape: { ...tasks.get(d.id)?.shape, policies: { delivery: "local-only" } } },
+        "direct-pr",
+      ),
+    ).toBe("local-only");
+
+    // Explicit default branch ("main") stays eligible for batching when defaultBranch is known,
+    // while distinct custom base ("release/2.x") stays outside the default-branch batch
+    expect(mergesInOwnBatch(tasks.get(d.id), repos.get(repo.id), "own", "main")).toBe(false);
+    const eMain = seedTask(tasks, {
+      id: "task-e-main",
+      title: "Explicit main stays batched",
+      repoId: repo.id,
+      status: "queued",
+      shape: { kind: "fix", base_branch: "main" },
+    });
+    expect(mergesInOwnBatch(tasks.get(eMain.id), repos.get(repo.id), "own", "main")).toBe(true);
 
     // Filing refuses base_branch with in_folder or local-only delivery_ask
     expect(

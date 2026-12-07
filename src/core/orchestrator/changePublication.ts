@@ -542,7 +542,8 @@ export class ChangePublication {
       const distinctTarget = Boolean(
         targetBase && (!defaultBranch || targetBase !== defaultBranch),
       );
-      const batched = own && !distinctTarget ? this.context.ownBatch(taskId, "own") : undefined;
+      const batched =
+        own && !distinctTarget ? this.context.ownBatch(taskId, "own", defaultBranch) : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       let existing: ForgeChange | null;
       try {

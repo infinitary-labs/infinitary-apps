@@ -146,16 +146,15 @@ export function deliveryForRecord(
   },
   repo?: RepoDelivery,
 ): RepoDelivery {
-  const resolved = deliveryFor({
-    repo,
-    ask:
-      record.shape?.policies?.delivery === undefined
-        ? record.shape?.delivery_ask
-        : (record.shape.policies.delivery ?? undefined),
-  }).delivery;
-  // Retain PR delivery for an already-prepared custom-base task if the project
-  // is later switched to local-only, so it is never stranded mid-flight.
-  if (resolved === "local-only" && record.shape?.resolved_base?.branch?.trim()) return "direct-pr";
+  const ask =
+    record.shape?.policies?.delivery === undefined
+      ? record.shape?.delivery_ask
+      : (record.shape.policies.delivery ?? undefined);
+  const resolved = deliveryFor({ repo, ask }).delivery;
+  // Retain PR delivery for an already-prepared custom-base task only when
+  // local-only came from the project (never masking an explicit task-level edit).
+  if (!ask && resolved === "local-only" && record.shape?.resolved_base?.branch?.trim())
+    return "direct-pr";
   return resolved;
 }
 

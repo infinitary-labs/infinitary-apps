@@ -66,6 +66,8 @@ export type PlacedCopy = {
   branch: string;
   /** How that computer got it, absent when it was already there. */
   acquired?: WorktreeAcquisition;
+  /** Original starting base recovered from branch marks when reusing an existing copy. */
+  recoveredBase?: { ref: string; sha: string; branch?: string };
 };
 
 export type PlacedCopiesOptions = {
@@ -265,6 +267,7 @@ export class PlacedCopies {
       cwd: answer.dir,
       branch: answer.branch,
       ...(answer.acquired ? { acquired: answer.acquired } : {}),
+      ...(answer.recoveredBase ? { recoveredBase: answer.recoveredBase } : {}),
     };
   }
 

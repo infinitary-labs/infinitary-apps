@@ -1021,7 +1021,7 @@ Evidence: each provider's forge test (`githubForge.test.ts`, `gitlabForge.test.t
 
 A project whose merges need a person's review gets the crew's pull request as a draft, so no teammate is asked to review it before the captain's click (INF-8759 piece 2, from a person's report that teammates were asked to review work that was never approved).
 The project keeps the fact as `RepoView.reviewGate` (`src/shared/repos.ts`), shown as Settings → Projects' Merges need a review switch, beside Require pull request checks.
-The app records it on its own, once, from either source, and a person's switch wins over both:
+The app records it on its own, once, from either source (for default-branch pull requests only — never from a custom base branch's rules or review hold), and a person's switch wins over both:
 
 - Before opening a pull request in a project with no record, the host's rules for the branch it merges into (`Forge.reviewRequired`): GitHub's rule sets with a pull request rule that requires an approval or a code owner's review, read from `rules/branches/{branch}`; GitLab's project approval rules with approvals required for every branch, every protected branch or that branch.
   A branch protection rule is readable only by an administrator, so it is found by the next source instead.

@@ -1155,6 +1155,14 @@ export const workOrders = {
             ms: z.number().nonnegative(),
           })
           .optional(),
+        /** Original starting base recovered from branch marks when reusing an existing copy. */
+        recoveredBase: z
+          .object({
+            ref: z.string(),
+            sha: commitSchema,
+            branch: z.string().optional(),
+          })
+          .optional(),
       }),
       /**
        * The host where the project lives refused the clone for want of this

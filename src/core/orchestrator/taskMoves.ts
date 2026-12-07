@@ -1540,11 +1540,10 @@ export class TaskMoves {
         const workspace = await this.options.workspace.createTaskWorktree(
           taskId,
           out.repoDir,
-          {
-            headSha: out.head,
-          },
+          { headSha: out.head },
           preparedPublicationRemote(record),
           out.branch,
+          record.shape?.resolved_base?.branch ?? undefined,
         );
         // Its folders here are already the ones a move off a computer out of reach carries.
         if (!away) await unpackWork(workspace.cwd, pack, this.localMoveFolders(taskId));

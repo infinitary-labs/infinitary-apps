@@ -559,21 +559,34 @@ export class WorkspaceService {
           ? savedBase.ref.slice("refs/remotes/".length, -suffix.length)
           : undefined;
         if (remoteName) {
-          await git(
-            repoDir,
-            [
-              "fetch",
-              "--quiet",
-              "--no-tags",
-              remoteName,
-              `refs/heads/${savedBase.branch}:${savedBase.ref}`,
-            ],
-            {
-              timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
-              env: { GIT_TERMINAL_PROMPT: "0" },
-            },
-          ).catch(() => undefined);
+          try {
+            await git(
+              repoDir,
+              [
+                "fetch",
+                "--quiet",
+                "--no-tags",
+                remoteName,
+                `refs/heads/${savedBase.branch}:${savedBase.ref}`,
+              ],
+              {
+                timeoutMs: this.options.fetchTimeoutMs ?? REMOTE_TIMEOUT_MS,
+                env: { GIT_TERMINAL_PROMPT: "0" },
+              },
+            );
+          } catch {
+            if (!(await resolveCommit(repoDir, savedBase.ref))) {
+              throw new Error(
+                `The custom base branch "${savedBase.branch}" could not be read from ${remoteName}, so the review has nothing to measure from.`,
+              );
+            }
+          }
         }
+      }
+      if (!(await resolveCommit(repoDir, savedBase.ref))) {
+        throw new Error(
+          `The custom base ref "${savedBase.ref}" is not present in this repository, so the review has nothing to measure from.`,
+        );
       }
       return savedBase.ref;
     }
@@ -790,7 +803,7 @@ export class WorkspaceService {
       if (source === "new") await git(repo, ["worktree", "add", ...add]);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
-      if (!existing && !at && base.sha) {
+      if (!existing && base.sha && (!at || baseBranch)) {
         const persistedRef = baseBranch
           ? `refs/remotes/${remote ? taskRemoteName(branch) : "origin"}/${baseBranch}`
           : base.ref;
@@ -805,11 +818,8 @@ export class WorkspaceService {
         cwd,
         branch,
         repoDir: repo,
-        ...(existing
-          ? savedExistingBase
-            ? { recoveredBase: savedExistingBase }
-            : {}
-          : { acquired: { source, base, ms: Date.now() - started } }),
+        acquired: { source, base, ms: Date.now() - started },
+        ...(existing && savedExistingBase ? { recoveredBase: savedExistingBase } : {}),
       };
     } catch (error) {
       if (remote && !existing) await releaseTaskRemote(repo, branch);

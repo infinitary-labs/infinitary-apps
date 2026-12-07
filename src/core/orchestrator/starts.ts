@@ -479,7 +479,10 @@ export class CrewStarts {
           branch,
           startBase.customBase,
         );
-        startBase.stamp(elsewhere.acquired?.base.sha);
+        startBase.stamp(
+          elsewhere.acquired?.base.sha ?? elsewhere.recoveredBase?.sha,
+          elsewhere.recoveredBase?.branch,
+        );
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {
         // The personal workspace (Step 4), or a folder repair: the crewmate

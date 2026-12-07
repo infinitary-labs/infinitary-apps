@@ -8,7 +8,7 @@
     },
     {
       "name": "Phone",
-      "why": "Runs on an iPhone or iPad paired with a Mac"
+      "why": "Runs on a phone paired with a computer"
     },
     {
       "name": "Bundled files",
@@ -297,11 +297,6 @@
       "from": "personal workspace",
       "to": "renderer",
       "why": "the lesson panel draws with the design library"
-    },
-    {
-      "from": "android",
-      "to": "core",
-      "why": "joins and reads a paired Mac over the connection"
     },
     {
       "from": "ios",

@@ -1,0 +1,13 @@
+# Questions numbered in the order they appear
+
+The captain answered three numbered questions on a decision card and added a note in its field; the author revised the card in place with a fourth question placed beside the first, labeled Q4, so the card read Q1, Q4, Q2, Q3, and a second note left it reading Q1, Q5, Q4, Q3, Q2.
+The app numbers nothing: a question's number is the author's own words in its legend, and nothing told the author what a number means after a revision.
+The captain's call: the numbers follow the order on the card, since the revision bars and the revised line already say which parts are new.
+
+The first mate and every crewmate are now told, in the card authoring rules beside where each question goes, that numbered questions count in the order they appear and are renumbered when a revision adds, moves or drops one, because the app marks what changed.
+Its home is the card contract's decision rule (`CARD_AUTHORING_PARTS`); no other text says it.
+An answer is keyed by the question's control name, never its number, so a renumbered question keeps its pick.
+
+It alters no served sentence: `node scripts/served-sentences.ts` lists one added sentence and nothing removed or altered, for the first mate and the crewmate alike.
+
+The new words cost the first mate's fixed part 33 tokens by the app's count: the core reads 22,408 tokens, up from 22,375, against its budget of 29,658.

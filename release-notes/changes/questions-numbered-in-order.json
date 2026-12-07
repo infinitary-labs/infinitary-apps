@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "questions-numbered-in-order",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A revised card keeps its questions numbered in order",
+      "body": "When a card's author adds a question after your reply, the card's numbered questions now count from the top again, so a new question placed beside the first reads 2 rather than 4. The bars beside the card still show which parts are new.",
+      "noPicture": "Served words change how the author numbers its own questions; no view the app draws changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

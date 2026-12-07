@@ -1,0 +1,52 @@
+name: android
+
+# The Android app's own tests (docs/android.md, "Its tests"): each pushed task branch and pull request that touches
+# android/ builds the app and runs its JVM unit tests, which cover joining, the connection and the card answers. The app
+# stays outside every release, so nothing here is read by the batch, main's check or an alpha.
+on:
+  push:
+    branches:
+      - "inf/**"
+      - "fm/task-*"
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+      # The build reads the catalog's words, the design tokens and the fonts from these.
+      - "src/shared/i18n/messages/**"
+      - "src/shared/colorThemes.ts"
+      - ".claude/skills/infinitary-design/tokens/**"
+      - "ios/Infinitary/InfinitaryApp/Fonts/**"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+      - "src/shared/i18n/messages/**"
+      - "src/shared/colorThemes.ts"
+      - ".claude/skills/infinitary-design/tokens/**"
+      - "ios/Infinitary/InfinitaryApp/Fonts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request' }} · Android tests (Linux)
+    # An outside contributor's pull request takes hosted Ubuntu before any variable.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build the app and run its unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest

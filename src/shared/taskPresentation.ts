@@ -96,6 +96,27 @@ export const PRESSING_STATUS = [
   "backlog",
 ] as const satisfies readonly TaskStatus[];
 
+/**
+ * A step only the captain can do (docs/required-actions.md) that still waits
+ * on open work: its card goes up only once every task blocking it closes, so
+ * until then the crew holds its next move, not the captain (the captain's
+ * "the fact that they are awaiting crew work to finish and not waiting on me
+ * is very misleading"). It lists under Working's "waiting on others"
+ * (`workingRestOf`) and leaves Waiting on you. A card of it already up still
+ * waits on the captain.
+ */
+export function stepWaitsOnWork(
+  task: Pick<TaskView, "status"> &
+    Partial<Pick<TaskView, "requiredAction" | "waitingCardId" | "blockedBy">>,
+): boolean {
+  return (
+    task.requiredAction !== undefined &&
+    (task.status === "open" || task.status === "active") &&
+    !task.waitingCardId &&
+    (task.blockedBy?.length ?? 0) > 0
+  );
+}
+
 /** The reason beside Backlog on started work that went back there (INF-2062). */
 export const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
 
@@ -175,6 +196,15 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       "dropped",
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
+  }
+  if (stepWaitsOnWork(task)) {
+    const waits = task.blockedBy ?? [];
+    const since = waits.length === 1 ? task.blockedSince?.[waits[0] ?? ""] : undefined;
+    return {
+      ...reading("idle", dependencyWaitWords(waits)),
+      waitsOn: waits,
+      ...(since === undefined ? {} : { since }),
+    };
   }
   if (task.requiredAction)
     return reading(

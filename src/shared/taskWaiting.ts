@@ -1,5 +1,6 @@
 import { type Card, isReadyDecision } from "./cards";
 import { cardMerges, taskMovesOf } from "./taskMoves";
+import { stepWaitsOnWork } from "./taskPresentation";
 import type { ProjectView, TaskBoard, TaskView } from "./tasks";
 
 /** Reconcile a wire waiting shortcut with the stack the shell can focus now.
@@ -56,7 +57,9 @@ export function presentProjects(
       task.answerNoteId ||
       task.waitingCardId ||
       task.minimizedCardId ||
-      (task.requiredAction && (task.status === "open" || task.status === "active"))
+      (task.requiredAction &&
+        (task.status === "open" || task.status === "active") &&
+        !stepWaitsOnWork(task))
     ) {
       counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
     }

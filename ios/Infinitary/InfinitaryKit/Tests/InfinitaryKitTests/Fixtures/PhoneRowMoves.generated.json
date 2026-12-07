@@ -3422,6 +3422,153 @@
       }
     },
     {
+      "name": "a required step waiting on a task",
+      "row": {
+        "id": "t-3129",
+        "key": "INF-3129",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "operation",
+        "title": "File the harbour permit",
+        "goal": "File the harbour permit",
+        "priority": 2,
+        "status": "open",
+        "activity": null,
+        "closedReason": null,
+        "startPolicy": "on-request",
+        "flags": {
+          "blocked": true,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [
+          "INF-3101"
+        ],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1794018540000,
+        "updatedAt": 1794070740000,
+        "startedAt": null,
+        "closedAt": null,
+        "requiredAction": {
+          "cardId": "card-3129",
+          "state": "blocked"
+        },
+        "moves": {
+          "answer-done": {
+            "ok": false,
+            "text": "This is not an answer task."
+          },
+          "dismiss-question": {
+            "ok": false,
+            "text": "This is not a question."
+          },
+          "start-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "start-again": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "stop-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "continue-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "drop-task": {
+            "ok": false,
+            "text": "Ask your first mate to cancel this action with a reason."
+          },
+          "queue-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "unqueue-task": {
+            "ok": false,
+            "text": "This action waits for you, not a crewmate."
+          },
+          "show-card": {
+            "ok": false,
+            "text": "Its prerequisites have not finished."
+          }
+        }
+      },
+      "lane": "working",
+      "menu": [
+        {
+          "id": "open",
+          "label": "Open record"
+        },
+        {
+          "id": "pin",
+          "label": "Pin",
+          "detail": "Keeps it at the top of Tasks · at once"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "drop",
+          "label": "Drop task",
+          "detail": "This task cannot be dropped here. Open its record instead.",
+          "disabled": true,
+          "danger": true,
+          "target": "drop"
+        }
+      ],
+      "moves": {
+        "waiting": {
+          "kind": "refused",
+          "text": "Only a ready decision puts a task in Waiting on you."
+        },
+        "backlog": {
+          "kind": "refused",
+          "text": "INF-3101 must finish first. The dependency stays."
+        },
+        "queued": {
+          "kind": "refused",
+          "text": "INF-3101 must finish first. The dependency stays."
+        },
+        "working": {
+          "kind": "none",
+          "text": "Already here. The order follows priority and age, so this drop changes nothing."
+        },
+        "landed": {
+          "kind": "refused",
+          "text": "No merge card is up for it, so nothing can finish it from here."
+        },
+        "drop": {
+          "kind": "refused",
+          "text": "This task cannot be dropped here. Open its record instead."
+        }
+      },
+      "rowStart": {
+        "label": "Start",
+        "reason": "This action waits for you, not a crewmate."
+      },
+      "group": "working",
+      "home": null,
+      "controls": {
+        "start": null,
+        "pin": "pin"
+      }
+    },
+    {
       "name": "done",
       "row": {
         "id": "t-3122",

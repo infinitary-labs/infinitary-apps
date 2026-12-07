@@ -231,7 +231,12 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
                  waiting: waitingCardId != nil,
                  starting: startAttempt?.phase == "preparing" || startAttempt?.phase == "checking" || (status == "active" && activity == "starting"),
                  onRequest: startPolicy == "on-request", minimized: minimizedCardId != nil || answerNoteId != nil,
-                 backlog: backlogSince != nil, handed: firstmate == "handed")
+                 backlog: backlogSince != nil, handed: firstmate == "handed", blocked: !blockedBy.isEmpty)
+    }
+    /// The Mac's `stepWaitsOnWork` (src/shared/taskPresentation.ts): a step only the captain can do whose card goes up
+    /// only once the open tasks it waits on close. It rests under waiting on others until then, never Waiting on you.
+    public var stepWaitsOnWork: Bool {
+        requiredAction != nil && (status == "open" || status == "active") && waitingCardId == nil && !blockedBy.isEmpty
     }
     public struct StartAttempt: Decodable, Sendable {
         public let phase: String

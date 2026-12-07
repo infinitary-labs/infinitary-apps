@@ -12,6 +12,7 @@ import {
   dropUnderwayLine,
   dropWaitingLine,
   PIN_WORDS,
+  stepWaitsOnWork,
   taskStatusOf,
 } from "@infinitary/ui";
 import type { BoardColumn, BoardLane } from "./boardTiles";
@@ -44,9 +45,10 @@ type DropEffects = NonNullable<PanelTaskDetail["dropEffects"]>;
  *   card merges, the drop never does.
  * - The Drop task tray is the record's Drop task: it asks once in the
  *   record's words and refuses open parts.
- * - A waiting tile goes nowhere but Drop task (and Done, to its completion
- *   card); Done and Dropped tiles never move; a drop on its own lane
- *   changes nothing.
+ * - A waiting tile, and a step only the captain can do that rests in
+ *   Working on open work, goes nowhere but Drop task (and Done, to its
+ *   completion card); Done and Dropped tiles never move; a drop on its own
+ *   lane changes nothing.
  */
 
 /** Where a tile can be dropped: a lane, or the foot's Drop task tray. */
@@ -177,6 +179,18 @@ export function boardMoveOf(
       text: task.waitingCardId
         ? m.nowPanelBoardMoveAnswerCardFirst()
         : m.nowPanelBoardMoveWaitsForYou(),
+    };
+  }
+  // A step only the captain can do rests in Working while it waits on open
+  // work, but no move starts or queues it: its card goes up once they close.
+  if (stepWaitsOnWork(task)) {
+    const waitsOn = keyList(task.blockedBy);
+    return {
+      kind: "refused",
+      text:
+        task.blockedBy.length > 1
+          ? m.nowPanelBoardMoveBlockedMany({ waitsOn })
+          : m.nowPanelBoardMoveBlockedOne({ waitsOn }),
     };
   }
   if (from === "queued" && taskStatusOf(task).mark === "starting") {

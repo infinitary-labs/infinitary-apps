@@ -3669,6 +3669,49 @@
                 "who": "@bob"
               }
             }
+          },
+          {
+            "id": "t-2962",
+            "key": "INF-2962",
+            "projectId": "p-inf",
+            "parentId": null,
+            "kind": "operation",
+            "title": "Submit the release for review",
+            "goal": "Submit the release for review",
+            "priority": 2,
+            "status": "open",
+            "activity": null,
+            "closedReason": null,
+            "startPolicy": "on-request",
+            "flags": {
+              "blocked": true,
+              "held": false,
+              "needsYou": false,
+              "ready": false
+            },
+            "blockedBy": [
+              "INF-2955"
+            ],
+            "blocks": [],
+            "children": {
+              "total": 0,
+              "closed": 0
+            },
+            "assignee": null,
+            "model": null,
+            "tier": null,
+            "repo": null,
+            "delivery": null,
+            "outcomeSummary": null,
+            "waitingCardId": null,
+            "createdAt": 1793982120000,
+            "updatedAt": 1793984340000,
+            "startedAt": null,
+            "closedAt": null,
+            "requiredAction": {
+              "cardId": "card-2962",
+              "state": "blocked"
+            }
           }
         ],
         "projects": [
@@ -3698,7 +3741,7 @@
         {
           "section": "working",
           "folds": false,
-          "count": 12,
+          "count": 13,
           "rows": [
             {
               "key": "INF-2953",
@@ -3848,6 +3891,20 @@
               },
               "mark": "idle",
               "reason": "Changes requested by @bob",
+              "home": "working"
+            },
+            {
+              "key": "INF-2962",
+              "depth": 0,
+              "rest": "others",
+              "word": "waiting",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "idle",
+              "reason": "Waiting on INF-2955",
               "home": "working"
             },
             {

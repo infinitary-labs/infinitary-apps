@@ -198744,6 +198744,9 @@ ${startersHtml()}`;
     /** Its latest version's sound clips in body order. */
     sounds: array(taskCardSoundSchema).min(1).optional()
   };
+  function stepWaitsOnWork(task) {
+    return task.requiredAction !== void 0 && (task.status === "open" || task.status === "active") && !task.waitingCardId && (task.blockedBy?.length ?? 0) > 0;
+  }
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -198782,6 +198785,15 @@ ${startersHtml()}`;
         "dropped",
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
+    }
+    if (stepWaitsOnWork(task)) {
+      const waits2 = task.blockedBy ?? [];
+      const since2 = waits2.length === 1 ? task.blockedSince?.[waits2[0] ?? ""] : void 0;
+      return {
+        ...reading("idle", dependencyWaitWords(waits2)),
+        waitsOn: waits2,
+        ...since2 === void 0 ? {} : { since: since2 }
+      };
     }
     if (task.requiredAction)
       return reading(
@@ -201401,7 +201413,7 @@ ${startersHtml()}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && (task.status === "open" || task.status === "active")) {
+      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && (task.status === "open" || task.status === "active") && !stepWaitsOnWork(task)) {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }

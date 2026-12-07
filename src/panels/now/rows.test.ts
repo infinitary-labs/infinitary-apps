@@ -1419,6 +1419,29 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
       ["FI3-42", 1, "others"],
     ]);
   });
+  // The captain: "there's a category called 'waiting on others' - wouldn't they belong there?"
+  it("lists a captain step whose prerequisite is open under waiting on others, out of the counts", () => {
+    const step = task({
+      id: "step",
+      key: "FI3-50",
+      kind: "operation",
+      status: "open",
+      activity: null,
+      startPolicy: "on-request",
+      requiredAction: { cardId: "card-step", state: "blocked", result: "Waiting on you" },
+      blockedBy: ["FI3-51"],
+      flags: { blocked: true, held: false, needsYou: false, ready: false },
+    });
+    const rows = rowsOf(board({ tasks: [step] }), noFilter);
+    expect(rows.get("waiting") ?? []).toEqual([]);
+    expect(
+      (rows.get("working") ?? []).map((row) => [row.task.key, row.rest, wordOf(row.task)]),
+    ).toEqual([["FI3-50", "others", "waiting"]]);
+    expect(summaryOf(board({ tasks: [step] }))).toEqual([
+      { text: "0 waiting" },
+      { text: "0 working" },
+    ]);
+  });
   // INF-9261 keeps the clock wait counted, as idle beside a running check (the captain's "cyan the rest").
   it("leaves resting tasks out of the collapsed list's counts, a clock wait counted as idle", () => {
     expect(summaryOf(board({ tasks }))).toEqual([

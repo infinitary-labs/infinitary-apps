@@ -42,8 +42,8 @@ public struct PhoneTaskList: Sendable {
     }
 
     /// Where a started task rests at the end of Working (the Mac's `WorkingRest`, src/shared/nowPanel.ts): `others`
-    /// while only someone outside the captain and crew can move it, `you` while a card of it waits for the captain's
-    /// own word. Each lists under its own sub-line, in this order, and leaves the Working count.
+    /// while only someone outside the captain and crew can move it, or while a step only the captain can do still waits
+    /// on open work, `you` while a card of it waits for the captain's own word. Each lists under its own sub-line, in this order, and leaves the Working count.
     public enum Rest: String, CaseIterable, Sendable {
         case others, you
         public var title: String {
@@ -54,8 +54,9 @@ public struct PhoneTaskList: Sendable {
         }
     }
 
-    /// The Mac's `workingRestOf`: only an active task the host reads idle rests, never a timed wait.
+    /// The Mac's `workingRestOf`: a step waiting on open work, or an active task the host reads idle, never a timed wait.
     public static func rest(_ task: PhoneTask) -> Rest? {
+        if task.stepWaitsOnWork { return .others }
         guard task.status == "active", let posture = task.workPosture, posture.state == "idle" else { return nil }
         if posture.maintainers == true || posture.outside != nil { return .others }
         return posture.putOff == "word" ? .you : nil
@@ -334,7 +335,9 @@ public struct PhoneTaskList: Sendable {
         // A resting row names who holds its next move, as the Mac's `restWordOf` does.
         switch rest(task) {
         case .you: return PhoneTaskRowWords.putOff
-        case .others: return task.workPosture?.maintainers == true ? PhoneTaskRowWords.maintainers : task.workPosture?.outside ?? ""
+        case .others:
+            if task.stepWaitsOnWork { return PhoneTaskRowWords.waiting }
+            return task.workPosture?.maintainers == true ? PhoneTaskRowWords.maintainers : task.workPosture?.outside ?? ""
         case nil: break
         }
         if task.status == "active" {

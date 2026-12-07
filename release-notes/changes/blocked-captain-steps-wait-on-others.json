@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "blocked-captain-steps-wait-on-others",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A step only you can do lists under waiting on others while it waits on a task",
+      "body": "A step a crewmate leaves for you to do, such as pressing a button on another site, used to list under Waiting on you and count there while the task it needs was still open, though there was nothing for you to do yet. It now rests at the end of Working under waiting on others, reads Waiting on the task it needs, and counts nowhere. Once that task closes, the step moves to Waiting on you and its card goes up as before. The iPhone and iPad app list it the same way.",
+      "picture": {
+        "dark": "blocked-captain-steps-wait-on-others-dark.webp",
+        "light": "blocked-captain-steps-wait-on-others-light.webp",
+        "alt": "The Tasks panel listing the step Submit app under Working, waiting on others, with an arrow from it to Build the release in the backlog"
+      },
+      "noDocsSite": "The help site's Tasks page already says a task only someone else can move lists under waiting on others.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

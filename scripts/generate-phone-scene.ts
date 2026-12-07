@@ -739,6 +739,9 @@ try {
         ...posture({ state: "idle", reason: "inactive", outside: "@alice", review: { state: "required", who: "@alice" } }) }),
       row(2961, "Merge the search fix", { ...started(30),
         ...posture({ state: "idle", reason: "inactive", outside: "@bob", review: { state: "changes", who: "@bob" } }) }),
+      // A step only the captain can do rests under waiting on others while it still waits on open work.
+      row(2962, "Submit the release for review", { kind: "operation", startPolicy: "on-request", ...flags(true, false),
+        blockedBy: ["INF-2955"], requiredAction: { cardId: "card-2962", state: "blocked" } }),
     ], projects: [project("p-inf", "INF", "Infinitary", "infinitary")] };
     return { readings: [read("several projects", several, "", []), read("one project", single, "", []),
       read("tasks resting at Working's end", resting, "", []),
@@ -940,6 +943,9 @@ try {
         workPosture: { state: "idle", reason: "inactive" }, answerNoteId: "note-3119", answerSince: now - 20 * min })],
       ["the first mate's question", row(3120, "Which harbour first?", { kind: "decision", waitingCardId: "card-3120" })],
       ["a required step ready", row(3121, "Sign the harbour permit", { requiredAction: { cardId: "card-3121", state: "ready" } })],
+      // A required step still waiting on open work rests in Working, where nothing starts or queues it.
+      ["a required step waiting on a task", row(3129, "File the harbour permit", { kind: "operation", ...flags(true, false),
+        blockedBy: ["INF-3101"], requiredAction: { cardId: "card-3129", state: "blocked" } })],
       ["done", row(3122, "Log the tides", { status: "done", closedReason: "landed", startedAt: now - 60 * min, closedAt: now - 10 * min })],
       ["dropped", row(3123, "Mark the old wreck", { status: "dropped", closedReason: "cancelled", closedAt: now - 5 * min })],
       ["an earlier search match", row(3124, "Paint the harbour wall", { status: "done", closedReason: "landed",

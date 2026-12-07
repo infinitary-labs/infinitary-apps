@@ -11,6 +11,7 @@ import {
   type NowGroup,
   nowGroupOf,
   nowGroupsOf,
+  stepWaitsOnWork,
   taskStatusOf,
   WORKING_RESTS,
   type WorkingRest,
@@ -135,7 +136,8 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
 /**
  * The one dim word a row may carry. A crew filing reads "found on X"; work
  * waiting on its checks reads "checks", or "batch" for a pending batch status;
- * work resting on someone outside names who, work the captain put off
+ * work resting on someone outside names who, a step only the captain can do
+ * that waits on open work reads "waiting", work the captain put off
  * reads "put off", and a task assigned to the first mate reads "first mate".
  */
 export function wordOf(task: PanelTaskRow): string {
@@ -176,6 +178,7 @@ function restWordOf(task: PanelTaskRow): string {
   const rest = workingRestOf(task);
   if (rest === "you") return ROW_WORDS.putOff;
   if (rest !== "others") return "";
+  if (stepWaitsOnWork(task)) return ROW_WORDS.waiting;
   const posture = (task as PanelTaskRow & RestPosture).workPosture;
   return posture?.maintainers ? ROW_WORDS.maintainers : (posture?.outside ?? "");
 }

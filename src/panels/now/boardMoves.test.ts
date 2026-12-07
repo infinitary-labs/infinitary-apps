@@ -139,6 +139,23 @@ describe("the task board's moves", () => {
     }
   });
 
+  // The captain: "the fact that they are awaiting crew work to finish and not waiting on me is very misleading".
+  it("rests a captain step on its open prerequisite in Working, where no move starts or queues it", () => {
+    const step = task({
+      kind: "operation",
+      requiredAction: { cardId: "card-step", state: "blocked", result: "Waiting on you" },
+      blockedBy: ["FI3-3"],
+      flags: { blocked: true, held: false, needsYou: false, ready: false },
+    });
+    expect(lane(step)).toBe("working");
+    for (const target of ["backlog", "queued"] as const) {
+      expect(move(step, target)).toEqual({
+        kind: "refused",
+        text: "FI3-3 must finish first. The dependency stays.",
+      });
+    }
+  });
+
   // INF-2062: the captain moves a started task back to the backlog, and Start picks it up again.
   it("moves started work to Backlog at once, keeping its work, and asks before starting it again", () => {
     expect(move(working, "backlog")).toEqual({

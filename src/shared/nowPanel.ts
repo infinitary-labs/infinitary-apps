@@ -1,5 +1,5 @@
 import * as m from "./i18n/messages.generated.ts";
-import { taskStatusOf } from "./taskPresentation";
+import { stepWaitsOnWork, taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
 
 /**
@@ -17,6 +17,8 @@ import type { TaskView } from "./tasks";
  * - `waiting` - a live task with a reachable ready decision. Rows shown by default.
  * - `working` - active, whether still working or idle with unmerged work.
  *               Rows shown by default. A task still starting is not here.
+ *               A step only the captain can do that still waits on open
+ *               work rests here too (`stepWaitsOnWork`).
  *               The panel lists a working task's live tree beside it
  *               (`nowGroupsOf`); its finished parts stay under `landed`.
  * - `queued`  - open work that starts by itself when nothing holds it (start
@@ -88,11 +90,12 @@ export type NowGroupInput = Pick<
   | "startAttempt"
   | "activity"
 > &
-  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate">>;
+  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate" | "blockedBy">>;
 
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
-  if (task.requiredAction && (task.status === "open" || task.status === "active")) return "waiting";
+  if (task.requiredAction && (task.status === "open" || task.status === "active"))
+    return stepWaitsOnWork(task) ? "working" : "waiting";
   // A task that is starting (a start attempt preparing or checking, or a
   // claimed row whose crewmate has not begun) is queued until it begins; a
   // ready decision still outranks that.
@@ -131,11 +134,12 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
  * of its count" and "waits on a clock should count. my own put off should
  * not"): `others` while only someone outside the captain and crew can move
  * it - another project's maintainers, an event something connected tells,
- * or a person its crewmate declared - and `you` while a card of it waits
- * for the captain's own word. Null for every other task, a timed wait
- * included. The host's posture already ranks a running turn, a job, queued
- * guidance and a check still running above these, so a rest is never
- * moving work; nowGroupOf does not change.
+ * or a person its crewmate declared - or while a step only the captain can
+ * do still waits on open work (`stepWaitsOnWork`), and `you` while a card
+ * of it waits for the captain's own word. Null for every other task, a
+ * timed wait included. The host's posture already ranks a running turn, a
+ * job, queued guidance and a check still running above these, so a rest is
+ * never moving work.
  */
 export type WorkingRest = "others" | "you";
 
@@ -153,8 +157,10 @@ export const WORKING_REST_TITLES: Readonly<Record<WorkingRest, string>> = {
 };
 
 export function workingRestOf(
-  task: Pick<TaskView, "status"> & Partial<Pick<TaskView, "workPosture">>,
+  task: Pick<TaskView, "status"> &
+    Partial<Pick<TaskView, "workPosture" | "requiredAction" | "waitingCardId" | "blockedBy">>,
 ): WorkingRest | null {
+  if (stepWaitsOnWork(task)) return "others";
   const posture = task.workPosture;
   if (task.status !== "active" || posture?.state !== "idle") return null;
   if (posture.maintainers || posture.outside !== undefined) return "others";

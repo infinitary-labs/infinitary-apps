@@ -91,6 +91,10 @@ public enum PhoneRowMoves {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
         }
+        // A step only the captain can do rests in Working on open work; no move starts or queues it.
+        if task.stepWaitsOnWork {
+            return .refused(PhoneMessages.phoneRowMoveMustFinishFirst(count: max(1, task.blockedBy.count), waitsOn: keyList(task.blockedBy)))
+        }
         if from == .queued && PhoneTaskFacts.status(task).mark == "starting" { return .refused(PhoneMessages.phoneRowMoveIsStarting()) }
         if task.status == "active" { return startedMove(task, from: from, to: target) }
         if from == .working || !PhoneRecord.unstartedWork(task) { return .refused(PhoneMessages.phoneRowMoveAlreadyStarted()) }

@@ -67,6 +67,7 @@ export {
   UNPIN_LABEL,
 } from "@shared/taskPin";
 export {
+  stepWaitsOnWork,
   type TaskStatus,
   type TaskStatusReading,
   taskStatusLabel,

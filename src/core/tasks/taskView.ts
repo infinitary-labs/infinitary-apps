@@ -5,6 +5,7 @@ import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
+import { stepWaitsOnWork } from "@shared/taskPresentation";
 import { BOARD_RECENT_MS, type ProjectView, type TaskPlace, type TaskView } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";
@@ -438,7 +439,11 @@ export function projectViews(
     if (TaskService.isClosed(record)) continue;
     const view = viewed(record);
     if (view.flags.needsYou) entry.needsYou += 1;
-    if (view.answerNoteId || view.waitingCardId || (view.requiredAction && view.status === "open"))
+    if (
+      view.answerNoteId ||
+      view.waitingCardId ||
+      (view.requiredAction && view.status === "open" && !stepWaitsOnWork(view))
+    )
       entry.waitingOnYou += 1;
   }
   // Scratch first, then repo projects oldest first: a stable order a

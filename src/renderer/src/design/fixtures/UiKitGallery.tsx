@@ -95,6 +95,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "workingRestOf",
   "workingCountsOf",
   "workingLightOf",
+  "stepWaitsOnWork",
   "taskStatusLabel",
   "taskStatusOf",
   "taskWaitSummary",

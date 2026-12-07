@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { baseBranchSchema } from "./baseBranch";
 import { batchRecordSchema } from "./batches";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
@@ -92,6 +91,9 @@ export type RepoKind = z.infer<typeof repoKindSchema>;
  * machine. New postures extend this enum - the registry and display render
  * whatever it carries.
  */
+/** A custom base branch name (without `refs/heads/`), validated against git ref rules in `baseBranch.ts`. */
+export const baseBranchSchema = z.string().trim().min(1).max(255);
+
 export const repoDeliverySchema = z.enum(["direct-pr", "queue-pr", "local-only"]);
 
 export type RepoDelivery = z.infer<typeof repoDeliverySchema>;

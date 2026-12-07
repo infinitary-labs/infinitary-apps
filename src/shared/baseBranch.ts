@@ -1,13 +1,13 @@
-import { z } from "zod";
 import { forgeOf, hasChangeRequests } from "./forge";
-import { deliveryForRecord, opensPullRequest, type RepoDelivery, type RepoView } from "./repos";
+import {
+  baseBranchSchema,
+  deliveryForRecord,
+  opensPullRequest,
+  type RepoDelivery,
+  type RepoView,
+} from "./repos";
 
-/**
- * A custom base branch name (without `refs/heads/`), validated against git ref rules
- * in `baseBranchRefusal`. Kept as a plain string schema so JSON Schema contract
- * generation stays expressible.
- */
-export const baseBranchSchema = z.string().trim().min(1).max(255);
+export { baseBranchSchema };
 
 /**
  * Shared `git check-ref-format --branch` syntax check used by both task branch

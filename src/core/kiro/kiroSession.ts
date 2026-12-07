@@ -163,6 +163,7 @@ export class KiroSession implements ModelSession {
     await new Promise((resolve) =>
       setTimeout(resolve, this.deps.cancelGraceMs ?? DEFAULT_CANCEL_GRACE_MS),
     );
+    // i18n-exempt: developer-facing session failure.
     if (this.running) this.finishTurn(failure ?? "Kiro session aborted.", true);
   }
 
@@ -175,6 +176,7 @@ export class KiroSession implements ModelSession {
   dispose(): void {
     if (this.life === "disposed") return;
     this.life = "disposed";
+    // i18n-exempt: developer-facing session failure.
     if (this.running) this.finishTurn("Kiro session closed.", true);
     const acp = this.acp;
     this.acp = undefined;
@@ -202,6 +204,7 @@ export class KiroSession implements ModelSession {
     this.acp = new AcpConnection(launch, async () => null);
     this.acp.onNotification((method, params) => this.onNotification(method, params));
     this.acp.onExit(() => {
+      // i18n-exempt: developer-facing session failure.
       if (this.running) this.finishTurn("Kiro ACP stopped.", true);
     });
     await this.acp.request(
@@ -280,6 +283,7 @@ export class KiroSession implements ModelSession {
       this.emit({
         type: "turn_failed",
         taskId: this.sessionSpec.owner,
+        // i18n-exempt: developer-facing typed cut-off record.
         error: "Kiro reached its typed limit.",
         cutOff,
       });
@@ -287,6 +291,7 @@ export class KiroSession implements ModelSession {
         this.sessionSpec.binding.backend === "kiro" ? this.sessionSpec.binding.accountId : "",
         cutOff,
       );
+      // i18n-exempt: developer-facing typed cut-off record.
       this.finishTurn("Kiro reached its typed limit.", true);
       return;
     }

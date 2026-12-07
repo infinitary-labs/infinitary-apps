@@ -959,9 +959,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
-    const profile = (this.options.profiles as Partial<Record<SessionBackend, ControlProfile>>)[
-      backend
-    ];
+    const profile = this.options.profiles[backend as "pi" | "claude" | "antigravity"];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the
     // stall clock watches it, as for Claude here.
@@ -1026,15 +1024,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const { reattach: _reattach, notOpened: _notOpened, fresh: _fresh, ...opened } = placedSpec;
     if (sameModel(state.model, opened.model)) placed.spec = confirmedSpec(opened, state);
     placed.reopenOwed = state.streaming;
-    // The conversation as it lives there: a live one kept on another backend
-    // than this asked for resumes and is followed as that backend's.
+    // The conversation as it lives there: a live one kept on another backend than this asked for resumes and is followed as that backend's.
     const live =
       state.backend === backend
         ? controlProfile
         : {
-            ...((this.options.profiles as Partial<Record<SessionBackend, ControlProfile>>)[
-              state.backend
-            ] ?? state.controlProfile),
+            ...(this.options.profiles[state.backend as "pi" | "claude" | "antigravity"] ||
+              state.controlProfile),
             backgroundWork: "client" as const,
           };
     let turnOrigin: string | undefined;

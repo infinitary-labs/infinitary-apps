@@ -1,6 +1,5 @@
-import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { accessSync, constants, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { delimiter, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
@@ -85,11 +84,12 @@ describe("the hermetic environment", () => {
     () => {
       const dir = temporaryCheckout();
       const fallback = join(dir, "fallback-bin");
-      mkdirSync(fallback);
-      writeFileSync(join(fallback, "nvidia-smi"), "#!/bin/sh\nexit 7\n", { mode: 0o755 });
-      const path = noGpuToolPath(dir, fallback);
+      const dirs = noGpuToolPath(dir, fallback).split(delimiter);
 
-      expect(spawnSync("nvidia-smi", [], { env: { PATH: path } }).status).toBe(1);
+      expect(dirs[0]).toBe(join(dir, "no-gpu-bin"));
+      expect(dirs[1]).toBe(fallback);
+      expect(readFileSync(join(dirs[0] ?? "", "nvidia-smi"), "utf8")).toBe("#!/bin/sh\nexit 1\n");
+      expect(() => accessSync(join(dirs[0] ?? "", "nvidia-smi"), constants.X_OK)).not.toThrow();
     },
   );
 });

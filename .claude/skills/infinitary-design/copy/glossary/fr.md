@@ -28,6 +28,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Asks first | Demande d’abord | |
 | automation | automatisation | The Settings section and each scheduled prompt in it; feminine ("créée par votre second"). |
 | backlog | réserve | A plain word for tasks waiting for your Start. |
+| base branch | branche de base | Feminine; branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | lot | Masculine; "groupée" stays the adjective of the pull request and its check. |
 | batched pull request | demande de tirage groupée | |
 | borderless (a game's display mode) | sans bordure | As games name it in their display settings. |

@@ -76320,7 +76320,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function recordFactBaseBranch() {
     switch (currentLanguage()) {
       case "ar":
-        return `فرع الأساس`;
+        return `الفرع الأساسي`;
       case "de":
         return `Basis-Branch`;
       case "es":
@@ -76334,7 +76334,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Branch base`;
       case "vi":
-        return `Nhánh gốc`;
+        return `Nhánh cơ sở`;
       case "zh-Hans":
         return `基准分支`;
       case "zh-Hant":
@@ -118020,7 +118020,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `開始前にベースブランチを確認する`;
       case "ko":
-        return `시작 전에 베이스 브랜치 묻기`;
+        return `시작 전에 기준 브랜치 묻기`;
       case "pt-BR":
         return `Perguntar a branch base antes de começar`;
       case "vi":
@@ -118049,7 +118049,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `別のブランチを指定しない限り、新しいタスクは既定のベースブランチから開始します。`;
       case "ko":
-        return `다른 브랜치를 지정하지 않으면 새 작업은 기본 베이스 브랜치에서 시작합니다.`;
+        return `다른 브랜치를 지정하지 않으면 새 작업은 기본 기준 브랜치에서 시작합니다.`;
       case "pt-BR":
         return `Novas tarefas começam na branch base padrão, a menos que você indique outra.`;
       case "vi":
@@ -118078,7 +118078,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `あらかじめ指定がない限り、このプロジェクトで作業を始める前にベースブランチを確認します。`;
       case "ko":
-        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 베이스 브랜치를 쓸지 묻습니다.`;
+        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 기준 브랜치를 쓸지 묻습니다.`;
       case "pt-BR":
         return `Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado uma.`;
       case "vi":
@@ -124785,7 +124785,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `既定のベースブランチ`;
       case "ko":
-        return `기본 베이스 브랜치`;
+        return `기본 기준 브랜치`;
       case "pt-BR":
         return `Branch base padrão`;
       case "vi":
@@ -153966,25 +153966,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const task = input2.task;
     switch (currentLanguage()) {
       case "ar":
-        return `ينتظر ${task} اختيار فرع أساسي قبل البدء. انتظر حتى يتمكن المساعد الأول من الرد، أو أوقف خيار السؤال عن الفرع الأساسي قبل البدء في الإعدادات.`;
+        return `ينتظر ${task} اختيار الفرع الأساسي قبل البدء. انتظر حتى يتمكن المساعد الأول من الرد، أو أوقف «السؤال عن الفرع الأساسي قبل البدء» في الإعدادات.`;
       case "de":
-        return `${task} wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein Erster Offizier antworten kann, oder deaktiviere „Vor dem Start nach Basis-Branch fragen“ in den Einstellungen.`;
+        return `${task} wartet vor dem Start auf die Wahl eines Basis-Branches. Warte, bis dein Erster Offizier antworten kann, oder deaktiviere „Vor dem Start nach dem Basis-Branch fragen“ in den Einstellungen.`;
       case "es":
-        return `${task} espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o desactiva «Preguntar por la rama base antes de empezar» en Ajustes.`;
+        return `${task} espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o desactiva «Preguntar la rama base antes de empezar» en Ajustes.`;
       case "fr":
-        return `${task} attend le choix d’une branche de base avant de démarrer. Attends que ton second puisse répondre, ou désactive « Demander la branche de base avant de démarrer » dans les Réglages.`;
+        return `${task} attend le choix d’une branche de base avant de commencer. Attends que ton second puisse répondre, ou désactive « Demander la branche de base avant de commencer » dans les Réglages.`;
       case "ja":
         return `${task} は開始前にベースブランチの選択を待っています。一等航海士が応答できるようになるまで待つか、設定で「開始前にベースブランチを確認する」をオフにしてください。`;
       case "ko":
         return `${task}은(는) 시작하기 전에 기준 브랜치 선택을 기다리고 있습니다. 일등항해사가 응답할 수 있을 때까지 기다리거나 설정에서 ‘시작 전에 기준 브랜치 묻기’를 끄세요.`;
       case "pt-BR":
-        return `${task} aguarda a escolha de uma branch base antes de iniciar. Aguarde até que seu imediato possa responder ou desative “Perguntar pela branch base antes de iniciar” nos Ajustes.`;
+        return `${task} aguarda a escolha de uma branch base antes de começar. Aguarde até que seu imediato possa responder ou desative “Perguntar a branch base antes de começar” nos Ajustes.`;
       case "vi":
-        return `${task} đang chờ chọn nhánh cơ sở trước khi bắt đầu. Hãy đợi đến khi phó thuyền trưởng có thể trả lời, hoặc tắt mục “Hỏi nhánh cơ sở trước khi bắt đầu” trong Cài đặt.`;
+        return `${task} đang chờ chọn nhánh cơ sở trước khi bắt đầu. Hãy đợi đến khi phó thuyền trưởng có thể trả lời, hoặc tắt “Hỏi nhánh cơ sở trước khi bắt đầu” trong Cài đặt.`;
       case "zh-Hans":
-        return `${task} 在开始前正在等待选择基础分支。请等待大副可以响应，或在设置中关闭“开始前询问基础分支”。`;
+        return `${task} 在开始前正在等待选择基准分支。请等待大副可以响应，或在设置中关闭“开始前询问基准分支”。`;
       case "zh-Hant":
-        return `${task} 在開始前正在等待選擇基礎分支。請等待大副可以回應，或在設定中關閉「開始前詢問基礎分支」。`;
+        return `${task} 在開始前正在等待選擇基準分支。請等待大副可以回應，或在設定中關閉「開始前詢問基準分支」。`;
       case "en-XA":
         return `[${task} ŵáîţš ƒöŕ á ƀášé ƀŕáñçĥ çĥöîçé ƀéƒöŕé šţáŕţîñĝ. Ŵáîţ ûñţîļ ýöûŕ ƒîŕšţ ɱáţé çáñ áñšŵéŕ, öŕ ţûŕñ öƒƒ Åšķ ƒöŕ ƀášé ƀŕáñçĥ ƀéƒöŕé šţáŕţîñĝ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":

@@ -10628,7 +10628,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `開始前にベースブランチを確認する`;
       case "ko":
-        return `시작 전에 베이스 브랜치 묻기`;
+        return `시작 전에 기준 브랜치 묻기`;
       case "pt-BR":
         return `Perguntar a branch base antes de começar`;
       case "vi":
@@ -10657,7 +10657,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `別のブランチを指定しない限り、新しいタスクは既定のベースブランチから開始します。`;
       case "ko":
-        return `다른 브랜치를 지정하지 않으면 새 작업은 기본 베이스 브랜치에서 시작합니다.`;
+        return `다른 브랜치를 지정하지 않으면 새 작업은 기본 기준 브랜치에서 시작합니다.`;
       case "pt-BR":
         return `Novas tarefas começam na branch base padrão, a menos que você indique outra.`;
       case "vi":
@@ -10686,7 +10686,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `あらかじめ指定がない限り、このプロジェクトで作業を始める前にベースブランチを確認します。`;
       case "ko":
-        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 베이스 브랜치를 쓸지 묻습니다.`;
+        return `미리 지정하지 않은 경우 이 프로젝트에서 작업을 시작하기 전에 어떤 기준 브랜치를 쓸지 묻습니다.`;
       case "pt-BR":
         return `Seu imediato pergunta qual branch base usar antes de iniciar trabalho aqui, a menos que você já tenha indicado uma.`;
       case "vi":
@@ -12284,7 +12284,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `既定のベースブランチ`;
       case "ko":
-        return `기본 베이스 브랜치`;
+        return `기본 기준 브랜치`;
       case "pt-BR":
         return `Branch base padrão`;
       case "vi":

@@ -26,6 +26,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
 | automation | automatización | The Settings section and each scheduled prompt in it; feminine ("creada por tu primer oficial"). |
 | backlog | pendientes | |
+| base branch | rama base | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | lote | As in "la comprobación del lote"; masculine. |
 | borderless (a game's display mode) | sin bordes | As games name it in their display settings. |
 | branch | rama | GitHub's Spanish docs say "rama"; "la rama principal". |

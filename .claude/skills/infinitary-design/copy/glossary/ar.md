@@ -31,6 +31,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Asks first | يسأل أولًا | |
 | Automation | الأتمتة | |
 | backlog | قائمة المهام المؤجلة | |
+| base branch | الفرع الأساسي | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | الدفعة | As in "فحص الدفعة"; feminine, so a held batch is "معلّقة". |
 | batch / batch run | دفعة / تشغيل الدفعة | Matches "طلب سحب مجمّع" and "فحص الدفعة". |
 | board (task board) | لوح المهام | "لوح" kept apart from "لوحة" (panel). |

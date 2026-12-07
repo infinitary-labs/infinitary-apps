@@ -28,6 +28,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
 | Automation / an automation | 自动化 | The Settings section and one scheduled prompt alike, counted with 项. |
 | backlog | 待办列表 | |
+| base branch | 基准分支 | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | 这批改动 | 批量 stays the adjective in 批量检查 and 批量拉取请求. |
 | batched pull request | 批量拉取请求 | |
 | borderless (a game's display mode) | 无边框 | As games name it in their display settings. |

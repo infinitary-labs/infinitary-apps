@@ -29,6 +29,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Asks first | Hỏi trước | |
 | automation | tự động hóa | The Settings section and each scheduled prompt in it. |
 | backlog | kho chờ | Plain word for tasks waiting for your Start. |
+| base branch | nhánh cơ sở | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | lô | "lô gộp", "pull request theo lô". |
 | batched pull request | pull request theo lô | |
 | borderless (a game's display mode) | không viền | As games name it in their display settings. |

@@ -28,6 +28,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Asks first | 先に確認 | Merge setting. |
 | Automation | 自動化 | Settings section name. |
 | backlog | バックログ | Common in Japanese project tools. |
+| base branch | ベースブランチ | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | 一括プルリクエスト | The batch is named by its pull request; バッチ is avoided as jargon. |
 | batched pull request | 一括プルリクエスト | Delivery where approved changes merge together in a batch. |
 | borderless (a game's display mode) | ボーダーレス | As games name it in their display settings. |

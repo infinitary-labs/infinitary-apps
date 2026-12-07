@@ -3286,7 +3286,7 @@
 "recordDropCancel" = "إلغاء";
 "recordDropReviewStale" = "تغيّرت هذه المهمة. راجعها مرة أخرى قبل إسقاطها.";
 "recordDropTask" = "إسقاط المهمة";
-"recordFactBaseBranch" = "فرع الأساس";
+"recordFactBaseBranch" = "الفرع الأساسي";
 "recordFactBranch" = "الفرع";
 "recordFactCare" = "العناية";
 "recordFactComputerChoice" = "اختيار الحاسوب";
@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · منذ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · لم يُسجَّل بدء الانتظار";
 "taskQueueWaitTag" = "بانتظار وسم يتضمن %1$@";
-"taskStartNeedsBaseBranch" = "ينتظر %1$@ اختيار فرع أساسي قبل البدء. انتظر حتى يتمكن المساعد الأول من الرد، أو أوقف خيار السؤال عن الفرع الأساسي قبل البدء في الإعدادات.";
+"taskStartNeedsBaseBranch" = "ينتظر %1$@ اختيار الفرع الأساسي قبل البدء. انتظر حتى يتمكن المساعد الأول من الرد، أو أوقف «السؤال عن الفرع الأساسي قبل البدء» في الإعدادات.";
 "taskStartWaitsTag" = "لا يمكن بدء %1$@ بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.";
 "taskStartWithFirstmate" = "%1$@ لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.";
 "taskStatusComputerRestarting" = "%1$@ قيد إعادة التشغيل";

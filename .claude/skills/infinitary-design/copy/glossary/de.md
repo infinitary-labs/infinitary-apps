@@ -30,6 +30,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Asks first | Fragt vorher | |
 | Automation | Automatisierung | The Settings section; one of them is "eine Automatisierung", feminine. |
 | backlog | Backlog | |
+| base branch | Basis-Branch | Masculine; branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | Bündel | Neuter, matching "gebündelter Pull Request"; "Stapel" reads like a pile of paper. |
 | batch / batch run | Bündel / Bündellauf | Matches "gebündelter Pull Request"; "Sammelprüfung" stays the batch check. |
 | batch check | Sammelprüfung | The checks of a batch of approved changes, run together. |

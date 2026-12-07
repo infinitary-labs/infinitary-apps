@@ -29,6 +29,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |
 | Automation | 自動化 | Standard. |
 | backlog | 待辦清單 | Standard. |
+| base branch | 基準分支 | Branch a task starts from and opens its pull request against. |
 | batch (your approved changes, combined) | 批次 | As in 批次檢查 and 批次 pull request. |
 | batched pull request | 批次 pull request | Taiwan writes 批次, not 批量. |
 | borderless (a game's display mode) | 無邊框 | As games name it in their display settings. |

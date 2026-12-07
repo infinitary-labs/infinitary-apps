@@ -5708,7 +5708,7 @@
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · inicio de la espera no registrado";
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
-"taskStartNeedsBaseBranch" = "%1$@ espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o desactiva «Preguntar por la rama base antes de empezar» en Ajustes.";
+"taskStartNeedsBaseBranch" = "%1$@ espera una elección de rama base antes de empezar. Espera a que tu primer oficial pueda responder o desactiva «Preguntar la rama base antes de empezar» en Ajustes.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";
 "taskStartWithFirstmate" = "%1$@ ya está con tu primer oficial: hace el trabajo con sus propias herramientas, así que ningún tripulante la inicia.";
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";

@@ -17,6 +17,7 @@ import {
 } from "../../../tests/helpers/prCiHarness";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { wayToSend } from "../forge/mergeWays";
+import { WorkingCopies } from "../helper/workingCopies";
 import { HostOps } from "../orchestrator/hostOps";
 import {
   customBaseForStart,
@@ -30,8 +31,10 @@ import { PlacedCopies } from "../placed/placedCopies";
 import { openDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { bundleRef } from "./bundles";
 import { RepoRegistry } from "./repoRegistry";
 import { markedTaskBase } from "./taskBranches";
+import { packWork } from "./workMove";
 import { WorkspaceService } from "./workspaceService";
 
 const git = (cwd: string, ...args: string[]) =>
@@ -770,6 +773,138 @@ describe("PlacedCopies custom base branch contract guard", () => {
     expect(reused.recoveredBase).toEqual({
       ref: "refs/remotes/origin/release/2.x",
       sha: "a".repeat(40),
+      branch: "release/2.x",
+    });
+
+    // Updated paired computer receives resolvedBase on PlacedCopies.moveIn AND
+    // WorkingCopies.moveIn installs markTaskBase from request.resolvedBase on the receiving copy.
+    const moveBare = scratch("inf-base-paired-move-bare-");
+    const moveHome = scratch("inf-base-paired-move-home-");
+    const moveRemote = scratch("inf-base-paired-move-remote-");
+    git(moveBare, "init", "--bare", "--initial-branch=main", ".");
+    git(moveHome, "init", "--initial-branch=main", ".");
+    git(moveHome, "remote", "add", "origin", moveBare);
+    writeFileSync(join(moveHome, "README.md"), "main\n");
+    git(moveHome, "add", "README.md");
+    git(
+      moveHome,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@localhost",
+      "commit",
+      "-m",
+      "main",
+    );
+    git(moveHome, "push", "origin", "main");
+    git(moveHome, "checkout", "-b", "release/2.x");
+    writeFileSync(join(moveHome, "rel.txt"), "r2\n");
+    git(moveHome, "add", "rel.txt");
+    git(moveHome, "-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-m", "r2");
+    git(moveHome, "push", "origin", "release/2.x");
+    const pairedReleaseSha = git(moveHome, "rev-parse", "HEAD");
+    git(moveHome, "checkout", "-b", "inf/paired-move-1");
+    writeFileSync(join(moveHome, "task.txt"), "work\n");
+    git(moveHome, "add", "task.txt");
+    git(
+      moveHome,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@localhost",
+      "commit",
+      "-m",
+      "feat: paired move work",
+    );
+    const pairedMoveHead = git(moveHome, "rev-parse", "HEAD");
+    const packPath = join(root, "paired-move.pack");
+    const { pack } = await packWork(moveHome, "inf/paired-move-1", {}, packPath);
+
+    const movedTask = seedTask(tasks, {
+      id: "placed-move-1",
+      title: "Paired move custom base",
+      repoId: "repo-move-1",
+      status: "queued",
+      shape: { kind: "fix", base_branch: "release/2.x" },
+    });
+    stampResolvedBase(
+      tasks,
+      movedTask.id,
+      tasks.get(movedTask.id),
+      "release/2.x",
+      pairedReleaseSha,
+      false,
+    );
+
+    const moveReqs: Array<{ resolvedBase?: { branch: string; sha: string } }> = [];
+    const updatedMover = new PlacedCopies({
+      tasks,
+      devices: {
+        takesCurrentWork: () => true,
+        version: () => ({ major: 15, changes: ["custom-base-branch"] }),
+        sendFile: async () => {},
+        ask: async (_id: string, channel: string, req: unknown) => {
+          if (channel === "inf:session:source-file")
+            return { file: "/remote/source", complete: true };
+          const [first] = req as [
+            { resolvedBase?: { branch: string; sha: string }; pack?: unknown },
+          ];
+          moveReqs.push(first);
+          if (!first.pack) return { outcome: "need", have: [] };
+          return { outcome: "ready", dir: "/remote/moved", branch: "inf/paired-move-1" };
+        },
+      } as unknown as ConstructorParameters<typeof PlacedCopies>[0]["devices"],
+      paths,
+      homeRepo: async () => moveHome,
+      projectOrigin: () => "https://github.com/octo/meterlab.git",
+      projects: () => ["repo-move-1"],
+      deviceName: () => "Studio Mac",
+      projectName: () => "meterlab",
+      broadcastEvent: vi.fn(),
+      now: () => 1_000,
+      log: vi.fn(),
+      closeThere: async () => {},
+      copyRecordThere: async () => {},
+    });
+    const movedOut = await updatedMover.moveIn("dev-1", movedTask.id, "attempt-1", {
+      repoId: "repo-move-1",
+      head: pairedMoveHead,
+      branch: "inf/paired-move-1",
+      pack: packPath,
+    });
+    expect(movedOut).toEqual({ cwd: "/remote/moved", branch: "inf/paired-move-1" });
+    expect(moveReqs).toHaveLength(2);
+    expect(moveReqs[0]?.resolvedBase).toEqual({ branch: "release/2.x", sha: pairedReleaseSha });
+    expect(moveReqs[1]?.resolvedBase).toEqual({ branch: "release/2.x", sha: pairedReleaseSha });
+
+    // Receiving WorkingCopies.moveIn installs markTaskBase with the original starting SHA
+    const remoteCopies = new WorkingCopies(moveRemote);
+    const bundlePath = join(root, "paired-move.bundle");
+    const bundled = await bundleRef(moveHome, "refs/heads/inf/paired-move-1", [], bundlePath);
+    if (!bundled.bundle) throw new Error("expected bundle");
+    const remoteProject = {
+      local: "repo-move-1",
+      base: { branch: "main", sha: git(moveHome, "rev-parse", "main") },
+    };
+    const readyMove = await remoteCopies.moveIn(
+      {
+        orderId: "move-in:placed-move-1:1",
+        task: "placed-move-1",
+        project: remoteProject,
+        head: pairedMoveHead,
+        branch: "inf/paired-move-1",
+        bundle: { name: "paired-move.bundle", ...bundled.bundle },
+        pack: { name: "paired-move.pack", ...pack },
+        resolvedBase: { branch: "release/2.x", sha: pairedReleaseSha },
+      },
+      { bundle: bundlePath, pack: packPath },
+      {},
+    );
+    expect(readyMove.outcome).toBe("ready");
+    const remoteRepoDir = join(moveRemote, "repos", "local-repo-move-1");
+    expect(await markedTaskBase(remoteRepoDir, "inf/paired-move-1")).toEqual({
+      ref: "refs/remotes/origin/release/2.x",
+      sha: pairedReleaseSha,
       branch: "release/2.x",
     });
 

@@ -20,7 +20,7 @@ Only one Cursor account runs at a time per computer (`accountMode: "one_active"`
 
 The program holds the person's Cursor sign-in, and only the program uses it.
 Infinitary never reads, copies or sends that sign-in, never calls Cursor itself and never names itself as another client: it names itself `infinitary` in the protocol's `initialize`.
-Tests use a scripted stand-in for the program (`tests/helpers/grokStandIn.ts`), never a real Cursor sign-in; `src/core/cursorAgent/cursorAgentTools.live.test.ts` runs the real program on a folder the app signed in, only when a person asks for it (`docs/test-cohorts.md`).
+Tests use a scripted stand-in for the program (`tests/helpers/grokStandIn.ts`), never a real Cursor sign-in; `src/core/cursorAgent/cursorAgentTools.live.test.ts` runs the real program on a scratch account folder the app's own sign-in made, one named check per run, only when a person asks for it (`docs/test-cohorts.md`).
 
 ## Finding and starting the program
 
@@ -43,7 +43,7 @@ The app writes the folder's `config.toml` at every start: no automatic updates, 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.
 A file counts as inside only when its real path, links followed, lies inside the working copy's real path, so a link in the working copy to a file elsewhere, or a listed file that cannot be found, refuses the session too.
-An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing.
+An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing; at the deadline the check kills the program and stops reading its output, even while a process it started holds that output open.
 The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session.
 
 ## The protocol
@@ -57,8 +57,9 @@ The program counts the input it read from the cache and wrote to it inside its i
 A stop reason other than `end_turn` or `cancelled` ends the turn as the program's own limit, in words naming the reason.
 Every permission question is answered with its allow-once option, since a remembered grant could leave rules in the program's settings or the working copy.
 A stop is `session/cancel`; a program that does not end the turn within ten seconds is stopped, and its exit ends the turn.
+A stop that comes while the program is still reopening the conversation, before any prompt is sent, ends the turn at once, and the reopening carries on for the next turn.
 A program that exits mid-turn ends that turn as failed, and the next prompt starts the program again and reopens the same conversation.
-When the program cannot reopen it there, that prompt fails before any of its words are sent, and never starts a new conversation on its own: only the crew's restart of the task opens a new one, carrying the earlier one over.
+When the program cannot reopen it there, that prompt fails before any of its words are sent, and never starts a new conversation on its own: only the crew's restart of the task opens a new one, which starts from the task's brief with the earlier conversation's record still available.
 
 ## Tools
 
@@ -98,8 +99,10 @@ Pressing it shows Cursor's terms before anything starts, in the catalog entry's 
 Only "Sign in with Cursor" starts the program's own sign-in, `grok login`, run in the account's folder with its config written first.
 The program prints Cursor's sign-in page; the app opens it in the person's browser and shows it in the sign-in's aside, and on macOS and Linux sets `BROWSER` to a command that opens nothing, so the program opens no second page.
 The sign-in waits five minutes at most; stopping it stops the program, which is killed if it has not ended two seconds later, and a sign-in stopped or out of time fails whatever the program's exit says.
+A sign-in page the program prints once it is being stopped opens nothing.
 After `grok login` exits 0, the host checks that `home/.grok/auth.json` exists, never reading it, and refuses the sign-in otherwise.
 Each session start checks the same file before starting the program, and a session that meets the protocol's sign-in error, while its conversation opens or during a turn, records the typed `signed_out` cut-off, which withholds the account until its row's Sign in runs again (`docs/quota.md`, "Typed cut-offs").
+A turn already stopped or ended when that error comes still records the cut-off for the account, through the factory's `onCutOff`, without failing the stopped turn.
 One sign-in runs at a time (`MachineLogins`, `src/core/pi/machineLogins.ts`).
 Removing an account runs `grok logout` in its folder when a sign-in is there (best-effort, ten seconds at most, then stopped the same way), then deletes the folder.
 

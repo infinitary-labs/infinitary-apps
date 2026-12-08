@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
@@ -74,7 +74,12 @@ function recordStops(session: ModelSession): unknown[] {
 
 function setUp(
   scenario: Omit<GrokScenario, "inspect"> & { inspect?: GrokScenario["inspect"] | "outside" },
-  options: { model?: string; signedIn?: boolean; offers?: CursorAgentOffers } = {},
+  options: {
+    model?: string;
+    signedIn?: boolean;
+    offers?: CursorAgentOffers;
+    isolationWaitMs?: number;
+  } = {},
 ) {
   const root = scratchDir("infinitary-cursor-agent-");
   const personHome = join(root, "person");
@@ -106,6 +111,7 @@ function setUp(
     home: personHome,
     accountHome: (accountId) => (accountId === "acct_cursor" ? accountHome : undefined),
     onCutOff: (accountId, cutOff) => cutOffs.push([accountId, cutOff]),
+    ...(options.isolationWaitMs ? { isolationWaitMs: options.isolationWaitMs } : {}),
     ...(options.offers ? { onOffered: options.offers.note.bind(options.offers) } : {}),
     program: () => {
       const args = [STAND_IN, scenarioPath, logPath];
@@ -181,12 +187,15 @@ describe("a Cursor crewmate on Grok Build", () => {
       ["inspect", "--json"],
       ["agent", "--no-leader", "stdio"],
     ]);
+    // Windows names a person's home USERPROFILE, so there the account's
+    // folder replaces that too.
+    const windows = process.platform === "win32";
     for (const entry of run.starts()) {
       expect(entry.cwd).toBe(realpathSync(run.cwd));
       expect(entry.env).toEqual({
         HOME: run.accountHome,
         GROK_HOME: join(run.accountHome, ".grok"),
-        USERPROFILE: process.env.USERPROFILE ?? null,
+        USERPROFILE: windows ? run.accountHome : (process.env.USERPROFILE ?? null),
         BROWSER: process.env.BROWSER ?? null,
         GROK_DISABLE_AUTOUPDATER: "1",
         leaked: [],
@@ -196,7 +205,8 @@ describe("a Cursor crewmate on Grok Build", () => {
     // servers out, and gives the commands the program runs the person's home.
     const config = readFileSync(join(run.accountHome, ".grok", "config.toml"), "utf8");
     expect(config).toContain("[compat.claude]\nagents = false\nhooks = false\nmcps = false");
-    expect(config).toContain(`[env]\nHOME = ${JSON.stringify(hostEnv().HOME)}`);
+    const personHome = windows ? "USERPROFILE" : "HOME";
+    expect(config).toContain(`[env]\n${personHome} = ${JSON.stringify(hostEnv()[personHome])}`);
 
     const init = run.log().find((entry) => entry.method === "initialize");
     expect((init?.params as { clientInfo?: unknown } | undefined)?.clientInfo).toEqual({
@@ -344,8 +354,6 @@ describe("a Cursor crewmate on Grok Build", () => {
     });
   });
 
-  // The Cursor backend's review: a stop the program ignored ended the turn
-  // as failed, and a stop the program answered with an ordinary end as done.
   it("ends a stopped turn as stopped when the program has to be closed, or answers the stop as done", async () => {
     const run = setUp({
       currentModel: OPUS.id,
@@ -372,6 +380,39 @@ describe("a Cursor crewmate on Grok Build", () => {
     expect(run.log().filter((entry) => entry.method === "session/resume")).toHaveLength(1);
   }, 15_000);
 
+  it("ends a turn stopped while the program reopens its conversation at once, and keeps for the account a sign-in the reopening then finds gone", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      inspectWait: { from: 2, until: "inspect-answers" },
+      turns: [[{ say: "Half way." }, { exit: 1 }]],
+    });
+    const session = await run.start();
+    await session.prompt("Start.");
+    const stopped = session.prompt("Go on.");
+    // The reopening program is still saying what it would load.
+    await vi.waitFor(() =>
+      expect(run.starts().map((entry) => entry.args)).toEqual([
+        ["inspect", "--json"],
+        ["agent", "--no-leader", "stdio"],
+        ["inspect", "--json"],
+      ]),
+    );
+    await session.abort();
+    await stopped;
+    expect(session.isStreaming()).toBe(false);
+    expect(run.events.filter((event) => event.type === "turn_failed")).toHaveLength(1);
+    expect(run.events.at(-1)).toEqual({ type: "turn_closed" });
+
+    rmSync(join(run.accountHome, ".grok", "auth.json"));
+    writeFileSync(join(run.cwd, "..", "inspect-answers"), "");
+    await vi.waitFor(
+      () => expect(run.cutOffs).toEqual([["acct_cursor", { class: "signed_out" }]]),
+      { timeout: 4_000, interval: 50 },
+    );
+    expect(run.prompts()).toHaveLength(1);
+  });
+
   it("ends a turn whose program exits, then reopens the same conversation on the next prompt", async () => {
     const run = setUp({
       currentModel: OPUS.id,
@@ -391,8 +432,6 @@ describe("a Cursor crewmate on Grok Build", () => {
     expect(run.events.at(-1)).toEqual({ type: "turn_closed", text: "Back again." });
   });
 
-  // The Cursor backend's review: a program that lost its conversation after
-  // exiting got the next prompt in a new one, which held none of the work.
   it("sends no work when the program cannot reopen its own conversation after exiting, leaving a new one to the task's restart", async () => {
     const run = setUp({
       currentModel: OPUS.id,
@@ -494,6 +533,17 @@ describe("a Cursor crewmate on Grok Build", () => {
       await expect(unchecked.start()).rejects.toThrow(CURSOR_AGENT_WORDS.unchecked);
       expect(unchecked.starts().map((entry) => entry.args)).toEqual([["inspect", "--json"]]);
     }
+  });
+
+  it("refuses to start when the program says nothing in time, without waiting for a process it started", async () => {
+    const run = setUp({ inspect: { hold: true }, turns: [] }, { isolationWaitMs: 300 });
+    await expect(run.start()).rejects.toThrow(CURSOR_AGENT_WORDS.unchecked);
+    // The process holding the program's output open has not let go yet.
+    expect(run.log()).not.toContainEqual({ released: true });
+    expect(run.starts().map((entry) => entry.args)).toEqual([["inspect", "--json"]]);
+    const holder = run.log().find((entry) => typeof entry.holder === "number")?.holder as number;
+    process.kill(holder, "SIGKILL");
+    await vi.waitFor(() => expect(() => process.kill(holder, 0)).toThrow());
   });
 
   it("says plainly when the program is signed out, too old or cannot reach the app's tools", async () => {

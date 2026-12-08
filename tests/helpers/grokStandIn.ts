@@ -7,10 +7,12 @@
  *
  * - `login`: prints Cursor's sign-in page on stderr, then exits, or waits
  *   to be stopped; on success it saves a sign-in in its own folder
- *   (`$GROK_HOME/auth.json`), as the program does. Asked to stop, it ends,
- *   ignores the ask, or saves a sign-in and exits 0 as the scenario says.
+ *   (`$GROK_HOME/auth.json`), as the program does. Asked to stop, it may
+ *   print more words, then ends, ignores the ask, or saves a sign-in and
+ *   exits 0 as the scenario says.
  * - `logout`: removes that file, or hangs as the scenario says.
- * - `inspect --json`: what it would load, as the scenario says.
+ * - `inspect --json`: what it would load, as the scenario says, at once or
+ *   once the test lets it answer.
  * - `agent --no-leader stdio`: the Agent Client Protocol on its stdin and
  *   stdout, one JSON-RPC message per line. A call of one of the app's tools
  *   comes wrapped in its own `use_tool`, named `<server>__<tool>`, asks
@@ -30,6 +32,7 @@
  *   node tests/helpers/grokStandIn.ts <scenario.json> <log.jsonl> <grok arguments...>
  */
 
+import { spawn } from "node:child_process";
 import {
   appendFileSync,
   existsSync,
@@ -38,7 +41,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -69,6 +72,8 @@ export type GrokCommandPlay = {
   saveSignIn?: boolean;
   /** Asked to stop (SIGTERM): ends (unset), keeps running, or saves a sign-in and exits 0. */
   onStop?: "ignore" | "finish";
+  /** Printed on standard error when asked to stop, before `onStop` acts. */
+  stopWords?: string;
 };
 
 export type GrokScenario = {
@@ -82,7 +87,22 @@ export type GrokScenario = {
    * `inspect --json`: the report it prints (`report`), or a run that exits
    * with a code and no report, or prints words that are not JSON.
    */
-  inspect?: { report?: unknown; exit?: number; text?: string };
+  inspect?: {
+    report?: unknown;
+    exit?: number;
+    text?: string;
+    /**
+     * Never answers, and starts a process, logged as `{ holder: <pid> }`,
+     * that keeps its output open for five seconds, then logs
+     * `{ released: true }`.
+     */
+    hold?: boolean;
+  };
+  /**
+   * From its `from`-th run on (1 for the first), `inspect` answers only once
+   * the file `until`, beside the scenario, exists: a minute at most.
+   */
+  inspectWait?: { from: number; until: string };
   /** The MCP servers `initialize` says it loaded on its own (`_meta.mcpServers`). */
   ownServers?: { name: string }[];
   /** MCP over HTTP; true when unset, as the program says. */
@@ -153,6 +173,7 @@ function saveSignIn(): void {
 function onStop(play: GrokCommandPlay): void {
   process.on("SIGTERM", () => {
     log({ stopped: true });
+    if (play.stopWords) process.stderr.write(play.stopWords);
     if (play.onStop === "ignore") return;
     if (play.onStop === "finish") {
       saveSignIn();
@@ -196,9 +217,36 @@ function playLogin(play: GrokCommandPlay): void {
 
 function playInspect(): void {
   const play = scenario.inspect ?? {};
-  if (play.text !== undefined) process.stdout.write(play.text);
-  else if (play.report !== undefined) process.stdout.write(JSON.stringify(play.report));
-  process.exit(play.exit ?? 0);
+  if (play.hold) {
+    const release = `require("node:fs").appendFileSync(${JSON.stringify(logPath)}, ${JSON.stringify(`${JSON.stringify({ released: true })}\n`)})`;
+    const holder = spawn(process.execPath, ["-e", `setTimeout(() => ${release}, 5000)`], {
+      stdio: ["ignore", "inherit", "inherit"],
+    });
+    log({ holder: holder.pid });
+    hang();
+    return;
+  }
+  const answer = () => {
+    if (play.text !== undefined) process.stdout.write(play.text);
+    else if (play.report !== undefined) process.stdout.write(JSON.stringify(play.report));
+    process.exit(play.exit ?? 0);
+  };
+  const runs = logged().filter(
+    (entry) => Array.isArray(entry.args) && (entry.args as string[]).includes("inspect"),
+  ).length;
+  const wait = scenario.inspectWait;
+  if (!wait || runs < wait.from) {
+    answer();
+    return;
+  }
+  const until = join(dirname(scenarioPath as string), wait.until);
+  const since = Date.now();
+  const poll = setInterval(() => {
+    if (existsSync(until) || Date.now() - since > 60_000) {
+      clearInterval(poll);
+      answer();
+    }
+  }, 50);
 }
 
 // ---- agent stdio ---------------------------------------------------------------

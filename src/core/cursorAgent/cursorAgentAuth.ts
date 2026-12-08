@@ -169,8 +169,12 @@ export class CursorAgentAuthBackend implements AccountBackend {
     });
     let output = "";
     let opened = false;
+    let stopping = false;
     let timedOut = false;
-    const stop = () => stopChild(child);
+    const stop = () => {
+      stopping = true;
+      stopChild(child);
+    };
     bridge.signal?.addEventListener("abort", stop, { once: true });
     if (bridge.signal?.aborted) stop();
     const timer = setTimeout(() => {
@@ -179,8 +183,10 @@ export class CursorAgentAuthBackend implements AccountBackend {
     }, this.loginTimeoutMs);
     timer.unref?.();
     // The program prints its page on standard error; either stream is read.
+    // A link printed while the program is being stopped, or after it ended,
+    // opens no page: the person stopped this sign-in.
     const read = (chunk: Buffer) => {
-      if (opened) return;
+      if (opened || stopping) return;
       output += chunk.toString("utf8");
       const link = signInLink(output);
       if (!link) return;
@@ -204,8 +210,13 @@ export class CursorAgentAuthBackend implements AccountBackend {
       child.once("error", reject);
       child.once("exit", resolve);
     }).finally(() => {
+      stopping = true;
       clearTimeout(timer);
       bridge.signal?.removeEventListener("abort", stop);
+      child.stdout?.off("data", read);
+      child.stderr?.off("data", read);
+      child.stdout?.destroy();
+      child.stderr?.destroy();
     });
     // A sign-in stopped or out of time is never a success, whatever the
     // program said as it ended.

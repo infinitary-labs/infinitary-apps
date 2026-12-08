@@ -176,9 +176,10 @@ export type CursorAgentSessionDeps = {
   /** The models the program offered when a conversation opened, for the account's own list. */
   onOffered?: (accountId: string, models: readonly OfferedModel[]) => void;
   /**
-   * Opening the conversation met a typed cut-off, a signed-out program:
-   * there is no turn yet to carry it, so it is recorded here and the account
-   * is withheld as a failed turn's cut-off would withhold it.
+   * A typed cut-off, a signed-out program, that no failed turn carries:
+   * opening the conversation met it before any turn, or a turn already
+   * stopped or ended when it came. It is recorded here and the account is
+   * withheld as a failed turn's cut-off would withhold it.
    */
   onCutOff?: (accountId: string, cutOff: CutOff) => void;
   /** Platform override for tests; defaults to `hostPlatform()`. */
@@ -270,13 +271,7 @@ export class CursorAgentSession implements ModelSession {
       await session.attach();
     } catch (caught) {
       session.dispose();
-      if (
-        caught instanceof CursorAgentRefusal &&
-        caught.cutOff &&
-        spec.binding.backend === "cursor-agent"
-      ) {
-        deps.onCutOff?.(spec.binding.accountId, caught.cutOff);
-      }
+      if (caught instanceof CursorAgentRefusal && caught.cutOff) session.noteCutOff(caught.cutOff);
       throw caught;
     }
     return session;
@@ -379,7 +374,12 @@ export class CursorAgentSession implements ModelSession {
     if (turn.kind !== "running") return;
     turn.cancel = { cut: failure ?? turn.cancel?.cut };
     const live = this.live;
-    if (!live) return;
+    // Still reopening the conversation: no prompt has gone, so the turn ends
+    // stopped now, and the opening carries on for the next turn.
+    if (!live) {
+      this.finish(turn, { cancelled: true });
+      return;
+    }
     live.acp.notify("session/cancel", { sessionId: live.sessionId });
     const timer = setTimeout(() => {
       // The program did not end the turn: stop it, and its exit ends the turn.
@@ -770,8 +770,7 @@ export class CursorAgentSession implements ModelSession {
         prompt: blocks,
       });
     } catch (caught) {
-      if (this.turn !== turn) return;
-      if (!live.acp.alive) {
+      if (this.turn === turn && !live.acp.alive) {
         this.finish(turn, { error: live.acp.stoppedText() });
         return;
       }
@@ -809,11 +808,19 @@ export class CursorAgentSession implements ModelSession {
 
   private fail(turn: Running, caught: unknown): void {
     if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) caught = signedOut();
+    const cutOff = caught instanceof CursorAgentRefusal ? caught.cutOff : undefined;
+    // A stopped turn ends with no failure of its own, and an ended one is
+    // past carrying any, so the account's cut-off is kept apart from it.
+    if (cutOff && (this.turn !== turn || turn.cancel)) this.noteCutOff(cutOff);
     const message = caught instanceof Error ? caught.message : String(caught);
-    this.finish(turn, {
-      error: message,
-      ...(caught instanceof CursorAgentRefusal && caught.cutOff ? { cutOff: caught.cutOff } : {}),
-    });
+    this.finish(turn, { error: message, ...(cutOff ? { cutOff } : {}) });
+  }
+
+  /** A cut-off no failed turn carries, kept for the account (`onCutOff`). */
+  private noteCutOff(cutOff: CutOff): void {
+    if (this.spec.binding.backend === "cursor-agent") {
+      this.deps.onCutOff?.(this.spec.binding.accountId, cutOff);
+    }
   }
 
   /** One exit for a turn: its record, its failure if any, its end and its closing words. */

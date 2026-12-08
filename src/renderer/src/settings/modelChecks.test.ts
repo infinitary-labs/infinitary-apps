@@ -28,9 +28,8 @@ describe("which rows offer Check for new models", () => {
     expect(offersModelCheck({ providerId: CLAUDE_PROVIDER_ID, enabled: false })).toBe(false);
   });
 
-  // The Cursor backend's review: a Cursor account's list is only what Grok
-  // Build offered a session as it opened, so a check read nothing and still
-  // said "Checked just now".
+  // A Cursor account's list is only what Grok Build offered a session as it
+  // opened, so a check would read nothing and still say "Checked just now".
   it("leaves it off a Cursor account, which has no read of its own", () => {
     expect(offersModelCheck({ providerId: CURSOR_AGENT_PROVIDER_ID, enabled: true })).toBe(false);
   });

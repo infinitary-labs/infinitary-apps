@@ -4,14 +4,13 @@ import { describe, expect, it } from "vitest";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { narrowServedThere } from "../models/piAccountLists";
 import {
-  chooseGeminiModel,
-  isOfferedAntigravityModel,
   type OfferedModel,
   openingThinking,
   thinkingChoiceOf,
   toolNameOf,
-} from "./acpReading";
+} from "../acp/acpReading";
 import { AntigravityOffers } from "./antigravityModels";
+import { chooseGeminiModel, isOfferedAntigravityModel } from "./geminiChoice";
 
 /**
  * Intent: INF-3776's approved plan - an Antigravity crewmate's Activity

@@ -1,6 +1,6 @@
 import { servedTextBlocks } from "@shared/servedFrame";
 import type { SessionImage } from "../session/session";
-import { type ModelChoice, modelChoiceOf } from "./acpReading";
+import { type ModelChoice, modelChoiceOf } from "../acp/acpReading";
 
 /** A prompt's blocks: its words, then its images. */
 export function promptBlocks(text: string, images?: SessionImage[]): Record<string, unknown>[] {

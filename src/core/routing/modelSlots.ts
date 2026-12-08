@@ -22,7 +22,7 @@ import { catalogEntry, providerServesRole } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
-import { isOfferedAntigravityModel } from "../antigravity/acpReading";
+import { isOfferedAntigravityModel } from "../antigravity/geminiChoice";
 import { openingReasoning } from "../session/session";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { PiModelRef, SlottedRef } from "./routingEngine";

@@ -1,15 +1,25 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import * as m from "@shared/i18n/messages.generated";
 
 /**
  * One Agent Client Protocol connection: JSON-RPC 2.0, one message per line,
- * over the stdin and stdout of the program it started (`agy acp`). It
- * speaks the protocol's framing and nothing of its methods: requests out,
- * their answers back, the program's notifications and its own requests
- * (a permission question) handed to the owner. Anything on a line that is
- * not a JSON-RPC message is ignored, and the program's stderr is kept as
- * the last few lines, for a note when it stops.
+ * over the stdin and stdout of the program it started (`agy acp`,
+ * `grok agent stdio`). It speaks the protocol's framing and nothing of its
+ * methods: requests out, their answers back, the program's notifications
+ * and its own requests (a permission question) handed to the owner.
+ * Anything on a line that is not a JSON-RPC message is ignored, and the
+ * program's stderr is kept as the last few lines, for a note when it stops.
+ * What it says of a stop names the program it runs (`AcpWords`).
  */
+
+/** The sentences a connection's failures are told with, read when said so they speak the current language. */
+export type AcpWords = {
+  /** The program stopped and left no words. */
+  stopped(): string;
+  /** The program stopped; `detail` is its last stderr lines. */
+  stoppedSaying(detail: string): string;
+  /** The program refused a request without words of its own. */
+  refused(): string;
+};
 
 /** A JSON-RPC error the program answered with: its code and its own words. */
 export class AcpError extends Error {
@@ -28,8 +38,8 @@ export const ACP_AUTH_REQUIRED = -32000;
 
 /** A request the program did not answer in time; the program is stopped. */
 export class AcpTimeout extends Error {
-  constructor() {
-    super(m.accountsAntigravityStopped());
+  constructor(message: string) {
+    super(message);
     this.name = "AcpTimeout";
   }
 }
@@ -67,6 +77,7 @@ export class AcpConnection {
   constructor(
     launch: AcpLaunch,
     private readonly onRequest: AcpRequestHandler,
+    private readonly words: AcpWords,
   ) {
     this.child = spawn(launch.command, [...launch.args], {
       cwd: launch.cwd,
@@ -166,7 +177,7 @@ export class AcpConnection {
           : setTimeout(() => {
               if (!this.pending.delete(id)) return;
               // Rejected once the program is gone, so the caller reads it stopped.
-              void this.close(500).then(() => reject(new AcpTimeout()));
+              void this.close(500).then(() => reject(new AcpTimeout(this.words.stopped())));
             }, waitMs);
       timer?.unref?.();
       const settled =
@@ -206,9 +217,7 @@ export class AcpConnection {
   /** The sentence a stop is told with, with the program's last words when it left any. */
   stoppedText(): string {
     const tail = this.stderr.slice(-3).join(" ").trim();
-    return tail
-      ? m.accountsAntigravityStoppedSaying({ detail: tail })
-      : m.accountsAntigravityStopped();
+    return tail ? this.words.stoppedSaying(tail) : this.words.stopped();
   }
 
   private send(message: Record<string, unknown>): void {
@@ -252,7 +261,7 @@ export class AcpConnection {
       waiting.reject(
         new AcpError(
           typeof code === "number" ? code : 0,
-          typeof words === "string" ? words : "Antigravity refused the request.",
+          typeof words === "string" ? words : this.words.refused(),
           data,
         ),
       );

@@ -1,5 +1,7 @@
 import { accessSync, constants, readdirSync, statSync } from "node:fs";
 import { posix, win32 } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
+import type { AcpWords } from "../acp/acpConnection";
 import { hostPlatform } from "../platform";
 
 /**
@@ -100,3 +102,10 @@ function listFolder(folder: string): readonly string[] {
     return [];
   }
 }
+
+/** What a connection to the program says when it stops or refuses (`AcpConnection`). */
+export const AGY_ACP_WORDS: AcpWords = {
+  stopped: () => m.accountsAntigravityStopped(),
+  stoppedSaying: (detail) => m.accountsAntigravityStoppedSaying({ detail }),
+  refused: () => "Antigravity refused the request.",
+};

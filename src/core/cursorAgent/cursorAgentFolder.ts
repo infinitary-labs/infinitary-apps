@@ -33,6 +33,9 @@ const GROK_FOLDER = ".grok";
 /** The file the program keeps its sign-in in, inside its own folder. */
 const TOKEN_FILE = "auth.json";
 
+/** The program's config, inside its own folder. */
+const CONFIG_FILE = "config.toml";
+
 /** How long the program may take to say what it would load. */
 export const ISOLATION_CHECK_MS = 30_000;
 
@@ -44,9 +47,19 @@ export function cursorAgentAccountHome(accountDir: string): string {
   return join(accountDir, HOME_FOLDER);
 }
 
+/** The file the program keeps its sign-in in, in an account's home. */
+export function cursorAgentTokenFile(home: string): string {
+  return join(home, GROK_FOLDER, TOKEN_FILE);
+}
+
+/** The program's config in an account's home, which the app writes at every start. */
+export function cursorAgentConfigFile(home: string): string {
+  return join(home, GROK_FOLDER, CONFIG_FILE);
+}
+
 /** Whether the program saved a sign-in in an account's home: the file's existence alone, never its contents. */
 export function hasCursorAgentTokenFile(home: string): boolean {
-  return existsSync(join(home, GROK_FOLDER, TOKEN_FILE));
+  return existsSync(cursorAgentTokenFile(home));
 }
 
 /**
@@ -62,7 +75,7 @@ export function ensureCursorAgentHome(
   mkdirSync(grokHome, { recursive: true, mode: 0o700 });
   chmodSync(home, 0o700);
   chmodSync(grokHome, 0o700);
-  const config = join(grokHome, "config.toml");
+  const config = cursorAgentConfigFile(home);
   writeFileSync(config, cursorAgentConfig(env, platform), { mode: 0o600 });
   // An existing file keeps its mode through a write.
   chmodSync(config, 0o600);

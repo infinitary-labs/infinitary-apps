@@ -3,7 +3,8 @@
  * the Cursor backend's tests (outside request #379's approved plan: "a
  * scripted stand-in for tests", never a real Cursor sign-in). It plays the
  * four commands the app runs, with the shapes the installed 2.0.13 and
- * 2.0.15 gave in the program check:
+ * 2.0.15 gave in the program check, except a shell command of its own,
+ * which the check never ran and which takes the protocol's own shape:
  *
  * - `login`: prints Cursor's sign-in page on stderr, then exits, or waits
  *   to be stopped; on success it saves a sign-in in its own folder
@@ -24,8 +25,8 @@
  * the protocol's sign-in error, as the program refuses one.
  *
  * Everything it is started with and receives goes to a log, one JSON line
- * each, so a test reads what the client sent: its arguments, its working
- * folder, the home folders it was given and the names of any variable of
+ * each, so a test reads what the client sent: its process id, its
+ * arguments, its working folder, the home folders it was given and the names of any variable of
  * the program's own, xAI's or Cursor's it was left; the tool server's key is
  * logged only as present.
  *
@@ -53,6 +54,13 @@ export type GrokStep =
   | { tool: { name: string; args: unknown } }
   /** The program's own tool search, which it may run before calling a tool it keeps behind it. */
   | { search: string }
+  /**
+   * A shell command of the program's own, given in the protocol's shape for
+   * one (`kind: execute`, the command in `rawInput.command`), asking
+   * permission first, then answering `output` as its text. The installed
+   * program's own words for its shell tool are not yet recorded.
+   */
+  | { shell: { command: string; output: string } }
   /** Waits for a cancel, then answers the prompt with `answer` (`cancelled` when unset). */
   | { wait: "cancel"; answer?: string }
   /** Never answers the prompt, a cancel included. */
@@ -138,6 +146,7 @@ function logged(): Record<string, unknown>[] {
 }
 
 log({
+  pid: process.pid,
   args,
   cwd: process.cwd(),
   env: {
@@ -369,6 +378,36 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
         title: `Search tools ${step.search}`,
         rawInput: { variant: "SearchTool", query: step.search },
         rawOutput: { type: "SearchTool", result_count: 1, content: "{}" },
+      });
+    } else if ("shell" in step) {
+      const toolCallId = `toolu_${promptCount}_${call++}`;
+      const rawInput = { command: step.shell.command };
+      update(sessionId, {
+        sessionUpdate: "tool_call",
+        toolCallId,
+        kind: "execute",
+        title: step.shell.command,
+        rawInput,
+      });
+      const answer = (await ask("session/request_permission", {
+        sessionId,
+        toolCall: { toolCallId, kind: "execute", title: step.shell.command, rawInput },
+        options: [
+          { optionId: "allow-once", name: "allow once", kind: "allow_once" },
+          { optionId: "reject-once", name: "reject once", kind: "reject_once" },
+        ],
+      })) as { outcome?: { optionId?: string } };
+      log({ permission: answer });
+      const allowed = answer.outcome?.optionId === "allow-once";
+      update(sessionId, {
+        sessionUpdate: "tool_call_update",
+        toolCallId,
+        kind: "execute",
+        status: allowed ? "completed" : "failed",
+        rawInput,
+        content: allowed
+          ? [{ type: "content", content: { type: "text", text: step.shell.output } }]
+          : [],
       });
     } else if ("tool" in step) {
       const server = servers.get(sessionId)?.find((candidate) => candidate.type === "http");

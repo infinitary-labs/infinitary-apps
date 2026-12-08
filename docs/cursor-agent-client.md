@@ -20,7 +20,8 @@ Only one Cursor account runs at a time per computer (`accountMode: "one_active"`
 
 The program holds the person's Cursor sign-in, and only the program uses it.
 Infinitary never reads, copies or sends that sign-in, never calls Cursor itself and never names itself as another client: it names itself `infinitary` in the protocol's `initialize`.
-Tests use a scripted stand-in for the program (`tests/helpers/grokStandIn.ts`), never a real Cursor sign-in; `src/core/cursorAgent/cursorAgentTools.live.test.ts` runs the real program on a scratch account folder the app's own sign-in made, one named check per run, only when a person asks for it (`docs/test-cohorts.md`).
+Tests use a scripted stand-in for the program (`tests/helpers/grokStandIn.ts`), never a real Cursor sign-in; `src/core/cursorAgent/cursorAgentTools.live.test.ts` runs the real program on the Cursor account the app's own sign-in made in a scratch store, one named check per run, only when a person asks for it (`docs/test-cohorts.md`).
+It refuses a store in the person's home folder and any link or second name on the way to the program's config and sign-in, and keeps its evidence and stops every program it started whether the check passes or fails; `tests/helpers/cursorAgentLiveCheck.test.ts` runs each of those parts on the stand-in.
 
 ## Finding and starting the program
 

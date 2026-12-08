@@ -593,7 +593,6 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
-  const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
   // (docs/sharing.md, "A phone's events"); an unreadable list drops none.
   const keepPhones = () => {
@@ -996,7 +995,7 @@ export async function createServices(
     tasks,
     emit,
     homeName,
-    computerName: (device) => deviceById(device)?.name,
+    devices,
     approvingMac: (id) =>
       workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) &&
       devices.list().some((device) => device.id === id && device.system === "macos"),

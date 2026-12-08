@@ -1,19 +1,21 @@
 ---
 source:
   start:
-    "db66a3082a8aaf6b"
+    "a7627b1ab6dc742e"
   "#where-your-secrets-live":
     "a552c09e0a418aab"
   "#keep-a-secret":
-    "b7dcb4bb45ef7e5d"
+    "32b7e1bd4b260751"
   "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
+    "e4568d0376fb1fcf"
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa2b398d3cc45f71"
+    "dedc78f0c4aef929"
   "#saved-decisions":
-    "764dcaf5f8b2a097"
+    "b8f33d525dba9946"
+  "#program-access":
+    "4053f4c925f8f739"
   "#approve-from-your-phone":
     "71b70beb032bd45f"
   "#move-secrets-from-another-tool":
@@ -31,11 +33,11 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: Secrets
-description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
+description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez les utilisations sur une carte ou à l’avance et voyez ce qui les a utilisés.
 ---
 
 Secrets garde les mots de passe et les clés dont votre équipage a besoin pour son travail, comme la clé qui publie votre site web.
-Un équipier utilise un secret par son nom, et seulement une fois que vous autorisez cette utilisation.
+Un équipier utilise un secret par son nom, et chaque utilisation vous interroge sur une carte, sauf si une approbation existante ou votre choix dans [Accès des programmes](#program-access) pour ce secret la couvre déjà.
 Chaque valeur va directement dans Secrets sur votre ordinateur : ni le second ni l’équipage ne la reçoivent, et elle reste masquée sauf si vous la copiez vous-même.
 
 <img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Réglages, section Secrets : trois secrets protégés, la clé de messagerie de la newsletter pour Production, le mot de passe de la base de données de la boutique pour Staging et la clé du service météo pour Personnel, aucun encore utilisé, la ligne du mot de passe de la base de données de la boutique ouverte sur Copier la valeur, Remplacer et Oublier, avec Rechercher des secrets, Ajouter un secret, Importer d’un autre outil et Accès, historique et récupération, et une liste Sites connectés vide en dessous." width="1164" height="596" />
@@ -68,7 +70,7 @@ Les changements de secrets, d’accès ou d’historique apparaissent dans **Act
 5. Choisissez **Enregistrer le secret**.
 
 La valeur reste masquée après l’enregistrement.
-Seule une utilisation que vous autorisez la reçoit, sauf si vous la copiez vous-même.
+Seule une utilisation que vous autorisez la reçoit, sur une carte ou par une approbation existante ou un choix dans [Accès des programmes](#program-access), sauf si vous la copiez vous-même.
 Ouvrez la ligne d’un secret pour [copier sa valeur](#copy-a-value), la **Remplacer** ou l’**Oublier**.
 Oublier le retire de l’ordinateur où vit votre second, mais ne désactive pas la clé là où elle a été créée.
 
@@ -81,7 +83,7 @@ Vérifiez chaque adresse qu’elle affiche avant de vous y connecter.
 
 Tapez ou collez chaque valeur dans le champ masqué qu’Infinitary dessine sur la carte, puis choisissez **Enregistrer le secret**.
 **Ne pas enregistrer** n’enregistre rien.
-L’équipier reçoit le nom du secret, jamais sa valeur, et chaque utilisation vous demande toujours.
+L’équipier reçoit le nom du secret, jamais sa valeur, et chaque utilisation vous demande, sauf si une approbation existante ou votre choix dans [Accès des programmes](#program-access) la couvre.
 
 Ne tapez un secret que dans un champ dessiné par Infinitary, jamais dans le champ de réponse d’une carte ni dans votre zone de message.
 
@@ -107,7 +109,7 @@ Demandez-lui-en une, et il vous apporte une carte, comme « Ouvrir Déploiement
 
 ## Autoriser une utilisation {#allow-a-use}
 
-Quand un équipier veut utiliser un secret, Infinitary affiche une carte, comme « Donner la clé App Store Connect à python3 ? », avec la tâche qui l’a demandé au-dessus du titre.
+Quand un équipier veut utiliser un secret que ni une décision enregistrée, ni une autorisation de tâche, ni une lecture courte, ni un choix dans [Accès des programmes](#program-access) ne couvre déjà, Infinitary affiche une carte, comme « Donner la clé App Store Connect à python3 ? », avec la tâche qui l’a demandé au-dessus du titre.
 La carte indique exactement ce qui le recevrait :
 
 - **Secret** : chaque secret, et le nom sous lequel le programme le reçoit.
@@ -145,7 +147,26 @@ Ouvrez **Accès, historique et récupération** sous la liste des secrets, puis 
 Chaque décision que vous avez enregistrée avec **Toujours autoriser** est listée en une phrase.
 
 Vous n’enregistrez une décision que sur la carte d’une demande.
-Ici, vous pouvez en **Retirer** une : votre ordinateur vous demande de confirmer, et l’équipage vous redemande avant sa prochaine utilisation.
+Ici, vous pouvez en **Retirer** une : votre ordinateur vous demande de confirmer, et l’équipage vous redemande avant sa prochaine utilisation, sauf si [Accès des programmes](#program-access) l’autorise.
+
+## Accès des programmes {#program-access}
+
+Chaque secret que vous avez ajouté a, sur sa ligne dans Réglages → Secrets, un choix **Accès des programmes** :
+
+- **Utiliser les accords actuels** ne change rien : chaque exécution demande, sauf si vous avez enregistré **Toujours autoriser** pour elle ou l’avez autorisée pour une tâche ou une lecture courte.
+- **Toujours demander** fait demander chaque utilisation, et une carte ne propose alors que **Seulement cette fois** et **Pas maintenant**.
+  Aucune autorisation enregistrée, autorisation de tâche ni lecture courte ne s’y applique, et un **Jamais** enregistré refuse toujours.
+- **Autoriser tout programme sur cet ordinateur** laisse tout programme qu’Infinitary lance sur cet ordinateur utiliser le secret depuis n’importe quelle tâche, sans carte, jusqu’à ce que vous choisissiez un autre réglage.
+
+Choisir un autre réglage vous demande de confirmer sur votre ordinateur, et vous ne pouvez le changer que dans la fenêtre d’Infinitary sur cet ordinateur.
+Une décision **Jamais** ou **Demander** enregistrée reste prioritaire, et une exécution qui utilise plusieurs secrets doit passer pour chacun.
+Il ne couvre que cet ordinateur, sauf si vous choisissez aussi des ordinateurs qui exécutent du travail.
+Sous le réglage, **Aussi sur les ordinateurs qui exécutent du travail** propose **Tous les ordinateurs**, y compris ceux que vous ajoutez plus tard, et chaque ordinateur qui exécute du travail ; un programme sur place peut conserver et envoyer le secret. Une liste par nom peut en inclure jusqu’à 32.
+Il ne couvre jamais une copie que vous faites ni ce qu’un programme fait du secret, et un programme qui reçoit un secret peut le transmettre.
+Remplacer un secret met fin à **Autoriser tout programme** pour son enregistrement actuel, mais **Toujours demander** reste enregistré. Oublier le secret met aussi fin à **Autoriser tout programme**, tandis que **Toujours demander** reste associé à son nom ; le restaurer met fin aux deux réglages.
+**Mettre fin à l’accès des programmes** sur la ligne met aussi fin à **Autoriser tout programme**, une fois que vous avez confirmé sur votre ordinateur.
+Une exécution qu’il a autorisée apparaît dans l’historique d’utilisation comme **Autorisé par son accès des programmes**.
+Votre téléphone propose des approbations et n’affiche pas le choix d’accès des programmes.
 
 ## Approuver depuis votre téléphone {#approve-from-your-phone}
 

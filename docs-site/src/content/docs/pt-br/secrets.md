@@ -1,19 +1,21 @@
 ---
 source:
   start:
-    "db66a3082a8aaf6b"
+    "a7627b1ab6dc742e"
   "#where-your-secrets-live":
     "a552c09e0a418aab"
   "#keep-a-secret":
-    "b7dcb4bb45ef7e5d"
+    "32b7e1bd4b260751"
   "#when-a-crewmate-needs-one-you-have-not-kept":
-    "2d0a0e30b49fc07e"
+    "e4568d0376fb1fcf"
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa2b398d3cc45f71"
+    "dedc78f0c4aef929"
   "#saved-decisions":
-    "764dcaf5f8b2a097"
+    "b8f33d525dba9946"
+  "#program-access":
+    "4053f4c925f8f739"
   "#approve-from-your-phone":
     "71b70beb032bd45f"
   "#move-secrets-from-another-tool":
@@ -31,11 +33,11 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
 title: Segredos
-description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
+description: Guarde as senhas e chaves de que sua tripulação precisa, permita usos em um cartão ou com antecedência e veja o que as usou.
 ---
 
 Segredos guarda as senhas e chaves de que sua tripulação precisa para trabalhar, como a chave que publica seu site.
-Um tripulante usa um segredo pelo nome, e só depois que você permite esse uso.
+Um tripulante usa um segredo pelo nome, e cada uso pergunta a você em um cartão, a menos que uma aprovação existente ou a sua escolha em [Acesso de programas](#program-access) para esse segredo já o cubra.
 Cada valor vai direto para Segredos no seu computador: nem o imediato nem a tripulação o recebem, e ele fica oculto a menos que você mesmo o copie.
 
 <img class="picture-dark" src="/pictures/secrets-dark.webp" alt="Ajustes, seção Segredos: três segredos protegidos, a chave de e-mail da newsletter para Production, a senha do banco de dados da loja para Staging e a chave do serviço de clima para Personal, nenhum usado ainda, a linha da senha do banco de dados da loja aberta em Copiar valor, Substituir e Esquecer, com Buscar segredos, Adicionar segredo, Trazer de outra ferramenta e Acesso, histórico e recuperação, e uma lista vazia de Sites com login abaixo." width="1164" height="596" />
@@ -68,7 +70,7 @@ Mudanças nos segredos, acessos e histórico de uso aparecem em **Atividade** co
 5. Escolha **Salvar segredo**.
 
 O valor fica oculto depois de salvo.
-Só um uso que você permite o recebe, a menos que você mesmo o copie.
+Só um uso que você permite o recebe, em um cartão ou por uma aprovação existente ou uma escolha em [Acesso de programas](#program-access), a menos que você mesmo o copie.
 Abra a linha de um segredo para [copiar o valor dele](#copy-a-value), **Substituir** esse valor ou **Esquecer** o segredo.
 Esquecer o remove do computador onde vive seu imediato, mas não desativa a chave no lugar onde ela foi criada.
 
@@ -81,7 +83,7 @@ Confira cada endereço que ele mostra antes de entrar nele.
 
 Digite ou cole cada valor no campo oculto que o Infinitary desenha no cartão e escolha **Salvar segredo**.
 **Não salvar** não salva nada.
-O tripulante recebe o nome do segredo, nunca o valor, e cada uso continua pedindo sua permissão.
+O tripulante recebe o nome do segredo, nunca o valor, e cada uso pede sua permissão, a menos que uma aprovação existente ou a sua escolha em [Acesso de programas](#program-access) o cubra.
 
 Digite um segredo só em um campo que o Infinitary desenha, nunca no campo de resposta de um cartão nem na sua caixa de mensagem.
 
@@ -107,7 +109,7 @@ Peça um a ele, e ele traz um cartão, como “Abrir Publicação do site em Seg
 
 ## Permitir um uso {#allow-a-use}
 
-Quando um tripulante quer usar um segredo, o Infinitary mostra um cartão, como “Dar a chave do App Store Connect a python3?”, com a tarefa que pediu acima do título.
+Quando um tripulante quer usar um segredo que nenhuma decisão salva, permissão de tarefa, leitura curta nem escolha em [Acesso de programas](#program-access) já cobre, o Infinitary mostra um cartão, como “Dar a chave do App Store Connect a python3?”, com a tarefa que pediu acima do título.
 O cartão diz exatamente o que o receberia:
 
 - **Segredo**: cada segredo, e o nome com que o programa o recebe.
@@ -145,7 +147,26 @@ Abra **Acesso, histórico e recuperação** abaixo da lista de segredos e depois
 Cada decisão que você salvou com **Sempre permitir** aparece como uma frase.
 
 Você só salva uma decisão no cartão de um pedido.
-Aqui você pode **Remover** uma: seu computador pede que você confirme, e a tripulação pergunta de novo antes do próximo uso.
+Aqui você pode **Remover** uma: seu computador pede que você confirme, e a tripulação pergunta de novo antes do próximo uso, a menos que [Acesso de programas](#program-access) o permita.
+
+## Acesso de programas {#program-access}
+
+Cada segredo que você adicionou tem, na sua linha em Ajustes → Segredos, uma escolha de **Acesso de programas**:
+
+- **Usar as aprovações atuais** não muda nada: cada execução pergunta, a menos que você tenha salvado **Permitir sempre** para ela ou a tenha permitido para uma tarefa ou uma leitura curta.
+- **Perguntar sempre** faz cada uso perguntar, e um cartão oferece então só **Só desta vez** e **Agora não**.
+  Nenhuma permissão salva, permissão de tarefa ou leitura curta vale para ele, e um **Nunca** salvo continua recusando.
+- **Permitir qualquer programa neste computador** deixa qualquer programa que o Infinitary inicia neste computador usar o segredo de qualquer tarefa, sem cartão, até você escolher outra opção.
+
+Escolher outra opção pede que você confirme no seu computador, e você só pode mudá-la na janela do Infinitary nesse computador.
+Uma decisão salva **Nunca** ou **Perguntar** continua tendo prioridade, e uma execução com vários segredos precisa passar em cada um.
+Ela cobre só este computador, a menos que você escolha também computadores que executam trabalho.
+Sob a opção, **Também em computadores que executam trabalho** oferece **Todos os computadores**, inclusive os que você adicionar depois, e cada computador que executa trabalho; um programa lá pode guardar e enviar o segredo. Uma lista por nome pode incluir até 32 computadores.
+Ela nunca cobre uma cópia que você faz nem o que um programa faz com o segredo, e um programa que recebe um segredo pode enviá-lo adiante.
+Substituir um segredo encerra **Permitir qualquer programa** para o registro atual, mas **Perguntar sempre** continua salvo. Esquecer o segredo também encerra **Permitir qualquer programa**, enquanto **Perguntar sempre** continua associado ao nome; restaurá-lo encerra qualquer uma das configurações.
+**Encerrar acesso de programas** na linha também encerra **Permitir qualquer programa**, depois que você confirmar no seu computador.
+Uma execução que ela permitiu aparece no histórico de uso como **Permitido pelo acesso de programas**.
+Seu telefone oferece aprovações e não mostra a escolha de acesso de programas.
 
 ## Aprovar pelo celular {#approve-from-your-phone}
 

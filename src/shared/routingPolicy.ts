@@ -241,6 +241,8 @@ export const workShapeSchema = z.object({
       policy: z.number().optional(),
       gate: z.number().optional(),
       dependencies: z.number().optional(),
+      /** When the base branch hold the task is in now began (`TaskStarts.noteBaseHold`), absent while none holds it. */
+      base: z.number().optional(),
     })
     .optional(),
   /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */

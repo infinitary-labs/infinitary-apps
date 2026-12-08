@@ -1446,10 +1446,9 @@ export class CrewStarts {
   startAgain(
     taskRef: string,
     audience?: "tool" | "captain",
-    panel?: string,
-    captainAsked?: boolean,
+    options?: Parameters<RequestedStarts["startAgain"]>[2],
   ): ReturnType<RequestedStarts["startAgain"]> {
-    return this.requested.startAgain(taskRef, audience, panel, captainAsked);
+    return this.requested.startAgain(taskRef, audience, options);
   }
 
   /**

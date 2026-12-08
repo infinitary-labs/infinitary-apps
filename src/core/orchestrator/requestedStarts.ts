@@ -161,10 +161,9 @@ export class RequestedStarts {
   startAgain(
     taskRef: string,
     audience: "tool" | "captain" = "tool",
-    panel?: string,
-    // A message of the captain's asked for it, as `startQueuedNow`'s.
-    captainAsked = false,
+    options: Pick<StartQueuedOptions, "panel" | "captainAsked" | "saidAs"> = {},
   ): { ok: false; text: string } | { ok: true; task: TaskRecord; started: Promise<string> } {
+    const { panel, captainAsked, saidAs } = options;
     const old = this.core.intake.resolveTaskRef(taskRef, "task");
     const refusal = this.core.options.tasks.starts.startAgainRefusal(old.id);
     if (refusal) return { ok: false, text: refusal };
@@ -200,6 +199,7 @@ export class RequestedStarts {
         this.starts.startQueuedNow(fresh.id, {
           audience,
           ...(captainAsked ? { captainAsked } : {}),
+          ...(saidAs ? { saidAs } : {}),
         }),
       )
       .finally(() => this.core.hostOps.starting.delete(fresh.id));

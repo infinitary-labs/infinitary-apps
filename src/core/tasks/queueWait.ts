@@ -73,8 +73,9 @@ function sinceWords(since: number): string {
  * (`HostOps.baseBranchWait`): its project asks for a choice nobody made yet,
  * or the branch it names no longer fits the project as it is now - `stale`
  * where the project still takes a choice, so a new one answers it, `clear`
- * where it takes none, so only clearing it does. `since` is when the host
- * first held it so (`HostOps.holdForBaseBranch`'s note), absent until then.
+ * where it takes none, so only clearing it does. `since` is when the hold
+ * it is in now began (`HostOps.holdForBaseBranch`'s note), absent until a
+ * start notes it.
  */
 export type BaseBranchWait = (
   | { kind: "choice" }
@@ -203,7 +204,7 @@ export function queueWaitOf(
               m.taskQueueWaitClearBase({ branch: baseBranchWait.branch }),
             ];
     // A setting or delivery change can hold work filed long before, so the
-    // wait counts from the host's first hold, never from older stamps alone.
+    // wait counts from when this hold began, never from older stamps alone.
     const at =
       baseBranchWait.since === undefined ? undefined : Math.max(since, baseBranchWait.since);
     // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).

@@ -565,15 +565,20 @@ export class TaskStarts {
   }
 
   /**
-   * Notes the first time a start is held for its base branch each way
-   * (`HostOps.holdForBaseBranch`), with its fact (docs/i18n.md, "Saved
-   * facts"); its time is when that wait began (`baseHoldSince`).
+   * Notes a start held for its base branch this way (`HostOps.holdForBaseBranch`)
+   * once for each hold, with its fact (docs/i18n.md, "Saved facts"), and
+   * stamps when that hold began (`baseHoldSince`).
    */
   noteBaseHold(id: string, way: string, line: { text: string; said: Said }): void {
     const run = this.writer.write(() => {
-      if (this.baseHoldSince(id, way) !== undefined) return;
+      const record = this.writer.store.get(id);
+      if (!record || this.baseHoldSince(record, way) !== undefined) return;
       const at = this.writer.now();
-      this.writer.patch(id, { updatedAt: at });
+      const shape = record.shape ?? { kind: "unclear" as const };
+      this.writer.patch(id, {
+        shape: { ...shape, start_wait_since: { ...shape.start_wait_since, base: at } },
+        updatedAt: at,
+      });
       this.writer.addEvent({
         taskId: id,
         at,
@@ -588,9 +593,35 @@ export class TaskStarts {
     run();
   }
 
-  /** When a start was first held for its base branch this way (`noteBaseHold`), or undefined. */
-  baseHoldSince(id: string, way: string): number | undefined {
-    return this.writer.events.latestAtForRef(id, "note", `${BASE_HOLD_REF}:${way}`);
+  /**
+   * A start found nothing holding the task for its base branch
+   * (`HostOps.holdForBaseBranch`): the hold it was in is over, so one that
+   * comes back is noted and dated again.
+   */
+  endBaseHold(id: string): void {
+    const run = this.writer.write(() => {
+      const shape = this.writer.store.get(id)?.shape;
+      if (shape?.start_wait_since?.base === undefined) return;
+      const { base: _ended, ...stamps } = shape.start_wait_since;
+      this.writer.patch(id, {
+        shape: { ...shape, start_wait_since: stamps },
+        updatedAt: this.writer.now(),
+      });
+    });
+    run();
+  }
+
+  /**
+   * When the base branch hold the task is in now began, if it holds it this
+   * way (`noteBaseHold`): the note of a hold another way, or of one that
+   * ended, dates nothing now.
+   */
+  baseHoldSince(record: TaskRecord, way: string): number | undefined {
+    const at = record.shape?.start_wait_since?.base;
+    return at !== undefined &&
+      this.writer.events.latestAtForRef(record.id, "note", `${BASE_HOLD_REF}:${way}`) === at
+      ? at
+      : undefined;
   }
 
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */

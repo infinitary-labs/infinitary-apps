@@ -266,6 +266,36 @@ describe("a project that asks for a base branch before starting", () => {
     expect(records.detail(h.taskId).queueWait?.since).toBe(heldAt);
   });
 
+  // docs/forge.md: a start that finds nothing holding the task ends its
+  // hold, so one that comes back is noted and dated again.
+  it("dates a hold that comes back from its return, never the hold before it", async () => {
+    const h = await held({ takesNoWorkUntilUpdated: (device) => device === "builder" });
+    const { records, lines } = readers(h);
+    h.tasks.placement.setDevice(h.taskId, "builder");
+    const start = () =>
+      h.supervisor.starts.startQueuedNow(h.taskId, { audience: "captain", direct: true });
+    const firstAt = records.detail(h.taskId).queueWait?.since;
+    expect(firstAt).toBeDefined();
+    h.repos.configure("meter", { askBaseBranch: false });
+    expect(await start()).toContain("which takes no new work until it is updated");
+    await tick();
+    vi.setSystemTime(Date.now() + 3 * DAY);
+    h.repos.configure("meter", { askBaseBranch: true });
+    for (const line of lines(h.taskId))
+      expect(line).toBe("Waiting for a base branch choice · start of wait not recorded");
+    const heldAt = Date.now();
+    expect(await start()).toBe(m.taskBaseBranchHoldStart());
+    await tick();
+    expect(records.detail(h.taskId).queueWait?.since).toBe(heldAt);
+    expect(
+      h.tasks
+        .timeline(h.taskId)
+        .filter((event) => event.text === m.taskBaseBranchHold())
+        .map((event) => event.at),
+    ).toEqual([firstAt, heldAt]);
+    expect(h.specs).toHaveLength(0);
+  });
+
   // `CrewStarts.dispatchOnce` checks the base branch before the computer a
   // task runs on, so the captain's Start names the hold while it stands, and
   // that computer's own wait once the hold is answered.
@@ -345,6 +375,29 @@ describe("a project that asks for a base branch before starting", () => {
     expect(h.specs).toHaveLength(0);
     expect(h.tasks.get(h.taskId)?.status).toBe("open");
     expect(h.tasks.get(h.taskId)?.startNotice).toBeFalsy();
+  });
+
+  // docs/i18n.md, "Saved facts": the captain's Start again on dropped work
+  // is answered with the new task's receipt, kept with its fact.
+  it("answers the captain's Start again on held work with a receipt kept with its fact", async () => {
+    const h = await held();
+    h.tasks.close(h.taskId, { status: "dropped", reason: "cancelled", actor: "captain" });
+    expect(h.supervisor.hostOps.runTaskOp(h.taskId, "start-again")).toBeUndefined();
+    await tick();
+    const fresh = h.tasks
+      .list()
+      .find((task) => task.title === "Store the meter readings" && task.id !== h.taskId);
+    const receipts = h.events.filter(
+      (event) => event.type === "firstmate_note" && event.taskId === fresh?.id,
+    );
+    expect(receipts.map((event) => event.type === "firstmate_note" && event.text)).toEqual([
+      m.taskBaseBranchHoldStart(),
+    ]);
+    expect(receipts.map((event) => event.type === "firstmate_note" && event.said)).toEqual([
+      { m: "taskBaseBranchHoldStart" },
+    ]);
+    expect(fresh?.status).toBe("open");
+    expect(h.specs).toHaveLength(0);
   });
 
   // The backlog's own Start: the captain's Start on work filed to wait for one.
@@ -595,6 +648,12 @@ describe("the first mate's update_task answering the ask", () => {
       });
       expect(answer).not.toContain("waits for a base branch choice");
       expect(shapeOf(title)).toMatchObject(choice);
+      // It starts behind the answer, with a crewmate of its own.
+      const id = h.tasks.list().find((task) => task.title === title)?.id ?? "";
+      await vi.waitFor(() => {
+        expect(h.tasks.get(id)?.status).toBe("active");
+        expect(h.crewSpecs.filter((spec) => spec.owner === id)).toHaveLength(1);
+      });
     }
   });
 

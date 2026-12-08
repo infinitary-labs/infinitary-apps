@@ -211707,7 +211707,9 @@ ${startersHtml()}`;
     start_wait_since: object({
       policy: number().optional(),
       gate: number().optional(),
-      dependencies: number().optional()
+      dependencies: number().optional(),
+      /** When the base branch hold the task is in now began (`TaskStarts.noteBaseHold`), absent while none holds it. */
+      base: number().optional()
     }).optional(),
     /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
     computer_move: computerMoveSchema.optional(),

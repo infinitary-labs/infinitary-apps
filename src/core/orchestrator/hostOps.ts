@@ -492,7 +492,13 @@ export class HostOps {
         return this.queueFromBoard(taskId, op, panel);
       case "start-again": {
         if (!this.core.options.tasks.get(taskId)) return "This task could not be found.";
-        const result = this.core.starts.startAgain(taskId, "captain", panel);
+        let fact: Said | undefined;
+        const result = this.core.starts.startAgain(taskId, "captain", {
+          ...(panel ? { panel } : {}),
+          saidAs: (heard) => {
+            fact = heard;
+          },
+        });
         if (!result.ok) return result.text;
         void result.started
           .then((text) => {
@@ -505,6 +511,7 @@ export class HostOps {
                 type: "firstmate_note",
                 text,
                 taskId: result.task.id,
+                ...(fact ? { said: fact } : {}),
               });
           })
           .catch((caught: unknown) => this.reportCardEffectFailure(result.task.id, caught));
@@ -826,7 +833,7 @@ export class HostOps {
           ? { kind: "stale", branch }
           : { kind: "clear", branch }
         : undefined;
-    const since = wait && this.core.options.tasks.starts.baseHoldSince(record.id, wait.kind);
+    const since = wait && this.core.options.tasks.starts.baseHoldSince(record, wait.kind);
     return wait && since !== undefined ? { ...wait, since } : wait;
   }
 
@@ -847,11 +854,16 @@ export class HostOps {
    * A start's own check, made as it begins and again just before it claims
    * the work: nothing starts until the task names a base branch or the
    * project's own (docs/forge.md, "Asking for a base branch before
-   * starting"), and its timeline says so once.
+   * starting"), and its timeline says so once for each hold.
    */
   holdForBaseBranch(record: TaskRecord): boolean {
     const wait = this.baseBranchWait(record);
-    if (!wait) return false;
+    if (!wait) {
+      // Nothing holds it now, so a hold that comes back later is a new one, noted and dated again.
+      if (record.shape?.start_wait_since?.base !== undefined)
+        this.core.options.tasks.starts.endBaseHold(record.id);
+      return false;
+    }
     if (wait.since === undefined)
       this.core.options.tasks.starts.noteBaseHold(
         record.id,

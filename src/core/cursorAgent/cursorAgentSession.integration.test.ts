@@ -294,6 +294,44 @@ describe("a Cursor crewmate on Grok Build", () => {
     ]);
   });
 
+  it("refuses a call of the app's tools that lacks the session's key, before any tool runs", async () => {
+    const run = setUp({});
+    const ran: string[] = [];
+    const counted = boundTool({
+      name: "note_progress",
+      label: "Note progress",
+      description: "Put one line on the task's timeline.",
+      parameters: Type.Object({ text: Type.String() }),
+      run: ({ text }) => {
+        ran.push(text);
+        return { text: `Noted: ${text}` };
+      },
+    });
+    await run.start(undefined, { tools: [counted] });
+    const created = run.log().find((entry) => entry.method === "session/new");
+    const url = (created?.params as { mcpServers?: { url: string }[] } | undefined)?.mcpServers?.[0]
+      ?.url;
+    if (!url) throw new Error("the program was given no tool server");
+    const call = (authorization?: string) =>
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          ...(authorization ? { authorization } : {}),
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "note_progress", arguments: { text: "Not the program" } },
+        }),
+      });
+    expect((await call()).status).toBe(403);
+    expect((await call("Bearer not-this-session-key")).status).toBe(403);
+    expect(ran).toEqual([]);
+  });
+
   it("reopens its own conversation by its prefixed token, serving the instructions again", async () => {
     const run = setUp({
       models: [AUTO, OPUS],

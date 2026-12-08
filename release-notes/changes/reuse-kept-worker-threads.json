@@ -4,9 +4,9 @@
       "id": "reuse-kept-worker-threads",
       "kind": "fix",
       "area": "other",
-      "title": "Linux computers stay up through long tag waits and disk checks",
-      "body": "Tag-wait checks and fresh disk reads now reuse a kept background worker instead of starting a new one each time, preventing virtual memory mappings from building up on Linux until the app stops.",
-      "noPicture": "This fixes background memory stability on Linux; nothing on screen changes.",
+      "title": "Linux computers stay up through long tag waits",
+      "body": "Repeated checks for tasks waiting on a tag no longer build up memory limits on Linux until the app stops.",
+      "noPicture": "This fixes background stability on Linux; nothing on screen changes.",
       "provenance": { "origin": "change" }
     }
   ],

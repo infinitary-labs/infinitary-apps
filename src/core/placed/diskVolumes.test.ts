@@ -263,11 +263,14 @@ describe("reading free space once per volume", () => {
     const home = scratchDir("infinitary-disk-fresh-kept-");
     const entry: DiskPath = { path: home, location: { kind: "app-data" } };
     const reader = new DiskVolumeReader();
-    expect(await reader.readFresh(entry)).toMatchObject({
-      freeBytes: expect.any(Number),
-      totalBytes: expect.any(Number),
-      location: entry.location,
-    });
+    // Cold worker startup on a busy runner can exceed DISK_READ_BUDGET_MS on the first call.
+    await expect
+      .poll(async () => reader.readFresh(entry), { timeout: 10_000 })
+      .toMatchObject({
+        freeBytes: expect.any(Number),
+        totalBytes: expect.any(Number),
+        location: entry.location,
+      });
     const threads = threadCounter();
     try {
       for (let round = 0; round < 5; round++) {

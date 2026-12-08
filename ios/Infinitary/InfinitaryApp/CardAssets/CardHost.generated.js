@@ -167786,7 +167786,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Jeder Eintrag trägt die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn dieser Computer eine hat, damit eine Ansicht pro Person deine Arbeit zählt.`;
       case "es":
-        return `Cada registro lleva el correo de tu inicio de sesión en Claude Code, si este computador tiene uno, para que una vista por persona cuente tu trabajo.`;
+        return `Cada registro lleva el correo de tu inicio de sesión en Claude Code, si esta computadora tiene uno, para que una vista por persona cuente tu trabajo.`;
       case "fr":
         return `Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si cet ordinateur en a une, pour qu’une vue par personne compte votre travail.`;
       case "ja":

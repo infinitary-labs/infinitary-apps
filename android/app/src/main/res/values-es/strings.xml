@@ -6929,7 +6929,7 @@
     <string name="settingsUsageConnectionClaudeCode">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, nunca indicaciones ni respuestas.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, con indicaciones y respuestas.</string>
     <string name="settingsUsageConnectionEdit">Editar</string>
-    <string name="settingsUsageConnectionEmailLine">Cada registro lleva el correo de tu inicio de sesión en Claude Code, si este computador tiene uno, para que una vista por persona cuente tu trabajo.</string>
+    <string name="settingsUsageConnectionEmailLine">Cada registro lleva el correo de tu inicio de sesión en Claude Code, si esta computadora tiene uno, para que una vista por persona cuente tu trabajo.</string>
     <string name="settingsUsageConnectionFailed">No se pudo guardar la conexión. Inténtalo de nuevo.</string>
     <string name="settingsUsageConnectionHeaderKept">Guardado en Secretos · escribe para reemplazarlo</string>
     <string name="settingsUsageConnectionHeaderName">Nombre del encabezado</string>

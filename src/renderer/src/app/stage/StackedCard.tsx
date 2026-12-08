@@ -335,7 +335,7 @@ export function StackedCard({
   const stepping = steps > 0;
   const questionRef = useRef<StepQuestions | null>(null);
   const bodyElement = useRef<HTMLDivElement | null>(null);
-  const placeRef = useCardReadingPlace(card.id, active);
+  const placeRef = useCardReadingPlace(card.id, active, true);
   const bodyRef = useCallback(
     (body: HTMLDivElement | null) => {
       bodyElement.current = body;

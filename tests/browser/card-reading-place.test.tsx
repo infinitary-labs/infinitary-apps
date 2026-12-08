@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
+import { holdReadingAnchor } from "../../src/renderer/src/cards/cardMaximize";
 import { useCardReadingPlace } from "../../src/renderer/src/cards/cardReadingPlace";
 
 /**
@@ -28,18 +29,38 @@ const PLACE = 400;
  * only the shown copy is `active`, and only the prepared one is `bare`; a
  * leaving drawing keeps its look.
  */
-type Drawing = { id: string; shown: boolean; bare: boolean };
+type Drawing = { id: string; shown: boolean; bare: boolean; settles?: boolean };
+
+/** What the body holds: plain words, or a frame that says when it has drawn. */
+type Content = { words: number; drawn?: boolean };
 
 /** A card body as `StackedCard` draws it: its words, which its frame sizes, in a scroller. */
-function Body({ id, shown, bare, words }: Drawing & { words: number }) {
-  const ref = useCardReadingPlace(id, shown);
+function Body({ id, shown, bare, settles, words, drawn }: Drawing & Content) {
+  const ref = useCardReadingPlace(id, shown, settles);
   return (
     <div
       ref={ref}
       data-reading-body=""
+      // The mark `ResponseCard` keeps on a scrolled body.
+      onScroll={(event) =>
+        event.currentTarget.toggleAttribute(
+          "data-card-scrolled",
+          event.currentTarget.scrollTop > 0,
+        )
+      }
       style={{ height: bare ? PREPARED : SHOWN, overflowY: "auto" }}
     >
-      <div style={{ height: words }} />
+      {drawn === undefined ? (
+        <div style={{ height: words }} />
+      ) : (
+        <iframe
+          title="Card body"
+          sandbox=""
+          scrolling="no"
+          data-frame-drawn={drawn ? "" : undefined}
+          style={{ display: "block", border: 0, width: "100%", height: words }}
+        />
+      )}
     </div>
   );
 }
@@ -53,9 +74,9 @@ class Copy {
     this.root = createRoot(this.host);
   }
   /** Commits `drawing` at once, as the stage's own render does, its refs included. */
-  draw(changes: Partial<Drawing> & { words: number }): this {
+  draw({ words, drawn, ...changes }: Partial<Drawing> & Content): this {
     Object.assign(this.drawing, changes);
-    flushSync(() => this.root.render(<Body {...this.drawing} words={changes.words} />));
+    flushSync(() => this.root.render(<Body {...this.drawing} words={words} drawn={drawn} />));
     return this;
   }
   get body(): HTMLDivElement {
@@ -154,4 +175,77 @@ test("the captain's own scroll on the promoted card becomes its reading place", 
   await frames();
   prepared.retire();
   expect(await nextVisit(id)).toBe(120);
+});
+
+/** A card whose words now scroll less far than the place the captain left: its details closed again. */
+const SHORTER = 500;
+
+async function backOnShorterCard(id: string): Promise<Copy> {
+  await readAndPageAway(id, PLACE);
+  const again = copy({ id, shown: true, bare: false }).draw({ words: SHORTER });
+  await frames();
+  expect(again.body.scrollTop).toBe(SHORTER - SHOWN);
+  return again;
+}
+
+// Issue #790: a place the card can no longer reach pulled every scroll back to the bottom.
+test("a scroll that sends no wheel or key to a shorter card's body stays where it went", async () => {
+  const id = "read-shorter-scroll";
+  const again = await backOnShorterCard(id);
+  // As a wheel over the card's frame, a scrollbar drag or a key on the card moves it.
+  again.body.scrollTop = 100;
+  await frames();
+  expect(again.body.scrollTop).toBe(100);
+  again.retire();
+  expect(await nextVisit(id)).toBe(100);
+});
+
+// Issue #790: Home takes the body's scrolled mark off, a change the card answered by jumping back.
+test("a jump to the top of a shorter card stays at the top", async () => {
+  const again = await backOnShorterCard("read-shorter-home");
+  again.body.scrollTo({ top: 0 });
+  await frames();
+  expect(again.body.scrollTop).toBe(0);
+});
+
+// Issue #790: details closed again on return, then opened, moved the captain.
+test("a shorter card that has drawn gives up the place it cannot reach", async () => {
+  const id = "read-shorter-drawn";
+  await readAndPageAway(id, PLACE);
+  const again = copy({ id, shown: true, bare: false, settles: true });
+  again.draw({ words: 86, drawn: false });
+  await frames();
+  again.draw({ words: SHORTER, drawn: true });
+  await frames();
+  expect(again.body.scrollTop).toBe(SHORTER - SHOWN);
+  again.draw({ words: WORDS, drawn: true });
+  await frames();
+  expect(again.body.scrollTop).toBe(SHORTER - SHOWN);
+});
+
+// INF-513: a frame still at its floor is not the card's height.
+test("a card whose frame has not drawn keeps waiting for its place", async () => {
+  const id = "read-undrawn";
+  await readAndPageAway(id, PLACE);
+  const again = copy({ id, shown: true, bare: false, settles: true });
+  again.draw({ words: 86, drawn: false });
+  await frames();
+  again.draw({ words: SHORTER, drawn: false });
+  await frames();
+  again.draw({ words: WORDS, drawn: true });
+  await frames();
+  expect(again.body.scrollTop).toBe(PLACE);
+});
+
+// Issue #790: after a change of size, a scroll over the card's frame was undone by the next reflow.
+test("a scroll with no wheel or key ends the hold a change of size puts on the place", async () => {
+  const again = copy({ id: "read-sized", shown: true, bare: false }).draw({ words: WORDS });
+  const release = holdReadingAnchor(again.body, { at: "end" });
+  await frames();
+  again.body.scrollTop = 100;
+  await frames();
+  again.draw({ words: WORDS + 200 });
+  await frames();
+  expect(again.body.scrollTop).toBe(100);
+  release();
 });

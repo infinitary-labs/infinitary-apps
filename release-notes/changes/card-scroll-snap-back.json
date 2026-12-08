@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-scroll-snap-back",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card no longer pulls you back to the bottom while you scroll up",
+      "body": "When you returned to a card that had become shorter than where you left it, such as one whose folded sections had closed again, scrolling up or pressing Home could jump back to the bottom. The card now stays where you put it.",
+      "noPicture": "No view looks different: only where a card's scroll stays changes.",
+      "noDocsSite": "No docs site page describes how a card keeps its scroll position.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

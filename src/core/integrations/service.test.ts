@@ -1666,6 +1666,16 @@ describe("rule saves and views scale independently of action count (#788)", () =
 
     approvalsSpy.mockClear();
     placeKeepsSpy.mockClear();
+    const roster = service.roster();
+    const rosterRow = roster.find((entry) => entry.id === "mcp-large");
+    expect(rosterRow && Array.isArray(rosterRow.actions) ? rosterRow.actions : []).toHaveLength(
+      120,
+    );
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+
+    approvalsSpy.mockClear();
+    placeKeepsSpy.mockClear();
     const shown = service.show("Large MCP");
     expect("actions" in shown && Array.isArray(shown.actions) ? shown.actions : []).toHaveLength(
       120,

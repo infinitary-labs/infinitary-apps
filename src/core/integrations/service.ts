@@ -97,7 +97,7 @@ function yesRow(row: Row): YesRow {
 }
 
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
-type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
+type Placed = PlacedCall & { row: Row; name: string; spec: IntegrationActionSpec };
 
 /** A connection's reference as `reconcileRows` gives it. */
 const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -355,11 +355,11 @@ export class IntegrationsService {
   ): Promise<IntegrationAnswer> {
     const checked = await this.checked(caller, name, action, input);
     if (!("spec" in checked)) return checked;
-    const { row, view, spec, parsed } = checked;
+    const { row, name: rowName, spec, parsed } = checked;
     const asks = () =>
       keepAsk(
         {
-          ...this.asked(caller, row, view.name, spec, parsed),
+          ...this.asked(caller, row, rowName, spec, parsed),
           reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
         },
         this.options.asks,
@@ -369,23 +369,23 @@ export class IntegrationsService {
     const placed =
       runs || reader || caller.kind !== "task"
         ? undefined
-        : await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason);
+        : await this.insideJob(caller.taskId, row, rowName, spec, parsed, reason);
     if (!runs && !placed) return asks();
-    const at = placed ?? { row, view, spec };
-    const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
+    const at = placed ?? { row, name: rowName, spec };
+    const { answer, unknown } = await this.run(at.row, at.name, at.spec.name, parsed, caller);
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
     if (answer.confirm)
       return keepConfirm(
         {
-          ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
+          ...this.asked(caller, at.row, at.name, at.spec, parsed),
           reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
         },
         // No card of the app's own came before this call (INF-9048).
         { ...answer.confirm, unasked: true },
         this.options.asks,
       );
-    this.panelRead(caller, row, view.name, action, answer.refused ? answer.text : null);
+    this.panelRead(caller, row, rowName, action, answer.refused ? answer.text : null);
     return caller.kind === "firstmate" && spec.effect !== "reads" && !answer.refused
       ? { ...answer, ran: spec.effect }
       : answer;
@@ -431,12 +431,12 @@ export class IntegrationsService {
     if (!nowSpec || now.settings.off?.includes(nowSpec.name) || nowSpec.unavailable)
       return undefined;
     if (actionSignature(nowSpec) !== actionSignature(spec)) return undefined;
-    const view = this.viewOf(now);
+    const nowName = this.names.rowName(now);
     const caller: IntegrationCaller = { kind: "task", taskId };
     const fits = nowSpec.input.safeParse(input).success && !this.isReader(caller);
-    if (!fits || this.fileRefusal(caller, view.name, nowSpec)) return undefined;
+    if (!fits || this.fileRefusal(caller, nowName, nowSpec)) return undefined;
     return stillHeld(host, taskId, now.ref, nowSpec, placed.yes)
-      ? { ...placed, row: now, view, spec: nowSpec }
+      ? { ...placed, row: now, name: nowName, spec: nowSpec }
       : undefined;
   }
 
@@ -464,8 +464,7 @@ export class IntegrationsService {
     action: string,
     input: unknown,
   ): Promise<
-    | { row: Row; view: IntegrationView; spec: IntegrationActionSpec; parsed: unknown }
-    | IntegrationAnswer
+    { row: Row; name: string; spec: IntegrationActionSpec; parsed: unknown } | IntegrationAnswer
   > {
     let row = this.find(name);
     if (!("connection" in row)) return row;
@@ -493,21 +492,21 @@ export class IntegrationsService {
     row = this.find(name);
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
-    const view = this.viewOf(row);
-    if (view.paused)
+    const rowName = this.names.rowName(row);
+    if (row.settings.paused === true)
       return {
-        text: `${view.name} is paused. The captain resumes it in Settings → Integrations.`,
+        text: `${rowName} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
       };
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec)
       return {
-        text: `${view.name} has no action "${action}". Its actions: ${row.connection.actions.map((entry) => entry.name).join(", ")}.`,
+        text: `${rowName} has no action "${action}". Its actions: ${row.connection.actions.map((entry) => entry.name).join(", ")}.`,
         refused: "invalid",
       };
     if (row.settings.off?.includes(spec.name))
       return {
-        text: `${view.name}'s action ${spec.name} is off. The captain turns it on in Settings → Integrations.`,
+        text: `${rowName}'s action ${spec.name} is off. The captain turns it on in Settings → Integrations.`,
         refused: "refused",
       };
     if (spec.unavailable) return { text: spec.unavailable, refused: "refused" };
@@ -515,12 +514,12 @@ export class IntegrationsService {
     const parsed = spec.input.safeParse(inputValue);
     if (!parsed.success)
       return {
-        text: `That input does not fit ${view.name}'s ${spec.name}: ${zodRefusal(parsed.error, { input: inputValue, root: "input" })}`,
+        text: `That input does not fit ${rowName}'s ${spec.name}: ${zodRefusal(parsed.error, { input: inputValue, root: "input" })}`,
         refused: "invalid",
       };
-    const noFile = this.fileRefusal(caller, view.name, spec);
+    const noFile = this.fileRefusal(caller, rowName, spec);
     if (noFile) return { text: noFile, refused: "refused" };
-    return { row, view, spec, parsed: parsed.data };
+    return { row, name: rowName, spec, parsed: parsed.data };
   }
 
   /**
@@ -535,10 +534,10 @@ export class IntegrationsService {
       check: async (one) => {
         const checked = await this.checked(caller, one.name, one.action, one.input);
         if (!("spec" in checked)) return { refused: checked };
-        const { row, view, spec, parsed } = checked;
+        const { row, name, spec, parsed } = checked;
         if (this.covered(caller, row, spec, parsed))
           return { covered: scopeOf(spec, parsed).words };
-        return { call: this.asked(caller, row, view.name, spec, parsed) };
+        return { call: this.asked(caller, row, name, spec, parsed) };
       },
     });
   }

@@ -65,6 +65,17 @@ function selectedChangeWords(): string {
   return `It is now this task's current change: ${appTool("check_change")} reads it until you name another or ${appTool("open_change")} opens one. Your merge card merges it, with after saying whether the task continues or closes. A saved-story card gives presentation and omits review, because this is the current change; otherwise name this review in the merge effect.`;
 }
 
+/**
+ * What naming the pull request the task raised through its fork does: it
+ * stays the task's own change, so its story stays in its description, and
+ * its project's maintainers merge it (docs/forge.md, "Contributing through
+ * an owned fork").
+ */
+function ownContributionWords(): string {
+  // i18n-exempt: served to the crewmate as check_change's answer
+  return `It is this task's own change, the pull request it raised from its fork: ${appTool("check_change")} reads it, and ${appTool("prepare_change")} then ${appTool("open_change")} with presentation publish its story in its description, never a comment, at its newest version. The project's maintainers merge it, so no merge card offers it.`;
+}
+
 type Reread =
   | { ok: true; forge: Forge; pull: ForgePull }
   | { ok: false; text: string; stop?: MergeStop };
@@ -140,14 +151,15 @@ export class MergeReviews {
         ...(batch ? { batch: true as const } : {}),
       },
     );
+    const ownContribution = this.context.ownContribution(record, review);
     this.context.select(record, review, pull.url ?? null);
     const checks = await this.checks.run(taskId, "crewmate");
     const where = forge.place ?? "where the project lives";
     return [
       checks.text,
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
-      selectedChangeWords(),
-      ...(isForkReview(review)
+      ownContribution ? ownContributionWords() : selectedChangeWords(),
+      ...(isForkReview(review) && !ownContribution
         ? [
             `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
             "Offer this contributor change with asks_first on its merge effect: the captain's click authorizes merging this version. A later push needs a new review and a new click.",

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { ChangeRecord } from "@shared/change";
+import { isOwnContribution } from "@shared/contributions";
 import { sameRequestLink } from "@shared/forge";
 import { changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
@@ -34,7 +35,7 @@ import type { LineageFacts, LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TypedWake } from "./wakes";
-import { mergesInOwnBatch } from "./workShape";
+import { contributionForTask, mergesInOwnBatch } from "./workShape";
 
 /**
  * What every owner of a task's change shares (`./changeDelivery.ts`): the
@@ -386,12 +387,38 @@ export class ChangeContext {
       review,
       ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
     ].slice(0, MERGE_REVIEW_CAP);
-    const own = review.branch === record.branch && !isForkReview(review);
+    const own =
+      review.branch === record.branch &&
+      (!isForkReview(review) || this.ownContribution(record, review));
     this.options.tasks.delivery.recordPermissionRecords(record.id, {
       mergeReviews: kept,
       ...(own ? {} : { checkTarget: review }),
     });
     if (own) this.options.tasks.delivery.selectOwnChange(record.id, { ...review, url: readURL });
+  }
+
+  /**
+   * Whether a review names the pull request this task raised through its
+   * contribution route, in its own project (`isOwnContribution`): the task's
+   * own change, though its source is a fork.
+   */
+  ownContribution(record: TaskRecord, review: MergeReview): boolean {
+    if (review.repoId) return false;
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    return isOwnContribution(contributionForTask(record, repo), review, record.branch);
+  }
+
+  /**
+   * An older version saved the pull request this task raised through its
+   * fork as a contributor's review, whose story goes in a comment. Before a
+   * story is prepared or published, that selection goes back to the task's
+   * own change, so its story and record stay in its description.
+   */
+  reselectOwnContribution(taskId: string): void {
+    const record = this.options.tasks.get(taskId);
+    const target = record?.delivery?.checkTarget;
+    if (record && target && isForkReview(target) && this.ownContribution(record, target))
+      this.select(record, target);
   }
 
   /** Saved own requests may be read only in the destination held with that request. */

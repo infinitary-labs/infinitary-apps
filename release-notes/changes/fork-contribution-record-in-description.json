@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fork-contribution-record-in-description",
+      "kind": "fix",
+      "area": "projects",
+      "title": "An updated contribution from your fork keeps its review record in the description",
+      "body": "When your crewmate updates a pull request it opened from your fork and publishes its story again, the story and its review record in the pull request's description now name the newest version, even after the crewmate looked the pull request up by its number. Before, the new story went into a comment and the description kept naming the first version, so a project check that reads the record from the description failed.",
+      "noPicture": "The change is in what the crewmate writes on the pull request where the project lives, not in any view of the app.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -101,6 +101,10 @@ GitLab opens the merge request in the source fork with the upstream target proje
 Bitbucket opens the pull request on the original repository with the fork as its source repository (`source.repository.full_name`), and reads a fork's commits in the fork.
 GitHub and Bitbucket compare a fork's owner and name without case (`contributionOriginMatches`, the kind's `foldsNames`).
 Branch-head and open-change reads retain that source identity rather than confusing an identically named upstream branch.
+The upstream request a task raised from its route's fork, on the task's own branch, stays the task's own change when `check_change` names it by number (`isOwnContribution`, `src/shared/contributions.ts`): the fork is matched by its host id where the request names one, by name otherwise, so another person's fork on a same-named branch stays a contributor's review.
+Its story and review record stay in its description, published again at its newest version ("No-mistakes' attestation"), and the answer offers no merge card.
+A selection an older version saved as a contributor's review of that request goes back to the task's own change when `prepare_change`, `open_change` or `show_merge_card` next acts.
+`contributions.test.ts` holds which request is the task's own, and `changePublication.record.test.ts` the record its description names after either path.
 
 The contributor's published story is a note without merge actions, not a merge offer.
 Card bindings explicitly advertise support for contribution notes; the home still checks each task's saved route.
@@ -996,6 +1000,7 @@ Its `merge` effect says what follows the merge, `after: close` or `after: contin
 Any open pull request there may be named, whoever opened it: naming it makes it one of the task's changes (INF-2490, [changes](../primitives/changes.md)).
 Preparing the review grants no approval and merges nothing.
 A contributor's fork is accepted on GitHub and GitLab, with its source repository and immutable host id retained in the review when supplied.
+The request a task raised through its own contribution route is not a contributor's: naming it selects the task's own change ("Contributing through an owned fork").
 Checks of a selected fork are read by pull request number and head, never by a same-named branch in the project.
 GitLab pipeline jobs are read from the pipeline's own project, including a fork's source project.
 The card and click reread its source, branch, destination and version; another source or a contributor's later push needs a new review and a new click.

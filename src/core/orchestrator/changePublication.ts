@@ -103,6 +103,7 @@ export class ChangePublication {
   ): Promise<{ revision?: number; said: string; fallback?: string }> {
     const said = (text: string) => ({ said: text });
     try {
+      this.context.reselectOwnContribution(taskId);
       const fork = this.options.tasks.get(taskId)?.delivery?.checkTarget;
       if (!fork || !isForkReview(fork)) {
         const contribution = await this.options.prepareContribution?.(taskId);
@@ -458,6 +459,7 @@ export class ChangePublication {
    * `pr_opened` on the timeline, the label and link on the delivery facts.
    */
   async open(taskId: string, input: OpenChangeInput, selectedRequest?: number): Promise<string> {
+    this.context.reselectOwnContribution(taskId);
     const selected = this.options.tasks.get(taskId)?.delivery?.checkTarget;
     if (
       selected &&

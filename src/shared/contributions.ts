@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { forgeOf } from "./forge";
 import { changeRequestHost } from "./forgeKinds";
+import type { MergeReview } from "./mergeReview";
 
 /** Host identities, never credentials, for a project's contribution route. */
 export const contributionProjectSchema = z.strictObject({
@@ -101,6 +102,29 @@ export const CONTRIBUTION_WORDS = {
 
 export function contributesUpstream(route: ContributionRoute | null | undefined): boolean {
   return route?.destination === "upstream" && route.fork !== null;
+}
+
+/**
+ * Whether a pull request read in the task's own project is the one the task
+ * raised through its contribution route: from the route's fork, on the
+ * task's own branch. Its source is another repository, as a contributor's
+ * is, yet it is the task's own change, so its story stays in its
+ * description (docs/forge.md, "Contributing through an owned fork"). The
+ * fork is matched by the host's repository id where the pull request names
+ * one, which outlives a rename; by name otherwise.
+ */
+export function isOwnContribution(
+  route: ContributionRoute | null | undefined,
+  pull: Pick<MergeReview, "kind" | "branch" | "headRepo" | "headRepoId">,
+  branch: string | null | undefined,
+): boolean {
+  const fork = route?.fork;
+  if (!fork || !contributesUpstream(route) || !branch || pull.branch !== branch) return false;
+  if (pull.headRepoId !== undefined) return pull.headRepoId === fork.id;
+  if (!pull.headRepo) return false;
+  return changeRequestHost(pull.kind)?.foldsNames
+    ? pull.headRepo.toLowerCase() === fork.fullName.toLowerCase()
+    : pull.headRepo === fork.fullName;
 }
 
 /** The source address and optional fork push address already prepared for this task. */

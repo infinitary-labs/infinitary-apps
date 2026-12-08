@@ -134,6 +134,7 @@ export class MergeCardSteps {
       stop: { step, missing, by },
     });
     const { options } = this.context;
+    this.context.reselectOwnContribution(taskId);
     const selected = options.tasks.get(taskId)?.delivery?.checkTarget;
     if (selected && isForkReview(selected))
       return stop(

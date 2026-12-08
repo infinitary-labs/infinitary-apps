@@ -40,9 +40,23 @@ function firstmateDrawn(page: Page): Promise<boolean> {
   }, FIRSTMATE);
 }
 
-/** The saved switch, as the window's own look holds it. */
+/**
+ * The saved switch, as the window's own look holds it: the look carries
+ * `showCrew` only while the crew animation is off, so a drawn crew reads as
+ * the absence of the off state (docs/saved-data-compatibility.md, the
+ * `crew-animation` row).
+ */
 function savedShowCrew(page: Page): Promise<boolean | undefined> {
   return page.evaluate(async () => (await window.infinitary.settings.getAppearance()).showCrew);
+}
+
+/** The crew animation switch itself, for the state a person reads. */
+async function crewAnimationSwitch(page: Page) {
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+  const control = settingRow(page, "crew-animation").getByRole("switch");
+  await control.waitFor();
+  return control;
 }
 
 /** The switch in Settings → Appearance, turned to the wanted state. */
@@ -64,7 +78,8 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     await resizeWindow(app.app, page, WINDOW);
 
     // As shipped: the ring is drawn, and the switch reads on.
-    await expect.poll(() => savedShowCrew(page)).toBe(true);
+    await expect.poll(() => savedShowCrew(page)).not.toBe(false);
+    await expect(await crewAnimationSwitch(page)).toHaveAttribute("aria-checked", "true");
     await expect.poll(async () => (await middleReading(page)).crewLayers).toBeGreaterThan(0);
     expect(await page.locator(FIRSTMATE).count()).toBe(1);
 
@@ -84,7 +99,8 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     const input = promptInput(page);
     await input.fill("hello");
     await turnCrewAnimation(page, true);
-    await expect.poll(() => savedShowCrew(page)).toBe(true);
+    await expect.poll(() => savedShowCrew(page)).not.toBe(false);
+    await expect(await crewAnimationSwitch(page)).toHaveAttribute("aria-checked", "true");
     await expect.poll(async () => (await middleReading(page)).crewLayers).toBeGreaterThan(0);
   } finally {
     await app.close();

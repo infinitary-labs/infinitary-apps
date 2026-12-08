@@ -40,6 +40,7 @@ object PhoneContract {
     const val takeBackMessage = "take-back-message"
     const val ownThemesWorked = "own-themes-worked"
     const val crewGrouping = "crew-grouping"
+    const val crewAnimation = "crew-animation"
     const val automationSeveralTimes = "automation-several-times"
     const val automationPreviewRule = "automation-preview-rule"
     const val projectFileRules = "project-file-rules"

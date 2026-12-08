@@ -31,6 +31,8 @@ export const AMBIENT_PAUSE = contractChange("ambient-pause");
 export const AMBIENT_STYLE = contractChange("ambient-style");
 export const AMBIENT_AWAY = contractChange("ambient-away");
 export const CREW_GROUPING = contractChange("crew-grouping");
+/** The crew animation's switch in the look (`crew-animation.md`). */
+export const CREW_ANIMATION = contractChange("crew-animation");
 /** The list view of the main stage in the look (`card-view.md`). */
 export const CARD_VIEW = contractChange("card-view");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */

@@ -7,8 +7,9 @@
       "title": "Settings turns the crew's ring on or off, on the Mac and on the phone",
       "body": "Settings → Appearance now has a Crew animation switch, on when the app is new. Switched off, the middle of the window draws the first mate alone and holds still, and the phone shows no crew scene either. The switch is one setting for both apps, so the Mac window and the phone always agree. Nothing is lost with the ring hidden: the Tasks panel counts the tasks that wait on you and the tasks that work, and the Activity panel says what the crew is doing.",
       "picture": {
-        "name": "crew-animation-switch",
-        "alt": "Settings → Appearance with the Crew animation switch on, above Crew model names and grouping by project"
+        "dark": "crew-animation-switch-dark.webp",
+        "light": "crew-animation-switch-light.webp",
+        "alt": "Settings → Appearance with the Crew animation switch on, above Crew model names"
       },
       "docsSite": ["settings"],
       "provenance": { "origin": "change" }

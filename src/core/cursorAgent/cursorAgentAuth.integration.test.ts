@@ -9,6 +9,7 @@ import {
 import type { AuthNotice } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GrokScenario } from "../../../tests/helpers/grokStandIn";
+import { ownerAlive } from "../../../tests/helpers/runTempRoot";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import { CURSOR_AGENT_LOGIN_WORDS, CursorAgentAuthBackend } from "./cursorAgentAuth";
@@ -76,9 +77,11 @@ function setUp(
   const starts = () =>
     log().flatMap((entry) =>
       Array.isArray(entry.args)
-        ? [entry as { args: string[]; cwd: string; env: Record<string, unknown> }]
+        ? [entry as { pid: number; args: string[]; cwd: string; env: Record<string, unknown> }]
         : [],
     );
+  /** Every program the backend started, by its process id. */
+  const programs = () => starts().map((start) => start.pid);
   const home = join(account.dir, "home");
   const login = (type: "oauth" | "api_key" = "oauth") =>
     backend.login({ ...account, type, bridge });
@@ -91,6 +94,7 @@ function setUp(
     opened,
     log,
     starts,
+    programs,
     stop: () => controller.abort(),
   };
 }
@@ -149,23 +153,36 @@ describe("signing in to Cursor through Grok Build", () => {
     await expect(unsaved.login()).rejects.toThrow(CURSOR_AGENT_LOGIN_WORDS.noToken);
   });
 
+  it("stops the program when the person stops the sign-in, or when it runs past its limit", async () => {
+    const stopped = setUp({ login: { stderr: LOGIN_WORDS, hang: true } });
+    const login = stopped.login();
+    await vi.waitFor(() => expect(stopped.opened).toEqual([LINK]));
+    stopped.stop();
+    await expect(login).rejects.toThrow("The sign-in was stopped.");
+    expect(stopped.programs().filter(ownerAlive)).toEqual([]);
+    await expect(stopped.backend.health(stopped.account)).resolves.toEqual({ state: "unsigned" });
+
+    const slow = setUp({ login: { stderr: LOGIN_WORDS, hang: true } }, { loginTimeoutMs: 300 });
+    await expect(slow.login()).rejects.toThrow(CURSOR_AGENT_LOGIN_WORDS.timedOut);
+    expect(slow.programs().filter(ownerAlive)).toEqual([]);
+    await expect(slow.backend.health(slow.account)).resolves.toEqual({ state: "unsigned" });
+  });
+
+  it("removes the account's folder when the program's sign-out runs past its limit", async () => {
+    const run = setUp(
+      { login: { stderr: LOGIN_WORDS, exit: 0 }, logout: { hang: true } },
+      { logoutTimeoutMs: 300 },
+    );
+    await run.login();
+    await expect(run.backend.logout(run.account)).resolves.toEqual({ login: "signed-out" });
+    expect(run.programs().filter(ownerAlive)).toEqual([]);
+    expect(existsSync(run.home)).toBe(false);
+  });
+
   // Windows ends a program at once when asked to stop and runs none of its
-  // own handling, so a program that logs, ignores, answers or talks through
-  // a stop exists only elsewhere.
-  describe.skipIf(process.platform === "win32")("when the program is asked to stop", () => {
-    it("stops the program when the person stops the sign-in, or when it runs past its limit", async () => {
-      const stopped = setUp({ login: { stderr: LOGIN_WORDS, hang: true } });
-      const login = stopped.login();
-      await vi.waitFor(() => expect(stopped.opened).toEqual([LINK]));
-      stopped.stop();
-      await expect(login).rejects.toThrow("The sign-in was stopped.");
-      expect(stopped.log()).toContainEqual({ stopped: true });
-
-      const slow = setUp({ login: { stderr: LOGIN_WORDS, hang: true } }, { loginTimeoutMs: 300 });
-      await expect(slow.login()).rejects.toThrow(CURSOR_AGENT_LOGIN_WORDS.timedOut);
-      expect(slow.log()).toContainEqual({ stopped: true });
-    });
-
+  // own handling, so a program that ignores, answers or talks through a stop
+  // exists only elsewhere.
+  describe.skipIf(process.platform === "win32")("when the program handles a stop itself", () => {
     it("ends a sign-in whose program will not stop, and never reads a stopped one as finished", async () => {
       const stubborn = setUp(
         { login: { stderr: LOGIN_WORDS, hang: true, onStop: "ignore" } },
@@ -173,6 +190,7 @@ describe("signing in to Cursor through Grok Build", () => {
       );
       await expect(stubborn.login()).rejects.toThrow(CURSOR_AGENT_LOGIN_WORDS.timedOut);
       expect(stubborn.log()).toContainEqual({ stopped: true });
+      expect(stubborn.programs().filter(ownerAlive)).toEqual([]);
 
       const finishing = setUp({ login: { stderr: LOGIN_WORDS, hang: true, onStop: "finish" } });
       const login = finishing.login();
@@ -203,6 +221,7 @@ describe("signing in to Cursor through Grok Build", () => {
       await run.login();
       await expect(run.backend.logout(run.account)).resolves.toEqual({ login: "signed-out" });
       expect(run.log()).toContainEqual({ stopped: true });
+      expect(run.programs().filter(ownerAlive)).toEqual([]);
       expect(existsSync(run.home)).toBe(false);
     });
   });

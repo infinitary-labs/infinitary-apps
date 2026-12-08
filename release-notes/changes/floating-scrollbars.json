@@ -4,12 +4,12 @@
       "id": "floating-scrollbars",
       "kind": "improvement",
       "title": "Scrollbars float without a rail or arrows",
-      "body": "Every scrolling list, panel and card now shows only a slim rounded bar that floats beside the content. The grey rail and the small arrow buttons at its ends are gone, and the bar brightens when you point at it. It keeps its own narrow lane, so it never covers text.",
+      "body": "Scrolling pages, panels and cards, such as Settings, now show only a slim rounded bar that floats beside the content. The grey rail and the small arrow buttons at its ends are gone, and the bar brightens when you point at it. It keeps its own narrow lane, so it never covers text. Lists that already had a thin bar, such as Activity and Tasks, look as they did.",
       "area": "other",
       "picture": {
         "dark": "floating-scrollbars-dark.webp",
         "light": "floating-scrollbars-light.webp",
-        "alt": "The Activity list scrolled partway, with a slim rounded bar floating at its right edge and no rail or arrows"
+        "alt": "Settings on the Keyboard page, scrolled partway, with a slim rounded bar floating at the right edge and no rail or arrows"
       },
       "noDocsSite": "No docs site page describes how scrollbars look.",
       "provenance": { "origin": "change" }

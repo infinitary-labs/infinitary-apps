@@ -211762,6 +211762,7 @@ details[open]::details-content {
     transform var(--dur-fast) var(--ease-out);
 }
 `;
+  const scrollbarsCss = "/* Every scroller without its own bar: a floating thumb, no rail, no arrows.\n   scrollbar-width and scrollbar-color switch these rules off in Chromium, so\n   nothing here sets them. */\n::-webkit-scrollbar {\n  width: var(--scrollbar-lane);\n  height: var(--scrollbar-lane);\n  background: transparent;\n}\n::-webkit-scrollbar-track,\n::-webkit-scrollbar-corner {\n  background: transparent;\n}\n::-webkit-scrollbar-button {\n  display: none;\n  width: 0;\n  height: 0;\n}\n/* The transparent border is the gap; padding-box paints the thumb inside it. */\n::-webkit-scrollbar-thumb {\n  background-color: var(--scrollbar-color);\n  border: var(--scrollbar-gap) solid transparent;\n  background-clip: padding-box;\n  border-radius: var(--radius-pill);\n  min-height: 28px;\n  min-width: 28px;\n}\n::-webkit-scrollbar-thumb:hover,\n::-webkit-scrollbar-thumb:active {\n  background-color: var(--scrollbar-color-hover);\n}\n";
   const colorsCss = `/* Infinitary — color system. Dark ("deep space") is the default theme; light opts in via [data-theme="light"]. */
 :root {
   --bg-0: #05070d; /* void — the opaque fallback behind --material-tint */
@@ -211967,35 +211968,6 @@ a:hover {
   function frameFontFaces(css = fontsCss) {
     return css.replaceAll(FONT_URL, (_match, file) => `url(${frameFontUrl(file)})`);
   }
-  const FRAME_SCROLLBAR_STYLE = `
-  ::-webkit-scrollbar {
-    width: var(--scrollbar-lane);
-    height: var(--scrollbar-lane);
-    background: transparent;
-  }
-  ::-webkit-scrollbar-track,
-  ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-  /* The transparent border is the gap; padding-box paints the thumb inside it. */
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-color);
-    border: var(--scrollbar-gap) solid transparent;
-    background-clip: padding-box;
-    border-radius: var(--radius-pill);
-    min-height: 28px;
-    min-width: 28px;
-  }
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    background-color: var(--scrollbar-color-hover);
-  }
-`;
   const PANEL_BASE_STYLE = `
   html, body { margin: 0; padding: 0; background: transparent; }
   body {
@@ -212010,7 +211982,6 @@ a:hover {
   }
   /* The window's own focus ring (design/styles.css), for a control in the panel. */
   :where(:focus-visible) { outline: none; box-shadow: var(--focus-ring); }
-  ${FRAME_SCROLLBAR_STYLE}
 `;
   let cachedPanel;
   const PANEL_AUTO_HEIGHT_STYLE = "html { overflow-y: hidden; }";
@@ -212022,6 +211993,7 @@ a:hover {
       spacingCss,
       effectsCss,
       revealsCss,
+      scrollbarsCss,
       frameFontFaces(),
       PANEL_BASE_STYLE
     ].join("\n");

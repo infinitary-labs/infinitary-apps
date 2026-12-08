@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "integration-rule-save-scale",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Saving an Always allow rule in Integrations now finishes promptly with large action lists",
+      "body": "Changing an integration action's Always allow rule in Settings no longer slows down when you have hundreds or thousands of connected actions. Before, each save reread and rechecked the saved approvals once per action across multiple full rebuilds of the integration list.",
+      "noPicture": "No screen changes: saving an Always allow rule keeps the same Settings layout and only finishes faster.",
+      "noDocsSite": "No docs site page describes the performance of saving integration action rules.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

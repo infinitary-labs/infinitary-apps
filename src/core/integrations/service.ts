@@ -61,7 +61,7 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
-import type { IntegrationSettings } from "./store";
+import type { IntegrationPlaceKeep, IntegrationSettings } from "./store";
 import {
   actionSignature,
   IntegrationYeses,
@@ -160,10 +160,10 @@ export class IntegrationsService {
   }
 
   view(): IntegrationsView {
-    const rows = this.rows();
+    const { rows, approvals, placeKeeps } = this.rowsWithState();
     const connected = new Set(rows.map((row) => row.binding.kind));
     return {
-      integrations: rows.map((row) => this.viewOf(row)),
+      integrations: rows.map((row) => this.viewOf(row, { approvals, placeKeeps })),
       addable: this.options.bindings
         .filter((binding) => binding.many || !connected.has(binding.kind))
         .map((binding) => ({
@@ -199,14 +199,14 @@ export class IntegrationsService {
     if (rows.length === 0) return undefined;
     return rows
       .map((row) => {
-        const view = this.viewOf(row);
+        const name = this.names.rowName(row);
         const facts = [
-          view.account ? `signed in as ${view.account}` : undefined,
-          view.paused ? "paused" : undefined,
-          view.renamed ? integrationRenameWords(view.renamed) : undefined,
-          view.health === "needs_reauth" ? "needs a sign-in again" : undefined,
+          row.connection.account ? `signed in as ${row.connection.account}` : undefined,
+          row.settings.paused === true ? "paused" : undefined,
+          row.settings.renamed ? integrationRenameWords(row.settings.renamed) : undefined,
+          row.connection.health === "needs_reauth" ? "needs a sign-in again" : undefined,
         ].filter(Boolean);
-        return facts.length > 0 ? `${view.name} (${facts.join(", ")})` : view.name;
+        return facts.length > 0 ? `${name} (${facts.join(", ")})` : name;
       })
       .join("; ");
   }
@@ -216,8 +216,9 @@ export class IntegrationsService {
    * input names it requires; the whole input shape is `show`'s.
    */
   roster(): Record<string, unknown>[] {
+    const { rows, approvals } = this.rowsWithState();
     return [
-      ...this.rows().map((row) => this.rosterEntry(row)),
+      ...rows.map((row) => this.rosterEntry(row, approvals)),
       ...APP_EVENTS.map((source) => ({
         name: source.name,
         id: source.id,
@@ -227,24 +228,31 @@ export class IntegrationsService {
     ];
   }
 
-  private rosterEntry(row: Row): Record<string, unknown> {
-    const view = this.viewOf(row);
+  private rosterEntry(
+    row: Row,
+    approvals: Record<string, Record<string, string>>,
+  ): Record<string, unknown> {
     return {
-      name: view.name,
-      id: view.id,
+      name: this.names.rowName(row),
+      id: row.connection.id,
       connection: row.ref,
-      kind: view.kind,
-      ...(view.renamed ? { renamed: view.renamed } : {}),
-      ...(view.account ? { account: view.account } : {}),
-      health: view.health,
-      ...(view.paused ? { paused: true } : {}),
+      kind: row.binding.kind,
+      ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
+      ...(row.connection.account ? { account: row.connection.account } : {}),
+      health: row.connection.health,
+      ...(row.settings.paused === true ? { paused: true } : {}),
       actions: row.connection.actions.map((spec) =>
         listedAction(
           spec,
-          integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name)),
+          integrationRule(
+            this.allowed(row, spec, approvals),
+            !row.settings.off?.includes(spec.name),
+          ),
         ),
       ),
-      ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
+      ...(row.connection.events?.length
+        ? { events: row.connection.events.map((event) => event.name) }
+        : {}),
     };
   }
 
@@ -260,31 +268,31 @@ export class IntegrationsService {
         actions: [],
         events: own.events.map((spec) => eventShown(own.id, spec)),
       };
-    const row = this.find(name);
+    const { rows, approvals } = this.rowsWithState();
+    const row = this.find(name, rows);
     if (!("connection" in row)) return row;
-    const view = this.viewOf(row);
     return {
-      integration: view.name,
-      id: view.id,
+      integration: this.names.rowName(row),
+      id: row.connection.id,
       connection: row.ref,
-      kind: view.kind,
-      ...(view.renamed ? { renamed: view.renamed } : {}),
-      ...(view.account ? { account: view.account } : {}),
-      health: view.health,
-      ...(view.paused ? { paused: true } : {}),
+      kind: row.binding.kind,
+      ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
+      ...(row.connection.account ? { account: row.connection.account } : {}),
+      health: row.connection.health,
+      ...(row.settings.paused === true ? { paused: true } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
         return {
           name: spec.name,
           effect: spec.effect,
-          rule: integrationRule(this.allowed(row, spec), enabled),
+          rule: integrationRule(this.allowed(row, spec, approvals), enabled),
           description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
           input: spec.schema ?? spec.input.toJSONSchema(),
         };
       }),
       ...(row.connection.events?.length
         ? {
-            events: row.connection.events.map((spec) => eventShown(view.id, spec)),
+            events: row.connection.events.map((spec) => eventShown(row.connection.id, spec)),
           }
         : {}),
     };
@@ -468,10 +476,10 @@ export class IntegrationsService {
     if (this.isReader(caller) && READER_REFUSED_KINDS.has(row.binding.kind))
       return { text: READER_WORDS.forge, refused: "refused" };
     if (caller.kind === "firstmate" && this.withheldFromFirstmate(row))
-      return { text: undeletableWords(this.viewOf(row).name), refused: "refused" };
+      return { text: undeletableWords(this.names.rowName(row)), refused: "refused" };
     if (row.settings.paused)
       return {
-        text: `${this.viewOf(row).name} is paused. The captain resumes it in Settings → Integrations.`,
+        text: `${this.names.rowName(row)} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
       };
     const ref = row.ref;
@@ -648,11 +656,11 @@ export class IntegrationsService {
         kind: "refused",
         why: `${ask.place} was removed or replaced since it was asked; ask again`,
       });
-    const view = this.viewOf(row);
+    const rowName = this.names.rowName(row);
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
-    if (view.paused) return done({ kind: "refused", why: `${view.name} is paused` });
+    if (row.settings.paused === true) return done({ kind: "refused", why: `${rowName} is paused` });
     if (!spec || row.settings.off?.includes(spec.name))
-      return done({ kind: "refused", why: `${view.name}'s action ${ask.action} is off` });
+      return done({ kind: "refused", why: `${rowName}'s action ${ask.action} is off` });
     const signature = ask.ahead?.signature ?? ask.signature;
     if (!signature || !signatureHolds(spec, signature))
       return done({
@@ -661,7 +669,10 @@ export class IntegrationsService {
       });
     const parsed = spec.input.safeParse(JSON.parse(ask.input));
     if (!parsed.success)
-      return done({ kind: "refused", why: `its input no longer fits ${view.name}'s ${spec.name}` });
+      return done({
+        kind: "refused",
+        why: `its input no longer fits ${rowName}'s ${spec.name}`,
+      });
     const caller: IntegrationCaller =
       ask.by === "firstmate"
         ? { kind: "firstmate" }
@@ -669,10 +680,10 @@ export class IntegrationsService {
           ? // The captain's click runs exactly what was kept, as the panel that asked it.
             { kind: "panel", panel: { key: ask.panel.key, title: ask.panel.title, uses: [] } }
           : { kind: "task", taskId };
-    const noFile = this.fileRefusal(caller, view.name, spec);
+    const noFile = this.fileRefusal(caller, rowName, spec);
     if (noFile) return done({ kind: "refused", why: noFile });
     if (caller.kind === "firstmate" && this.withheldFromFirstmate(row))
-      return done({ kind: "refused", why: undeletableWords(view.name) });
+      return done({ kind: "refused", why: undeletableWords(rowName) });
     // A row asked ahead keeps its task yes, for the scope its input still names, and runs nothing.
     if (ask.ahead) {
       if (caller.kind !== "task" || scopeOf(spec, parsed.data).key !== ask.scope?.key)
@@ -710,7 +721,7 @@ export class IntegrationsService {
     if (picked !== undefined && this.keeps.keep(row.ref, ask, picked)) this.changed();
     const { answer, unknown } = await this.run(
       row,
-      view.name,
+      rowName,
       spec.name,
       parsed.data,
       caller,
@@ -741,7 +752,7 @@ export class IntegrationsService {
    */
   setSecret(id: string, slot: string, _value: string | null): IntegrationsView {
     const row = this.byId(id);
-    throw new IntegrationRefusal(`${this.viewOf(row).name} has no key named ${slot}.`);
+    throw new IntegrationRefusal(`${this.names.rowName(row)} has no key named ${slot}.`);
   }
 
   /** Text with every key a kind holds in memory replaced, for whatever leaves the service. */
@@ -926,7 +937,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     what?: { action: string } | { event: string },
   ): IntegrationAnswer | undefined {
     const use = this.panelUse(panel, row);
-    const name = this.viewOf(row).name;
+    const name = this.names.rowName(row);
     if (!use) return { text: undeclaredIntegrationMessage(name), refused: "refused" };
     if (what && "action" in what && !use.actions?.includes(what.action))
       return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
@@ -1035,23 +1046,39 @@ Do not repeat this call; read ${name} to check what happened first.`
     };
   }
 
-  private allowed(row: Row, spec: IntegrationActionSpec): boolean {
-    return this.options.store.approvals()[row.ref]?.[spec.name] === actionSignature(spec);
+  private allowed(
+    row: Row,
+    spec: IntegrationActionSpec,
+    approvals: Record<string, Record<string, string>> = this.options.store.approvals(),
+  ): boolean {
+    return approvals[row.ref]?.[spec.name] === actionSignature(spec);
   }
 
-  private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): void {
+  private writeGrants(
+    row: Row,
+    changes: readonly { spec: IntegrationActionSpec; allowed: boolean }[],
+  ): void {
+    if (changes.length === 0) return;
     const all = this.options.store.approvals();
     const actions = all[row.ref] ?? {};
-    if (allowed) actions[spec.name] = actionSignature(spec);
-    else delete actions[spec.name];
+    for (const { spec, allowed } of changes) {
+      if (allowed) actions[spec.name] = actionSignature(spec);
+      else delete actions[spec.name];
+    }
     if (Object.keys(actions).length) all[row.ref] = actions;
     else delete all[row.ref];
     this.options.store.writeApprovals(all);
     // Any change of the rule or the switch ends Allow for the rest of this task (INF-2993).
     const marks = this.options.store.ruleMarks();
-    marks[row.ref] = { ...(marks[row.ref] ?? {}), [spec.name]: randomUUID() };
+    const rowMarks = { ...(marks[row.ref] ?? {}) };
+    for (const { spec } of changes) rowMarks[spec.name] = randomUUID();
+    marks[row.ref] = rowMarks;
     this.options.store.writeRuleMarks(marks);
-    this.changed();
+  }
+
+  private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): IntegrationsView {
+    this.writeGrants(row, [{ spec, allowed }]);
+    return this.changed();
   }
 
   /**
@@ -1059,10 +1086,14 @@ Do not repeat this call; read ${name} to check what happened first.`
    * still the connection `ref` names; undefined once it is gone or replaced.
    */
   actionRule(id: string, ref: string | undefined, action: string): IntegrationRule | undefined {
-    const row = this.rows().find((entry) => entry.connection.id === id);
+    const { rows, approvals } = this.rowsWithState();
+    const row = rows.find((entry) => entry.connection.id === id);
     const spec = row?.connection.actions.find((entry) => entry.name === action);
     if (!row || !spec || ref === undefined || row.ref !== ref) return undefined;
-    return integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name));
+    return integrationRule(
+      this.allowed(row, spec, approvals),
+      !row.settings.off?.includes(spec.name),
+    );
   }
 
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
@@ -1070,10 +1101,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     if (allowed) checkGrant(row, expected);
     const spec = row.connection.actions.find((entry) => entry.name === action);
-    if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
-    this.grant(row, spec, allowed);
+    if (!spec) throw new IntegrationRefusal(`${this.names.rowName(row)} has no action ${action}.`);
+    const view = this.grant(row, spec, allowed);
     this.options.ruleChanged?.();
-    return this.view();
+    return view;
   }
 
   /** Settings' list of saved places and open tasks' yeses (INF-7339 piece 2). */
@@ -1215,8 +1246,10 @@ Do not repeat this call; read ${name} to check what happened first.`
   async signInAgain(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
     if (!row.binding.signInAgain || !row.connection.signIn)
-      throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
-    const waiting = this.waitForSignIn(this.viewOf(row).name);
+      throw new IntegrationRefusal(
+        m.integrationsSignInNoneAgain({ name: this.names.rowName(row) }),
+      );
+    const waiting = this.waitForSignIn(this.names.rowName(row));
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
@@ -1226,9 +1259,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     } finally {
       waiting.done();
     }
-    const after = this.byId(id);
-    for (const spec of after.connection.actions)
-      if (this.allowed(after, spec)) this.grant(after, spec, false);
+    const { rows, approvals } = this.rowsWithState();
+    const after = this.byId(id, rows);
+    const toRevoke = after.connection.actions
+      .filter((spec) => this.allowed(after, spec, approvals))
+      .map((spec) => ({ spec, allowed: false }));
+    this.writeGrants(after, toRevoke);
     this.yeses.forgetConnection(after.ref);
     const view = this.changed();
     this.options.ruleChanged?.();
@@ -1326,12 +1362,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     // browser opens and before any key is kept.
     const kindName = INTEGRATION_KIND_NAMES[kind];
     const own = this.rows().find((row) => row.binding.kind === kind);
-    const name = own ? this.viewOf(own).name : kindName;
+    const name = own ? this.names.rowName(own) : kindName;
     const holder = this.names.holder(name, { kind });
     if (holder && "row" in holder) {
       const held = INTEGRATION_KIND_NAMES[holder.row.binding.kind];
       throw new IntegrationRefusal(
-        `The ${held} named ${this.viewOf(holder.row).name} already uses that name, so ${kindName} cannot be added beside it. Remove that ${held} in Settings → Integrations, or ask your first mate to rename it, then sign in to ${kindName} again.`,
+        `The ${held} named ${this.names.rowName(holder.row)} already uses that name, so ${kindName} cannot be added beside it. Remove that ${held} in Settings → Integrations, or ask your first mate to rename it, then sign in to ${kindName} again.`,
       );
     }
     if (holder)
@@ -1410,24 +1446,22 @@ Do not repeat this call; read ${name} to check what happened first.`
     rows?: Row[],
   ): Promise<IntegrationLook> {
     const row = this.byId(id, rows);
-    const view = this.viewOf(row);
+    const name = this.names.rowName(row);
     if (connection !== undefined && connection !== row.ref)
-      throw new IntegrationRefusal(
-        `${view.name} was removed or replaced since the rule was saved.`,
-      );
-    if (view.paused) throw new IntegrationRefusal(`${view.name} is paused.`);
+      throw new IntegrationRefusal(`${name} was removed or replaced since the rule was saved.`);
+    if (row.settings.paused === true) throw new IntegrationRefusal(`${name} is paused.`);
     const names = (row.connection.events ?? []).map((spec) => spec.name);
     if (!row.binding.look || !names.includes(event))
       throw new IntegrationRefusal(
         names.length > 0
-          ? `${view.name} has no event "${event}". Its events: ${names.join(", ")}.`
-          : `${view.name} tells of nothing.`,
+          ? `${name} has no event "${event}". Its events: ${names.join(", ")}.`
+          : `${name} tells of nothing.`,
       );
     const fields = row.connection.events?.find((spec) => spec.name === event)?.filters ?? [];
     if (Object.keys(filter ?? {}).some((key) => !fields.some((field) => field.name === key)))
       throw new IntegrationRefusal("This event does not declare that filter.");
     if (reader.kind === "firstmate" && this.withheldFromFirstmate(row))
-      throw new IntegrationRefusal(undeletableWords(view.name));
+      throw new IntegrationRefusal(undeletableWords(name));
     const look = await row.binding.look(row.connection.id, event, cursor, filter);
     const label = row.connection.fence ?? row.binding.fence;
     if (!label) return look;
@@ -1565,15 +1599,17 @@ Do not repeat this call; read ${name} to check what happened first.`
       const unknown = Object.keys(patch.actions).filter((name) => !known.has(name));
       if (unknown.length > 0)
         throw new IntegrationRefusal(
-          `${this.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
+          `${this.names.rowName(row)} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
         );
       const off = new Set(next.off ?? []);
+      const toRevoke: { spec: IntegrationActionSpec; allowed: boolean }[] = [];
       for (const [name, on] of Object.entries(patch.actions)) {
         const spec = row.connection.actions.find((entry) => entry.name === name);
-        if (spec && on !== !off.has(name)) this.grant(row, spec, false);
+        if (spec && on !== !off.has(name)) toRevoke.push({ spec, allowed: false });
         if (on) off.delete(name);
         else off.add(name);
       }
+      this.writeGrants(row, toRevoke);
       if (off.size > 0) next.off = [...off].sort();
       else delete next.off;
     }
@@ -1639,7 +1675,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     return view;
   }
 
-  private rows(): Row[] {
+  private rowsWithState(): {
+    rows: Row[];
+    approvals: Record<string, Record<string, string>>;
+    placeKeeps: Record<string, IntegrationPlaceKeep[]>;
+  } {
     const settings = this.options.store.read();
     const order = integrationKindSchema.options;
     const rows = [...this.options.bindings]
@@ -1653,13 +1693,25 @@ Do not repeat this call; read ${name} to check what happened first.`
         })),
       );
     this.names.repairNames(rows, settings);
-    reconcileRows(this.options.store, rows);
+    const approvals = reconcileRows(this.options.store, rows);
     this.yeses.prune(rows.map(yesRow));
-    this.keeps.prune(rows.map((row) => row.ref));
-    return rows;
+    const placeKeeps = this.keeps.prune(rows.map((row) => row.ref));
+    return { rows, approvals, placeKeeps };
   }
 
-  private viewOf(row: Row): IntegrationView {
+  private rows(): Row[] {
+    return this.rowsWithState().rows;
+  }
+
+  private viewOf(
+    row: Row,
+    state?: {
+      approvals: Record<string, Record<string, string>>;
+      placeKeeps: Record<string, IntegrationPlaceKeep[]>;
+    },
+  ): IntegrationView {
+    const approvals = state?.approvals ?? this.options.store.approvals();
+    const placeKeeps = state?.placeKeeps ?? this.options.store.placeKeeps();
     return {
       id: row.connection.id,
       kind: row.binding.kind,
@@ -1676,13 +1728,13 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.binding.client ? { client: row.binding.client() } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
-        const kept = this.keeps.keptFor(row.ref, spec.name);
+        const kept = this.keeps.keptFor(row.ref, spec.name, placeKeeps);
         return {
           name: spec.name,
           label: spec.label,
           effect: spec.effect,
           enabled,
-          rule: integrationRule(this.allowed(row, spec), enabled),
+          rule: integrationRule(this.allowed(row, spec, approvals), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
         };
       }),
@@ -1700,7 +1752,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (!holder) return;
     if ("row" in holder)
       throw new IntegrationRefusal(
-        `An integration is already named ${this.viewOf(holder.row).name}. Choose another name.`,
+        `An integration is already named ${this.names.rowName(holder.row)}. Choose another name.`,
       );
     if ("claim" in holder)
       throw new IntegrationRefusal(
@@ -1739,7 +1791,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (!only) return this.unknown(name, rows);
     if (more.length === 0) return only;
     return {
-      text: `"${wanted}" could mean ${matches.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
+      text: `"${wanted}" could mean ${matches.map((row) => `${this.names.rowName(row)} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
       refused: "invalid",
     };
   }

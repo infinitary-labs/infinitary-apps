@@ -621,3 +621,31 @@ it("offers a counted download to a Mac a command added that takes it, and the se
     remoteLoginWords.updateConnectionDownloadOffer(),
   );
 });
+
+it("integration-action-rule derives its trail from the rule result without an extra list read (#788)", () => {
+  const action = ACTIONS["integration-action-rule"];
+  const before = {
+    integrations: [
+      {
+        id: "mcp-notes",
+        name: "Notes",
+        actions: [{ name: "list_notes", rule: "ask" }],
+      },
+    ],
+  };
+  const after = {
+    integrations: [
+      {
+        id: "mcp-notes",
+        name: "Notes",
+        actions: [{ name: "list_notes", rule: "allow" }],
+      },
+    ],
+  };
+  const changed = action.trailOf?.(["mcp-notes", "list_notes", true], after, before);
+  expect(changed).toEqual({ id: "Notes", action: "list_notes" });
+  expect(action.done?.(changed as { id: string; action: string })).toBe(
+    "Changed approval for Notes's list_notes",
+  );
+  expect(action.trailOf?.(["mcp-notes", "list_notes", false], before, before)).toBeNull();
+});

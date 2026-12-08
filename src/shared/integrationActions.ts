@@ -294,6 +294,17 @@ export const integrationLines = {
         rules: row.actions.map(({ name, rule }) => ({ name, rule })),
       })),
     }),
+    trailOf: ([id, action], result, before) => {
+      const earlier = before as IntegrationsView;
+      const next = result as IntegrationsView;
+      const oldRule = earlier.integrations
+        .find((entry) => entry.id === id)
+        ?.actions.find((entry) => entry.name === action)?.rule;
+      const row = next.integrations.find((entry) => entry.id === id);
+      const nextRule = row?.actions.find((entry) => entry.name === action)?.rule;
+      if (!row || nextRule === undefined || nextRule === oldRule) return null;
+      return { id: row.name, action };
+    },
     done: (v) => `Changed approval for ${v.id}'s ${v.action}`,
   },
   "forge-commit-identity": {

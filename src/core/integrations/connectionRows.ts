@@ -45,7 +45,10 @@ function recoverCommands(
  * service forgets it. A connection that answers for an account other
  * than the one it was first signed in as is another connection.
  */
-export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionRow[]): void {
+export function reconcileRows(
+  store: IntegrationSettingsStore,
+  rows: ConnectionRow[],
+): Record<string, Record<string, string>> {
   const refs = store.connections();
   recoverCommands(store, refs, rows);
   let changed = false;
@@ -77,6 +80,7 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
       }
     }
   store.pruneGrants(all, valid, () => store.writeApprovals(valid));
+  return valid;
 }
 
 export function commandRevision(row: ConnectionRow): string {

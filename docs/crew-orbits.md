@@ -199,7 +199,7 @@ That line says why it is away with the word Devices uses (`awayWord`, `docs/devi
 A removed computer that still owns active work keeps an unavailable cluster until those tasks leave.
 
 Each page shows home and at most five other computers, without limiting tasks or computers.
-Previous computers and Next computers are Tab-reachable controls; Previous work computers and Next work computers are commands in command search, with no default shortcut.
+Previous computers and Next computers are Tab-reachable controls, and their commands, Previous work computers and Next work computers, are hidden with the drawing until it returns.
 Every crew glyph on the page remains keyboard-inspectable even when model names are hidden or unassigned.
 Such a glyph's keyboard target is at least 24 px, which can cover a neighbour drawn closer than that, as a crowded galaxy draws them, so the pointer over one reads, focuses and opens the nearest painted crewmate (`crewHit`), which is the target's own unless a neighbour's target covers it (`tests/browser/crew-galaxy-hover.test.tsx`).
 Enter opens its existing task record; Esc releases the summary.

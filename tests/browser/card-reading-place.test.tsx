@@ -43,10 +43,7 @@ function Body({ id, shown, bare, settles, words, drawn }: Drawing & Content) {
       data-reading-body=""
       // The mark `ResponseCard` keeps on a scrolled body.
       onScroll={(event) =>
-        event.currentTarget.toggleAttribute(
-          "data-card-scrolled",
-          event.currentTarget.scrollTop > 0,
-        )
+        event.currentTarget.toggleAttribute("data-card-scrolled", event.currentTarget.scrollTop > 0)
       }
       style={{ height: bare ? PREPARED : SHOWN, overflowY: "auto" }}
     >

@@ -594,8 +594,8 @@ export class TaskStarts {
   }
 
   /**
-   * A start found nothing holding the task for its base branch
-   * (`HostOps.holdForBaseBranch`): the hold it was in is over, so one that
+   * The hold the task was in is over or another took its place
+   * (`HostOps.holdForBaseBranch`, `HostOps.settleBaseHold`), so one that
    * comes back is noted and dated again.
    */
   endBaseHold(id: string): void {

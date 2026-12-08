@@ -719,6 +719,50 @@ describe("the first mate's update_task answering the ask", () => {
     expect(h.tasks.get("t-store")?.shape?.base_branch).toBeUndefined();
   });
 
+  // docs/forge.md: an update_task edit that leaves nothing holding the task
+  // ends its hold, so a later branch that no longer fits is a hold of its
+  // own, dated from its own note.
+  it("dates a hold on another branch from its own note, never the branch before it", async () => {
+    const { h, update } = await asking();
+    // On request, so only the captain's Start below looks at it.
+    seedTask(h.tasks, {
+      id: "t-release",
+      title: "Store the release readings",
+      status: "queued",
+      repoId: "meter",
+      startPolicy: "on-request",
+    });
+    const start = () =>
+      h.supervisor.starts.startQueuedNow("t-release", { audience: "captain", direct: true });
+    const wait = () => {
+      const record = h.tasks.get("t-release");
+      return record && h.supervisor.hostOps.baseBranchWait(record);
+    };
+    const holdNotes = () =>
+      h.tasks
+        .timeline("t-release")
+        .filter((event) => event.ref === "base-hold:clear")
+        .map((event) => event.at);
+    await update({ task: "t-release", base_branch: "release/1.x" });
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    expect(await start()).toBe(m.taskBaseBranchHoldStartClear({ branch: "release/1.x" }));
+    await tick();
+    const firstAt = wait()?.since;
+    expect(holdNotes()).toEqual([firstAt]);
+    await update({ task: "t-release", base_branch: "" });
+    h.repos.configure("meter", { delivery: "direct-pr" });
+    await update({ task: "t-release", base_branch: "release/2.x" });
+    vi.setSystemTime(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    h.repos.configure("meter", { delivery: "local-only" });
+    expect(wait()).toEqual({ kind: "clear", branch: "release/2.x" });
+    const heldAt = Date.now();
+    expect(await start()).toBe(m.taskBaseBranchHoldStartClear({ branch: "release/2.x" }));
+    await tick();
+    expect(wait()?.since).toBe(heldAt);
+    expect(holdNotes()).toEqual([firstAt, heldAt]);
+  });
+
   it("treats a carried use_default_base as neutral on planned repository moves and in-place delivery changes, while refusing newly submitted selectors", async () => {
     const { h, update } = await asking();
     seedTask(h.tasks, {

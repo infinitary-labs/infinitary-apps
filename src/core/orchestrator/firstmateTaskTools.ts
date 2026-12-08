@@ -390,6 +390,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             },
             () => {},
           );
+          // The edit may end the base branch hold it was in, or put it in another.
+          supervisor.hostOps.settleBaseHold(record.id);
           const move = moveTo
             ? await supervisor.moves.requestMove(record.id, { by: "firstmate", model: moveTo })
             : undefined;

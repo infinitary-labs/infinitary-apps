@@ -543,8 +543,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           changes.askBaseBranch !== undefined ||
           changes.delivery !== undefined ||
           changes.origin !== undefined
-        )
+        ) {
+          for (const record of services.tasks.listLive())
+            if (record.repoId === repoId) services.supervisor.hostOps.settleBaseHold(record.id);
           services.tasks.invalidatePresentation();
+        }
         return configured;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);

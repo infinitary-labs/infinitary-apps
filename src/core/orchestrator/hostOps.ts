@@ -838,6 +838,19 @@ export class HostOps {
   }
 
   /**
+   * A setting or an edit changed what holds the unstarted task for its base
+   * branch: a stamp that no longer dates the hold it is in now ends, so the
+   * hold that follows, even the same one back again, is noted and dated
+   * anew by the next start, while a hold that goes on keeps its note.
+   */
+  settleBaseHold(taskId: string): void {
+    const record = this.core.options.tasks.get(taskId);
+    if (record?.shape?.start_wait_since?.base === undefined) return;
+    if (this.baseBranchWait(record)?.since === undefined)
+      this.core.options.tasks.starts.endBaseHold(record.id);
+  }
+
+  /**
    * Why the base branch choice an unstarted task holds no longer fits its
    * project - its delivery or repository changed since it was chosen - or
    * undefined. Nothing carries a pull-request-only choice into local work.

@@ -98,6 +98,8 @@ function yesRow(row: Row): YesRow {
 
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; name: string; spec: IntegrationActionSpec };
+type ApprovalMap = Record<string, Record<string, string>>;
+type ViewState = { approvals: ApprovalMap; placeKeeps: Record<string, IntegrationPlaceKeep[]> };
 
 /** A connection's reference as `reconcileRows` gives it. */
 const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -228,10 +230,7 @@ export class IntegrationsService {
     ];
   }
 
-  private rosterEntry(
-    row: Row,
-    approvals: Record<string, Record<string, string>>,
-  ): Record<string, unknown> {
+  private rosterEntry(row: Row, approvals: ApprovalMap): Record<string, unknown> {
     return {
       name: this.names.rowName(row),
       id: row.connection.id,
@@ -1050,7 +1049,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   private allowed(
     row: Row,
     spec: IntegrationActionSpec,
-    approvals: Record<string, Record<string, string>> = this.options.store.approvals(),
+    approvals: ApprovalMap = this.options.store.approvals(),
   ): boolean {
     return approvals[row.ref]?.[spec.name] === actionSignature(spec);
   }
@@ -1678,11 +1677,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     return view;
   }
 
-  private rowsWithState(): {
-    rows: Row[];
-    approvals: Record<string, Record<string, string>>;
-    placeKeeps: Record<string, IntegrationPlaceKeep[]>;
-  } {
+  private rowsWithState(): { rows: Row[] } & ViewState {
     const settings = this.options.store.read();
     const order = integrationKindSchema.options;
     const rows = [...this.options.bindings]
@@ -1706,15 +1701,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.rowsWithState().rows;
   }
 
-  private viewOf(
-    row: Row,
-    state?: {
-      approvals: Record<string, Record<string, string>>;
-      placeKeeps: Record<string, IntegrationPlaceKeep[]>;
-    },
-  ): IntegrationView {
-    const approvals = state?.approvals ?? this.options.store.approvals();
-    const placeKeeps = state?.placeKeeps ?? this.options.store.placeKeeps();
+  private viewOf(row: Row, { approvals, placeKeeps }: ViewState): IntegrationView {
     return {
       id: row.connection.id,
       kind: row.binding.kind,

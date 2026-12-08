@@ -177,7 +177,9 @@ describe("SettingsStore preferences", () => {
     expect(settings.getAppearance().showCrew).toBeUndefined();
     settings.setAppearance({ theme: "dark", showCrew: false });
     expect(readRow("crew-animation")).toBeDefined();
-    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("showCrew");
+    expect(
+      JSON.parse(String((readRow("appearance") as { value: string }).value)),
+    ).not.toHaveProperty("showCrew");
     settings.setAppearance({ theme: "light", washStrength: 30 });
     expect(new SettingsStore(db).getAppearance().showCrew).toBe(false);
     settings.setAppearance({ theme: "light", showCrew: true });

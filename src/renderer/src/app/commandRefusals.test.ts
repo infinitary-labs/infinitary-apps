@@ -388,7 +388,7 @@ describe("why a window command cannot run now", () => {
   // that only act on it are refused rather than doing nothing.
   it("refuses the crew's own commands while the crew animation is off", () => {
     const off = { ...HOME, cards: [], showCrew: false };
-    const two = { ...CLEAR, computers: { page: 0, pages: 2 } };
+    const two = { ...CLEAR, computers: { page: 1, pages: 2 } };
     expect(commandRefusal("crew.browse", off, CLEAR)).toBe(m.refuseTheCrewAnimationIsOff());
     expect(commandRefusal("computers.previous", off, two)).toBe(m.refuseTheCrewAnimationIsOff());
     expect(commandRefusal("computers.next", off, two)).toBe(m.refuseTheCrewAnimationIsOff());

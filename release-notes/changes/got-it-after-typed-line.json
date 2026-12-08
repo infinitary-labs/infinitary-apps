@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "got-it-after-typed-line",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Got it on an answer no longer reports a missed message after you write under it",
+      "body": "When you write a line under your first mate's answer and then press Got it, the message that answer was for now ends there. Before, the first mate could say it may have missed that message and answer it again, though it had already answered. The line you wrote still gets its own reply.",
+      "noPicture": "No view changes: a notice that should not have appeared no longer does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

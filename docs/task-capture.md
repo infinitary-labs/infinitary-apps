@@ -180,7 +180,8 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
 - **A card that can answer it.**
   A card about its work that its author marked `answering`, a merge card's merge, the app's merge line on a story note, or a card the first mate showed for the message; it counts only when it was shown since the message.
 - **Accepted.**
-  The captain's choice on a decision about its work that is not still asking (`asking`, `continues`), or Done on a note that can answer it, with no reply of theirs waiting under it (`CardService` reports each response through `captainResponded`).
+  The captain's choice on a decision about its work that is not still asking (`asking`, `continues`) with no reply of theirs waiting under it, or Done on a note that can answer it (`CardService` reports each response through `captainResponded`).
+  A line the captain types under a note is its own message (`typedUnder`), which waits for that line's reply; Got it or Done on the note still ends each earlier message the note answers.
   Putting a taskless note or an already-completed task's note away as read also acknowledges the message when the note qualifies as its answer; this ends no work.
   Reading an active task's note accepts nothing: a saved answer still waits for explicit Done.
   An explicitly answering crewmate card on an active answer-deliverable task also counts when its admitted choice qualifies to close that task, even with `asking` set.

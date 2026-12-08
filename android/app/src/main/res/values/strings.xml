@@ -3007,6 +3007,10 @@
     <string name="panelCommandNothingToShow">%1$s has nothing to show</string>
     <string name="panelCommandRecording">A recording is running</string>
     <string name="panelCouldNotOpen">This panel could not be opened. %1$s</string>
+    <string name="panelCreateAnother">Create another panel</string>
+    <string name="panelCreateDraft">Make me a panel that shows\u0020</string>
+    <string name="panelCreateHint">Tell your first mate what this should show</string>
+    <string name="panelCreateTitle">Create your own panel</string>
     <string name="panelExpand">Expand %1$s</string>
     <string name="panelExpandFolded">Expand %1$s · folded for room</string>
     <string name="panelFailingAsk">Ask the first mate</string>

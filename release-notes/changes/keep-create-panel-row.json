@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "keep-create-panel-row",
+      "kind": "improvement",
+      "title": "Create another panel from the left rail",
+      "body": "Once you have a panel of your own, the box that invited it stays at the top of the left rail as a one-line Create another panel row. Click it to start the ask in the message box, or press Hide to put it away for good. The row takes no room from your cards. The invitation and the words it starts your message with now follow the app's language.",
+      "area": "firstmate",
+      "picture": {
+        "dark": "keep-create-panel-row-dark.webp",
+        "light": "keep-create-panel-row-light.webp",
+        "alt": "The Create another panel row with its plus and Hide above a panel on the left rail"
+      },
+      "docsSite": ["panels"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -3211,6 +3211,10 @@
     <string name="panelCommandNothingToShow">Панели %1$s нечего показать</string>
     <string name="panelCommandRecording">Идёт запись</string>
     <string name="panelCouldNotOpen">Не удалось открыть эту панель. %1$s</string>
+    <string name="panelCreateAnother">Создать ещё одну панель</string>
+    <string name="panelCreateDraft">Сделай мне панель, которая показывает\u0020</string>
+    <string name="panelCreateHint">Скажите старпому, что здесь должно быть</string>
+    <string name="panelCreateTitle">Создать свою панель</string>
     <string name="panelExpand">Развернуть панель %1$s</string>
     <string name="panelExpandFolded">Развернуть панель %1$s · свёрнута, чтобы освободить место</string>
     <string name="panelFailingAsk">Спросить старпома</string>

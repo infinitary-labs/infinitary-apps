@@ -1,7 +1,7 @@
 import {
   CREATE_PANEL_SLOT_ID,
   CREATE_PANEL_SLOT_PLACEMENT,
-  showsCreatePanelSlot,
+  createPanelSlotForm,
 } from "@shared/createPanelSlot";
 import {
   INSTALLED_PLUGIN_PREFIX,
@@ -215,19 +215,16 @@ function slotNow(layout: Layout): MountFacts["slot"] {
   const thirdCrewmateDoneAt = useShellStore.getState().firstRun?.thirdCrewmateDoneAt;
   const { panelsOn, ownPanel } = createPanelSlot.facts();
   const hidden = isPanelHidden(layout, CREATE_PANEL_SLOT_ID);
-  if (showsCreatePanelSlot({ thirdCrewmateDoneAt, panelsOn, ownPanel, hidden })) {
+  if (createPanelSlotForm({ thirdCrewmateDoneAt, panelsOn, ownPanel, hidden })) {
     return { shows: true };
   }
   // i18n-exempt: served to the crew (why a panel is not drawn)
   if (!panelsOn) return { shows: false, why: "the captain's own panels are switched off" };
-  if (ownPanel !== false)
-    return {
-      shows: false,
-      // i18n-exempt: served to the crew (why a panel is not drawn)
-      why: "it shows only until the captain has a panel of their own",
-    };
+  if (thirdCrewmateDoneAt === undefined)
+    // i18n-exempt: served to the crew (why a panel is not drawn)
+    return { shows: false, why: "it shows once their third task has finished" };
   // i18n-exempt: served to the crew (why a panel is not drawn)
-  return { shows: false, why: "it shows once their third task has finished" };
+  return { shows: false, why: "the window has not read the captain's panels yet" };
 }
 
 let views: readonly PersonalExtensionView[] = [];

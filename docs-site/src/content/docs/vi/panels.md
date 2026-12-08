@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
+    "ec71e4633fb95832"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -100,6 +100,7 @@ Một thủy thủ xây dựng nó từ chính các thành phần của ứng d�
 
 Sau khi thủy thủ đoàn của bạn đã hoàn thành ba tác vụ, một ô trống **Tạo bảng của riêng bạn** xuất hiện ở đầu thanh bên trái.
 Nhấp vào đó để bắt đầu lời yêu cầu trong ô tin nhắn.
+Khi bạn đã có một bảng của riêng mình, ô này trở thành một dòng **Tạo thêm một bảng** hoạt động theo cùng cách.
 Nhấp vào **Ẩn** của nó để cất nó đi vĩnh viễn.
 
 Một bảng bạn đã yêu cầu sẽ được đặt ở đầu thanh bên trái, trừ khi bạn nói chỗ khác.

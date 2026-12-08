@@ -3007,6 +3007,10 @@
     <string name="panelCommandNothingToShow">%1$s hat nichts anzuzeigen</string>
     <string name="panelCommandRecording">Eine Aufnahme läuft</string>
     <string name="panelCouldNotOpen">Dieses Panel konnte nicht geöffnet werden. %1$s</string>
+    <string name="panelCreateAnother">Weiteres Panel erstellen</string>
+    <string name="panelCreateDraft">Bau mir ein Panel, das Folgendes zeigt:\u0020</string>
+    <string name="panelCreateHint">Sag deinem ersten Offizier, was es zeigen soll</string>
+    <string name="panelCreateTitle">Eigenes Panel erstellen</string>
     <string name="panelExpand">%1$s ausklappen</string>
     <string name="panelExpandFolded">%1$s ausklappen · aus Platzgründen eingeklappt</string>
     <string name="panelFailingAsk">Ersten Offizier fragen</string>

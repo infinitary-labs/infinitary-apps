@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
+    "ec71e4633fb95832"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -100,6 +100,7 @@ Un équipier le construit à partir des éléments de l’app elle-même, si bie
 
 Une fois que votre équipage a terminé trois tâches, un cadre vide **Créez votre propre panneau** apparaît en haut de la colonne de gauche.
 Cliquez dessus pour commencer la demande dans la zone de message.
+Dès que vous avez un panneau à vous, le cadre devient une ligne **Créez un autre panneau** qui fonctionne de la même façon.
 Cliquez sur son **Masquer** pour le ranger définitivement.
 
 Un panneau que vous avez demandé se place en haut de la colonne de gauche, sauf si vous dites où.

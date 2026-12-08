@@ -2905,6 +2905,10 @@
     <string name="panelCommandNothingToShow">%1$s không có gì để hiển thị</string>
     <string name="panelCommandRecording">Đang có bản ghi đang chạy</string>
     <string name="panelCouldNotOpen">Không thể mở bảng này. %1$s</string>
+    <string name="panelCreateAnother">Tạo thêm một bảng</string>
+    <string name="panelCreateDraft">Hãy làm cho tôi một bảng hiển thị\u0020</string>
+    <string name="panelCreateHint">Nói với thuyền phó bảng này nên hiển thị gì</string>
+    <string name="panelCreateTitle">Tạo bảng của riêng bạn</string>
     <string name="panelExpand">Mở rộng %1$s</string>
     <string name="panelExpandFolded">Mở rộng %1$s · thu gọn để chừa chỗ</string>
     <string name="panelFailingAsk">Hỏi thuyền phó</string>

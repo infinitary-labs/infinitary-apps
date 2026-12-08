@@ -2597,6 +2597,10 @@
 "panelCommandNothingToShow" = "%1$@에 보여 줄 것이 없어요";
 "panelCommandRecording" = "녹음 중이에요";
 "panelCouldNotOpen" = "이 패널을 열 수 없었어요. %1$@";
+"panelCreateAnother" = "패널 하나 더 만들기";
+"panelCreateDraft" = "다음을 보여 주는 패널을 만들어 줘: ";
+"panelCreateHint" = "무엇을 보여 줄지 일등항해사에게 말하세요";
+"panelCreateTitle" = "나만의 패널 만들기";
 "panelExpand" = "%1$@ 펼치기";
 "panelExpandFolded" = "%1$@ 펼치기 · 공간이 부족해 접힘";
 "panelFailingAsk" = "일등항해사에게 묻기";

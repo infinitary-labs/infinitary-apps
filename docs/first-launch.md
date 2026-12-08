@@ -252,14 +252,20 @@ A journey that signs a new profile in through the gate and starts a crewmate put
 
 ## The create-your-own-panel slot
 
-The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12: once someone's crewmates have finished three tasks, an empty slot at the top of the left rail teaches that they can make a panel of their own, and one click starts the ask.
+The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12: once someone's crewmates have finished three tasks, a slot at the top of the left rail teaches that they can make a panel of their own, and one click starts the ask.
+It stays once they have one, as a smaller row.
 
 - **What it is.**
-  An empty outline a panel wide and 88 px tall, above Activity, with a plus over "Create your own panel" and "Tell your first mate what this should show", and a small Hide in its corner.
+  A dashed outline a panel wide at the top of the left rail, above its panels, in one of two forms.
+  The full box, while the captain has no panel of their own, is 88 px tall, with a plus over "Create your own panel" and "Tell your first mate what this should show", and a small Hide in its corner.
+  The compact row, once they have one, is as tall as a panel header, with a plus, "Create another panel" and Hide at its end.
   It is the app's own chrome, not a panel: no title row, chevron or attribution, no rail slot, no manifest (`src/renderer/src/plugins/CreatePanelSlot.tsx`; its look is the design skill's `components/panel/Panel.prompt.md`).
-  It docks the left rail as a panel does, and reserves card room as an expanded panel does, so a wide card never covers it.
+  Either form docks the left rail as a panel does.
+  The full box reserves card room as an expanded panel does, so a wide card never covers it; the compact row reserves none, as a collapsed header does.
+  Its words are the catalog's (`panelCreate*`), in the app's language.
 - **When it shows.**
-  While four typed facts hold (`showsCreatePanelSlot`, `src/shared/createPanelSlot.ts`): three of the captain's crewmates have finished their tasks, their panels are on, no panel of their own exists, and they have not hidden it.
+  While three typed facts hold (`createPanelSlotForm`, `src/shared/createPanelSlot.ts`): three of the captain's crewmates have finished their tasks, their panels are on, and they have not hidden it.
+  Whether a panel of their own exists picks the form, and the slot waits for the window to know.
   An installed panel, by someone else, is not one of their own.
 - **A finished crewmate.**
   Work a crewmate started that closed done, whether merged, landed, answered on its card or built in place (`TaskService.finishedCrewmates`, read through `crewFacts` in `src/core/firstRun.ts`).
@@ -270,20 +276,20 @@ The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12:
   `firstTaskDoneAt`, the first task of the captain's that closed done (`TaskService.hasFinishedTask`), is still written for a view on an older version, which shows the slot from it.
   Each crew fact is one seeking read of the task record, never a list of every task: a record that lacks them decides them at boot, before the window opens (INF-2338).
 - **The click.**
-  The message box starts with "Make me a panel that shows " and the caret after it, focus in the field, through the store's `beginDraft`: words already typed stay after the prefix, and a second click changes no words.
+  The message box starts with "Make me a panel that shows " (in the app's language) and the caret after it, focus in the field, through the store's `beginDraft`: words already typed stay after the prefix, and a second click changes no words.
   While the box is held - a recording, the dictation key's pick, the first-launch gate - the click is refused, as Go to the main message is (`mainMessageRefusal`).
   The finished sentence is an ordinary message; the first mate already sends a new panel for the rails to a crewmate on the personal workspace.
 - **Where the panel lands.**
-  A panel that names no place lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`), where the slot was.
+  A panel that names no place lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`), under the slot, which turns into its compact row.
+  Removing every panel of their own brings the full box back.
 - **How it leaves.**
-  As the first panel of the captain's own appears, and it returns if every one of them is removed.
-  For good on its Hide, or on "hide it" to the first mate: both write `hiddenPanels` under its surface id `create-panel`, with one feed line and no card, and "show it again" brings it back.
+  For good on its Hide, in either form, or on "hide it" to the first mate: both write `hiddenPanels` under its surface id `create-panel`, with one feed line and no card, and "show it again" brings it back.
   The slot is listed among the captain's surfaces, left rail, top; `app_change panel` hides or shows it, never moves it, and it takes none of a rail's panels.
   With the panels off it goes with them.
 - **The keyboard.**
   Tab reaches it and then its Hide, F6 lands on it as the left rail's first part, and Enter or Space clicks it (`docs/keyboard.md`); it is not a command, because nobody repeats it.
 
-`createPanelSlot.test.ts` pins the rule, `createPanelSlotStore.test.ts` the click and the Hide, `firstRun.test.ts` the first finished task an older view reads, `core.projects.test.ts` "hide it", and `tests/e2e/create-panel-slot.spec.ts` the journey, from the third finished crewmate on.
+`createPanelSlot.test.ts` pins the rule and its forms, `createPanelSlotStore.test.ts` the click and the Hide, `firstRun.test.ts` the first finished task an older view reads, `core.projects.test.ts` "hide it", and `tests/e2e/create-panel-slot.spec.ts` the journey, from the third finished crewmate on.
 
 ## What is deliberately not here
 

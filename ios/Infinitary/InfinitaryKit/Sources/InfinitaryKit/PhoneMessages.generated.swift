@@ -2704,6 +2704,10 @@ public enum PhoneMessages {
     public static func `panelCommandNothingToShow`(`title`: String) -> String { PhoneWords.format("panelCommandNothingToShow", [`title`]) }
     public static func `panelCommandRecording`() -> String { PhoneWords.format("panelCommandRecording", []) }
     public static func `panelCouldNotOpen`(`failure`: String) -> String { PhoneWords.format("panelCouldNotOpen", [`failure`]) }
+    public static func `panelCreateAnother`() -> String { PhoneWords.format("panelCreateAnother", []) }
+    public static func `panelCreateDraft`() -> String { PhoneWords.format("panelCreateDraft", []) }
+    public static func `panelCreateHint`() -> String { PhoneWords.format("panelCreateHint", []) }
+    public static func `panelCreateTitle`() -> String { PhoneWords.format("panelCreateTitle", []) }
     public static func `panelExpand`(`title`: String) -> String { PhoneWords.format("panelExpand", [`title`]) }
     public static func `panelExpandFolded`(`title`: String) -> String { PhoneWords.format("panelExpandFolded", [`title`]) }
     public static func `panelFailingAsk`() -> String { PhoneWords.format("panelFailingAsk", []) }
@@ -9645,6 +9649,10 @@ extension PhoneWords {
         "panelCommandNothingToShow": ["title"],
         "panelCommandRecording": [],
         "panelCouldNotOpen": ["failure"],
+        "panelCreateAnother": [],
+        "panelCreateDraft": [],
+        "panelCreateHint": [],
+        "panelCreateTitle": [],
         "panelExpand": ["title"],
         "panelExpandFolded": ["title"],
         "panelFailingAsk": [],

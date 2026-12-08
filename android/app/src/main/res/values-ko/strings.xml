@@ -2905,6 +2905,10 @@
     <string name="panelCommandNothingToShow">%1$s에 보여 줄 것이 없어요</string>
     <string name="panelCommandRecording">녹음 중이에요</string>
     <string name="panelCouldNotOpen">이 패널을 열 수 없었어요. %1$s</string>
+    <string name="panelCreateAnother">패널 하나 더 만들기</string>
+    <string name="panelCreateDraft">다음을 보여 주는 패널을 만들어 줘:\u0020</string>
+    <string name="panelCreateHint">무엇을 보여 줄지 일등항해사에게 말하세요</string>
+    <string name="panelCreateTitle">나만의 패널 만들기</string>
     <string name="panelExpand">%1$s 펼치기</string>
     <string name="panelExpandFolded">%1$s 펼치기 · 공간이 부족해 접힘</string>
     <string name="panelFailingAsk">일등항해사에게 묻기</string>

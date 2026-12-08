@@ -165,8 +165,8 @@ No product path writes that key, so nothing there reaches a captain's app.
 Step 4 of the plan (landed 2026-09-18, report section 5.3) is the integration: an ask becomes a panel, live, and the build ends the way any work with nothing to merge does (INF-1677).
 
 **The door.**
-Once a task of the captain's has finished and no panel of their own exists, the create-your-own-panel slot at the top of the left rail starts the ask: a click puts "Make me a panel that shows " in the message box for them to finish (`docs/first-launch.md`).
-A panel whose manifest names no placement lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`, `src/shared/personal/manifest.ts`), where the slot was, once its build reports ("Built apart" below), and the slot leaves while a panel of theirs exists.
+Once three of the captain's crewmates have finished their tasks, the create-your-own-panel slot at the top of the left rail starts the ask: a click puts "Make me a panel that shows " in the message box for them to finish (`docs/first-launch.md`).
+A panel whose manifest names no placement lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`, `src/shared/personal/manifest.ts`), under the slot, once its build reports ("Built apart" below), and while a panel of theirs exists the slot is its one-row form.
 
 **The `personal` workspace kind.**
 The personal workspace is a workspace KIND, not a delivery posture (`repoKindSchema` in `src/shared/repos.ts`, `repos.kind`, migration 37; the crew-posture rationalization's Task A, 2026-09-20 - it shipped as a third `live` delivery from Step 4 until then, which made `delivery` answer two questions at once).

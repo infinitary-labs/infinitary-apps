@@ -2905,6 +2905,10 @@
     <string name="panelCommandNothingToShow">%1$s 没有可显示的内容</string>
     <string name="panelCommandRecording">正在录音</string>
     <string name="panelCouldNotOpen">无法打开这个面板。%1$s</string>
+    <string name="panelCreateAnother">再创建一个面板</string>
+    <string name="panelCreateDraft">给我做一个面板，显示</string>
+    <string name="panelCreateHint">告诉大副这里应该显示什么</string>
+    <string name="panelCreateTitle">创建你自己的面板</string>
     <string name="panelExpand">展开 %1$s</string>
     <string name="panelExpandFolded">展开 %1$s · 已折叠以腾出空间</string>
     <string name="panelFailingAsk">问大副</string>

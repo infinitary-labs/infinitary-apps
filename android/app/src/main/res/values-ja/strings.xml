@@ -2905,6 +2905,10 @@
     <string name="panelCommandNothingToShow">%1$s に表示するものはありません</string>
     <string name="panelCommandRecording">録音中です</string>
     <string name="panelCouldNotOpen">このパネルを開けませんでした。%1$s</string>
+    <string name="panelCreateAnother">別のパネルを作る</string>
+    <string name="panelCreateDraft">次の内容を表示するパネルを作って：</string>
+    <string name="panelCreateHint">何を表示するかを一等航海士に伝えます</string>
+    <string name="panelCreateTitle">自分のパネルを作る</string>
     <string name="panelExpand">%1$s を展開</string>
     <string name="panelExpandFolded">%1$s を展開 · スペースが足りないため折りたたみ中</string>
     <string name="panelFailingAsk">一等航海士に聞く</string>

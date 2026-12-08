@@ -2597,6 +2597,10 @@
 "panelCommandNothingToShow" = "%1$@ hat nichts anzuzeigen";
 "panelCommandRecording" = "Eine Aufnahme läuft";
 "panelCouldNotOpen" = "Dieses Panel konnte nicht geöffnet werden. %1$@";
+"panelCreateAnother" = "Weiteres Panel erstellen";
+"panelCreateDraft" = "Bau mir ein Panel, das Folgendes zeigt: ";
+"panelCreateHint" = "Sag deinem ersten Offizier, was es zeigen soll";
+"panelCreateTitle" = "Eigenes Panel erstellen";
 "panelExpand" = "%1$@ ausklappen";
 "panelExpandFolded" = "%1$@ ausklappen · aus Platzgründen eingeklappt";
 "panelFailingAsk" = "Ersten Offizier fragen";

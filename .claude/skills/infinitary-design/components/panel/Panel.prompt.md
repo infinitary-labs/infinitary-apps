@@ -79,14 +79,16 @@ A failing read's newest answer sits under its sentence in mono `--text-xs`, afte
 Focus lands on the first button; Esc or a press outside closes it, focus back on the mark.
 
 **The create-your-own-panel slot.**
-The one place the app draws an EMPTY outline on a rail: the invitation to make a panel, at the top of the left rail, once three of the captain's crewmates have finished their tasks and while the captain has no panel of their own.
+The one place the app draws an EMPTY outline on a rail at rest: the invitation to make a panel, at the top of the left rail, once three of the captain's crewmates have finished their tasks.
 It is the app's chrome, not a panel - no title row, chevron or attribution - so it never reads as a panel with nothing in it.
-A panel wide and 88 px tall, a 1 px dashed `--line-2` outline at `--radius-l`, no fill; centered, a 14 px plus in `--fg-3`, then "Create your own panel" (`--text-sm`, `--fg-2`) over "Tell your first mate what this should show" (`--text-xs`, `--fg-3`).
+Both forms are a panel wide, a 1 px dashed `--line-2` outline at `--radius-l`, no fill.
+While the captain has no panel of their own it is the full box, 88 px tall: centered, a 14 px plus in `--fg-3`, then "Create your own panel" (`--text-sm`, `--fg-2`) over "Tell your first mate what this should show" (`--text-xs`, `--fg-3`).
+Once they have one it is the compact row, `--rail-header-height` tall: from the start edge, the plus and "Create another panel" (`--text-sm`, `--fg-2`) on one line, ending in an ellipsis where it cannot fit, with no hint.
 Hover lifts it to `--bg-2` and makes the outline solid; the keyboard draws the focus ring.
-A 24 px `IconButton` Hide, an `--fg-3` x, sits in its top right corner and says "Hide" on rest.
-It fades in with opacity over `--dur-med`, a cut under reduced motion, and leaves as a cut, so the panel it invited takes its place without a jump.
+A 24 px `IconButton` Hide, an `--fg-3` x, sits in the full box's top end corner and centered at the compact row's end, and says "Hide" on rest.
+It fades in with opacity over `--dur-med`, a cut under reduced motion; leaving and changing form are cuts.
 A click starts the ask in the message box; it never opens a card or a tip.
-It reserves card room as an expanded panel does, so a card never covers it.
+The full box reserves card room as an expanded panel does, so a card never covers it; the compact row reserves none, as a collapsed header does.
 
 **Moving a panel.**
 Every panel's header is its handle, and there is no arrange mode to turn on.

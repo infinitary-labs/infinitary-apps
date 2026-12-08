@@ -2597,6 +2597,10 @@
 "panelCommandNothingToShow" = "%1$@ no tiene nada que mostrar";
 "panelCommandRecording" = "Hay una grabación en curso";
 "panelCouldNotOpen" = "No se pudo abrir este panel. %1$@";
+"panelCreateAnother" = "Crea otro panel";
+"panelCreateDraft" = "Hazme un panel que muestre ";
+"panelCreateHint" = "Dile a tu primer oficial qué debe mostrar";
+"panelCreateTitle" = "Crea tu propio panel";
 "panelExpand" = "Expandir %1$@";
 "panelExpandFolded" = "Expandir %1$@ · plegado por falta de espacio";
 "panelFailingAsk" = "Preguntar al primer oficial";

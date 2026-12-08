@@ -1,8 +1,9 @@
 import {
-  CREATE_PANEL_DRAFT,
   CREATE_PANEL_SLOT_ID,
-  showsCreatePanelSlot,
+  type CreatePanelSlotForm,
+  createPanelSlotForm,
 } from "@shared/createPanelSlot";
+import * as m from "@shared/i18n/messages.generated";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { isPanelHidden } from "@shared/preferences";
 import { useSyncExternalStore } from "react";
@@ -56,7 +57,7 @@ export const createPanelSlot = {
   startAsk(): boolean {
     const shell = useShellStore.getState();
     if (mainMessageRefusal(shell) !== null) return false;
-    shell.beginDraft(CREATE_PANEL_DRAFT);
+    shell.beginDraft(m.panelCreateDraft());
     return true;
   },
   /** The slot's own Hide: the same record "hide it" to the Firstmate writes. */
@@ -69,7 +70,7 @@ export const createPanelSlot = {
   },
 };
 
-export function useCreatePanelSlotShown(): boolean {
+export function useCreatePanelSlotForm(): CreatePanelSlotForm | null {
   const thirdCrewmateDoneAt = useShellStore((s) => s.firstRun?.thirdCrewmateDoneAt);
   const layout = useRailLayout();
   const { panelsOn, ownPanel } = useSyncExternalStore(
@@ -77,7 +78,7 @@ export function useCreatePanelSlotShown(): boolean {
     createPanelSlot.facts,
     createPanelSlot.facts,
   );
-  return showsCreatePanelSlot({
+  return createPanelSlotForm({
     thirdCrewmateDoneAt,
     panelsOn,
     ownPanel,

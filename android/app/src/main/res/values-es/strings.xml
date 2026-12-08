@@ -3109,6 +3109,10 @@
     <string name="panelCommandNothingToShow">%1$s no tiene nada que mostrar</string>
     <string name="panelCommandRecording">Hay una grabación en curso</string>
     <string name="panelCouldNotOpen">No se pudo abrir este panel. %1$s</string>
+    <string name="panelCreateAnother">Crea otro panel</string>
+    <string name="panelCreateDraft">Hazme un panel que muestre\u0020</string>
+    <string name="panelCreateHint">Dile a tu primer oficial qué debe mostrar</string>
+    <string name="panelCreateTitle">Crea tu propio panel</string>
     <string name="panelExpand">Expandir %1$s</string>
     <string name="panelExpandFolded">Expandir %1$s · plegado por falta de espacio</string>
     <string name="panelFailingAsk">Preguntar al primer oficial</string>

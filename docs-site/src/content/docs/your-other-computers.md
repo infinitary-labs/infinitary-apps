@@ -164,7 +164,8 @@ In the menu of a computer that runs work, the three dots on its row, **Move your
 A list first shows anything that stands in the way.
 The list also checks that your other devices could reach your first mate there: that computer listens a moment at each address it would give them, and this one dials there.
 When none answers, the list names each address and why, and **Move now** stays off; if that computer's firewall may keep your devices out, the list shows the command that lets them in.
-If you know another address for that computer, such as a forwarded port, choose **Give another address**, enter it, and select **Check**. If the new computer answers there, your devices try that address first after the move.
+If you know another address for that computer, such as a forwarded port, choose **Give another address**, enter it, and select **Check**.
+If the new computer answers there, your devices try that address first after the move.
 On a Mac where macOS has not let Infinitary use your local network, the list says so and names where to allow it: System Settings › Privacy & Security › Local Network.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there to your subscriptions.
 When the list says a computer lacks the disk space the move needs, **Look for space to free** under that line asks your first mate to look there; its card lists what can go, and nothing is deleted unless you pick it.

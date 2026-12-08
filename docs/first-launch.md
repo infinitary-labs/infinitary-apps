@@ -185,6 +185,8 @@ Nothing is written above the character.
 
 ## The crewmate's state words
 
+The window draws no crew, so no state word is drawn and none is taught today; the rule below stays for the ring's return (`docs/crew-orbits.md`, "The window draws no crew").
+
 The captain's call of 2026-10-01 (task FI3-436, on a reviewed plan): ember and cyan mean working and idle, but nothing said so until a person pointed at a crewmate.
 So for someone new, the first crewmate on the home stage carries its state in a word directly under it - "Working" while it is ember, "Idle" once it is cyan - and each word is taught once per profile.
 No tour, legend, setting or dismiss control; colors, motion, the hover summary, the Tasks dots and the welcome note do not change.

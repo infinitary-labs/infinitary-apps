@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "041fef6d82f9913b"
+    "7e23e1cf2c7474c0"
   "#how-changes-reach-your-project":
     "e44dfffb4ce90467"
   "#settings-from-a-projects-files":
@@ -172,7 +172,7 @@ Mientras un proyecto está en el centro:
   A menos que nombres otro proyecto, pone el trabajo nuevo en ese proyecto, y sus respuestas y sus acciones sobre muchas tareas cubren solo ese proyecto y dicen lo que dejaron fuera.
 
 Para ver dónde corre el trabajo de un proyecto sin concentrarte en él, toca un tripulante en tu teléfono.
-Mientras su resumen está abierto, cada tripulante de otro proyecto baja a una cuarta parte de su luz, en cada computadora, y nadie se mueve.
+Mientras su resumen está abierto, cada tripulante de otro proyecto baja a una cuarta parte de su luz, en tu teléfono, y nadie se mueve.
 Cierra el resumen y la luz vuelve.
 
 Cada clave de tarea en la cabecera de una tarjeta, sus palabras, su título y su hilo, en la página de una tarea, en el panel Actividad y en Ajustes tiene una parte de proyecto, como `WEB` en `WEB-12`: señálala para ver los recuentos y repositorios de ese proyecto.

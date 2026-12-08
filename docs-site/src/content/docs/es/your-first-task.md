@@ -50,7 +50,7 @@ El tripulante trabaja en su propia copia de trabajo de tu proyecto, así que tus
 En Actividad, a la izquierda, aparecen frases cortas sobre lo que está haciendo.
 
 No necesitas mirar.
-Para ver más, abre la tarea desde Tareas, o deja el puntero sobre el tripulante.
+Para ver más, abre la tarea desde Tareas.
 Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/).
 
 Si el tripulante necesita una decisión tuya, trae una tarjeta.

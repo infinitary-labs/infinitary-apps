@@ -144,7 +144,6 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `automation.pause-all`, Pause all automations | window, run by the shell page | none: chosen by name (schedule, recurring and stop find it too) |
 | `ambient.toggle`, Play or stop ambient music | window, run by the shell page | ⌥⌘P |
 | `ambient.style`, Choose ambient music | window, run by the shell page | none: chosen by name (music, style, lofi, sound, ambience, pick and change find it too) |
-| `crew-grouping.toggle`, Group crew animation by project or by computer | window, run by the shell page | none |
 | `usage.unit`, Switch Usage units | window, run by the shell page | none: chosen by name (tokens, cost, dollars and estimate find it too) |
 | `usage.wrapped`, Open Wrapped | window, run by the shell page | none: chosen by name (wrapped, share, picture, year in review and post find it too) |
 | `allowance.recheck`, Recheck allowance | window, run by the shell page | none: chosen by name (quota, refresh, usage, limit, account and switch find it too) |
@@ -410,11 +409,6 @@ The main process's own commands, the size keys, are never refused by the page.
 - `automation.pause-all`, Pause all automations, opens the same tab and pauses every running automation, as its Pause all button does; drafts, paused and done ones stay as they are.
 - `ambient.toggle`, Play or stop ambient music (⌥⌘P, INF-5053), turns Settings → Appearance's Ambient music switch on or off, as the top bar's sound button does (`docs/ambient-music.md`).
 - `ambient.style`, Choose ambient music (INF-5610), turns the music on if it was off and opens the sound button's style list with focus on the chosen style (`docs/ambient-music.md`, "Turning it on").
-- `crew-grouping.toggle`, Group crew animation by project or by computer (INF-6955), turns Settings → Appearance's Group crew animation by project switch on or off (`docs/crew-orbits.md`, "Grouping by project").
-  While it is on, command search shows `computers.previous` and `computers.next` as Previous projects and Next projects, found by those words, and their refusals say projects (`commandRows`' `labels`).
-- Browse crew (Shift-Command-C on Mac, Ctrl-Shift-C on Windows and Linux) takes focus to the bare stage and outlines the room.
-  The arrows pan, Plus and Minus zoom, and 0 returns to fit.
-  Tab and Shift-Tab move among crewmates and bring the focused crewmate into view; Escape leaves browsing.
 - `usage.unit`, Switch Usage units, switches every amount in Usage between tokens and estimated dollars, which the core keeps, and opens Usage the same way.
 - `usage.wrapped`, Open Wrapped, opens Settings at Usage's Wrapped view with focus on its Look, the picture's numbers and options all reachable by Tab (`docs/usage.md`, "Keys").
   In December the top bar's Wrapped door, a Tab stop, does the same with Enter or Space, and Escape from the view it opened leaves Settings with focus back on the door (`docs/usage.md`, "The December door").

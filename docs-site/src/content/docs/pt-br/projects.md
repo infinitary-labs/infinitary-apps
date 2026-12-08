@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "041fef6d82f9913b"
+    "7e23e1cf2c7474c0"
   "#how-changes-reach-your-project":
     "e44dfffb4ce90467"
   "#settings-from-a-projects-files":
@@ -172,7 +172,7 @@ Enquanto um projeto está em foco:
   A não ser que você cite outro projeto, ele põe o trabalho novo nesse projeto, e suas respostas e ações sobre muitas tarefas cobrem só esse projeto e dizem o que deixaram de fora.
 
 Para ver onde o trabalho de um projeto está rodando sem focar nele, toque em um tripulante no seu celular.
-Enquanto o resumo dele está aberto, cada tripulante de outro projeto fica com um quarto da luz, em cada computador, e ninguém se move.
+Enquanto o resumo dele está aberto, cada tripulante de outro projeto fica com um quarto da luz, no seu telefone, e ninguém se move.
 Feche o resumo e a luz volta.
 
 Toda chave de tarefa no cabeçalho de um cartão, no seu texto, no seu título e na sua conversa, na página de uma tarefa, no painel Atividade e nos Ajustes tem uma parte do projeto, como `WEB` em `WEB-12`: aponte para ela para ver as contagens e os repositórios desse projeto.

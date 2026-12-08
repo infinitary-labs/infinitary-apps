@@ -145,7 +145,7 @@ While a project is in focus:
   Unless you name another project, it puts new work in that project, and its answers and its actions on many tasks cover only that project and say what they left out.
 
 To see where one project's work runs without focusing, tap a crewmate on your phone.
-While its summary is open, every crewmate of another project dims to a quarter of its light, on every computer, and nobody moves.
+While its summary is open, every crewmate of another project dims to a quarter of its light on your phone, and nobody moves.
 Close the summary and the light goes back.
 
 Every task key in a card's head, its words, its title and thread, a task's page, the Activity panel and Settings has a project part, such as `WEB` in `WEB-12`: point at it to see that project's counts and repositories.

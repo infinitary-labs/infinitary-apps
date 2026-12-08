@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "041fef6d82f9913b"
+    "7e23e1cf2c7474c0"
   "#how-changes-reach-your-project":
     "e44dfffb4ce90467"
   "#settings-from-a-projects-files":
@@ -172,7 +172,7 @@ Tant qu’un projet a le focus :
   Sauf si vous nommez un autre projet, il place le nouveau travail dans ce projet, et ses réponses et ses actions sur de nombreuses tâches ne couvrent que ce projet et disent ce qu'elles ont laissé de côté.
 
 Pour voir où tourne le travail d’un projet sans vous concentrer dessus, touchez un équipier sur votre téléphone.
-Tant que son résumé est ouvert, chaque équipier d’un autre projet garde un quart de sa lumière, sur chaque ordinateur, et personne ne bouge.
+Tant que son résumé est ouvert, chaque équipier d’un autre projet garde un quart de sa lumière, sur votre téléphone, et personne ne bouge.
 Fermez le résumé et la lumière revient.
 
 Chaque clé de tâche dans l’en-tête d’une carte, son texte, son titre et son fil, la page d’une tâche, le panneau Activité et les Réglages a une partie projet, comme `WEB` dans `WEB-12` : pointez-la pour voir les nombres et les dépôts de ce projet.

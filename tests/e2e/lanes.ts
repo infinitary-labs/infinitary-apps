@@ -5,7 +5,6 @@
  * shared. New suites default to the serial desktop lane until reviewed here.
  */
 export const RENDERER_SUITES = [
-  "crew-orbit.spec.ts",
   "activity-updates.spec.ts",
   "last-turn.spec.ts",
   "observe-windowing.spec.ts",
@@ -29,7 +28,6 @@ export const RENDERER_SUITES = [
 export const APPLICATION_SUITES = [
   // INF-1258: recent journeys with private fixtures; full Mac/Linux qualification.
   "copilot-sign-in.spec.ts",
-  "crew-board-delta.spec.ts",
   "integrations-inbox.spec.ts",
   "macos-privacy.spec.ts",
   "move-task.spec.ts",
@@ -85,11 +83,8 @@ export const APPLICATION_SUITES = [
   "claude-seat-overflow.spec.ts",
   "claude-stopped-report.spec.ts",
   "closed-blockers.spec.ts",
-  "computer-clusters.spec.ts",
   "create-panel-slot.spec.ts",
-  "crew-hover.spec.ts",
   "crew-idle-helper.spec.ts",
-  "crew-model-labels.spec.ts",
   "custom-api.spec.ts",
   "custom-context-compaction.spec.ts",
   "custom-usage.spec.ts",
@@ -184,7 +179,6 @@ export const APPLICATION_SUITES = [
   "phase5-model-catalog.spec.ts",
   "phase5-quota.spec.ts",
   "preferences.spec.ts",
-  "program-constellation.spec.ts",
   "projects-folder.spec.ts",
   "quota-live-sensor.spec.ts",
   "record-controls.spec.ts",
@@ -230,7 +224,6 @@ export const APPLICATION_SUITES = [
   "window-shot.spec.ts",
   "window-size.spec.ts",
   "window-wash.spec.ts",
-  "work-posture.spec.ts",
   "rigor-reviewed.spec.ts",
   "rigor-standard.spec.ts",
   "review-carefully.spec.ts",
@@ -289,7 +282,6 @@ export const FAR_LINUX_JOURNEYS = [
  * (contributors.yml).
  */
 export const PROJECT_MAC_JOURNEYS = [
-  "agent-hover-sidebar.spec.ts",
   "ambient-music.spec.ts",
   "bedrock-provider.spec.ts",
   "main-thread-freeze.spec.ts",

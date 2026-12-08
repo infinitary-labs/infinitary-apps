@@ -50,7 +50,7 @@ O tripulante trabalha na própria cópia de trabalho do seu projeto, então seus
 Linhas curtas sobre o que ele está fazendo aparecem em Atividade, à esquerda.
 
 Você não precisa ficar olhando.
-Para ver mais, abra a tarefa em Tarefas ou pare o ponteiro sobre o tripulante.
+Para ver mais, abra a tarefa em Tarefas.
 Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/).
 
 Se o tripulante precisar de uma decisão sua, ele traz um cartão.

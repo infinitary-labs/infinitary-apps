@@ -50,7 +50,7 @@ L’équipier travaille dans sa propre copie de travail de votre projet, si bien
 De courtes lignes sur ce qu’il fait apparaissent dans Activité, à gauche.
 
 Vous n’avez pas besoin de surveiller.
-Pour en voir plus, ouvrez la tâche depuis Tâches, ou laissez le pointeur sur l’équipier.
+Pour en voir plus, ouvrez la tâche depuis Tâches.
 Voir [Tâches et équipiers](/fr/tasks-and-crewmates/).
 
 Si l’équipier a besoin d’une décision de votre part, il apporte une carte.

@@ -50,7 +50,7 @@ Das Crewmitglied arbeitet in einer eigenen Arbeitskopie deines Projekts, deine e
 Kurze Zeilen darüber, was es gerade tut, erscheinen links unter „Aktivität“.
 
 Du musst nicht zusehen.
-Um mehr zu sehen, öffne die Aufgabe unter „Aufgaben“ oder halte den Zeiger auf das Crewmitglied.
+Um mehr zu sehen, öffne die Aufgabe unter „Aufgaben“.
 Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/).
 
 Wenn das Crewmitglied eine Entscheidung von dir braucht, bringt es eine Karte.

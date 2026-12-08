@@ -24,12 +24,29 @@ function firstmatePicture(page: Page): Promise<string> {
 }
 
 /**
+ * Whether the first mate has drawn anything at all: an undrawn canvas yields
+ * the same pixels at every reading, so a still picture and a missing one read
+ * alike without this.
+ */
+function firstmateDrawn(page: Page): Promise<boolean> {
+  return page.evaluate((selector) => {
+    const canvas = document.querySelector<HTMLCanvasElement>(selector);
+    if (!canvas) return false;
+    const blank = document.createElement("canvas");
+    blank.width = canvas.width;
+    blank.height = canvas.height;
+    return canvas.toDataURL("image/png") !== blank.toDataURL("image/png");
+  }, FIRSTMATE);
+}
+
+/**
  * How often the drawn picture changes across a stretch of time, read close
  * enough together that a moving picture changes at every reading. One that is
  * still changes only when the first mate's own state does - a cut between two
  * stills, never a frame-by-frame drift.
  */
 async function pictureChanges(page: Page, samples = 10, gapMs = 100): Promise<number> {
+  expect(await firstmateDrawn(page)).toBe(true);
   let previous = await firstmatePicture(page);
   let changes = 0;
   for (let i = 1; i < samples; i++) {
@@ -115,6 +132,9 @@ async function workingMark(page: Page, timeoutMs = 60_000) {
   while (Date.now() - started < timeoutMs) {
     const reading = await markReading(page);
     if (reading?.working) return reading;
+    // Still far under the turn's length, and it keeps a minute of waiting from
+    // asking the window for its mark hundreds of times a second.
+    await page.waitForTimeout(25);
   }
   return null;
 }

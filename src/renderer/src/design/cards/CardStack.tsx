@@ -371,8 +371,7 @@ export function CardStack({
                   whiteSpace: "nowrap",
                 }}
               >
-                {/* A new card a press can show: a press shows it. The shown
-                    card alone, its sighting not yet confirmed, is only counted. */}
+                {/* The shown card alone, its sighting not yet confirmed, is only counted. */}
                 {pressable > 0 ? (
                   <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
                 ) : (

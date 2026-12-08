@@ -437,7 +437,7 @@ Null on every existing project, which asks nothing; 1 while it is on.
 Dropping the column reverses it.
 An older build refuses the profile on its migration history ("Before services start").
 
-A task's own `base_branch` and `use_default_base` are optional fields of its work shape, so no migration adds them, and a task saved before them follows its project's working branch.
+A task's own `base_branch` and `use_default_base` are optional fields of its work shape, kept with its workspace facts in `task_workspace_facts`, so no migration adds them, and a task saved before them follows its project's working branch.
 An older build reads such a shape as before and does not act on the two fields, so its task starts from the project's working branch.
 An unstarted task's `start_wait_since` may carry an optional `base`, when the base branch hold it is in began (`TaskStarts.noteBaseHold`); an older build reads the shape as before and ignores it.
 

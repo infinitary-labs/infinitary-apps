@@ -20,6 +20,8 @@ export const WORKSPACE_FIELDS = [
   "in_place",
   "branch",
   "built_on",
+  "base_branch",
+  "use_default_base",
 ] as const satisfies readonly (keyof WorkShape)[];
 export const PLACEMENT_FIELDS = [
   "runs_on_ask",

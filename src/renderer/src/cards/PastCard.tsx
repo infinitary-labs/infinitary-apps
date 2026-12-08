@@ -148,7 +148,7 @@ export function PastCardColumn({
   const risk = past.risk;
   const sentWords = anythingElseOf(past.answers);
   const carried = past.carried;
-  const bodyRef = useCardReadingPlace(pastReadingPlaceId(past.id));
+  const bodyRef = useCardReadingPlace(pastReadingPlaceId(past.id), true, true);
   const [refusedState, setRefusedState] = useState<{ pastId: string; href: string } | null>(null);
   const refusedLink = refusedState?.pastId === past.id ? refusedState.href : null;
   const noteRefusedLink = (href: string) => setRefusedState({ pastId: past.id, href });

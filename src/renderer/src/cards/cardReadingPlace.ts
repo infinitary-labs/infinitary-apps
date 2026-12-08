@@ -5,15 +5,15 @@ const places = new Map<string, number>();
 
 /**
  * Whether someone other than the writer of `written` moved the scroller. A
- * browser cutting an offset short leaves it at the new end, so that is no move.
+ * browser cutting an offset short only lowers it, to the new end, so that is no
+ * move.
  * The offset is the only sign of a scroll over a sandboxed frame, whose wheel
  * reaches no listener out here.
  */
 export function scrolledAway(scroller: HTMLElement, written: number): boolean {
-  return (
-    Math.abs(scroller.scrollTop - written) > 1 &&
-    scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1
-  );
+  const top = scroller.scrollTop;
+  if (top > written + 1) return true;
+  return top < written - 1 && top < scroller.scrollHeight - scroller.clientHeight - 1;
 }
 
 /** Every frame the body holds has drawn, and it holds one. */
@@ -31,9 +31,10 @@ function framesDrawn(body: HTMLElement): boolean {
  * (INF-2043). Showing the copy restores the place again.
  *
  * With `settleOnDraw`, a place the drawn card cannot reach is given up, so a
- * body that grows later does not jump to it. Only a drawing seen to arrive
- * settles: a copy promoted already drawn may still grow into its new room, and
- * a body that adds frames one by one is not whole when the first has drawn.
+ * body that grows later does not jump to it. The restore made as the body
+ * attaches never settles this way: a promoted copy's shell is sized after it.
+ * A body that adds frames one by one must not ask for this, since it is not
+ * whole when the first has drawn.
  */
 export function useCardReadingPlace(id: string, shown = true, settleOnDraw = false) {
   return useCallback(
@@ -42,7 +43,6 @@ export function useCardReadingPlace(id: string, shown = true, settleOnDraw = fal
       const top = places.get(id) ?? 0;
       let restored = top === 0;
       let written: number | null = null;
-      const awaitsDraw = settleOnDraw && !framesDrawn(body);
       // Asked before every write: the observers can run before the scroll event
       // of the move they would otherwise undo.
       const settled = () => {
@@ -53,7 +53,11 @@ export function useCardReadingPlace(id: string, shown = true, settleOnDraw = fal
         if (settled()) return;
         body.scrollTop = top;
         written = body.scrollTop;
-        if (shown && (written >= top - 1 || (awaitsDraw && framesDrawn(body)))) restored = true;
+        if (shown && written >= top - 1) restored = true;
+      };
+      const restoreOnChange = () => {
+        restore();
+        if (shown && settleOnDraw && framesDrawn(body)) restored = true;
       };
       const keep = () => {
         if (shown && settled()) places.set(id, body.scrollTop);
@@ -62,9 +66,9 @@ export function useCardReadingPlace(id: string, shown = true, settleOnDraw = fal
       const taken = () => {
         restored = true;
       };
-      const resize = new ResizeObserver(restore);
+      const resize = new ResizeObserver(restoreOnChange);
       resize.observe(body);
-      const changes = new MutationObserver(restore);
+      const changes = new MutationObserver(restoreOnChange);
       changes.observe(body, { childList: true, subtree: true, attributes: true });
       body.addEventListener("scroll", keep, { passive: true });
       body.addEventListener("wheel", taken, { passive: true });

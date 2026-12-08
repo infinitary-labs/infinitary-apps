@@ -246,3 +246,30 @@ test("a scroll with no wheel or key ends the hold a change of size puts on the p
   expect(again.body.scrollTop).toBe(100);
   release();
 });
+
+// Issue #790: the stage draws the previous card before it is shown, details closed.
+test("a shorter card promoted already drawn gives up the place it cannot reach", async () => {
+  const id = "read-shorter-promoted";
+  await readAndPageAway(id, PLACE);
+  const prepared = copy({ id, shown: false, bare: true, settles: true });
+  prepared.draw({ words: SHORTER, drawn: true });
+  await frames();
+  prepared.draw({ shown: true, bare: false, words: SHORTER, drawn: true });
+  await frames();
+  prepared.draw({ words: WORDS, drawn: true });
+  await frames();
+  expect(prepared.body.scrollTop).toBe(SHORTER - SHOWN);
+});
+
+// Issue #790: the reflow at a wider width pulled a reader back up from the end.
+test("a scroll down to the end ends the hold before a shorter reflow", async () => {
+  const again = copy({ id: "read-sized-end", shown: true, bare: false }).draw({ words: WORDS });
+  const release = holdReadingAnchor(again.body, { at: "fraction", fraction: 0 });
+  await frames();
+  again.body.scrollTop = WORDS - SHOWN;
+  await frames();
+  again.draw({ words: SHORTER });
+  await frames();
+  expect(again.body.scrollTop).toBe(SHORTER - SHOWN);
+  release();
+});

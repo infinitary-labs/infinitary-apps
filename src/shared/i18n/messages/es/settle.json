@@ -104,8 +104,8 @@
     "other": "{count} min"
   },
   "settleDurationUnderMinute": "menos de 1 min",
-  "settleFollowupDeferred": "tras esta fusión, espera a que pulses Iniciar",
-  "settleFollowupDeferredSentence": "Espera a que esto se fusione y luego a que pulses Iniciar. No retrasa esta fusión.",
+  "settleFollowupDeferred": "tras esta fusión, espera a que presiones Iniciar",
+  "settleFollowupDeferredSentence": "Espera a que esto se fusione y luego a que presiones Iniciar. No retrasa esta fusión.",
   "settleFollowupFilingVerdict": "Veredicto de tu primer oficial: {verdict}",
   "settleHoldAllowance": "espera a que vuelva la asignación de tu plan: espérala o fusiónala tú",
   "settleHoldAlreadyMerged": "ya está fusionada",

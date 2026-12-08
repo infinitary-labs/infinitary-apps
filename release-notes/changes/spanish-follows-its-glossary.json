@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "spanish-follows-its-glossary",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Spanish uses the same words everywhere",
+      "body": "In Spanish, Infinitary and its documentation now say computadora, agregar, presionar, confirmación and indicación throughout, instead of mixing them with other words for the same things.",
+      "noPicture": "Every view keeps its layout and English stays word for word the same; only Spanish words change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

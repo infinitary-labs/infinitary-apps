@@ -139,7 +139,7 @@ Una conexión de informes que agregas en Configuración → **Inteligencia** env
 Envía los mismos registros: tiempos, modelos, tokens y costo estimado, si el trabajo lo hizo tu primer oficial o un tripulante y el tipo de trabajo, nunca títulos de tareas ni nombres de proyectos.
 Cuando **Qué herramienta la lee** es **Una herramienta que lee los informes propios de Claude Code**, cada solicitud lleva también su nivel de razonamiento y el `session.id` y el `prompt.id` que agrupan las solicitudes de un turno.
 Cada registro lleva además el correo de tu inicio de sesión en Claude Code, si la computadora donde vive tu primer oficial tiene uno, para que la herramienta cuente tu trabajo por persona.
-Tus palabras solo se envían si activas **Enviar también prompts y respuestas**: los prompts que recibe tu tripulación, sus respuestas y lo que da a sus herramientas, con las claves y contraseñas que Infinitary reconoce ocultas antes.
+Tus palabras solo se envían si activas **Enviar también indicaciones y respuestas**: las indicaciones que recibe tu tripulación, sus respuestas y lo que da a sus herramientas, con las claves y contraseñas que Infinitary reconoce ocultas antes.
 La configuración de informes de una empresa nunca recibe tus palabras.
 Envía cada diez minutos, y una vez más al salir.
 Envía por OTLP/HTTP, o por OTLP/gRPC si lo eliges en **Protocolo**.

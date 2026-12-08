@@ -5,6 +5,7 @@ The register is calm, plain and warm neutral international Spanish, the way a ca
 The person is addressed as "tú" ("tu proyecto", "elige", "puedes"), never "usted" and never "vos".
 Where grammar forces a gender for the person, the masculine default is used ("capitán", "despierto"), and a neutral form is preferred where one reads naturally ("Te damos la bienvenida" rather than "Bienvenido").
 Questions open with ¿ and close with ?, quotation marks are « », a decimal comma is used ("1,6 GB"), and a space sits between a number and its unit or "%" ("3 min", "1,6 GB", "40 %").
+An ellipsis is the single character "…" ("Guardando…"), never three dots.
 The plural forms are "one", "many" and "other"; "many" takes "de" before a noun ("1.000.000 de líneas"), as Spanish reads a round million, and repeats the "other" wording before an adjective ("1.000.000 nuevas").
 A count in a message without a plural form sits after a colon ("nuevos: 3", "eliminadas: 2") so the words agree with any number.
 
@@ -171,6 +172,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | live voice / live voice model | voz en vivo / modelo de voz en vivo | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
 | log (a check's kept output) | el log | "Registro" already names the task's record. |
 | loopback (a computer's own network address) | interfaz de loopback | The computer's own network address. |
+| Mac (Apple's computer) | Mac | Feminine, with what agrees with it: "la Mac", "esta Mac", "una Mac vinculada"; "PC" is feminine too ("una PC con Windows"). |
 | machine, server, host (never said) | computadora, por su nombre | "this machine" in the voice consent reads "esta computadora". |
 | main message | mensaje principal | |
 | maintainers (of another project, who review a contribution) | mantenedores | |
@@ -230,6 +232,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | project | proyecto | |
 | project files (a repository's `.infinitary` folder) | archivos del proyecto | The docs page and glossary entry for the folder. |
 | prompt (an automation's) | indicación | What the first mate is told on a schedule, as in "Indicación de la tarea"; never "prompt". |
+| prompt (what a model is sent, in Usage's sending) | indicación | "indicaciones y respuestas"; never "prompt". |
 | provider | proveedor | |
 | pull request | solicitud de incorporación de cambios | GitHub's own Spanish docs say "solicitud de incorporación de cambios"; feminine; kept whole even in labels so one thing keeps one name. |
 | purge (task data) | eliminar | "Eliminar los datos de las tareas", "{count} tareas eliminadas"; plainer than "purgar". |

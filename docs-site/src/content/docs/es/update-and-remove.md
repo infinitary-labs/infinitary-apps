@@ -151,7 +151,7 @@ Consulta [Una computadora aparece dos veces](/es/troubleshooting/#a-computer-is-
 
 **Restablecer Infinitary**, una fila de Configuración → **General**, devuelve Infinitary en la computadora que estás usando al estado en que quedó al instalarlo, y conserva la app.
 Elimina todo lo que Infinitary guarda en esa computadora, incluidas las tareas, los inicios de sesión, los Secretos, la configuración y los dispositivos vinculados.
-Los proyectos en tus propias carpetas conservan todos sus archivos y commits.
+Los proyectos en tus propias carpetas conservan todos sus archivos y confirmaciones.
 Para borrar solo las tareas, usa **Eliminar los datos de las tareas**, la fila de arriba.
 
 1. Presiona **Restablecer**.

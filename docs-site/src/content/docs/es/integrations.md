@@ -79,7 +79,7 @@ Google no lo revisa, no muestra ninguna advertencia y no cierra su sesión a los
 
    - Escribe cualquier nombre, por ejemplo Infinitary.
    - Marca “I agree to the Google API Services: User Data Policy.”
-   - Pulsa Continue y luego Download JSON.
+   - Presiona Continue y luego Download JSON.
 
    Deja todo lo demás como está.
 3. Suelta ese archivo en **Suelta aquí el archivo de cliente**, elígelo con **Elegir archivo**, o pega su contenido en **Archivo de cliente**.
@@ -93,8 +93,8 @@ Infinitary guarda el secreto del cliente en [Secretos](/es/secrets/) en la compu
 Tu cliente solo sirve para la cuenta de Google que lo creó.
 Lo configuras una sola vez: después, iniciar sesión en Google empieza en el aviso.
 Si dejas sin marcar un permiso de Gmail o de Calendar, Infinitary no guarda nada y puedes volver a iniciar sesión.
-Si dejas sin marcar solo Drive, Gmail y Calendar se conectan igualmente, y la fila de Google dice **Drive, Documentos y Hojas de cálculo sin añadir**.
-Presiona **Volver a iniciar sesión** en la fila, y presiona Select all en la página de Google, para añadirlo.
+Si dejas sin marcar solo Drive, Gmail y Calendar se conectan igualmente, y la fila de Google dice **Drive, Documentos y Hojas de cálculo sin agregar**.
+Presiona **Volver a iniciar sesión** en la fila, y presiona Select all en la página de Google, para agregarlo.
 Cada vez que inicias sesión en Google, el aviso aparece primero.
 
 La fila de Google dice cuándo la conexión te necesita:
@@ -394,7 +394,7 @@ La tarjeta muestra exactamente lo que se ejecutaría, y el motivo que se dio.
 Un cambio de un tripulante en GitHub, GitLab o Bitbucket que te espera llega en la misma tarjeta, con las mismas opciones, sea cual sea la forma en que lo hizo el tripulante.
 Las opciones que permiten comparten un único botón **Permitir**, cuya flecha las abre ([Elegir qué permiso dar](/es/cards-and-decisions/#choose-which-yes)).
 
-- **Permitir siempre aquí**, en un añadido, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
+- **Permitir siempre aquí**, en un agregado, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
   En GitHub, GitLab y Bitbucket el lugar es un proyecto: borrar algo y cambiar el propio proyecto siguen preguntando, y sus tarjetas no ofrecen **Permitir siempre**. Un cambio en otro proyecto también pregunta, y su tarjeta ofrece ese proyecto como su propio lugar. Fuera de un proyecto, el lugar es el mismo tipo de solicitud a esa dirección, como crear cualquier repositorio.
 - **Permitir siempre**, en una lectura o una acción sin lugar, la ejecuta, y esa acción se ejecuta desde entonces sin preguntar hasta que la cambies en Configuración, reemplaces la conexión o la acción cambie.
 - **Permitir para esta tarea**, en la petición de un tripulante, la ejecuta y deja que ese tripulante ejecute la misma acción en el mismo lugar sin preguntar mientras su tarea siga abierta. Una tarea que se hace cargo de su trabajo, o lo vuelve a intentar, conserva el mismo sí.

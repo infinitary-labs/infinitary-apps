@@ -155,13 +155,13 @@ Para desconectar un navegador, presiona **Quitar** en su fila; cualquier pestañ
 ## Mantener varios primeros oficiales {#keep-several-first-mates}
 
 Una computadora puede mantener varios primeros oficiales, como el suyo y uno en otra computadora, y su ventana muestra uno a la vez.
-Para añadir uno, abre Configuración → **Dispositivos** y, en **Añadir otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
+Para agregar uno, abre Configuración → **Dispositivos** y, en **Agregar otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
 Tus otros primeros oficiales se quedan, y un primer oficial guardado en la computadora que estás usando sigue funcionando.
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial de la computadora que estás usando, y la pregunta antes de unirse dice cuál de las dos cosas hace.
-Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
+Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que agrega, y su trabajo no se ejecuta allí.
 
 Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
-Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
+Presiónala, o presiona ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Agregar otro primer oficial** y **Gestionar primeros oficiales**.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
 La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.
@@ -171,7 +171,7 @@ Al salir del que se muestra, la ventana muestra el que mostrabas antes.
 
 Cada computadora que agregas, tu teléfono y la computadora donde vive tu primer oficial pueden llevar un nombre que tú elijas.
 Abre el menú de su fila, los tres puntos, y elige **Cambiar nombre**, o pídele a tu primer oficial que le cambie el nombre.
-Escribe el nombre y pulsa Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
+Escribe el nombre y presiona Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
 Deja el nombre vacío para volver a su propio nombre.
 Se rechaza un nombre que ya muestra otro de tus dispositivos.
 
@@ -260,10 +260,10 @@ Una computadora donde Infinitary tuvo que dejar entrar su propia clave con una c
 En una de ellas, usa primero acciones de Configuración, como actualizar o reiniciar.
 Para un paso que ninguna acción cubre, como leer un registro allí, inicia una tarea en la computadora donde vive, que hace ese único paso por tu SSH y deja todo lo demás allí como está.
 
-Un ordenador Linux vinculado que ejecuta Infinitary desde un paquete puede actualizarse solo si puede ejecutar una copia sin desactivar el aislamiento.
+Una computadora Linux vinculada que ejecuta Infinitary desde un paquete puede actualizarse sola si puede ejecutar una copia sin desactivar el aislamiento.
 Dispositivos indica entonces que ejecuta su propia copia de Infinitary.
-El paquete y el comando `infinitary` conservan la versión instalada. Al quitar el ordenador se borra la copia y se conserva el paquete.
-Si el ordenador no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
+El paquete y el comando `infinitary` conservan la versión instalada. Al quitar la computadora se borra la copia y se conserva el paquete.
+Si la computadora no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
 
 ## Mantener una computadora despierta mientras trabaja {#keep-a-computer-awake-while-it-works}
 
@@ -289,7 +289,7 @@ Cuando una ejecución lleva 30 minutos esperando, la app pasa su tarea a una com
 Esa computadora ya puede tener algo en marcha, siempre que su propio **Programador de recursos del sistema** esté activado; si está desactivado, solo toma la tarea una computadora sin ninguna ejecución pesada.
 Se muda al final de su turno, su ejecución conserva su lugar en la cola, y la **Actividad** de la tarea dice cuánto esperó y adónde fue.
 
-## Espacio en disco en un equipo que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
+## Espacio en disco en una computadora que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
 
 Actividad avisa una vez si un disco se va a llenar en dos horas o tiene menos de 20 GiB libres, incluso cuando la tripulación no está trabajando.
 Tu primer oficial avisa al tripulante cuya tarea escribe el archivo o te pregunta si la tripulación no puede intervenir.

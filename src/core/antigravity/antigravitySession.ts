@@ -7,6 +7,31 @@ import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import { keepsOneAccount } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
+import {
+  ACP_AUTH_REQUIRED,
+  AcpConnection,
+  AcpError,
+  AcpTimeout,
+  isRecord,
+} from "../acp/acpConnection";
+import { addedUsage, promptBlocks } from "../acp/acpPrompt";
+import {
+  contentText,
+  type ModelChoice,
+  modelChoiceOf,
+  type OfferedModel,
+  openingThinking,
+  type ThinkingChoice,
+  thinkingChoiceOf,
+  toolArgsOf,
+  toolNameOf,
+  toolResultText,
+  usageOf,
+  versionAtLeast,
+  versionOf,
+} from "../acp/acpReading";
+import { AcpRecord } from "../acp/acpRecord";
+import { AcpToolServer } from "../acp/acpToolServer";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
@@ -24,29 +49,6 @@ import type {
 import { ShellCalls } from "../session/shellCalls";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
-import {
-  ACP_AUTH_REQUIRED,
-  AcpConnection,
-  AcpError,
-  AcpTimeout,
-  isRecord,
-} from "../acp/acpConnection";
-import {
-  contentText,
-  type ModelChoice,
-  modelChoiceOf,
-  type OfferedModel,
-  openingThinking,
-  type ThinkingChoice,
-  thinkingChoiceOf,
-  toolArgsOf,
-  toolNameOf,
-  toolResultText,
-  usageOf,
-  versionAtLeast,
-  versionOf,
-} from "../acp/acpReading";
-import { AcpToolServer } from "../acp/acpToolServer";
 import { AGY_ACP_WORDS, resolveAgyExecutable } from "./agyExecutable";
 import {
   applyAntigravityLink,
@@ -58,8 +60,7 @@ import {
 } from "./antigravityFolder";
 import { antigravityCrewHome } from "./antigravityHomes";
 import { antigravityInstructionsText } from "./antigravityInstructions";
-import { currentModelOf, promptBlocks, updatedModelChoice } from "./antigravityPrompts";
-import { AntigravityRecord } from "./antigravityRecord";
+import { currentModelOf, updatedModelChoice } from "./antigravityPrompts";
 import { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
 import { CrewGate, writeCrewHooks } from "./crewHooks";
 import {
@@ -251,7 +252,7 @@ export class AntigravitySession implements ModelSession {
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
   private readonly gate = new CrewGate(() => ({ ...this.spec, sessionId: this.live?.sessionId }));
-  private record: AntigravityRecord | undefined;
+  private record: AcpRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */
   private said: string | undefined;
@@ -670,8 +671,8 @@ export class AntigravitySession implements ModelSession {
     // the one the first prompt runs on.
     if (this.id !== sessionId || !this.record) {
       this.id = sessionId;
-      this.record = new AntigravityRecord(
-        AntigravityRecord.pathIn(this.recordDir, sessionId),
+      this.record = new AcpRecord(
+        AcpRecord.pathIn(this.recordDir, sessionId),
         sessionId,
         cwd,
         this.deps.now,

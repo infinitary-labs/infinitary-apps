@@ -46,7 +46,7 @@ Moving to a newer Git for Windows changes the version, file, address, SHA-256 an
 ## Antigravity
 
 Infinitary finds an installed Antigravity (`agy.exe`) on Windows by checking `%LOCALAPPDATA%\agy\bin` first — where Antigravity's `install.ps1` puts it — then the search path (`src/core/antigravity/agyExecutable.ts`), so installing Antigravity while the app or a work computer's runner is running enables it without a restart (`docs/antigravity-client.md`, "Finding and starting the program").
-Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so the console binary never opens or flashes a console window on the desktop.
+Every start of `agy.exe` passes `windowsHide: true` (`src/core/acp/acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so the console binary never opens or flashes a console window on the desktop.
 
 ## Joining another computer
 

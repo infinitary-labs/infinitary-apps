@@ -2,13 +2,13 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
-import { narrowServedThere } from "../models/piAccountLists";
 import {
   type OfferedModel,
   openingThinking,
   thinkingChoiceOf,
   toolNameOf,
 } from "../acp/acpReading";
+import { narrowServedThere } from "../models/piAccountLists";
 import { AntigravityOffers } from "./antigravityModels";
 import { chooseGeminiModel, isOfferedAntigravityModel } from "./geminiChoice";
 

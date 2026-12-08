@@ -1,7 +1,7 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
-import type { CatalogReader, ServedModel } from "../models/servedModels";
 import type { OfferedModel } from "../acp/acpReading";
+import type { CatalogReader, ServedModel } from "../models/servedModels";
 import { isOfferedAntigravityModel } from "./geminiChoice";
 
 /**

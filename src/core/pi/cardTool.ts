@@ -409,6 +409,19 @@ export const FIRSTMATE_SIGN_OFF_BODY_REFUSAL =
 export const REPLY_ALONE_REFUSAL =
   "Card refused: give body. Leave it out only to write reply alone, with id naming the card whose thread it writes on. Nothing was shown.";
 
+/**
+ * What a schema refusal of answers_message adds: the field takes a thread
+ * line's number, never a message's id, and a message typed outside any card
+ * has none. The type's own refusal says only that a number passes, which
+ * tells a first mate holding a message's open_asks id nothing about where
+ * that id goes or that the field can be left out (issue #880).
+ */
+// i18n-exempt: a refusal served only to the model
+export const ANSWERS_MESSAGE_REFUSAL_HINT =
+  "answers_message takes only the number of the captain's line it answers, as a wake or the card's thread gives it, such as 5897, never a message's id. A message with no such number, such as one typed outside any card, takes none: leave answers_message out. Nothing was shown.";
+
+const EMIT_CARD_REFUSAL_HINTS = { answers_message: ANSWERS_MESSAGE_REFUSAL_HINT } as const;
+
 /** A card as the tool reads it from the call, before any action is checked for words. */
 type DeclaredCard = Omit<EmittedCard, "actions"> & { actions: DeclaredAction[] };
 
@@ -1375,6 +1388,7 @@ export function emitCardToolFor(
           ? browserParams
           : plainParams) as typeof crewmateBrowserCardParams,
         run: crewmateEmitCard(delegate, onCard, browserButton),
+        refusalHints: EMIT_CARD_REFUSAL_HINTS,
       });
     },
   };
@@ -1428,6 +1442,7 @@ export function createEmitCardTool(
       });
       return { text };
     },
+    refusalHints: EMIT_CARD_REFUSAL_HINTS,
   });
 }
 

@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "041fef6d82f9913b"
   "#how-changes-reach-your-project":
     "e44dfffb4ce90467"
   "#settings-from-a-projects-files":
@@ -171,7 +171,7 @@ Enquanto um projeto está em foco:
 - Seu imediato fica sabendo do foco a cada mensagem que você envia.
   A não ser que você cite outro projeto, ele põe o trabalho novo nesse projeto, e suas respostas e ações sobre muitas tarefas cobrem só esse projeto e dizem o que deixaram de fora.
 
-Para ver onde o trabalho de um projeto está rodando sem focar nele, aponte para um tripulante no centro da janela, ou toque nele no seu celular.
+Para ver onde o trabalho de um projeto está rodando sem focar nele, toque em um tripulante no seu celular.
 Enquanto o resumo dele está aberto, cada tripulante de outro projeto fica com um quarto da luz, em cada computador, e ninguém se move.
 Feche o resumo e a luz volta.
 

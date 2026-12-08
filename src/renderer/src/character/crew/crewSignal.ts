@@ -32,6 +32,19 @@ export function crewOrbit(): ComputerOrbits {
   return shared;
 }
 
+/**
+ * The home stage draws no crew (the captain: "ok hide it entirely"), so no
+ * frame steps the model any more. It is still fed - the ambient music reads
+ * its working level, and the window's commands ask it for its pages - so
+ * every feed settles it here: a crewmate whose task closed leaves, a landed
+ * packet and a spent cue go, and nothing grows in a window nobody paints.
+ */
+export function stepCrew(): void {
+  const orbit = crewOrbit();
+  orbit.takeCues();
+  orbit.update(stageNow(), true);
+}
+
 /** How many crewmates are working now, on every computer: the ambient music's crew level. */
 export function workingCrew(): number {
   const orbit = crewOrbit();

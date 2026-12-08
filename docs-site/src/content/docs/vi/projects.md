@@ -15,7 +15,7 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "063e21dd28f4633a"
+    "041fef6d82f9913b"
   "#how-changes-reach-your-project":
     "e44dfffb4ce90467"
   "#settings-from-a-projects-files":
@@ -171,7 +171,7 @@ Trong khi một dự án đang được tập trung:
 - Thuyền phó của bạn được biết tiêu điểm này với mỗi tin nhắn bạn gửi.
   Trừ khi bạn nêu tên một dự án khác, nó sẽ đặt công việc mới vào dự án đó, và các câu trả lời cũng như các hành động trên nhiều tác vụ của nó chỉ bao gồm dự án đó và cho biết những gì đã bỏ ra ngoài.
 
-Để xem công việc của một dự án đang chạy ở đâu mà không cần tập trung, hãy chỉ vào một thủy thủ ở giữa cửa sổ, hoặc chạm vào thủy thủ đó trên điện thoại.
+Để xem công việc của một dự án đang chạy ở đâu mà không cần tập trung, hãy chạm vào một thủy thủ trên điện thoại.
 Trong khi phần tóm tắt của thủy thủ đang mở, mọi thủy thủ của dự án khác sẽ mờ xuống còn một phần tư độ sáng, trên mọi máy tính, và không ai di chuyển.
 Đóng phần tóm tắt thì độ sáng trở lại.
 

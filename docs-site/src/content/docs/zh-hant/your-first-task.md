@@ -7,7 +7,7 @@ source:
   "#2-your-first-mate-takes-it":
     "d40fcd89239331ef"
   "#3-a-crewmate-does-the-work":
-    "974293cbde085de0"
+    "d8c3f277cbdb2f81"
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
@@ -47,8 +47,6 @@ description: 從輸入你想要的東西到合併變更，一步步走完一項�
 ## 3. 船員動手做 {#3-a-crewmate-does-the-work}
 
 船員在它自己的專案工作副本裡工作，所以你自己的檔案會保持原樣。
-它工作時，會繞著視窗中央的大副轉。
-船員超過 48 名時，兩條軌道會舒展成一個緩緩旋轉的星系。
 關於它正在做什麼的簡短文字，會出現在左側的「動態」裡。
 
 你不需要一直盯著。

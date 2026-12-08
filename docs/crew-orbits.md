@@ -1,5 +1,16 @@
 # Crew orbital formation
 
+## The window draws no crew
+
+The crew ring is hidden entirely (the captain: "ok hide it entirely"), so the home window draws no crewmate, no model name, no program mark, no dependency arrow, no packet and no spark.
+`HomeMate` mounts the first mate alone (`src/renderer/src/app/HomeMate.tsx`), and nothing in the middle of the window moves: the first mate draws the one settled frame it drew under Reduce Motion (`Firstmate.tsx`), and the mark beside Working… holds still (`MateMark` in `src/renderer/src/app/LastTurn.tsx`).
+The model below still runs.
+The store feeds the one `ComputerOrbits`, `crewSignal.ts`'s `stepCrew` settles it on each change instead of on each frame, its working roster is the ambient music's crew level, and the iPhone and iPad app draws its own crew scene from the numbers `scripts/generate-phone-scene.ts` carries.
+What the ring carried is reachable elsewhere: the Tasks panel counts the tasks that wait on the captain and the tasks that work, lists every working crewmate, and its row opens the record; the Activity panel says what each is doing.
+Everything below describes the drawing this window no longer mounts.
+
+## The formation
+
 The home character seats every live work crew roster (working **or** idle) on the captain's growing ring, INF-1179's accepted plan.
 One orbit widens as crew arrive; once its seats are full, a second orbit opens inside it, on another tilt and spinning the other way.
 No third orbit ever opens.

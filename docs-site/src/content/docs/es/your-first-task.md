@@ -7,7 +7,7 @@ source:
   "#2-your-first-mate-takes-it":
     "d40fcd89239331ef"
   "#3-a-crewmate-does-the-work":
-    "974293cbde085de0"
+    "d8c3f277cbdb2f81"
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
@@ -47,8 +47,6 @@ Cada pedido tiene un registro en Tareas, a la derecha de la ventana.
 ## 3. Un tripulante hace el trabajo {#3-a-crewmate-does-the-work}
 
 El tripulante trabaja en su propia copia de trabajo de tu proyecto, así que tus propios archivos se quedan como están.
-Mientras trabaja, orbita alrededor de tu primer oficial en el centro de la ventana.
-Con más de 48 tripulantes, sus dos órbitas se despliegan en una galaxia que gira despacio.
 En Actividad, a la izquierda, aparecen frases cortas sobre lo que está haciendo.
 
 No necesitas mirar.

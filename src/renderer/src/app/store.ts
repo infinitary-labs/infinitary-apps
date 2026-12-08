@@ -14,6 +14,7 @@ import {
   crewOrbit,
   reconcileCrew,
   seedCrew,
+  stepCrew,
 } from "../character/crew/crewSignal";
 import { requestCharacterEmote } from "../character/emoteSignal";
 import { stageNow } from "../character/stageClock";
@@ -340,6 +341,9 @@ function readBoard(): Promise<void> {
     .then((board) => {
       seedCrew(crewOrbit(), board.tasks, stageNow());
       reconcileCrew(crewOrbit(), board, stageNow());
+      // The home stage draws no crew, so nothing steps the model each frame
+      // (crewSignal.ts `stepCrew`): each feed settles what changed.
+      stepCrew();
       useShellStore.setState({
         crewActivity: Object.fromEntries(
           board.tasks
@@ -549,6 +553,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           const board = value as TaskBoard;
           applyCrewDependencies(crewOrbit(), board.tasks, stageNow());
           reconcileCrew(crewOrbit(), board, stageNow());
+          stepCrew();
         },
         onError: () => {},
       },
@@ -792,6 +797,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The crew orbit follows the same stream: spawns, activity, packets,
     // closes (character/crew/crewSignal.ts) - a side channel like the emotes.
     applyCrewEvent(crewOrbit(), event, stageNow());
+    stepCrew();
     if (event.type === "task_changed" && event.kind === "work") {
       set((s) => ({
         crewActivity:

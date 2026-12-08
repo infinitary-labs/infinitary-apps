@@ -14,7 +14,7 @@ import { elsewhereWords } from "../../src/shared/projectFocus";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
-import { emberCrew, waitForFirstmateIdle } from "./crew";
+import { waitForFirstmateIdle } from "./crew";
 import { askFirstmate, conversation, conversationView, yourBubble } from "./lastTurn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -726,18 +726,12 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await expect
       .poll(() => dockSummaryParts(page, "now"))
       .toEqual(["1 waiting", "1 working", "2 idle"]);
-    // The stage paints the job's crewmate ember, and only it; its spoken
-    // count keeps the checks wait among the working (INF-676). The stage
-    // is hidden while a card is shown, so the decision is put away first;
-    // it still waits on the captain.
+    // The counts keep the checks wait among the working (INF-676), on the
+    // pill and in the Tasks panel, since the stage paints no crew.
     await cardLeave(page).click();
     await stageAtRest(page);
     await expect(count(page, "waiting")).toHaveText("1");
-    await expect.poll(() => emberCrew(page)).toBe(1);
-    await expect(page.locator('canvas[data-crew-layer="near"]')).toHaveAttribute(
-      "aria-label",
-      /2 working/,
-    );
+    await expect(count(page, "working")).toHaveText("1");
     // Each project's pill splits the same way.
     await pressWindowKey(app, "p", ["meta", "shift"]);
     await expect(row(page)).toBeVisible();

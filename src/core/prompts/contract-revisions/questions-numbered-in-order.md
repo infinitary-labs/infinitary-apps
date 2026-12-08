@@ -2,7 +2,7 @@
 
 The captain answered three numbered questions on a decision card and added a note in its field; the author revised the card in place with a fourth question placed beside the first, labeled Q4, so the card read Q1, Q4, Q2, Q3, and a second note left it reading Q1, Q5, Q4, Q3, Q2.
 The app numbers nothing: a question's number is the author's own words in its legend, and nothing told the author what a number means after a revision.
-The captain's call: the numbers follow the order on the card, since the revision bars and the revised line already say which parts are new.
+The captain's call: the numbers follow the order on the card, since the app's revision marks already say which parts are new wherever a card draws them.
 
 The first mate and every crewmate are now told, in the card authoring rules beside where each question goes, that numbered questions count in the order they appear and are renumbered when a revision adds, moves or drops one, because the app marks what changed.
 Its home is the card contract's decision rule (`CARD_AUTHORING_PARTS`); no other text says it.

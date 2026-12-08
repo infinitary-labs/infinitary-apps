@@ -1,6 +1,7 @@
 import { AS_BUILT_WORDS, DEFAULT_WORDS } from "@shared/plugins/bridge";
 import { frameFontUrl, PANEL_ROOT_ID } from "@shared/plugins/frameDocument";
 import revealsCss from "../../design/reveals.css?raw";
+import scrollbarsCss from "../../design/scrollbars.css?raw";
 import colorsCss from "../../design/tokens/colors.css?raw";
 import effectsCss from "../../design/tokens/effects.css?raw";
 import fontsCss from "../../design/tokens/fonts.css?raw";
@@ -40,37 +41,6 @@ export function frameFontFileNames(css: string = fontsCss): string[] {
 export function hasAppRelativeFontUrl(css: string): boolean {
   return css.includes(FONT_ASSET_PREFIX);
 }
-
-/** The window's floating scrollbar (design/styles.css), for a scroller inside a frame. */
-const FRAME_SCROLLBAR_STYLE = `
-  ::-webkit-scrollbar {
-    width: var(--scrollbar-lane);
-    height: var(--scrollbar-lane);
-    background: transparent;
-  }
-  ::-webkit-scrollbar-track,
-  ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-  /* The transparent border is the gap; padding-box paints the thumb inside it. */
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-color);
-    border: var(--scrollbar-gap) solid transparent;
-    background-clip: padding-box;
-    border-radius: var(--radius-pill);
-    min-height: 28px;
-    min-width: 28px;
-  }
-  ::-webkit-scrollbar-thumb:hover,
-  ::-webkit-scrollbar-thumb:active {
-    background-color: var(--scrollbar-color-hover);
-  }
-`;
 
 export const FRAME_BASE_STYLE = `
   * { box-sizing: border-box; }
@@ -653,7 +623,6 @@ export const FRAME_BASE_STYLE = `
   }
   button:hover, [data-inf-action]:hover { background: var(--bg-3); }
   :focus-visible { outline: none; box-shadow: var(--focus-ring); }
-  ${FRAME_SCROLLBAR_STYLE}
 `;
 
 let cached: string | undefined;
@@ -666,6 +635,7 @@ export function frameStylesheet(): string {
     spacingCss,
     effectsCss,
     revealsCss,
+    scrollbarsCss,
     frameFontFaces(),
     FRAME_BASE_STYLE,
   ].join("\n");
@@ -698,7 +668,6 @@ export const PANEL_BASE_STYLE = `
   }
   /* The window's own focus ring (design/styles.css), for a control in the panel. */
   :where(:focus-visible) { outline: none; box-shadow: var(--focus-ring); }
-  ${FRAME_SCROLLBAR_STYLE}
 `;
 
 let cachedPanel: string | undefined;
@@ -725,6 +694,7 @@ export function panelStylesheet(autoHeight = false): string {
     spacingCss,
     effectsCss,
     revealsCss,
+    scrollbarsCss,
     frameFontFaces(),
     PANEL_BASE_STYLE,
   ].join("\n");

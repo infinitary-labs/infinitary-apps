@@ -794,7 +794,7 @@ This change does not introduce a new reply folding rule.
 Prose keeps its 66ch measure.
 Full-width drawings are authored at 750 units, with the lint's 11px check measured in that wide column; smaller drawings use a pixel width.
 The bridge caps drawings at their own units, never enlarging them.
-The 750px column is the authoring reference; the stable scrollbar gutter can reduce actual drawing room (735px in the windowless test), so even a nominally wide card can scale a drawing slightly.
+The 750px column is the authoring reference; the stable scrollbar gutter can reduce actual drawing room by the 8px scrollbar lane, so even a nominally wide card can scale a drawing slightly.
 
 ### Styling
 

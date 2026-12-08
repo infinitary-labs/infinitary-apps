@@ -3,6 +3,7 @@
 @import "./tokens/typography.css";
 @import "./tokens/spacing.css";
 @import "./tokens/effects.css";
+@import "./scrollbars.css";
 
 /* Activity feed: thin left-edge thumb on the rail + top dissolve. */
 [data-activity-feed] {

@@ -7,6 +7,8 @@ The crew ring is hidden entirely (the captain: "ok hide it entirely"), so the ho
 The model below still runs.
 The store feeds the one `ComputerOrbits`, `crewSignal.ts`'s `stepCrew` settles it on each change instead of on each frame, its working roster is the ambient music's crew level, and the iPhone and iPad app draws its own crew scene from the numbers `scripts/generate-phone-scene.ts` carries.
 What the ring carried is reachable elsewhere: the Tasks panel counts the tasks that wait on the captain and the tasks that work, lists every working crewmate, and its row opens the record; the Activity panel says what each is doing.
+The iPhone and iPad still draw their own crew scene: the captain keeps the ring there and asked for a setting on the phone that removes it ("also on phone should be able to remove ring via settings"), which is separate work built on this change.
+That is the one difference from the desktop: `AGENTS.md`'s rule that the center crew animation changes on the desktop, iPhone, iPad and Android in one change waits for it.
 Everything below describes the drawing this window no longer mounts.
 
 ## The formation

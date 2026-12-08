@@ -1,6 +1,7 @@
 import { mkdirSync, rmSync } from "node:fs";
-import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, isRecord } from "./acpConnection";
-import { modelChoiceOf, type OfferedModel } from "./acpReading";
+import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, isRecord } from "../acp/acpConnection";
+import { modelChoiceOf, type OfferedModel } from "../acp/acpReading";
+import { AGY_ACP_WORDS } from "./agyExecutable";
 import {
   buildAgyFolderLaunch,
   dropAgyOwnSignInLink,
@@ -96,6 +97,7 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     async () => {
       throw new AcpError(-32601, "Infinitary only checks the sign-in here.");
     },
+    AGY_ACP_WORDS,
   );
   let timedOut = false;
   const stop = () => void acp.close(500);

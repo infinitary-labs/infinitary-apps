@@ -9,7 +9,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PushedQuotaStore } from "../quota/pushedQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { SessionFactory } from "../session/session";
-import type { OfferedModel } from "./acpReading";
+import type { OfferedModel } from "../acp/acpReading";
 import { type AgyProgram, AntigravityAuthBackend, type OfferCheck } from "./antigravityAuth";
 import { ANTIGRAVITY_READ_HOME } from "./antigravityFolder";
 import { AntigravityOffers } from "./antigravityModels";

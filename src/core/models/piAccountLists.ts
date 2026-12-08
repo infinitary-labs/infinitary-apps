@@ -8,7 +8,7 @@ import {
   type ProviderView,
 } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
-import { isOfferedAntigravityModel } from "../antigravity/acpReading";
+import { isOfferedAntigravityModel } from "../antigravity/geminiChoice";
 import type { ManagedAuth } from "../quota/auth";
 import {
   createQuotaHttp,

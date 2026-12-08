@@ -24,12 +24,15 @@ import type {
 import { ShellCalls } from "../session/shellCalls";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
-import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, AcpTimeout, isRecord } from "./acpConnection";
 import {
-  antigravityModelRefusal,
-  chooseGeminiModel,
+  ACP_AUTH_REQUIRED,
+  AcpConnection,
+  AcpError,
+  AcpTimeout,
+  isRecord,
+} from "../acp/acpConnection";
+import {
   contentText,
-  isOfferedAntigravityModel,
   type ModelChoice,
   modelChoiceOf,
   type OfferedModel,
@@ -42,9 +45,9 @@ import {
   usageOf,
   versionAtLeast,
   versionOf,
-} from "./acpReading";
-import { AcpToolServer } from "./acpToolServer";
-import { resolveAgyExecutable } from "./agyExecutable";
+} from "../acp/acpReading";
+import { AcpToolServer } from "../acp/acpToolServer";
+import { AGY_ACP_WORDS, resolveAgyExecutable } from "./agyExecutable";
 import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
@@ -59,7 +62,12 @@ import { currentModelOf, promptBlocks, updatedModelChoice } from "./antigravityP
 import { AntigravityRecord } from "./antigravityRecord";
 import { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
 import { CrewGate, writeCrewHooks } from "./crewHooks";
-import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
+import {
+  antigravityModelRefusal,
+  chooseGeminiModel,
+  isOfferedAntigravityModel,
+} from "./geminiChoice";
+import { agyCut, agyFieldGuide, agyNotEnabled, agyServedTool } from "./toolBudget";
 
 export { ANTIGRAVITY_WINDOWS_SHELL } from "./antigravityInstructions";
 export { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
@@ -293,7 +301,7 @@ export class AntigravitySession implements ModelSession {
     private resumeId: string | undefined,
     private readonly deps: AntigravitySessionDeps,
   ) {
-    this.toolServer = new AcpToolServer(spec.tools);
+    this.toolServer = new AcpToolServer(spec.tools, agyServedTool);
     this.own = new Set(spec.tools.map((tool) => tool.name));
     this.shells = new ShellCalls({ workingCopy: spec.cwd });
     this.fieldGuide = agyFieldGuide(spec.tools);
@@ -525,8 +533,10 @@ export class AntigravitySession implements ModelSession {
       programsOnLink.set(ownSignInLink, (programsOnLink.get(ownSignInLink) ?? 0) + 1);
     let acp: AcpConnection;
     try {
-      acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env: launchEnv }, (method, params) =>
-        this.answerRequest(method, params),
+      acp = new AcpConnection(
+        { ...launch, cwd: this.spec.cwd, env: launchEnv },
+        (method, params) => this.answerRequest(method, params),
+        AGY_ACP_WORDS,
       );
     } catch (caught) {
       if (ownSignInLink) releaseLink(ownSignInLink);

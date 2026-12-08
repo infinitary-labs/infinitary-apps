@@ -6,6 +6,37 @@
 @import "./tokens/effects.css";
 @import "./reveals.css";
 
+/* Every scroller without its own bar: a floating thumb, no rail, no arrows.
+   scrollbar-width and scrollbar-color switch these rules off in Chromium, so
+   nothing here sets them. */
+::-webkit-scrollbar {
+  width: var(--scrollbar-lane);
+  height: var(--scrollbar-lane);
+  background: transparent;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+/* The transparent border is the gap; padding-box paints the thumb inside it. */
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color);
+  border: var(--scrollbar-gap) solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--radius-pill);
+  min-height: 28px;
+  min-width: 28px;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-color-hover);
+}
+
 /* The stage lifts with the composer's growth (docs/composer.md): the
    Firstmate and the card ease to their place, and land at once when the
    person has asked for less motion. */

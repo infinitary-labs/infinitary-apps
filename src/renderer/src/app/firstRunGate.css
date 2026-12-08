@@ -33,7 +33,6 @@
   /* The band is bounded: content that does not fit scrolls inside it and
      never reaches the input below. */
   overflow-y: auto;
-  scrollbar-width: thin;
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 

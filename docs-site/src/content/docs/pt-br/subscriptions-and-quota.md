@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "2059bcdb0d6aa3b1"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -136,6 +138,24 @@ Se você tinha conectado mais de uma conta do Antigravity em um computador, o In
 O Infinitary pergunta ao Antigravity quais modelos Gemini o seu plano oferece quando inicia, a cada poucas horas e quando você abre **Inteligência** nas Configurações, sem enviar mensagem, então um modelo que o Google adiciona ao seu plano aparece sozinho.
 Os modelos Orchestrator do Antigravity ficam de fora porque funcionam só dentro do Antigravity.
 A cota é lida a cada cinco minutos enquanto sua tripulação trabalha nela, e quando você abre **Inteligência** ou toca em **Atualizar**.
+
+## Seu plano do Cursor pelo Grok Build {#your-cursor-plan-through-grok-build}
+
+Se o Grok Build, o programa de agentes do Cursor, estiver instalado no seu computador, **Adicionar conta** também oferece **Cursor**, para que seus tripulantes trabalhem com os modelos do seu plano do Cursor, como os de Claude, GPT, Gemini, Grok, Kimi e GLM.
+Sem ele, o botão **Cursor** fica desativado e diz para instalar o Grok Build primeiro.
+O Cursor executa só tripulantes, e só no computador em que você faz login: seu imediato e os tripulantes que leem dados de fora usam suas outras contas.
+
+Antes de você fazer login, o Infinitary cita a política de uso aceitável do Cursor, que proíbe acessar o serviço “through automated or non-human means, whether through a bot, script, or otherwise”.
+O Cursor pode considerar tripulantes executados por outro app como esse tipo de acesso e, se decidir que um uso viola os termos, pode suspender ou encerrar sua conta.
+Um plano pago pelo seu empregador também segue o acordo do seu empregador com o Cursor.
+Nada começa até você clicar em **Fazer login com o Cursor**.
+
+O próprio login do Grok Build abre a página do Cursor no seu navegador e faz o login da conta numa pasta que o Infinitary mantém para ela, separada do login que seu terminal usa, então o Infinitary nunca vê sua senha nem seus tokens.
+O Grok Build também roda ali, então não carrega nenhuma das suas próprias regras, skills, hooks ou servidores MCP; se fosse carregar algum de fora do projeto, o tripulante não começa e diz o que remover.
+Os comandos dos seus tripulantes continuam usando sua própria pasta pessoal, com suas próprias configurações de git e SSH.
+Cada conta do Cursor precisa ser o seu próprio plano, só uma fica ativa por vez em cada computador, e o Infinitary nunca alterna entre contas sozinho.
+A primeira sessão de um tripulante mostra quais modelos seu plano oferece, e a partir daí a lista acompanha o que ela mostra.
+O Infinitary não lê a franquia de um plano do Cursor, então a linha dele não mostra medidor.
 
 ## Ver a franquia do seu plano {#read-your-plans-allowance}
 

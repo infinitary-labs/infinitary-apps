@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "2059bcdb0d6aa3b1"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -136,6 +138,24 @@ Antigravity CLI가 아직 로그인되어 있지 않으면 **Google로 로그인
 Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **인텔리전스**를 열 때 메시지를 보내지 않고 요금제가 제공하는 Gemini 모델을 Antigravity에 물어보므로, Google이 요금제에 추가한 모델이 저절로 나타나요.
 Antigravity의 Orchestrator 모델은 Antigravity 안에서만 작동해서 제외돼요.
 사용량은 크루가 작업하는 동안 5분마다, 그리고 **인텔리전스**를 열거나 **새로 고침**을 누를 때 읽어요.
+
+## Grok Build를 통한 Cursor 요금제 {#your-cursor-plan-through-grok-build}
+
+컴퓨터에 Cursor의 에이전트 프로그램인 Grok Build가 설치되어 있으면 **계정 추가**에 **Cursor**도 나타나서, 선원이 Cursor 요금제의 모델(Claude, GPT, Gemini, Grok, Kimi, GLM 모델 등)로 일할 수 있어요.
+설치되어 있지 않으면 **Cursor** 버튼이 꺼진 채로 먼저 Grok Build를 설치하라고 안내해요.
+Cursor는 선원만, 로그인한 컴퓨터에서만 실행해요. 일등항해사와 외부 데이터를 읽는 선원은 다른 계정을 써요.
+
+로그인하기 전에 Infinitary는 Cursor 허용 사용 정책을 인용해요. 이 정책은 “through automated or non-human means, whether through a bot, script, or otherwise” 서비스에 접근하는 것을 금지해요.
+Cursor는 다른 앱이 실행하는 선원을 이런 접근으로 볼 수 있고, 약관 위반이라고 판단하면 계정을 정지하거나 해지할 수 있어요.
+회사가 비용을 내는 요금제는 회사와 Cursor 사이의 계약도 따라요.
+**Cursor로 로그인**을 누르기 전에는 아무것도 시작되지 않아요.
+
+Grok Build 자체 로그인이 브라우저에서 Cursor 페이지를 열고, Infinitary가 그 계정을 위해 두는 폴더에 로그인해요. 터미널이 쓰는 로그인과 따로라서 Infinitary는 비밀번호나 토큰을 절대 보지 않아요.
+Grok Build도 그 폴더에서 실행되므로 내 규칙, 스킬, 훅, MCP 서버를 불러오지 않아요. 프로젝트 밖에서 무언가를 불러오려 하면 선원은 시작하지 않고 무엇을 지워야 하는지 알려줘요.
+선원이 실행하는 명령은 여전히 내 홈 폴더와 내 git, SSH 설정을 사용해요.
+각 Cursor 계정은 내 요금제여야 하고, 컴퓨터마다 한 번에 하나만 활성화되며, Infinitary는 절대 스스로 계정을 바꾸지 않아요.
+선원의 첫 세션에서 요금제가 제공하는 모델을 알 수 있고, 그 뒤로 목록은 그것을 따라요.
+Infinitary는 Cursor 요금제의 사용 한도를 읽지 않으므로 해당 행에는 미터가 없어요.
 
 ## 요금제의 사용 한도 읽기 {#read-your-plans-allowance}
 

@@ -747,8 +747,21 @@ The per-account folder decision above stays recorded for the path behind the swi
 
 ### 16.2 The Cursor backend
 
-Cursor is not a supported subscription.
-A stored Cursor account is skipped on load, and a task that ran on it is never resumed into another transport (`isRetiredProvider`, `CrewSessions.retiredProviderOf`).
+The Cursor backend that was removed keeps its id, `cursor`, retired: a stored account under it is skipped on load, and a task that ran on it is never resumed into another transport (`isRetiredProvider`, `CrewSessions.retiredProviderOf`).
+
+A Cursor plan runs crewmates again under a new id, `cursor-agent`, through Grok Build, Cursor's agent program the person installed, in its mode for other apps (outside request #379's approved plan, `docs/cursor-agent-client.md`).
+
+- **Crewmates only, on this computer.**
+  The catalog entry's only role is crewmate: no first mate's seat, no one-off question, no crewmate on another computer, and no unsafe data reader, since the program's own tools cannot be fenced to reads (`providerFencesReaders`).
+- **The program's own sign-in, in a folder of the account's own.**
+  `grok login` runs with `accounts/cursor-agent/<id>/home` as the program's home, and every later run uses the same folder; the app checks only that the program's sign-in file exists, and never reads, copies or sends it.
+- **Nothing of the person's own reaches the program.**
+  Before each conversation the session asks the program what it would load (`grok inspect --json`) and refuses to start when anything comes from outside the working copy; the person's own instructions reach a crewmate only through the app's instructions, under the personal opt-in.
+- **One active account.**
+  `accountMode: "one_active"`: only the active account runs sessions, and nothing rotates between accounts by itself.
+- **The sign-in quotes Cursor's policy first.**
+  Cursor's acceptable use policy (its version of August 11, 2026, `cursor.com/acceptable-use-policy`) forbids "Accessing the Service through automated or non-human means, whether through a bot, script, or otherwise".
+  The sign-in quotes that sentence, says Cursor may count crewmates run by another app as such access and can suspend or end the account, and starts nothing until the person presses Sign in with Cursor.
 
 ### 16.3 The live model catalog (captain-approved, 2026-08-17)
 

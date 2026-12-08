@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "2059bcdb0d6aa3b1"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -136,6 +138,24 @@ Si vous aviez connecté plus d'un compte Antigravity sur un ordinateur, Infinita
 Infinitary demande à Antigravity quels modèles Gemini votre forfait propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait apparaît tout seul.
 Les modèles Orchestrator d’Antigravity sont écartés car ils ne fonctionnent que dans Antigravity.
 Son quota est lu toutes les cinq minutes pendant que votre équipage travaille dessus, et quand vous ouvrez **Intelligence** ou appuyez sur **Actualiser**.
+
+## Votre forfait Cursor via Grok Build {#your-cursor-plan-through-grok-build}
+
+Si Grok Build, le programme d’agent de Cursor, est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Cursor**, pour que vos équipiers travaillent avec les modèles de votre forfait Cursor, comme ceux de Claude, GPT, Gemini, Grok, Kimi et GLM.
+Sans lui, le bouton **Cursor** reste désactivé et indique d’installer d’abord Grok Build.
+Cursor ne fait tourner que des équipiers, et seulement sur l’ordinateur où vous vous connectez : votre second et les équipiers qui lisent des données extérieures utilisent vos autres comptes.
+
+Avant que vous vous connectiez, Infinitary cite la politique d’utilisation acceptable de Cursor, qui interdit d’accéder à son service « through automated or non-human means, whether through a bot, script, or otherwise ».
+Cursor peut considérer comme un tel accès les équipiers qu’une autre app fait tourner, et s’il estime qu’un usage enfreint ses conditions, il peut suspendre ou fermer votre compte.
+Un forfait payé par votre employeur suit aussi l’accord de votre employeur avec Cursor.
+Rien ne démarre avant que vous appuyiez sur **Se connecter avec Cursor**.
+
+La connexion propre à Grok Build ouvre la page de Cursor dans votre navigateur et connecte le compte dans un dossier qu’Infinitary garde pour lui, séparé de la connexion qu’utilise votre terminal, si bien qu’Infinitary ne voit jamais votre mot de passe ni vos jetons.
+Grok Build tourne aussi là, donc il ne charge aucune de vos propres règles, compétences, hooks ou serveurs MCP ; s’il devait en charger depuis l’extérieur du projet, l’équipier ne démarre pas et indique quoi retirer.
+Les commandes de vos équipiers utilisent toujours votre propre dossier personnel, avec vos propres réglages git et SSH.
+Chaque compte Cursor doit être votre propre forfait, un seul est actif à la fois sur chaque ordinateur, et Infinitary ne passe jamais d’un compte à l’autre de lui-même.
+La première session d’un équipier montre quels modèles votre forfait propose, et la liste la suit ensuite.
+Infinitary ne lit aucune allocation pour un forfait Cursor, donc sa ligne n’affiche pas de jauge.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 

@@ -96,6 +96,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `claude-model-probe.md`: the live Claude model-catalog probe.
 - `claude-renew-probe.md`: Claude's idle renewal through the client's own usage read.
 - `antigravity-client.md`: crewmates, never the first mate, on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
+- `cursor-agent-client.md`: crewmates on a Cursor plan through Grok Build, Cursor's agent program the person installed: its sign-in in a folder of the account's own, Cursor's policy, the isolation check and the model list.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
 - `image-generation.md`: the Image generation list, which crewmate is served `generate_image`, and what one picture sends to OpenAI through a Codex plan or to xAI through a Grok subscription.

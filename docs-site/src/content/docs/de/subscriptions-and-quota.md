@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "2059bcdb0d6aa3b1"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -136,6 +138,24 @@ Hattest du auf einem Computer mehr als ein Antigravity-Konto verbunden, behält 
 Infinitary fragt Antigravity beim Start, alle paar Stunden und wenn du in den Einstellungen **Intelligenz** öffnest, welche Gemini-Modelle dein Tarif anbietet, ohne eine Nachricht zu senden, sodass ein Modell, das Google deinem Tarif hinzufügt, von selbst erscheint.
 Die Orchestrator-Modelle von Antigravity werden ausgelassen, weil sie nur in Antigravity funktionieren.
 Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew damit arbeitet, und wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst.
+
+## Dein Cursor-Tarif über Grok Build {#your-cursor-plan-through-grok-build}
+
+Wenn Grok Build, Cursors Agent-Programm, auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Cursor** an, damit deine Crewmitglieder mit den Modellen deines Cursor-Tarifs arbeiten können, etwa mit Claude-, GPT-, Gemini-, Grok-, Kimi- und GLM-Modellen.
+Ohne das Programm bleibt die Schaltfläche **Cursor** aus und sagt, dass du zuerst Grok Build installieren musst.
+Cursor führt nur Crewmitglieder aus, und nur auf dem Computer, auf dem du dich anmeldest: Dein erster Offizier und Crewmitglieder, die Daten von außen lesen, nutzen deine anderen Konten.
+
+Bevor du dich anmeldest, zitiert Infinitary Cursors Richtlinie zur zulässigen Nutzung, die den Zugriff auf den Dienst „through automated or non-human means, whether through a bot, script, or otherwise“ verbietet.
+Cursor kann Crewmitglieder, die eine andere App ausführt, als solchen Zugriff werten, und wenn Cursor eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es dein Konto sperren oder kündigen.
+Ein Tarif, den dein Arbeitgeber bezahlt, folgt außerdem dessen Vereinbarung mit Cursor.
+Nichts startet, bevor du auf **Mit Cursor anmelden** drückst.
+
+Die eigene Anmeldung von Grok Build öffnet Cursors Seite in deinem Browser und meldet das Konto in einem Ordner an, den Infinitary dafür anlegt, getrennt von der Anmeldung deines Terminals, sodass Infinitary dein Passwort oder deine Tokens nie sieht.
+Grok Build läuft ebenfalls dort und lädt deshalb keine deiner eigenen Regeln, Skills, Hooks oder MCP-Server; würde es welche von außerhalb des Projekts laden, startet das Crewmitglied nicht und sagt, was du entfernen musst.
+Die Befehle deiner Crewmitglieder nutzen weiterhin deinen eigenen Benutzerordner mit deinen eigenen Git- und SSH-Einstellungen.
+Jedes Cursor-Konto muss dein eigener Tarif sein, auf jedem Computer ist immer nur eines aktiv, und Infinitary wechselt niemals von selbst zwischen Konten.
+Die erste Sitzung eines Crewmitglieds zeigt, welche Modelle dein Tarif anbietet, und die Liste folgt ihr von da an.
+Infinitary liest für einen Cursor-Tarif kein Kontingent, daher zeigt seine Zeile keine Anzeige.
 
 ## Das Kontingent deines Tarifs ablesen {#read-your-plans-allowance}
 

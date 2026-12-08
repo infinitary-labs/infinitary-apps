@@ -1,0 +1,117 @@
+# The Cursor client
+
+Infinitary runs crewmates on a person's Cursor plan through Grok Build, Cursor's agent program the person installed (`grok`), in its mode for other apps, `grok agent --no-leader stdio`.
+Pi cannot reach a Cursor plan, so this backend runs outside Pi as the Claude and Antigravity clients do (`docs/claude-client.md`, `docs/antigravity-client.md`).
+It serves crewmates only: never the first mate's seat, the app's one-off questions, an unsafe data reader or a crewmate on another computer.
+Every Cursor touchpoint stays behind `src/core/cursorAgent/`, and the words and links people read live in `src/shared/cursorAgent.ts`.
+
+The provider id is `cursor-agent`.
+The older `cursor` id names a Cursor backend that was removed; its stored accounts and tasks stay skipped (`RETIRED_PROVIDER_IDS`, `docs/architecture.md` §16.2).
+
+## Cursor's terms
+
+Cursor's acceptable use policy (`https://cursor.com/acceptable-use-policy`) forbids "Accessing the Service through automated or non-human means, whether through a bot, script, or otherwise", and Cursor may count crewmates run by another app as such access.
+A use Cursor judges against its terms can cost the person their Cursor account, and a plan an employer pays for also follows the employer's agreement with Cursor.
+So the sign-in says all of this before anything starts ("Signing in"), quotes the policy's sentence in Cursor's own English in every language, and links to the policy and to Cursor's terms of service.
+Each Cursor account connected must be the person's own plan.
+Only one Cursor account runs at a time per computer (`accountMode: "one_active"`), and nothing rotates between accounts by itself.
+
+## What it may and may not do
+
+The program holds the person's Cursor sign-in, and only the program uses it.
+Infinitary never reads, copies or sends that sign-in, never calls Cursor itself and never names itself as another client: it names itself `infinitary` in the protocol's `initialize`.
+Tests use a scripted stand-in for the program (`tests/helpers/grokStandIn.ts`), never a real Cursor sign-in; `src/core/cursorAgent/cursorAgentTools.live.test.ts` runs the real program on a folder the app signed in, only when a person asks for it (`docs/test-cohorts.md`).
+
+## Finding and starting the program
+
+The app ships and downloads no program, and looks only for `grok`.
+The installer also links `cursor-agent` and `agent` where nothing else holds those names, so either may still be Cursor's older command-line program, which speaks no Agent Client Protocol.
+On macOS and Linux, `resolveGrokExecutable` looks in `$GROK_HOME/bin` (by default `~/.grok/bin`), `~/.local/bin` (where `install.sh` links it), `/opt/homebrew/bin` and `/usr/local/bin`, then the search path of the host's environment.
+On Windows it looks in `%GROK_HOME%\bin` (by default `%USERPROFILE%\.grok\bin`, where `install.ps1` puts `grok.exe`), then the search path; it never checks the macOS and Linux folders there, and never runs a path inside the app's own archive on any system.
+Every start passes `windowsHide: true`.
+A crewmate's session starts the program in the task's working copy with the task's shell environment (`withTaskShell`), with the account's folder as its home ("The account's folder").
+The program must name its version as 2.0.13 or later (`GROK_OLDEST_SERVED`), the version its handshake, tool server, permissions, cancel and resume were checked on, and must say it reaches MCP servers over HTTP.
+A missing program, an older one, one with no `agent stdio` mode, one without MCP over HTTP and a signed-out one each refuse the session with plain words (`CURSOR_AGENT_WORDS`).
+
+## The account's folder
+
+Each account keeps the program's home inside its vault folder, `accounts/cursor-agent/<id>/home` (mode `0700`), and its sign-in lands there, in `home/.grok/auth.json` (`cursorAgentFolder.ts`).
+Every run of the program for the account sets `HOME` and `GROK_HOME` to that folder (and `USERPROFILE` on Windows), turns the program's updater off (`GROK_DISABLE_AUTOUPDATER=1`), and leaves out every variable named `GROK_`, `XAI_` or `CURSOR_`, since one could point the program at the person's own config, sign-in or key.
+So the program reads none of the person's own rules, skills, hooks, plugins or MCP servers, which it otherwise gathers from its own folder and from Claude's and Cursor's beside it.
+The app writes the folder's `config.toml` at every start: no automatic updates, sign-in only through Cursor's page, no memory between conversations, nothing gathered from Claude's, Cursor's or Codex's folders, and the person's real home in `[env]`, so the commands a crewmate runs keep the person's own git and ssh settings.
+
+Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
+It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.
+An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing.
+The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session.
+
+## The protocol
+
+The Agent Client Protocol is JSON-RPC 2.0, one message per line on the program's stdin and stdout (`src/core/acp/acpConnection.ts`, shared with the Antigravity client).
+A session opens with `session/new`, or reopens its recorded conversation with `session/resume`, and chooses its model with `session/set_config_option`.
+Each of those exchanges, and `initialize`, waits two minutes at most; a program that stays silent is stopped and the session refused.
+A recorded conversation the program cannot reopen starts a new one, which the crew carries as a conversation that could not be reopened.
+A turn is one `session/prompt`; the program streams `session/update` notifications for words, thinking and tool calls, and answers the prompt with its stop reason and its usage in `_meta.usage`.
+The program counts the input it read from the cache and wrote to it inside its input count, so the session reports input as what is left after both (`grokUsageOf`).
+A stop reason other than `end_turn` or `cancelled` ends the turn as the program's own limit, in words naming the reason.
+Every permission question is answered with its allow-once option, since a remembered grant could leave rules in the program's settings or the working copy.
+A stop is `session/cancel`; a program that does not end the turn within ten seconds is stopped, and its exit ends the turn.
+A program that exits mid-turn ends that turn as failed, and the next prompt starts the program again and reopens the same conversation.
+
+## Tools
+
+The program runs its own coding tools: files, edits, its shell and its search.
+The app's tools reach it as an MCP server on this computer's loopback (`src/core/acp/acpToolServer.ts`), named `infinitary`, with the same names, descriptions and schemas Pi and Claude serve.
+Each session's server has its own 256-bit key, handed to the program only inside `session/new` or `session/resume`, never on a command line.
+The program names a call of an MCP tool `infinitary__<tool>` inside a `use_tool` call of its own, and may keep the app's tools behind its own tool search, so the crewmate's instructions name the tools that way and say to search for one its list does not show (`crewmateBackendNote`, `src/core/pi/piResources.ts`).
+The session reads such a call as the app's tool with its own input (`grokToolView`) and its answer from the program's output (`grokResultText`), so the record and the task's timeline name the app's tool.
+
+## Instructions
+
+The protocol has no field for a system prompt, so a crewmate's instructions arrive at the head of its conversation's first prompt, and again at the head of the next prompt after they change.
+A new session that reopens a recorded conversation, as after an app restart, serves them again.
+They carry the working copy's own instruction file and project skills, and with the personal opt-in on, the person's own instructions and skills, read as Pi and Claude read them (`src/core/acp/acpPrompt.ts`); the program itself reads none of the person's ("The account's folder").
+Runbook skills are written beside the record and listed in the instructions with where each one's `SKILL.md` is.
+
+## The record
+
+The app keeps its own record of each conversation in the Pi session dialect (`src/core/acp/acpRecord.ts`), so every reader of a rolling session reads it through `src/core/storage/sessionReader.ts`.
+It never reads the program's own conversation store.
+The task keeps the conversation's id as its resume token, `cursor-agent:<id>`, so no other backend's id reopens as a Cursor conversation and a Cursor token reopens on no other backend (`crewmateResume`).
+The record file is named by the id without its prefix (`recordNameOf`, `src/core/session/session.ts`).
+
+## What it can deliver
+
+`CURSOR_AGENT_CREW_PROFILE` says what a crewmate's session honestly delivers.
+A steer waits for the next turn (`followup-queue`) and goes back to its owner unread (`takeUndeliveredSteers`).
+A stop ends the whole turn.
+Background work runs inside the program, out of the host's sight.
+The only typed failure is a lost sign-in; every other failure is prose.
+
+## Signing in
+
+Cursor serves crewmates in the catalog (`cursor-agent`, `src/shared/providers.ts`), backed by `CursorAgentAuthBackend` (`cursorAgentAuth.ts`), and the account's binding is its folder (`cursor-agent-folder`).
+Its chip is off, with "install Grok Build first", on a computer without the program.
+Pressing it shows Cursor's terms before anything starts, in the catalog entry's own words (`signInWarning`, `CURSOR_AGENT_SIGN_IN_WORDS`): four sentences (what runs where, who holds the sign-in, the policy's sentence quoted, and what a breach can cost), links to the policy and the terms, and "Sign in with Cursor" beside "Not now".
+Only "Sign in with Cursor" starts the program's own sign-in, `grok login`, run in the account's folder with its config written first.
+The program prints Cursor's sign-in page; the app opens it in the person's browser and shows it in the sign-in's aside, and on macOS and Linux sets `BROWSER` to a command that opens nothing, so the program opens no second page.
+The sign-in waits five minutes at most; stopping it stops the program.
+After `grok login` exits 0, the host checks that `home/.grok/auth.json` exists, never reading it, and refuses the sign-in otherwise.
+Each session start checks the same file before starting the program, and a session that meets the protocol's sign-in error, while its conversation opens or during a turn, records the typed `signed_out` cut-off, which withholds the account until its row's Sign in runs again (`docs/quota.md`, "Typed cut-offs").
+One sign-in runs at a time (`MachineLogins`, `src/core/pi/machineLogins.ts`).
+Removing an account runs `grok logout` in its folder when a sign-in is there (best-effort, ten seconds at most), then deletes the folder.
+
+## The model list
+
+A Cursor account serves a short shipped list (`CURSOR_AGENT_MODELS`, `cursorAgentModels.ts`) until a session has named the models the program offers that sign-in.
+Each session hands over the models the program offered when its conversation opened, and `CursorAgentOffers` keeps them as the account's list, read by the served-models catalog (`docs/model-lists.md`); a changed list re-reads the account's served list.
+The program's own per-turn choice (`default`, shown as Auto) names no model a person could place, so it is never served.
+A model the program does not offer that sign-in is refused before any prompt, and so is one the program does not confirm after the switch.
+`CursorAgentOffers` holds the list only while the app runs, and nothing asks the program for its list with no conversation.
+A Cursor plan serves many makers' families, so every family is tracked for it (`TRACKED_FAMILIES`, `src/shared/modelSlots.ts`).
+
+## Not served
+
+The app reads no allowance for a Cursor plan: the program has no usage report a run can read without spending the plan, so the row draws no meter.
+New sign-ins put no Cursor model in the crewmate levels; a person places them.
+A crewmate's thinking level is the program's own.

@@ -480,6 +480,15 @@ export const CARD_PARAMS = {
   firstmateBody: "Leave it out to write only reply; the card stays as it is.",
   firstmateSignsOff:
     "With reply alone and answers_message on your own card: ends it as read, as Done does, so the message it answers counts it. close_card withdraws it and answers nothing.",
+  /**
+   * Served to the first mate before any call, unlike the rest of the rule,
+   * which its refusal carries (`ANSWERS_MESSAGE_REFUSAL_HINT`): a message's id
+   * written here unquoted makes the whole call unreadable, and every runtime's
+   * model client refuses that before the app's tool or its refusal runs. Only
+   * the first mate is served message ids (`open_asks`, `ask_id`) to put here.
+   */
+  firstmateAnswersMessage:
+    "The captain's line number it answers, as a wake or the card's thread gives it, such as 5897; a message's id goes in ask_id. A message typed outside any card has none: leave this out.",
   id: "Stable kebab-case id",
   asks_again:
     "Only after a refusal for a question the captain already answered: card names the card it cited, why says what changed.",

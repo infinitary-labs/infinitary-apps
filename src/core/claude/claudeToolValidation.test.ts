@@ -4,6 +4,7 @@ import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { AcpToolServer } from "../antigravity/acpToolServer";
+import { agyFieldGuide } from "../antigravity/toolBudget";
 import { createEmitCardTool } from "../pi/cardTool";
 import { piToolOf } from "../pi/toolSpec";
 import { boundTool, stringEnum, zodParameter } from "../session/tools";
@@ -282,6 +283,38 @@ describe("runtime tool validation boundaries (Claude, Pi, Antigravity)", () => {
       const otherText = (otherField.content as { type: string; text: string }[])[0]?.text ?? "";
       expect(otherText).toContain("width");
       expect(otherText).not.toContain("answers_message");
+    } finally {
+      await client.close();
+      await server.instance.close();
+    }
+  });
+
+  // Issue #880: the message id the first mate wrote was unquoted, so the model
+  // client refused the whole call as unreadable before the refusal above could
+  // run; what the field takes must reach the first mate before it writes the call.
+  it("serves the first mate what answers_message takes before any call, on all three seats", async () => {
+    const emitCard = createEmitCardTool(() => "card-fm-meter", undefined, { role: "firstmate" });
+    const expected =
+      "The captain's line number it answers, as a wake or the card's thread gives it, such as 5897; a message's id goes in ask_id. A message typed outside any card has none: leave this out.";
+    type Served = { properties?: Record<string, { description?: string }> };
+
+    // Pi boundary
+    const pi = piToolOf(emitCard);
+    expect((pi.parameters as Served).properties?.answers_message?.description).toBe(expected);
+
+    // Antigravity boundary: its served schemas are bare, and its field guide carries each field's words.
+    expect(agyFieldGuide([emitCard]).split("\n")).toContain(`- answers_message: ${expected}`);
+
+    // Claude boundary
+    const server = claudeToolServer([emitCard]);
+    const client = new Client({ name: "test-client", version: "1.0.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.instance.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const { tools } = await client.listTools();
+      const served = tools.find((tool) => tool.name === "emit_card")?.inputSchema as Served;
+      expect(served.properties?.answers_message?.description).toBe(expected);
     } finally {
       await client.close();
       await server.instance.close();

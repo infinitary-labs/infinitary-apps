@@ -819,9 +819,9 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
       : " Your card was refused."
     : "";
   // A message typed outside any card has no thread line, so answers_message
-  // has nothing to name. Left unsaid, the first mate filled it with the
-  // message's open_asks id, unquoted, and the model client refused the call
-  // as unreadable before any app tool saw it, on every try (issue #880).
+  // has nothing to name. Left unsaid, the first mate fills it with the
+  // message's open_asks id, unquoted, and the model client refuses the call
+  // as unreadable before any app tool or refusal sees it, on every try.
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const noNumber = facts.aboutCard
     ? ""

@@ -414,7 +414,10 @@ export const REPLY_ALONE_REFUSAL =
  * line's number, never a message's id, and a message typed outside any card
  * has none. The type's own refusal says only that a number passes, which
  * tells a first mate holding a message's open_asks id nothing about where
- * that id goes or that the field can be left out (issue #880).
+ * that id goes or that the field can be left out. It reaches only a call
+ * that parses, such as a quoted id; an unquoted one is refused by the model
+ * client first, so the first mate's schema also serves the rule
+ * (`CARD_PARAMS.firstmateAnswersMessage`).
  */
 // i18n-exempt: a refusal served only to the model
 export const ANSWERS_MESSAGE_REFUSAL_HINT =
@@ -642,6 +645,11 @@ const firstmateCardParams = {
   body: Type.Optional(Type.String({ description: CARD_PARAMS.firstmateBody })),
   // Top-level, so a Claude first mate reads it whole (INF-6317 part 1).
   signs_off: Type.Optional(Type.Boolean({ description: CARD_PARAMS.firstmateSignsOff })),
+  // Described here though the shared field is served bare: an unquoted id
+  // here never reaches the app's refusal (`CARD_PARAMS.firstmateAnswersMessage`).
+  answers_message: Type.Optional(
+    Type.Integer({ minimum: 1, description: CARD_PARAMS.firstmateAnswersMessage }),
+  ),
   id: Type.Optional(Type.String()),
   task_id: Type.Optional(Type.String()),
   review_task_id: Type.Optional(Type.String({ description: CARD_PARAMS.review_task_id })),

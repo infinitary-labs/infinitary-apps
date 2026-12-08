@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "answer-retry-without-a-card",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate's retried answer is no longer refused",
+      "body": "When your first mate tried again to answer a message you typed in the message box, its answer card could be refused on every try, so no answer arrived. The answer card now reaches you.",
+      "noPicture": "This stops an answer from going missing; no view or control looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,13 +1,6 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { crewInstructionsText } from "../acp/acpPrompt";
 import type { ServedInstructions } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
-import {
-  PERSONAL_RESOURCE_RULES,
-  personalInstructionsText,
-  personalResources,
-} from "../session/personalResources";
-import { projectInstructions, projectSkillFolders } from "../session/projectResources";
 import type { SessionSpec } from "../session/session";
 
 /** What the instructions read from the session they head. */
@@ -38,62 +31,12 @@ export const ANTIGRAVITY_WINDOWS_SHELL =
  * skills none of them names (FI3-789, as Pi and Claude serve them).
  */
 export function antigravityInstructionsText(c: InstructionsContext): string | undefined {
-  const parts = [c.spec.instructions.base];
-  if (c.instructions?.text) parts.push(c.instructions.text);
-  if (c.fieldGuide) parts.push(c.fieldGuide);
-  if ((c.platform ?? hostPlatform()) === "win32") {
-    parts.push(ANTIGRAVITY_WINDOWS_SHELL);
-  }
-  const project = projectInstructions(c.spec.cwd);
-  if (project) {
-    parts.push(
-      // i18n-exempt: served to the crewmate's model, never shown
-      `The working copy's own instructions, from ${project.path}:\n<project_instructions>\n${project.content}\n</project_instructions>`,
-    );
-  }
-  const projectSkills = projectSkillFolders(c.spec);
-  const personal = c.spec.personalResources
-    ? personalResources(
-        c.spec.personalRoot ?? c.home,
-        new Set(projectSkills.map((skill) => skill.name)),
-        // The program is given no plugin's files, so its skills stay out
-        // under the policy as they always have here.
-        c.spec.noClaudePluginSkills ? { none: true } : undefined,
-      )
-    : undefined;
-  if (personal) {
-    parts.push(
-      personal.instructions
-        ? personalInstructionsText(personal.instructions)
-        : PERSONAL_RESOURCE_RULES,
-    );
-  }
-  const taken = new Set<string>();
-  const lines: string[] = [];
-  for (const skill of [...projectSkills, ...(personal?.skills ?? []), ...c.runbookSkills]) {
-    if (taken.has(skill.name)) continue;
-    taken.add(skill.name);
-    lines.push(skillLine(skill));
-  }
-  if (lines.length > 0) {
-    parts.push(
-      // i18n-exempt: served to the crewmate's model, never shown
-      `Your skills: when your work matches a skill's description, read its SKILL.md with your file tool before you go on, and follow it.\n${lines.join("\n")}`,
-    );
-  }
-  // i18n-exempt: served to the crewmate's model, never shown
-  return `The task's instructions follow. They hold for every turn until new ones arrive.\n<instructions>\n${parts.join("\n\n")}\n</instructions>`;
-}
-
-/** A skill as its model reads it: its name, where its SKILL.md is, and its description. */
-function skillLine(skill: { name: string; dir: string }): string {
-  const file = join(skill.dir, "SKILL.md");
-  let head = "";
-  try {
-    head = readFileSync(file, "utf8");
-  } catch {
-    // Unreadable: listed by its name and file alone.
-  }
-  const description = /^description:\s*(.+)$/m.exec(head)?.[1]?.trim();
-  return `- ${skill.name} (${file})${description ? `: ${description}` : ""}`;
+  const windows = (c.platform ?? hostPlatform()) === "win32";
+  return crewInstructionsText({
+    spec: c.spec,
+    served: c.instructions,
+    notes: [c.fieldGuide, ...(windows ? [ANTIGRAVITY_WINDOWS_SHELL] : [])],
+    home: c.home,
+    runbookSkills: c.runbookSkills,
+  });
 }

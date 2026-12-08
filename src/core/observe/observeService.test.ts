@@ -8,7 +8,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { AntigravityRecord } from "../antigravity/antigravityRecord";
+import { AcpRecord } from "../acp/acpRecord";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { ANTIGRAVITY_TOKEN } from "../session/session";
 import { openInMemoryDatabase } from "../storage/db";
@@ -810,7 +810,7 @@ describe("ObserveService", () => {
       // the Pi reader, from the record the app writes under the task.
       const { root, tasks, service } = fixture();
       const conversation = "0b8f3c1e-agy-conversation";
-      const record = new AntigravityRecord(
+      const record = new AcpRecord(
         join(root, "crewmates", "ag1", "sessions", `${conversation}.jsonl`),
         conversation,
         "/w/worktrees/ag1",

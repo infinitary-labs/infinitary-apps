@@ -21,11 +21,10 @@ import {
   statusFromHealth,
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome } from "../accounts/credentialHealth";
-import { hostEnv } from "../hostEnv";
 import { AcpConnection, AcpTimeout, isRecord } from "../acp/acpConnection";
 import { type OfferedModel, versionAtLeast, versionOf } from "../acp/acpReading";
+import { hostEnv } from "../hostEnv";
 import { AGY_ACP_WORDS, antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
-import { isOfferedAntigravityModel } from "./geminiChoice";
 import {
   ANTIGRAVITY_TIER_FILE,
   buildAgyFolderLaunch,
@@ -46,6 +45,7 @@ import {
   type SignInCheckOptions,
 } from "./antigravitySignInCheck";
 import { usageEnv } from "./antigravityUsage";
+import { isOfferedAntigravityModel } from "./geminiChoice";
 
 /**
  * The account backend for a Google AI plan run through the Antigravity

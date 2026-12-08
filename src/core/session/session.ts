@@ -142,7 +142,7 @@ export const ANTIGRAVITY_TOKEN = "antigravity:";
 /**
  * The name a resume token's record takes in a task's sessions folder
  * (`<name>.jsonl`): a Claude session's id, or an Antigravity conversation's
- * id without its prefix, the name `AntigravityRecord` writes. A Pi token is
+ * id without its prefix, the name `AcpRecord` writes. A Pi token is
  * its own file's path and keeps it.
  */
 export function recordNameOf(token: string): string {

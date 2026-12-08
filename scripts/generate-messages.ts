@@ -200,6 +200,7 @@ export const PLURAL_FORMS: ReadonlyMap<string, readonly string[]> = new Map([
   ["ja", ["other"]],
   ["ko", ["other"]],
   ["pt-BR", ["many", "one", "other"]],
+  ["ru", ["few", "many", "one", "other"]],
   ["vi", ["other"]],
   ["zh-Hans", ["other"]],
   ["zh-Hant", ["other"]],

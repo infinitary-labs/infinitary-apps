@@ -175,7 +175,7 @@ type Held = OutboxTask & {
   approval?: CrewApproval | undefined;
   /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
   hooks?: HookRun[] | undefined;
-  backend: SessionBackend | null;
+  backend: Exclude<SessionBackend, "cursor-agent"> | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
   /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
@@ -783,6 +783,9 @@ export class SessionHost {
       const own = ownPolicy();
       refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
       const binding = await this.options.bind(spec.binding, spec.model);
+      // Cursor runs only on the computer it is signed in on (`placedBinding`).
+      if (binding.backend === "cursor-agent")
+        throw new Error(`This computer holds no ${binding.backend} conversations.`);
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
       if (this.options.copies && !this.options.copies.has(held.task))

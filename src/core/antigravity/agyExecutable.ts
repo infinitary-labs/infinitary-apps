@@ -107,5 +107,6 @@ function listFolder(folder: string): readonly string[] {
 export const AGY_ACP_WORDS: AcpWords = {
   stopped: () => m.accountsAntigravityStopped(),
   stoppedSaying: (detail) => m.accountsAntigravityStoppedSaying({ detail }),
+  // i18n-exempt: an Error's raw text when the program sends no words of its own
   refused: () => "Antigravity refused the request.",
 };

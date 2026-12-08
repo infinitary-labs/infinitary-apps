@@ -1,0 +1,450 @@
+/**
+ * A scripted stand-in for Grok Build, Cursor's agent program (`grok`), for
+ * the Cursor backend's tests (outside request #379's approved plan: "a
+ * scripted stand-in for tests", never a real Cursor sign-in). It plays the
+ * four commands the app runs, with the shapes the installed 2.0.13 and
+ * 2.0.15 gave in the program check:
+ *
+ * - `login`: prints Cursor's sign-in page on stderr, then exits, or waits
+ *   to be stopped; on success it saves a sign-in in its own folder
+ *   (`$GROK_HOME/auth.json`), as the program does.
+ * - `logout`: removes that file.
+ * - `inspect --json`: what it would load, as the scenario says.
+ * - `agent --no-leader stdio`: the Agent Client Protocol on its stdin and
+ *   stdout, one JSON-RPC message per line. A call of one of the app's tools
+ *   comes wrapped in its own `use_tool`, named `<server>__<tool>`, asks
+ *   permission first, then reaches the tool server the client named over
+ *   loopback HTTP; a prompt's answer carries its usage in `_meta.usage`,
+ *   whose input counts the cache's reads and writes.
+ *
+ * Without a saved sign-in in its own folder, a conversation is refused with
+ * the protocol's sign-in error, as the program refuses one.
+ *
+ * Everything it is started with and receives goes to a log, one JSON line
+ * each, so a test reads what the client sent: its arguments, its working
+ * folder, the home folders it was given and the names of any variable of
+ * the program's own, xAI's or Cursor's it was left; the tool server's key is
+ * logged only as present.
+ *
+ *   node tests/helpers/grokStandIn.ts <scenario.json> <log.jsonl> <grok arguments...>
+ */
+
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+export type GrokStep =
+  | { say: string }
+  | { think: string }
+  /** A call of one of the app's tools, by its own name, wrapped as the program wraps it. */
+  | { tool: { name: string; args: unknown } }
+  /** The program's own tool search, which it may run before calling a tool it keeps behind it. */
+  | { search: string }
+  | { wait: "cancel" }
+  | { exit: number }
+  | { stop: string }
+  /** The prompt answer's `_meta.usage`, in the program's own fields. */
+  | { usage: Record<string, number> };
+
+export type GrokCommandPlay = {
+  stdout?: string;
+  stderr?: string;
+  /** Never exits on its own; only a stop ends it. */
+  hang?: boolean;
+  exit?: number;
+  /** `login`: saves a sign-in when it exits 0 (true when unset). */
+  saveSignIn?: boolean;
+};
+
+export type GrokScenario = {
+  /** The version `initialize` names in `_meta.agentVersion`; 2.0.15 when unset. */
+  version?: string;
+  /** An older program with no `agent` command: it exits at once with an error. */
+  noAgentMode?: boolean;
+  login?: GrokCommandPlay;
+  /**
+   * `inspect --json`: the report it prints (`report`), or a run that exits
+   * with a code and no report, or prints words that are not JSON.
+   */
+  inspect?: { report?: unknown; exit?: number; text?: string };
+  /** The MCP servers `initialize` says it loaded on its own (`_meta.mcpServers`). */
+  ownServers?: { name: string }[];
+  /** MCP over HTTP; true when unset, as the program says. */
+  mcpHttp?: boolean;
+  models?: { id: string; name: string }[];
+  currentModel?: string;
+  /** Answers every model change as done while keeping its current model. */
+  ignoreModelSets?: boolean;
+  /** Each prompt's steps, in order across every process the log holds; none for a sign-in's run. */
+  turns?: GrokStep[][];
+};
+
+type Message = { id?: number | string; method?: string; params?: Record<string, unknown> };
+type Http = { type: string; name: string; url: string; headers: { name: string; value: string }[] };
+
+const [scenarioPath, logPath, ...args] = process.argv.slice(2);
+if (!scenarioPath || !logPath) throw new Error("usage: grokStandIn.ts <scenario> <log> ...");
+const scenario = JSON.parse(readFileSync(scenarioPath, "utf8")) as GrokScenario;
+const grokHome = process.env.GROK_HOME ?? join(process.env.HOME ?? "", ".grok");
+const tokenPath = join(grokHome, "auth.json");
+
+function log(entry: Record<string, unknown>): void {
+  appendFileSync(logPath as string, `${JSON.stringify(entry)}\n`);
+}
+
+function logged(): Record<string, unknown>[] {
+  return readFileSync(logPath as string, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+}
+
+log({
+  args,
+  cwd: process.cwd(),
+  env: {
+    HOME: process.env.HOME ?? null,
+    GROK_HOME: process.env.GROK_HOME ?? null,
+    USERPROFILE: process.env.USERPROFILE ?? null,
+    BROWSER: process.env.BROWSER ?? null,
+    GROK_DISABLE_AUTOUPDATER: process.env.GROK_DISABLE_AUTOUPDATER ?? null,
+    leaked: Object.keys(process.env).filter(
+      (name) =>
+        /^(GROK_|XAI_|CURSOR_)/i.test(name) &&
+        name !== "GROK_HOME" &&
+        name !== "GROK_DISABLE_AUTOUPDATER",
+    ),
+  },
+});
+
+const command = args.find((arg) => !arg.startsWith("-"));
+if (command === "login") playLogin(scenario.login ?? {});
+else if (command === "logout") {
+  rmSync(tokenPath, { force: true });
+  process.exit(0);
+} else if (command === "inspect") playInspect();
+else if (command === "agent" && !scenario.noAgentMode && args.includes("stdio")) speak();
+else {
+  process.stderr.write(`error: unrecognized subcommand '${command ?? ""}'\n`);
+  process.exit(2);
+}
+
+function playLogin(play: GrokCommandPlay): void {
+  process.on("SIGTERM", () => {
+    log({ stopped: true });
+    process.exit(143);
+  });
+  if (play.stdout) process.stdout.write(play.stdout);
+  if (play.stderr) process.stderr.write(play.stderr);
+  if (play.hang) {
+    setInterval(() => {}, 60_000);
+    return;
+  }
+  const code = play.exit ?? 0;
+  if (code === 0 && play.saveSignIn !== false) {
+    mkdirSync(grokHome, { recursive: true });
+    writeFileSync(tokenPath, JSON.stringify({ standIn: true }), { mode: 0o600 });
+  }
+  process.exit(code);
+}
+
+function playInspect(): void {
+  const play = scenario.inspect ?? {};
+  if (play.text !== undefined) process.stdout.write(play.text);
+  else if (play.report !== undefined) process.stdout.write(JSON.stringify(play.report));
+  process.exit(play.exit ?? 0);
+}
+
+// ---- agent stdio ---------------------------------------------------------------
+
+function speak(): void {
+  const lines = createInterface({ input: process.stdin });
+  lines.on("line", (line) => {
+    if (!line.trim()) return;
+    void handle(JSON.parse(line) as Message);
+  });
+  lines.on("close", () => process.exit(0));
+}
+
+const models = scenario.models ?? [
+  { id: "default", name: "Auto" },
+  { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
+  { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
+];
+let currentModel = scenario.currentModel ?? models[0]?.id ?? "default";
+
+function send(message: Record<string, unknown>): void {
+  process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+}
+
+let nextId = 0;
+const waiting = new Map<number, (result: unknown) => void>();
+function ask(method: string, params: unknown): Promise<unknown> {
+  const id = nextId++;
+  send({ id, method, params });
+  return new Promise((resolve) => waiting.set(id, resolve));
+}
+
+function update(sessionId: string, body: Record<string, unknown>): void {
+  send({ method: "session/update", params: { sessionId, update: body } });
+}
+
+function configOptions(): unknown[] {
+  return [
+    {
+      id: "model",
+      name: "Model",
+      category: "model",
+      type: "select",
+      currentValue: currentModel,
+      options: models.map((model) => ({ value: model.id, name: model.name })),
+    },
+    {
+      id: "reasoning_effort",
+      name: "Reasoning Effort",
+      category: "thought_level",
+      type: "select",
+      currentValue: "medium",
+      options: ["low", "medium", "high"].map((level) => ({ value: level, name: level })),
+    },
+  ];
+}
+
+function redacted(params: Record<string, unknown> | undefined): unknown {
+  if (!params || !Array.isArray(params.mcpServers)) return params;
+  return {
+    ...params,
+    mcpServers: (params.mcpServers as Http[]).map((server) => ({
+      ...server,
+      headers: server.headers.map((header) => ({ name: header.name, value: "(present)" })),
+    })),
+  };
+}
+
+const servers = new Map<string, Http[]>();
+let cancelled: (() => void) | undefined;
+let promptCount = logged().filter((entry) => entry.method === "session/prompt").length;
+
+async function callTool(server: Http, name: string, input: unknown) {
+  const headers = Object.fromEntries(server.headers.map((header) => [header.name, header.value]));
+  const client = new Client({ name: "grok-stand-in", version: "1.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers } }),
+  );
+  try {
+    const listed = await client.listTools();
+    log({ listedTools: listed.tools.map((tool) => tool.name) });
+    return (await client.callTool({ name, arguments: input as Record<string, unknown> })) as {
+      content?: { type: string; text?: string }[];
+      isError?: boolean;
+    };
+  } finally {
+    await client.close();
+  }
+}
+
+async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]): Promise<void> {
+  let stopReason = "end_turn";
+  let usage: Record<string, number> | undefined;
+  let call = 0;
+  for (const step of steps) {
+    if ("say" in step) {
+      update(sessionId, {
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: step.say },
+      });
+    } else if ("think" in step) {
+      update(sessionId, {
+        sessionUpdate: "agent_thought_chunk",
+        content: { type: "text", text: step.think },
+      });
+    } else if ("search" in step) {
+      const toolCallId = `toolu_${promptCount}_${call++}`;
+      update(sessionId, {
+        sessionUpdate: "tool_call",
+        toolCallId,
+        title: "search_tool",
+        rawInput: { query: step.search },
+      });
+      update(sessionId, {
+        sessionUpdate: "tool_call_update",
+        toolCallId,
+        kind: "other",
+        status: "completed",
+        title: `Search tools ${step.search}`,
+        rawInput: { variant: "SearchTool", query: step.search },
+        rawOutput: { type: "SearchTool", result_count: 1, content: "{}" },
+      });
+    } else if ("tool" in step) {
+      const server = servers.get(sessionId)?.find((candidate) => candidate.type === "http");
+      if (!server) throw new Error("no http tool server was named");
+      const toolCallId = `toolu_${promptCount}_${call++}`;
+      const toolName = `${server.name}__${step.tool.name}`;
+      update(sessionId, {
+        sessionUpdate: "tool_call",
+        toolCallId,
+        title: "use_tool",
+        rawInput: { tool_name: toolName, tool_input: step.tool.args },
+      });
+      const rawInput = { variant: "MCPTool", tool_name: toolName, tool_input: step.tool.args };
+      update(sessionId, {
+        sessionUpdate: "tool_call_update",
+        toolCallId,
+        kind: "other",
+        title: toolName,
+        locations: [],
+        rawInput,
+      });
+      const answer = (await ask("session/request_permission", {
+        sessionId,
+        toolCall: { toolCallId, kind: "other", title: toolName, rawInput },
+        options: [
+          { optionId: "always-allow", name: "always allow", kind: "allow_always" },
+          { optionId: "allow-once", name: "allow once", kind: "allow_once" },
+          { optionId: "reject-once", name: "reject once", kind: "reject_once" },
+        ],
+      })) as { outcome?: { optionId?: string } };
+      log({ permission: answer });
+      const allowed =
+        answer.outcome?.optionId === "allow-once" || answer.outcome?.optionId === "always-allow";
+      if (!allowed) {
+        update(sessionId, {
+          sessionUpdate: "tool_call_update",
+          toolCallId,
+          kind: "other",
+          status: "failed",
+          title: toolName,
+          rawInput,
+        });
+        continue;
+      }
+      const result = await callTool(server, step.tool.name, step.tool.args);
+      log({ toolResult: result });
+      const text = (result.content ?? []).map((item) => item.text ?? "").join("\n");
+      update(sessionId, {
+        sessionUpdate: "tool_call_update",
+        toolCallId,
+        kind: "other",
+        status: result.isError ? "failed" : "completed",
+        title: toolName,
+        rawInput,
+        rawOutput: {
+          type: "MCP",
+          tool_name: step.tool.name,
+          server_name: server.name,
+          output: result.isError ? { ErrorOutput: text } : { OkayOutput: text },
+        },
+      });
+    } else if ("wait" in step) {
+      await new Promise<void>((resolve) => {
+        cancelled = resolve;
+      });
+      stopReason = "cancelled";
+      break;
+    } else if ("exit" in step) {
+      process.stderr.write("stand-in stopped on purpose\n");
+      process.exit(step.exit);
+    } else if ("stop" in step) {
+      stopReason = step.stop;
+    } else if ("usage" in step) {
+      usage = step.usage;
+    }
+  }
+  send({
+    id,
+    result: {
+      stopReason,
+      _meta: { sessionId, modelId: currentModel, ...(usage ? { usage } : {}) },
+    },
+  });
+}
+
+async function handle(message: Message): Promise<void> {
+  if (message.method === undefined && message.id !== undefined) {
+    const done = waiting.get(Number(message.id));
+    waiting.delete(Number(message.id));
+    done?.((message as { result?: unknown }).result);
+    return;
+  }
+  const params = message.params ?? {};
+  log({ method: message.method, params: redacted(params) });
+  const sessionId = typeof params.sessionId === "string" ? params.sessionId : "";
+  const signedIn = existsSync(tokenPath);
+  switch (message.method) {
+    case "initialize":
+      send({
+        id: message.id,
+        result: {
+          protocolVersion: 1,
+          agentCapabilities: {
+            loadSession: true,
+            promptCapabilities: { image: true, audio: false, embeddedContext: true },
+            ...((scenario.mcpHttp ?? true) ? { mcpCapabilities: { http: true, sse: true } } : {}),
+            sessionCapabilities: { list: {}, resume: {}, close: {} },
+          },
+          authMethods: [
+            { id: "cached_token", name: "cached_token", description: "Cached token" },
+            { id: "grok.com", name: "Cursor", description: "Sign in with Cursor" },
+          ],
+          _meta: {
+            agentVersion: scenario.version ?? "2.0.15",
+            mcpServers: scenario.ownServers ?? [],
+          },
+        },
+      });
+      return;
+    case "session/new": {
+      if (!signedIn) {
+        send({ id: message.id, error: { code: -32000, message: "Authentication required" } });
+        return;
+      }
+      const id = `standin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      servers.set(id, params.mcpServers as Http[]);
+      log({ created: id });
+      send({ id: message.id, result: { sessionId: id, configOptions: configOptions() } });
+      return;
+    }
+    case "session/resume": {
+      if (!signedIn) {
+        send({ id: message.id, error: { code: -32000, message: "Authentication required" } });
+        return;
+      }
+      if (!logged().some((entry) => entry.created === sessionId)) {
+        send({ id: message.id, error: { code: -32002, message: "Session not found" } });
+        return;
+      }
+      servers.set(sessionId, params.mcpServers as Http[]);
+      send({ id: message.id, result: { configOptions: configOptions() } });
+      return;
+    }
+    case "session/set_config_option":
+      if (params.configId === "model" && !scenario.ignoreModelSets) {
+        currentModel = String(params.value);
+      }
+      send({ id: message.id, result: { configOptions: configOptions() } });
+      return;
+    case "session/prompt": {
+      const steps = scenario.turns?.[promptCount] ?? [{ say: "Nothing more scripted." }];
+      promptCount += 1;
+      await runTurn(message.id as number, sessionId, steps);
+      return;
+    }
+    case "session/cancel":
+      cancelled?.();
+      cancelled = undefined;
+      return;
+    default:
+      if (message.id !== undefined) {
+        send({ id: message.id, error: { code: -32601, message: "Method not found" } });
+      }
+  }
+}

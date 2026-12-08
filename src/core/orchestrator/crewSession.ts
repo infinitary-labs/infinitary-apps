@@ -28,6 +28,7 @@ import type { OpenReads } from "../session/openReads";
 import {
   ANTIGRAVITY_TOKEN,
   type ContractStamp,
+  CURSOR_AGENT_TOKEN,
   LOCAL_MACHINE_ID,
   type SessionBackend,
   type SessionBinding,
@@ -166,7 +167,8 @@ const CLAUDE_SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 /**
  * The recorded resume token, read by the backend that will reopen it: a Pi
  * session file is an absolute `.jsonl` path, a Claude session a uuid, an
- * Antigravity conversation its id after `antigravity:`. A
+ * Antigravity conversation its id after `antigravity:`, a Grok Build one
+ * its id after `cursor-agent:`. A
  * token of the wrong shape (a record another backend wrote) reopens
  * nothing, so the crewmate starts a fresh conversation rather than failing
  * its resume.
@@ -187,6 +189,12 @@ export function crewmateResume(
       : "";
     return sessionId ? { backend: "antigravity", sessionId } : undefined;
   }
+  if (backend === "cursor-agent") {
+    const sessionId = token.startsWith(CURSOR_AGENT_TOKEN)
+      ? token.slice(CURSOR_AGENT_TOKEN.length)
+      : "";
+    return sessionId ? { backend: "cursor-agent", sessionId } : undefined;
+  }
   return CLAUDE_SESSION_ID.test(token) ? { backend: "claude", sessionId: token } : undefined;
 }
 
@@ -194,6 +202,7 @@ export function crewmateResume(
 export function crewmateResumeToken(resume: SessionResume | undefined): string | undefined {
   if (!resume) return undefined;
   if (resume.backend === "antigravity") return `${ANTIGRAVITY_TOKEN}${resume.sessionId}`;
+  if (resume.backend === "cursor-agent") return `${CURSOR_AGENT_TOKEN}${resume.sessionId}`;
   return resume.backend === "pi" ? resume.sessionFile : resume.sessionId;
 }
 

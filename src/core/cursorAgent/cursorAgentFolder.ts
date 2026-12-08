@@ -1,0 +1,273 @@
+import { spawn } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
+import { isRecord } from "../acp/acpConnection";
+
+/**
+ * A Cursor account's own folder for the Grok Build program
+ * (docs/cursor-agent-client.md, "The account's folder"): the program runs
+ * with this folder as its home and its own folder (`HOME`, `GROK_HOME`, and
+ * `USERPROFILE` on Windows), so it reads none of the person's own rules,
+ * skills, hooks, plugins or MCP servers, which it otherwise gathers from
+ * its own folder and from Claude's and Cursor's beside it. Its sign-in
+ * lands here too (`.grok/auth.json`), and only the program reads it: the app
+ * asks only whether that file exists.
+ *
+ * The app writes the folder's config at every start: the program checks for
+ * no updates of its own, signs in only through Cursor's page, keeps no
+ * memory between conversations, gathers nothing from Claude's, Cursor's or
+ * Codex's folders, and gives the commands a crewmate runs the person's real
+ * home, so git and ssh read the person's own settings.
+ *
+ * Before a conversation opens, the session asks the program what it would
+ * load (`grok inspect --json`, `checkIsolation`) and refuses to start when
+ * anything comes from outside the task's working copy.
+ */
+
+/** The folder inside an account's vault folder the program runs in as its home. */
+const HOME_FOLDER = "home";
+
+/** The program's own folder inside that home, its `GROK_HOME`. */
+const GROK_FOLDER = ".grok";
+
+/** The file the program keeps its sign-in in, inside its own folder. */
+const TOKEN_FILE = "auth.json";
+
+/** How long the program may take to say what it would load. */
+export const ISOLATION_CHECK_MS = 30_000;
+
+/** The most of the program's answer to `inspect` read; a longer one is no answer. */
+const INSPECT_LIMIT_BYTES = 4 * 1024 * 1024;
+
+/** The home folder the program runs in for an account, inside the account's vault folder. */
+export function cursorAgentAccountHome(accountDir: string): string {
+  return join(accountDir, HOME_FOLDER);
+}
+
+/** Whether the program saved a sign-in in an account's home: the file's existence alone, never its contents. */
+export function hasCursorAgentTokenFile(home: string): boolean {
+  return existsSync(join(home, GROK_FOLDER, TOKEN_FILE));
+}
+
+/**
+ * Creates an account's home and the program's folder in it (mode 0700) and
+ * writes the program's config, from the person's own environment (`env`).
+ */
+export function ensureCursorAgentHome(
+  home: string,
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+): void {
+  const grokHome = join(home, GROK_FOLDER);
+  mkdirSync(grokHome, { recursive: true, mode: 0o700 });
+  chmodSync(home, 0o700);
+  chmodSync(grokHome, 0o700);
+  const config = join(grokHome, "config.toml");
+  writeFileSync(config, cursorAgentConfig(env, platform), { mode: 0o600 });
+  // An existing file keeps its mode through a write.
+  chmodSync(config, 0o600);
+}
+
+/**
+ * The program's config for an account's folder. `[env]` sets a variable
+ * in every command the program runs, so a crewmate's commands keep the
+ * person's own home while the program itself runs in the account's.
+ */
+export function cursorAgentConfig(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  const realHome = platform === "win32" ? env.USERPROFILE : env.HOME;
+  const homeLines = realHome
+    ? [`${platform === "win32" ? "USERPROFILE" : "HOME"} = ${tomlString(realHome)}`]
+    : [];
+  const off = (keys: readonly string[]) => keys.map((key) => `${key} = false`);
+  const surfaces = ["agents", "hooks", "mcps", "rules", "skills"] as const;
+  // i18n-exempt: the program's config file, read by the program
+  return [
+    "# Written by Infinitary at every start of this Cursor account's program.",
+    "[cli]",
+    "auto_update = false",
+    "",
+    "[auth]",
+    "force_cursor_sign_in = true",
+    "",
+    "[memory]",
+    "enabled = false",
+    "",
+    "[compat.claude]",
+    ...off(surfaces),
+    "",
+    "[compat.cursor]",
+    ...off(surfaces),
+    "",
+    "[compat.codex]",
+    ...off(["hooks", "skills"]),
+    "",
+    "[env]",
+    ...homeLines,
+    "",
+  ].join("\n");
+}
+
+/**
+ * The environment the program runs in for an account: the host's, with the
+ * account's home as the program's home and its own folder, its updater off,
+ * and every variable of the program's own (`GROK_`), xAI's (`XAI_`) and
+ * Cursor's (`CURSOR_`) left out, since one could point the program at the
+ * person's own config, sign-in or key.
+ */
+export function cursorAgentEnv(
+  env: NodeJS.ProcessEnv,
+  home: string,
+  platform: NodeJS.Platform,
+): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (/^(GROK_|XAI_|CURSOR_)/i.test(name)) continue;
+    out[name] = value;
+  }
+  out.HOME = home;
+  out.GROK_HOME = join(home, GROK_FOLDER);
+  out.GROK_DISABLE_AUTOUPDATER = "1";
+  if (platform === "win32") out.USERPROFILE = home;
+  return out;
+}
+
+/** What the program said it would load, as the isolation check reads it. */
+export type IsolationCheck =
+  | { outcome: "isolated" }
+  | { outcome: "found"; found: string[] }
+  | { outcome: "unchecked"; why: string };
+
+/**
+ * Asks the program what it would load in `cwd` with `env`
+ * (`grok inspect --json`), and reads the answer (`loadedFromOutside`).
+ * A program that answers nothing readable in time is `unchecked`, which
+ * the session refuses as it refuses a found load.
+ */
+export async function checkIsolation(input: {
+  program: { command: string; args: readonly string[] };
+  env: NodeJS.ProcessEnv;
+  cwd: string;
+  waitMs?: number;
+}): Promise<IsolationCheck> {
+  const answer = await new Promise<{ code: number | null; stdout: string; error?: string }>(
+    (resolve) => {
+      const child = spawn(input.program.command, [...input.program.args, "inspect", "--json"], {
+        cwd: input.cwd,
+        env: input.env,
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      });
+      let stdout = "";
+      let over = false;
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+      }, input.waitMs ?? ISOLATION_CHECK_MS);
+      timer.unref?.();
+      child.stdout?.setEncoding("utf8");
+      child.stdout?.on("data", (chunk: string) => {
+        if (over) return;
+        stdout += chunk;
+        if (stdout.length > INSPECT_LIMIT_BYTES) {
+          over = true;
+          child.kill("SIGKILL");
+        }
+      });
+      child.stderr?.resume();
+      child.once("error", (error) => {
+        clearTimeout(timer);
+        resolve({ code: null, stdout: "", error: error.message });
+      });
+      child.once("close", (code) => {
+        clearTimeout(timer);
+        resolve({ code: over ? null : code, stdout });
+      });
+    },
+  );
+  // i18n-exempt: log words for developers, carried in an unchecked outcome
+  if (answer.error) return { outcome: "unchecked", why: answer.error };
+  // i18n-exempt: log words for developers, carried in an unchecked outcome
+  if (answer.code !== 0) return { outcome: "unchecked", why: `inspect exited ${answer.code}` };
+  let report: unknown;
+  try {
+    report = JSON.parse(answer.stdout);
+  } catch {
+    // i18n-exempt: log words for developers, carried in an unchecked outcome
+    return { outcome: "unchecked", why: "inspect answered no JSON" };
+  }
+  const found = loadedFromOutside(report, input.cwd);
+  // i18n-exempt: log words for developers, carried in an unchecked outcome
+  if (!found) return { outcome: "unchecked", why: "inspect answered another shape" };
+  return found.length > 0 ? { outcome: "found", found } : { outcome: "isolated" };
+}
+
+/**
+ * What a `grok inspect --json` report says the program would load from
+ * outside the working copy `cwd`, each by its file, else its name: any
+ * instruction file or skill outside it, any agent but the program's own,
+ * and any hook, plugin, MCP server or language server at all. Undefined
+ * when the report lacks one of those lists, so a program that changed its
+ * answer is never read as loading nothing.
+ */
+export function loadedFromOutside(report: unknown, cwd: string): string[] | undefined {
+  if (!isRecord(report)) return undefined;
+  const lists = [
+    "projectInstructions",
+    "skills",
+    "agents",
+    "hooks",
+    "plugins",
+    "mcpServers",
+  ] as const;
+  for (const name of lists) if (!Array.isArray(report[name])) return undefined;
+  const found: string[] = [];
+  const add = (entry: unknown, inside: boolean) => {
+    if (inside) return;
+    const where = describe(entry);
+    if (!found.includes(where)) found.push(where);
+  };
+  for (const entry of report.projectInstructions as unknown[]) {
+    add(entry, isInside(pathOf(entry), cwd));
+  }
+  for (const entry of report.skills as unknown[]) {
+    add(entry, isBuiltin(entry) || isInside(pathOf(entry), cwd));
+  }
+  for (const entry of report.agents as unknown[]) add(entry, isBuiltin(entry));
+  for (const name of ["hooks", "plugins", "mcpServers"] as const) {
+    for (const entry of report[name] as unknown[]) add(entry, false);
+  }
+  if (Array.isArray(report.lspServers)) {
+    for (const entry of report.lspServers) add(entry, false);
+  }
+  return found;
+}
+
+/** An entry's file: its own `path`, else its source's. */
+function pathOf(entry: unknown): string | undefined {
+  if (!isRecord(entry)) return undefined;
+  if (typeof entry.path === "string") return entry.path;
+  const source = isRecord(entry.source) ? entry.source : undefined;
+  return typeof source?.path === "string" ? source.path : undefined;
+}
+
+function isBuiltin(entry: unknown): boolean {
+  return isRecord(entry) && isRecord(entry.source) && entry.source.type === "builtin";
+}
+
+/** An entry as the refusal names it: its file, else its name in quotes, else what it is. */
+function describe(entry: unknown): string {
+  const path = pathOf(entry);
+  if (path) return path;
+  if (isRecord(entry) && typeof entry.name === "string") return `“${entry.name}”`;
+  return JSON.stringify(entry).slice(0, 200);
+}
+
+function isInside(path: string | undefined, folder: string): boolean {
+  if (!path) return false;
+  const rel = relative(folder, path);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+/** A TOML basic string: JSON's escapes are TOML's for every character a path holds. */
+function tomlString(value: string): string {
+  return JSON.stringify(value);
+}

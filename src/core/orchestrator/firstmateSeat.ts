@@ -550,6 +550,8 @@ export class FirstmateSeat {
    */
   private recordedResume(backend: SeatBackend): SessionResume | undefined {
     const settings = this.options.settings;
+    // Cursor seats no first mate (`SEAT_BINDINGS`), so it keeps no seat conversation.
+    if (backend === "cursor-agent") return undefined;
     if (backend === "antigravity") {
       const sessionId = settings.getFirstmateAntigravitySession();
       return sessionId ? { backend, sessionId } : undefined;

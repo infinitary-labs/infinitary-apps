@@ -295,6 +295,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/antigravity/antigravityUsage.ts": {
     REPORT_OUTPUT_MAX_BYTES: physical("the read stops and counts as unreadable; the last reading is kept"),
   },
+  "src/core/cursorAgent/cursorAgentFolder.ts": {
+    INSPECT_LIMIT_BYTES: physical(
+      "the read stops and the answer counts as unreadable, so the session refuses to start, saying the program could not say what it would load",
+    ),
+  },
   // The Antigravity program's own customization_token_budget default, read from the 1.5.23 program.
   "src/core/antigravity/toolBudget.ts": {
     AGY_CUSTOMIZATION_BUDGET: outside(

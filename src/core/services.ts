@@ -22,6 +22,7 @@ import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex
 import { type Computer, homeCopyKeeper, type SignInsNow } from "./computers/computers";
 import { startHomeComputerPort } from "./computers/homeComputerPort";
 import type { CoreServices } from "./coreServices";
+import { CursorAgentHome } from "./cursorAgent/cursorAgentHome";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
 import { startCorrections } from "./decisions/startCorrections";
@@ -217,6 +218,9 @@ export async function createServices(
   void loginPath.then(() => primeClaudeExecutable());
   const renewalRecord = paths.claudeRenewalRecordPath;
   const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain, renewalRecord });
+  // Crewmates on a Cursor plan through the installed Grok Build, on this
+  // computer alone (docs/cursor-agent-client.md), so the home alone holds it.
+  const cursorAgent = new CursorAgentHome();
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -229,7 +233,8 @@ export async function createServices(
     clientVersion: host.app.version,
     store: {
       pi: piBackend,
-      backends: [claudeBackend],
+      backends: [claudeBackend, cursorAgent.backend],
+      cursorAgentOffers: cursorAgent.offers,
       holdSeat: async (accountId) => (await holdSeat?.(accountId)) ?? (() => {}),
       signOutCodex: (home) => signOutCodexHome(home, host.app.version),
       packaged: host.app.packaged,
@@ -489,6 +494,7 @@ export async function createServices(
     served,
     accountsDir: paths.accountsDir,
   });
+  cursorAgent.connect(vault, homeQuota.noteCutOff);
   const quotaCatalogModels = homeQuota.catalogModels;
   const { recordClaudeRateLimit, noteCutOff } = homeQuota;
   const savedQuota = quota.latest();
@@ -535,6 +541,7 @@ export async function createServices(
     vault,
     served,
     antigravity,
+    cursorAgent,
     loginFolders: claudeLoginFolders,
     recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
@@ -1322,6 +1329,7 @@ export async function createServices(
     homeDevices,
     placedCopies: placed.copies,
     saidPolicies,
+    cursorAgent,
   });
   if (!options.paused) ticker.start();
   // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.

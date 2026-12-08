@@ -9270,6 +9270,1044 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copying...`;
   }
+  function accountsCursorAgentBusy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تزال هذه المحادثة تعمل على دورها الحالي.`;
+      case "de":
+        return `Diese Unterhaltung arbeitet noch an ihrem aktuellen Durchgang.`;
+      case "es":
+        return `Esta conversación todavía está trabajando en su turno actual.`;
+      case "fr":
+        return `Cette conversation travaille encore sur son tour en cours.`;
+      case "ja":
+        return `この会話はまだ現在のターンを処理中です。`;
+      case "ko":
+        return `이 대화는 아직 지금 차례를 처리하고 있어요.`;
+      case "pt-BR":
+        return `Esta conversa ainda está trabalhando no turno atual.`;
+      case "ru":
+        return `Этот разговор ещё не закончил текущий ход.`;
+      case "vi":
+        return `Cuộc trò chuyện này vẫn đang xử lý lượt hiện tại.`;
+      case "zh-Hans":
+        return `这个对话仍在处理当前这一轮。`;
+      case "zh-Hant":
+        return `這個對話仍在處理目前這一輪。`;
+      case "en-XA":
+        return `[Ţĥîš çöñṽéŕšáţîöñ îš šţîļļ ŵöŕķîñĝ öñ îţš çûŕŕéñţ ţûŕñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This conversation is still working on its current turn.‬`;
+    }
+    return `This conversation is still working on its current turn.`;
+  }
+  function accountsCursorAgentEnded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت محادثة Cursor هذه.`;
+      case "de":
+        return `Diese Cursor-Unterhaltung ist beendet.`;
+      case "es":
+        return `Esta conversación de Cursor terminó.`;
+      case "fr":
+        return `Cette conversation Cursor est terminée.`;
+      case "ja":
+        return `この Cursor の会話は終了しました。`;
+      case "ko":
+        return `이 Cursor 대화는 끝났어요.`;
+      case "pt-BR":
+        return `Esta conversa do Cursor terminou.`;
+      case "ru":
+        return `Этот разговор в Cursor завершён.`;
+      case "vi":
+        return `Cuộc trò chuyện Cursor này đã kết thúc.`;
+      case "zh-Hans":
+        return `这个 Cursor 对话已结束。`;
+      case "zh-Hant":
+        return `這個 Cursor 對話已結束。`;
+      case "en-XA":
+        return `[Ţĥîš Çûŕšöŕ çöñṽéŕšáţîöñ ĥáš éñðéð. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Cursor conversation has ended.‬`;
+    }
+    return `This Cursor conversation has ended.`;
+  }
+  function accountsCursorAgentInstallFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبّت Grok Build أولًا`;
+      case "de":
+        return `zuerst Grok Build installieren`;
+      case "es":
+        return `primero instala Grok Build`;
+      case "fr":
+        return `installez d’abord Grok Build`;
+      case "ja":
+        return `先に Grok Build をインストールしてください`;
+      case "ko":
+        return `먼저 Grok Build 설치 필요`;
+      case "pt-BR":
+        return `instale o Grok Build primeiro`;
+      case "ru":
+        return `сначала установите Grok Build`;
+      case "vi":
+        return `hãy cài đặt Grok Build trước`;
+      case "zh-Hans":
+        return `请先安装 Grok Build`;
+      case "zh-Hant":
+        return `請先安裝 Grok Build`;
+      case "en-XA":
+        return `[îñšţáļļ Ĝŕöķ Ɓûîļð ƒîŕšţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮install Grok Build first‬`;
+    }
+    return `install Grok Build first`;
+  }
+  function accountsCursorAgentLinkPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة الاستخدام المقبول من Cursor`;
+      case "de":
+        return `Cursors Richtlinie zur zulässigen Nutzung`;
+      case "es":
+        return `Política de uso aceptable de Cursor`;
+      case "fr":
+        return `Politique d’utilisation acceptable de Cursor`;
+      case "ja":
+        return `Cursor の許容利用ポリシー`;
+      case "ko":
+        return `Cursor 허용 사용 정책`;
+      case "pt-BR":
+        return `Política de uso aceitável do Cursor`;
+      case "ru":
+        return `Правила допустимого использования Cursor`;
+      case "vi":
+        return `Chính sách sử dụng được chấp nhận của Cursor`;
+      case "zh-Hans":
+        return `Cursor 可接受使用政策`;
+      case "zh-Hant":
+        return `Cursor 可接受使用政策`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š áççéþţáƀļé ûšé þöļîçý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's acceptable use policy‬`;
+    }
+    return `Cursor's acceptable use policy`;
+  }
+  function accountsCursorAgentLinkTerms() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شروط Cursor`;
+      case "de":
+        return `Cursors Bedingungen`;
+      case "es":
+        return `Condiciones de Cursor`;
+      case "fr":
+        return `Conditions de Cursor`;
+      case "ja":
+        return `Cursor の規約`;
+      case "ko":
+        return `Cursor 약관`;
+      case "pt-BR":
+        return `Termos do Cursor`;
+      case "ru":
+        return `Условия Cursor`;
+      case "vi":
+        return `Điều khoản của Cursor`;
+      case "zh-Hans":
+        return `Cursor 条款`;
+      case "zh-Hant":
+        return `Cursor 條款`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š ţéŕɱš ~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's terms‬`;
+    }
+    return `Cursor's terms`;
+  }
+  function accountsCursorAgentLoginFinish() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أكمل تسجيل الدخول إلى Cursor في متصفحك، ثم عُد إلى هنا.`;
+      case "de":
+        return `Schließe die Anmeldung bei Cursor im Browser ab und komm dann hierher zurück.`;
+      case "es":
+        return `Termina de iniciar sesión en Cursor en tu navegador y vuelve aquí.`;
+      case "fr":
+        return `Terminez la connexion à Cursor dans votre navigateur, puis revenez ici.`;
+      case "ja":
+        return `ブラウザで Cursor へのサインインを終えたら、ここに戻ってください。`;
+      case "ko":
+        return `브라우저에서 Cursor 로그인을 마친 뒤 여기로 돌아오세요.`;
+      case "pt-BR":
+        return `Termine o login no Cursor pelo navegador e depois volte aqui.`;
+      case "ru":
+        return `Завершите вход в Cursor в браузере, затем вернитесь сюда.`;
+      case "vi":
+        return `Hoàn tất đăng nhập Cursor trên trình duyệt của bạn, rồi quay lại đây.`;
+      case "zh-Hans":
+        return `请在浏览器中完成 Cursor 登录，然后回到这里。`;
+      case "zh-Hant":
+        return `請在瀏覽器中完成 Cursor 登入，然後回到這裡。`;
+      case "en-XA":
+        return `[Ƒîñîšĥ šîĝñîñĝ îñ ţö Çûŕšöŕ îñ ýöûŕ ƀŕöŵšéŕ, ţĥéñ çöɱé ƀáçķ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Finish signing in to Cursor in your browser, then come back here.‬`;
+    }
+    return `Finish signing in to Cursor in your browser, then come back here.`;
+  }
+  function accountsCursorAgentLoginKeyRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجّل خطة Cursor الدخول عبر Grok Build، وليس باستخدام مفتاح.`;
+      case "de":
+        return `Ein Cursor-Tarif meldet sich über Grok Build an, nicht mit einem Schlüssel.`;
+      case "es":
+        return `Un plan de Cursor inicia sesión con Grok Build, no con una clave.`;
+      case "fr":
+        return `Un forfait Cursor se connecte via Grok Build, pas avec une clé.`;
+      case "ja":
+        return `Cursor のプランはキーではなく Grok Build でサインインします。`;
+      case "ko":
+        return `Cursor 요금제는 키가 아니라 Grok Build로 로그인해요.`;
+      case "pt-BR":
+        return `Um plano do Cursor faz login pelo Grok Build, não com uma chave.`;
+      case "ru":
+        return `Тариф Cursor подключается через вход в Grok Build, а не по ключу.`;
+      case "vi":
+        return `Gói Cursor đăng nhập thông qua Grok Build, không dùng khóa.`;
+      case "zh-Hans":
+        return `Cursor 套餐通过 Grok Build 登录，而不是用密钥。`;
+      case "zh-Hant":
+        return `Cursor 方案透過 Grok Build 登入，而不是用金鑰。`;
+      case "en-XA":
+        return `[Å Çûŕšöŕ þļáñ šîĝñš îñ ţĥŕöûĝĥ Ĝŕöķ Ɓûîļð, ñöţ ŵîţĥ á ķéý. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A Cursor plan signs in through Grok Build, not with a key.‬`;
+    }
+    return `A Cursor plan signs in through Grok Build, not with a key.`;
+  }
+  function accountsCursorAgentLoginNoToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يحفظ Grok Build تسجيل دخول في مجلد هذا الحساب. حاول مرة أخرى.`;
+      case "de":
+        return `Grok Build hat keine Anmeldung im Ordner dieses Kontos gespeichert. Versuche es erneut.`;
+      case "es":
+        return `Grok Build no guardó ningún inicio de sesión en la carpeta de esta cuenta. Inténtalo de nuevo.`;
+      case "fr":
+        return `Grok Build n’a enregistré aucune connexion dans le dossier de ce compte. Réessayez.`;
+      case "ja":
+        return `Grok Build がこのアカウントのフォルダにサインインを保存しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Grok Build가 이 계정의 폴더에 로그인을 저장하지 않았어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Grok Build não salvou um login na pasta desta conta. Tente novamente.`;
+      case "ru":
+        return `Grok Build не сохранил вход в папке этого аккаунта. Попробуйте снова.`;
+      case "vi":
+        return `Grok Build đã không lưu thông tin đăng nhập trong thư mục của tài khoản này. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Grok Build 未在此账户的文件夹中保存登录。请重试。`;
+      case "zh-Hant":
+        return `Grok Build 未在此帳號的資料夾中儲存登入。請重試。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð ðîð ñöţ šáṽé á šîĝñ-îñ îñ ţĥîš áççöûñţ'š ƒöļðéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build did not save a sign-in in this account's folder. Try again.‬`;
+    }
+    return `Grok Build did not save a sign-in in this account's folder. Try again.`;
+  }
+  function accountsCursorAgentLoginOpening() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ فتح Cursor في متصفحك لتسجيل الدخول إلى Grok Build...`;
+      case "de":
+        return `Cursor wird im Browser geöffnet, um dich bei Grok Build anzumelden...`;
+      case "es":
+        return `Abriendo Cursor en tu navegador para iniciar sesión en Grok Build...`;
+      case "fr":
+        return `Ouverture de Cursor dans votre navigateur pour vous connecter à Grok Build...`;
+      case "ja":
+        return `Grok Build にサインインするため、ブラウザで Cursor を開いています...`;
+      case "ko":
+        return `Grok Build에 로그인하려고 브라우저에서 Cursor를 여는 중...`;
+      case "pt-BR":
+        return `Abrindo o Cursor no navegador para fazer login no Grok Build...`;
+      case "ru":
+        return `Открываем Cursor в браузере для входа в Grok Build…`;
+      case "vi":
+        return `Đang mở Cursor trên trình duyệt của bạn để đăng nhập vào Grok Build...`;
+      case "zh-Hans":
+        return `正在浏览器中打开 Cursor 以登录 Grok Build...`;
+      case "zh-Hant":
+        return `正在瀏覽器中開啟 Cursor 以登入 Grok Build...`;
+      case "en-XA":
+        return `[Öþéñîñĝ Çûŕšöŕ îñ ýöûŕ ƀŕöŵšéŕ ţö šîĝñ îñ ţö Ĝŕöķ Ɓûîļð... ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Opening Cursor in your browser to sign in to Grok Build...‬`;
+    }
+    return `Opening Cursor in your browser to sign in to Grok Build...`;
+  }
+  function accountsCursorAgentLoginTimedOut() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استغرق تسجيل الدخول إلى Cursor وقتًا طويلًا. حاول مرة أخرى.`;
+      case "de":
+        return `Die Cursor-Anmeldung hat zu lange gedauert. Versuch es noch einmal.`;
+      case "es":
+        return `El inicio de sesión en Cursor tardó demasiado. Vuelve a intentarlo.`;
+      case "fr":
+        return `La connexion à Cursor a pris trop de temps. Réessayez.`;
+      case "ja":
+        return `Cursor のサインインに時間がかかりすぎました。もう一度お試しください。`;
+      case "ko":
+        return `Cursor 로그인이 너무 오래 걸렸어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O login no Cursor demorou demais. Tente de novo.`;
+      case "ru":
+        return `Вход в Cursor занял слишком много времени. Попробуйте снова.`;
+      case "vi":
+        return `Quá trình đăng nhập Cursor mất quá nhiều thời gian. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Cursor 登录用时过长。请重试。`;
+      case "zh-Hant":
+        return `Cursor 登入花了太久。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé Çûŕšöŕ šîĝñ-îñ ţööķ ţöö ļöñĝ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Cursor sign-in took too long. Try again.‬`;
+    }
+    return `The Cursor sign-in took too long. Try again.`;
+  }
+  function accountsCursorAgentLoginUnfinished() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل تسجيل الدخول إلى Cursor. حاول مرة أخرى.`;
+      case "de":
+        return `Die Cursor-Anmeldung wurde nicht abgeschlossen. Versuch es noch einmal.`;
+      case "es":
+        return `El inicio de sesión en Cursor no terminó. Vuelve a intentarlo.`;
+      case "fr":
+        return `La connexion à Cursor n’a pas abouti. Réessayez.`;
+      case "ja":
+        return `Cursor のサインインが完了しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Cursor 로그인이 끝나지 않았어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O login no Cursor não terminou. Tente de novo.`;
+      case "ru":
+        return `Вход в Cursor не завершился. Попробуйте снова.`;
+      case "vi":
+        return `Quá trình đăng nhập Cursor chưa hoàn tất. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Cursor 登录未完成。请重试。`;
+      case "zh-Hant":
+        return `Cursor 登入未完成。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé Çûŕšöŕ šîĝñ-îñ ðîð ñöţ ƒîñîšĥ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Cursor sign-in did not finish. Try again.‬`;
+    }
+    return `The Cursor sign-in did not finish. Try again.`;
+  }
+  function accountsCursorAgentMissing(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `Grok Build، برنامج الوكلاء من Cursor، غير مثبّت على ${here}. ثبّته لاستخدام خطة Cursor هنا.`;
+      case "de":
+        return `Grok Build, Cursors Agentenprogramm, ist auf ${here} nicht installiert. Installiere es, um deinen Cursor-Tarif hier zu nutzen.`;
+      case "es":
+        return `Grok Build, el programa de agentes de Cursor, no está instalado en ${here}. Instálalo para usar tu plan de Cursor aquí.`;
+      case "fr":
+        return `Grok Build, le programme d’agent de Cursor, n’est pas installé sur ${here}. Installez-le pour utiliser votre forfait Cursor ici.`;
+      case "ja":
+        return `${here} に Cursor のエージェントプログラム Grok Build がインストールされていません。ここで Cursor のプランを使うにはインストールしてください。`;
+      case "ko":
+        return `${here}에 Cursor의 에이전트 프로그램인 Grok Build가 설치되어 있지 않아요. 여기서 Cursor 요금제를 쓰려면 설치하세요.`;
+      case "pt-BR":
+        return `O Grok Build, o programa de agentes do Cursor, não está instalado em ${here}. Instale-o para usar seu plano do Cursor aqui.`;
+      case "ru":
+        return `Агентская программа Cursor Grok Build не установлена на ${here}. Установите её, чтобы использовать здесь ваш тариф Cursor.`;
+      case "vi":
+        return `Grok Build, chương trình tác nhân của Cursor, chưa được cài đặt trên ${here}. Hãy cài đặt để dùng gói Cursor của bạn tại đây.`;
+      case "zh-Hans":
+        return `${here} 上未安装 Cursor 的智能体程序 Grok Build。安装后即可在这里使用你的 Cursor 套餐。`;
+      case "zh-Hant":
+        return `${here} 上尚未安裝 Cursor 的代理程式 Grok Build。安裝後即可在這裡使用你的 Cursor 方案。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð, Çûŕšöŕ'š áĝéñţ þŕöĝŕáɱ, îšñ'ţ îñšţáļļéð öñ ${here}. Îñšţáļļ îţ ţö ûšé ýöûŕ Çûŕšöŕ þļáñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build, Cursor's agent program, isn't installed on ‬${here}‮. Install it to use your Cursor plan here.‬`;
+    }
+    return `Grok Build, Cursor's agent program, isn't installed on ${here}. Install it to use your Cursor plan here.`;
+  }
+  function accountsCursorAgentModelNotOffered(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقدّم Grok Build النموذج ${model} مع تسجيل الدخول هذا إلى Cursor.`;
+      case "de":
+        return `Grok Build bietet das Modell ${model} mit dieser Cursor-Anmeldung nicht an.`;
+      case "es":
+        return `Grok Build no ofrece el modelo ${model} con este inicio de sesión de Cursor.`;
+      case "fr":
+        return `Grok Build ne propose pas le modèle ${model} avec cette connexion Cursor.`;
+      case "ja":
+        return `この Cursor のサインインでは、Grok Build はモデル ${model} を提供していません。`;
+      case "ko":
+        return `이 Cursor 로그인에서는 Grok Build가 ${model} 모델을 제공하지 않아요.`;
+      case "pt-BR":
+        return `O Grok Build não oferece o modelo ${model} com este login do Cursor.`;
+      case "ru":
+        return `Grok Build не предлагает модель ${model} с этим входом в Cursor.`;
+      case "vi":
+        return `Grok Build không cung cấp mô hình ${model} trên tài khoản đăng nhập Cursor này.`;
+      case "zh-Hans":
+        return `此 Cursor 登录下 Grok Build 不提供模型 ${model}。`;
+      case "zh-Hant":
+        return `此 Cursor 登入下 Grok Build 不提供模型 ${model}。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð ðöéš ñöţ öƒƒéŕ ţĥé ɱöðéļ ${model} öñ ţĥîš Çûŕšöŕ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build does not offer the model ‬${model}‮ on this Cursor sign-in.‬`;
+    }
+    return `Grok Build does not offer the model ${model} on this Cursor sign-in.`;
+  }
+  function accountsCursorAgentModelUnconfirmed(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يؤكد Grok Build النموذج ${model}، لذلك لم يرسل إليه Infinitary أي عمل.`;
+      case "de":
+        return `Grok Build hat das Modell ${model} nicht bestätigt, deshalb hat Infinitary ihm keine Arbeit geschickt.`;
+      case "es":
+        return `Grok Build no confirmó el modelo ${model}, así que Infinitary no le envió trabajo.`;
+      case "fr":
+        return `Grok Build n’a pas confirmé le modèle ${model}, donc Infinitary ne lui a envoyé aucun travail.`;
+      case "ja":
+        return `Grok Build がモデル ${model} を確認しなかったため、Infinitary は作業を送りませんでした。`;
+      case "ko":
+        return `Grok Build가 ${model} 모델을 확인하지 않아서 Infinitary는 작업을 보내지 않았어요.`;
+      case "pt-BR":
+        return `O Grok Build não confirmou o modelo ${model}, então o Infinitary não enviou trabalho a ele.`;
+      case "ru":
+        return `Grok Build не подтвердил модель ${model}, поэтому Infinitary не отправил ему работу.`;
+      case "vi":
+        return `Grok Build không xác nhận mô hình ${model}, nên Infinitary đã không gửi công việc.`;
+      case "zh-Hans":
+        return `Grok Build 没有确认模型 ${model}，所以 Infinitary 没有给它发送任何工作。`;
+      case "zh-Hant":
+        return `Grok Build 沒有確認模型 ${model}，所以 Infinitary 沒有傳送任何工作給它。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð ðîð ñöţ çöñƒîŕɱ ţĥé ɱöðéļ ${model}, šö Îñƒîñîţáŕý šéñţ îţ ñö ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build did not confirm the model ‬${model}‮, so Infinitary sent it no work.‬`;
+    }
+    return `Grok Build did not confirm the model ${model}, so Infinitary sent it no work.`;
+  }
+  function accountsCursorAgentNoOneShot() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل Cursor أفراد الطاقم فقط، لا نائب القبطان ولا أسئلة التطبيق المنفردة.`;
+      case "de":
+        return `Cursor führt nur Crewmitglieder aus, nicht den ersten Offizier und nicht die einzelnen Fragen der App.`;
+      case "es":
+        return `Cursor solo ejecuta a los tripulantes, no al primer oficial ni las preguntas sueltas de la app.`;
+      case "fr":
+        return `Cursor fait tourner les équipiers uniquement, pas le second ni les questions ponctuelles de l’app.`;
+      case "ja":
+        return `Cursor で動くのは乗組員だけで、一等航海士やアプリの単発の質問は扱いません。`;
+      case "ko":
+        return `Cursor는 선원만 실행하고, 일등항해사나 앱의 단발성 질문은 실행하지 않아요.`;
+      case "pt-BR":
+        return `O Cursor executa só os tripulantes, não o imediato nem as perguntas avulsas do app.`;
+      case "ru":
+        return `Cursor запускает только членов экипажа, но не старпома и не разовые вопросы приложения.`;
+      case "vi":
+        return `Cursor chỉ chạy các thủy thủ, không chạy thuyền phó hay các câu hỏi đơn lẻ của ứng dụng.`;
+      case "zh-Hans":
+        return `Cursor 只运行船员，不运行大副，也不运行应用的单次提问。`;
+      case "zh-Hant":
+        return `Cursor 只執行船員，不執行大副，也不執行 App 的單次提問。`;
+      case "en-XA":
+        return `[Çûŕšöŕ ŕûñš çŕéŵɱáţéš öñļý, ñöţ ţĥé ƒîŕšţ ɱáţé öŕ ţĥé áþþ'š öñé-öƒƒ ǫûéšţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor runs crewmates only, not the first mate or the app's one-off questions.‬`;
+    }
+    return `Cursor runs crewmates only, not the first mate or the app's one-off questions.`;
+  }
+  function accountsCursorAgentNoReader() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع Cursor تشغيل فرد طاقم يقرأ بيانات من الخارج، لأن أدوات Grok Build لا يمكن قصرها على القراءة.`;
+      case "de":
+        return `Cursor kann kein Crewmitglied ausführen, das Daten von außen liest, weil sich die Werkzeuge von Grok Build nicht aufs Lesen beschränken lassen.`;
+      case "es":
+        return `Cursor no puede ejecutar un tripulante que lee datos de fuera, porque las herramientas de Grok Build no se pueden limitar a leer.`;
+      case "fr":
+        return `Cursor ne peut pas exécuter un équipier qui lit des données extérieures, car les outils de Grok Build ne peuvent pas être limités à la lecture.`;
+      case "ja":
+        return `Cursor では、外部のデータを読む乗組員は動かせません。Grok Build のツールを読み取りだけに制限できないためです。`;
+      case "ko":
+        return `Cursor는 외부 데이터를 읽는 선원을 실행할 수 없어요. Grok Build의 도구를 읽기 전용으로 제한할 수 없기 때문이에요.`;
+      case "pt-BR":
+        return `O Cursor não pode executar um tripulante que lê dados de fora, porque as ferramentas do Grok Build não podem ficar limitadas à leitura.`;
+      case "ru":
+        return `Cursor не может запустить члена экипажа, который читает внешние данные, потому что инструменты Grok Build нельзя ограничить только чтением.`;
+      case "vi":
+        return `Cursor không thể chạy thủy thủ đọc dữ liệu bên ngoài, vì không thể giới hạn công cụ của Grok Build ở chế độ chỉ đọc.`;
+      case "zh-Hans":
+        return `Cursor 无法运行读取外部数据的船员，因为 Grok Build 的工具无法限制为只读。`;
+      case "zh-Hant":
+        return `Cursor 無法執行讀取外部資料的船員，因為 Grok Build 的工具無法限制為唯讀。`;
+      case "en-XA":
+        return `[Çûŕšöŕ çáññöţ ŕûñ á çŕéŵɱáţé ţĥáţ ŕéáðš öûţšîðé ðáţá, ƀéçáûšé Ĝŕöķ Ɓûîļð'š ţööļš çáññöţ ƀé ļîɱîţéð ţö ŕéáðîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor cannot run a crewmate that reads outside data, because Grok Build's tools cannot be limited to reading.‬`;
+    }
+    return `Cursor cannot run a crewmate that reads outside data, because Grok Build's tools cannot be limited to reading.`;
+  }
+  function accountsCursorAgentNoTools(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع Grok Build على ${here} الوصول إلى أدوات Infinitary. حدّث Grok Build، ثم ابدأ المهمة من جديد.`;
+      case "de":
+        return `Grok Build auf ${here} erreicht die Werkzeuge von Infinitary nicht. Aktualisiere Grok Build und starte die Aufgabe dann neu.`;
+      case "es":
+        return `El Grok Build de ${here} no puede acceder a las herramientas de Infinitary. Actualiza Grok Build y vuelve a iniciar la tarea.`;
+      case "fr":
+        return `Le Grok Build de ${here} ne peut pas atteindre les outils d’Infinitary. Mettez à jour Grok Build, puis relancez la tâche.`;
+      case "ja":
+        return `${here} の Grok Build が Infinitary のツールにアクセスできません。Grok Build を更新してから、タスクをもう一度開始してください。`;
+      case "ko":
+        return `${here}의 Grok Build가 Infinitary 도구에 접근할 수 없어요. Grok Build를 업데이트한 뒤 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `O Grok Build em ${here} não consegue acessar as ferramentas do Infinitary. Atualize o Grok Build e inicie a tarefa de novo.`;
+      case "ru":
+        return `Grok Build на ${here} не может обратиться к инструментам Infinitary. Обновите Grok Build, затем снова запустите задачу.`;
+      case "vi":
+        return `Grok Build trên ${here} không thể truy cập các công cụ của Infinitary. Hãy cập nhật Grok Build, rồi khởi chạy lại tác vụ.`;
+      case "zh-Hans":
+        return `${here} 上的 Grok Build 无法访问 Infinitary 的工具。请更新 Grok Build，然后重新开始任务。`;
+      case "zh-Hant":
+        return `${here} 上的 Grok Build 無法存取 Infinitary 的工具。請更新 Grok Build，然後重新開始任務。`;
+      case "en-XA":
+        return `[Ţĥé Ĝŕöķ Ɓûîļð öñ ${here} çáññöţ ŕéáçĥ Îñƒîñîţáŕý'š ţööļš. Ûþðáţé Ĝŕöķ Ɓûîļð, ţĥéñ šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Grok Build on ‬${here}‮ cannot reach Infinitary's tools. Update Grok Build, then start the task again.‬`;
+    }
+    return `The Grok Build on ${here} cannot reach Infinitary's tools. Update Grok Build, then start the task again.`;
+  }
+  function accountsCursorAgentNotIsolated(input2) {
+    const found = input2.found;
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كان Grok Build على ${here} سيحمّل ${found}، ولم يعطه Infinitary ذلك، لذلك لم يشغّله Infinitary. أزل ذلك من حيث يقرؤه Grok Build، ثم ابدأ المهمة من جديد.`;
+      case "de":
+        return `Grok Build auf ${here} würde ${found} laden, was Infinitary ihm nicht gegeben hat, deshalb hat Infinitary es nicht gestartet. Entferne das dort, wo Grok Build es liest, und starte die Aufgabe dann neu.`;
+      case "es":
+        return `El Grok Build de ${here} cargaría ${found}, que Infinitary no le dio, así que Infinitary no lo inició. Quítalo de donde Grok Build lo lee y vuelve a iniciar la tarea.`;
+      case "fr":
+        return `Le Grok Build de ${here} chargerait ${found}, qu’Infinitary ne lui a pas donné, alors Infinitary ne l’a pas démarré. Retirez-le de l’endroit où Grok Build le lit, puis relancez la tâche.`;
+      case "ja":
+        return `${here} の Grok Build は、Infinitary が渡していない ${found} を読み込もうとしたため、Infinitary は起動しませんでした。Grok Build が読み込む場所からそれらを取り除いてから、タスクをもう一度開始してください。`;
+      case "ko":
+        return `${here}의 Grok Build가 Infinitary가 주지 않은 ${found}을(를) 불러오려고 해서 Infinitary가 시작하지 않았어요. Grok Build가 읽는 곳에서 이를 없앤 뒤 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `O Grok Build em ${here} carregaria ${found}, que o Infinitary não deu a ele, então o Infinitary não o iniciou. Remova isso de onde o Grok Build lê e inicie a tarefa de novo.`;
+      case "ru":
+        return `Grok Build на ${here} загрузил бы ${found}, чего Infinitary ему не давал, поэтому Infinitary его не запустил. Уберите это оттуда, откуда Grok Build это читает, затем снова запустите задачу.`;
+      case "vi":
+        return `Grok Build trên ${here} sẽ tải ${found}, những thứ Infinitary không cấp cho nó, nên Infinitary đã không khởi chạy nó. Hãy gỡ chúng khỏi nơi Grok Build đọc, rồi khởi chạy lại tác vụ.`;
+      case "zh-Hans":
+        return `${here} 上的 Grok Build 会加载 ${found}，这些不是 Infinitary 给它的，所以 Infinitary 没有启动它。请从 Grok Build 读取它们的位置移除它们，然后重新开始任务。`;
+      case "zh-Hant":
+        return `${here} 上的 Grok Build 會載入 ${found}，這些不是 Infinitary 給它的，所以 Infinitary 沒有啟動它。請從 Grok Build 讀取它們的位置移除它們，然後重新開始任務。`;
+      case "en-XA":
+        return `[Ţĥé Ĝŕöķ Ɓûîļð öñ ${here} ŵöûļð ļöáð ${found}, ŵĥîçĥ Îñƒîñîţáŕý ðîð ñöţ ĝîṽé îţ, šö Îñƒîñîţáŕý ðîð ñöţ šţáŕţ îţ. Ŕéɱöṽé ţĥéɱ ƒŕöɱ ŵĥéŕé Ĝŕöķ Ɓûîļð ŕéáðš ţĥéɱ, ţĥéñ šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Grok Build on ‬${here}‮ would load ‬${found}‮, which Infinitary did not give it, so Infinitary did not start it. Remove them from where Grok Build reads them, then start the task again.‬`;
+    }
+    return `The Grok Build on ${here} would load ${found}, which Infinitary did not give it, so Infinitary did not start it. Remove them from where Grok Build reads them, then start the task again.`;
+  }
+  function accountsCursorAgentNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫不`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function accountsCursorAgentOnlyHere(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل Cursor أفراد الطاقم على ${here} فقط.`;
+      case "de":
+        return `Cursor führt Crewmitglieder nur auf ${here} aus.`;
+      case "es":
+        return `Cursor solo ejecuta tripulantes en ${here}.`;
+      case "fr":
+        return `Cursor fait tourner les équipiers uniquement sur ${here}.`;
+      case "ja":
+        return `Cursor で乗組員を動かせるのは ${here} だけです。`;
+      case "ko":
+        return `Cursor는 ${here}에서만 선원을 실행해요.`;
+      case "pt-BR":
+        return `O Cursor executa tripulantes só em ${here}.`;
+      case "ru":
+        return `Cursor запускает членов экипажа только на ${here}.`;
+      case "vi":
+        return `Cursor chỉ chạy các thủy thủ trên ${here}.`;
+      case "zh-Hans":
+        return `Cursor 只在 ${here} 上运行船员。`;
+      case "zh-Hant":
+        return `Cursor 只在 ${here} 上執行船員。`;
+      case "en-XA":
+        return `[Çûŕšöŕ ŕûñš çŕéŵɱáţéš öñļý öñ ${here}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor runs crewmates only on ‬${here}‮.‬`;
+    }
+    return `Cursor runs crewmates only on ${here}.`;
+  }
+  function accountsCursorAgentSignInGo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول باستخدام Cursor`;
+      case "de":
+        return `Mit Cursor anmelden`;
+      case "es":
+        return `Iniciar sesión con Cursor`;
+      case "fr":
+        return `Se connecter avec Cursor`;
+      case "ja":
+        return `Cursor でサインイン`;
+      case "ko":
+        return `Cursor로 로그인`;
+      case "pt-BR":
+        return `Fazer login com o Cursor`;
+      case "ru":
+        return `Войти через Cursor`;
+      case "vi":
+        return `Đăng nhập bằng Cursor`;
+      case "zh-Hans":
+        return `使用 Cursor 登录`;
+      case "zh-Hant":
+        return `使用 Cursor 登入`;
+      case "en-XA":
+        return `[Šîĝñ îñ ŵîţĥ Çûŕšöŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in with Cursor‬`;
+    }
+    return `Sign in with Cursor`;
+  }
+  function accountsCursorAgentSignedOut(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يسجّل Grok Build على ${here} الدخول إلى Cursor لصالح Infinitary. اربط Cursor مجددًا في الإعدادات، ثم ابدأ المهمة من جديد.`;
+      case "de":
+        return `Grok Build ist auf ${here} nicht für Infinitary bei Cursor angemeldet. Verbinde Cursor in den Einstellungen erneut und starte die Aufgabe dann neu.`;
+      case "es":
+        return `Grok Build no tiene iniciada la sesión de Cursor para Infinitary en ${here}. Vuelve a conectar Cursor en Configuración y vuelve a iniciar la tarea.`;
+      case "fr":
+        return `Grok Build n’est pas connecté à Cursor pour Infinitary sur ${here}. Reconnectez Cursor dans Réglages, puis relancez la tâche.`;
+      case "ja":
+        return `${here} の Grok Build は、Infinitary 用に Cursor にサインインしていません。設定で Cursor をもう一度接続してから、タスクをもう一度開始してください。`;
+      case "ko":
+        return `${here}의 Grok Build가 Infinitary용으로 Cursor에 로그인하지 않았어요. 설정에서 Cursor를 다시 연결한 뒤 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `O Grok Build não tem login feito no Cursor para o Infinitary em ${here}. Conecte o Cursor de novo em Ajustes e inicie a tarefa de novo.`;
+      case "ru":
+        return `Grok Build на ${here} не выполнил вход в Cursor для Infinitary. Снова подключите Cursor в Настройках, затем снова запустите задачу.`;
+      case "vi":
+        return `Grok Build chưa đăng nhập Cursor cho Infinitary trên ${here}. Hãy kết nối lại Cursor trong Cài đặt, rồi khởi chạy lại tác vụ.`;
+      case "zh-Hans":
+        return `${here} 上的 Grok Build 未为 Infinitary 登录 Cursor。请在“设置”中重新连接 Cursor，然后重新开始任务。`;
+      case "zh-Hant":
+        return `${here} 上的 Grok Build 未替 Infinitary 登入 Cursor。請在「設定」中重新連接 Cursor，然後重新開始任務。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð îš ñöţ šîĝñéð îñ ţö Çûŕšöŕ ƒöŕ Îñƒîñîţáŕý öñ ${here}. Çöññéçţ Çûŕšöŕ áĝáîñ îñ Šéţţîñĝš, ţĥéñ šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build is not signed in to Cursor for Infinitary on ‬${here}‮. Connect Cursor again in Settings, then start the task again.‬`;
+    }
+    return `Grok Build is not signed in to Cursor for Infinitary on ${here}. Connect Cursor again in Settings, then start the task again.`;
+  }
+  function accountsCursorAgentStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف Grok Build.`;
+      case "de":
+        return `Grok Build wurde beendet.`;
+      case "es":
+        return `Grok Build se detuvo.`;
+      case "fr":
+        return `Grok Build s’est arrêté.`;
+      case "ja":
+        return `Grok Build が停止しました。`;
+      case "ko":
+        return `Grok Build가 멈췄어요.`;
+      case "pt-BR":
+        return `O Grok Build parou.`;
+      case "ru":
+        return `Grok Build остановился.`;
+      case "vi":
+        return `Grok Build đã dừng.`;
+      case "zh-Hans":
+        return `Grok Build 已停止。`;
+      case "zh-Hant":
+        return `Grok Build 已停止。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð šţöþþéð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build stopped.‬`;
+    }
+    return `Grok Build stopped.`;
+  }
+  function accountsCursorAgentStoppedSaying(input2) {
+    const detail = input2.detail;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف Grok Build: ${detail}`;
+      case "de":
+        return `Grok Build wurde beendet: ${detail}`;
+      case "es":
+        return `Grok Build se detuvo: ${detail}`;
+      case "fr":
+        return `Grok Build s’est arrêté : ${detail}`;
+      case "ja":
+        return `Grok Build が停止しました: ${detail}`;
+      case "ko":
+        return `Grok Build가 멈췄어요: ${detail}`;
+      case "pt-BR":
+        return `O Grok Build parou: ${detail}`;
+      case "ru":
+        return `Grok Build остановился: ${detail}`;
+      case "vi":
+        return `Grok Build đã dừng: ${detail}`;
+      case "zh-Hans":
+        return `Grok Build 已停止：${detail}`;
+      case "zh-Hant":
+        return `Grok Build 已停止：${detail}`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð šţöþþéð: ${detail} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build stopped: ‬${detail}`;
+    }
+    return `Grok Build stopped: ${detail}`;
+  }
+  function accountsCursorAgentTooOld(input2) {
+    const here = input2.here;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصدار Grok Build على ${here} قديم جدًا للعمل مع Infinitary. حدّثه إلى الإصدار ${version2} أو أحدث.`;
+      case "de":
+        return `Grok Build auf ${here} ist zu alt für Infinitary. Aktualisiere es auf Version ${version2} oder neuer.`;
+      case "es":
+        return `El Grok Build de ${here} es demasiado antiguo para funcionar con Infinitary. Actualízalo a la versión ${version2} o posterior.`;
+      case "fr":
+        return `Le Grok Build de ${here} est trop ancien pour fonctionner avec Infinitary. Mettez-le à jour vers la version ${version2} ou ultérieure.`;
+      case "ja":
+        return `${here} の Grok Build は古すぎて Infinitary で使えません。バージョン ${version2} 以降に更新してください。`;
+      case "ko":
+        return `${here}의 Grok Build가 너무 오래되어 Infinitary와 함께 쓸 수 없어요. ${version2} 이상으로 업데이트하세요.`;
+      case "pt-BR":
+        return `O Grok Build em ${here} é antigo demais para funcionar com o Infinitary. Atualize para a versão ${version2} ou mais recente.`;
+      case "ru":
+        return `Grok Build на ${here} слишком старый для работы с Infinitary. Обновите его до версии ${version2} или новее.`;
+      case "vi":
+        return `Grok Build trên ${here} quá cũ để hoạt động với Infinitary. Hãy cập nhật lên phiên bản ${version2} trở lên.`;
+      case "zh-Hans":
+        return `${here} 上的 Grok Build 版本太旧，无法与 Infinitary 配合使用。请更新到 ${version2} 或更高版本。`;
+      case "zh-Hant":
+        return `${here} 上的 Grok Build 版本太舊，無法與 Infinitary 搭配使用。請更新到 ${version2} 或更新版本。`;
+      case "en-XA":
+        return `[Ţĥé Ĝŕöķ Ɓûîļð öñ ${here} îš ţöö öļð ţö ŵöŕķ ŵîţĥ Îñƒîñîţáŕý. Ûþðáţé îţ ţö ṽéŕšîöñ ${version2} öŕ ļáţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Grok Build on ‬${here}‮ is too old to work with Infinitary. Update it to version ‬${version2}‮ or later.‬`;
+    }
+    return `The Grok Build on ${here} is too old to work with Infinitary. Update it to version ${version2} or later.`;
+  }
+  function accountsCursorAgentTurnLimit(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف Grok Build الدور عند حدّه الخاص (${reason}).`;
+      case "de":
+        return `Grok Build hat den Durchgang an seiner eigenen Grenze beendet (${reason}).`;
+      case "es":
+        return `Grok Build detuvo el turno en su propio límite (${reason}).`;
+      case "fr":
+        return `Grok Build a arrêté le tour à sa propre limite (${reason}).`;
+      case "ja":
+        return `Grok Build が独自の上限でターンを止めました（${reason}）。`;
+      case "ko":
+        return `Grok Build가 자체 한도에서 차례를 멈췄어요(${reason}).`;
+      case "pt-BR":
+        return `O Grok Build parou o turno no próprio limite (${reason}).`;
+      case "ru":
+        return `Grok Build остановил ход, достигнув собственного ограничения (${reason}).`;
+      case "vi":
+        return `Grok Build đã dừng lượt chạy theo giới hạn riêng của nó (${reason}).`;
+      case "zh-Hans":
+        return `Grok Build 在自身限制处停止了本轮（${reason}）。`;
+      case "zh-Hant":
+        return `Grok Build 在自身限制處停止了這一輪（${reason}）。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð šţöþþéð ţĥé ţûŕñ áţ îţš öŵñ ļîɱîţ (${reason}). ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build stopped the turn at its own limit (‬${reason}‮).‬`;
+    }
+    return `Grok Build stopped the turn at its own limit (${reason}).`;
+  }
+  function accountsCursorAgentTurnLimitUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا سبب مذكور`;
+      case "de":
+        return `ohne Angabe eines Grundes`;
+      case "es":
+        return `sin motivo indicado`;
+      case "fr":
+        return `aucune raison donnée`;
+      case "ja":
+        return `理由なし`;
+      case "ko":
+        return `이유 없음`;
+      case "pt-BR":
+        return `nenhum motivo informado`;
+      case "ru":
+        return `причина не указана`;
+      case "vi":
+        return `không có lý do cụ thể`;
+      case "zh-Hans":
+        return `未给出原因`;
+      case "zh-Hant":
+        return `未提供原因`;
+      case "en-XA":
+        return `[ñö ŕéášöñ ĝîṽéñ ~~~~~]`;
+      case "ar-XB":
+        return `‮no reason given‬`;
+    }
+    return `no reason given`;
+  }
+  function accountsCursorAgentUnchecked(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستطع Grok Build على ${here} أن يذكر ما سيحمّله، لذلك لم يشغّله Infinitary. حدّث Grok Build، ثم ابدأ المهمة من جديد.`;
+      case "de":
+        return `Grok Build auf ${here} konnte nicht sagen, was es laden würde, deshalb hat Infinitary es nicht gestartet. Aktualisiere Grok Build und starte die Aufgabe dann neu.`;
+      case "es":
+        return `El Grok Build de ${here} no pudo decir qué cargaría, así que Infinitary no lo inició. Actualiza Grok Build y vuelve a iniciar la tarea.`;
+      case "fr":
+        return `Le Grok Build de ${here} n’a pas pu dire ce qu’il chargerait, alors Infinitary ne l’a pas démarré. Mettez à jour Grok Build, puis relancez la tâche.`;
+      case "ja":
+        return `${here} の Grok Build が何を読み込むかを示さなかったため、Infinitary は起動しませんでした。Grok Build を更新してから、タスクをもう一度開始してください。`;
+      case "ko":
+        return `${here}의 Grok Build가 무엇을 불러올지 알려 주지 않아서 Infinitary가 시작하지 않았어요. Grok Build를 업데이트한 뒤 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `O Grok Build em ${here} não conseguiu dizer o que carregaria, então o Infinitary não o iniciou. Atualize o Grok Build e inicie a tarefa de novo.`;
+      case "ru":
+        return `Grok Build на ${here} не смог сообщить, что он загрузит, поэтому Infinitary его не запустил. Обновите Grok Build, затем снова запустите задачу.`;
+      case "vi":
+        return `Grok Build trên ${here} không cho biết nó sẽ tải những gì, nên Infinitary đã không khởi chạy nó. Hãy cập nhật Grok Build, rồi khởi chạy lại tác vụ.`;
+      case "zh-Hans":
+        return `${here} 上的 Grok Build 无法说明它会加载什么，所以 Infinitary 没有启动它。请更新 Grok Build，然后重新开始任务。`;
+      case "zh-Hant":
+        return `${here} 上的 Grok Build 無法說明它會載入什麼，所以 Infinitary 沒有啟動它。請更新 Grok Build，然後重新開始任務。`;
+      case "en-XA":
+        return `[Ţĥé Ĝŕöķ Ɓûîļð öñ ${here} çöûļð ñöţ šáý ŵĥáţ îţ ŵöûļð ļöáð, šö Îñƒîñîţáŕý ðîð ñöţ šţáŕţ îţ. Ûþðáţé Ĝŕöķ Ɓûîļð, ţĥéñ šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Grok Build on ‬${here}‮ could not say what it would load, so Infinitary did not start it. Update Grok Build, then start the task again.‬`;
+    }
+    return `The Grok Build on ${here} could not say what it would load, so Infinitary did not start it. Update Grok Build, then start the task again.`;
+  }
+  function accountsCursorAgentWarningRule(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحظر سياسة الاستخدام المقبول من Cursor «${rule}». قد تَعُدّ Cursor أفراد الطاقم الذين يشغّلهم تطبيق آخر وصولًا من هذا النوع.`;
+      case "de":
+        return `Cursors Richtlinie zur zulässigen Nutzung verbietet „${rule}“. Cursor kann Crewmitglieder, die eine andere App ausführt, als solchen Zugriff werten.`;
+      case "es":
+        return `La política de uso aceptable de Cursor prohíbe «${rule}». Cursor puede considerar ese tipo de acceso a los tripulantes que ejecuta otra app.`;
+      case "fr":
+        return `La politique d’utilisation acceptable de Cursor interdit « ${rule} ». Cursor peut considérer comme un tel accès les équipiers qu’une autre app fait tourner.`;
+      case "ja":
+        return `Cursor の許容利用ポリシーは「${rule}」を禁じています。Cursor は、ほかのアプリが動かす乗組員をそのようなアクセスとみなす場合があります。`;
+      case "ko":
+        return `Cursor 허용 사용 정책은 “${rule}”을(를) 금지해요. Cursor는 다른 앱이 실행하는 선원을 이런 접근으로 볼 수 있어요.`;
+      case "pt-BR":
+        return `A política de uso aceitável do Cursor proíbe “${rule}”. O Cursor pode considerar tripulantes executados por outro app como esse tipo de acesso.`;
+      case "ru":
+        return `Правила допустимого использования Cursor запрещают «${rule}». Cursor может счесть таким доступом членов экипажа, которых запускает другое приложение.`;
+      case "vi":
+        return `Chính sách sử dụng được chấp nhận của Cursor cấm “${rule}”. Cursor có thể coi các thủy thủ do ứng dụng khác chạy là kiểu truy cập đó.`;
+      case "zh-Hans":
+        return `Cursor 的可接受使用政策禁止“${rule}”。Cursor 可能会把其他应用运行的船员视为这种访问。`;
+      case "zh-Hant":
+        return `Cursor 的可接受使用政策禁止「${rule}」。Cursor 可能會把其他 App 執行的船員視為這種存取。`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š áççéþţáƀļé ûšé þöļîçý ƒöŕƀîðš “${rule}”. Çûŕšöŕ ɱáý çöûñţ çŕéŵɱáţéš ŕûñ ƀý áñöţĥéŕ áþþ áš šûçĥ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's acceptable use policy forbids “‬${rule}‮”. Cursor may count crewmates run by another app as such access.‬`;
+    }
+    return `Cursor's acceptable use policy forbids “${rule}”. Cursor may count crewmates run by another app as such access.`;
+  }
+  function accountsCursorAgentWarningRuns(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل أفراد الطاقم على النماذج في خطة Cursor الخاصة بك، عبر Grok Build، برنامج الوكلاء من Cursor على ${here}، وتسجيل دخولك إلى Cursor.`;
+      case "de":
+        return `Crewmitglieder arbeiten mit den Modellen deines Cursor-Tarifs, über Grok Build, Cursors Agentenprogramm auf ${here}, und deine eigene Cursor-Anmeldung.`;
+      case "es":
+        return `Los tripulantes usan los modelos de tu plan de Cursor, a través de Grok Build, el programa de agentes de Cursor en ${here}, y tu propio inicio de sesión de Cursor.`;
+      case "fr":
+        return `Les équipiers utilisent les modèles de votre forfait Cursor, via Grok Build, le programme d’agent de Cursor sur ${here}, et votre propre connexion Cursor.`;
+      case "ja":
+        return `乗組員は、${here} にある Cursor のエージェントプログラム Grok Build と、あなた自身の Cursor サインインを通じて、Cursor のプランのモデルで動きます。`;
+      case "ko":
+        return `선원들은 ${here}에 있는 Cursor의 에이전트 프로그램 Grok Build와 본인의 Cursor 로그인을 통해 Cursor 요금제의 모델로 일해요.`;
+      case "pt-BR":
+        return `Os tripulantes usam os modelos do seu plano do Cursor, pelo Grok Build, o programa de agentes do Cursor em ${here}, e com o seu próprio login do Cursor.`;
+      case "ru":
+        return `Члены экипажа работают на моделях из вашего тарифа Cursor — через Grok Build, агентскую программу Cursor на ${here}, и ваш собственный вход в Cursor.`;
+      case "vi":
+        return `Các thủy thủ chạy trên các mô hình trong gói Cursor của bạn, thông qua Grok Build, chương trình tác nhân của Cursor trên ${here}, và tài khoản đăng nhập Cursor của chính bạn.`;
+      case "zh-Hans":
+        return `船员通过 ${here} 上 Cursor 的智能体程序 Grok Build 和你自己的 Cursor 登录，使用你 Cursor 套餐中的模型。`;
+      case "zh-Hant":
+        return `船員會透過 ${here} 上 Cursor 的代理程式 Grok Build 和你自己的 Cursor 登入，使用你 Cursor 方案中的模型。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš ŕûñ öñ ţĥé ɱöðéļš îñ ýöûŕ Çûŕšöŕ þļáñ, ţĥŕöûĝĥ Ĝŕöķ Ɓûîļð, Çûŕšöŕ'š áĝéñţ þŕöĝŕáɱ öñ ${here}, áñð ýöûŕ öŵñ Çûŕšöŕ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates run on the models in your Cursor plan, through Grok Build, Cursor's agent program on ‬${here}‮, and your own Cursor sign-in.‬`;
+    }
+    return `Crewmates run on the models in your Cursor plan, through Grok Build, Cursor's agent program on ${here}, and your own Cursor sign-in.`;
+  }
+  function accountsCursorAgentWarningSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجّل صفحة Cursor نفسها دخولك، في مجلد يحتفظ به Infinitary لـ Grok Build، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+      case "de":
+        return `Cursors eigene Seite meldet dich an, in einem Ordner, den Infinitary für Grok Build anlegt, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+      case "es":
+        return `La propia página de Cursor inicia tu sesión, en una carpeta que Infinitary guarda para Grok Build, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+      case "fr":
+        return `C’est la page de Cursor qui vous connecte, dans un dossier qu’Infinitary garde pour Grok Build, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+      case "ja":
+        return `サインインは Cursor 自身のページで、Infinitary が Grok Build 用に用意したフォルダの中で行われ、Infinitary がパスワードやトークンを見ることはありません。`;
+      case "ko":
+        return `로그인은 Infinitary가 Grok Build용으로 두는 폴더에서 Cursor의 페이지가 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+      case "pt-BR":
+        return `A própria página do Cursor faz o seu login, numa pasta que o Infinitary mantém para o Grok Build, e o Infinitary nunca vê sua senha nem seus tokens.`;
+      case "ru":
+        return `Вход выполняет собственная страница Cursor, в папке, которую Infinitary держит для Grok Build, и Infinitary никогда не видит ваш пароль или токены.`;
+      case "vi":
+        return `Chính trang của Cursor thực hiện việc đăng nhập, trong một thư mục Infinitary giữ cho Grok Build, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+      case "zh-Hans":
+        return `由 Cursor 自己的页面为你登录，登录保存在 Infinitary 为 Grok Build 保留的文件夹中，Infinitary 永远看不到你的密码或令牌。`;
+      case "zh-Hant":
+        return `由 Cursor 自己的頁面為你登入，登入保存在 Infinitary 為 Grok Build 保留的資料夾中，Infinitary 永遠看不到你的密碼或權杖。`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š öŵñ þáĝé šîĝñš ýöû îñ, îñ á ƒöļðéŕ Îñƒîñîţáŕý ķééþš ƒöŕ Ĝŕöķ Ɓûîļð, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's own page signs you in, in a folder Infinitary keeps for Grok Build, and Infinitary never sees your password or tokens.‬`;
+    }
+    return `Cursor's own page signs you in, in a folder Infinitary keeps for Grok Build, and Infinitary never sees your password or tokens.`;
+  }
+  function accountsCursorAgentWarningSuspend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا رأت Cursor أن استخدامًا ما يخالف شروطها، فيمكنها تعليق حسابك أو إنهاؤه. وتخضع الخطة التي تدفع جهة عملك ثمنها أيضًا لاتفاق جهة عملك مع Cursor.`;
+      case "de":
+        return `Wenn Cursor eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es dein Konto sperren oder kündigen. Ein Tarif, den dein Arbeitgeber bezahlt, folgt außerdem dessen Vereinbarung mit Cursor.`;
+      case "es":
+        return `Si Cursor decide que un uso incumple sus condiciones, puede suspender o cerrar tu cuenta. Un plan que paga tu empresa también sigue el acuerdo de tu empresa con Cursor.`;
+      case "fr":
+        return `Si Cursor estime qu’un usage enfreint ses conditions, il peut suspendre ou fermer votre compte. Un forfait payé par votre employeur suit aussi l’accord de votre employeur avec Cursor.`;
+      case "ja":
+        return `Cursor が規約違反と判断した場合、アカウントが停止または解約されることがあります。勤務先が支払うプランには、勤務先と Cursor との契約も適用されます。`;
+      case "ko":
+        return `Cursor가 약관 위반이라고 판단하면 계정을 정지하거나 해지할 수 있어요. 회사가 비용을 내는 요금제는 회사와 Cursor 사이의 계약도 따라요.`;
+      case "pt-BR":
+        return `Se o Cursor decidir que um uso viola os termos, pode suspender ou encerrar sua conta. Um plano pago pelo seu empregador também segue o acordo do seu empregador com o Cursor.`;
+      case "ru":
+        return `Если Cursor решит, что какое-то использование нарушает его условия, он может приостановить или закрыть ваш аккаунт. Тариф, который оплачивает ваш работодатель, также подчиняется соглашению работодателя с Cursor.`;
+      case "vi":
+        return `Nếu Cursor cho rằng một cách sử dụng vi phạm điều khoản, họ có thể tạm ngưng hoặc chấm dứt tài khoản của bạn. Gói do nơi bạn làm việc trả tiền cũng tuân theo thỏa thuận giữa nơi đó với Cursor.`;
+      case "zh-Hans":
+        return `如果 Cursor 认定某种使用违反其条款，可能会暂停或终止你的账户。由你的雇主付费的套餐还要遵守你的雇主与 Cursor 的协议。`;
+      case "zh-Hant":
+        return `如果 Cursor 認定某種使用違反其條款，可能會暫停或終止你的帳號。由你的雇主付費的方案，也要遵守你的雇主與 Cursor 的協議。`;
+      case "en-XA":
+        return `[Îƒ Çûŕšöŕ ðéçîðéš á ûšé ƀŕéáķš îţš ţéŕɱš, îţ çáñ šûšþéñð öŕ éñð ýöûŕ áççöûñţ. Å þļáñ ýöûŕ éɱþļöýéŕ þáýš ƒöŕ áļšö ƒöļļöŵš ýöûŕ éɱþļöýéŕ'š áĝŕééɱéñţ ŵîţĥ Çûŕšöŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Cursor decides a use breaks its terms, it can suspend or end your account. A plan your employer pays for also follows your employer's agreement with Cursor.‬`;
+    }
+    return `If Cursor decides a use breaks its terms, it can suspend or end your account. A plan your employer pays for also follows your employer's agreement with Cursor.`;
+  }
+  function accountsCursorAgentWarningTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم خطة Cursor الخاصة بك`;
+      case "de":
+        return `Deinen Cursor-Tarif nutzen`;
+      case "es":
+        return `Usa tu plan de Cursor`;
+      case "fr":
+        return `Utiliser votre forfait Cursor`;
+      case "ja":
+        return `Cursor のプランを使う`;
+      case "ko":
+        return `Cursor 요금제 사용하기`;
+      case "pt-BR":
+        return `Use seu plano do Cursor`;
+      case "ru":
+        return `Использование тарифа Cursor`;
+      case "vi":
+        return `Dùng gói Cursor của bạn`;
+      case "zh-Hans":
+        return `使用你的 Cursor 套餐`;
+      case "zh-Hant":
+        return `使用你的 Cursor 方案`;
+      case "en-XA":
+        return `[Ûšé ýöûŕ Çûŕšöŕ þļáñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use your Cursor plan‬`;
+    }
+    return `Use your Cursor plan`;
+  }
   function accountsCustomApiAccessRefused() {
     switch (currentLanguage()) {
       case "ar":
@@ -210818,6 +211856,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectUpdateThere,
     accountsCopyCodeButton,
     accountsCopyCodeCopying,
+    accountsCursorAgentBusy,
+    accountsCursorAgentEnded,
+    accountsCursorAgentInstallFirst,
+    accountsCursorAgentLinkPolicy,
+    accountsCursorAgentLinkTerms,
+    accountsCursorAgentLoginFinish,
+    accountsCursorAgentLoginKeyRefused,
+    accountsCursorAgentLoginNoToken,
+    accountsCursorAgentLoginOpening,
+    accountsCursorAgentLoginTimedOut,
+    accountsCursorAgentLoginUnfinished,
+    accountsCursorAgentMissing,
+    accountsCursorAgentModelNotOffered,
+    accountsCursorAgentModelUnconfirmed,
+    accountsCursorAgentNoOneShot,
+    accountsCursorAgentNoReader,
+    accountsCursorAgentNoTools,
+    accountsCursorAgentNotIsolated,
+    accountsCursorAgentNotNow,
+    accountsCursorAgentOnlyHere,
+    accountsCursorAgentSignInGo,
+    accountsCursorAgentSignedOut,
+    accountsCursorAgentStopped,
+    accountsCursorAgentStoppedSaying,
+    accountsCursorAgentTooOld,
+    accountsCursorAgentTurnLimit,
+    accountsCursorAgentTurnLimitUnknown,
+    accountsCursorAgentUnchecked,
+    accountsCursorAgentWarningRule,
+    accountsCursorAgentWarningRuns,
+    accountsCursorAgentWarningSignIn,
+    accountsCursorAgentWarningSuspend,
+    accountsCursorAgentWarningTitle,
     accountsCustomApiAccessRefused,
     accountsCustomApiAddByHand,
     accountsCustomApiAddHeader,
@@ -216887,6 +217958,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectUpdateThere": [],
     "accountsCopyCodeButton": [],
     "accountsCopyCodeCopying": [],
+    "accountsCursorAgentBusy": [],
+    "accountsCursorAgentEnded": [],
+    "accountsCursorAgentInstallFirst": [],
+    "accountsCursorAgentLinkPolicy": [],
+    "accountsCursorAgentLinkTerms": [],
+    "accountsCursorAgentLoginFinish": [],
+    "accountsCursorAgentLoginKeyRefused": [],
+    "accountsCursorAgentLoginNoToken": [],
+    "accountsCursorAgentLoginOpening": [],
+    "accountsCursorAgentLoginTimedOut": [],
+    "accountsCursorAgentLoginUnfinished": [],
+    "accountsCursorAgentMissing": ["here"],
+    "accountsCursorAgentModelNotOffered": ["model"],
+    "accountsCursorAgentModelUnconfirmed": ["model"],
+    "accountsCursorAgentNoOneShot": [],
+    "accountsCursorAgentNoReader": [],
+    "accountsCursorAgentNoTools": ["here"],
+    "accountsCursorAgentNotIsolated": ["found", "here"],
+    "accountsCursorAgentNotNow": [],
+    "accountsCursorAgentOnlyHere": ["here"],
+    "accountsCursorAgentSignInGo": [],
+    "accountsCursorAgentSignedOut": ["here"],
+    "accountsCursorAgentStopped": [],
+    "accountsCursorAgentStoppedSaying": ["detail"],
+    "accountsCursorAgentTooOld": ["here", "version"],
+    "accountsCursorAgentTurnLimit": ["reason"],
+    "accountsCursorAgentTurnLimitUnknown": [],
+    "accountsCursorAgentUnchecked": ["here"],
+    "accountsCursorAgentWarningRule": ["rule"],
+    "accountsCursorAgentWarningRuns": ["here"],
+    "accountsCursorAgentWarningSignIn": [],
+    "accountsCursorAgentWarningSuspend": [],
+    "accountsCursorAgentWarningTitle": [],
     "accountsCustomApiAccessRefused": [],
     "accountsCustomApiAddByHand": [],
     "accountsCustomApiAddHeader": [],
@@ -236970,7 +238074,7 @@ ${startersHtml()}`;
     /** Set when this sign-in flow offered Pi's headless device_code method. */
     deviceCodeOption: boolean().optional()
   });
-  _enum(["pi", "claude", "antigravity"]);
+  _enum(["pi", "claude", "antigravity", "cursor-agent"]);
   const STATUS_PATTERNS = [
     // formatProviderError "<status>: <body>"; SDK messages leading with the status.
     /^\s*40[13]\b/,

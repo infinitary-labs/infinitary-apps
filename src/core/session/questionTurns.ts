@@ -334,12 +334,16 @@ export class QuestionTurns {
 
   /**
    * Whether the model's backend has a factory to answer on. Antigravity's
-   * runs crewmates only, so it never answers a question
-   * (docs/antigravity-client.md).
+   * and Cursor's run crewmates only, so they never answer a question
+   * (docs/antigravity-client.md, docs/cursor-agent-client.md).
    */
   private answers(model: { provider: string }): boolean {
     const backend = backendForProvider(model.provider);
-    return backend !== "antigravity" && this.options.sessions[backend] !== undefined;
+    return (
+      backend !== "antigravity" &&
+      backend !== "cursor-agent" &&
+      this.options.sessions[backend] !== undefined
+    );
   }
 
   /**

@@ -309,6 +309,9 @@ export class TaskPlacement {
     reattach = false,
   ): Promise<SessionBinding> {
     if (!provider) return this.options.bind(undefined, undefined);
+    // Cursor runs crewmates only on the computer it is signed in on, this one.
+    if (backendForProvider(provider) === "cursor-agent")
+      throw new Error(m.accountsCursorAgentOnlyHere({ here: HERE.this }));
     const antigravity = backendForProvider(provider) === "antigravity";
     if (antigravity) {
       if (!this.options.machines?.listsChange?.(machine, ANTIGRAVITY_ON_COMPUTERS))

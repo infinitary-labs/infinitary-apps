@@ -1,6 +1,7 @@
 import type { OwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { ClaudeAuthBackend } from "../claude/claudeAuth";
+import type { CursorAgentHome } from "../cursorAgent/cursorAgentHome";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { FirstRunService } from "../firstRun";
@@ -42,6 +43,7 @@ export function startHomeComputerPort({
   homeDevices,
   placedCopies,
   saidPolicies,
+  cursorAgent,
 }: {
   own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "allowance">;
   auth: PiAuthService;
@@ -61,10 +63,12 @@ export function startHomeComputerPort({
   homeDevices: Pick<HomeDevices, "signIns" | "reachOf" | "work">;
   placedCopies: PlacedSessions["copies"];
   saidPolicies: SaidPolicies;
+  cursorAgent: Pick<CursorAgentHome, "backend">;
 }) {
   const { vault, served, antigravity } = own;
   const { quota } = homeQuota;
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const providerViews = () =>
+    providerViewsOf(vault, auth, [claudeBackend, antigravity.backend, cursorAgent.backend]);
   const computerPort = computerPortOf(
     {
       providers: providerViews,

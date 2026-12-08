@@ -8,8 +8,7 @@ const shown: CreatePanelSlotFacts = {
   hidden: false,
 };
 
-// The reporter's ask: the invitation stays once a panel of their own exists, as one row.
-describe("the create-your-own-panel slot's rule", () => {
+describe("the create-your-own-panel slot's rule (docs/first-launch.md)", () => {
   it("shows the full box once three crewmates have finished, with panels on, none of the captain's own, and not hidden", () => {
     expect(createPanelSlotForm(shown)).toBe("full");
   });

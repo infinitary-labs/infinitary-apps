@@ -8,6 +8,7 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
@@ -330,6 +331,60 @@ describe("a tag wait (INF-7716 Part 1)", () => {
     );
     expect(ticked).toBeDefined();
     expect(ticked).toBeLessThan(900);
+  });
+
+  // Issue #789: ephemeral worker_threads leak VMAs on Linux Electron, so tag matching keeps one thread.
+  it("reuses one kept matching thread across lookups, including after an invalid expression", async () => {
+    const h = shop();
+    h.merge("fix", "Fix the negative reading");
+    h.tag("v0.8.15-alpha.1");
+    const fix = h.tasks.get("fix");
+    if (!fix) throw new Error("the task is gone");
+    const reader = h.supervisor.inPlaceWork.tagWaits;
+    const expected = { repoId: "shop", project: "shop", tag: "v0.8.15-alpha.1" };
+    expect(await reader.holding([fix], "^v[0-9]")).toEqual(expected);
+
+    let threads = 0;
+    const started = () => {
+      threads += 1;
+    };
+    subscribe("worker_threads", started);
+    try {
+      expect(await reader.holding([fix], "^v0\\.8")).toEqual(expected);
+      expect(await reader.holding([fix], "alpha\\.1$")).toEqual(expected);
+      expect(await reader.holding([fix], "^phone-")).toBeUndefined();
+      await expect(reader.holding([fix], "[unclosed")).rejects.toThrow();
+      expect(await reader.holding([fix], "^v[0-9]")).toEqual(expected);
+      expect(threads).toBe(0);
+    } finally {
+      unsubscribe("worker_threads", started);
+    }
+  });
+
+  // Issue #789: a timed-out expression terminates its worker and the next lookup starts a fresh kept one.
+  it("replaces the kept matching thread after a timeout and reuses the replacement", async () => {
+    const h = shop();
+    h.merge("fix", "Fix the negative reading");
+    h.tag(`${"a".repeat(40)}!`);
+    h.tag("v0.8.15-alpha.1");
+    const fix = h.tasks.get("fix");
+    if (!fix) throw new Error("the task is gone");
+    const reader = h.supervisor.inPlaceWork.tagWaits;
+    const expected = { repoId: "shop", project: "shop", tag: "v0.8.15-alpha.1" };
+    await expect(reader.holding([fix], "^(a+)+$")).rejects.toThrow(/timed out/);
+    expect(await reader.holding([fix], "^v[0-9]")).toEqual(expected);
+
+    let threads = 0;
+    const started = () => {
+      threads += 1;
+    };
+    subscribe("worker_threads", started);
+    try {
+      expect(await reader.holding([fix], "^v0\\.8")).toEqual(expected);
+      expect(threads).toBe(0);
+    } finally {
+      unsubscribe("worker_threads", started);
+    }
   });
 
   // Plan: "A part closed with nothing merged adds nothing"; a wait with nothing merged never fires.

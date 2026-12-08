@@ -257,6 +257,31 @@ describe("reading free space once per volume", () => {
     expect(pause).toBe(watch);
     expect(discovery.batches).toHaveLength(1);
   });
+
+  // Issue #789: readFresh shares the kept reading thread so it does not leak VMAs via ephemeral workers.
+  it("reads a fresh volume on the kept thread without starting a new worker each call", async () => {
+    const home = scratchDir("infinitary-disk-fresh-kept-");
+    const entry: DiskPath = { path: home, location: { kind: "app-data" } };
+    const reader = new DiskVolumeReader();
+    expect(await reader.readFresh(entry)).toMatchObject({
+      freeBytes: expect.any(Number),
+      totalBytes: expect.any(Number),
+      location: entry.location,
+    });
+    const threads = threadCounter();
+    try {
+      for (let round = 0; round < 5; round++) {
+        expect(await reader.readFresh(entry)).toMatchObject({
+          freeBytes: expect.any(Number),
+          totalBytes: expect.any(Number),
+          location: entry.location,
+        });
+      }
+      expect(threads.take()).toBe(0);
+    } finally {
+      threads.stop();
+    }
+  });
 });
 
 describe("discovery probes stuck in a read", () => {

@@ -45,16 +45,6 @@ export function pathAnswer(message: unknown): [string, PathReading] | undefined 
   return [message[0], reading as PathReading];
 }
 
-function readPath(path: string): Promise<PathReading> {
-  return new Promise((resolve) => {
-    const worker = new Worker(READ_VOLUME, { eval: true, workerData: path, env: hostEnv() });
-    worker.unref();
-    worker.once("message", resolve);
-    worker.once("error", () => resolve(undefined));
-    worker.once("exit", () => resolve(undefined));
-  });
-}
-
 /** Starts one probe of `paths`, passing on each message and its exit; the answer stops it. */
 export type DiscoveryStart = (
   paths: readonly string[],
@@ -232,11 +222,12 @@ export class DiskVolumeReader {
 
   constructor(private readonly discover: DiskDiscovery = workerProbes()) {}
 
-  /** One folder read now on a thread of its own, unanswered past the round budget. */
+  /** One folder read now on the kept reading thread, unanswered past the round budget. */
   async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
     if (this.reading.has(entry.path)) return;
     this.reading.add(entry.path);
-    const answer = readPath(entry.path)
+    const answer = volumeThread
+      .read(entry.path)
       .catch(() => undefined)
       .finally(() => this.reading.delete(entry.path));
     let timer: ReturnType<typeof setTimeout> | undefined;

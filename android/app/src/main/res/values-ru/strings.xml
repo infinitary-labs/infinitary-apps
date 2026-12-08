@@ -4755,6 +4755,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Сначала покажите журнал задачи, в проекте которой есть метки</string>
     <string name="refuseTabIsOnComputer">Раздел «%2$s» есть только на компьютере %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Эта вкладка уже показана</string>
+    <string name="refuseTheCrewAnimationIsOff">Анимация команды выключена</string>
     <string name="refuseThereIsNoOtherTabToGo">Нет другой вкладки для перехода</string>
     <string name="refuseThereIsOnlyOneProject">Есть только один проект</string>
     <string name="refuseTheseAreTheFirstComputers">Это первые компьютеры</string>

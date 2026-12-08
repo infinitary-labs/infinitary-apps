@@ -166,6 +166,25 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
+  // The captain's "able to enable it via settings and disable it as well":
+  // the crew animation is drawn unless a look says otherwise, and switching it
+  // off is kept in its own row an older build's stricter look never meets.
+  it("keeps the crew animation switched off only in its own row", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().showCrew).toBeUndefined();
+    settings.setAppearance({ theme: "dark", showCrew: false });
+    expect(readRow("crew-animation")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("showCrew");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().showCrew).toBe(false);
+    settings.setAppearance({ theme: "light", showCrew: true });
+    expect(readRow("crew-animation")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().showCrew).toBeUndefined();
+  });
+
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
   // while the appearance row keeps 100, because an older build reads that row
   // strictly and would reset the whole look on a size it does not know.

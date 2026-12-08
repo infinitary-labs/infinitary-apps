@@ -4257,6 +4257,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">태그가 있는 프로젝트의 작업 기록을 먼저 표시하세요</string>
     <string name="refuseTabIsOnComputer">%2$s은(는) %1$s에 있어요</string>
     <string name="refuseThatTabIsAlreadyShown">그 탭은 이미 표시되어 있어요</string>
+    <string name="refuseTheCrewAnimationIsOff">크루 애니메이션이 꺼져 있습니다</string>
     <string name="refuseThereIsNoOtherTabToGo">이동할 다른 탭이 없어요</string>
     <string name="refuseThereIsOnlyOneProject">프로젝트가 하나뿐이에요</string>
     <string name="refuseTheseAreTheFirstComputers">처음 컴퓨터들이에요</string>

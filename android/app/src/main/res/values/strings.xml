@@ -4423,6 +4423,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Show the record of a task whose project has tags first</string>
     <string name="refuseTabIsOnComputer">%2$s is on %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">That tab is already shown</string>
+    <string name="refuseTheCrewAnimationIsOff">The crew animation is off</string>
     <string name="refuseThereIsNoOtherTabToGo">There is no other tab to go to</string>
     <string name="refuseThereIsOnlyOneProject">There is only one project</string>
     <string name="refuseTheseAreTheFirstComputers">These are the first computers</string>

@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "edcfa9907ae23156"
+    "efb09241fb2c491f"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -101,6 +101,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
+- **Animação da equipe** desenha o anel da sua equipe no centro da janela, neste Mac e no seu telefone. Vem ligada; desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe. Os dois interruptores da equipe abaixo só aparecem enquanto ela está ligada.
 - **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.

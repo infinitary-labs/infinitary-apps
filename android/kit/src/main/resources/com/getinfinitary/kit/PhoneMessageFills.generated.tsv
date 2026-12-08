@@ -3922,6 +3922,7 @@ refuseShowAStartedTasksRecordFirst
 refuseShowATaggableTasksRecordFirst		
 refuseTabIsOnComputer	computer,tab	
 refuseThatTabIsAlreadyShown		
+refuseTheCrewAnimationIsOff		
 refuseThereIsNoOtherTabToGo		
 refuseThereIsOnlyOneProject		
 refuseTheseAreTheFirstComputers		

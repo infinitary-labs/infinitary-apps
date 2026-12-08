@@ -10,7 +10,7 @@ The pointer does: near it the whole stage slows, and on a crewmate it pauses and
 ## Showing and hiding the crew
 
 Settings → Appearance's **Crew animation** switch draws the ring or hides it, and it is on when the app is new (the captain: "ok can you revert because I think its sensible to be able to enable it via settings and disable it as well for users").
-It is one setting for the whole product: `showCrew` in the saved look (`src/shared/preferences.ts`), written by the window's switch, by the phone's Appearance sheet and by the first mate's `crew-animation` action, so the Mac window and the phone's crew scene draw, or stop drawing, together (`docs/settings.md`).
+It is one setting for the whole product: `showCrew` in the saved look (`src/shared/preferences.ts`), written by the window's switch, by the phone's Appearance sheet and by the first mate's `crew-animation` action, so the Mac window and the phone's crew scene draw, or stop drawing, together (`docs/saved-data-compatibility.md`, the look's own rows).
 
 Off, the middle mounts no ring at all: `HomeMate` draws the first mate alone through `FirstmateStill` (`src/renderer/src/character/FirstmateStill.tsx`), the one settled frame the painter draws under Reduce Motion, and the mark beside Working holds its ember rather than spinning.
 The model below still runs, and what the ring carried stays reachable in the Tasks and Activity panels, so hiding the drawing never hides a task, a wait or a count.

@@ -3757,6 +3757,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está em %1$@";
 "refuseThatTabIsAlreadyShown" = "Essa aba já está sendo mostrada";
+"refuseTheCrewAnimationIsOff" = "A animação da equipe está desligada";
 "refuseThereIsNoOtherTabToGo" = "Não há outra aba para onde ir";
 "refuseThereIsOnlyOneProject" = "Há apenas um projeto";
 "refuseTheseAreTheFirstComputers" = "Estes são os primeiros computadores";

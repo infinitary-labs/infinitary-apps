@@ -5087,6 +5087,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">اعرض أولًا سجل مهمة لمشروعها وسوم</string>
     <string name="refuseTabIsOnComputer">%2$s على %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">علامة التبويب هذه معروضة بالفعل</string>
+    <string name="refuseTheCrewAnimationIsOff">الرسوم المتحركة للطاقم متوقفة</string>
     <string name="refuseThereIsNoOtherTabToGo">لا توجد علامة تبويب أخرى للانتقال إليها</string>
     <string name="refuseThereIsOnlyOneProject">يوجد مشروع واحد فقط</string>
     <string name="refuseTheseAreTheFirstComputers">هذه الحواسيب الأولى</string>

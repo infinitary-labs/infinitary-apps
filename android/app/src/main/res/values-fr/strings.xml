@@ -4589,6 +4589,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Affichez d’abord la fiche d’une tâche dont le projet a des étiquettes</string>
     <string name="refuseTabIsOnComputer">%2$s est sur %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Cet onglet est déjà affiché</string>
+    <string name="refuseTheCrewAnimationIsOff">L\'animation de l\'équipage est désactivée</string>
     <string name="refuseThereIsNoOtherTabToGo">Il n’y a pas d’autre onglet où aller</string>
     <string name="refuseThereIsOnlyOneProject">Il n’y a qu’un seul projet</string>
     <string name="refuseTheseAreTheFirstComputers">Ce sont les premiers ordinateurs</string>

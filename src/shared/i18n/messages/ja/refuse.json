@@ -41,6 +41,7 @@
   "refuseShowATaggableTasksRecordFirst": "先にタグのあるプロジェクトのタスクの記録を表示してください",
   "refuseTabIsOnComputer": "{tab} は {computer} にあります",
   "refuseThatTabIsAlreadyShown": "そのタブはすでに表示されています",
+  "refuseTheCrewAnimationIsOff": "クルーのアニメーションはオフです",
   "refuseThereIsNoOtherTabToGo": "移動できる他のタブがありません",
   "refuseThereIsOnlyOneProject": "プロジェクトは1つだけです",
   "refuseTheseAreTheFirstComputers": "最初のコンピューターを表示しています",

@@ -3757,6 +3757,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Сначала покажите журнал задачи, в проекте которой есть метки";
 "refuseTabIsOnComputer" = "Раздел «%2$@» есть только на компьютере %1$@";
 "refuseThatTabIsAlreadyShown" = "Эта вкладка уже показана";
+"refuseTheCrewAnimationIsOff" = "Анимация команды выключена";
 "refuseThereIsNoOtherTabToGo" = "Нет другой вкладки для перехода";
 "refuseThereIsOnlyOneProject" = "Есть только один проект";
 "refuseTheseAreTheFirstComputers" = "Это первые компьютеры";

@@ -3928,6 +3928,7 @@ object PhoneMessages {
     fun `refuseShowATaggableTasksRecordFirst`(): String = PhoneWords.format("refuseShowATaggableTasksRecordFirst", listOf())
     fun `refuseTabIsOnComputer`(`computer`: String, `tab`: String): String = PhoneWords.format("refuseTabIsOnComputer", listOf(`computer`, `tab`))
     fun `refuseThatTabIsAlreadyShown`(): String = PhoneWords.format("refuseThatTabIsAlreadyShown", listOf())
+    fun `refuseTheCrewAnimationIsOff`(): String = PhoneWords.format("refuseTheCrewAnimationIsOff", listOf())
     fun `refuseThereIsNoOtherTabToGo`(): String = PhoneWords.format("refuseThereIsNoOtherTabToGo", listOf())
     fun `refuseThereIsOnlyOneProject`(): String = PhoneWords.format("refuseThereIsOnlyOneProject", listOf())
     fun `refuseTheseAreTheFirstComputers`(): String = PhoneWords.format("refuseTheseAreTheFirstComputers", listOf())

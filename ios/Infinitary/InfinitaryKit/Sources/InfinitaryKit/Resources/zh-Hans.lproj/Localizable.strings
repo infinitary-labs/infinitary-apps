@@ -3757,6 +3757,7 @@
 "refuseShowATaggableTasksRecordFirst" = "请先显示一个所在项目有标签的任务的记录";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
 "refuseThatTabIsAlreadyShown" = "该标签页已在显示";
+"refuseTheCrewAnimationIsOff" = "船员动画已关闭";
 "refuseThereIsNoOtherTabToGo" = "没有其他标签页可前往";
 "refuseThereIsOnlyOneProject" = "只有一个项目";
 "refuseTheseAreTheFirstComputers" = "这已是第一组电脑";

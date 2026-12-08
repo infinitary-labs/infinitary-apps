@@ -41,6 +41,7 @@
   "refuseShowATaggableTasksRecordFirst": "Affichez d’abord la fiche d’une tâche dont le projet a des étiquettes",
   "refuseTabIsOnComputer": "{tab} est sur {computer}",
   "refuseThatTabIsAlreadyShown": "Cet onglet est déjà affiché",
+  "refuseTheCrewAnimationIsOff": "L'animation de l'équipage est désactivée",
   "refuseThereIsNoOtherTabToGo": "Il n’y a pas d’autre onglet où aller",
   "refuseThereIsOnlyOneProject": "Il n’y a qu’un seul projet",
   "refuseTheseAreTheFirstComputers": "Ce sont les premiers ordinateurs",

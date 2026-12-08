@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "edcfa9907ae23156"
+    "efb09241fb2c491f"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -101,6 +101,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
+- **Crew-Animation** zeichnet den Ring deiner Crew in der Mitte des Fensters, auf diesem Mac und auf deinem Telefon. Standardmäßig an; ausgeschaltet bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter. Die beiden Crew-Schalter darunter erscheinen nur, solange sie an ist.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.

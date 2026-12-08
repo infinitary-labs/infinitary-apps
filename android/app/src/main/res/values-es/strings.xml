@@ -4589,6 +4589,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas</string>
     <string name="refuseTabIsOnComputer">%2$s está en %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Esa pestaña ya se muestra</string>
+    <string name="refuseTheCrewAnimationIsOff">La animación del equipo está desactivada</string>
     <string name="refuseThereIsNoOtherTabToGo">No hay otra pestaña a la que ir</string>
     <string name="refuseThereIsOnlyOneProject">Solo hay un proyecto</string>
     <string name="refuseTheseAreTheFirstComputers">Estas son las primeras computadoras</string>

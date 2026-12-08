@@ -4257,6 +4257,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">先にタグのあるプロジェクトのタスクの記録を表示してください</string>
     <string name="refuseTabIsOnComputer">%2$s は %1$s にあります</string>
     <string name="refuseThatTabIsAlreadyShown">そのタブはすでに表示されています</string>
+    <string name="refuseTheCrewAnimationIsOff">クルーのアニメーションはオフです</string>
     <string name="refuseThereIsNoOtherTabToGo">移動できる他のタブがありません</string>
     <string name="refuseThereIsOnlyOneProject">プロジェクトは1つだけです</string>
     <string name="refuseTheseAreTheFirstComputers">最初のコンピューターを表示しています</string>

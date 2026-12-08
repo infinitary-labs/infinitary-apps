@@ -23,6 +23,23 @@ function middleReading(page: Page) {
   }));
 }
 
+/**
+ * Whether the first mate has painted anything: an undrawn canvas yields the
+ * same pixels as a blank one, so the off state's one picture is read this way
+ * rather than by the canvas merely existing (tests/e2e/crew.ts,
+ * `waitForFirstmateIdle`).
+ */
+function firstmateDrawn(page: Page): Promise<boolean> {
+  return page.evaluate((selector) => {
+    const canvas = document.querySelector<HTMLCanvasElement>(selector);
+    if (!canvas) return false;
+    const blank = document.createElement("canvas");
+    blank.width = canvas.width;
+    blank.height = canvas.height;
+    return canvas.toDataURL("image/png") !== blank.toDataURL("image/png");
+  }, FIRSTMATE);
+}
+
 /** The saved switch, as the window's own look holds it. */
 function savedShowCrew(page: Page): Promise<boolean | undefined> {
   return page.evaluate(async () => (await window.infinitary.settings.getAppearance()).showCrew);
@@ -60,6 +77,8 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     // The switch is remembered: a fresh launch draws no ring either.
     await page.reload();
     await expect.poll(async () => (await middleReading(page)).crewLayers).toBe(0);
+    // One canvas, and it drew something: the still first mate, never a blank stage.
+    await expect.poll(() => firstmateDrawn(page)).toBe(true);
 
     // On again: the ring comes back on the same window.
     const input = promptInput(page);

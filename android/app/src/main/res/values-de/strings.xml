@@ -4423,6 +4423,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat</string>
     <string name="refuseTabIsOnComputer">%2$s ist auf %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Dieser Tab wird schon angezeigt</string>
+    <string name="refuseTheCrewAnimationIsOff">Die Crew-Animation ist aus</string>
     <string name="refuseThereIsNoOtherTabToGo">Es gibt keinen anderen Tab</string>
     <string name="refuseThereIsOnlyOneProject">Es gibt nur ein Projekt</string>
     <string name="refuseTheseAreTheFirstComputers">Das sind die ersten Computer</string>

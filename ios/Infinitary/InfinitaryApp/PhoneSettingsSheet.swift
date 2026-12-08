@@ -506,7 +506,7 @@ struct PhoneSettingsSheet: View {
             swipeToDecide(appearance)
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
-            crewAnimation
+            if session.homeShowsCrewSwitch { crewAnimation }
             if groupingShown { crewGrouping }
         }
     }

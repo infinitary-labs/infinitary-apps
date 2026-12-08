@@ -4257,6 +4257,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">请先显示一个所在项目有标签的任务的记录</string>
     <string name="refuseTabIsOnComputer">%2$s 在 %1$s 上</string>
     <string name="refuseThatTabIsAlreadyShown">该标签页已在显示</string>
+    <string name="refuseTheCrewAnimationIsOff">船员动画已关闭</string>
     <string name="refuseThereIsNoOtherTabToGo">没有其他标签页可前往</string>
     <string name="refuseThereIsOnlyOneProject">只有一个项目</string>
     <string name="refuseTheseAreTheFirstComputers">这已是第一组电脑</string>

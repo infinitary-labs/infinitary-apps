@@ -174,7 +174,8 @@ export const appearanceSchema = z.strictObject({
    * Whether the window draws the crew animation: the ring, its crew and its
    * motion (docs/crew-orbits.md, "Showing and hiding the crew"). Missing
    * means shown, on a fresh install and on an older one. The core keeps it in
-   * a row of its own, so an older build never meets it.
+   * its own `crew-animation` row while it is off, so an older build never
+   * meets it and the `appearance` row stays one it parses.
    */
   showCrew: z.boolean().optional(),
   /**
@@ -281,7 +282,6 @@ export const DEFAULT_APPEARANCE: Appearance = {
   // (docs/translucent-window.md).
   washStrength: 40,
   showCrewModelNames: true,
-  showCrew: true,
 };
 
 /** A side-panel contribution id: the key every per-panel record uses. */

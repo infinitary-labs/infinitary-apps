@@ -3757,6 +3757,7 @@
 "refuseShowATaggableTasksRecordFirst" = "請先顯示一項所在專案有標籤的任務的紀錄";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
 "refuseThatTabIsAlreadyShown" = "那個分頁已經顯示";
+"refuseTheCrewAnimationIsOff" = "船員動畫已關閉";
 "refuseThereIsNoOtherTabToGo" = "沒有其他分頁可以前往";
 "refuseThereIsOnlyOneProject" = "只有一個專案";
 "refuseTheseAreTheFirstComputers" = "這已經是最前面的電腦";

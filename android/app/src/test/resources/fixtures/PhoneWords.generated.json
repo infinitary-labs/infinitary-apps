@@ -2902,6 +2902,7 @@
   {"said":{"m":"refuseShowATaggableTasksRecordFirst"},"words":"Show the record of a task whose project has tags first"},
   {"said":{"m":"refuseTabIsOnComputer","a":{"computer":"‹computer›","tab":"‹tab›"}},"words":"‹tab› is on ‹computer›"},
   {"said":{"m":"refuseThatTabIsAlreadyShown"},"words":"That tab is already shown"},
+  {"said":{"m":"refuseTheCrewAnimationIsOff"},"words":"The crew animation is off"},
   {"said":{"m":"refuseThereIsNoOtherTabToGo"},"words":"There is no other tab to go to"},
   {"said":{"m":"refuseThereIsOnlyOneProject"},"words":"There is only one project"},
   {"said":{"m":"refuseTheseAreTheFirstComputers"},"words":"These are the first computers"},

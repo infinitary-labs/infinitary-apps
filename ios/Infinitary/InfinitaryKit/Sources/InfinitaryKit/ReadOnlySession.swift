@@ -155,6 +155,8 @@ import Observation
     public private(set) var showCrew = true
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
+    /// Whether this home lists the crew animation switch, the name the sheet waits for before it offers it.
+    public private(set) var homeShowsCrewSwitch = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -962,7 +964,7 @@ import Observation
 
     /// Reads whether the middle draws the crew at each welcome; a look push carries each later change.
     private func readShowCrew() {
-        guard contact == "in-reach" else { return }
+        guard homeShowsCrewSwitch, contact == "in-reach" else { return }
         Task { [weak self] in
             guard let value = try? await self?.request(.crewAnimation, as: PhoneJSON.self), let self else { return }
             self.showCrew = value["visible"]?.bool ?? true
@@ -1468,6 +1470,7 @@ import Observation
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
+            homeShowsCrewSwitch = homeChanges.contains(PhoneContract.crewAnimation)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = "computer" }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
@@ -1598,10 +1601,10 @@ import Observation
             }
             if frame["channel"] as? String == "inf:secrets:changed" { onSecretsChanged?() }
             // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.
-            if homeGroupsCrew, frame["channel"] as? String == "inf:shell:preferences",
+            if frame["channel"] as? String == "inf:shell:preferences",
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
-                crewGrouping = look["crewGrouping"] as? String ?? "computer"
-                showCrew = look["showCrew"] as? Bool ?? true
+                if homeGroupsCrew { crewGrouping = look["crewGrouping"] as? String ?? "computer" }
+                if homeShowsCrewSwitch { showCrew = look["showCrew"] as? Bool ?? true }
             }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {

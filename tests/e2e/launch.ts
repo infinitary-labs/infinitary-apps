@@ -1,6 +1,14 @@
 import type { ChildProcess } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { delimiter, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   type ElectronApplication,
@@ -10,6 +18,7 @@ import {
 } from "@playwright/test";
 import { CONNECTION_PORT } from "@shared/connection";
 import type { PresetId } from "@shared/keyPresets";
+import { writeLoginShellStub } from "../../src/core/loginShellStub";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
 import { budgetTimer } from "../helpers/budgets";
 import { claimedPort } from "../helpers/claimedPort";
@@ -285,6 +294,32 @@ export function defaultClaudeStubDir(userDataDir: string): string {
 }
 
 /**
+ * A packaged launch ignores INFINITARY_NVIDIA_SMI (src/main/host/resourceGpu.ts), so it
+ * would run the `nvidia-smi` installed on this computer. This puts one that finds no
+ * device first on the search path, under `dir`, and returns that path.
+ */
+export function noGpuToolPath(dir: string, path = process.env.PATH ?? ""): string {
+  const bin = join(dir, "no-gpu-bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "nvidia-smi"), "#!/bin/sh\nexit 1\n");
+  chmodSync(join(bin, "nvidia-smi"), 0o755);
+  return [bin, path].join(delimiter);
+}
+
+/**
+ * The environment of a packaged Linux launch that cannot reach the installed `nvidia-smi`:
+ * the stub first on PATH, and a login shell that runs the app's requests under /bin/sh
+ * with no startup files. The app puts its login shell's order ahead of the process's for
+ * every folder both hold, so a developer's profile could otherwise put another NVIDIA
+ * folder before the stub. Other platforms never read graphics devices and get nothing.
+ */
+export function noGpuToolEnv(dir: string, path = process.env.PATH ?? ""): Record<string, string> {
+  if (process.platform !== "linux") return {};
+  const { shell } = writeLoginShellStub(join(dir, "no-gpu-shell"), {});
+  return { PATH: noGpuToolPath(dir, path), SHELL: shell };
+}
+
+/**
  * How long a graceful Electron quit gets before the harness stops waiting,
  * in load time on an ordinary run (`budgetTimer`). Well under Playwright's 60 s hook timeout, so a quit that never lands is
  * reported as one warning rather than failing the file's `afterAll`.
@@ -504,6 +539,9 @@ export function hermeticEnv(input: {
     // the first mate, which with no signed-in model puts up a sign-in card
     // the journey never asked for. A spec names another level in `env`.
     INFINITARY_MEMORY_PRESSURE: "normal",
+    // No graphics devices unless the spec names its own stand-in, so no test
+    // runs the NVIDIA program installed on this computer (src/main/host/resourceGpu.ts).
+    INFINITARY_NVIDIA_SMI: "/bin/false",
     // No GitHub CLI unless the spec names its own stand-in, so no test finds
     // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
     INFINITARY_GITHUB_CLI: "none",
@@ -652,6 +690,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
       ...options.env,
+      ...(options.packaged ? noGpuToolEnv(userDataDir, options.env?.PATH) : {}),
     },
   });
   const app = await opening.catch(async (error: unknown) => {

@@ -45,6 +45,8 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  // Stands in for the NVIDIA query by mocking node:child_process, which a shared worker may already hold.
+  "src/main/host/resourceGpu.test.ts",
   // Sets Node's process-wide TLS key exchange default.
   "src/main/hybridKeyExchange.test.ts",
   "src/core/selfSource/resolveAsync.test.ts",

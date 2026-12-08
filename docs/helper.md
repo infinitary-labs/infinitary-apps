@@ -638,7 +638,14 @@ An authenticated paired view may read it, but a work connection cannot ask it.
 Its `computers` array contains the home (`computerId: null`) and each paired work computer, with a label and the shared `ComputerResourceReading` shape from `src/shared/resources.ts`.
 Control-only devices are absent; an unreachable or older work computer stays present with an explicit unknown reason.
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
-A panel is handed installed memory, that figure and Mac pressure, not the raw counts (`docs/personal-panels.md`).
+A reading may also carry `gpus`, one entry per graphics device: use from 0 to 1 and, where the device has its own memory, memory used and total in bytes.
+`src/main/host/resourceGpu.ts` reads them where the computer is asked, with `nvidia-smi` on Linux (a development or end-to-end run stands in the program with `INFINITARY_NVIDIA_SMI`; a packaged build always runs `nvidia-smi`, so a packaged test launch puts one that finds no device first on the search path and gives a login shell that answers with that path); any other computer, a failed read or a malformed list sends none, so unread never shows as idle.
+The sampler runs one probe at a time without waiting for it and attaches the newest reading under `RESOURCE_MAX_AGE_MS` old, so a slow or stuck query never delays CPU and memory and never starts a second process.
+The graphics devices carry their own `gpuAgeMs`, how old that query's answer was when the sample was published; the receiver drops `gpus` once that age plus the receiver's `ageMs` passes `RESOURCE_MAX_AGE_MS`, while the CPU and memory stay.
+The Linux journey `tests/e2e/gpu-readings.spec.ts` reads a stand-in `nvidia-smi` on the real home and on a paired work app started as `work run`, then removes its answer and sees both drop `gpus`.
+The unpackaged launchers default `INFINITARY_NVIDIA_SMI` to `/bin/false`, and the packaged ones put a no-device `nvidia-smi` first on the search path, so other journeys never run the installed program.
+Placement does not read `gpus`.
+A panel is handed installed memory, that figure, Mac pressure and each device's use and memory, not the raw system memory counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 

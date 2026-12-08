@@ -13438,6 +13438,38 @@
                                 "freeBytes"
                               ]
                             },
+                            "gpus": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "utilization": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "memoryTotalBytes": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "memoryUsedBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "utilization"
+                                ]
+                              }
+                            },
+                            "gpuAgeMs": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            },
                             "processes": {
                               "oneOf": [
                                 {
@@ -72730,6 +72762,38 @@
                                     "totalBytes",
                                     "freeBytes"
                                   ]
+                                },
+                                "gpus": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "utilization": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1
+                                      },
+                                      "memoryTotalBytes": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "memoryUsedBytes": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "utilization"
+                                    ]
+                                  }
+                                },
+                                "gpuAgeMs": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
                                 },
                                 "processes": {
                                   "oneOf": [
@@ -152544,6 +152608,38 @@
                                 "freeBytes"
                               ]
                             },
+                            "gpus": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "utilization": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "memoryTotalBytes": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "memoryUsedBytes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "utilization"
+                                ]
+                              }
+                            },
+                            "gpuAgeMs": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 10000
+                            },
                             "processes": {
                               "oneOf": [
                                 {
@@ -172059,6 +172155,38 @@
                     "totalBytes",
                     "freeBytes"
                   ]
+                },
+                "gpus": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "utilization": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "memoryTotalBytes": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "memoryUsedBytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "utilization"
+                    ]
+                  }
+                },
+                "gpuAgeMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
                 },
                 "processes": {
                   "oneOf": [

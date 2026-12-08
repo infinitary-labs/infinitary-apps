@@ -1,6 +1,6 @@
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
-import type { ResourceMemory } from "@shared/resources";
+import type { ResourceGpu, ResourceMemory } from "@shared/resources";
 import type { TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -716,6 +716,8 @@ export type HostCapabilities = {
   readonly typefaceProbe?: TypefaceProbe;
   /** Physical memory facts in bytes; absent or unreadable is unknown, never zero. A Mac read awaits the system. */
   readonly resourceMemory?: () => Promise<ResourceMemory | null>;
+  /** Graphics use and memory per device; absent or null is unknown, never idle. */
+  readonly resourceGpus?: () => Promise<ResourceGpu[] | null>;
   /**
    * This process's physical footprint in bytes, compressed and swapped memory
    * included (docs/freeze-recorder.md, "The memory reading"); absent or null

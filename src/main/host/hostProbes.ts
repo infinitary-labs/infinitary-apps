@@ -1,6 +1,7 @@
 import type { HostCapabilities } from "@core/host";
 import { app } from "electron";
 import { createMediaProbe, createTypefaceProbe } from "../mediaProbe";
+import { nvidiaSmiStandIn, readResourceGpus } from "./resourceGpu";
 import { memoryPressureStandIn, readResourceMemory } from "./resourceMemory";
 
 /**
@@ -11,11 +12,12 @@ import { memoryPressureStandIn, readResourceMemory } from "./resourceMemory";
  */
 export function hostProbes(): Pick<
   HostCapabilities,
-  "mediaProbe" | "typefaceProbe" | "resourceMemory"
+  "mediaProbe" | "typefaceProbe" | "resourceMemory" | "resourceGpus"
 > {
   return {
     mediaProbe: createMediaProbe(),
     typefaceProbe: createTypefaceProbe(),
     resourceMemory: () => readResourceMemory(memoryPressureStandIn(process.env, app.isPackaged)),
+    resourceGpus: () => readResourceGpus(nvidiaSmiStandIn(process.env, app.isPackaged)),
   };
 }

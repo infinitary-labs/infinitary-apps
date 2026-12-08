@@ -4,10 +4,13 @@ import { setTimeout as wait } from "node:timers/promises";
 import type { DiskObservation, DiskReceipt } from "@shared/diskResources";
 import {
   type FseventsdReading,
+  RESOURCE_MAX_AGE_MS,
   RESOURCE_MAX_SAMPLE_MS,
   RESOURCE_SAMPLE_MS,
+  type ResourceGpu,
   type ResourceMemory,
   type ResourceObservation,
+  resourceGpuSchema,
   validResourceMemory,
 } from "@shared/resources";
 import { hostPlatform } from "../platform";
@@ -27,6 +30,8 @@ export type ProcessWindow = { first: ProcessReading[]; firstAt: number; elapsedM
 export type ResourceSamplerOptions = {
   /** The host supplies memory facts; core never reaches into Electron. A Mac read is async. */
   memory?: () => ResourceMemory | null | Promise<ResourceMemory | null>;
+  /** Graphics devices as the host reads them; null or a throw leaves the reading without them. */
+  gpus?: () => Promise<ResourceGpu[] | null>;
   cpus?: () => CpuInfo[];
   processes?: () => Promise<ProcessReading[] | null>;
   fseventsd?: () => Promise<FseventsdReading | undefined>;
@@ -225,6 +230,43 @@ export class ResourceSampler {
       });
   }
 
+  private gpuReading?: { devices: ResourceGpu[]; at: number };
+  private gpuInFlight = false;
+
+  private monotonic(): number {
+    return (this.options.now ?? (() => performance.now()))();
+  }
+
+  /**
+   * One graphics probe at a time, never awaited: a sample carries the newest fresh reading it
+   * holds and publishes CPU and memory at once. A probe that outlives its process timeout stays
+   * in flight, so no refresh starts another beside it, and its reading ages out of the sample.
+   */
+  private pollGpus(): void {
+    if (!this.options.gpus || this.gpuInFlight) return;
+    this.gpuInFlight = true;
+    void this.readGpus()
+      .then((devices) => {
+        this.gpuReading = devices ? { devices, at: this.monotonic() } : undefined;
+      })
+      .finally(() => {
+        this.gpuInFlight = false;
+      });
+  }
+
+  /** A failed or malformed graphics read costs the reading its GPU rows only. */
+  private async readGpus(): Promise<ResourceGpu[] | undefined> {
+    try {
+      const devices = (await this.options.gpus?.()) ?? [];
+      // A partly invalid list would understate the computer's graphics, so none of it is kept.
+      const valid =
+        devices.length > 0 && devices.every((gpu) => resourceGpuSchema.safeParse(gpu).success);
+      return valid ? devices : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   private async sample(): Promise<ResourceObservation> {
     this.lastProcesses = null;
     this.processWindow = undefined;
@@ -237,6 +279,7 @@ export class ResourceSampler {
     });
     if (!this.options.memory) return unknown("unavailable");
     try {
+      this.pollGpus();
       const diskTasks = this.diskTasks();
       void this.refreshDisk(diskTasks);
       this.readDaemon();
@@ -296,6 +339,14 @@ export class ResourceSampler {
           : { status: "unknown" as const };
       const memory = await this.options.memory();
       if (!memory || !validResourceMemory(memory)) return unknown("unavailable");
+      const gpuAgeMs = this.gpuReading ? Math.round(now() - this.gpuReading.at) : undefined;
+      const gpus =
+        this.gpuReading &&
+        gpuAgeMs !== undefined &&
+        gpuAgeMs >= 0 &&
+        gpuAgeMs <= RESOURCE_MAX_AGE_MS
+          ? this.gpuReading.devices
+          : undefined;
       const space = this.diskReading;
       this.diskReading = undefined;
       const disk =
@@ -331,6 +382,7 @@ export class ResourceSampler {
         sampleMs,
         cpu: { logicalCpus: last.length, idleFraction: idle / total },
         memory,
+        ...(gpus ? { gpus, gpuAgeMs } : {}),
         ...(disk ? { disk } : {}),
         ...(readProcess ? { processes } : {}),
         ...(fseventsd ? { fseventsd } : {}),

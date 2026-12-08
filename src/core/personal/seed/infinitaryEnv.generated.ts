@@ -90,8 +90,9 @@ declare module "@infinitary/contracts" {
 
   /**
    * Physical-system observations, not task limits or available scheduling capacity.
-   * A panel sees installed memory, the one memory-used figure and Mac pressure.
-   * It does not see the raw counts, so it cannot compute its own RAM used.
+   * A panel sees installed memory, the one memory-used figure, Mac pressure and each
+   * GPU device's use and memory.
+   * It does not see the raw memory counts, so it cannot compute its own RAM used.
    * Unknown never means zero usage. A missing figure is unknown, never zero.
    * Ages come from the home's receiver, not a computer's wall clock.
    * Live readings stay in memory and are not history.
@@ -113,6 +114,11 @@ declare module "@infinitary/contracts" {
             /** Absent when this reading did not carry a Mac pressure level. */
             memoryPressure?: "normal" | "warning" | "critical";
           };
+          /**
+           * One entry per graphics device. Absent means unread, never idle.
+           * Memory is absent when the device reports none.
+           */
+          gpus?: { utilization: number; memoryTotalBytes?: number; memoryUsedBytes?: number }[];
         };
       }
     | {

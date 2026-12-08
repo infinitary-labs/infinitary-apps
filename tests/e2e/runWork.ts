@@ -20,7 +20,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../helpers/socketForward";
 import type { SshServer } from "../helpers/sshServer";
 import { trackChildTree } from "../helpers/stopChildTree";
-import { builtAppDir, packagedEntry } from "./launch";
+import { builtAppDir, noGpuToolEnv, packagedEntry } from "./launch";
 import { signedInClaudeHome, writeMockClaudeClient } from "./mockClaudeClient";
 import type { MockProviderServer } from "./mockProvider";
 import { writeWorkServiceManager } from "./workFixtures";
@@ -245,6 +245,9 @@ export function user(model?: MockProviderServer) {
         ? { XDG_CONFIG_HOME: join(homeDir, ".config"), INFINITARY_SYSTEMCTL: manager }
         : { INFINITARY_LAUNCHCTL: manager }),
       INFINITARY_DEVICE_NAME: "Studio Mac",
+      // No graphics devices unless a test overrides it, so no work app runs
+      // the NVIDIA program installed on this computer.
+      INFINITARY_NVIDIA_SMI: "/bin/false",
       ELECTRON_RENDERER_URL: "",
       PI_OFFLINE: "1",
       ...(model
@@ -264,7 +267,11 @@ export function work(args: string[], env: NodeJS.ProcessEnv, input = "", package
   const child = spawn(
     electronPath as unknown as string,
     [packaged ? packagedEntry() : builtAppDir(), "work", ...args],
-    { env, cwd, detached: process.platform !== "win32" },
+    {
+      env: packaged ? { ...env, ...noGpuToolEnv(cwd, env.PATH) } : env,
+      cwd,
+      detached: process.platform !== "win32",
+    },
   );
   children.push(trackChildTree(child, cwd));
   let out = "";

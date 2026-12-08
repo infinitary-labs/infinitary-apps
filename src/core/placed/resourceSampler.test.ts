@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as platform from "../platform";
 import { DISK_BRAKE_SCAN_MS } from "./diskBrakeWindow";
 import { DiskPauses } from "./diskPauses";
-import { type CpuWindow, ResourceSampler } from "./resourceSampler";
+import { type CpuWindow, ResourceSampler, type ResourceSamplerOptions } from "./resourceSampler";
 
 /**
  * INF-213: the memory seam is asynchronous because a Mac sample reads vm_stat
@@ -272,5 +272,95 @@ describe("which computers check writers at the disk floor", () => {
 
   it("a Linux computer never starts a scan", async () => {
     expect(await readsAfterOneScan("linux")).toEqual([]);
+  });
+});
+
+/** The sampled reading carries GPU use and GPU memory, and a failed GPU read never costs the rest. */
+describe("ResourceSampler graphics devices", () => {
+  const gpu = {
+    utilization: 0.34,
+    memoryUsedBytes: 3100 * 1024 ** 2,
+    memoryTotalBytes: 24564 * 1024 ** 2,
+  };
+  const sampler = (gpus?: () => Promise<unknown>) => {
+    let clock = 0;
+    let idle = 10;
+    return new ResourceSampler({
+      memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+      gpus: gpus as ResourceSamplerOptions["gpus"],
+      cpus: () => [
+        { model: "test", speed: 1, times: { user: 1, nice: 0, sys: 1, idle: idle++, irq: 0 } },
+      ],
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+    });
+  };
+  it.each([
+    ["a throw", async () => Promise.reject(new Error("no driver"))],
+    ["null", async () => null],
+    ["an empty list", async () => []],
+    ["a device with use past 1", async () => [{ utilization: 1.5 }]],
+    ["a good device beside a bad one", async () => [gpu, { utilization: -1 }]],
+  ])("omits gpus, and keeps CPU and memory, on %s", async (_name, read) => {
+    const reader = sampler(read);
+    await reader.read();
+    const observation = await reader.read();
+    expect(observation).toMatchObject({ status: "sampled", memory: { totalBytes: 8 * 1024 ** 3 } });
+    expect(observation).not.toHaveProperty("gpus");
+  });
+
+  it("omits gpus when the host has no reader", async () => {
+    expect(await sampler().read()).not.toHaveProperty("gpus");
+  });
+
+  it("reports CPU and memory at once, with one probe in flight, while the host never answers", async () => {
+    let probes = 0;
+    const stuck = sampler(() => {
+      probes++;
+      return new Promise(() => {});
+    });
+    for (let read = 0; read < 3; read++) {
+      const observation = await stuck.read();
+      expect(observation).toMatchObject({
+        status: "sampled",
+        memory: { totalBytes: 8 * 1024 ** 3 },
+      });
+      expect(observation).not.toHaveProperty("gpus");
+    }
+    expect(probes).toBe(1);
+  });
+
+  it("attaches the reading a finished probe left to the next sample", async () => {
+    const reader = sampler(async () => [gpu]);
+    await reader.read();
+    expect(await reader.read()).toMatchObject({ gpus: [gpu] });
+  });
+
+  it("carries how old the graphics reading is, and drops one past the window", async () => {
+    let clock = 0;
+    let idle = 10;
+    let probes = 0;
+    const reader = new ResourceSampler({
+      memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+      gpus: async () => {
+        // The first probe answers; the next never does.
+        if (probes++ === 0) return [gpu];
+        return new Promise(() => {});
+      },
+      cpus: () => [
+        { model: "test", speed: 1, times: { user: 1, nice: 0, sys: 1, idle: idle++, irq: 0 } },
+      ],
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+    });
+    await reader.read();
+    clock += 2_000;
+    expect(await reader.read()).toMatchObject({ gpus: [gpu], gpuAgeMs: 2_000 });
+    clock += 20_000;
+    expect(await reader.read()).not.toHaveProperty("gpus");
   });
 });

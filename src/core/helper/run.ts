@@ -21,6 +21,7 @@ import {
   FSEVENTSD_AUTO_OFF_ORDER,
   FSEVENTSD_RESTART_ORDER,
   RESOURCE_ORDER,
+  type ResourceGpu,
   type ResourceMemory,
   resourceOrders,
 } from "@shared/resources";
@@ -214,6 +215,7 @@ export type StartHelperOptions = {
   typefaceProbe?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: () => Promise<ResourceMemory | null>;
+  resourceGpus?: () => Promise<ResourceGpu[] | null>;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");
@@ -517,6 +519,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   const resources = new ResourceSampler({
     memory: options.resourceMemory,
+    gpus: options.resourceGpus,
     fseventsd: fileEventsFixture
       ? fseventsdFixture(fileEventsFixture)
       : isolatedResources

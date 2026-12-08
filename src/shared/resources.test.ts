@@ -22,6 +22,23 @@ describe("panelComputerResources", () => {
     expect(projected.computers[1]?.reading).toEqual({ status: "unknown", reason: "stale" });
   });
 
+  it("gives a panel each graphics device's use and memory, and none when unread", () => {
+    const first = macBookResourcesView.computers[0];
+    if (first?.reading.status !== "fresh") throw new Error("fixture");
+    const gpus = [
+      { utilization: 0.34, memoryUsedBytes: 3_250_585_600, memoryTotalBytes: 25_757_220_864 },
+    ];
+    const fresh = first.reading;
+    const read = (observation: typeof fresh.observation) =>
+      panelComputerResources({
+        computers: [{ ...first, reading: { ...fresh, observation } }],
+      }).computers[0]?.reading;
+    const withGpu = read({ ...fresh.observation, gpus });
+    expect(withGpu?.status === "fresh" && withGpu.observation.gpus).toEqual(gpus);
+    const without = read(fresh.observation);
+    expect(without?.status === "fresh" && "gpus" in without.observation).toBe(false);
+  });
+
   it("omits the figure when the reading has none, rather than reporting zero", () => {
     const first = macBookResourcesView.computers[0];
     if (first?.reading.status !== "fresh") throw new Error("fixture");

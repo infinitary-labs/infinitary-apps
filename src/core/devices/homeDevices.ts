@@ -185,7 +185,7 @@ export type DevicesCrew = {
 };
 
 export async function startHomeDevices(options: {
-  host: Pick<HostCapabilities, "app" | "resourceMemory" | "diskDiscovery">;
+  host: Pick<HostCapabilities, "app" | "resourceMemory" | "resourceGpus" | "diskDiscovery">;
   paths: Pick<
     AppPaths,
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
@@ -225,6 +225,7 @@ export async function startHomeDevices(options: {
     work: workDevices,
     local: new ResourceSampler({
       memory: host.resourceMemory,
+      gpus: host.resourceGpus,
       fseventsd: standIns.fseventsdFixture
         ? fseventsdFixture(standIns.fseventsdFixture)
         : standIns.isolatedResources

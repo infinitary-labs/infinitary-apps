@@ -37,6 +37,21 @@ export const resourceMemorySchema = z.object({
 });
 export type ResourceMemory = z.infer<typeof resourceMemorySchema>;
 
+/** One graphics device as the host reads it. A memory field that is absent is unknown, never zero. */
+export const resourceGpuSchema = z
+  .object({
+    /** Share of the device's time spent busy at the reading, 0 to 1. */
+    utilization: z.number().min(0).max(1),
+    memoryTotalBytes: bytes.positive().optional(),
+    memoryUsedBytes: bytes.optional(),
+  })
+  .refine(
+    (gpu) =>
+      gpu.memoryUsedBytes === undefined ||
+      (gpu.memoryTotalBytes !== undefined && gpu.memoryUsedBytes <= gpu.memoryTotalBytes),
+  );
+export type ResourceGpu = z.infer<typeof resourceGpuSchema>;
+
 export const FSEVENTSD_NOTICE_BYTES = 1024 ** 3;
 /** The opt-in root job's fixed limit (INF-8106's plan, part fseventsd-auto-restart). */
 export const FSEVENTSD_AUTO_RESTART_BYTES = 2 * 1024 ** 3;
@@ -114,12 +129,17 @@ const sampledResourceObservationSchema = z.object({
     idleFraction: z.number().min(0).max(1),
   }),
   memory: resourceMemorySchema,
+  /** One entry per graphics device. Absent on older computers or when none is readable. */
+  gpus: z.array(resourceGpuSchema).min(1).optional(),
+  /** How old the graphics reading was when this sample was published; the receiver adds its own age. */
+  gpuAgeMs: z.number().int().min(0).max(RESOURCE_MAX_AGE_MS).optional(),
   /** Absent on older computers. Task process identifiers do not cross the connection. */
   processes: processResourcesSchema.optional(),
   disk: diskResourcesSchema.optional(),
   /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
   fseventsd: fseventsdReadingSchema.optional(),
 });
+export type SampledResourceObservation = z.infer<typeof sampledResourceObservationSchema>;
 export const resourceObservationSchema = z.discriminatedUnion("status", [
   sampledResourceObservationSchema,
   z.object({
@@ -243,8 +263,9 @@ export function validMemoryUsedBytes(
 
 /**
  * What a panel is given for `computers.resources`: installed memory, the one
- * figure and Mac pressure. The raw counts stay on the published reading and
- * never reach a panel, so a panel cannot compute its own RAM used.
+ * figure, Mac pressure and each graphics device's use and memory. The raw system memory
+ * counts stay on the published reading and never reach a panel, so a panel cannot compute
+ * its own RAM used.
  */
 export function panelComputerResources(view: ComputerResourcesView): PanelComputerResources {
   return {
@@ -276,6 +297,7 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
         totalBytes: reading.observation.memory.totalBytes,
         ...(memoryPressure === undefined ? {} : { memoryPressure }),
       },
+      ...(reading.observation.gpus ? { gpus: reading.observation.gpus } : {}),
     },
   };
 }

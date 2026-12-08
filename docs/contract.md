@@ -349,9 +349,10 @@ A missing disk block means unknown.
 A Mac's memory reading may carry inactive memory, speculative memory and macOS pressure, and a reading without them counts free, purgeable and file-backed bytes as free (`docs/routing.md`).
 A fresh reading may carry `memoryUsedBytes`, installed memory the home counts as used, by the one figure in `docs/routing.md`.
 The `computers.resources` panel read, the `inf:computers:resources` request and its push share these live observations (`docs/helper.md`, "Shared live readings").
+A sampled observation may carry `gpus` (`computer-gpu-readings`), each device's use and memory in bytes, from a Linux computer with NVIDIA tools.
 The request is read-only and open to paired views but not work connections, and a panel must declare the read to subscribe.
 The push goes to a view as a `live` frame, outside the numbering, and to a phone not at all (`computer-readings-live`, `docs/connection.md`, "Live pushes").
-The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure and Mac pressure, never the raw counts.
+The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure, Mac pressure and each GPU device's use and memory, never the raw system memory counts.
 
 ### Files
 

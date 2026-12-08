@@ -20561,6 +20561,14 @@ ${events}` : prompt;
     /** Absent when macOS did not report a pressure level with this sample. */
     memoryPressure: macMemoryPressureSchema.optional()
   });
+  const resourceGpuSchema = object({
+    /** Share of the device's time spent busy at the reading, 0 to 1. */
+    utilization: number().min(0).max(1),
+    memoryTotalBytes: bytes.positive().optional(),
+    memoryUsedBytes: bytes.optional()
+  }).refine(
+    (gpu) => gpu.memoryUsedBytes === void 0 || gpu.memoryTotalBytes !== void 0 && gpu.memoryUsedBytes <= gpu.memoryTotalBytes
+  );
   const pidSchema = number().int().min(2).max(2 ** 31 - 1);
   const fseventsdAutomaticSchema = object({
     on: boolean(),
@@ -20616,6 +20624,10 @@ ${events}` : prompt;
       idleFraction: number().min(0).max(1)
     }),
     memory: resourceMemorySchema,
+    /** One entry per graphics device. Absent on older computers or when none is readable. */
+    gpus: array(resourceGpuSchema).min(1).optional(),
+    /** How old the graphics reading was when this sample was published; the receiver adds its own age. */
+    gpuAgeMs: number().int().min(0).max(RESOURCE_MAX_AGE_MS).optional(),
     /** Absent on older computers. Task process identifiers do not cross the connection. */
     processes: processResourcesSchema.optional(),
     disk: diskResourcesSchema.optional(),

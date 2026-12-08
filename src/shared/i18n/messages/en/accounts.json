@@ -106,6 +106,7 @@
   "accountsCursorAgentNoTools": "The Grok Build on {here} cannot reach Infinitary's tools. Update Grok Build, then start the task again.",
   "accountsCursorAgentNotIsolated": "The Grok Build on {here} would load {found}, which Infinitary did not give it, so Infinitary did not start it. Remove them from where Grok Build reads them, then start the task again.",
   "accountsCursorAgentNotNow": "Not now",
+  "accountsCursorAgentNotReopened": "Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one.",
   "accountsCursorAgentOnlyHere": "Cursor runs crewmates only on {here}.",
   "accountsCursorAgentSignInGo": "Sign in with Cursor",
   "accountsCursorAgentSignedOut": "Grok Build is not signed in to Cursor for Infinitary on {here}. Connect Cursor again in Settings, then start the task again.",

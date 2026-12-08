@@ -108,6 +108,7 @@
     <string name="accountsCursorAgentNoTools">لا يستطيع Grok Build على %1$s الوصول إلى أدوات Infinitary. حدّث Grok Build، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsCursorAgentNotIsolated">كان Grok Build على %2$s سيحمّل %1$s، ولم يعطه Infinitary ذلك، لذلك لم يشغّله Infinitary. أزل ذلك من حيث يقرؤه Grok Build، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsCursorAgentNotNow">ليس الآن</string>
+    <string name="accountsCursorAgentNotReopened">توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تنقل المحادثة إلى محادثة جديدة.</string>
     <string name="accountsCursorAgentOnlyHere">يشغّل Cursor أفراد الطاقم على %1$s فقط.</string>
     <string name="accountsCursorAgentSignInGo">سجّل الدخول باستخدام Cursor</string>
     <string name="accountsCursorAgentSignedOut">لم يسجّل Grok Build على %1$s الدخول إلى Cursor لصالح Infinitary. اربط Cursor مجددًا في الإعدادات، ثم ابدأ المهمة من جديد.</string>

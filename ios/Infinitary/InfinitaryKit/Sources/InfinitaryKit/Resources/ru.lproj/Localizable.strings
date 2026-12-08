@@ -106,6 +106,7 @@
 "accountsCursorAgentNoTools" = "Grok Build на %1$@ не может обратиться к инструментам Infinitary. Обновите Grok Build, затем снова запустите задачу.";
 "accountsCursorAgentNotIsolated" = "Grok Build на %2$@ загрузил бы %1$@, чего Infinitary ему не давал, поэтому Infinitary его не запустил. Уберите это оттуда, откуда Grok Build это читает, затем снова запустите задачу.";
 "accountsCursorAgentNotNow" = "Не сейчас";
+"accountsCursorAgentNotReopened" = "Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи переносит разговор в новый.";
 "accountsCursorAgentOnlyHere" = "Cursor запускает членов экипажа только на %1$@.";
 "accountsCursorAgentSignInGo" = "Войти через Cursor";
 "accountsCursorAgentSignedOut" = "Grok Build на %1$@ не выполнил вход в Cursor для Infinitary. Снова подключите Cursor в Настройках, затем снова запустите задачу.";

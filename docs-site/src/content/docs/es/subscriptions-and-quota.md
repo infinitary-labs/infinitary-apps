@@ -21,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -239,7 +239,7 @@ Una etiqueta **primer oficial** marca esa cuenta.
 Cuando un proveedor empieza a ofrecer un modelo nuevo a una de tus cuentas, aparece en **Sin usar** dentro de **Modelos**, y una línea en tu feed lo indica.
 Infinitary revisa los modelos de cada cuenta al iniciarse, más o menos cada cuatro horas, poco después de que cambie tu plan y cuando abres **Inteligencia**.
 Una revisión no envía ningún prompt, así que no gasta nada de tu asignación.
-Las conexiones de Amazon Bedrock y de API personalizada no se revisan así.
+Las conexiones de Amazon Bedrock y de API personalizada, y Cursor, no se revisan así.
 Para comprobar una cuenta al momento, abre su menú **⋯** y elige **Buscar modelos nuevos**.
 No usa asignación, y la fila dice después **Comprobado ahora mismo** o por qué no se pudo comprobar.
 

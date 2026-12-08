@@ -188,7 +188,7 @@ A **firstmate** tag marks that account.
 When a provider starts offering one of your accounts a new model, it appears under **Not in use** in **Models**, and a line in your feed says so.
 Infinitary checks each account's models when it starts, about every four hours, soon after your plan changes, and when you open **Intelligence**.
 A check sends no prompt, so it uses none of your allowance.
-Amazon Bedrock and custom API connections are not checked this way.
+Amazon Bedrock, custom API connections and Cursor are not checked this way.
 To check one account right away, open its **⋯** menu and choose **Check for new models**.
 It uses no allowance, and the row then says **Checked just now** or why the check could not run.
 

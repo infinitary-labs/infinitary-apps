@@ -21,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -240,7 +240,7 @@ Amazon Bedrock 요청은 AWS로 바로 보내는 요청을 포함해, 이제 컴
 제공업체가 내 계정에 새 모델을 제공하기 시작하면, 그 모델이 **모델**의 **사용 안 함**에 나타나고 피드의 한 줄이 알려줘요.
 Infinitary는 시작할 때, 약 4시간마다, 요금제가 바뀐 직후, 그리고 **지능**을 열 때 각 계정의 모델을 확인해요.
 확인할 때는 프롬프트를 보내지 않으니 사용 한도를 전혀 쓰지 않아요.
-Amazon Bedrock과 사용자 지정 API 연결은 이렇게 확인하지 않아요.
+Amazon Bedrock과 사용자 지정 API 연결, 그리고 Cursor는 이렇게 확인하지 않아요.
 계정 하나를 바로 확인하려면 그 계정의 **⋯** 메뉴를 열고 **새 모델 확인**을 고르세요.
 사용 한도를 쓰지 않으며, 행에 **방금 확인함** 또는 확인하지 못한 이유가 표시돼요.
 

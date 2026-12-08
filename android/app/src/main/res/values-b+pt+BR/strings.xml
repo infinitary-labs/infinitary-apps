@@ -108,6 +108,7 @@
     <string name="accountsCursorAgentNoTools">O Grok Build em %1$s não consegue acessar as ferramentas do Infinitary. Atualize o Grok Build e inicie a tarefa de novo.</string>
     <string name="accountsCursorAgentNotIsolated">O Grok Build em %2$s carregaria %1$s, que o Infinitary não deu a ele, então o Infinitary não o iniciou. Remova isso de onde o Grok Build lê e inicie a tarefa de novo.</string>
     <string name="accountsCursorAgentNotNow">Agora não</string>
+    <string name="accountsCursorAgentNotReopened">O Grok Build parou e não conseguiu reabrir esta conversa do Cursor, então nada deste turno chegou a ela. Reiniciar a tarefa leva a conversa para uma nova.</string>
     <string name="accountsCursorAgentOnlyHere">O Cursor executa tripulantes só em %1$s.</string>
     <string name="accountsCursorAgentSignInGo">Fazer login com o Cursor</string>
     <string name="accountsCursorAgentSignedOut">O Grok Build não tem login feito no Cursor para o Infinitary em %1$s. Conecte o Cursor de novo em Ajustes e inicie a tarefa de novo.</string>

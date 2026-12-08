@@ -30,7 +30,6 @@ import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
-import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds";
 import type {
   ControlProfile,
   ModelSession,
@@ -101,13 +100,6 @@ const OPEN_WAIT_MS = 120_000;
 /** How long a cancelled turn may take to end before its program is stopped. */
 const CANCEL_GRACE_MS = 10_000;
 
-/**
- * Characters of streamed answer and thinking taken as one output token, to
- * hold a model request to the spec's `maxOutputTokens`: the program has no
- * setting for it and reports usage only when a prompt is answered.
- */
-const CHARS_PER_OUTPUT_TOKEN = 4;
-
 /** The Agent Client Protocol version the client speaks. */
 const ACP_PROTOCOL_VERSION = 1;
 
@@ -145,6 +137,9 @@ export const CURSOR_AGENT_WORDS = {
   },
   get noReader() {
     return m.accountsCursorAgentNoReader();
+  },
+  get notReopened() {
+    return m.accountsCursorAgentNotReopened();
   },
   get onlyHere() {
     return m.accountsCursorAgentOnlyHere({ here: HERE.this });
@@ -216,12 +211,6 @@ type Running = {
   cancel?: { cut?: string };
   ended: Set<string>;
   started: Set<string>;
-  /** Model requests this turn: its first, and one after each round of tool answers. */
-  requests: number;
-  /** A tool answered since the model last said anything. */
-  afterTool: boolean;
-  /** Characters of answer and thinking streamed in the current model request. */
-  streamed: number;
 };
 type Turn = { kind: "idle" } | Running;
 
@@ -345,9 +334,6 @@ export class CursorAgentSession implements ModelSession {
         read: false,
         ended: new Set(),
         started: new Set(),
-        requests: 1,
-        afterTool: false,
-        streamed: 0,
       };
       this.turn = turn;
       void this.run(turn, text, images);
@@ -530,6 +516,11 @@ export class CursorAgentSession implements ModelSession {
     // The recorded conversation when the session opens, its own after the
     // program stops. A reopened one gets the instructions again on its first
     // prompt: nothing this session sent is in it yet (`instructionsHeld`).
+    // Only the opening may fall back to a new conversation, since its owner
+    // reads the changed resume token and carries the recorded one over
+    // (`CrewSessions`); a new one in place of the session's own would
+    // carry none of its work.
+    const reconnecting = this.resumeId === undefined && this.id !== undefined;
     const reopen = this.resumeId ?? this.id;
     if (reopen) {
       const sessions = isRecord(capabilities.sessionCapabilities)
@@ -554,17 +545,18 @@ export class CursorAgentSession implements ModelSession {
           if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) throw signedOut();
           if (!acp.alive) throw caught;
           // i18n-exempt: a log line for developers
-          this.note(`the program could not reopen conversation ${reopen}; starting fresh`);
+          this.note(`the program could not reopen conversation ${reopen}`);
         } finally {
           this.loading = false;
         }
       } else {
         // i18n-exempt: a log line for developers
-        this.note("the program reopens no conversation; starting fresh");
+        this.note("the program reopens no conversation");
       }
       this.resumeId = undefined;
     }
     if (!sessionId) {
+      if (reconnecting) throw new Error(CURSOR_AGENT_WORDS.notReopened);
       opened = await acp.request("session/new", { cwd, mcpServers }, this.openWaitMs);
       sessionId = isRecord(opened) && typeof opened.sessionId === "string" ? opened.sessionId : "";
       // i18n-exempt: an Error's raw text, as Antigravity's
@@ -657,7 +649,7 @@ export class CursorAgentSession implements ModelSession {
     this.live = undefined;
     const turn = this.turn;
     if (turn.kind === "running") {
-      this.finish(turn, { error: acp.stoppedText(), cut: turn.cancel?.cut });
+      this.finish(turn, { error: acp.stoppedText() });
     }
   }
 
@@ -682,7 +674,8 @@ export class CursorAgentSession implements ModelSession {
       update.sessionUpdate === "agent_thought_chunk" ||
       update.sessionUpdate === "tool_call"
     ) {
-      if (!this.countRequest(turn)) return;
+      // Asked to stop, the turn takes no more of the model's answer.
+      if (turn.cancel) return;
     }
     // Only the model's own answer - words, thinking or a call - shows it took the prompt.
     switch (update.sessionUpdate) {
@@ -692,7 +685,6 @@ export class CursorAgentSession implements ModelSession {
         this.read(turn);
         this.record.text(text);
         this.emit({ type: "assistant_delta", taskId, text });
-        this.countOutput(turn, text);
         return;
       }
       case "agent_thought_chunk": {
@@ -701,7 +693,6 @@ export class CursorAgentSession implements ModelSession {
         this.read(turn);
         this.record.thinking(text);
         this.emit({ type: "thinking_delta", taskId, text });
-        this.countOutput(turn, text);
         return;
       }
       case "tool_call":
@@ -728,42 +719,11 @@ export class CursorAgentSession implements ModelSession {
           this.emit({ type: "tool_end", taskId, callId, toolName, isError });
           // The model's next request follows the tool's answer.
           this.emit({ type: "request_started" });
-          turn.afterTool = true;
         }
         return;
       }
       default:
         return;
-    }
-  }
-
-  /**
-   * Counts the model request the program's first words, thinking or call
-   * after a tool's answer open, and cuts the turn at the spec's
-   * `maxModelTurns`, which the program has no setting for: answers whether
-   * the turn goes on. Calls named one by one in one request each count, so
-   * the count runs over, never under.
-   */
-  private countRequest(turn: Running): boolean {
-    if (turn.cancel) return false;
-    if (!turn.afterTool) return true;
-    turn.afterTool = false;
-    turn.requests += 1;
-    turn.streamed = 0;
-    const cap = this.spec.bounds?.request?.maxModelTurns;
-    if (cap !== undefined && cap > 0 && turn.requests > cap) {
-      void this.abort(modelTurnsErrorMessage(cap));
-      return false;
-    }
-    return true;
-  }
-
-  /** Cuts the turn when one model request streamed past the spec's `maxOutputTokens`. */
-  private countOutput(turn: Running, text: string): void {
-    turn.streamed += text.length;
-    const cap = this.spec.bounds?.request?.maxOutputTokens;
-    if (cap !== undefined && cap > 0 && turn.streamed > cap * CHARS_PER_OUTPUT_TOKEN) {
-      void this.abort(outputCapErrorMessage(cap));
     }
   }
 
@@ -794,7 +754,7 @@ export class CursorAgentSession implements ModelSession {
     }
     if (this.turn !== turn) return;
     if (turn.cancel) {
-      this.finish(turn, { cancelled: true, cut: turn.cancel.cut });
+      this.finish(turn, { cancelled: true });
       return;
     }
     const blocks: Record<string, unknown>[] = [];
@@ -812,7 +772,7 @@ export class CursorAgentSession implements ModelSession {
     } catch (caught) {
       if (this.turn !== turn) return;
       if (!live.acp.alive) {
-        this.finish(turn, { error: live.acp.stoppedText(), cut: cutOf(turn) });
+        this.finish(turn, { error: live.acp.stoppedText() });
         return;
       }
       this.fail(turn, caught);
@@ -833,7 +793,7 @@ export class CursorAgentSession implements ModelSession {
         this.finish(turn, { usage });
         return;
       case "cancelled":
-        this.finish(turn, { usage, cancelled: true, cut: cutOf(turn) });
+        this.finish(turn, { usage, cancelled: true });
         return;
       default:
         // A limit the model reached answered the prompt; an answer with no stop reason says nothing.
@@ -864,20 +824,21 @@ export class CursorAgentSession implements ModelSession {
       error?: string;
       cutOff?: CutOff;
       cancelled?: boolean;
-      cut?: string;
       length?: boolean;
     },
   ): void {
     if (this.turn !== turn) return;
-    // The host's own cut (a cap) is the turn's end, whatever the program
-    // answered while its cancel was on the way.
-    const cut = cutOf(turn);
-    const end: typeof ending =
-      cut !== undefined ? { usage: ending.usage, cancelled: true, cut } : ending;
+    // A turn asked to stop ends stopped, whatever the program answered or
+    // however it exited while the cancel was on the way; the host's own cut
+    // (a limit) is then its failure.
+    const cut = turn.cancel?.cut;
+    const end: typeof ending & { cut?: string } = turn.cancel
+      ? { usage: ending.usage, cancelled: true, cut }
+      : ending;
     this.turn = { kind: "idle" };
     const taskId = this.spec.owner;
     const text = this.record?.openText().trim() || undefined;
-    const failure = end.cancelled ? end.cut : (end.error ?? end.cut);
+    const failure = end.cancelled ? end.cut : end.error;
     this.record?.end(
       end.cancelled ? "aborted" : end.length ? "length" : failure ? "error" : "stop",
       this.modelRef(),
@@ -1023,11 +984,6 @@ function serverName(server: unknown): string {
   return isRecord(server) && typeof server.name === "string"
     ? `“${server.name}”`
     : JSON.stringify(server).slice(0, 200);
-}
-
-/** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
-function cutOf(turn: Running): string | undefined {
-  return (turn as { cancel?: { cut?: string } }).cancel?.cut;
 }
 
 function signedOut(): CursorAgentRefusal {

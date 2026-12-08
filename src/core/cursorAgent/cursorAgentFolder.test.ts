@@ -1,54 +1,91 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { grokInspectReport } from "../../../tests/helpers/grokInspect";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { cursorAgentConfig, cursorAgentEnv, loadedFromOutside } from "./cursorAgentFolder";
 
 /**
  * Intent: outside request #379's approved plan - "the program runs in an
  * app-owned folder away from the person's own rules and MCP servers, or the
  * session refuses". The reports are real `grok inspect --json` answers from
- * the installed 2.0.15 (`tests/fixtures/grok/`), their folders renamed:
- * one run in an account's own folder, which loads nothing of the person's,
- * and one run in the person's own home, which loads an instruction file from
- * Claude's folder, a skill from the person's own skills and an MCP server
- * from Claude's settings.
+ * the installed 2.0.15 (`tests/helpers/grokInspect.ts`), their folders moved
+ * to real folders here, since a file is inside the working copy only by its
+ * real path.
  */
 
-const FIXTURES = join(import.meta.dirname, "../../../tests/fixtures/grok");
-const CWD = "/Users/person/project";
+function folders() {
+  const root = scratchDir("infinitary-cursor-folder-");
+  const cwd = join(root, "project");
+  const personHome = join(root, "person");
+  mkdirSync(cwd);
+  mkdirSync(personHome);
+  return { cwd, personHome };
+}
 
-function report(name: string): Record<string, unknown> {
-  return JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8"));
+function file(path: string): string {
+  mkdirSync(join(path, ".."), { recursive: true });
+  writeFileSync(path, "# rules\n");
+  return path;
 }
 
 describe("what Grok Build would load", () => {
   it("finds nothing from outside the working copy in an account's own folder", () => {
-    expect(loadedFromOutside(report("inspect-isolated"), CWD)).toEqual([]);
+    const where = folders();
+    expect(loadedFromOutside(grokInspectReport("inspect-isolated", where), where.cwd)).toEqual([]);
   });
 
   it("names each instruction file, skill and MCP server the person's own folders would give it", () => {
-    expect(loadedFromOutside(report("inspect-outside"), CWD)).toEqual([
-      "/Users/person/.claude/Claude.md",
-      "/Users/person/.agents/skills/demo/SKILL.md",
-      "/Users/person/.claude.json",
+    const where = folders();
+    expect(loadedFromOutside(grokInspectReport("inspect-outside", where), where.cwd)).toEqual([
+      join(where.personHome, ".claude", "Claude.md"),
+      join(where.personHome, ".agents", "skills", "demo", "SKILL.md"),
+      join(where.personHome, ".claude.json"),
     ]);
   });
 
   it("allows the working copy's own instructions and skills, and none of anyone's hooks, plugins or servers", () => {
+    const where = folders();
+    const hooks = file(join(where.cwd, ".grok", "hooks.json"));
     const own = {
-      ...report("inspect-isolated"),
-      projectInstructions: [{ path: `${CWD}/AGENTS.md`, scope: "project" }],
-      skills: [{ name: "release", source: { type: "project", path: `${CWD}/.grok/skills/r.md` } }],
-      hooks: [{ name: "format", source: { type: "project", path: `${CWD}/.grok/hooks.json` } }],
+      ...grokInspectReport("inspect-isolated", where),
+      projectInstructions: [{ path: file(join(where.cwd, "AGENTS.md")), scope: "project" }],
+      skills: [
+        {
+          name: "release",
+          source: { type: "project", path: file(join(where.cwd, ".grok", "skills", "r.md")) },
+        },
+      ],
+      hooks: [{ name: "format", source: { type: "project", path: hooks } }],
       plugins: [{ name: "lint" }],
     };
-    expect(loadedFromOutside(own, CWD)).toEqual([`${CWD}/.grok/hooks.json`, "“lint”"]);
+    expect(loadedFromOutside(own, where.cwd)).toEqual([hooks, "“lint”"]);
+  });
+
+  // The Cursor backend's review: a link in the working copy reached the
+  // person's own rules while its path read as inside.
+  it("names a working copy's link to a file outside it, and a listed file that cannot be found", () => {
+    const where = folders();
+    const rules = file(join(where.personHome, ".claude", "CLAUDE.md"));
+    const link = join(where.cwd, "AGENTS.md");
+    symlinkSync(rules, link);
+    const gone = join(where.cwd, ".grok", "skills", "gone.md");
+    const report = {
+      ...grokInspectReport("inspect-isolated", where),
+      projectInstructions: [{ path: link, scope: "project" }],
+      skills: [{ name: "gone", source: { type: "project", path: gone } }],
+    };
+    expect(loadedFromOutside(report, where.cwd)).toEqual([link, gone]);
   });
 
   it("reads a report without one of its lists as no answer, never as loading nothing", () => {
-    const { mcpServers: _dropped, ...partial } = report("inspect-isolated");
-    expect(loadedFromOutside(partial, CWD)).toBeUndefined();
-    expect(loadedFromOutside("Loaded cached credentials.", CWD)).toBeUndefined();
+    const where = folders();
+    const { mcpServers: _dropped, ...partial } = grokInspectReport("inspect-isolated", where);
+    expect(loadedFromOutside(partial, where.cwd)).toBeUndefined();
+    // The Cursor backend's review: a report without its language servers read as loading none.
+    const { lspServers: _none, ...noServers } = grokInspectReport("inspect-isolated", where);
+    expect(loadedFromOutside(noServers, where.cwd)).toBeUndefined();
+    expect(loadedFromOutside("Loaded cached credentials.", where.cwd)).toBeUndefined();
   });
 });
 

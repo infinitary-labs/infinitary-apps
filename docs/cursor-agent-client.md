@@ -42,6 +42,7 @@ The app writes the folder's `config.toml` at every start: no automatic updates, 
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.
+A file counts as inside only when its real path, links followed, lies inside the working copy's real path, so a link in the working copy to a file elsewhere, or a listed file that cannot be found, refuses the session too.
 An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing.
 The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session.
 
@@ -57,6 +58,7 @@ A stop reason other than `end_turn` or `cancelled` ends the turn as the program'
 Every permission question is answered with its allow-once option, since a remembered grant could leave rules in the program's settings or the working copy.
 A stop is `session/cancel`; a program that does not end the turn within ten seconds is stopped, and its exit ends the turn.
 A program that exits mid-turn ends that turn as failed, and the next prompt starts the program again and reopens the same conversation.
+When the program cannot reopen it there, that prompt fails before any of its words are sent, and never starts a new conversation on its own: only the crew's restart of the task opens a new one, carrying the earlier one over.
 
 ## Tools
 
@@ -95,11 +97,11 @@ Its chip is off, with "install Grok Build first", on a computer without the prog
 Pressing it shows Cursor's terms before anything starts, in the catalog entry's own words (`signInWarning`, `CURSOR_AGENT_SIGN_IN_WORDS`): four sentences (what runs where, who holds the sign-in, the policy's sentence quoted, and what a breach can cost), links to the policy and the terms, and "Sign in with Cursor" beside "Not now".
 Only "Sign in with Cursor" starts the program's own sign-in, `grok login`, run in the account's folder with its config written first.
 The program prints Cursor's sign-in page; the app opens it in the person's browser and shows it in the sign-in's aside, and on macOS and Linux sets `BROWSER` to a command that opens nothing, so the program opens no second page.
-The sign-in waits five minutes at most; stopping it stops the program.
+The sign-in waits five minutes at most; stopping it stops the program, which is killed if it has not ended two seconds later, and a sign-in stopped or out of time fails whatever the program's exit says.
 After `grok login` exits 0, the host checks that `home/.grok/auth.json` exists, never reading it, and refuses the sign-in otherwise.
 Each session start checks the same file before starting the program, and a session that meets the protocol's sign-in error, while its conversation opens or during a turn, records the typed `signed_out` cut-off, which withholds the account until its row's Sign in runs again (`docs/quota.md`, "Typed cut-offs").
 One sign-in runs at a time (`MachineLogins`, `src/core/pi/machineLogins.ts`).
-Removing an account runs `grok logout` in its folder when a sign-in is there (best-effort, ten seconds at most), then deletes the folder.
+Removing an account runs `grok logout` in its folder when a sign-in is there (best-effort, ten seconds at most, then stopped the same way), then deletes the folder.
 
 ## The model list
 
@@ -108,10 +110,11 @@ Each session hands over the models the program offered when its conversation ope
 The program's own per-turn choice (`default`, shown as Auto) names no model a person could place, so it is never served.
 A model the program does not offer that sign-in is refused before any prompt, and so is one the program does not confirm after the switch.
 `CursorAgentOffers` holds the list only while the app runs, and nothing asks the program for its list with no conversation.
+So a Cursor account offers no Check for new models, in Settings or in the command search (`checksModelsFree`), since that check could only repeat the list a session last handed over.
 A Cursor plan serves many makers' families, so every family is tracked for it (`TRACKED_FAMILIES`, `src/shared/modelSlots.ts`).
 
 ## Not served
 
-The app reads no allowance for a Cursor plan: the program has no usage report a run can read without spending the plan, so the row draws no meter.
+The app reads no allowance for a Cursor plan, so the row draws no meter, though the program reports the share of the plan used (`grok usage --json`).
 New sign-ins put no Cursor model in the crewmate levels; a person places them.
 A crewmate's thinking level is the program's own.

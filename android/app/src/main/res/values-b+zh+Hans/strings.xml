@@ -108,6 +108,7 @@
     <string name="accountsCursorAgentNoTools">%1$s 上的 Grok Build 无法访问 Infinitary 的工具。请更新 Grok Build，然后重新开始任务。</string>
     <string name="accountsCursorAgentNotIsolated">%2$s 上的 Grok Build 会加载 %1$s，这些不是 Infinitary 给它的，所以 Infinitary 没有启动它。请从 Grok Build 读取它们的位置移除它们，然后重新开始任务。</string>
     <string name="accountsCursorAgentNotNow">暂不</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build 已停止，且无法重新打开这个 Cursor 对话，因此这一轮的内容都没有送达。重新开始任务会把对话延续到一个新对话中。</string>
     <string name="accountsCursorAgentOnlyHere">Cursor 只在 %1$s 上运行船员。</string>
     <string name="accountsCursorAgentSignInGo">使用 Cursor 登录</string>
     <string name="accountsCursorAgentSignedOut">%1$s 上的 Grok Build 未为 Infinitary 登录 Cursor。请在“设置”中重新连接 Cursor，然后重新开始任务。</string>

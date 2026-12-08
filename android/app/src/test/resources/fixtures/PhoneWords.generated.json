@@ -106,6 +106,7 @@
   {"said":{"m":"accountsCursorAgentNoTools","a":{"here":"‹here›"}},"words":"The Grok Build on ‹here› cannot reach Infinitary's tools. Update Grok Build, then start the task again."},
   {"said":{"m":"accountsCursorAgentNotIsolated","a":{"found":"‹found›","here":"‹here›"}},"words":"The Grok Build on ‹here› would load ‹found›, which Infinitary did not give it, so Infinitary did not start it. Remove them from where Grok Build reads them, then start the task again."},
   {"said":{"m":"accountsCursorAgentNotNow"},"words":"Not now"},
+  {"said":{"m":"accountsCursorAgentNotReopened"},"words":"Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one."},
   {"said":{"m":"accountsCursorAgentOnlyHere","a":{"here":"‹here›"}},"words":"Cursor runs crewmates only on ‹here›."},
   {"said":{"m":"accountsCursorAgentSignInGo"},"words":"Sign in with Cursor"},
   {"said":{"m":"accountsCursorAgentSignedOut","a":{"here":"‹here›"}},"words":"Grok Build is not signed in to Cursor for Infinitary on ‹here›. Connect Cursor again in Settings, then start the task again."},

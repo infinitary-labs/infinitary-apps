@@ -21,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -239,7 +239,7 @@ Một nhãn **thuyền phó** đánh dấu tài khoản đó.
 Khi một nhà cung cấp bắt đầu cung cấp một mô hình mới cho một trong các tài khoản của bạn, mô hình đó xuất hiện dưới **Không dùng** trong **Mô hình**, và một dòng trong Hoạt động sẽ báo điều đó.
 Infinitary kiểm tra các mô hình của mỗi tài khoản khi khởi động, khoảng bốn giờ một lần, ngay sau khi gói của bạn thay đổi, và khi bạn mở **Trí tuệ**.
 Một lần kiểm tra không gửi yêu cầu nào, nên không dùng chút hạn mức nào của bạn.
-Amazon Bedrock và các kết nối API tùy chỉnh không được kiểm tra theo cách này.
+Amazon Bedrock, các kết nối API tùy chỉnh và Cursor không được kiểm tra theo cách này.
 Để kiểm tra một tài khoản ngay lập tức, mở menu **⋯** của tài khoản và chọn **Kiểm tra mô hình mới**.
 Việc này không dùng hạn mức, và sau đó hàng sẽ ghi **Vừa kiểm tra xong** hoặc lý do lần kiểm tra không chạy được.
 

@@ -105,6 +105,7 @@ accountsCursorAgentNoReader
 accountsCursorAgentNoTools	here	
 accountsCursorAgentNotIsolated	found,here	
 accountsCursorAgentNotNow		
+accountsCursorAgentNotReopened		
 accountsCursorAgentOnlyHere	here	
 accountsCursorAgentSignInGo		
 accountsCursorAgentSignedOut	here	

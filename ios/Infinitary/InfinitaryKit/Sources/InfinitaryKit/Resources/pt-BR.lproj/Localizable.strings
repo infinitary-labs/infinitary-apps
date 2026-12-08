@@ -106,6 +106,7 @@
 "accountsCursorAgentNoTools" = "O Grok Build em %1$@ não consegue acessar as ferramentas do Infinitary. Atualize o Grok Build e inicie a tarefa de novo.";
 "accountsCursorAgentNotIsolated" = "O Grok Build em %2$@ carregaria %1$@, que o Infinitary não deu a ele, então o Infinitary não o iniciou. Remova isso de onde o Grok Build lê e inicie a tarefa de novo.";
 "accountsCursorAgentNotNow" = "Agora não";
+"accountsCursorAgentNotReopened" = "O Grok Build parou e não conseguiu reabrir esta conversa do Cursor, então nada deste turno chegou a ela. Reiniciar a tarefa leva a conversa para uma nova.";
 "accountsCursorAgentOnlyHere" = "O Cursor executa tripulantes só em %1$@.";
 "accountsCursorAgentSignInGo" = "Fazer login com o Cursor";
 "accountsCursorAgentSignedOut" = "O Grok Build não tem login feito no Cursor para o Infinitary em %1$@. Conecte o Cursor de novo em Ajustes e inicie a tarefa de novo.";

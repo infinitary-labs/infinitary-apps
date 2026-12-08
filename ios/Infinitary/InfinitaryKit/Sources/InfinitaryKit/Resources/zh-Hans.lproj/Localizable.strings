@@ -5831,8 +5831,10 @@
 "starAskLabel" = "开源";
 "starAskWords" = "Infinitary 是开源的。如果你觉得它有用，在 GitHub 上点一颗星能帮助更多人发现它。";
 "taskBaseBranchHold" = "开始前等待选择基础分支";
+"taskBaseBranchHoldClear" = "开始前正在等待清除它的基础分支：%1$@ 已不再适用";
 "taskBaseBranchHoldStale" = "开始前正在等待新的基础分支：%1$@ 已不再适用";
 "taskBaseBranchHoldStart" = "你按下了开始：正在等待选择基础分支";
+"taskBaseBranchHoldStartClear" = "你按下了开始：%1$@ 已不再适用，正在等待清除它的基础分支";
 "taskBaseBranchHoldStartStale" = "你按下了开始：%1$@ 已不再适用，正在等待新的基础分支";
 "taskBrowserDriverCaptain" = "由你操作";
 "taskBrowserDriverCrewmate" = "船员正在操作";
@@ -5904,6 +5906,7 @@
 "taskPostureReviewUnnamed" = "正在等待必需的审查";
 "taskPostureWaitingFor" = "正在等待 %1$@";
 "taskQueueWaitBaseBranch" = "正在等待选择基础分支";
+"taskQueueWaitClearBase" = "正在等待清除它的基础分支：%1$@ 已不再适用";
 "taskQueueWaitEvent" = "正在等待 %1$@";
 "taskQueueWaitFilingUnread" = "你的大副还没有看过";
 "taskQueueWaitFilingYours" = "等待你按下开始";

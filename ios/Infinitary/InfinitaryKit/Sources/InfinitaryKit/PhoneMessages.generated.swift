@@ -6046,8 +6046,10 @@ public enum PhoneMessages {
     public static func `starAskLabel`() -> String { PhoneWords.format("starAskLabel", []) }
     public static func `starAskWords`() -> String { PhoneWords.format("starAskWords", []) }
     public static func `taskBaseBranchHold`() -> String { PhoneWords.format("taskBaseBranchHold", []) }
+    public static func `taskBaseBranchHoldClear`(`branch`: String) -> String { PhoneWords.format("taskBaseBranchHoldClear", [`branch`]) }
     public static func `taskBaseBranchHoldStale`(`branch`: String) -> String { PhoneWords.format("taskBaseBranchHoldStale", [`branch`]) }
     public static func `taskBaseBranchHoldStart`() -> String { PhoneWords.format("taskBaseBranchHoldStart", []) }
+    public static func `taskBaseBranchHoldStartClear`(`branch`: String) -> String { PhoneWords.format("taskBaseBranchHoldStartClear", [`branch`]) }
     public static func `taskBaseBranchHoldStartStale`(`branch`: String) -> String { PhoneWords.format("taskBaseBranchHoldStartStale", [`branch`]) }
     public static func `taskBrowserDriverCaptain`() -> String { PhoneWords.format("taskBrowserDriverCaptain", []) }
     public static func `taskBrowserDriverCrewmate`() -> String { PhoneWords.format("taskBrowserDriverCrewmate", []) }
@@ -6121,6 +6123,7 @@ public enum PhoneMessages {
     public static func `taskPostureReviewUnnamed`() -> String { PhoneWords.format("taskPostureReviewUnnamed", []) }
     public static func `taskPostureWaitingFor`(`who`: String) -> String { PhoneWords.format("taskPostureWaitingFor", [`who`]) }
     public static func `taskQueueWaitBaseBranch`() -> String { PhoneWords.format("taskQueueWaitBaseBranch", []) }
+    public static func `taskQueueWaitClearBase`(`branch`: String) -> String { PhoneWords.format("taskQueueWaitClearBase", [`branch`]) }
     public static func `taskQueueWaitEvent`(`event`: String) -> String { PhoneWords.format("taskQueueWaitEvent", [`event`]) }
     public static func `taskQueueWaitFilingUnread`() -> String { PhoneWords.format("taskQueueWaitFilingUnread", []) }
     public static func `taskQueueWaitFilingYours`() -> String { PhoneWords.format("taskQueueWaitFilingYours", []) }
@@ -12496,8 +12499,10 @@ extension PhoneWords {
         "starAskLabel": [],
         "starAskWords": [],
         "taskBaseBranchHold": [],
+        "taskBaseBranchHoldClear": ["branch"],
         "taskBaseBranchHoldStale": ["branch"],
         "taskBaseBranchHoldStart": [],
+        "taskBaseBranchHoldStartClear": ["branch"],
         "taskBaseBranchHoldStartStale": ["branch"],
         "taskBrowserDriverCaptain": [],
         "taskBrowserDriverCrewmate": [],
@@ -12571,6 +12576,7 @@ extension PhoneWords {
         "taskPostureReviewUnnamed": [],
         "taskPostureWaitingFor": ["who"],
         "taskQueueWaitBaseBranch": [],
+        "taskQueueWaitClearBase": ["branch"],
         "taskQueueWaitEvent": ["event"],
         "taskQueueWaitFilingUnread": [],
         "taskQueueWaitFilingYours": [],

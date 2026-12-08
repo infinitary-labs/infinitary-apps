@@ -6673,6 +6673,11 @@
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.</string>
     <string name="taskBaseBranchHold">waits for a base branch choice before it starts</string>
+    <string name="taskBaseBranchHoldClear">waits for its base branch to be cleared before it starts: %1$s no longer fits</string>
+    <string name="taskBaseBranchHoldStale">waits for a new base branch before it starts: %1$s no longer fits</string>
+    <string name="taskBaseBranchHoldStart">You pressed Start: it waits for a base branch choice</string>
+    <string name="taskBaseBranchHoldStartClear">You pressed Start: it waits for its base branch to be cleared, since %1$s no longer fits</string>
+    <string name="taskBaseBranchHoldStartStale">You pressed Start: it waits for a new base branch, since %1$s no longer fits</string>
     <string name="taskBrowserDriverCaptain">you have control</string>
     <string name="taskBrowserDriverCrewmate">the crewmate is driving</string>
     <string name="taskBrowserDriverNobody">nobody is driving</string>
@@ -6750,12 +6755,15 @@
     <string name="taskPostureReview">Waiting for review from %1$s</string>
     <string name="taskPostureReviewUnnamed">Waiting for a required review</string>
     <string name="taskPostureWaitingFor">Waiting for %1$s</string>
+    <string name="taskQueueWaitBaseBranch">Waiting for a base branch choice</string>
+    <string name="taskQueueWaitClearBase">Waiting for its base branch to be cleared: %1$s no longer fits</string>
     <string name="taskQueueWaitEvent">Waiting for %1$s</string>
     <string name="taskQueueWaitFilingUnread">Your first mate has not looked at it yet</string>
     <string name="taskQueueWaitFilingYours">Waits for your Start</string>
     <string name="taskQueueWaitPlanParts">Waiting for the plan\'s parts to be filed</string>
     <string name="taskQueueWaitSince">%2$s · since %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · start of wait not recorded</string>
+    <string name="taskQueueWaitStaleBase">Waiting for a new base branch: %1$s no longer fits</string>
     <string name="taskQueueWaitTag">Waiting for a tag holding %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.</string>
     <string name="taskRecordCrashHeldNote">Held, not carried on, because the app stopped unexpectedly twice during its turn.</string>

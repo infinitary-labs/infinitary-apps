@@ -13,7 +13,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { said, saidLine } from "@shared/i18n/said";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {
@@ -810,14 +810,24 @@ export class HostOps {
     return this.baseBranchWait(record) !== undefined;
   }
 
-  /** Which of `baseBranchHold`'s two waits holds the task, which its queued wait names. */
+  /**
+   * Which of `baseBranchHold`'s waits holds the task, which its queued wait
+   * names: a named branch that no longer fits is chosen again where the
+   * project still takes a choice, and cleared where it takes none
+   * (docs/forge.md, "Asking for a base branch before starting").
+   */
   baseBranchWait(record: TaskRecord): BaseBranchWait | undefined {
     const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-    if (needsBaseBranchChoice(record, repo)) return { kind: "choice" };
     const branch = record.shape?.base_branch?.trim();
-    return branch && this.staleBaseChoice(record) !== undefined
-      ? { kind: "stale", branch }
-      : undefined;
+    const wait: BaseBranchWait | undefined = needsBaseBranchChoice(record, repo)
+      ? { kind: "choice" }
+      : branch && this.staleBaseChoice(record) !== undefined
+        ? takesBaseChoice(repo, deliveryForRecord(record, repo?.delivery))
+          ? { kind: "stale", branch }
+          : { kind: "clear", branch }
+        : undefined;
+    const since = wait && this.core.options.tasks.starts.baseHoldSince(record.id, wait.kind);
+    return wait && since !== undefined ? { ...wait, since } : wait;
   }
 
   /**
@@ -842,15 +852,17 @@ export class HostOps {
   holdForBaseBranch(record: TaskRecord): boolean {
     const wait = this.baseBranchWait(record);
     if (!wait) return false;
-    // A choice nobody made and a named branch that no longer fits are each noted once.
-    const mark = wait.kind === "stale" ? 2 : 1;
-    if (!this.core.options.tasks.hasNoteWith(record.id, "baseBranchHold", mark))
-      this.core.options.tasks.note(
+    if (wait.since === undefined)
+      this.core.options.tasks.starts.noteBaseHold(
         record.id,
-        wait.kind === "stale"
-          ? m.taskBaseBranchHoldStale({ branch: wait.branch })
-          : m.taskBaseBranchHold(),
-        { news: true, data: { baseBranchHold: mark } },
+        wait.kind,
+        saidLine(
+          wait.kind === "choice"
+            ? said("taskBaseBranchHold")
+            : wait.kind === "stale"
+              ? said("taskBaseBranchHoldStale", { branch: wait.branch })
+              : said("taskBaseBranchHoldClear", { branch: wait.branch }),
+        ),
       );
     return true;
   }
@@ -1084,17 +1096,26 @@ export class HostOps {
     }
     this.sayStartedAsIs(taskId, why);
     this.starting.add(taskId);
+    let fact: Said | undefined;
     void this.core.starts
       .startQueuedNow(taskId, {
         audience: "captain",
         ...(pending.from ? { from: pending.from } : {}),
         ...(pending.panel ? { panel: pending.panel } : {}),
         direct: true,
+        saidAs: (heard) => {
+          fact = heard;
+        },
       })
       .finally(() => this.starting.delete(taskId))
       .then((result) => {
         if (!result || this.core.options.tasks.get(taskId)?.status === "active") return;
-        this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
+        this.core.options.broadcastEvent({
+          type: "firstmate_note",
+          text: result,
+          taskId,
+          ...(fact ? { said: fact } : {}),
+        });
       })
       .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
   }
@@ -1206,11 +1227,15 @@ export class HostOps {
       return already;
     }
     this.starting.add(taskId);
+    let fact: Said | undefined;
     void this.core.starts
       .startQueuedNow(taskId, {
         audience: "captain",
         ...(from ? { from } : {}),
         ...(panel ? { panel } : {}),
+        saidAs: (heard) => {
+          fact = heard;
+        },
       })
       .finally(() => {
         this.starting.delete(taskId);
@@ -1222,7 +1247,12 @@ export class HostOps {
           this.pendingStarts.has(taskId)
         )
           return;
-        this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
+        this.core.options.broadcastEvent({
+          type: "firstmate_note",
+          text: result,
+          taskId,
+          ...(fact ? { said: fact } : {}),
+        });
       })
       .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
     return undefined;

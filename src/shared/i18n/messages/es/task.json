@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "espera a que se elija una rama base antes de empezar",
+  "taskBaseBranchHoldClear": "espera a que se quite su rama base antes de empezar: {branch} ya no encaja",
   "taskBaseBranchHoldStale": "espera una nueva rama base antes de empezar: {branch} ya no encaja",
   "taskBaseBranchHoldStart": "Pulsaste Iniciar: espera a que se elija una rama base",
+  "taskBaseBranchHoldStartClear": "Pulsaste Iniciar: espera a que se quite su rama base, porque {branch} ya no encaja",
   "taskBaseBranchHoldStartStale": "Pulsaste Iniciar: espera una nueva rama base, porque {branch} ya no encaja",
   "taskBrowserDriverCaptain": "tienes el control",
   "taskBrowserDriverCrewmate": "el tripulante lo está manejando",
@@ -85,6 +87,7 @@
   "taskPostureReviewUnnamed": "Esperando una revisión obligatoria",
   "taskPostureWaitingFor": "Esperando a {who}",
   "taskQueueWaitBaseBranch": "Esperando a que se elija una rama base",
+  "taskQueueWaitClearBase": "Esperando a que se quite su rama base: {branch} ya no encaja",
   "taskQueueWaitEvent": "Esperando {event}",
   "taskQueueWaitFilingUnread": "Tu primer oficial aún no la ha revisado",
   "taskQueueWaitFilingYours": "Espera a que pulses Iniciar",

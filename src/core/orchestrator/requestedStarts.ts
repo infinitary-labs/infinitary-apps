@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Said } from "@shared/i18n/said";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -9,6 +10,19 @@ import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import type { StartSettle } from "./startSettle";
 import type { CrewStarts } from "./starts";
 import { withDeliverable, workShape } from "./workShape";
+
+/** How a queued row is started on request (`RequestedStarts.startQueuedNow`), and who hears its answer. */
+type StartQueuedOptions = {
+  audience?: "tool" | "captain";
+  from?: typeof TASK_CARD_VIA;
+  panel?: string;
+  /** The captain's Start that skips the first mate's directions. */
+  direct?: boolean;
+  /** The first mate starts it because a message of the captain's asked. */
+  captainAsked?: boolean;
+  /** Hears the fact the captain's answer is worded from, where it has one (docs/i18n.md, "Saved facts"). */
+  saidAs?: (said: Said) => void;
+};
 
 /**
  * Starting a task on request (docs/task-graph.md, "Tools"): the first
@@ -42,18 +56,7 @@ export class RequestedStarts {
    * start from the backlog included, with the reminder after it
    * (`servedTaskTitle`); the captain reads it as written.
    */
-  async startQueuedNow(
-    taskRef: string,
-    options: {
-      audience?: "tool" | "captain";
-      from?: typeof TASK_CARD_VIA;
-      panel?: string;
-      /** The captain's Start that skips the first mate's directions. */
-      direct?: boolean;
-      /** The first mate starts it because a message of the captain's asked. */
-      captainAsked?: boolean;
-    } = {},
-  ): Promise<string> {
+  async startQueuedNow(taskRef: string, options: StartQueuedOptions = {}): Promise<string> {
     const audience = options.audience ?? "tool";
     const record = this.core.intake.resolveTaskRef(taskRef, "task");
     const title =
@@ -70,13 +73,7 @@ export class RequestedStarts {
   private async startQueued(
     record: TaskRecord,
     handle: string,
-    options: {
-      audience: "tool" | "captain";
-      from?: typeof TASK_CARD_VIA;
-      panel?: string;
-      direct?: boolean;
-      captainAsked?: boolean;
-    },
+    options: StartQueuedOptions & { audience: "tool" | "captain" },
   ): Promise<string> {
     const audience = options.audience;
     let { from, panel } = options;
@@ -155,7 +152,9 @@ export class RequestedStarts {
         : `${handle} could not start.`;
     }
     await this.settle.settleStartAttempt(record, asCaptain ? "captain" : "tool");
-    return (await this.settle.startOutcome(record.id, handle, audience)).text;
+    const outcome = await this.settle.startOutcome(record.id, handle, audience);
+    if (outcome.said) options.saidAs?.(outcome.said);
+    return outcome.text;
   }
 
   /** Captain-requested dropped work starts as a fresh record, never an escalation. */

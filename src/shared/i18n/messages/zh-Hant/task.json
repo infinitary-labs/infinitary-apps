@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "開始前等待選擇基礎分支",
+  "taskBaseBranchHoldClear": "開始前正在等待清除它的基礎分支：{branch} 已不再適用",
   "taskBaseBranchHoldStale": "開始前正在等待新的基礎分支：{branch} 已不再適用",
   "taskBaseBranchHoldStart": "你按下了開始：正在等待選擇基礎分支",
+  "taskBaseBranchHoldStartClear": "你按下了開始：{branch} 已不再適用，正在等待清除它的基礎分支",
   "taskBaseBranchHoldStartStale": "你按下了開始：{branch} 已不再適用，正在等待新的基礎分支",
   "taskBrowserDriverCaptain": "你正在操作",
   "taskBrowserDriverCrewmate": "船員正在操作",
@@ -81,6 +83,7 @@
   "taskPostureReviewUnnamed": "正在等待必要的審查",
   "taskPostureWaitingFor": "正在等待 {who}",
   "taskQueueWaitBaseBranch": "正在等待選擇基礎分支",
+  "taskQueueWaitClearBase": "正在等待清除它的基礎分支：{branch} 已不再適用",
   "taskQueueWaitEvent": "正在等待 {event}",
   "taskQueueWaitFilingUnread": "你的大副還沒看過",
   "taskQueueWaitFilingYours": "等待你按下開始",

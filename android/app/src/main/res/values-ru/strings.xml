@@ -7093,6 +7093,11 @@
     <string name="starAskLabel">Открытый код</string>
     <string name="starAskWords">Infinitary — проект с открытым кодом. Если он вам полезен, звезда на GitHub поможет большему числу людей узнать о нём.</string>
     <string name="taskBaseBranchHold">ждёт выбора базовой ветки перед началом</string>
+    <string name="taskBaseBranchHoldClear">ждёт, пока её базовая ветка будет снята, перед началом: ветка %1$s больше не подходит</string>
+    <string name="taskBaseBranchHoldStale">ждёт новой базовой ветки перед началом: ветка %1$s больше не подходит</string>
+    <string name="taskBaseBranchHoldStart">Вы нажали «Запустить»: она ждёт выбора базовой ветки</string>
+    <string name="taskBaseBranchHoldStartClear">Вы нажали «Запустить»: она ждёт, пока её базовая ветка будет снята, так как ветка %1$s больше не подходит</string>
+    <string name="taskBaseBranchHoldStartStale">Вы нажали «Запустить»: она ждёт новой базовой ветки, так как ветка %1$s больше не подходит</string>
     <string name="taskBrowserDriverCaptain">управляете вы</string>
     <string name="taskBrowserDriverCrewmate">управляет член экипажа</string>
     <string name="taskBrowserDriverNobody">никто не управляет</string>
@@ -7174,12 +7179,15 @@
     <string name="taskPostureReview">Ждёт ревью: %1$s</string>
     <string name="taskPostureReviewUnnamed">Ждёт обязательного ревью</string>
     <string name="taskPostureWaitingFor">Ждёт: %1$s</string>
+    <string name="taskQueueWaitBaseBranch">Ждёт выбора базовой ветки</string>
+    <string name="taskQueueWaitClearBase">Ждёт, пока её базовая ветка будет снята: ветка %1$s больше не подходит</string>
     <string name="taskQueueWaitEvent">Ждёт события: %1$s</string>
     <string name="taskQueueWaitFilingUnread">Старпом ещё не посмотрел её</string>
     <string name="taskQueueWaitFilingYours">Ждёт, пока вы нажмёте «Запустить»</string>
     <string name="taskQueueWaitPlanParts">Ждёт, пока будут созданы части плана</string>
     <string name="taskQueueWaitSince">%2$s · с %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · начало ожидания не записано</string>
+    <string name="taskQueueWaitStaleBase">Ждёт новой базовой ветки: ветка %1$s больше не подходит</string>
     <string name="taskQueueWaitTag">Ждёт тега, в который войдёт работа: %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.</string>
     <string name="taskRecordCrashHeldNote">Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.</string>

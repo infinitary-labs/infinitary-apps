@@ -735,6 +735,7 @@ export class CrewSupervisor {
         this.sessions.recordInterrupt(taskId, mode, source, effect),
       personalFacts: () => this.facts.personalFacts(),
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),
+      holdForBaseBranch: (record) => this.hostOps.holdForBaseBranch(record),
       openReviewOf: (builderId) => this.reviewReads.openReviewOf(builderId),
       startTask: (spec) => this.starts.startTask(spec),
       startBehind: (taskId, options) => this.starts.startBehind(taskId, options),

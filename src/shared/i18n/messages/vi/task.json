@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "chờ chọn nhánh gốc trước khi bắt đầu",
+  "taskBaseBranchHoldClear": "đang chờ bỏ nhánh gốc của nó trước khi bắt đầu: {branch} không còn phù hợp",
   "taskBaseBranchHoldStale": "đang chờ nhánh gốc mới trước khi bắt đầu: {branch} không còn phù hợp",
   "taskBaseBranchHoldStart": "Bạn đã nhấn Bắt đầu: đang chờ chọn nhánh gốc",
+  "taskBaseBranchHoldStartClear": "Bạn đã nhấn Bắt đầu: đang chờ bỏ nhánh gốc của nó vì {branch} không còn phù hợp",
   "taskBaseBranchHoldStartStale": "Bạn đã nhấn Bắt đầu: đang chờ nhánh gốc mới vì {branch} không còn phù hợp",
   "taskBrowserDriverCaptain": "bạn đang điều khiển",
   "taskBrowserDriverCrewmate": "thủy thủ đang điều khiển",
@@ -81,6 +83,7 @@
   "taskPostureReviewUnnamed": "Đang chờ một lượt rà soát bắt buộc",
   "taskPostureWaitingFor": "Đang chờ {who}",
   "taskQueueWaitBaseBranch": "Đang chờ chọn nhánh gốc",
+  "taskQueueWaitClearBase": "Đang chờ bỏ nhánh gốc của nó: {branch} không còn phù hợp",
   "taskQueueWaitEvent": "Đang chờ {event}",
   "taskQueueWaitFilingUnread": "Thuyền phó của bạn chưa xem qua",
   "taskQueueWaitFilingYours": "Đang chờ bạn nhấn Bắt đầu",

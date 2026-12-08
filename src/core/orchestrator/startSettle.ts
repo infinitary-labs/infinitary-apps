@@ -3,6 +3,7 @@ import { noSignInsStartRefusal, updateStartRefusal } from "@shared/deviceSetup";
 import { noNewWorkStartRefusal } from "@shared/deviceUpdateNudge";
 import { forgeSignInCardId } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
@@ -218,18 +219,40 @@ export class StartSettle {
    * still being checked, or the wait it holds on. `shown` says the task's
    * tile already tells it - a start, a check, or a placement wait in its own
    * words - so a start behind the first mate's answer tells it the rest.
+   * `said` is the fact a line the timeline keeps is worded from.
    */
   async startOutcome(
     taskId: string,
     handle: string,
     audience: "tool" | "captain",
-  ): Promise<{ text: string; shown: boolean }> {
+  ): Promise<{ text: string; shown: boolean; said?: Said }> {
     const told = (text: string) => ({ text, shown: false });
     const now = this.core.options.tasks.get(taskId);
     // The record already shows the close. No start result needs to be told.
     if (now && this.core.options.tasks.isClosed(now)) return { text: "", shown: true };
     if (this.core.options.tasks.starts.startAttemptOf(taskId)?.phase === "checking") {
       return { text: `${handle} is still starting. Checking whether it started.`, shown: true };
+    }
+    // Held for its base branch, which a start checks before a computer it
+    // lost or waits for, its sign-ins or its update (`CrewStarts.dispatchOnce`),
+    // so the hold is what stops it; the waits checked before it never reach
+    // here (`HostOps.startRefusal`). The first mate is told what to ask or
+    // clear. The captain's Start is answered as a receipt of its own, naming
+    // the same wait, since the hold itself is on the timeline once
+    // (`HostOps.holdForBaseBranch`).
+    const baseWait =
+      now && now.status !== "active" ? this.core.hostOps.baseBranchWait(now) : undefined;
+    if (now && baseWait) {
+      if (audience === "tool")
+        return told(this.core.hostOps.startRefusal(now, "tool", handle) ?? m.taskBaseBranchHold());
+      const receipt = saidLine(
+        baseWait.kind === "choice"
+          ? said("taskBaseBranchHoldStart")
+          : baseWait.kind === "stale"
+            ? said("taskBaseBranchHoldStartStale", { branch: baseWait.branch })
+            : said("taskBaseBranchHoldStartClear", { branch: baseWait.branch }),
+      );
+      return { ...receipt, shown: true };
     }
     // A start that lost its computer is back in line and starts by itself:
     // its record says so, and nobody needs to act (INF-5142 part 4).
@@ -280,22 +303,6 @@ export class StartSettle {
         return told(updateStartRefusal(handle, place?.who ?? "the computer it runs on"));
       }
     }
-    // Held for its base branch: the first mate is told what to ask or clear.
-    // The captain's Start is answered as a receipt of its own, naming the same
-    // wait, since the hold itself is already on the timeline once
-    // (`HostOps.holdForBaseBranch`).
-    const baseWait =
-      now && now.status !== "active" ? this.core.hostOps.baseBranchWait(now) : undefined;
-    if (now && baseWait)
-      return audience === "tool"
-        ? told(this.core.hostOps.startRefusal(now, "tool", handle) ?? m.taskBaseBranchHold())
-        : {
-            text:
-              baseWait.kind === "stale"
-                ? m.taskBaseBranchHoldStartStale({ branch: baseWait.branch })
-                : m.taskBaseBranchHoldStart(),
-            shown: true,
-          };
     const automaticWait = now?.shape?.placement_wait?.words;
     if (now?.status !== "active" && automaticWait)
       return { text: `${handle}: ${automaticWait}`, shown: true };

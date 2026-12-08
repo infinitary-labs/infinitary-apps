@@ -4,6 +4,7 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  type SetupExtras,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
@@ -13,6 +14,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedTask } from "../tasks/seedTask";
 import { TaskProtocol } from "../tasks/taskProtocol";
 import { queryTasks } from "../tasks/taskQuery";
+import { REQUESTED_GO_LINES } from "../tasks/taskStarts";
 import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
@@ -21,8 +23,8 @@ fakeCrewTimersEachTest();
 // starts no change until the task names one or the project's own, and the
 // first mate's start is told what to ask.
 describe("a project that asks for a base branch before starting", () => {
-  async function held() {
-    const h = setup(fakeCrewmate());
+  async function held(extras: SetupExtras = {}) {
+    const h = setup(fakeCrewmate(), extras);
     const meter = seedProject(h.db, {
       id: "meter",
       name: "meter",
@@ -93,25 +95,52 @@ describe("a project that asks for a base branch before starting", () => {
     for (const line of lines(h.taskId)) expect(line).not.toContain("base branch");
   });
 
-  // docs/forge.md: a named branch that no longer fits is cleared or chosen
-  // again, which is not the same wait as a choice nobody made.
-  it("words a named branch that no longer fits as its own wait", async () => {
+  // docs/forge.md: a named branch that no longer fits is cleared where the
+  // project takes no choice, which update_task accepts, and is not the same
+  // wait as a choice nobody made.
+  it("words a named branch a project no longer takes as a wait for clearing it", async () => {
     const h = await held();
     const { records, lines } = readers(h);
     h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate");
     h.repos.configure("meter", { askBaseBranch: false });
     h.repos.configure("meter", { delivery: "local-only" });
     for (const line of lines(h.taskId))
-      expect(line).toMatch(/^Waiting for a new base branch: release no longer fits · since /);
+      expect(line).toMatch(/^Waiting for its base branch to be cleared: release no longer fits · /);
     expect(records.detail(h.taskId).queueWait?.said).toEqual({
-      m: "taskQueueWaitStaleBase",
+      m: "taskQueueWaitClearBase",
       a: { branch: "release" },
     });
     h.tasks.updateFields(h.taskId, { baseBranch: "" }, "firstmate");
     for (const line of lines(h.taskId)) expect(line).not.toContain("base branch");
   });
 
-  it("notes a named branch that no longer fits in its own words, and answers the captain's Start so", async () => {
+  // docs/forge.md: where the project still takes a choice, a named branch
+  // that no longer fits, here beside another task's work it starts from, is
+  // chosen again.
+  it("words a named branch that no longer fits a project still taking a choice as a wait for a new one", async () => {
+    const h = await held();
+    const { records, lines } = readers(h);
+    seedTask(h.tasks, {
+      id: "t-from",
+      title: "Store the readings from release",
+      status: "queued",
+      repoId: "meter",
+      shape: {
+        kind: "implement",
+        base_branch: "release",
+        branch_from: h.tasks.get(h.taskId)?.key ?? "",
+      },
+    });
+    h.tasks.starts.recordGo("t-from", "firstmate", REQUESTED_GO_LINES.firstmate, false);
+    for (const line of lines("t-from"))
+      expect(line).toMatch(/^Waiting for a new base branch: release no longer fits · /);
+    expect(records.detail("t-from").queueWait?.said).toEqual({
+      m: "taskQueueWaitStaleBase",
+      a: { branch: "release" },
+    });
+  });
+
+  it("notes a named branch a project no longer takes in its own words, and answers the captain's Start so", async () => {
     const h = await held();
     await h.supervisor.watch.sweepGates(Date.now());
     await tick();
@@ -121,19 +150,25 @@ describe("a project that asks for a base branch before starting", () => {
     await h.supervisor.watch.sweepGates(Date.now());
     await h.supervisor.watch.sweepGates(Date.now());
     await tick();
+    let fact: unknown;
     const answer = await h.supervisor.starts.startQueuedNow(h.taskId, {
       audience: "captain",
       direct: true,
+      saidAs: (said) => {
+        fact = said;
+      },
     });
     await tick();
-    expect(answer).toBe(m.taskBaseBranchHoldStartStale({ branch: "release" }));
-    const notes = h.tasks
-      .timeline(h.taskId)
-      .map((event) => event.text)
-      .filter((text) => text.startsWith("waits for"));
-    expect(notes).toEqual([
+    expect(answer).toBe(m.taskBaseBranchHoldStartClear({ branch: "release" }));
+    expect(fact).toEqual({ m: "taskBaseBranchHoldStartClear", a: { branch: "release" } });
+    const notes = h.tasks.timeline(h.taskId).filter((event) => event.text.startsWith("waits for"));
+    expect(notes.map((event) => event.text)).toEqual([
       m.taskBaseBranchHold(),
-      m.taskBaseBranchHoldStale({ branch: "release" }),
+      m.taskBaseBranchHoldClear({ branch: "release" }),
+    ]);
+    expect(notes.map((event) => event.data?.said)).toEqual([
+      { m: "taskBaseBranchHold" },
+      { m: "taskBaseBranchHoldClear", a: { branch: "release" } },
     ]);
     expect(h.specs).toHaveLength(0);
     expect(h.tasks.get(h.taskId)?.status).toBe("open");
@@ -180,6 +215,71 @@ describe("a project that asks for a base branch before starting", () => {
       .timeline(h.taskId)
       .filter((event) => event.text === m.taskBaseBranchHold());
     expect(notes).toHaveLength(1);
+    // docs/i18n.md, "Saved facts": the phone words the kept note in its own language.
+    expect(notes[0]?.data?.said).toEqual({ m: "taskBaseBranchHold" });
+  });
+
+  // A setting or delivery change can hold work filed long before: its wait
+  // counts from when the host first held it, never from older stamps.
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it("dates a hold the setting brings to older queued work from the host's first hold, never its filing", async () => {
+    const h = await held();
+    const { records, lines } = readers(h);
+    h.repos.configure("meter", { askBaseBranch: false });
+    seedTask(h.tasks, {
+      id: "t-older",
+      title: "Read the meter readings",
+      status: "queued",
+      repoId: "meter",
+      shape: { kind: "implement" },
+    });
+    h.tasks.starts.recordGo("t-older", "firstmate", REQUESTED_GO_LINES.firstmate, false);
+    vi.setSystemTime(Date.now() + 3 * DAY);
+    h.repos.configure("meter", { askBaseBranch: true });
+    for (const line of lines("t-older"))
+      expect(line).toBe("Waiting for a base branch choice · start of wait not recorded");
+    expect(records.detail("t-older").queueWait?.since).toBeUndefined();
+    const heldAt = Date.now();
+    await h.supervisor.watch.sweepGates(heldAt);
+    await tick();
+    for (const line of lines("t-older"))
+      expect(line).toMatch(/^Waiting for a base branch choice · since /);
+    expect(records.detail("t-older").queueWait?.since).toBe(heldAt);
+  });
+
+  it("dates a hold a delivery change brings from the host's first hold, never the earlier choice", async () => {
+    const h = await held();
+    const { records, lines } = readers(h);
+    h.tasks.updateFields(h.taskId, { baseBranch: "release" }, "firstmate");
+    vi.setSystemTime(Date.now() + 3 * DAY);
+    h.repos.configure("meter", { askBaseBranch: false });
+    h.repos.configure("meter", { delivery: "local-only" });
+    for (const line of lines(h.taskId))
+      expect(line).toBe(
+        "Waiting for its base branch to be cleared: release no longer fits · start of wait not recorded",
+      );
+    expect(records.detail(h.taskId).queueWait?.since).toBeUndefined();
+    const heldAt = Date.now();
+    await h.supervisor.watch.sweepGates(heldAt);
+    await tick();
+    expect(records.detail(h.taskId).queueWait?.since).toBe(heldAt);
+  });
+
+  // `CrewStarts.dispatchOnce` checks the base branch before the computer a
+  // task runs on, so the captain's Start names the hold while it stands, and
+  // that computer's own wait once the hold is answered.
+  it("answers the captain's Start with the base branch hold before the computer it waits for", async () => {
+    const h = await held({ takesNoWorkUntilUpdated: (device) => device === "builder" });
+    h.tasks.placement.setDevice(h.taskId, "builder");
+    const start = () =>
+      h.supervisor.starts.startQueuedNow(h.taskId, { audience: "captain", direct: true });
+    expect(await start()).toBe(m.taskBaseBranchHoldStart());
+    await tick();
+    h.tasks.updateFields(h.taskId, { useDefaultBase: true }, "firstmate");
+    expect(await start()).toContain("which takes no new work until it is updated");
+    await tick();
+    expect(h.specs).toHaveLength(0);
   });
 
   it("starts at once in a project that does not ask", async () => {
@@ -232,6 +332,10 @@ describe("a project that asks for a base branch before starting", () => {
       await tick();
       expect(receipts().map((event) => event.type === "firstmate_note" && event.text)).toEqual(
         Array(round).fill(m.taskBaseBranchHoldStart()),
+      );
+      // docs/i18n.md, "Saved facts": each receipt is kept with its fact.
+      expect(receipts().map((event) => event.type === "firstmate_note" && event.said)).toEqual(
+        Array(round).fill({ m: "taskBaseBranchHoldStart" }),
       );
       expect(
         h.tasks.timeline(h.taskId).filter((event) => event.text === m.taskBaseBranchHold()),

@@ -5831,6 +5831,11 @@
 "starAskLabel" = "Открытый код";
 "starAskWords" = "Infinitary — проект с открытым кодом. Если он вам полезен, звезда на GitHub поможет большему числу людей узнать о нём.";
 "taskBaseBranchHold" = "ждёт выбора базовой ветки перед началом";
+"taskBaseBranchHoldClear" = "ждёт, пока её базовая ветка будет снята, перед началом: ветка %1$@ больше не подходит";
+"taskBaseBranchHoldStale" = "ждёт новой базовой ветки перед началом: ветка %1$@ больше не подходит";
+"taskBaseBranchHoldStart" = "Вы нажали «Запустить»: она ждёт выбора базовой ветки";
+"taskBaseBranchHoldStartClear" = "Вы нажали «Запустить»: она ждёт, пока её базовая ветка будет снята, так как ветка %1$@ больше не подходит";
+"taskBaseBranchHoldStartStale" = "Вы нажали «Запустить»: она ждёт новой базовой ветки, так как ветка %1$@ больше не подходит";
 "taskBrowserDriverCaptain" = "управляете вы";
 "taskBrowserDriverCrewmate" = "управляет член экипажа";
 "taskBrowserDriverNobody" = "никто не управляет";
@@ -5900,12 +5905,15 @@
 "taskPostureReview" = "Ждёт ревью: %1$@";
 "taskPostureReviewUnnamed" = "Ждёт обязательного ревью";
 "taskPostureWaitingFor" = "Ждёт: %1$@";
+"taskQueueWaitBaseBranch" = "Ждёт выбора базовой ветки";
+"taskQueueWaitClearBase" = "Ждёт, пока её базовая ветка будет снята: ветка %1$@ больше не подходит";
 "taskQueueWaitEvent" = "Ждёт события: %1$@";
 "taskQueueWaitFilingUnread" = "Старпом ещё не посмотрел её";
 "taskQueueWaitFilingYours" = "Ждёт, пока вы нажмёте «Запустить»";
 "taskQueueWaitPlanParts" = "Ждёт, пока будут созданы части плана";
 "taskQueueWaitSince" = "%2$@ · с %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · начало ожидания не записано";
+"taskQueueWaitStaleBase" = "Ждёт новой базовой ветки: ветка %1$@ больше не подходит";
 "taskQueueWaitTag" = "Ждёт тега, в который войдёт работа: %1$@";
 "taskRecordCrashHeldGuidance" = "Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.";
 "taskRecordCrashHeldNote" = "Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.";

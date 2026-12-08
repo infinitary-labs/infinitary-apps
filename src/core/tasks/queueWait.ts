@@ -71,9 +71,16 @@ function sinceWords(since: number): string {
 /**
  * Why nothing starts an unstarted task until its base branch is settled
  * (`HostOps.baseBranchWait`): its project asks for a choice nobody made yet,
- * or the branch it names no longer fits the project as it is now.
+ * or the branch it names no longer fits the project as it is now - `stale`
+ * where the project still takes a choice, so a new one answers it, `clear`
+ * where it takes none, so only clearing it does. `since` is when the host
+ * first held it so (`HostOps.holdForBaseBranch`'s note), absent until then.
  */
-export type BaseBranchWait = { kind: "choice" } | { kind: "stale"; branch: string };
+export type BaseBranchWait = (
+  | { kind: "choice" }
+  | { kind: "stale"; branch: string }
+  | { kind: "clear"; branch: string }
+) & { since?: number };
 
 /** A start wait reads typed sources only. No scheduler decision or cached readiness. */
 export function queueWaitOf(
@@ -183,16 +190,31 @@ export function queueWaitOf(
     return dated("Waiting for the first mate’s go", since);
   // After the first mate’s go, as a start checks it (`CrewStarts.dispatchOnce`).
   if (baseBranchWait) {
-    const fact =
-      baseBranchWait.kind === "stale"
-        ? saidPart("taskQueueWaitStaleBase", { branch: baseBranchWait.branch })
-        : saidPart("taskQueueWaitBaseBranch");
-    const wait =
-      baseBranchWait.kind === "stale"
-        ? m.taskQueueWaitStaleBase({ branch: baseBranchWait.branch })
-        : m.taskQueueWaitBaseBranch();
+    const [fact, wait] =
+      baseBranchWait.kind === "choice"
+        ? [saidPart("taskQueueWaitBaseBranch"), m.taskQueueWaitBaseBranch()]
+        : baseBranchWait.kind === "stale"
+          ? [
+              saidPart("taskQueueWaitStaleBase", { branch: baseBranchWait.branch }),
+              m.taskQueueWaitStaleBase({ branch: baseBranchWait.branch }),
+            ]
+          : [
+              saidPart("taskQueueWaitClearBase", { branch: baseBranchWait.branch }),
+              m.taskQueueWaitClearBase({ branch: baseBranchWait.branch }),
+            ];
+    // A setting or delivery change can hold work filed long before, so the
+    // wait counts from the host's first hold, never from older stamps alone.
+    const at =
+      baseBranchWait.since === undefined ? undefined : Math.max(since, baseBranchWait.since);
     // Saved with its fact, so the phone words it in its own language (`PhoneTask.QueueWait`).
-    return { line: m.taskQueueWaitSince({ wait, since: sinceWords(since) }), said: fact, since };
+    return {
+      line:
+        at === undefined
+          ? m.taskQueueWaitSinceUnrecorded({ wait })
+          : m.taskQueueWaitSince({ wait, since: sinceWords(at) }),
+      said: fact,
+      ...(at === undefined ? {} : { since: at }),
+    };
   }
   const placement = record.shape?.placement_wait;
   if (placement) {

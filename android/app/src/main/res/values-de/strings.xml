@@ -6673,6 +6673,11 @@
     <string name="starAskLabel">Open Source</string>
     <string name="starAskWords">Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.</string>
     <string name="taskBaseBranchHold">wartet vor dem Start auf die Wahl eines Basisbranches</string>
+    <string name="taskBaseBranchHoldClear">wartet vor dem Start darauf, dass sein Basisbranch entfernt wird: %1$s passt nicht mehr</string>
+    <string name="taskBaseBranchHoldStale">wartet vor dem Start auf einen neuen Basisbranch: %1$s passt nicht mehr</string>
+    <string name="taskBaseBranchHoldStart">Du hast Starten gedrückt: Es wartet auf die Wahl eines Basisbranches</string>
+    <string name="taskBaseBranchHoldStartClear">Du hast Starten gedrückt: Es wartet darauf, dass sein Basisbranch entfernt wird, da %1$s nicht mehr passt</string>
+    <string name="taskBaseBranchHoldStartStale">Du hast Starten gedrückt: Es wartet auf einen neuen Basisbranch, da %1$s nicht mehr passt</string>
     <string name="taskBrowserDriverCaptain">du hast die Steuerung</string>
     <string name="taskBrowserDriverCrewmate">das Crewmitglied steuert</string>
     <string name="taskBrowserDriverNobody">niemand steuert</string>
@@ -6750,12 +6755,15 @@
     <string name="taskPostureReview">Wartet auf das Review von %1$s</string>
     <string name="taskPostureReviewUnnamed">Wartet auf ein erforderliches Review</string>
     <string name="taskPostureWaitingFor">Wartet auf %1$s</string>
+    <string name="taskQueueWaitBaseBranch">Wartet auf die Wahl eines Basisbranches</string>
+    <string name="taskQueueWaitClearBase">Wartet darauf, dass sein Basisbranch entfernt wird: %1$s passt nicht mehr</string>
     <string name="taskQueueWaitEvent">Wartet auf %1$s</string>
     <string name="taskQueueWaitFilingUnread">Dein erster Offizier hat sie sich noch nicht angesehen</string>
     <string name="taskQueueWaitFilingYours">Wartet auf dein Starten</string>
     <string name="taskQueueWaitPlanParts">Wartet, bis die Teile des Plans angelegt sind</string>
     <string name="taskQueueWaitSince">%2$s · seit %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · Beginn der Wartezeit nicht erfasst</string>
+    <string name="taskQueueWaitStaleBase">Wartet auf einen neuen Basisbranch: %1$s passt nicht mehr</string>
     <string name="taskQueueWaitTag">Wartet auf ein Tag, das %1$s enthält</string>
     <string name="taskRecordCrashHeldGuidance">Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.</string>
     <string name="taskRecordCrashHeldNote">Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.</string>

@@ -5831,8 +5831,10 @@
 "starAskLabel" = "Open source";
 "starAskWords" = "Infinitary est open source. Si vous le trouvez utile, une étoile sur GitHub aide davantage de personnes à le découvrir.";
 "taskBaseBranchHold" = "attend le choix d'une branche de base avant de commencer";
+"taskBaseBranchHoldClear" = "attend que sa branche de base soit retirée avant de démarrer : %1$@ ne convient plus";
 "taskBaseBranchHoldStale" = "attend une nouvelle branche de base avant de démarrer : %1$@ ne convient plus";
 "taskBaseBranchHoldStart" = "Vous avez appuyé sur Démarrer : la tâche attend le choix d'une branche de base";
+"taskBaseBranchHoldStartClear" = "Vous avez appuyé sur Démarrer : la tâche attend que sa branche de base soit retirée, car %1$@ ne convient plus";
 "taskBaseBranchHoldStartStale" = "Vous avez appuyé sur Démarrer : la tâche attend une nouvelle branche de base, car %1$@ ne convient plus";
 "taskBrowserDriverCaptain" = "vous avez la main";
 "taskBrowserDriverCrewmate" = "l’équipier pilote";
@@ -5904,6 +5906,7 @@
 "taskPostureReviewUnnamed" = "Attend une revue requise";
 "taskPostureWaitingFor" = "Attend %1$@";
 "taskQueueWaitBaseBranch" = "Attend le choix d'une branche de base";
+"taskQueueWaitClearBase" = "Attend que sa branche de base soit retirée : %1$@ ne convient plus";
 "taskQueueWaitEvent" = "Attend %1$@";
 "taskQueueWaitFilingUnread" = "Votre second ne l’a pas encore examinée";
 "taskQueueWaitFilingYours" = "Attend que vous appuyiez sur Démarrer";

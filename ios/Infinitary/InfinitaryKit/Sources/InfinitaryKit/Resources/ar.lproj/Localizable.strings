@@ -5831,8 +5831,10 @@
 "starAskLabel" = "مفتوح المصدر";
 "starAskWords" = "Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.";
 "taskBaseBranchHold" = "ينتظر اختيار الفرع الأساسي قبل أن يبدأ";
+"taskBaseBranchHoldClear" = "ينتظر إزالة فرعه الأساسي قبل أن يبدأ: لم يعد %1$@ مناسبًا";
 "taskBaseBranchHoldStale" = "ينتظر فرعًا أساسيًا جديدًا قبل أن يبدأ: لم يعد %1$@ مناسبًا";
 "taskBaseBranchHoldStart" = "ضغطت على بدء: ينتظر اختيار الفرع الأساسي";
+"taskBaseBranchHoldStartClear" = "ضغطت على بدء: ينتظر إزالة فرعه الأساسي، لأن %1$@ لم يعد مناسبًا";
 "taskBaseBranchHoldStartStale" = "ضغطت على بدء: ينتظر فرعًا أساسيًا جديدًا، لأن %1$@ لم يعد مناسبًا";
 "taskBrowserDriverCaptain" = "التحكم بيدك";
 "taskBrowserDriverCrewmate" = "فرد الطاقم يتحكم فيه";
@@ -5904,6 +5906,7 @@
 "taskPostureReviewUnnamed" = "بانتظار مراجعة مطلوبة";
 "taskPostureWaitingFor" = "بانتظار %1$@";
 "taskQueueWaitBaseBranch" = "بانتظار اختيار الفرع الأساسي";
+"taskQueueWaitClearBase" = "بانتظار إزالة فرعه الأساسي: لم يعد %1$@ مناسبًا";
 "taskQueueWaitEvent" = "بانتظار %1$@";
 "taskQueueWaitFilingUnread" = "لم يطّلع عليها نائب القبطان بعد";
 "taskQueueWaitFilingYours" = "تنتظر أن تضغط على بدء";

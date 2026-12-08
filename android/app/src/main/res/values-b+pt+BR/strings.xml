@@ -6883,6 +6883,11 @@
     <string name="starAskLabel">Código aberto</string>
     <string name="starAskWords">O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.</string>
     <string name="taskBaseBranchHold">espera a escolha de um branch base antes de começar</string>
+    <string name="taskBaseBranchHoldClear">aguarda a remoção do seu branch base antes de começar: %1$s não serve mais</string>
+    <string name="taskBaseBranchHoldStale">aguarda um novo branch base antes de começar: %1$s não serve mais</string>
+    <string name="taskBaseBranchHoldStart">Você pressionou Iniciar: espera a escolha de um branch base</string>
+    <string name="taskBaseBranchHoldStartClear">Você pressionou Iniciar: aguarda a remoção do seu branch base, pois %1$s não serve mais</string>
+    <string name="taskBaseBranchHoldStartStale">Você pressionou Iniciar: aguarda um novo branch base, pois %1$s não serve mais</string>
     <string name="taskBrowserDriverCaptain">você tem o controle</string>
     <string name="taskBrowserDriverCrewmate">o tripulante está conduzindo</string>
     <string name="taskBrowserDriverNobody">ninguém está conduzindo</string>
@@ -6962,12 +6967,15 @@
     <string name="taskPostureReview">Aguardando a revisão de %1$s</string>
     <string name="taskPostureReviewUnnamed">Aguardando uma revisão obrigatória</string>
     <string name="taskPostureWaitingFor">Aguardando %1$s</string>
+    <string name="taskQueueWaitBaseBranch">Aguardando a escolha de um branch base</string>
+    <string name="taskQueueWaitClearBase">Aguardando a remoção do seu branch base: %1$s não serve mais</string>
     <string name="taskQueueWaitEvent">Aguardando %1$s</string>
     <string name="taskQueueWaitFilingUnread">Seu imediato ainda não olhou</string>
     <string name="taskQueueWaitFilingYours">Aguarda você pressionar Iniciar</string>
     <string name="taskQueueWaitPlanParts">Aguardando a criação das partes do plano</string>
     <string name="taskQueueWaitSince">%2$s · desde %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · início da espera não registrado</string>
+    <string name="taskQueueWaitStaleBase">Aguardando um novo branch base: %1$s não serve mais</string>
     <string name="taskQueueWaitTag">Aguardando uma tag que contenha %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.</string>
     <string name="taskRecordCrashHeldNote">Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.</string>

@@ -6040,6 +6040,11 @@ starAskButton
 starAskLabel		
 starAskWords		
 taskBaseBranchHold		
+taskBaseBranchHoldClear	branch	
+taskBaseBranchHoldStale	branch	
+taskBaseBranchHoldStart		
+taskBaseBranchHoldStartClear	branch	
+taskBaseBranchHoldStartStale	branch	
 taskBrowserDriverCaptain		
 taskBrowserDriverCrewmate		
 taskBrowserDriverNobody		
@@ -6111,12 +6116,15 @@ taskPosturePutOffWord
 taskPostureReview	who	
 taskPostureReviewUnnamed		
 taskPostureWaitingFor	who	
+taskQueueWaitBaseBranch		
+taskQueueWaitClearBase	branch	
 taskQueueWaitEvent	event	
 taskQueueWaitFilingUnread		
 taskQueueWaitFilingYours		
 taskQueueWaitPlanParts		
 taskQueueWaitSince	since,wait	
 taskQueueWaitSinceUnrecorded	wait	
+taskQueueWaitStaleBase	branch	
 taskQueueWaitTag	tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		

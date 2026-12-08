@@ -5831,8 +5831,10 @@
 "starAskLabel" = "オープンソース";
 "starAskWords" = "Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。";
 "taskBaseBranchHold" = "開始前にベースブランチの選択を待っています";
+"taskBaseBranchHoldClear" = "開始する前にベースブランチの解除を待っています: %1$@ はもう合いません";
 "taskBaseBranchHoldStale" = "開始する前に新しいベースブランチを待っています: %1$@ はもう合いません";
 "taskBaseBranchHoldStart" = "開始を押しました: ベースブランチの選択を待っています";
+"taskBaseBranchHoldStartClear" = "開始を押しました: %1$@ はもう合わないため、ベースブランチの解除を待っています";
 "taskBaseBranchHoldStartStale" = "開始を押しました: %1$@ はもう合わないため、新しいベースブランチを待っています";
 "taskBrowserDriverCaptain" = "あなたが操作中";
 "taskBrowserDriverCrewmate" = "乗組員が操作中";
@@ -5904,6 +5906,7 @@
 "taskPostureReviewUnnamed" = "必須のレビュー待ち";
 "taskPostureWaitingFor" = "%1$@ 待ち";
 "taskQueueWaitBaseBranch" = "ベースブランチの選択を待っています";
+"taskQueueWaitClearBase" = "ベースブランチの解除を待っています: %1$@ はもう合いません";
 "taskQueueWaitEvent" = "%1$@ を待っています";
 "taskQueueWaitFilingUnread" = "一等航海士はまだ確認していません";
 "taskQueueWaitFilingYours" = "あなたが開始を押すのを待っています";

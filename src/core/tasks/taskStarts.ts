@@ -49,6 +49,8 @@ export const REQUESTED_GO_LINES = {
  * a go.
  */
 const START_GO_REF = "start-go";
+/** The ref of the line a base branch hold is noted with, one for each way it holds (`noteBaseHold`). */
+const BASE_HOLD_REF = "base-hold";
 
 /** The record's status line when a start whose outcome is unknown goes back to the queue. */
 export const UNCONFIRMED_START_RETURNED = "returned to the queue - the start was not confirmed";
@@ -560,6 +562,35 @@ export class TaskStarts {
       events.latestAtForRef(id, "note", START_GO_REF) !== undefined ||
       events.latestAtForRef(id, "status", START_GO_REF) !== undefined
     );
+  }
+
+  /**
+   * Notes the first time a start is held for its base branch each way
+   * (`HostOps.holdForBaseBranch`), with its fact (docs/i18n.md, "Saved
+   * facts"); its time is when that wait began (`baseHoldSince`).
+   */
+  noteBaseHold(id: string, way: string, line: { text: string; said: Said }): void {
+    const run = this.writer.write(() => {
+      if (this.baseHoldSince(id, way) !== undefined) return;
+      const at = this.writer.now();
+      this.writer.patch(id, { updatedAt: at });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "note",
+        text: line.text,
+        ref: `${BASE_HOLD_REF}:${way}`,
+        data: { news: true, said: line.said },
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /** When a start was first held for its base branch this way (`noteBaseHold`), or undefined. */
+  baseHoldSince(id: string, way: string): number | undefined {
+    return this.writer.events.latestAtForRef(id, "note", `${BASE_HOLD_REF}:${way}`);
   }
 
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */

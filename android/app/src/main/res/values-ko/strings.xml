@@ -6463,6 +6463,11 @@
     <string name="starAskLabel">오픈 소스</string>
     <string name="starAskWords">Infinitary는 오픈 소스예요. 유용하다고 느끼셨다면 GitHub에서 별을 눌러 주세요. 더 많은 사람이 찾는 데 도움이 돼요.</string>
     <string name="taskBaseBranchHold">시작하기 전에 기준 브랜치 선택을 기다려요</string>
+    <string name="taskBaseBranchHoldClear">시작하기 전에 기준 브랜치 해제를 기다려요: %1$s은(는) 더 이상 맞지 않아요</string>
+    <string name="taskBaseBranchHoldStale">시작하기 전에 새 기준 브랜치를 기다려요: %1$s은(는) 더 이상 맞지 않아요</string>
+    <string name="taskBaseBranchHoldStart">시작을 눌렀어요: 기준 브랜치 선택을 기다려요</string>
+    <string name="taskBaseBranchHoldStartClear">시작을 눌렀어요: %1$s이(가) 더 이상 맞지 않아 기준 브랜치 해제를 기다려요</string>
+    <string name="taskBaseBranchHoldStartStale">시작을 눌렀어요: %1$s이(가) 더 이상 맞지 않아 새 기준 브랜치를 기다려요</string>
     <string name="taskBrowserDriverCaptain">선장님이 조작 중이에요</string>
     <string name="taskBrowserDriverCrewmate">선원이 조작 중이에요</string>
     <string name="taskBrowserDriverNobody">조작하는 사람이 없어요</string>
@@ -6538,12 +6543,15 @@
     <string name="taskPostureReview">%1$s님의 검토 기다리는 중</string>
     <string name="taskPostureReviewUnnamed">필수 검토 기다리는 중</string>
     <string name="taskPostureWaitingFor">%1$s 기다리는 중</string>
+    <string name="taskQueueWaitBaseBranch">기준 브랜치 선택 대기 중</string>
+    <string name="taskQueueWaitClearBase">기준 브랜치 해제 대기 중: %1$s은(는) 더 이상 맞지 않아요</string>
     <string name="taskQueueWaitEvent">%1$s 대기 중</string>
     <string name="taskQueueWaitFilingUnread">일등항해사가 아직 살펴보지 않았어요</string>
     <string name="taskQueueWaitFilingYours">시작을 누르기를 기다려요</string>
     <string name="taskQueueWaitPlanParts">계획의 부분 생성 대기 중</string>
     <string name="taskQueueWaitSince">%2$s · %1$s부터</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 대기 시작 시각이 기록되지 않음</string>
+    <string name="taskQueueWaitStaleBase">새 기준 브랜치 대기 중: %1$s은(는) 더 이상 맞지 않아요</string>
     <string name="taskQueueWaitTag">%1$s을(를) 포함한 태그 대기 중</string>
     <string name="taskRecordCrashHeldGuidance">이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.</string>
     <string name="taskRecordCrashHeldNote">이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.</string>

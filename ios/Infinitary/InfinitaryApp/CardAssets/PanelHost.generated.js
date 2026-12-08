@@ -168288,6 +168288,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `waits for a base branch choice before it starts`;
   }
+  function taskBaseBranchHoldClear(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر إزالة فرعه الأساسي قبل أن يبدأ: لم يعد ${branch} مناسبًا`;
+      case "de":
+        return `wartet vor dem Start darauf, dass sein Basisbranch entfernt wird: ${branch} passt nicht mehr`;
+      case "es":
+        return `espera a que se quite su rama base antes de empezar: ${branch} ya no encaja`;
+      case "fr":
+        return `attend que sa branche de base soit retirée avant de démarrer : ${branch} ne convient plus`;
+      case "ja":
+        return `開始する前にベースブランチの解除を待っています: ${branch} はもう合いません`;
+      case "ko":
+        return `시작하기 전에 기준 브랜치 해제를 기다려요: ${branch}은(는) 더 이상 맞지 않아요`;
+      case "pt-BR":
+        return `aguarda a remoção do seu branch base antes de começar: ${branch} não serve mais`;
+      case "ru":
+        return `ждёт, пока её базовая ветка будет снята, перед началом: ветка ${branch} больше не подходит`;
+      case "vi":
+        return `đang chờ bỏ nhánh gốc của nó trước khi bắt đầu: ${branch} không còn phù hợp`;
+      case "zh-Hans":
+        return `开始前正在等待清除它的基础分支：${branch} 已不再适用`;
+      case "zh-Hant":
+        return `開始前正在等待清除它的基礎分支：${branch} 已不再適用`;
+      case "en-XA":
+        return `[ŵáîţš ƒöŕ îţš ƀášé ƀŕáñçĥ ţö ƀé çļéáŕéð ƀéƒöŕé îţ šţáŕţš: ${branch} ñö ļöñĝéŕ ƒîţš ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮waits for its base branch to be cleared before it starts: ‬${branch}‮ no longer fits‬`;
+    }
+    return `waits for its base branch to be cleared before it starts: ${branch} no longer fits`;
+  }
   function taskBaseBranchHoldStale(input2) {
     const branch = input2.branch;
     switch (currentLanguage()) {
@@ -168305,6 +168337,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시작하기 전에 새 기준 브랜치를 기다려요: ${branch}은(는) 더 이상 맞지 않아요`;
       case "pt-BR":
         return `aguarda um novo branch base antes de começar: ${branch} não serve mais`;
+      case "ru":
+        return `ждёт новой базовой ветки перед началом: ветка ${branch} больше не подходит`;
       case "vi":
         return `đang chờ nhánh gốc mới trước khi bắt đầu: ${branch} không còn phù hợp`;
       case "zh-Hans":
@@ -168334,6 +168368,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시작을 눌렀어요: 기준 브랜치 선택을 기다려요`;
       case "pt-BR":
         return `Você pressionou Iniciar: espera a escolha de um branch base`;
+      case "ru":
+        return `Вы нажали «Запустить»: она ждёт выбора базовой ветки`;
       case "vi":
         return `Bạn đã nhấn Bắt đầu: đang chờ chọn nhánh gốc`;
       case "zh-Hans":
@@ -168346,6 +168382,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮You pressed Start: it waits for a base branch choice‬`;
     }
     return `You pressed Start: it waits for a base branch choice`;
+  }
+  function taskBaseBranchHoldStartClear(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغطت على بدء: ينتظر إزالة فرعه الأساسي، لأن ${branch} لم يعد مناسبًا`;
+      case "de":
+        return `Du hast Starten gedrückt: Es wartet darauf, dass sein Basisbranch entfernt wird, da ${branch} nicht mehr passt`;
+      case "es":
+        return `Pulsaste Iniciar: espera a que se quite su rama base, porque ${branch} ya no encaja`;
+      case "fr":
+        return `Vous avez appuyé sur Démarrer : la tâche attend que sa branche de base soit retirée, car ${branch} ne convient plus`;
+      case "ja":
+        return `開始を押しました: ${branch} はもう合わないため、ベースブランチの解除を待っています`;
+      case "ko":
+        return `시작을 눌렀어요: ${branch}이(가) 더 이상 맞지 않아 기준 브랜치 해제를 기다려요`;
+      case "pt-BR":
+        return `Você pressionou Iniciar: aguarda a remoção do seu branch base, pois ${branch} não serve mais`;
+      case "ru":
+        return `Вы нажали «Запустить»: она ждёт, пока её базовая ветка будет снята, так как ветка ${branch} больше не подходит`;
+      case "vi":
+        return `Bạn đã nhấn Bắt đầu: đang chờ bỏ nhánh gốc của nó vì ${branch} không còn phù hợp`;
+      case "zh-Hans":
+        return `你按下了开始：${branch} 已不再适用，正在等待清除它的基础分支`;
+      case "zh-Hant":
+        return `你按下了開始：${branch} 已不再適用，正在等待清除它的基礎分支`;
+      case "en-XA":
+        return `[Ýöû þŕéššéð Šţáŕţ: îţ ŵáîţš ƒöŕ îţš ƀášé ƀŕáñçĥ ţö ƀé çļéáŕéð, šîñçé ${branch} ñö ļöñĝéŕ ƒîţš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You pressed Start: it waits for its base branch to be cleared, since ‬${branch}‮ no longer fits‬`;
+    }
+    return `You pressed Start: it waits for its base branch to be cleared, since ${branch} no longer fits`;
   }
   function taskBaseBranchHoldStartStale(input2) {
     const branch = input2.branch;
@@ -168364,6 +168432,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `시작을 눌렀어요: ${branch}이(가) 더 이상 맞지 않아 새 기준 브랜치를 기다려요`;
       case "pt-BR":
         return `Você pressionou Iniciar: aguarda um novo branch base, pois ${branch} não serve mais`;
+      case "ru":
+        return `Вы нажали «Запустить»: она ждёт новой базовой ветки, так как ветка ${branch} больше не подходит`;
       case "vi":
         return `Bạn đã nhấn Bắt đầu: đang chờ nhánh gốc mới vì ${branch} không còn phù hợp`;
       case "zh-Hans":
@@ -170785,6 +170855,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `기준 브랜치 선택 대기 중`;
       case "pt-BR":
         return `Aguardando a escolha de um branch base`;
+      case "ru":
+        return `Ждёт выбора базовой ветки`;
       case "vi":
         return `Đang chờ chọn nhánh gốc`;
       case "zh-Hans":
@@ -170797,6 +170869,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting for a base branch choice‬`;
     }
     return `Waiting for a base branch choice`;
+  }
+  function taskQueueWaitClearBase(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار إزالة فرعه الأساسي: لم يعد ${branch} مناسبًا`;
+      case "de":
+        return `Wartet darauf, dass sein Basisbranch entfernt wird: ${branch} passt nicht mehr`;
+      case "es":
+        return `Esperando a que se quite su rama base: ${branch} ya no encaja`;
+      case "fr":
+        return `Attend que sa branche de base soit retirée : ${branch} ne convient plus`;
+      case "ja":
+        return `ベースブランチの解除を待っています: ${branch} はもう合いません`;
+      case "ko":
+        return `기준 브랜치 해제 대기 중: ${branch}은(는) 더 이상 맞지 않아요`;
+      case "pt-BR":
+        return `Aguardando a remoção do seu branch base: ${branch} não serve mais`;
+      case "ru":
+        return `Ждёт, пока её базовая ветка будет снята: ветка ${branch} больше не подходит`;
+      case "vi":
+        return `Đang chờ bỏ nhánh gốc của nó: ${branch} không còn phù hợp`;
+      case "zh-Hans":
+        return `正在等待清除它的基础分支：${branch} 已不再适用`;
+      case "zh-Hant":
+        return `正在等待清除它的基礎分支：${branch} 已不再適用`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš ƀášé ƀŕáñçĥ ţö ƀé çļéáŕéð: ${branch} ñö ļöñĝéŕ ƒîţš ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its base branch to be cleared: ‬${branch}‮ no longer fits‬`;
+    }
+    return `Waiting for its base branch to be cleared: ${branch} no longer fits`;
   }
   function taskQueueWaitEvent(input2) {
     const event = input2.event;
@@ -171005,6 +171109,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `새 기준 브랜치 대기 중: ${branch}은(는) 더 이상 맞지 않아요`;
       case "pt-BR":
         return `Aguardando um novo branch base: ${branch} não serve mais`;
+      case "ru":
+        return `Ждёт новой базовой ветки: ветка ${branch} больше не подходит`;
       case "vi":
         return `Đang chờ nhánh gốc mới: ${branch} không còn phù hợp`;
       case "zh-Hans":
@@ -186768,8 +186874,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     starAskLabel,
     starAskWords,
     taskBaseBranchHold,
+    taskBaseBranchHoldClear,
     taskBaseBranchHoldStale,
     taskBaseBranchHoldStart,
+    taskBaseBranchHoldStartClear,
     taskBaseBranchHoldStartStale,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
@@ -186843,6 +186951,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPostureReviewUnnamed,
     taskPostureWaitingFor,
     taskQueueWaitBaseBranch,
+    taskQueueWaitClearBase,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
@@ -191955,8 +192064,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "starAskLabel": [],
     "starAskWords": [],
     "taskBaseBranchHold": [],
+    "taskBaseBranchHoldClear": ["branch"],
     "taskBaseBranchHoldStale": ["branch"],
     "taskBaseBranchHoldStart": [],
+    "taskBaseBranchHoldStartClear": ["branch"],
     "taskBaseBranchHoldStartStale": ["branch"],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
@@ -192030,6 +192141,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPostureReviewUnnamed": [],
     "taskPostureWaitingFor": ["who"],
     "taskQueueWaitBaseBranch": [],
+    "taskQueueWaitClearBase": ["branch"],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],

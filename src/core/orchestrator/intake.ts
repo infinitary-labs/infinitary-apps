@@ -104,6 +104,11 @@ export type TaskIntakeHost = {
   personalFacts(): PersonalBriefFacts | undefined;
   /** A task's delivery posture: whether it delivers through a pull request. */
   taskDelivery(taskId: string): RepoDelivery | undefined;
+  /**
+   * Whether nothing starts it until its base branch is settled, noting the
+   * wait once on its timeline (`HostOps.holdForBaseBranch`).
+   */
+  holdForBaseBranch(record: TaskRecord): boolean;
   openReviewOf(builderId: string): TaskRecord | undefined;
   /** Start one task: worktree, routing, account, session, first turn. */
   startTask(spec: {
@@ -475,12 +480,10 @@ export class TaskIntake {
     this.announcePlanSkip(shape);
     // Its project asks for a base branch before work starts: it is recorded
     // and waits for the captain's choice (docs/forge.md, "Asking for a base
-    // branch before starting"), and the spawn's answer says so.
+    // branch before starting"), and the spawn's answer says so. The hold is
+    // noted now, so its wait counts from its filing.
     const filed = this.options.tasks.get(taskId);
-    if (
-      filed &&
-      needsBaseBranchChoice(filed, boundRepoId ? this.options.repos.get(boundRepoId) : undefined)
-    ) {
+    if (filed && this.host.holdForBaseBranch(filed)) {
       this.host.broadcastCrewCounts();
       return { taskId, crewmate: "base-branch" };
     }

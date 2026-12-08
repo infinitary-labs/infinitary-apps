@@ -6883,6 +6883,11 @@
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary est open source. Si vous le trouvez utile, une étoile sur GitHub aide davantage de personnes à le découvrir.</string>
     <string name="taskBaseBranchHold">attend le choix d\'une branche de base avant de commencer</string>
+    <string name="taskBaseBranchHoldClear">attend que sa branche de base soit retirée avant de démarrer : %1$s ne convient plus</string>
+    <string name="taskBaseBranchHoldStale">attend une nouvelle branche de base avant de démarrer : %1$s ne convient plus</string>
+    <string name="taskBaseBranchHoldStart">Vous avez appuyé sur Démarrer : la tâche attend le choix d\'une branche de base</string>
+    <string name="taskBaseBranchHoldStartClear">Vous avez appuyé sur Démarrer : la tâche attend que sa branche de base soit retirée, car %1$s ne convient plus</string>
+    <string name="taskBaseBranchHoldStartStale">Vous avez appuyé sur Démarrer : la tâche attend une nouvelle branche de base, car %1$s ne convient plus</string>
     <string name="taskBrowserDriverCaptain">vous avez la main</string>
     <string name="taskBrowserDriverCrewmate">l’équipier pilote</string>
     <string name="taskBrowserDriverNobody">personne ne pilote</string>
@@ -6962,12 +6967,15 @@
     <string name="taskPostureReview">Attend la revue de %1$s</string>
     <string name="taskPostureReviewUnnamed">Attend une revue requise</string>
     <string name="taskPostureWaitingFor">Attend %1$s</string>
+    <string name="taskQueueWaitBaseBranch">Attend le choix d\'une branche de base</string>
+    <string name="taskQueueWaitClearBase">Attend que sa branche de base soit retirée : %1$s ne convient plus</string>
     <string name="taskQueueWaitEvent">Attend %1$s</string>
     <string name="taskQueueWaitFilingUnread">Votre second ne l’a pas encore examinée</string>
     <string name="taskQueueWaitFilingYours">Attend que vous appuyiez sur Démarrer</string>
     <string name="taskQueueWaitPlanParts">Attend la création des parties du plan</string>
     <string name="taskQueueWaitSince">%2$s · depuis %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · début de l’attente non enregistré</string>
+    <string name="taskQueueWaitStaleBase">Attend une nouvelle branche de base : %1$s ne convient plus</string>
     <string name="taskQueueWaitTag">Attend un tag qui contienne %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Son tour est peut-être ce qui a fait tomber l\'app : l\'app a donc cessé de l\'exécuter et garde son message. Votre second choisit s\'il faut l\'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.</string>
     <string name="taskRecordCrashHeldNote">Retenue au lieu de reprendre, car l\'app s\'est arrêtée de façon inattendue deux fois pendant son tour.</string>

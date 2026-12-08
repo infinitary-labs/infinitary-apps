@@ -6463,6 +6463,11 @@
     <string name="starAskLabel">オープンソース</string>
     <string name="starAskWords">Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。</string>
     <string name="taskBaseBranchHold">開始前にベースブランチの選択を待っています</string>
+    <string name="taskBaseBranchHoldClear">開始する前にベースブランチの解除を待っています: %1$s はもう合いません</string>
+    <string name="taskBaseBranchHoldStale">開始する前に新しいベースブランチを待っています: %1$s はもう合いません</string>
+    <string name="taskBaseBranchHoldStart">開始を押しました: ベースブランチの選択を待っています</string>
+    <string name="taskBaseBranchHoldStartClear">開始を押しました: %1$s はもう合わないため、ベースブランチの解除を待っています</string>
+    <string name="taskBaseBranchHoldStartStale">開始を押しました: %1$s はもう合わないため、新しいベースブランチを待っています</string>
     <string name="taskBrowserDriverCaptain">あなたが操作中</string>
     <string name="taskBrowserDriverCrewmate">乗組員が操作中</string>
     <string name="taskBrowserDriverNobody">誰も操作していません</string>
@@ -6538,12 +6543,15 @@
     <string name="taskPostureReview">%1$s のレビュー待ち</string>
     <string name="taskPostureReviewUnnamed">必須のレビュー待ち</string>
     <string name="taskPostureWaitingFor">%1$s 待ち</string>
+    <string name="taskQueueWaitBaseBranch">ベースブランチの選択を待っています</string>
+    <string name="taskQueueWaitClearBase">ベースブランチの解除を待っています: %1$s はもう合いません</string>
     <string name="taskQueueWaitEvent">%1$s を待っています</string>
     <string name="taskQueueWaitFilingUnread">一等航海士はまだ確認していません</string>
     <string name="taskQueueWaitFilingYours">あなたが開始を押すのを待っています</string>
     <string name="taskQueueWaitPlanParts">計画のパートの作成待ち</string>
     <string name="taskQueueWaitSince">%2$s · %1$s から</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 待機開始時刻は記録されていません</string>
+    <string name="taskQueueWaitStaleBase">新しいベースブランチを待っています: %1$s はもう合いません</string>
     <string name="taskQueueWaitTag">%1$s を含むタグ待ち</string>
     <string name="taskRecordCrashHeldGuidance">このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。</string>
     <string name="taskRecordCrashHeldNote">このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。</string>

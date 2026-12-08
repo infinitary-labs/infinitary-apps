@@ -7513,6 +7513,11 @@
     <string name="starAskLabel">مفتوح المصدر</string>
     <string name="starAskWords">Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.</string>
     <string name="taskBaseBranchHold">ينتظر اختيار الفرع الأساسي قبل أن يبدأ</string>
+    <string name="taskBaseBranchHoldClear">ينتظر إزالة فرعه الأساسي قبل أن يبدأ: لم يعد %1$s مناسبًا</string>
+    <string name="taskBaseBranchHoldStale">ينتظر فرعًا أساسيًا جديدًا قبل أن يبدأ: لم يعد %1$s مناسبًا</string>
+    <string name="taskBaseBranchHoldStart">ضغطت على بدء: ينتظر اختيار الفرع الأساسي</string>
+    <string name="taskBaseBranchHoldStartClear">ضغطت على بدء: ينتظر إزالة فرعه الأساسي، لأن %1$s لم يعد مناسبًا</string>
+    <string name="taskBaseBranchHoldStartStale">ضغطت على بدء: ينتظر فرعًا أساسيًا جديدًا، لأن %1$s لم يعد مناسبًا</string>
     <string name="taskBrowserDriverCaptain">التحكم بيدك</string>
     <string name="taskBrowserDriverCrewmate">فرد الطاقم يتحكم فيه</string>
     <string name="taskBrowserDriverNobody">لا أحد يتحكم فيه</string>
@@ -7598,12 +7603,15 @@
     <string name="taskPostureReview">بانتظار مراجعة %1$s</string>
     <string name="taskPostureReviewUnnamed">بانتظار مراجعة مطلوبة</string>
     <string name="taskPostureWaitingFor">بانتظار %1$s</string>
+    <string name="taskQueueWaitBaseBranch">بانتظار اختيار الفرع الأساسي</string>
+    <string name="taskQueueWaitClearBase">بانتظار إزالة فرعه الأساسي: لم يعد %1$s مناسبًا</string>
     <string name="taskQueueWaitEvent">بانتظار %1$s</string>
     <string name="taskQueueWaitFilingUnread">لم يطّلع عليها نائب القبطان بعد</string>
     <string name="taskQueueWaitFilingYours">تنتظر أن تضغط على بدء</string>
     <string name="taskQueueWaitPlanParts">بانتظار إنشاء أجزاء الخطة</string>
     <string name="taskQueueWaitSince">%2$s · منذ %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · لم يُسجَّل بدء الانتظار</string>
+    <string name="taskQueueWaitStaleBase">بانتظار فرع أساسي جديد: لم يعد %1$s مناسبًا</string>
     <string name="taskQueueWaitTag">بانتظار وسم يتضمن %1$s</string>
     <string name="taskRecordCrashHeldGuidance">قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.</string>
     <string name="taskRecordCrashHeldNote">موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.</string>

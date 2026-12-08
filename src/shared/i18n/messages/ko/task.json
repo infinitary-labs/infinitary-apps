@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "시작하기 전에 기준 브랜치 선택을 기다려요",
+  "taskBaseBranchHoldClear": "시작하기 전에 기준 브랜치 해제를 기다려요: {branch}은(는) 더 이상 맞지 않아요",
   "taskBaseBranchHoldStale": "시작하기 전에 새 기준 브랜치를 기다려요: {branch}은(는) 더 이상 맞지 않아요",
   "taskBaseBranchHoldStart": "시작을 눌렀어요: 기준 브랜치 선택을 기다려요",
+  "taskBaseBranchHoldStartClear": "시작을 눌렀어요: {branch}이(가) 더 이상 맞지 않아 기준 브랜치 해제를 기다려요",
   "taskBaseBranchHoldStartStale": "시작을 눌렀어요: {branch}이(가) 더 이상 맞지 않아 새 기준 브랜치를 기다려요",
   "taskBrowserDriverCaptain": "선장님이 조작 중이에요",
   "taskBrowserDriverCrewmate": "선원이 조작 중이에요",
@@ -81,6 +83,7 @@
   "taskPostureReviewUnnamed": "필수 검토 기다리는 중",
   "taskPostureWaitingFor": "{who} 기다리는 중",
   "taskQueueWaitBaseBranch": "기준 브랜치 선택 대기 중",
+  "taskQueueWaitClearBase": "기준 브랜치 해제 대기 중: {branch}은(는) 더 이상 맞지 않아요",
   "taskQueueWaitEvent": "{event} 대기 중",
   "taskQueueWaitFilingUnread": "일등항해사가 아직 살펴보지 않았어요",
   "taskQueueWaitFilingYours": "시작을 누르기를 기다려요",

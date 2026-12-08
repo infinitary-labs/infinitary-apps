@@ -5831,8 +5831,10 @@
 "starAskLabel" = "Código aberto";
 "starAskWords" = "O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.";
 "taskBaseBranchHold" = "espera a escolha de um branch base antes de começar";
+"taskBaseBranchHoldClear" = "aguarda a remoção do seu branch base antes de começar: %1$@ não serve mais";
 "taskBaseBranchHoldStale" = "aguarda um novo branch base antes de começar: %1$@ não serve mais";
 "taskBaseBranchHoldStart" = "Você pressionou Iniciar: espera a escolha de um branch base";
+"taskBaseBranchHoldStartClear" = "Você pressionou Iniciar: aguarda a remoção do seu branch base, pois %1$@ não serve mais";
 "taskBaseBranchHoldStartStale" = "Você pressionou Iniciar: aguarda um novo branch base, pois %1$@ não serve mais";
 "taskBrowserDriverCaptain" = "você tem o controle";
 "taskBrowserDriverCrewmate" = "o tripulante está conduzindo";
@@ -5904,6 +5906,7 @@
 "taskPostureReviewUnnamed" = "Aguardando uma revisão obrigatória";
 "taskPostureWaitingFor" = "Aguardando %1$@";
 "taskQueueWaitBaseBranch" = "Aguardando a escolha de um branch base";
+"taskQueueWaitClearBase" = "Aguardando a remoção do seu branch base: %1$@ não serve mais";
 "taskQueueWaitEvent" = "Aguardando %1$@";
 "taskQueueWaitFilingUnread" = "Seu imediato ainda não olhou";
 "taskQueueWaitFilingYours" = "Aguarda você pressionar Iniciar";

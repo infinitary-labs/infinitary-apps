@@ -6463,6 +6463,11 @@
     <string name="starAskLabel">開源</string>
     <string name="starAskWords">Infinitary 是開源的。如果你覺得它有用，在 GitHub 上點一顆星能幫助更多人發現它。</string>
     <string name="taskBaseBranchHold">開始前等待選擇基礎分支</string>
+    <string name="taskBaseBranchHoldClear">開始前正在等待清除它的基礎分支：%1$s 已不再適用</string>
+    <string name="taskBaseBranchHoldStale">開始前正在等待新的基礎分支：%1$s 已不再適用</string>
+    <string name="taskBaseBranchHoldStart">你按下了開始：正在等待選擇基礎分支</string>
+    <string name="taskBaseBranchHoldStartClear">你按下了開始：%1$s 已不再適用，正在等待清除它的基礎分支</string>
+    <string name="taskBaseBranchHoldStartStale">你按下了開始：%1$s 已不再適用，正在等待新的基礎分支</string>
     <string name="taskBrowserDriverCaptain">你正在操作</string>
     <string name="taskBrowserDriverCrewmate">船員正在操作</string>
     <string name="taskBrowserDriverNobody">沒有人在操作</string>
@@ -6538,12 +6543,15 @@
     <string name="taskPostureReview">正在等待 %1$s 審查</string>
     <string name="taskPostureReviewUnnamed">正在等待必要的審查</string>
     <string name="taskPostureWaitingFor">正在等待 %1$s</string>
+    <string name="taskQueueWaitBaseBranch">正在等待選擇基礎分支</string>
+    <string name="taskQueueWaitClearBase">正在等待清除它的基礎分支：%1$s 已不再適用</string>
     <string name="taskQueueWaitEvent">正在等待 %1$s</string>
     <string name="taskQueueWaitFilingUnread">你的大副還沒看過</string>
     <string name="taskQueueWaitFilingYours">等待你按下開始</string>
     <string name="taskQueueWaitPlanParts">正在等待建立計畫的各個部分</string>
     <string name="taskQueueWaitSince">%2$s · 自 %1$s 起</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 未記錄等待開始時間</string>
+    <string name="taskQueueWaitStaleBase">正在等待新的基礎分支：%1$s 已不再適用</string>
     <string name="taskQueueWaitTag">正在等待包含 %1$s 的標籤</string>
     <string name="taskRecordCrashHeldGuidance">可能正是這個回合讓應用程式停止了，所以應用程式不再執行它，並保留它的訊息。你的大副正在選擇是給它指引、在新對話中重新開始，還是換到另一個模型。</string>
     <string name="taskRecordCrashHeldNote">已暫停而未繼續，因為應用程式在它的回合中意外停止了兩次。</string>

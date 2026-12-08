@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "ينتظر اختيار الفرع الأساسي قبل أن يبدأ",
+  "taskBaseBranchHoldClear": "ينتظر إزالة فرعه الأساسي قبل أن يبدأ: لم يعد {branch} مناسبًا",
   "taskBaseBranchHoldStale": "ينتظر فرعًا أساسيًا جديدًا قبل أن يبدأ: لم يعد {branch} مناسبًا",
   "taskBaseBranchHoldStart": "ضغطت على بدء: ينتظر اختيار الفرع الأساسي",
+  "taskBaseBranchHoldStartClear": "ضغطت على بدء: ينتظر إزالة فرعه الأساسي، لأن {branch} لم يعد مناسبًا",
   "taskBaseBranchHoldStartStale": "ضغطت على بدء: ينتظر فرعًا أساسيًا جديدًا، لأن {branch} لم يعد مناسبًا",
   "taskBrowserDriverCaptain": "التحكم بيدك",
   "taskBrowserDriverCrewmate": "فرد الطاقم يتحكم فيه",
@@ -91,6 +93,7 @@
   "taskPostureReviewUnnamed": "بانتظار مراجعة مطلوبة",
   "taskPostureWaitingFor": "بانتظار {who}",
   "taskQueueWaitBaseBranch": "بانتظار اختيار الفرع الأساسي",
+  "taskQueueWaitClearBase": "بانتظار إزالة فرعه الأساسي: لم يعد {branch} مناسبًا",
   "taskQueueWaitEvent": "بانتظار {event}",
   "taskQueueWaitFilingUnread": "لم يطّلع عليها نائب القبطان بعد",
   "taskQueueWaitFilingYours": "تنتظر أن تضغط على بدء",

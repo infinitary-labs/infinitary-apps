@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "espera a escolha de um branch base antes de começar",
+  "taskBaseBranchHoldClear": "aguarda a remoção do seu branch base antes de começar: {branch} não serve mais",
   "taskBaseBranchHoldStale": "aguarda um novo branch base antes de começar: {branch} não serve mais",
   "taskBaseBranchHoldStart": "Você pressionou Iniciar: espera a escolha de um branch base",
+  "taskBaseBranchHoldStartClear": "Você pressionou Iniciar: aguarda a remoção do seu branch base, pois {branch} não serve mais",
   "taskBaseBranchHoldStartStale": "Você pressionou Iniciar: aguarda um novo branch base, pois {branch} não serve mais",
   "taskBrowserDriverCaptain": "você tem o controle",
   "taskBrowserDriverCrewmate": "o tripulante está conduzindo",
@@ -85,6 +87,7 @@
   "taskPostureReviewUnnamed": "Aguardando uma revisão obrigatória",
   "taskPostureWaitingFor": "Aguardando {who}",
   "taskQueueWaitBaseBranch": "Aguardando a escolha de um branch base",
+  "taskQueueWaitClearBase": "Aguardando a remoção do seu branch base: {branch} não serve mais",
   "taskQueueWaitEvent": "Aguardando {event}",
   "taskQueueWaitFilingUnread": "Seu imediato ainda não olhou",
   "taskQueueWaitFilingYours": "Aguarda você pressionar Iniciar",

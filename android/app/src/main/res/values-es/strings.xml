@@ -6883,6 +6883,11 @@
     <string name="starAskLabel">Código abierto</string>
     <string name="starAskWords">Infinitary es de código abierto. Si te resulta útil, una estrella en GitHub ayuda a que más personas lo descubran.</string>
     <string name="taskBaseBranchHold">espera a que se elija una rama base antes de empezar</string>
+    <string name="taskBaseBranchHoldClear">espera a que se quite su rama base antes de empezar: %1$s ya no encaja</string>
+    <string name="taskBaseBranchHoldStale">espera una nueva rama base antes de empezar: %1$s ya no encaja</string>
+    <string name="taskBaseBranchHoldStart">Pulsaste Iniciar: espera a que se elija una rama base</string>
+    <string name="taskBaseBranchHoldStartClear">Pulsaste Iniciar: espera a que se quite su rama base, porque %1$s ya no encaja</string>
+    <string name="taskBaseBranchHoldStartStale">Pulsaste Iniciar: espera una nueva rama base, porque %1$s ya no encaja</string>
     <string name="taskBrowserDriverCaptain">tienes el control</string>
     <string name="taskBrowserDriverCrewmate">el tripulante lo está manejando</string>
     <string name="taskBrowserDriverNobody">nadie lo está manejando</string>
@@ -6962,12 +6967,15 @@
     <string name="taskPostureReview">Esperando la revisión de %1$s</string>
     <string name="taskPostureReviewUnnamed">Esperando una revisión obligatoria</string>
     <string name="taskPostureWaitingFor">Esperando a %1$s</string>
+    <string name="taskQueueWaitBaseBranch">Esperando a que se elija una rama base</string>
+    <string name="taskQueueWaitClearBase">Esperando a que se quite su rama base: %1$s ya no encaja</string>
     <string name="taskQueueWaitEvent">Esperando %1$s</string>
     <string name="taskQueueWaitFilingUnread">Tu primer oficial aún no la ha revisado</string>
     <string name="taskQueueWaitFilingYours">Espera a que pulses Iniciar</string>
     <string name="taskQueueWaitPlanParts">Esperando a que se creen las partes del plan</string>
     <string name="taskQueueWaitSince">%2$s · desde %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · inicio de la espera no registrado</string>
+    <string name="taskQueueWaitStaleBase">Esperando una nueva rama base: %1$s ya no encaja</string>
     <string name="taskQueueWaitTag">Esperando un tag que contenga %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.</string>
     <string name="taskRecordCrashHeldNote">Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.</string>

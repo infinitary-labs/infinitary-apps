@@ -30,7 +30,8 @@ it("redraws a held task's wait on the board once its project stops asking for a 
     const wait = async () =>
       (await core.dispatch("inf:tasks:board", [])).tasks.find((task) => task.id === "held-for-base")
         ?.queueWait?.line;
-    expect(await wait()).toMatch(/^Waiting for a base branch choice · since /);
+    // Seeded after the launch's sweep, so no hold note dates it yet.
+    expect(await wait()).toBe("Waiting for a base branch choice · start of wait not recorded");
     await core.dispatch("inf:repos:configure", [repo.id, { askBaseBranch: false }]);
     expect(await wait()).not.toContain("base branch");
   } finally {

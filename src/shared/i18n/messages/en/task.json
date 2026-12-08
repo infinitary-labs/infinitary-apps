@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "waits for a base branch choice before it starts",
+  "taskBaseBranchHoldClear": "waits for its base branch to be cleared before it starts: {branch} no longer fits",
   "taskBaseBranchHoldStale": "waits for a new base branch before it starts: {branch} no longer fits",
   "taskBaseBranchHoldStart": "You pressed Start: it waits for a base branch choice",
+  "taskBaseBranchHoldStartClear": "You pressed Start: it waits for its base branch to be cleared, since {branch} no longer fits",
   "taskBaseBranchHoldStartStale": "You pressed Start: it waits for a new base branch, since {branch} no longer fits",
   "taskBrowserDriverCaptain": "you have control",
   "taskBrowserDriverCrewmate": "the crewmate is driving",
@@ -83,6 +85,7 @@
   "taskPostureReviewUnnamed": "Waiting for a required review",
   "taskPostureWaitingFor": "Waiting for {who}",
   "taskQueueWaitBaseBranch": "Waiting for a base branch choice",
+  "taskQueueWaitClearBase": "Waiting for its base branch to be cleared: {branch} no longer fits",
   "taskQueueWaitEvent": "Waiting for {event}",
   "taskQueueWaitFilingUnread": "Your first mate has not looked at it yet",
   "taskQueueWaitFilingYours": "Waits for your Start",

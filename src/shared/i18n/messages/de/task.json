@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "wartet vor dem Start auf die Wahl eines Basisbranches",
+  "taskBaseBranchHoldClear": "wartet vor dem Start darauf, dass sein Basisbranch entfernt wird: {branch} passt nicht mehr",
   "taskBaseBranchHoldStale": "wartet vor dem Start auf einen neuen Basisbranch: {branch} passt nicht mehr",
   "taskBaseBranchHoldStart": "Du hast Starten gedrückt: Es wartet auf die Wahl eines Basisbranches",
+  "taskBaseBranchHoldStartClear": "Du hast Starten gedrückt: Es wartet darauf, dass sein Basisbranch entfernt wird, da {branch} nicht mehr passt",
   "taskBaseBranchHoldStartStale": "Du hast Starten gedrückt: Es wartet auf einen neuen Basisbranch, da {branch} nicht mehr passt",
   "taskBrowserDriverCaptain": "du hast die Steuerung",
   "taskBrowserDriverCrewmate": "das Crewmitglied steuert",
@@ -83,6 +85,7 @@
   "taskPostureReviewUnnamed": "Wartet auf ein erforderliches Review",
   "taskPostureWaitingFor": "Wartet auf {who}",
   "taskQueueWaitBaseBranch": "Wartet auf die Wahl eines Basisbranches",
+  "taskQueueWaitClearBase": "Wartet darauf, dass sein Basisbranch entfernt wird: {branch} passt nicht mehr",
   "taskQueueWaitEvent": "Wartet auf {event}",
   "taskQueueWaitFilingUnread": "Dein erster Offizier hat sie sich noch nicht angesehen",
   "taskQueueWaitFilingYours": "Wartet auf dein Starten",

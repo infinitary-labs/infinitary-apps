@@ -1,7 +1,9 @@
 {
   "taskBaseBranchHold": "開始前にベースブランチの選択を待っています",
+  "taskBaseBranchHoldClear": "開始する前にベースブランチの解除を待っています: {branch} はもう合いません",
   "taskBaseBranchHoldStale": "開始する前に新しいベースブランチを待っています: {branch} はもう合いません",
   "taskBaseBranchHoldStart": "開始を押しました: ベースブランチの選択を待っています",
+  "taskBaseBranchHoldStartClear": "開始を押しました: {branch} はもう合わないため、ベースブランチの解除を待っています",
   "taskBaseBranchHoldStartStale": "開始を押しました: {branch} はもう合わないため、新しいベースブランチを待っています",
   "taskBrowserDriverCaptain": "あなたが操作中",
   "taskBrowserDriverCrewmate": "乗組員が操作中",
@@ -81,6 +83,7 @@
   "taskPostureReviewUnnamed": "必須のレビュー待ち",
   "taskPostureWaitingFor": "{who} 待ち",
   "taskQueueWaitBaseBranch": "ベースブランチの選択を待っています",
+  "taskQueueWaitClearBase": "ベースブランチの解除を待っています: {branch} はもう合いません",
   "taskQueueWaitEvent": "{event} を待っています",
   "taskQueueWaitFilingUnread": "一等航海士はまだ確認していません",
   "taskQueueWaitFilingYours": "あなたが開始を押すのを待っています",

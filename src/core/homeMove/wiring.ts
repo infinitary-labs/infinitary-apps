@@ -182,7 +182,10 @@ export function outgoingHomeMove(
           }
         : undefined;
     },
-    ask: (deviceId, channel, args) => services.workDevices.ask(deviceId, channel, args),
+    ask: (deviceId, channel, args) => {
+      services.policy.remoteAccessSignal().throwIfAborted();
+      return services.workDevices.ask(deviceId, channel, args);
+    },
     inReach: (deviceId) => services.workDevices.inReach(deviceId),
     speaksMove: (deviceId) =>
       services.workDevices.inReach(deviceId) &&

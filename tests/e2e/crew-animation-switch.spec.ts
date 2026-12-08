@@ -50,13 +50,18 @@ function savedShowCrew(page: Page): Promise<boolean | undefined> {
   return page.evaluate(async () => (await window.infinitary.settings.getAppearance()).showCrew);
 }
 
-/** The crew animation switch itself, for the state a person reads. */
-async function crewAnimationSwitch(page: Page) {
+/**
+ * The crew animation switch, as a person reads it, with Settings closed again
+ * so the middle draws while the test looks at it.
+ */
+async function crewAnimationSwitchState(page: Page): Promise<string | null> {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("tab", { name: "Appearance", exact: true }).click();
   const control = settingRow(page, "crew-animation").getByRole("switch");
   await control.waitFor();
-  return control;
+  const state = await control.getAttribute("aria-checked");
+  await page.keyboard.press("Escape");
+  return state;
 }
 
 /** The switch in Settings → Appearance, turned to the wanted state. */
@@ -79,7 +84,7 @@ test("the crew animation is drawn by default and the switch hides it", async () 
 
     // As shipped: the ring is drawn, and the switch reads on.
     await expect.poll(() => savedShowCrew(page)).not.toBe(false);
-    await expect(await crewAnimationSwitch(page)).toHaveAttribute("aria-checked", "true");
+    expect(await crewAnimationSwitchState(page)).toBe("true");
     await expect.poll(async () => (await middleReading(page)).crewLayers).toBeGreaterThan(0);
     expect(await page.locator(FIRSTMATE).count()).toBe(1);
 
@@ -100,7 +105,7 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     await input.fill("hello");
     await turnCrewAnimation(page, true);
     await expect.poll(() => savedShowCrew(page)).not.toBe(false);
-    await expect(await crewAnimationSwitch(page)).toHaveAttribute("aria-checked", "true");
+    expect(await crewAnimationSwitchState(page)).toBe("true");
     await expect.poll(async () => (await middleReading(page)).crewLayers).toBeGreaterThan(0);
   } finally {
     await app.close();

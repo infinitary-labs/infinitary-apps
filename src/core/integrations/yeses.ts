@@ -94,16 +94,21 @@ export class IntegrationYeses {
   ) {}
 
   /** The action's rule mark now; empty until its rule or switch first changes. */
-  ruleMark(ref: string, spec: IntegrationActionSpec): string {
-    return this.store.ruleMarks()[ref]?.[spec.name] ?? "";
+  ruleMark(
+    ref: string,
+    spec: IntegrationActionSpec,
+    marks: Record<string, Record<string, string>> = this.store.ruleMarks(),
+  ): string {
+    return marks[ref]?.[spec.name] ?? "";
   }
 
   private live(
     ref: string,
     spec: IntegrationActionSpec,
     kept: { signature: string; mark: string },
+    marks: Record<string, Record<string, string>> = this.store.ruleMarks(),
   ) {
-    return signatureHolds(spec, kept.signature) && kept.mark === this.ruleMark(ref, spec);
+    return signatureHolds(spec, kept.signature) && kept.mark === this.ruleMark(ref, spec, marks);
   }
 
   /**
@@ -112,13 +117,16 @@ export class IntegrationYeses {
    * signature, chosen under the action's current rule mark (INF-2993).
    */
   taskAllows(taskId: string, ref: string, spec: IntegrationActionSpec, input: unknown): boolean {
+    const allowances = this.asks?.allowances?.(taskId) ?? [];
+    if (allowances.length === 0) return false;
     const scope = scopeOf(spec, input);
-    return (this.asks?.allowances?.(taskId) ?? []).some(
+    const marks = this.store.ruleMarks();
+    return allowances.some(
       (allowance) =>
         allowance.connection === ref &&
         allowance.action === spec.name &&
         allowance.scope === scope.key &&
-        this.live(ref, spec, allowance),
+        this.live(ref, spec, allowance, marks),
     );
   }
 
@@ -127,11 +135,14 @@ export class IntegrationYeses {
    * whatever their scope: the job a decision model reads (INF-7339 piece 6).
    */
   taskYeses(taskId: string, ref: string, spec: IntegrationActionSpec): IntegrationAllowance[] {
-    return (this.asks?.allowances?.(taskId) ?? []).filter(
+    const allowances = this.asks?.allowances?.(taskId) ?? [];
+    if (allowances.length === 0) return [];
+    const marks = this.store.ruleMarks();
+    return allowances.filter(
       (allowance) =>
         allowance.connection === ref &&
         allowance.action === spec.name &&
-        this.live(ref, spec, allowance),
+        this.live(ref, spec, allowance, marks),
     );
   }
 
@@ -143,9 +154,10 @@ export class IntegrationYeses {
   placeAllows(ref: string, spec: IntegrationActionSpec, input: unknown): boolean {
     const scope = scopeOf(spec, input);
     if (lastingYes(spec, scope) !== "place") return false;
-    return (this.store.places()[ref]?.[spec.name] ?? []).some(
-      (grant) => grant.scope === scope.key && this.live(ref, spec, grant),
-    );
+    const grants = this.store.places()[ref]?.[spec.name] ?? [];
+    if (grants.length === 0) return false;
+    const marks = this.store.ruleMarks();
+    return grants.some((grant) => grant.scope === scope.key && this.live(ref, spec, grant, marks));
   }
 
   /**
@@ -250,11 +262,13 @@ export class IntegrationYeses {
    */
   prune(rows: readonly YesRow[]): void {
     const all = this.store.places();
+    if (Object.keys(all).length === 0) return;
+    const marks = this.store.ruleMarks();
     const valid: Record<string, Record<string, IntegrationPlaceGrant[]>> = {};
     for (const row of rows)
       for (const spec of row.actions) {
         const kept = (all[row.ref]?.[spec.name] ?? []).filter((grant) =>
-          this.live(row.ref, spec, grant),
+          this.live(row.ref, spec, grant, marks),
         );
         if (kept.length) valid[row.ref] = { ...(valid[row.ref] ?? {}), [spec.name]: kept };
       }
@@ -267,10 +281,11 @@ export class IntegrationYeses {
    */
   view(rows: readonly YesRow[], open: readonly OpenTaskAllowances[]): IntegrationPlacesView {
     const all = this.store.places();
+    const marks = this.store.ruleMarks();
     const places = rows.flatMap((row) =>
       row.actions.flatMap((spec) =>
         (all[row.ref]?.[spec.name] ?? [])
-          .filter((grant) => this.live(row.ref, spec, grant))
+          .filter((grant) => this.live(row.ref, spec, grant, marks))
           .map((grant) => ({
             integration: row.id,
             action: spec.name,
@@ -286,7 +301,7 @@ export class IntegrationYeses {
       const yeses = task.allowances.flatMap((allowance) => {
         const row = rows.find((entry) => entry.ref === allowance.connection);
         const spec = row?.actions.find((entry) => entry.name === allowance.action);
-        if (!row || !spec || !this.live(row.ref, spec, allowance)) return [];
+        if (!row || !spec || !this.live(row.ref, spec, allowance, marks)) return [];
         // A task yes over a long recipient list is left off the list rather than break it.
         const yes = taskYesViewSchema.safeParse({
           integration: row.id,

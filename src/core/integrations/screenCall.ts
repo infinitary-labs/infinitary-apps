@@ -93,13 +93,12 @@ function declined(
 
 /** The task's timeline line for a placed call: the request, the yes's card and lines, and how it ended. */
 export function placedLine(
-  placed: PlacedCall & { spec: { name: string }; view: { name: string } },
+  placed: PlacedCall & { spec: { name: string }; name: string },
   answer: IntegrationAnswer,
   unknown: true | undefined,
 ): string {
-  const { request, yes } = placed;
+  const { request, yes, name } = placed;
   const action = placed.spec.name;
-  const name = placed.view.name;
   // i18n-exempt: a timeline line in the record's English, as the allowance's own line is
   const ended = unknown
     ? "it was sent once without a card and its outcome is unknown; it is not sent again."

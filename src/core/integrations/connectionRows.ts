@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
-import type { IntegrationConnection } from "./binding";
+import type { IntegrationActionSpec, IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
 import type { IntegrationConnectionRefs, IntegrationSettingsStore } from "./store";
 import { actionSignature, signatureHolds } from "./yeses";
@@ -45,7 +45,10 @@ function recoverCommands(
  * service forgets it. A connection that answers for an account other
  * than the one it was first signed in as is another connection.
  */
-export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionRow[]): void {
+export function reconcileRows(
+  store: IntegrationSettingsStore,
+  rows: ConnectionRow[],
+): Record<string, Record<string, string>> {
   const refs = store.connections();
   recoverCommands(store, refs, rows);
   let changed = false;
@@ -77,6 +80,7 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
       }
     }
   store.pruneGrants(all, valid, () => store.writeApprovals(valid));
+  return valid;
 }
 
 export function commandRevision(row: ConnectionRow): string {
@@ -117,4 +121,28 @@ export function replaceCommand(
     throw error;
   }
   return ref;
+}
+
+/** Persist a batch of action rule grants/revocations and bump their rule marks (INF-2993). */
+export function writeGrants(
+  store: IntegrationSettingsStore,
+  ref: string,
+  changes: readonly { spec: IntegrationActionSpec; allowed: boolean }[],
+): void {
+  if (changes.length === 0) return;
+  const all = store.approvals();
+  const actions = all[ref] ?? {};
+  for (const { spec, allowed } of changes) {
+    if (allowed) actions[spec.name] = actionSignature(spec);
+    else delete actions[spec.name];
+  }
+  if (Object.keys(actions).length) all[ref] = actions;
+  else delete all[ref];
+  store.writeApprovals(all);
+  // Any change of the rule or the switch ends Allow for the rest of this task (INF-2993).
+  const marks = store.ruleMarks();
+  const rowMarks = { ...(marks[ref] ?? {}) };
+  for (const { spec } of changes) rowMarks[spec.name] = randomUUID();
+  marks[ref] = rowMarks;
+  store.writeRuleMarks(marks);
 }

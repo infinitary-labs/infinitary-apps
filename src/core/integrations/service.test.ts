@@ -1572,3 +1572,148 @@ describe("the integrations list names each action's required inputs", () => {
     }
   });
 });
+
+describe("rule saves and views scale independently of action count (#788)", () => {
+  function manyActionsFixture(actionCount: number) {
+    const dir = join(scratchDir("fm-integration-scale-"), "integrations");
+    const store = new IntegrationSettingsStore(dir);
+    const actions: IntegrationActionSpec[] = Array.from({ length: actionCount }, (_, index) => ({
+      name: `tool_${index}`,
+      label: `Tool ${index}`,
+      description: `Runs tool ${index} with a realistic description payload.`,
+      effect: index % 2 === 0 ? "reads" : "changes",
+      input: z.strictObject({}),
+    }));
+    const binding: IntegrationBinding = {
+      kind: "mcp",
+      many: true,
+      connections: () => [
+        {
+          id: "mcp-large",
+          name: "Large MCP",
+          account: "acct",
+          health: "ok",
+          signIn: true,
+          actions,
+        },
+      ],
+      add: async () => {
+        throw new Error("add is not reached in this test");
+      },
+      check: async () => {},
+      remove: () => {},
+      signInAgain: async () => {},
+      call: async () => ({ text: "ok" }),
+    };
+    const pushed: number[] = [];
+    const service = new IntegrationsService({
+      bindings: [binding],
+      store,
+      push: () => pushed.push(1),
+    });
+    // Seed connection reference and populate approvals so reads parse a non-empty file.
+    service.view();
+    const ref = store.connections()["mcp-large"]?.ref;
+    if (!ref) throw new Error("expected connection ref");
+    const seeded: Record<string, string> = {};
+    for (const spec of actions) seeded[spec.name] = JSON.stringify([spec.description, spec.effect]);
+    store.writeApprovals({ [ref]: seeded });
+    store.writePlaceKeeps({
+      [ref]: [
+        {
+          action: "tool_0",
+          tool: "tool_0",
+          choice: "ALLOW_TOOL_ALWAYS",
+          label: "Always allow",
+          asker: "Large MCP",
+          at: 1,
+        },
+      ],
+    });
+    pushed.length = 0;
+    return { dir, store, service, pushed };
+  }
+
+  it("reads approvals and place keeps O(1) times per view, roster, show, and setRule", () => {
+    const { store, service, pushed } = manyActionsFixture(120);
+    const approvalsSpy = vi.spyOn(store, "approvals");
+    const placeKeepsSpy = vi.spyOn(store, "placeKeeps");
+    const viewSpy = vi.spyOn(service, "view");
+
+    const view = service.view();
+    expect(view.integrations[0]?.actions).toHaveLength(120);
+    expect(approvalsSpy).toHaveBeenCalledTimes(1);
+    expect(placeKeepsSpy).toHaveBeenCalledTimes(1);
+
+    approvalsSpy.mockClear();
+    placeKeepsSpy.mockClear();
+    viewSpy.mockClear();
+
+    const updated = service.setRule("mcp-large", "tool_0", false);
+    expect(updated.integrations[0]?.actions[0]?.rule).toBe("ask");
+    expect(updated.integrations[0]?.actions[1]?.rule).toBe("allow");
+    // setRule should rebuild the view once (via changed()) and read disk files O(1) times.
+    expect(viewSpy).toHaveBeenCalledTimes(1);
+    expect(pushed).toHaveLength(1);
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(4);
+    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(4);
+
+    approvalsSpy.mockClear();
+    placeKeepsSpy.mockClear();
+    expect(service.rosterLine()).toContain("Large MCP");
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+
+    approvalsSpy.mockClear();
+    placeKeepsSpy.mockClear();
+    const roster = service.roster();
+    const rosterRow = roster.find((entry) => entry.id === "mcp-large");
+    expect(rosterRow && Array.isArray(rosterRow.actions) ? rosterRow.actions : []).toHaveLength(
+      120,
+    );
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+
+    approvalsSpy.mockClear();
+    placeKeepsSpy.mockClear();
+    const shown = service.show("Large MCP");
+    expect("actions" in shown && Array.isArray(shown.actions) ? shown.actions : []).toHaveLength(
+      120,
+    );
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+
+  it("batches grant revocations in signInAgain and configure into one view rebuild", async () => {
+    const { store, service, pushed } = manyActionsFixture(60);
+    const approvalsSpy = vi.spyOn(store, "approvals");
+    const viewSpy = vi.spyOn(service, "view");
+
+    const toggled: Record<string, boolean> = {};
+    for (let index = 0; index < 30; index += 1) toggled[`tool_${index}`] = false;
+    service.configure("mcp-large", { actions: toggled });
+    expect(viewSpy).toHaveBeenCalledTimes(1);
+    expect(pushed).toHaveLength(1);
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(4);
+
+    approvalsSpy.mockClear();
+    viewSpy.mockClear();
+    pushed.length = 0;
+
+    await service.signInAgain("mcp-large");
+    expect(viewSpy).toHaveBeenCalledTimes(1);
+    expect(pushed).toHaveLength(1);
+    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(4);
+    expect(service.view().integrations[0]?.actions.every((a) => a.rule !== "allow")).toBe(true);
+  });
+
+  it("observes external store writes on the next operation without stale cache", () => {
+    const { dir, service } = manyActionsFixture(20);
+    const externalStore = new IntegrationSettingsStore(dir);
+    expect(service.view().integrations[0]?.actions[0]?.rule).toBe("allow");
+
+    // Simulate another store instance clearing approvals on disk.
+    externalStore.writeApprovals({});
+    expect(service.view().integrations[0]?.actions[0]?.rule).toBe("ask");
+  });
+});

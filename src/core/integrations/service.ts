@@ -959,11 +959,12 @@ Do not repeat this call; read ${name} to check what happened first.`
         : undefined;
     };
     return {
-      list: () =>
-        this.rows().flatMap((row) => {
+      list: () => {
+        const { rows, approvals } = this.rowsWithState();
+        return rows.flatMap((row) => {
           const use = narrowed(row);
           if (!use) return [];
-          const entry = this.rosterEntry(row);
+          const entry = this.rosterEntry(row, approvals);
           return [
             {
               ...entry,
@@ -975,7 +976,8 @@ Do not repeat this call; read ${name} to check what happened first.`
                 : {}),
             },
           ];
-        }),
+        });
+      },
       show: (name) => {
         const row = this.find(name);
         if (!("connection" in row)) return row;
@@ -1143,19 +1145,21 @@ Do not repeat this call; read ${name} to check what happened first.`
       return row;
     };
     return {
-      list: async () =>
-        this.rows()
+      list: async () => {
+        const { rows, approvals } = this.rowsWithState();
+        return rows
           .filter((row) => !READER_REFUSED_KINDS.has(row.binding.kind))
           .map((row) => {
             // The signed-in account is the captain's own, which a reader could carry off.
-            const { account: _account, ...entry } = this.rosterEntry(row);
+            const { account: _account, ...entry } = this.rosterEntry(row, approvals);
             return {
               ...entry,
               actions: row.connection.actions.map((spec) =>
                 listedAction(spec, this.readerRule(row, spec)),
               ),
             };
-          }),
+          });
+      },
       show: async (name) => {
         const row = reach(name);
         if (!("connection" in row)) return row;

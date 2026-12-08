@@ -16614,11 +16614,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "string"
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "object",
@@ -16714,6 +16717,18 @@
                 "text"
               ]
             }
+          },
+          "canGiveAddress": {
+            "type": "boolean",
+            "const": true
+          },
+          "addressCheck": {
+            "type": "string",
+            "enum": [
+              "reached",
+              "other-key",
+              "no-answer"
+            ]
           }
         },
         "required": [
@@ -16733,11 +16748,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "string"
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "object",

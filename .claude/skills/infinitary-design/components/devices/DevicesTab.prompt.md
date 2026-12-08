@@ -332,6 +332,10 @@ Your first mate stays here until one answers.", then, under it, one row per addr
 On a Mac where macOS keeps Infinitary off the local network and an address there went unanswered, the line adds, before the firewall's sentences, "macOS has not let Infinitary use your local network on this Mac, so it could not reach Mac mini there.
 Allow it in System Settings › Privacy & Security › Local Network, then try again."
 Where that computer reported a firewall that may keep devices out, the line adds the firewall's two sentences, as "A home's firewall" says them, and its command in the same mono box below the rows.
+The blocked reach line offers a small secondary "Give another address" when the destination can keep one.
+It opens a labeled mono address field and "Check", with focus in the field; Enter checks and Escape closes the field and restores focus to the opener.
+Another key or no answer shows an alert under the field and keeps nothing.
+An answer with the destination’s key replaces the blocked line with a status that says devices will try the address first after the move, and focus returns to Not now.
 The actions are a primary "Move now", disabled while any gap blocks, and a ghost "Not now", focused so Enter never moves.
 Where the Secrets go along, their note says so before the click ("Your Secrets go along, sealed with Mac mini's own lock, once you confirm on this computer at Move now."), adding where Mac mini takes the approving devices too "Your approving devices go along, and this computer becomes one.
 Saved choices start empty there.", and Move now asks this computer's own Touch ID, password or polkit prompt once, naming Mac mini, before anything crosses; nothing is asked on Mac mini.

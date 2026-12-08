@@ -186,14 +186,14 @@ export const deviceChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    request: z.tuple([z.string().min(1).max(64), dialAddressSchema.optional()]),
     response: homeMoveReadySchema,
   },
   "inf:home-move:start": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    request: z.tuple([z.string().min(1).max(64), dialAddressSchema.optional()]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
   "inf:home-move:cancel": {

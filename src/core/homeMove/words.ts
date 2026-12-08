@@ -105,6 +105,10 @@ export const HOME_MOVE_WORDS = {
   reachNone,
   /** The same, said in one line by a move that fails before the stop. */
   reachNoneSaid,
+  givenAddressFailed: (name: string, address: string, result?: string) =>
+    result === "other-key"
+      ? m.settingsControllingReachOtherKey({ name, address })
+      : m.settingsControllingReachNoAnswer({ address }),
   space: (name: string, free: number, needs: number) =>
     m.devicesMoveSpace({ computer: name, ...spaceFigures(free, needs) }),
   /** `name` is this computer's own, which stages the move. */

@@ -2,9 +2,10 @@ import type { DeviceView } from "@shared/devices";
 import { deviceLabel } from "@shared/devices";
 import type { HomeMoveGap, HomeMoveProgress, HomeMoveReady } from "@shared/homeMove";
 import * as m from "@shared/i18n/messages.generated";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { ReadyAddress } from "./ReadyAddress";
 
 /** The steps after which the first mate is already stopping: no cancel from there. */
 const PAST_CANCEL: readonly HomeMoveProgress["stage"][] = ["stopping", "arriving", "moved"];
@@ -154,12 +155,18 @@ export function HomeMoveQuestion({
   const [problem, setProblem] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [sure, setSure] = useState(false);
+  const [checkedAddress, setCheckedAddress] = useState<string | null>(null);
+  const notNow = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (checkedAddress) notNow.current?.focus();
+  }, [checkedAddress]);
   const ours = progress?.deviceId === device.id ? progress : null;
   const running = ours !== null && !ENDED.includes(ours.stage);
   useEffect(() => {
     if (running) return;
     let current = true;
     setReady(null);
+    setCheckedAddress(null);
     window.infinitary.devices.homeMove
       .ready(device.id)
       .then((answer) => {
@@ -177,7 +184,7 @@ export function HomeMoveQuestion({
     setStarting(true);
     setProblem(null);
     void window.infinitary.devices.homeMove
-      .start(device.id)
+      .start(device.id, checkedAddress ?? undefined)
       .then((answer) => {
         if (!answer.ok) setProblem(answer.text);
       })
@@ -228,11 +235,26 @@ export function HomeMoveQuestion({
             <li key={gap.id} data-level={gap.level} data-gap={gap.id}>
               {here(gap.text)}
               <ReachTried gap={gap} />
+              {gap.id === "reach" && ready.canGiveAddress && (
+                <ReadyAddress
+                  deviceId={device.id}
+                  name={label}
+                  accept={(address, answer) => {
+                    setCheckedAddress(address);
+                    setReady(answer);
+                  }}
+                />
+              )}
               <LookForSpace deviceId={device.id} label={label} gap={gap} />
             </li>
           ))}
         </ul>
       ) : null}
+      {checkedAddress && !ours && (
+        <div className="fm-devices-aside-say" role="status">
+          {m.devicesMoveGivenAddressReached({ name: label, address: checkedAddress })}
+        </div>
+      )}
       {problem && (
         <div className="fm-devices-aside-say" data-tone="warn" role="alert">
           {here(problem)}
@@ -277,7 +299,7 @@ export function HomeMoveQuestion({
                 {m.settingsDevicesMoveNow()}
               </Button>
             )}
-            <Button variant="ghost" size="sm" autoFocus onClick={onClose}>
+            <Button variant="ghost" size="sm" autoFocus ref={notNow} onClick={onClose}>
               {m.settingsDevicesMoveNotNow()}
             </Button>
           </>

@@ -1799,6 +1799,9 @@
     <string name="devicesJoinTryAgain">Попробовать снова</string>
     <string name="devicesJoinYourAccount">Ваш аккаунт</string>
     <string name="devicesKeepsOwnCopy">Запускает собственную копию Infinitary</string>
+    <string name="devicesMoveCheckAddress">Проверить</string>
+    <string name="devicesMoveGiveAddress">Указать другой адрес</string>
+    <string name="devicesMoveGivenAddressReached">Компьютер %2$s ответил по адресу %1$s. После переноса ваши устройства сначала попробуют этот адрес.</string>
     <string name="devicesMoveLookOff">Старпом не может искать место, пока руководство «Очистка компьютера» выключено. Сначала включите его в разделе Настройки → Руководства.</string>
     <string name="devicesMoveLookRoom">На компьютере %1$s теперь хватает места для переноса.</string>
     <string name="devicesMoveLookStarted">Старпом начинает проверку на компьютере %1$s. В его карточке будет список того, что можно удалить.</string>

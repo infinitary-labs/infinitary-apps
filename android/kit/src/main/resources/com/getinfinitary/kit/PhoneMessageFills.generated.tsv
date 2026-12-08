@@ -1491,6 +1491,9 @@ devicesJoinStaysBeside
 devicesJoinTryAgain		
 devicesJoinYourAccount		
 devicesKeepsOwnCopy		
+devicesMoveCheckAddress		
+devicesMoveGiveAddress		
+devicesMoveGivenAddressReached	address,name	
 devicesMoveLookOff		
 devicesMoveLookRoom	computer	
 devicesMoveLookStarted	computer	

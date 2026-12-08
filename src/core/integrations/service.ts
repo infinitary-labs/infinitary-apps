@@ -39,7 +39,13 @@ import {
   requiredInputs,
 } from "./binding";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
-import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
+import {
+  checkGrant,
+  commandRevision,
+  reconcileRows,
+  replaceCommand,
+  writeGrants,
+} from "./connectionRows";
 import { eventShown, eventView } from "./eventViews";
 import { undeletableWords } from "./firstmateWithheld";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
@@ -1054,30 +1060,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     return approvals[row.ref]?.[spec.name] === actionSignature(spec);
   }
 
-  private writeGrants(
-    row: Row,
-    changes: readonly { spec: IntegrationActionSpec; allowed: boolean }[],
-  ): void {
-    if (changes.length === 0) return;
-    const all = this.options.store.approvals();
-    const actions = all[row.ref] ?? {};
-    for (const { spec, allowed } of changes) {
-      if (allowed) actions[spec.name] = actionSignature(spec);
-      else delete actions[spec.name];
-    }
-    if (Object.keys(actions).length) all[row.ref] = actions;
-    else delete all[row.ref];
-    this.options.store.writeApprovals(all);
-    // Any change of the rule or the switch ends Allow for the rest of this task (INF-2993).
-    const marks = this.options.store.ruleMarks();
-    const rowMarks = { ...(marks[row.ref] ?? {}) };
-    for (const { spec } of changes) rowMarks[spec.name] = randomUUID();
-    marks[row.ref] = rowMarks;
-    this.options.store.writeRuleMarks(marks);
-  }
-
   private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): IntegrationsView {
-    this.writeGrants(row, [{ spec, allowed }]);
+    writeGrants(this.options.store, row.ref, [{ spec, allowed }]);
     return this.changed();
   }
 
@@ -1266,7 +1250,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const toRevoke = after.connection.actions
       .filter((spec) => this.allowed(after, spec, approvals))
       .map((spec) => ({ spec, allowed: false }));
-    this.writeGrants(after, toRevoke);
+    writeGrants(this.options.store, after.ref, toRevoke);
     this.yeses.forgetConnection(after.ref);
     const view = this.changed();
     this.options.ruleChanged?.();
@@ -1611,7 +1595,7 @@ Do not repeat this call; read ${name} to check what happened first.`
         if (on) off.delete(name);
         else off.add(name);
       }
-      this.writeGrants(row, toRevoke);
+      writeGrants(this.options.store, row.ref, toRevoke);
       if (off.size > 0) next.off = [...off].sort();
       else delete next.off;
     }

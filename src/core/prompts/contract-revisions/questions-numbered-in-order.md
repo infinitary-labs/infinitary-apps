@@ -1,6 +1,6 @@
 # Questions numbered in the order they appear
 
-The captain answered three numbered questions on a decision card and added a note in its field; the author revised the card in place with a fourth question placed beside the first, labeled Q4, so the card read Q1, Q4, Q2, Q3, and a second note left it reading Q1, Q5, Q4, Q3, Q2.
+The captain replied in a decision card's thread about the section just after the first of its three numbered questions; the author revised the card in place with a new question after that section, labeled Q4, so the card read Q1, Q4, Q2, Q3, and a second reply put another question above it, labeled Q5, leaving it reading Q1, Q5, Q4, Q2, Q3.
 The app numbers nothing: a question's number is the author's own words in its legend, and nothing told the author what a number means after a revision.
 The captain's call: the numbers follow the order on the card, since the app's revision marks already say which parts are new wherever a card draws them.
 

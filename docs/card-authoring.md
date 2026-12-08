@@ -1540,7 +1540,8 @@ The journey has one section per table row and runs whenever the cards change.
 
 The renderer keeps answers and reply drafts in their existing stores while a card is minimized.
 `useCardReadingPlace` keeps its body’s reading place across remounts for the same run, for live cards, task records (`record:<task>`) and past cards (`past:<card>`); the stack's retirement leaves the last two alone, and closing a record or past card forgets its place.
-A person's own wheel, touch or key before a saved place is reachable ends the pending restore.
+A person's own wheel, touch or key before a saved place is reachable ends the pending restore, and so does any move of the body's offset the restore did not make, short of a cut to the new end: a wheel over the sandboxed frame, a scrollbar drag or a reading key on the card reaches no listener on the body.
+A live or past card drawn shorter than its saved place ends the restore there, so opening a folded section later moves nothing.
 Only the shown copy of a live card saves its place or ends its restore: the copy the stage prepares unseen is bare, so its body has less room to scroll, and whatever its scroller does there, such as a restore its final height cuts short, saves nothing, and the restore runs again once the copy is shown (INF-2043).
 A record also keeps the sections the captain opened, per task, and hands them to its frame at birth (`openSections` view state), until the record is closed, which reopens compact; a live card's own `<details>` still reload closed.
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.

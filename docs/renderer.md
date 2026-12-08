@@ -392,7 +392,7 @@ The prepared successor uses that same default so its document draws at its desti
 The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, and sets `--card-max-height` (the window less the top bar, 32px of air and the pager's 40px lane) for everything inside it, so every card's cap (`CARD_MAX_HEIGHT`) and the task browser's page room read it; the shown entry also sets `--card-floor`, which its outer surface's floor (`cardFloor`) reads, so a short card fills the room.
 `html[data-card-maximized]` (with `data-rails-folded`, so the stage is the whole window) hides the rails and the main message (`design/styles.css`), which keep running with their state.
 The entry, its frame, its answers and its reply stay mounted: only the layer's style and the entry's widths change, the presentation shell's safety key counts the change so its height lands without easing, and the stage's lift transition is off for the drawing a change of size lands in.
-`holdReadingAnchor` keeps the body's reading place while its frame reflows at the new width.
+`holdReadingAnchor` keeps the body's reading place while its frame reflows at the new width, until the person scrolls.
 
 A maximized card uses a wide window without scaling anything (INF-10197's approved plan, question 4, Widen).
 Type keeps the size the display setting and Size (below) give it, and the card sizes stay 560, 800 and 1,040px.

@@ -1,3 +1,5 @@
+import { scrolledAway } from "./cardReadingPlace";
+
 /**
  * A maximized card's lifetime and its reading place (design skill
  * `components/cards/ResponseCard.prompt.md`, "Maximize"). The stage keeps
@@ -56,11 +58,18 @@ const HOLD_MS = 2_000;
  */
 export function holdReadingAnchor(scroller: HTMLElement, anchor: ReadingAnchor): () => void {
   let released = false;
+  let written: number | null = null;
+  const yieldToScroll = () => {
+    if (written !== null && scrolledAway(scroller, written)) release();
+  };
   const apply = () => {
+    yieldToScroll();
+    if (released) return;
     scroller.scrollTop = anchoredScrollTop(anchor, {
       height: scroller.clientHeight,
       scrollHeight: scroller.scrollHeight,
     });
+    written = scroller.scrollTop;
   };
   const observer = new ResizeObserver(apply);
   observer.observe(scroller);
@@ -69,11 +78,13 @@ export function holdReadingAnchor(scroller: HTMLElement, anchor: ReadingAnchor):
   const timer = window.setTimeout(release, HOLD_MS);
   const events = ["wheel", "pointerdown", "keydown"] as const;
   for (const event of events) window.addEventListener(event, release, true);
+  scroller.addEventListener("scroll", yieldToScroll, { passive: true });
   function release(): void {
     if (released) return;
     released = true;
     observer.disconnect();
     window.clearTimeout(timer);
+    scroller.removeEventListener("scroll", yieldToScroll);
     for (const event of events) window.removeEventListener(event, release, true);
   }
   return release;

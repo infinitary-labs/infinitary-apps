@@ -106,7 +106,7 @@
 "accountsCursorAgentNoTools" = "Grok Build auf %1$@ erreicht die Werkzeuge von Infinitary nicht. Aktualisiere Grok Build und starte die Aufgabe dann neu.";
 "accountsCursorAgentNotIsolated" = "Grok Build auf %2$@ würde %1$@ laden, was Infinitary ihm nicht gegeben hat, deshalb hat Infinitary es nicht gestartet. Entferne das dort, wo Grok Build es liest, und starte die Aufgabe dann neu.";
 "accountsCursorAgentNotNow" = "Nicht jetzt";
-"accountsCursorAgentNotReopened" = "Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe überträgt die Unterhaltung in eine neue.";
+"accountsCursorAgentNotReopened" = "Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe beginnt eine neue Unterhaltung, und der Verlauf der bisherigen bleibt verfügbar.";
 "accountsCursorAgentOnlyHere" = "Cursor führt Crewmitglieder nur auf %1$@ aus.";
 "accountsCursorAgentSignInGo" = "Mit Cursor anmelden";
 "accountsCursorAgentSignedOut" = "Grok Build ist auf %1$@ nicht für Infinitary bei Cursor angemeldet. Verbinde Cursor in den Einstellungen erneut und starte die Aufgabe dann neu.";

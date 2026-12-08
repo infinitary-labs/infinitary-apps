@@ -108,7 +108,7 @@
     <string name="accountsCursorAgentNoTools">Grok Build trên %1$s không thể truy cập các công cụ của Infinitary. Hãy cập nhật Grok Build, rồi khởi chạy lại tác vụ.</string>
     <string name="accountsCursorAgentNotIsolated">Grok Build trên %2$s sẽ tải %1$s, những thứ Infinitary không cấp cho nó, nên Infinitary đã không khởi chạy nó. Hãy gỡ chúng khỏi nơi Grok Build đọc, rồi khởi chạy lại tác vụ.</string>
     <string name="accountsCursorAgentNotNow">Để sau</string>
-    <string name="accountsCursorAgentNotReopened">Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ chuyển cuộc trò chuyện sang một cuộc mới.</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ bắt đầu một cuộc trò chuyện mới, và bản ghi của cuộc trước vẫn còn đó.</string>
     <string name="accountsCursorAgentOnlyHere">Cursor chỉ chạy các thủy thủ trên %1$s.</string>
     <string name="accountsCursorAgentSignInGo">Đăng nhập bằng Cursor</string>
     <string name="accountsCursorAgentSignedOut">Grok Build chưa đăng nhập Cursor cho Infinitary trên %1$s. Hãy kết nối lại Cursor trong Cài đặt, rồi khởi chạy lại tác vụ.</string>

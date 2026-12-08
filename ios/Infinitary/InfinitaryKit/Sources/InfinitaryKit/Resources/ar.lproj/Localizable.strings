@@ -106,7 +106,7 @@
 "accountsCursorAgentNoTools" = "لا يستطيع Grok Build على %1$@ الوصول إلى أدوات Infinitary. حدّث Grok Build، ثم ابدأ المهمة من جديد.";
 "accountsCursorAgentNotIsolated" = "كان Grok Build على %2$@ سيحمّل %1$@، ولم يعطه Infinitary ذلك، لذلك لم يشغّله Infinitary. أزل ذلك من حيث يقرؤه Grok Build، ثم ابدأ المهمة من جديد.";
 "accountsCursorAgentNotNow" = "ليس الآن";
-"accountsCursorAgentNotReopened" = "توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تنقل المحادثة إلى محادثة جديدة.";
+"accountsCursorAgentNotReopened" = "توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تبدأ محادثة جديدة، ويبقى سجل المحادثة السابقة متاحًا.";
 "accountsCursorAgentOnlyHere" = "يشغّل Cursor أفراد الطاقم على %1$@ فقط.";
 "accountsCursorAgentSignInGo" = "سجّل الدخول باستخدام Cursor";
 "accountsCursorAgentSignedOut" = "لم يسجّل Grok Build على %1$@ الدخول إلى Cursor لصالح Infinitary. اربط Cursor مجددًا في الإعدادات، ثم ابدأ المهمة من جديد.";

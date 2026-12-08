@@ -108,7 +108,7 @@
     <string name="accountsCursorAgentNoTools">The Grok Build on %1$s cannot reach Infinitary\'s tools. Update Grok Build, then start the task again.</string>
     <string name="accountsCursorAgentNotIsolated">The Grok Build on %2$s would load %1$s, which Infinitary did not give it, so Infinitary did not start it. Remove them from where Grok Build reads them, then start the task again.</string>
     <string name="accountsCursorAgentNotNow">Not now</string>
-    <string name="accountsCursorAgentNotReopened">Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one.</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task starts a new conversation, and the earlier one’s record stays available.</string>
     <string name="accountsCursorAgentOnlyHere">Cursor runs crewmates only on %1$s.</string>
     <string name="accountsCursorAgentSignInGo">Sign in with Cursor</string>
     <string name="accountsCursorAgentSignedOut">Grok Build is not signed in to Cursor for Infinitary on %1$s. Connect Cursor again in Settings, then start the task again.</string>

@@ -106,7 +106,7 @@
   "accountsCursorAgentNoTools": "El Grok Build de {here} no puede acceder a las herramientas de Infinitary. Actualiza Grok Build y vuelve a iniciar la tarea.",
   "accountsCursorAgentNotIsolated": "El Grok Build de {here} cargaría {found}, que Infinitary no le dio, así que Infinitary no lo inició. Quítalo de donde Grok Build lo lee y vuelve a iniciar la tarea.",
   "accountsCursorAgentNotNow": "Ahora no",
-  "accountsCursorAgentNotReopened": "Grok Build se detuvo y no pudo reabrir esta conversación de Cursor, así que nada de este turno le llegó. Reiniciar la tarea lleva la conversación a una nueva.",
+  "accountsCursorAgentNotReopened": "Grok Build se detuvo y no pudo reabrir esta conversación de Cursor, así que nada de este turno le llegó. Reiniciar la tarea empieza una conversación nueva, y el registro de la anterior sigue disponible.",
   "accountsCursorAgentOnlyHere": "Cursor solo ejecuta tripulantes en {here}.",
   "accountsCursorAgentSignInGo": "Iniciar sesión con Cursor",
   "accountsCursorAgentSignedOut": "Grok Build no tiene iniciada la sesión de Cursor para Infinitary en {here}. Vuelve a conectar Cursor en Configuración y vuelve a iniciar la tarea.",

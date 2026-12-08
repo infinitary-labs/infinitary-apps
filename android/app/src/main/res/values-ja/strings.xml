@@ -108,7 +108,7 @@
     <string name="accountsCursorAgentNoTools">%1$s の Grok Build が Infinitary のツールにアクセスできません。Grok Build を更新してから、タスクをもう一度開始してください。</string>
     <string name="accountsCursorAgentNotIsolated">%2$s の Grok Build は、Infinitary が渡していない %1$s を読み込もうとしたため、Infinitary は起動しませんでした。Grok Build が読み込む場所からそれらを取り除いてから、タスクをもう一度開始してください。</string>
     <string name="accountsCursorAgentNotNow">今はしない</string>
-    <string name="accountsCursorAgentNotReopened">Grok Build が停止し、この Cursor の会話を開き直せなかったため、このターンの内容は何も届いていません。タスクを再開すると、会話は新しい会話に引き継がれます。</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build が停止し、この Cursor の会話を開き直せなかったため、このターンの内容は何も届いていません。タスクを再開すると新しい会話が始まり、前の会話の記録はそのまま残ります。</string>
     <string name="accountsCursorAgentOnlyHere">Cursor で乗組員を動かせるのは %1$s だけです。</string>
     <string name="accountsCursorAgentSignInGo">Cursor でサインイン</string>
     <string name="accountsCursorAgentSignedOut">%1$s の Grok Build は、Infinitary 用に Cursor にサインインしていません。設定で Cursor をもう一度接続してから、タスクをもう一度開始してください。</string>

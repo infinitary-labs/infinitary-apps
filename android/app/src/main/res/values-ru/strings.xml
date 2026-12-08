@@ -108,7 +108,7 @@
     <string name="accountsCursorAgentNoTools">Grok Build на %1$s не может обратиться к инструментам Infinitary. Обновите Grok Build, затем снова запустите задачу.</string>
     <string name="accountsCursorAgentNotIsolated">Grok Build на %2$s загрузил бы %1$s, чего Infinitary ему не давал, поэтому Infinitary его не запустил. Уберите это оттуда, откуда Grok Build это читает, затем снова запустите задачу.</string>
     <string name="accountsCursorAgentNotNow">Не сейчас</string>
-    <string name="accountsCursorAgentNotReopened">Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи переносит разговор в новый.</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи начинает новый разговор, а запись прежнего остаётся доступной.</string>
     <string name="accountsCursorAgentOnlyHere">Cursor запускает членов экипажа только на %1$s.</string>
     <string name="accountsCursorAgentSignInGo">Войти через Cursor</string>
     <string name="accountsCursorAgentSignedOut">Grok Build на %1$s не выполнил вход в Cursor для Infinitary. Снова подключите Cursor в Настройках, затем снова запустите задачу.</string>

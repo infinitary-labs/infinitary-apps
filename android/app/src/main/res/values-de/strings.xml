@@ -108,7 +108,7 @@
     <string name="accountsCursorAgentNoTools">Grok Build auf %1$s erreicht die Werkzeuge von Infinitary nicht. Aktualisiere Grok Build und starte die Aufgabe dann neu.</string>
     <string name="accountsCursorAgentNotIsolated">Grok Build auf %2$s würde %1$s laden, was Infinitary ihm nicht gegeben hat, deshalb hat Infinitary es nicht gestartet. Entferne das dort, wo Grok Build es liest, und starte die Aufgabe dann neu.</string>
     <string name="accountsCursorAgentNotNow">Nicht jetzt</string>
-    <string name="accountsCursorAgentNotReopened">Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe überträgt die Unterhaltung in eine neue.</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe beginnt eine neue Unterhaltung, und der Verlauf der bisherigen bleibt verfügbar.</string>
     <string name="accountsCursorAgentOnlyHere">Cursor führt Crewmitglieder nur auf %1$s aus.</string>
     <string name="accountsCursorAgentSignInGo">Mit Cursor anmelden</string>
     <string name="accountsCursorAgentSignedOut">Grok Build ist auf %1$s nicht für Infinitary bei Cursor angemeldet. Verbinde Cursor in den Einstellungen erneut und starte die Aufgabe dann neu.</string>

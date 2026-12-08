@@ -106,7 +106,7 @@
   "accountsCursorAgentNoTools": "Grok Build trên {here} không thể truy cập các công cụ của Infinitary. Hãy cập nhật Grok Build, rồi khởi chạy lại tác vụ.",
   "accountsCursorAgentNotIsolated": "Grok Build trên {here} sẽ tải {found}, những thứ Infinitary không cấp cho nó, nên Infinitary đã không khởi chạy nó. Hãy gỡ chúng khỏi nơi Grok Build đọc, rồi khởi chạy lại tác vụ.",
   "accountsCursorAgentNotNow": "Để sau",
-  "accountsCursorAgentNotReopened": "Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ chuyển cuộc trò chuyện sang một cuộc mới.",
+  "accountsCursorAgentNotReopened": "Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ bắt đầu một cuộc trò chuyện mới, và bản ghi của cuộc trước vẫn còn đó.",
   "accountsCursorAgentOnlyHere": "Cursor chỉ chạy các thủy thủ trên {here}.",
   "accountsCursorAgentSignInGo": "Đăng nhập bằng Cursor",
   "accountsCursorAgentSignedOut": "Grok Build chưa đăng nhập Cursor cho Infinitary trên {here}. Hãy kết nối lại Cursor trong Cài đặt, rồi khởi chạy lại tác vụ.",

@@ -106,7 +106,7 @@
 "accountsCursorAgentNoTools" = "Le Grok Build de %1$@ ne peut pas atteindre les outils d’Infinitary. Mettez à jour Grok Build, puis relancez la tâche.";
 "accountsCursorAgentNotIsolated" = "Le Grok Build de %2$@ chargerait %1$@, qu’Infinitary ne lui a pas donné, alors Infinitary ne l’a pas démarré. Retirez-le de l’endroit où Grok Build le lit, puis relancez la tâche.";
 "accountsCursorAgentNotNow" = "Pas maintenant";
-"accountsCursorAgentNotReopened" = "Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche reporte la conversation dans une nouvelle.";
+"accountsCursorAgentNotReopened" = "Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche ouvre une nouvelle conversation, et l’historique de la précédente reste disponible.";
 "accountsCursorAgentOnlyHere" = "Cursor fait tourner les équipiers uniquement sur %1$@.";
 "accountsCursorAgentSignInGo" = "Se connecter avec Cursor";
 "accountsCursorAgentSignedOut" = "Grok Build n’est pas connecté à Cursor pour Infinitary sur %1$@. Reconnectez Cursor dans Réglages, puis relancez la tâche.";

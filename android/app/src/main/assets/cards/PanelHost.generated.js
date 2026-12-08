@@ -10103,33 +10103,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCursorAgentNotReopened() {
     switch (currentLanguage()) {
       case "ar":
-        return `توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تنقل المحادثة إلى محادثة جديدة.`;
+        return `توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تبدأ محادثة جديدة، ويبقى سجل المحادثة السابقة متاحًا.`;
       case "de":
-        return `Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe überträgt die Unterhaltung in eine neue.`;
+        return `Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe beginnt eine neue Unterhaltung, und der Verlauf der bisherigen bleibt verfügbar.`;
       case "es":
-        return `Grok Build se detuvo y no pudo reabrir esta conversación de Cursor, así que nada de este turno le llegó. Reiniciar la tarea lleva la conversación a una nueva.`;
+        return `Grok Build se detuvo y no pudo reabrir esta conversación de Cursor, así que nada de este turno le llegó. Reiniciar la tarea empieza una conversación nueva, y el registro de la anterior sigue disponible.`;
       case "fr":
-        return `Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche reporte la conversation dans une nouvelle.`;
+        return `Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche ouvre une nouvelle conversation, et l’historique de la précédente reste disponible.`;
       case "ja":
-        return `Grok Build が停止し、この Cursor の会話を開き直せなかったため、このターンの内容は何も届いていません。タスクを再開すると、会話は新しい会話に引き継がれます。`;
+        return `Grok Build が停止し、この Cursor の会話を開き直せなかったため、このターンの内容は何も届いていません。タスクを再開すると新しい会話が始まり、前の会話の記録はそのまま残ります。`;
       case "ko":
-        return `Grok Build가 멈췄고 이 Cursor 대화를 다시 열지 못해서, 이번 차례의 내용은 전혀 전달되지 않았어요. 작업을 다시 시작하면 대화가 새 대화로 이어져요.`;
+        return `Grok Build가 멈췄고 이 Cursor 대화를 다시 열지 못해서, 이번 차례의 내용은 전혀 전달되지 않았어요. 작업을 다시 시작하면 새 대화가 시작되고, 이전 대화의 기록은 그대로 남아 있어요.`;
       case "pt-BR":
-        return `O Grok Build parou e não conseguiu reabrir esta conversa do Cursor, então nada deste turno chegou a ela. Reiniciar a tarefa leva a conversa para uma nova.`;
+        return `O Grok Build parou e não conseguiu reabrir esta conversa do Cursor, então nada deste turno chegou a ela. Reiniciar a tarefa começa uma conversa nova, e o registro da anterior continua disponível.`;
       case "ru":
-        return `Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи переносит разговор в новый.`;
+        return `Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи начинает новый разговор, а запись прежнего остаётся доступной.`;
       case "vi":
-        return `Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ chuyển cuộc trò chuyện sang một cuộc mới.`;
+        return `Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ bắt đầu một cuộc trò chuyện mới, và bản ghi của cuộc trước vẫn còn đó.`;
       case "zh-Hans":
-        return `Grok Build 已停止，且无法重新打开这个 Cursor 对话，因此这一轮的内容都没有送达。重新开始任务会把对话延续到一个新对话中。`;
+        return `Grok Build 已停止，且无法重新打开这个 Cursor 对话，因此这一轮的内容都没有送达。重新开始任务会开始一个新对话，之前对话的记录仍然可用。`;
       case "zh-Hant":
-        return `Grok Build 已停止，且無法重新開啟這個 Cursor 對話，因此這一輪的內容都沒有送達。重新開始任務會把對話延續到一個新對話中。`;
+        return `Grok Build 已停止，且無法重新開啟這個 Cursor 對話，因此這一輪的內容都沒有送達。重新開始任務會開始一個新對話，之前對話的紀錄仍然可用。`;
       case "en-XA":
-        return `[Ĝŕöķ Ɓûîļð šţöþþéð áñð çöûļð ñöţ ŕéöþéñ ţĥîš Çûŕšöŕ çöñṽéŕšáţîöñ, šö ñöñé öƒ ţĥîš ţûŕñ ŕéáçĥéð îţ. Ŕéšţáŕţîñĝ ţĥé ţášķ çáŕŕîéš ţĥé çöñṽéŕšáţîöñ îñţö á ñéŵ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĝŕöķ Ɓûîļð šţöþþéð áñð çöûļð ñöţ ŕéöþéñ ţĥîš Çûŕšöŕ çöñṽéŕšáţîöñ, šö ñöñé öƒ ţĥîš ţûŕñ ŕéáçĥéð îţ. Ŕéšţáŕţîñĝ ţĥé ţášķ šţáŕţš á ñéŵ çöñṽéŕšáţîöñ, áñð ţĥé éáŕļîéŕ öñé’š ŕéçöŕð šţáýš áṽáîļáƀļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one.‬`;
+        return `‮Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task starts a new conversation, and the earlier one’s record stays available.‬`;
     }
-    return `Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one.`;
+    return `Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task starts a new conversation, and the earlier one’s record stays available.`;
   }
   function accountsCursorAgentOnlyHere(input2) {
     const here = input2.here;

@@ -108,7 +108,7 @@
     <string name="accountsCursorAgentNoTools">Le Grok Build de %1$s ne peut pas atteindre les outils d’Infinitary. Mettez à jour Grok Build, puis relancez la tâche.</string>
     <string name="accountsCursorAgentNotIsolated">Le Grok Build de %2$s chargerait %1$s, qu’Infinitary ne lui a pas donné, alors Infinitary ne l’a pas démarré. Retirez-le de l’endroit où Grok Build le lit, puis relancez la tâche.</string>
     <string name="accountsCursorAgentNotNow">Pas maintenant</string>
-    <string name="accountsCursorAgentNotReopened">Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche reporte la conversation dans une nouvelle.</string>
+    <string name="accountsCursorAgentNotReopened">Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche ouvre une nouvelle conversation, et l’historique de la précédente reste disponible.</string>
     <string name="accountsCursorAgentOnlyHere">Cursor fait tourner les équipiers uniquement sur %1$s.</string>
     <string name="accountsCursorAgentSignInGo">Se connecter avec Cursor</string>
     <string name="accountsCursorAgentSignedOut">Grok Build n’est pas connecté à Cursor pour Infinitary sur %1$s. Reconnectez Cursor dans Réglages, puis relancez la tâche.</string>

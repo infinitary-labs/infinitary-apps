@@ -9865,6 +9865,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not now`;
   }
+  function accountsCursorAgentNotReopened() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تنقل المحادثة إلى محادثة جديدة.`;
+      case "de":
+        return `Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe überträgt die Unterhaltung in eine neue.`;
+      case "es":
+        return `Grok Build se detuvo y no pudo reabrir esta conversación de Cursor, así que nada de este turno le llegó. Reiniciar la tarea lleva la conversación a una nueva.`;
+      case "fr":
+        return `Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche reporte la conversation dans une nouvelle.`;
+      case "ja":
+        return `Grok Build が停止し、この Cursor の会話を開き直せなかったため、このターンの内容は何も届いていません。タスクを再開すると、会話は新しい会話に引き継がれます。`;
+      case "ko":
+        return `Grok Build가 멈췄고 이 Cursor 대화를 다시 열지 못해서, 이번 차례의 내용은 전혀 전달되지 않았어요. 작업을 다시 시작하면 대화가 새 대화로 이어져요.`;
+      case "pt-BR":
+        return `O Grok Build parou e não conseguiu reabrir esta conversa do Cursor, então nada deste turno chegou a ela. Reiniciar a tarefa leva a conversa para uma nova.`;
+      case "ru":
+        return `Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи переносит разговор в новый.`;
+      case "vi":
+        return `Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ chuyển cuộc trò chuyện sang một cuộc mới.`;
+      case "zh-Hans":
+        return `Grok Build 已停止，且无法重新打开这个 Cursor 对话，因此这一轮的内容都没有送达。重新开始任务会把对话延续到一个新对话中。`;
+      case "zh-Hant":
+        return `Grok Build 已停止，且無法重新開啟這個 Cursor 對話，因此這一輪的內容都沒有送達。重新開始任務會把對話延續到一個新對話中。`;
+      case "en-XA":
+        return `[Ĝŕöķ Ɓûîļð šţöþþéð áñð çöûļð ñöţ ŕéöþéñ ţĥîš Çûŕšöŕ çöñṽéŕšáţîöñ, šö ñöñé öƒ ţĥîš ţûŕñ ŕéáçĥéð îţ. Ŕéšţáŕţîñĝ ţĥé ţášķ çáŕŕîéš ţĥé çöñṽéŕšáţîöñ îñţö á ñéŵ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one.‬`;
+    }
+    return `Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task carries the conversation into a new one.`;
+  }
   function accountsCursorAgentOnlyHere(input2) {
     const here = input2.here;
     switch (currentLanguage()) {
@@ -211875,6 +211906,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCursorAgentNoTools,
     accountsCursorAgentNotIsolated,
     accountsCursorAgentNotNow,
+    accountsCursorAgentNotReopened,
     accountsCursorAgentOnlyHere,
     accountsCursorAgentSignInGo,
     accountsCursorAgentSignedOut,
@@ -217977,6 +218009,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCursorAgentNoTools": ["here"],
     "accountsCursorAgentNotIsolated": ["found", "here"],
     "accountsCursorAgentNotNow": [],
+    "accountsCursorAgentNotReopened": [],
     "accountsCursorAgentOnlyHere": ["here"],
     "accountsCursorAgentSignInGo": [],
     "accountsCursorAgentSignedOut": ["here"],

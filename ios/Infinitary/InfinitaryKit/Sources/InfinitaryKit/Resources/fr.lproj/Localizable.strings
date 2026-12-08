@@ -3247,6 +3247,8 @@
 "phoneSettingsCapabilityRead" = "Lit les cartes, l’Activité et les tâches. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "La conversation reste sur votre ordinateur.";
+"phoneSettingsCrewAnimation" = "Animation de l'équipage";
+"phoneSettingsCrewAnimationScope" = "Dessine l'anneau de l'équipage sur ce téléphone. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l'équipage.";
 "phoneSettingsCrewGrouping" = "Grouper l’animation de l’équipage par projet";
 "phoneSettingsCrewGroupingScope" = "Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute. Réglé sur %1$@, donc ses fenêtres le suivent aussi.";
 "phoneSettingsDevices" = "Appareils";
@@ -4030,6 +4032,8 @@
 "settingsAppearanceCardSizeDescription" = "Choisissez comment les cartes s’ouvrent. Vous pouvez toujours redimensionner chaque carte.";
 "settingsAppearanceCardUsual" = "Habituelle";
 "settingsAppearanceCardWide" = "Large";
+"settingsAppearanceCrewAnimation" = "Animation de l'équipage";
+"settingsAppearanceCrewAnimationDescription" = "Dessine l'anneau de l'équipage et son mouvement au centre de la fenêtre. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l'équipage.";
 "settingsAppearanceCrewGroupedByComputer" = "Animation de l’équipage groupée par ordinateur";
 "settingsAppearanceCrewGroupedByProject" = "Animation de l’équipage groupée par projet";
 "settingsAppearanceCrewGrouping" = "Grouper l’animation de l’équipage par projet";

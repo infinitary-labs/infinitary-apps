@@ -506,8 +506,32 @@ struct PhoneSettingsSheet: View {
             swipeToDecide(appearance)
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
+            crewAnimation
             if groupingShown { crewGrouping }
         }
+    }
+
+    /// The crew animation switch (docs/crew-orbits.md, "Showing and hiding the crew"): one switch for the whole
+    /// product, so this sheet turns the crew ring off on the phone and on the computer's window alike.
+    private var crewAnimation: some View {
+        let on = Binding(get: { session.showCrew }, set: { turnCrewAnimation($0) })
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            HStack(spacing: PhoneTheme.space3) {
+                Text(PhoneMessages.phoneSettingsCrewAnimation()).font(PhoneFont.headline)
+                Spacer(minLength: 0)
+                Toggle(PhoneMessages.phoneSettingsCrewAnimation(), isOn: on)
+                    .labelsHidden().tint(PhoneTheme.accent).disabled(!session.canChange)
+                    .accessibilityIdentifier("phone-crew-animation")
+            }
+            .padding(.top, PhoneTheme.space3)
+            Text(PhoneMessages.phoneSettingsCrewAnimationScope())
+                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func turnCrewAnimation(_ on: Bool) {
+        guard session.canChange else { return }
+        Task { try? await session.setShowCrew(on) }
     }
 
     /// Group crew animation by project is the computer's own switch (docs/ios.md, "Grouping the crew by project"),

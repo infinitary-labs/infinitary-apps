@@ -7,7 +7,7 @@ source:
   "#2-your-first-mate-takes-it":
     "d40fcd89239331ef"
   "#3-a-crewmate-does-the-work":
-    "d8c3f277cbdb2f81"
+    "31988a501bd6d2c6"
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
@@ -47,10 +47,11 @@ description: 完整走一遍一个任务，从输入你想要的内容，到合�
 ## 3. 船员完成工作 {#3-a-crewmate-does-the-work}
 
 船员在你的项目的独立工作副本中工作，所以你自己的文件保持原样。
+工作时，它会围绕窗口中央的大副转动。
 关于它正在做什么的简短条目，会出现在左侧的动态中。
 
 你不需要一直盯着。
-想看更多，可以从任务中打开这个任务。
+想看更多，可以从任务中打开这个任务，或把指针停在船员上。
 请参阅[任务和船员](/zh-hans/tasks-and-crewmates/)。
 
 如果船员需要你做决定，它会送来一张卡片。

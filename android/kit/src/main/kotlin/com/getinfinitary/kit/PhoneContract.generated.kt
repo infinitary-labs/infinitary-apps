@@ -181,6 +181,8 @@ enum class PhoneRequest(val raw: String) {
     `takeBack`("inf:conversation:take-back"),
     `crewGrouping`("inf:settings:crew-grouping:get"),
     `crewGroupingSet`("inf:settings:crew-grouping:set"),
+    `crewAnimation`("inf:settings:crew-animation:get"),
+    `crewAnimationSet`("inf:settings:crew-animation:set"),
     `ownThemes`("inf:settings:own-themes:get"),
     `sentPicture`("inf:pictures:sent"),
     `firstRun`("inf:app:first-run"),
@@ -190,7 +192,7 @@ enum class PhoneRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `homeUpdateInstall`, `homeUpdateLater`, `devicesPush`, `takeBack`, `crewGroupingSet`, `viewAnswer`, `devicesAddedAddressAdd` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `homeUpdateInstall`, `homeUpdateLater`, `devicesPush`, `takeBack`, `crewGroupingSet`, `crewAnimationSet`, `viewAnswer`, `devicesAddedAddressAdd` -> true
             else -> false
         }
 

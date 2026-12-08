@@ -153,7 +153,7 @@ Every boot, the fresh home's and a seeded home's, also gets a throwaway home fol
 So its core finds no Claude Code and no Claude login of the computer it runs on: the Claude chip says to install Claude Code on a developer's Mac as in CI, and no boot runs the computer's own (`tests/browser-fresh-home.test.ts`).
 The desktop shell's own answers come from the shell's code where it runs in a page (the installed keys) and are written beside it otherwise, each still read against the contract.
 A test replaces only the answers its story changes, such as a home whose person connected a subscription.
-After those reads the same core plays the short stories a test replays, each a list of the core's own pushes and the boards between them.
+After those reads the same core plays the short stories a test replays, each a list of the core's own pushes and the boards between them: `crewStory` sends one crewmate out and cancels it, for the crew ring's files (`tests/browser/crewOrbit.ts`).
 There is no recorded fixture: a core change that moves an answer reaches the browser tests on the next run.
 
 A story that needs a home already holding something - tasks, cards, asked messages - reads a seeded home, `seededHome(input)` (`tests/browser/freshHome.ts`).

@@ -3636,6 +3636,8 @@
     <string name="phoneSettingsCapabilityRead">카드, 활동, 작업을 읽어요. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">대화는 컴퓨터에 머물러요.</string>
+    <string name="phoneSettingsCrewAnimation">크루 애니메이션</string>
+    <string name="phoneSettingsCrewAnimationScope">이 휴대폰에 크루의 링을 그립니다. 끄면 가운데가 멈춰 있고 작업 및 활동 패널은 계속 크루를 셉니다.</string>
     <string name="phoneSettingsCrewGrouping">선원 애니메이션을 프로젝트별로 묶기</string>
     <string name="phoneSettingsCrewGroupingScope">선원 애니메이션에서 어느 컴퓨터에서 실행되든 프로젝트마다 선원들이 함께 궤도를 돌아요. %1$s에서 설정되므로 그 창들도 똑같이 따라요.</string>
     <string name="phoneSettingsDevices">기기</string>
@@ -4572,6 +4574,8 @@
     <string name="settingsAppearanceCardSizeDescription">카드가 열릴 때의 크기를 골라요. 카드마다 크기를 따로 바꿀 수도 있어요.</string>
     <string name="settingsAppearanceCardUsual">보통</string>
     <string name="settingsAppearanceCardWide">넓게</string>
+    <string name="settingsAppearanceCrewAnimation">크루 애니메이션</string>
+    <string name="settingsAppearanceCrewAnimationDescription">창 가운데에 크루의 링과 움직임을 그립니다. 끄면 가운데가 멈춰 있고 작업 및 활동 패널은 계속 크루를 셉니다.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">선원 애니메이션을 컴퓨터별로 묶었어요</string>
     <string name="settingsAppearanceCrewGroupedByProject">선원 애니메이션을 프로젝트별로 묶었어요</string>
     <string name="settingsAppearanceCrewGrouping">선원 애니메이션을 프로젝트별로 묶기</string>

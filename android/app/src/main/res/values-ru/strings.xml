@@ -4023,6 +4023,8 @@
     <string name="phoneSettingsCapabilityRead">Читает карточки, Активность и задачи. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">Разговор остаётся на вашем компьютере.</string>
+    <string name="phoneSettingsCrewAnimation">Анимация команды</string>
+    <string name="phoneSettingsCrewAnimationScope">Рисует кольцо команды на этом телефоне. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.</string>
     <string name="phoneSettingsCrewGrouping">Группировать анимацию экипажа по проектам</string>
     <string name="phoneSettingsCrewGroupingScope">Члены экипажа каждого проекта кружат вместе в анимации экипажа, на каком бы компьютере они ни работали. Задаётся на компьютере %1$s, поэтому его окна тоже следуют этой настройке.</string>
     <string name="phoneSettingsDevices">Устройства</string>
@@ -5112,6 +5114,8 @@
     <string name="settingsAppearanceCardSizeDescription">Выберите, каким размером открываются карточки. Размер каждой карточки можно изменить и потом.</string>
     <string name="settingsAppearanceCardUsual">Обычный</string>
     <string name="settingsAppearanceCardWide">Широкий</string>
+    <string name="settingsAppearanceCrewAnimation">Анимация команды</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Рисует кольцо команды и его движение в середине окна. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Анимация экипажа сгруппирована по компьютерам</string>
     <string name="settingsAppearanceCrewGroupedByProject">Анимация экипажа сгруппирована по проектам</string>
     <string name="settingsAppearanceCrewGrouping">Группировать анимацию экипажа по проектам</string>

@@ -3247,6 +3247,8 @@
 "phoneSettingsCapabilityRead" = "Liest Karten, Aktivität und Aufgaben. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "Die Unterhaltung bleibt auf deinem Computer.";
+"phoneSettingsCrewAnimation" = "Crew-Animation";
+"phoneSettingsCrewAnimationScope" = "Zeichnet den Ring der Crew auf diesem Telefon. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.";
 "phoneSettingsCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
 "phoneSettingsCrewGroupingScope" = "In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Auf %1$@ eingestellt, daher folgen auch seine Fenster.";
 "phoneSettingsDevices" = "Geräte";
@@ -4030,6 +4032,8 @@
 "settingsAppearanceCardSizeDescription" = "Wähle, wie Karten sich öffnen. Du kannst die Größe jeder Karte trotzdem ändern.";
 "settingsAppearanceCardUsual" = "Normal";
 "settingsAppearanceCardWide" = "Breit";
+"settingsAppearanceCrewAnimation" = "Crew-Animation";
+"settingsAppearanceCrewAnimationDescription" = "Zeichnet den Ring der Crew und ihre Bewegung in der Mitte des Fensters. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.";
 "settingsAppearanceCrewGroupedByComputer" = "Crew-Animation nach Computer gruppiert";
 "settingsAppearanceCrewGroupedByProject" = "Crew-Animation nach Projekt gruppiert";
 "settingsAppearanceCrewGrouping" = "Crew-Animation nach Projekt gruppieren";

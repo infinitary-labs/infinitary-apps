@@ -3765,6 +3765,8 @@
     <string name="phoneSettingsCapabilityRead">Reads cards, Activity and tasks. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">Conversation stays on your computer.</string>
+    <string name="phoneSettingsCrewAnimation">Crew animation</string>
+    <string name="phoneSettingsCrewAnimationScope">Draw the crew\'s ring on this phone. Off leaves the middle still, and the Tasks and Activity panels still count the crew.</string>
     <string name="phoneSettingsCrewGrouping">Group crew animation by project</string>
     <string name="phoneSettingsCrewGroupingScope">Each project\'s crew orbit together in the crew animation, whichever computer runs them. Set on %1$s, so its windows follow it too.</string>
     <string name="phoneSettingsDevices">Devices</string>
@@ -4752,6 +4754,8 @@
     <string name="settingsAppearanceCardSizeDescription">Choose how cards open. You can still resize each card.</string>
     <string name="settingsAppearanceCardUsual">Usual</string>
     <string name="settingsAppearanceCardWide">Wide</string>
+    <string name="settingsAppearanceCrewAnimation">Crew animation</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Draw the crew\'s ring and its motion in the middle of the window. Off leaves the middle still, and the Tasks and Activity panels still count the crew.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Crew animation grouped by computer</string>
     <string name="settingsAppearanceCrewGroupedByProject">Crew animation grouped by project</string>
     <string name="settingsAppearanceCrewGrouping">Group crew animation by project</string>

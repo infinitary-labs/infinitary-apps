@@ -4281,6 +4281,8 @@
     <string name="phoneSettingsCapabilityRead">يقرأ البطاقات والنشاط والمهام. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">تبقى المحادثة على حاسوبك.</string>
+    <string name="phoneSettingsCrewAnimation">الرسوم المتحركة للطاقم</string>
+    <string name="phoneSettingsCrewAnimationScope">يرسم حلقة الطاقم على هذا الهاتف. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.</string>
     <string name="phoneSettingsCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="phoneSettingsCrewGroupingScope">يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على %1$s، فتتبعه نوافذه أيضًا.</string>
     <string name="phoneSettingsDevices">الأجهزة</string>
@@ -5472,6 +5474,8 @@
     <string name="settingsAppearanceCardSizeDescription">اختر كيف تُفتح البطاقات. يظل بإمكانك تغيير حجم كل بطاقة.</string>
     <string name="settingsAppearanceCardUsual">عادي</string>
     <string name="settingsAppearanceCardWide">عريض</string>
+    <string name="settingsAppearanceCrewAnimation">الرسوم المتحركة للطاقم</string>
+    <string name="settingsAppearanceCrewAnimationDescription">يرسم حلقة الطاقم وحركتها في وسط النافذة. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">جُمّعت رسوم الطاقم المتحركة حسب الحاسوب</string>
     <string name="settingsAppearanceCrewGroupedByProject">جُمّعت رسوم الطاقم المتحركة حسب المشروع</string>
     <string name="settingsAppearanceCrewGrouping">تجميع رسوم الطاقم المتحركة حسب المشروع</string>

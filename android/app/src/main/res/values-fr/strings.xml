@@ -3894,6 +3894,8 @@
     <string name="phoneSettingsCapabilityRead">Lit les cartes, l’Activité et les tâches. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">La conversation reste sur votre ordinateur.</string>
+    <string name="phoneSettingsCrewAnimation">Animation de l\'équipage</string>
+    <string name="phoneSettingsCrewAnimationScope">Dessine l\'anneau de l\'équipage sur ce téléphone. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l\'équipage.</string>
     <string name="phoneSettingsCrewGrouping">Grouper l’animation de l’équipage par projet</string>
     <string name="phoneSettingsCrewGroupingScope">Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute. Réglé sur %1$s, donc ses fenêtres le suivent aussi.</string>
     <string name="phoneSettingsDevices">Appareils</string>
@@ -4932,6 +4934,8 @@
     <string name="settingsAppearanceCardSizeDescription">Choisissez comment les cartes s’ouvrent. Vous pouvez toujours redimensionner chaque carte.</string>
     <string name="settingsAppearanceCardUsual">Habituelle</string>
     <string name="settingsAppearanceCardWide">Large</string>
+    <string name="settingsAppearanceCrewAnimation">Animation de l\'équipage</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Dessine l\'anneau de l\'équipage et son mouvement au centre de la fenêtre. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l\'équipage.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animation de l’équipage groupée par ordinateur</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animation de l’équipage groupée par projet</string>
     <string name="settingsAppearanceCrewGrouping">Grouper l’animation de l’équipage par projet</string>

@@ -151,6 +151,8 @@ import Observation
     /// How the computer's crew animation groups the crew (`crew-grouping`, docs/ios.md, "Grouping the crew by
     /// project"): `project` seats each project's crew together, as the computer's own Appearance chose.
     public private(set) var crewGrouping = "computer"
+    /// Whether the middle draws the crew animation (docs/crew-orbits.md, "Showing and hiding the crew").
+    public private(set) var showCrew = true
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
@@ -958,6 +960,21 @@ import Observation
         settleHome()
     }
 
+    /// Reads whether the middle draws the crew at each welcome; a look push carries each later change.
+    private func readShowCrew() {
+        guard contact == "in-reach" else { return }
+        Task { [weak self] in
+            guard let value = try? await self?.request(.crewAnimation, as: PhoneJSON.self), let self else { return }
+            self.showCrew = value["visible"]?.bool ?? true
+        }
+    }
+
+    /// The phone's Appearance switch: the computer's own look changes, and every screen of it follows.
+    public func setShowCrew(_ visible: Bool) async throws {
+        let value = try await request(.crewAnimationSet, args: [["visible": visible]], as: PhoneJSON.self)
+        showCrew = value["visible"]?.bool ?? visible
+    }
+
     /// Reads the computer's crew grouping at each welcome; a look push carries each later change.
     private func readCrewGrouping() {
         guard homeGroupsCrew, contact == "in-reach" else { return }
@@ -1584,6 +1601,7 @@ import Observation
             if homeGroupsCrew, frame["channel"] as? String == "inf:shell:preferences",
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
+                showCrew = look["showCrew"] as? Bool ?? true
             }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
@@ -1699,7 +1717,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping()
+        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping(); readShowCrew()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }

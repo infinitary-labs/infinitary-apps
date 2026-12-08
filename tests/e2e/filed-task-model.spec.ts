@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import type { TaskDetail, TaskView } from "../../src/shared/tasks";
+import { crewSummary, pointAtCrewmate } from "./crew";
 import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { promptInput } from "./prompt";
@@ -129,8 +130,16 @@ test("a filed task starts on the model the captain names, keeping its key and pa
     expect(after.filter((task) => task.status === "dropped")).toEqual([]);
   });
 
-  await test.step("its record names the model it runs on", async () => {
+  await test.step("pointing at its crewmate names the model it runs on", async () => {
     const { modelLabel } = await detail(page, id);
+    await pointAtCrewmate(page, id);
+    await expect(crewSummary(page)).toHaveAttribute("data-crew-summary", id);
+    await expect(taskFact(crewSummary(page), "model")).toHaveText(modelLabel ?? "");
+    await page.screenshot({
+      animations: "disabled",
+      path: test.info().outputPath("filed-task-model/summary.png"),
+    });
+    await page.mouse.move(12, 12);
     await expandDock(page, "now");
     await pressRow(page, key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", id);

@@ -68,10 +68,6 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The pager's new count includes the shown update until this window reports it drawn; arrow dots still locate only unread updates before and after it.
   "N new" (`newCardIndex`) shows each new entry besides the shown one once, in the pager's order, and goes away once it has shown them all, whether or not their seen marks reached the owner, rather than going round again; before it goes, it comes back once to each entry it passed before that entry's body drew while shown (the same drawn reading the sighting waits for); a newer update of a card is new to it again (`newKey`), as on the phone (`docs/ios.md`).
   An older home without `card-current-update-seen` keeps the legacy offer request and local unread fallback; `tests/e2e/stack-visibility.spec.ts` and `card-current-seen.spec.ts` cover retention, news and multiple views.
-- The home stage draws one settled picture (captain's ask: nothing in the middle of the window moves).
-  `Firstmate` draws the frame the character draws under Reduce Motion and never draws another on a clock, so no drift, spin, blink, gaze, fidget, emote, listening shape or working heat plays there; a turn starting or ending swaps that still for another, drawn 400 ms after the last so the ember arrives at its resting strength rather than easing in, and a theme switch, the zoom or a move to another display draws the kept frame again in the new colours and sharpness.
-  The canvas's label still follows the first mate's state word.
-  The crew's own ring is no longer drawn at all (`docs/crew-orbits.md`, "The window draws no crew").
 - The character (captain-approved spec, `firstmate/data/fm3000-character-animation-prototypes-s1/report.md`): `src/renderer/src/character/machine.ts` is an explicit input-reconciled state machine - base states idle|listening|working, one-shot emotes (greet/celebrate/ponder/confused/fidget pool: roll, yawn, orbit, the five sky fidgets, the three 6s warps, the 6s supernova, the three meteor fidgets and a 5.6s pretend black hole), and a `busy` parameter that carries the ember INDEPENDENTLY of state (heat is deliberately not in the state targets - listening mid-turn runs hot and cools in place).
   Attention (voice or text presence) always wins and cuts emotes short; emotes fire only from idle/working and return home through busy.
   A turn starting, or the captain sending a message, never cuts an emote: it plays to its end as the ember eases in, then returns to working, and the sky fidgets' traced figures take the wires' ember too.
@@ -338,7 +334,7 @@ A state that ends on its own time, an emote or a submit's grace, steps again whe
 Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.
 A reduced-motion still draws once more when shown, so it shows the state reached meanwhile.
 `figuresSeen` and `onFiguresSeenChange` read and follow the same three facts for anything else that runs only while the crew can be seen: the crew's state-word clock (`docs/first-launch.md`, "The crewmate's state words") stops with the loop, after one read that cuts a word being shown.
-The window's own drawing holds those facts; the first mate draws a single settled picture (docs/crew-orbits.md, "The window draws no crew").
+`tests/browser/figures-pause.test.tsx` holds the three facts and the label behind the stack, and `tests/browser/crew-state-word-unseen.test.ts` the state-word clock.
 
 ## The text cursor
 

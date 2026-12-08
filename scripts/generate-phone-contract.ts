@@ -58,6 +58,7 @@ const requests = {
   takeBack: "inf:conversation:take-back",
   // The phone's Appearance groups the crew animation by project, as the computer's does (docs/ios.md, "Grouping the crew by project").
   crewGrouping: "inf:settings:crew-grouping:get", crewGroupingSet: "inf:settings:crew-grouping:set",
+  crewAnimation: "inf:settings:crew-animation:get", crewAnimationSet: "inf:settings:crew-animation:set",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",
   // INF-7521's plan, part 3: each picture the captain sent, read by its record and number (docs/composer.md, "Pictures you sent").

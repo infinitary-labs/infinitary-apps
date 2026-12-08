@@ -15,6 +15,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useThemeColorsDrawn } from "../../app/colorTheme";
+import { useCommandKeys } from "../../app/keyHints";
 import { motionToken } from "../../design/motion";
 import { litTask, useLitTaskId } from "../../plugins/point/litTask";
 import { requestCharacterReceive, requestCharacterSendoff } from "../emoteSignal";
@@ -1677,6 +1678,7 @@ export function CrewOrbit({
           style={{ top: extent / 2 + Math.min(248, (viewportHeight - CREW_FIT.reservePx) / 2) }}
         >
           <ComputerPageButton
+            command="computers.previous"
             disabled={computers.page === 0 || !interactive}
             onClick={() => computers.setPage(computers.page - 1)}
           >
@@ -1686,6 +1688,7 @@ export function CrewOrbit({
             {computers.page + 1} / {computers.pages}
           </span>
           <ComputerPageButton
+            command="computers.next"
             disabled={computers.page + 1 === computers.pages || !interactive}
             onClick={() => computers.setPage(computers.page + 1)}
           >
@@ -1718,22 +1721,40 @@ export function CrewOrbit({
 }
 
 /**
- * A page arrow of the crew ring's computers. Its command is not drawn, so it
- * carries no key hint: Previous and Next computer are hidden with the ring
- * (docs/crew-orbits.md, "The window draws no crew").
+ * A page arrow of the crew ring's computers: its words, then the key of the
+ * command that does the same, drawn inside it as a text button's key is
+ * (docs/keyboard.md, "Key hints").
  */
 function ComputerPageButton({
+  command,
   disabled,
   onClick,
   children,
 }: {
+  command: "computers.previous" | "computers.next";
   disabled: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
+  const {
+    keys,
+    "aria-keyshortcuts": ariaKeys,
+    "data-key-command": keyCommand,
+  } = useCommandKeys(command);
   return (
-    <button type="button" disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-keyshortcuts={ariaKeys}
+      data-key-command={keyCommand}
+    >
       {children}
+      {keys && (
+        <span className="fm-computer-pages-key" data-button-key="" aria-hidden="true">
+          {keys}
+        </span>
+      )}
     </button>
   );
 }

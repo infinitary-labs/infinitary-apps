@@ -3247,6 +3247,8 @@
 "phoneSettingsCapabilityRead" = "Читает карточки, Активность и задачи. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "Разговор остаётся на вашем компьютере.";
+"phoneSettingsCrewAnimation" = "Анимация команды";
+"phoneSettingsCrewAnimationScope" = "Рисует кольцо команды на этом телефоне. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.";
 "phoneSettingsCrewGrouping" = "Группировать анимацию экипажа по проектам";
 "phoneSettingsCrewGroupingScope" = "Члены экипажа каждого проекта кружат вместе в анимации экипажа, на каком бы компьютере они ни работали. Задаётся на компьютере %1$@, поэтому его окна тоже следуют этой настройке.";
 "phoneSettingsDevices" = "Устройства";
@@ -4030,6 +4032,8 @@
 "settingsAppearanceCardSizeDescription" = "Выберите, каким размером открываются карточки. Размер каждой карточки можно изменить и потом.";
 "settingsAppearanceCardUsual" = "Обычный";
 "settingsAppearanceCardWide" = "Широкий";
+"settingsAppearanceCrewAnimation" = "Анимация команды";
+"settingsAppearanceCrewAnimationDescription" = "Рисует кольцо команды и его движение в середине окна. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.";
 "settingsAppearanceCrewGroupedByComputer" = "Анимация экипажа сгруппирована по компьютерам";
 "settingsAppearanceCrewGroupedByProject" = "Анимация экипажа сгруппирована по проектам";
 "settingsAppearanceCrewGrouping" = "Группировать анимацию экипажа по проектам";

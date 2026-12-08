@@ -58,6 +58,8 @@
   "settingsAppearanceCardSizeDescription": "Escolha como os cartões abrem. Você ainda pode redimensionar cada cartão.",
   "settingsAppearanceCardUsual": "Normal",
   "settingsAppearanceCardWide": "Largo",
+  "settingsAppearanceCrewAnimation": "Animação da equipe",
+  "settingsAppearanceCrewAnimationDescription": "Desenha o anel da equipe e seu movimento no centro da janela. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.",
   "settingsAppearanceCrewGroupedByComputer": "Animação da tripulação agrupada por computador",
   "settingsAppearanceCrewGroupedByProject": "Animação da tripulação agrupada por projeto",
   "settingsAppearanceCrewGrouping": "Agrupar a animação da tripulação por projeto",

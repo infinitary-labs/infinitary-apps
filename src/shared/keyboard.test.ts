@@ -77,6 +77,8 @@ describe("the command catalog", () => {
       "move.page-up",
       "move.page-down",
       "cancel",
+      "computers.previous",
+      "computers.next",
       "project-focus.clear",
       "cards.done",
       "cards.decline",
@@ -124,6 +126,7 @@ describe("the command catalog", () => {
       "projects.move-from-firstmate", // INF-9424 part 3: migrates a kunchenguid/firstmate setup, chosen by name.
       "automation.pause-all",
       "ambient.style", // INF-5610's plan: Choose ambient music is chosen by name.
+      "crew-grouping.toggle", // INF-6955's plan: a command search entry with no default key.
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",
@@ -178,6 +181,9 @@ describe("the command catalog", () => {
       "regions.down",
       "regions.up",
       "regions.right",
+      "crew.browse",
+      "computers.previous",
+      "computers.next",
       "project-focus.open",
       "project-focus.clear",
       // The approved plan for several first mates on a desktop: the top line's switcher.
@@ -256,6 +262,7 @@ describe("the command catalog", () => {
       "automation.pause-all",
       "ambient.toggle",
       "ambient.style",
+      "crew-grouping.toggle",
       "usage.unit",
       "usage.wrapped",
       "allowance.recheck",

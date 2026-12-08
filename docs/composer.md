@@ -155,12 +155,12 @@ A round is one thing the captain did and what came back: a message and the reply
   Under a project focus the page holds only the rounds about that project and those about no project, so a message about another project leaves the strip at the next read (`docs/project-focus.md`, "The conversation").
   A home that cannot answer that read shows messages alone, as before.
 - **Working.**
-  While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and holds still, carrying no turn and settling nowhere when the signal falls (the captain's "no turn stop turning": nothing in the middle of the window moves); no dots show.
-  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark beside it, in the ember.
-  A message with no reply yet shows that mark and "Working…" in `--fg-3` where its reply will go.
-  When the busy signal falls, the mark fades back to `--accent` where it stands; no round's mark turns.
-  A card round has no reply line, so while it is the newest round its row starts with the same mark, with no words, and stays 22 px; the mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer", later stilled).
-  The iPhone and iPad app still turns its own mark (`MessageComposer.swift`); card threads keep their own working words.
+  While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and spins one steady turn every 2 seconds; no dots show.
+  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark spinning beside it.
+  A message with no reply yet shows the spinning mark and "Working…" in `--fg-3` where its reply will go.
+  When the busy signal falls, the mark eases on to its next resting sixth of a turn over `--dur-med` as it fades back to `--accent`; the older round's mark never spins.
+  A card round has no reply line, so while it is the newest round its row starts with the same spinning mark, with no words, and stays 22 px; the mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer").
+  The phone draws the same spinning mark (`MessageComposer.swift`); card threads keep their own working words.
   Before its turn has started, and after a turn that closed with no words where nothing took effect, the first mate's line is absent and the captain's words stand alone.
 - **The reply line.**
   The core chooses it at the end of each captain turn that read the newest message (`replyLine`; INF-772's plan, the captain's Approve and build).
@@ -197,7 +197,7 @@ A round is one thing the captain did and what came back: a message and the reply
   A round from a core without the change carries no `askId` or `sentAt`, and draws no revert icon.
   The iPhone and iPad app offers the same take back and replacement: the revert icon beside the newest bubble, and a long press on it for Revert your last message and Edit your last message, which recalls the words as Up does (`docs/ios.md`, "Talk and tasks").
 - **What stays.**
-  A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the ember mark.
+  A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the spinning mark.
   A new card round does the same once the strip reads it.
   The older round comes back as the older round on a new round even after it dissolved.
   Becoming the second-to-last round starts 15 seconds of visible reading time, then only that older round dissolves in place over `--dur-slow` (700 ms), with no movement; the newest round stays until the next round.
@@ -238,7 +238,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Open the conversation (`firstmate.reply`, `docs/keyboard.md`) shows it as the Conversation segment does, at its newest round or back over the card a tile opened, from command search, after the lines have faded too, and comes home from Settings first; it keeps the reply note's id, so a key bound to it keeps working.
 - **Motion.**
   A new round rises 6 px into place over `--dur-med`, the rounds that stay glide up to their new places over `--dur-med`, the newest eases to the older round's strength, and the round pushed out leaves over `--dur-fast`; the working words leave over `--dur-fast` and the reply rises 4 px in over `--dur-med`.
-  Under reduced motion the durations are zero, so every move is a cut, and the working mark turns ember and stands still, as it does at every setting.
+  Under reduced motion the durations are zero, so every move is a cut, and the working mark turns ember and stands still.
   A screen reader hears the newest reply once as it arrives, never the working words or the older round.
 - **Room.**
   A message round is 44 px tall and a lone card row 22 px; the two rounds are 10 px apart and the newest is 10 px above the input's top edge, in the slot hung from that edge, so it never moves the input; the notices stay under the input.

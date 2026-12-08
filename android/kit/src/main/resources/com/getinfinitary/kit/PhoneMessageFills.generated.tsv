@@ -3375,6 +3375,8 @@ phoneSettingsCapabilityFull
 phoneSettingsCapabilityRead	update	
 phoneSettingsComputerSummary	computer,reach	
 phoneSettingsConversationStays		
+phoneSettingsCrewAnimation		
+phoneSettingsCrewAnimationScope		
 phoneSettingsCrewGrouping		
 phoneSettingsCrewGroupingScope	computer	
 phoneSettingsDevices		
@@ -4209,6 +4211,8 @@ settingsAppearanceCardSize
 settingsAppearanceCardSizeDescription		
 settingsAppearanceCardUsual		
 settingsAppearanceCardWide		
+settingsAppearanceCrewAnimation		
+settingsAppearanceCrewAnimationDescription		
 settingsAppearanceCrewGroupedByComputer		
 settingsAppearanceCrewGroupedByProject		
 settingsAppearanceCrewGrouping		

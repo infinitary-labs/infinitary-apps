@@ -153,6 +153,7 @@ describe("journeyGroup", () => {
   // on GitHub's Mac in the same trials.
   it("keeps the journeys GitHub's Mac runs too near a line in the last desktop group, and out of the rest", () => {
     const kept = [
+      "tests/e2e/agent-hover-sidebar.spec.ts",
       "tests/e2e/ambient-music.spec.ts",
       "tests/e2e/bedrock-provider.spec.ts",
       "tests/e2e/main-thread-freeze.spec.ts",

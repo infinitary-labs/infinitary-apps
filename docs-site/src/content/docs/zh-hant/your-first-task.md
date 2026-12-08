@@ -7,7 +7,7 @@ source:
   "#2-your-first-mate-takes-it":
     "d40fcd89239331ef"
   "#3-a-crewmate-does-the-work":
-    "d8c3f277cbdb2f81"
+    "31988a501bd6d2c6"
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
@@ -47,10 +47,11 @@ description: 從輸入你想要的東西到合併變更，一步步走完一項�
 ## 3. 船員動手做 {#3-a-crewmate-does-the-work}
 
 船員在它自己的專案工作副本裡工作，所以你自己的檔案會保持原樣。
+它工作時，會繞著視窗中央的大副轉。
 關於它正在做什麼的簡短文字，會出現在左側的「動態」裡。
 
 你不需要一直盯著。
-想看更多，可以從「任務」打開那項任務。
+想看更多，可以從「任務」打開那項任務，或把指標停在船員上。
 請看 [任務與船員](/zh-hant/tasks-and-crewmates/)。
 
 如果船員需要你做決定，它會帶來一張卡片。

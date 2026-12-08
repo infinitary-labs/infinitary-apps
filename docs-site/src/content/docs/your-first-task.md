@@ -30,10 +30,11 @@ Every ask gets a record in Tasks, on the right of the window.
 ## 3. A crewmate does the work
 
 The crewmate works in its own working copy of your project, so your own files stay as they are.
+While it works, it orbits your first mate in the middle of the window.
 Short lines about what it is doing appear in Activity, on the left.
 
 You do not need to watch.
-To see more, open the task from Tasks.
+To see more, open the task from Tasks, or rest the pointer on the crewmate.
 See [Tasks and crewmates](/tasks-and-crewmates/).
 
 If the crewmate needs a decision from you, it brings a card.

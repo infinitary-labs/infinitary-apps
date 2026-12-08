@@ -7,7 +7,7 @@ source:
   "#2-your-first-mate-takes-it":
     "d40fcd89239331ef"
   "#3-a-crewmate-does-the-work":
-    "d8c3f277cbdb2f81"
+    "31988a501bd6d2c6"
   "#4-the-merge-card":
     "e2cebaa298c2fa5b"
   "#5-merge-it":
@@ -47,6 +47,7 @@ Mỗi yêu cầu đều có một hồ sơ trong Tác vụ, ở bên phải cử
 ## 3. Một thủy thủ thực hiện công việc {#3-a-crewmate-does-the-work}
 
 Thủy thủ làm việc trong bản sao làm việc riêng của dự án, nên các tệp của bạn vẫn giữ nguyên.
+Trong khi làm việc, thủy thủ xoay quanh thuyền phó ở giữa cửa sổ.
 Những dòng ngắn về việc nó đang làm xuất hiện trong Hoạt động, ở bên trái.
 
 Bạn không cần theo dõi.

@@ -327,6 +327,36 @@ const REFUSALS: Readonly<
   "regions.down": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.up": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
   "regions.right": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
+  "crew.browse": (s) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : shownEntry(s)
+        ? m.refuseACardCoversTheComputers()
+        : null,
+  "computers.previous": (s, facts) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : shownEntry(s)
+        ? facts.computers?.byProject
+          ? m.refuseACardCoversTheProjects()
+          : m.refuseACardCoversTheComputers()
+        : !facts.computers || facts.computers.page === 0
+          ? facts.computers?.byProject
+            ? m.refuseTheseAreTheFirstProjects()
+            : m.refuseTheseAreTheFirstComputers()
+          : null,
+  "computers.next": (s, facts) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : shownEntry(s)
+        ? facts.computers?.byProject
+          ? m.refuseACardCoversTheProjects()
+          : m.refuseACardCoversTheComputers()
+        : !facts.computers || facts.computers.page + 1 >= facts.computers.pages
+          ? facts.computers?.byProject
+            ? m.refuseTheseAreTheLastProjects()
+            : m.refuseTheseAreTheLastComputers()
+          : null,
   "first-mates.open": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
@@ -538,6 +568,7 @@ const REFUSALS: Readonly<
   // This window's own music, wherever the first mate lives.
   "ambient.toggle": () => null,
   "ambient.style": () => null,
+  "crew-grouping.toggle": () => null,
   "usage.unit": refusedUntilUpdate,
   // Wrapped reads the first mate's record, which an older first mate cannot answer.
   "usage.wrapped": refusedUntilUpdate,

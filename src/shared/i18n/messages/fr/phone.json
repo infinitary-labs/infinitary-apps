@@ -655,6 +655,8 @@
   "phoneSettingsCapabilityRead": "Lit les cartes, l’Activité et les tâches. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "La conversation reste sur votre ordinateur.",
+  "phoneSettingsCrewAnimation": "Animation de l'équipage",
+  "phoneSettingsCrewAnimationScope": "Dessine l'anneau de l'équipage sur ce téléphone. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l'équipage.",
   "phoneSettingsCrewGrouping": "Grouper l’animation de l’équipage par projet",
   "phoneSettingsCrewGroupingScope": "Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute. Réglé sur {computer}, donc ses fenêtres le suivent aussi.",
   "phoneSettingsDevices": "Appareils",

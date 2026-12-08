@@ -3894,6 +3894,8 @@
     <string name="phoneSettingsCapabilityRead">Lê cartões, Atividade e tarefas. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">A conversa fica no seu computador.</string>
+    <string name="phoneSettingsCrewAnimation">Animação da equipe</string>
+    <string name="phoneSettingsCrewAnimationScope">Desenha o anel da equipe neste telefone. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.</string>
     <string name="phoneSettingsCrewGrouping">Agrupar a animação da tripulação por projeto</string>
     <string name="phoneSettingsCrewGroupingScope">Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa. Definido em %1$s, então as janelas dele também seguem.</string>
     <string name="phoneSettingsDevices">Dispositivos</string>
@@ -4932,6 +4934,8 @@
     <string name="settingsAppearanceCardSizeDescription">Escolha como os cartões abrem. Você ainda pode redimensionar cada cartão.</string>
     <string name="settingsAppearanceCardUsual">Normal</string>
     <string name="settingsAppearanceCardWide">Largo</string>
+    <string name="settingsAppearanceCrewAnimation">Animação da equipe</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Desenha o anel da equipe e seu movimento no centro da janela. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animação da tripulação agrupada por computador</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animação da tripulação agrupada por projeto</string>
     <string name="settingsAppearanceCrewGrouping">Agrupar a animação da tripulação por projeto</string>

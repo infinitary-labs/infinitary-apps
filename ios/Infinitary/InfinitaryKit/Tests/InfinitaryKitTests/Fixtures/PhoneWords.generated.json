@@ -3233,6 +3233,8 @@
   {"said":{"m":"settingsAppearanceCardSizeDescription"},"words":"Choose how cards open. You can still resize each card."},
   {"said":{"m":"settingsAppearanceCardUsual"},"words":"Usual"},
   {"said":{"m":"settingsAppearanceCardWide"},"words":"Wide"},
+  {"said":{"m":"settingsAppearanceCrewAnimation"},"words":"Crew animation"},
+  {"said":{"m":"settingsAppearanceCrewAnimationDescription"},"words":"Draw the crew's ring and its motion in the middle of the window. Off leaves the middle still, and the Tasks and Activity panels still count the crew."},
   {"said":{"m":"settingsAppearanceCrewGroupedByComputer"},"words":"Crew animation grouped by computer"},
   {"said":{"m":"settingsAppearanceCrewGroupedByProject"},"words":"Crew animation grouped by project"},
   {"said":{"m":"settingsAppearanceCrewGrouping"},"words":"Group crew animation by project"},

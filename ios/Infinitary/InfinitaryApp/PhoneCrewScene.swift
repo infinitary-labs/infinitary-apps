@@ -28,6 +28,17 @@ struct PhoneCrewScene: View {
     @State private var selectedCrew: String?
 
     var body: some View {
+        // The crew animation switch (docs/crew-orbits.md, "Showing and hiding
+        // the crew"): off, this phone draws no crew scene at all, and the
+        // Tasks and Activity panels still count the crew.
+        if !session.showCrew {
+            EmptyView()
+        } else {
+            scene
+        }
+    }
+
+    @ViewBuilder private var scene: some View {
         let roster = rosters.read(board: session.board, presence: session.computers, homeName: session.mac.name,
                                   inReach: session.contact == "in-reach", generation: session.sceneGeneration, revision: session.workRevision,
                                   grouping: session.crewGrouping, focus: session.projectFocus)

@@ -3247,6 +3247,8 @@
 "phoneSettingsCapabilityRead" = "カード、アクティビティ、タスクを読み込みます。%1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "会話はコンピューターに残ります。";
+"phoneSettingsCrewAnimation" = "クルーのアニメーション";
+"phoneSettingsCrewAnimationScope" = "このスマートフォンにクルーのリングを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。";
 "phoneSettingsCrewGrouping" = "乗組員のアニメーションをプロジェクトごとにまとめる";
 "phoneSettingsCrewGroupingScope" = "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。%1$@ で設定されるため、そのウインドウも同じになります。";
 "phoneSettingsDevices" = "デバイス";
@@ -4030,6 +4032,8 @@
 "settingsAppearanceCardSizeDescription" = "カードを開くときの大きさを選びます。各カードのサイズはあとから変更できます。";
 "settingsAppearanceCardUsual" = "通常";
 "settingsAppearanceCardWide" = "ワイド";
+"settingsAppearanceCrewAnimation" = "クルーのアニメーション";
+"settingsAppearanceCrewAnimationDescription" = "ウィンドウ中央にクルーのリングとその動きを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。";
 "settingsAppearanceCrewGroupedByComputer" = "乗組員のアニメーションをコンピューターごとにまとめました";
 "settingsAppearanceCrewGroupedByProject" = "乗組員のアニメーションをプロジェクトごとにまとめました";
 "settingsAppearanceCrewGrouping" = "乗組員のアニメーションをプロジェクトごとにまとめる";

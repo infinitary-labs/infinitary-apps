@@ -463,6 +463,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "regions.right": (via) => {
     if (moveToRegionToward("right") && via === "key") noteNativeFocusPress();
   },
+  "computers.previous": () => crewOrbit().setPage(crewOrbit().page - 1),
+  "crew.browse": () => window.dispatchEvent(new Event("inf:browse-crew")),
+  "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
   "project-focus.open": () => projectFocus.askOpen(),
   "project-focus.clear": () => projectFocus.pick(null),
   "first-mates.open": () => useShellStore.setState({ firstMatesOpen: true }),
@@ -694,6 +697,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setAmbientMusic(!s.ambientMusic);
   },
   "ambient.style": () => openStyleList(),
+  "crew-grouping.toggle": () => {
+    const s = useShellStore.getState();
+    s.setCrewGrouping(s.crewGrouping === "project" ? "computer" : "project");
+  },
   // The other unit, saved by the core, seen in Usage.
   "usage.unit": () => {
     const s = useShellStore.getState();

@@ -3765,6 +3765,8 @@
     <string name="phoneSettingsCapabilityRead">Liest Karten, Aktivität und Aufgaben. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">Die Unterhaltung bleibt auf deinem Computer.</string>
+    <string name="phoneSettingsCrewAnimation">Crew-Animation</string>
+    <string name="phoneSettingsCrewAnimationScope">Zeichnet den Ring der Crew auf diesem Telefon. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.</string>
     <string name="phoneSettingsCrewGrouping">Crew-Animation nach Projekt gruppieren</string>
     <string name="phoneSettingsCrewGroupingScope">In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Auf %1$s eingestellt, daher folgen auch seine Fenster.</string>
     <string name="phoneSettingsDevices">Geräte</string>
@@ -4752,6 +4754,8 @@
     <string name="settingsAppearanceCardSizeDescription">Wähle, wie Karten sich öffnen. Du kannst die Größe jeder Karte trotzdem ändern.</string>
     <string name="settingsAppearanceCardUsual">Normal</string>
     <string name="settingsAppearanceCardWide">Breit</string>
+    <string name="settingsAppearanceCrewAnimation">Crew-Animation</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Zeichnet den Ring der Crew und ihre Bewegung in der Mitte des Fensters. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Crew-Animation nach Computer gruppiert</string>
     <string name="settingsAppearanceCrewGroupedByProject">Crew-Animation nach Projekt gruppiert</string>
     <string name="settingsAppearanceCrewGrouping">Crew-Animation nach Projekt gruppieren</string>

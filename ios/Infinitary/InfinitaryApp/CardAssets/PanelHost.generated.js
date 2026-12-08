@@ -211844,6 +211844,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandCancelWords());
       }
     },
+    "crew.browse": {
+      get label() {
+        return commandCrewBrowse();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, shift: true }]
+    },
+    "computers.previous": {
+      get label() {
+        return commandComputersPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    "computers.next": {
+      get label() {
+        return commandComputersNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
     // The top bar's project pill (docs/project-focus.md): its row opens with
     // focus on the pills, and focus leaves by name.
     "project-focus.open": {
@@ -212802,6 +212832,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandAmbientStyleWords());
+      }
+    },
+    // Settings → Appearance's Group crew animation by project switch
+    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
+    "crew-grouping.toggle": {
+      get label() {
+        return commandCrewGroupingToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingToggleWords());
       }
     },
     // Tokens or estimated dollars, everywhere in Usage at once; it opens

@@ -1,4 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import type { ModelCheck } from "@shared/modelCheck";
 import { BEDROCK_PROVIDER_ID, CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +26,13 @@ describe("which rows offer Check for new models", () => {
     expect(offersModelCheck({ providerId: BEDROCK_PROVIDER_ID, enabled: true })).toBe(false);
     expect(offersModelCheck({ providerId: CUSTOM_PROVIDER_ID, enabled: true })).toBe(false);
     expect(offersModelCheck({ providerId: CLAUDE_PROVIDER_ID, enabled: false })).toBe(false);
+  });
+
+  // The Cursor backend's review: a Cursor account's list is only what Grok
+  // Build offered a session as it opened, so a check read nothing and still
+  // said "Checked just now".
+  it("leaves it off a Cursor account, which has no read of its own", () => {
+    expect(offersModelCheck({ providerId: CURSOR_AGENT_PROVIDER_ID, enabled: true })).toBe(false);
   });
 });
 

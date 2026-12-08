@@ -21,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -242,7 +242,7 @@ Une étiquette **second** signale ce compte.
 Quand un fournisseur propose un nouveau modèle à l’un de vos comptes, il apparaît sous **Inutilisés** dans **Modèles**, et une ligne de votre fil vous le signale.
 Infinitary vérifie les modèles de chaque compte au démarrage, environ toutes les quatre heures, peu après un changement de votre forfait, et quand vous ouvrez **Intelligence**.
 Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre allocation.
-Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
+Les connexions Amazon Bedrock et d’API personnalisée, ainsi que Cursor, ne sont pas vérifiées ainsi.
 Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
 

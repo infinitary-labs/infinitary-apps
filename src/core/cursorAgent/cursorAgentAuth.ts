@@ -44,6 +44,9 @@ const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 /** How long the program's own sign-out may take before the folder goes anyway. */
 const LOGOUT_TIMEOUT_MS = 10_000;
 
+/** How long the program may take to end once asked before it is killed. */
+const STOP_GRACE_MS = 2_000;
+
 /**
  * The program opens a sign-in page with the command `BROWSER` names, which
  * this keeps from opening one of its own beside the app's (Claude's sign-in
@@ -95,6 +98,7 @@ export type CursorAgentAuthBackendOptions = {
   env?: () => NodeJS.ProcessEnv;
   platform?: NodeJS.Platform;
   loginTimeoutMs?: number;
+  logoutTimeoutMs?: number;
 };
 
 export class CursorAgentAuthBackend implements AccountBackend {
@@ -103,12 +107,14 @@ export class CursorAgentAuthBackend implements AccountBackend {
   private readonly env: () => NodeJS.ProcessEnv;
   private readonly platform: NodeJS.Platform;
   private readonly loginTimeoutMs: number;
+  private readonly logoutTimeoutMs: number;
 
   constructor(options: CursorAgentAuthBackendOptions = {}) {
     this.program = options.program ?? defaultGrokProgram;
     this.env = options.env ?? (() => hostEnv());
     this.platform = options.platform ?? hostPlatform();
     this.loginTimeoutMs = options.loginTimeoutMs ?? LOGIN_TIMEOUT_MS;
+    this.logoutTimeoutMs = options.logoutTimeoutMs ?? LOGOUT_TIMEOUT_MS;
   }
 
   private installed(): boolean {
@@ -166,6 +172,7 @@ export class CursorAgentAuthBackend implements AccountBackend {
     let timedOut = false;
     const stop = () => stopChild(child);
     bridge.signal?.addEventListener("abort", stop, { once: true });
+    if (bridge.signal?.aborted) stop();
     const timer = setTimeout(() => {
       timedOut = true;
       stop();
@@ -191,16 +198,20 @@ export class CursorAgentAuthBackend implements AccountBackend {
     };
     child.stdout?.on("data", read);
     child.stderr?.on("data", read);
+    // The program's own exit ends the sign-in, even while something it
+    // started still holds its output open.
     const code = await new Promise<number | null>((resolve, reject) => {
       child.once("error", reject);
-      child.once("close", resolve);
+      child.once("exit", resolve);
     }).finally(() => {
       clearTimeout(timer);
       bridge.signal?.removeEventListener("abort", stop);
     });
-    if (code === 0) return;
+    // A sign-in stopped or out of time is never a success, whatever the
+    // program said as it ended.
     if (bridge.signal?.aborted) throw new Error("The sign-in was stopped.");
     if (timedOut) throw new Error(CURSOR_AGENT_LOGIN_WORDS.timedOut);
+    if (code === 0) return;
     throw new Error(CURSOR_AGENT_LOGIN_WORDS.unfinished);
   }
 
@@ -214,7 +225,13 @@ export class CursorAgentAuthBackend implements AccountBackend {
     const program = this.program(env);
     const home = cursorAgentAccountHome(account.dir);
     if (program && hasCursorAgentTokenFile(home)) {
-      await runQuietly(program, ["logout"], cursorAgentEnv(env, home, this.platform), home);
+      await runQuietly(
+        program,
+        ["logout"],
+        cursorAgentEnv(env, home, this.platform),
+        home,
+        this.logoutTimeoutMs,
+      );
     }
     rmSync(home, { recursive: true, force: true });
     return { login: "signed-out" };
@@ -245,12 +262,13 @@ export class CursorAgentAuthBackend implements AccountBackend {
   }
 }
 
-/** Runs the program once with its output unread, for at most `LOGOUT_TIMEOUT_MS`. */
+/** Runs the program once with its output unread, stopping it after `timeoutMs`. */
 async function runQuietly(
   program: { command: string; args: readonly string[] },
   args: readonly string[],
   env: NodeJS.ProcessEnv,
   cwd: string,
+  timeoutMs: number,
 ): Promise<void> {
   await new Promise<void>((resolve) => {
     const child = spawn(program.command, [...program.args, ...args], {
@@ -259,19 +277,30 @@ async function runQuietly(
       stdio: "ignore",
       windowsHide: true,
     });
-    const timer = setTimeout(() => stopChild(child), LOGOUT_TIMEOUT_MS);
+    const timer = setTimeout(() => stopChild(child), timeoutMs);
     timer.unref?.();
     child.once("error", () => {
       clearTimeout(timer);
       resolve();
     });
-    child.once("close", () => {
+    child.once("exit", () => {
       clearTimeout(timer);
       resolve();
     });
   });
 }
 
+/**
+ * Asks the program to end, and kills it when it has not within
+ * `STOP_GRACE_MS`, so one that ignores the ask holds no sign-in, sign-in
+ * lock or account removal past its deadline.
+ */
 function stopChild(child: ChildProcess): void {
-  if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
+  const running = () => child.exitCode === null && child.signalCode === null;
+  if (!running()) return;
+  child.kill("SIGTERM");
+  const hard = setTimeout(() => {
+    if (running()) child.kill("SIGKILL");
+  }, STOP_GRACE_MS);
+  hard.unref?.();
 }

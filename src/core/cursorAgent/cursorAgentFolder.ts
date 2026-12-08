@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { chmodSync, existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { isRecord } from "../acp/acpConnection";
 
 /**
@@ -204,9 +204,12 @@ export async function checkIsolation(input: {
  * What a `grok inspect --json` report says the program would load from
  * outside the working copy `cwd`, each by its file, else its name: any
  * instruction file or skill outside it, any agent but the program's own,
- * and any hook, plugin, MCP server or language server at all. Undefined
- * when the report lacks one of those lists, so a program that changed its
- * answer is never read as loading nothing.
+ * and any hook, plugin, MCP server or language server at all. A file is
+ * inside only when its real path, links followed, lies in the working
+ * copy's real path, so a link in the working copy to a file elsewhere, or
+ * a file that cannot be found, counts as outside. Undefined when the
+ * report lacks one of those lists, so a program that changed its answer
+ * is never read as loading nothing.
  */
 export function loadedFromOutside(report: unknown, cwd: string): string[] | undefined {
   if (!isRecord(report)) return undefined;
@@ -217,8 +220,10 @@ export function loadedFromOutside(report: unknown, cwd: string): string[] | unde
     "hooks",
     "plugins",
     "mcpServers",
+    "lspServers",
   ] as const;
   for (const name of lists) if (!Array.isArray(report[name])) return undefined;
+  const folder = realPath(cwd);
   const found: string[] = [];
   const add = (entry: unknown, inside: boolean) => {
     if (inside) return;
@@ -226,17 +231,14 @@ export function loadedFromOutside(report: unknown, cwd: string): string[] | unde
     if (!found.includes(where)) found.push(where);
   };
   for (const entry of report.projectInstructions as unknown[]) {
-    add(entry, isInside(pathOf(entry), cwd));
+    add(entry, isInside(pathOf(entry), folder));
   }
   for (const entry of report.skills as unknown[]) {
-    add(entry, isBuiltin(entry) || isInside(pathOf(entry), cwd));
+    add(entry, isBuiltin(entry) || isInside(pathOf(entry), folder));
   }
   for (const entry of report.agents as unknown[]) add(entry, isBuiltin(entry));
-  for (const name of ["hooks", "plugins", "mcpServers"] as const) {
+  for (const name of ["hooks", "plugins", "mcpServers", "lspServers"] as const) {
     for (const entry of report[name] as unknown[]) add(entry, false);
-  }
-  if (Array.isArray(report.lspServers)) {
-    for (const entry of report.lspServers) add(entry, false);
   }
   return found;
 }
@@ -261,10 +263,22 @@ function describe(entry: unknown): string {
   return JSON.stringify(entry).slice(0, 200);
 }
 
-function isInside(path: string | undefined, folder: string): boolean {
-  if (!path) return false;
-  const rel = relative(folder, path);
-  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+/** Whether `path`, links followed, lies inside `folder` (already a real path). */
+function isInside(path: string | undefined, folder: string | undefined): boolean {
+  if (!path || !folder) return false;
+  const real = realPath(path);
+  if (!real) return false;
+  const rel = relative(folder, real);
+  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+}
+
+/** A path with every link followed, or undefined when it cannot be found. */
+function realPath(path: string): string | undefined {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return undefined;
+  }
 }
 
 /** A TOML basic string: JSON's escapes are TOML's for every character a path holds. */

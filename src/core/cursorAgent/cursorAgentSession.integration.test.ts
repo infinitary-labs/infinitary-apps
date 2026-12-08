@@ -5,6 +5,7 @@ import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { grokInspectReport } from "../../../tests/helpers/grokInspect";
 import type { GrokScenario } from "../../../tests/helpers/grokStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
@@ -29,7 +30,6 @@ import { createCursorAgentSessionFactory } from "./session";
  */
 
 const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/grokStandIn.ts");
-const FIXTURES = join(import.meta.dirname, "../../../tests/fixtures/grok");
 const OPUS = { id: "claude-opus-5-5", name: "Claude Opus 5.5" };
 const SOL = { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" };
 const AUTO = { id: "default", name: "Auto" };
@@ -62,18 +62,14 @@ const noteTool = boundTool({
   run: ({ text }) => ({ text: `Noted: ${text}` }),
 });
 
-/**
- * A real `grok inspect --json` report from the installed 2.0.15, its
- * folders moved to this test's: `inspect-isolated.json` loads nothing of
- * the person's; `inspect-outside.json` loads an instruction file from
- * Claude's folder, a skill from the person's own skills and an MCP server
- * from Claude's settings.
- */
-function inspectReport(name: string, cwd: string, personHome: string): unknown {
-  const text = readFileSync(join(FIXTURES, `${name}.json`), "utf8")
-    .replaceAll("/Users/person/project", cwd)
-    .replaceAll("/Users/person", personHome);
-  return JSON.parse(text);
+/** How each assistant message in a session's record ended, in order. */
+function recordStops(session: ModelSession): unknown[] {
+  const path = session.recordPath();
+  if (!path) throw new Error("no record");
+  return readSession(path).entries.flatMap((entry) => {
+    const message = entry.message as { role?: string; stopReason?: string } | undefined;
+    return entry.type === "message" && message?.role === "assistant" ? [message.stopReason] : [];
+  });
 }
 
 function setUp(
@@ -96,8 +92,10 @@ function setUp(
   const logPath = join(root, "grok-log.jsonl");
   const inspect =
     scenario.inspect === "outside"
-      ? { report: inspectReport("inspect-outside", cwd, personHome) }
-      : (scenario.inspect ?? { report: inspectReport("inspect-isolated", cwd, personHome) });
+      ? { report: grokInspectReport("inspect-outside", { cwd, personHome }) }
+      : (scenario.inspect ?? {
+          report: grokInspectReport("inspect-isolated", { cwd, personHome }),
+        });
   writeFileSync(scenarioPath, JSON.stringify({ ...scenario, inspect }));
   writeFileSync(logPath, "");
   const launches: string[][] = [];
@@ -346,6 +344,34 @@ describe("a Cursor crewmate on Grok Build", () => {
     });
   });
 
+  // The Cursor backend's review: a stop the program ignored ended the turn
+  // as failed, and a stop the program answered with an ordinary end as done.
+  it("ends a stopped turn as stopped when the program has to be closed, or answers the stop as done", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      turns: [
+        [{ say: "Not listening." }, { wait: "forever" }],
+        [{ say: "Nearly there." }, { wait: "cancel", answer: "end_turn" }],
+      ],
+    });
+    const session = await run.start();
+    const ignored = session.prompt("Do the long thing.");
+    await vi.waitFor(() => expect(run.events.map((e) => e.type)).toContain("assistant_delta"));
+    await session.abort();
+    await ignored;
+    const raced = session.prompt("Do it again.");
+    await vi.waitFor(() =>
+      expect(run.events.filter((e) => e.type === "assistant_delta")).toHaveLength(2),
+    );
+    await session.abort();
+    await raced;
+    expect(run.events.map((event) => event.type)).not.toContain("turn_failed");
+    expect(recordStops(session)).toEqual(["aborted", "aborted"]);
+    // The ignored stop closed the program, so the second turn reopened the conversation.
+    expect(run.log().filter((entry) => entry.method === "session/resume")).toHaveLength(1);
+  }, 15_000);
+
   it("ends a turn whose program exits, then reopens the same conversation on the next prompt", async () => {
     const run = setUp({
       currentModel: OPUS.id,
@@ -365,6 +391,38 @@ describe("a Cursor crewmate on Grok Build", () => {
     expect(run.events.at(-1)).toEqual({ type: "turn_closed", text: "Back again." });
   });
 
+  // The Cursor backend's review: a program that lost its conversation after
+  // exiting got the next prompt in a new one, which held none of the work.
+  it("sends no work when the program cannot reopen its own conversation after exiting, leaving a new one to the task's restart", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      forgetsOnExit: true,
+      turns: [[{ say: "Half way." }, { exit: 1 }], [{ say: "A fresh start." }]],
+    });
+    const session = await run.start();
+    const id = session.sessionId;
+    await session.prompt("Start.");
+    await session.prompt("Go on.");
+    expect(run.events.at(-3)).toEqual({
+      type: "turn_failed",
+      taskId: "task-1",
+      error: CURSOR_AGENT_WORDS.notReopened,
+    });
+    expect(session.sessionId).toBe(id);
+    expect(run.log()).toContainEqual({
+      method: "session/resume",
+      params: expect.objectContaining({ sessionId: id }),
+    });
+    expect(run.log().filter((entry) => entry.method === "session/new")).toHaveLength(1);
+    expect(run.prompts()).toHaveLength(1);
+
+    // The task's restart opens from the recorded token and may start anew:
+    // its owner reads the changed token and carries the earlier one over.
+    const restarted = await run.start(session.resume());
+    expect(restarted.sessionId).not.toBe(id);
+  });
+
   it("keeps a steer for the next turn, never sending it into the running one", async () => {
     const run = setUp({
       currentModel: OPUS.id,
@@ -372,6 +430,8 @@ describe("a Cursor crewmate on Grok Build", () => {
       turns: [[{ say: "Busy." }, { wait: "cancel" }]],
     });
     const session = await run.start();
+    // The crew holds a steer for this profile's sessions and sends it as the next turn.
+    expect(session.controlProfile.steer).toBe("followup-queue");
     const turn = session.prompt("Start.");
     await vi.waitFor(() => expect(run.events.map((e) => e.type)).toContain("assistant_delta"));
     await session.steer("Also update the changelog.");

@@ -36,7 +36,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function setUp(scenario: GrokScenario, options: { loginTimeoutMs?: number } = {}) {
+function setUp(
+  scenario: GrokScenario,
+  options: { loginTimeoutMs?: number; logoutTimeoutMs?: number } = {},
+) {
   const root = scratchDir("infinitary-cursor-agent-auth-");
   const scenarioPath = join(root, "scenario.json");
   const logPath = join(root, "grok-log.jsonl");
@@ -157,6 +160,36 @@ describe("signing in to Cursor through Grok Build", () => {
     const slow = setUp({ login: { stderr: LOGIN_WORDS, hang: true } }, { loginTimeoutMs: 300 });
     await expect(slow.login()).rejects.toThrow(CURSOR_AGENT_LOGIN_WORDS.timedOut);
     expect(slow.log()).toContainEqual({ stopped: true });
+  });
+
+  // The Cursor backend's review: a program that ignored the stop held the
+  // sign-in past its limit, and one that saved a sign-in as it was stopped
+  // read as signed in.
+  it("ends a sign-in whose program will not stop, and never reads a stopped one as finished", async () => {
+    const stubborn = setUp(
+      { login: { stderr: LOGIN_WORDS, hang: true, onStop: "ignore" } },
+      { loginTimeoutMs: 300 },
+    );
+    await expect(stubborn.login()).rejects.toThrow(CURSOR_AGENT_LOGIN_WORDS.timedOut);
+    expect(stubborn.log()).toContainEqual({ stopped: true });
+
+    const finishing = setUp({ login: { stderr: LOGIN_WORDS, hang: true, onStop: "finish" } });
+    const login = finishing.login();
+    await vi.waitFor(() => expect(finishing.opened).toEqual([LINK]));
+    finishing.stop();
+    await expect(login).rejects.toThrow("The sign-in was stopped.");
+    expect(finishing.log()).toContainEqual({ stopped: true });
+  });
+
+  it("removes the account's folder when the program's sign-out will not end", async () => {
+    const run = setUp(
+      { login: { stderr: LOGIN_WORDS, exit: 0 }, logout: { hang: true, onStop: "ignore" } },
+      { logoutTimeoutMs: 300 },
+    );
+    await run.login();
+    await expect(run.backend.logout(run.account)).resolves.toEqual({ login: "signed-out" });
+    expect(run.log()).toContainEqual({ stopped: true });
+    expect(existsSync(run.home)).toBe(false);
   });
 
   it("signs out through the program, then removes the account's folder", async () => {

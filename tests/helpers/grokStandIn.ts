@@ -7,8 +7,9 @@
  *
  * - `login`: prints Cursor's sign-in page on stderr, then exits, or waits
  *   to be stopped; on success it saves a sign-in in its own folder
- *   (`$GROK_HOME/auth.json`), as the program does.
- * - `logout`: removes that file.
+ *   (`$GROK_HOME/auth.json`), as the program does. Asked to stop, it ends,
+ *   ignores the ask, or saves a sign-in and exits 0 as the scenario says.
+ * - `logout`: removes that file, or hangs as the scenario says.
  * - `inspect --json`: what it would load, as the scenario says.
  * - `agent --no-leader stdio`: the Agent Client Protocol on its stdin and
  *   stdout, one JSON-RPC message per line. A call of one of the app's tools
@@ -49,7 +50,10 @@ export type GrokStep =
   | { tool: { name: string; args: unknown } }
   /** The program's own tool search, which it may run before calling a tool it keeps behind it. */
   | { search: string }
-  | { wait: "cancel" }
+  /** Waits for a cancel, then answers the prompt with `answer` (`cancelled` when unset). */
+  | { wait: "cancel"; answer?: string }
+  /** Never answers the prompt, a cancel included. */
+  | { wait: "forever" }
   | { exit: number }
   | { stop: string }
   /** The prompt answer's `_meta.usage`, in the program's own fields. */
@@ -58,11 +62,13 @@ export type GrokStep =
 export type GrokCommandPlay = {
   stdout?: string;
   stderr?: string;
-  /** Never exits on its own; only a stop ends it. */
+  /** Waits for a stop (`hang()`). */
   hang?: boolean;
   exit?: number;
   /** `login`: saves a sign-in when it exits 0 (true when unset). */
   saveSignIn?: boolean;
+  /** Asked to stop (SIGTERM): ends (unset), keeps running, or saves a sign-in and exits 0. */
+  onStop?: "ignore" | "finish";
 };
 
 export type GrokScenario = {
@@ -71,6 +77,7 @@ export type GrokScenario = {
   /** An older program with no `agent` command: it exits at once with an error. */
   noAgentMode?: boolean;
   login?: GrokCommandPlay;
+  logout?: GrokCommandPlay;
   /**
    * `inspect --json`: the report it prints (`report`), or a run that exits
    * with a code and no report, or prints words that are not JSON.
@@ -84,6 +91,8 @@ export type GrokScenario = {
   currentModel?: string;
   /** Answers every model change as done while keeping its current model. */
   ignoreModelSets?: boolean;
+  /** Reopens only a conversation this process opened, as a program that lost them. */
+  forgetsOnExit?: boolean;
   /** Each prompt's steps, in order across every process the log holds; none for a sign-in's run. */
   turns?: GrokStep[][];
 };
@@ -128,32 +137,60 @@ log({
 
 const command = args.find((arg) => !arg.startsWith("-"));
 if (command === "login") playLogin(scenario.login ?? {});
-else if (command === "logout") {
-  rmSync(tokenPath, { force: true });
-  process.exit(0);
-} else if (command === "inspect") playInspect();
+else if (command === "logout") playLogout(scenario.logout ?? {});
+else if (command === "inspect") playInspect();
 else if (command === "agent" && !scenario.noAgentMode && args.includes("stdio")) speak();
 else {
   process.stderr.write(`error: unrecognized subcommand '${command ?? ""}'\n`);
   process.exit(2);
 }
 
-function playLogin(play: GrokCommandPlay): void {
+function saveSignIn(): void {
+  mkdirSync(grokHome, { recursive: true });
+  writeFileSync(tokenPath, JSON.stringify({ standIn: true }), { mode: 0o600 });
+}
+
+function onStop(play: GrokCommandPlay): void {
   process.on("SIGTERM", () => {
     log({ stopped: true });
+    if (play.onStop === "ignore") return;
+    if (play.onStop === "finish") {
+      saveSignIn();
+      process.exit(0);
+    }
     process.exit(143);
   });
+}
+
+/**
+ * Waits to be stopped, for a minute at most: far past any test's deadline,
+ * and short enough that a client whose stop is broken leaves no program
+ * behind.
+ */
+function hang(): void {
+  setTimeout(() => process.exit(124), 60_000);
+}
+
+function playLogout(play: GrokCommandPlay): void {
+  onStop(play);
+  if (play.hang) {
+    hang();
+    return;
+  }
+  rmSync(tokenPath, { force: true });
+  process.exit(play.exit ?? 0);
+}
+
+function playLogin(play: GrokCommandPlay): void {
+  onStop(play);
   if (play.stdout) process.stdout.write(play.stdout);
   if (play.stderr) process.stderr.write(play.stderr);
   if (play.hang) {
-    setInterval(() => {}, 60_000);
+    hang();
     return;
   }
   const code = play.exit ?? 0;
-  if (code === 0 && play.saveSignIn !== false) {
-    mkdirSync(grokHome, { recursive: true });
-    writeFileSync(tokenPath, JSON.stringify({ standIn: true }), { mode: 0o600 });
-  }
+  if (code === 0 && play.saveSignIn !== false) saveSignIn();
   process.exit(code);
 }
 
@@ -231,6 +268,7 @@ function redacted(params: Record<string, unknown> | undefined): unknown {
 }
 
 const servers = new Map<string, Http[]>();
+const openedHere = new Set<string>();
 let cancelled: (() => void) | undefined;
 let promptCount = logged().filter((entry) => entry.method === "session/prompt").length;
 
@@ -345,10 +383,14 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
         },
       });
     } else if ("wait" in step) {
+      if (step.wait === "forever") {
+        await new Promise<void>(() => {});
+        return;
+      }
       await new Promise<void>((resolve) => {
         cancelled = resolve;
       });
-      stopReason = "cancelled";
+      stopReason = step.answer ?? "cancelled";
       break;
     } else if ("exit" in step) {
       process.stderr.write("stand-in stopped on purpose\n");
@@ -409,6 +451,7 @@ async function handle(message: Message): Promise<void> {
       }
       const id = `standin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
       servers.set(id, params.mcpServers as Http[]);
+      openedHere.add(id);
       log({ created: id });
       send({ id: message.id, result: { sessionId: id, configOptions: configOptions() } });
       return;
@@ -418,7 +461,10 @@ async function handle(message: Message): Promise<void> {
         send({ id: message.id, error: { code: -32000, message: "Authentication required" } });
         return;
       }
-      if (!logged().some((entry) => entry.created === sessionId)) {
+      const known = scenario.forgetsOnExit
+        ? openedHere.has(sessionId)
+        : logged().some((entry) => entry.created === sessionId);
+      if (!known) {
         send({ id: message.id, error: { code: -32002, message: "Session not found" } });
         return;
       }

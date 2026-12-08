@@ -21,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "6a1e6a723f6a7bfc"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#crew-speed":
     "5ecb43eed8fed359"
   "#when-an-allowance-runs-out":
@@ -242,7 +242,7 @@ Amazon Bedrock 请求（包括直接发往 AWS 的请求）不再经过你电脑
 当提供方开始为你的某个账户提供新模型时，它会出现在 **模型** 的 **未使用** 下，你的动态里也会有一行告诉你。
 Infinitary 会在启动时、大约每四小时、你的方案变更后不久，以及你打开 **智能** 时检查每个账户的模型。
 检查不发送任何提示词，所以不会用掉你的额度。
-Amazon Bedrock 和自定义 API 连接不会这样检查。
+Amazon Bedrock、自定义 API 连接和 Cursor 不会这样检查。
 要立即检查某个账户，打开它的 **⋯** 菜单并选择 **检查新模型**。
 这不占用额度，之后该行会显示 **刚刚已检查**，或说明无法检查的原因。
 

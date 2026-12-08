@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CURSOR_AGENT_PROVIDER_ID } from "./cursorAgent.ts";
 import { isCustomApiProvider } from "./customApi.ts";
 import { BEDROCK_PROVIDER_ID } from "./providers.ts";
 
@@ -17,7 +18,7 @@ import { BEDROCK_PROVIDER_ID } from "./providers.ts";
  *   the computer): why the read could not answer;
  * - `failed`: any other answer, which keeps the lists as they were;
  * - `none`: nothing to check - the account is gone, paused, or its provider
- *   has no free read (Bedrock, custom connections).
+ *   has no free read (Bedrock, custom connections, Cursor).
  */
 export const MODEL_CHECK_OUTCOMES = [
   "checked",
@@ -37,7 +38,14 @@ export type ModelCheck = z.infer<typeof modelCheckSchema>;
  * Whether a provider's accounts can be checked with no send the person
  * approves: Bedrock's check sends a request per model, which AWS may bill,
  * and a custom connection's listing sends the person's key to their server.
+ * A Cursor account has no read of its own: its list is what Grok Build
+ * offered a session as it opened (`CursorAgentOffers`), so a check could
+ * only repeat it.
  */
 export function checksModelsFree(providerId: string): boolean {
-  return providerId !== BEDROCK_PROVIDER_ID && !isCustomApiProvider(providerId);
+  return (
+    providerId !== BEDROCK_PROVIDER_ID &&
+    !isCustomApiProvider(providerId) &&
+    providerId !== CURSOR_AGENT_PROVIDER_ID
+  );
 }

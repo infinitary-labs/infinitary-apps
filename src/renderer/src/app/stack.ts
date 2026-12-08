@@ -414,10 +414,14 @@ export type NewPass = { passed: string[]; drawn: string[]; returned: string[] };
 
 export const NO_NEW_PASS: NewPass = { passed: [], drawn: [], returned: [] };
 
+/** The place `newCardIndex` counts from when no entry is shown, as on the resting list. */
+export const NONE_SHOWN = -1;
+
 /**
  * The entry a press on "N new" shows (INF-4541, the phone's rule): the first
- * new entry in the pager's order besides the shown one, most important
- * first, or -1 when none is left. It passes over the entries earlier presses
+ * new entry in the pager's order besides the shown one at `index`, most
+ * important first, or -1 when none is left; from `NONE_SHOWN` every new
+ * entry counts. It passes over the entries earlier presses
  * left or showed, whether or not those sightings reached the owner, and never
  * goes round to them again (INF-7399): a card whose seen mark did not land
  * stays new, so going round would show the same cards without end. Once it

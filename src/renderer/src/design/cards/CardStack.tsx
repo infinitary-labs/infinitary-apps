@@ -196,9 +196,15 @@ export type CardStackProps = {
   unreadCurrent?: boolean;
   onPrev?: () => void;
   onNext?: () => void;
-  /** A press on "N new": shows the next new card besides the shown one (INF-4541). */
+  /**
+   * A press on "N new": shows the next new card besides the shown one
+   * (INF-4541), or on the resting list opens the next new card.
+   */
   onNew?: () => void;
-  /** A new card besides the shown one that "N new" has not yet shown (`newCardIndex`). */
+  /**
+   * A new card that "N new" has not yet shown (`newCardIndex`): besides the
+   * shown one, or on the resting list any, the lit row's included.
+   */
   newLeft?: boolean;
   /**
    * How the destination was selected, for the page number's slide: 1 or -1 an
@@ -248,10 +254,13 @@ export function CardStack({
   listing = false,
 }: CardStackProps) {
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
-  // Once "N new" has shown each new card besides the shown one it goes away,
-  // as on the phone, rather than going round (INF-7399); the arrows' dots
-  // still mark the cards that stay new.
-  const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
+  // The new cards a press can show: those besides the shown card, or on the
+  // resting list, which shows none, every one.
+  const pressable = listing ? unread : unreadBefore + unreadAfter;
+  // Once "N new" has shown each of them it goes away, as on the phone,
+  // rather than going round (INF-7399); the arrows' dots and the list's
+  // rows still mark the cards that stay new.
+  const badge = unread > 0 && (newLeft || pressable === 0);
   return (
     <div
       data-card-envelope={envelopeHeight ? "" : undefined}
@@ -362,9 +371,9 @@ export function CardStack({
                   whiteSpace: "nowrap",
                 }}
               >
-                {/* A new card besides the shown one: a press shows it. The shown
+                {/* A new card a press can show: a press shows it. The shown
                     card alone, its sighting not yet confirmed, is only counted. */}
-                {unreadBefore + unreadAfter > 0 && !listing ? (
+                {pressable > 0 ? (
                   <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
                 ) : (
                   <Badge tone="accent" mono>

@@ -391,6 +391,7 @@ Esc on the resting list closes nothing, a lit held view included.
 The head's minus is a Tab stop before the listbox; the resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands still land on its lit row.
 Choosing Stack lets `listOpen` go and today's rules apply.
 The stage stays mounted under the resting list, inert and hidden, preparing and drawing as it does in the stack view; the seen report and "N new"'s drawn mark wait until an entry opens, and a lit row that was new stays new.
+Since the resting list shows no entry, "N new" there counts from `NONE_SHOWN`, so the lit row is a new card like any other: the badge is a button whenever `newCardIndex` finds one, and its press or `cards.next-new` opens it in front of the list (`openNewListRow`), as a row press does, keeping "N new"'s pass.
 The resting list is never maximized and folds no rail, and a card opened from it draws no peeks.
 Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 The switch and its keys slide instead ("The center views").

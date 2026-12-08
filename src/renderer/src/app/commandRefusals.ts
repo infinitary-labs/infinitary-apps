@@ -35,6 +35,8 @@ import { mainMessageRefusal } from "./composer";
 import {
   cardFindable,
   isHeldEntry,
+  listRests,
+  NONE_SHOWN,
   newCardIndex,
   type StackEntry,
   shownEntry,
@@ -82,6 +84,8 @@ export type RefusalState = Pick<
       | "cardAnswers"
       | "newPass"
       | "firstMates"
+      | "cardView"
+      | "listOpen"
     >
   >;
 
@@ -384,7 +388,9 @@ const REFUSALS: Readonly<
       stage?.shownId === shown[index]?.id
         ? shown.findIndex((entry) => entry.id === stage?.visibleId)
         : -1;
-    const at = visible >= 0 ? visible : index;
+    // The resting list shows no card, so its lit row is a new card like any other.
+    const resting = listRests({ cardView: s.cardView ?? "stack", listOpen: s.listOpen ?? false });
+    const at = resting ? NONE_SHOWN : visible >= 0 ? visible : index;
     if (newCardIndex(shown, at, s.unreadCardIds) < 0) return m.refuseNoOtherCardIsNew();
     return newCardIndex(shown, at, s.unreadCardIds, s.newPass) < 0
       ? m.refuseEachNewCardWasAlreadyShown()

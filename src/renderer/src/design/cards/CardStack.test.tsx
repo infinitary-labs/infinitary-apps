@@ -28,3 +28,22 @@ describe('the pager\'s "N new" badge', () => {
     expect(html).toContain(m.uiCardStackNew({ count: 1 }));
   });
 });
+
+// The list view's bug: "1 new" looked like a button, yet a press opened nothing. The
+// resting list shows no card, so its badge presses for every new card.
+describe('the resting list\'s "N new" badge', () => {
+  const list = (props: Parameters<typeof CardStack>[0]) =>
+    renderToStaticMarkup(<CardStack count={2} index={1} onNew={() => {}} listing {...props} />);
+
+  it("presses when the lit row is the only new card", () => {
+    const html = list({ unreadCurrent: true, newLeft: true });
+    expect(html).toContain("data-card-new");
+    expect(html).toContain(m.uiCardStackNew({ count: 1 }));
+  });
+
+  it("presses when a row besides the lit one is new", () => {
+    const html = list({ index: 0, unreadAfter: 1, newLeft: true });
+    expect(html).toContain("data-card-new");
+    expect(html).toContain(m.uiCardStackNew({ count: 1 }));
+  });
+});

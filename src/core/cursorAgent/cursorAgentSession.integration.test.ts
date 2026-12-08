@@ -1,0 +1,469 @@
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { CutOff } from "@shared/authFailure";
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
+import { Type } from "typebox";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { codingSpec } from "../../../tests/helpers/codingSession";
+import type { GrokScenario } from "../../../tests/helpers/grokStandIn";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { hostEnv } from "../hostEnv";
+import { crewmateResume, crewmateResumeToken } from "../orchestrator/crewSession";
+import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
+import { boundTool } from "../session/tools";
+import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
+import { CursorAgentOffers } from "./cursorAgentModels";
+import { CURSOR_AGENT_WORDS } from "./cursorAgentSession";
+import { createCursorAgentSessionFactory } from "./session";
+
+/**
+ * Intent: outside request #379's approved plan, the Cursor crewmate backend
+ * - "instructions at the head of the first prompt, the app's tools over
+ * loopback MCP with a per-session key, allow-once permissions, cancel,
+ * resume by a prefixed token, the app's own record; the program runs in an
+ * app-owned folder away from the person's own rules and MCP servers, or the
+ * session refuses; unsafe data readers never run on it". The stand-in
+ * (`tests/helpers/grokStandIn.ts`) plays Grok Build as a real child process
+ * with the shapes the installed program gave in the program check; no
+ * Cursor sign-in or network service is used.
+ */
+
+const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/grokStandIn.ts");
+const FIXTURES = join(import.meta.dirname, "../../../tests/fixtures/grok");
+const OPUS = { id: "claude-opus-5-5", name: "Claude Opus 5.5" };
+const SOL = { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" };
+const AUTO = { id: "default", name: "Auto" };
+/** The usage the installed 2.0.13 answered its first probe prompt with: 6 + 32141 + 32490. */
+const PROBE_USAGE = {
+  inputTokens: 64637,
+  outputTokens: 359,
+  totalTokens: 64996,
+  cachedReadTokens: 32141,
+  cacheCreationTokens: 32490,
+  reasoningTokens: 0,
+  modelCalls: 2,
+  numTurns: 2,
+};
+
+const open: ModelSession[] = [];
+afterEach(async () => {
+  for (const session of open.splice(0)) {
+    session.dispose();
+    await session.closed();
+  }
+  vi.unstubAllEnvs();
+});
+
+const noteTool = boundTool({
+  name: "note_progress",
+  label: "Note progress",
+  description: "Put one line on the task's timeline.",
+  parameters: Type.Object({ text: Type.String() }),
+  run: ({ text }) => ({ text: `Noted: ${text}` }),
+});
+
+/**
+ * A real `grok inspect --json` report from the installed 2.0.15, its
+ * folders moved to this test's: `inspect-isolated.json` loads nothing of
+ * the person's; `inspect-outside.json` loads an instruction file from
+ * Claude's folder, a skill from the person's own skills and an MCP server
+ * from Claude's settings.
+ */
+function inspectReport(name: string, cwd: string, personHome: string): unknown {
+  const text = readFileSync(join(FIXTURES, `${name}.json`), "utf8")
+    .replaceAll("/Users/person/project", cwd)
+    .replaceAll("/Users/person", personHome);
+  return JSON.parse(text);
+}
+
+function setUp(
+  scenario: Omit<GrokScenario, "inspect"> & { inspect?: GrokScenario["inspect"] | "outside" },
+  options: { model?: string; signedIn?: boolean; offers?: CursorAgentOffers } = {},
+) {
+  const root = scratchDir("infinitary-cursor-agent-");
+  const personHome = join(root, "person");
+  mkdirSync(personHome);
+  const cwd = join(root, "project");
+  mkdirSync(cwd);
+  // The account's folder in the vault; the program runs in its `home`.
+  const accountHome = join(root, "account", "home");
+  if (options.signedIn !== false) {
+    mkdirSync(join(accountHome, ".grok"), { recursive: true });
+    writeFileSync(join(accountHome, ".grok", "auth.json"), "{}");
+  }
+  const recordDir = join(root, "record");
+  const scenarioPath = join(root, "scenario.json");
+  const logPath = join(root, "grok-log.jsonl");
+  const inspect =
+    scenario.inspect === "outside"
+      ? { report: inspectReport("inspect-outside", cwd, personHome) }
+      : (scenario.inspect ?? { report: inspectReport("inspect-isolated", cwd, personHome) });
+  writeFileSync(scenarioPath, JSON.stringify({ ...scenario, inspect }));
+  writeFileSync(logPath, "");
+  const launches: string[][] = [];
+  const cutOffs: [string, CutOff][] = [];
+  const factory = createCursorAgentSessionFactory({
+    clientVersion: "9.9.9-test",
+    cancelGraceMs: 2_000,
+    home: personHome,
+    accountHome: (accountId) => (accountId === "acct_cursor" ? accountHome : undefined),
+    onCutOff: (accountId, cutOff) => cutOffs.push([accountId, cutOff]),
+    ...(options.offers ? { onOffered: options.offers.note.bind(options.offers) } : {}),
+    program: () => {
+      const args = [STAND_IN, scenarioPath, logPath];
+      launches.push(args);
+      return { command: process.execPath, args };
+    },
+  });
+  const spec = codingSpec({
+    binding: { backend: "cursor-agent", accountId: "acct_cursor" },
+    cwd,
+    instructions: "You are a crewmate on the print shop project.",
+    tools: [noteTool],
+    recordDir,
+    ...(options.model ? { model: { provider: CURSOR_AGENT_PROVIDER_ID, id: options.model } } : {}),
+  });
+  const events: SessionEvent[] = [];
+  const start = async (resume?: SessionResume, changed: Partial<SessionSpec> = {}) => {
+    const base = { ...spec, ...changed };
+    const session = await factory.open(
+      resume && base.shape.turns === "rolling"
+        ? { ...base, shape: { ...base.shape, record: { ...base.shape.record, resume } } }
+        : base,
+    );
+    open.push(session);
+    session.subscribe((event) => events.push(event));
+    return session;
+  };
+  const log = () =>
+    readFileSync(logPath, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  const prompts = () =>
+    log()
+      .filter((entry) => entry.method === "session/prompt")
+      .map((entry) => (entry.params as { prompt: { text: string }[] }).prompt.map((b) => b.text));
+  const starts = () =>
+    log().flatMap((entry) =>
+      Array.isArray(entry.args)
+        ? [entry as { args: string[]; cwd: string; env: Record<string, unknown> }]
+        : [],
+    );
+  return { start, events, log, prompts, starts, launches, cutOffs, spec, cwd, accountHome };
+}
+
+describe("a Cursor crewmate on Grok Build", () => {
+  it("runs a turn through the program in the account's own folder, serves the app's tools with a key, allows each call once and keeps a record the app reads", async () => {
+    // A variable of the program's own or xAI's could point it at the person's sign-in or key.
+    vi.stubEnv("XAI_API_KEY", "xai-person-key");
+    vi.stubEnv("GROK_HOME", "/Users/person/.grok");
+    const run = setUp(
+      {
+        models: [AUTO, OPUS, SOL],
+        currentModel: AUTO.id,
+        turns: [
+          [
+            { think: "Check the tests first." },
+            { search: "infinitary__note_progress" },
+            { tool: { name: "note_progress", args: { text: "Tests pass" } } },
+            { say: "Done: the tests pass." },
+            { usage: PROBE_USAGE },
+          ],
+          [{ say: "Second turn." }],
+        ],
+      },
+      { model: OPUS.id },
+    );
+    const session = await run.start();
+
+    // It asked what the program would load, then started its mode for other
+    // apps, both in the working copy with the account's folder as its home.
+    expect(run.starts().map((entry) => entry.args)).toEqual([
+      ["inspect", "--json"],
+      ["agent", "--no-leader", "stdio"],
+    ]);
+    for (const entry of run.starts()) {
+      expect(entry.cwd).toBe(realpathSync(run.cwd));
+      expect(entry.env).toEqual({
+        HOME: run.accountHome,
+        GROK_HOME: join(run.accountHome, ".grok"),
+        USERPROFILE: process.env.USERPROFILE ?? null,
+        BROWSER: process.env.BROWSER ?? null,
+        GROK_DISABLE_AUTOUPDATER: "1",
+        leaked: [],
+      });
+    }
+    // The folder's config keeps the person's own rules, skills, hooks and
+    // servers out, and gives the commands the program runs the person's home.
+    const config = readFileSync(join(run.accountHome, ".grok", "config.toml"), "utf8");
+    expect(config).toContain("[compat.claude]\nagents = false\nhooks = false\nmcps = false");
+    expect(config).toContain(`[env]\nHOME = ${JSON.stringify(hostEnv().HOME)}`);
+
+    const init = run.log().find((entry) => entry.method === "initialize");
+    expect((init?.params as { clientInfo?: unknown } | undefined)?.clientInfo).toEqual({
+      name: "infinitary",
+      title: "Infinitary",
+      version: "9.9.9-test",
+    });
+    // The tool server's key rides the session request only, never the command line.
+    expect(run.launches.flat().join(" ")).not.toMatch(/Bearer/);
+    const created = run.log().find((entry) => entry.method === "session/new");
+    expect((created?.params as { mcpServers?: unknown[] } | undefined)?.mcpServers).toEqual([
+      {
+        type: "http",
+        name: "infinitary",
+        url: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/),
+        headers: [{ name: "Authorization", value: "(present)" }],
+      },
+    ]);
+    expect(run.log()).toContainEqual({
+      method: "session/set_config_option",
+      params: expect.objectContaining({ configId: "model", value: OPUS.id }),
+    });
+    expect(session.modelRef()).toEqual({ provider: CURSOR_AGENT_PROVIDER_ID, id: OPUS.id });
+
+    await session.prompt("Run the tests and note the result.");
+    expect(session.isStreaming()).toBe(false);
+
+    // The program reached the app's own tool, which ran and answered, on a
+    // grant for that one call: a remembered one would leave a rule behind.
+    expect(run.log()).toContainEqual({ listedTools: ["note_progress"] });
+    expect(run.log()).toContainEqual({
+      toolResult: { content: [{ type: "text", text: "Noted: Tests pass" }] },
+    });
+    expect(run.log()).toContainEqual({
+      permission: { outcome: { outcome: "selected", optionId: "allow-once" } },
+    });
+
+    const types = run.events.map((event) => event.type);
+    expect(types.slice(types.indexOf("request_started"))).toEqual([
+      "request_started",
+      "model_served",
+      "input_read",
+      "thinking_delta",
+      "tool_start",
+      "tool_end",
+      "request_started",
+      "tool_start",
+      "tool_end",
+      "request_started",
+      "assistant_delta",
+      "turn_end",
+      "turn_closed",
+    ]);
+    expect(run.events).toContainEqual(
+      expect.objectContaining({ type: "tool_start", toolName: "note_progress" }),
+    );
+    // The program counts the cache's reads and writes inside its input.
+    expect(run.events).toContainEqual({
+      type: "turn_end",
+      taskId: "task-1",
+      usage: { input: 6, output: 359, cacheRead: 32141, cacheWrite: 32490, reasoning: 0 },
+    });
+    expect(run.events.at(-1)).toEqual({ type: "turn_closed", text: "Done: the tests pass." });
+
+    // The instructions arrive at the head of the first prompt only.
+    await session.prompt("Carry on.");
+    const [first, second] = run.prompts();
+    expect(first?.[0]).toContain("You are a crewmate on the print shop project.");
+    expect(first?.[1]).toBe("Run the tests and note the result.");
+    expect(second).toEqual(["Carry on."]);
+
+    // The app's record reads through the one reader as a Pi session does.
+    const path = session.recordPath();
+    if (!path) throw new Error("no record");
+    const read = readSession(path);
+    expect(read.dialect).toBe("pi");
+    expect(read.sessionId).toBe(session.sessionId);
+    expect(sessionToolCalls(read.text, "pi").map((call) => [call.name, call.arguments])).toEqual([
+      ["search_tool", { query: "infinitary__note_progress" }],
+      ["note_progress", { text: "Tests pass" }],
+    ]);
+    expect(sessionAssistantLines(read.text, "pi").flatMap((line) => line.texts)).toEqual([
+      "Done: the tests pass.",
+      "Second turn.",
+    ]);
+  });
+
+  it("reopens its own conversation by its prefixed token, serving the instructions again", async () => {
+    const run = setUp({
+      models: [AUTO, OPUS],
+      currentModel: OPUS.id,
+      turns: [[{ say: "First." }], [{ say: "Again." }]],
+    });
+    const first = await run.start();
+    await first.prompt("Start.");
+    const token = crewmateResumeToken(first.resume());
+    expect(token).toBe(`cursor-agent:${first.sessionId}`);
+    first.dispose();
+    await first.closed();
+
+    const resume = crewmateResume(token, "cursor-agent");
+    expect(resume).toEqual({ backend: "cursor-agent", sessionId: first.sessionId });
+    const second = await run.start(resume);
+    expect(second.sessionId).toBe(first.sessionId);
+    expect(run.log().filter((entry) => entry.method === "session/new")).toHaveLength(1);
+    expect(run.log()).toContainEqual({
+      method: "session/resume",
+      params: expect.objectContaining({ sessionId: first.sessionId }),
+    });
+    await second.prompt("Go on.");
+    expect(run.prompts()[1]?.[0]).toContain("You are a crewmate on the print shop project.");
+    expect(run.prompts()[1]?.[1]).toBe("Go on.");
+  });
+
+  it("stops a turn on request with the protocol's cancel, and reports a stop's words as its failure", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      turns: [
+        [{ say: "Working on it." }, { wait: "cancel" }],
+        [{ say: "Working again." }, { wait: "cancel" }],
+      ],
+    });
+    const session = await run.start();
+    const plain = session.prompt("Do the long thing.");
+    await vi.waitFor(() => expect(run.events.map((e) => e.type)).toContain("assistant_delta"));
+    await session.abort();
+    await plain;
+    expect(run.log()).toContainEqual({
+      method: "session/cancel",
+      params: { sessionId: session.sessionId },
+    });
+    expect(run.events.map((event) => event.type)).not.toContain("turn_failed");
+
+    const capped = session.prompt("Do it again.");
+    await vi.waitFor(() =>
+      expect(run.events.filter((e) => e.type === "assistant_delta")).toHaveLength(2),
+    );
+    await session.abort("The turn reached its limit of 40 model requests.");
+    await capped;
+    expect(run.events).toContainEqual({
+      type: "turn_failed",
+      taskId: "task-1",
+      error: "The turn reached its limit of 40 model requests.",
+    });
+  });
+
+  it("ends a turn whose program exits, then reopens the same conversation on the next prompt", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      turns: [[{ say: "Half way." }, { exit: 1 }], [{ say: "Back again." }]],
+    });
+    const session = await run.start();
+    const id = session.sessionId;
+    await session.prompt("Start.");
+    expect(run.events).toContainEqual(expect.objectContaining({ type: "turn_failed" }));
+    await session.prompt("Go on.");
+    expect(session.sessionId).toBe(id);
+    expect(run.log()).toContainEqual({
+      method: "session/resume",
+      params: expect.objectContaining({ sessionId: id }),
+    });
+    expect(run.events.at(-1)).toEqual({ type: "turn_closed", text: "Back again." });
+  });
+
+  it("keeps a steer for the next turn, never sending it into the running one", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      turns: [[{ say: "Busy." }, { wait: "cancel" }]],
+    });
+    const session = await run.start();
+    const turn = session.prompt("Start.");
+    await vi.waitFor(() => expect(run.events.map((e) => e.type)).toContain("assistant_delta"));
+    await session.steer("Also update the changelog.");
+    await session.abort();
+    await turn;
+    expect(session.takeUndeliveredSteers()).toEqual(["Also update the changelog."]);
+    expect(run.prompts().flat().join("\n")).not.toContain("changelog");
+  });
+
+  it("gives the account the models the program offered, without the program's own choice", async () => {
+    const offers = new CursorAgentOffers();
+    const run = setUp(
+      { models: [AUTO, OPUS, SOL], currentModel: AUTO.id, turns: [] },
+      { offers, model: SOL.id },
+    );
+    await run.start();
+    await expect(offers.reader()({ accountId: "acct_cursor" } as never)).resolves.toEqual({
+      status: "ok",
+      models: [OPUS, SOL],
+    });
+  });
+
+  it("refuses a model the program does not offer, and sends no prompt when it keeps another model", async () => {
+    const missing = setUp(
+      { models: [AUTO, OPUS], currentModel: OPUS.id, turns: [] },
+      { model: "claude-opus-9" },
+    );
+    await expect(missing.start()).rejects.toThrow(CURSOR_AGENT_WORDS.notOffered("claude-opus-9"));
+
+    const kept = setUp(
+      { models: [AUTO, OPUS, SOL], currentModel: OPUS.id, ignoreModelSets: true, turns: [] },
+      { model: SOL.id },
+    );
+    await expect(kept.start()).rejects.toThrow(CURSOR_AGENT_WORDS.unconfirmed(SOL.id));
+    expect(kept.log().some((entry) => entry.method === "session/prompt")).toBe(false);
+  });
+
+  it("refuses to start when the program would load anything from outside the working copy", async () => {
+    const outside = setUp({ inspect: "outside", turns: [] });
+    const refusal = await outside.start().then(
+      () => undefined,
+      (error: Error) => error.message,
+    );
+    expect(refusal).toBe(
+      CURSOR_AGENT_WORDS.notIsolated([
+        join(outside.cwd, "..", "person", ".claude", "Claude.md"),
+        join(outside.cwd, "..", "person", ".agents", "skills", "demo", "SKILL.md"),
+        join(outside.cwd, "..", "person", ".claude.json"),
+      ]),
+    );
+    // It never started the program's conversation mode.
+    expect(outside.starts().map((entry) => entry.args)).toEqual([["inspect", "--json"]]);
+
+    const servers = setUp({ ownServers: [{ name: "github" }], turns: [] });
+    await expect(servers.start()).rejects.toThrow(CURSOR_AGENT_WORDS.notIsolated(["“github”"]));
+    expect(servers.log().some((entry) => entry.method === "session/new")).toBe(false);
+
+    for (const inspect of [{ exit: 2 }, { text: "Loaded cached credentials." }, { report: {} }]) {
+      const unchecked = setUp({ inspect, turns: [] });
+      await expect(unchecked.start()).rejects.toThrow(CURSOR_AGENT_WORDS.unchecked);
+      expect(unchecked.starts().map((entry) => entry.args)).toEqual([["inspect", "--json"]]);
+    }
+  });
+
+  it("says plainly when the program is signed out, too old or cannot reach the app's tools", async () => {
+    const signedOut = setUp({ turns: [] }, { signedIn: false });
+    await expect(signedOut.start()).rejects.toThrow(CURSOR_AGENT_WORDS.signedOut);
+    expect(signedOut.cutOffs).toEqual([["acct_cursor", { class: "signed_out" }]]);
+    expect(signedOut.starts()).toEqual([]);
+
+    const old = setUp({ version: "2.0.12", turns: [] });
+    await expect(old.start()).rejects.toThrow(CURSOR_AGENT_WORDS.old);
+    const noAgent = setUp({ noAgentMode: true, turns: [] });
+    await expect(noAgent.start()).rejects.toThrow(CURSOR_AGENT_WORDS.old);
+    const noHttp = setUp({ mcpHttp: false, turns: [] });
+    await expect(noHttp.start()).rejects.toThrow(CURSOR_AGENT_WORDS.noTools);
+  });
+
+  it("refuses an unsafe data reader, another computer, the one-shot roles and another backend before the program starts", async () => {
+    const run = setUp({ turns: [] });
+    await expect(run.start(undefined, { fenced: true } as Partial<SessionSpec>)).rejects.toThrow(
+      CURSOR_AGENT_WORDS.noReader,
+    );
+    await expect(run.start(undefined, { machine: "computer-2" })).rejects.toThrow(
+      CURSOR_AGENT_WORDS.onlyHere,
+    );
+    await expect(run.start(undefined, { builtins: "none" })).rejects.toThrow(
+      CURSOR_AGENT_WORDS.noOneShot,
+    );
+    await expect(
+      run.start(undefined, { binding: { backend: "antigravity", accountId: "acct_cursor" } }),
+    ).rejects.toThrow("The Cursor backend cannot open a antigravity session.");
+    expect(run.launches).toEqual([]);
+  });
+});

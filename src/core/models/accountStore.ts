@@ -1,4 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { settingFrom } from "@shared/envSettings";
 import { checksModelsFree, type ModelCheckOutcome } from "@shared/modelCheck";
 import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -7,6 +8,10 @@ import {
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
 import { claudeAvailableModels } from "../claude/claudeModels";
+import {
+  type CursorAgentOffers,
+  cursorAgentAvailableModels,
+} from "../cursorAgent/cursorAgentModels";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
@@ -45,6 +50,11 @@ export type AccountStoreOptions = Omit<
    * offering (`AntigravityOffers`), handed in by the shared account build.
    */
   antigravityOffers?: AntigravityOffers;
+  /**
+   * The models this computer's Cursor sessions found Grok Build offering
+   * (`CursorAgentOffers`), handed in by the home, which alone runs them.
+   */
+  cursorAgentOffers?: CursorAgentOffers;
   /** The Codex and Grok list requests; the providers' own transport unless a test stands in its own. */
   http?: QuotaHttp;
   /**
@@ -129,6 +139,7 @@ export function createAccountStore(
     claudeConfigDir,
     claudeList,
     antigravityOffers,
+    cursorAgentOffers,
     http,
     rail,
     onSettled,
@@ -155,6 +166,7 @@ export function createAccountStore(
         }));
       if (providerId === CLAUDE_PROVIDER_ID) return claudeAvailableModels();
       if (providerId === ANTIGRAVITY_PROVIDER_ID) return antigravityAvailableModels();
+      if (providerId === CURSOR_AGENT_PROVIDER_ID) return cursorAgentAvailableModels();
       return [];
     },
     ...(rail === "home"
@@ -185,6 +197,7 @@ export function createAccountStore(
         ...claudeList,
       }),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),
+      ...(cursorAgentOffers ? { [CURSOR_AGENT_PROVIDER_ID]: cursorAgentOffers.reader() } : {}),
       "openai-codex": codexListReader({
         resolveAuth,
         http,

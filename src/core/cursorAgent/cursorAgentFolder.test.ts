@@ -62,27 +62,29 @@ describe("what Grok Build would load", () => {
     expect(loadedFromOutside(own, where.cwd)).toEqual([hooks, "“lint”"]);
   });
 
-  // The Cursor backend's review: a link in the working copy reached the
-  // person's own rules while its path read as inside.
-  it("names a working copy's link to a file outside it, and a listed file that cannot be found", () => {
+  it("names a file reached through a working copy's link to a folder outside it, and a listed file that cannot be found", () => {
     const where = folders();
-    const rules = file(join(where.personHome, ".claude", "CLAUDE.md"));
-    const link = join(where.cwd, "AGENTS.md");
-    symlinkSync(rules, link);
-    const gone = join(where.cwd, ".grok", "skills", "gone.md");
+    const skill = join(where.personHome, ".claude", "skills", "notes");
+    file(join(skill, "SKILL.md"));
+    const linked = join(where.cwd, ".grok", "skills", "notes");
+    mkdirSync(join(linked, ".."), { recursive: true });
+    // A junction, which Windows makes without the right to make links, is an
+    // ordinary folder link elsewhere.
+    symlinkSync(skill, linked, "junction");
+    const gone = join(where.cwd, "AGENTS.md");
+    const throughLink = join(linked, "SKILL.md");
     const report = {
       ...grokInspectReport("inspect-isolated", where),
-      projectInstructions: [{ path: link, scope: "project" }],
-      skills: [{ name: "gone", source: { type: "project", path: gone } }],
+      projectInstructions: [{ path: gone, scope: "project" }],
+      skills: [{ name: "notes", source: { type: "project", path: throughLink } }],
     };
-    expect(loadedFromOutside(report, where.cwd)).toEqual([link, gone]);
+    expect(loadedFromOutside(report, where.cwd)).toEqual([gone, throughLink]);
   });
 
   it("reads a report without one of its lists as no answer, never as loading nothing", () => {
     const where = folders();
     const { mcpServers: _dropped, ...partial } = grokInspectReport("inspect-isolated", where);
     expect(loadedFromOutside(partial, where.cwd)).toBeUndefined();
-    // The Cursor backend's review: a report without its language servers read as loading none.
     const { lspServers: _none, ...noServers } = grokInspectReport("inspect-isolated", where);
     expect(loadedFromOutside(noServers, where.cwd)).toBeUndefined();
     expect(loadedFromOutside("Loaded cached credentials.", where.cwd)).toBeUndefined();

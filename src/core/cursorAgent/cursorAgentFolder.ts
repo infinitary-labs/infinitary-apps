@@ -158,29 +158,38 @@ export async function checkIsolation(input: {
         windowsHide: true,
       });
       let stdout = "";
-      let over = false;
-      const timer = setTimeout(() => {
+      let settled = false;
+      // A killed program's pipes can stay open in a process it started, so
+      // the deadline and the size limit answer at once and close the pipes
+      // instead of waiting for them to end.
+      const settle = (result: { code: number | null; stdout: string; error?: string }) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(result);
+      };
+      const retire = (error: string) => {
         child.kill("SIGKILL");
-      }, input.waitMs ?? ISOLATION_CHECK_MS);
+        child.stdout?.destroy();
+        child.stderr?.destroy();
+        settle({ code: null, stdout: "", error });
+      };
+      const timer = setTimeout(
+        // i18n-exempt: log words for developers, carried in an unchecked outcome
+        () => retire("inspect gave no answer in time"),
+        input.waitMs ?? ISOLATION_CHECK_MS,
+      );
       timer.unref?.();
       child.stdout?.setEncoding("utf8");
       child.stdout?.on("data", (chunk: string) => {
-        if (over) return;
+        if (settled) return;
         stdout += chunk;
-        if (stdout.length > INSPECT_LIMIT_BYTES) {
-          over = true;
-          child.kill("SIGKILL");
-        }
+        // i18n-exempt: log words for developers, carried in an unchecked outcome
+        if (stdout.length > INSPECT_LIMIT_BYTES) retire("inspect answered past its size limit");
       });
       child.stderr?.resume();
-      child.once("error", (error) => {
-        clearTimeout(timer);
-        resolve({ code: null, stdout: "", error: error.message });
-      });
-      child.once("close", (code) => {
-        clearTimeout(timer);
-        resolve({ code: over ? null : code, stdout });
-      });
+      child.once("error", (error) => settle({ code: null, stdout: "", error: error.message }));
+      child.once("close", (code) => settle({ code, stdout }));
     },
   );
   // i18n-exempt: log words for developers, carried in an unchecked outcome

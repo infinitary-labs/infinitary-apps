@@ -101,8 +101,13 @@ export function startHomeProjects({
       else void projectChanges.apply(arg);
     },
     decline: (arg) => {
-      if (ProjectContributions.ownsOffer(arg)) projectContributions.decline(arg);
-      else projectChanges.decline(arg);
+      if (!ProjectContributions.ownsOffer(arg)) {
+        projectChanges.decline(arg);
+        return;
+      }
+      // Moving held work to local branches can end its base branch hold, so a
+      // return to pull requests notes and dates it anew (`HostOps.settleBaseHold`).
+      for (const id of projectContributions.decline(arg)) supervisor.hostOps.settleBaseHold(id);
     },
     inspect: (repoId) => projectChanges.inspect(repoId),
   });

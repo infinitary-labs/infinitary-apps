@@ -397,6 +397,12 @@ export function setup(
     integrations?: (supervisor: CrewSupervisor) => IntegrationsService;
     /** The home's system, whose words an offered card and a served line follow; a Mac's unless named. */
     platform?: string;
+    /**
+     * A task's delivery, autonomy and rigor fall back to its project's, as the
+     * app's own task service reads them (`createServices`). Absent, a task
+     * without its own reads the defaults.
+     */
+    projectPolicies?: boolean;
   } = {},
 ) {
   const paths = appPathsFor(scratchDir("infinitary-agent-"));
@@ -405,7 +411,11 @@ export function setup(
   const repos = new RepoRegistry(db, paths.fleetDir);
   const events: FmEvent[] = [];
   let cards: Card[] = [];
-  const tasks = new TaskService({ db, strict: true });
+  const tasks = new TaskService({
+    db,
+    strict: true,
+    ...(options.projectPolicies ? { repos } : {}),
+  });
   options.beforeBoot?.({ db, tasks });
   for (const seed of options.seedTasks ?? []) seedTask(tasks, seed);
   const seededCards = new CardStore(db);

@@ -11,6 +11,7 @@ import {
 import { deferred } from "../../../tests/helpers/deferred";
 import { setup as firstmate, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { startHomeProjects } from "../homeProjects";
 import { seedTask } from "../tasks/seedTask";
 import { TaskProtocol } from "../tasks/taskProtocol";
 import { queryTasks } from "../tasks/taskQuery";
@@ -569,8 +570,8 @@ describe("a project that asks for a base branch before starting", () => {
 // update_task: the captain's choice is checked on the task as the edit leaves
 // it, and a refused choice changes nothing.
 describe("the first mate's update_task answering the ask", () => {
-  async function asking() {
-    const h = firstmate({ silent: true });
+  async function asking(options: { projectPolicies?: boolean } = {}) {
+    const h = firstmate({ silent: true, ...options });
     const meter = seedProject(h.db, {
       id: "meter",
       name: "meter",
@@ -758,6 +759,76 @@ describe("the first mate's update_task answering the ask", () => {
     expect(wait()).toEqual({ kind: "clear", branch: "release/2.x" });
     const heldAt = Date.now();
     expect(await start()).toBe(m.taskBaseBranchHoldStartClear({ branch: "release/2.x" }));
+    await tick();
+    expect(wait()?.since).toBe(heldAt);
+    expect(holdNotes()).toEqual([firstAt, heldAt]);
+  });
+
+  // docs/forge.md: a contribution offer's Not now that moves held work to
+  // local branches ends its hold, so the hold that pull requests bring back
+  // before any start is dated from its own note, never the one before it.
+  it("dates a hold a contribution offer's Not now ended and pull requests brought back from its return", async () => {
+    // Not now moves only work whose own delivery, or its project's, opens pull requests.
+    const { h, update } = await asking({ projectPolicies: true });
+    // The app's own wiring of the offer's buttons; this world reads no project host.
+    const { projectContributions } = startHomeProjects({
+      repos: h.repos,
+      tasks: h.tasks,
+      devices: () => [],
+      forgeFor: () => {
+        throw new Error("No project host here.");
+      },
+      supervisor: h.supervisor,
+      broadcastEvent: () => {},
+      notify: () => {},
+      automationsAbout: () => 0,
+      fileRulesOf: () => 0,
+    });
+    seedTask(h.tasks, {
+      id: "t-release",
+      title: "Store the release readings",
+      status: "queued",
+      repoId: "meter",
+      startPolicy: "on-request",
+    });
+    const start = () =>
+      h.supervisor.starts.startQueuedNow("t-release", { audience: "captain", direct: true });
+    const wait = () => {
+      const record = h.tasks.get("t-release");
+      return record && h.supervisor.hostOps.baseBranchWait(record);
+    };
+    const holdNotes = () =>
+      h.tasks
+        .timeline("t-release")
+        .filter((event) => event.ref === "base-hold:choice")
+        .map((event) => event.at);
+    expect(await start()).toBe(m.taskBaseBranchHoldStart());
+    await tick();
+    const firstAt = wait()?.since;
+    expect(holdNotes()).toEqual([firstAt]);
+    // The project is the captain's fork, so the offer asks where its changes go.
+    h.repos.setContribution("meter", {
+      upstream: {
+        id: 1,
+        fullName: "meter-co/meter",
+        origin: "https://github.com/meter-co/meter.git",
+      },
+      fork: {
+        id: 2,
+        fullName: "meter-fan/meter",
+        origin: "https://github.com/meter-fan/meter.git",
+      },
+      destination: null,
+    });
+    await projectContributions.discover("meter");
+    h.supervisor.cardActions.act("card-project-contribution-meter", "not-now");
+    expect(h.tasks.policiesOf(h.tasks.get("t-release"))?.delivery.value).toBe("local-only");
+    vi.setSystemTime(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    await update({ task: "t-release", delivery: "project" });
+    expect(wait()).toEqual({ kind: "choice" });
+    expect(holdNotes()).toEqual([firstAt]);
+    const heldAt = Date.now();
+    expect(await start()).toBe(m.taskBaseBranchHoldStart());
     await tick();
     expect(wait()?.since).toBe(heldAt);
     expect(holdNotes()).toEqual([firstAt, heldAt]);

@@ -310,10 +310,10 @@ export class ProjectContributions {
 
   /**
    * Not now on the host's card: the change tasks it holds build as local
-   * branches instead of waiting for the captain's choice. The route stays, so
-   * a later task asks again.
+   * branches instead of waiting for the captain's choice, and their ids are
+   * answered. The route stays, so a later task asks again.
    */
-  decline(raw: string | undefined): void {
+  decline(raw: string | undefined): string[] {
     const ask = JSON.parse(raw?.slice("contribution:".length) ?? "null") as {
       repo: string;
       action: string;
@@ -321,8 +321,8 @@ export class ProjectContributions {
     } | null;
     const repo = ask ? this.options.repos.get(ask.repo) : undefined;
     const tasks = this.options.tasks;
-    if (ask?.action !== "local" || !repo?.contribution || !tasks) return;
-    if (stamp(repo.contribution) !== ask.before) return;
+    if (ask?.action !== "local" || !repo?.contribution || !tasks) return [];
+    if (stamp(repo.contribution) !== ask.before) return [];
     // Only a row with a delivery policy can change it: the first mate's decision
     // rows, reviews and folder repairs in the project have none, and updateFields refuses them.
     const held = tasks
@@ -342,6 +342,7 @@ export class ProjectContributions {
         said("projectsContributionBuildLocally", { count: held.length, project: repo.name }),
         "applied",
       );
+    return held.map((record) => record.id);
   }
 
   private announce(repo: RepoView): void {

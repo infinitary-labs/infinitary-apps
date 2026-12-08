@@ -204,7 +204,7 @@ En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
 ### Cuándo se hace una revisión nueva {#when-a-new-review-runs}
 
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
-Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de los commits, los reordena o los combina.
+Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de las confirmaciones, las reordena o las combina.
 El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
@@ -240,14 +240,14 @@ Para cambiarlo en una tarea, díselo a tu primer oficial.
 ## Un paso que espera al trabajo {#a-step-that-waits-on-work}
 
 Cuando pides algo fuera de tu proyecto para cuando el trabajo termine, como cerrar una incidencia o publicar una novedad, tu primer oficial registra ese paso como una tarea propia.
-Espera a cada tarea que hace el trabajo, incluidas las partes que se añadan después.
+Espera a cada tarea que hace el trabajo, incluidas las partes que se agreguen después.
 
 - Empieza solo cuando cada una de esas tareas ha fusionado su cambio, o ha terminado sin nada que fusionar.
 - Si una de ellas se abandona, el paso no hace nada y tu primer oficial te avisa.
 - Si pediste el paso para cuando el trabajo esté en una versión publicada, espera hasta que uno de los tags de tu proyecto contenga el trabajo; consulta [Automatización](/es/automation/#when-it-runs).
   Infinitary lee por sí mismo los tags de tu proyecto cada 5 minutos, así que el paso empieza poco después de que un tag contenga el trabajo; un proyecto que nunca pone tags a sus versiones no tiene nada que esperar.
 
-Infinitary no añade a un cambio fusionado palabras que cierren una incidencia, así que una incidencia se cierra mediante la tarea propia de ese paso.
+Infinitary no agrega a un cambio fusionado palabras que cierren una incidencia, así que una incidencia se cierra mediante la tarea propia de ese paso.
 
 ## Cerrar una tarea {#closing-a-task}
 

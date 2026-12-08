@@ -63,7 +63,7 @@ Algunas cosas ayudan:
   Una vez enviado, aparece bajo tus palabras como **Texto pegado** con su tamaño, no con su texto completo.
 - **Ver las imágenes que enviaste.**
   Cada imagen aparece pequeña bajo tus palabras, en la conversación, en el hilo de una tarjeta y en la pestaña **Tripulante** de una tarea.
-  Haz clic en ella, o pulsa Tab para llegar a ella y Enter, para verla más grande; las flechas recorren las demás, y Esc la cierra.
+  Haz clic en ella, o presiona Tab para llegar a ella y Enter, para verla más grande; las flechas recorren las demás, y Esc la cierra.
   Una imagen cuya copia guardada ya no está lo dice.
 
 ### Retirar un mensaje {#take-back-a-message}
@@ -75,7 +75,7 @@ Para cambiar el mensaje en su lugar, presiona ↑ en un cuadro de mensaje vacío
 El cuadro dice "Reemplaza tu último mensaje": Enter envía tu edición en su lugar, y Esc la envía como un mensaje nuevo.
 En [toda la conversación](#the-whole-conversation), un mensaje revertido aparece tachado, y uno editado conserva sus palabras anteriores.
 En un iPhone o iPad, el mismo icono aparece junto al mensaje.
-Mantén pulsado el mensaje para **Revertir tu último mensaje** o **Editar tu último mensaje**, que devuelve sus palabras al cuadro para enviarlas en su lugar.
+Mantén presionado el mensaje para **Revertir tu último mensaje** o **Editar tu último mensaje**, que devuelve sus palabras al cuadro para enviarlas en su lugar.
 
 ### Agregar imágenes y archivos {#add-pictures-and-files}
 

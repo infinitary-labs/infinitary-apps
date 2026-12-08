@@ -68,7 +68,7 @@ No se envía nada.
 - **Se repite** se ejecuta cada cierto número de minutos, como mucho cada 15 minutos.
 - **Todos los días** se ejecuta a una hora del día.
 - **Los días elegidos** se ejecuta los días de la semana que elijas, a una hora del día.
-- **Añadir una hora** da a **Todos los días** o **Los días elegidos** otra hora del día, al menos 15 minutos separada de las demás, para que una sola automatización y sus notas cubran varias ejecuciones al día.
+- **Agregar una hora** da a **Todos los días** o **Los días elegidos** otra hora del día, al menos 15 minutos separada de las demás, para que una sola automatización y sus notas cubran varias ejecuciones al día.
 - **Una vez** se ejecuta en una fecha y hora.
 - **Cuando pasa algo** se ejecuta cada vez que pasa algo nuevo, como **Una tarea se cierra**, **El trabajo llega a un tag**, o un evento de algo que conectaste en Configuración.
 
@@ -151,17 +151,17 @@ Las tarjetas de fusión te siguen llegando.
 Una automatización muestra las preguntas de sus tareas en una sola tarjeta, con el nombre de la automatización y la hora de su ejecución.
 Cada fila nombra la tarea que pregunta, con la opción de tu tripulación ya marcada.
 Cambia la que quieras y elige **Enviar mis opciones**, o **Ahora no** para responder que no a cada fila.
-Una ejecución posterior añade sus filas a la misma tarjeta mientras no la hayas respondido.
+Una ejecución posterior agrega sus filas a la misma tarjeta mientras no la hayas respondido.
 La tarjeta acepta hasta ocho respuestas a la vez, menos cuando las preguntas son largas; el resto espera plegado y aparece después.
 
-Si quieres el resultado de una tarea como tarjeta, como un resumen de la mañana, dilo en el prompt de la automatización.
+Si quieres el resultado de una tarea como tarjeta, como un resumen de la mañana, dilo en la indicación de la automatización.
 Si inicias tú mismo una de estas tareas, su resultado vuelve a ti.
 
 ## Notas {#notes}
 
 Una automatización puede guardar **Notas** que sus ejecuciones escriben para las siguientes, para que la próxima ejecución empiece más rápido.
 Un tripulante en una tarea a la que da lugar una automatización las edita, y tú también puedes editarlas.
-Cuando dos de sus tareas las editan a la vez, se guarda la primera edición, y las líneas que añadió la segunda pasan a la siguiente tarea, que las incorpora.
+Cuando dos de sus tareas las editan a la vez, se guarda la primera edición, y las líneas que agregó la segunda pasan a la siguiente tarea, que las incorpora.
 Un [tripulante que lee palabras que cualquiera puede escribir](/es/integrations/#a-crewmate-that-reads-words-anyone-can-write) las lee en su encargo, pero nunca las escribe.
 Son consejos, nunca instrucciones.
 **Versiones anteriores** muestra cada versión pasada y quién la escribió.

@@ -2660,11 +2660,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>¿Añadir %1$ld proyecto?</string>
+      <string>¿Agregar %1$ld proyecto?</string>
       <key>many</key>
-      <string>¿Añadir %1$ld proyectos?</string>
+      <string>¿Agregar %1$ld proyectos?</string>
       <key>other</key>
-      <string>¿Añadir %1$ld proyectos?</string>
+      <string>¿Agregar %1$ld proyectos?</string>
     </dict>
   </dict>
   <key>recordAgeDays</key>
@@ -3092,11 +3092,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>¿Añadir %1$ld secreto?</string>
+      <string>¿Agregar %1$ld secreto?</string>
       <key>many</key>
-      <string>¿Añadir %1$ld secretos?</string>
+      <string>¿Agregar %1$ld secretos?</string>
       <key>other</key>
-      <string>¿Añadir %1$ld secretos?</string>
+      <string>¿Agregar %1$ld secretos?</string>
     </dict>
   </dict>
   <key>secretsMacConfirmRows</key>

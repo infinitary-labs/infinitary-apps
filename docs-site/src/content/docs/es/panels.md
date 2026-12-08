@@ -69,14 +69,14 @@ Elige uno ahí para devolverlo a la barra.
 
 ## Quitar un panel {#remove-a-panel}
 
-Puedes quitar un panel que pediste, o uno que añadiste.
+Puedes quitar un panel que pediste, o uno que agregaste.
 
 - **En las barras.**
   Arrastra la cabecera del panel hasta el recuadro **Suelta aquí para quitar** que aparece sobre el cuadro de mensaje, y suéltala.
 - **En la configuración.**
   Abre **Configuración**, luego **Paneles**, y haz clic en el botón de la papelera al final de la fila del panel.
 - **Con el teclado.**
-  Pulsa ⌫ sobre la flecha de la cabecera del panel, o sobre su fila en **Configuración**, **Paneles**.
+  Presiona ⌫ sobre la flecha de la cabecera del panel, o sobre su fila en **Configuración**, **Paneles**.
 
 Infinitary pregunta primero: **Quitar** se lleva el panel con sus datos guardados, y **Cancelar** lo deja.
 Mientras un tripulante construye el panel, se queda; quítalo cuando termine el turno de esa tarea.
@@ -115,8 +115,8 @@ Si un panel creado antes no envía así, pide a tu primer oficial que lo actuali
 ## Archivos que muestra un panel {#files-a-panel-shows}
 
 Un panel que pediste puede mostrarte un PDF, un video, una imagen o un sonido, como un informe que obtuvo para ti.
-Pulsa el botón del panel para verlo, como **Mostrar**, y el archivo se abre en el visor propio de Infinitary sobre la ventana.
-Pasa las páginas y haz zoom en un PDF con las flechas y + o -, reproduce un video con la barra espaciadora y pulsa Esc para volver al panel.
+Presiona el botón del panel para verlo, como **Mostrar**, y el archivo se abre en el visor propio de Infinitary sobre la ventana.
+Pasa las páginas y haz zoom en un PDF con las flechas y + o -, reproduce un video con la barra espaciadora y presiona Esc para volver al panel.
 **Guardar** copia el archivo en tu carpeta Descargas.
 El panel guarda su propia copia de cada archivo, hasta 2 GB, y suelta primero las más antiguas.
 Sus copias se van cuando quitas el panel.
@@ -137,10 +137,10 @@ Si uno de tus paneles deja de funcionar, el panel lo dice, y el resto de la vent
 Cuando uno de tus paneles necesita que lo mires, aparece un pequeño punto junto a su nombre.
 El punto aparece cuando el trabajo de fondo del panel se detuvo o está en pausa, cuando espera tu OK para llegar a un servicio, o cuando sus lecturas en segundo plano siguen fallando.
 Deja el puntero sobre el punto, o llega a él con Tab, para ver una línea sobre él.
-Pulsa el punto, o pulsa Enter, para abrir sus detalles, y usa el botón que hay ahí: **Reintentar**, **Actualizar el panel**, **Volver a preguntar** o **Preguntar al primer oficial**.
-Pulsa Esc para cerrar los detalles.
+Presiona el punto, o presiona Enter, para abrir sus detalles, y usa el botón que hay ahí: **Reintentar**, **Actualizar el panel**, **Volver a preguntar** o **Preguntar al primer oficial**.
+Presiona Esc para cerrar los detalles.
 La app Infinitary en tu iPhone o iPad muestra el mismo punto; tócalo para leer los detalles.
 
-Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
+Puedes quitar un panel propio o agregado desde la lista sin volver a activar los paneles, incluso en modo seguro.
 Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
 Si otro panel comparte los datos guardados, se conservan en el panel restante.

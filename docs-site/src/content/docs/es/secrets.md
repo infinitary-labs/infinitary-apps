@@ -79,7 +79,7 @@ Olvidar lo quita de la computadora donde vive tu primer oficial, pero no desacti
 ### Cuando un tripulante necesita uno que no has guardado {#when-a-crewmate-needs-one-you-have-not-kept}
 
 Un tripulante que necesita un secreto que no has guardado lo pide por su nombre, nunca por su valor.
-Infinitary pone entonces su propia tarjeta, como «¿Añadir Despliegue del sitio web a Secretos?», con el motivo del tripulante en sus propias palabras.
+Infinitary pone entonces su propia tarjeta, como «¿Agregar Despliegue del sitio web a Secretos?», con el motivo del tripulante en sus propias palabras.
 Cuando tienes que crear o encontrar el secreto tú mismo, la tarjeta también muestra **Cómo conseguirlo**: los pasos, nombres o lugares que el tripulante preparó para este caso, y una línea que dice quién los escribió.
 Revisa cada dirección que muestra antes de iniciar sesión ahí.
 
@@ -93,7 +93,7 @@ Escribe un secreto solo en un campo que dibuje Infinitary, nunca en el campo de 
 
 Cuando necesitas tú mismo un valor, por ejemplo para pegar una clave en un sitio web, abre la fila del secreto y elige **Copiar valor**.
 En la computadora del primer oficial, macOS acepta Touch ID o tu contraseña, Linux solicita tu contraseña y Windows acepta Windows Hello o tu contraseña de Windows.
-En una ventana vinculada de Mac configurada para aprobar, se requiere Touch ID en ese Mac; la contraseña no confirma esa copia.
+En una ventana vinculada de Mac configurada para aprobar, se requiere Touch ID en esa Mac; la contraseña no confirma esa copia.
 
 El valor va solo al portapapeles de la computadora en la que confirmaste la copia.
 En una Mac y en Windows, no viaja a tus otros dispositivos.
@@ -103,7 +103,7 @@ La fila dice entonces «Copiado. Sale del portapapeles a las» y una hora, 90 se
 Infinitary lo borra entonces, o cuando eliges **Borrar ahora**, o cuando sales de Infinitary.
 Si desde entonces copiaste otra cosa, deja tu portapapeles como está.
 
-En la computadora del primer oficial, la fila del secreto y el [Historial de uso](#use-history-and-backups) muestran **Copiado por ti**. En un Mac vinculado, la fila muestra cuándo autorizaste la copia y el historial indica qué Mac la autorizó, no si el valor llegó a su portapapeles.
+En la computadora del primer oficial, la fila del secreto y el [Historial de uso](#use-history-and-backups) muestran **Copiado por ti**. En una Mac vinculada, la fila muestra cuándo autorizaste la copia y el historial indica qué Mac la autorizó, no si el valor llegó a su portapapeles.
 Si tu computadora no puede confirmar que eres tú, el botón está desactivado y la fila dice por qué.
 
 Tu primer oficial nunca copia un valor.
@@ -123,7 +123,7 @@ Luego elige:
 
 - **Solo esta vez** da el secreto solo a esta ejecución.
 - **Permitir para esta tarea** lo da a esta ejecución, y deja que el mismo programa, como python3, vuelva a usar el mismo secreto en esa tarea con cualquier argumento o script.
-  Dura hasta que la tarea se cierra, Infinitary se reinicia, reemplazas el secreto o pulsas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
+  Dura hasta que la tarea se cierra, Infinitary se reinicia, reemplazas el secreto o presionas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
   Solo se ofrece para la tarea de un tripulante, y nunca para un secreto configurado para preguntar cada vez.
   También puedes elegirlo en un teléfono, Mac o PC con Windows que aprueba usos de secretos, para que una serie de ejecuciones de un mismo script en una tarea te pregunte una sola vez.
   Cuando el programa se ejecuta en otra computadora que ejecuta trabajo, cubre solo las ejecuciones de ese programa desde esa tarea en esa computadora, y la línea junto al botón nombra la computadora.
@@ -248,9 +248,9 @@ Para configurar un dispositivo que aprueba, usa una Mac, una PC con Windows o un
 Si el almacén de secretos de tu computadora está bloqueado, Secretos muestra **Almacenamiento bloqueado**, con **Desbloquear o volver a revisar**.
 Las peticiones siguen esperando hasta que se abra.
 
-En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en el propio ordenador Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
-Si no hay ningún almacén de secretos en marcha, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa **Comprobar de nuevo**.
-Una tarjeta que te pide añadir un secreto muestra el mismo paso en lugar de **Guardar secreto**.
+En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en la propia computadora Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
+Si no hay ningún almacén de secretos en marcha, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y presiona **Comprobar de nuevo**.
+Una tarjeta que te pide agregar un secreto muestra el mismo paso en lugar de **Guardar secreto**.
 
 Si tu primer oficial vive en una computadora Linux sin pantalla, el aviso del propio almacén de secretos no tiene dónde mostrarse.
 Si ese almacén es GNOME Keyring, abre **Configuración** y luego **Secretos** en la computadora desde la que controlas a tu primer oficial: **Configurar llavero** pide dos veces una contraseña de llavero nueva, y **Desbloquear** pide la contraseña del llavero.
@@ -271,9 +271,9 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-site
 ## Cuando tu primer oficial se muda {#when-your-first-mate-moves}
 
 Cuando tu primer oficial se muda a otra computadora, tus secretos se van con él.
-Pulsa **Mudar ahora** y confirma una vez en la computadora que deja: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows.
+Presiona **Mudar ahora** y confirma una vez en la computadora que deja: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows.
 Pasan sellados para que solo la nueva computadora pueda abrirlos, y ahí no se pregunta nada.
-Si el llavero de esa computadora está bloqueado cuando tu primer oficial arranca ahí, una tarjeta ahí te pide desbloquearlo y pulsar **Volver a intentar**.
+Si el llavero de esa computadora está bloqueado cuando tu primer oficial arranca ahí, una tarjeta ahí te pide desbloquearlo y presionar **Volver a intentar**.
 Tus dispositivos que aprueban se mudan también, y una Mac que deja tu primer oficial pasa a ser uno de ellos.
 Las decisiones guardadas empiezan vacías en la nueva computadora.
 Si no confirmas, tu primer oficial se queda donde está.

@@ -274,7 +274,7 @@ Consulta [Proyectos](/es/projects/#focus-on-one-project).
 
 ## H {#h}
 
-### Equipo principal {#home}
+### Computadora principal {#home}
 
 Las palabras que el mapa de Configuración → **Dispositivos** pone debajo de la computadora donde vive tu primer oficial.
 Consulta [Tus otras computadoras](/es/your-other-computers/#the-computer-where-your-first-mate-lives).

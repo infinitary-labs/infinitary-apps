@@ -134,7 +134,7 @@ La pantalla dice «Se detuvo dos veces antes de terminar de iniciarse. Tu trabaj
 - **Reintentar** inicia Infinitary una vez más.
 - **Restablecer Infinitary** empieza de nuevo como recién instalado.
   Pregunta primero, con **Conservar todo** para volver, y después tu computadora confirma que eres tú.
-  Elimina todo lo que Infinitary guarda en esta computadora, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y commits.
+  Elimina todo lo que Infinitary guarda en esta computadora, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y confirmaciones.
 - **Salir** cierra la pantalla, que vuelve a aparecer la próxima vez que se inicia Infinitary.
 
 Las pantallas que Infinitary muestra cuando no puede abrir tu trabajo guardado también ofrecen **Restablecer Infinitary**.

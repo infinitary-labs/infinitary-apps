@@ -23,8 +23,8 @@ Tu carpeta de `kunchenguid/firstmate` nunca se modifica, así que sigue funciona
    En la computadora de tu primer oficial, los botones y el comando abren el selector de carpetas y redactan el pedido con la ruta de esa carpeta en el cuadro de mensaje sin enviarlo.
 2. Un tripulante lee esa carpeta y cualquier hogar local de segundos oficiales sin cambiar ningún archivo, y luego informa de los proyectos encontrados.
 3. Tu primer oficial propone esos proyectos en la tarjeta de configuración de proyectos de Infinitary.
-   Elige qué añadir y ajusta la configuración de cada proyecto antes de confirmar.
-4. Cuando se hayan añadido los proyectos, el tripulante muestra una tarjeta para el resto: tareas en cola por proyecto, preferencias fijas redactadas como directrices, archivos de secretos por ruta y cualquier trabajo en curso.
+   Elige qué agregar y ajusta la configuración de cada proyecto antes de confirmar.
+4. Cuando se hayan agregado los proyectos, el tripulante muestra una tarjeta para el resto: tareas en cola por proyecto, preferencias fijas redactadas como directrices, archivos de secretos por ruta y cualquier trabajo en curso.
 5. Elige **Bring these over** para registrar las tareas elegidas, guardar las directrices elegidas e iniciar una tarea de traslado de secretos por cada archivo elegido.
 
 Si no indicaste una carpeta, tu primer oficial te pide la ruta en una línea y nunca busca en tu disco.
@@ -45,7 +45,7 @@ Si no indicaste una carpeta, tu primer oficial te pide la ruta en una línea y n
   Cuando una rama ya está subida sin nada pendiente, también puedes detener tú mismo ese agente y dejar que Infinitary tome el relevo.
 - **Historial e informes**: las tareas terminadas, los archivos históricos y los informes pasados permanecen en tu carpeta de `kunchenguid/firstmate`.
 - **Maquinaria sin equivalente**: vigilantes, backends de sesión, grupos de worktrees y modos ausente se sustituyen por la supervisión propia, las copias de trabajo y la app complementaria de Infinitary.
-- **Hogares en otros ordenadores**: los hogares remotos de segundos oficiales accesibles por SSH se nombran sin leerse; añade ese ordenador en [Tus otros ordenadores](/es/your-other-computers/) para migrarlo también.
+- **Hogares en otras computadoras**: los hogares remotos de segundos oficiales accesibles por SSH se nombran sin leerse; agrega esa computadora en [Tus otras computadoras](/es/your-other-computers/) para migrarlo también.
 
 Retirar `kunchenguid/firstmate` o borrar su carpeta es siempre un paso tuyo una vez que haya aterrizado su trabajo en curso.
 

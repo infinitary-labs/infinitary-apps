@@ -66,7 +66,7 @@ Déjala vacía, e Infinitary crea una clave a partir del nombre del proyecto.
 
 Para un proyecto alojado en otro sitio, pídeselo a tu primer oficial.
 
-Si hay cuentas limitadas a proyectos seleccionados, **Añadir proyecto** las muestra con casillas sin marcar. Marca solo las cuentas que puede usar el proyecto nuevo. Las configuradas para **Todos los proyectos** ya lo incluyen.
+Si hay cuentas limitadas a proyectos seleccionados, **Agregar proyecto** las muestra con casillas sin marcar. Marca solo las cuentas que puede usar el proyecto nuevo. Las configuradas para **Todos los proyectos** ya lo incluyen.
 
 ## Tu inicio de sesión de GitHub, GitLab o Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
@@ -92,9 +92,9 @@ Tu inicio de sesión se queda en esta computadora.
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.
 El trabajo que lo necesita espera hasta que lo hagas.
 
-En **Ajustes → Integraciones**, abre **Identidad de los commits** en una conexión de GitHub o GitLab para elegir el nombre y el correo de los nuevos commits de las tareas.
+En **Ajustes → Integraciones**, abre **Identidad de las confirmaciones** en una conexión de GitHub o GitLab para elegir el nombre y el correo de las nuevas confirmaciones de las tareas.
 Elige **Usar la configuración de Git** para mantener los valores predeterminados.
-Esto no cambia tu inicio de sesión ni los commits anteriores.
+Esto no cambia tu inicio de sesión ni las confirmaciones anteriores.
 
 ## Varios repositorios en un proyecto {#several-repositories-in-one-project}
 
@@ -138,7 +138,7 @@ Las etiquetas te ayudan a encontrar y agrupar tareas, y nada más en Infinitary 
 La página de un proyecto enumera sus etiquetas en **Etiquetas**, cada una con el número de tareas que la llevan.
 
 - **Sugerir etiquetas**, que aparece mientras un proyecto no tiene etiquetas, pide a tu primer oficial que lea las tareas del proyecto y responda con una tarjeta de etiquetas sugeridas que puedes cambiar respondiendo.
-- **Añadir una etiqueta** pide el nombre de la etiqueta y qué tareas entran.
+- **Agregar una etiqueta** pide el nombre de la etiqueta y qué tareas entran.
 - **Editar** cambia el nombre o la descripción de una etiqueta.
   Una etiqueta a la que le cambias el nombre sigue en las tareas que la llevan.
 - **Quitar** saca la etiqueta de todas las tareas que la llevan, después de una pregunta que dice cuántas son.
@@ -191,7 +191,7 @@ Abre un proyecto en **Configuración → Proyectos** para elegir cómo se fusion
 
 **Rama de trabajo** nombra la rama de la que empieza el trabajo nuevo, con la que se pone al día y hacia la que se ofrece.
 La carpeta del proyecto se pone al día en esa rama después de una fusión.
-Se pide a un ordenador emparejado que se actualice antes de que el trabajo nuevo de ese proyecto empiece allí.
+Se pide a una computadora emparejada que se actualice antes de que el trabajo nuevo de ese proyecto empiece allí.
 Déjala vacía para usar la rama predeterminada del proyecto.
 Un nombre que no es una rama donde vive el proyecto se rechaza, y el trabajo no empieza desde otra rama.
 Una solicitud de incorporación que apuntes a otra rama sigue apuntando allí.
@@ -212,7 +212,7 @@ Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando
 
 En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
 **Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.
-**Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que pulses **Reanudar**.
+**Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que presiones **Reanudar**.
 Estos botones funcionan igual en la ventana de Infinitary en otra computadora que controla a tu primer oficial.
 **Detener** cierra el lote que se está comprobando después de preguntarte: sus cambios vuelven al principio de la fila, conservan su aprobación y esperan en pausa hasta que los empieces.
 Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salvo en Bitbucket Data Center, cuyas comprobaciones ejecuta otro servicio.
@@ -249,7 +249,7 @@ En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión, ocul
 
 **Indicar la ayuda de IA** está activado en un proyecto cuyos cambios pasan por solicitudes de incorporación de cambios.
 Cuando un tripulante revisa la solicitud de incorporación de cambios de otra persona, el comentario que publica empieza con una línea que dice que lo escribió un tripulante de Infinitary.
-Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluirla.
+Cambia la línea y presiona **Guardar**, o desactiva el interruptor para no incluirla.
 
 ## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
 
@@ -272,13 +272,13 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comproba
 - Un ajuste que el archivo omite sigue siendo tuyo para cambiarlo en Configuración, y quitar un ajuste del archivo devuelve el valor que guardó Configuración.
 - En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
 - Un cambio que fusionaste tú surte efecto en cuanto está en la rama predeterminada.
-  Si llega a ella desde la rama de trabajo en un solo commit combinado, espera a **Aplicar** en su lugar.
+  Si llega a ella desde la rama de trabajo en una sola confirmación combinada, espera a **Aplicar** en su lugar.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
 - Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
 
 ## Las cuentas de un proyecto {#the-accounts-a-project-uses}
 
-En cuanto una cuenta se limita con **Usar en**, la página de un proyecto en **Configuración → Proyectos** muestra una línea **Cuentas**: las cuentas en las que puede ejecutarse su trabajo, en este ordenador y en tus otros ordenadores.
+En cuanto una cuenta se limita con **Usar en**, la página de un proyecto en **Configuración → Proyectos** muestra una línea **Cuentas**: las cuentas en las que puede ejecutarse su trabajo, en esta computadora y en tus otras computadoras.
 Para cambiarlo, abre el menú de la cuenta en **Configuración → Inteligencia** y elige **Usar en**; consulta [Elegir qué hace cada cuenta](/es/subscriptions-and-quota/#choose-which-account-does-what).
 Si ninguna cuenta puede ejecutar el proyecto, su trabajo espera hasta que alguna pueda.
 

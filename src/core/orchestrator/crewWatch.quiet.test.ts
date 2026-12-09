@@ -142,6 +142,29 @@ describe("CrewSupervisor", () => {
     );
   });
 
+  // A call that already returned is not listed, so the note and the crew
+  // status answer carry no call words.
+  it("names no call for a quiet turn whose only call already ended", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Run the phone tests",
+      intent: intentOf("run the phone tests"),
+    });
+    await tick();
+    const start = Date.now();
+    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "bash" });
+    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "bash" });
+
+    supervisor.watch.checkQuietTasks(start + QUIET_CARD_MS + 60_000);
+    await tick();
+
+    const notes = tasks.timeline(taskId).map((event) => event.text ?? "");
+    expect(notes.at(-1)).toBe("quiet for 21 minutes; may be stuck");
+    expect(notes.some((text) => text.includes("no result from"))).toBe(false);
+    expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toBeUndefined();
+  });
+
   // INF-2603, the captain's answer "Keep it for the 20-minute alert; the
   // two-hour wake fires anyway, naming the job and any open call".
   it("keeps a running job's silence for the quiet alert, and wakes at two hours naming the job and the open call (INF-2603)", async () => {

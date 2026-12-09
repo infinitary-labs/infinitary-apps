@@ -141,10 +141,6 @@ describe("the account folder's config and environment", () => {
     ).toContain('[env]\nUSERPROFILE = "C:\\\\Users\\\\Ada"');
   });
 
-  // Intent: a defect the live check found on the installed 2.0.15. The
-  // program caches the skills it ships in its own folder during an
-  // account's first session, after which every later session on that
-  // account refused at its isolation check.
   it("hides the skills the program ships and caches in the account's own folder", () => {
     const home = join(scratchDir("cursor-account-"), "home");
     ensureCursorAgentHome(home, { HOME: "/Users/ada" }, "darwin");

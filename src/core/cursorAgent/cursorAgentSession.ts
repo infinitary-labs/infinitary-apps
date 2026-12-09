@@ -293,6 +293,7 @@ export class CursorAgentSession implements ModelSession {
       if (deps.stopOpening?.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
       await session.stageSkills();
       await session.attach();
+      if (session.ending.signal.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
     } catch (caught) {
       session.dispose();
       if (caught instanceof CursorAgentRefusal && caught.cutOff) session.noteCutOff(caught.cutOff);
@@ -491,7 +492,7 @@ export class CursorAgentSession implements ModelSession {
       },
       (method, params) => this.answerRequest(method, params),
       GROK_ACP_WORDS,
-      observe && ((seen) => observe({ pid: acp.pid ?? 0, ...headersHidden(seen) })),
+      observe && ((seen) => observe({ pid: acp.pid ?? 0, ...serversHidden(seen) })),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
@@ -614,6 +615,8 @@ export class CursorAgentSession implements ModelSession {
     }
     const live: Live = { acp, sessionId };
     await this.chooseModel(live, opened);
+    // Told of the models offered or served, the owner may have ended the session.
+    if (this.ending.signal.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
     if (this.id !== sessionId || !this.record) {
       this.id = sessionId;
       this.record = new AcpRecord(
@@ -1050,22 +1053,38 @@ export function grokUsageOf(answer: unknown): FmUsage | undefined {
   return Object.keys(read).length > 0 ? read : undefined;
 }
 
-/** A message with the value of each header it names for a server shown only as present. */
-function headersHidden(seen: AcpSeen): AcpSeen {
+/**
+ * A message as the observer sees it: each server the app gives the program
+ * with its header values shown only as present, and each server the program
+ * says it loaded on its own by its label alone (`entryLabel`), as the
+ * refusal names it, never with what it holds.
+ */
+function serversHidden(seen: AcpSeen): AcpSeen {
   const message = "to" in seen ? seen.to : seen.from;
+  let hidden = message;
   const params = isRecord(message.params) ? message.params : undefined;
-  if (!params || !Array.isArray(params.mcpServers)) return seen;
-  const mcpServers = params.mcpServers.map((server: unknown) =>
-    isRecord(server) && Array.isArray(server.headers)
-      ? {
-          ...server,
-          headers: server.headers.map((header: unknown) =>
-            isRecord(header) ? { ...header, value: "(present)" } : header,
-          ),
-        }
-      : server,
-  );
-  const hidden = { ...message, params: { ...params, mcpServers } };
+  if (params && Array.isArray(params.mcpServers)) {
+    const mcpServers = params.mcpServers.map((server: unknown) =>
+      isRecord(server) && Array.isArray(server.headers)
+        ? {
+            ...server,
+            headers: server.headers.map((header: unknown) =>
+              isRecord(header) ? { ...header, value: "(present)" } : header,
+            ),
+          }
+        : server,
+    );
+    hidden = { ...hidden, params: { ...params, mcpServers } };
+  }
+  const result = isRecord(message.result) ? message.result : undefined;
+  const meta = result && isRecord(result._meta) ? result._meta : undefined;
+  if (result && meta && Array.isArray(meta.mcpServers)) {
+    const mcpServers = meta.mcpServers.map((server: unknown, index: number) =>
+      entryLabel(server, "mcpServers", index),
+    );
+    hidden = { ...hidden, result: { ...result, _meta: { ...meta, mcpServers } } };
+  }
+  if (hidden === message) return seen;
   return "to" in seen ? { to: hidden } : { from: hidden };
 }
 

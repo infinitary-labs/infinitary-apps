@@ -6,7 +6,14 @@ import {
   SECRETS_WORDS,
   type SecretsView,
 } from "../../shared/secrets";
-import { runWords, type SecretAsk, secretApprovalBody } from "./approvalCard";
+import {
+  checkedFacts,
+  runWords,
+  type SecretAsk,
+  secretApprovalBody,
+  secretAskOf,
+  secretRowsBody,
+} from "./approvalCard";
 
 // Intent: INF-1690's accepted plan (the captain's direction B), piece 2: the
 // approval card "names the key and the task, says who asks, what runs and
@@ -259,5 +266,96 @@ describe("the approval card that asks the person's question", () => {
     );
     expect(first?.attribs.role).toBe("status");
     expect(first && DomUtils.textContent(first)).toBe(notice);
+  });
+
+  // Intent: INA-6's approved plan, part 1: the card names the fields a run may
+  // hand back, on an open row and on the Output line, so a changed field set
+  // is something the person reads before it binds.
+  it("names the typed fields a run may hand back, in the open rows and on the Output line", () => {
+    const fields = [
+      { name: "cost_usd", kind: "number", minimum: 0, maximum: 1_000_000, multipleOf: 0.01 },
+      { name: "period_start", kind: "date" },
+    ] as const;
+    const returns = ["cost_usd (a number from 0 to 1000000, decimals: 2)", "period_start (a date)"];
+    const facts = {
+      executable: { path: "/bin/sh", sha256: "a".repeat(64), copied: false },
+      argv: ["/bin/sh"],
+      inputs: [],
+      cwd: "/workspace",
+      env: { ANTHROPIC_ADMIN_API_KEY: "key" },
+      delivery: "environment" as const,
+      result: [...fields],
+    };
+    const described = { operation: "op", operations: ["op"], facts, secrets: [] };
+    // The ask is built the way the app builds it, so the card reads the run's own fields.
+    const typed = secretAskOf(
+      {
+        describe: () => described as never,
+        describeBrokered: () => undefined,
+      },
+      "typed-1",
+      "task-1",
+    );
+    expect(typed.run).toMatchObject({ returns });
+    const body = secretApprovalBody(request, typed, request.secrets);
+    expect(
+      rows(body, SECRET_APPROVAL_CARD_WORDS.listRequest).find(
+        ([label]) => label === SECRET_APPROVAL_CARD_WORDS.returns,
+      )?.[1],
+    ).toBe(returns.join("; "));
+    const checked = checkedFacts(facts, [{ ref: "key", label: "Anthropic admin key" }]);
+    expect(checked.find((fact) => fact.name === SECRET_CHECKED_WORDS.output)?.value).toBe(
+      `Stays private except ${returns.join("; ")}, which the crew hears after exit status 0, with whether it finished and its exit code.`,
+    );
+  });
+  // Intent: the INA-9 re-review finding: a card shared by several waiting runs
+  // reads each typed run's fields on its open row, not only in the folded details.
+  it("names the typed fields on the open row of a shared card", () => {
+    const facts = {
+      executable: { path: "/bin/sh", sha256: "a".repeat(64), copied: false },
+      argv: ["/bin/sh"],
+      inputs: [],
+      cwd: "/workspace",
+      env: { ANTHROPIC_ADMIN_API_KEY: "key" },
+      delivery: "environment" as const,
+      result: [
+        {
+          name: "cost_usd",
+          kind: "number" as const,
+          minimum: 0,
+          maximum: 1_000_000,
+          multipleOf: 0.01,
+        },
+      ],
+    };
+    const described = { operation: "op", operations: ["op"], facts, secrets: [] };
+    const ask = (id: string, withFields: boolean) =>
+      secretAskOf(
+        {
+          describe: () =>
+            (withFields
+              ? described
+              : { ...described, facts: { ...facts, result: undefined } }) as never,
+          describeBrokered: () => undefined,
+        },
+        id,
+        "task-1",
+      );
+    const body = secretRowsBody(
+      [
+        { use: { ...request, request: "typed" }, ask: ask("typed", true), joined: false },
+        { use: { ...request, request: "plain" }, ask: ask("plain", false), joined: false },
+      ],
+      [],
+      undefined,
+      "here",
+      [],
+      { task: false, always: true },
+    );
+    const openPart = (id: string) =>
+      body.split(`data-secret-row="${id}"`)[1]?.split("<details")[0] ?? "";
+    expect(openPart("typed")).toContain(SECRET_APPROVAL_CARD_WORDS.returns);
+    expect(openPart("typed")).toContain("cost_usd (a number from 0 to 1000000, decimals: 2)");
+    expect(openPart("plain")).not.toContain(SECRET_APPROVAL_CARD_WORDS.returns);
   });
 });

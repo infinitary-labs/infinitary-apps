@@ -4431,6 +4431,7 @@
     <string name="secretsApprovalReason">Its reason</string>
     <string name="secretsApprovalReasonCrewmate">Crewmate\'s reason</string>
     <string name="secretsApprovalRequest">Request</string>
+    <string name="secretsApprovalReturns">Hands back</string>
     <string name="secretsApprovalRuns">Runs</string>
     <string name="secretsApprovalSecret">Secret</string>
     <string name="secretsApprovalSecrets">Secrets</string>
@@ -4513,6 +4514,10 @@
     <string name="secretsEnrollConfirmOn">%2$s cannot confirm it is you, so confirm this on %1$s, which asks for its own confirmation.</string>
     <string name="secretsEnrollConfirmReason">let %1$s approve Secrets uses on %2$s</string>
     <string name="secretsEnrollHomeReason">Let %1$s approve Secrets uses.</string>
+    <string name="secretsFieldDate">%1$s (a date)</string>
+    <string name="secretsFieldNumber">%3$s (a number from %2$s to %1$s, decimals: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s (a whole number from %2$s to %1$s)</string>
+    <string name="secretsFieldsOutput">Stays private except %1$s, which the crew hears after exit status 0, with whether it finished and its exit code.</string>
     <string name="secretsHistoryExportTitle">Export Secrets history</string>
     <string name="secretsKeyOpenTitle">Choose its separate recovery key</string>
     <string name="secretsKeySaveMessage">Keep this key separately from the archive. Anyone with both can read the saved secrets. There is no key reset.</string>

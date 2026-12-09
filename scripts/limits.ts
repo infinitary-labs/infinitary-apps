@@ -227,6 +227,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Automic Vault holds at most 1 MiB per secret; a larger value arrives unticked as too large and stays where it is",
     ),
   },
+  "src/core/secrets/resultFields.ts": {
+    RESULT_OUTPUT_MAX_BYTES: physical(
+      "the output is read no further and the use ends with a typed field problem; the program prints only the fields",
+    ),
+    RESULT_FIELDS_MAX: physical(
+      "the check refuses the field set as the problem result; name four fields or fewer, the number the approval card can show whole",
+    ),
+    BOUND_MAX: physical(
+      "the check refuses the field set as the problem result; keep the bounds within a billion, which the reader judges exactly",
+    ),
+    PLACES_MAX: physical(
+      "the check refuses the field set as the problem result; use a multipleOf of 0.000001 or coarser, which the reader judges exactly",
+    ),
+  },
   "src/core/secrets/bringJson.ts": {
     JSON_DEPTH_MAX: physical("invalid source; ask the tool for a flat object with the names to keep"),
   },

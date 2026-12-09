@@ -4266,6 +4266,7 @@
     <string name="secretsApprovalReason">이유</string>
     <string name="secretsApprovalReasonCrewmate">선원의 이유</string>
     <string name="secretsApprovalRequest">요청</string>
+    <string name="secretsApprovalReturns">돌려주는 값</string>
     <string name="secretsApprovalRuns">실행</string>
     <string name="secretsApprovalSecret">비밀 정보</string>
     <string name="secretsApprovalSecrets">비밀 정보</string>
@@ -4346,6 +4347,10 @@
     <string name="secretsEnrollConfirmOn">%2$s은(는) 본인인지 확인할 수 없어요. %1$s에서 확인하세요. %1$s이(가) 자체 확인을 요청해요.</string>
     <string name="secretsEnrollConfirmReason">%1$s이(가) %2$s의 비밀 정보 사용을 승인하도록 허용</string>
     <string name="secretsEnrollHomeReason">%1$s에서 비밀 정보 사용을 승인하도록 허용해요.</string>
+    <string name="secretsFieldDate">%1$s(날짜)</string>
+    <string name="secretsFieldNumber">%3$s(%2$s부터 %1$s까지의 숫자, 소수 자릿수: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s(%2$s부터 %1$s까지의 정수)</string>
+    <string name="secretsFieldsOutput">%1$s을(를) 제외하고 비공개로 유지됩니다. 종료 상태 0 이후 크루는 완료 여부 및 종료 코드와 함께 이를 전달받습니다.</string>
     <string name="secretsHistoryExportTitle">비밀 정보 기록 내보내기</string>
     <string name="secretsKeyOpenTitle">해당 복구 키 선택</string>
     <string name="secretsKeySaveMessage">이 키는 보관 파일과 따로 보관하세요. 둘 다 가진 사람은 저장된 비밀 정보를 읽을 수 있어요. 키를 재설정하는 방법은 없어요.</string>

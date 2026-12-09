@@ -13,6 +13,7 @@ import { escapeCardText } from "../orchestrator/cardText";
 import type { BrokerFacts } from "./brokers";
 import type { ProtectedSecrets } from "./protected";
 import type { RecipientFacts } from "./recipient";
+import type { ResultField } from "./resultFields";
 
 type Use = SecretsView["uses"][number];
 
@@ -41,6 +42,8 @@ type ProgramRun = {
    * (docs/secrets.md, "A decision that follows the project").
    */
   follows?: true;
+  /** The typed fields it may hand back to the crew, in the words the card reads. */
+  returns?: readonly string[];
 };
 
 /**
@@ -147,9 +150,22 @@ export function checkedFacts(
     { name: words.arguments, value: facts.argv.map(shellWord).join(" ") },
     { name: words.folder, value: facts.cwd },
     { name: words.secrets, value: goesIn(facts.env, secrets) },
-    { name: words.output, value: words.outputValue },
+    {
+      name: words.output,
+      value: facts.result
+        ? words.outputFields(facts.result.map(fieldWords).join("; "))
+        : words.outputValue,
+    },
     { name: words.limit, value: words.limitValue },
   ];
+}
+
+/** One approved result field in the words the card reads: its name and what it may hold. */
+function fieldWords(field: ResultField): string {
+  const words = SECRET_CHECKED_WORDS;
+  if (field.kind === "date") return words.fieldDate(field.name);
+  const places = Math.round(-Math.log10(field.multipleOf));
+  return words.fieldNumber(field.name, field.minimum, field.maximum, places);
 }
 
 /** Which variable gets which secret, each secret by the name Settings shows. */
@@ -275,7 +291,8 @@ export function secretApprovalBody(
   const what =
     run.kind === "program"
       ? row(words.runs, `<code class="secret-request-cmd">${text(runWords(run))}</code>`) +
-        (run.computer ? row(words.on, `<b>${text(run.computer)}</b>`) : "")
+        (run.computer ? row(words.on, `<b>${text(run.computer)}</b>`) : "") +
+        (run.returns?.length ? row(words.returns, text(run.returns.join("; "))) : "")
       : row(words.sends, `<code class="secret-request-cmd">${text(run.destination)}</code>`) +
         row(words.request, text(run.operation));
   const checked = [
@@ -387,6 +404,7 @@ export function secretAskOf(
         argv: script.facts.argv,
         cwd: script.facts.cwd,
         env: script.facts.env,
+        ...(script.facts.result ? { returns: script.facts.result.map(fieldWords) } : {}),
         ...(script.computer ? { computer: script.computer.label } : {}),
         // A run's own key leads a second one only when it names the project
         // (`operationKeys`, `elsewhereOperations`).
@@ -463,6 +481,9 @@ export function secretRowsBody(
       `<label class="inf-ask-out"><input type="checkbox" name="${text(secretRowField(use.request))}" value="${SECRET_ROW_VALUE}" checked> ${text(words.allow)}</label>`,
       "</div>",
       `<ul class="secret-row-secrets" aria-label="${text(card.listSecrets)}">${secrets}</ul>`,
+      run.kind === "program" && run.returns?.length
+        ? `<p class="secret-row-returns"><b>${text(card.returns)}</b> ${text(run.returns.join("; "))}</p>`
+        : "",
       `<p class="inf-ask-why">“${text(use.reason)}”</p>`,
       `<p class="secret-row-task">${text(ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? ` · ${text(words.on(run.computer))}` : ""}</p>`,
       `<details class="secret-row-checked"><summary>${text(card.checked)}</summary><dl class="secret-request-deep" aria-label="${text(card.listChecked)}">${checked}</dl></details>`,
@@ -488,6 +509,7 @@ export function secretRowsBody(
     .secret-request .inf-ask-call { white-space:normal; overflow-wrap:anywhere; }
     .secret-row-secrets { list-style:none; margin:var(--space-1) 0 0; padding:0; display:grid; row-gap:2px; font-size:var(--text-sm); }
     .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
+    .secret-row-returns { margin:var(--space-1) 0 0; font-size:var(--text-sm); }
     .secret-row-task { margin:var(--space-1) 0 0; font-size:var(--text-sm); color:var(--fg-3); }
     .secret-row-checked { margin:var(--space-1) 0 0; padding:0; border:0; border-radius:0; }
     .secret-row-checked summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }

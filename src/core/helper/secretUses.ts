@@ -159,6 +159,8 @@ export class SecretUsesThere implements SecretsCommand {
   /** The same checks a request meets, here and at the home, with nothing recorded, approved or run. */
   async check(input: UseCheckInput): Promise<UseCheck> {
     const copied: UseCheckInput = structuredClone(input);
+    // A computer that runs work takes no typed fields yet: refused before any card, a bad set included.
+    if (copied.result !== undefined) return { problem: "result" };
     if (!validInjection({ ...copied, id: "check", reason: "Check before asking" }))
       throw new Error("Invalid check request.");
     if (!copied.cwd) return { problem: "folder" };
@@ -190,6 +192,8 @@ export class SecretUsesThere implements SecretsCommand {
     // Copy before awaiting: the requesting program cannot change what is asked.
     const copied: Injection = structuredClone(input);
     if (!validInjection(copied)) throw new Error("Invalid injection request.");
+    // Its program would run with no fields named on the card, so nothing is asked.
+    if (copied.result !== undefined) return { request: copied.id, state: "unavailable" };
     const digest = inputDigest(copied);
     const known = this.intents.get(copied.id);
     if (known) {

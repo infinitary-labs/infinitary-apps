@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "e44e53b4cc2703df"
+    "67bb52a36e74563b"
   "#when-several-runs-wait":
     "91f56ece7698f8c7"
   "#saved-decisions":
@@ -117,6 +117,7 @@ O cartão diz exatamente o que o receberia:
 - **Segredo**: cada segredo, e o nome com que o programa o recebe.
 - **Executa**: o comando exato.
 - **Motivo do tripulante**: o motivo do tripulante, com as próprias palavras.
+- **Devolve**: aparece só quando a execução nomeia até quatro números ou datas que pode devolver, como o custo de um mês. O tripulante ouve só esses campos, e só depois que o programa termina com status 0; **Permitir nesta tarefa** não é oferecido para ela.
 
 **Tudo o que foi verificado** lista o que o Infinitary verificou sobre o programa, e o que não conseguiu verificar.
 Depois escolha:

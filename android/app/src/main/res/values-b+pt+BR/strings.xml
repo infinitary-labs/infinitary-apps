@@ -4596,6 +4596,7 @@
     <string name="secretsApprovalReason">O motivo</string>
     <string name="secretsApprovalReasonCrewmate">Motivo do tripulante</string>
     <string name="secretsApprovalRequest">Requisição</string>
+    <string name="secretsApprovalReturns">Devolve</string>
     <string name="secretsApprovalRuns">Executa</string>
     <string name="secretsApprovalSecret">Segredo</string>
     <string name="secretsApprovalSecrets">Segredos</string>
@@ -4680,6 +4681,10 @@
     <string name="secretsEnrollConfirmOn">%2$s não consegue confirmar que é você, então confirme isto em %1$s, que pede a própria confirmação.</string>
     <string name="secretsEnrollConfirmReason">deixar %1$s aprovar usos de Segredos em %2$s</string>
     <string name="secretsEnrollHomeReason">Permitir que %1$s aprove usos de segredos.</string>
+    <string name="secretsFieldDate">%1$s (uma data)</string>
+    <string name="secretsFieldNumber">%3$s (um número de %2$s a %1$s, casas decimais: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s (um número inteiro de %2$s a %1$s)</string>
+    <string name="secretsFieldsOutput">Continua privado, exceto %1$s, que a tripulação recebe após o status de saída 0, com a informação de que terminou e o código de saída.</string>
     <string name="secretsHistoryExportTitle">Exportar o histórico de Segredos</string>
     <string name="secretsKeyOpenTitle">Escolha a chave de recuperação separada dele</string>
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>

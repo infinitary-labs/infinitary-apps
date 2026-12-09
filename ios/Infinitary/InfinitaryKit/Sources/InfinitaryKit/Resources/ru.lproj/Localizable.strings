@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "Причина";
 "secretsApprovalReasonCrewmate" = "Причина от члена экипажа";
 "secretsApprovalRequest" = "Запрос";
+"secretsApprovalReturns" = "Возвращает";
 "secretsApprovalRuns" = "Запускает";
 "secretsApprovalSecret" = "Секрет";
 "secretsApprovalSecrets" = "Секреты";
@@ -3843,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ не может подтвердить, что это вы, поэтому подтвердите это на %1$@: он запросит собственное подтверждение.";
 "secretsEnrollConfirmReason" = "разрешить %1$@ одобрять использование Секретов на компьютере %2$@";
 "secretsEnrollHomeReason" = "Разрешить %1$@ одобрять использование Секретов.";
+"secretsFieldDate" = "%1$@ (дата)";
+"secretsFieldNumber" = "%3$@ (число от %2$@ до %1$@, знаков после запятой: %4$@)";
+"secretsFieldWhole" = "%3$@ (целое число от %2$@ до %1$@)";
+"secretsFieldsOutput" = "Остаётся закрытым, кроме %1$@: экипаж услышит это после статуса выхода 0 вместе с тем, завершилась ли программа, и её кодом выхода.";
 "secretsHistoryExportTitle" = "Экспортировать историю Секретов";
 "secretsKeyOpenTitle" = "Выберите отдельный ключ восстановления";
 "secretsKeySaveMessage" = "Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.";

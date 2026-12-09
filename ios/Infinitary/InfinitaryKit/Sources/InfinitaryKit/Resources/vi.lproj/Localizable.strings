@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "Lý do của nó";
 "secretsApprovalReasonCrewmate" = "Lý do của thủy thủ";
 "secretsApprovalRequest" = "Yêu cầu";
+"secretsApprovalReturns" = "Trả về";
 "secretsApprovalRuns" = "Chạy";
 "secretsApprovalSecret" = "Bí mật";
 "secretsApprovalSecrets" = "Các bí mật";
@@ -3843,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên %1$@, máy sẽ tự yêu cầu xác nhận.";
 "secretsEnrollConfirmReason" = "cho %1$@ duyệt các lần dùng Bí mật trên %2$@";
 "secretsEnrollHomeReason" = "Cho phép %1$@ duyệt việc dùng bí mật.";
+"secretsFieldDate" = "%1$@ (một ngày)";
+"secretsFieldNumber" = "%3$@ (số từ %2$@ đến %1$@, số chữ số thập phân: %4$@)";
+"secretsFieldWhole" = "%3$@ (số nguyên từ %2$@ đến %1$@)";
+"secretsFieldsOutput" = "Vẫn riêng tư, trừ %1$@, mà đội nhận được sau trạng thái thoát 0, cùng với việc nó đã kết thúc chưa và mã thoát.";
 "secretsHistoryExportTitle" = "Xuất lịch sử Bí mật";
 "secretsKeyOpenTitle" = "Chọn khóa khôi phục riêng của tệp lưu trữ";
 "secretsKeySaveMessage" = "Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.";

@@ -5,9 +5,15 @@ import { type ReadValue, readValue, zeroFill } from "./bringReaders";
 const JSON_DEPTH_MAX = 64;
 
 /** Exact top-level field names only. No output-derived text escapes this reader. */
-export function readJson(output: Buffer, names: readonly string[]): Map<string, ReadValue> | null {
+export function readJson(
+  output: Buffer,
+  names: readonly string[],
+  numbers: readonly string[] = [],
+): Map<string, ReadValue> | null {
   if (!isUtf8(output)) return null;
   const selected = new Set(names);
+  // A name in `numbers` is read as a number's own text and nothing else.
+  const numeric = new Set(numbers);
   const found = new Map<string, ReadValue>();
   // Reuse one zeroable scratch buffer for decoded strings, including keys.
   const bytes = Buffer.alloc(output.length);
@@ -151,8 +157,17 @@ export function readJson(output: Buffer, names: readonly string[]): Map<string, 
           if (found.has(name)) invalid();
           if (peek() === 34) {
             const field = string(true);
-            found.set(name, field.text ? readValue(bytes.subarray(0, field.size)) : "not-text");
+            found.set(
+              name,
+              field.text && !numeric.has(name)
+                ? readValue(bytes.subarray(0, field.size))
+                : "not-text",
+            );
             bytes.fill(0, 0, field.size);
+          } else if (numeric.has(name) && (peek() === 45 || digit())) {
+            const start = at;
+            value(1);
+            found.set(name, Buffer.from(output.subarray(start, at)));
           } else {
             value(1);
             found.set(name, "not-text");

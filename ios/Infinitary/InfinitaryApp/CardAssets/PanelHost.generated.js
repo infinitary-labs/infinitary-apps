@@ -97953,6 +97953,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Request`;
   }
+  function secretsApprovalReturns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعيد`;
+      case "de":
+        return `Gibt zurück`;
+      case "es":
+        return `Devuelve`;
+      case "fr":
+        return `Renvoie`;
+      case "ja":
+        return `返す値`;
+      case "ko":
+        return `돌려주는 값`;
+      case "pt-BR":
+        return `Devolve`;
+      case "ru":
+        return `Возвращает`;
+      case "vi":
+        return `Trả về`;
+      case "zh-Hans":
+        return `返回`;
+      case "zh-Hant":
+        return `回傳`;
+      case "en-XA":
+        return `[Ĥáñðš ƀáçķ ~~~~]`;
+      case "ar-XB":
+        return `‮Hands back‬`;
+    }
+    return `Hands back`;
+  }
   function secretsApprovalRuns() {
     switch (currentLanguage()) {
       case "ar":
@@ -100496,6 +100527,139 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Let ‬${device}‮ approve Secrets uses.‬`;
     }
     return `Let ${device} approve Secrets uses.`;
+  }
+  function secretsFieldDate(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} (تاريخ)`;
+      case "de":
+        return `${name} (ein Datum)`;
+      case "es":
+        return `${name} (una fecha)`;
+      case "fr":
+        return `${name} (une date)`;
+      case "ja":
+        return `${name}（日付）`;
+      case "ko":
+        return `${name}(날짜)`;
+      case "pt-BR":
+        return `${name} (uma data)`;
+      case "ru":
+        return `${name} (дата)`;
+      case "vi":
+        return `${name} (một ngày)`;
+      case "zh-Hans":
+        return `${name}（日期）`;
+      case "zh-Hant":
+        return `${name}（日期）`;
+      case "en-XA":
+        return `[${name} (á ðáţé) ~~~]`;
+      case "ar-XB":
+        return `${name}‮ (a date)‬`;
+    }
+    return `${name} (a date)`;
+  }
+  function secretsFieldNumber(input2) {
+    const maximum = input2.maximum;
+    const minimum = input2.minimum;
+    const name = input2.name;
+    const places = input2.places;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} (رقم من ${minimum} إلى ${maximum}، المنازل العشرية: ${places})`;
+      case "de":
+        return `${name} (eine Zahl von ${minimum} bis ${maximum}, Nachkommastellen: ${places})`;
+      case "es":
+        return `${name} (un número de ${minimum} a ${maximum}, decimales: ${places})`;
+      case "fr":
+        return `${name} (un nombre de ${minimum} à ${maximum}, décimales : ${places})`;
+      case "ja":
+        return `${name}（${minimum} から ${maximum} までの数値、小数桁数: ${places}）`;
+      case "ko":
+        return `${name}(${minimum}부터 ${maximum}까지의 숫자, 소수 자릿수: ${places})`;
+      case "pt-BR":
+        return `${name} (um número de ${minimum} a ${maximum}, casas decimais: ${places})`;
+      case "ru":
+        return `${name} (число от ${minimum} до ${maximum}, знаков после запятой: ${places})`;
+      case "vi":
+        return `${name} (số từ ${minimum} đến ${maximum}, số chữ số thập phân: ${places})`;
+      case "zh-Hans":
+        return `${name}（${minimum} 到 ${maximum} 的数字，小数位数：${places}）`;
+      case "zh-Hant":
+        return `${name}（${minimum} 到 ${maximum} 的數字，小數位數：${places}）`;
+      case "en-XA":
+        return `[${name} (á ñûɱƀéŕ ƒŕöɱ ${minimum} ţö ${maximum}, ðéçîɱáļš: ${places}) ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ (a number from ‬${minimum}‮ to ‬${maximum}‮, decimals: ‬${places}‮)‬`;
+    }
+    return `${name} (a number from ${minimum} to ${maximum}, decimals: ${places})`;
+  }
+  function secretsFieldWhole(input2) {
+    const maximum = input2.maximum;
+    const minimum = input2.minimum;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} (عدد صحيح من ${minimum} إلى ${maximum})`;
+      case "de":
+        return `${name} (eine ganze Zahl von ${minimum} bis ${maximum})`;
+      case "es":
+        return `${name} (un número entero de ${minimum} a ${maximum})`;
+      case "fr":
+        return `${name} (un nombre entier de ${minimum} à ${maximum})`;
+      case "ja":
+        return `${name}（${minimum} から ${maximum} までの整数）`;
+      case "ko":
+        return `${name}(${minimum}부터 ${maximum}까지의 정수)`;
+      case "pt-BR":
+        return `${name} (um número inteiro de ${minimum} a ${maximum})`;
+      case "ru":
+        return `${name} (целое число от ${minimum} до ${maximum})`;
+      case "vi":
+        return `${name} (số nguyên từ ${minimum} đến ${maximum})`;
+      case "zh-Hans":
+        return `${name}（${minimum} 到 ${maximum} 的整数）`;
+      case "zh-Hant":
+        return `${name}（${minimum} 到 ${maximum} 的整數）`;
+      case "en-XA":
+        return `[${name} (á ŵĥöļé ñûɱƀéŕ ƒŕöɱ ${minimum} ţö ${maximum}) ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ (a whole number from ‬${minimum}‮ to ‬${maximum}‮)‬`;
+    }
+    return `${name} (a whole number from ${minimum} to ${maximum})`;
+  }
+  function secretsFieldsOutput(input2) {
+    const fields = input2.fields;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى خاصًا باستثناء ${fields}، ويسمعه الطاقم بعد حالة الخروج 0، مع ما إذا انتهى ورمز خروجه.`;
+      case "de":
+        return `Bleibt privat, außer ${fields}; die Crew hört diese nach Exit-Status 0, dazu ob es fertig wurde und den Exit-Code.`;
+      case "es":
+        return `Sigue siendo privado, salvo ${fields}, que la tripulación oye tras el estado de salida 0, junto con si terminó y su código de salida.`;
+      case "fr":
+        return `Reste privé, sauf ${fields}, que l'équipage reçoit après le statut de sortie 0, avec l'indication de la fin et le code de sortie.`;
+      case "ja":
+        return `${fields} を除いて非公開のままです。終了ステータス 0 の後、クルーには、終了したかどうかと終了コードとともにこれが伝わります。`;
+      case "ko":
+        return `${fields}을(를) 제외하고 비공개로 유지됩니다. 종료 상태 0 이후 크루는 완료 여부 및 종료 코드와 함께 이를 전달받습니다.`;
+      case "pt-BR":
+        return `Continua privado, exceto ${fields}, que a tripulação recebe após o status de saída 0, com a informação de que terminou e o código de saída.`;
+      case "ru":
+        return `Остаётся закрытым, кроме ${fields}: экипаж услышит это после статуса выхода 0 вместе с тем, завершилась ли программа, и её кодом выхода.`;
+      case "vi":
+        return `Vẫn riêng tư, trừ ${fields}, mà đội nhận được sau trạng thái thoát 0, cùng với việc nó đã kết thúc chưa và mã thoát.`;
+      case "zh-Hans":
+        return `除 ${fields} 外保持私密；退出状态为 0 后，团队只会听到这些字段，以及是否完成和退出码。`;
+      case "zh-Hant":
+        return `除 ${fields} 外保持私密；結束狀態為 0 後，團隊只會聽到這些欄位，以及是否完成和結束碼。`;
+      case "en-XA":
+        return `[Šţáýš þŕîṽáţé éẋçéþţ ${fields}, ŵĥîçĥ ţĥé çŕéŵ ĥéáŕš áƒţéŕ éẋîţ šţáţûš 0, ŵîţĥ ŵĥéţĥéŕ îţ ƒîñîšĥéð áñð îţš éẋîţ çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stays private except ‬${fields}‮, which the crew hears after exit status 0, with whether it finished and its exit code.‬`;
+    }
+    return `Stays private except ${fields}, which the crew hears after exit status 0, with whether it finished and its exit code.`;
   }
   function secretsHistoryExportTitle() {
     switch (currentLanguage()) {
@@ -196746,6 +196910,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalReason,
     secretsApprovalReasonCrewmate,
     secretsApprovalRequest,
+    secretsApprovalReturns,
     secretsApprovalRuns,
     secretsApprovalSecret,
     secretsApprovalSecrets,
@@ -196822,6 +196987,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollConfirmOn,
     secretsEnrollConfirmReason,
     secretsEnrollHomeReason,
+    secretsFieldDate,
+    secretsFieldNumber,
+    secretsFieldWhole,
+    secretsFieldsOutput,
     secretsHistoryExportTitle,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
@@ -202301,6 +202470,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalReason": [],
     "secretsApprovalReasonCrewmate": [],
     "secretsApprovalRequest": [],
+    "secretsApprovalReturns": [],
     "secretsApprovalRuns": [],
     "secretsApprovalSecret": [],
     "secretsApprovalSecrets": [],
@@ -202377,6 +202547,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollConfirmOn": ["computer", "home"],
     "secretsEnrollConfirmReason": ["device", "home"],
     "secretsEnrollHomeReason": ["device"],
+    "secretsFieldDate": ["name"],
+    "secretsFieldNumber": ["maximum", "minimum", "name", "places"],
+    "secretsFieldWhole": ["maximum", "minimum", "name"],
+    "secretsFieldsOutput": ["fields"],
     "secretsHistoryExportTitle": [],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],

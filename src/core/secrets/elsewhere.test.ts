@@ -178,6 +178,33 @@ describe("Secrets used from a computer that runs work", () => {
     },
   );
 
+  // Intent: INA-6's approved plan, part 1 (typed fields from this computer
+  // only; part 2 carries them from a computer that runs work): a run there that
+  // names fields asks no one and runs nothing, so no card hides the fields.
+  it("refuses a run that names typed fields, before any card", BUDGET, async () => {
+    const h = home();
+    await h.settings.put(INPUT);
+    const there = workComputer(h.settings, BUILD_MAC);
+    const run = await program();
+    const result = {
+      type: "object",
+      required: ["cost_usd"],
+      properties: { cost_usd: { type: "number", minimum: 0, maximum: 10, multipleOf: 0.01 } },
+    };
+    const cards = h.cards.length;
+    expect(await there.check({ ...run.use("typed"), result })).toEqual({ problem: "result" });
+    expect(await there.inject({ ...run.use("typed"), result })).toEqual({
+      request: "typed",
+      state: "unavailable",
+    });
+    // A set Secrets would refuse still answers as the problem, never as a thrown error.
+    expect(await there.check({ ...run.use("typed"), result: { type: "string" } })).toEqual({
+      problem: "result",
+    });
+    expect(h.cards).toHaveLength(cards);
+    expect(await run.lines()).toEqual([]);
+  });
+
   // INF-7106: a crewmate told its run waits on the captain heard nothing
   // more until the program ended.
   it(

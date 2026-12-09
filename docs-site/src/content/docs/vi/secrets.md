@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "e44e53b4cc2703df"
+    "67bb52a36e74563b"
   "#when-several-runs-wait":
     "91f56ece7698f8c7"
   "#saved-decisions":
@@ -117,6 +117,7 @@ Thẻ cho biết chính xác cái gì sẽ nhận được bí mật:
 - **Bí mật**: từng bí mật, và tên mà chương trình nhận nó.
 - **Chạy**: lệnh chính xác.
 - **Lý do của thủy thủ**: lý do của thủy thủ, bằng lời của chính nó.
+- **Trả về**: chỉ hiện khi lần chạy nêu tối đa bốn số hoặc ngày mà nó được trả về, như chi phí của một tháng. Thủy thủ chỉ nghe các trường đó, và chỉ sau khi chương trình thoát với trạng thái 0; **Cho phép trong tác vụ này** không được đưa ra cho lần chạy ấy.
 
 **Mọi thứ đã được kiểm tra** liệt kê những gì Infinitary đã kiểm tra về chương trình, và những gì nó không thể kiểm tra.
 Sau đó hãy chọn:

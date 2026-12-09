@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "Su motivo";
 "secretsApprovalReasonCrewmate" = "Motivo del tripulante";
 "secretsApprovalRequest" = "Solicitud";
+"secretsApprovalReturns" = "Devuelve";
 "secretsApprovalRuns" = "Ejecuta";
 "secretsApprovalSecret" = "Secreto";
 "secretsApprovalSecrets" = "Secretos";
@@ -3843,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ no puede confirmar que eres tú, así que confírmalo en %1$@, que pide su propia confirmación.";
 "secretsEnrollConfirmReason" = "permitir que %1$@ apruebe usos de Secretos en %2$@";
 "secretsEnrollHomeReason" = "Permitir que %1$@ apruebe usos de secretos.";
+"secretsFieldDate" = "%1$@ (una fecha)";
+"secretsFieldNumber" = "%3$@ (un número de %2$@ a %1$@, decimales: %4$@)";
+"secretsFieldWhole" = "%3$@ (un número entero de %2$@ a %1$@)";
+"secretsFieldsOutput" = "Sigue siendo privado, salvo %1$@, que la tripulación oye tras el estado de salida 0, junto con si terminó y su código de salida.";
 "secretsHistoryExportTitle" = "Exportar el historial de Secretos";
 "secretsKeyOpenTitle" = "Elegir su clave de recuperación aparte";
 "secretsKeySaveMessage" = "Guarda esta clave separada del archivo. Quien tenga ambos puede leer los secretos guardados. La clave no se puede restablecer.";

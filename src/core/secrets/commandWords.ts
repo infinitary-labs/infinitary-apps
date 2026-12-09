@@ -3,7 +3,7 @@ import type { UseCheck, UseCheckProblem } from "./requests";
 /** The one command name, shared by its launcher, help and a granted task's instructions. */
 export const SECRETS_COMMAND = "infinitary-secrets-axi";
 
-const SECRETS_USE_START = `Your task can request protected secret access: run \`${SECRETS_COMMAND}\` to list the secrets the captain added, and its help for exact requests, status and cancellation. Before asking, \`check\` the exact run: it says which check fails, or whether asking raises the captain's card. Values and raw recipient output never return to you. Infinitary raises its own approval card; never ask for a value in a card or conversation. `;
+const SECRETS_USE_START = `Your task can request protected secret access: run \`${SECRETS_COMMAND}\` to list the secrets the captain added, and its help for exact requests, status and cancellation. Before asking, \`check\` the exact run: it says which check fails, or whether asking raises the captain's card. Values and raw recipient output never return to you; only the typed fields a run names with --result, and the captain approves, come back after exit status 0. Infinitary raises its own approval card; never ask for a value in a card or conversation. `;
 const SECRETS_USE_END = `A waiting request releases your shell: end the turn, and its result resumes this task through its inbox. After an app restart, read its status before continuing; never repeat an unknown outcome. Listing or naming a reference grants no access, and approval to use a secret does not authorize an external action.`;
 
 /** Served only with the closed command facade, never because a task names a project or secret. */
@@ -56,6 +56,9 @@ export const SECRETS_CHECK_WORDS = {
       "The script's #! line names no interpreter that could be checked. Name the interpreter as the program and the script as its first argument.",
     unavailable:
       "Secrets cannot check this run now. Nothing was asked; when the work needs it, say so in your report.",
+    // i18n-exempt: served to the asking agent, which reads English
+    result:
+      "The --result fields are not ones Secrets takes. Name one to four required fields, each a number with minimum, maximum and a multipleOf from 1 down to 0.000001 (bounds within a billion), or a string with format date, as an object result_schema with no other keys. A computer that runs work does not hand back --result fields yet. Nothing was asked.",
     // i18n-exempt: served to the asking agent, which reads English
     confirmation: `This run passed every check, but ${CANNOT_CONFIRM}, so it cannot be allowed and inject raises no card. Nothing was asked. ${REPORT_IT}`,
   } satisfies Record<UseCheckProblem, string>,

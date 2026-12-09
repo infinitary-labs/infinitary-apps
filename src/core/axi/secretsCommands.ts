@@ -6,6 +6,7 @@ import {
   type SecretBringStatus,
   validSecretBring,
 } from "../secrets/bring";
+import { checkWords } from "../secrets/commandWords";
 import {
   type Injection,
   SECRETS_COMMAND,
@@ -14,6 +15,7 @@ import {
   type UseReceipt,
   validInjection,
 } from "../secrets/requests";
+import { resultFieldsOf } from "../secrets/resultFields";
 import type { AxiCommand, TaskAxiCli } from "./cli";
 import type { ChannelReply } from "./protocol";
 
@@ -72,6 +74,34 @@ async function call(
     help: `Run ${SECRETS_COMMAND} again to read the kept answer; do not repeat the operation.`,
   };
 }
+/**
+ * `--result`: the typed fields a run may hand back, as a result_schema. Duplicate
+ * decoded keys refuse as they do in --env, so no field is read two ways.
+ */
+function resultSchema(raw: string): Record<string, unknown> | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+  const object = parsed as Record<string, unknown>;
+  const properties = object.properties;
+  const names = properties && typeof properties === "object" ? Object.keys(properties).length : 0;
+  const quoted = raw.match(/"(?:[^"\\]|\\.)*"\s*:/g) ?? [];
+  // Each property's own keys and the schema's, counted from the text, match what parsing kept.
+  const kept =
+    Object.keys(object).length +
+    names +
+    Object.values((properties ?? {}) as Record<string, unknown>).reduce<number>(
+      (sum, one) => sum + (one && typeof one === "object" ? Object.keys(one).length : 0),
+      0,
+    );
+  if (quoted.length !== kept) return undefined;
+  return resultFieldsOf(object) ? object : undefined;
+}
+
 function invalid(): never {
   throw new AxiError("The request is not valid. Use this command's --help.", "VALIDATION_ERROR");
 }
@@ -95,6 +125,10 @@ function mapping(raw: string): Record<string, string> {
   return parsed as Record<string, string>;
 }
 
+// i18n-exempt: served to the crew in English
+const RESULT_HELP =
+  'Optional --result names up to four fields the approved run may hand back, written as a result_schema: {"type":"object","required":["cost_usd","period_start"],"properties":{"cost_usd":{"type":"number","minimum":0,"maximum":1000000,"multipleOf":0.01},"period_start":{"type":"string","format":"date"}}}. Each field is required and is a number with minimum, maximum and a multipleOf of 1, 0.1, down to 0.000001 (bounds within a billion), or a string with format date. The captain approves the fields with the run. After exit status 0 only those fields come back, as result, or resultProblem naming the field and missing, kind, range, places, format or output, never a value; the program prints one JSON object of at most 64 KiB on standard output. A run that names fields is never covered by Allow for this task.';
+
 const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
   list: {
     usage: "list",
@@ -113,10 +147,9 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
     },
   },
   check: {
-    usage: "check --env '<JSON references>' -- <program> [args...]",
-    description:
-      "Check one exact program operation before asking: the same checks inject makes. Asks no one, records nothing and runs nothing.",
-    flags: { "--env": "value" },
+    usage: "check --env '<JSON references>' [--result '<JSON>'] -- <program> [args...]",
+    description: `Check one exact program operation before asking: the same checks inject makes. Asks no one, records nothing and runs nothing. ${RESULT_HELP}`,
+    flags: { "--env": "value", "--result": "value" },
     run: async (args, connection) => {
       let env: unknown;
       try {
@@ -124,16 +157,23 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
       } catch {
         invalid();
       }
-      const input = { env, argv: args.positional } as Injection;
+      const raw = args.flags["--result"];
+      const result = raw === undefined ? undefined : resultSchema(String(raw));
+      // A field set Secrets does not take is the one check that needs no home to answer.
+      if (raw !== undefined && !result) {
+        const refused: UseCheck = { problem: "result" };
+        return { check: refused, help: checkWords(refused) };
+      }
+      const input = { env, argv: args.positional, ...(result ? { result } : {}) } as Injection;
       if (!validInjection({ ...input, id: "check", reason: "Check before asking" })) invalid();
       return call(connection, "check", "secrets.check", input);
     },
   },
   inject: {
-    usage: "inject --env '<JSON references>' --reason '<why>' --id <intent> -- <program> [args...]",
-    description:
-      "Request one exact program operation. Values go only to the approved recipient, not this shell. Approval is separate.",
-    flags: { "--env": "value", "--reason": "value", "--id": "value" },
+    usage:
+      "inject --env '<JSON references>' [--result '<JSON>'] --reason '<why>' --id <intent> -- <program> [args...]",
+    description: `Request one exact program operation. Values go only to the approved recipient, not this shell. Approval is separate. ${RESULT_HELP}`,
+    flags: { "--env": "value", "--result": "value", "--reason": "value", "--id": "value" },
     run: async (args, connection) => {
       let env: unknown;
       try {
@@ -141,11 +181,16 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
       } catch {
         invalid();
       }
+      const raw = args.flags["--result"];
+      const result = raw === undefined ? undefined : resultSchema(String(raw));
+      // A field set Secrets does not take refuses before any card; `check` says so.
+      if (raw !== undefined && !result) invalid();
       const input = {
         id: args.flags["--id"],
         reason: args.flags["--reason"],
         env,
         argv: args.positional,
+        ...(result ? { result } : {}),
       } as Injection;
       if (!validInjection(input)) invalid();
       return call(connection, "inject", "secrets.inject", input);

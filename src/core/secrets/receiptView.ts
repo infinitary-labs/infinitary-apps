@@ -14,8 +14,10 @@ export function receiptView(
   const historical = historyByRequest
     ? historyByRequest.get(receipt.request)
     : owner.protected.history().find((item) => item.request === receipt.request);
+  // The handed-back fields belong to the crew's wake, never to the Settings view the schema parses.
+  const { result: _result, resultProblem: _problem, ...shown } = receipt;
   return {
-    ...receipt,
+    ...shown,
     reason: script?.reason ?? broker?.reason ?? historical?.reason ?? "",
     recipient: script?.facts.executable.path ?? broker?.facts.label ?? historical?.program ?? "",
     facts: script

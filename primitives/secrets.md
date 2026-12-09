@@ -51,7 +51,7 @@ Fresh trusted authentication approves the exact request digest and expiry, not t
 A synchronous execution reservation prevents racing approvals from launching twice; the backend journals and consumes authority before the effect.
 Status never launches or repeats an operation.
 Cancellation withdraws unused authority and does not claim to stop an already-sent effect.
-Receipts distinguish waiting, executing, completed, denied, cancelled, expired, invalidated, unavailable and unknown, with actual exit status on completion.
+Receipts distinguish waiting, executing, completed, denied, cancelled, expired, invalidated, unavailable and unknown, with actual exit status on completion and, for a run that named typed fields, only those approved number and date fields or the field problem (`docs/secrets.md`, "Typed result").
 Backend errors and raw output never become receipt text.
 The journal makes each use durable: after a restart a consumed use with no recorded end is unknown, a waiting one is invalidated, and the same intent answers its earlier receipt.
 

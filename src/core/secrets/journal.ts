@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { RuleEffect } from "./authority";
 import { canonical, type RootKeys, writePrivateFile } from "./custody";
 import type { EndedUseReceipt, UseReceipt, UseState } from "./requests";
+import type { ResultFacts } from "./resultFields";
 
 /** How a use was approved: fresh authentication here, a signed decision elsewhere, or a saved rule. */
 /** `sign-in`: the app spent its own sign-in, made in the app, which is the consent. */
@@ -66,7 +67,7 @@ export type JournalEntry =
   | { kind: "approved"; request: string; method: ApprovalMethod; device?: string }
   /** Written and synced before the recipient starts; the effect may follow. */
   | { kind: "consumed"; request: string }
-  | { kind: "completed"; request: string; exitCode?: number }
+  | ({ kind: "completed"; request: string; exitCode?: number } & ResultFacts)
   /** `reconciled` marks a state the owner settled at its next open, not one it watched happen. */
   | { kind: "ended"; request: string; state: EndState; reconciled?: true };
 
@@ -268,8 +269,16 @@ export class UseJournal {
   /** Settled receipts and the intents that named them, so a restart never runs an intent again. */
   restored(): { intent: string; inputDigest: string; receipt: UseReceipt }[] {
     const digests = new Map<string, string>();
-    for (const { entry } of this.lines)
+    // The handed-back values stay out of History, which Settings, export and the recovery archive read; only the restored answer has them.
+    const answers = new Map<string, ResultFacts>();
+    for (const { entry } of this.lines) {
       if (entry.kind === "requested") digests.set(entry.request, entry.inputDigest);
+      else if (entry.kind === "completed")
+        answers.set(entry.request, {
+          ...(entry.result ? { result: entry.result } : {}),
+          ...(entry.resultProblem ? { resultProblem: entry.resultProblem } : {}),
+        });
+    }
     return this.liveHistory().map((item) => ({
       intent: item.intent,
       inputDigest: digests.get(item.request) ?? "",
@@ -277,6 +286,7 @@ export class UseJournal {
         request: item.request,
         state: item.state,
         ...(item.exitCode !== undefined ? { exitCode: item.exitCode } : {}),
+        ...answers.get(item.request),
       },
     }));
   }

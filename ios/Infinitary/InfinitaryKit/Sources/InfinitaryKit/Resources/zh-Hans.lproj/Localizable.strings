@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "理由";
 "secretsApprovalReasonCrewmate" = "船员的理由";
 "secretsApprovalRequest" = "请求";
+"secretsApprovalReturns" = "返回";
 "secretsApprovalRuns" = "运行";
 "secretsApprovalSecret" = "机密";
 "secretsApprovalSecrets" = "机密";
@@ -3843,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ 无法确认是你本人，请在 %1$@ 上确认，它会请你在那台电脑上确认。";
 "secretsEnrollConfirmReason" = "允许 %1$@ 批准 %2$@ 上机密的使用";
 "secretsEnrollHomeReason" = "允许 %1$@ 批准机密使用。";
+"secretsFieldDate" = "%1$@（日期）";
+"secretsFieldNumber" = "%3$@（%2$@ 到 %1$@ 的数字，小数位数：%4$@）";
+"secretsFieldWhole" = "%3$@（%2$@ 到 %1$@ 的整数）";
+"secretsFieldsOutput" = "除 %1$@ 外保持私密；退出状态为 0 后，团队只会听到这些字段，以及是否完成和退出码。";
 "secretsHistoryExportTitle" = "导出机密历史记录";
 "secretsKeyOpenTitle" = "选择它单独的恢复密钥";
 "secretsKeySaveMessage" = "请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。";

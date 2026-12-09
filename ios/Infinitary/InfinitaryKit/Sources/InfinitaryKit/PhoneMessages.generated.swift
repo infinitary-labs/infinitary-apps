@@ -3939,6 +3939,7 @@ public enum PhoneMessages {
     public static func `secretsApprovalReason`() -> String { PhoneWords.format("secretsApprovalReason", []) }
     public static func `secretsApprovalReasonCrewmate`() -> String { PhoneWords.format("secretsApprovalReasonCrewmate", []) }
     public static func `secretsApprovalRequest`() -> String { PhoneWords.format("secretsApprovalRequest", []) }
+    public static func `secretsApprovalReturns`() -> String { PhoneWords.format("secretsApprovalReturns", []) }
     public static func `secretsApprovalRuns`() -> String { PhoneWords.format("secretsApprovalRuns", []) }
     public static func `secretsApprovalSecret`() -> String { PhoneWords.format("secretsApprovalSecret", []) }
     public static func `secretsApprovalSecrets`() -> String { PhoneWords.format("secretsApprovalSecrets", []) }
@@ -4015,6 +4016,10 @@ public enum PhoneMessages {
     public static func `secretsEnrollConfirmOn`(`computer`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmOn", [`computer`, `home`]) }
     public static func `secretsEnrollConfirmReason`(`device`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmReason", [`device`, `home`]) }
     public static func `secretsEnrollHomeReason`(`device`: String) -> String { PhoneWords.format("secretsEnrollHomeReason", [`device`]) }
+    public static func `secretsFieldDate`(`name`: String) -> String { PhoneWords.format("secretsFieldDate", [`name`]) }
+    public static func `secretsFieldNumber`(`maximum`: String, `minimum`: String, `name`: String, `places`: String) -> String { PhoneWords.format("secretsFieldNumber", [`maximum`, `minimum`, `name`, `places`]) }
+    public static func `secretsFieldWhole`(`maximum`: String, `minimum`: String, `name`: String) -> String { PhoneWords.format("secretsFieldWhole", [`maximum`, `minimum`, `name`]) }
+    public static func `secretsFieldsOutput`(`fields`: String) -> String { PhoneWords.format("secretsFieldsOutput", [`fields`]) }
     public static func `secretsHistoryExportTitle`() -> String { PhoneWords.format("secretsHistoryExportTitle", []) }
     public static func `secretsKeyOpenTitle`() -> String { PhoneWords.format("secretsKeyOpenTitle", []) }
     public static func `secretsKeySaveMessage`() -> String { PhoneWords.format("secretsKeySaveMessage", []) }
@@ -10773,6 +10778,7 @@ extension PhoneWords {
         "secretsApprovalReason": [],
         "secretsApprovalReasonCrewmate": [],
         "secretsApprovalRequest": [],
+        "secretsApprovalReturns": [],
         "secretsApprovalRuns": [],
         "secretsApprovalSecret": [],
         "secretsApprovalSecrets": [],
@@ -10849,6 +10855,10 @@ extension PhoneWords {
         "secretsEnrollConfirmOn": ["computer", "home"],
         "secretsEnrollConfirmReason": ["device", "home"],
         "secretsEnrollHomeReason": ["device"],
+        "secretsFieldDate": ["name"],
+        "secretsFieldNumber": ["maximum", "minimum", "name", "places"],
+        "secretsFieldWhole": ["maximum", "minimum", "name"],
+        "secretsFieldsOutput": ["fields"],
         "secretsHistoryExportTitle": [],
         "secretsKeyOpenTitle": [],
         "secretsKeySaveMessage": [],

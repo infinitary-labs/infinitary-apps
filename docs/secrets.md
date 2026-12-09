@@ -21,7 +21,7 @@ One protected owner must independently validate the exact recipient and operatio
 Protect custody and the authority-producing state, not just an encrypted file.
 The approved recipient receives a value and is trusted with it; this is not arbitrary-program containment or protection against every same-user malicious program, a compromised OS or an administrator.
 Direct and encoded output must not flow to the requesting agent merely because a masking pass found no familiar string.
-The default result is state and exit status; any typed projection or artifact needs its own reviewed rule.
+The default result is state and exit status; the one typed projection is a run's approved number and date fields ("Typed result"), and any other projection or artifact needs its own reviewed rule.
 Secret permission remains separate from consent for an external action.
 
 `ProtectedSecrets` refuses whenever custody, protected rules, the recipient's checked inputs or the durable journal is unavailable; there is no plaintext, environment or unprotected fallback.
@@ -47,6 +47,7 @@ The channel adds the calling shell's working folder as the request's working dir
 A request may name a slash-rooted folder or a fully qualified Windows drive path; the recipient checks the folder on the computer where the program would run.
 `status <request>` reads a receipt and never executes again; `cancel <request>` withdraws unused authority.
 `check --env '<references>' -- <program> [args...]` is the crew's pre-check (see "The crew's pre-check").
+`check` and `inject` take `--result '<result_schema>'` to name the typed fields a run may hand back ("Typed result").
 Help and version use the ordinary runtime; unknown flags and unsupported commands refuse.
 `ask` asks the captain to keep a secret by name, place and reason ("Asking to keep a secret").
 There is no `get`, `approve`, raw-output mode or session-wide environment export.
@@ -57,7 +58,7 @@ No command may turn a reference into an agent-readable value.
 
 Every request is checked before its card, and the crew can run the same checks itself first, so the person fills in nothing (INF-1690's plan, piece 3).
 `check` takes the run `inject` would take, from the same shell folder, without a reason or an intent, and `ProtectedSecrets.check` makes the checks `prepare` makes: every named secret is one the crew can use, the working folder exists, no variable is one a recipient keeps from the host, the program is a file from the working folder or on the search path, and a script's `#!` line names an interpreter that resolves.
-It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` the asking task's Allow for this task covers answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
+It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable`, `confirmation` or `result`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` the asking task's Allow for this task covers answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
 An unknown and a hidden secret answer alike, and an answer names no value.
 It journals, approves, keeps and runs nothing, and removes the private copies it made while checking.
 The channel adds the host's words for the answer (`SECRETS_CHECK_WORDS`, `commandWords.ts`): what failed and what to change, or whether asking raises a card, runs at once under a saved decision or the task's allowance, or is refused under a saved Never.
@@ -482,7 +483,7 @@ When a task closes, each use still waiting that only closed tasks asked for ends
 Crew uses waiting on this computer at the same time share one Secrets card, whatever task asked (INF-10968's plan, part 1, for the outside request #901, and its answer that the card is shared by every task).
 A crew use that finds a card of crew uses up joins it as a row; a use no task asked for, such as an app service's, keeps a card of its own, and so does a crew use while a press on that card is still being answered (`UseCards.joinable`).
 One card lists at most `SECRET_CARD_ROWS` (8) rows; a use that finds every card full raises its own, which later uses join.
-A card with one row is the one-use card above; with more, it draws the integration-ask shape (`secretRowsBody` in `approvalCard.ts`, the `inf-asks` frame classes): a numbered row per use naming its program, its secrets, the reason in the requester's words, its task and this computer, a box named `inf-secret-allow-<request>` that comes ticked, and a tally counting the ticked rows.
+A card with one row is the one-use card above; with more, it draws the integration-ask shape (`secretRowsBody` in `approvalCard.ts`, the `inf-asks` frame classes): a numbered row per use naming its program, its secrets, the fields it may hand back when it names any, the reason in the requester's words, its task and this computer, a box named `inf-secret-allow-<request>` that comes ticked, and a tally counting the ticked rows.
 The card belongs to its task while one task asked every row, and to no task otherwise; then every task it lists waits on the captain while it is up (`ListedTasks` in `src/core/tasks/listedTasks.ts`, which `asksAbout` reads for every reader of the cards about a task: the idle ladder's captain gate, a report's wait on the captain, and the merge and close holds), so no listed task's crewmate is woken as idle, no listed task merges or closes past its waiting use, and the card files no operation row of its own; the card's every exit, an answer included, releases them.
 
 A press answers exactly the rows its drawing listed (`answersForRows` in `answersForRows.ts`).
@@ -534,6 +535,23 @@ The computer-bound key, the digest of that computer and the bound facts, stays s
 The bound facts are real paths, so a copy whose real path is not the folder the roster names, such as one reached through a link, keeps only the computer-bound key.
 Nothing changes on that computer, which binds and sends the same facts.
 The card's Always allow line says how far a project key reaches (`SECRET_APPROVAL_CARD_WORDS.alwaysProject`): this exact run in this project, on any of the person's computers, from any task; a run with no project key keeps the line naming its computer, or none here.
+
+### Typed result
+
+A run on this computer may name up to four number or date fields it hands back, so the crew can act on a figure such as a month's cost while the rest of the program's output stays private (INA-6's plan, part 1, approved by the captain: the person approves each field set on the run's own card, with no release).
+`--result` on `inject` and `check` is written in a task's `result_schema` syntax and read by `resultFieldsOf` (`src/core/secrets/resultFields.ts`): an object root of one to four required properties and no other keys, each either a number with `minimum`, `maximum` (within a billion) and a `multipleOf` of 1, 0.1, down to 0.000001, or a string with `format` date.
+Anything else refuses before a card: `inject` fails validation and `check` answers the problem `result`, so no text a program prints can leave through a field.
+The field set rides in the request (`Injection.result`) and in the recipient's facts (`RecipientFacts.result`), in name order, so it is inside both operation keys and the digest the card and a phone sign.
+A run that names none leaves the key out, so it hashes exactly as before and every saved decision keeps matching; `resultFields.test.ts` pins one key.
+Always allow therefore saves the program and its fields as one decision, and a changed field or limit asks again.
+The card names the fields on an open row and on the Output line (`checkedFacts`, `SECRET_CHECKED_WORDS.outputFields`), with each number's limits.
+Allow for this task never covers a run that names fields (`allowanceFor` and `offerUse` leave it out, and the run is bound from private copies): it asks, or meets its own saved decision.
+After exit status 0 and no other exit, the recipient reads the run's private standard output once, at most 64 KiB, with the exact-name reader a bring's JSON source uses (`readJson`), which skips every other field unread and refuses a duplicated or invalid object.
+A number is judged from its text as an exact decimal, never a float, for range and places; its digits stay exact because bounds stay within a billion and places within six.
+The answer's `result` holds each field by name, as a number or a `YYYY-MM-DD` date; a trailing zero a program wrote, as in 424.80, is not kept, since 424.8 is the same number.
+A field that did not fit answers `resultProblem` with the field and one of `missing`, `kind`, `range`, `places` or `format`, and output that is not one JSON object within the limit answers `output`; none carries a value.
+`status`, the end-of-use words (`deliveryWakes.ts`) and the journal's end line carry the fields, and `status` answers them after a restart.
+A task on a computer that runs work takes no fields yet: its command answers the problem `result` from `check` and `unavailable` from `inject`, before any card.
 
 ## Brokered uses and bounded reads
 
@@ -608,7 +626,7 @@ A script's interpreter is started directly with the script's copy, so neither it
 A `#!` line needs an absolute interpreter and at most one argument; `#!/usr/bin/env NAME` resolves NAME on the search path when the use is prepared, and any other form is refused.
 The working directory is bound by its real path.
 The recipient's environment is a short list of base variables from the host environment plus the approved values; a mapping onto a base variable is refused.
-Its output stays private and is removed with its folder when the use ends; removal is not secure erasure.
+Its output stays private and is removed with its folder when the use ends, except the approved fields of a run that names them ("Typed result"); removal is not secure erasure.
 Opening private output files and rechecking the bound recipient finish before the owner's final synchronous authorization check, with no await between that check and process spawn.
 The operation key a rule names is the digest of these facts, except inside a task's working copy ("A decision that follows the project").
 Sibling files a script reads while it runs and programs the recipient starts are not bound, a recipient's own children may outlive it, and a program that cannot run from a copy cannot be served this way.
@@ -674,6 +692,7 @@ A computer without the change hears no `inPlace` and keeps today's card.
 The journal (`<userData>/secrets/history.jsonl`) records each use's request, approval, consumption and end, one line per event, synced before the call returns.
 Each line carries a check chained to the line before it, so a forged or edited line ends what is read.
 Consumption is written before the recipient starts; a journal that cannot be written refuses the launch.
+The end line of a run that handed back fields carries them, or the problem, so a restored answer has them ("Typed result").
 At the next start, a use consumed with no recorded end is `unknown`, because its effect may have happened, and a use still waiting is `invalidated`.
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.

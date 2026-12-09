@@ -4431,6 +4431,7 @@
     <string name="secretsApprovalReason">Die Begründung</string>
     <string name="secretsApprovalReasonCrewmate">Grund des Crewmitglieds</string>
     <string name="secretsApprovalRequest">Anfrage</string>
+    <string name="secretsApprovalReturns">Gibt zurück</string>
     <string name="secretsApprovalRuns">Führt aus</string>
     <string name="secretsApprovalSecret">Geheimnis</string>
     <string name="secretsApprovalSecrets">Geheimnisse</string>
@@ -4513,6 +4514,10 @@
     <string name="secretsEnrollConfirmOn">%2$s kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$s, das nach seiner eigenen Bestätigung fragt.</string>
     <string name="secretsEnrollConfirmReason">%1$s Nutzungen von Geheimnisse auf %2$s freigeben lassen</string>
     <string name="secretsEnrollHomeReason">%1$s Geheimnisse freigeben lassen.</string>
+    <string name="secretsFieldDate">%1$s (ein Datum)</string>
+    <string name="secretsFieldNumber">%3$s (eine Zahl von %2$s bis %1$s, Nachkommastellen: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s (eine ganze Zahl von %2$s bis %1$s)</string>
+    <string name="secretsFieldsOutput">Bleibt privat, außer %1$s; die Crew hört diese nach Exit-Status 0, dazu ob es fertig wurde und den Exit-Code.</string>
     <string name="secretsHistoryExportTitle">Verlauf der Geheimnisse exportieren</string>
     <string name="secretsKeyOpenTitle">Den zugehörigen Wiederherstellungsschlüssel wählen</string>
     <string name="secretsKeySaveMessage">Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>

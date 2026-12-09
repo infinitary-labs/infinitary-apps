@@ -297,8 +297,10 @@ export type LaunchOptions = {
    * store reference there (`tests/helpers/launchedStore.ts`), for a check
    * outside Playwright that runs only on a store this launcher ran the app
    * on, such as the Cursor backend's live check on the account the app's own
-   * sign-in made there. A launch that also names a data folder of its own
-   * is refused before anything starts (`refuseOtherDataFolder`).
+   * sign-in made there. A launch that also names a data or work folder of
+   * its own is refused before anything starts (`refuseOtherDataFolder`), and
+   * the app's work folder is the store's own, whatever the runner's
+   * environment names (`hermeticEnv`'s `workDir`).
    */
   storeReference?: { parent: string };
 };
@@ -458,14 +460,17 @@ async function connectionPort(userDataDir: string): Promise<number> {
  * it: a throwaway data folder and HOME, Pi offline, and every reach to this
  * computer's own network and privacy log stood in. `launchApp` adds its
  * voice, microphone and Claude stand-ins; a spec that starts the built app
- * as a command of its own (`<app> run`) starts it in this one too.
+ * as a command of its own (`<app> run`) starts it in this one too. With
+ * `workDir`, the work folder is that one under every name the app reads
+ * (`HELPER_DATA_DIR`), never one the runner's own environment names.
  */
 export function hermeticEnv(input: {
   userDataDir: string;
   homeDir: string;
   loopbackPort: string;
+  workDir?: string;
 }): Record<string, string> {
-  const { userDataDir, homeDir, loopbackPort } = input;
+  const { userDataDir, homeDir, loopbackPort, workDir } = input;
   return {
     // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
     // even when this launch runs outside the e2e global setup.
@@ -560,21 +565,27 @@ export function hermeticEnv(input: {
     // the journeys expect (docs/i18n.md, "The language choice").
     INFINITARY_LANGUAGE: "en",
     INFINITARY_CONNECTION_LOOPBACK_PORT: loopbackPort,
+    ...(workDir
+      ? Object.fromEntries(SETTING_PREFIXES.map((prefix) => [`${prefix}HELPER_DATA_DIR`, workDir]))
+      : {}),
   };
 }
 
 /**
  * Refuses a launch that leaves a store reference when its caller names a
- * data folder of its own, as a folder to reuse, in the app's environment or
- * as Chromium's switch: any of them would win over the store the launch
- * makes, so the app would open another folder, possibly the person's own,
- * before the reference's check after it starts could refuse it.
+ * data or work folder of its own, as a folder to reuse, in the app's
+ * environment or as Chromium's switch: any of them would win over the store
+ * the launch makes, so the app would open another folder, possibly the
+ * person's own or a computer's joined work, before the reference's check
+ * after it starts could refuse it.
  */
 function refuseOtherDataFolder(options: LaunchOptions): void {
   const named = [
     ...(options.userDataDir ? ["userDataDir"] : []),
-    ...SETTING_PREFIXES.flatMap((prefix) =>
-      options.env?.[`${prefix}USER_DATA_DIR`] === undefined ? [] : [`${prefix}USER_DATA_DIR`],
+    ...["USER_DATA_DIR", "HELPER_DATA_DIR"].flatMap((setting) =>
+      SETTING_PREFIXES.flatMap((prefix) =>
+        options.env?.[`${prefix}${setting}`] === undefined ? [] : [`${prefix}${setting}`],
+      ),
     ),
     // Chromium reads a switch after `--`, `-` or, on Windows, `/`.
     ...(options.args ?? []).filter((arg) => /^(--?|\/)user-data-dir(=|$)/i.test(arg)),
@@ -677,7 +688,13 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.args ?? []),
     ],
     env: {
-      ...hermeticEnv({ userDataDir, homeDir, loopbackPort }),
+      ...hermeticEnv({
+        userDataDir,
+        homeDir,
+        loopbackPort,
+        // The folder the app would choose inside its store were none named (src/main/workContext.ts).
+        ...(options.storeReference ? { workDir: join(userDataDir, "work") } : {}),
+      }),
       INFINITARY_VOICE_MODEL_READY: options.voiceModelReady === false ? "0" : "1",
       // macOS's microphone answer is the spec's, never this Mac's own
       // (src/main/voice/micAccess.ts); a spec names another in `env`.

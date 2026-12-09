@@ -1,8 +1,10 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { helperPlace } from "../src/core/helper/place";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
+import { SETTING_PREFIXES } from "../src/shared/envSettings";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
 import { builtAppDir, hermeticEnv, launchApp } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -16,6 +18,7 @@ function temporaryCheckout() {
 }
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const dir of temporaryDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
@@ -75,9 +78,10 @@ describe("the hermetic environment", () => {
 /**
  * Intent: the Cursor backend's live check (outside request #379) runs only
  * on a store the isolated launcher made and ran the app on
- * (`tests/helpers/launchedStore.ts`). A data folder the caller names would
- * win over that store, so the app could open another folder, possibly the
- * person's own, before the reference's check after it starts.
+ * (`tests/helpers/launchedStore.ts`). A data or work folder the caller or
+ * the runner's own environment names would win over that store, so the app
+ * could open another folder, possibly the person's own or a computer's
+ * joined work, before the reference's check after it starts.
  */
 describe("a launch that leaves a store reference", () => {
   // The parent folder does not exist, so a launch the refusal let through
@@ -90,6 +94,8 @@ describe("a launch that leaves a store reference", () => {
       [{ userDataDir: other }, "userDataDir"],
       [{ env: { INFINITARY_USER_DATA_DIR: other } }, "INFINITARY_USER_DATA_DIR"],
       [{ env: { FM3000_USER_DATA_DIR: "" } }, "FM3000_USER_DATA_DIR"],
+      [{ env: { INFINITARY_HELPER_DATA_DIR: other } }, "INFINITARY_HELPER_DATA_DIR"],
+      [{ env: { FM3000_HELPER_DATA_DIR: other } }, "FM3000_HELPER_DATA_DIR"],
       [{ args: [`--user-data-dir=${other}`] }, `--user-data-dir=${other}`],
       [{ args: ["-user-data-dir", other] }, "-user-data-dir"],
     ] as const;
@@ -108,5 +114,24 @@ describe("a launch that leaves a store reference", () => {
     }).catch((caught: Error) => caught);
     // It failed past the refusal: on the missing parent, or on a checkout not built.
     expect(String(failure)).toMatch(/ENOENT|E2E requires a built Electron app/);
+  });
+
+  it("runs the app's work in the folder it names, whatever work folder the runner's own environment names", () => {
+    const dir = temporaryCheckout();
+    const joined = join(dir, "joined-work");
+    vi.stubEnv("INFINITARY_HELPER_DATA_DIR", joined);
+    vi.stubEnv("FM3000_HELPER_DATA_DIR", joined);
+    const store = join(dir, "infinitary-store-a1");
+    const workDir = join(store, "work");
+    const env = hermeticEnv({ userDataDir: store, homeDir: dir, loopbackPort: "40123", workDir });
+
+    // Read as the app's window and its work read it, and under each name a background run carries.
+    expect(helperPlace({ packaged: false, flavor: "dev", appData: dir, env }).dataDir).toBe(
+      workDir,
+    );
+    expect(SETTING_PREFIXES.map((prefix) => env[`${prefix}HELPER_DATA_DIR`])).toEqual([
+      workDir,
+      workDir,
+    ]);
   });
 });

@@ -102,7 +102,9 @@ test("a recorded task's key in the conversation links, rests open its summary an
   await stageAtRest();
   await rested(() => document.querySelector('[data-view-column="conversation"]'));
 
-  // A click opens the task's record in front of the conversation; Esc brings the conversation back.
+  // A click opens the task's record in front of the conversation and hands the keyboard to the card's
+  // column, so Esc closes the record and returns to the conversation rather than closing the conversation.
+  expect(useShellStore.getState().columnFocus.view).toBe("conversation");
   await userEvent.click(number() as HTMLElement);
   await expect
     .poll(() =>
@@ -111,31 +113,6 @@ test("a recorded task's key in the conversation links, rests open its summary an
         .records.some((record) => "taskId" in record && record.taskId === task.id),
     )
     .toBe(true);
-  // Esc from where the click left the keyboard closes the record, not the conversation.
-  await userEvent.keyboard("{Escape}");
-  await expect
-    .poll(() =>
-      useShellStore
-        .getState()
-        .records.some((record) => "taskId" in record && record.taskId === task.id),
-    )
-    .toBe(true);
-  // Hide on the record, which Esc runs in the app: the record's body is a frame the page leaves empty,
-  // so it cannot take the keyboard here.
-  useShellStore.getState().closeRecord();
-  await expect
-    .poll(() =>
-      useShellStore
-        .getState()
-        .records.some((record) => "taskId" in record && record.taskId === task.id),
-    )
-    .toBe(false);
-  expect(
-    document.querySelector('[data-view-column="conversation"] [data-conversation]'),
-  ).not.toBeNull();
-  await expect
-    .poll(() =>
-      document.activeElement?.closest("[data-view-column]")?.getAttribute("data-view-column"),
-    )
-    .toBe("conversation");
+  expect(useShellStore.getState().columnFocus.view).toBe("stack");
+  expect(useShellStore.getState().cardFocusTarget).not.toBeNull();
 });

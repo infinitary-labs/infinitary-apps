@@ -14,6 +14,7 @@ import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
 import { budgetTimer } from "../helpers/budgets";
 import { claimedPort } from "../helpers/claimedPort";
 import { standInDnsSd } from "../helpers/dnsSdStandIn";
+import { issueStoreReference } from "../helpers/launchedStore";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
@@ -282,6 +283,13 @@ export type LaunchOptions = {
    * that hears on opening that it was removed does (`pickKeyPreset`).
    */
   startsOver?: boolean;
+  /**
+   * Leave the store reference (`tests/helpers/launchedStore.ts`) in the
+   * data folder before the app starts, for a check outside Playwright that
+   * runs only on a store this launcher ran the app on, such as the Cursor
+   * backend's live check on the account the app's own sign-in made there.
+   */
+  storeReference?: boolean;
 };
 
 /** Where the default Claude stub lives in a run's userData (its Keychain record too). */
@@ -559,6 +567,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   // Playwright worker exits, inside the run's private TMPDIR either way.
   const userDataDir = options.userDataDir ?? scratchDir("infinitary-e2e-");
   const homeDir = options.homeDir ?? scratchDir("infinitary-home-");
+  if (options.storeReference) issueStoreReference(userDataDir);
   options.prepareHome?.(homeDir);
 
   let mockProvider: MockProviderServer | undefined = options.reuseMockProvider;

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -7,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import type { WebSearchChoice } from "@shared/webSearch";
@@ -36,6 +37,7 @@ import {
 } from "../session/session";
 import { boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
+import { cursorAgentEnv, ensureCursorAgentHome } from "./cursorAgentFolder";
 import { CursorAgentOffers } from "./cursorAgentModels";
 import { CURSOR_AGENT_WORDS, type CursorAgentSeen } from "./cursorAgentSession";
 import { createCursorAgentSessionFactory } from "./session";
@@ -204,6 +206,7 @@ describe("a Cursor crewmate on Grok Build", () => {
     // A variable of the program's own or xAI's could point it at the person's sign-in or key.
     vi.stubEnv("XAI_API_KEY", "xai-person-key");
     vi.stubEnv("GROK_HOME", "/Users/person/.grok");
+    vi.stubEnv("SHELL", "/bin/zsh");
     const run = setUp(
       {
         models: [AUTO, OPUS, SOL],
@@ -230,7 +233,9 @@ describe("a Cursor crewmate on Grok Build", () => {
       ["agent", "--no-leader", "stdio"],
     ]);
     // Windows names a person's home USERPROFILE, so there the account's
-    // folder replaces that too.
+    // folder replaces that too. Elsewhere the program runs commands in the
+    // account's shell, named as the person's zsh, which gives them back
+    // the person's home; Windows has no such shell.
     const windows = process.platform === "win32";
     for (const entry of run.starts()) {
       expect(entry.cwd).toBe(realpathSync(run.cwd));
@@ -240,15 +245,13 @@ describe("a Cursor crewmate on Grok Build", () => {
         USERPROFILE: windows ? run.accountHome : (process.env.USERPROFILE ?? null),
         BROWSER: process.env.BROWSER ?? null,
         GROK_DISABLE_AUTOUPDATER: "1",
+        SHELL: windows ? "/bin/zsh" : join(run.accountHome, ".infinitary", "shell", "zsh"),
         leaked: [],
       });
     }
-    // The folder's config keeps the person's own rules, skills, hooks and
-    // servers out, and gives the commands the program runs the person's home.
+    // The folder's config keeps the person's own rules, skills, hooks and servers out.
     const config = readFileSync(join(run.accountHome, ".grok", "config.toml"), "utf8");
     expect(config).toContain("[compat.claude]\nagents = false\nhooks = false\nmcps = false");
-    const personHome = windows ? "USERPROFILE" : "HOME";
-    expect(config).toContain(`[env]\n${personHome} = ${JSON.stringify(hostEnv()[personHome])}`);
 
     const init = run.log().find((entry) => entry.method === "initialize");
     expect((init?.params as { clientInfo?: unknown } | undefined)?.clientInfo).toEqual({
@@ -788,4 +791,35 @@ describe("a Cursor crewmate on Grok Build", () => {
     ).rejects.toThrow("The Cursor backend cannot open a antigravity session.");
     expect(run.launches).toEqual([]);
   });
+});
+
+/**
+ * Intent: the approved plan's shell-keeps-real-home - a crewmate's
+ * commands keep the person's own git and ssh settings while the program
+ * runs in the account's folder. Grok Build 2.0.15 starts each command in
+ * the shell `SHELL` names with the account's folder as its home, so the
+ * account's shell is run here the same way, with a real zsh or bash.
+ */
+describe("the shell a Cursor crewmate's commands run in", () => {
+  const sh = process.platform === "win32" ? undefined : ["/bin/zsh", "/bin/bash"].find(existsSync);
+
+  it.skipIf(!sh)(
+    "gives each command the person's home and shell, whatever home the program starts it with",
+    () => {
+      const root = scratchDir("cursor-account-shell-");
+      const accountHome = join(root, "vault", "acct", "home");
+      // A Mac account's name can hold a space and an apostrophe.
+      const personHome = join(root, "Users", "Ada O'Brien");
+      const person = { ...hostEnv(), HOME: personHome, SHELL: sh };
+      ensureCursorAgentHome(accountHome, person, process.platform);
+      const launch = cursorAgentEnv(person, accountHome, process.platform);
+      // The program picks a shell by the name SHELL ends in.
+      expect(basename(launch.SHELL ?? "")).toBe(basename(sh ?? ""));
+      const ran = spawnSync(launch.SHELL ?? "", ["-c", 'printf "%s|%s" "$HOME" "$SHELL"'], {
+        env: launch,
+        encoding: "utf8",
+      });
+      expect(ran.stdout).toBe(`${personHome}|${sh}`);
+    },
+  );
 });

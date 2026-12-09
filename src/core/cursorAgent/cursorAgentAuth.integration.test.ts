@@ -104,6 +104,7 @@ describe("signing in to Cursor through Grok Build", () => {
     // A variable of the program's own or xAI's could point it at the person's sign-in or key.
     vi.stubEnv("XAI_API_KEY", "xai-person-key");
     vi.stubEnv("GROK_HOME", "/Users/person/.grok");
+    vi.stubEnv("SHELL", "/bin/zsh");
     const run = setUp({ login: { stderr: LOGIN_WORDS, exit: 0 } });
     expect(run.backend.authTypes(CURSOR_AGENT_PROVIDER_ID)).toEqual(["oauth"]);
     expect(run.backend.unavailable()).toBeUndefined();
@@ -121,6 +122,7 @@ describe("signing in to Cursor through Grok Build", () => {
       USERPROFILE: process.env.USERPROFILE ?? null,
       BROWSER: "/usr/bin/true",
       GROK_DISABLE_AUTOUPDATER: "1",
+      SHELL: join(run.home, ".infinitary", "shell", "zsh"),
       leaked: [],
     });
     expect(readFileSync(join(run.home, ".grok", "config.toml"), "utf8")).toContain(

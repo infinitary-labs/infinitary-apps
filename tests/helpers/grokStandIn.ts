@@ -164,6 +164,7 @@ log({
     USERPROFILE: process.env.USERPROFILE ?? null,
     BROWSER: process.env.BROWSER ?? null,
     GROK_DISABLE_AUTOUPDATER: process.env.GROK_DISABLE_AUTOUPDATER ?? null,
+    SHELL: process.env.SHELL ?? null,
     leaked: Object.keys(process.env).filter(
       (name) =>
         /^(GROK_|XAI_|CURSOR_)/i.test(name) &&

@@ -8,6 +8,7 @@ import { type ChildProcess, spawn } from "node:child_process";
  * and its own requests (a permission question) handed to the owner.
  * Anything on a line that is not a JSON-RPC message is ignored, and the
  * program's stderr is kept as the last few lines, for a note when it stops.
+ * An owner that keeps a trace sees every message both ways (`observe`).
  * What it says of a stop names the program it runs (`AcpWords`).
  */
 
@@ -47,6 +48,9 @@ export class AcpTimeout extends Error {
 /** What a request the program makes of the client is answered with. */
 export type AcpRequestHandler = (method: string, params: unknown) => Promise<unknown>;
 
+/** One protocol message as it went to the program (`to`) or came from it (`from`). */
+export type AcpSeen = { to: Record<string, unknown> } | { from: Record<string, unknown> };
+
 export type AcpLaunch = {
   command: string;
   args: readonly string[];
@@ -78,6 +82,7 @@ export class AcpConnection {
     launch: AcpLaunch,
     private readonly onRequest: AcpRequestHandler,
     private readonly words: AcpWords,
+    private readonly observe?: (seen: AcpSeen) => void,
   ) {
     this.child = spawn(launch.command, [...launch.args], {
       cwd: launch.cwd,
@@ -221,6 +226,7 @@ export class AcpConnection {
   }
 
   private send(message: Record<string, unknown>): void {
+    this.observe?.({ to: message });
     this.child.stdin?.write(`${JSON.stringify(message)}\n`);
   }
 
@@ -243,6 +249,7 @@ export class AcpConnection {
       return;
     }
     if (!isRecord(message) || message.jsonrpc !== "2.0") return;
+    this.observe?.({ from: message });
     const { id, method } = message;
     if (typeof method === "string") {
       if (id === undefined || id === null) {

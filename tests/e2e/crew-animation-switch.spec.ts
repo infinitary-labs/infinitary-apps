@@ -120,8 +120,14 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     await input.fill(`Count the rivets, ${SALUTE_PROMPT_MARKER}, ${SLOW_CLOSE_PROMPT_MARKER}`);
     await input.press("Enter");
     await expect.poll(() => markSpins(page), { timeout: 60_000 }).toBe(false);
+    // The still swaps to its working picture as the turn starts, so the
+    // readings begin once that picture is up and has settled.
+    await expect
+      .poll(() => page.locator(FIRSTMATE).getAttribute("aria-label"), { timeout: 60_000 })
+      .toBe("First mate - working");
+    await page.waitForTimeout(600);
     const pictures = await picturesDuring(page, 10);
-    expect(new Set(pictures).size, "the first mate holds one frame").toBeLessThanOrEqual(1);
+    expect(new Set(pictures).size, "the first mate holds one frame").toBe(1);
   } finally {
     await app.close();
   }

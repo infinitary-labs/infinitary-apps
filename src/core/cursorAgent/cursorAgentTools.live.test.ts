@@ -20,26 +20,31 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  * program, signed in to Cursor by the app's own sign-in in a scratch store,
  * runs a crewmate's turn on the model named here, with the app's real
  * crewmate tool list, every tool answering through a stand-in so nothing
- * reaches the person's cards, tasks or project host. A pass-through keeps
- * what the program itself sent and answered, which the checks read
- * (`tests/helpers/cursorAgentLiveCheck.ts`, whose own test runs those
- * readings, the account's guard and the cleanup on a scripted stand-in).
+ * reaches the person's cards, tasks or project host. The session's
+ * observer keeps what the program itself was sent and answered, which the
+ * checks read (`tests/helpers/cursorAgentLiveCheck.ts`, whose own test runs
+ * those readings, the account's guard, the evidence and the cleanup on a
+ * scripted stand-in).
  *
  * OPT-IN ONLY, never in CI: each check spends the person's Cursor plan, so
  * a crewmate asks the person first, for each check by its name, and a run
  * makes exactly the one check named.
  *   INFINITARY_CURSOR_AGENT_LIVE_STORE     the store the isolated launcher
- *     ran the app on, where the app's own Cursor sign-in finished, outside
- *     the person's home folder (`liveCursorAccount` says what it refuses)
+ *     ran the app on with its store reference (`launchApp`'s
+ *     `storeReference`), where the app's own Cursor sign-in finished,
+ *     outside the person's home folder (`liveCursorAccount` says what it
+ *     refuses)
  *   INFINITARY_CURSOR_AGENT_LIVE_MODEL     a model the plan offers, which
  *                                          the turn must run on
  *   INFINITARY_CURSOR_AGENT_LIVE_CHECK     `turn`: one turn, a call of the
  *     app's tool and one shell command; `resume`: two short turns, the
  *     second in the conversation reopened by its token; `cancel`: one turn
  *     stopped early
- *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  optional: a folder that keeps
- *     the check's protocol log, the calls the app's tools answered and the
- *     record, with the person's home folder's path hidden, pass or fail
+ *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
+ *     own folder in before anything starts, which keeps what the program
+ *     was sent and answered, the calls the app's tools answered, the record
+ *     and any program left running, with the person's home folder's path
+ *     hidden, pass or fail
  * It never starts a sign-in: a signed-out account fails with the signed-out
  * words, and a folder the program would load anything of the person's from
  * fails with the refusal naming it.
@@ -50,25 +55,23 @@ const MODEL = process.env.INFINITARY_CURSOR_AGENT_LIVE_MODEL ?? "";
 const CHECK = process.env.INFINITARY_CURSOR_AGENT_LIVE_CHECK ?? "";
 const EVIDENCE = process.env.INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE ?? "";
 const LIVE = STORE !== "";
-// No turn runs without the model it must run on, so nothing spends the plan on the program's own pick.
-const runs = (check: "turn" | "resume" | "cancel") => LIVE && MODEL !== "" && CHECK === check;
+// No turn runs without the model it must run on, so nothing spends the plan
+// on the program's own pick, or without a folder that keeps its trace.
+const runs = (check: "turn" | "resume" | "cancel") =>
+  LIVE && MODEL !== "" && EVIDENCE !== "" && CHECK === check;
 
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
 vi.setConfig({ testTimeout: 300_000 });
 
-/** A crewmate on the store's Cursor account and the installed program, through the pass-through. */
-function crewmate(instructions: string) {
+/** A crewmate on the store's Cursor account and the installed program, keeping its evidence as `name`. */
+function crewmate(name: string, instructions: string) {
   return liveCrewmate({
     ...liveCursorAccount(STORE),
     program: defaultGrokProgram,
     model: MODEL,
     instructions,
+    evidence: { folder: EVIDENCE, name },
   });
-}
-
-/** Where a check keeps its evidence, when a folder is named. */
-function evidence(name: string) {
-  return EVIDENCE ? { folder: EVIDENCE, name } : undefined;
 }
 
 function failures(events: readonly SessionEvent[]): string[] {
@@ -83,9 +86,10 @@ function recordOf(session: ModelSession) {
 }
 
 describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
-  it("names a signed-in scratch account, the model and one check", () => {
+  it("names a signed-in scratch account, the model, a folder for its evidence and one check", () => {
     expect(liveCursorAccount(STORE).home).not.toBe("");
     expect(MODEL, "INFINITARY_CURSOR_AGENT_LIVE_MODEL").not.toBe("");
+    expect(EVIDENCE, "INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE").not.toBe("");
     expect(["turn", "resume", "cancel"]).toContain(CHECK);
   });
 
@@ -94,8 +98,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
     async () => {
       const instructions =
         "You are a crewmate checking your tools. Keep every answer to one short line. The word for this check is HERON.";
-      const check = crewmate(instructions);
-      const turn = await check.within(evidence("turn"), async () => {
+      const check = crewmate("turn", instructions);
+      const turn = await check.within(async () => {
         const opened = await check.open();
         await opened.session.prompt(
           'Call the tool note_progress once with the text "Live check", then run the shell command `echo "$HOME"` once. Then answer with the check\'s word only.',
@@ -103,7 +107,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         return opened;
       });
       expect(failures(turn.events)).toEqual([]);
-      const log = check.tapped();
+      const log = check.seen();
 
       // The program's own answer to the prompt names the model the turn ran on.
       const [prompt, ...more] = promptsOf(log);
@@ -156,8 +160,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   it.runIf(runs("resume"))(
     "reopens a conversation by its token, and it remembers the earlier turn",
     async () => {
-      const check = crewmate("You are a crewmate. Keep every answer to one short line.");
-      const { first, second } = await check.within(evidence("resume"), async () => {
+      const check = crewmate("resume", "You are a crewmate. Keep every answer to one short line.");
+      const { first, second } = await check.within(async () => {
         const first = await check.open();
         await first.session.prompt("The word to remember is HERON. Answer with OK only.");
         first.session.dispose();
@@ -171,7 +175,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         return { first, second };
       });
       expect(failures(second.events)).toEqual([]);
-      const log = check.tapped();
+      const log = check.seen();
       expect(
         log.filter(
           (line) =>
@@ -191,8 +195,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   );
 
   it.runIf(runs("cancel"))("ends a turn stopped on request as stopped, not failed", async () => {
-    const check = crewmate("You are a crewmate. Answer without tools.");
-    const run = await check.within(evidence("cancel"), async () => {
+    const check = crewmate("cancel", "You are a crewmate. Answer without tools.");
+    const run = await check.within(async () => {
       const opened = await check.open();
       const long = opened.session.prompt("Write the numbers from 1 to 400, one per line.");
       // Read once the turn settles below, so an early end is no unhandled failure.
@@ -206,7 +210,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
       );
       await opened.session.abort();
       // A program that ignores the stop is closed by the session within its
-      // own ten seconds; past a minute the check gives up and cleans up.
+      // own ten seconds; past a minute the check gives up and ends.
       await vi.waitFor(() => expect(opened.session.isStreaming()).toBe(false), {
         timeout: 60_000,
         interval: 100,
@@ -220,6 +224,6 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
       return entry.type === "message" && message?.role === "assistant" ? [message.stopReason] : [];
     });
     expect(stops.at(-1)).toBe("aborted");
-    expect(check.tapped().some((line) => line.to?.method === "session/cancel")).toBe(true);
+    expect(check.seen().some((line) => line.to?.method === "session/cancel")).toBe(true);
   });
 });

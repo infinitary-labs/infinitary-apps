@@ -1,4 +1,6 @@
+import { spawn } from "node:child_process";
 import {
+  cpSync,
   linkSync,
   mkdirSync,
   readdirSync,
@@ -8,7 +10,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -17,7 +19,6 @@ import {
   cursorAgentTokenFile,
 } from "../../src/core/cursorAgent/cursorAgentFolder";
 import { CURSOR_AGENT_WORDS } from "../../src/core/cursorAgent/cursorAgentSession";
-import { hostEnv } from "../../src/core/hostEnv";
 import { crewmateResume, crewmateResumeToken } from "../../src/core/orchestrator/crewSession";
 import { readSession } from "../../src/core/storage/sessionReader";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "../e2e/accountFixtures";
@@ -25,12 +26,12 @@ import {
   commandRuns,
   liveCrewmate,
   liveCursorAccount,
-  processesOf,
   promptsOf,
-  readTap,
+  type Seen,
 } from "./cursorAgentLiveCheck";
 import { grokInspectReport } from "./grokInspect";
 import type { GrokScenario } from "./grokStandIn";
+import { issueStoreReference } from "./launchedStore";
 import { ownerAlive } from "./runTempRoot";
 import { scratchDir } from "./scratchDirs";
 
@@ -38,12 +39,13 @@ import { scratchDir } from "./scratchDirs";
  * Intent: the Cursor backend's live check (outside request #379's approved
  * plan: "one opt-in live test spends one turn after asking", in an
  * app-owned folder away from the person's own) runs only on an account the
- * app's own sign-in made in a scratch store, never writes the person's
- * config or reads their sign-in, reads each answer from the run of the
- * program that gave it, finds the program's shell command by what it was
- * given, and leaves its evidence and no program behind, even when the
- * program never answers. Each part runs here on the scripted stand-in
- * (`tests/helpers/grokStandIn.ts`), before the person's plan is spent.
+ * app's own sign-in made in a store the isolated launcher ran it on, never
+ * writes the person's config or reads their sign-in, reads each answer
+ * from the run of the program that gave it, finds the program's shell
+ * command by what it was given, has somewhere to keep its evidence before
+ * anything starts, and leaves its evidence and no program behind, even
+ * when the program never answers. Each part runs here on the scripted
+ * stand-in (`tests/helpers/grokStandIn.ts`), before the person's plan is spent.
  */
 
 const STAND_IN = join(import.meta.dirname, "grokStandIn.ts");
@@ -53,9 +55,14 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** A scratch store whose vault holds one Cursor account, signed in, as the app's sign-in leaves it. */
-function store(): { root: string; home: string } {
+/**
+ * A store the isolated launcher ran the app on, whose registry holds one
+ * Cursor account, signed in, as the app's sign-in leaves it; without the
+ * launcher's reference when `launched` is false.
+ */
+function store(launched = true): { root: string; home: string } {
   const root = realpathSync(scratchDir("infinitary-cursor-live-store-"));
+  if (launched) issueStoreReference(root);
   seedAccountRoot(root);
   seedAccountStore(root, CURSOR_AGENT_PROVIDER_ID, ACCOUNT);
   seedAccountRegistry(root, [
@@ -85,15 +92,40 @@ function personal(): { config: string; token: string } {
 }
 
 describe("the account a live check runs on", () => {
-  it("is the one Cursor account the store's vault holds", () => {
+  it("is the one Cursor account of a store the isolated launcher ran the app on, read without changing its registry", () => {
     const { root } = store();
+    const registry = join(root, "accounts", "registry.json");
+    const saved = readFileSync(registry, "utf8");
     expect(liveCursorAccount(root)).toEqual({
       accountId: ACCOUNT,
       home: join(root, "accounts", "cursor-agent", ACCOUNT, "home"),
     });
+    expect(readFileSync(registry, "utf8")).toBe(saved);
   });
 
-  it("is refused when the store's vault holds no Cursor account, whatever folders it has", () => {
+  it("is refused in a store the isolated launcher left no reference in, however like one it looks", () => {
+    const { root } = store(false);
+    expect(() => liveCursorAccount(root)).toThrow("holds no reference from the isolated launcher");
+  });
+
+  it("is refused in a copy of the store the launcher's reference names", () => {
+    const { root } = store();
+    const copy = realpathSync(scratchDir("infinitary-cursor-live-copy-"));
+    cpSync(root, copy, { recursive: true });
+    expect(() => liveCursorAccount(copy)).toThrow(
+      "is not the store the isolated launcher's reference names",
+    );
+  });
+
+  it("is the store's own account when the launcher was given the store by another name", () => {
+    const { root, home } = store(false);
+    const link = join(realpathSync(scratchDir("infinitary-cursor-live-link-")), "store");
+    symlinkSync(root, link, "junction");
+    issueStoreReference(link);
+    expect(liveCursorAccount(link)).toEqual({ accountId: ACCOUNT, home });
+  });
+
+  it("is refused when the store's registry holds no Cursor account, whatever folders it has", () => {
     const { root } = store();
     seedAccountRegistry(root, []);
     expect(() => liveCursorAccount(root)).toThrow("holds 0 Cursor accounts");
@@ -103,6 +135,27 @@ describe("the account a live check runs on", () => {
     const { root } = store();
     vi.stubEnv(process.platform === "win32" ? "USERPROFILE" : "HOME", dirname(root));
     expect(() => liveCursorAccount(root)).toThrow("lies in the person's home folder");
+  });
+
+  it("is refused when its saved id leads out of the store to a signed-in folder, which stays as it was", () => {
+    const { root } = store();
+    const outside = realpathSync(scratchDir("infinitary-cursor-live-outside-"));
+    const home = cursorAgentAccountHome(outside);
+    mkdirSync(dirname(cursorAgentTokenFile(home)), { recursive: true });
+    writeFileSync(cursorAgentTokenFile(home), '{"person":"sign-in"}');
+    // From `accounts/<provider>/`, three folders up is the folder the store sits in.
+    seedAccountRegistry(root, [
+      {
+        id: join("..", "..", "..", basename(outside)),
+        providerId: CURSOR_AGENT_PROVIDER_ID,
+        kind: "subscription_oauth",
+        label: "Cursor",
+        enabled: true,
+        createdAt: 1,
+      },
+    ]);
+    expect(() => liveCursorAccount(root)).toThrow(`names a folder outside ${root}`);
+    expect(readdirSync(dirname(cursorAgentTokenFile(home)))).toEqual(["auth.json"]);
   });
 
   it("is refused when its sign-in is another name of a file outside the store, which stays as it was", () => {
@@ -147,54 +200,154 @@ describe("the account a live check runs on", () => {
   );
 });
 
-/** A live check's crewmate on a scratch store's account, with the stand-in playing the program. */
-function standIn(scenario: Omit<GrokScenario, "inspect">, isolationWaitMs?: number) {
-  const { root, home } = store();
+/**
+ * A live check's crewmate on a scratch store's account, with the stand-in
+ * playing the program and a scratch folder standing for the person's home,
+ * which the scenario may name.
+ */
+function standIn(
+  scenario: (personHome: string) => Omit<GrokScenario, "inspect">,
+  options: { isolationWaitMs?: number; checkMs?: number; retireMs?: number } = {},
+) {
+  const { root } = store();
   const scenarioPath = join(root, "scenario.json");
   const standInLog = join(root, "grok-log.jsonl");
   writeFileSync(standInLog, "");
+  const personHome = join(root, "person");
   const check = liveCrewmate({
     ...liveCursorAccount(root),
     program: () => ({ command: process.execPath, args: [STAND_IN, scenarioPath, standInLog] }),
     model: "claude-opus-5-5",
     instructions: "You are a crewmate checking your tools.",
-    ...(isolationWaitMs !== undefined ? { isolationWaitMs } : {}),
+    evidence: {
+      folder: realpathSync(scratchDir("infinitary-cursor-live-evidence-")),
+      name: "check",
+    },
+    personHome,
+    ...options,
   });
-  const personHome = join(root, "person");
   writeFileSync(
     scenarioPath,
     JSON.stringify({
-      ...scenario,
+      ...scenario(personHome),
       inspect: { report: grokInspectReport("inspect-isolated", { cwd: check.cwd, personHome }) },
     }),
   );
-  const evidence = realpathSync(scratchDir("infinitary-cursor-live-evidence-"));
-  const kept = (file: string) => readFileSync(join(evidence, file), "utf8");
-  return { check, evidence, kept, home };
+  const kept = (file: string) => readFileSync(join(check.evidenceDir, file), "utf8");
+  const keptSeen = (): Seen[] =>
+    kept("acp.jsonl")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Seen);
+  /** Every process the stand-in ran as, by its own log. */
+  const programs = () =>
+    readFileSync(standInLog, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .flatMap((line) => {
+        const { pid } = JSON.parse(line) as { pid?: number };
+        return typeof pid === "number" ? [pid] : [];
+      });
+  return { check, kept, keptSeen, programs, personHome };
 }
 
 describe("a live check on the scripted stand-in", () => {
-  it("keeps its evidence and ends the program when the program never says what it would load", async () => {
-    const run = standIn({ inspectWait: { from: 1, until: "never" } }, 300);
-    await expect(
-      run.check.within({ folder: run.evidence, name: "hang" }, () => run.check.open()),
-    ).rejects.toThrow(CURSOR_AGENT_WORDS.unchecked);
-    const log = run.check.tapped();
-    const [program] = log.filter((line) => line.args);
-    expect(program?.args?.slice(-2)).toEqual(["inspect", "--json"]);
-    // The session killed the pass-through at the deadline; its watcher ended the program.
-    expect(log).toContainEqual({ pid: program?.pid, orphaned: true });
-    expect(processesOf(log).filter(ownerAlive)).toEqual([]);
-    expect(JSON.parse(run.kept("hang.left.json"))).toEqual([]);
-    expect(readTap(join(run.evidence, "hang.acp.jsonl"))).toContainEqual({
-      pid: program?.pid,
-      orphaned: true,
-    });
+  it("is refused before the program starts when its evidence has nowhere to go", () => {
+    const { root } = store();
+    for (const folder of [join(root, "no-such-folder"), join(root, "accounts", "registry.json")]) {
+      let started = 0;
+      expect(() =>
+        liveCrewmate({
+          ...liveCursorAccount(root),
+          program: () => {
+            started += 1;
+            return { command: process.execPath, args: [STAND_IN] };
+          },
+          model: "claude-opus-5-5",
+          instructions: "You are a crewmate checking your tools.",
+          evidence: { folder, name: "turn" },
+        }),
+      ).toThrow(`${folder} cannot keep the check's evidence`);
+      expect(started).toBe(0);
+    }
   });
 
-  it("pairs each prompt with the answer from its own run of the program, and keeps no key or home path", async () => {
-    const home = hostEnv().HOME as string;
-    const run = standIn({
+  it("keeps its evidence and leaves no program when the program never says what it would load", async () => {
+    const run = standIn(() => ({ inspectWait: { from: 1, until: "never" } }), {
+      isolationWaitMs: 300,
+    });
+    await expect(run.check.within(() => run.check.open())).rejects.toThrow(
+      CURSOR_AGENT_WORDS.unchecked,
+    );
+    expect(run.programs().length).toBeGreaterThan(0);
+    expect(run.programs().filter(ownerAlive)).toEqual([]);
+    expect(JSON.parse(run.kept("check.json"))).toEqual({
+      check: "check",
+      model: "claude-opus-5-5",
+    });
+    expect(JSON.parse(run.kept("left.json"))).toEqual([]);
+  });
+
+  it("ends a check whose prompt never settles at its limit, keeping the prompt it sent", async () => {
+    const run = standIn(() => ({ turns: [[{ wait: "forever" }]] }), { checkMs: 1500 });
+    await expect(
+      run.check.within(async () => {
+        const { session } = await run.check.open();
+        await session.prompt("Wait.");
+      }),
+    ).rejects.toThrow("the check did not finish within 1.5 s");
+    expect(run.programs().filter(ownerAlive)).toEqual([]);
+    const seen = run.keptSeen();
+    const [sent, ...more] = seen.filter((line) => line.to?.method === "session/prompt");
+    expect(more).toEqual([]);
+    expect(seen.filter((line) => line.pid === sent?.pid && line.from?.id === sent?.to?.id)).toEqual(
+      [],
+    );
+    expect(JSON.parse(run.kept("left.json"))).toEqual([]);
+  });
+
+  it("still ends its program when its evidence is lost, and fails saying so", async () => {
+    const run = standIn(() => ({ turns: [[{ wait: "forever" }]] }), { checkMs: 1500 });
+    await expect(
+      run.check.within(async () => {
+        const { session } = await run.check.open();
+        rmSync(run.check.evidenceDir, { recursive: true });
+        await session.prompt("Wait.");
+      }),
+    ).rejects.toThrow(/did not finish within 1\.5 s; evidence not kept: /);
+    expect(run.programs().length).toBeGreaterThan(0);
+    expect(run.programs().filter(ownerAlive)).toEqual([]);
+  });
+
+  it("ends a program its run left at work in the check's folder, and fails naming it", async () => {
+    const run = standIn(() => ({ turns: [] }), { retireMs: 500 });
+    // As a command the program ran in the background would, it outlives the program.
+    const stray = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], {
+      cwd: run.check.cwd,
+      detached: true,
+      stdio: "ignore",
+    });
+    stray.unref();
+    const pid = stray.pid;
+    if (pid === undefined) throw new Error("the stray program did not start");
+    try {
+      await vi.waitFor(() => expect(ownerAlive(pid)).toBe(true));
+      await expect(run.check.within(async () => "done")).rejects.toThrow(
+        new RegExp(`^left running: .+ \\(${pid}\\) (ended|killed)$`),
+      );
+      expect(ownerAlive(pid)).toBe(false);
+      expect(JSON.parse(run.kept("left.json"))).toEqual([
+        expect.stringMatching(new RegExp(`\\(${pid}\\) (ended|killed)$`)),
+      ]);
+    } finally {
+      if (ownerAlive(pid)) process.kill(pid, "SIGKILL");
+    }
+  });
+
+  it("pairs each prompt with the answer from its own run of the program, and keeps no key or home path, with no HOME set", async () => {
+    // Windows sets no HOME: the check takes the person's home as it is given.
+    vi.stubEnv("HOME", undefined);
+    const run = standIn((home) => ({
       turns: [
         [{ say: "OK" }, { stop: "max_tokens" }],
         [
@@ -205,28 +358,27 @@ describe("a live check on the scripted stand-in", () => {
           { say: "HERON" },
         ],
       ],
+    }));
+    const home = run.personHome;
+    const { first, second } = await run.check.within(async () => {
+      const first = await run.check.open();
+      await first.session.prompt("The word to remember is HERON.");
+      first.session.dispose();
+      await first.session.closed();
+      const token = crewmateResumeToken(first.session.resume());
+      const second = await run.check.open(crewmateResume(token, "cursor-agent"));
+      await second.session.prompt("Run the commands.");
+      return { first, second };
     });
-    const { first, second } = await run.check.within(
-      { folder: run.evidence, name: "resume" },
-      async () => {
-        const first = await run.check.open();
-        await first.session.prompt("The word to remember is HERON.");
-        first.session.dispose();
-        await first.session.closed();
-        const token = crewmateResumeToken(first.session.resume());
-        const second = await run.check.open(crewmateResume(token, "cursor-agent"));
-        await second.session.prompt("Run the commands.");
-        return { first, second };
-      },
-    );
     expect(second.session.sessionId).toBe(first.session.sessionId);
-    const log = run.check.tapped();
+    const seen = run.check.seen();
 
     // Both runs number their requests from the start, so the two prompts share an id.
-    const sent = log.filter((line) => line.to?.method === "session/prompt");
+    const sent = seen.filter((line) => line.to?.method === "session/prompt");
     expect(sent).toHaveLength(2);
     expect(sent[0]?.to?.id).toBe(sent[1]?.to?.id);
-    expect(promptsOf(log).map((prompt) => prompt.answer?.stopReason)).toEqual([
+    expect(sent[0]?.pid).not.toBe(sent[1]?.pid);
+    expect(promptsOf(seen).map((prompt) => prompt.answer?.stopReason)).toEqual([
       "max_tokens",
       "end_turn",
     ]);
@@ -235,24 +387,24 @@ describe("a live check on the scripted stand-in", () => {
     const path = second.session.recordPath();
     if (!path) throw new Error("no record");
     const entries = readSession(path).entries;
-    const echo = commandRuns(log, entries, 'echo "$HOME"');
-    expect(echo).toEqual([
+    expect(commandRuns(seen, entries, 'echo "$HOME"')).toEqual([
       { callId: expect.any(String), completed: true, result: { isError: false, lines: [home] } },
     ]);
     // Words that only hold the path are not the command's answer.
-    const [listing] = commandRuns(log, entries, 'ls "$HOME"');
+    const [listing] = commandRuns(seen, entries, 'ls "$HOME"');
     expect(listing?.result?.lines).not.toContain(home);
 
     // The kept evidence holds the tool call and its own answer, with no key and no home path.
-    expect(JSON.parse(run.kept("resume.calls.json"))).toEqual([
+    expect(JSON.parse(run.kept("calls.json"))).toEqual([
       { callback: "onProgress", input: "Live check" },
     ]);
-    const kept = ["resume.acp.jsonl", "resume.calls.json", "resume.record.json"].map(run.kept);
+    const kept = ["acp.jsonl", "calls.json", "record.json"].map(run.kept);
     for (const text of kept) {
       expect(text).not.toContain(home);
       expect(text).not.toMatch(/Bearer/);
     }
+    expect(kept[0]).toContain('"value":"(present)"');
     expect(kept[2]).toContain('"toolCallId"');
-    expect(JSON.parse(run.kept("resume.left.json"))).toEqual([]);
+    expect(JSON.parse(run.kept("left.json"))).toEqual([]);
   });
 });

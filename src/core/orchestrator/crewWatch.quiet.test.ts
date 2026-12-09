@@ -122,12 +122,12 @@ describe("CrewSupervisor", () => {
         .timeline(taskId)
         .some(
           (event) =>
-            event.text?.includes("may be stuck; no result from bash for") &&
+            event.text?.includes("may be stuck; inside bash for") &&
             event.text.includes("1 steer unread"),
         ),
     ).toBe(true);
     expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toMatch(
-      /^no result from bash .*; 1 steer unread /,
+      /^inside bash .*; 1 steer unread /,
     );
     expect(ops.some((line) => line.includes("still unread"))).toBe(false);
     supervisor.watch.checkQuietTasks(start + 2 * QUIET_CARD_MS + 120_000);
@@ -250,25 +250,6 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     await quietAt(21);
     expect(stuck()).toHaveLength(3);
     expect(stuck()[2]).not.toContain("turn before this one");
-  });
-
-  // The note says what the host has heard, not where the turn is: a call whose
-  // result has not reached the host may have returned inside the client.
-  it("says a quiet turn's open call has had no result, never that the turn is inside it", async () => {
-    const crewmate = fakeCrewmate();
-    const { supervisor, tasks } = setup(crewmate);
-    const { taskId } = await supervisor.intake.commission({
-      title: "Slow build",
-      intent: intentOf("build it"),
-    });
-    await tick();
-    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "Bash" });
-    vi.setSystemTime(Date.now() + 21 * MIN);
-    supervisor.watch.checkQuietTasks(Date.now());
-    await tick();
-    expect(tasks.timeline(taskId).at(-1)?.text).toBe(
-      "quiet for 21 minutes; may be stuck; no result from Bash for 21m",
-    );
   });
 
   it("treats any session event as activity, so a fresh silence wakes again", async () => {

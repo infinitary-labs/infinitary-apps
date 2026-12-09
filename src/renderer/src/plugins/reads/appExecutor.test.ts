@@ -319,3 +319,54 @@ describe("the app read executor's quota reading", () => {
     stop();
   });
 });
+
+describe("a desktop panel's current settings", () => {
+  it("follows the displayed theme while another requested setting is being read", async () => {
+    const initial = { theme: { theme: "dark" }, notifications: { enabled: true } };
+    let finish!: (value: typeof initial) => void;
+    const pending = new Promise<typeof initial>((resolve) => {
+      finish = resolve;
+    });
+    const read = vi.fn().mockResolvedValueOnce(initial).mockReturnValueOnce(pending);
+    const pushes = new Set<() => void>();
+    vi.stubGlobal("window", {
+      infinitary: {
+        plugins: { read },
+        events: { on: () => () => {} },
+        settings: {
+          onPreferences: (listener: () => void) => {
+            pushes.add(listener);
+            return () => pushes.delete(listener);
+          },
+        },
+      },
+    });
+    const { useShellStore } = await import("../../app/store");
+    useShellStore.setState({ theme: "light" });
+    const { appReadExecutor } = await import("./appExecutor");
+    const seen: unknown[] = [];
+    const stop = appReadExecutor().subscribe(
+      "settings.current",
+      { names: ["theme", "notifications"] },
+      {
+        onValue: (value) => seen.push(value),
+        onError: (error) => {
+          throw Error(error.message);
+        },
+      },
+    );
+    const light = { ...initial, theme: { theme: "light" } };
+    await vi.waitFor(() => expect(seen).toEqual([light]));
+    for (const push of pushes) push();
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2));
+    useShellStore.setState({ theme: "dark" });
+    expect(seen).toEqual([light, initial]);
+    const changed = { ...initial, notifications: { enabled: false } };
+    finish(changed);
+    await vi.waitFor(() => expect(seen).toEqual([light, initial, changed]));
+    stop();
+    useShellStore.setState({ theme: "light" });
+    expect(seen).toHaveLength(3);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+});

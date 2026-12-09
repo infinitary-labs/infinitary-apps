@@ -162,4 +162,14 @@ test("a panel shows the music and the theme as Settings changes them, and is ref
   await expect(
     panelBody(page, PEEK).getByText(`Refused: ${undeclaredReadMessage("settings.current")}`),
   ).toBeVisible();
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await setLook({ theme: "dark", themeMode: "system" });
+  for (const scheme of ["light", "dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expect(page.locator("body")).toHaveAttribute("data-theme", scheme);
+    await expect(
+      music.getByText(`Music off, not paused, quiet-cove at 30%, ${scheme} theme`),
+    ).toBeVisible();
+  }
 });

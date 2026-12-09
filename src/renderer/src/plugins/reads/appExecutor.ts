@@ -3,8 +3,9 @@ import type { FeedLine } from "@shared/feed";
 import { wordedLine } from "@shared/i18n/said";
 import { wordedActivity } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
-import type { PanelFeedLine } from "@shared/personal/contracts";
+import type { PanelFeedLine, PanelSettings } from "@shared/personal/contracts";
 import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
+import { type ReadGrant, readCatalog } from "@shared/reads";
 import { type ComputerResourcesView, panelComputerResources } from "@shared/resources";
 import {
   applyTaskBoardDelta,
@@ -16,7 +17,7 @@ import {
 } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
 import { useShellStore } from "../../app/store";
-import { type ReadApi, ReadExecutor } from "./executor";
+import { type ReadApi, ReadExecutor, type ReadListener } from "./executor";
 import { onResync } from "./resync";
 import { sharedSubscription } from "./sharedPush";
 
@@ -281,9 +282,43 @@ export function firstmateReadApi(): ReadApi {
   };
 }
 
+class DesktopReadExecutor extends ReadExecutor {
+  override subscribe(name: string, args: unknown, listener: ReadListener, grant?: ReadGrant) {
+    if (name !== "settings.current") return super.subscribe(name, args, listener, grant);
+
+    let shown: Partial<PanelSettings> | undefined;
+    const show = (settings: Partial<PanelSettings>) => {
+      const next = { ...settings, theme: { theme: useShellStore.getState().theme } };
+      if (shown && readCatalog["settings.current"].invalidate.sameValue?.(shown, next)) return;
+      shown = next;
+      listener.onValue(next);
+    };
+    const stopRead = super.subscribe(
+      name,
+      args,
+      {
+        onError: listener.onError,
+        onValue: (value) => {
+          const settings = value as Partial<PanelSettings>;
+          if (settings.theme) show(settings);
+          else listener.onValue(value);
+        },
+      },
+      grant,
+    );
+    const stopTheme = useShellStore.subscribe((next, previous) => {
+      if (shown && next.theme !== previous.theme) show(shown);
+    });
+    return () => {
+      stopTheme();
+      stopRead();
+    };
+  }
+}
+
 let executor: ReadExecutor | undefined;
 
 export function appReadExecutor(): ReadExecutor {
-  executor ??= new ReadExecutor(firstmateReadApi());
+  executor ??= new DesktopReadExecutor(firstmateReadApi());
   return executor;
 }

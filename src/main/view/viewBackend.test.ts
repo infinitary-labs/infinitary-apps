@@ -3,18 +3,21 @@ import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { dialHome } from "@core/devices/dial";
 import type { HomeLinkOptions, HomeLinkState } from "@core/devices/homeLink";
 import { JoinedHome } from "@core/devices/joinedHome";
+import type { CoreDispatch } from "@core/dispatcher";
 import { ShellPreferencesService } from "@core/preferences/shellPreferences";
 import { openInMemoryDatabase } from "@core/storage/db";
 import { SettingsStore } from "@core/storage/settingsStore";
 import type { UpdateChecker } from "@core/update/updateChecker";
+import { ViewWindows } from "@core/viewWindows";
 import { withAnythingElse } from "@shared/cards";
 import { customApiConnectInputSchema } from "@shared/customApi";
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { PROTOCOL_VERSION } from "@shared/ipc";
+import { PROTOCOL_VERSION, parseInvokeRequest } from "@shared/ipc";
 import type { OwnList, OwnListRemoval } from "@shared/ownList";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import {
+  appearanceSchema,
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_SHELL_PREFERENCES,
   type ShellPreferences,
@@ -494,6 +497,70 @@ it("passes a pointing event on live, and drops one a welcome sends again after a
   await heard(4);
   expect(events).toEqual([changed, changed, settings, record]);
 });
+
+it.each([false, true])(
+  "answers a home's appearance read and resize with the fields it reads (system theme supported: %s)",
+  async (supported) => {
+    let windows: ViewWindows;
+    const at = await home({
+      changes: CONTRACT_CHANGES.names.filter(
+        (name) => supported || name !== "desktop-system-theme",
+      ),
+      dispatch: (async (channel, args, actor) => {
+        if (channel === "inf:view:answer") {
+          const [id, answer] = parseInvokeRequest("inf:view:answer", args);
+          return windows.answered(id, answer, actor);
+        }
+        throw new Error(`Unexpected ${channel}`);
+      }) as CoreDispatch,
+    });
+    windows = new ViewWindows({
+      liveToView: (id, channel, ask, change) =>
+        at.connection.liveToView(id, channel, ask, change, true),
+    });
+    const grant = await at.join("view", "Test computer");
+    const joined = new JoinedHome(scratchDir("view-system-theme-"));
+    const fixed = { ...DEFAULT_SHELL_PREFERENCES.appearance, colorTheme: "dracula" } as const;
+    const system = {
+      themeMode: "system",
+      themePalettes: { dark: "dracula", light: "one-light" },
+    } as const;
+    joined.setLook({
+      appearance: { ...fixed, ...system },
+      layout: DEFAULT_SHELL_PREFERENCES.layout,
+    });
+    const connected = vi.fn();
+    const view = new ViewBackend({
+      joined,
+      onConnected: connected,
+      record: { version: 1, grant, name: null, joinedAt: 1 },
+      broadcast: () => {},
+      notifications: { supported: () => false, focused: () => true, show: () => {} },
+      onThisMac: () => {},
+      onRemoved: () => {},
+      updates: unusedUpdates,
+    });
+    views.push(view);
+    await expect.poll(() => connected.mock.calls.length, { timeout: 4000, interval: 10 }).toBe(1);
+
+    const target = { deviceId: grant.deviceId, name: "Test computer" };
+    const schema = supported
+      ? appearanceSchema
+      : appearanceSchema.omit({ themeMode: true, themePalettes: true });
+    const read = await windows.ask(target, "inf:settings:appearance:get", []);
+    const before = schema.parse(read.result);
+    expect(before).toMatchObject(supported ? { ...fixed, ...system } : fixed);
+    const resized = await windows.ask(
+      target,
+      "inf:settings:appearance:set",
+      [{ ...before, size: 125 }],
+      [{ field: "size", was: before.size }],
+    );
+    expect(schema.parse(resized.before)).toEqual(before);
+    expect(schema.parse(resized.result)).toMatchObject({ ...before, size: 125 });
+    expect(joined.look()?.appearance).toMatchObject({ ...fixed, ...system, size: 125 });
+  },
+);
 
 it("offers Recent tasks cost sorting only when the connected home lists it", async () => {
   for (const supported of [false, true]) {

@@ -97,7 +97,8 @@ A missing, unknown or mismatched palette uses plain Light or Dark for that appea
 `SettingsStore` keeps the mode and both palette choices in the `system-theme` row, alongside the fixed base and color theme they were saved with.
 A joined view keeps the same information in its own `system-theme.json`.
 If an older build changes the fixed base or color theme, that choice takes effect the next time this build opens.
-A view that does not list the `desktop-system-theme` contract change receives only the theme fields it understands.
+A computer that does not list the `desktop-system-theme` contract change receives only the theme fields it understands, including in replies to changes it requested.
+Changing another setting, such as Size, from an older window keeps the system choice and palettes when the fixed theme it sends back is unchanged.
 
 A view that does not list the `color-theme` contract change is never sent the field, and one that does not list `own-color-themes` is never sent `ownColorThemes` (`viewHello.ts`), so it never saves a look it cannot read back.
 A view keeps its own look, color theme included.
@@ -106,6 +107,7 @@ A view keeps its own look, color theme included.
 
 The main process sets Electron's `nativeTheme.themeSource` to `system` in Match system and to the fixed base otherwise.
 In Match system the renderer follows its window's `prefers-color-scheme` media query and applies the matching base and palette without changing the saved choice.
+A desktop panel reading the theme through `settings.current` receives the displayed light or dark base and can subscribe to changes, including when its first mate is on another computer.
 The window lays the theme with one rule in a sheet of its own, `<style id="inf-color-theme">`, kept last in the head, and marks the body `data-color-theme` (`src/renderer/src/app/colorTheme.ts`).
 Dark and Light lay nothing: they are the color sheets themselves.
 The sheet's `data-base` names the base its rule is for, so a picture of a placed panel copies the window's own rule when its base matches, an own theme included, and otherwise works out the theme's rule for the picture's base (`src/main/host/panelCaptureDocument.ts`).

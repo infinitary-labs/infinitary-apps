@@ -85,6 +85,7 @@ export async function answerWindowAsk(
   ownId: string,
   answer: (channel: WindowChannel, args: readonly unknown[]) => Promise<unknown>,
   send: (id: string, answer: WindowAnswer) => Promise<unknown>,
+  valueForHome: (read: WindowChannel, value: unknown) => unknown = (_read, value) => value,
 ): Promise<void> {
   const asked = windowAskSchema.safeParse(payload);
   if (!asked.success || asked.data.deviceId !== ownId) return;
@@ -109,8 +110,13 @@ export async function answerWindowAsk(
         if (Object.hasOwn(asks, field)) next[field] = asks[field];
         else delete next[field];
       }
-      said = { ok: true, result: await answer(channel, [next]), before: own };
-    } else said = { ok: true, result: await answer(channel, args) };
+      said = {
+        ok: true,
+        result: valueForHome(wholeRead, await answer(channel, [next])),
+        before: valueForHome(wholeRead, own),
+      };
+    } else
+      said = { ok: true, result: valueForHome(wholeRead ?? channel, await answer(channel, args)) };
   } catch (error) {
     const message = (error instanceof Error ? error.message : String(error)).slice(0, 400);
     // i18n-exempt: the window's answer to the first mate, served to a model

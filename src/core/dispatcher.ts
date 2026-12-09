@@ -1694,7 +1694,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         new Error(`${channel} is not a request a computer that runs work asks.`),
       );
     const routed = () =>
-      route(channel as Exclude<C, WorkInvokeChannel>, rawArgs, actor) as Promise<InvokeResponse<C>>;
+      route(channel as Exclude<C, WorkInvokeChannel>, rawArgs, actor, viewer?.changes) as Promise<
+        InvokeResponse<C>
+      >;
     // The captain's own input names where it came from (docs/devices.md, "Where the captain is").
     const answer = isCaptainInput(channel, actor)
       ? () => services.captainPlaces.during(routed)
@@ -1713,7 +1715,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     channel: C,
     rawArgs: unknown,
     actor?: ActionActor,
+    connectionChanges?: readonly string[],
   ): Promise<InvokeResponse<C>> {
+    const run = () => dispatch(channel, rawArgs, actor, connectionChanges);
     // A read an act runs (Check for updates) writes nothing, so it waits
     // behind no Settings write.
     if (
@@ -1724,13 +1728,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           (ACTIONS[name].alwaysTrail && ACTIONS[name].channels?.includes(channel)),
       )
     )
-      return dispatch(channel, rawArgs, actor);
+      return run();
     if (channel === "inf:integrations:configure" && Array.isArray(rawArgs)) {
       const [id, patch] = rawArgs as unknown[];
       if (typeof id === "string" && patch && typeof patch === "object" && "runs" in patch) {
-        const result = (commandTails.get(id) ?? Promise.resolve()).then(() =>
-          dispatch(channel, rawArgs, actor),
-        );
+        const result = (commandTails.get(id) ?? Promise.resolve()).then(run);
         const settled = result.then(
           () => undefined,
           () => undefined,
@@ -1743,7 +1745,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       }
     }
     if (channel === "inf:repos:setup") {
-      const result = setupTail.then(() => dispatch(channel, rawArgs, actor));
+      const result = setupTail.then(run);
       setupTail = result.then(
         () => undefined,
         () => undefined,
@@ -1751,7 +1753,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return result;
     }
     if (channel === "inf:voice:ensure-model") {
-      const result = voiceTail.then(() => dispatch(channel, rawArgs, actor));
+      const result = voiceTail.then(run);
       voiceTail = result.then(
         () => undefined,
         () => undefined,
@@ -1762,9 +1764,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // it holds only that window's other changes, never this computer's.
     const window = actor?.kind === "firstmate" ? actor.window : undefined;
     if (window) {
-      const result = (windowTails.get(window.deviceId) ?? Promise.resolve()).then(() =>
-        dispatch(channel, rawArgs, actor),
-      );
+      const result = (windowTails.get(window.deviceId) ?? Promise.resolve()).then(run);
       const settled = result.then(
         () => undefined,
         () => undefined,
@@ -1775,7 +1775,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       });
       return result;
     }
-    const result = catalogTail.then(() => dispatch(channel, rawArgs, actor));
+    const result = catalogTail.then(run);
     catalogTail = result.then(
       () => undefined,
       () => undefined,

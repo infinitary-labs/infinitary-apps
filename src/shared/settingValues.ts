@@ -21,7 +21,7 @@ const look = (current: unknown) => current as Appearance;
 const DEFAULT_WASH = DEFAULT_APPEARANCE.washStrength as number;
 const DEFAULT_SIZE = DEFAULT_APPEARANCE.size as UiSize;
 
-/** Dark or Light, the base a color theme sits on: what a panel reads, as a frame is told. */
+/** The saved base for a reader without a display. A desktop panel reads its window’s effective base. */
 export const themeValue = (c: unknown) => ({ theme: look(c).theme });
 /**
  * The window's theme as the first mate names it: a color theme's id, else Dark or Light, with

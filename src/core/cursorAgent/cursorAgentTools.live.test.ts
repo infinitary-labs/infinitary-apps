@@ -3,8 +3,10 @@ import {
   commandRuns,
   liveCrewmate,
   liveCursorAccount,
+  openedModels,
   promptsOf,
 } from "../../../tests/helpers/cursorAgentLiveCheck";
+import { modelChoiceOf } from "../acp/acpReading";
 import { hostEnv } from "../hostEnv";
 import { crewmateResume, crewmateResumeToken } from "../orchestrator/crewSession";
 import type { ModelSession, SessionEvent } from "../session/session";
@@ -13,7 +15,7 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
 
 /**
  * Intent: outside request #379, "use that cursor subscription for these
- * models", and its approved plan's crewmate backend: "the app's tools over
+ * models" (Claude Opus 5.5, Gemini, GPT, GLM and Kimi), and its approved plan's crewmate backend: "the app's tools over
  * loopback MCP with a per-session key, allow-once permissions, cancel,
  * resume by a prefixed token, the app's own record", with "one opt-in live
  * test [that] spends one turn after asking". The installed Grok Build
@@ -30,16 +32,18 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  * a crewmate asks the person first, for each check by its name, and a run
  * makes exactly the one check named.
  *   INFINITARY_CURSOR_AGENT_LIVE_STORE     the store the isolated launcher
- *     ran the app on with its store reference (`launchApp`'s
+ *     made, ran the app on and left its reference in (`launchApp`'s
  *     `storeReference`), where the app's own Cursor sign-in finished,
  *     outside the person's home folder (`liveCursorAccount` says what it
  *     refuses)
  *   INFINITARY_CURSOR_AGENT_LIVE_MODEL     a model the plan offers, which
- *                                          the turn must run on
+ *     the turns of `turn`, `resume` and `cancel` must run on
  *   INFINITARY_CURSOR_AGENT_LIVE_CHECK     `turn`: one turn, a call of the
  *     app's tool and one shell command; `resume`: two short turns, the
  *     second in the conversation reopened by its token; `cancel`: one turn
- *     stopped early
+ *     stopped early; `models`: no turn, a conversation opened on Claude
+ *     Opus 5.5 and on the first model the program offers of each of the
+ *     Gemini, GPT, GLM and Kimi families
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -56,19 +60,24 @@ const CHECK = process.env.INFINITARY_CURSOR_AGENT_LIVE_CHECK ?? "";
 const EVIDENCE = process.env.INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE ?? "";
 const LIVE = STORE !== "";
 // No turn runs without the model it must run on, so nothing spends the plan
-// on the program's own pick, or without a folder that keeps its trace.
-const runs = (check: "turn" | "resume" | "cancel") =>
-  LIVE && MODEL !== "" && EVIDENCE !== "" && CHECK === check;
+// on the program's own pick, and no check without a folder that keeps its trace.
+const runs = (check: "turn" | "resume" | "cancel" | "models") =>
+  LIVE && EVIDENCE !== "" && CHECK === check && (check === "models" || MODEL !== "");
+
+/** The Claude model the person named for their Cursor plan. */
+const OPUS = "claude-opus-5-5";
+/** The other families the person named, by the start of the names the program gives their models. */
+const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
 
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
 vi.setConfig({ testTimeout: 300_000 });
 
 /** A crewmate on the store's Cursor account and the installed program, keeping its evidence as `name`. */
-function crewmate(name: string, instructions: string) {
+function crewmate(name: string, instructions: string, model = MODEL) {
   return liveCrewmate({
     ...liveCursorAccount(STORE),
     program: defaultGrokProgram,
-    model: MODEL,
+    model,
     instructions,
     evidence: { folder: EVIDENCE, name },
   });
@@ -86,11 +95,11 @@ function recordOf(session: ModelSession) {
 }
 
 describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
-  it("names a signed-in scratch account, the model, a folder for its evidence and one check", () => {
+  it("names a signed-in scratch account, a folder for its evidence, one check and the model its turns run on", () => {
     expect(liveCursorAccount(STORE).home).not.toBe("");
-    expect(MODEL, "INFINITARY_CURSOR_AGENT_LIVE_MODEL").not.toBe("");
     expect(EVIDENCE, "INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE").not.toBe("");
-    expect(["turn", "resume", "cancel"]).toContain(CHECK);
+    expect(["turn", "resume", "cancel", "models"]).toContain(CHECK);
+    expect(CHECK === "models" || MODEL !== "", "INFINITARY_CURSOR_AGENT_LIVE_MODEL").toBe(true);
   });
 
   it.runIf(runs("turn"))(
@@ -226,4 +235,41 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
     expect(stops.at(-1)).toBe("aborted");
     expect(check.seen().some((line) => line.to?.method === "session/cancel")).toBe(true);
   });
+
+  it.runIf(runs("models"))(
+    "opens a conversation on Claude Opus 5.5 and on a model of each other family named, sending no prompt",
+    async () => {
+      const check = crewmate("models", "You are a crewmate. Answer without tools.", OPUS);
+      const wanted = await check.within(async () => {
+        const first = await check.open();
+        first.session.dispose();
+        await first.session.closed();
+        // What this sign-in offers, by the program's own answer opening the conversation.
+        const seen = check.seen();
+        const asked = seen.find((line) => line.to?.method === "session/new");
+        const answer = seen.find(
+          (line) =>
+            line.pid === asked?.pid && line.from?.id === asked?.to?.id && !line.from?.method,
+        );
+        const offered = modelChoiceOf(answer?.from?.result).offered;
+        const picks = FAMILIES.map((family) => ({
+          family,
+          id: offered.find((model) => model.name.startsWith(family))?.id,
+        }));
+        const missing = picks.flatMap((pick) => (pick.id ? [] : [pick.family]));
+        if (missing.length > 0) throw new Error(`The plan offers no ${missing.join(", ")} model.`);
+        const others = picks.flatMap((pick) => (pick.id ? [pick.id] : []));
+        for (const model of others) {
+          const opened = await check.open(undefined, model);
+          opened.session.dispose();
+          await opened.session.closed();
+        }
+        return [OPUS, ...others];
+      });
+      const log = check.seen();
+      expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
+      // Each run of the program confirmed the model its conversation was opened on.
+      expect(openedModels(log).map((run) => run.model)).toEqual(wanted);
+    },
+  );
 });

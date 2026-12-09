@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { helperPlace } from "../src/core/helper/place";
+import { writeLoginShellStub } from "../src/core/loginShellStub";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
 import { readLoginShellPath } from "../src/core/userBin";
@@ -79,9 +80,9 @@ describe("the hermetic environment", () => {
 /**
  * Intent: the Cursor backend's live check (outside request #379) runs only
  * on a store the isolated launcher made and ran the app on
- * (`tests/helpers/launchedStore.ts`). A data, work or home folder or a
- * shell startup file the caller or the runner's own environment names would
- * win over the folders that launch makes, so the app could open another
+ * (`tests/helpers/launchedStore.ts`). A data, work or home folder, a shell
+ * or a shell startup file the caller or the runner's own environment names
+ * would win over what that launch makes, so the app could open another
  * folder, possibly the person's own or a computer's joined work, or its
  * login shell could run the person's startup files, before the reference's
  * check after it starts.
@@ -107,6 +108,7 @@ describe("a launch that leaves a store reference", () => {
       [{ env: { XDG_CONFIG_HOME: join(other, ".config") } }, "XDG_CONFIG_HOME"],
       [{ env: { XDG_CACHE_HOME: join(other, ".cache") } }, "XDG_CACHE_HOME"],
       [{ env: { XDG_DATA_HOME: join(other, ".local", "share") } }, "XDG_DATA_HOME"],
+      [{ env: { SHELL: join(other, "fish") } }, "SHELL"],
       [{ env: { ZDOTDIR: other } }, "ZDOTDIR"],
       [{ env: { BASH_ENV: join(other, ".bashrc") } }, "BASH_ENV"],
       [{ env: { ENV: "" } }, "ENV"],
@@ -152,6 +154,31 @@ describe("a launch that leaves a store reference", () => {
     ]);
   });
 
+  it.skipIf(process.platform === "win32")(
+    "asks the system's own sh as its login shell, never the shell the runner's own environment names",
+    async () => {
+      const dir = temporaryCheckout();
+      // The person's shell, such as fish, which reads startup snippets from
+      // roots of its own; it leaves a line in its log each time it is run.
+      const person = writeLoginShellStub(join(dir, "person"), {});
+      vi.stubEnv("SHELL", person.shell);
+      const env = hermeticEnv({
+        userDataDir: join(dir, "infinitary-store-a1"),
+        homeDir: join(dir, "home"),
+        loopbackPort: "40123",
+        confined: true,
+      });
+
+      for (const mode of ["interactive", "login"] as const) {
+        // The app's own ask, as it starts; a slow shell on a loaded runner still answers.
+        const answer = await readLoginShellPath(env, mode, 15_000);
+        expect({ mode, answered: "entries" in answer }).toEqual({ mode, answered: true });
+      }
+      expect(existsSync(person.log)).toBe(false);
+    },
+    30_000,
+  );
+
   // Each shell this computer has, by the name the person's `$SHELL` gives it.
   const shells = ["zsh", "bash", "sh", "dash", "ksh"].flatMap((name) => {
     const found = ["/bin", "/usr/bin"]
@@ -161,7 +188,7 @@ describe("a launch that leaves a store reference", () => {
   });
 
   it.skipIf(process.platform === "win32")(
-    "asks a login shell that runs no startup file the runner's own environment names",
+    "starts no shell that runs a startup file the runner's own environment names",
     async () => {
       const dir = temporaryCheckout();
       // The person's startup files, each leaving a mark when a shell runs it.
@@ -186,7 +213,7 @@ describe("a launch that leaves a store reference", () => {
       expect(shells).toEqual(expect.arrayContaining([expect.stringMatching(/\/bash$/)]));
       for (const shell of shells) {
         for (const mode of ["interactive", "login"] as const) {
-          // The app's own ask, as it starts; a slow shell on a loaded runner still answers.
+          // The app's own ask of each shell it may start; a slow one on a loaded runner still answers.
           const answer = await readLoginShellPath({ ...env, SHELL: shell }, mode, 15_000);
           expect({ shell, mode, answered: "entries" in answer }).toEqual({
             shell,

@@ -1011,6 +1011,7 @@ export class CrewSessions {
       quietLevel: 0,
       wallClockEscalated: false,
       openCalls: new Map(),
+      endedCalls: new Set(),
       unreadSteers: [],
       queuedSteers: [],
       openReads: new OpenReads(this.core.now),

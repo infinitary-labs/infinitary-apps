@@ -888,11 +888,13 @@ export class CrewToolHooks {
       case "tool_start": {
         task.answeredAt = this.core.now();
         task.requestSince = undefined;
-        task.openCalls.set(event.callId, { tool: event.toolName, since: this.core.now() });
+        if (!task.endedCalls.has(event.callId))
+          task.openCalls.set(event.callId, { tool: event.toolName, since: this.core.now() });
         break;
       }
       case "tool_end": {
         task.openCalls.delete(event.callId);
+        task.endedCalls.add(event.callId);
         if (event.usage) this.core.turns.recordUsage(task, event.usage);
         if (event.observed) this.core.turns.recordUsage(task, event.observed, true);
         break;

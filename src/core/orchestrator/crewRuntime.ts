@@ -302,6 +302,12 @@ export type TaskRuntime = {
    */
   openCalls: Map<string, { tool: string; since: number }>;
   /**
+   * The ids of calls that returned this turn, so a `tool_start` heard again
+   * for one (a replayed assistant message) never lists it as open: nothing
+   * would close it, and the quiet note would say the turn is inside it.
+   */
+  endedCalls: Set<string>;
+  /**
    * The steers handed into the turn that its session has not read yet,
    * oldest first: one is read once the session says so (`input_read`), or
    * once a model request begins after it was handed over (INF-2603).

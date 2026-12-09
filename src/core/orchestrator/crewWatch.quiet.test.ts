@@ -252,6 +252,29 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     expect(stuck()[2]).not.toContain("turn before this one");
   });
 
+  // PUK-98: a Bash call that returned in 0.1 s was named as the wait of a
+  // quiet turn, because its tool_start was heard again after its tool_end.
+  it("never names a call that already returned as what a quiet turn is inside", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks, ops } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Slow build",
+      intent: intentOf("build it"),
+    });
+    await tick();
+    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "Bash" });
+    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "Bash", isError: false });
+    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "Bash" });
+    vi.setSystemTime(Date.now() + 21 * MIN);
+    supervisor.watch.checkQuietTasks(Date.now());
+    await tick();
+    const stuck = ops.filter((line) => line.includes("may be stuck"));
+    expect(stuck).toHaveLength(1);
+    expect(stuck[0]).not.toContain("inside Bash");
+    expect(stuck[0]).not.toContain("is inside");
+    expect(tasks.timeline(taskId).at(-1)?.text).not.toContain("inside");
+  });
+
   it("treats any session event as activity, so a fresh silence wakes again", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, cards, ops } = setup(crewmate);

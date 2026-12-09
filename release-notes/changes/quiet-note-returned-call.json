@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "quiet-note-returned-call",
+      "reason": "A quiet crewmate's record line no longer says it is inside a tool call that already returned; the line is a first mate's operating note, not a screen a person uses."
+    }
+  ]
+}

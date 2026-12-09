@@ -149,7 +149,6 @@ function markSpins(page: Page): Promise<boolean> {
   );
 }
 
-/** The first mate's picture, ten times 100 ms apart. */
 /**
  * The first mate's pictures once its frame has settled. The still writes its
  * working picture a beat after the turn starts and paints again when its state
@@ -173,6 +172,7 @@ function firstmatePicture(page: Page): Promise<string> {
   return page.locator(FIRSTMATE).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 }
 
+/** The first mate's picture, read `count` times 100 ms apart. */
 async function picturesDuring(page: Page, count: number): Promise<string[]> {
   const pictures: string[] = [];
   for (let taken = 0; taken < count; taken += 1) {

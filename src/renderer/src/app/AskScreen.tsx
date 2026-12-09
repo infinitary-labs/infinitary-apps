@@ -12,20 +12,24 @@ import { TOP_BAR_HEIGHT } from "./TopBar";
  */
 export function AskScreen() {
   const lastTurn = useShellStore((s) => s.lastTurn);
+  const lastTurnSeq = useShellStore((s) => s.lastTurnSeq);
   const [text, setText] = useState("");
   // The question this screen sent, so an older reply is never shown as its answer.
   const [asked, setAsked] = useState<string | null>(null);
+  // The round count when it was sent: a reply counts only once a newer round began.
+  const [sentSeq, setSentSeq] = useState(0);
   const [notSent, setNotSent] = useState(false);
   // Opening the screen is asking: the cursor is already in the field.
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => field.current?.focus(), []);
 
-  const reply = asked !== null && lastTurn?.you === asked ? lastTurn.reply : null;
+  const reply = asked !== null && lastTurnSeq > sentSeq && lastTurn?.you === asked ? lastTurn.reply : null;
   const waiting = asked !== null && !notSent && reply === null;
   const send = () => {
     const question = text.trim();
     if (!question || waiting) return;
     setAsked(question);
+    setSentSeq(useShellStore.getState().lastTurnSeq);
     setNotSent(false);
     setText("");
     window.infinitary.conversation.send(question).catch(() => setNotSent(true));

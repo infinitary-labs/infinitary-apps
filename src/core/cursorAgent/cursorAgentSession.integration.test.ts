@@ -10,17 +10,31 @@ import {
 import { join } from "node:path";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
+import type { WebSearchChoice } from "@shared/webSearch";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { grokInspectReport } from "../../../tests/helpers/grokInspect";
 import type { GrokScenario } from "../../../tests/helpers/grokStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
-import { crewmateResume, crewmateResumeToken } from "../orchestrator/crewSession";
-import { WEB_SEARCH_TOOL } from "../pi/webSearchTool";
-import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
-import { bindTool, boundTool } from "../session/tools";
+import {
+  crewmateResume,
+  crewmateResumeToken,
+  crewmateSessionSpec,
+} from "../orchestrator/crewSession";
+import { crewWebSearch } from "../orchestrator/crewWebSearch";
+import { appPathsFor } from "../paths";
+import { HomeWebSearch } from "../search/webSearchService";
+import {
+  LOCAL_MACHINE_ID,
+  type ModelSession,
+  type SessionEvent,
+  type SessionResume,
+  type SessionSpec,
+} from "../session/session";
+import { boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { CursorAgentOffers } from "./cursorAgentModels";
 import { CURSOR_AGENT_WORDS, type CursorAgentSeen } from "./cursorAgentSession";
@@ -322,15 +336,31 @@ describe("a Cursor crewmate on Grok Build", () => {
     ]);
   });
 
-  it("turns the program's own web search and fetch off when the app takes the provider's search away, leaving the app's routed search, or none when every row is off", async () => {
+  it("serves the Web search list as saved: one row on lists the app's routed web_search, every row off lists none, and either way the program's own search and fetch are off", async () => {
     // docs/web-search.md, "What a crewmate session is served": the program's
-    // own search follows no row of the Web search list.
+    // own search follows no row of the list, and the routed one follows it.
+    const choice: WebSearchChoice = { codex: false, claude: false, exa: true };
     const searched: string[] = [];
-    const routed = bindTool(WEB_SEARCH_TOOL, {
-      onWebSearch: async ({ query }) => {
-        searched.push(query);
-        return `web_search "${query}" with Exa Free: 0 pages.`;
+    const service = new HomeWebSearch({
+      choice: () => choice,
+      connected: () => false,
+      models: () => ({}),
+      rows: {
+        exa: async (_caller, query) => {
+          searched.push(query);
+          return {
+            searched: true,
+            sources: [
+              {
+                title: "Print shop hours",
+                url: "https://printshop.example/hours",
+                excerpt: "Open Monday to Saturday, 9 to 6.",
+              },
+            ],
+          };
+        },
       },
+      recordUsage: () => {},
     });
     const run = setUp({
       models: [AUTO, OPUS],
@@ -343,12 +373,40 @@ describe("a Cursor crewmate on Grok Build", () => {
         [{ tool: { name: "note_progress", args: { text: "No search" } } }, { say: "Noted." }],
       ],
     });
-    const listed = await run.start(undefined, {
-      providerSearch: false,
-      tools: [noteTool, routed],
-    });
+    // The crewmate's callbacks less its search ones, which come from the list alone.
+    const {
+      onWebSearch: _search,
+      providerSearch: _own,
+      webSearchChoice: _choice,
+      onWebSearchUsage: _usage,
+      ...delegate
+    } = crewmateToolDelegate();
+    const binding = { backend: "cursor-agent", accountId: "acct_cursor" } as const;
+    const paths = appPathsFor(scratchDir("infinitary-cursor-search-app-"));
+    // What the crew opens a session with now, from the list as saved.
+    const served = (): Partial<SessionSpec> => {
+      const crewmate = {
+        ...delegate,
+        taskId: "task-1",
+        machineId: LOCAL_MACHINE_ID,
+        cwd: run.cwd,
+        model: { provider: CURSOR_AGENT_PROVIDER_ID, id: OPUS.id },
+      };
+      const spec = crewmateSessionSpec(
+        paths,
+        { ...crewmate, ...crewWebSearch({ webSearch: service }, "task-1", crewmate, binding) },
+        binding,
+      );
+      return {
+        tools: spec.tools,
+        ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),
+      };
+    };
+
+    const listed = await run.start(undefined, served());
     await listed.prompt("Find the print shop's opening hours.");
-    const none = await run.start(undefined, { providerSearch: false, tools: [noteTool] });
+    choice.exa = false;
+    const none = await run.start(undefined, served());
     await none.prompt("Note that there is no search.");
 
     expect(run.starts().map((entry) => entry.args)).toEqual([
@@ -357,16 +415,22 @@ describe("a Cursor crewmate on Grok Build", () => {
       ["inspect", "--json"],
       ["--disable-web-search", "agent", "--no-leader", "stdio"],
     ]);
-    expect(run.log()).toContainEqual({ listedTools: ["note_progress", "web_search"] });
+    const lists = run
+      .log()
+      .flatMap((entry) =>
+        Array.isArray(entry.listedTools) ? [entry.listedTools as string[]] : [],
+      );
+    expect(lists).toHaveLength(2);
+    expect(lists[0]).toContain("web_search");
+    expect(lists[1]).toEqual(lists[0]?.filter((name) => name !== "web_search"));
     expect(searched).toEqual(["print shop opening hours"]);
-    expect(run.log()).toContainEqual({
-      toolResult: {
-        content: [
-          { type: "text", text: 'web_search "print shop opening hours" with Exa Free: 0 pages.' },
-        ],
-      },
-    });
-    expect(run.log()).toContainEqual({ listedTools: ["note_progress"] });
+    const answered = run.log().find((entry) => entry.toolResult !== undefined)?.toolResult as
+      | { content: { text: string }[] }
+      | undefined;
+    expect(answered?.content[0]?.text).toContain(
+      'web_search "print shop opening hours" with Exa Free: 1 page.',
+    );
+    expect(answered?.content[0]?.text).toContain("https://printshop.example/hours");
   });
 
   it("refuses a call of the app's tools that lacks the session's key, before any tool runs", async () => {

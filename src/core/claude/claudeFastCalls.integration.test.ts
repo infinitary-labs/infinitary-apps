@@ -42,7 +42,8 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const MODEL = "claude-haiku-4-5";
 const CREWMATE = "You are a crewmate";
-const HELD_MS = 3_000;
+/** Most of the test's limit: the client's own start counts against it, and the loop leaves at the third end. */
+const HELD_MS = 12_000;
 
 let api: StubApi;
 beforeAll(async () => {

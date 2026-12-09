@@ -411,6 +411,9 @@ automationStateFailing
 automationWaitsFor		
 automationWaitsForNote		
 automationWaitsForPlaceholder		
+automationWakeDigest		
+automationWakeInterrupt		
+automationWakeSilent		
 batchesControlNotBatched	project	
 batchesControlStartEmpty	project	
 batchesControlStartOpen	label,project	
@@ -4404,6 +4407,11 @@ settingsDecisionUseSavedResetName
 settingsDecisionUseSavedResetReads		
 settingsDecisionUseTagsName		
 settingsDecisionUseTagsReads		
+settingsDecisionUseWakeTierChoice		
+settingsDecisionUseWakeTierCost		
+settingsDecisionUseWakeTierName		
+settingsDecisionUseWakeTierReads		
+settingsDecisionUseWakeTierShared		
 settingsDecisionsActions		
 settingsDecisionsAnswerWith	model	
 settingsDecisionsAuto		
@@ -6754,6 +6762,21 @@ viewWorkOtherHome	home
 viewWorkRemovalUnfinished	home	
 viewWorkTryAgain		
 viewWorkTrying		
+wakeDigestGotIt		
+wakeDigestIntro	count	count
+wakeDigestLouderLegend		
+wakeDigestLouderOther		
+wakeDigestMoreRows	count	count
+wakeDigestRow	row,rule	
+wakeDigestTitle		
+wakeFallbackRuleName		
+wakeInterruptDetails		
+wakeInterruptDetailsBody		
+wakeInterruptFound	rule	
+wakeInterruptGotIt		
+wakeInterruptQuieter		
+wakeInterruptSilence		
+wakeInterruptTitle	rule	
 welcomeActivity		
 welcomeBack		
 welcomeBox		

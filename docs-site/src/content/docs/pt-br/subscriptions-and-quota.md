@@ -45,7 +45,7 @@ source:
   "#web-search":
     "394c8fbe864b2016"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "dd733a1e0546d14e"
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -393,7 +393,7 @@ Quando uma conversa fica longa, seu imediato e sua tripulação a resumem e cont
 Em **Inteligência**, **Resumir conversas longas em** define onde isso acontece.
 
 - **Automático** resume em 300.000 tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.
-- **150.000 tokens**, **200.000 tokens**, **300.000 tokens** ou **500.000 tokens** resume nesse número, ou no limite do próprio modelo quando ele é menor.
+- **100.000 tokens**, **120.000 tokens**, **150.000 tokens**, **200.000 tokens**, **300.000 tokens** ou **500.000 tokens** resume nesse número, ou no limite do próprio modelo quando ele é menor.
 - **O limite de cada modelo** só resume perto do limite de cada modelo, que pode chegar a um milhão de tokens.
 
 Um número menor custa menos; um maior mantém mais da conversa inteira.

@@ -126,7 +126,7 @@ export type CrewStatusEntry = {
    * What a quiet turn waits on, once the twenty-minute check named it and
    * until the turn moves (INF-2603): its open calls, or the model request
    * it waits on when none is open, and unread steers and messages queued for
-   * its next turn, `inside github_read 13h 46m; 1 steer unread 12h`.
+   * its next turn, `no result from github_read for 13h 46m; 1 steer unread 12h`.
    */
   waiting?: string;
   /**

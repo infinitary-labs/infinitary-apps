@@ -29,6 +29,7 @@ import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
+import { noResultFrom } from "./openCallWords";
 import { refusedKind } from "./promptContext";
 import { RunWatcher } from "./runWatch";
 import { TAG_LOOK_MS } from "./tagWaits";
@@ -931,9 +932,7 @@ export class CrewWatch {
     const now = this.core.now();
     const age = (since: number) => formatDurationShort(Math.max(0, now - since));
     const parts = [
-      ...calls.map(
-        (call) => `inside ${call.tool} ${age(call.since)}${call.step ? ` at ${call.step}` : ""}`,
-      ),
+      ...calls.map((call) => noResultFrom(call.tool, `for ${age(call.since)}`, call.step)),
       ...(steers > 0
         ? [
             `${steers} steer${steers === 1 ? "" : "s"} unread ${age(task.unreadSteers[0]?.since ?? now)}`,
@@ -1006,8 +1005,8 @@ export class CrewWatch {
       for (const steer of queued) steer.woken = true;
       const request = calls.length === 0 ? task.requestSince : undefined;
       const waits = [
-        ...calls.map(
-          (call) => `inside ${call.tool} for ${formatDurationShort(Math.max(0, now - call.since))}`,
+        ...calls.map((call) =>
+          noResultFrom(call.tool, `for ${formatDurationShort(Math.max(0, now - call.since))}`),
         ),
         ...(unread.length > 0
           ? [`${unread.length} steer${unread.length === 1 ? "" : "s"} unread`]

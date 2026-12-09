@@ -114,7 +114,7 @@ describe("CrewSupervisor", () => {
 
     const quiet = ops.find((line) => line.includes("may be stuck"));
     expect(quiet).toContain(
-      `It is inside bash since ${new Date(start).toISOString().slice(0, 16)}`,
+      `no result from bash since ${new Date(start).toISOString().slice(0, 16)}`,
     );
     expect(quiet).toContain("1 steer handed over since");
     expect(
@@ -122,19 +122,19 @@ describe("CrewSupervisor", () => {
         .timeline(taskId)
         .some(
           (event) =>
-            event.text?.includes("may be stuck; inside bash for") &&
+            event.text?.includes("may be stuck; no result from bash for") &&
             event.text.includes("1 steer unread"),
         ),
     ).toBe(true);
     expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toMatch(
-      /^inside bash .*; 1 steer unread /,
+      /^no result from bash .*; 1 steer unread /,
     );
     expect(ops.some((line) => line.includes("still unread"))).toBe(false);
     supervisor.watch.checkQuietTasks(start + 2 * QUIET_CARD_MS + 120_000);
     await tick();
     const unread = ops.filter((line) => line.includes("still unread after two quiet checks"));
     expect(unread).toHaveLength(1);
-    expect(unread[0]).toContain("It waits behind bash since");
+    expect(unread[0]).toContain("Its open calls: no result from bash since");
     supervisor.watch.checkQuietTasks(start + 3 * QUIET_CARD_MS + 180_000);
     await tick();
     expect(ops.filter((line) => line.includes("still unread after two quiet checks"))).toHaveLength(
@@ -168,7 +168,7 @@ describe("CrewSupervisor", () => {
     expect(long).toContain(
       `Its background job runs since ${new Date(jobStart).toISOString()}: pnpm test:phone.`,
     );
-    expect(long).toContain("It is inside Agent since");
+    expect(long).toContain("no result from Agent since");
     expect(ops.some((line) => line.includes("may be stuck"))).toBe(false);
   });
 });

@@ -58,6 +58,7 @@ import {
   DELIVERY_COMPLETE,
 } from "./contextDelivery";
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
+import { noResultFrom } from "./openCallWords";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -1141,9 +1142,8 @@ export class FirstmateContext {
             ...(times.calls?.length || times.steersUnread
               ? {
                   waiting: [
-                    ...(times.calls ?? []).map(
-                      (call) =>
-                        `inside ${call.tool} since ${iso(call.since)}${call.step ? ` at ${call.step}` : ""}`,
+                    ...(times.calls ?? []).map((call) =>
+                      noResultFrom(call.tool, `since ${iso(call.since)}`, call.step),
                     ),
                     ...(times.steersUnread
                       ? [

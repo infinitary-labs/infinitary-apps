@@ -10,6 +10,7 @@
 import type { RepetitionNotice, RepetitionOutcome } from "@shared/toolCompletion";
 import { updateResumedWords } from "@shared/updateWords";
 import { type CrewmateRestart, crewmateRestartText } from "./crewSession";
+import { LISTED_CALL_CAUTION, noResultFrom } from "./openCallWords";
 import { keptReportWords, sameAccountWords } from "./outageWakes";
 import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
@@ -281,19 +282,19 @@ function isoOf(at: number): string {
   return new Date(at).toISOString();
 }
 
-/** A turn's open calls in words: `github_read since 2026-11-04T03:02:08.000Z`. */
+/** A turn's open calls in words: `no result from github_read since 2026-11-04T03:02:08.000Z`. */
 function callsList(calls: readonly OpenCallFact[]): string {
   return calls
     .map(
       // i18n-exempt: a wake served to the first mate, not shown to a person
       (call) =>
-        `${call.tool} since ${isoOf(call.since)}${call.step ? ` (the home is at: ${call.step})` : ""}`,
+        `${noResultFrom(call.tool, `since ${isoOf(call.since)}`)}${call.step ? ` (the home is at: ${call.step})` : ""}`,
     )
     .join(", ");
 }
 
 function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
-  return calls?.length ? ` It is inside ${callsList(calls)}.` : "";
+  return calls?.length ? ` Its open calls: ${callsList(calls)}. ${LISTED_CALL_CAUTION}` : "";
 }
 
 export const TURN_WORDS: KindWords<TurnFacts> = {
@@ -315,7 +316,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
   "long-turn": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has been on one turn for ${facts.hours} hours.${facts.job ? ` Its background job runs since ${isoOf(facts.job.since)}: ${facts.job.command}. A running job shows the job works, not the turn.` : ""}${openCallsText(facts.calls)}`,
   "steer-unread": (facts) =>
-    `[fm-op] a steer handed to ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" at ${isoOf(facts.since)} is still unread after two quiet checks.${facts.calls.length > 0 ? ` It waits behind ${callsList(facts.calls)}, and the turn reads it only once that call returns.` : " The turn has no open call the app can see."} You can wait, or interrupt the turn so the steer goes into its next turn.`,
+    `[fm-op] a steer handed to ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" at ${isoOf(facts.since)} is still unread after two quiet checks.${facts.calls.length > 0 ? ` Its open calls: ${callsList(facts.calls)}. The turn reads the steer only once a call returns. ${LISTED_CALL_CAUTION}` : " The turn has no open call the app can see."} You can wait, or interrupt the turn so the steer goes into its next turn.`,
   "steer-queued": (facts) =>
     // i18n-exempt: a wake served to the first mate, never shown to a person
     `[fm-op] a message sent to ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" at ${isoOf(facts.since)} is still queued for its next turn: ${facts.review ? "a review reads guidance only between turns" : "its session takes guidance only between turns"}, and its current turn has produced no events for ${facts.minutes} minutes. You can wait, or interrupt the turn so the message goes in as its next turn.`,

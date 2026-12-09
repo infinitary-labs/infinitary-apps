@@ -10,13 +10,15 @@ import {
 import { homedir, userInfo } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
-import type { AcpSeen } from "../../src/core/acp/acpConnection";
+import { modelChoiceOf } from "../../src/core/acp/acpReading";
 import type { GrokProgram } from "../../src/core/cursorAgent/cursorAgentAuth";
 import {
   cursorAgentAccountHome,
   cursorAgentConfigFile,
   cursorAgentTokenFile,
+  type IsolationCheck,
 } from "../../src/core/cursorAgent/cursorAgentFolder";
+import type { CursorAgentSeen } from "../../src/core/cursorAgent/cursorAgentSession";
 import { createCursorAgentSessionFactory } from "../../src/core/cursorAgent/session";
 import { hostEnv } from "../../src/core/hostEnv";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools";
@@ -52,9 +54,17 @@ import { scratchDir } from "./scratchDirs";
  * The registry is read, never opened as the app's vault: opening it
  * rewrites a registry an older build saved.
  */
-export function liveCursorAccount(store: string): { accountId: string; home: string } {
+export function liveCursorAccount(
+  store: string,
+  /**
+   * The person's home folders; this user's own by default. A test names a
+   * scratch one, since on Windows the system's temporary folder, where its
+   * stores are made, lies in the user's own.
+   */
+  personHomes: readonly string[] = [homedir(), userInfo().homedir],
+): { accountId: string; home: string } {
   const root = realpathSync(resolve(store));
-  for (const personal of new Set([homedir(), userInfo().homedir])) {
+  for (const personal of new Set(personHomes)) {
     if (inside(realpathSync(personal), root)) {
       throw new Error(`${root} lies in the person's home folder, not a scratch store`);
     }
@@ -128,8 +138,11 @@ type Rpc = {
   result?: Record<string, unknown>;
 };
 
-/** One message the program was sent (`to`) or sent back (`from`), with its process. */
-export type Seen = { pid: number; to?: Rpc; from?: Rpc };
+/**
+ * One message the program was sent (`to`) or sent back (`from`), with its
+ * process, or what it said it would load before it started (`inspected`).
+ */
+export type Seen = { pid?: number; to?: Rpc; from?: Rpc; inspected?: IsolationCheck };
 
 /**
  * Each prompt the client sent, with the program's own answer to it: the
@@ -150,6 +163,23 @@ export function promptsOf(seen: readonly Seen[]) {
         answer: answer?.result as { stopReason?: string; _meta?: { modelId?: string } } | undefined,
       },
     ];
+  });
+}
+
+/**
+ * The model each run of the program said its conversation runs on, by the
+ * last answer of that run to name one (opening the conversation, or
+ * choosing its model), in the order the runs started.
+ */
+export function openedModels(seen: readonly Seen[]): { pid: number; model?: string }[] {
+  const runs = [...new Set(seen.flatMap((line) => (line.pid === undefined ? [] : [line.pid])))];
+  return runs.map((pid) => {
+    const named = seen.flatMap((line) =>
+      line.pid === pid && line.from && !line.from.method
+        ? [modelChoiceOf(line.from.result).current].filter((model) => model !== undefined)
+        : [],
+    );
+    return { pid, model: named.at(-1) };
   });
 }
 
@@ -204,16 +234,15 @@ export function commandRuns(
   });
 }
 
-const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, Math.max(0, ms)));
 
 /**
- * The programs still at work in `folder` once `waitMs` has passed, each
+ * The programs still at work in `folder` once `until` has passed, each
  * ended by the system's own reading of it, its birth checked before every
  * signal (`endHolder`), and named with how it ended. A folder whose
  * programs cannot be read is named as such, since nothing then shows them gone.
  */
-async function endPrograms(folder: string, waitMs: number): Promise<string[]> {
-  const until = Date.now() + waitMs;
+async function endPrograms(folder: string, until: number): Promise<string[]> {
   for (;;) {
     const reading = await findFolderHolders([folder], { protectDescendants: false });
     if (reading.status !== "checked") return [`the programs in ${folder} were ${reading.status}`];
@@ -222,19 +251,26 @@ async function endPrograms(folder: string, waitMs: number): Promise<string[]> {
       const ended = await Promise.all(reading.holders.map((holder) => endHolder(holder)));
       return ended.map((program) => `${program.name} (${program.pid}) ${program.outcome}`);
     }
-    await sleep(250);
+    await sleep(Math.min(250, until - Date.now()));
   }
 }
 
 /**
- * Keeps a check's evidence in its own folder: what the program was sent
- * and answered, the calls the app's tools answered, the record's entries
- * and the programs found still running, each with the person's home
- * folder's path replaced by `~`.
+ * Keeps a check's evidence in its own folder: what the program said it
+ * would load and the messages it was sent and answered, the calls the
+ * app's tools answered, the record's entries, the programs found still
+ * running and how the check ended, each with the person's home folder's
+ * path replaced by `~`.
  */
 function keepEvidence(
   folder: string,
-  parts: { seen: readonly Seen[]; calls: unknown; record: unknown; left: readonly string[] },
+  parts: {
+    seen: readonly Seen[];
+    calls: unknown;
+    record: unknown;
+    left: readonly string[];
+    outcome: { passed: true } | { passed: false; failure: string };
+  },
   home: string,
 ): void {
   const hidden = (text: string) =>
@@ -247,32 +283,36 @@ function keepEvidence(
     ["calls", parts.calls],
     ["record", parts.record],
     ["left", parts.left],
+    ["outcome", parts.outcome],
   ] as const) {
     writeFileSync(join(folder, `${part}.json`), hidden(JSON.stringify(value, null, 2)));
   }
 }
 
-/** How long a check may run before it is ended, its programs with it. */
-const CHECK_MS = 240_000;
-/** How long the sessions and their programs get to end once a check is over. */
-const RETIRE_MS = 10_000;
+/** The whole check, its end and its evidence included, inside the live test's 300 s limit. */
+const CHECK_MS = 270_000;
+/** The part of the check kept for its end: closing its sessions, ending its programs, keeping its evidence. */
+const TEARDOWN_MS = 60_000;
 
 /**
  * A crewmate on a Cursor account: its session factory and spec on the
  * account's home, in a scratch working copy, with the app's real crewmate
  * tool list answering through a stand-in (`calls`), so nothing reaches the
  * person's cards, tasks or project host. The session itself starts and
- * stops the program, and the check sees each message through the
- * session's observer.
+ * stops the program, and the check sees what the program said it would
+ * load and each message through the session's observer.
  *
  * The check's evidence goes in a folder of its own, made in
  * `evidence.folder` before anything opens: a folder that cannot take it
- * refuses the check before the program starts. `within` runs the check's
- * body for at most `checkMs`, then ends it whether it passed, failed or
- * ran out of time: it closes every session, ends any program still at
- * work in the check's folder, and keeps the evidence, each part whatever
- * became of the other. A program left running or evidence not kept fails
- * the check, beside the body's own failure.
+ * refuses the check before the program starts. `within` runs the check
+ * to one deadline, `checkMs` from its start: its body gets all but the
+ * last `teardownMs`, which end it whether it passed, failed or ran out of
+ * time. Every session still opening is ended through its own session and
+ * every open one closed, in half of that; any program still at work in the
+ * check's folder is then ended; and the evidence, how the check ended
+ * included, is kept before the deadline, each part whatever became of the
+ * other. A program left running or evidence not kept fails the check,
+ * beside the body's own failure.
  */
 export function liveCrewmate(input: {
   accountId: string;
@@ -285,8 +325,7 @@ export function liveCrewmate(input: {
   personHome?: string;
   isolationWaitMs?: number;
   checkMs?: number;
-  /** How long the sessions and their programs get to end once the check is over. */
-  retireMs?: number;
+  teardownMs?: number;
 }) {
   let evidenceDir: string;
   try {
@@ -305,11 +344,13 @@ export function liveCrewmate(input: {
   mkdirSync(cwd, { recursive: true });
   const seen: Seen[] = [];
   const delegate = crewmateToolDelegate();
+  const stopping = new AbortController();
   const factory = createCursorAgentSessionFactory({
     clientVersion: "0.0.0-live",
     accountHome: (accountId) => (accountId === input.accountId ? input.home : undefined),
     program: input.program,
-    observe: (pid, message: AcpSeen) => seen.push({ pid, ...message } as Seen),
+    observe: (message: CursorAgentSeen) => seen.push(message as Seen),
+    stopOpening: stopping.signal,
     ...(input.isolationWaitMs !== undefined ? { isolationWaitMs: input.isolationWaitMs } : {}),
   });
   const spec = codingSpec({
@@ -323,12 +364,14 @@ export function liveCrewmate(input: {
   const sessions: ModelSession[] = [];
   const opening = new Set<Promise<unknown>>();
   let over = false;
-  const open = async (resume?: SessionResume) => {
+  /** Opens the crewmate's conversation, reopened by `resume` when given, on `model` or the check's own. */
+  const open = async (resume?: SessionResume, model = input.model) => {
     if (over) throw new Error("the check is over");
+    const placed = { ...spec, model: { provider: CURSOR_AGENT_PROVIDER_ID, id: model } };
     const pending = factory.open(
-      resume && spec.shape.turns === "rolling"
-        ? { ...spec, shape: { ...spec.shape, record: { ...spec.shape.record, resume } } }
-        : spec,
+      resume && placed.shape.turns === "rolling"
+        ? { ...placed, shape: { ...placed.shape, record: { ...placed.shape.record, resume } } }
+        : placed,
     );
     opening.add(pending);
     let session: ModelSession;
@@ -338,32 +381,38 @@ export function liveCrewmate(input: {
       opening.delete(pending);
     }
     sessions.push(session);
-    // A session that opened after the check ended is closed at once.
+    // A session that opened as the check ended is closed at once.
     if (over) session.dispose();
     const events: SessionEvent[] = [];
     session.subscribe((event) => events.push(event));
     return { session, events };
   };
-  const retireMs = input.retireMs ?? RETIRE_MS;
-  const closeAll = async (): Promise<string[]> => {
+  /**
+   * Ends the check in at most `teardownMs`, by `deadline`: its sessions in
+   * the first half, the programs still at work in its folder in the second,
+   * then its evidence.
+   */
+  const end = async (
+    deadline: number,
+    outcome: { passed: true } | { passed: false; failure: string },
+  ): Promise<{ left: string[]; lost?: string }> => {
     over = true;
-    await Promise.race([Promise.allSettled([...opening]), sleep(retireMs)]);
+    stopping.abort();
+    for (const session of sessions) session.dispose();
+    const ending = Math.min(input.teardownMs ?? TEARDOWN_MS, deadline - Date.now());
+    const by = Date.now() + ending;
     await Promise.race([
-      Promise.allSettled(
-        sessions.map(async (session) => {
-          session.dispose();
-          await session.closed();
-        }),
-      ),
-      sleep(retireMs),
+      Promise.allSettled([...opening, ...sessions.map((session) => session.closed())]),
+      sleep(ending / 2),
     ]);
-    return endPrograms(root, retireMs);
-  };
-  /** Ends the check: its sessions and programs first, then its evidence. */
-  const end = async (): Promise<{ left: string[]; lost?: string }> => {
     let left: string[];
     try {
-      left = await closeAll();
+      left = await Promise.race([
+        endPrograms(root, by - ending / 2),
+        sleep(by - Date.now() - 100).then(() => [
+          `the programs in ${root} were not all ended by the check's deadline`,
+        ]),
+      ]);
     } catch (caught) {
       left = [`the check's programs could not be read: ${(caught as Error).message}`];
     }
@@ -375,7 +424,7 @@ export function liveCrewmate(input: {
       );
       keepEvidence(
         evidenceDir,
-        { seen, calls: delegate.calls, record, left },
+        { seen, calls: delegate.calls, record, left, outcome },
         input.personHome ?? hostEnv().HOME ?? homedir(),
       );
     } catch (caught) {
@@ -384,11 +433,12 @@ export function liveCrewmate(input: {
     return { left };
   };
   const within = async <T>(body: () => Promise<T>): Promise<T> => {
-    const limitMs = input.checkMs ?? CHECK_MS;
+    const deadline = Date.now() + (input.checkMs ?? CHECK_MS);
+    const limitMs = (input.checkMs ?? CHECK_MS) - (input.teardownMs ?? TEARDOWN_MS);
     const running = body();
     running.catch(() => undefined);
     let timer: NodeJS.Timeout | undefined;
-    const outcome = await Promise.race([
+    const result = await Promise.race([
       running.then(
         (value) => ({ value }),
         (error: unknown) => ({ error }),
@@ -401,19 +451,24 @@ export function liveCrewmate(input: {
       }),
     ]);
     clearTimeout(timer);
-    const ended = await end();
+    const ended = await end(
+      deadline,
+      "error" in result
+        ? { passed: false, failure: (result.error as Error).message }
+        : { passed: true },
+    );
     const problems = [
       ...ended.left.map((program) => `left running: ${program}`),
       ...(ended.lost ? [`evidence not kept: ${ended.lost}`] : []),
     ];
-    if ("error" in outcome) {
-      if (problems.length === 0) throw outcome.error;
-      throw new Error(`${(outcome.error as Error).message}; ${problems.join("; ")}`, {
-        cause: outcome.error,
+    if ("error" in result) {
+      if (problems.length === 0) throw result.error;
+      throw new Error(`${(result.error as Error).message}; ${problems.join("; ")}`, {
+        cause: result.error,
       });
     }
     if (problems.length > 0) throw new Error(problems.join("; "));
-    return outcome.value;
+    return result.value;
   };
   return { cwd, evidenceDir, open, delegate, seen: (): readonly Seen[] => seen, within };
 }

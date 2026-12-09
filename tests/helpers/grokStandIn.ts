@@ -121,6 +121,8 @@ export type GrokScenario = {
   ignoreModelSets?: boolean;
   /** Reopens only a conversation this process opened, as a program that lost them. */
   forgetsOnExit?: boolean;
+  /** Never answers `session/new`, as a program stuck opening a conversation. */
+  neverOpens?: boolean;
   /** Each prompt's steps, in order across every process the log holds; none for a sign-in's run. */
   turns?: GrokStep[][];
 };
@@ -536,6 +538,7 @@ async function handle(message: Message): Promise<void> {
         send({ id: message.id, error: { code: -32000, message: "Authentication required" } });
         return;
       }
+      if (scenario.neverOpens) return;
       const id = `standin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
       servers.set(id, params.mcpServers as Http[]);
       openedHere.add(id);

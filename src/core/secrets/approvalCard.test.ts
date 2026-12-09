@@ -6,7 +6,13 @@ import {
   SECRETS_WORDS,
   type SecretsView,
 } from "../../shared/secrets";
-import { checkedFacts, runWords, type SecretAsk, secretApprovalBody } from "./approvalCard";
+import {
+  checkedFacts,
+  runWords,
+  type SecretAsk,
+  secretApprovalBody,
+  secretAskOf,
+} from "./approvalCard";
 
 // Intent: INF-1690's accepted plan (the captain's direction B), piece 2: the
 // approval card "names the key and the task, says who asks, what runs and
@@ -269,33 +275,35 @@ describe("the approval card that asks the person's question", () => {
       { name: "cost_usd", kind: "number", minimum: 0, maximum: 1_000_000, multipleOf: 0.01 },
       { name: "period_start", kind: "date" },
     ] as const;
-    const returns = [
-      "cost_usd (a number from 0 to 1000000, decimals: 2)",
-      "period_start (a date)",
-    ];
-    const body = secretApprovalBody(
-      request,
-      { ...ask, run: { ...ask.run, returns } as SecretAsk["run"] },
-      request.secrets,
+    const returns = ["cost_usd (a number from 0 to 1000000, decimals: 2)", "period_start (a date)"];
+    const facts = {
+      executable: { path: "/bin/sh", sha256: "a".repeat(64), copied: false },
+      argv: ["/bin/sh"],
+      inputs: [],
+      cwd: "/workspace",
+      env: { ANTHROPIC_ADMIN_API_KEY: "key" },
+      delivery: "environment" as const,
+      result: [...fields],
+    };
+    const described = { operation: "op", operations: ["op"], facts, secrets: [] };
+    // The ask is built the way the app builds it, so the card reads the run's own fields.
+    const typed = secretAskOf(
+      {
+        describe: () => described as never,
+        describeBrokered: () => undefined,
+      },
+      "typed-1",
+      "task-1",
     );
+    expect(typed.run).toMatchObject({ returns });
+    const body = secretApprovalBody(request, typed, request.secrets);
     expect(
       rows(body, SECRET_APPROVAL_CARD_WORDS.listRequest).find(
         ([label]) => label === SECRET_APPROVAL_CARD_WORDS.returns,
       )?.[1],
     ).toBe(returns.join("; "));
-    const facts = checkedFacts(
-      {
-        executable: { path: "/bin/sh", sha256: "a".repeat(64), copied: false },
-        argv: ["/bin/sh"],
-        inputs: [],
-        cwd: "/workspace",
-        env: { ANTHROPIC_ADMIN_API_KEY: "key" },
-        delivery: "environment",
-        result: [...fields],
-      },
-      [{ ref: "key", label: "Anthropic admin key" }],
-    );
-    expect(facts.find((fact) => fact.name === SECRET_CHECKED_WORDS.output)?.value).toBe(
+    const checked = checkedFacts(facts, [{ ref: "key", label: "Anthropic admin key" }]);
+    expect(checked.find((fact) => fact.name === SECRET_CHECKED_WORDS.output)?.value).toBe(
       `Stays private except ${returns.join("; ")}, which the crew hears after exit status 0, with whether it finished and its exit code.`,
     );
   });

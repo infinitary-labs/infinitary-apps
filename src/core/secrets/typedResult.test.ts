@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { secretHistorySchema } from "@shared/secrets";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -105,9 +106,7 @@ describe("typed result from a secret use", () => {
       exitCode: 0,
       result: { cost_usd: 424.8, period_start: "2026-12-01" },
     });
-    expect(backend.history()).toMatchObject([
-      { state: "completed", exitCode: 0, result: { cost_usd: 424.8, period_start: "2026-12-01" } },
-    ]);
+    expect(backend.history()).toMatchObject([{ state: "completed", exitCode: 0 }]);
     const everything = JSON.stringify([
       requests.receipts(),
       backend.history(),
@@ -130,6 +129,19 @@ describe("typed result from a secret use", () => {
       exitCode: 0,
       result: { cost_usd: 424.8, period_start: "2026-12-01" },
     });
+  });
+
+  // Intent: the reviewer's finding: handed-back values stay out of History, which
+  // Settings, the export and the recovery archive read through a strict schema.
+  it("keeps the handed-back values out of History and its export", async () => {
+    const cwd = project(spend(GOOD));
+    const { backend, requests } = await owner();
+    const receipt = await requests.inject(cost(cwd, "cost-1"));
+    await approve(backend, requests, receipt.request);
+    const items = backend.history();
+    expect(items).toHaveLength(1);
+    expect(secretHistorySchema.safeParse(items[0]).success).toBe(true);
+    expect(JSON.stringify(items)).not.toContain("424");
   });
 
   it("reads nothing from a run that exits with any other status", async () => {

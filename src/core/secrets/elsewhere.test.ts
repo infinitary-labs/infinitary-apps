@@ -197,6 +197,10 @@ describe("Secrets used from a computer that runs work", () => {
       request: "typed",
       state: "unavailable",
     });
+    // A set Secrets would refuse still answers as the problem, never as a thrown error.
+    expect(await there.check({ ...run.use("typed"), result: { type: "string" } })).toEqual({
+      problem: "result",
+    });
     expect(h.cards).toHaveLength(cards);
     expect(await run.lines()).toEqual([]);
   });

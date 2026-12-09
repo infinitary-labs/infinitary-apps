@@ -159,10 +159,10 @@ export class SecretUsesThere implements SecretsCommand {
   /** The same checks a request meets, here and at the home, with nothing recorded, approved or run. */
   async check(input: UseCheckInput): Promise<UseCheck> {
     const copied: UseCheckInput = structuredClone(input);
+    // A computer that runs work takes no typed fields yet: refused before any card, a bad set included.
+    if (copied.result !== undefined) return { problem: "result" };
     if (!validInjection({ ...copied, id: "check", reason: "Check before asking" }))
       throw new Error("Invalid check request.");
-    // A computer that runs work takes no typed fields yet: refused before any card.
-    if (copied.result !== undefined) return { problem: "result" };
     if (!copied.cwd) return { problem: "folder" };
     const runDir = join(this.options.runsDir, `check-${randomUUID()}`);
     try {

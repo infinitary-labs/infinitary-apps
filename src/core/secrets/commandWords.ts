@@ -58,7 +58,7 @@ export const SECRETS_CHECK_WORDS = {
       "Secrets cannot check this run now. Nothing was asked; when the work needs it, say so in your report.",
     // i18n-exempt: served to the asking agent, which reads English
     result:
-      "The --result fields are not ones Secrets takes. Name one to four required fields, each a number with minimum, maximum and a multipleOf from 1 down to 0.000001 (bounds within a billion), or a string with format date, as an object result_schema with no other keys. Nothing was asked.",
+      "The --result fields are not ones Secrets takes. Name one to four required fields, each a number with minimum, maximum and a multipleOf from 1 down to 0.000001 (bounds within a billion), or a string with format date, as an object result_schema with no other keys. A computer that runs work does not hand back --result fields yet. Nothing was asked.",
     // i18n-exempt: served to the asking agent, which reads English
     confirmation: `This run passed every check, but ${CANNOT_CONFIRM}, so it cannot be allowed and inject raises no card. Nothing was asked. ${REPORT_IT}`,
   } satisfies Record<UseCheckProblem, string>,

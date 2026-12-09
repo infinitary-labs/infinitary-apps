@@ -33,6 +33,7 @@
  * body script, runs it, so the host's gap checklist (docs/delivery-rigor.md)
  * carries no script of its own.
  */
+import { FRAME_FORM_HISTORY_SCRIPT } from "./frameFormHistoryScript";
 import { FRAME_QUESTION_SCRIPT } from "./frameQuestionScript";
 import { FRAME_TAG_SCRIPT } from "./frameTagScript";
 
@@ -407,6 +408,7 @@ ${FRAME_QUESTION_SCRIPT}
     var touched = [];
     var applied = [];
     var unshown = false;
+    var resetSkipped = false;
     answers.forEach(function (answer) {
       if (!answer || !Array.isArray(answer.values)) return;
       var group = byName[answer.name];
@@ -437,10 +439,64 @@ ${FRAME_QUESTION_SCRIPT}
         return;
       }
       delete form.unshown[answer.name];
-      // A skip is the card's own proposal: a live form leaves the question
-      // untouched, so it still shows and sends its Default; a past card
-      // draws the Default the skip sent.
-      if (answer.skipped && !form.locked) return;
+      // A skip is the card's own proposal: on initial load a live form leaves
+      // the question untouched so it keeps its Default; on live draft sync
+      // another window undid the question back to untouched, so clear its
+      // touched flag and controls; a past card draws the Default the skip sent.
+      if (answer.skipped && !form.locked) {
+        if (!live) return;
+        var wasTouched = form.touched[answer.name] === true;
+        delete form.touched[answer.name];
+        var cleared = false;
+        group.controls.forEach(function (control) {
+          var kind = kindOf(control);
+          if (kind === "radio" || kind === "checkbox") {
+            var initialChecked = Boolean(control.defaultChecked);
+            if (control.checked !== initialChecked) {
+              control.checked = initialChecked;
+              touched.push(control);
+              cleared = true;
+            }
+          } else if (kind === "select") {
+            var hadDefault = false;
+            var selectChanged = false;
+            for (var i = 0; i < control.options.length; i++) {
+              if (control.options[i].defaultSelected) hadDefault = true;
+            }
+            if (hadDefault) {
+              for (var j = 0; j < control.options.length; j++) {
+                if (control.options[j].selected !== control.options[j].defaultSelected) {
+                  control.options[j].selected = control.options[j].defaultSelected;
+                  selectChanged = true;
+                }
+              }
+            } else if (!control.multiple) {
+              var blankIndex = control.options.length > 0 && control.options[0].value === "" ? 0 : -1;
+              if (control.selectedIndex !== blankIndex) {
+                control.selectedIndex = blankIndex;
+                selectChanged = true;
+              }
+            } else {
+              for (var k = 0; k < control.options.length; k++) {
+                if (control.options[k].selected) {
+                  control.options[k].selected = false;
+                  selectChanged = true;
+                }
+              }
+            }
+            if (selectChanged) {
+              touched.push(control);
+              cleared = true;
+            }
+          } else if (control.value !== control.defaultValue) {
+            control.value = control.defaultValue;
+            touched.push(control);
+            cleared = true;
+          }
+        });
+        if (wasTouched || cleared) resetSkipped = true;
+        return;
+      }
       if (!live && !answer.changed && group.controls.every(function (control) { var kind = kindOf(control); return kind === "text" || kind === "hidden"; })) return;
       var values = answer.values.map(String);
       // A restored change the captain made is still the captain's: an
@@ -506,9 +562,14 @@ ${FRAME_QUESTION_SCRIPT}
     } finally {
       form.applying = false;
     }
-    if ((applied.length > 0 || unshown) && form.on) readForm();
+    if ((applied.length > 0 || unshown || resetSkipped) && form.on) {
+      if (resetSkipped) dressForm();
+      readForm();
+    }
+    if (live && form.on) syncSelectionBaseline();
   }
 ${FRAME_TAG_SCRIPT}
+${FRAME_FORM_HISTORY_SCRIPT}
   // The field under a Something else row: the app's own, with no name, so
   // its words ride the row's question as "written" and never a question of
   // their own. One line that grows to three (the frame stylesheet).
@@ -589,11 +650,17 @@ ${FRAME_TAG_SCRIPT}
     var all = event.target;
     if (form.filling || form.locked || !all || !all.matches || !all.matches("input[data-inf-check-all]")) return;
     var on = all.checked;
-    checkAllRows(all).forEach(function (row) {
-      if (row.checked === on) return;
-      row.checked = on;
-      row.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    form.batching = true;
+    try {
+      checkAllRows(all).forEach(function (row) {
+        if (row.checked === on) return;
+        row.checked = on;
+        row.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    } finally {
+      form.batching = false;
+    }
+    recordSelectionChange();
   }
   function dressForm() {
     tagRecommendations();
@@ -610,6 +677,7 @@ ${FRAME_TAG_SCRIPT}
     // over a picked radio drops every press on it.
     dressForm();
     if (form.locked) lockForm();
+    initSelectionHistory();
     if (!form.on) {
       form.on = true;
       var watch = function () { dressForm(); if (form.locked) lockForm(); readForm(); };
@@ -623,6 +691,7 @@ ${FRAME_TAG_SCRIPT}
       };
       document.addEventListener("input", checkAll, true);
       document.addEventListener("input", touch, true);
+      document.addEventListener("input", recordSelectionChange, true);
       // The captain's words in a preview's field outrank a setting waiting on them.
       document.addEventListener("input", function (event) {
         if (form.filling || form.applying || !event.target || !takesWords(event.target)) return;
@@ -631,6 +700,7 @@ ${FRAME_TAG_SCRIPT}
         });
       }, true);
       document.addEventListener("change", touch, true);
+      document.addEventListener("change", recordSelectionChange, true);
       document.addEventListener("input", watch, true);
       document.addEventListener("change", watch, true);
       document.addEventListener("change", focusWriteIn);
@@ -641,9 +711,11 @@ ${FRAME_TAG_SCRIPT}
       // Focus leaves on the next turn, once the next element holds it.
       document.addEventListener("focusout", function () { setTimeout(settleWaiting, 0); });
       window.addEventListener("blur", settleWaiting);
+      window.addEventListener("keydown", handleFormHistoryKey);
       // Visibility can change without changing a draft, including on an ancestor of a question.
       var visibility = ["hidden", "class", "style", "open", "inert"];
       new MutationObserver(function (changes) {
+        syncAddedSelectionState();
         if (changes.some(function (change) { return visibility.indexOf(change.attributeName) < 0; })) watch();
         else resize();
       }).observe(document.documentElement, {

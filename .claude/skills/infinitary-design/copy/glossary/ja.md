@@ -121,6 +121,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | main message | メインのメッセージ欄 | Command label. |
 | maintainers (of another project, who review a contribution) | メンテナー | |
 | mark (a place marked on a picture or a page) | マーク | 「マーク {mark}」, 「マーク付きの画像」. |
+| Match system | システムに合わせる | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | MCP サービス | 「Gmail の MCP サービス」; on and off are オン and オフ. |
 | median (Usage, Cost per task) | 中央値 | The middle task of a week's finished tasks; never "average". |
 | merge | マージ | GitHub Japanese docs; 「マージ済み」 for the merged state. |

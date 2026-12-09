@@ -114,6 +114,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | main message | Hauptnachricht | |
 | maintainers (of another project, who review a contribution) | Maintainer | |
 | mark (a place marked on a picture or a page) | Markierung | "Markierung {mark}", "Bild mit Markierungen". |
+| Match system | Systemeinstellung folgen | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | MCP-Dienst | Masculine, plural "MCP-Dienste"; "der MCP-Dienst für Gmail", off is "ausgeschaltet". |
 | median (Usage, Cost per task) | Median | The middle task of a week's finished tasks; never "average". |
 | merge | zusammenführen, Zusammenführen | GitHub's German docs say "Zusammenführen eines Pull Requests"; "mergen" is avoided as jargon. |

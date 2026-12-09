@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "08db36d5959c0ac2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -96,7 +96,9 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Tìm kiếm lệnh và thuyền phó cũng có thể chuyển nó.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
-- **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
+- Trong **Chủ đề**, chọn **Theo hệ thống** để chủ đề tự đổi khi máy tính này chuyển giữa chế độ sáng và tối.
+  Chọn chủ đề cho từng chế độ ở **Khi hệ thống ở chế độ sáng** và **Khi hệ thống ở chế độ tối**.
+  Để giữ một chủ đề cố định, chọn **Tối**, **Sáng** hoặc một trong mười ba chủ đề do tác giả đặt tên, chẳng hạn như **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.
   **Tự mô tả chủ đề riêng** bắt đầu tin nhắn đó, và **Gỡ bỏ** gỡ chủ đề của riêng bạn đang được dùng.

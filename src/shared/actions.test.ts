@@ -322,6 +322,21 @@ describe("action permissions and channel parity", () => {
     expect(refused.error?.issues[0]?.message).toContain("dark, light, rose-pine,");
     expect(refused.error?.issues[0]?.message).toContain("tokyo-night");
   });
+  it("selects system palettes by base and returns to a fixed theme without losing them", () => {
+    const action = ACTIONS.theme;
+    const saved = { theme: "light", colorTheme: "one-light" };
+    const palettes = { light: "rose-pine-dawn", dark: "dracula" };
+    const [system] = action.toRequest({ theme: "system", palettes }, saved, (path) => path);
+    expect(system).toEqual({ ...saved, themeMode: "system", themePalettes: palettes });
+    expect(action.readValue(system)).toEqual({ theme: "system", palettes });
+    expect(() =>
+      action.toRequest({ theme: "system", palettes: { light: "dracula" } }, system, (path) => path),
+    ).toThrow("light palette");
+    expect(action.toRequest({ theme: "dark" }, system, (path) => path)).toEqual([
+      { theme: "dark", themePalettes: palettes },
+    ]);
+  });
+
   it("composes migrated theme and panel trail wording", () => {
     expect(ACTIONS.theme.done({ theme: "light" })).toBe("switched to the light theme");
     expect(ACTIONS.panel.done({ surface: "Tasks", description: "hidden" })).toBe("Tasks hidden");

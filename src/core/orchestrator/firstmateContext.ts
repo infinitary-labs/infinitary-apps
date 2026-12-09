@@ -950,7 +950,7 @@ export class FirstmateContext {
     const refused = refusedRunbookPanels(personal);
     return {
       description: "app_change panel and personalize remove act on these ids",
-      theme: preferences.appearance.theme,
+      theme: preferences.appearance.themeMode ?? preferences.appearance.theme,
       panels: shown.map((surface) => {
         const failing = servedFailingReads(surface, personal);
         return {

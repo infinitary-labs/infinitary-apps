@@ -326,7 +326,7 @@ export function renderSurfacesSection(
   const off = panelsOffLine(preferences.panels);
   const refused = refusedRunbookPanels(personal);
   return [
-    `your surfaces (app_change panel and personalize remove act on these ids; theme: ${preferences.appearance.theme}):`,
+    `your surfaces (app_change panel and personalize remove act on these ids; theme: ${preferences.appearance.themeMode ?? preferences.appearance.theme}):`,
     ...shown.map((surface) => {
       const where = `${surface.placement.x} rail, ${surface.placement.y}${surface.place ? `, ${surface.place} of ${surface.of}` : ""}`;
       const state = surfaceState(surface, mounts);

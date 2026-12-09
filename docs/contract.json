@@ -86898,6 +86898,27 @@
               "light"
             ]
           },
+          "themeMode": {
+            "type": "string",
+            "const": "system"
+          },
+          "themePalettes": {
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "dark": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              }
+            }
+          },
           "colorTheme": {
             "type": "string",
             "minLength": 1,
@@ -99738,6 +99759,28 @@
                   "light"
                 ]
               },
+              "themeMode": {
+                "type": "string",
+                "const": "system"
+              },
+              "themePalettes": {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "dark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  }
+                },
+                "additionalProperties": false
+              },
               "colorTheme": {
                 "type": "string",
                 "minLength": 1,
@@ -101719,6 +101762,27 @@
               "dark",
               "light"
             ]
+          },
+          "themeMode": {
+            "type": "string",
+            "const": "system"
+          },
+          "themePalettes": {
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "dark": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              }
+            }
           },
           "colorTheme": {
             "type": "string",
@@ -104296,6 +104360,27 @@
                   "dark",
                   "light"
                 ]
+              },
+              "themeMode": {
+                "type": "string",
+                "const": "system"
+              },
+              "themePalettes": {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "dark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  }
+                }
               },
               "colorTheme": {
                 "type": "string",
@@ -154815,6 +154900,27 @@
                   "dark",
                   "light"
                 ]
+              },
+              "themeMode": {
+                "type": "string",
+                "const": "system"
+              },
+              "themePalettes": {
+                "type": "object",
+                "properties": {
+                  "light": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "dark": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9-]+$"
+                  }
+                }
               },
               "colorTheme": {
                 "type": "string",

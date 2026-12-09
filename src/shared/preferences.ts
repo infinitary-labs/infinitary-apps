@@ -34,6 +34,12 @@ import { usageWrappedSavedSchema } from "./wrappedPicture";
 export const themeSchema = z.enum(["dark", "light"]);
 export type Theme = z.infer<typeof themeSchema>;
 
+export const themePalettesSchema = z.strictObject({
+  light: colorThemeSchema.optional(),
+  dark: colorThemeSchema.optional(),
+});
+export type ThemePalettes = z.infer<typeof themePalettesSchema>;
+
 /** Window wash is the actual opacity percentage of the theme tint (0–100). */
 export const washStrengthSchema = z.number().int().min(0).max(100);
 
@@ -103,6 +109,10 @@ export type CardView = z.infer<typeof cardViewSchema>;
 export const appearanceSchema = z.strictObject({
   /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
   theme: themeSchema,
+  /** Follow the display computer. Without a mode the saved theme stays fixed. */
+  themeMode: z.literal("system").optional(),
+  /** Named palettes for system light and dark; an absent choice means the plain base. */
+  themePalettes: themePalettesSchema.optional(),
   /**
    * The color theme laid over the base (src/shared/colorThemes.ts); missing
    * means plain Dark or Light. The core keeps it in a row of its own with the

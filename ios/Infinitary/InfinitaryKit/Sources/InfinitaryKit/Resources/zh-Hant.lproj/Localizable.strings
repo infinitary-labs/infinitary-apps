@@ -3949,12 +3949,15 @@
 "settingsAppearanceSizeDescriptionKeys" = "放大文字和它周圍的一切。%1$@ 和 %2$@ 調整的是同一個大小。";
 "settingsAppearanceTheme" = "主題";
 "settingsAppearanceThemeDark" = "深色";
-"settingsAppearanceThemeDescription" = "深色、淺色，或由作者命名的主題。視窗中的所有顏色都會隨之改變。";
+"settingsAppearanceThemeDarkPalette" = "系統使用深色模式時";
+"settingsAppearanceThemeDescription" = "跟隨這台電腦的外觀，或選擇固定的主題。";
 "settingsAppearanceThemeLight" = "淺色";
+"settingsAppearanceThemeLightPalette" = "系統使用淺色模式時";
 "settingsAppearanceThemeOwnDescribe" = "描述你自己的";
 "settingsAppearanceThemeOwnDraft" = "為我做一個自己的顏色主題：";
 "settingsAppearanceThemeOwnRemove" = "移除";
 "settingsAppearanceThemeOwnRemoveNamed" = "移除 %1$@";
+"settingsAppearanceThemeSystem" = "跟隨系統";
 "settingsAppearanceThemeYours" = "你的";
 "settingsAppearanceThemeYoursNote" = "你自己的主題在每台電腦上都有。移除一個會從所有電腦上移除它，正在使用它的電腦會回到深色或淺色。";
 "settingsAppearanceWash" = "視窗底色";

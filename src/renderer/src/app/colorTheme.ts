@@ -18,6 +18,11 @@ import { useSyncExternalStore } from "react";
  * card or panel follows without being built again.
  */
 
+/** The one writer of the base theme attribute the window's color tokens use. */
+export function applyTheme(theme: Theme, doc: Document = document): void {
+  doc.body.dataset.theme = theme;
+}
+
 /** The chosen theme, built-in or the person's own, or null for plain Dark or Light. */
 let chosen: string | null = null;
 /** The person's own themes, which `chosen` may name. */
@@ -47,10 +52,7 @@ export function useThemeColorsDrawn(): number {
 }
 
 /**
- * Lays the chosen theme over the window and keeps following it. The base's
- * own attribute stays `applyTheme`'s (./preferences); this writes the sheet
- * and the theme's own attribute, so a drawing that reads colors only when
- * the theme changes reads them again.
+ * Applies the base and its palette together before notifying drawings that read the colors.
  */
 export function followColorTheme(
   choice: () => { theme: Theme; colorTheme: string | null; own: readonly OwnThemeColors[] },
@@ -67,6 +69,7 @@ export function followColorTheme(
     const key = `${choosing.theme}:${id ?? ""}:${rule}`;
     if (key === applied) return;
     applied = key;
+    applyTheme(choosing.theme, doc);
     let sheet = doc.getElementById(COLOR_THEME_SHEET.id);
     if (id) {
       if (!sheet) {

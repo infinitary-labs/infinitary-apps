@@ -3949,12 +3949,15 @@
 "settingsAppearanceSizeDescriptionKeys" = "تكبير النص وكل ما حوله. %1$@ و%2$@ يغيّران الحجم نفسه.";
 "settingsAppearanceTheme" = "السمة";
 "settingsAppearanceThemeDark" = "داكنة";
-"settingsAppearanceThemeDescription" = "داكنة أو فاتحة أو سمة باسم صانعيها. تتبعها كل ألوان النافذة.";
+"settingsAppearanceThemeDarkPalette" = "عندما يكون مظهر النظام داكنًا";
+"settingsAppearanceThemeDescription" = "اتبع مظهر هذا الحاسوب أو اختر سمة ثابتة.";
 "settingsAppearanceThemeLight" = "فاتحة";
+"settingsAppearanceThemeLightPalette" = "عندما يكون مظهر النظام فاتحًا";
 "settingsAppearanceThemeOwnDescribe" = "صف سمتك";
 "settingsAppearanceThemeOwnDraft" = "اصنع سمة ألوان خاصة بي: ";
 "settingsAppearanceThemeOwnRemove" = "إزالة";
 "settingsAppearanceThemeOwnRemoveNamed" = "إزالة %1$@";
+"settingsAppearanceThemeSystem" = "اتباع مظهر النظام";
 "settingsAppearanceThemeYours" = "سماتك";
 "settingsAppearanceThemeYoursNote" = "سماتك الخاصة موجودة على كل حاسوب. إزالة إحداها تزيلها من جميعها، والحاسوب الذي يستخدمها يعود إلى داكنة أو فاتحة.";
 "settingsAppearanceWash" = "تلوين النافذة";

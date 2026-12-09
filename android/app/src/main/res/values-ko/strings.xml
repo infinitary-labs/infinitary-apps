@@ -4470,12 +4470,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">글자와 그 주변의 모든 것을 크게 해요. %1$s, %2$s 키로도 같은 크기를 바꿀 수 있어요.</string>
     <string name="settingsAppearanceTheme">테마</string>
     <string name="settingsAppearanceThemeDark">다크</string>
-    <string name="settingsAppearanceThemeDescription">다크, 라이트, 또는 제작자가 이름 붙인 테마. 창의 모든 색이 따라 바뀝니다.</string>
+    <string name="settingsAppearanceThemeDarkPalette">시스템이 다크 모드일 때</string>
+    <string name="settingsAppearanceThemeDescription">이 컴퓨터의 화면 모드를 따르거나 하나의 테마를 계속 사용하세요.</string>
     <string name="settingsAppearanceThemeLight">라이트</string>
+    <string name="settingsAppearanceThemeLightPalette">시스템이 라이트 모드일 때</string>
     <string name="settingsAppearanceThemeOwnDescribe">직접 설명하기</string>
     <string name="settingsAppearanceThemeOwnDraft">나만의 색상 테마를 만들어 주세요:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">삭제</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">%1$s 삭제</string>
+    <string name="settingsAppearanceThemeSystem">시스템 설정 따르기</string>
     <string name="settingsAppearanceThemeYours">내 테마</string>
     <string name="settingsAppearanceThemeYoursNote">내 테마는 모든 컴퓨터에 있습니다. 하나를 삭제하면 모든 컴퓨터에서 사라지고, 그 테마를 쓰던 컴퓨터는 다크 또는 라이트로 돌아갑니다.</string>
     <string name="settingsAppearanceWash">창 색조</string>

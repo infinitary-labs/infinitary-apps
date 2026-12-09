@@ -176,13 +176,23 @@ export class ViewLook implements PreferenceSource {
 
   /** The list this computer's own joined, with what it plays and wears following each rename. */
   joinedList(list: OwnList, renamed: OwnListJoined["renamed"]): void {
-    const { ambientStyle, colorTheme, ...rest } = this.get().appearance;
+    const { ambientStyle, colorTheme, themePalettes, ...rest } = this.get().appearance;
     const style = renamedPick(ambientStyle, renamed.styles);
     const theme = renamedPick(colorTheme, renamed.themes);
     // The join drops nothing this computer sent, and a pick from another first mate's list stays the person's.
     this.takeList(
       {
         ...rest,
+        ...(themePalettes
+          ? {
+              themePalettes: Object.fromEntries(
+                Object.entries(themePalettes).map(([base, pick]) => [
+                  base,
+                  renamedPick(pick, renamed.themes),
+                ]),
+              ),
+            }
+          : {}),
         ...(style === undefined ? {} : { ambientStyle: style }),
         ...(theme === undefined ? {} : { colorTheme: theme }),
       },
@@ -202,6 +212,8 @@ export class ViewLook implements PreferenceSource {
     const next = withList(appearance, list, held);
     const same =
       next.colorTheme === now.colorTheme &&
+      next.themePalettes?.dark === now.themePalettes?.dark &&
+      next.themePalettes?.light === now.themePalettes?.light &&
       next.ambientStyle === now.ambientStyle &&
       sameList(this.ownList(), list);
     if (!same && !this.save({ ...this.own(), appearance: next })) return;

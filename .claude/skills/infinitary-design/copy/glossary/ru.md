@@ -131,6 +131,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | maintainers (of another project, who review a contribution) | сопровождающие | |
 | mark (a place marked on a picture or a page) | отметка | "Отметка {mark}", "изображение с отметками"; kept apart from "метка", a task's tag. |
 | Match (a computer's Infinitary to this one's) | Синхронизировать | The button; "синхронизация" in a sentence. |
+| Match system | Как в системе | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | служба MCP | Feminine, plural "службы MCP"; off is "выключена". |
 | median (Usage, Cost per task) | медиана | The middle task of a week's finished tasks; never "среднее". |
 | merge | слить, слияние | "Слить пул-реквест", as GitHub's Russian docs say "слияние"; never "смержить". |

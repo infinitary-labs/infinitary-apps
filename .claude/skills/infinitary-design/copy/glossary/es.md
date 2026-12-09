@@ -106,6 +106,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | main message | mensaje principal | |
 | maintainers (of another project, who review a contribution) | mantenedores | |
 | mark (a place marked on a picture or a page) | marca | "la marca {mark}", "Imagen marcada". |
+| Match system | Seguir al sistema | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | servicio MCP | "el servicio MCP de Gmail", off is "desactivado", turn on is "activar". |
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | fusionar, fusión | GitHub's Spanish docs say "fusionar una solicitud de incorporación de cambios"; the noun is "fusión" ("Tu fusión queda pendiente"). |

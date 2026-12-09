@@ -108,6 +108,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | main message | message principal | |
 | maintainers (of another project, who review a contribution) | mainteneurs | |
 | mark (a place marked on a picture or a page) | repère | Masculine: "repère {mark}", "Image avec ses repères". |
+| Match system | Suivre le système | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | service MCP | "le service MCP pour Gmail", which avoids eliding before Agenda; off is "désactivé", turn on is "activer". |
 | median (Usage, Cost per task) | médiane | The middle task of a week's finished tasks; never "average". |
 | merge | fusionner, fusion | GitHub's French docs say "fusionner"; "Fusion impossible" for "Cannot merge". |

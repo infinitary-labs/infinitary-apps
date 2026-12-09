@@ -5335,12 +5335,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">تكبير النص وكل ما حوله. %1$s و%2$s يغيّران الحجم نفسه.</string>
     <string name="settingsAppearanceTheme">السمة</string>
     <string name="settingsAppearanceThemeDark">داكنة</string>
-    <string name="settingsAppearanceThemeDescription">داكنة أو فاتحة أو سمة باسم صانعيها. تتبعها كل ألوان النافذة.</string>
+    <string name="settingsAppearanceThemeDarkPalette">عندما يكون مظهر النظام داكنًا</string>
+    <string name="settingsAppearanceThemeDescription">اتبع مظهر هذا الحاسوب أو اختر سمة ثابتة.</string>
     <string name="settingsAppearanceThemeLight">فاتحة</string>
+    <string name="settingsAppearanceThemeLightPalette">عندما يكون مظهر النظام فاتحًا</string>
     <string name="settingsAppearanceThemeOwnDescribe">صف سمتك</string>
     <string name="settingsAppearanceThemeOwnDraft">اصنع سمة ألوان خاصة بي:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">إزالة</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">إزالة %1$s</string>
+    <string name="settingsAppearanceThemeSystem">اتباع مظهر النظام</string>
     <string name="settingsAppearanceThemeYours">سماتك</string>
     <string name="settingsAppearanceThemeYoursNote">سماتك الخاصة موجودة على كل حاسوب. إزالة إحداها تزيلها من جميعها، والحاسوب الذي يستخدمها يعود إلى داكنة أو فاتحة.</string>
     <string name="settingsAppearanceWash">تلوين النافذة</string>

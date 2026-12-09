@@ -118,6 +118,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | main message | الرسالة الرئيسية | |
 | maintainers (of another project, who review a contribution) | المشرفون | |
 | mark (a place marked on a picture or a page) | علامة | Numbered: "العلامة {mark}"; plural "علامات". |
+| Match system | اتباع مظهر النظام | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | خدمة MCP | Plural "خدمات MCP"; "خدمة MCP الخاصة بـ Gmail", off is "معطّلة", turn on is "فعّل". |
 | median (Usage, Cost per task) | الوسيط | The middle task of a week's finished tasks; never "average". |
 | merge | دمج | "تعذّر الدمج" for "Cannot merge", "دُمج" for "Merged". |

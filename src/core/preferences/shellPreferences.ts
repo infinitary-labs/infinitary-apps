@@ -119,7 +119,7 @@ export class ShellPreferencesService {
 
   /** Dark or Light, with no color theme over it (docs/themes.md). */
   setTheme(theme: Theme): Appearance {
-    const { colorTheme: _was, ...look } = this.settings.getAppearance();
+    const { colorTheme: _was, themeMode: _mode, ...look } = this.settings.getAppearance();
     return this.setAppearance({ ...look, theme });
   }
 
@@ -207,7 +207,11 @@ export class ShellPreferencesService {
     const list = this.settings.getOwnList();
     const look = this.settings.getAppearance();
     const kept = withoutGonePicks(look, list);
-    if (kept.ambientStyle !== look.ambientStyle || kept.colorTheme !== look.colorTheme)
+    if (
+      kept.ambientStyle !== look.ambientStyle ||
+      kept.colorTheme !== look.colorTheme ||
+      kept.themePalettes !== look.themePalettes
+    )
       this.settings.setAppearance(kept);
     this.push();
     return list;

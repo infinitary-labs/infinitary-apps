@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "desktop-system-theme",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Your window can follow this computer’s light and dark modes",
+      "body": "In Settings → Appearance, choose Match system and pick a theme for each mode. When this computer switches between light and dark, your window, open cards and panels change with it.",
+      "picture": {
+        "dark": "desktop-system-theme-dark.webp",
+        "light": "desktop-system-theme-light.webp",
+        "alt": "Match system selected in Appearance, with separate theme choices for light and dark modes"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

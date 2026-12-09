@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { followSystemTheme } from "./preferences";
 import { useShellStore } from "./store";
 import { resetShell } from "./storeTestKit";
 
@@ -38,6 +39,70 @@ describe("appearance saves", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     resetShell();
+  });
+
+  it.each([true, false])(
+    "resolves system appearance before rendering and follows the local display, initially dark=%s",
+    async (dark) => {
+      const { sent } = arrange(async (value) => value);
+      const media = Object.assign(new EventTarget(), { matches: dark });
+      Object.assign(window, {
+        matchMedia: (query: string) => {
+          expect(query).toBe("(prefers-color-scheme: dark)");
+          return media;
+        },
+      });
+      const stop = followSystemTheme();
+      const shell = useShellStore.getState;
+      const themePalettes = { light: "rose-pine-dawn", dark: "rose-pine-moon" };
+      shell().applyAppearance({ ...SAVED, themeMode: "system", themePalettes });
+      expect(shell()).toMatchObject({
+        theme: dark ? "dark" : "light",
+        colorTheme: dark ? themePalettes.dark : themePalettes.light,
+      });
+      media.matches = !dark;
+      media.dispatchEvent(new Event("change"));
+      expect(shell()).toMatchObject({
+        theme: dark ? "light" : "dark",
+        colorTheme: dark ? themePalettes.light : themePalettes.dark,
+      });
+      expect(sent).toEqual([]);
+      shell().setSize(125);
+      await vi.waitFor(() =>
+        expect(sent[0]).toMatchObject({ ...SAVED, themeMode: "system", themePalettes, size: 125 }),
+      );
+      shell().setColorTheme("dracula");
+      media.matches = dark;
+      media.dispatchEvent(new Event("change"));
+      expect(shell()).toMatchObject({ theme: "dark", colorTheme: "dracula", themeMode: null });
+      await vi.waitFor(() =>
+        expect(sent[1]).toMatchObject({ theme: "dark", colorTheme: "dracula", themePalettes }),
+      );
+      expect(sent[1]?.themeMode).toBeUndefined();
+      stop();
+    },
+  );
+
+  it("writes each system palette independently and keeps both through a fixed pick", async () => {
+    const { sent } = arrange(async (value) => value);
+    const shell = useShellStore.getState;
+    shell().setTheme("system");
+    shell().setThemePalette("light", "one-light");
+    shell().setThemePalette("dark", "dracula");
+    shell().setThemePalette("light", "dracula");
+    shell().setTheme("light");
+    shell().setTheme("system");
+    await vi.waitFor(() => expect(sent).toHaveLength(5));
+    expect(sent[4]).toMatchObject({
+      theme: "light",
+      themeMode: "system",
+      themePalettes: { light: "one-light", dark: "dracula" },
+    });
+    shell().setSystemTheme("light");
+    expect(shell().colorTheme).toBe("one-light");
+    shell().setThemePalette("light", null);
+    await vi.waitFor(() => expect(sent[5]?.themePalettes).toEqual({ dark: "dracula" }));
+    expect(shell()).toMatchObject({ theme: "light", colorTheme: null });
   });
 
   it("says why a theme was refused beside Theme and shows the saved theme again", async () => {

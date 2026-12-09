@@ -21,6 +21,7 @@ import {
   themeSchema,
 } from "@shared/preferences";
 import { z } from "zod";
+import { readSystemTheme, savedSystemTheme } from "../storage/savedSystemTheme";
 import {
   type HeardTakeOver,
   HOME_NUMBER_FILE,
@@ -74,6 +75,7 @@ const LOOK_FILE = "appearance.json";
  * longer matches is an older version's switch to Dark or Light, and the
  * base wins (docs/themes.md, "Where the choice lives").
  */
+const SYSTEM_THEME_FILE = "system-theme.json";
 const COLOR_THEME_FILE = "color-theme.json";
 const colorThemeFileSchema = z.strictObject({
   version: z.literal(1),
@@ -419,6 +421,7 @@ export class JoinedHome {
     if (!keepLook) {
       rmSync(join(this.dir, LOOK_FILE), { force: true });
       rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
+      rmSync(join(this.dir, SYSTEM_THEME_FILE), { force: true });
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
@@ -541,6 +544,7 @@ export class JoinedHome {
       const ownColorThemes = this.ownThemes();
       const appearance = {
         ...saved,
+        ...this.systemTheme(saved.theme, colorTheme ?? undefined),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -551,7 +555,7 @@ export class JoinedHome {
   }
 
   setLook(look: OwnLook): void {
-    const { colorTheme, ownColorThemes, ...appearance } = look.appearance;
+    const { colorTheme, ownColorThemes, themeMode, themePalettes, ...appearance } = look.appearance;
     // The marker goes first for a 0% look, and its failure fails the save:
     // a 0% saved unmarked would read as an older version's and move to 40%.
     // An older 0% still on disk moves before the marker does, so a save that
@@ -564,6 +568,14 @@ export class JoinedHome {
     }
     this.write(LOOK_FILE, { version: 1, ...look, appearance });
     this.markWashMoved();
+    const system = savedSystemTheme({
+      theme: appearance.theme,
+      colorTheme,
+      themeMode,
+      themePalettes,
+    });
+    if (system) this.write(SYSTEM_THEME_FILE, system);
+    else rmSync(join(this.dir, SYSTEM_THEME_FILE), { force: true });
     if (colorTheme === undefined) rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
     // A look without them keeps the saved ones, as the home's own store does.
@@ -623,6 +635,16 @@ export class JoinedHome {
       return ownThemesFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).themes;
     } catch {
       return [];
+    }
+  }
+
+  private systemTheme(theme: Appearance["theme"], color?: string) {
+    const path = join(this.dir, SYSTEM_THEME_FILE);
+    if (!existsSync(path)) return {};
+    try {
+      return readSystemTheme(JSON.parse(readFileSync(path, "utf8")), theme, color);
+    } catch {
+      return {};
     }
   }
 

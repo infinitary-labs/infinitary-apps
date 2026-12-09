@@ -7,12 +7,14 @@ import {
   themeOf,
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
-import type { CSSProperties } from "react";
+import type { Theme } from "@shared/preferences";
+import { type CSSProperties, useId } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
+import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 
-type Tile = { value: string; label: string; tokens: Record<string, string> };
+type Tile = { base: Theme; value: string; label: string; tokens: Record<string, string> };
 
 /** The unseen radio a tile holds; the tile draws its focus (design/styles.css). */
 const UNSEEN: CSSProperties = {
@@ -106,22 +108,45 @@ function describeOwnTheme(): void {
  * starts the ask to the first mate.
  */
 export function ThemeTiles() {
+  const paletteId = useId();
   const theme = useShellStore((s) => s.theme);
   const colorTheme = useShellStore((s) => s.colorTheme);
+  const system = useShellStore((s) => s.themeMode === "system");
+  const palettes = useShellStore((s) => s.themePalettes);
+  const setThemePalette = useShellStore((s) => s.setThemePalette);
   const own = useShellStore((s) => s.ownColorThemes);
   const setTheme = useShellStore((s) => s.setTheme);
   const setColorTheme = useShellStore((s) => s.setColorTheme);
   const removeOwn = useShellStore((s) => s.removeOwnColorTheme);
-  const value = shownTheme(colorTheme, theme, own) ?? theme;
+  const value = system ? "system" : (shownTheme(colorTheme, theme, own) ?? theme);
   const ownChosen = own.find((saved) => saved.id === value);
   const ownTiles: Tile[] = own.flatMap((saved) => {
     const worked = themeOf(saved.id, own);
-    return worked ? [{ value: saved.id, label: saved.name, tokens: worked.tokens }] : [];
+    return worked
+      ? [{ base: worked.base, value: saved.id, label: saved.name, tokens: worked.tokens }]
+      : [];
   });
   const tiles: Tile[] = [
-    { value: "dark", label: m.settingsAppearanceThemeDark(), tokens: shippedTokens("dark") },
-    { value: "light", label: m.settingsAppearanceThemeLight(), tokens: shippedTokens("light") },
+    {
+      base: "dark",
+      value: "dark",
+      label: m.settingsAppearanceThemeDark(),
+      tokens: shippedTokens("dark"),
+    },
+    {
+      base: "light",
+      value: "light",
+      label: m.settingsAppearanceThemeLight(),
+      tokens: shippedTokens("light"),
+    },
+    {
+      base: theme,
+      value: "system",
+      label: m.settingsAppearanceThemeSystem(),
+      tokens: shippedTokens(theme),
+    },
     ...BUILT_IN_THEME_IDS.map((id) => ({
+      base: builtInTheme(id).base,
       value: id,
       label: BUILT_IN_THEMES[id].name,
       tokens: builtInTheme(id).tokens,
@@ -138,12 +163,32 @@ export function ThemeTiles() {
           checked={checked}
           onChange={() => {
             if (checked) return;
-            if (tile.value === "dark" || tile.value === "light") setTheme(tile.value);
+            if (tile.value === "dark" || tile.value === "light" || tile.value === "system")
+              setTheme(tile.value);
             else setColorTheme(tile.value);
           }}
           style={UNSEEN}
         />
-        <Swatch tokens={tile.tokens} />
+        {tile.value === "system" ? (
+          <span aria-hidden="true" style={{ display: "grid", pointerEvents: "none" }}>
+            {(["light", "dark"] as const).map((base) => {
+              const worked = themeOf(palettes[base], own);
+              return (
+                <span
+                  key={base}
+                  style={{
+                    gridArea: "1 / 1",
+                    clipPath: base === "light" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+                  }}
+                >
+                  <Swatch tokens={worked?.base === base ? worked.tokens : shippedTokens(base)} />
+                </span>
+              );
+            })}
+          </span>
+        ) : (
+          <Swatch tokens={tile.tokens} />
+        )}
         <span
           style={{
             fontFamily: "var(--font-ui)",
@@ -202,6 +247,50 @@ export function ThemeTiles() {
         )}
         {ownTiles.map(tile)}
       </div>
+      {system && (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "var(--space-3)",
+            marginTop: "var(--space-3)",
+          }}
+        >
+          {(["light", "dark"] as const).map((base) => (
+            <div
+              key={base}
+              style={{
+                display: "grid",
+                gap: "var(--space-1)",
+                color: "var(--fg-2)",
+                fontSize: "var(--text-sm)",
+              }}
+            >
+              <label htmlFor={`${paletteId}-${base}`}>
+                {base === "light"
+                  ? m.settingsAppearanceThemeLightPalette()
+                  : m.settingsAppearanceThemeDarkPalette()}
+              </label>
+              <select
+                id={`${paletteId}-${base}`}
+                value={shownTheme(palettes[base], base, own) ?? base}
+                onChange={(event) =>
+                  setThemePalette(base, event.target.value === base ? null : event.target.value)
+                }
+                style={FIRSTMATE_SELECT_STYLE}
+              >
+                {[...tiles, ...ownTiles]
+                  .filter((choice) => choice.value !== "system" && choice.base === base)
+                  .map((choice) => (
+                    <option key={choice.value} value={choice.value}>
+                      {choice.label}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
       <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
         {ownChosen && (
           <span data-theme-own-remove="">

@@ -3949,12 +3949,15 @@
 "settingsAppearanceSizeDescriptionKeys" = "Agrandir le texte et tout ce qui l’entoure. %1$@ et %2$@ modifient la même taille.";
 "settingsAppearanceTheme" = "Thème";
 "settingsAppearanceThemeDark" = "Sombre";
-"settingsAppearanceThemeDescription" = "Sombre, Clair ou un thème sous le nom donné par ses auteurs. Toutes les couleurs de la fenêtre suivent.";
+"settingsAppearanceThemeDarkPalette" = "Quand le système est en mode sombre";
+"settingsAppearanceThemeDescription" = "Suivez l’apparence de cet ordinateur ou choisissez un thème fixe.";
 "settingsAppearanceThemeLight" = "Clair";
+"settingsAppearanceThemeLightPalette" = "Quand le système est en mode clair";
 "settingsAppearanceThemeOwnDescribe" = "Décrire le vôtre";
 "settingsAppearanceThemeOwnDraft" = "Crée mon propre thème de couleurs : ";
 "settingsAppearanceThemeOwnRemove" = "Supprimer";
 "settingsAppearanceThemeOwnRemoveNamed" = "Supprimer %1$@";
+"settingsAppearanceThemeSystem" = "Suivre le système";
 "settingsAppearanceThemeYours" = "Les vôtres";
 "settingsAppearanceThemeYoursNote" = "Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.";
 "settingsAppearanceWash" = "Voile de la fenêtre";

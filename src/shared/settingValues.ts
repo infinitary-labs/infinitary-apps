@@ -28,9 +28,13 @@ export const themeValue = (c: unknown) => ({ theme: look(c).theme });
  * the name a person gave their own theme, which Activity shows as they said it.
  */
 export const themeChoiceValue = (c: unknown) => {
-  const theme = look(c).colorTheme ?? look(c).theme;
+  const theme = look(c).themeMode ?? look(c).colorTheme ?? look(c).theme;
   const own = look(c).ownColorThemes?.find((saved) => saved.id === theme);
-  return { theme, ...(own ? { name: own.name } : {}) };
+  return {
+    theme,
+    ...(theme === "system" && look(c).themePalettes ? { palettes: look(c).themePalettes } : {}),
+    ...(own ? { name: own.name } : {}),
+  };
 };
 /**
  * A person's own color themes by id and name, from the one list every window

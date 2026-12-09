@@ -4127,12 +4127,15 @@ public enum PhoneMessages {
     public static func `settingsAppearanceSizeDescriptionKeys`(`larger`: String, `smaller`: String) -> String { PhoneWords.format("settingsAppearanceSizeDescriptionKeys", [`larger`, `smaller`]) }
     public static func `settingsAppearanceTheme`() -> String { PhoneWords.format("settingsAppearanceTheme", []) }
     public static func `settingsAppearanceThemeDark`() -> String { PhoneWords.format("settingsAppearanceThemeDark", []) }
+    public static func `settingsAppearanceThemeDarkPalette`() -> String { PhoneWords.format("settingsAppearanceThemeDarkPalette", []) }
     public static func `settingsAppearanceThemeDescription`() -> String { PhoneWords.format("settingsAppearanceThemeDescription", []) }
     public static func `settingsAppearanceThemeLight`() -> String { PhoneWords.format("settingsAppearanceThemeLight", []) }
+    public static func `settingsAppearanceThemeLightPalette`() -> String { PhoneWords.format("settingsAppearanceThemeLightPalette", []) }
     public static func `settingsAppearanceThemeOwnDescribe`() -> String { PhoneWords.format("settingsAppearanceThemeOwnDescribe", []) }
     public static func `settingsAppearanceThemeOwnDraft`() -> String { PhoneWords.format("settingsAppearanceThemeOwnDraft", []) }
     public static func `settingsAppearanceThemeOwnRemove`() -> String { PhoneWords.format("settingsAppearanceThemeOwnRemove", []) }
     public static func `settingsAppearanceThemeOwnRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeOwnRemoveNamed", [`name`]) }
+    public static func `settingsAppearanceThemeSystem`() -> String { PhoneWords.format("settingsAppearanceThemeSystem", []) }
     public static func `settingsAppearanceThemeYours`() -> String { PhoneWords.format("settingsAppearanceThemeYours", []) }
     public static func `settingsAppearanceThemeYoursNote`() -> String { PhoneWords.format("settingsAppearanceThemeYoursNote", []) }
     public static func `settingsAppearanceWash`() -> String { PhoneWords.format("settingsAppearanceWash", []) }
@@ -10961,12 +10964,15 @@ extension PhoneWords {
         "settingsAppearanceSizeDescriptionKeys": ["larger", "smaller"],
         "settingsAppearanceTheme": [],
         "settingsAppearanceThemeDark": [],
+        "settingsAppearanceThemeDarkPalette": [],
         "settingsAppearanceThemeDescription": [],
         "settingsAppearanceThemeLight": [],
+        "settingsAppearanceThemeLightPalette": [],
         "settingsAppearanceThemeOwnDescribe": [],
         "settingsAppearanceThemeOwnDraft": [],
         "settingsAppearanceThemeOwnRemove": [],
         "settingsAppearanceThemeOwnRemoveNamed": ["name"],
+        "settingsAppearanceThemeSystem": [],
         "settingsAppearanceThemeYours": [],
         "settingsAppearanceThemeYoursNote": [],
         "settingsAppearanceWash": [],

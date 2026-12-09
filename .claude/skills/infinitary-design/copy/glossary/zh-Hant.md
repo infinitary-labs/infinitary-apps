@@ -111,6 +111,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | log (a check's kept output) | 日誌 | Distinct from the record, 紀錄. |
 | maintainers (of another project, who review a contribution) | 維護者 | |
 | mark (a place marked on a picture or a page) | 標記 | 「標記 {mark}」, 「帶標記的圖片」. |
+| Match system | 跟隨系統 | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服務 | 「Gmail 的 MCP 服務」; on and off are 開啟 and 關閉. |
 | median (Usage, Cost per task) | 中位數 | The middle task of a week's finished tasks; never "average". |
 | merge | 合併 | GitHub-adjacent Taiwan docs and Microsoft Taiwan both say 合併. |

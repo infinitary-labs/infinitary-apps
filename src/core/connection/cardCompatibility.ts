@@ -36,6 +36,7 @@ export const CARD_VIEW = contractChange("card-view");
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
+export const DESKTOP_SYSTEM_THEME = contractChange("desktop-system-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
 export const OWN_COLOR_THEMES = contractChange("own-color-themes");
 export const AMBIENT_OWN_STYLES = contractChange("ambient-own-styles");

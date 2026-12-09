@@ -3949,12 +3949,15 @@
 "settingsAppearanceSizeDescriptionKeys" = "Làm chữ và mọi thành phần xung quanh lớn hơn. %1$@ và %2$@ cũng chỉnh cùng kích thước này.";
 "settingsAppearanceTheme" = "Chủ đề";
 "settingsAppearanceThemeDark" = "Tối";
-"settingsAppearanceThemeDescription" = "Tối, Sáng hoặc chủ đề do tác giả đặt tên. Mọi màu sắc trong cửa sổ đều theo đó.";
+"settingsAppearanceThemeDarkPalette" = "Khi hệ thống ở chế độ tối";
+"settingsAppearanceThemeDescription" = "Dùng giao diện của máy tính này hoặc chọn một chủ đề cố định.";
 "settingsAppearanceThemeLight" = "Sáng";
+"settingsAppearanceThemeLightPalette" = "Khi hệ thống ở chế độ sáng";
 "settingsAppearanceThemeOwnDescribe" = "Tự mô tả chủ đề riêng";
 "settingsAppearanceThemeOwnDraft" = "Tạo chủ đề màu riêng cho tôi: ";
 "settingsAppearanceThemeOwnRemove" = "Gỡ bỏ";
 "settingsAppearanceThemeOwnRemoveNamed" = "Gỡ bỏ %1$@";
+"settingsAppearanceThemeSystem" = "Theo hệ thống";
 "settingsAppearanceThemeYours" = "Của bạn";
 "settingsAppearanceThemeYoursNote" = "Các chủ đề của riêng bạn có trên mọi máy tính. Gỡ bỏ một chủ đề sẽ xóa nó khỏi tất cả máy tính, và máy tính đang dùng chủ đề đó sẽ quay lại Tối hoặc Sáng.";
 "settingsAppearanceWash" = "Lớp phủ cửa sổ";

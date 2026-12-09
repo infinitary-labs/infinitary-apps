@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ShellAuditBody } from "@shared/auditEvents";
@@ -61,6 +60,7 @@ import { antigravityInstructionsText } from "./antigravityInstructions";
 import { currentModelOf, promptBlocks, updatedModelChoice } from "./antigravityPrompts";
 import { AntigravityRecord } from "./antigravityRecord";
 import { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
+import { writeCrewHooks } from "./crewHooks";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
 export { ANTIGRAVITY_WINDOWS_SHELL } from "./antigravityInstructions";
@@ -808,12 +808,7 @@ export class AntigravitySession implements ModelSession {
    */
   private async crewHome(): Promise<string> {
     const home = await antigravityCrewHome(this.recordDir);
-    await mkdir(join(home, "config"), { recursive: true, mode: 0o700 });
-    await writeFile(
-      join(home, "config", "hooks.json"),
-      `${JSON.stringify(crewHooks(this.deps.platform ?? hostPlatform()), null, 2)}\n`,
-      { mode: 0o600 },
-    );
+    await writeCrewHooks(home, this.deps.platform ?? hostPlatform());
     return home;
   }
 
@@ -1254,36 +1249,6 @@ export class AntigravitySession implements ModelSession {
   private emit(event: SessionEvent): void {
     for (const listener of this.listeners) listener(event);
   }
-}
-
-/**
- * The program's hooks in a crewmate's folder (`<gemini-dir>/config/hooks.json`):
- * before every tool call the program asks over the protocol, whatever its own
- * permission rules would let run, so the action gate answers each one
- * (docs/action-gate.md, "Antigravity"). `force_ask` ignores a grant the
- * program remembered. The hook runs through `sh -c`, or `cmd /c` on Windows,
- * where `echo` prints the same line.
- */
-export function crewHooks(platform: NodeJS.Platform) {
-  return {
-    "infinitary-action-gate": {
-      PreToolUse: [
-        {
-          matcher: "*",
-          hooks: [
-            {
-              type: "command",
-              command:
-                platform === "win32"
-                  ? 'echo {"decision":"force_ask"}'
-                  : `printf '%s' '{"decision":"force_ask"}'`,
-              timeout: 10,
-            },
-          ],
-        },
-      ],
-    },
-  };
 }
 
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */

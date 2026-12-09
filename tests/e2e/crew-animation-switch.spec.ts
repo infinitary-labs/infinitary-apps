@@ -127,8 +127,7 @@ test("the crew animation is drawn by default and the switch hides it", async () 
       .poll(() => page.locator(FIRSTMATE).getAttribute("aria-label"), { timeout: 60_000 })
       .toBe("First mate - working");
     await expect.poll(() => markSpins(page), { timeout: 60_000 }).toBe(false);
-    await page.waitForTimeout(600);
-    const pictures = await picturesDuring(page, 10);
+    const pictures = await picturesOnceSettled(page, 10);
     expect(new Set(pictures).size, "the first mate holds one frame").toBe(1);
     // Ten readings of a canvas that never painted are also one picture, so the
     // one frame is read as a painted frame too (docs/crew-orbits.md, "Showing
@@ -151,12 +150,33 @@ function markSpins(page: Page): Promise<boolean> {
 }
 
 /** The first mate's picture, ten times 100 ms apart. */
+/**
+ * The first mate's pictures once its frame has settled. The still writes its
+ * working picture a beat after the turn starts and paints again when its state
+ * changes, so a fixed wait would read a frame that is still to come and call
+ * the change of picture motion: the ten readings begin only after two readings
+ * 100 ms apart are equal.
+ */
+async function picturesOnceSettled(page: Page, count: number): Promise<string[]> {
+  let previous = await firstmatePicture(page);
+  for (let tries = 0; tries < 100; tries += 1) {
+    await page.waitForTimeout(100);
+    const picture = await firstmatePicture(page);
+    if (picture === previous) return picturesDuring(page, count);
+    previous = picture;
+  }
+  throw new Error("the first mate never settled on one picture");
+}
+
+/** The first mate's canvas as one picture: its own pixels, not the composite. */
+function firstmatePicture(page: Page): Promise<string> {
+  return page.locator(FIRSTMATE).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+}
+
 async function picturesDuring(page: Page, count: number): Promise<string[]> {
   const pictures: string[] = [];
   for (let taken = 0; taken < count; taken += 1) {
-    pictures.push(
-      await page.locator(FIRSTMATE).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL()),
-    );
+    pictures.push(await firstmatePicture(page));
     await page.waitForTimeout(100);
   }
   return pictures;

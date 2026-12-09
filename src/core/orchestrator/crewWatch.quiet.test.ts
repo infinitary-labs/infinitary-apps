@@ -252,8 +252,8 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     expect(stuck()[2]).not.toContain("turn before this one");
   });
 
-  // PUK-98: a Bash call that returned in 0.1 s was named as the wait of a
-  // quiet turn, because its tool_start was heard again after its tool_end.
+  // A call that has returned is never what a quiet turn is inside, even when
+  // its start is heard again afterwards.
   it("never names a call that already returned as what a quiet turn is inside", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, tasks, ops } = setup(crewmate);
@@ -273,6 +273,26 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     expect(stuck[0]).not.toContain("inside Bash");
     expect(stuck[0]).not.toContain("is inside");
     expect(tasks.timeline(taskId).at(-1)?.text).not.toContain("inside");
+  });
+
+  it("names a second context shortening in one turn as what a quiet turn is inside", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, ops } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Slow build",
+      intent: intentOf("build it"),
+    });
+    await tick();
+    const callId = `${taskId}:compaction`;
+    crewmate.emit({ type: "tool_start", taskId, callId, toolName: "compact_context" });
+    crewmate.emit({ type: "tool_end", taskId, callId, toolName: "compact_context", isError: false });
+    crewmate.emit({ type: "tool_start", taskId, callId, toolName: "compact_context" });
+    vi.setSystemTime(Date.now() + 21 * MIN);
+    supervisor.watch.checkQuietTasks(Date.now());
+    await tick();
+    expect(ops.filter((line) => line.includes("may be stuck"))[0]).toContain(
+      "It is inside compact_context since",
+    );
   });
 
   it("treats any session event as activity, so a fresh silence wakes again", async () => {

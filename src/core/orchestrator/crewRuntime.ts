@@ -302,9 +302,8 @@ export type TaskRuntime = {
    */
   openCalls: Map<string, { tool: string; since: number }>;
   /**
-   * The ids of calls that returned this turn, so a `tool_start` heard again
-   * for one (a replayed assistant message) never lists it as open: nothing
-   * would close it, and the quiet note would say the turn is inside it.
+   * The ids of calls that returned this turn: a `tool_start` heard for one
+   * afterwards is not listed as open, since no end would follow to close it.
    */
   endedCalls: Set<string>;
   /**

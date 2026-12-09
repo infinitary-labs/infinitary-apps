@@ -43,9 +43,11 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     app's tool and one shell command; `resume`: two short turns, the
  *     second in the conversation reopened by its token; `cancel`: one turn
  *     stopped early; `models`: no turn, a conversation opened on Claude
- *     Opus 5.5 and on the first model the program offers of each of the
- *     Gemini, GPT, GLM and Kimi families, each run listing no web search
- *     or fetch of its own
+ *     Opus 5.5 and on each model of `INFINITARY_CURSOR_AGENT_LIVE_PLACED`,
+ *     each run listing no web search or fetch of its own
+ *   INFINITARY_CURSOR_AGENT_LIVE_PLACED    for `models`: the ids, joined by
+ *     commas, of the models the Models board placed for the Gemini, GPT,
+ *     GLM and Kimi families, one of each
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -60,11 +62,19 @@ const STORE = process.env.INFINITARY_CURSOR_AGENT_LIVE_STORE ?? "";
 const MODEL = process.env.INFINITARY_CURSOR_AGENT_LIVE_MODEL ?? "";
 const CHECK = process.env.INFINITARY_CURSOR_AGENT_LIVE_CHECK ?? "";
 const EVIDENCE = process.env.INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE ?? "";
+const PLACED = (process.env.INFINITARY_CURSOR_AGENT_LIVE_PLACED ?? "")
+  .split(",")
+  .map((id) => id.trim())
+  .filter((id) => id !== "");
 const LIVE = STORE !== "";
-// No turn runs without the model it must run on, so nothing spends the plan
-// on the program's own pick, and no check without a folder that keeps its trace.
+// No turn runs without the model it must run on and no opening without the
+// models placed, so nothing spends the plan on the program's own pick, and
+// no check runs without a folder that keeps its trace.
 const runs = (check: "turn" | "resume" | "cancel" | "models") =>
-  LIVE && EVIDENCE !== "" && CHECK === check && (check === "models" || MODEL !== "");
+  LIVE &&
+  EVIDENCE !== "" &&
+  CHECK === check &&
+  (check === "models" ? PLACED.length > 0 : MODEL !== "");
 
 /** The Claude model the person named for their Cursor plan. */
 const OPUS = "claude-opus-5-5";
@@ -106,6 +116,9 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
     expect(EVIDENCE, "INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE").not.toBe("");
     expect(["turn", "resume", "cancel", "models"]).toContain(CHECK);
     expect(CHECK === "models" || MODEL !== "", "INFINITARY_CURSOR_AGENT_LIVE_MODEL").toBe(true);
+    expect(CHECK !== "models" || PLACED.length > 0, "INFINITARY_CURSOR_AGENT_LIVE_PLACED").toBe(
+      true,
+    );
   });
 
   it.runIf(runs("turn"))(
@@ -163,8 +176,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         ).toMatch(/HERON/);
 
         // The program's own shell call of the command completed, and its own
-        // result in the record is the person's home, which the program's
-        // config gives the commands it runs while it runs in the account's.
+        // result in the record is the person's home, which the account's
+        // shell gives the commands the program runs in the account's folder.
         const [shell, ...others] = commandRuns(log, record.entries, 'echo "$HOME"');
         expect(others).toEqual([]);
         expect(shell?.completed).toBe(true);
@@ -245,7 +258,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   });
 
   it.runIf(runs("models"))(
-    "opens a conversation on Claude Opus 5.5 and on a model of each other family named, sending no prompt",
+    "opens a conversation on Claude Opus 5.5 and on the model placed for each other family named, sending no prompt",
     async () => {
       const check = crewmate("models", "You are a crewmate. Answer without tools.", OPUS);
       await check.within(async () => {
@@ -260,14 +273,15 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
             line.pid === asked?.pid && line.from?.id === asked?.to?.id && !line.from?.method,
         );
         const offered = modelChoiceOf(answer?.from?.result).offered;
-        const picks = FAMILIES.map((family) => ({
-          family,
-          id: offered.find((model) => model.name.startsWith(family))?.id,
-        }));
-        const missing = picks.flatMap((pick) => (pick.id ? [] : [pick.family]));
-        if (missing.length > 0) throw new Error(`The plan offers no ${missing.join(", ")} model.`);
-        const others = picks.flatMap((pick) => (pick.id ? [pick.id] : []));
-        for (const model of others) {
+        const placed = PLACED.map((id) => offered.find((model) => model.id === id));
+        const missing = PLACED.filter((_, at) => !placed[at]);
+        if (missing.length > 0) throw new Error(`The plan offers no ${missing.join(", ")}.`);
+        // One placed model of each family, by the start of the name the program gives it.
+        expect(PLACED).toHaveLength(FAMILIES.length);
+        expect(
+          FAMILIES.map((family) => placed.filter((model) => model?.name.startsWith(family)).length),
+        ).toEqual(FAMILIES.map(() => 1));
+        for (const model of PLACED) {
           const opened = await check.open(undefined, model);
           opened.session.dispose();
           await opened.session.closed();
@@ -275,11 +289,11 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         const log = check.seen();
         expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
         // Each run of the program confirmed the model its conversation was opened on.
-        expect(openedModels(log).map((run) => run.model)).toEqual([OPUS, ...others]);
+        expect(openedModels(log).map((run) => run.model)).toEqual([OPUS, ...PLACED]);
         // The crewmate's search is the app's routed web_search, so no run
         // lists the program's own web search or fetch beside its shell.
         const lists = ownTools(log);
-        expect(lists).toHaveLength(1 + others.length);
+        expect(lists).toHaveLength(1 + PLACED.length);
         for (const { tools } of lists) {
           expect(tools).toContain("run_terminal_command");
           expect(tools).not.toContain("web_search");

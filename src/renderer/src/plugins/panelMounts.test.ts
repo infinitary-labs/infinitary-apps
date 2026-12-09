@@ -386,6 +386,9 @@ describe("the window's answer about its panels", () => {
       useShellStore.getState().setView("settings");
       await Promise.resolve();
       expect(row("desk-clock")).toMatchObject({ state: "drawn", away: "settings" });
+      useShellStore.getState().setView("ask");
+      await Promise.resolve();
+      expect(row("desk-clock")).toMatchObject({ state: "drawn", away: "settings" });
       // A hidden panel is on no rail, so where the rails are says nothing of it.
       expect(row("hidden-one")).toMatchObject({ state: "hidden" });
       expect(row("hidden-one")).not.toHaveProperty("away");

@@ -10,7 +10,7 @@ import { FirstMateLine } from "../devices/FirstMateSwitcher";
 import { useCommandKeys } from "./keyHints";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
-import type { ShellView } from "./store";
+import { type ShellView, useShellStore } from "./store";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { WorkSetupLine } from "./WorkSetupNotice";
 import { WrappedDoor } from "./WrappedDoor";
@@ -151,6 +151,9 @@ export function TopBar({ view, onSettings, onAsk, onBack, backButtonRef }: TopBa
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
   const askKeys = useCommandKeys("ask.open");
+  const controlOff = useShellStore(
+    (s) => s.thisMac?.role === "view" && s.thisMac.controlOff === true,
+  );
   // Settings and Ask a question are the screens a Back button leaves.
   const home = view === "home";
   // A Mac's own buttons sit inset at the left; where the app draws them,
@@ -223,7 +226,7 @@ export function TopBar({ view, onSettings, onAsk, onBack, backButtonRef }: TopBa
         <UpdateIndicator />
         {home && <ReducedMotionIndicator />}
         {home && <AmbientSoundControl />}
-        {home && (
+        {home && !controlOff && (
           <IconButton label={m.shellTopBarAsk()} onClick={onAsk} style={noDrag} {...askKeys}>
             {Ico.ask}
           </IconButton>

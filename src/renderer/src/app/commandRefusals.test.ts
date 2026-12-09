@@ -672,6 +672,17 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.minimize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",
     );
+    expect(commandRefusal("ask.open", HOME, CLEAR)).toBeNull();
+    expect(
+      commandRefusal(
+        "ask.open",
+        { ...HOME, thisMac: { ...HOME.thisMac, role: "view", controlOff: true } as never },
+        CLEAR,
+      ),
+    ).toBe(m.refuseFirstMateCannotControl());
+    expect(commandRefusal("ask.open", { ...HOME, recording: true }, CLEAR)).toBe(
+      m.shellMainMessageRecording(),
+    );
     expect(commandRefusal("cards.maximize", settings, CLEAR)).toBe("Settings is open");
     expect(commandRefusal("cards.maximize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",

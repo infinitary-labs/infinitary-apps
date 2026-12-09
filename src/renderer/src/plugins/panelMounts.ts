@@ -205,9 +205,10 @@ export function readPanelMounts(facts: MountFacts): PanelMount[] {
   return mounts.map((mount) => (ON_RAIL_STATES.has(mount.state) ? { ...mount, away } : mount));
 }
 
-/** Settings draws no rails (App.tsx); otherwise they are away while folded. */
+/** Settings and Ask a question draw no rails (App.tsx); otherwise they are away while folded. */
 function awayNow(): RailsAway | null {
-  if (useShellStore.getState().view === "settings") return "settings";
+  const view = useShellStore.getState().view;
+  if (view === "settings" || view === "ask") return "settings";
   return railsFolded() ? "folded" : null;
 }
 

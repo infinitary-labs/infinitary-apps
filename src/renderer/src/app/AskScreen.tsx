@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
+import { mainMessageRefusal } from "./composer";
 import { useShellStore } from "./store";
 import { TOP_BAR_HEIGHT } from "./TopBar";
 
@@ -12,6 +13,7 @@ import { TOP_BAR_HEIGHT } from "./TopBar";
  */
 export function AskScreen() {
   const lastTurn = useShellStore((s) => s.lastTurn);
+  const held = useShellStore(mainMessageRefusal);
   const lastTurnSeq = useShellStore((s) => s.lastTurnSeq);
   const [text, setText] = useState("");
   // The question this screen sent, so an older reply is never shown as its answer.
@@ -28,7 +30,7 @@ export function AskScreen() {
   const waiting = asked !== null && !notSent && reply === null;
   const send = () => {
     const question = text.trim();
-    if (!question || waiting) return;
+    if (!question || waiting || held) return;
     setAsked(question);
     setSentSeq(useShellStore.getState().lastTurnSeq);
     setNotSent(false);
@@ -92,7 +94,7 @@ export function AskScreen() {
           <Button
             data-ask-send=""
             variant="primary"
-            disabled={!text.trim() || waiting}
+            disabled={!text.trim() || waiting || held !== null}
             onClick={send}
           >
             {m.shellAskSend()}
@@ -104,6 +106,7 @@ export function AskScreen() {
               {asked}
             </p>
           )}
+          {held && <p style={{ margin: 0 }}>{held}</p>}
           {waiting && <p style={{ margin: 0 }}>{m.shellAskWaiting()}</p>}
           {notSent && <p style={{ margin: 0 }}>{m.shellAskNotSent()}</p>}
           {reply && (

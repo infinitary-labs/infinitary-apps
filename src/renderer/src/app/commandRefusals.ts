@@ -510,7 +510,11 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
-  "ask.open": (s) => (s.view === "ask" ? m.refuseAskIsAlreadyOpen() : null),
+  "ask.open": (s) => {
+    if (s.view === "ask") return m.refuseAskIsAlreadyOpen();
+    if (isView(s.thisMac) && s.thisMac.controlOff === true) return m.refuseFirstMateCannotControl();
+    return mainMessageRefusal(s);
+  },
   "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,

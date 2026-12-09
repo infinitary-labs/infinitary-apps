@@ -46,6 +46,7 @@ import {
   checkIsolation,
   cursorAgentEnv,
   ensureCursorAgentHome,
+  ensureCursorAgentShell,
   entryLabel,
   hasCursorAgentTokenFile,
   type IsolationCheck,
@@ -461,10 +462,12 @@ export class CursorAgentSession implements ModelSession {
         ? this.deps.accountHome(this.spec.binding.accountId)
         : undefined;
     if (!home || !hasCursorAgentTokenFile(home)) throw signedOut();
-    // The account's shell gives the crewmate's commands the person's home,
-    // as this session's environment names it.
     ensureCursorAgentHome(home, env, this.platform);
     const launchEnv = cursorAgentEnv(env, home, this.platform);
+    // The account's shell gives the crewmate's commands the person's home,
+    // as this session's environment names it.
+    const shell = ensureCursorAgentShell(home, env, this.platform);
+    if (shell) launchEnv.SHELL = shell;
     const isolation = await checkIsolation({
       program,
       env: launchEnv,

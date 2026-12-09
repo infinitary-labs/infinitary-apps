@@ -68,7 +68,8 @@ export function resolveGrokExecutable(
   return undefined;
 }
 
-function isExecutable(path: string): boolean {
+/** Whether `path` is a file this user may run. */
+export function isExecutable(path: string): boolean {
   try {
     accessSync(path, constants.X_OK);
     return statSync(path).isFile();

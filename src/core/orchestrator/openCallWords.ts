@@ -8,6 +8,7 @@
 
 /** `no result from Bash for 21m` (a duration) or `no result from Bash since 2026-…` (a time). */
 export function noResultFrom(tool: string, when: string, step?: string): string {
+  // i18n-exempt: the crew's operating words, served to the first mate and written in English like the quiet note
   return `no result from ${tool} ${when}${step ? ` at ${step}` : ""}`;
 }
 

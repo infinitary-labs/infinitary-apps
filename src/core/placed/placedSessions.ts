@@ -842,7 +842,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
-    const profile = this.options.profiles[backend];
+    const profile = this.options.profiles[backend as "pi" | "claude" | "antigravity"];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the
     // stall clock watches it, as for Claude here.

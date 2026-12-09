@@ -162,6 +162,10 @@ export function crewmateResume(
       : "";
     return sessionId ? { backend: "antigravity", sessionId } : undefined;
   }
+  if (backend === "kiro") {
+    const sessionId = token.startsWith("kiro:") ? token.slice("kiro:".length) : "";
+    return sessionId ? { backend: "kiro", sessionId } : undefined;
+  }
   return CLAUDE_SESSION_ID.test(token) ? { backend: "claude", sessionId: token } : undefined;
 }
 
@@ -169,6 +173,7 @@ export function crewmateResume(
 export function crewmateResumeToken(resume: SessionResume | undefined): string | undefined {
   if (!resume) return undefined;
   if (resume.backend === "antigravity") return `${ANTIGRAVITY_TOKEN}${resume.sessionId}`;
+  if (resume.backend === "kiro") return `kiro:${resume.sessionId}`;
   return resume.backend === "pi" ? resume.sessionFile : resume.sessionId;
 }
 

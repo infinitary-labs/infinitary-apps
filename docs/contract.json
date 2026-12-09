@@ -137480,7 +137480,8 @@
                                       "enum": [
                                         "pi",
                                         "claude",
-                                        "antigravity"
+                                        "antigravity",
+                                        "kiro"
                                       ]
                                     },
                                     "controlProfile": {
@@ -161153,7 +161154,8 @@
                         "enum": [
                           "pi",
                           "claude",
-                          "antigravity"
+                          "antigravity",
+                          "kiro"
                         ]
                       },
                       "controlProfile": {
@@ -161571,7 +161573,8 @@
                           "enum": [
                             "pi",
                             "claude",
-                            "antigravity"
+                            "antigravity",
+                            "kiro"
                           ]
                         },
                         "accountId": {
@@ -161780,7 +161783,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "kiro"
                   ]
                 },
                 "controlProfile": {
@@ -162853,7 +162857,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "kiro"
                   ]
                 },
                 "controlProfile": {

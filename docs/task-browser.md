@@ -43,11 +43,11 @@ Callers drive every browser through `TaskBrowsers`, and import the shapes and wo
 ## Finding pages without the browser
 
 The browser is for using a page, not for finding one: a search engine in it shows a window on the person's desktop and often meets a human check.
-Each provider's catalog entry names the web search its crewmate session has (`ProviderCatalogEntry.crewSearch`, `src/shared/providers.ts`): Claude's client's `WebSearch`, which ToolSearch loads by name (`docs/claude-client.md`), Antigravity's program's own `search_web`, the app's own `web_search` for Codex (below), and none for every other Pi provider.
+Each provider's catalog entry names the web search its crewmate session has (`ProviderCatalogEntry.crewSearch`, `src/shared/providers.ts`): Claude's client's `WebSearch`, which ToolSearch loads by name (`docs/claude-client.md`), Antigravity's program's own `search_web`, the app's own `web_search` for Codex (below), and none for Kiro and for every other Pi provider.
 Every crewmate but an unsafe data reader, which has no web, reads one line built from that fact (`crewmateSearchLine`, `src/core/pi/piResources.ts`): find pages with that search tool and read them from the shell.
 A crewmate with a search tool whose task has a browser also reads that it opens the browser only to use a page, such as signing in, clicking or filling a form.
 A crewmate with no search tool whose task has a browser still searches with a search engine in it, since nothing else finds a page it does not know, and tries another search engine when one asks whether it is a person; when none answers, or its task has no browser, it uses addresses it knows and says in its report what it could not find.
-A Pi session reads the fact by its routed provider, and a Claude or Antigravity session by its backend, which serves one provider and still names it when a resumed session names no model (`crewSearchFor`).
+A Pi session reads the fact by its routed provider, and a Claude, Antigravity or Kiro session by its backend, which serves one provider and still names it when a resumed session names no model (`crewSearchFor`).
 
 A Codex crewmate's `web_search` (`src/core/pi/codexSearch.ts`) is a tool of its Pi session, so it runs wherever that session runs, on the session's own Codex account.
 A crewmate on a computer that runs work whose app does not list the `codex-web-search` change has no such tool, so it reads the line for a crewmate with no search tool (`noAppSearch`, `crewSessions.ts`).

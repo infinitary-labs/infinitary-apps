@@ -160,7 +160,8 @@ export class PlacedOpens {
       state.backend === backend
         ? controlProfile
         : {
-            ...(this.options.profiles[state.backend] ?? state.controlProfile),
+            ...(this.options.profiles[state.backend as "pi" | "claude" | "antigravity"] ??
+              state.controlProfile),
             backgroundWork: "client" as const,
           };
     let turnOrigin: string | undefined;

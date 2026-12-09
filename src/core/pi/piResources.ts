@@ -75,7 +75,7 @@ const CLAUDE_TOOL_NAMES_RULE = `Wherever these instructions name an app tool by 
 const ANTIGRAVITY_SEAT_TOOL_RULE = `Your tools are served by the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER}, and your tool list shows each under a longer name that ends in its short name. Wherever these instructions name an app tool by a short name, call the tool whose listed name ends in that short name.`;
 
 /** The backends a crewmate runs on; each placement renders its own note. */
-export type CrewmateBackend = "pi" | "claude" | "antigravity";
+export type CrewmateBackend = "pi" | "claude" | "antigravity" | "kiro";
 
 /**
  * What differs per backend, said once by the placement that owns it
@@ -102,6 +102,8 @@ export function crewmateBackendNote(backend: CrewmateBackend): string {
       return mode === "commands"
         ? `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's commands, run in your shell - ${agyOutputs}. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`
         : `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's tools - ${agyOutputs} - which the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER} serves; call each by the name your tool list shows for it. A turn's final text is read as a report only when you made none. Your shell blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
+    case "kiro":
+      return `You run inside Infinitary, not a terminal or an editor, and nothing you write is shown to a person. Your outputs are the app's tools served through Kiro ACP; call each by the name your tool list shows for it. A turn's final text is read as a report only when you made none. Ask the person nothing in your own words and wait for no approval: a question goes on a card.`;
   }
 }
 

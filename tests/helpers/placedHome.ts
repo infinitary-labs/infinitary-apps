@@ -372,7 +372,7 @@ export function startPlacedHome(options: {
     log: options.log ?? (() => {}),
   });
   const backend = options.binding.backend;
-  const profile = options.profiles[backend];
+  const profile = options.profiles[backend as keyof typeof options.profiles];
   if (!profile) throw new Error(`No ${backend} control plane was named.`);
   const nothingHere = {
     backend,

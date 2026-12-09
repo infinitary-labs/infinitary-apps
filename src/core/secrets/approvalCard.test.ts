@@ -270,7 +270,7 @@ describe("the approval card that asks the person's question", () => {
       { name: "period_start", kind: "date" },
     ] as const;
     const returns = [
-      "cost_usd (a number from 0 to 1000000, up to 2 decimal places)",
+      "cost_usd (a number from 0 to 1000000, decimals: 2)",
       "period_start (a date)",
     ];
     const body = secretApprovalBody(

@@ -209,7 +209,11 @@ function You({
           data-conversation-you=""
           data-taken-back={takenBack ? "" : undefined}
         >
-          {words.trim() ? <KeyedText text={words} /> : rows ? null : m.shellLastTurnPictureOnly()}
+          {words.trim() ? (
+            <KeyedText text={words.trim()} />
+          ) : rows ? null : (
+            m.shellLastTurnPictureOnly()
+          )}
           <SentRows sent={sent} files={files} />
         </div>
       </div>
@@ -217,7 +221,7 @@ function You({
         <details className="conversation-edited" data-conversation-edited="">
           <summary>{m.shellConversationEdited()}</summary>
           <div className="conversation-bubble" data-conversation-replaced="">
-            {replaces.trim() ? <KeyedText text={replaces} /> : m.shellLastTurnPictureOnly()}
+            {replaces.trim() ? <KeyedText text={replaces.trim()} /> : m.shellLastTurnPictureOnly()}
           </div>
         </details>
       )}

@@ -821,11 +821,14 @@ function renderAnswerMissing(facts: Extract<WakeFacts, { kind: "answer-missing" 
   // A message typed outside any card has no thread line, so answers_message
   // has nothing to name. Left unsaid, the first mate fills it with the
   // message's open_asks id, unquoted, and the model client refuses the call
-  // as unreadable before any app tool or refusal sees it, on every try.
+  // as unreadable before any app tool or refusal sees it, on every try. The
+  // id is named with the field it belongs in, quoted as the string it is, so
+  // the two id-like fields are told apart; this turn has read the message, so
+  // ask_id accepts it.
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const noNumber = facts.aboutCard
     ? ""
-    : " It was not a reply under a card, so it has no number for answers_message: leave answers_message out.";
+    : ` It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "${facts.askId}".`;
   if (facts.workEnded?.length) {
     const work = facts.workEnded.map((task) => `${task.id} "${task.title}"`).join(", ");
     return `[fm-op] ${ANSWER_MISSING_ENDED_OPENING}: ${work}, so they have no answer yet. Their words, verbatim: "${facts.excerpt}".${about} Show them the answer the work found now with emit_card and answering true, from its record.${noNumber} If another task took the work over, link it as the replacement with link_tasks instead. Starting, steering, stopping or closing work and changing settings are refused this turn.`;

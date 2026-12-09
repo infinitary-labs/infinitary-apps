@@ -802,9 +802,10 @@ describe("a Cursor crewmate on Grok Build", () => {
  * Intent: the approved plan's shell-keeps-real-home - a crewmate's
  * commands keep the person's own git and ssh settings while the program
  * runs in the account's folder. Grok Build 2.0.15 starts each command in
- * the shell `SHELL` names, as a login shell, with the account's folder as
- * its home, so the account's shell is run here the same way, with a real
- * zsh or bash, from a scratch home standing for the person's.
+ * the shell `SHELL` names, as a login and interactive shell, with the
+ * account's folder as its home, so the account's shell is run here the
+ * same way, with a real zsh or bash, from a scratch home standing for the
+ * person's, and none of the runner's own startup files.
  */
 describe("the shell a Cursor crewmate's commands run in", () => {
   const sh = process.platform === "win32" ? undefined : ["/bin/zsh", "/bin/bash"].find(existsSync);
@@ -842,7 +843,6 @@ describe("the shell a Cursor crewmate's commands run in", () => {
       const launch = { ...cursorAgentEnv(person, accountHome, process.platform), SHELL: shell };
       // The program picks a shell by the name SHELL ends in.
       expect(basename(shell ?? "")).toBe(basename(sh ?? ""));
-      // As 2.0.15 starts its commands: a login and interactive shell.
       const ran = spawnSync(
         shell ?? "",
         ["-l", "-i", "-c", 'printf "<%s|%s|%s>" "$HOME" "$SHELL" "$PERSON_LOGIN"'],

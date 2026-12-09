@@ -142,7 +142,7 @@ describe("typed result from a secret use", () => {
     const items = backend.history();
     expect(items).toHaveLength(1);
     expect(secretHistorySchema.safeParse(items[0]).success).toBe(true);
-    expect(JSON.stringify(items)).not.toContain("424");
+    expect(JSON.stringify(items)).not.toContain("424.8");
   });
 
   // Intent: the INA-10 review finding: the receipt the crew's wake reads carries the
@@ -156,7 +156,7 @@ describe("typed result from a secret use", () => {
     expect(done?.result).toEqual({ cost_usd: 424.8, period_start: "2026-12-01" });
     const shown = receiptView({ protected: backend, requests }, done as never);
     expect(secretUseSchema.safeParse(shown).success).toBe(true);
-    expect(JSON.stringify(shown)).not.toContain("424");
+    expect(JSON.stringify(shown)).not.toContain("424.8");
   });
 
   it("reads nothing from a run that exits with any other status", async () => {

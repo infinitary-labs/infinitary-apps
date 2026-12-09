@@ -481,7 +481,7 @@ export function secretRowsBody(
       `<label class="inf-ask-out"><input type="checkbox" name="${text(secretRowField(use.request))}" value="${SECRET_ROW_VALUE}" checked> ${text(words.allow)}</label>`,
       "</div>",
       `<ul class="secret-row-secrets" aria-label="${text(card.listSecrets)}">${secrets}</ul>`,
-      run.returns?.length
+      run.kind === "program" && run.returns?.length
         ? `<p class="secret-row-returns"><b>${text(card.returns)}</b> ${text(run.returns.join("; "))}</p>`
         : "",
       `<p class="inf-ask-why">“${text(use.reason)}”</p>`,

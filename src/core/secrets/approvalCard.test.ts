@@ -318,14 +318,24 @@ describe("the approval card that asks the person's question", () => {
       cwd: "/workspace",
       env: { ANTHROPIC_ADMIN_API_KEY: "key" },
       delivery: "environment" as const,
-      result: [{ name: "cost_usd", kind: "number" as const, minimum: 0, maximum: 1_000_000, multipleOf: 0.01 }],
+      result: [
+        {
+          name: "cost_usd",
+          kind: "number" as const,
+          minimum: 0,
+          maximum: 1_000_000,
+          multipleOf: 0.01,
+        },
+      ],
     };
     const described = { operation: "op", operations: ["op"], facts, secrets: [] };
     const ask = (id: string, withFields: boolean) =>
       secretAskOf(
         {
           describe: () =>
-            (withFields ? described : { ...described, facts: { ...facts, result: undefined } }) as never,
+            (withFields
+              ? described
+              : { ...described, facts: { ...facts, result: undefined } }) as never,
           describeBrokered: () => undefined,
         },
         id,

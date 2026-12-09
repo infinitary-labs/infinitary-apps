@@ -22,7 +22,8 @@ import {
  * outside that class, and connects only to the checked addresses, on a
  * fresh connection with the normal certificate roots. A redirect is
  * refused, and so is a request to any other origin. Plain http is only
- * for a server on this computer.
+ * for a server on this computer, unless a caller opts into private networks
+ * explicitly (`allowPrivateHttp`).
  */
 
 export type McpResolver = (hostname: string) => Promise<readonly string[]>;
@@ -42,6 +43,7 @@ const normalRoots = [...rootCertificates];
 export async function readMcpDestination(
   address: string,
   resolve: McpResolver = lookupAll,
+  options: { allowPrivateHttp?: boolean } = {},
 ): Promise<CustomApiDestination> {
   let hostname: string;
   try {
@@ -63,11 +65,15 @@ export async function readMcpDestination(
   } catch {
     throw new McpAddressError(`${hostname} points somewhere Infinitary does not connect to.`);
   }
-  return holdMcpDestination(address, mode);
+  return holdMcpDestination(address, mode, options);
 }
 
 /** An address with the network class it was added under. */
-export function holdMcpDestination(address: string, mode: CustomNetworkMode): CustomApiDestination {
+export function holdMcpDestination(
+  address: string,
+  mode: CustomNetworkMode,
+  options: { allowPrivateHttp?: boolean } = {},
+): CustomApiDestination {
   let destination: CustomApiDestination;
   try {
     destination = normalizeCustomApiBase(address, mode);
@@ -76,9 +82,16 @@ export function holdMcpDestination(address: string, mode: CustomNetworkMode): Cu
       "That address cannot be used: write it whole, with no sign-in, query or # in it.",
     );
   }
-  if (destination.baseUrl.startsWith("http:") && destination.mode !== "local")
+  const allowPrivateHttp = options.allowPrivateHttp === true;
+  if (
+    destination.baseUrl.startsWith("http:") &&
+    destination.mode !== "local" &&
+    !(allowPrivateHttp && destination.mode === "private")
+  )
     throw new McpAddressError(
-      "Plain http is only for a server on this computer: use the server's https address.",
+      allowPrivateHttp
+        ? "Plain http is only for a server on this computer or a private network: use the server's https address."
+        : "Plain http is only for a server on this computer: use the server's https address.",
     );
   return destination;
 }

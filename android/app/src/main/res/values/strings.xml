@@ -2244,6 +2244,7 @@
     <string name="integrationsMcpOwnAppOtherSite">%1$s\'s sign-in page is at %2$s, but its documents send your app\'s code and secret to %3$s, another site. Infinitary does not use an app of your own with a sign-in split across sites.</string>
     <string name="integrationsMcpOwnAppReturn">Return address</string>
     <string name="integrationsMcpOwnAppSecret">App secret, if it has one</string>
+    <string name="integrationsMcpPrivateHttpNotice">Plain http sends traffic unencrypted on the network; use https if the server offers it.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s did not let Infinitary register itself to sign in (status %2$s). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.</string>
     <string name="integrationsMcpRenewOperation">Renew the %1$s sign-in so its tools keep working</string>
     <string name="integrationsMcpRenewReason">Infinitary renews your %1$s sign-in so its tools keep working.</string>
@@ -2251,10 +2252,12 @@
     <string name="integrationsMcpRevokeOperation">Tell %1$s to forget the sign-in you removed</string>
     <string name="integrationsMcpRevokeReason">Infinitary tells %1$s to forget the sign-in you removed.</string>
     <string name="integrationsMcpRevokeResult">Nothing kept: the sign-in ends there</string>
+    <string name="integrationsMcpRunsHint">A program and its arguments, started on this computer when someone uses it, the server\'s https address, or plain http on this computer or your private network.</string>
     <string name="integrationsMcpRunsTooLong">What it runs can be at most %1$s characters long.</string>
     <string name="integrationsMcpSignInOperation">Finish the %1$s sign-in with your app\'s secret</string>
     <string name="integrationsMcpSignInReason">Infinitary finishes your %1$s sign-in with your app\'s secret.</string>
     <string name="integrationsMcpSignInResult">A %1$s sign-in, its lasting key kept in Secrets</string>
+    <string name="integrationsMcpUnencrypted">unencrypted</string>
     <string name="integrationsPlaceChanges">Any add or change in %1$s</string>
     <string name="integrationsPlaceRemovals">Any removal in %1$s</string>
     <string name="integrationsSignInAgain">Open the page again</string>

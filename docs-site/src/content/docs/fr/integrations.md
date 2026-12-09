@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ Un serveur MCP est un programme ou une adresse web qui propose des actions aux a
 
 1. Appuyez sur **Serveur MCP**.
 2. Donnez-lui un **Nom**.
-3. Sous **Exécute**, saisissez un programme et ses arguments, ou l’adresse https du serveur.
+3. Sous **Exécute**, saisissez un programme et ses arguments, une adresse https ou une adresse http brute pour un serveur sur cet ordinateur ou sur votre réseau privé.
 4. Appuyez sur **Connecter**.
 
 Un programme démarre sur cet ordinateur quand quelqu’un l’utilise.
 Infinitary se connecte aussitôt et ouvre la nouvelle ligne sur la liste des actions propre au serveur.
 S’il ne peut pas se connecter, le formulaire dit pourquoi.
+Le http brut envoie le trafic non chiffré sur le réseau, et Infinitary marque la ligne comme **non chiffré** lorsqu’il quitte cet ordinateur.
+Utilisez https lorsque votre serveur le propose.
 
 Si le serveur a besoin d’une clé, placez-la vous-même au début de la ligne **Exécute**, comme `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 Infinitary déplace la clé dans [Secrets](/fr/secrets/), et la ligne n’en garde qu’une référence.
@@ -193,6 +195,7 @@ Si vous consultez les réglages depuis une ancienne application jumelée, mettez
 ### Un serveur qui vous demande de vous connecter {#a-server-that-asks-you-to-sign-in}
 
 Certains serveurs situés à une adresse demandent une connexion, pas une clé.
+En dehors de cet ordinateur, les connexions nécessitent https.
 Pour ceux-là, **Connecter** ouvre la page de connexion du serveur dans votre navigateur.
 Le formulaire vous dit d’y terminer la connexion et indique l’adresse de la page, avec **Rouvrir la page** et **Annuler**.
 Une fois que vous avez terminé dans votre navigateur, la nouvelle ligne s’ouvre sur les actions du serveur.

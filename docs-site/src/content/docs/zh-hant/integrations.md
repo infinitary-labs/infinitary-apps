@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ MCP 伺服器是一個程式或網址，提供動作給 AI 應用程式使用。
 
 1. 按 **MCP 伺服器**。
 2. 為它取一個 **名稱**。
-3. 在 **執行** 底下，輸入一個程式和它的參數，或伺服器的 https 位址。
+3. 在 **執行** 底下，輸入一個程式和它的參數、https 位址，或這台電腦或你私人網路上伺服器的純 http 位址。
 4. 按 **連結**。
 
 程式會在有人使用它時，在這台電腦上啟動。
 Infinitary 會立刻連結，並在新的一列打開伺服器自己的動作清單。
 如果無法連結，表單會說明原因。
+純 http 會在網路上以未加密的方式傳送流量，當流量離開這台電腦時，Infinitary 會在該列標示 **未加密**。
+如果伺服器支援，請使用 https。
 
 如果伺服器需要金鑰，請自己把它放在 **執行** 那一行的開頭，例如 `EXAMPLE_KEY=your-key npx -y @example/mcp-server`。
 Infinitary 會把金鑰移到 [機密](/zh-hant/secrets/)，那一行只留下指向它的參照。
@@ -193,6 +195,7 @@ Infinitary 會保留已儲存的金鑰、檢查新程式的動作，並在新程
 ### 要求你登入的伺服器 {#a-server-that-asks-you-to-sign-in}
 
 有些以位址連結的伺服器，要的是登入，不是金鑰。
+在這台電腦以外的地方，登入需要使用 https。
 遇到這種伺服器，**連結** 會在你的瀏覽器裡開啟伺服器的登入頁面。
 表單會請你在那裡完成登入，並寫出那個頁面的網址，另外附有 **重新開啟頁面** 和 **取消**。
 你在瀏覽器裡完成後，新的一列就會打開，列出伺服器的動作。

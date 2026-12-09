@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ Un servidor MCP es un programa o una dirección web que ofrece acciones a las ap
 
 1. Presiona **Servidor MCP**.
 2. Dale un **Nombre**.
-3. En **Ejecuta**, escribe un programa y sus argumentos, o la dirección https del servidor.
+3. En **Ejecuta**, escribe un programa y sus argumentos, una dirección https o una dirección http plana para un servidor en esta computadora o en tu red privada.
 4. Presiona **Conectar**.
 
 Un programa se inicia en esta computadora cuando alguien lo usa.
 Infinitary se conecta enseguida y abre la nueva fila en la propia lista de acciones del servidor.
 Si no puede conectarse, el formulario dice por qué.
+El http plano envía el tráfico sin cifrar por la red, e Infinitary marca la fila como **sin cifrar** cuando sale de esta computadora.
+Usa https cuando tu servidor lo ofrezca.
 
 Si el servidor necesita una clave, ponla tú mismo al principio de la línea **Ejecuta**, como `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 Infinitary pasa la clave a [Secretos](/es/secrets/), y la línea solo conserva una referencia a ella.
@@ -193,6 +195,7 @@ Si ves los ajustes desde una app enlazada antigua, actualízala antes de elegir 
 ### Un servidor que te pide iniciar sesión {#a-server-that-asks-you-to-sign-in}
 
 Algunos servidores en una dirección piden un inicio de sesión, no una clave.
+Fuera de esta computadora, los inicios de sesión requieren https.
 Para estos, **Conectar** abre la página de inicio de sesión del servidor en tu navegador.
 El formulario dice que termines de iniciar sesión ahí y nombra la dirección de la página, con **Abrir la página otra vez** y **Cancelar**.
 Cuando terminas en tu navegador, la nueva fila se abre en las acciones del servidor.

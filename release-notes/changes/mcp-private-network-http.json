@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "mcp-private-network-http",
+      "kind": "improvement",
+      "title": "Connect MCP servers on your private network over plain http",
+      "body": "An MCP server on your home or office network, such as one at http://192.168.1.50/mcp, now connects without https. The form warns that plain http is unencrypted, and the server's row shows an unencrypted badge. Servers on the public internet and every sign-in page still need https.",
+      "area": "settings",
+      "picture": {
+        "dark": "mcp-private-network-http-dark.webp",
+        "light": "mcp-private-network-http-light.webp",
+        "alt": "Settings, Integrations with an MCP server row at a private-network http address marked unencrypted, and the MCP server form warning that plain http is unencrypted"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

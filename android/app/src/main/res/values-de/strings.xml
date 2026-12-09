@@ -2244,6 +2244,7 @@
     <string name="integrationsMcpOwnAppOtherSite">Die Anmeldeseite von %1$s liegt auf %2$s, aber seine Dokumente schicken den Code und das Geheimnis deiner App an %3$s, eine andere Website. Infinitary verwendet keine eigene App mit einer Anmeldung, die über mehrere Websites verteilt ist.</string>
     <string name="integrationsMcpOwnAppReturn">Rücksprungadresse</string>
     <string name="integrationsMcpOwnAppSecret">App-Geheimnis, falls vorhanden</string>
+    <string name="integrationsMcpPrivateHttpNotice">Einfaches http sendet Daten unverschlüsselt über das Netzwerk; verwende https, wenn der Server es anbietet.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s hat Infinitary nicht erlaubt, sich selbst für die Anmeldung zu registrieren (Status %2$s). Vielleicht braucht es eine eigene App: Registriere dort eine und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.</string>
     <string name="integrationsMcpRenewOperation">Die Anmeldung bei %1$s erneuern, damit seine Werkzeuge weiter funktionieren</string>
     <string name="integrationsMcpRenewReason">Infinitary erneuert deine Anmeldung bei %1$s, damit seine Werkzeuge weiter funktionieren.</string>
@@ -2251,10 +2252,12 @@
     <string name="integrationsMcpRevokeOperation">%1$s mitteilen, die entfernte Anmeldung zu vergessen</string>
     <string name="integrationsMcpRevokeReason">Infinitary teilt %1$s mit, die entfernte Anmeldung zu vergessen.</string>
     <string name="integrationsMcpRevokeResult">Nichts wird behalten: Die Anmeldung endet dort</string>
+    <string name="integrationsMcpRunsHint">Ein Programm mit seinen Argumenten, das auf diesem Computer gestartet wird, wenn es jemand nutzt, die https-Adresse des Servers oder einfaches http auf diesem Computer oder in deinem privaten Netzwerk.</string>
     <string name="integrationsMcpRunsTooLong">Was er ausführt, darf höchstens %1$s Zeichen lang sein.</string>
     <string name="integrationsMcpSignInOperation">Die Anmeldung bei %1$s mit dem Geheimnis deiner App abschließen</string>
     <string name="integrationsMcpSignInReason">Infinitary schließt deine Anmeldung bei %1$s mit dem Geheimnis deiner App ab.</string>
     <string name="integrationsMcpSignInResult">Eine Anmeldung bei %1$s, ihr dauerhafter Schlüssel in Geheimnisse</string>
+    <string name="integrationsMcpUnencrypted">unverschlüsselt</string>
     <string name="integrationsPlaceChanges">Jedes Hinzufügen oder Ändern in %1$s</string>
     <string name="integrationsPlaceRemovals">Jedes Entfernen in %1$s</string>
     <string name="integrationsSignInAgain">Seite erneut öffnen</string>

@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ Um servidor MCP é um programa ou um endereço da web que oferece ações para a
 
 1. Aperte **Servidor MCP**.
 2. Dê a ele um **Nome**.
-3. Em **Executa**, digite um programa e os argumentos dele, ou o endereço https do servidor.
+3. Em **Executa**, digite um programa e os argumentos dele, um endereço https ou um endereço http simples para um servidor neste computador ou na sua rede privada.
 4. Aperte **Conectar**.
 
 Um programa é iniciado neste computador quando alguém o usa.
 O Infinitary se conecta na hora e abre a nova linha na lista de ações do próprio servidor.
 Se não conseguir se conectar, o formulário diz por quê.
+O http simples envia o tráfego sem criptografia pela rede, e o Infinitary marca a linha como **sem criptografia** quando sai deste computador.
+Use https quando o servidor oferecer.
 
 Se o servidor precisar de uma chave, coloque-a você mesmo no começo da linha **Executa**, como `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 O Infinitary move a chave para [Segredos](/pt-br/secrets/), e a linha guarda só uma referência a ela.
@@ -193,6 +195,7 @@ Se você usa um app emparelhado antigo para abrir os Ajustes, atualize-o antes d
 ### Um servidor que pede login {#a-server-that-asks-you-to-sign-in}
 
 Alguns servidores que ficam em um endereço pedem um login, não uma chave.
+Fora deste computador, logins exigem https.
 Para esses, **Conectar** abre a página de login do servidor no seu navegador.
 O formulário pede que você termine o login lá e mostra o endereço da página, com **Abrir a página de novo** e **Cancelar**.
 Quando você termina no navegador, a nova linha abre nas ações do servidor.

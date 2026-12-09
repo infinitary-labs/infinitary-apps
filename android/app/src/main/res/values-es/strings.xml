@@ -2315,6 +2315,7 @@
     <string name="integrationsMcpOwnAppOtherSite">La página de inicio de sesión de %1$s está en %2$s, pero sus documentos envían el código y el secreto de tu app a %3$s, otro sitio. Infinitary no usa una app propia con un inicio de sesión repartido entre sitios.</string>
     <string name="integrationsMcpOwnAppReturn">Dirección de vuelta</string>
     <string name="integrationsMcpOwnAppSecret">Secreto de la app, si tiene</string>
+    <string name="integrationsMcpPrivateHttpNotice">El http plano envía el tráfico sin cifrar por la red; usa https si el servidor lo ofrece.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s no dejó que Infinitary se registrara solo para iniciar sesión (estado %2$s). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.</string>
     <string name="integrationsMcpRenewOperation">Renovar el inicio de sesión en %1$s para que sus herramientas sigan funcionando</string>
     <string name="integrationsMcpRenewReason">Infinitary renueva tu inicio de sesión en %1$s para que sus herramientas sigan funcionando.</string>
@@ -2322,10 +2323,12 @@
     <string name="integrationsMcpRevokeOperation">Pedir a %1$s que olvide el inicio de sesión que quitaste</string>
     <string name="integrationsMcpRevokeReason">Infinitary pide a %1$s que olvide el inicio de sesión que quitaste.</string>
     <string name="integrationsMcpRevokeResult">No se guarda nada: el inicio de sesión termina allí</string>
+    <string name="integrationsMcpRunsHint">Un programa y sus argumentos, iniciado en esta computadora cuando alguien lo usa, la dirección https del servidor o http plano en esta computadora o en tu red privada.</string>
     <string name="integrationsMcpRunsTooLong">Lo que ejecuta puede tener como máximo %1$s caracteres.</string>
     <string name="integrationsMcpSignInOperation">Terminar el inicio de sesión en %1$s con el secreto de tu app</string>
     <string name="integrationsMcpSignInReason">Infinitary termina tu inicio de sesión en %1$s con el secreto de tu app.</string>
     <string name="integrationsMcpSignInResult">Un inicio de sesión en %1$s, con su clave duradera guardada en Secretos</string>
+    <string name="integrationsMcpUnencrypted">sin cifrar</string>
     <string name="integrationsPlaceChanges">Cualquier adición o cambio en %1$s</string>
     <string name="integrationsPlaceRemovals">Cualquier eliminación en %1$s</string>
     <string name="integrationsSignInAgain">Abrir la página otra vez</string>

@@ -1958,6 +1958,7 @@
 "integrationsMcpOwnAppOtherSite" = "La page de connexion de %1$@ est sur %2$@, mais ses documents envoient le code et le secret de votre app à %3$@, un autre site. Infinitary n’utilise pas votre propre app avec une connexion répartie sur plusieurs sites.";
 "integrationsMcpOwnAppReturn" = "Adresse de retour";
 "integrationsMcpOwnAppSecret" = "Secret de l’app, s’il y en a un";
+"integrationsMcpPrivateHttpNotice" = "Le http brut envoie le trafic non chiffré sur le réseau ; utilisez https si le serveur le propose.";
 "integrationsMcpRegistrationRejected" = "%1$@ n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut %2$@). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.";
 "integrationsMcpRenewOperation" = "Renouveler la connexion à %1$@ pour que ses outils continuent de fonctionner";
 "integrationsMcpRenewReason" = "Infinitary renouvelle votre connexion à %1$@ pour que ses outils continuent de fonctionner.";
@@ -1965,10 +1966,12 @@
 "integrationsMcpRevokeOperation" = "Demander à %1$@ d’oublier la connexion que vous avez retirée";
 "integrationsMcpRevokeReason" = "Infinitary demande à %1$@ d’oublier la connexion que vous avez retirée.";
 "integrationsMcpRevokeResult" = "Rien n’est gardé : la connexion y prend fin";
+"integrationsMcpRunsHint" = "Un programme et ses arguments, lancé sur cet ordinateur quand quelqu’un l’utilise, l’adresse https du serveur ou http brut sur cet ordinateur ou votre réseau privé.";
 "integrationsMcpRunsTooLong" = "Ce qu’il exécute peut contenir au plus %1$@ caractères.";
 "integrationsMcpSignInOperation" = "Terminer la connexion à %1$@ avec le secret de votre app";
 "integrationsMcpSignInReason" = "Infinitary termine votre connexion à %1$@ avec le secret de votre app.";
 "integrationsMcpSignInResult" = "Une connexion à %1$@, sa clé durable gardée dans Secrets";
+"integrationsMcpUnencrypted" = "non chiffré";
 "integrationsPlaceChanges" = "Tout ajout ou toute modification dans %1$@";
 "integrationsPlaceRemovals" = "Toute suppression dans %1$@";
 "integrationsSignInAgain" = "Rouvrir la page";

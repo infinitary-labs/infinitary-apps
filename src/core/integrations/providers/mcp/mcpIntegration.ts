@@ -312,7 +312,9 @@ export function mcpIntegration(
   ): Transport => {
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
-      const destination = holdMcpDestination(reachOf(runs.url), server.network ?? "public");
+      const destination = holdMcpDestination(reachOf(runs.url), server.network ?? "public", {
+        allowPrivateHttp: true,
+      });
       const reached = guardedMcpFetch(destination, options.resolve);
       if (isSlackAddress(runs.url)) link.slack = true;
       const guarded = link.slack ? slackWaits.watch(server.id, reached) : reached;
@@ -1162,7 +1164,9 @@ export function mcpIntegration(
           );
         if (parsed.kind === "address") {
           address = parsed.url;
-          network = (await readMcpDestination(reachOf(address), options.resolve)).mode;
+          network = (
+            await readMcpDestination(reachOf(address), options.resolve, { allowPrivateHttp: true })
+          ).mode;
         }
       } catch (error) {
         throw new McpConnectError(wordsOf(error));

@@ -2173,6 +2173,7 @@
     <string name="integrationsMcpOwnAppOtherSite">%1$s のサインインページは %2$s にありますが、そのドキュメントはアプリのコードとシークレットを別のサイトの %3$s に送ります。Infinitary は、複数のサイトにまたがるサインインでは自分のアプリを使いません。</string>
     <string name="integrationsMcpOwnAppReturn">戻り先アドレス</string>
     <string name="integrationsMcpOwnAppSecret">アプリのシークレット（ある場合）</string>
+    <string name="integrationsMcpPrivateHttpNotice">通常の http ではネットワーク上の通信が暗号化されません。サーバーが対応している場合は https を使ってください。</string>
     <string name="integrationsMcpRegistrationRejected">%1$s は Infinitary の自己登録によるサインインを受け付けませんでした（ステータス %2$s）。自分のアプリが必要かもしれません。そこでアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。</string>
     <string name="integrationsMcpRenewOperation">ツールが動き続けるよう %1$s のサインインを更新する</string>
     <string name="integrationsMcpRenewReason">ツールが動き続けるよう、Infinitary が %1$s のサインインを更新します。</string>
@@ -2180,10 +2181,12 @@
     <string name="integrationsMcpRevokeOperation">削除したサインインを忘れるよう %1$s に伝える</string>
     <string name="integrationsMcpRevokeReason">削除したサインインを忘れるよう、Infinitary が %1$s に伝えます。</string>
     <string name="integrationsMcpRevokeResult">何も保持しません。サインインはそこで終わります</string>
+    <string name="integrationsMcpRunsHint">使うときにこのコンピューターで起動するプログラムとその引数、サーバーの https アドレス、またはこのコンピューターやプライベートネットワーク上の通常の http アドレス。</string>
     <string name="integrationsMcpRunsTooLong">実行する内容は %1$s 文字以内にしてください。</string>
     <string name="integrationsMcpSignInOperation">アプリのシークレットで %1$s のサインインを完了する</string>
     <string name="integrationsMcpSignInReason">Infinitary がアプリのシークレットで %1$s のサインインを完了します。</string>
     <string name="integrationsMcpSignInResult">%1$s のサインイン。長期キーはシークレットに保管します</string>
+    <string name="integrationsMcpUnencrypted">未暗号化</string>
     <string name="integrationsPlaceChanges">%1$s 内の追加や変更すべて</string>
     <string name="integrationsPlaceRemovals">%1$s 内の削除すべて</string>
     <string name="integrationsSignInAgain">ページをもう一度開く</string>

@@ -1958,6 +1958,7 @@
 "integrationsMcpOwnAppOtherSite" = "La página de inicio de sesión de %1$@ está en %2$@, pero sus documentos envían el código y el secreto de tu app a %3$@, otro sitio. Infinitary no usa una app propia con un inicio de sesión repartido entre sitios.";
 "integrationsMcpOwnAppReturn" = "Dirección de vuelta";
 "integrationsMcpOwnAppSecret" = "Secreto de la app, si tiene";
+"integrationsMcpPrivateHttpNotice" = "El http plano envía el tráfico sin cifrar por la red; usa https si el servidor lo ofrece.";
 "integrationsMcpRegistrationRejected" = "%1$@ no dejó que Infinitary se registrara solo para iniciar sesión (estado %2$@). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.";
 "integrationsMcpRenewOperation" = "Renovar el inicio de sesión en %1$@ para que sus herramientas sigan funcionando";
 "integrationsMcpRenewReason" = "Infinitary renueva tu inicio de sesión en %1$@ para que sus herramientas sigan funcionando.";
@@ -1965,10 +1966,12 @@
 "integrationsMcpRevokeOperation" = "Pedir a %1$@ que olvide el inicio de sesión que quitaste";
 "integrationsMcpRevokeReason" = "Infinitary pide a %1$@ que olvide el inicio de sesión que quitaste.";
 "integrationsMcpRevokeResult" = "No se guarda nada: el inicio de sesión termina allí";
+"integrationsMcpRunsHint" = "Un programa y sus argumentos, iniciado en esta computadora cuando alguien lo usa, la dirección https del servidor o http plano en esta computadora o en tu red privada.";
 "integrationsMcpRunsTooLong" = "Lo que ejecuta puede tener como máximo %1$@ caracteres.";
 "integrationsMcpSignInOperation" = "Terminar el inicio de sesión en %1$@ con el secreto de tu app";
 "integrationsMcpSignInReason" = "Infinitary termina tu inicio de sesión en %1$@ con el secreto de tu app.";
 "integrationsMcpSignInResult" = "Un inicio de sesión en %1$@, con su clave duradera guardada en Secretos";
+"integrationsMcpUnencrypted" = "sin cifrar";
 "integrationsPlaceChanges" = "Cualquier adición o cambio en %1$@";
 "integrationsPlaceRemovals" = "Cualquier eliminación en %1$@";
 "integrationsSignInAgain" = "Abrir la página otra vez";

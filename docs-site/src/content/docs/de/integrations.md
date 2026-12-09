@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ Ein MCP-Server ist ein Programm oder eine Webadresse, die KI-Apps Aktionen anbie
 
 1. Drück **MCP-Server**.
 2. Gib ihm einen **Namen**.
-3. Gib unter **Führt aus** ein Programm mit seinen Argumenten ein oder die https-Adresse des Servers.
+3. Gib unter **Führt aus** ein Programm mit seinen Argumenten ein, eine https-Adresse oder eine einfache http-Adresse für einen Server auf diesem Computer oder in deinem privaten Netzwerk.
 4. Drück **Verbinden**.
 
 Ein Programm startet auf diesem Computer, wenn jemand es benutzt.
 Infinitary verbindet sich sofort und öffnet die neue Zeile mit der eigenen Aktionsliste des Servers.
 Wenn die Verbindung nicht klappt, sagt das Formular, warum.
+Einfaches http sendet den Datenverkehr unverschlüsselt über das Netzwerk, und Infinitary versieht die Zeile mit **unverschlüsselt**, sobald sie diesen Computer verlässt.
+Verwende https, wenn dein Server es anbietet.
 
 Wenn der Server einen Schlüssel braucht, setz ihn selbst an den Anfang der Zeile **Führt aus**, zum Beispiel `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 Infinitary verschiebt den Schlüssel in die [Geheimnisse](/de/secrets/), und die Zeile behält nur einen Verweis darauf.
@@ -193,6 +195,7 @@ Wenn du die Einstellungen in einer älteren gekoppelten App öffnest, aktualisie
 ### Ein Server, der eine Anmeldung verlangt {#a-server-that-asks-you-to-sign-in}
 
 Manche Server, die unter einer Adresse erreichbar sind, verlangen eine Anmeldung statt eines Schlüssels.
+Außerhalb dieses Computers setzen Anmeldungen https voraus.
 Bei ihnen öffnet **Verbinden** die Anmeldeseite des Servers in deinem Browser.
 Das Formular sagt, dass du die Anmeldung dort abschließen sollst, und nennt die Adresse der Seite, mit **Seite erneut öffnen** und **Abbrechen**.
 Sobald du in deinem Browser fertig bist, öffnet sich die neue Zeile mit den Aktionen des Servers.

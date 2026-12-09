@@ -140,12 +140,14 @@ An MCP server is a program or a web address that offers actions to AI apps.
 
 1. Press **MCP server**.
 2. Give it a **Name**.
-3. Under **Runs**, enter a program and its arguments, or the server's https address.
+3. Under **Runs**, enter a program and its arguments, an https address, or a plain http address for a server on this computer or your private network.
 4. Press **Connect**.
 
 A program starts on this computer when someone uses it.
 Infinitary connects at once and opens the new row on the server's own list of actions.
 If it cannot connect, the form says why.
+Plain http sends traffic unencrypted on the network, and Infinitary marks the row **unencrypted** when it leaves this computer.
+Use https when your server offers it.
 
 If the server needs a key, put it at the start of the **Runs** line yourself, such as `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 Infinitary moves the key into [Secrets](/secrets/), and the line keeps only a reference to it.
@@ -164,6 +166,7 @@ If you use an older paired app to view Settings, update that app before granting
 ### A server that asks you to sign in
 
 Some servers at an address ask for a sign-in, not a key.
+Outside this computer, sign-ins require https.
 For these, **Connect** opens the server's sign-in page in your browser.
 The form says to finish signing in there and names the page's address, with **Open the page again** and **Cancel**.
 Once you finish in your browser, the new row opens on the server's actions.

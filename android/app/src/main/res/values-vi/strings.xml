@@ -2173,6 +2173,7 @@
     <string name="integrationsMcpOwnAppOtherSite">Trang đăng nhập của %1$s ở %2$s, nhưng tài liệu của nó gửi mã và bí mật của ứng dụng bạn tới %3$s, một trang khác. Infinitary không dùng ứng dụng của riêng bạn với một lần đăng nhập trải trên nhiều trang.</string>
     <string name="integrationsMcpOwnAppReturn">Địa chỉ quay lại</string>
     <string name="integrationsMcpOwnAppSecret">Mã bí mật của ứng dụng, nếu có</string>
+    <string name="integrationsMcpPrivateHttpNotice">Http thường gửi lưu lượng không mã hóa qua mạng; hãy dùng https nếu máy chủ hỗ trợ.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái %2$s). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.</string>
     <string name="integrationsMcpRenewOperation">Gia hạn đăng nhập %1$s để các công cụ tiếp tục hoạt động</string>
     <string name="integrationsMcpRenewReason">Infinitary gia hạn đăng nhập %1$s của bạn để các công cụ tiếp tục hoạt động.</string>
@@ -2180,10 +2181,12 @@
     <string name="integrationsMcpRevokeOperation">Báo %1$s quên đăng nhập bạn đã gỡ bỏ</string>
     <string name="integrationsMcpRevokeReason">Infinitary báo %1$s quên đăng nhập bạn đã gỡ bỏ.</string>
     <string name="integrationsMcpRevokeResult">Không giữ lại gì: đăng nhập kết thúc tại đó</string>
+    <string name="integrationsMcpRunsHint">Một chương trình và các đối số của nó, được chạy trên máy tính này khi có người dùng, địa chỉ https của máy chủ, hoặc http thường trên máy tính này hay mạng riêng tư của bạn.</string>
     <string name="integrationsMcpRunsTooLong">Nội dung lệnh chạy có thể dài tối đa %1$s ký tự.</string>
     <string name="integrationsMcpSignInOperation">Hoàn tất đăng nhập %1$s bằng mã bí mật của ứng dụng bạn</string>
     <string name="integrationsMcpSignInReason">Infinitary hoàn tất đăng nhập %1$s của bạn bằng mã bí mật của ứng dụng bạn.</string>
     <string name="integrationsMcpSignInResult">Một đăng nhập %1$s, khóa lâu dài giữ trong Bí mật</string>
+    <string name="integrationsMcpUnencrypted">không mã hóa</string>
     <string name="integrationsPlaceChanges">Mọi thao tác thêm hoặc thay đổi trong %1$s</string>
     <string name="integrationsPlaceRemovals">Mọi thao tác xóa trong %1$s</string>
     <string name="integrationsSignInAgain">Mở lại trang</string>

@@ -1958,6 +1958,7 @@
 "integrationsMcpOwnAppOtherSite" = "Страница входа сервера %1$@ находится по адресу %2$@, но его документы отправляют код и секрет вашего приложения по адресу %3$@ — на другой сайт. Infinitary не использует своё приложение, когда вход разделён между разными сайтами.";
 "integrationsMcpOwnAppReturn" = "Адрес возврата";
 "integrationsMcpOwnAppSecret" = "Секрет приложения, если он есть";
+"integrationsMcpPrivateHttpNotice" = "Обычный http передаёт трафик по сети без шифрования; используйте https, если сервер его поддерживает.";
 "integrationsMcpRegistrationRejected" = "Сервер %1$@ не позволил Infinitary самостоятельно зарегистрироваться для входа (статус %2$@). Возможно, нужно своё приложение: зарегистрируйте его там, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.";
 "integrationsMcpRenewOperation" = "Обновить вход в %1$@, чтобы его инструменты продолжали работать";
 "integrationsMcpRenewReason" = "Infinitary обновляет ваш вход в %1$@, чтобы его инструменты продолжали работать.";
@@ -1965,10 +1966,12 @@
 "integrationsMcpRevokeOperation" = "Попросить сервер %1$@ забыть удалённый вами вход";
 "integrationsMcpRevokeReason" = "Infinitary просит сервер %1$@ забыть удалённый вами вход.";
 "integrationsMcpRevokeResult" = "Ничего не сохраняется: вход там завершается";
+"integrationsMcpRunsHint" = "Программа с аргументами, которая запускается на этом компьютере, когда её используют, https-адрес сервера или обычный http на этом компьютере или в вашей частной сети.";
 "integrationsMcpRunsTooLong" = "Запускаемая команда может содержать не более %1$@ символов.";
 "integrationsMcpSignInOperation" = "Завершить вход в %1$@ с секретом вашего приложения";
 "integrationsMcpSignInReason" = "Infinitary завершает ваш вход в %1$@ с секретом вашего приложения.";
 "integrationsMcpSignInResult" = "Вход в %1$@; его постоянный ключ хранится в Секретах";
+"integrationsMcpUnencrypted" = "без шифрования";
 "integrationsPlaceChanges" = "Любое добавление или изменение в проекте %1$@";
 "integrationsPlaceRemovals" = "Любое удаление в проекте %1$@";
 "integrationsSignInAgain" = "Открыть страницу снова";

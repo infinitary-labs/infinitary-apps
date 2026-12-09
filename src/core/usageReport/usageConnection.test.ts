@@ -224,6 +224,16 @@ describe("usageConnection", () => {
     const plain = { format: "standard" as const, headers: [] };
     expect(await problem({ endpoint: "ftp://otel.example.com", ...plain })).toBe("address");
     expect(await problem({ endpoint: "http://otel.example.com", ...plain })).toBe("plain-http");
+    // Usage Reporting stays local-only for plain http even when MCP allows private networks.
+    const { connection: privateConnection } = setup(async () => ["192.168.1.50"]);
+    const privateProblem = async (endpoint: string) => {
+      const saved = await privateConnection.save({ endpoint, ...plain });
+      return saved.saved ? "saved" : saved.problem;
+    };
+    expect(await privateProblem("http://192.168.1.50/v1/traces")).toBe("plain-http");
+    expect(await privateProblem("http://10.0.0.5:4318/v1/traces")).toBe("plain-http");
+    expect(await privateProblem("http://[fd00::1]:4318/v1/traces")).toBe("plain-http");
+    expect(await privateProblem("http://collector.corp.internal/v1/traces")).toBe("plain-http");
     expect(
       await problem({
         endpoint: url,

@@ -1958,6 +1958,7 @@
 "integrationsMcpOwnAppOtherSite" = "%1$@ 的登录页面在 %2$@，但它的文档会把你应用的代码和密钥发送到另一个站点 %3$@。对于跨站点的登录，Infinitary 不使用你自己的应用。";
 "integrationsMcpOwnAppReturn" = "返回地址";
 "integrationsMcpOwnAppSecret" = "应用密钥（如有）";
+"integrationsMcpPrivateHttpNotice" = "普通 http 会在网络上以未加密的方式发送流量；如果服务器支持，请使用 https。";
 "integrationsMcpRegistrationRejected" = "%1$@ 没有允许 Infinitary 自行注册来登录（状态 %2$@）。它可能需要你自己的应用：请在那里注册一个，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。";
 "integrationsMcpRenewOperation" = "续期 %1$@ 的登录，让它的工具继续可用";
 "integrationsMcpRenewReason" = "Infinitary 会续期你的 %1$@ 登录，让它的工具继续可用。";
@@ -1965,10 +1966,12 @@
 "integrationsMcpRevokeOperation" = "让 %1$@ 忘记你移除的登录";
 "integrationsMcpRevokeReason" = "Infinitary 会让 %1$@ 忘记你移除的登录。";
 "integrationsMcpRevokeResult" = "不保存任何内容：登录在那里结束";
+"integrationsMcpRunsHint" = "一个程序及其参数（有人使用时在这台电脑上启动）、服务器的 https 地址，或者这台电脑或你的私有网络上的普通 http 地址。";
 "integrationsMcpRunsTooLong" = "运行内容最多 %1$@ 个字符。";
 "integrationsMcpSignInOperation" = "用你的应用密钥完成 %1$@ 登录";
 "integrationsMcpSignInReason" = "Infinitary 用你的应用密钥完成你的 %1$@ 登录。";
 "integrationsMcpSignInResult" = "一个 %1$@ 登录，其长期密钥保存在机密中";
+"integrationsMcpUnencrypted" = "未加密";
 "integrationsPlaceChanges" = "%1$@ 中的任何添加或更改";
 "integrationsPlaceRemovals" = "%1$@ 中的任何删除";
 "integrationsSignInAgain" = "重新打开页面";

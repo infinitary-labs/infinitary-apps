@@ -2315,6 +2315,7 @@
     <string name="integrationsMcpOwnAppOtherSite">La page de connexion de %1$s est sur %2$s, mais ses documents envoient le code et le secret de votre app à %3$s, un autre site. Infinitary n’utilise pas votre propre app avec une connexion répartie sur plusieurs sites.</string>
     <string name="integrationsMcpOwnAppReturn">Adresse de retour</string>
     <string name="integrationsMcpOwnAppSecret">Secret de l’app, s’il y en a un</string>
+    <string name="integrationsMcpPrivateHttpNotice">Le http brut envoie le trafic non chiffré sur le réseau ; utilisez https si le serveur le propose.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut %2$s). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.</string>
     <string name="integrationsMcpRenewOperation">Renouveler la connexion à %1$s pour que ses outils continuent de fonctionner</string>
     <string name="integrationsMcpRenewReason">Infinitary renouvelle votre connexion à %1$s pour que ses outils continuent de fonctionner.</string>
@@ -2322,10 +2323,12 @@
     <string name="integrationsMcpRevokeOperation">Demander à %1$s d’oublier la connexion que vous avez retirée</string>
     <string name="integrationsMcpRevokeReason">Infinitary demande à %1$s d’oublier la connexion que vous avez retirée.</string>
     <string name="integrationsMcpRevokeResult">Rien n’est gardé : la connexion y prend fin</string>
+    <string name="integrationsMcpRunsHint">Un programme et ses arguments, lancé sur cet ordinateur quand quelqu’un l’utilise, l’adresse https du serveur ou http brut sur cet ordinateur ou votre réseau privé.</string>
     <string name="integrationsMcpRunsTooLong">Ce qu’il exécute peut contenir au plus %1$s caractères.</string>
     <string name="integrationsMcpSignInOperation">Terminer la connexion à %1$s avec le secret de votre app</string>
     <string name="integrationsMcpSignInReason">Infinitary termine votre connexion à %1$s avec le secret de votre app.</string>
     <string name="integrationsMcpSignInResult">Une connexion à %1$s, sa clé durable gardée dans Secrets</string>
+    <string name="integrationsMcpUnencrypted">non chiffré</string>
     <string name="integrationsPlaceChanges">Tout ajout ou toute modification dans %1$s</string>
     <string name="integrationsPlaceRemovals">Toute suppression dans %1$s</string>
     <string name="integrationsSignInAgain">Rouvrir la page</string>

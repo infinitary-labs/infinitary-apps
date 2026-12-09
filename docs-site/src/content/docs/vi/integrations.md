@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ Máy chủ MCP là một chương trình hoặc một địa chỉ web cung cấ
 
 1. Nhấn **Máy chủ MCP**.
 2. Đặt cho nó một **Tên**.
-3. Trong **Chạy**, nhập một chương trình và các đối số của nó, hoặc địa chỉ https của máy chủ.
+3. Trong **Chạy**, nhập một chương trình và các đối số của nó, một địa chỉ https, hoặc một địa chỉ http thường cho máy chủ trên máy tính này hay mạng riêng tư của bạn.
 4. Nhấn **Kết nối**.
 
 Một chương trình sẽ khởi chạy trên máy tính này khi có người dùng nó.
 Infinitary kết nối ngay và mở hàng mới tại danh sách thao tác riêng của máy chủ.
 Nếu không kết nối được, biểu mẫu sẽ cho biết lý do.
+Http thường gửi lưu lượng không mã hóa qua mạng, và Infinitary gắn nhãn **không mã hóa** trên hàng khi rời khỏi máy tính này.
+Hãy dùng https khi máy chủ của bạn hỗ trợ.
 
 Nếu máy chủ cần một khóa, hãy tự đặt khóa ở đầu dòng **Chạy**, chẳng hạn `EXAMPLE_KEY=your-key npx -y @example/mcp-server`.
 Infinitary chuyển khóa vào [Bí mật](/vi/secrets/), và dòng lệnh chỉ giữ một tham chiếu đến nó.
@@ -193,6 +195,7 @@ Nếu bạn dùng một ứng dụng đã ghép nối phiên bản cũ hơn đ�
 ### Máy chủ yêu cầu bạn đăng nhập {#a-server-that-asks-you-to-sign-in}
 
 Một số máy chủ tại một địa chỉ yêu cầu đăng nhập, không phải khóa.
+Ngoài máy tính này, đăng nhập yêu cầu https.
 Với những máy chủ này, **Kết nối** mở trang đăng nhập của máy chủ trong trình duyệt của bạn.
 Biểu mẫu nhắc bạn hoàn tất đăng nhập ở đó và ghi địa chỉ của trang, kèm **Mở lại trang** và **Hủy**.
 Khi bạn hoàn tất trong trình duyệt, hàng mới sẽ mở tại các thao tác của máy chủ.

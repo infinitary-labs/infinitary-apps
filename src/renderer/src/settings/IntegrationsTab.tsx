@@ -64,6 +64,7 @@ import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
+import { McpUnencryptedBadge } from "./McpHttpNotice";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
@@ -1106,7 +1107,7 @@ function integrationRowView(
   };
 }
 
-function IntegrationRow({
+export function IntegrationRow({
   integration,
   client,
   onClient,
@@ -1216,6 +1217,7 @@ function IntegrationRow({
         ) : (
           <Badge tone="ok">{row.badge}</Badge>
         )}
+        <McpUnencryptedBadge integration={integration} />
         <span className="fm-forges-sub">{integrationRowSub(integration, way)}</span>
       </span>
       <span className="fm-forges-action">

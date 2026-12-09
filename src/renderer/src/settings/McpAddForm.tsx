@@ -14,6 +14,7 @@ import { useCopyCode } from "../accounts/CopyCode";
 import { Button, Input } from "../design";
 import { focusWithRing } from "../design/focus";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { McpHttpWarning } from "./McpHttpNotice";
 
 /**
  * Settings -> Integrations' MCP server form and its wait for the browser's
@@ -197,6 +198,7 @@ export function McpAddForm({
       </div>
       <div id={`${ids}-hint`} style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
         {here(INTEGRATIONS_MCP_WORDS.runsHint)}
+        <McpHttpWarning runs={runs} />
       </div>
       {ownApps && atAddress && (
         <McpOwnAppFields app={ownApp} onChange={setOwnApp} disabled={connecting} />

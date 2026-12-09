@@ -2173,6 +2173,7 @@
     <string name="integrationsMcpOwnAppOtherSite">%1$s 的登入頁面在 %2$s，但它的文件會把你 App 的代碼和用戶端密碼傳送到另一個網站 %3$s。對於跨網站的登入，Infinitary 不使用你自己的 App。</string>
     <string name="integrationsMcpOwnAppReturn">返回位址</string>
     <string name="integrationsMcpOwnAppSecret">App 的用戶端密碼（如有）</string>
+    <string name="integrationsMcpPrivateHttpNotice">純 http 會在網路上以未加密的方式傳送流量；如果伺服器支援，請使用 https。</string>
     <string name="integrationsMcpRegistrationRejected">%1$s 沒有允許 Infinitary 自行註冊來登入（狀態 %2$s）。它可能需要你自己的 App：請在那裡註冊一個，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。</string>
     <string name="integrationsMcpRenewOperation">續期 %1$s 的登入，讓它的工具繼續可用</string>
     <string name="integrationsMcpRenewReason">Infinitary 會續期你的 %1$s 登入，讓它的工具繼續可用。</string>
@@ -2180,10 +2181,12 @@
     <string name="integrationsMcpRevokeOperation">讓 %1$s 忘記你移除的登入</string>
     <string name="integrationsMcpRevokeReason">Infinitary 會讓 %1$s 忘記你移除的登入。</string>
     <string name="integrationsMcpRevokeResult">不保存任何內容：登入在那裡結束</string>
+    <string name="integrationsMcpRunsHint">一個程式和它的參數（有人使用時在這台電腦上啟動）、伺服器的 https 位址，或這台電腦或你私人網路上的純 http 位址。</string>
     <string name="integrationsMcpRunsTooLong">執行內容最多 %1$s 個字元。</string>
     <string name="integrationsMcpSignInOperation">用你 App 的用戶端密碼完成 %1$s 登入</string>
     <string name="integrationsMcpSignInReason">Infinitary 用你 App 的用戶端密碼完成你的 %1$s 登入。</string>
     <string name="integrationsMcpSignInResult">一個 %1$s 登入，其長期金鑰保存在機密中</string>
+    <string name="integrationsMcpUnencrypted">未加密</string>
     <string name="integrationsPlaceChanges">%1$s 中的任何新增或變更</string>
     <string name="integrationsPlaceRemovals">%1$s 中的任何刪除</string>
     <string name="integrationsSignInAgain">重新開啟頁面</string>

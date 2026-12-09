@@ -1958,6 +1958,7 @@
 "integrationsMcpOwnAppOtherSite" = "%1$@'s sign-in page is at %2$@, but its documents send your app's code and secret to %3$@, another site. Infinitary does not use an app of your own with a sign-in split across sites.";
 "integrationsMcpOwnAppReturn" = "Return address";
 "integrationsMcpOwnAppSecret" = "App secret, if it has one";
+"integrationsMcpPrivateHttpNotice" = "Plain http sends traffic unencrypted on the network; use https if the server offers it.";
 "integrationsMcpRegistrationRejected" = "%1$@ did not let Infinitary register itself to sign in (status %2$@). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.";
 "integrationsMcpRenewOperation" = "Renew the %1$@ sign-in so its tools keep working";
 "integrationsMcpRenewReason" = "Infinitary renews your %1$@ sign-in so its tools keep working.";
@@ -1965,10 +1966,12 @@
 "integrationsMcpRevokeOperation" = "Tell %1$@ to forget the sign-in you removed";
 "integrationsMcpRevokeReason" = "Infinitary tells %1$@ to forget the sign-in you removed.";
 "integrationsMcpRevokeResult" = "Nothing kept: the sign-in ends there";
+"integrationsMcpRunsHint" = "A program and its arguments, started on this computer when someone uses it, the server's https address, or plain http on this computer or your private network.";
 "integrationsMcpRunsTooLong" = "What it runs can be at most %1$@ characters long.";
 "integrationsMcpSignInOperation" = "Finish the %1$@ sign-in with your app's secret";
 "integrationsMcpSignInReason" = "Infinitary finishes your %1$@ sign-in with your app's secret.";
 "integrationsMcpSignInResult" = "A %1$@ sign-in, its lasting key kept in Secrets";
+"integrationsMcpUnencrypted" = "unencrypted";
 "integrationsPlaceChanges" = "Any add or change in %1$@";
 "integrationsPlaceRemovals" = "Any removal in %1$@";
 "integrationsSignInAgain" = "Open the page again";

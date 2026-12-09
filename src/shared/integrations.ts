@@ -551,7 +551,7 @@ export type IntegrationConfigure = z.infer<typeof integrationConfigureSchema>;
 /**
  * An MCP server to add (docs/integrations.md, "MCP servers"): the person's
  * name for it, and what it runs - a program with its arguments, started on
- * this computer, or an https address (http only on this computer).
+ * this computer, an https address, or plain http on this computer or a private network.
  */
 export const integrationMcpAddSchema = z
   .object({
@@ -658,8 +658,15 @@ export const INTEGRATIONS_MCP_WORDS = {
   namePlaceholder: "Example",
   runs: "Runs",
   runsPlaceholder: "npx -y @example/mcp-server, or https://example.com/mcp",
-  runsHint:
-    "A program and its arguments, started on this computer when someone uses it, or the server's https address.",
+  get runsHint() {
+    return m.integrationsMcpRunsHint();
+  },
+  get unencrypted() {
+    return m.integrationsMcpUnencrypted();
+  },
+  get unencryptedNotice() {
+    return m.integrationsMcpPrivateHttpNotice();
+  },
   connect: "Connect",
   connecting: "Connecting…",
   cancel: "Cancel",
@@ -668,6 +675,31 @@ export const INTEGRATIONS_MCP_WORDS = {
   /** An event's badge, beside the actions' "reads" and "changes". */
   events: "tells",
 } as const;
+
+function isLoopbackHost(rawHostname: string): boolean {
+  const host = rawHostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (!host) return false;
+  if (host === "localhost" || host.endsWith(".localhost") || host === "::1") return true;
+  if (/^127\.\d+\.\d+\.\d+$/.test(host)) return true;
+  // The URL parser writes an IPv4-mapped address in hex: [::ffff:127.0.0.1] is ::ffff:7f00:1.
+  const high = /^::ffff:([0-9a-f]{1,4}):[0-9a-f]{1,4}$/.exec(host)?.[1];
+  return high !== undefined && Number.parseInt(high, 16) >> 8 === 127;
+}
+
+/**
+ * Whether an MCP `runs` line is a plain http:// address targeting a non-loopback
+ * host (so traffic leaves this computer unencrypted over a network).
+ */
+export function isUnencryptedMcpAddress(runs: string): boolean {
+  const trimmed = runs.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "http:" && !isLoopbackHost(url.hostname);
+  } catch {
+    return false;
+  }
+}
 
 /**
  * The words of the box of the captain's own command, `infinitary-axi`

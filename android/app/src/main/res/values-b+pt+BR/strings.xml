@@ -2315,6 +2315,7 @@
     <string name="integrationsMcpOwnAppOtherSite">A página de entrada de %1$s fica em %2$s, mas os documentos dele enviam o código e o segredo do seu app para %3$s, outro site. O Infinitary não usa um app seu com uma entrada dividida entre sites.</string>
     <string name="integrationsMcpOwnAppReturn">Endereço de retorno</string>
     <string name="integrationsMcpOwnAppSecret">Segredo do app, se tiver</string>
+    <string name="integrationsMcpPrivateHttpNotice">O http simples envia o tráfego sem criptografia pela rede; use https se o servidor oferecer.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s não deixou o Infinitary se registrar sozinho para entrar (status %2$s). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.</string>
     <string name="integrationsMcpRenewOperation">Renovar o login no %1$s para as ferramentas dele continuarem funcionando</string>
     <string name="integrationsMcpRenewReason">O Infinitary renova seu login no %1$s para as ferramentas dele continuarem funcionando.</string>
@@ -2322,10 +2323,12 @@
     <string name="integrationsMcpRevokeOperation">Pedir ao %1$s que esqueça o login que você removeu</string>
     <string name="integrationsMcpRevokeReason">O Infinitary pede ao %1$s que esqueça o login que você removeu.</string>
     <string name="integrationsMcpRevokeResult">Nada é guardado: o login termina lá</string>
+    <string name="integrationsMcpRunsHint">Um programa e os argumentos dele, iniciado neste computador quando alguém o usa, o endereço https do servidor ou http simples neste computador ou na sua rede privada.</string>
     <string name="integrationsMcpRunsTooLong">O que ele executa pode ter no máximo %1$s caracteres.</string>
     <string name="integrationsMcpSignInOperation">Concluir o login no %1$s com o segredo do seu app</string>
     <string name="integrationsMcpSignInReason">O Infinitary conclui seu login no %1$s com o segredo do seu app.</string>
     <string name="integrationsMcpSignInResult">Um login no %1$s, com a chave duradoura guardada em Segredos</string>
+    <string name="integrationsMcpUnencrypted">sem criptografia</string>
     <string name="integrationsPlaceChanges">Qualquer adição ou alteração em %1$s</string>
     <string name="integrationsPlaceRemovals">Qualquer remoção em %1$s</string>
     <string name="integrationsSignInAgain">Abrir a página de novo</string>

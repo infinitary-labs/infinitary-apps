@@ -9,9 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
-    "c0484ebbf4f55513"
+    "c94847e4060d2c03"
   "#a-server-that-asks-you-to-sign-in":
-    "1a7eba7bde140bc3"
+    "c4e8c8c6e42d1f4c"
   "#slack":
     "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
@@ -169,12 +169,14 @@ MCP 服务器是向 AI 应用提供操作的程序或网址。
 
 1. 点击“**MCP 服务器**”。
 2. 为它填写“**名称**”。
-3. 在“**运行**”下，输入一个程序及其参数，或服务器的 https 地址。
+3. 在“**运行**”下，输入一个程序及其参数、https 地址，或这台电脑或你的私有网络上服务器的普通 http 地址。
 4. 点击“**连接**”。
 
 程序会在有人使用它时在这台电脑上启动。
 Infinitary 会立即连接，并打开新的一行，显示服务器自己的操作列表。
 如果无法连接，表单会说明原因。
+普通 http 会在网络上以未加密的方式发送流量，当流量离开这台电脑时，Infinitary 会在该行标出 **未加密**。
+如果服务器支持，请使用 https。
 
 如果服务器需要密钥，请自己把它放在“**运行**”一行的开头，例如 `EXAMPLE_KEY=your-key npx -y @example/mcp-server`。
 Infinitary 会把密钥移到[机密](/zh-hans/secrets/)中，这一行只保留对它的引用。
@@ -193,6 +195,7 @@ Infinitary 会保留已保存的密钥，检查新程序的操作，并在新程
 ### 要求你登录的服务器 {#a-server-that-asks-you-to-sign-in}
 
 有些通过地址连接的服务器要求的是登录，而不是密钥。
+在这台电脑之外，登录需要使用 https。
 对于这类服务器，“**连接**”会在浏览器中打开服务器的登录页面。
 表单会提示你在那里完成登录，并写明页面的地址，同时提供“**重新打开页面**”和“**取消**”。
 你在浏览器中完成登录后，新的一行会打开，显示服务器的操作。

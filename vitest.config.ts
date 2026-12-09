@@ -143,6 +143,8 @@ const isolatedUnit = [
   "src/core/pi/customApiProtocol.test.ts",
   "src/core/pi/customApiTransport.pin.test.ts",
   "src/core/pi/customApiTransport.test.ts",
+  // It mocks `node:http` to send a private-network address to a server on this computer.
+  "src/core/integrations/providers/mcp/privateHttp.pin.test.ts",
   "src/core/pi/firstmateSession.realSession.test.ts",
   "src/core/pi/piAccountBackend.test.ts",
   "src/core/pi/piCatalogCheck.test.ts",

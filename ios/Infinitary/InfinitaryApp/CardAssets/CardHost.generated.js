@@ -70755,6 +70755,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `App secret, if it has one`;
   }
+  function integrationsMcpPrivateHttpNotice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسل HTTP العادي البيانات دون تشفير عبر الشبكة؛ استخدم https إذا كان الخادم يوفّره.`;
+      case "de":
+        return `Einfaches http sendet Daten unverschlüsselt über das Netzwerk; verwende https, wenn der Server es anbietet.`;
+      case "es":
+        return `El http plano envía el tráfico sin cifrar por la red; usa https si el servidor lo ofrece.`;
+      case "fr":
+        return `Le http brut envoie le trafic non chiffré sur le réseau ; utilisez https si le serveur le propose.`;
+      case "ja":
+        return `通常の http ではネットワーク上の通信が暗号化されません。サーバーが対応している場合は https を使ってください。`;
+      case "ko":
+        return `일반 http는 네트워크에서 트래픽을 암호화하지 않고 보냅니다. 서버가 지원하면 https를 사용하세요.`;
+      case "pt-BR":
+        return `O http simples envia o tráfego sem criptografia pela rede; use https se o servidor oferecer.`;
+      case "ru":
+        return `Обычный http передаёт трафик по сети без шифрования; используйте https, если сервер его поддерживает.`;
+      case "vi":
+        return `Http thường gửi lưu lượng không mã hóa qua mạng; hãy dùng https nếu máy chủ hỗ trợ.`;
+      case "zh-Hans":
+        return `普通 http 会在网络上以未加密的方式发送流量；如果服务器支持，请使用 https。`;
+      case "zh-Hant":
+        return `純 http 會在網路上以未加密的方式傳送流量；如果伺服器支援，請使用 https。`;
+      case "en-XA":
+        return `[Þļáîñ ĥţţþ šéñðš ţŕáƒƒîç ûñéñçŕýþţéð öñ ţĥé ñéţŵöŕķ; ûšé ĥţţþš îƒ ţĥé šéŕṽéŕ öƒƒéŕš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Plain http sends traffic unencrypted on the network; use https if the server offers it.‬`;
+    }
+    return `Plain http sends traffic unencrypted on the network; use https if the server offers it.`;
+  }
   function integrationsMcpRegistrationRejected(input2) {
     const name = input2.name;
     const status = input2.status;
@@ -70979,6 +71010,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing kept: the sign-in ends there`;
   }
+  function integrationsMcpRunsHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج ووسائطه يبدأ تشغيلهما على هذا الحاسوب عند استخدامه، أو عنوان https الخاص بالخادم، أو HTTP العادي على هذا الحاسوب أو شبكتك الخاصة.`;
+      case "de":
+        return `Ein Programm mit seinen Argumenten, das auf diesem Computer gestartet wird, wenn es jemand nutzt, die https-Adresse des Servers oder einfaches http auf diesem Computer oder in deinem privaten Netzwerk.`;
+      case "es":
+        return `Un programa y sus argumentos, iniciado en esta computadora cuando alguien lo usa, la dirección https del servidor o http plano en esta computadora o en tu red privada.`;
+      case "fr":
+        return `Un programme et ses arguments, lancé sur cet ordinateur quand quelqu’un l’utilise, l’adresse https du serveur ou http brut sur cet ordinateur ou votre réseau privé.`;
+      case "ja":
+        return `使うときにこのコンピューターで起動するプログラムとその引数、サーバーの https アドレス、またはこのコンピューターやプライベートネットワーク上の通常の http アドレス。`;
+      case "ko":
+        return `누군가 사용할 때 이 컴퓨터에서 시작하는 프로그램과 인수, 서버의 https 주소, 또는 이 컴퓨터나 사설 네트워크의 일반 http 주소.`;
+      case "pt-BR":
+        return `Um programa e os argumentos dele, iniciado neste computador quando alguém o usa, o endereço https do servidor ou http simples neste computador ou na sua rede privada.`;
+      case "ru":
+        return `Программа с аргументами, которая запускается на этом компьютере, когда её используют, https-адрес сервера или обычный http на этом компьютере или в вашей частной сети.`;
+      case "vi":
+        return `Một chương trình và các đối số của nó, được chạy trên máy tính này khi có người dùng, địa chỉ https của máy chủ, hoặc http thường trên máy tính này hay mạng riêng tư của bạn.`;
+      case "zh-Hans":
+        return `一个程序及其参数（有人使用时在这台电脑上启动）、服务器的 https 地址，或者这台电脑或你的私有网络上的普通 http 地址。`;
+      case "zh-Hant":
+        return `一個程式和它的參數（有人使用時在這台電腦上啟動）、伺服器的 https 位址，或這台電腦或你私人網路上的純 http 位址。`;
+      case "en-XA":
+        return `[Å þŕöĝŕáɱ áñð îţš áŕĝûɱéñţš, šţáŕţéð öñ ţĥîš çöɱþûţéŕ ŵĥéñ šöɱéöñé ûšéš îţ, ţĥé šéŕṽéŕ'š ĥţţþš áððŕéšš, öŕ þļáîñ ĥţţþ öñ ţĥîš çöɱþûţéŕ öŕ ýöûŕ þŕîṽáţé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A program and its arguments, started on this computer when someone uses it, the server's https address, or plain http on this computer or your private network.‬`;
+    }
+    return `A program and its arguments, started on this computer when someone uses it, the server's https address, or plain http on this computer or your private network.`;
+  }
   function integrationsMcpRunsTooLong(input2) {
     const max = input2.max;
     switch (currentLanguage()) {
@@ -71106,6 +71168,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A ‬${name}‮ sign-in, its lasting key kept in Secrets‬`;
     }
     return `A ${name} sign-in, its lasting key kept in Secrets`;
+  }
+  function integrationsMcpUnencrypted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مشفّر`;
+      case "de":
+        return `unverschlüsselt`;
+      case "es":
+        return `sin cifrar`;
+      case "fr":
+        return `non chiffré`;
+      case "ja":
+        return `未暗号化`;
+      case "ko":
+        return `암호화 안 됨`;
+      case "pt-BR":
+        return `sem criptografia`;
+      case "ru":
+        return `без шифрования`;
+      case "vi":
+        return `không mã hóa`;
+      case "zh-Hans":
+        return `未加密`;
+      case "zh-Hant":
+        return `未加密`;
+      case "en-XA":
+        return `[ûñéñçŕýþţéð ~~~~]`;
+      case "ar-XB":
+        return `‮unencrypted‬`;
+    }
+    return `unencrypted`;
   }
   function integrationsPlaceChanges(input2) {
     const project = input2.project;
@@ -191757,6 +191850,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpOwnAppOtherSite,
     integrationsMcpOwnAppReturn,
     integrationsMcpOwnAppSecret,
+    integrationsMcpPrivateHttpNotice,
     integrationsMcpRegistrationRejected,
     integrationsMcpRenewOperation,
     integrationsMcpRenewReason,
@@ -191764,10 +191858,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpRevokeOperation,
     integrationsMcpRevokeReason,
     integrationsMcpRevokeResult,
+    integrationsMcpRunsHint,
     integrationsMcpRunsTooLong,
     integrationsMcpSignInOperation,
     integrationsMcpSignInReason,
     integrationsMcpSignInResult,
+    integrationsMcpUnencrypted,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
     integrationsSignInAgain,
@@ -197195,6 +197291,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
     "integrationsMcpOwnAppReturn": [],
     "integrationsMcpOwnAppSecret": [],
+    "integrationsMcpPrivateHttpNotice": [],
     "integrationsMcpRegistrationRejected": ["name", "status"],
     "integrationsMcpRenewOperation": ["name"],
     "integrationsMcpRenewReason": ["name"],
@@ -197202,10 +197299,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpRevokeOperation": ["name"],
     "integrationsMcpRevokeReason": ["name"],
     "integrationsMcpRevokeResult": [],
+    "integrationsMcpRunsHint": [],
     "integrationsMcpRunsTooLong": ["max"],
     "integrationsMcpSignInOperation": ["name"],
     "integrationsMcpSignInReason": ["name"],
     "integrationsMcpSignInResult": ["name"],
+    "integrationsMcpUnencrypted": [],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
     "integrationsSignInAgain": [],

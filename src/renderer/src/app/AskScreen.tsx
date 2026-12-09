@@ -23,7 +23,8 @@ export function AskScreen() {
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => field.current?.focus(), []);
 
-  const reply = asked !== null && lastTurnSeq > sentSeq && lastTurn?.you === asked ? lastTurn.reply : null;
+  const reply =
+    asked !== null && lastTurnSeq > sentSeq && lastTurn?.you === asked ? lastTurn.reply : null;
   const waiting = asked !== null && !notSent && reply === null;
   const send = () => {
     const question = text.trim();

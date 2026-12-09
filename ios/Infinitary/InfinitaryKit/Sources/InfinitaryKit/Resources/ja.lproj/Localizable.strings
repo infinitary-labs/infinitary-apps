@@ -3844,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ ではご本人の確認ができません。%1$@ で確認してください。%1$@ が自身の確認を求めます。";
 "secretsEnrollConfirmReason" = "%2$@ のシークレットの使用を %1$@ で承認できるようにする";
 "secretsEnrollHomeReason" = "%1$@ がシークレットの使用を承認できるようにします。";
+"secretsFieldDate" = "%1$@（日付）";
+"secretsFieldNumber" = "%3$@（%2$@ から %1$@ までの数値、小数桁数: %4$@）";
+"secretsFieldWhole" = "%3$@（%2$@ から %1$@ までの整数）";
+"secretsFieldsOutput" = "%1$@ を除いて非公開のままです。終了ステータス 0 の後、クルーには、終了したかどうかと終了コードとともにこれが伝わります。";
 "secretsHistoryExportTitle" = "シークレットの履歴を書き出す";
 "secretsKeyOpenTitle" = "対応する別の復元キーを選択";
 "secretsKeySaveMessage" = "このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。";

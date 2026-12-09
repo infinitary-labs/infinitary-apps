@@ -4010,6 +4010,10 @@ secretsEnrollConfirmHere
 secretsEnrollConfirmOn	computer,home	
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
+secretsFieldDate	name	
+secretsFieldNumber	maximum,minimum,name,places	
+secretsFieldWhole	maximum,minimum,name	
+secretsFieldsOutput	fields	
 secretsHistoryExportTitle		
 secretsKeyOpenTitle		
 secretsKeySaveMessage		

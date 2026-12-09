@@ -1286,9 +1286,11 @@ function webAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
 // i18n-exempt: served to the crewmate as its steer, stays English
 function resultWords(receipt: EndedUseReceipt): string {
   if (receipt.result)
+    // i18n-exempt: served to the crewmate as its steer, stays English
     return ` It handed back the approved fields: ${JSON.stringify(receipt.result)}.`;
   const problem = receipt.resultProblem;
   if (!problem) return "";
+  // i18n-exempt: served to the crewmate as its steer, stays English
   return ` Its approved fields did not fit: ${problem.field ? `${problem.field} (${problem.problem})` : "its output was not one JSON object of at most 64 KiB"}. Nothing else was read from the output.`;
 }
 

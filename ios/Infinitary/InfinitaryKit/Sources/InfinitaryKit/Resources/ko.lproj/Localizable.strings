@@ -3844,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@은(는) 본인인지 확인할 수 없어요. %1$@에서 확인하세요. %1$@이(가) 자체 확인을 요청해요.";
 "secretsEnrollConfirmReason" = "%1$@이(가) %2$@의 비밀 정보 사용을 승인하도록 허용";
 "secretsEnrollHomeReason" = "%1$@에서 비밀 정보 사용을 승인하도록 허용해요.";
+"secretsFieldDate" = "%1$@(날짜)";
+"secretsFieldNumber" = "%3$@(%2$@부터 %1$@까지의 숫자, 소수 자릿수: %4$@)";
+"secretsFieldWhole" = "%3$@(%2$@부터 %1$@까지의 정수)";
+"secretsFieldsOutput" = "%1$@을(를) 제외하고 비공개로 유지됩니다. 종료 상태 0 이후 크루는 완료 여부 및 종료 코드와 함께 이를 전달받습니다.";
 "secretsHistoryExportTitle" = "비밀 정보 기록 내보내기";
 "secretsKeyOpenTitle" = "해당 복구 키 선택";
 "secretsKeySaveMessage" = "이 키는 보관 파일과 따로 보관하세요. 둘 다 가진 사람은 저장된 비밀 정보를 읽을 수 있어요. 키를 재설정하는 방법은 없어요.";

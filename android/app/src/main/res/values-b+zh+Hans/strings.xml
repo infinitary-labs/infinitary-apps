@@ -4347,6 +4347,10 @@
     <string name="secretsEnrollConfirmOn">%2$s 无法确认是你本人，请在 %1$s 上确认，它会请你在那台电脑上确认。</string>
     <string name="secretsEnrollConfirmReason">允许 %1$s 批准 %2$s 上机密的使用</string>
     <string name="secretsEnrollHomeReason">允许 %1$s 批准机密使用。</string>
+    <string name="secretsFieldDate">%1$s（日期）</string>
+    <string name="secretsFieldNumber">%3$s（%2$s 到 %1$s 的数字，小数位数：%4$s）</string>
+    <string name="secretsFieldWhole">%3$s（%2$s 到 %1$s 的整数）</string>
+    <string name="secretsFieldsOutput">除 %1$s 外保持私密；退出状态为 0 后，团队只会听到这些字段，以及是否完成和退出码。</string>
     <string name="secretsHistoryExportTitle">导出机密历史记录</string>
     <string name="secretsKeyOpenTitle">选择它单独的恢复密钥</string>
     <string name="secretsKeySaveMessage">请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。</string>

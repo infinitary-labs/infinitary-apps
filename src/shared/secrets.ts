@@ -1335,14 +1335,13 @@ export const SECRET_CHECKED_WORDS = {
    * A run that names typed fields: the fields and their limits, which the
    * crew hears after exit status 0 and nothing else (docs/secrets.md, "Typed result").
    */
-  outputFields: (fields: string) =>
-    `Stays private except ${fields}, which the crew hears after exit status 0, with whether it finished and its exit code.`,
+  outputFields: (fields: string) => m.secretsFieldsOutput({ fields }),
   /** One field's name and what it may hold; a number's limits, or a date. */
   fieldNumber: (name: string, minimum: number, maximum: number, places: number) =>
     places === 0
-      ? `${name} (a whole number from ${minimum} to ${maximum})`
-      : `${name} (a number from ${minimum} to ${maximum}, up to ${places} decimal ${places === 1 ? "place" : "places"})`,
-  fieldDate: (name: string) => `${name} (a date)`,
+      ? m.secretsFieldWhole({ name, minimum, maximum })
+      : m.secretsFieldNumber({ name, minimum, maximum, places }),
+  fieldDate: (name: string) => m.secretsFieldDate({ name }),
   limit: "Not checked",
   limitValue: "Other files the program reads while it runs, and what it does with the secrets.",
   /** A file this user could change runs from a copy taken when it was checked. */

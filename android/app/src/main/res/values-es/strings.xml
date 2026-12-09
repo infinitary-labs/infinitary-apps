@@ -4681,6 +4681,10 @@
     <string name="secretsEnrollConfirmOn">%2$s no puede confirmar que eres tú, así que confírmalo en %1$s, que pide su propia confirmación.</string>
     <string name="secretsEnrollConfirmReason">permitir que %1$s apruebe usos de Secretos en %2$s</string>
     <string name="secretsEnrollHomeReason">Permitir que %1$s apruebe usos de secretos.</string>
+    <string name="secretsFieldDate">%1$s (una fecha)</string>
+    <string name="secretsFieldNumber">%3$s (un número de %2$s a %1$s, decimales: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s (un número entero de %2$s a %1$s)</string>
+    <string name="secretsFieldsOutput">Sigue siendo privado, salvo %1$s, que la tripulación oye tras el estado de salida 0, junto con si terminó y su código de salida.</string>
     <string name="secretsHistoryExportTitle">Exportar el historial de Secretos</string>
     <string name="secretsKeyOpenTitle">Elegir su clave de recuperación aparte</string>
     <string name="secretsKeySaveMessage">Guarda esta clave separada del archivo. Quien tenga ambos puede leer los secretos guardados. La clave no se puede restablecer.</string>

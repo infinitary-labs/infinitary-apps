@@ -4347,6 +4347,10 @@
     <string name="secretsEnrollConfirmOn">%2$s không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên %1$s, máy sẽ tự yêu cầu xác nhận.</string>
     <string name="secretsEnrollConfirmReason">cho %1$s duyệt các lần dùng Bí mật trên %2$s</string>
     <string name="secretsEnrollHomeReason">Cho phép %1$s duyệt việc dùng bí mật.</string>
+    <string name="secretsFieldDate">%1$s (một ngày)</string>
+    <string name="secretsFieldNumber">%3$s (số từ %2$s đến %1$s, số chữ số thập phân: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s (số nguyên từ %2$s đến %1$s)</string>
+    <string name="secretsFieldsOutput">Vẫn riêng tư, trừ %1$s, mà đội nhận được sau trạng thái thoát 0, cùng với việc nó đã kết thúc chưa và mã thoát.</string>
     <string name="secretsHistoryExportTitle">Xuất lịch sử Bí mật</string>
     <string name="secretsKeyOpenTitle">Chọn khóa khôi phục riêng của tệp lưu trữ</string>
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>

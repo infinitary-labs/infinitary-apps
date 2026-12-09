@@ -3844,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$@, das nach seiner eigenen Bestätigung fragt.";
 "secretsEnrollConfirmReason" = "%1$@ Nutzungen von Geheimnisse auf %2$@ freigeben lassen";
 "secretsEnrollHomeReason" = "%1$@ Geheimnisse freigeben lassen.";
+"secretsFieldDate" = "%1$@ (ein Datum)";
+"secretsFieldNumber" = "%3$@ (eine Zahl von %2$@ bis %1$@, Nachkommastellen: %4$@)";
+"secretsFieldWhole" = "%3$@ (eine ganze Zahl von %2$@ bis %1$@)";
+"secretsFieldsOutput" = "Bleibt privat, außer %1$@; die Crew hört diese nach Exit-Status 0, dazu ob es fertig wurde und den Exit-Code.";
 "secretsHistoryExportTitle" = "Verlauf der Geheimnisse exportieren";
 "secretsKeyOpenTitle" = "Den zugehörigen Wiederherstellungsschlüssel wählen";
 "secretsKeySaveMessage" = "Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.";

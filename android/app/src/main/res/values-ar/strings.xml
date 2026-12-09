@@ -5182,6 +5182,10 @@
     <string name="secretsEnrollConfirmOn">لا يستطيع %2$s التأكد من أنك أنت، لذا أكّد هذا على %1$s، الذي يطلب تأكيده الخاص.</string>
     <string name="secretsEnrollConfirmReason">السماح لـ %1$s بالموافقة على استخدامات الأسرار على %2$s</string>
     <string name="secretsEnrollHomeReason">السماح لـ %1$s بالموافقة على استخدام الأسرار.</string>
+    <string name="secretsFieldDate">%1$s (تاريخ)</string>
+    <string name="secretsFieldNumber">%3$s (رقم من %2$s إلى %1$s، المنازل العشرية: %4$s)</string>
+    <string name="secretsFieldWhole">%3$s (عدد صحيح من %2$s إلى %1$s)</string>
+    <string name="secretsFieldsOutput">يبقى خاصًا باستثناء %1$s، ويسمعه الطاقم بعد حالة الخروج 0، مع ما إذا انتهى ورمز خروجه.</string>
     <string name="secretsHistoryExportTitle">تصدير سجل الأسرار</string>
     <string name="secretsKeyOpenTitle">اختيار مفتاح الاسترداد المنفصل الخاص به</string>
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>

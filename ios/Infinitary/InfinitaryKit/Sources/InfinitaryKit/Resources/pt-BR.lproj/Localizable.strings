@@ -3844,6 +3844,10 @@
 "secretsEnrollConfirmOn" = "%2$@ não consegue confirmar que é você, então confirme isto em %1$@, que pede a própria confirmação.";
 "secretsEnrollConfirmReason" = "deixar %1$@ aprovar usos de Segredos em %2$@";
 "secretsEnrollHomeReason" = "Permitir que %1$@ aprove usos de segredos.";
+"secretsFieldDate" = "%1$@ (uma data)";
+"secretsFieldNumber" = "%3$@ (um número de %2$@ a %1$@, casas decimais: %4$@)";
+"secretsFieldWhole" = "%3$@ (um número inteiro de %2$@ a %1$@)";
+"secretsFieldsOutput" = "Continua privado, exceto %1$@, que a tripulação recebe após o status de saída 0, com a informação de que terminou e o código de saída.";
 "secretsHistoryExportTitle" = "Exportar o histórico de Segredos";
 "secretsKeyOpenTitle" = "Escolha a chave de recuperação separada dele";
 "secretsKeySaveMessage" = "Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.";

@@ -4347,6 +4347,10 @@
     <string name="secretsEnrollConfirmOn">%2$s 無法確認是你本人，請在 %1$s 上確認，它會請你在那台電腦上確認。</string>
     <string name="secretsEnrollConfirmReason">允許 %1$s 核准 %2$s 上機密的使用</string>
     <string name="secretsEnrollHomeReason">允許 %1$s 核准使用機密。</string>
+    <string name="secretsFieldDate">%1$s（日期）</string>
+    <string name="secretsFieldNumber">%3$s（%2$s 到 %1$s 的數字，小數位數：%4$s）</string>
+    <string name="secretsFieldWhole">%3$s（%2$s 到 %1$s 的整數）</string>
+    <string name="secretsFieldsOutput">除 %1$s 外保持私密；結束狀態為 0 後，團隊只會聽到這些欄位，以及是否完成和結束碼。</string>
     <string name="secretsHistoryExportTitle">匯出機密的歷史紀錄</string>
     <string name="secretsKeyOpenTitle">選擇它另外存放的復原金鑰</string>
     <string name="secretsKeySaveMessage">請將這把金鑰和封存檔分開保管。同時擁有兩者的人就能讀取儲存的機密。金鑰無法重設。</string>

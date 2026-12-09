@@ -4347,6 +4347,10 @@
     <string name="secretsEnrollConfirmOn">%2$s ではご本人の確認ができません。%1$s で確認してください。%1$s が自身の確認を求めます。</string>
     <string name="secretsEnrollConfirmReason">%2$s のシークレットの使用を %1$s で承認できるようにする</string>
     <string name="secretsEnrollHomeReason">%1$s がシークレットの使用を承認できるようにします。</string>
+    <string name="secretsFieldDate">%1$s（日付）</string>
+    <string name="secretsFieldNumber">%3$s（%2$s から %1$s までの数値、小数桁数: %4$s）</string>
+    <string name="secretsFieldWhole">%3$s（%2$s から %1$s までの整数）</string>
+    <string name="secretsFieldsOutput">%1$s を除いて非公開のままです。終了ステータス 0 の後、クルーには、終了したかどうかと終了コードとともにこれが伝わります。</string>
     <string name="secretsHistoryExportTitle">シークレットの履歴を書き出す</string>
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>

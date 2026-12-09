@@ -1,14 +1,14 @@
 # Color themes
 
 A color theme recolors the computer's window: its surfaces, words and marks, every open card and panel, the first mate, the crew ring and the voice waveform.
-Settings → Appearance → Theme offers Match system, Dark, Light and the named themes in one group of tiles.
+Settings → Appearance → Theme shows Match system, Light and Dark in a dedicated first row above the named theme tiles.
 The arrow keys move between tiles, and choosing one applies it at once.
 The first mate's `theme` line takes the same choices (`src/shared/themeActions.ts`).
 
 ## Matching the computer
 
 Match system follows the light or dark appearance of the computer displaying the window, including a computer that connects to a first mate elsewhere.
-The **When the system is light** and **When the system is dark** lists appear below the tiles.
+The **When the system is light** and **When the system is dark** lists appear directly under the first row when Match system is selected.
 Each offers its plain Light or Dark palette and the built-in and saved themes with that base.
 For example, choosing Rosé Pine Dawn for light and Dracula for dark switches the open window, cards and panels between those themes as the computer changes appearance.
 Choosing a fixed tile ends system matching and keeps both palette choices for the next time Match system is selected.

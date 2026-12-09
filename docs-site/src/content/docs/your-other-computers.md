@@ -79,7 +79,7 @@ A computer can keep several first mates, such as its own and one on another comp
 To add one, open Settings → **Devices** and, under **Add another first mate**, choose **Paste its link** or **Join by its address**.
 Your other first mates stay, and a first mate on this computer keeps running.
 At a first launch where nothing was set up yet, joining replaces this computer's own first mate instead.
-So does joining from a window opened beside a first mate that a command started ([A computer with no screen](/a-computer-with-no-screen/)), from **Add another first mate** too: that first mate stops.
+So does joining from a window opened beside a first mate that a command started ([A computer with no screen](/a-computer-with-no-screen/)), even from **Add another first mate** in that window: that first mate stops.
 The question before the join says which it does.
 A computer that has its own first mate, or runs work for one, only controls the first mates it adds, and their work does not run there.
 

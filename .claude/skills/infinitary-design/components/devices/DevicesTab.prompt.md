@@ -28,8 +28,11 @@ The shown row keeps its look while its Leave question is open.
 Every row the window does not show has a small secondary "Switch" (named "Switch to MacBook Pro"); the shown row, when it is another computer's, has a small secondary "Leave", which asks in place as the Controlling row's Leave does.
 Under the box, "Add another first mate" as a micro label beside "+ Paste its link" and "+ Join by its address" (`JoinAnotherMac.prompt.md`), with no "+ Set up from your first mate's computer", which stays at a first launch with no work and no first mate.
 The label and chips sit in one row aligned to the box's left edge, with no hairline above them: the box's edge already separates them, and the first launch's centered group under a hairline belongs to the stage.
-Its question ends "Your other first mates stay.
+Where the join keeps the others, its question ends "Your other first mates stay.
 Switch between them at the top of the window." and never says it runs work.
+Beside a first mate a command started, the join replaces that one, and the question says "This replaces the first mate on this computer.
+To keep it instead, cancel." as a first launch's does.
+When the shell's answer cannot be read, it says neither.
 On a computer that keeps only one other computer's first mate, the `CONTROLLING` section stays as it is (`RemoteControl.prompt.md`) and this section holds only Add another first mate, under it.
 With several kept, the shown first mate's own Devices tab follows the first mates section, as `CONTROLLING`'s does, without its row.
 

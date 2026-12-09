@@ -359,7 +359,7 @@ describe("joining another Mac at first launch", () => {
 
   // The ask: the join question says a join beside a command's first mate, Add another first
   // mate's included, replaces it, and says the others stay only when the shell said the join keeps them.
-  it("says Add another first mate's join replaces this computer's first mate unless the shell said it keeps the others", () => {
+  it("says Add another first mate's join stays or replaces as the shell said, and neither when the shell did not answer", () => {
     const stays = "Your other first mates stay. Switch between them at the top of the window.";
     const replaces = "This replaces the first mate on this computer. To keep it instead, cancel.";
     const ask = (keeps: boolean | undefined) =>

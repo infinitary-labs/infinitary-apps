@@ -306,7 +306,7 @@ export function JoinAnotherMac({
   };
   // One step of asking the computer for its link; each answer is the next step.
   // The shell decides whether a join keeps the others; the question says what it will do.
-  // A failed read leaves it unknown, so the question claims neither.
+  // A failed read leaves it unknown: Add another first mate's question then claims neither.
   const keepsNow = async () =>
     (await window.infinitary.devices.firstMates().catch(() => null))?.keeps;
   const ask = async (at: string, options: JoinAtOptions = {}) => {

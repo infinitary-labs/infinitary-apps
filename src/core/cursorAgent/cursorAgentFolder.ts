@@ -15,9 +15,10 @@ import { isRecord } from "../acp/acpConnection";
  *
  * The app writes the folder's config at every start: the program checks for
  * no updates of its own, signs in only through Cursor's page, keeps no
- * memory between conversations, gathers nothing from Claude's, Cursor's or
- * Codex's folders, and gives the commands a crewmate runs the person's real
- * home, so git and ssh read the person's own settings.
+ * memory between conversations, hides the skills it ships and caches in
+ * its folder, gathers nothing from Claude's, Cursor's or Codex's folders,
+ * and gives the commands a crewmate runs the person's real home, so git
+ * and ssh read the person's own settings.
  *
  * Before a conversation opens, the session asks the program what it would
  * load (`grok inspect --json`, `checkIsolation`) and refuses to start when
@@ -35,6 +36,13 @@ const TOKEN_FILE = "auth.json";
 
 /** The program's config, inside its own folder. */
 const CONFIG_FILE = "config.toml";
+
+/**
+ * Where the program caches the skills it ships, inside its own folder. It
+ * fills this during a session, so a later session's isolation check would
+ * find skills the app did not give it; the config hides them.
+ */
+const BUNDLED_SKILLS = join("bundled", "skills");
 
 /** How long the program may take to say what it would load. */
 export const ISOLATION_CHECK_MS = 30_000;
@@ -76,17 +84,22 @@ export function ensureCursorAgentHome(
   chmodSync(home, 0o700);
   chmodSync(grokHome, 0o700);
   const config = cursorAgentConfigFile(home);
-  writeFileSync(config, cursorAgentConfig(env, platform), { mode: 0o600 });
+  writeFileSync(config, cursorAgentConfig(env, platform, grokHome), { mode: 0o600 });
   // An existing file keeps its mode through a write.
   chmodSync(config, 0o600);
 }
 
 /**
- * The program's config for an account's folder. `[env]` sets a variable
- * in every command the program runs, so a crewmate's commands keep the
- * person's own home while the program itself runs in the account's.
+ * The program's config for an account's folder, whose own folder (its
+ * `GROK_HOME`) is `grokHome`. `[env]` sets a variable in every command the
+ * program runs, so a crewmate's commands keep the person's own home while
+ * the program itself runs in the account's.
  */
-export function cursorAgentConfig(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+export function cursorAgentConfig(
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  grokHome: string,
+): string {
   const realHome = platform === "win32" ? env.USERPROFILE : env.HOME;
   const homeLines = realHome
     ? [`${platform === "win32" ? "USERPROFILE" : "HOME"} = ${tomlString(realHome)}`]
@@ -104,6 +117,9 @@ export function cursorAgentConfig(env: NodeJS.ProcessEnv, platform: NodeJS.Platf
     "",
     "[memory]",
     "enabled = false",
+    "",
+    "[skills]",
+    `ignore = [${tomlString(join(grokHome, BUNDLED_SKILLS))}]`,
     "",
     "[compat.claude]",
     ...off(surfaces),

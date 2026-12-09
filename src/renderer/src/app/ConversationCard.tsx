@@ -25,6 +25,7 @@ import { placeTurns, type TurnPart, turnKey, turnLine, turnWords } from "../call
 import { useCardFind } from "../cards/cardFind";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
 import { SentRows } from "../cards/SentRows";
+import { KeyedText } from "../cards/TaskKey";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
@@ -277,7 +278,11 @@ function You({
                   {part.text}
                 </span>
               ))
-            : words.trim() || (rows ? null : m.shellLastTurnPictureOnly())}
+            : words.trim() ? (
+                <KeyedText text={words} />
+              ) : rows ? null : (
+                m.shellLastTurnPictureOnly()
+              )}
           <SentRows sent={sent} files={files} />
         </div>
       </div>
@@ -285,7 +290,7 @@ function You({
         <details className="conversation-edited" data-conversation-edited="">
           <summary>{m.shellConversationEdited()}</summary>
           <div className="conversation-bubble" data-conversation-replaced="">
-            {replaces.trim() || m.shellLastTurnPictureOnly()}
+            {replaces.trim() ? <KeyedText text={replaces} /> : m.shellLastTurnPictureOnly()}
           </div>
         </details>
       )}
@@ -316,7 +321,7 @@ function Mate({
         data-conversation-words=""
         data-state={words === null ? "working" : problem ? "problem" : "reply"}
       >
-        {words ?? m.shellLastTurnWorking()}
+        {words === null ? m.shellLastTurnWorking() : <KeyedText text={words} />}
       </div>
     </div>
   );
@@ -597,7 +602,7 @@ function Cards({
               <li key={card.id} className="conversation-card-row">
                 <CardTile card={card} onOpen={onOpen} />
                 <span className="conversation-card-fact">
-                  {words} · {when(at)}
+                  <KeyedText text={words} look="quiet" /> · {when(at)}
                 </span>
               </li>
             ))}

@@ -46,11 +46,13 @@ The app writes the folder's `config.toml` at every start: no automatic updates, 
 
 ### A crewmate's commands
 
-The program gives every command it runs its own home, the account's folder, and takes no home from its config (`[env]` and `[shell_environment_policy]` set every other variable, never `HOME`).
-So on macOS and Linux the app writes the shell the program runs commands in, `home/.infinitary/shell/<zsh or bash>`, at every start (`cursorAgentShell`), and names it as the program's `SHELL`.
-It sets `HOME` to the person's home and `SHELL` to the person's shell, then starts that shell with the program's arguments, so a crewmate's commands read the person's own login files, git and ssh settings, as in the person's own terminal.
-Its name is the shell it starts, since the program takes a `SHELL` by its name alone: the person's `SHELL` when it is zsh or bash, else zsh, then bash, from `PATH`, which is the program's own rule (`personCommandShell`).
-Where neither is found, and on Windows, the app writes no shell and commands keep the account's folder as their home.
+On macOS 2.0.15 gives every command it runs its own home, the account's folder, and takes no home from its config (`[env]` and `[shell_environment_policy]` set every other variable, never `HOME`).
+So on macOS and Linux a crewmate's session writes the shell the program runs commands in, `home/.infinitary/shell/<zsh or bash>`, at every start (`ensureCursorAgentShell`), and names it as that run's `SHELL`; a sign-in or sign-out writes none and keeps the person's own `SHELL`.
+It sets `HOME` to the home the session's environment names, the person's own, and `SHELL` to the person's shell, then starts that shell with the program's arguments, so a crewmate's commands read the person's own login files, git and ssh settings, as in the person's own terminal.
+Its name is the shell it starts, since the program takes a `SHELL` by its name alone: the person's `SHELL` when it is zsh or bash and a program they may run, else zsh, then bash, from `PATH`, which is the program's own rule (`personCommandShell`).
+It is written only inside the account's folder: each folder on the way is made afresh where a link or a file stands in its place, and the script is written beside its name, then renamed over it, so a link or a second name there never carries the write outside, and a session starting at the same time always finds a whole script.
+Where neither shell is found, and on Windows, the app writes no shell and commands keep the account's folder as their home.
+On Windows the config's `[env]` names the person's profile folder as `USERPROFILE` instead; no Windows run has yet shown whether the program's commands take it.
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.

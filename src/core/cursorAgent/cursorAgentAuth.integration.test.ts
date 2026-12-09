@@ -122,12 +122,14 @@ describe("signing in to Cursor through Grok Build", () => {
       USERPROFILE: process.env.USERPROFILE ?? null,
       BROWSER: "/usr/bin/true",
       GROK_DISABLE_AUTOUPDATER: "1",
-      SHELL: join(run.home, ".infinitary", "shell", "zsh"),
+      // The person's own: only a crewmate's session names the account's shell.
+      SHELL: "/bin/zsh",
       leaked: [],
     });
     expect(readFileSync(join(run.home, ".grok", "config.toml"), "utf8")).toContain(
       "[auth]\nforce_cursor_sign_in = true",
     );
+    expect(existsSync(join(run.home, ".infinitary"))).toBe(false);
     expect(run.opened).toEqual([LINK]);
     expect(run.notices.map((notice) => [notice.kind, notice.message, notice.url])).toEqual([
       ["progress", CURSOR_AGENT_LOGIN_WORDS.opening, undefined],

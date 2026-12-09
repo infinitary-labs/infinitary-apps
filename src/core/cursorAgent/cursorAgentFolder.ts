@@ -1,16 +1,19 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
-  accessSync,
   chmodSync,
-  constants,
   existsSync,
+  lstatSync,
   mkdirSync,
   realpathSync,
-  statSync,
+  renameSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { basename, delimiter, isAbsolute, join, relative, sep } from "node:path";
 import { isRecord } from "../acp/acpConnection";
+import { shellWord } from "../devices/shellWord";
+import { isExecutable } from "./grokExecutable";
 
 /**
  * A Cursor account's own folder for the Grok Build program
@@ -26,9 +29,9 @@ import { isRecord } from "../acp/acpConnection";
  * no updates of its own, signs in only through Cursor's page, keeps no
  * memory between conversations, hides the skills it ships and caches in
  * its folder, and gathers nothing from Claude's, Cursor's or Codex's
- * folders. It also writes the shell the program runs a crewmate's commands
- * in (`cursorAgentShell`), which gives each command the person's real home,
- * so git and ssh read the person's own settings.
+ * folders. A crewmate's session also writes the shell the program runs its
+ * commands in (`ensureCursorAgentShell`), which gives each command the
+ * person's real home, so git and ssh read the person's own settings.
  *
  * Before a conversation opens, the session asks the program what it would
  * load (`grok inspect --json`, `checkIsolation`) and refuses to start when
@@ -55,10 +58,11 @@ const CONFIG_FILE = "config.toml";
 const BUNDLED_SKILLS = join("bundled", "skills");
 
 /**
- * The folder inside an account's home holding the shell the program runs
+ * The folders inside an account's home holding the shell the program runs
  * a crewmate's commands in; the program looks for nothing of its own there.
  */
-const SHELL_FOLDER = join(".infinitary", "shell");
+const APP_FOLDER = ".infinitary";
+const SHELL_FOLDER = join(APP_FOLDER, "shell");
 
 /** How long the program may take to say what it would load. */
 export const ISOLATION_CHECK_MS = 30_000;
@@ -88,8 +92,7 @@ export function hasCursorAgentTokenFile(home: string): boolean {
 
 /**
  * Creates an account's home and the program's folder in it (mode 0700) and
- * writes the program's config and the shell it runs commands in
- * (`cursorAgentShell`), from the person's own environment (`env`).
+ * writes the program's config, from the person's own environment (`env`).
  */
 export function ensureCursorAgentHome(
   home: string,
@@ -101,42 +104,73 @@ export function ensureCursorAgentHome(
   chmodSync(home, 0o700);
   chmodSync(grokHome, 0o700);
   const config = cursorAgentConfigFile(home);
-  writeFileSync(config, cursorAgentConfig(grokHome), { mode: 0o600 });
+  writeFileSync(config, cursorAgentConfig(env, platform, grokHome), { mode: 0o600 });
   // An existing file keeps its mode through a write.
   chmodSync(config, 0o600);
-  const shell = cursorAgentShell(home, env, platform);
-  if (!shell) return;
-  mkdirSync(join(home, SHELL_FOLDER), { recursive: true, mode: 0o700 });
-  writeFileSync(shell.path, shellScript(shell.personHome, shell.runs), { mode: 0o700 });
-  chmodSync(shell.path, 0o700);
 }
 
 /**
- * The shell the program runs a crewmate's commands in, for an account's
- * home: a script in the account's folder, named as the shell it starts,
- * that gives each command the person's home (`personHome`) and the shell
- * (`runs`) the program would have picked by its own rule
- * (`personCommandShell`), then starts it with the program's arguments.
- * The program gives every command its own home and reads no home from its
- * config, so only the shell itself can give the person's back. Undefined
- * on Windows, and when the person has no home or no zsh or bash, where
- * commands keep the account's home.
+ * Writes the shell the program runs a crewmate's commands in, in an
+ * account's home, and gives back its path, to name as the program's
+ * `SHELL`: a script named as the shell it starts, which gives each command
+ * the person's home and the shell (`personCommandShell`) the program would
+ * have picked by its own rule, then starts that shell with the program's
+ * arguments. The program gives every command its own home and reads no
+ * home from its config, so only the shell itself can give the person's
+ * back. Undefined, writing nothing, on Windows and when the person has no
+ * home or no zsh or bash, where commands keep the account's home.
+ *
+ * Its folders are made fresh wherever a link or a file stands in their
+ * place, and the script replaces whatever had its name rather than writing
+ * through it, so the write stays in the account's home. Sessions on one
+ * account start at once, so each finds a whole script there at any moment.
  */
-export function cursorAgentShell(
+export function ensureCursorAgentShell(
   home: string,
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform,
-): { path: string; runs: string; personHome: string } | undefined {
+): string | undefined {
   const runs = personCommandShell(env, platform);
   if (!runs || !env.HOME) return undefined;
-  return { path: join(home, SHELL_FOLDER, basename(runs)), runs, personHome: env.HOME };
+  ownFolder(join(home, APP_FOLDER));
+  ownFolder(join(home, SHELL_FOLDER));
+  const path = join(home, SHELL_FOLDER, basename(runs));
+  const staged = `${path}.${randomUUID()}`;
+  try {
+    writeFileSync(staged, shellScript(env.HOME, runs), { mode: 0o700, flag: "wx" });
+    chmodSync(staged, 0o700);
+    // A rename replaces a file or a link by its name, never a folder.
+    if (lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) {
+      rmSync(path, { recursive: true, force: true });
+    }
+    renameSync(staged, path);
+  } finally {
+    rmSync(staged, { force: true });
+  }
+  return path;
+}
+
+/** A folder made at `path`, where anything but a folder, a link included, is removed and never followed. */
+function ownFolder(path: string): void {
+  const found = lstatSync(path, { throwIfNoEntry: false });
+  if (found?.isDirectory()) return;
+  if (found) rmSync(path, { force: true });
+  try {
+    mkdirSync(path, { mode: 0o700 });
+  } catch (caught) {
+    // Another session on the account made it first.
+    if ((caught as NodeJS.ErrnoException).code !== "EEXIST") throw caught;
+    if (!lstatSync(path).isDirectory()) throw caught;
+  }
 }
 
 /**
  * The shell Grok Build runs commands in on macOS and Linux: the person's
  * `SHELL` when it is zsh or bash, else zsh, then bash, from `PATH`. It
  * takes a `SHELL` by its name alone, so the account's shell is named as
- * the shell it starts. Undefined on Windows and when neither is found.
+ * the shell it starts; a `SHELL` that is no program is passed over, so the
+ * account's shell starts one that runs. Undefined on Windows and when
+ * neither is found.
  */
 export function personCommandShell(
   env: NodeJS.ProcessEnv,
@@ -144,12 +178,12 @@ export function personCommandShell(
 ): string | undefined {
   if (platform === "win32") return undefined;
   const own = env.SHELL;
-  if (own && isAbsolute(own) && SHELLS.includes(basename(own))) return own;
+  if (own && isAbsolute(own) && SHELLS.includes(basename(own)) && isExecutable(own)) return own;
   const folders = (env.PATH ?? "").split(delimiter).filter((folder) => isAbsolute(folder));
   for (const name of SHELLS) {
     for (const folder of folders) {
       const path = join(folder, name);
-      if (isExecutableFile(path)) return path;
+      if (isExecutable(path)) return path;
     }
   }
   return undefined;
@@ -158,41 +192,34 @@ export function personCommandShell(
 /** The shells Grok Build takes from `SHELL`, in the order it looks for them on `PATH`. */
 const SHELLS = ["zsh", "bash"];
 
-function isExecutableFile(path: string): boolean {
-  try {
-    if (!statSync(path).isFile()) return false;
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** The account's shell script: the person's home and shell, then theirs started with the same arguments. */
 function shellScript(personHome: string, runs: string): string {
   // i18n-exempt: a shell script the program runs, read by no person
   return [
     "#!/bin/sh",
-    "# Written by Infinitary at every start of this Cursor account's program.",
-    `HOME=${shellString(personHome)}`,
+    "# Written by Infinitary at every start of a crewmate on this Cursor account.",
+    `HOME=${shellWord(personHome)}`,
     "export HOME",
-    `SHELL=${shellString(runs)}`,
+    `SHELL=${shellWord(runs)}`,
     "export SHELL",
-    `exec ${shellString(runs)} "$@"`,
+    `exec ${shellWord(runs)} "$@"`,
     "",
   ].join("\n");
 }
 
-/** A POSIX shell single-quoted word holding `value` as written. */
-function shellString(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
-}
-
 /**
  * The program's config for an account's folder, whose own folder (its
- * `GROK_HOME`) is `grokHome`.
+ * `GROK_HOME`) is `grokHome`. On Windows `[env]` names the person's own
+ * profile folder for the commands the program runs; on macOS 2.0.15 takes
+ * no home from it (the account's shell gives the person's instead), and no
+ * Windows run has shown which way it goes there.
  */
-export function cursorAgentConfig(grokHome: string): string {
+export function cursorAgentConfig(
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  grokHome: string,
+): string {
+  const profile = platform === "win32" ? env.USERPROFILE : undefined;
   const off = (keys: readonly string[]) => keys.map((key) => `${key} = false`);
   const surfaces = ["agents", "hooks", "mcps", "rules", "skills"] as const;
   // i18n-exempt: the program's config file, read by the program
@@ -219,16 +246,17 @@ export function cursorAgentConfig(grokHome: string): string {
     "[compat.codex]",
     ...off(["hooks", "skills"]),
     "",
+    ...(profile ? ["[env]", `USERPROFILE = ${tomlString(profile)}`, ""] : []),
   ].join("\n");
 }
 
 /**
  * The environment the program runs in for an account: the host's, with the
- * account's home as the program's home and its own folder, the account's
- * shell (`cursorAgentShell`) as the shell its commands run in, its updater
+ * account's home as the program's home and its own folder, its updater
  * off, and every variable of the program's own (`GROK_`), xAI's (`XAI_`)
  * and Cursor's (`CURSOR_`) left out, since one could point the program at
- * the person's own config, sign-in or key.
+ * the person's own config, sign-in or key. A crewmate's session names the
+ * account's shell beside it (`ensureCursorAgentShell`).
  */
 export function cursorAgentEnv(
   env: NodeJS.ProcessEnv,
@@ -244,8 +272,6 @@ export function cursorAgentEnv(
   out.GROK_HOME = join(home, GROK_FOLDER);
   out.GROK_DISABLE_AUTOUPDATER = "1";
   if (platform === "win32") out.USERPROFILE = home;
-  const shell = cursorAgentShell(home, env, platform);
-  if (shell) out.SHELL = shell.path;
   return out;
 }
 

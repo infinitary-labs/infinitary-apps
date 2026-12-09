@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
-import { builtAppDir, hermeticEnv } from "./e2e/launch";
+import { builtAppDir, hermeticEnv, launchApp } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const temporaryDirs: string[] = [];
@@ -69,5 +69,44 @@ describe("the hermetic environment", () => {
     const asked = readStandIns(false, env).pushRelayUrl ?? PHONE_PUSH_RELAY;
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
+  });
+});
+
+/**
+ * Intent: the Cursor backend's live check (outside request #379) runs only
+ * on a store the isolated launcher made and ran the app on
+ * (`tests/helpers/launchedStore.ts`). A data folder the caller names would
+ * win over that store, so the app could open another folder, possibly the
+ * person's own, before the reference's check after it starts.
+ */
+describe("a launch that leaves a store reference", () => {
+  // The parent folder does not exist, so a launch the refusal let through
+  // would fail making its store, before any app starts.
+  const parent = () => join(temporaryCheckout(), "missing");
+
+  it("is refused before anything starts when its caller names another data folder", async () => {
+    const other = temporaryCheckout();
+    const named = [
+      [{ userDataDir: other }, "userDataDir"],
+      [{ env: { INFINITARY_USER_DATA_DIR: other } }, "INFINITARY_USER_DATA_DIR"],
+      [{ env: { FM3000_USER_DATA_DIR: "" } }, "FM3000_USER_DATA_DIR"],
+      [{ args: [`--user-data-dir=${other}`] }, `--user-data-dir=${other}`],
+      [{ args: ["-user-data-dir", other] }, "-user-data-dir"],
+    ] as const;
+    for (const [options, name] of named) {
+      await expect(launchApp({ storeReference: { parent: parent() }, ...options })).rejects.toThrow(
+        `A store reference goes only in a data folder this launch makes; it names another: ${name}.`,
+      );
+    }
+  });
+
+  it("is not refused when nothing else names a data folder", async () => {
+    const failure = await launchApp({
+      storeReference: { parent: parent() },
+      env: { INFINITARY_LANGUAGE: "en" },
+      args: ["--force-device-scale-factor=2"],
+    }).catch((caught: Error) => caught);
+    // It failed past the refusal: on the missing parent, or on a checkout not built.
+    expect(String(failure)).toMatch(/ENOENT|E2E requires a built Electron app/);
   });
 });

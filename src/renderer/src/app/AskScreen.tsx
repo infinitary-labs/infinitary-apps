@@ -1,7 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
-import { mainMessageRefusal } from "./composer";
+import { askSendRefusal } from "./commandRefusals";
 import { useShellStore } from "./store";
 import { TOP_BAR_HEIGHT } from "./TopBar";
 
@@ -13,7 +13,7 @@ import { TOP_BAR_HEIGHT } from "./TopBar";
  */
 export function AskScreen() {
   const lastTurn = useShellStore((s) => s.lastTurn);
-  const held = useShellStore(mainMessageRefusal);
+  const held = useShellStore(askSendRefusal);
   const lastTurnSeq = useShellStore((s) => s.lastTurnSeq);
   const [text, setText] = useState("");
   // The question this screen sent, so an older reply is never shown as its answer.

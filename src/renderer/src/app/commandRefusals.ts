@@ -148,6 +148,14 @@ function cardRefusal(s: RefusalState): string | null {
   return shownEntry(s) ? null : m.refuseNoCardIsShown();
 }
 
+/** Why a question cannot be sent now: a computer that cannot control, or a held main message. */
+export function askSendRefusal(
+  s: Pick<RefusalState, "thisMac" | "recording" | "pickingDictationKey" | "firstRun">,
+): string | null {
+  if (isView(s.thisMac) && s.thisMac.controlOff === true) return m.refuseFirstMateCannotControl();
+  return mainMessageRefusal(s);
+}
+
 /** Finding words: in a card, a past card or a task's record or Crewmate tab, never a task's browser. */
 function findRefusal(s: RefusalState): string | null {
   const refused = cardRefusal(s);
@@ -510,11 +518,7 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
-  "ask.open": (s) => {
-    if (s.view === "ask") return m.refuseAskIsAlreadyOpen();
-    if (isView(s.thisMac) && s.thisMac.controlOff === true) return m.refuseFirstMateCannotControl();
-    return mainMessageRefusal(s);
-  },
+  "ask.open": (s) => (s.view === "ask" ? m.refuseAskIsAlreadyOpen() : askSendRefusal(s)),
   "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,

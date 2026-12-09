@@ -5,7 +5,12 @@ import type { TaskView } from "@shared/tasks";
 import { describe, expect, it, vi } from "vitest";
 import { lendTaskTabs, taskTabsOf } from "../cards/taskTabs";
 import { cardReadyForCommands } from "./cardStage";
-import { commandRefusal, type RefusalState, type WindowFacts } from "./commandRefusals";
+import {
+  askSendRefusal,
+  commandRefusal,
+  type RefusalState,
+  type WindowFacts,
+} from "./commandRefusals";
 import { newKey } from "./stack";
 
 /** The board as a card's head reads it: which task each card is about. */
@@ -683,6 +688,10 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("ask.open", { ...HOME, recording: true }, CLEAR)).toBe(
       m.shellMainMessageRecording(),
     );
+    const off = { ...HOME, thisMac: { ...HOME.thisMac, role: "view", controlOff: true } as never };
+    expect(askSendRefusal(off)).toBe(m.refuseFirstMateCannotControl());
+    expect(askSendRefusal({ ...HOME, recording: true })).toBe(m.shellMainMessageRecording());
+    expect(askSendRefusal(HOME)).toBeNull();
     expect(commandRefusal("cards.maximize", settings, CLEAR)).toBe("Settings is open");
     expect(commandRefusal("cards.maximize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",

@@ -1601,6 +1601,7 @@ export class CrewTurns {
   /** A turn began or ended: nothing it had open, or was handed, waits any more. */
   private clearWait(task: TaskRuntime): void {
     task.openCalls.clear();
+    task.endedCalls.clear();
     task.unreadSteers = [];
     task.steersAtCheck = undefined;
     task.waitNamed = undefined;

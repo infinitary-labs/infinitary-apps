@@ -1,4 +1,12 @@
-import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
@@ -14,7 +22,7 @@ import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../
 import { boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { CursorAgentOffers } from "./cursorAgentModels";
-import { CURSOR_AGENT_WORDS } from "./cursorAgentSession";
+import { CURSOR_AGENT_WORDS, type CursorAgentSeen } from "./cursorAgentSession";
 import { createCursorAgentSessionFactory } from "./session";
 
 /**
@@ -79,6 +87,8 @@ function setUp(
     signedIn?: boolean;
     offers?: CursorAgentOffers;
     isolationWaitMs?: number;
+    observe?: (seen: CursorAgentSeen) => void;
+    stopOpening?: AbortSignal;
   } = {},
 ) {
   const root = scratchDir("infinitary-cursor-agent-");
@@ -113,6 +123,8 @@ function setUp(
     onCutOff: (accountId, cutOff) => cutOffs.push([accountId, cutOff]),
     ...(options.isolationWaitMs ? { isolationWaitMs: options.isolationWaitMs } : {}),
     ...(options.offers ? { onOffered: options.offers.note.bind(options.offers) } : {}),
+    ...(options.observe ? { observe: options.observe } : {}),
+    ...(options.stopOpening ? { stopOpening: options.stopOpening } : {}),
     program: () => {
       const args = [STAND_IN, scenarioPath, logPath];
       launches.push(args);
@@ -154,7 +166,19 @@ function setUp(
         ? [entry as { args: string[]; cwd: string; env: Record<string, unknown> }]
         : [],
     );
-  return { start, events, log, prompts, starts, launches, cutOffs, spec, cwd, accountHome };
+  return {
+    start,
+    events,
+    log,
+    prompts,
+    starts,
+    launches,
+    cutOffs,
+    spec,
+    cwd,
+    accountHome,
+    recordDir,
+  };
 }
 
 describe("a Cursor crewmate on Grok Build", () => {
@@ -529,6 +553,30 @@ describe("a Cursor crewmate on Grok Build", () => {
       status: "ok",
       models: [OPUS, SOL],
     });
+  });
+
+  it("opens no conversation when it is stopped while the program's answer opening one is on its way", async () => {
+    const stopping = new AbortController();
+    const offers = new CursorAgentOffers();
+    const run = setUp(
+      { models: [AUTO, OPUS, SOL], currentModel: OPUS.id, opensLate: true, turns: [] },
+      {
+        offers,
+        stopOpening: stopping.signal,
+        // Stopped once the request has gone: the observer sees it just before it is written.
+        observe: (seen) => {
+          if ("to" in seen && seen.to.method === "session/new") setTimeout(() => stopping.abort());
+        },
+      },
+    );
+    await expect(run.start()).rejects.toThrow(CURSOR_AGENT_WORDS.ended);
+    // The program opened a conversation as it was being closed, and the
+    // session took nothing of it: no model offered to the account, no record.
+    expect(run.log().filter((entry) => entry.created)).toHaveLength(1);
+    await expect(offers.reader()({ accountId: "acct_cursor" } as never)).resolves.not.toMatchObject(
+      { status: "ok" },
+    );
+    expect(existsSync(run.recordDir) ? readdirSync(run.recordDir) : []).toEqual([]);
   });
 
   it("refuses a model the program does not offer, and sends no prompt when it keeps another model", async () => {

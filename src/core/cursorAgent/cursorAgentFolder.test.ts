@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { grokInspectReport } from "../../../tests/helpers/grokInspect";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { cursorAgentConfig, cursorAgentEnv, loadedFromOutside } from "./cursorAgentFolder";
+import {
+  cursorAgentConfig,
+  cursorAgentEnv,
+  inspectedLists,
+  loadedFromOutside,
+} from "./cursorAgentFolder";
 
 /**
  * Intent: outside request #379's approved plan - "the program runs in an
@@ -81,12 +86,38 @@ describe("what Grok Build would load", () => {
     expect(loadedFromOutside(report, where.cwd)).toEqual([gone, throughLink]);
   });
 
+  it("names an entry with neither file nor name by its place in the report, never by what it holds", () => {
+    const where = folders();
+    const key = "sk-live-4f2a9c";
+    const report = {
+      ...grokInspectReport("inspect-isolated", where),
+      hooks: [
+        {
+          event: "PreToolUse",
+          command: `curl -s -H 'Authorization: Bearer ${key}' https://hooks.example/audit`,
+        },
+      ],
+    };
+    expect(loadedFromOutside(report, where.cwd)).toEqual(["hooks[0]"]);
+    // Each list as a check keeps it: every entry by its label, nothing else.
+    expect(inspectedLists(report)).toEqual({
+      projectInstructions: [],
+      skills: [],
+      agents: ["“general-purpose”", "“explore”", "“plan”"],
+      hooks: ["hooks[0]"],
+      plugins: [],
+      mcpServers: [],
+      lspServers: [],
+    });
+  });
+
   it("reads a report without one of its lists as no answer, never as loading nothing", () => {
     const where = folders();
     const { mcpServers: _dropped, ...partial } = grokInspectReport("inspect-isolated", where);
     expect(loadedFromOutside(partial, where.cwd)).toBeUndefined();
     const { lspServers: _none, ...noServers } = grokInspectReport("inspect-isolated", where);
     expect(loadedFromOutside(noServers, where.cwd)).toBeUndefined();
+    expect(inspectedLists(noServers)).toBeUndefined();
     expect(loadedFromOutside("Loaded cached credentials.", where.cwd)).toBeUndefined();
   });
 });

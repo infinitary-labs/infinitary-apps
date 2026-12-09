@@ -123,6 +123,11 @@ export type GrokScenario = {
   forgetsOnExit?: boolean;
   /** Never answers `session/new`, as a program stuck opening a conversation. */
   neverOpens?: boolean;
+  /**
+   * Answers `session/new` only once its input has closed: an answer already
+   * on its way as the program was asked to end.
+   */
+  opensLate?: boolean;
   /** Each prompt's steps, in order across every process the log holds; none for a sign-in's run. */
   turns?: GrokStep[][];
 };
@@ -262,13 +267,19 @@ function playInspect(): void {
 
 // ---- agent stdio ---------------------------------------------------------------
 
+/** The answer `opensLate` holds until the program's input closes. */
+let answerOnClose: (() => void) | undefined;
+
 function speak(): void {
   const lines = createInterface({ input: process.stdin });
   lines.on("line", (line) => {
     if (!line.trim()) return;
     void handle(JSON.parse(line) as Message);
   });
-  lines.on("close", () => process.exit(0));
+  lines.on("close", () => {
+    if (!answerOnClose) process.exit(0);
+    answerOnClose();
+  });
 }
 
 const models = scenario.models ?? [
@@ -539,11 +550,15 @@ async function handle(message: Message): Promise<void> {
         return;
       }
       if (scenario.neverOpens) return;
-      const id = `standin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-      servers.set(id, params.mcpServers as Http[]);
-      openedHere.add(id);
-      log({ created: id });
-      send({ id: message.id, result: { sessionId: id, configOptions: configOptions() } });
+      const open = () => {
+        const id = `standin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        servers.set(id, params.mcpServers as Http[]);
+        openedHere.add(id);
+        log({ created: id });
+        send({ id: message.id, result: { sessionId: id, configOptions: configOptions() } });
+      };
+      if (scenario.opensLate) answerOnClose = open;
+      else open();
       return;
     }
     case "session/resume": {

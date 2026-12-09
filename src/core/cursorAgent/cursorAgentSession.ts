@@ -46,6 +46,7 @@ import {
   checkIsolation,
   cursorAgentEnv,
   ensureCursorAgentHome,
+  entryLabel,
   hasCursorAgentTokenFile,
   type IsolationCheck,
 } from "./cursorAgentFolder";
@@ -514,17 +515,23 @@ export class CursorAgentSession implements ModelSession {
   private async handshake(acp: AcpConnection): Promise<Live> {
     let init: unknown;
     try {
-      init = await acp.request(
-        "initialize",
-        {
-          protocolVersion: ACP_PROTOCOL_VERSION,
-          clientCapabilities: {
-            fs: { readTextFile: false, writeTextFile: false },
-            terminal: false,
+      init = await this.opening(() =>
+        acp.request(
+          "initialize",
+          {
+            protocolVersion: ACP_PROTOCOL_VERSION,
+            clientCapabilities: {
+              fs: { readTextFile: false, writeTextFile: false },
+              terminal: false,
+            },
+            clientInfo: {
+              name: "infinitary",
+              title: "Infinitary",
+              version: this.deps.clientVersion,
+            },
           },
-          clientInfo: { name: "infinitary", title: "Infinitary", version: this.deps.clientVersion },
-        },
-        this.openWaitMs,
+          this.openWaitMs,
+        ),
       );
     } catch (caught) {
       // A program with no `agent stdio` mode exits on the unknown command.
@@ -541,12 +548,16 @@ export class CursorAgentSession implements ModelSession {
     // The program names the MCP servers it loaded on its own; the app gave it none.
     const ownServers = Array.isArray(meta.mcpServers) ? meta.mcpServers : [];
     if (ownServers.length > 0) {
-      throw new Error(CURSOR_AGENT_WORDS.notIsolated(ownServers.map(serverName)));
+      throw new Error(
+        CURSOR_AGENT_WORDS.notIsolated(
+          ownServers.map((server, index) => entryLabel(server, "mcpServers", index)),
+        ),
+      );
     }
     const capabilities = isRecord(info.agentCapabilities) ? info.agentCapabilities : {};
     const mcp = isRecord(capabilities.mcpCapabilities) ? capabilities.mcpCapabilities : {};
     if (mcp.http !== true) throw new Error(CURSOR_AGENT_WORDS.noTools);
-    const address = await this.toolServer.start();
+    const address = await this.opening(() => this.toolServer.start());
     const mcpServers = [{ type: "http", ...address }];
     const cwd = this.spec.cwd;
     let opened: unknown;
@@ -573,15 +584,13 @@ export class CursorAgentSession implements ModelSession {
       if (method) {
         this.loading = method === "session/load";
         try {
-          opened = await acp.request(
-            method,
-            { sessionId: reopen, cwd, mcpServers },
-            this.openWaitMs,
+          opened = await this.opening(() =>
+            acp.request(method, { sessionId: reopen, cwd, mcpServers }, this.openWaitMs),
           );
           sessionId = reopen;
         } catch (caught) {
           if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) throw signedOut();
-          if (!acp.alive) throw caught;
+          if (!acp.alive || this.ending.signal.aborted) throw caught;
           // i18n-exempt: a log line for developers
           this.note(`the program could not reopen conversation ${reopen}`);
         } finally {
@@ -595,7 +604,9 @@ export class CursorAgentSession implements ModelSession {
     }
     if (!sessionId) {
       if (reconnecting) throw new Error(CURSOR_AGENT_WORDS.notReopened);
-      opened = await acp.request("session/new", { cwd, mcpServers }, this.openWaitMs);
+      opened = await this.opening(() =>
+        acp.request("session/new", { cwd, mcpServers }, this.openWaitMs),
+      );
       sessionId = isRecord(opened) && typeof opened.sessionId === "string" ? opened.sessionId : "";
       // i18n-exempt: an Error's raw text, as Antigravity's
       if (!sessionId) throw new Error("Grok Build opened no conversation.");
@@ -615,6 +626,19 @@ export class CursorAgentSession implements ModelSession {
     if (this.spec.shape.turns === "rolling") this.record.stamp(this.spec.shape.record.stamp);
     this.live = live;
     return live;
+  }
+
+  /**
+   * One exchange of a start under way. A session ended before it, or while
+   * it ran, goes no further, so an answer that comes in while the program
+   * is being closed opens no conversation and leaves no live session or
+   * record behind.
+   */
+  private async opening<T>(exchange: () => Promise<T>): Promise<T> {
+    if (this.ending.signal.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
+    const answer = await exchange();
+    if (this.ending.signal.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
+    return answer;
   }
 
   /**
@@ -640,10 +664,12 @@ export class CursorAgentSession implements ModelSession {
     }
     let current = choice.current;
     if (current !== wanted) {
-      const reply = await live.acp.request(
-        "session/set_config_option",
-        { sessionId: live.sessionId, configId: choice.configId ?? "model", value: wanted },
-        this.openWaitMs,
+      const reply = await this.opening(() =>
+        live.acp.request(
+          "session/set_config_option",
+          { sessionId: live.sessionId, configId: choice.configId ?? "model", value: wanted },
+          this.openWaitMs,
+        ),
       );
       current = modelChoiceOf(reply).current;
     }
@@ -1024,7 +1050,6 @@ export function grokUsageOf(answer: unknown): FmUsage | undefined {
   return Object.keys(read).length > 0 ? read : undefined;
 }
 
-/** The name an MCP server the program loaded on its own goes by, for the refusal. */
 /** A message with the value of each header it names for a server shown only as present. */
 function headersHidden(seen: AcpSeen): AcpSeen {
   const message = "to" in seen ? seen.to : seen.from;
@@ -1042,12 +1067,6 @@ function headersHidden(seen: AcpSeen): AcpSeen {
   );
   const hidden = { ...message, params: { ...params, mcpServers } };
   return "to" in seen ? { to: hidden } : { from: hidden };
-}
-
-function serverName(server: unknown): string {
-  return isRecord(server) && typeof server.name === "string"
-    ? `“${server.name}”`
-    : JSON.stringify(server).slice(0, 200);
 }
 
 function signedOut(): CursorAgentRefusal {

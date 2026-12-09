@@ -144,10 +144,27 @@ export function cursorAgentEnv(
   return out;
 }
 
+/** The lists of a `grok inspect --json` report the isolation check reads. */
+const INSPECTED_LISTS = [
+  "projectInstructions",
+  "skills",
+  "agents",
+  "hooks",
+  "plugins",
+  "mcpServers",
+  "lspServers",
+] as const;
+
+/**
+ * What a report's lists hold, each entry by its label alone (`entryLabel`),
+ * so a check that keeps it keeps nothing else the program reported.
+ */
+export type InspectedLists = Record<(typeof INSPECTED_LISTS)[number], string[]>;
+
 /** What the program said it would load, as the isolation check reads it. */
 export type IsolationCheck =
-  | { outcome: "isolated" }
-  | { outcome: "found"; found: string[] }
+  | { outcome: "isolated"; lists: InspectedLists }
+  | { outcome: "found"; found: string[]; lists: InspectedLists }
   | { outcome: "unchecked"; why: string };
 
 /**
@@ -225,14 +242,27 @@ export async function checkIsolation(input: {
     return { outcome: "unchecked", why: "inspect answered no JSON" };
   }
   const found = loadedFromOutside(report, input.cwd);
+  const lists = inspectedLists(report);
   // i18n-exempt: log words for developers, carried in an unchecked outcome
-  if (!found) return { outcome: "unchecked", why: "inspect answered another shape" };
-  return found.length > 0 ? { outcome: "found", found } : { outcome: "isolated" };
+  if (!found || !lists) return { outcome: "unchecked", why: "inspect answered another shape" };
+  return found.length > 0 ? { outcome: "found", found, lists } : { outcome: "isolated", lists };
+}
+
+/** Each list of a report by its entries' labels, or undefined when the report lacks one. */
+export function inspectedLists(report: unknown): InspectedLists | undefined {
+  if (!isRecord(report)) return undefined;
+  for (const name of INSPECTED_LISTS) if (!Array.isArray(report[name])) return undefined;
+  return Object.fromEntries(
+    INSPECTED_LISTS.map((name) => [
+      name,
+      (report[name] as unknown[]).map((entry, index) => entryLabel(entry, name, index)),
+    ]),
+  ) as InspectedLists;
 }
 
 /**
  * What a `grok inspect --json` report says the program would load from
- * outside the working copy `cwd`, each by its file, else its name: any
+ * outside the working copy `cwd`, each by its label (`entryLabel`): any
  * instruction file or skill outside it, any agent but the program's own,
  * and any hook, plugin, MCP server or language server at all. A file is
  * inside only when its real path, links followed, lies in the working
@@ -243,32 +273,24 @@ export async function checkIsolation(input: {
  */
 export function loadedFromOutside(report: unknown, cwd: string): string[] | undefined {
   if (!isRecord(report)) return undefined;
-  const lists = [
-    "projectInstructions",
-    "skills",
-    "agents",
-    "hooks",
-    "plugins",
-    "mcpServers",
-    "lspServers",
-  ] as const;
-  for (const name of lists) if (!Array.isArray(report[name])) return undefined;
+  for (const name of INSPECTED_LISTS) if (!Array.isArray(report[name])) return undefined;
   const folder = realPath(cwd);
-  const found: string[] = [];
-  const add = (entry: unknown, inside: boolean) => {
-    if (inside) return;
-    const where = describe(entry);
-    if (!found.includes(where)) found.push(where);
+  const inside: Record<(typeof INSPECTED_LISTS)[number], (entry: unknown) => boolean> = {
+    projectInstructions: (entry) => isInside(pathOf(entry), folder),
+    skills: (entry) => isBuiltin(entry) || isInside(pathOf(entry), folder),
+    agents: isBuiltin,
+    hooks: () => false,
+    plugins: () => false,
+    mcpServers: () => false,
+    lspServers: () => false,
   };
-  for (const entry of report.projectInstructions as unknown[]) {
-    add(entry, isInside(pathOf(entry), folder));
-  }
-  for (const entry of report.skills as unknown[]) {
-    add(entry, isBuiltin(entry) || isInside(pathOf(entry), folder));
-  }
-  for (const entry of report.agents as unknown[]) add(entry, isBuiltin(entry));
-  for (const name of ["hooks", "plugins", "mcpServers", "lspServers"] as const) {
-    for (const entry of report[name] as unknown[]) add(entry, false);
+  const found: string[] = [];
+  for (const name of INSPECTED_LISTS) {
+    (report[name] as unknown[]).forEach((entry, index) => {
+      if (inside[name](entry)) return;
+      const label = entryLabel(entry, name, index);
+      if (!found.includes(label)) found.push(label);
+    });
   }
   return found;
 }
@@ -285,12 +307,17 @@ function isBuiltin(entry: unknown): boolean {
   return isRecord(entry) && isRecord(entry.source) && entry.source.type === "builtin";
 }
 
-/** An entry as the refusal names it: its file, else its name in quotes, else what it is. */
-function describe(entry: unknown): string {
+/**
+ * An entry of the program's report as a refusal or a kept check names it:
+ * its file, else its name in quotes, else its place in the report, such as
+ * `hooks[0]`. Nothing else of it is read, since an entry can carry a
+ * command, its environment or a key.
+ */
+export function entryLabel(entry: unknown, list: string, index: number): string {
   const path = pathOf(entry);
   if (path) return path;
   if (isRecord(entry) && typeof entry.name === "string") return `“${entry.name}”`;
-  return JSON.stringify(entry).slice(0, 200);
+  return `${list}[${index}]`;
 }
 
 /** Whether `path`, links followed, lies inside `folder` (already a real path). */

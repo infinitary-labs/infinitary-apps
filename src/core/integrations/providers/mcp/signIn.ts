@@ -171,7 +171,8 @@ export async function signInToServer(options: {
           .filter((one) => declared.includes(one))
           .join(" ") || undefined
       : raw;
-  const scope = withOfflineAccess(asked, metadata);
+  // A declared list bounds the scopes, since the app lacks any it leaves out.
+  const scope = declared ? asked : withOfflineAccess(asked, metadata);
 
   const state = randomBytes(16).toString("base64url");
   const ended = new AbortController();

@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "음악, 스타일, 로파이, 소리, 분위기, 고르기, 바꾸기";
 "commandAmbientToggle" = "앰비언트 음악 재생 또는 정지";
 "commandAmbientToggleWords" = "음악, lofi, 사운드, 배경음, 정지";
+"commandAskOpen" = "질문하기";
 "commandAutomationPauseAll" = "모든 자동화 일시 정지";
 "commandAutomationPauseAllWords" = "예약, 예약됨, 반복, 중지";
 "commandBrowserAddress" = "브라우저 주소로 이동";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "카드가 컴퓨터 목록을 가리고 있어요";
 "refuseACardCoversTheProjects" = "카드가 프로젝트 목록을 가리고 있어요";
 "refuseARecordingIsRunning" = "녹음 중이에요";
+"refuseAskIsAlreadyOpen" = "질문하기가 이미 열려 있어요";
+"refuseAskIsOpen" = "질문하기가 열려 있어요";
 "refuseBrowserTabCannotBeFound" = "브라우저 탭은 페이지의 그림이라 그 안의 단어는 찾을 수 없어요";
 "refuseCardIsComingUp" = "카드가 아직 나타나는 중이에요";
 "refuseCloseTheOpenDialogFirst" = "열린 대화상자를 먼저 닫으세요";
@@ -5883,6 +5886,11 @@
 "shellAmbientQuiet" = "말하는 동안 음소거";
 "shellAmbientStop" = "배경 음악 정지";
 "shellAmbientStyleNamed" = "스타일: %1$@";
+"shellAskField" = "질문";
+"shellAskHint" = "질문을 하나 하고 여기서 답을 읽어요. 결정이 필요한 일은 홈 화면에서 기다려요.";
+"shellAskNotSent" = "질문을 보내지 못했어요. 다시 시도해 주세요.";
+"shellAskSend" = "묻기";
+"shellAskWaiting" = "생각 중…";
 "shellCardFoldPanels" = "패널 접기";
 "shellCardMateAnswering" = "일등항해사가 이 카드에서 답하는 중이에요";
 "shellCardNotesFirst" = "먼저 메모를 답장으로 보내세요";
@@ -5996,6 +6004,7 @@
 "shellReducedMotionMateText" = "정지된 그림 한 장이에요. 듣거나 일하는 중임을 보여 주지 않고, 반응하거나 깜빡이거나 포인터를 따라가지 않아요.";
 "shellReducedMotionWaveformSubject" = "음성 파형은";
 "shellReducedMotionWaveformText" = "말하는 동안 멈춰 있어요.";
+"shellTopBarAsk" = "질문하기";
 "shellTopBarBack" = "뒤로";
 "shellTopBarCloseWindow" = "창 닫기";
 "shellTopBarMaximize" = "최대화";

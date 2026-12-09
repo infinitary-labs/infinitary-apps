@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "Une carte recouvre les ordinateurs",
   "refuseACardCoversTheProjects": "Une carte recouvre les projets",
   "refuseARecordingIsRunning": "Un enregistrement est en cours",
+  "refuseAskIsAlreadyOpen": "Poser une question est déjà ouvert",
+  "refuseAskIsOpen": "Poser une question est ouvert",
   "refuseBrowserTabCannotBeFound": "L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés",
   "refuseCardIsComingUp": "La carte est en train de s’afficher",
   "refuseCloseTheOpenDialogFirst": "Fermez d’abord la boîte de dialogue ouverte",

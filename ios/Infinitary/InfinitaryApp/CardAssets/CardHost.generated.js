@@ -37693,6 +37693,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `music, lofi, sound, ambience, stop`;
   }
+  function commandAskOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطرح سؤالًا`;
+      case "de":
+        return `Eine Frage stellen`;
+      case "es":
+        return `Hacer una pregunta`;
+      case "fr":
+        return `Poser une question`;
+      case "ja":
+        return `質問する`;
+      case "ko":
+        return `질문하기`;
+      case "pt-BR":
+        return `Fazer uma pergunta`;
+      case "ru":
+        return `Задать вопрос`;
+      case "vi":
+        return `Đặt câu hỏi`;
+      case "zh-Hans":
+        return `提问`;
+      case "zh-Hant":
+        return `提問`;
+      case "en-XA":
+        return `[Åšķ á ǫûéšţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask a question‬`;
+    }
+    return `Ask a question`;
+  }
   function commandAutomationPauseAll() {
     switch (currentLanguage()) {
       case "ar":
@@ -90335,6 +90366,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A recording is running‬`;
     }
     return `A recording is running`;
+  }
+  function refuseAskIsAlreadyOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطرح سؤالًا مفتوحة بالفعل`;
+      case "de":
+        return `Eine Frage stellen ist schon offen`;
+      case "es":
+        return `Hacer una pregunta ya está abierto`;
+      case "fr":
+        return `Poser une question est déjà ouvert`;
+      case "ja":
+        return `質問する画面はすでに開いています`;
+      case "ko":
+        return `질문하기가 이미 열려 있어요`;
+      case "pt-BR":
+        return `Fazer uma pergunta já está aberto`;
+      case "ru":
+        return `Задать вопрос уже открыто`;
+      case "vi":
+        return `Đặt câu hỏi đã mở rồi`;
+      case "zh-Hans":
+        return `提问已经打开`;
+      case "zh-Hant":
+        return `提問已經開啟`;
+      case "en-XA":
+        return `[Åšķ á ǫûéšţîöñ îš áļŕéáðý öþéñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask a question is already open‬`;
+    }
+    return `Ask a question is already open`;
+  }
+  function refuseAskIsOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شاشة اطرح سؤالًا مفتوحة`;
+      case "de":
+        return `Eine Frage stellen ist offen`;
+      case "es":
+        return `Hacer una pregunta está abierto`;
+      case "fr":
+        return `Poser une question est ouvert`;
+      case "ja":
+        return `質問する画面が開いています`;
+      case "ko":
+        return `질문하기가 열려 있어요`;
+      case "pt-BR":
+        return `Fazer uma pergunta está aberto`;
+      case "ru":
+        return `Открыт экран «Задать вопрос»`;
+      case "vi":
+        return `Đặt câu hỏi đang mở`;
+      case "zh-Hans":
+        return `提问已打开`;
+      case "zh-Hant":
+        return `提問已開啟`;
+      case "en-XA":
+        return `[Åšķ á ǫûéšţîöñ îš öþéñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask a question is open‬`;
+    }
+    return `Ask a question is open`;
   }
   function refuseBrowserTabCannotBeFound() {
     switch (currentLanguage()) {
@@ -169370,6 +169463,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Style: ${name}`;
   }
+  function shellAskField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سؤالك`;
+      case "de":
+        return `Deine Frage`;
+      case "es":
+        return `Tu pregunta`;
+      case "fr":
+        return `Votre question`;
+      case "ja":
+        return `質問`;
+      case "ko":
+        return `질문`;
+      case "pt-BR":
+        return `Sua pergunta`;
+      case "ru":
+        return `Ваш вопрос`;
+      case "vi":
+        return `Câu hỏi của bạn`;
+      case "zh-Hans":
+        return `你的问题`;
+      case "zh-Hant":
+        return `你的問題`;
+      case "en-XA":
+        return `[Ýöûŕ ǫûéšţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Your question‬`;
+    }
+    return `Your question`;
+  }
+  function shellAskHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطرح سؤالًا واحدًا واقرأ الإجابة هنا. أي شيء يحتاج إلى قرارك ينتظر في الشاشة الرئيسية.`;
+      case "de":
+        return `Stell eine Frage und lies die Antwort hier. Was deine Entscheidung braucht, wartet auf dem Startbildschirm.`;
+      case "es":
+        return `Haz una pregunta y lee la respuesta aquí. Lo que necesite tu decisión espera en la pantalla de inicio.`;
+      case "fr":
+        return `Posez une question et lisez la réponse ici. Tout ce qui demande votre décision attend sur l’écran d’accueil.`;
+      case "ja":
+        return `質問をひとつして、ここで答えを読めます。あなたの判断が必要なことはホーム画面で待っています。`;
+      case "ko":
+        return `질문을 하나 하고 여기서 답을 읽어요. 결정이 필요한 일은 홈 화면에서 기다려요.`;
+      case "pt-BR":
+        return `Faça uma pergunta e leia a resposta aqui. O que precisar da sua decisão espera na tela inicial.`;
+      case "ru":
+        return `Задайте один вопрос и прочитайте ответ здесь. Всё, что требует вашего решения, ждёт на главном экране.`;
+      case "vi":
+        return `Đặt một câu hỏi và đọc câu trả lời ở đây. Việc nào cần bạn quyết định sẽ chờ ở màn hình chính.`;
+      case "zh-Hans":
+        return `问一个问题，在这里读答案。需要你决定的事会在主屏幕等你。`;
+      case "zh-Hant":
+        return `問一個問題，在這裡讀答案。需要你決定的事會在主畫面等你。`;
+      case "en-XA":
+        return `[Åšķ öñé ǫûéšţîöñ áñð ŕéáð ţĥé áñšŵéŕ ĥéŕé. Åñýţĥîñĝ ţĥáţ ñééðš ýöûŕ ðéçîšîöñ ŵáîţš öñ ţĥé ĥöɱé šçŕééñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask one question and read the answer here. Anything that needs your decision waits on the home screen.‬`;
+    }
+    return `Ask one question and read the answer here. Anything that needs your decision waits on the home screen.`;
+  }
+  function shellAskNotSent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر إرسال سؤالك. حاول مرة أخرى.`;
+      case "de":
+        return `Deine Frage konnte nicht gesendet werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo enviar tu pregunta. Inténtalo de nuevo.`;
+      case "fr":
+        return `Votre question n’a pas pu être envoyée. Réessayez.`;
+      case "ja":
+        return `質問を送れませんでした。もう一度お試しください。`;
+      case "ko":
+        return `질문을 보내지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível enviar sua pergunta. Tente de novo.`;
+      case "ru":
+        return `Не удалось отправить вопрос. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không gửi được câu hỏi của bạn. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法发送你的问题。请再试一次。`;
+      case "zh-Hant":
+        return `無法傳送你的問題。請再試一次。`;
+      case "en-XA":
+        return `[Ýöûŕ ǫûéšţîöñ çöûļð ñöţ ƀé šéñţ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your question could not be sent. Try again.‬`;
+    }
+    return `Your question could not be sent. Try again.`;
+  }
+  function shellAskSend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسأل`;
+      case "de":
+        return `Fragen`;
+      case "es":
+        return `Preguntar`;
+      case "fr":
+        return `Demander`;
+      case "ja":
+        return `聞く`;
+      case "ko":
+        return `묻기`;
+      case "pt-BR":
+        return `Perguntar`;
+      case "ru":
+        return `Спросить`;
+      case "vi":
+        return `Hỏi`;
+      case "zh-Hans":
+        return `提问`;
+      case "zh-Hant":
+        return `提問`;
+      case "en-XA":
+        return `[Åšķ ~]`;
+      case "ar-XB":
+        return `‮Ask‬`;
+    }
+    return `Ask`;
+  }
+  function shellAskWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التفكير…`;
+      case "de":
+        return `Ich denke nach…`;
+      case "es":
+        return `Pensando…`;
+      case "fr":
+        return `Je réfléchis…`;
+      case "ja":
+        return `考え中…`;
+      case "ko":
+        return `생각 중…`;
+      case "pt-BR":
+        return `Pensando…`;
+      case "ru":
+        return `Думаю…`;
+      case "vi":
+        return `Đang suy nghĩ…`;
+      case "zh-Hans":
+        return `正在思考…`;
+      case "zh-Hant":
+        return `正在思考…`;
+      case "en-XA":
+        return `[Ţĥîñķîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Thinking…‬`;
+    }
+    return `Thinking…`;
+  }
   function shellCardFoldPanels() {
     switch (currentLanguage()) {
       case "ar":
@@ -173109,6 +173357,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮holds still while you talk.‬`;
     }
     return `holds still while you talk.`;
+  }
+  function shellTopBarAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطرح سؤالًا`;
+      case "de":
+        return `Eine Frage stellen`;
+      case "es":
+        return `Hacer una pregunta`;
+      case "fr":
+        return `Poser une question`;
+      case "ja":
+        return `質問する`;
+      case "ko":
+        return `질문하기`;
+      case "pt-BR":
+        return `Fazer uma pergunta`;
+      case "ru":
+        return `Задать вопрос`;
+      case "vi":
+        return `Đặt câu hỏi`;
+      case "zh-Hans":
+        return `提问`;
+      case "zh-Hant":
+        return `提問`;
+      case "en-XA":
+        return `[Åšķ á ǫûéšţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask a question‬`;
+    }
+    return `Ask a question`;
   }
   function shellTopBarBack() {
     switch (currentLanguage()) {
@@ -189135,6 +189414,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandAmbientStyleWords,
     commandAmbientToggle,
     commandAmbientToggleWords,
+    commandAskOpen,
     commandAutomationPauseAll,
     commandAutomationPauseAllWords,
     commandBrowserAddress,
@@ -190681,6 +190961,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseACardCoversTheComputers,
     refuseACardCoversTheProjects,
     refuseARecordingIsRunning,
+    refuseAskIsAlreadyOpen,
+    refuseAskIsOpen,
     refuseBrowserTabCannotBeFound,
     refuseCardIsComingUp,
     refuseCloseTheOpenDialogFirst,
@@ -193069,6 +193351,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellAmbientQuiet,
     shellAmbientStop,
     shellAmbientStyleNamed,
+    shellAskField,
+    shellAskHint,
+    shellAskNotSent,
+    shellAskSend,
+    shellAskWaiting,
     shellCardFoldPanels,
     shellCardMateAnswering,
     shellCardNotesFirst,
@@ -193184,6 +193471,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellReducedMotionMateText,
     shellReducedMotionWaveformSubject,
     shellReducedMotionWaveformText,
+    shellTopBarAsk,
     shellTopBarBack,
     shellTopBarCloseWindow,
     shellTopBarMaximize,
@@ -194522,6 +194810,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandAmbientStyleWords": [],
     "commandAmbientToggle": [],
     "commandAmbientToggleWords": [],
+    "commandAskOpen": [],
     "commandAutomationPauseAll": [],
     "commandAutomationPauseAllWords": [],
     "commandBrowserAddress": [],
@@ -196068,6 +196357,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseACardCoversTheComputers": [],
     "refuseACardCoversTheProjects": [],
     "refuseARecordingIsRunning": [],
+    "refuseAskIsAlreadyOpen": [],
+    "refuseAskIsOpen": [],
     "refuseBrowserTabCannotBeFound": [],
     "refuseCardIsComingUp": [],
     "refuseCloseTheOpenDialogFirst": [],
@@ -198456,6 +198747,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellAmbientQuiet": [],
     "shellAmbientStop": [],
     "shellAmbientStyleNamed": ["name"],
+    "shellAskField": [],
+    "shellAskHint": [],
+    "shellAskNotSent": [],
+    "shellAskSend": [],
+    "shellAskWaiting": [],
     "shellCardFoldPanels": [],
     "shellCardMateAnswering": [],
     "shellCardNotesFirst": [],
@@ -198571,6 +198867,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellReducedMotionMateText": [],
     "shellReducedMotionWaveformSubject": [],
     "shellReducedMotionWaveformText": [],
+    "shellTopBarAsk": [],
     "shellTopBarBack": [],
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
@@ -206469,6 +206766,17 @@ ${FRAME_KEYBOARD_SCRIPT}
       get searchWords() {
         return searchWords(commandCardsPreviousTabWords());
       }
+    },
+    // The plain Ask a question screen, chosen by name or from the top bar: no default key.
+    "ask.open": {
+      get label() {
+        return commandAskOpen();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
     },
     "settings.open": {
       get label() {

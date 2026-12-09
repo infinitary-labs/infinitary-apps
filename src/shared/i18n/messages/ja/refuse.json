@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "カードがコンピューターの表示を覆っています",
   "refuseACardCoversTheProjects": "カードがプロジェクトの表示を覆っています",
   "refuseARecordingIsRunning": "録音中です",
+  "refuseAskIsAlreadyOpen": "質問する画面はすでに開いています",
+  "refuseAskIsOpen": "質問する画面が開いています",
   "refuseBrowserTabCannotBeFound": "ブラウザタブはページの画像なので、その言葉は検索できません",
   "refuseCardIsComingUp": "カードはまだ表示中です",
   "refuseCloseTheOpenDialogFirst": "開いているダイアログを先に閉じてください",

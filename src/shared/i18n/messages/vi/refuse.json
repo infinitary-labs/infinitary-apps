@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "Một thẻ đang che danh sách máy tính",
   "refuseACardCoversTheProjects": "Một thẻ đang che danh sách dự án",
   "refuseARecordingIsRunning": "Đang ghi âm",
+  "refuseAskIsAlreadyOpen": "Đặt câu hỏi đã mở rồi",
+  "refuseAskIsOpen": "Đặt câu hỏi đang mở",
   "refuseBrowserTabCannotBeFound": "Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó",
   "refuseCardIsComingUp": "Thẻ đang được mở lên",
   "refuseCloseTheOpenDialogFirst": "Hãy đóng hộp thoại đang mở trước",

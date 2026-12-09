@@ -52,7 +52,7 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  * mid-turn is `firstmateBusy`; crew work never heats the character (a
  * working crewmate heats only its own glyph in the orbit).
  */
-export type ShellView = "home" | "settings";
+export type ShellView = "home" | "settings" | "ask";
 
 /** The window's own state: where it is, what it read from the core, and its boot. */
 type ShellCore = {

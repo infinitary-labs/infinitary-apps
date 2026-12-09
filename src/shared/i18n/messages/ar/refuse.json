@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "بطاقة تغطي الحواسيب",
   "refuseACardCoversTheProjects": "بطاقة تغطي المشاريع",
   "refuseARecordingIsRunning": "يجري تسجيل الآن",
+  "refuseAskIsAlreadyOpen": "اطرح سؤالًا مفتوحة بالفعل",
+  "refuseAskIsOpen": "شاشة اطرح سؤالًا مفتوحة",
   "refuseBrowserTabCannotBeFound": "تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها",
   "refuseCardIsComingUp": "ما زالت البطاقة تظهر",
   "refuseCloseTheOpenDialogFirst": "أغلق مربع الحوار المفتوح أولًا",

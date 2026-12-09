@@ -53,6 +53,12 @@ const Ico = {
       <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
     </svg>
   ),
+  ask: (
+    <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+      <path d="M9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .8-1 1.5M12 16.2v.1" />
+    </svg>
+  ),
   close: (
     <svg width="16" height="16" viewBox="0 0 24 24" {...icoS} aria-hidden="true">
       <path d="M18 6 6 18M6 6l12 12" />
@@ -63,6 +69,7 @@ const Ico = {
 export type TopBarProps = {
   view: ShellView;
   onSettings: () => void;
+  onAsk: () => void;
   onBack: () => void;
   /** Ref target for initial focus when settings opens. */
   backButtonRef?: React.Ref<HTMLButtonElement>;
@@ -140,9 +147,12 @@ function WindowControls() {
   );
 }
 
-export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps) {
+export function TopBar({ view, onSettings, onAsk, onBack, backButtonRef }: TopBarProps) {
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
+  const askKeys = useCommandKeys("ask.open");
+  // Settings and Ask a question are the screens a Back button leaves.
+  const home = view === "home";
   // A Mac's own buttons sit inset at the left; where the app draws them,
   // they take the right (design skill readme, "Linux desktop conventions").
   const appControls = thisDesktop().windowControls === "app";
@@ -180,7 +190,7 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
       }
     >
       <div ref={startRef} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        {view === "settings" && (
+        {!home && (
           <IconButton
             label={m.shellTopBarBack()}
             {...fixedKeys("Escape")}
@@ -191,29 +201,34 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
             {Ico.back}
           </IconButton>
         )}
-        {view === "settings" && (
+        {!home && (
           <span style={{ fontSize: "var(--text-base)", color: "var(--fg-1)", fontWeight: 500 }}>
-            {m.shellTopBarSettings()}
+            {view === "ask" ? m.shellTopBarAsk() : m.shellTopBarSettings()}
           </span>
         )}
         {/* Which first mate the window shows, and the switcher while several are kept (docs/view.md). */}
-        {view !== "settings" && <FirstMateLine />}
+        {home && <FirstMateLine />}
         {/* The work notice put away with Not now, which reopens it (WorkSetupNotice). */}
-        {view !== "settings" && <WorkSetupLine style={noDrag} />}
+        {home && <WorkSetupLine style={noDrag} />}
       </div>
       {/* The project pill, centred: focus the window on one project (docs/project-focus.md). */}
-      {view !== "settings" && <ProjectFocusControl room={room} />}
+      {home && <ProjectFocusControl room={room} />}
       <div
         ref={endRef}
         style={{ display: "flex", alignItems: "center", gap: 6 }}
         data-topbar-actions
       >
         {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
-        <WrappedDoor style={noDrag} hidden={view === "settings"} />
+        <WrappedDoor style={noDrag} hidden={!home} />
         <UpdateIndicator />
-        {view !== "settings" && <ReducedMotionIndicator />}
-        {view !== "settings" && <AmbientSoundControl />}
-        {view !== "settings" && (
+        {home && <ReducedMotionIndicator />}
+        {home && <AmbientSoundControl />}
+        {home && (
+          <IconButton label={m.shellTopBarAsk()} onClick={onAsk} style={noDrag} {...askKeys}>
+            {Ico.ask}
+          </IconButton>
+        )}
+        {home && (
           <IconButton
             label={m.shellTopBarSettings()}
             onClick={onSettings}

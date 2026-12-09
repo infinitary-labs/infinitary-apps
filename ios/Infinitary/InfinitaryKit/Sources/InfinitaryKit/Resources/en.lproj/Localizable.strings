@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "music, style, lofi, sound, ambience, pick, change";
 "commandAmbientToggle" = "Play or stop ambient music";
 "commandAmbientToggleWords" = "music, lofi, sound, ambience, stop";
+"commandAskOpen" = "Ask a question";
 "commandAutomationPauseAll" = "Pause all automations";
 "commandAutomationPauseAllWords" = "schedule, scheduled, recurring, stop";
 "commandBrowserAddress" = "Go to the browser's address";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "A card covers the computers";
 "refuseACardCoversTheProjects" = "A card covers the projects";
 "refuseARecordingIsRunning" = "A recording is running";
+"refuseAskIsAlreadyOpen" = "Ask a question is already open";
+"refuseAskIsOpen" = "Ask a question is open";
 "refuseBrowserTabCannotBeFound" = "The Browser tab shows a picture of a page, so its words cannot be found";
 "refuseCardIsComingUp" = "The card is still coming up";
 "refuseCloseTheOpenDialogFirst" = "Close the open dialog first";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "Quiet while you talk";
 "shellAmbientStop" = "Stop ambient music";
 "shellAmbientStyleNamed" = "Style: %1$@";
+"shellAskField" = "Your question";
+"shellAskHint" = "Ask one question and read the answer here. Anything that needs your decision waits on the home screen.";
+"shellAskNotSent" = "Your question could not be sent. Try again.";
+"shellAskSend" = "Ask";
+"shellAskWaiting" = "Thinking…";
 "shellCardFoldPanels" = "Fold panels";
 "shellCardMateAnswering" = "Your first mate is answering on this card";
 "shellCardNotesFirst" = "Send the notes as a reply first";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "is one still picture. It does not show when it is listening or working, react, blink or follow your pointer.";
 "shellReducedMotionWaveformSubject" = "The voice waveform";
 "shellReducedMotionWaveformText" = "holds still while you talk.";
+"shellTopBarAsk" = "Ask a question";
 "shellTopBarBack" = "Back";
 "shellTopBarCloseWindow" = "Close window";
 "shellTopBarMaximize" = "Maximize";

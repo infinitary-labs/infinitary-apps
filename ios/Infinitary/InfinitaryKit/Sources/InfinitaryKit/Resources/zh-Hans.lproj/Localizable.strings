@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "音乐, 风格, lofi, 声音, 氛围, 选择, 更换";
 "commandAmbientToggle" = "播放或停止环境音乐";
 "commandAmbientToggleWords" = "音乐, lofi, 声音, 背景音, 停止";
+"commandAskOpen" = "提问";
 "commandAutomationPauseAll" = "暂停所有自动化";
 "commandAutomationPauseAllWords" = "计划, 定时, 重复, 停止";
 "commandBrowserAddress" = "前往浏览器地址栏";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "有卡片挡住了电脑列表";
 "refuseACardCoversTheProjects" = "有卡片挡住了项目列表";
 "refuseARecordingIsRunning" = "正在录音";
+"refuseAskIsAlreadyOpen" = "提问已经打开";
+"refuseAskIsOpen" = "提问已打开";
 "refuseBrowserTabCannotBeFound" = "浏览器标签页显示的是网页的图片，因此无法查找其中的文字";
 "refuseCardIsComingUp" = "卡片正在显示";
 "refuseCloseTheOpenDialogFirst" = "请先关闭打开的对话框";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "说话时静音";
 "shellAmbientStop" = "停止环境音乐";
 "shellAmbientStyleNamed" = "风格：%1$@";
+"shellAskField" = "你的问题";
+"shellAskHint" = "问一个问题，在这里读答案。需要你决定的事会在主屏幕等你。";
+"shellAskNotSent" = "无法发送你的问题。请再试一次。";
+"shellAskSend" = "提问";
+"shellAskWaiting" = "正在思考…";
 "shellCardFoldPanels" = "折叠面板";
 "shellCardMateAnswering" = "你的大副正在这张卡片上回答";
 "shellCardNotesFirst" = "请先把批注作为回复发送";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "是一张静止的图片。它不会显示自己何时在聆听或工作，也不会做出反应、眨眼或跟随你的指针。";
 "shellReducedMotionWaveformSubject" = "语音波形";
 "shellReducedMotionWaveformText" = "在你说话时保持静止。";
+"shellTopBarAsk" = "提问";
 "shellTopBarBack" = "返回";
 "shellTopBarCloseWindow" = "关闭窗口";
 "shellTopBarMaximize" = "最大化";

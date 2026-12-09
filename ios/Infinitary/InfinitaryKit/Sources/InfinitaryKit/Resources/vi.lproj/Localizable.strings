@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "nhạc, thể loại, lofi, âm thanh, không gian, chọn, đổi";
 "commandAmbientToggle" = "Phát hoặc dừng nhạc nền";
 "commandAmbientToggleWords" = "nhạc, lofi, âm thanh, không gian, dừng";
+"commandAskOpen" = "Đặt câu hỏi";
 "commandAutomationPauseAll" = "Tạm dừng mọi tự động hóa";
 "commandAutomationPauseAllWords" = "lịch trình, định kỳ, lặp lại, dừng";
 "commandBrowserAddress" = "Đi tới địa chỉ của trình duyệt";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "Một thẻ đang che danh sách máy tính";
 "refuseACardCoversTheProjects" = "Một thẻ đang che danh sách dự án";
 "refuseARecordingIsRunning" = "Đang ghi âm";
+"refuseAskIsAlreadyOpen" = "Đặt câu hỏi đã mở rồi";
+"refuseAskIsOpen" = "Đặt câu hỏi đang mở";
 "refuseBrowserTabCannotBeFound" = "Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó";
 "refuseCardIsComingUp" = "Thẻ đang được mở lên";
 "refuseCloseTheOpenDialogFirst" = "Hãy đóng hộp thoại đang mở trước";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "Giảm tiếng khi bạn nói";
 "shellAmbientStop" = "Dừng nhạc nền";
 "shellAmbientStyleNamed" = "Phong cách: %1$@";
+"shellAskField" = "Câu hỏi của bạn";
+"shellAskHint" = "Đặt một câu hỏi và đọc câu trả lời ở đây. Việc nào cần bạn quyết định sẽ chờ ở màn hình chính.";
+"shellAskNotSent" = "Không gửi được câu hỏi của bạn. Hãy thử lại.";
+"shellAskSend" = "Hỏi";
+"shellAskWaiting" = "Đang suy nghĩ…";
 "shellCardFoldPanels" = "Thu gọn các bảng";
 "shellCardMateAnswering" = "Thuyền phó của bạn đang trả lời trên thẻ này";
 "shellCardNotesFirst" = "Hãy gửi các ghi chú dưới dạng phản hồi trước";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "là một ảnh tĩnh. Không hiện hiệu ứng khi đang nghe hay đang làm, không phản ứng, chớp mắt hay dõi theo con trỏ của bạn.";
 "shellReducedMotionWaveformSubject" = "Sóng âm giọng nói";
 "shellReducedMotionWaveformText" = "đứng yên khi bạn nói.";
+"shellTopBarAsk" = "Đặt câu hỏi";
 "shellTopBarBack" = "Quay lại";
 "shellTopBarCloseWindow" = "Đóng cửa sổ";
 "shellTopBarMaximize" = "Phóng to";

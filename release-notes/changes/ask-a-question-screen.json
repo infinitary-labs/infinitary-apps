@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "ask-a-question-screen",
+      "kind": "feature",
+      "area": "firstmate",
+      "title": "A plain screen for asking one question",
+      "body": "A new button in the top bar, and the command Ask a question, open a simple screen with one field and an Ask button. Type a question and the answer appears under it, with nothing else on the screen. Anything that needs your decision still waits on the home screen.",
+      "noDocsSite": "No docs site page covers the top bar's buttons or the window's small screens; the keyboard page lists the command on its own.",
+      "picture": {
+        "dark": "ask-a-question-screen-dark.webp",
+        "light": "ask-a-question-screen-light.webp",
+        "alt": "The Ask a question screen with a question typed in, the Ask button, and the answer shown under them"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

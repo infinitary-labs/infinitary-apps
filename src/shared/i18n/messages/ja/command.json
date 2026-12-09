@@ -9,6 +9,7 @@
   "commandAmbientStyleWords": "音楽, スタイル, ローファイ, サウンド, 環境音, 選ぶ, 変更",
   "commandAmbientToggle": "アンビエント音楽を再生または停止",
   "commandAmbientToggleWords": "音楽, lofi, サウンド, 環境音, 停止",
+  "commandAskOpen": "質問する",
   "commandAutomationPauseAll": "すべての自動化を一時停止",
   "commandAutomationPauseAllWords": "スケジュール, 予定, 定期, 停止",
   "commandBrowserAddress": "ブラウザのアドレスへ移動",

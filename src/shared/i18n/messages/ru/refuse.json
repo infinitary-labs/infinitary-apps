@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "Карточка закрывает компьютеры",
   "refuseACardCoversTheProjects": "Карточка закрывает проекты",
   "refuseARecordingIsRunning": "Идёт запись",
+  "refuseAskIsAlreadyOpen": "Задать вопрос уже открыто",
+  "refuseAskIsOpen": "Открыт экран «Задать вопрос»",
   "refuseBrowserTabCannotBeFound": "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти",
   "refuseCardIsComingUp": "Карточка ещё появляется",
   "refuseCloseTheOpenDialogFirst": "Сначала закройте открытое диалоговое окно",

@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "音楽, スタイル, ローファイ, サウンド, 環境音, 選ぶ, 変更";
 "commandAmbientToggle" = "アンビエント音楽を再生または停止";
 "commandAmbientToggleWords" = "音楽, lofi, サウンド, 環境音, 停止";
+"commandAskOpen" = "質問する";
 "commandAutomationPauseAll" = "すべての自動化を一時停止";
 "commandAutomationPauseAllWords" = "スケジュール, 予定, 定期, 停止";
 "commandBrowserAddress" = "ブラウザのアドレスへ移動";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "カードがコンピューターの表示を覆っています";
 "refuseACardCoversTheProjects" = "カードがプロジェクトの表示を覆っています";
 "refuseARecordingIsRunning" = "録音中です";
+"refuseAskIsAlreadyOpen" = "質問する画面はすでに開いています";
+"refuseAskIsOpen" = "質問する画面が開いています";
 "refuseBrowserTabCannotBeFound" = "ブラウザタブはページの画像なので、その言葉は検索できません";
 "refuseCardIsComingUp" = "カードはまだ表示中です";
 "refuseCloseTheOpenDialogFirst" = "開いているダイアログを先に閉じてください";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "話している間は消音";
 "shellAmbientStop" = "環境音楽を停止";
 "shellAmbientStyleNamed" = "スタイル: %1$@";
+"shellAskField" = "質問";
+"shellAskHint" = "質問をひとつして、ここで答えを読めます。あなたの判断が必要なことはホーム画面で待っています。";
+"shellAskNotSent" = "質問を送れませんでした。もう一度お試しください。";
+"shellAskSend" = "聞く";
+"shellAskWaiting" = "考え中…";
 "shellCardFoldPanels" = "パネルをたたむ";
 "shellCardMateAnswering" = "一等航海士がこのカードで回答中です";
 "shellCardNotesFirst" = "先にメモを返信として送ってください";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "は1枚の静止画になります。聞いているときや作業中であることを示さず、反応したり、まばたきしたり、ポインタを追ったりしません。";
 "shellReducedMotionWaveformSubject" = "音声の波形";
 "shellReducedMotionWaveformText" = "は話している間も静止します。";
+"shellTopBarAsk" = "質問する";
 "shellTopBarBack" = "戻る";
 "shellTopBarCloseWindow" = "ウインドウを閉じる";
 "shellTopBarMaximize" = "最大化";

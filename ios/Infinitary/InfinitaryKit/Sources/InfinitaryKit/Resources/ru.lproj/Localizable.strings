@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "музыка, стиль, lofi, звук, атмосфера, выбрать, сменить";
 "commandAmbientToggle" = "Включить или остановить фоновую музыку";
 "commandAmbientToggleWords" = "музыка, lofi, звук, атмосфера, остановить";
+"commandAskOpen" = "Задать вопрос";
 "commandAutomationPauseAll" = "Приостановить все автоматизации";
 "commandAutomationPauseAllWords" = "расписание, по расписанию, повторяющиеся, остановить";
 "commandBrowserAddress" = "Перейти к адресу в браузере";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "Карточка закрывает компьютеры";
 "refuseACardCoversTheProjects" = "Карточка закрывает проекты";
 "refuseARecordingIsRunning" = "Идёт запись";
+"refuseAskIsAlreadyOpen" = "Задать вопрос уже открыто";
+"refuseAskIsOpen" = "Открыт экран «Задать вопрос»";
 "refuseBrowserTabCannotBeFound" = "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти";
 "refuseCardIsComingUp" = "Карточка ещё появляется";
 "refuseCloseTheOpenDialogFirst" = "Сначала закройте открытое диалоговое окно";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "Тише, пока вы говорите";
 "shellAmbientStop" = "Выключить фоновую музыку";
 "shellAmbientStyleNamed" = "Стиль: %1$@";
+"shellAskField" = "Ваш вопрос";
+"shellAskHint" = "Задайте один вопрос и прочитайте ответ здесь. Всё, что требует вашего решения, ждёт на главном экране.";
+"shellAskNotSent" = "Не удалось отправить вопрос. Попробуйте ещё раз.";
+"shellAskSend" = "Спросить";
+"shellAskWaiting" = "Думаю…";
 "shellCardFoldPanels" = "Свернуть панели";
 "shellCardMateAnswering" = "Ваш старпом отвечает на этой карточке";
 "shellCardNotesFirst" = "Сначала отправьте пометки ответом";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "— одно неподвижное изображение. Он не показывает, что слушает или работает, не реагирует, не моргает и не следит за указателем.";
 "shellReducedMotionWaveformSubject" = "Волна голоса";
 "shellReducedMotionWaveformText" = "остаётся неподвижной, пока вы говорите.";
+"shellTopBarAsk" = "Задать вопрос";
 "shellTopBarBack" = "Назад";
 "shellTopBarCloseWindow" = "Закрыть окно";
 "shellTopBarMaximize" = "Развернуть";

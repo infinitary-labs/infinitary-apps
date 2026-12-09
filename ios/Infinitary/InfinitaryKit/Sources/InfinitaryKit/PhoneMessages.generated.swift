@@ -1030,6 +1030,7 @@ public enum PhoneMessages {
     public static func `commandAmbientStyleWords`() -> String { PhoneWords.format("commandAmbientStyleWords", []) }
     public static func `commandAmbientToggle`() -> String { PhoneWords.format("commandAmbientToggle", []) }
     public static func `commandAmbientToggleWords`() -> String { PhoneWords.format("commandAmbientToggleWords", []) }
+    public static func `commandAskOpen`() -> String { PhoneWords.format("commandAskOpen", []) }
     public static func `commandAutomationPauseAll`() -> String { PhoneWords.format("commandAutomationPauseAll", []) }
     public static func `commandAutomationPauseAllWords`() -> String { PhoneWords.format("commandAutomationPauseAllWords", []) }
     public static func `commandBrowserAddress`() -> String { PhoneWords.format("commandBrowserAddress", []) }
@@ -3708,6 +3709,8 @@ public enum PhoneMessages {
     public static func `refuseACardCoversTheComputers`() -> String { PhoneWords.format("refuseACardCoversTheComputers", []) }
     public static func `refuseACardCoversTheProjects`() -> String { PhoneWords.format("refuseACardCoversTheProjects", []) }
     public static func `refuseARecordingIsRunning`() -> String { PhoneWords.format("refuseARecordingIsRunning", []) }
+    public static func `refuseAskIsAlreadyOpen`() -> String { PhoneWords.format("refuseAskIsAlreadyOpen", []) }
+    public static func `refuseAskIsOpen`() -> String { PhoneWords.format("refuseAskIsOpen", []) }
     public static func `refuseBrowserTabCannotBeFound`() -> String { PhoneWords.format("refuseBrowserTabCannotBeFound", []) }
     public static func `refuseCardIsComingUp`() -> String { PhoneWords.format("refuseCardIsComingUp", []) }
     public static func `refuseCloseTheOpenDialogFirst`() -> String { PhoneWords.format("refuseCloseTheOpenDialogFirst", []) }
@@ -6096,6 +6099,11 @@ public enum PhoneMessages {
     public static func `shellAmbientQuiet`() -> String { PhoneWords.format("shellAmbientQuiet", []) }
     public static func `shellAmbientStop`() -> String { PhoneWords.format("shellAmbientStop", []) }
     public static func `shellAmbientStyleNamed`(`name`: String) -> String { PhoneWords.format("shellAmbientStyleNamed", [`name`]) }
+    public static func `shellAskField`() -> String { PhoneWords.format("shellAskField", []) }
+    public static func `shellAskHint`() -> String { PhoneWords.format("shellAskHint", []) }
+    public static func `shellAskNotSent`() -> String { PhoneWords.format("shellAskNotSent", []) }
+    public static func `shellAskSend`() -> String { PhoneWords.format("shellAskSend", []) }
+    public static func `shellAskWaiting`() -> String { PhoneWords.format("shellAskWaiting", []) }
     public static func `shellCardFoldPanels`() -> String { PhoneWords.format("shellCardFoldPanels", []) }
     public static func `shellCardMateAnswering`() -> String { PhoneWords.format("shellCardMateAnswering", []) }
     public static func `shellCardNotesFirst`() -> String { PhoneWords.format("shellCardNotesFirst", []) }
@@ -6211,6 +6219,7 @@ public enum PhoneMessages {
     public static func `shellReducedMotionMateText`() -> String { PhoneWords.format("shellReducedMotionMateText", []) }
     public static func `shellReducedMotionWaveformSubject`() -> String { PhoneWords.format("shellReducedMotionWaveformSubject", []) }
     public static func `shellReducedMotionWaveformText`() -> String { PhoneWords.format("shellReducedMotionWaveformText", []) }
+    public static func `shellTopBarAsk`() -> String { PhoneWords.format("shellTopBarAsk", []) }
     public static func `shellTopBarBack`() -> String { PhoneWords.format("shellTopBarBack", []) }
     public static func `shellTopBarCloseWindow`() -> String { PhoneWords.format("shellTopBarCloseWindow", []) }
     public static func `shellTopBarMaximize`() -> String { PhoneWords.format("shellTopBarMaximize", []) }
@@ -7691,6 +7700,7 @@ extension PhoneWords {
         "commandAmbientStyleWords": [],
         "commandAmbientToggle": [],
         "commandAmbientToggleWords": [],
+        "commandAskOpen": [],
         "commandAutomationPauseAll": [],
         "commandAutomationPauseAllWords": [],
         "commandBrowserAddress": [],
@@ -10369,6 +10379,8 @@ extension PhoneWords {
         "refuseACardCoversTheComputers": [],
         "refuseACardCoversTheProjects": [],
         "refuseARecordingIsRunning": [],
+        "refuseAskIsAlreadyOpen": [],
+        "refuseAskIsOpen": [],
         "refuseBrowserTabCannotBeFound": [],
         "refuseCardIsComingUp": [],
         "refuseCloseTheOpenDialogFirst": [],
@@ -12757,6 +12769,11 @@ extension PhoneWords {
         "shellAmbientQuiet": [],
         "shellAmbientStop": [],
         "shellAmbientStyleNamed": ["name"],
+        "shellAskField": [],
+        "shellAskHint": [],
+        "shellAskNotSent": [],
+        "shellAskSend": [],
+        "shellAskWaiting": [],
         "shellCardFoldPanels": [],
         "shellCardMateAnswering": [],
         "shellCardNotesFirst": [],
@@ -12872,6 +12889,7 @@ extension PhoneWords {
         "shellReducedMotionMateText": [],
         "shellReducedMotionWaveformSubject": [],
         "shellReducedMotionWaveformText": [],
+        "shellTopBarAsk": [],
         "shellTopBarBack": [],
         "shellTopBarCloseWindow": [],
         "shellTopBarMaximize": [],

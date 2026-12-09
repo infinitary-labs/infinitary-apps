@@ -9,6 +9,7 @@
   "commandAmbientStyleWords": "музыка, стиль, lofi, звук, атмосфера, выбрать, сменить",
   "commandAmbientToggle": "Включить или остановить фоновую музыку",
   "commandAmbientToggleWords": "музыка, lofi, звук, атмосфера, остановить",
+  "commandAskOpen": "Задать вопрос",
   "commandAutomationPauseAll": "Приостановить все автоматизации",
   "commandAutomationPauseAllWords": "расписание, по расписанию, повторяющиеся, остановить",
   "commandBrowserAddress": "Перейти к адресу в браузере",

@@ -9,6 +9,7 @@
   "commandAmbientStyleWords": "musique, style, lofi, son, ambiance, choisir, changer",
   "commandAmbientToggle": "Lire ou arrêter la musique d’ambiance",
   "commandAmbientToggleWords": "musique, lofi, son, ambiance, arrêter",
+  "commandAskOpen": "Poser une question",
   "commandAutomationPauseAll": "Mettre en pause toutes les automatisations",
   "commandAutomationPauseAllWords": "planifier, planifié, récurrent, arrêter",
   "commandBrowserAddress": "Aller à l’adresse du navigateur",

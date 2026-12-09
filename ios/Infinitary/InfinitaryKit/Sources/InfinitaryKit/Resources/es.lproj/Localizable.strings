@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "música, estilo, lofi, sonido, ambiente, elegir, cambiar";
 "commandAmbientToggle" = "Reproducir o detener la música ambiental";
 "commandAmbientToggleWords" = "música, lofi, sonido, ambiente, detener";
+"commandAskOpen" = "Hacer una pregunta";
 "commandAutomationPauseAll" = "Pausar todas las automatizaciones";
 "commandAutomationPauseAllWords" = "programar, programada, periódica, detener";
 "commandBrowserAddress" = "Ir a la dirección del navegador";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "Una tarjeta tapa las computadoras";
 "refuseACardCoversTheProjects" = "Una tarjeta tapa los proyectos";
 "refuseARecordingIsRunning" = "Hay una grabación en curso";
+"refuseAskIsAlreadyOpen" = "Hacer una pregunta ya está abierto";
+"refuseAskIsOpen" = "Hacer una pregunta está abierto";
 "refuseBrowserTabCannotBeFound" = "La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar";
 "refuseCardIsComingUp" = "La tarjeta aún está apareciendo";
 "refuseCloseTheOpenDialogFirst" = "Primero cierra el cuadro de diálogo abierto";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "En silencio mientras hablas";
 "shellAmbientStop" = "Detener música ambiental";
 "shellAmbientStyleNamed" = "Estilo: %1$@";
+"shellAskField" = "Tu pregunta";
+"shellAskHint" = "Haz una pregunta y lee la respuesta aquí. Lo que necesite tu decisión espera en la pantalla de inicio.";
+"shellAskNotSent" = "No se pudo enviar tu pregunta. Inténtalo de nuevo.";
+"shellAskSend" = "Preguntar";
+"shellAskWaiting" = "Pensando…";
 "shellCardFoldPanels" = "Plegar paneles";
 "shellCardMateAnswering" = "Tu primer oficial está respondiendo en esta tarjeta";
 "shellCardNotesFirst" = "Primero envía las notas como respuesta";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "es una sola imagen fija. No muestra cuándo escucha o trabaja, ni reacciona, parpadea o sigue tu puntero.";
 "shellReducedMotionWaveformSubject" = "La onda de voz";
 "shellReducedMotionWaveformText" = "se queda quieta mientras hablas.";
+"shellTopBarAsk" = "Hacer una pregunta";
 "shellTopBarBack" = "Atrás";
 "shellTopBarCloseWindow" = "Cerrar la ventana";
 "shellTopBarMaximize" = "Maximizar";

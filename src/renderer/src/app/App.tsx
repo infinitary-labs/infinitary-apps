@@ -14,6 +14,7 @@ import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
+import { AskScreen } from "./AskScreen";
 import { CommandSearch } from "./CommandSearch";
 import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
@@ -175,7 +176,7 @@ export function App() {
           store.showList();
         } else if (store.recording) {
           store.abandonRecording();
-        } else if (store.view === "settings") {
+        } else if (store.view !== "home") {
           store.setView("home");
         } else if (!event.defaultPrevented && !event.isComposing && !store.recordingKeys) {
           leaveMessageField();
@@ -257,6 +258,7 @@ export function App() {
         >
           {board && <HomeScreen />}
           {view === "settings" && <SettingsScreen />}
+          {view === "ask" && <AskScreen />}
         </div>
         {board && <Rail side="right" panels={rails.right} theme={theme} />}
       </div>
@@ -275,6 +277,7 @@ export function App() {
       <TopBar
         view={view}
         onSettings={() => setView("settings")}
+        onAsk={() => setView("ask")}
         onBack={() => setView("home")}
         backButtonRef={backButtonRef}
       />

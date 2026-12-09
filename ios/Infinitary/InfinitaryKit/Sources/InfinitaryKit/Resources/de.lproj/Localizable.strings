@@ -972,6 +972,7 @@
 "commandAmbientStyleWords" = "Musik, Stil, Lofi, Klang, Ambiente, wählen, ändern";
 "commandAmbientToggle" = "Ambient-Musik abspielen oder stoppen";
 "commandAmbientToggleWords" = "Musik, Lofi, Ton, Klang, stoppen";
+"commandAskOpen" = "Eine Frage stellen";
 "commandAutomationPauseAll" = "Alle Automatisierungen pausieren";
 "commandAutomationPauseAllWords" = "Zeitplan, geplant, wiederkehrend, anhalten, stoppen";
 "commandBrowserAddress" = "Zur Adresse des Browsers";
@@ -3546,6 +3547,8 @@
 "refuseACardCoversTheComputers" = "Eine Karte verdeckt die Computer";
 "refuseACardCoversTheProjects" = "Eine Karte verdeckt die Projekte";
 "refuseARecordingIsRunning" = "Eine Aufnahme läuft";
+"refuseAskIsAlreadyOpen" = "Eine Frage stellen ist schon offen";
+"refuseAskIsOpen" = "Eine Frage stellen ist offen";
 "refuseBrowserTabCannotBeFound" = "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden";
 "refuseCardIsComingUp" = "Die Karte wird noch eingeblendet";
 "refuseCloseTheOpenDialogFirst" = "Schließ zuerst den offenen Dialog";
@@ -5881,6 +5884,11 @@
 "shellAmbientQuiet" = "Leise, während du sprichst";
 "shellAmbientStop" = "Hintergrundmusik stoppen";
 "shellAmbientStyleNamed" = "Stil: %1$@";
+"shellAskField" = "Deine Frage";
+"shellAskHint" = "Stell eine Frage und lies die Antwort hier. Was deine Entscheidung braucht, wartet auf dem Startbildschirm.";
+"shellAskNotSent" = "Deine Frage konnte nicht gesendet werden. Versuch es noch einmal.";
+"shellAskSend" = "Fragen";
+"shellAskWaiting" = "Ich denke nach…";
 "shellCardFoldPanels" = "Panels einklappen";
 "shellCardMateAnswering" = "Dein erster Offizier antwortet auf dieser Karte";
 "shellCardNotesFirst" = "Sende die Notizen zuerst als Antwort";
@@ -5994,6 +6002,7 @@
 "shellReducedMotionMateText" = "ist ein einzelnes Standbild. Er zeigt nicht, wann er zuhört oder arbeitet, reagiert nicht, blinzelt nicht und folgt nicht deinem Zeiger.";
 "shellReducedMotionWaveformSubject" = "Die Sprachwelle";
 "shellReducedMotionWaveformText" = "hält still, während du sprichst.";
+"shellTopBarAsk" = "Eine Frage stellen";
 "shellTopBarBack" = "Zurück";
 "shellTopBarCloseWindow" = "Fenster schließen";
 "shellTopBarMaximize" = "Maximieren";

@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "Um cartão está cobrindo os computadores",
   "refuseACardCoversTheProjects": "Um cartão está cobrindo os projetos",
   "refuseARecordingIsRunning": "Há uma gravação em andamento",
+  "refuseAskIsAlreadyOpen": "Fazer uma pergunta já está aberto",
+  "refuseAskIsOpen": "Fazer uma pergunta está aberto",
   "refuseBrowserTabCannotBeFound": "A aba Navegador mostra uma imagem de uma página, então as palavras dela não podem ser buscadas",
   "refuseCardIsComingUp": "O cartão ainda está aparecendo",
   "refuseCloseTheOpenDialogFirst": "Feche primeiro a caixa de diálogo aberta",

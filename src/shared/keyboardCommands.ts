@@ -1086,6 +1086,17 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsPreviousTabWords());
     },
   },
+  // The plain Ask a question screen, chosen by name or from the top bar: no default key.
+  "ask.open": {
+    get label() {
+      return m.commandAskOpen();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
   "settings.open": {
     get label() {
       return m.commandSettingsOpen();

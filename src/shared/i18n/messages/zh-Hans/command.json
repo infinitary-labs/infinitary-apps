@@ -9,6 +9,7 @@
   "commandAmbientStyleWords": "音乐, 风格, lofi, 声音, 氛围, 选择, 更换",
   "commandAmbientToggle": "播放或停止环境音乐",
   "commandAmbientToggleWords": "音乐, lofi, 声音, 背景音, 停止",
+  "commandAskOpen": "提问",
   "commandAutomationPauseAll": "暂停所有自动化",
   "commandAutomationPauseAllWords": "计划, 定时, 重复, 停止",
   "commandBrowserAddress": "前往浏览器地址栏",

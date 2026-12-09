@@ -363,6 +363,7 @@ describe("why a window command cannot run now", () => {
       "cards.next",
       "cards.minimize",
       "cards.maximize",
+      "ask.open",
       "settings.open",
       "settings.keyboard",
       "whats-new.show",
@@ -665,6 +666,9 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.minimize", settings, CLEAR)).toBe("Settings is open");
     expect(commandRefusal("cards.next", settings, CLEAR)).toBe("Settings is open");
     expect(commandRefusal("settings.open", settings, CLEAR)).toBe("Settings is already open");
+    expect(commandRefusal("ask.open", { ...HOME, view: "ask" }, CLEAR)).toBe(
+      "Ask a question is already open",
+    );
     expect(commandRefusal("cards.minimize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",
     );

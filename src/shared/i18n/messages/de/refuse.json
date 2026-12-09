@@ -2,6 +2,8 @@
   "refuseACardCoversTheComputers": "Eine Karte verdeckt die Computer",
   "refuseACardCoversTheProjects": "Eine Karte verdeckt die Projekte",
   "refuseARecordingIsRunning": "Eine Aufnahme läuft",
+  "refuseAskIsAlreadyOpen": "Eine Frage stellen ist schon offen",
+  "refuseAskIsOpen": "Eine Frage stellen ist offen",
   "refuseBrowserTabCannotBeFound": "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden",
   "refuseCardIsComingUp": "Die Karte wird noch eingeblendet",
   "refuseCloseTheOpenDialogFirst": "Schließ zuerst den offenen Dialog",

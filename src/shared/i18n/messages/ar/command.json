@@ -9,6 +9,7 @@
   "commandAmbientStyleWords": "موسيقى، نمط، لوفاي، صوت، أجواء، اختيار، تغيير",
   "commandAmbientToggle": "تشغيل الموسيقى الهادئة أو إيقافها",
   "commandAmbientToggleWords": "موسيقى, lofi, صوت, أجواء, إيقاف",
+  "commandAskOpen": "اطرح سؤالًا",
   "commandAutomationPauseAll": "إيقاف كل عمليات الأتمتة مؤقتًا",
   "commandAutomationPauseAllWords": "جدولة, مجدولة, متكررة, إيقاف",
   "commandBrowserAddress": "الانتقال إلى عنوان المتصفح",

@@ -1,7 +1,7 @@
 /**
  * How every reader of a turn's open calls names one: the note on the task's
- * Activity, the crew status answer, the context block's crew row and the quiet
- * and long-turn wakes. A call is listed from its start until the app hears its
+ * Activity, the crew status answer, the context block's crew row and the quiet,
+ * long-turn and steer-unread wakes. A call is listed from its start until the app hears its
  * end, so the app knows only that no result has reached it, not that the
  * crewmate is inside the call.
  */

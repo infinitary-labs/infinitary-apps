@@ -348,6 +348,32 @@ describe("the idle ladder's standing line in the context block", () => {
   });
 });
 
+describe("a listed open call in the context block's crew row", () => {
+  // Review of INA-9: a call is listed from its start until its end is heard, so the row says what
+  // the app has heard, never that the crewmate is inside the call.
+  it("reads no result from the tool since the time it was listed", () => {
+    const { agent, supervisor } = setup({
+      seedTasks: [{ id: "quiet", title: "Quiet one", status: "running" }],
+    });
+    const since = Date.UTC(2026, 11, 4, 14, 5, 0);
+    const real = supervisor.facts.crewStatus.bind(supervisor.facts);
+    vi.spyOn(supervisor.facts, "crewStatus").mockImplementation((...args) =>
+      real(...args).map((entry) =>
+        entry.taskId === "quiet"
+          ? { ...entry, times: { ...entry.times, calls: [{ tool: "Bash", since }] } }
+          : entry,
+      ),
+    );
+    const crew = decodeContext(agent.buildContextBlock()).crew as Array<{
+      task_id: string;
+      waiting?: string;
+    }>;
+    expect(crew.find((entry) => entry.task_id === "quiet")?.waiting).toBe(
+      "no result from Bash since 2026-12-04T14:05:00.000Z",
+    );
+  });
+});
+
 // INF-5123 finding 3: a start on the model asked for wakes no one, so the
 // crew list the first mate already receives names each task's model.
 describe("the crew list names each started task's model", () => {

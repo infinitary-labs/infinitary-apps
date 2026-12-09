@@ -1,5 +1,12 @@
 import type { ChildProcess } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -284,12 +291,14 @@ export type LaunchOptions = {
    */
   startsOver?: boolean;
   /**
-   * Leave the store reference (`tests/helpers/launchedStore.ts`) in the
-   * data folder before the app starts, for a check outside Playwright that
-   * runs only on a store this launcher ran the app on, such as the Cursor
-   * backend's live check on the account the app's own sign-in made there.
+   * Makes the data folder new inside `parent`, where it outlives this run's
+   * scratch folders, and once the app says it opened that folder, leaves the
+   * store reference there (`tests/helpers/launchedStore.ts`), for a check
+   * outside Playwright that runs only on a store this launcher ran the app
+   * on, such as the Cursor backend's live check on the account the app's own
+   * sign-in made there. Never with `userDataDir`.
    */
-  storeReference?: boolean;
+  storeReference?: { parent: string };
 };
 
 /** Where the default Claude stub lives in a run's userData (its Keychain record too). */
@@ -562,12 +571,16 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (options.entry && options.packaged)
     throw new Error("A custom main entry is not a packaged launch.");
   const appDir = builtAppDir();
+  if (options.storeReference && options.userDataDir) {
+    throw new Error("A store reference goes only in a data folder this launch makes.");
+  }
   // Throwaway dirs survive `close()`: a relaunch test reads the same
   // userData after the first app has quit. scratchDir removes them when this
   // Playwright worker exits, inside the run's private TMPDIR either way.
-  const userDataDir = options.userDataDir ?? scratchDir("infinitary-e2e-");
+  const userDataDir = options.storeReference
+    ? mkdtempSync(join(options.storeReference.parent, "infinitary-store-"))
+    : (options.userDataDir ?? scratchDir("infinitary-e2e-"));
   const homeDir = options.homeDir ?? scratchDir("infinitary-home-");
-  if (options.storeReference) issueStoreReference(userDataDir);
   options.prepareHome?.(homeDir);
 
   let mockProvider: MockProviderServer | undefined = options.reuseMockProvider;
@@ -712,6 +725,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     const keys = options.keys ?? "legacy";
     if (options.shell !== false && keys !== "new-profile")
       await pickKeyPreset(page, keys, { startsOver: options.startsOver === true });
+    if (options.storeReference) {
+      await issueStoreReference(userDataDir, () =>
+        app.evaluate(({ app: electron }) => electron.getPath("userData")),
+      );
+    }
   } catch (error) {
     diagnostics.threads(watch(app).child.pid, "before closing a launch that failed");
     diagnostics.snapshot();

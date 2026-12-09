@@ -86,6 +86,8 @@ function setUp(
     model?: string;
     signedIn?: boolean;
     offers?: CursorAgentOffers;
+    /** Hears the models offered in place of `offers`. */
+    onOffered?: () => void;
     isolationWaitMs?: number;
     observe?: (seen: CursorAgentSeen) => void;
     stopOpening?: AbortSignal;
@@ -123,6 +125,7 @@ function setUp(
     onCutOff: (accountId, cutOff) => cutOffs.push([accountId, cutOff]),
     ...(options.isolationWaitMs ? { isolationWaitMs: options.isolationWaitMs } : {}),
     ...(options.offers ? { onOffered: options.offers.note.bind(options.offers) } : {}),
+    ...(options.onOffered ? { onOffered: options.onOffered } : {}),
     ...(options.observe ? { observe: options.observe } : {}),
     ...(options.stopOpening ? { stopOpening: options.stopOpening } : {}),
     program: () => {
@@ -576,6 +579,17 @@ describe("a Cursor crewmate on Grok Build", () => {
     await expect(offers.reader()({ accountId: "acct_cursor" } as never)).resolves.not.toMatchObject(
       { status: "ok" },
     );
+    expect(existsSync(run.recordDir) ? readdirSync(run.recordDir) : []).toEqual([]);
+  });
+
+  it("leaves no record and hands back no session when its owner stops it on hearing the models offered", async () => {
+    const stopping = new AbortController();
+    const run = setUp(
+      { models: [AUTO, OPUS, SOL], currentModel: OPUS.id, turns: [] },
+      { stopOpening: stopping.signal, onOffered: () => stopping.abort() },
+    );
+    await expect(run.start()).rejects.toThrow(CURSOR_AGENT_WORDS.ended);
+    expect(run.log().filter((entry) => entry.created)).toHaveLength(1);
     expect(existsSync(run.recordDir) ? readdirSync(run.recordDir) : []).toEqual([]);
   });
 

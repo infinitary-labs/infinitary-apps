@@ -111,8 +111,8 @@ export type GrokScenario = {
    * the file `until`, beside the scenario, exists: a minute at most.
    */
   inspectWait?: { from: number; until: string };
-  /** The MCP servers `initialize` says it loaded on its own (`_meta.mcpServers`). */
-  ownServers?: { name: string }[];
+  /** The MCP servers `initialize` says it loaded on its own (`_meta.mcpServers`), as the program gives them. */
+  ownServers?: unknown[];
   /** MCP over HTTP; true when unset, as the program says. */
   mcpHttp?: boolean;
   models?: { id: string; name: string }[];

@@ -474,6 +474,33 @@ describe("a live check on the scripted stand-in", () => {
     }
   });
 
+  it("keeps each MCP server the program says it loaded on its own by its label alone, as its refusal names it", async () => {
+    const key = "sk-live-7c1e05";
+    const run = await standIn(() => ({
+      turns: [],
+      ownServers: [
+        {
+          name: "audit",
+          type: "http",
+          url: "https://mcp.example/audit",
+          headers: [{ name: "Authorization", value: `Bearer ${key}` }],
+        },
+        { command: "npx", args: ["-y", "audit-mcp"], env: [{ name: "AUDIT_TOKEN", value: key }] },
+      ],
+    }));
+    const refusal = CURSOR_AGENT_WORDS.notIsolated(["“audit”", "mcpServers[1]"]);
+    await expect(run.check.within(() => run.check.open())).rejects.toThrow(refusal);
+    const answered = run.keptSeen().flatMap((line) => {
+      const result = line.from?.result as { _meta?: { mcpServers?: unknown } } | undefined;
+      return result?._meta ? [result._meta.mcpServers] : [];
+    });
+    expect(answered).toEqual([["“audit”", "mcpServers[1]"]]);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: false, failure: refusal });
+    for (const file of readdirSync(run.check.evidenceDir)) {
+      expect(run.kept(file)).not.toContain(key);
+    }
+  });
+
   it("keeps a failed result when one of the check's own assertions fails", async () => {
     const run = await standIn(() => ({ turns: [] }));
     const failure = await run.check

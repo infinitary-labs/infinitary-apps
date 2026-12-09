@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   linkSync,
   mkdirSync,
   readdirSync,
@@ -12,6 +13,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
+import type { ModelSlotsState } from "@shared/modelSlots";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cursorAgentAccountHome,
@@ -21,15 +23,20 @@ import {
 import { CURSOR_AGENT_WORDS } from "../../src/core/cursorAgent/cursorAgentSession";
 import { crewmateResume, crewmateResumeToken } from "../../src/core/orchestrator/crewSession";
 import { readProcesses } from "../../src/core/placed/processResources";
+import { openDatabase } from "../../src/core/storage/db";
 import { readSession } from "../../src/core/storage/sessionReader";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "../e2e/accountFixtures";
 import {
   commandRuns,
   liveCrewmate,
   liveCursorAccount,
+  livePlacedModels,
   openedModels,
+  openPlaced,
   ownTools,
   type ProgramSweep,
+  placedOpenings,
   promptsOf,
   type Seen,
 } from "./cursorAgentLiveCheck";
@@ -47,12 +54,15 @@ import { scratchDir } from "./scratchDirs";
  * app open, never writes the person's config or reads their sign-in, reads
  * each answer from the run of the program that gave it and the model each
  * run confirmed (the request names Claude Opus 5.5 among the plan's
- * models), finds the program's shell command by what it was given, has
- * somewhere to keep its evidence before anything starts, and ends by one
- * deadline with its evidence, how it ended included, and no program left
- * behind, even when the program never answers. Each part runs here on the
- * scripted stand-in (`tests/helpers/grokStandIn.ts`), before the person's
- * plan is spent.
+ * models), opens the models the person placed on the Models board by the
+ * ids it saved, one of each family the request names, runs the crewmate's
+ * commands in a home of its own with none of the runner's startup files
+ * (the plan's "app-owned folder"), finds the program's shell command by
+ * what it was given, has somewhere to keep its evidence before anything
+ * starts, and ends by one deadline with its evidence, how it ended
+ * included, and no program left behind, even when the program never
+ * answers. Each part runs here on the scripted stand-in
+ * (`tests/helpers/grokStandIn.ts`), before the person's plan is spent.
  */
 
 const STAND_IN = join(import.meta.dirname, "grokStandIn.ts");
@@ -323,7 +333,57 @@ async function standIn(
         const { pid } = JSON.parse(line) as { pid?: number };
         return typeof pid === "number" ? [pid] : [];
       });
-  return { check, kept, keptSeen, programs, personHome: home };
+  return { check, kept, keptSeen, programs, personHome: home, root };
+}
+
+/** The Cursor offerings the scratch store's Models board had seen, as its record saved them. */
+const SEEN = [
+  "cursor-agent/claude-opus-5-5",
+  "cursor-agent/claude-sonnet-5-5",
+  "cursor-agent/gpt-6.2-sol",
+  "cursor-agent/gemini-4-neon",
+  "cursor-agent/grok-4.7",
+  "cursor-agent/composer-2.5",
+  "cursor-agent/kimi-k3",
+  "cursor-agent/glm-5p3",
+];
+/** The placements that board saved: Claude Opus 5.5 and one model of each other family. */
+const PLACED_ON_BOARD: ModelSlotsState["assignments"] = {
+  "cursor-agent/claude-opus-5-5": ["premium"],
+  "cursor-agent/gemini-4-neon": ["high"],
+  "cursor-agent/gpt-6.2-sol": ["high"],
+  "cursor-agent/glm-5p3": ["medium"],
+  "cursor-agent/kimi-k3": ["low"],
+};
+/**
+ * Part of what a Cursor Ultra sign-in offered in the program check: a model
+ * of each family, two GLM 5 models with ids of their own, and a model whose
+ * id starts as a GPT model's while its name does not.
+ */
+const OFFERED = [
+  { id: "default", name: "Auto" },
+  { id: "grok-4.7", name: "Grok 4.7" },
+  { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
+  { id: "gemini-4-neon", name: "Gemini 4 Neon" },
+  { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
+  { id: "gpt-5.3-codex", name: "Codex 5.3" },
+  { id: "kimi-k3", name: "Kimi K3" },
+  { id: "glm-5.2", name: "GLM 5.2" },
+  { id: "glm-5p3", name: "GLM 5.3" },
+  { id: "glm-5p3-flash", name: "GLM 5.3 Flash" },
+];
+const OPUS = "claude-opus-5-5";
+const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
+const idOf = (key: string) => key.slice(key.indexOf("/") + 1);
+
+/** Saves `assignments` in the store's record through the settings store the Models board saves through. */
+function placeOnBoard(root: string, assignments: ModelSlotsState["assignments"]): void {
+  const db = openDatabase(root);
+  try {
+    new SettingsStore(db).setModelSlots({ version: 1, assignments, seen: SEEN });
+  } finally {
+    db.close();
+  }
 }
 
 describe("a live check on the scripted stand-in", () => {
@@ -741,4 +801,117 @@ describe("a live check on the scripted stand-in", () => {
     expect(kept[2]).toContain('"toolCallId"');
     expect(JSON.parse(run.kept("left.json"))).toEqual([]);
   });
+});
+
+describe("the models a live check opens", () => {
+  it("are the ones the board placed, by the ids it saved, one of each family, where the plan offers two GLM 5 models", async () => {
+    const run = await standIn(() => ({ models: OFFERED }));
+    // Another provider's placement of the same model is not the Cursor plan's.
+    placeOnBoard(run.root, { ...PLACED_ON_BOARD, "anthropic/claude-opus-5-5": ["premium"] });
+    const placed = livePlacedModels(run.root);
+    expect(placed).toEqual([
+      "claude-opus-5-5",
+      "gemini-4-neon",
+      "gpt-6.2-sol",
+      "glm-5p3",
+      "kimi-k3",
+    ]);
+    const others = await run.check.within(() => openPlaced(run.check, placed, OPUS, FAMILIES));
+    expect(others).toEqual(["gemini-4-neon", "gpt-6.2-sol", "glm-5p3", "kimi-k3"]);
+    const seen = run.check.seen();
+    expect(seen.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
+    expect(openedModels(seen).map((opened) => opened.model)).toEqual([
+      "claude-opus-5-5",
+      "gemini-4-neon",
+      "gpt-6.2-sol",
+      "glm-5p3",
+      "kimi-k3",
+    ]);
+    // The board's own ids are kept beside the program's answers.
+    expect(JSON.parse(run.kept("placed.json"))).toEqual(placed);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: true });
+  });
+
+  it("open nothing when the board placed two models of a family, none of one, one of no family or no Claude Opus 5.5", async () => {
+    const run = await standIn(() => ({ models: OFFERED }));
+    placeOnBoard(run.root, { ...PLACED_ON_BOARD, "cursor-agent/glm-5.2": ["low"] });
+    const placed = livePlacedModels(run.root);
+    const failure = await run.check
+      .within(() => openPlaced(run.check, placed, OPUS, FAMILIES))
+      .catch((caught: Error) => caught.message);
+    expect(failure).toBe("The board placed 2 GLM models, not one: glm-5p3, glm-5.2.");
+    expect(run.check.seen()).toEqual([]);
+    expect(run.programs()).toEqual([]);
+    expect(JSON.parse(run.kept("placed.json"))).toEqual(placed);
+
+    const { "cursor-agent/kimi-k3": _kimi, ...noKimi } = PLACED_ON_BOARD;
+    expect(() => placedOpenings(Object.keys(noKimi).map(idOf), OPUS, FAMILIES)).toThrow(
+      "The board placed 0 Kimi models, not one: .",
+    );
+    expect(() =>
+      placedOpenings([...Object.keys(PLACED_ON_BOARD).map(idOf), "grok-4.7"], OPUS, FAMILIES),
+    ).toThrow("The board placed grok-4.7, of no family.");
+    const { "cursor-agent/claude-opus-5-5": _opus, ...noOpus } = PLACED_ON_BOARD;
+    expect(() => placedOpenings(Object.keys(noOpus).map(idOf), OPUS, FAMILIES)).toThrow(
+      "The board placed no claude-opus-5-5.",
+    );
+  });
+
+  it("open nothing after Claude Opus 5.5 when the plan offers no model by a placed id, or names it as another family's", async () => {
+    for (const [placedId, failure] of [
+      ["glm-5.3", "The plan offers no glm-5.3."],
+      ["gpt-5.3-codex", "gpt-5.3-codex is Codex 5.3 on this plan, not a GPT model."],
+    ] as const) {
+      const run = await standIn(() => ({ models: OFFERED }));
+      const family = placedId.startsWith("glm") ? "glm-5p3" : "gpt-6.2-sol";
+      const { [`cursor-agent/${family}`]: _swapped, ...rest } = PLACED_ON_BOARD;
+      placeOnBoard(run.root, { ...rest, [`cursor-agent/${placedId}`]: ["medium"] });
+      const said = await run.check
+        .within(() => openPlaced(run.check, livePlacedModels(run.root), OPUS, FAMILIES))
+        .catch((caught: Error) => caught.message);
+      expect(said).toBe(failure);
+      expect(openedModels(run.check.seen()).map((opened) => opened.model)).toEqual([OPUS]);
+    }
+  });
+});
+
+const SHELL_PROGRAM =
+  process.platform === "win32" ? undefined : ["/bin/zsh", "/bin/bash"].find(existsSync);
+
+describe("the commands of a live check's crewmate", () => {
+  it.skipIf(!SHELL_PROGRAM)(
+    "run in the check's own home, where none of the runner's startup files runs",
+    async () => {
+      // The runner's home and every shell's startup root, each startup file
+      // leaving a mark: zsh reads ZDOTDIR ahead of HOME, bash the file
+      // BASH_ENV names and sh the one ENV names.
+      const runner = realpathSync(scratchDir("infinitary-cursor-live-runner-"));
+      const marks = join(runner, "startup-files-ran");
+      const files = [".zshenv", ".zprofile", ".zshrc", ".zlogin", ".bash_profile", ".profile"];
+      for (const file of files) writeFileSync(join(runner, file), `echo ${file} >> '${marks}'\n`);
+      vi.stubEnv("HOME", runner);
+      vi.stubEnv("ZDOTDIR", runner);
+      vi.stubEnv("BASH_ENV", join(runner, ".profile"));
+      vi.stubEnv("ENV", join(runner, ".profile"));
+      vi.stubEnv("SHELL", SHELL_PROGRAM);
+      const command = 'printf "<%s|%s>" "$HOME" "$SHELL"';
+      const run = await standIn(() => ({
+        turns: [[{ shell: { command, run: true } }, { say: "done" }]],
+      }));
+      const session = await run.check.within(async () => {
+        const opened = await run.check.open();
+        await opened.session.prompt("Run the command.");
+        return opened.session;
+      });
+      const path = session.recordPath();
+      if (!path) throw new Error("no record");
+      const [shell, ...more] = commandRuns(run.check.seen(), readSession(path).entries, command);
+      expect(more).toEqual([]);
+      expect(shell?.completed).toBe(true);
+      expect(shell?.result?.lines.join("\n").match(/<[^>]*>/)?.[0]).toBe(
+        `<${run.check.commandHome}|${SHELL_PROGRAM}>`,
+      );
+      expect(existsSync(marks)).toBe(false);
+    },
+  );
 });

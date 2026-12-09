@@ -82,7 +82,7 @@ What's new brings a closed release note forward the same way, broadcasting `past
 The record's Cards row (FI3-579 piece 1) lists a task's cards through `TaskDetail.cards`: `CardStore.forTask` reads the rows filed under the task plus the card ids its timeline names (`card_raised` / `card_resolved` refs, which reach a first mate decision's card that carries no task id), newest first.
 A closed card reads as the version last seen with `pastCardEndingWords`; an open one reads "On the stage".
 A purged card is absent.
-The row's link goes through the one door above for a closed card (`window.infinitary.cards.showPast`) and `focusCard` for an open one.
+The row's link goes through the one door above for a closed card (`window.infinitary.cards.showPast`) and `focusCard` for an open one, which reads the cards again once when this window does not hold the card yet and says so on the record if it is still missing (`focusCardReadingAgain`, `src/renderer/src/app/cardsReadAgain.ts`).
 The shared minus puts a card aside or reads a note without writing a closing feed line.
 `CrewSupervisor.close` emits neither a `You closed` task line nor a plain `captain dismissed` line; the saved card remains accessible through its record.
 

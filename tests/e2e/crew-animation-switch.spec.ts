@@ -130,6 +130,10 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     await page.waitForTimeout(600);
     const pictures = await picturesDuring(page, 10);
     expect(new Set(pictures).size, "the first mate holds one frame").toBe(1);
+    // Ten readings of a canvas that never painted are also one picture, so the
+    // one frame is read as a painted frame too (docs/crew-orbits.md, "Showing
+    // and hiding the crew").
+    expect(await firstmateDrawn(page), "the held frame is painted").toBe(true);
   } finally {
     await app.close();
   }

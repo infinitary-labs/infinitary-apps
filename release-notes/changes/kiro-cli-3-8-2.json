@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "kiro-cli-3-8-2",
+      "kind": "fix",
+      "title": "Keep Kiro accounts working with CLI 3.8.2",
+      "body": "Kiro account sign-in, health checks, and model discovery now use the commands exposed by Kiro CLI 3.8.2, while each account remains isolated in its own Kiro home.",
+      "area": "subscriptions",
+      "noDocsSite": "The docs site does not yet document Kiro accounts or the Kiro command-line client.",
+      "noPicture": "This compatibility fix changes provider commands and account isolation without changing a rendered view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

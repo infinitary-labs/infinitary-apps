@@ -189,14 +189,19 @@ export class KiroSession implements ModelSession {
   private async attach(): Promise<void> {
     // i18n-exempt: developer-facing invariant.
     if (this.sessionSpec.binding.backend !== "kiro") throw new Error("Kiro binding required."); // i18n-exempt: developer-facing invariant.
-    const env = withTaskShell(hostEnv(), this.sessionSpec.shell);
+    const baseEnv = withTaskShell(hostEnv(), this.sessionSpec.shell);
+    const env = {
+      ...baseEnv,
+      KIRO_HOME: this.sessionSpec.binding.rootDir,
+      XDG_DATA_HOME: this.sessionSpec.binding.rootDir,
+    };
     const launch = (
       this.deps.launch ??
-      ((base, root) => ({
+      ((vendorEnv, _root) => ({
         command: "kiro-cli",
         args: ["acp"],
         cwd: this.sessionSpec.cwd,
-        env: { ...base, XDG_DATA_HOME: root },
+        env: vendorEnv,
       }))
     )(env, this.sessionSpec.binding.rootDir);
     // i18n-exempt: developer-facing missing-client error.

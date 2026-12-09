@@ -37,4 +37,22 @@ describe("Kiro ACP session factory", () => {
       "cannot steer the way this session needs",
     );
   });
+
+  it("passes the account root to Kiro ACP through both isolation variables", async () => {
+    let seen: { env: NodeJS.ProcessEnv; root: string } | undefined;
+    await expect(
+      createKiroSessionFactory({
+        clientVersion: "test",
+        launch: (env, root) => {
+          seen = { env, root };
+          return undefined;
+        },
+      }).open(spec()),
+    ).rejects.toThrow("Kiro CLI is not installed");
+    expect(seen?.root).toBe("/tmp/kiro-root");
+    expect(seen?.env).toMatchObject({
+      KIRO_HOME: "/tmp/kiro-root",
+      XDG_DATA_HOME: "/tmp/kiro-root",
+    });
+  });
 });

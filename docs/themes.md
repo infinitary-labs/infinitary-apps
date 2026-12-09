@@ -99,6 +99,8 @@ A joined view keeps the same information in its own `system-theme.json`.
 If an older build changes the fixed base or color theme, that choice takes effect the next time this build opens.
 A computer that does not list the `desktop-system-theme` contract change receives only the theme fields it understands, including in replies to changes it requested.
 Changing another setting, such as Size, from an older window keeps the system choice and palettes when the fixed theme it sends back is unchanged.
+When an older first mate explicitly asks a paired window for a fixed theme, the window switches to it even if it matches the saved fallback.
+It keeps both palettes for the next time Match system is selected.
 
 A view that does not list the `color-theme` contract change is never sent the field, and one that does not list `own-color-themes` is never sent `ownColorThemes` (`viewHello.ts`), so it never saves a look it cannot read back.
 A view keeps its own look, color theme included.

@@ -110,6 +110,13 @@ export async function answerWindowAsk(
         if (Object.hasOwn(asks, field)) next[field] = asks[field];
         else delete next[field];
       }
+      if (channel === "inf:settings:appearance:set") {
+        const fields = new Set(changes.map(({ field }) => field));
+        if ((fields.has("theme") || fields.has("colorTheme")) && !fields.has("themeMode")) {
+          delete next.themeMode;
+          if (!fields.has("colorTheme")) delete next.colorTheme;
+        }
+      }
       said = {
         ok: true,
         result: valueForHome(wholeRead, await answer(channel, [next])),

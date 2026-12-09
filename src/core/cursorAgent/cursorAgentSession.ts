@@ -47,6 +47,7 @@ import {
   cursorAgentEnv,
   ensureCursorAgentHome,
   hasCursorAgentTokenFile,
+  type IsolationCheck,
 } from "./cursorAgentFolder";
 import { isServedCursorAgentModel } from "./cursorAgentModels";
 import { GROK_ACP_WORDS } from "./grokExecutable";
@@ -186,12 +187,22 @@ export type CursorAgentSessionDeps = {
   /** Platform override for tests; defaults to `hostPlatform()`. */
   platform?: NodeJS.Platform;
   /**
-   * Each protocol message the program was sent or sent back, with the
-   * process it went to, for a check that keeps a trace of them. A header
-   * given for a tool server, which carries its key, is named only as present.
+   * What the program said it would load before each start, and each
+   * protocol message it was sent or sent back with the process it went to,
+   * for a check that keeps a trace of them. A header given for a tool
+   * server, which carries its key, is named only as present.
    */
-  observe?: (pid: number, seen: AcpSeen) => void;
+  observe?: (seen: CursorAgentSeen) => void;
+  /**
+   * The owner's end of every opening this factory has under way: each
+   * session still opening then ends as its own `dispose` ends it, its
+   * program with it, and the opening fails.
+   */
+  stopOpening?: AbortSignal;
 };
+
+/** What a session's observer sees (`observe`). */
+export type CursorAgentSeen = ({ pid: number } & AcpSeen) | { inspected: IsolationCheck };
 
 /** A refusal that carries the class it was typed with. */
 class CursorAgentRefusal extends Error {
@@ -247,6 +258,8 @@ export class CursorAgentSession implements ModelSession {
   private readonly toolServer: AcpToolServer;
   private readonly own: ReadonlySet<string>;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
+  /** Aborted by `dispose`, which ends a start of the program under way at once. */
+  private readonly ending = new AbortController();
 
   private constructor(
     private readonly spec: SessionSpec,
@@ -273,13 +286,18 @@ export class CursorAgentSession implements ModelSession {
     const resumeId =
       record.resume?.backend === "cursor-agent" ? record.resume.sessionId : undefined;
     const session = new CursorAgentSession(spec, record.dir, resumeId, deps);
+    const stop = () => session.dispose();
+    deps.stopOpening?.addEventListener("abort", stop, { once: true });
     try {
+      if (deps.stopOpening?.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
       await session.stageSkills();
       await session.attach();
     } catch (caught) {
       session.dispose();
       if (caught instanceof CursorAgentRefusal && caught.cutOff) session.noteCutOff(caught.cutOff);
       throw caught;
+    } finally {
+      deps.stopOpening?.removeEventListener("abort", stop);
     }
     return session;
   }
@@ -405,6 +423,7 @@ export class CursorAgentSession implements ModelSession {
   dispose(): void {
     if (this.life === "disposed") return;
     this.life = "disposed";
+    this.ending.abort();
     const turn = this.turn;
     if (turn.kind === "running") this.finish(turn, { error: CURSOR_AGENT_WORDS.ended });
     const live = this.live;
@@ -449,7 +468,10 @@ export class CursorAgentSession implements ModelSession {
       env: launchEnv,
       cwd: this.spec.cwd,
       ...(this.deps.isolationWaitMs !== undefined ? { waitMs: this.deps.isolationWaitMs } : {}),
+      signal: this.ending.signal,
     });
+    this.deps.observe?.({ inspected: isolation });
+    if (this.ending.signal.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
     if (isolation.outcome === "found") {
       throw new Error(CURSOR_AGENT_WORDS.notIsolated(isolation.found));
     }
@@ -468,17 +490,24 @@ export class CursorAgentSession implements ModelSession {
       },
       (method, params) => this.answerRequest(method, params),
       GROK_ACP_WORDS,
-      observe && ((seen) => observe(acp.pid ?? 0, headersHidden(seen))),
+      observe && ((seen) => observe({ pid: acp.pid ?? 0, ...headersHidden(seen) })),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
+    // Ended mid-start, the program stops now rather than once the exchange
+    // under way answers or runs out its wait.
+    const end = () => void acp.close(500);
+    this.ending.signal.addEventListener("abort", end, { once: true });
     try {
       return await this.handshake(acp);
     } catch (caught) {
       await acp.close(500);
+      if (this.ending.signal.aborted) throw new Error(CURSOR_AGENT_WORDS.ended);
       // Any startup exchange may answer that the sign-in is gone.
       if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) throw signedOut();
       throw caught;
+    } finally {
+      this.ending.signal.removeEventListener("abort", end);
     }
   }
 

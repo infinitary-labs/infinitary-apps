@@ -161,7 +161,12 @@ export async function checkIsolation(input: {
   env: NodeJS.ProcessEnv;
   cwd: string;
   waitMs?: number;
+  /** The session's own end, which ends the check at once. */
+  signal?: AbortSignal;
 }): Promise<IsolationCheck> {
+  // i18n-exempt: log words for developers, carried in an unchecked outcome
+  const ended = "the session ended before inspect answered";
+  if (input.signal?.aborted) return { outcome: "unchecked", why: ended };
   const answer = await new Promise<{ code: number | null; stdout: string; error?: string }>(
     (resolve) => {
       const child = spawn(input.program.command, [...input.program.args, "inspect", "--json"], {
@@ -179,6 +184,7 @@ export async function checkIsolation(input: {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        input.signal?.removeEventListener("abort", end);
         resolve(result);
       };
       const retire = (error: string) => {
@@ -193,6 +199,8 @@ export async function checkIsolation(input: {
         input.waitMs ?? ISOLATION_CHECK_MS,
       );
       timer.unref?.();
+      const end = () => retire(ended);
+      input.signal?.addEventListener("abort", end, { once: true });
       child.stdout?.setEncoding("utf8");
       child.stdout?.on("data", (chunk: string) => {
         if (settled) return;

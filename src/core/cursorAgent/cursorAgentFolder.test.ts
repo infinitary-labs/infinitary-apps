@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { grokInspectReport } from "../../../tests/helpers/grokInspect";
@@ -6,6 +6,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   cursorAgentConfig,
   cursorAgentEnv,
+  ensureCursorAgentHome,
   inspectedLists,
   loadedFromOutside,
 } from "./cursorAgentFolder";
@@ -124,7 +125,7 @@ describe("what Grok Build would load", () => {
 
 describe("the account folder's config and environment", () => {
   it("turns off the program's updates and memory and what it would gather from Claude's, Cursor's and Codex's folders, and gives commands the person's home", () => {
-    const config = cursorAgentConfig({ HOME: "/Users/ada" }, "darwin");
+    const config = cursorAgentConfig({ HOME: "/Users/ada" }, "darwin", "/vault/acct/home/.grok");
     expect(config).toContain("[cli]\nauto_update = false");
     expect(config).toContain("[auth]\nforce_cursor_sign_in = true");
     expect(config).toContain("[memory]\nenabled = false");
@@ -135,9 +136,22 @@ describe("the account folder's config and environment", () => {
     }
     expect(config).toContain("[compat.codex]\nhooks = false\nskills = false");
     expect(config).toContain('[env]\nHOME = "/Users/ada"');
-    expect(cursorAgentConfig({ USERPROFILE: "C:\\Users\\Ada" }, "win32")).toContain(
-      '[env]\nUSERPROFILE = "C:\\\\Users\\\\Ada"',
-    );
+    expect(
+      cursorAgentConfig({ USERPROFILE: "C:\\Users\\Ada" }, "win32", "C:\\vault\\acct\\home\\.grok"),
+    ).toContain('[env]\nUSERPROFILE = "C:\\\\Users\\\\Ada"');
+  });
+
+  // Intent: a defect the live check found on the installed 2.0.15. The
+  // program caches the skills it ships in its own folder during an
+  // account's first session, after which every later session on that
+  // account refused at its isolation check.
+  it("hides the skills the program ships and caches in the account's own folder", () => {
+    const home = join(scratchDir("cursor-account-"), "home");
+    ensureCursorAgentHome(home, { HOME: "/Users/ada" }, "darwin");
+    const config = readFileSync(join(home, ".grok", "config.toml"), "utf8");
+    // A TOML basic string of the cache's path, its backslashes escaped on Windows.
+    const cache = JSON.stringify(join(home, ".grok", "bundled", "skills"));
+    expect(config).toContain(`[skills]\nignore = [${cache}]`);
   });
 
   it("runs the program in the account's home and leaves out every variable that could point it at the person's own sign-in or key", () => {

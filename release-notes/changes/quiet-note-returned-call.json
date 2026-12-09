@@ -4,8 +4,8 @@
       "id": "quiet-note-returned-call",
       "kind": "fix",
       "area": "crewmates",
-      "title": "A quiet crewmate's note no longer names a step that already finished",
-      "body": "When a crewmate goes quiet, the note on its task record says which step it is inside only while that step is still running. If a step reports that it started again after it had finished, the note no longer says the crewmate is inside it.",
+      "title": "A quiet crewmate's note says what the app has heard, not where the crewmate is",
+      "body": "When a crewmate goes quiet, the note on its task record now says there has been no result from a step for a stretch of time, instead of saying the crewmate is inside that step. Before, a step that had already finished could still be named as where it was stuck.",
       "noPicture": "This changes one line of text in a task's record, not how any view looks.",
       "provenance": { "origin": "change" }
     }

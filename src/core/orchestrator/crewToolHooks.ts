@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { type SpeedSelection, speedNote } from "@shared/crewSpeed";
 import { COMPUTER, HOME } from "@shared/deviceNames";
-import { type FmEvent, isProgressTool } from "@shared/events";
+import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
 import { planOf } from "@shared/taskPlan";
@@ -886,7 +886,6 @@ export class CrewToolHooks {
         break;
       }
       case "tool_start": {
-        if (task.endedCalls.has(event.callId)) break;
         task.answeredAt = this.core.now();
         task.requestSince = undefined;
         task.openCalls.set(event.callId, { tool: event.toolName, since: this.core.now() });
@@ -894,8 +893,6 @@ export class CrewToolHooks {
       }
       case "tool_end": {
         task.openCalls.delete(event.callId);
-        // Context shortening and retries reuse their ids within a turn.
-        if (!isProgressTool(event.toolName)) task.endedCalls.add(event.callId);
         if (event.usage) this.core.turns.recordUsage(task, event.usage);
         if (event.observed) this.core.turns.recordUsage(task, event.observed, true);
         break;

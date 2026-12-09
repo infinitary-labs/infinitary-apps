@@ -302,13 +302,6 @@ export type TaskRuntime = {
    */
   openCalls: Map<string, { tool: string; since: number }>;
   /**
-   * The ids of the model's tool calls that returned this turn: a `tool_start`
-   * heard for one afterwards is not listed as open, since no end would follow
-   * to close it. Progress calls (context shortening, retries) repeat their
-   * ids within a turn, so they are never kept here.
-   */
-  endedCalls: Set<string>;
-  /**
    * The steers handed into the turn that its session has not read yet,
    * oldest first: one is read once the session says so (`input_read`), or
    * once a model request begins after it was handed over (INF-2603).

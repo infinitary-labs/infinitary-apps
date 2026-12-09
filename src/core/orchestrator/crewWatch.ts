@@ -932,7 +932,8 @@ export class CrewWatch {
     const age = (since: number) => formatDurationShort(Math.max(0, now - since));
     const parts = [
       ...calls.map(
-        (call) => `inside ${call.tool} ${age(call.since)}${call.step ? ` at ${call.step}` : ""}`,
+        (call) =>
+          `no result from ${call.tool} for ${age(call.since)}${call.step ? ` at ${call.step}` : ""}`,
       ),
       ...(steers > 0
         ? [
@@ -1007,7 +1008,8 @@ export class CrewWatch {
       const request = calls.length === 0 ? task.requestSince : undefined;
       const waits = [
         ...calls.map(
-          (call) => `inside ${call.tool} for ${formatDurationShort(Math.max(0, now - call.since))}`,
+          (call) =>
+            `no result from ${call.tool} for ${formatDurationShort(Math.max(0, now - call.since))}`,
         ),
         ...(unread.length > 0
           ? [`${unread.length} steer${unread.length === 1 ? "" : "s"} unread`]

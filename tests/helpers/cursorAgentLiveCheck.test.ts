@@ -28,6 +28,7 @@ import {
   liveCrewmate,
   liveCursorAccount,
   openedModels,
+  ownTools,
   type ProgramSweep,
   promptsOf,
   type Seen,
@@ -564,6 +565,23 @@ describe("a live check on the scripted stand-in", () => {
       "claude-opus-5-5",
       "gemini-4-neon",
     ]);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: true });
+  });
+
+  it("opens its crewmate with the program's own web search and fetch taken away, as the app does, and reads the tools each run lists as its own", async () => {
+    // docs/web-search.md, "What a crewmate session is served": a Cursor
+    // crewmate's search is the app's routed web_search.
+    const run = await standIn(() => ({}));
+    await run.check.within(async () => {
+      const { session } = await run.check.open();
+      session.dispose();
+      await session.closed();
+    });
+    const [opened, ...more] = ownTools(run.check.seen());
+    expect(more).toEqual([]);
+    expect(opened?.tools).toContain("run_terminal_command");
+    expect(opened?.tools).not.toContain("web_search");
+    expect(opened?.tools).not.toContain("web_fetch");
     expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: true });
   });
 

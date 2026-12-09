@@ -486,7 +486,17 @@ export class CursorAgentSession implements ModelSession {
     const acp: AcpConnection = new AcpConnection(
       {
         command: program.command,
-        args: [...program.args, "agent", "--no-leader", "stdio"],
+        // The program's own web search and fetch follow no row of the app's
+        // Web search list, so they go whenever the app takes the provider's
+        // search away (docs/web-search.md); the flag is the program's, read
+        // before its subcommand.
+        args: [
+          ...program.args,
+          ...(this.spec.providerSearch === false ? ["--disable-web-search"] : []),
+          "agent",
+          "--no-leader",
+          "stdio",
+        ],
         cwd: this.spec.cwd,
         env: launchEnv,
       },

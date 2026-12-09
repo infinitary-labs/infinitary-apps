@@ -18,8 +18,9 @@ import type { GrokScenario } from "../../../tests/helpers/grokStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { crewmateResume, crewmateResumeToken } from "../orchestrator/crewSession";
+import { WEB_SEARCH_TOOL } from "../pi/webSearchTool";
 import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
-import { boundTool } from "../session/tools";
+import { bindTool, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { CursorAgentOffers } from "./cursorAgentModels";
 import { CURSOR_AGENT_WORDS, type CursorAgentSeen } from "./cursorAgentSession";
@@ -319,6 +320,53 @@ describe("a Cursor crewmate on Grok Build", () => {
       "Done: the tests pass.",
       "Second turn.",
     ]);
+  });
+
+  it("turns the program's own web search and fetch off when the app takes the provider's search away, leaving the app's routed search, or none when every row is off", async () => {
+    // docs/web-search.md, "What a crewmate session is served": the program's
+    // own search follows no row of the Web search list.
+    const searched: string[] = [];
+    const routed = bindTool(WEB_SEARCH_TOOL, {
+      onWebSearch: async ({ query }) => {
+        searched.push(query);
+        return `web_search "${query}" with Exa Free: 0 pages.`;
+      },
+    });
+    const run = setUp({
+      models: [AUTO, OPUS],
+      currentModel: AUTO.id,
+      turns: [
+        [
+          { tool: { name: "web_search", args: { query: "print shop opening hours" } } },
+          { say: "Searched." },
+        ],
+        [{ tool: { name: "note_progress", args: { text: "No search" } } }, { say: "Noted." }],
+      ],
+    });
+    const listed = await run.start(undefined, {
+      providerSearch: false,
+      tools: [noteTool, routed],
+    });
+    await listed.prompt("Find the print shop's opening hours.");
+    const none = await run.start(undefined, { providerSearch: false, tools: [noteTool] });
+    await none.prompt("Note that there is no search.");
+
+    expect(run.starts().map((entry) => entry.args)).toEqual([
+      ["inspect", "--json"],
+      ["--disable-web-search", "agent", "--no-leader", "stdio"],
+      ["inspect", "--json"],
+      ["--disable-web-search", "agent", "--no-leader", "stdio"],
+    ]);
+    expect(run.log()).toContainEqual({ listedTools: ["note_progress", "web_search"] });
+    expect(searched).toEqual(["print shop opening hours"]);
+    expect(run.log()).toContainEqual({
+      toolResult: {
+        content: [
+          { type: "text", text: 'web_search "print shop opening hours" with Exa Free: 0 pages.' },
+        ],
+      },
+    });
+    expect(run.log()).toContainEqual({ listedTools: ["note_progress"] });
   });
 
   it("refuses a call of the app's tools that lacks the session's key, before any tool runs", async () => {

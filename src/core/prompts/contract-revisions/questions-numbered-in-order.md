@@ -10,4 +10,4 @@ An answer is keyed by the question's control name, never its number, so a renumb
 
 It alters no served sentence: `node scripts/served-sentences.ts` lists one added sentence and nothing removed or altered, for the first mate and the crewmate alike.
 
-The new words cost the first mate's fixed part 33 tokens by the app's count: the core reads 22,408 tokens, up from 22,375, against its budget of 29,658.
+The new words cost the first mate's fixed part 33 tokens by the app's count: the core reads 20,279 tokens, up from 20,246, above its budget of 19,772, which the core already passed before this change, and under its hard line of 1.25 times that budget.

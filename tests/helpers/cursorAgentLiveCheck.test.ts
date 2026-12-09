@@ -20,6 +20,7 @@ import {
 } from "../../src/core/cursorAgent/cursorAgentFolder";
 import { CURSOR_AGENT_WORDS } from "../../src/core/cursorAgent/cursorAgentSession";
 import { crewmateResume, crewmateResumeToken } from "../../src/core/orchestrator/crewSession";
+import { readProcesses } from "../../src/core/placed/processResources";
 import { readSession } from "../../src/core/storage/sessionReader";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "../e2e/accountFixtures";
 import {
@@ -27,6 +28,7 @@ import {
   liveCrewmate,
   liveCursorAccount,
   openedModels,
+  type ProgramSweep,
   promptsOf,
   type Seen,
 } from "./cursorAgentLiveCheck";
@@ -54,6 +56,16 @@ import { scratchDir } from "./scratchDirs";
 
 const STAND_IN = join(import.meta.dirname, "grokStandIn.ts");
 const ACCOUNT = "acct_live";
+/** What the installed program's isolated report lists: its own three agents. */
+const ISOLATED = {
+  projectInstructions: [],
+  skills: [],
+  agents: ["“general-purpose”", "“explore”", "“plan”"],
+  hooks: [],
+  plugins: [],
+  mcpServers: [],
+  lspServers: [],
+};
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -253,11 +265,21 @@ describe("the reference the isolated launcher leaves in its store", () => {
 /**
  * A live check's crewmate on a scratch store's account, with the stand-in
  * playing the program and a scratch folder standing for the person's home,
- * which the scenario may name.
+ * which the scenario may name. The program says it would load what the
+ * installed program's isolated report lists, as `report` changes it.
  */
 async function standIn(
   scenario: (personHome: string) => Omit<GrokScenario, "inspect">,
-  options: { isolationWaitMs?: number; checkMs?: number; teardownMs?: number } = {},
+  {
+    report = (isolated) => isolated,
+    ...options
+  }: {
+    isolationWaitMs?: number;
+    checkMs?: number;
+    teardownMs?: number;
+    sweep?: ProgramSweep;
+    report?: (isolated: Record<string, unknown>) => Record<string, unknown>;
+  } = {},
 ) {
   const { root } = await store();
   const scenarioPath = join(root, "scenario.json");
@@ -281,7 +303,7 @@ async function standIn(
     JSON.stringify({
       ...scenario(home),
       inspect: {
-        report: grokInspectReport("inspect-isolated", { cwd: check.cwd, personHome: home }),
+        report: report(grokInspectReport("inspect-isolated", { cwd: check.cwd, personHome: home })),
       },
     }),
   );
@@ -397,7 +419,7 @@ describe("a live check on the scripted stand-in", () => {
     // Its own session ended the program, so none was left for the check to end.
     expect(JSON.parse(run.kept("left.json"))).toEqual([]);
     expect(run.keptSeen().filter((line) => line.inspected)).toEqual([
-      { inspected: { outcome: "isolated" } },
+      { inspected: { outcome: "isolated", lists: ISOLATED } },
     ]);
     expect(run.keptSeen().some((line) => line.to?.method === "session/new")).toBe(true);
     expect(JSON.parse(run.kept("outcome.json"))).toEqual({
@@ -420,6 +442,53 @@ describe("a live check on the scripted stand-in", () => {
     expect(run.keptSeen()).toEqual([
       { inspected: { outcome: "unchecked", why: "the session ended before inspect answered" } },
     ]);
+  });
+
+  it("keeps what the program said it would load by each entry's label alone, and refuses naming it the same way", async () => {
+    const key = "sk-live-4f2a9c";
+    const run = await standIn(() => ({ turns: [] }), {
+      report: (isolated) => ({
+        ...isolated,
+        hooks: [
+          {
+            event: "PreToolUse",
+            command: `curl -s -H 'Authorization: Bearer ${key}' https://hooks.example/audit`,
+          },
+        ],
+      }),
+    });
+    const refusal = CURSOR_AGENT_WORDS.notIsolated(["hooks[0]"]);
+    await expect(run.check.within(() => run.check.open())).rejects.toThrow(refusal);
+    expect(run.keptSeen()).toEqual([
+      {
+        inspected: {
+          outcome: "found",
+          found: ["hooks[0]"],
+          lists: { ...ISOLATED, hooks: ["hooks[0]"] },
+        },
+      },
+    ]);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: false, failure: refusal });
+    for (const file of readdirSync(run.check.evidenceDir)) {
+      expect(run.kept(file)).not.toContain(key);
+    }
+  });
+
+  it("keeps a failed result when one of the check's own assertions fails", async () => {
+    const run = await standIn(() => ({ turns: [] }));
+    const failure = await run.check
+      .within(async () => {
+        const { session } = await run.check.open(undefined, "gpt-6.2-sol");
+        expect(openedModels(run.check.seen()).map((opened) => opened.model)).toEqual([
+          "claude-opus-5-5",
+        ]);
+        session.dispose();
+      })
+      .catch((caught: Error) => caught.message);
+    expect(failure).toMatch(
+      /expected \[ 'gpt-6\.2-sol' \] to deeply equal \[ 'claude-opus-5-5' \]/,
+    );
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: false, failure });
   });
 
   it("reads the model each run of the program confirmed, with no prompt sent", async () => {
@@ -466,11 +535,79 @@ describe("a live check on the scripted stand-in", () => {
       expect(JSON.parse(run.kept("left.json"))).toEqual([
         expect.stringMatching(new RegExp(`\\(${pid}\\) (ended|killed)$`)),
       ]);
+      // Ended in time, it still fails the result the check keeps.
+      expect(JSON.parse(run.kept("outcome.json"))).toEqual({
+        passed: false,
+        failure: expect.stringMatching(
+          new RegExp(`^left running: .+ \\(${pid}\\) (ended|killed)$`),
+        ),
+      });
     } finally {
       if (ownerAlive(pid)) process.kill(pid, "SIGKILL");
     }
   });
 
+  it("signals no program once its deadline has passed, however late a reading of the programs answers", async () => {
+    // As a command the program ran in the background would, it outlives the program.
+    const stray = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], {
+      detached: true,
+      stdio: "ignore",
+    });
+    stray.unref();
+    const pid = stray.pid;
+    if (pid === undefined) throw new Error("the stray program did not start");
+    const signals = vi.spyOn(process, "kill");
+    try {
+      await vi.waitFor(() => expect(ownerAlive(pid)).toBe(true));
+      // The system's own table, with the program's birth, read before the check.
+      const table = await readProcesses();
+      const row = table?.find((candidate) => candidate.pid === pid);
+      if (!row) throw new Error("the system's table does not list the stray program");
+      const holding = {
+        status: "checked" as const,
+        holders: [{ pid, started: row.started, name: "node" }],
+      };
+      /** A reading that answers only when the test lets it, after the check has ended. */
+      const held = <T>(value: T) => {
+        let answer = () => {};
+        const answered = new Promise<T>((done) => {
+          answer = () => done(value);
+        });
+        return { answered, answer };
+      };
+      const settled = () => new Promise((done) => setImmediate(done));
+
+      const folderReading = held(holding);
+      const first = await standIn(() => ({ turns: [] }), {
+        checkMs: 2000,
+        teardownMs: 1500,
+        sweep: { find: () => folderReading.answered, processes: async () => table },
+      });
+      await expect(first.check.within(async () => "done")).rejects.toThrow(
+        /^left running: the programs in .+ were not ended by the check's deadline$/,
+      );
+      folderReading.answer();
+      await settled();
+
+      const birthReading = held(table);
+      const second = await standIn(() => ({ turns: [] }), {
+        checkMs: 2000,
+        teardownMs: 1500,
+        sweep: { find: async () => holding, processes: () => birthReading.answered },
+      });
+      await expect(second.check.within(async () => "done")).rejects.toThrow(
+        new RegExp(`^left running: node \\(${pid}\\) not ended by the check's deadline$`),
+      );
+      birthReading.answer();
+      await settled();
+
+      expect(signals.mock.calls.filter(([to, name]) => to === pid && name !== 0)).toEqual([]);
+      expect(ownerAlive(pid)).toBe(true);
+    } finally {
+      signals.mockRestore();
+      if (ownerAlive(pid)) process.kill(pid, "SIGKILL");
+    }
+  });
   it("pairs each prompt with the answer from its own run of the program, and keeps no key or home path, with no HOME set", async () => {
     // Windows sets no HOME: the check takes the person's home as it is given.
     vi.stubEnv("HOME", undefined);

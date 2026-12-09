@@ -21,9 +21,9 @@ Only one Cursor account runs at a time per computer (`accountMode: "one_active"`
 The program holds the person's Cursor sign-in, and only the program uses it.
 Infinitary never reads, copies or sends that sign-in, never calls Cursor itself and never names itself as another client: it names itself `infinitary` in the protocol's `initialize`.
 Tests use a scripted stand-in for the program (`tests/helpers/grokStandIn.ts`), never a real Cursor sign-in; `src/core/cursorAgent/cursorAgentTools.live.test.ts` runs the real program on the Cursor account the app's own sign-in made in a scratch store, one named check per run, only when a person asks for it (`docs/test-cohorts.md`).
-It runs only on a store the isolated launcher made and left its reference in once the app said it opened that folder (`launchApp`'s `storeReference`, `tests/helpers/launchedStore.ts`), outside the person's home folder, reads that store's registry without opening it as the vault, and refuses an account folder outside the store and any link or second name on the way to the program's config and sign-in.
-It reads what the program said it would load and what it was sent and answered through the session's own observer (`observe`, which names a tool server's key only as present), and refuses to start without a folder that can keep its evidence.
-It ends by one deadline inside the test's own limit: a session still opening then ends through its own session (`stopOpening`), as a disposed session ends a start of the program under way, every program still at work in its folder is ended, and the evidence, with how the check ended, is kept whether it passed or failed; `tests/helpers/cursorAgentLiveCheck.test.ts` runs each of those parts on the stand-in.
+It runs only on a store the isolated launcher made and left its reference in once the app said it opened that folder (`launchApp`'s `storeReference`, `tests/helpers/launchedStore.ts`; a launch that also names a data folder of its own is refused before anything starts), outside the person's home folder, reads that store's registry without opening it as the vault, and refuses an account folder outside the store and any link or second name on the way to the program's config and sign-in.
+It reads what the program said it would load, each list of that report by each entry's label alone, and what the program was sent and answered, through the session's own observer (`observe`, which names a tool server's key only as present), and refuses to start without a folder that can keep its evidence.
+Each check makes its assertions inside that run, and it ends by one deadline inside the test's own limit: a session still opening then ends through its own session (`stopOpening`), as a disposed session ends a start of the program under way, every program still at work in its folder is ended, with no signal once the deadline has passed, however late a reading of the programs answers, and the evidence is kept whether the check passed or failed, with its result: passed only when every assertion passed and no program was left; `tests/helpers/cursorAgentLiveCheck.test.ts` runs each of those parts on the stand-in.
 
 ## Finding and starting the program
 
@@ -45,6 +45,7 @@ The app writes the folder's `config.toml` at every start: no automatic updates, 
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.
+It names each by its file, else its name, else its place in the report, such as `hooks[0]`, and never by anything else an entry holds, which can be a command, its environment or a key (`entryLabel`).
 A file counts as inside only when its real path, links followed, lies inside the working copy's real path, so a link in the working copy to a file elsewhere, or a listed file that cannot be found, refuses the session too.
 An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing; at the deadline the check kills the program and stops reading its output, even while a process it started holds that output open.
 The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session.
@@ -54,6 +55,7 @@ The program's `initialize` answer names the MCP servers it loaded on its own, an
 The Agent Client Protocol is JSON-RPC 2.0, one message per line on the program's stdin and stdout (`src/core/acp/acpConnection.ts`, shared with the Antigravity client).
 A session opens with `session/new`, or reopens its recorded conversation with `session/resume`, and chooses its model with `session/set_config_option`.
 Each of those exchanges, and `initialize`, waits two minutes at most; a program that stays silent is stopped and the session refused.
+A session ended while it starts the program goes no further: an answer that comes in as the program is being closed starts no further exchange and opens no conversation.
 A recorded conversation the program cannot reopen starts a new one, which the crew carries as a conversation that could not be reopened.
 A turn is one `session/prompt`; the program streams `session/update` notifications for words, thinking and tool calls, and answers the prompt with its stop reason and its usage in `_meta.usage`.
 The program counts the input it read from the cache and wrote to it inside its input count, so the session reports input as what is left after both (`grokUsageOf`).

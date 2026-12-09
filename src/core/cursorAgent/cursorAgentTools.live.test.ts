@@ -72,7 +72,11 @@ const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
 vi.setConfig({ testTimeout: 300_000 });
 
-/** A crewmate on the store's Cursor account and the installed program, keeping its evidence as `name`. */
+/**
+ * A crewmate on the store's Cursor account and the installed program,
+ * keeping its evidence as `name`. Each check makes every assertion inside
+ * its `within`, so the result the evidence keeps is the test's own.
+ */
 function crewmate(name: string, instructions: string, model = MODEL) {
   return liveCrewmate({
     ...liveCursorAccount(STORE),
@@ -108,61 +112,63 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
       const instructions =
         "You are a crewmate checking your tools. Keep every answer to one short line. The word for this check is HERON.";
       const check = crewmate("turn", instructions);
-      const turn = await check.within(async () => {
-        const opened = await check.open();
-        await opened.session.prompt(
+      await check.within(async () => {
+        const turn = await check.open();
+        await turn.session.prompt(
           'Call the tool note_progress once with the text "Live check", then run the shell command `echo "$HOME"` once. Then answer with the check\'s word only.',
         );
-        return opened;
+        expect(failures(turn.events)).toEqual([]);
+        const log = check.seen();
+
+        // The program's own answer to the prompt names the model the turn ran on.
+        const [prompt, ...more] = promptsOf(log);
+        expect(more).toEqual([]);
+        expect(prompt?.answer?.stopReason).toBe("end_turn");
+        expect(prompt?.answer?._meta?.modelId).toBe(MODEL);
+        // The app's instructions lead the first prompt, before the person's words.
+        expect(prompt?.blocks[0]?.text).toContain(instructions);
+        expect(prompt?.blocks.at(-1)?.text).toContain("note_progress");
+
+        // Every permission the program asked was answered with its allow-once option.
+        const asked = log.filter((line) => line.from?.method === "session/request_permission");
+        expect(asked.length).toBeGreaterThan(0);
+        for (const ask of asked) {
+          const options = (ask.from?.params?.options ?? []) as {
+            optionId: string;
+            kind: string;
+          }[];
+          const once = options.find((option) => option.kind === "allow_once")?.optionId;
+          const answer = log.find(
+            (line) => line.pid === ask.pid && line.to?.id === ask.from?.id && !line.to?.method,
+          )?.to;
+          expect(once).toBeDefined();
+          expect(answer?.result).toEqual({ outcome: { outcome: "selected", optionId: once } });
+        }
+
+        // The app's tool ran once, on the words the prompt gave it.
+        expect(check.delegate.calls.filter((call) => call.callback === "onProgress")).toEqual([
+          { callback: "onProgress", input: "Live check" },
+        ]);
+        const record = recordOf(turn.session);
+        expect(record.dialect).toBe("pi");
+        expect(sessionToolCalls(record.text, "pi").map((call) => call.name)).toContain(
+          "note_progress",
+        );
+        expect(
+          sessionAssistantLines(record.text, "pi")
+            .flatMap((line) => line.texts)
+            .join(" "),
+        ).toMatch(/HERON/);
+
+        // The program's own shell call of the command completed, and its own
+        // result in the record is the person's home, which the program's
+        // config gives the commands it runs while it runs in the account's.
+        const [shell, ...others] = commandRuns(log, record.entries, 'echo "$HOME"');
+        expect(others).toEqual([]);
+        expect(shell?.completed).toBe(true);
+        expect(shell?.result?.isError).toBe(false);
+        expect(shell?.result?.lines).toContain(hostEnv().HOME);
       });
-      expect(failures(turn.events)).toEqual([]);
-      const log = check.seen();
-
-      // The program's own answer to the prompt names the model the turn ran on.
-      const [prompt, ...more] = promptsOf(log);
-      expect(more).toEqual([]);
-      expect(prompt?.answer?.stopReason).toBe("end_turn");
-      expect(prompt?.answer?._meta?.modelId).toBe(MODEL);
-      // The app's instructions lead the first prompt, before the person's words.
-      expect(prompt?.blocks[0]?.text).toContain(instructions);
-      expect(prompt?.blocks.at(-1)?.text).toContain("note_progress");
-
-      // Every permission the program asked was answered with its allow-once option.
-      const asked = log.filter((line) => line.from?.method === "session/request_permission");
-      expect(asked.length).toBeGreaterThan(0);
-      for (const ask of asked) {
-        const options = (ask.from?.params?.options ?? []) as { optionId: string; kind: string }[];
-        const once = options.find((option) => option.kind === "allow_once")?.optionId;
-        const answer = log.find(
-          (line) => line.pid === ask.pid && line.to?.id === ask.from?.id && !line.to?.method,
-        )?.to;
-        expect(once).toBeDefined();
-        expect(answer?.result).toEqual({ outcome: { outcome: "selected", optionId: once } });
-      }
-
-      // The app's tool ran once, on the words the prompt gave it.
-      expect(check.delegate.calls.filter((call) => call.callback === "onProgress")).toEqual([
-        { callback: "onProgress", input: "Live check" },
-      ]);
-      const record = recordOf(turn.session);
-      expect(record.dialect).toBe("pi");
-      expect(sessionToolCalls(record.text, "pi").map((call) => call.name)).toContain(
-        "note_progress",
-      );
-      expect(
-        sessionAssistantLines(record.text, "pi")
-          .flatMap((line) => line.texts)
-          .join(" "),
-      ).toMatch(/HERON/);
-
-      // The program's own shell call of the command completed, and its own
-      // result in the record is the person's home, which the program's
-      // config gives the commands it runs while it runs in the account's.
-      const [shell, ...others] = commandRuns(log, record.entries, 'echo "$HOME"');
-      expect(others).toEqual([]);
-      expect(shell?.completed).toBe(true);
-      expect(shell?.result?.isError).toBe(false);
-      expect(shell?.result?.lines).toContain(hostEnv().HOME);
     },
   );
 
@@ -170,7 +176,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
     "reopens a conversation by its token, and it remembers the earlier turn",
     async () => {
       const check = crewmate("resume", "You are a crewmate. Keep every answer to one short line.");
-      const { first, second } = await check.within(async () => {
+      await check.within(async () => {
         const first = await check.open();
         await first.session.prompt("The word to remember is HERON. Answer with OK only.");
         first.session.dispose();
@@ -181,31 +187,30 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         const second = await check.open(crewmateResume(token, "cursor-agent"));
         expect(second.session.sessionId).toBe(first.session.sessionId);
         await second.session.prompt("What word did I ask you to remember? Answer with it only.");
-        return { first, second };
+        expect(failures(second.events)).toEqual([]);
+        const log = check.seen();
+        expect(
+          log.filter(
+            (line) =>
+              line.to?.method === "session/resume" &&
+              line.to.params?.sessionId === first.session.sessionId,
+          ),
+        ).toHaveLength(1);
+        // Each prompt was answered in its own run of the program, on the model asked for.
+        const prompts = promptsOf(log);
+        expect(new Set(prompts.map((prompt) => prompt.pid)).size).toBe(2);
+        expect(prompts.map((prompt) => prompt.answer?._meta?.modelId)).toEqual([MODEL, MODEL]);
+        const said = second.events.flatMap((event) =>
+          event.type === "turn_closed" ? [event.text ?? ""] : [],
+        );
+        expect(said.join(" ")).toMatch(/HERON/i);
       });
-      expect(failures(second.events)).toEqual([]);
-      const log = check.seen();
-      expect(
-        log.filter(
-          (line) =>
-            line.to?.method === "session/resume" &&
-            line.to.params?.sessionId === first.session.sessionId,
-        ),
-      ).toHaveLength(1);
-      // Each prompt was answered in its own run of the program, on the model asked for.
-      const prompts = promptsOf(log);
-      expect(new Set(prompts.map((prompt) => prompt.pid)).size).toBe(2);
-      expect(prompts.map((prompt) => prompt.answer?._meta?.modelId)).toEqual([MODEL, MODEL]);
-      const said = second.events.flatMap((event) =>
-        event.type === "turn_closed" ? [event.text ?? ""] : [],
-      );
-      expect(said.join(" ")).toMatch(/HERON/i);
     },
   );
 
   it.runIf(runs("cancel"))("ends a turn stopped on request as stopped, not failed", async () => {
     const check = crewmate("cancel", "You are a crewmate. Answer without tools.");
-    const run = await check.within(async () => {
+    await check.within(async () => {
       const opened = await check.open();
       const long = opened.session.prompt("Write the numbers from 1 to 400, one per line.");
       // Read once the turn settles below, so an early end is no unhandled failure.
@@ -225,22 +230,23 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         interval: 100,
       });
       await long;
-      return opened;
+      expect(failures(opened.events)).toEqual([]);
+      const stops = recordOf(opened.session).entries.flatMap((entry) => {
+        const message = entry.message as { role?: string; stopReason?: string } | undefined;
+        return entry.type === "message" && message?.role === "assistant"
+          ? [message.stopReason]
+          : [];
+      });
+      expect(stops.at(-1)).toBe("aborted");
+      expect(check.seen().some((line) => line.to?.method === "session/cancel")).toBe(true);
     });
-    expect(failures(run.events)).toEqual([]);
-    const stops = recordOf(run.session).entries.flatMap((entry) => {
-      const message = entry.message as { role?: string; stopReason?: string } | undefined;
-      return entry.type === "message" && message?.role === "assistant" ? [message.stopReason] : [];
-    });
-    expect(stops.at(-1)).toBe("aborted");
-    expect(check.seen().some((line) => line.to?.method === "session/cancel")).toBe(true);
   });
 
   it.runIf(runs("models"))(
     "opens a conversation on Claude Opus 5.5 and on a model of each other family named, sending no prompt",
     async () => {
       const check = crewmate("models", "You are a crewmate. Answer without tools.", OPUS);
-      const wanted = await check.within(async () => {
+      await check.within(async () => {
         const first = await check.open();
         first.session.dispose();
         await first.session.closed();
@@ -264,12 +270,11 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
           opened.session.dispose();
           await opened.session.closed();
         }
-        return [OPUS, ...others];
+        const log = check.seen();
+        expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
+        // Each run of the program confirmed the model its conversation was opened on.
+        expect(openedModels(log).map((run) => run.model)).toEqual([OPUS, ...others]);
       });
-      const log = check.seen();
-      expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
-      // Each run of the program confirmed the model its conversation was opened on.
-      expect(openedModels(log).map((run) => run.model)).toEqual(wanted);
     },
   );
 });

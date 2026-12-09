@@ -22,7 +22,13 @@ import type { CursorAgentSeen } from "../../src/core/cursorAgent/cursorAgentSess
 import { createCursorAgentSessionFactory } from "../../src/core/cursorAgent/session";
 import { hostEnv } from "../../src/core/hostEnv";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools";
-import { endHolder, findFolderHolders } from "../../src/core/placed/folderHolders";
+import {
+  endHolder,
+  findFolderHolders,
+  HOLDER_GRACE_MS,
+  type HoldersReading,
+} from "../../src/core/placed/folderHolders";
+import { type ProcessReading, readProcesses } from "../../src/core/placed/processResources";
 import type { ModelSession, SessionEvent, SessionResume } from "../../src/core/session/session";
 import { bindTools } from "../../src/core/session/tools";
 import { readSession } from "../../src/core/storage/sessionReader";
@@ -237,19 +243,78 @@ export function commandRuns(
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, Math.max(0, ms)));
 
 /**
+ * What `work` answers before `deadline`, or undefined once the deadline has
+ * passed, even for an answer already made; its timer is cleared as soon as
+ * it answers.
+ */
+function byDeadline<T>(work: Promise<T>, deadline: number): Promise<T | undefined> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(undefined), Math.max(0, deadline - Date.now()));
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(Date.now() < deadline ? value : undefined);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+/**
+ * How the check reads the programs at work in its folder and the system's
+ * table of programs: the system's own readings, or a test's slower ones.
+ */
+export type ProgramSweep = {
+  find: (folder: string) => Promise<HoldersReading>;
+  processes: () => Promise<ProcessReading[] | null>;
+};
+
+const SYSTEM_SWEEP: ProgramSweep = {
+  find: (folder) => findFolderHolders([folder], { protectDescendants: false }),
+  processes: readProcesses,
+};
+
+/**
  * The programs still at work in `folder` once `until` has passed, each
  * ended by the system's own reading of it, its birth checked before every
  * signal (`endHolder`), and named with how it ended. A folder whose
- * programs cannot be read is named as such, since nothing then shows them gone.
+ * programs cannot be read is named as such, since nothing then shows them
+ * gone. Nothing goes on past `deadline`: a reading that answers after it
+ * is not used, so no program is signalled once the check has ended.
  */
-async function endPrograms(folder: string, until: number): Promise<string[]> {
+async function endPrograms(
+  folder: string,
+  until: number,
+  deadline: number,
+  sweep: ProgramSweep,
+): Promise<string[]> {
+  const late = `not ended by the check's deadline`;
+  const processes = async () => {
+    if (Date.now() >= deadline) throw new Error(late);
+    const rows = await byDeadline(sweep.processes(), deadline);
+    if (rows === undefined) throw new Error(late);
+    return rows;
+  };
   for (;;) {
-    const reading = await findFolderHolders([folder], { protectDescendants: false });
+    const reading = await byDeadline(sweep.find(folder), deadline);
+    if (!reading) return [`the programs in ${folder} were ${late}`];
     if (reading.status !== "checked") return [`the programs in ${folder} were ${reading.status}`];
     if (reading.holders.length === 0) return [];
     if (Date.now() >= until) {
-      const ended = await Promise.all(reading.holders.map((holder) => endHolder(holder)));
-      return ended.map((program) => `${program.name} (${program.pid}) ${program.outcome}`);
+      // Half of what is left for the end request, the rest for the kill.
+      const graceMs = Math.max(0, Math.min(HOLDER_GRACE_MS, (deadline - Date.now()) / 2));
+      const wait = (ms: number) => sleep(Math.min(ms, deadline - Date.now()));
+      const ended = await Promise.all(
+        reading.holders.map(async (holder) => {
+          const stop = endHolder(holder, { graceMs, wait, processes }).catch(() => undefined);
+          const program = await byDeadline(stop, deadline);
+          return `${holder.name} (${holder.pid}) ${program?.outcome ?? late}`;
+        }),
+      );
+      return ended;
     }
     await sleep(Math.min(250, until - Date.now()));
   }
@@ -305,14 +370,16 @@ const TEARDOWN_MS = 60_000;
  * The check's evidence goes in a folder of its own, made in
  * `evidence.folder` before anything opens: a folder that cannot take it
  * refuses the check before the program starts. `within` runs the check
- * to one deadline, `checkMs` from its start: its body gets all but the
- * last `teardownMs`, which end it whether it passed, failed or ran out of
- * time. Every session still opening is ended through its own session and
- * every open one closed, in half of that; any program still at work in the
- * check's folder is then ended; and the evidence, how the check ended
- * included, is kept before the deadline, each part whatever became of the
- * other. A program left running or evidence not kept fails the check,
- * beside the body's own failure.
+ * to one deadline, `checkMs` from its start: its body, every assertion of
+ * the check included, gets all but the last `teardownMs`, which end it
+ * whether it passed, failed or ran out of time. Every session still opening
+ * is ended through its own session and every open one closed, in half of
+ * that; any program still at work in the check's folder is then ended,
+ * with no signal after the deadline; and the evidence is kept before the
+ * deadline, each part whatever became of the other, with the check's
+ * result: passed only when the body passed and no program was left. A
+ * program left running or evidence not kept fails the check, beside the
+ * body's own failure.
  */
 export function liveCrewmate(input: {
   accountId: string;
@@ -326,6 +393,8 @@ export function liveCrewmate(input: {
   isolationWaitMs?: number;
   checkMs?: number;
   teardownMs?: number;
+  /** How the end finds and stops programs left in the check's folder; the system's own by default. */
+  sweep?: ProgramSweep;
 }) {
   let evidenceDir: string;
   try {
@@ -390,32 +459,28 @@ export function liveCrewmate(input: {
   /**
    * Ends the check in at most `teardownMs`, by `deadline`: its sessions in
    * the first half, the programs still at work in its folder in the second,
-   * then its evidence.
+   * then its evidence, with the check's result once all of that is known:
+   * failed when the body failed or a program was left at work, even one
+   * then ended. Gives back what went wrong in the end itself.
    */
-  const end = async (
-    deadline: number,
-    outcome: { passed: true } | { passed: false; failure: string },
-  ): Promise<{ left: string[]; lost?: string }> => {
+  const end = async (deadline: number, failure: string | undefined): Promise<string[]> => {
     over = true;
     stopping.abort();
     for (const session of sessions) session.dispose();
     const ending = Math.min(input.teardownMs ?? TEARDOWN_MS, deadline - Date.now());
     const by = Date.now() + ending;
-    await Promise.race([
+    await byDeadline(
       Promise.allSettled([...opening, ...sessions.map((session) => session.closed())]),
-      sleep(ending / 2),
-    ]);
+      Date.now() + ending / 2,
+    );
     let left: string[];
     try {
-      left = await Promise.race([
-        endPrograms(root, by - ending / 2),
-        sleep(by - Date.now() - 100).then(() => [
-          `the programs in ${root} were not all ended by the check's deadline`,
-        ]),
-      ]);
+      left = await endPrograms(root, by - ending / 2, by - 100, input.sweep ?? SYSTEM_SWEEP);
     } catch (caught) {
       left = [`the check's programs could not be read: ${(caught as Error).message}`];
     }
+    const problems = left.map((program) => `left running: ${program}`);
+    const failures = [...(failure === undefined ? [] : [failure]), ...problems];
     try {
       // A reopened conversation writes on in the record its first session began.
       const paths = new Set(sessions.flatMap((session) => session.recordPath() ?? []));
@@ -424,13 +489,22 @@ export function liveCrewmate(input: {
       );
       keepEvidence(
         evidenceDir,
-        { seen, calls: delegate.calls, record, left, outcome },
+        {
+          seen,
+          calls: delegate.calls,
+          record,
+          left,
+          outcome:
+            failures.length === 0
+              ? { passed: true }
+              : { passed: false, failure: failures.join("; ") },
+        },
         input.personHome ?? hostEnv().HOME ?? homedir(),
       );
     } catch (caught) {
-      return { left, lost: (caught as Error).message };
+      problems.push(`evidence not kept: ${(caught as Error).message}`);
     }
-    return { left };
+    return problems;
   };
   const within = async <T>(body: () => Promise<T>): Promise<T> => {
     const deadline = Date.now() + (input.checkMs ?? CHECK_MS);
@@ -451,16 +525,10 @@ export function liveCrewmate(input: {
       }),
     ]);
     clearTimeout(timer);
-    const ended = await end(
+    const problems = await end(
       deadline,
-      "error" in result
-        ? { passed: false, failure: (result.error as Error).message }
-        : { passed: true },
+      "error" in result ? (result.error as Error).message : undefined,
     );
-    const problems = [
-      ...ended.left.map((program) => `left running: ${program}`),
-      ...(ended.lost ? [`evidence not kept: ${ended.lost}`] : []),
-    ];
     if ("error" in result) {
       if (problems.length === 0) throw result.error;
       throw new Error(`${(result.error as Error).message}; ${problems.join("; ")}`, {

@@ -16,6 +16,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { CONNECTION_PORT } from "@shared/connection";
+import { SETTING_PREFIXES } from "@shared/envSettings";
 import type { PresetId } from "@shared/keyPresets";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
 import { budgetTimer } from "../helpers/budgets";
@@ -296,7 +297,8 @@ export type LaunchOptions = {
    * store reference there (`tests/helpers/launchedStore.ts`), for a check
    * outside Playwright that runs only on a store this launcher ran the app
    * on, such as the Cursor backend's live check on the account the app's own
-   * sign-in made there. Never with `userDataDir`.
+   * sign-in made there. A launch that also names a data folder of its own
+   * is refused before anything starts (`refuseOtherDataFolder`).
    */
   storeReference?: { parent: string };
 };
@@ -562,6 +564,29 @@ export function hermeticEnv(input: {
 }
 
 /**
+ * Refuses a launch that leaves a store reference when its caller names a
+ * data folder of its own, as a folder to reuse, in the app's environment or
+ * as Chromium's switch: any of them would win over the store the launch
+ * makes, so the app would open another folder, possibly the person's own,
+ * before the reference's check after it starts could refuse it.
+ */
+function refuseOtherDataFolder(options: LaunchOptions): void {
+  const named = [
+    ...(options.userDataDir ? ["userDataDir"] : []),
+    ...SETTING_PREFIXES.flatMap((prefix) =>
+      options.env?.[`${prefix}USER_DATA_DIR`] === undefined ? [] : [`${prefix}USER_DATA_DIR`],
+    ),
+    // Chromium reads a switch after `--`, `-` or, on Windows, `/`.
+    ...(options.args ?? []).filter((arg) => /^(--?|\/)user-data-dir(=|$)/i.test(arg)),
+  ];
+  if (named.length > 0) {
+    throw new Error(
+      `A store reference goes only in a data folder this launch makes; it names another: ${named.join(", ")}.`,
+    );
+  }
+}
+
+/**
  * Launches the built app (out/) against a throwaway userData dir and a
  * throwaway HOME so e2e runs never touch real state - and provably never
  * touch ~/.pi. Callers use close() to shut everything down.
@@ -570,10 +595,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   const startedAt = performance.now();
   if (options.entry && options.packaged)
     throw new Error("A custom main entry is not a packaged launch.");
+  if (options.storeReference) refuseOtherDataFolder(options);
   const appDir = builtAppDir();
-  if (options.storeReference && options.userDataDir) {
-    throw new Error("A store reference goes only in a data folder this launch makes.");
-  }
   // Throwaway dirs survive `close()`: a relaunch test reads the same
   // userData after the first app has quit. scratchDir removes them when this
   // Playwright worker exits, inside the run's private TMPDIR either way.

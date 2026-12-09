@@ -44,6 +44,7 @@ import { askToConfirmDirections } from "./directionsToConfirm";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
 import type { Flagship } from "./flagship";
+import { onThisComputerAddress } from "./pictureRoute";
 import type { Scheduler } from "./scheduler";
 import type { Ticker } from "./ticker";
 
@@ -132,7 +133,7 @@ export function startHomeFirstmate({
   quota: Pick<QuotaService, "refresh" | "latestModels">;
   /** Its allowance, read only on the person's press (docs/quota.md), and its seat's withheld words. */
   antigravity: Pick<AntigravityHome, "press" | "withholdFromSeat">;
-  vault: Pick<AccountVault, "get" | "codexSignedIn">;
+  vault: Pick<AccountVault, "get" | "codexSignedIn" | "list" | "customViews">;
   /** Late-bound: the credits cards are built after the first mate. */
   setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"];
   /** Late-bound like it: using a saved Codex reset (docs/codex-client.md). */
@@ -248,6 +249,15 @@ export function startHomeFirstmate({
     offeredModels: () => slots.view(),
     routingRung: () => slots.routable(routing.availableModels()).rung,
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
+    // A model a custom connection on this computer answers: its requests
+    // never leave, so a picture it reads stays here (`pictureRoute`).
+    onThisComputer: (ref) => {
+      const providerOf = new Map(vault.list().map((account) => [account.id, account.providerId]));
+      return vault.customViews().some((view) => {
+        const provider = view.accountId ? providerOf.get(view.accountId) : undefined;
+        return provider === ref.provider && view.enabled && onThisComputerAddress(view.baseUrl);
+      });
+    },
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),
     quotaLine: homeQuota.contextLine,

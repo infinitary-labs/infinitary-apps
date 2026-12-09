@@ -59,10 +59,13 @@ export type GrokStep =
   /**
    * A shell command of the program's own, given in the protocol's shape for
    * one (`kind: execute`, the command in `rawInput.command`), asking
-   * permission first, then answering `output` as its text. The installed
-   * program's own words for its shell tool are not yet recorded.
+   * permission first, then answering `output` as its text, or with `run`
+   * what the command printed, run as 2.0.15 runs its commands: by the shell
+   * `SHELL` names, as a login and interactive shell, in the stand-in's own
+   * folder and environment. The installed program's own words for its
+   * shell tool are not yet recorded.
    */
-  | { shell: { command: string; output: string } }
+  | { shell: { command: string } & ({ output: string } | { run: true }) }
   /** Waits for a cancel, then answers the prompt with `answer` (`cancelled` when unset). */
   | { wait: "cancel"; answer?: string }
   /** Never answers the prompt, a cancel included. */
@@ -392,6 +395,25 @@ async function callTool(server: Http, name: string, input: unknown) {
   }
 }
 
+/** What `command` printed, run by the shell `SHELL` names as a login and interactive shell. */
+function runShell(command: string): Promise<string> {
+  const shell = process.env.SHELL;
+  if (!shell) throw new Error("no SHELL to run a command in");
+  return new Promise((done, fail) => {
+    const run = spawn(shell, ["-l", "-i", "-c", command], {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    let printed = "";
+    run.stdout.on("data", (chunk: Buffer) => {
+      printed += chunk.toString("utf8");
+    });
+    run.on("error", fail);
+    run.on("close", () => done(printed));
+  });
+}
+
 async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]): Promise<void> {
   let stopReason = "end_turn";
   let usage: Record<string, number> | undefined;
@@ -444,15 +466,18 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
       })) as { outcome?: { optionId?: string } };
       log({ permission: answer });
       const allowed = answer.outcome?.optionId === "allow-once";
+      const output = !allowed
+        ? ""
+        : "run" in step.shell
+          ? await runShell(step.shell.command)
+          : step.shell.output;
       update(sessionId, {
         sessionUpdate: "tool_call_update",
         toolCallId,
         kind: "execute",
         status: allowed ? "completed" : "failed",
         rawInput,
-        content: allowed
-          ? [{ type: "content", content: { type: "text", text: step.shell.output } }]
-          : [],
+        content: allowed ? [{ type: "content", content: { type: "text", text: output } }] : [],
       });
     } else if ("tool" in step) {
       const server = servers.get(sessionId)?.find((candidate) => candidate.type === "http");

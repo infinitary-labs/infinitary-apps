@@ -10,6 +10,8 @@ import {
 import { homedir, userInfo } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
+import { parseOfferingKey } from "@shared/modelSlots";
+import Database from "better-sqlite3";
 import { modelChoiceOf } from "../../src/core/acp/acpReading";
 import type { GrokProgram } from "../../src/core/cursorAgent/cursorAgentAuth";
 import {
@@ -32,6 +34,7 @@ import { type ProcessReading, readProcesses } from "../../src/core/placed/proces
 import type { ModelSession, SessionEvent, SessionResume } from "../../src/core/session/session";
 import { bindTools } from "../../src/core/session/tools";
 import { readSession } from "../../src/core/storage/sessionReader";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { codingSpec } from "./codingSession";
 import { crewmateToolDelegate } from "./crewmateToolDelegate";
 import { STORE_REFERENCE_FILE } from "./launchedStore";
@@ -107,6 +110,98 @@ export function liveCursorAccount(
   if (lstatSync(config, { throwIfNoEntry: false })) own(config, "file");
   own(cursorAgentTokenFile(home), "file");
   return { accountId, home };
+}
+
+/**
+ * The Cursor models the Models board placed in the store's record, by the
+ * ids it saved: each Cursor offering with a level, read as the app reads
+ * them from a read-only connection to the store's own file.
+ */
+export function livePlacedModels(store: string): string[] {
+  // The app's record (src/core/storage/db.ts).
+  const file = join(realpathSync(resolve(store)), "firstmate.db");
+  own(file, "file");
+  const db = new Database(file, { readonly: true, fileMustExist: true });
+  try {
+    return Object.entries(new SettingsStore(db).getModelSlots().assignments).flatMap(
+      ([key, levels]) => {
+        const offering = parseOfferingKey(key);
+        return offering.provider === CURSOR_AGENT_PROVIDER_ID && levels.length > 0
+          ? [offering.id]
+          : [];
+      },
+    );
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * The models to open after `lead`, one of each family in `families`'
+ * order: what the board placed must be `lead` and exactly one model of each
+ * family, by the start of its id. A placement without `lead`, a family with
+ * no model or two, or a model of no family is refused, naming it.
+ */
+export function placedOpenings(
+  placed: readonly string[],
+  lead: string,
+  families: readonly string[],
+): string[] {
+  if (!placed.includes(lead)) throw new Error(`The board placed no ${lead}.`);
+  const others = placed.filter((id) => id !== lead);
+  const familyOf = (id: string) =>
+    families.find((family) => id.toLowerCase().startsWith(`${family.toLowerCase()}-`));
+  const strays = others.filter((id) => familyOf(id) === undefined);
+  if (strays.length > 0) throw new Error(`The board placed ${strays.join(", ")}, of no family.`);
+  return families.map((family) => {
+    const of = others.filter((id) => familyOf(id) === family);
+    if (of.length !== 1) {
+      throw new Error(`The board placed ${of.length} ${family} models, not one: ${of.join(", ")}.`);
+    }
+    return of[0] as string;
+  });
+}
+
+/**
+ * Opens a conversation on `lead`, then one on each model `placedOpenings`
+ * gives, sending no prompt, and gives back the ids opened after `lead`.
+ * The board's saved ids are kept as `placed.json` beside the program's own
+ * answers before anything opens; a placement `placedOpenings` refuses opens
+ * nothing. Each model must be one this sign-in offers by that exact id, by
+ * the program's answer opening the first conversation, and of its family by
+ * the name it gives there; otherwise nothing opens after `lead`.
+ */
+export async function openPlaced(
+  check: Pick<ReturnType<typeof liveCrewmate>, "open" | "seen" | "evidenceDir">,
+  placed: readonly string[],
+  lead: string,
+  families: readonly string[],
+): Promise<string[]> {
+  writeFileSync(join(check.evidenceDir, "placed.json"), JSON.stringify(placed));
+  const others = placedOpenings(placed, lead, families);
+  const first = await check.open(undefined, lead);
+  first.session.dispose();
+  await first.session.closed();
+  const seen = check.seen();
+  const asked = seen.find((line) => line.to?.method === "session/new");
+  const answer = seen.find(
+    (line) => line.pid === asked?.pid && line.from?.id === asked?.to?.id && !line.from?.method,
+  );
+  const offered = modelChoiceOf(answer?.from?.result).offered;
+  others.forEach((id, at) => {
+    const model = offered.find((candidate) => candidate.id === id);
+    if (!model) throw new Error(`The plan offers no ${id}.`);
+    const family = families[at] as string;
+    if (!model.name.startsWith(family)) {
+      throw new Error(`${id} is ${model.name} on this plan, not a ${family} model.`);
+    }
+  });
+  for (const id of others) {
+    const opened = await check.open(undefined, id);
+    opened.session.dispose();
+    await opened.session.closed();
+  }
+  return others;
 }
 
 /** Whether `path` is `folder` or lies in it, both read as given. */
@@ -387,9 +482,10 @@ const TEARDOWN_MS = 60_000;
  * account's home, in a scratch working copy, with the app's real crewmate
  * tool list answering through a stand-in (`calls`), so nothing reaches the
  * person's cards, tasks or project host, and the program's own web search
- * taken away. The session itself starts and stops the program, and the
- * check sees what the program said it would load and each message through
- * the session's observer.
+ * taken away. Its commands run in a scratch home (`commandHome`) with no
+ * startup file in it, never the runner's. The session itself starts and
+ * stops the program, and the check sees what the program said it would
+ * load and each message through the session's observer.
  *
  * The check's evidence goes in a folder of its own, made in
  * `evidence.folder` before anything opens: a folder that cannot take it
@@ -435,6 +531,8 @@ export function liveCrewmate(input: {
   const root = scratchDir("infinitary-cursor-agent-live-");
   const cwd = join(root, "project");
   mkdirSync(cwd, { recursive: true });
+  const commandHome = join(root, "home");
+  mkdirSync(commandHome);
   const seen: Seen[] = [];
   const delegate = crewmateToolDelegate();
   const stopping = new AbortController();
@@ -458,6 +556,21 @@ export function liveCrewmate(input: {
     // As the app opens every Cursor crewmate: its search is the app's
     // routed `web_search`, never the program's own (docs/web-search.md).
     providerSearch: false as const,
+    // The home the account's shell gives the crewmate's commands, as the
+    // app's task shell names the person's own, is the check's: its login
+    // shell then runs no startup file of the runner's. zsh reads them from
+    // ZDOTDIR ahead of HOME, bash the file BASH_ENV names, sh the one ENV
+    // names, and an empty name names none.
+    shell: {
+      env: {
+        HOME: commandHome,
+        ZDOTDIR: commandHome,
+        BASH_ENV: "",
+        ENV: "",
+        ...(process.platform === "win32" ? { USERPROFILE: commandHome } : {}),
+      },
+      path: [],
+    },
   };
   const sessions: ModelSession[] = [];
   const opening = new Set<Promise<unknown>>();
@@ -567,5 +680,13 @@ export function liveCrewmate(input: {
     if (problems.length > 0) throw new Error(problems.join("; "));
     return result.value;
   };
-  return { cwd, evidenceDir, open, delegate, seen: (): readonly Seen[] => seen, within };
+  return {
+    cwd,
+    commandHome,
+    evidenceDir,
+    open,
+    delegate,
+    seen: (): readonly Seen[] => seen,
+    within,
+  };
 }

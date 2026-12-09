@@ -3,11 +3,12 @@ import {
   commandRuns,
   liveCrewmate,
   liveCursorAccount,
+  livePlacedModels,
   openedModels,
+  openPlaced,
   ownTools,
   promptsOf,
 } from "../../../tests/helpers/cursorAgentLiveCheck";
-import { modelChoiceOf } from "../acp/acpReading";
 import { hostEnv } from "../hostEnv";
 import { crewmateResume, crewmateResumeToken } from "../orchestrator/crewSession";
 import type { ModelSession, SessionEvent } from "../session/session";
@@ -26,8 +27,10 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  * reaches the person's cards, tasks or project host. The session's
  * observer keeps what the program itself was sent and answered, which the
  * checks read (`tests/helpers/cursorAgentLiveCheck.ts`, whose own test runs
- * those readings, the account's guard, the evidence and the cleanup on a
- * scripted stand-in).
+ * those readings, the account's guard, the board's placements, the
+ * commands' own home, the evidence and the cleanup on a scripted
+ * stand-in). The crewmate's commands run in a scratch home of the check's
+ * own, so no startup file of the runner's runs.
  *
  * OPT-IN ONLY, never in CI: each check spends the person's Cursor plan, so
  * a crewmate asks the person first, for each check by its name, and a run
@@ -43,11 +46,9 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     app's tool and one shell command; `resume`: two short turns, the
  *     second in the conversation reopened by its token; `cancel`: one turn
  *     stopped early; `models`: no turn, a conversation opened on Claude
- *     Opus 5.5 and on each model of `INFINITARY_CURSOR_AGENT_LIVE_PLACED`,
- *     each run listing no web search or fetch of its own
- *   INFINITARY_CURSOR_AGENT_LIVE_PLACED    for `models`: the ids, joined by
- *     commas, of the models the Models board placed for the Gemini, GPT,
- *     GLM and Kimi families, one of each
+ *     Opus 5.5 and on the model the store's Models board placed for each of
+ *     the Gemini, GPT, GLM and Kimi families, by the id it saved, each run
+ *     listing no web search or fetch of its own
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -62,23 +63,16 @@ const STORE = process.env.INFINITARY_CURSOR_AGENT_LIVE_STORE ?? "";
 const MODEL = process.env.INFINITARY_CURSOR_AGENT_LIVE_MODEL ?? "";
 const CHECK = process.env.INFINITARY_CURSOR_AGENT_LIVE_CHECK ?? "";
 const EVIDENCE = process.env.INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE ?? "";
-const PLACED = (process.env.INFINITARY_CURSOR_AGENT_LIVE_PLACED ?? "")
-  .split(",")
-  .map((id) => id.trim())
-  .filter((id) => id !== "");
 const LIVE = STORE !== "";
-// No turn runs without the model it must run on and no opening without the
-// models placed, so nothing spends the plan on the program's own pick, and
-// no check runs without a folder that keeps its trace.
+// No turn runs without the model it must run on, so nothing spends the plan
+// on the program's own pick, and no check runs without a folder that keeps
+// its trace.
 const runs = (check: "turn" | "resume" | "cancel" | "models") =>
-  LIVE &&
-  EVIDENCE !== "" &&
-  CHECK === check &&
-  (check === "models" ? PLACED.length > 0 : MODEL !== "");
+  LIVE && EVIDENCE !== "" && CHECK === check && (check === "models" || MODEL !== "");
 
 /** The Claude model the person named for their Cursor plan. */
 const OPUS = "claude-opus-5-5";
-/** The other families the person named, by the start of the names the program gives their models. */
+/** The other families the person named, by the start of their models' ids and the names the program gives them. */
 const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
 
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
@@ -92,7 +86,9 @@ vi.setConfig({ testTimeout: 300_000 });
 function crewmate(name: string, instructions: string, model = MODEL) {
   return liveCrewmate({
     ...liveCursorAccount(STORE),
-    program: defaultGrokProgram,
+    // The installed program, found from the runner's own environment: the
+    // session's names the check's own home.
+    program: () => defaultGrokProgram(hostEnv()),
     model,
     instructions,
     evidence: { folder: EVIDENCE, name },
@@ -116,9 +112,6 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
     expect(EVIDENCE, "INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE").not.toBe("");
     expect(["turn", "resume", "cancel", "models"]).toContain(CHECK);
     expect(CHECK === "models" || MODEL !== "", "INFINITARY_CURSOR_AGENT_LIVE_MODEL").toBe(true);
-    expect(CHECK !== "models" || PLACED.length > 0, "INFINITARY_CURSOR_AGENT_LIVE_PLACED").toBe(
-      true,
-    );
   });
 
   it.runIf(runs("turn"))(
@@ -176,13 +169,14 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         ).toMatch(/HERON/);
 
         // The program's own shell call of the command completed, and its own
-        // result in the record is the person's home, which the account's
-        // shell gives the commands the program runs in the account's folder.
+        // result in the record is the home the session named, the check's
+        // own, which the account's shell gives the commands the program runs
+        // in the account's folder.
         const [shell, ...others] = commandRuns(log, record.entries, 'echo "$HOME"');
         expect(others).toEqual([]);
         expect(shell?.completed).toBe(true);
         expect(shell?.result?.isError).toBe(false);
-        expect(shell?.result?.lines).toContain(hostEnv().HOME);
+        expect(shell?.result?.lines).toContain(check.commandHome);
       });
     },
   );
@@ -258,42 +252,20 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   });
 
   it.runIf(runs("models"))(
-    "opens a conversation on Claude Opus 5.5 and on the model placed for each other family named, sending no prompt",
+    "opens a conversation on Claude Opus 5.5 and on the model the board placed for each other family named, sending no prompt",
     async () => {
+      const placed = livePlacedModels(STORE);
       const check = crewmate("models", "You are a crewmate. Answer without tools.", OPUS);
       await check.within(async () => {
-        const first = await check.open();
-        first.session.dispose();
-        await first.session.closed();
-        // What this sign-in offers, by the program's own answer opening the conversation.
-        const seen = check.seen();
-        const asked = seen.find((line) => line.to?.method === "session/new");
-        const answer = seen.find(
-          (line) =>
-            line.pid === asked?.pid && line.from?.id === asked?.to?.id && !line.from?.method,
-        );
-        const offered = modelChoiceOf(answer?.from?.result).offered;
-        const placed = PLACED.map((id) => offered.find((model) => model.id === id));
-        const missing = PLACED.filter((_, at) => !placed[at]);
-        if (missing.length > 0) throw new Error(`The plan offers no ${missing.join(", ")}.`);
-        // One placed model of each family, by the start of the name the program gives it.
-        expect(PLACED).toHaveLength(FAMILIES.length);
-        expect(
-          FAMILIES.map((family) => placed.filter((model) => model?.name.startsWith(family)).length),
-        ).toEqual(FAMILIES.map(() => 1));
-        for (const model of PLACED) {
-          const opened = await check.open(undefined, model);
-          opened.session.dispose();
-          await opened.session.closed();
-        }
+        const others = await openPlaced(check, placed, OPUS, FAMILIES);
         const log = check.seen();
         expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
         // Each run of the program confirmed the model its conversation was opened on.
-        expect(openedModels(log).map((run) => run.model)).toEqual([OPUS, ...PLACED]);
+        expect(openedModels(log).map((run) => run.model)).toEqual([OPUS, ...others]);
         // The crewmate's search is the app's routed web_search, so no run
         // lists the program's own web search or fetch beside its shell.
         const lists = ownTools(log);
-        expect(lists).toHaveLength(1 + PLACED.length);
+        expect(lists).toHaveLength(1 + others.length);
         for (const { tools } of lists) {
           expect(tools).toContain("run_terminal_command");
           expect(tools).not.toContain("web_search");

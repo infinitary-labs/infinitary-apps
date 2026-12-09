@@ -155,12 +155,13 @@ A round is one thing the captain did and what came back: a message and the reply
   Under a project focus the page holds only the rounds about that project and those about no project, so a message about another project leaves the strip at the next read (`docs/project-focus.md`, "The conversation").
   A home that cannot answer that read shows messages alone, as before.
 - **Working.**
-  While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and spins one steady turn every 2 seconds; no dots show.
-  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark spinning beside it.
-  A message with no reply yet shows the spinning mark and "Working…" in `--fg-3` where its reply will go.
-  When the busy signal falls, the mark eases on to its next resting sixth of a turn over `--dur-med` as it fades back to `--accent`; the older round's mark never spins.
-  A card round has no reply line, so while it is the newest round its row starts with the same spinning mark, with no words, and stays 22 px; the mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer").
-  The phone draws the same spinning mark (`MessageComposer.swift`); card threads keep their own working words.
+  While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and stands still; no dots show.
+  It never turns: the captain asked that the first mate keep one still frame and that the mark beside Working never spin while the crew ring is drawn, and the ring's own crew still move (`docs/crew-orbits.md`, "Showing and hiding the crew").
+  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark in ember beside it.
+  A message with no reply yet shows the ember mark and "Working…" in `--fg-3` where its reply will go.
+  When the busy signal falls, the mark fades back to `--accent`.
+  A card round has no reply line, so while it is the newest round its row starts with the same ember mark, with no words, and stays 22 px; the mark leaves when the busy signal falls.
+  The phone's own mark still turns (`MessageComposer.swift`), as it did before this window's mark stopped; card threads keep their own working words.
   Before its turn has started, and after a turn that closed with no words where nothing took effect, the first mate's line is absent and the captain's words stand alone.
 - **The reply line.**
   The core chooses it at the end of each captain turn that read the newest message (`replyLine`; INF-772's plan, the captain's Approve and build).

@@ -2,13 +2,20 @@ import { expect, type Page, test } from "@playwright/test";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { promptInput } from "./prompt";
+import {
+  lastTurnWords,
+  SALUTE_PROMPT_MARKER,
+  SLOW_CLOSE_PROMPT_MARKER,
+} from "./scenarios/lastTurnWords";
 import { settingRow } from "./settings";
 
 /**
- * The captain's answer on the ring: able to enable it via settings and disable
- * it as well (docs/crew-orbits.md, "Showing and hiding the crew"). One switch
- * in Settings → Appearance; the crew's ring is drawn by default, and switching
- * it off leaves the middle still with no ring at all.
+ * The captain's answers on the ring (docs/crew-orbits.md, "Showing and hiding
+ * the crew"): able to enable it via settings and disable it as well, and with
+ * the ring on the first mate keeps one still frame and the mark beside Working
+ * never spins while the ring's own crew still move. One switch in Settings →
+ * Appearance; the crew's ring is drawn by default, and switching it off leaves
+ * the middle still with no ring at all.
  */
 
 const WINDOW = { width: 1280, height: 900 };
@@ -77,7 +84,7 @@ async function turnCrewAnimation(page: Page, on: boolean): Promise<void> {
 
 test("the crew animation is drawn by default and the switch hides it", async () => {
   test.setTimeout(180_000);
-  const app = await launchApp({ withMockProvider: true });
+  const app = await launchApp({ withMockProvider: true, scenarios: [lastTurnWords] });
   try {
     const { page } = app;
     await resizeWindow(app.app, page, WINDOW);
@@ -101,13 +108,44 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     await expect.poll(() => firstmateDrawn(page)).toBe(true);
 
     // On again: the ring comes back on the same window.
-    const input = promptInput(page);
-    await input.fill("hello");
     await turnCrewAnimation(page, true);
     await expect.poll(() => savedShowCrew(page)).not.toBe(false);
     expect(await crewAnimationSwitchState(page)).toBe("true");
     await expect.poll(async () => (await middleReading(page)).crewLayers).toBeGreaterThan(0);
+
+    // With the ring on and a turn running, the first mate holds one still
+    // frame and the mark never spins, while the ring's own crew move.
+    const input = promptInput(page);
+    await expect(input).toBeEnabled({ timeout: 60_000 });
+    await input.fill(`Count the rivets, ${SALUTE_PROMPT_MARKER}, ${SLOW_CLOSE_PROMPT_MARKER}`);
+    await input.press("Enter");
+    await expect.poll(() => markSpins(page), { timeout: 60_000 }).toBe(false);
+    const pictures = await picturesDuring(page, 10);
+    expect(new Set(pictures).size, "the first mate holds one frame").toBeLessThanOrEqual(1);
   } finally {
     await app.close();
   }
 });
+
+/** Whether any animation on the working mark repeats without end: the spin. */
+function markSpins(page: Page): Promise<boolean> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<SVGElement>("[data-last-turn-mark]")].some((mark) =>
+      mark
+        .getAnimations({ subtree: true })
+        .some((animation) => animation.effect?.getTiming().iterations === Infinity),
+    ),
+  );
+}
+
+/** The first mate's picture, ten times 100 ms apart. */
+async function picturesDuring(page: Page, count: number): Promise<string[]> {
+  const pictures: string[] = [];
+  for (let taken = 0; taken < count; taken += 1) {
+    pictures.push(
+      await page.locator(FIRSTMATE).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL()),
+    );
+    await page.waitForTimeout(100);
+  }
+  return pictures;
+}

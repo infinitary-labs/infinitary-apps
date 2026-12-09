@@ -81,10 +81,6 @@ export { PICTURE_ONLY_WORDS } from "./lastTurnWords";
 const LANE = "[data-last-turn]";
 /** A leaving round or set of words is gone after --dur-fast. */
 const LEAVE_MS = 160;
-/** One whole turn of the working mark: INF-2483's chosen steady turn at 2.0 s. */
-export const MARK_TURN_MS = 2000;
-/** The hexagon looks the same every sixth of a turn, so it comes to rest on one. */
-const MARK_REST_DEG = 60;
 
 /**
  * The Firstmate's line: working, its words so far while the turn that read
@@ -170,54 +166,16 @@ function mateKey(mate: Mate | null): string {
 
 /**
  * The first mate's mark, the app's hexagon, beside each reply line. While
- * the Firstmate works it turns ember (lastTurn.css) and spins one steady
- * turn every MARK_TURN_MS; when work ends it eases on to the next resting
- * sixth of a turn over --dur-med as it fades back to cyan. Under reduced
- * motion it turns ember and stands still.
+ * the Firstmate works it turns ember (lastTurn.css) and stands still.
+ *
+ * It never turns, with the crew ring drawn or not: the captain asked that the
+ * first mate hold one still frame and that the mark beside Working never spin,
+ * while the ring's own crew still move (docs/crew-orbits.md, "Showing and
+ * hiding the crew").
  */
 export function MateMark({ working }: { working: boolean }) {
-  const ref = useRef<SVGSVGElement>(null);
-  const spin = useRef<Animation | null>(null);
-  // With the crew animation switched off the middle holds still, so the mark
-  // keeps its ember and turns no more (docs/crew-orbits.md, "Showing and
-  // hiding the crew").
-  const showCrew = useShellStore((s) => s.showCrew);
-  useEffect(() => {
-    const mark = ref.current;
-    if (!mark || typeof mark.animate !== "function") return;
-    if (!showCrew) {
-      spin.current?.cancel();
-      spin.current = null;
-      return;
-    }
-    if (working) {
-      spin.current?.cancel();
-      if (prefersReducedMotion()) return;
-      spin.current = mark.animate([{ rotate: "0deg" }, { rotate: "360deg" }], {
-        duration: MARK_TURN_MS,
-        iterations: Number.POSITIVE_INFINITY,
-      });
-      return;
-    }
-    const turning = spin.current;
-    spin.current = null;
-    if (!turning) return;
-    const at = (((Number(turning.currentTime) || 0) % MARK_TURN_MS) / MARK_TURN_MS) * 360;
-    turning.cancel();
-    if (prefersReducedMotion()) return;
-    const style = getComputedStyle(mark);
-    mark.animate(
-      [{ rotate: `${at}deg` }, { rotate: `${Math.ceil(at / MARK_REST_DEG) * MARK_REST_DEG}deg` }],
-      {
-        duration: Number.parseFloat(style.getPropertyValue("--dur-med")) || 0,
-        easing: style.getPropertyValue("--ease-out").trim() || "ease-out",
-      },
-    );
-  }, [working, showCrew]);
-  useEffect(() => () => spin.current?.cancel(), []);
   return (
     <svg
-      ref={ref}
       className="mark"
       viewBox="0 0 16 16"
       fill="none"

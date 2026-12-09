@@ -7,7 +7,6 @@ import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
-import { Firstmate } from "../character/Firstmate";
 import { FirstmateStill } from "../character/FirstmateStill";
 import { motionToken } from "../design/motion";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
@@ -103,8 +102,9 @@ export const HomeMate = memo(function HomeMate() {
   const homeName = thisMac?.role === "view" ? thisMac.name : HERE.This;
   useSyncExternalStore(orbit.subscribe, () => orbit.version);
   // The switch that hides the crew (docs/crew-orbits.md, "Showing and hiding
-  // the crew"): off, the middle holds the first mate's one settled frame and
-  // no ring is mounted, so nothing in it moves and nothing of the crew is drawn.
+  // the crew"): off, no ring is mounted; on, the ring is drawn and the first
+  // mate still holds one settled frame, because the captain asked that only
+  // the ring's own crew move.
   const showCrew = useShellStore((s) => s.showCrew);
   useEffect(() => {
     let heard = false;
@@ -236,7 +236,7 @@ export const HomeMate = memo(function HomeMate() {
             teach={teach}
             focus={crewFocus}
           >
-            <Firstmate
+            <FirstmateStill
               listening={listening}
               busy={firstmateBusy}
               folding={firstmateFolding}

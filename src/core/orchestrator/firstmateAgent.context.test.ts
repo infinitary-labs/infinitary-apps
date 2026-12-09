@@ -349,7 +349,7 @@ describe("the idle ladder's standing line in the context block", () => {
 });
 
 describe("a listed open call in the context block's crew row", () => {
-  // Review of INA-9: a call is listed from its start until its end is heard, so the row says what
+  // A call is listed from its start until its end is heard, so the row says what
   // the app has heard, never that the crewmate is inside the call.
   it("reads no result from the tool since the time it was listed", () => {
     const { agent, supervisor } = setup({

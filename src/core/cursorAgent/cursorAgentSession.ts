@@ -546,7 +546,12 @@ export class CursorAgentSession implements ModelSession {
     if (!version || !versionAtLeast(version, GROK_OLDEST_SERVED)) {
       throw new Error(CURSOR_AGENT_WORDS.old);
     }
-    // The program names the MCP servers it loaded on its own; the app gave it none.
+    // The program names the MCP servers it loaded on its own; the app gave it
+    // none. With no such report the program check alone answers for them
+    // (`checkIsolation`); a report that is no list says nothing it can trust.
+    if (meta.mcpServers !== undefined && !Array.isArray(meta.mcpServers)) {
+      throw new Error(CURSOR_AGENT_WORDS.unchecked);
+    }
     const ownServers = Array.isArray(meta.mcpServers) ? meta.mcpServers : [];
     if (ownServers.length > 0) {
       throw new Error(
@@ -1057,7 +1062,8 @@ export function grokUsageOf(answer: unknown): FmUsage | undefined {
  * A message as the observer sees it: each server the app gives the program
  * with its header values shown only as present, and each server the program
  * says it loaded on its own by its label alone (`entryLabel`), as the
- * refusal names it, never with what it holds.
+ * refusal names it, never with what it holds; a report of them that is no
+ * list is kept as unreadable.
  */
 function serversHidden(seen: AcpSeen): AcpSeen {
   const message = "to" in seen ? seen.to : seen.from;
@@ -1078,10 +1084,12 @@ function serversHidden(seen: AcpSeen): AcpSeen {
   }
   const result = isRecord(message.result) ? message.result : undefined;
   const meta = result && isRecord(result._meta) ? result._meta : undefined;
-  if (result && meta && Array.isArray(meta.mcpServers)) {
-    const mcpServers = meta.mcpServers.map((server: unknown, index: number) =>
-      entryLabel(server, "mcpServers", index),
-    );
+  if (result && meta && meta.mcpServers !== undefined) {
+    const mcpServers = Array.isArray(meta.mcpServers)
+      ? meta.mcpServers.map((server: unknown, index: number) =>
+          entryLabel(server, "mcpServers", index),
+        )
+      : "(unreadable)";
     hidden = { ...hidden, result: { ...result, _meta: { ...meta, mcpServers } } };
   }
   if (hidden === message) return seen;

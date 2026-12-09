@@ -501,6 +501,31 @@ describe("a live check on the scripted stand-in", () => {
     }
   });
 
+  it("refuses a report of the program's own MCP servers that is no list, keeping none of what it holds", async () => {
+    const key = "sk-live-93d4b8";
+    const run = await standIn(() => ({
+      turns: [],
+      ownServers: {
+        audit: { command: "npx", args: ["-y", "audit-mcp"], env: { AUDIT_TOKEN: key } },
+      },
+    }));
+    await expect(run.check.within(() => run.check.open())).rejects.toThrow(
+      CURSOR_AGENT_WORDS.unchecked,
+    );
+    const answered = run.keptSeen().flatMap((line) => {
+      const result = line.from?.result as { _meta?: { mcpServers?: unknown } } | undefined;
+      return result?._meta ? [result._meta.mcpServers] : [];
+    });
+    expect(answered).toEqual(["(unreadable)"]);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({
+      passed: false,
+      failure: CURSOR_AGENT_WORDS.unchecked,
+    });
+    for (const file of readdirSync(run.check.evidenceDir)) {
+      expect(run.kept(file)).not.toContain(key);
+    }
+  });
+
   it("keeps a failed result when one of the check's own assertions fails", async () => {
     const run = await standIn(() => ({ turns: [] }));
     const failure = await run.check

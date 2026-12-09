@@ -48,7 +48,7 @@ It refuses to start, naming each one, when the answer lists an instruction file 
 It names each by its file, else its name, else its place in the report, such as `hooks[0]`, and never by anything else an entry holds, which can be a command, its environment or a key (`entryLabel`).
 A file counts as inside only when its real path, links followed, lies inside the working copy's real path, so a link in the working copy to a file elsewhere, or a listed file that cannot be found, refuses the session too.
 An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing; at the deadline the check kills the program and stops reading its output, even while a process it started holds that output open.
-The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session.
+The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session, as does a report of them that is no list; the observer keeps such a report only as unreadable.
 
 ## The protocol
 

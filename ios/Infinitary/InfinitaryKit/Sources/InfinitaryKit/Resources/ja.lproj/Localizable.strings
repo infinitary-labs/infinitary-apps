@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "ここから操作する";
 "devicesJoinDidNotJoin" = "%1$@ は参加できませんでした";
 "devicesJoinElsewhere" = "一等航海士は別の %1$@ にいます";
-"devicesJoinKeepHere" = "一等航海士を %1$@ に置きたい場合は、キャンセルしてここで設定してください。";
 "devicesJoinKeepsOthers" = "ほかの一等航海士はそのまま残ります。ウインドウ上部で切り替えられます。";
 "devicesJoinKeyYes" = "この %1$@ で間違いありません";
 "devicesJoinLinkLabel" = "もう1台の %1$@ からのリンク";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "アカウントを入力してから %1$@ を選ぶと、アドレスが入力されます。";
 "devicesJoinReaching" = "%1$@ の %2$@ に接続中…";
 "devicesJoinRefusedWorkOnly" = "このリンクは作業を引き受けるだけで、%1$@ は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。";
+"devicesJoinReplacesHere" = "これにより %1$@ の一等航海士は置き換えられます。残したい場合はキャンセルしてください。";
 "devicesJoinSetUpChip" = "一等航海士のコンピューターから設定する";
 "devicesJoinSetUpCompare" = "%1$@ でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。";
 "devicesJoinSetUpCopy" = "コピー";

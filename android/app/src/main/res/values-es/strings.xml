@@ -1762,7 +1762,6 @@
     <string name="devicesJoinControl">Controlarlo desde aquí</string>
     <string name="devicesJoinDidNotJoin">%1$s no se unió</string>
     <string name="devicesJoinElsewhere">Tu primer oficial está en otra %1$s</string>
-    <string name="devicesJoinKeepHere">Para mantener a tu primer oficial en %1$s, cancela y configúralo aquí.</string>
     <string name="devicesJoinKeepsOthers">Tus otros primeros oficiales se quedan. Cambia entre ellos en la parte superior de la ventana.</string>
     <string name="devicesJoinKeyYes">Es esta %1$s</string>
     <string name="devicesJoinLinkLabel">El enlace de tu otra %1$s</string>
@@ -1775,6 +1774,7 @@
     <string name="devicesJoinPickHint">Escribe tu cuenta y luego elige tu %1$s para completar su dirección.</string>
     <string name="devicesJoinReaching">Conectando con la %2$s en %1$s…</string>
     <string name="devicesJoinRefusedWorkOnly">Ese enlace solo acepta trabajo, y %1$s solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.</string>
+    <string name="devicesJoinReplacesHere">Esto reemplaza al primer oficial en %1$s. Para mantenerlo, cancela.</string>
     <string name="devicesJoinSetUpChip">Configurar desde la computadora de tu primer oficial</string>
     <string name="devicesJoinSetUpCompare">Cuando agregue esta computadora en %1$s, la computadora de tu primer oficial te pide comparar esta línea.</string>
     <string name="devicesJoinSetUpCopy">Copiar</string>

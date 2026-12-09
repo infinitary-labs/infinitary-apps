@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "Điều khiển từ đây";
 "devicesJoinDidNotJoin" = "%1$@ chưa tham gia";
 "devicesJoinElsewhere" = "Thuyền phó của bạn đang ở trên %1$@ khác";
-"devicesJoinKeepHere" = "Để giữ thuyền phó của bạn trên %1$@, hãy hủy và thiết lập tại đây.";
 "devicesJoinKeepsOthers" = "Các thuyền phó khác của bạn vẫn được giữ. Chuyển giữa họ ở đầu cửa sổ.";
 "devicesJoinKeyYes" = "Đây đúng là %1$@";
 "devicesJoinLinkLabel" = "Liên kết từ %1$@ kia của bạn";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "Nhập tài khoản của bạn, sau đó chọn %1$@ để tự điền địa chỉ.";
 "devicesJoinReaching" = "Đang liên lạc với %2$@ tại %1$@…";
 "devicesJoinRefusedWorkOnly" = "Liên kết này chỉ nhận công việc, còn %1$@ chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.";
+"devicesJoinReplacesHere" = "Thao tác này thay thế thuyền phó trên %1$@. Để giữ thuyền phó đó, hãy hủy.";
 "devicesJoinSetUpChip" = "Thiết lập từ máy tính của thuyền phó";
 "devicesJoinSetUpCompare" = "Khi thêm máy tính này tại %1$@, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.";
 "devicesJoinSetUpCopy" = "Sao chép";

@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "Control it from here";
 "devicesJoinDidNotJoin" = "%1$@ did not join";
 "devicesJoinElsewhere" = "Your first mate is on another %1$@";
-"devicesJoinKeepHere" = "To keep your first mate on %1$@ instead, cancel and set it up here.";
 "devicesJoinKeepsOthers" = "Your other first mates stay. Switch between them at the top of the window.";
 "devicesJoinKeyYes" = "This is the %1$@";
 "devicesJoinLinkLabel" = "The link from your other %1$@";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "Type your account, then pick your %1$@ to fill its address.";
 "devicesJoinReaching" = "Reaching the %2$@ at %1$@…";
 "devicesJoinRefusedWorkOnly" = "That link only takes work, and %1$@ only controls your first mate. Make a link there with Can control your first mate on.";
+"devicesJoinReplacesHere" = "This replaces the first mate on %1$@. To keep it instead, cancel.";
 "devicesJoinSetUpChip" = "Set up from your first mate’s computer";
 "devicesJoinSetUpCompare" = "When it adds this computer at %1$@, your first mate’s computer asks you to compare this line.";
 "devicesJoinSetUpCopy" = "Copy";

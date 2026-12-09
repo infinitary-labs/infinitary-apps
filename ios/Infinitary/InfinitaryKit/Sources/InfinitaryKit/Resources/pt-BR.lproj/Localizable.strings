@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "Controlar daqui";
 "devicesJoinDidNotJoin" = "%1$@ não entrou";
 "devicesJoinElsewhere" = "Seu imediato está em outro %1$@";
-"devicesJoinKeepHere" = "Para manter seu imediato em %1$@, cancele e configure-o aqui.";
 "devicesJoinKeepsOthers" = "Seus outros imediatos continuam. Troque entre eles no topo da janela.";
 "devicesJoinKeyYes" = "É este %1$@";
 "devicesJoinLinkLabel" = "O link do seu outro %1$@";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "Digite sua conta e depois escolha seu %1$@ para preencher o endereço dele.";
 "devicesJoinReaching" = "Acessando o %2$@ em %1$@…";
 "devicesJoinRefusedWorkOnly" = "Esse link só aceita trabalho, e %1$@ só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.";
+"devicesJoinReplacesHere" = "Isso substitui o imediato em %1$@. Para mantê-lo, cancele.";
 "devicesJoinSetUpChip" = "Configurar pelo computador do seu imediato";
 "devicesJoinSetUpCompare" = "Quando ele adicionar este computador em %1$@, o computador do seu imediato pede que você compare esta linha.";
 "devicesJoinSetUpCopy" = "Copiar";

@@ -287,7 +287,9 @@ describe("joining another Mac at first launch", () => {
   const render = (
     step: JoinAnotherMacViewProps["step"],
     value = "",
-    typed: Partial<Pick<JoinAnotherMacViewProps, "address" | "port" | "account" | "nearby">> = {},
+    typed: Partial<
+      Pick<JoinAnotherMacViewProps, "address" | "port" | "account" | "nearby" | "another">
+    > = {},
   ) =>
     renderToStaticMarkup(
       <JoinAnotherMacView
@@ -340,7 +342,7 @@ describe("joining another Mac at first launch", () => {
       "This computer shows your first mate. Its cards, tasks and conversation stay on that computer.",
     );
     expect(confirm).toContain(
-      "To keep your first mate on this computer instead, cancel and set it up here.",
+      "This replaces the first mate on this computer. To keep it instead, cancel.",
     );
     expect(confirm).toContain("Control it from here");
     expect(confirm).not.toContain(JOIN_RUNS_WORK);
@@ -353,6 +355,31 @@ describe("joining another Mac at first launch", () => {
     expect(render({ step: "reaching", address: "192.168.1.20" })).toContain(
       "Reaching the computer at <code>192.168.1.20</code>…",
     );
+  });
+
+  // The ask: the join question says a join beside a command's first mate, Add another first
+  // mate's included, replaces it, and says the others stay only when the shell said the join keeps them.
+  it("says Add another first mate's join replaces this computer's first mate unless the shell said it keeps the others", () => {
+    const stays = "Your other first mates stay. Switch between them at the top of the window.";
+    const replaces = "This replaces the first mate on this computer. To keep it instead, cancel.";
+    const ask = (keeps: boolean | undefined) =>
+      render(
+        {
+          step: "confirm",
+          address: "192.168.1.20",
+          runsWork: false,
+          ...(keeps === undefined ? {} : { keeps }),
+        },
+        "",
+        { another: true },
+      );
+    expect(ask(true)).toContain(stays);
+    expect(ask(true)).not.toContain(replaces);
+    expect(ask(false)).toContain(replaces);
+    expect(ask(false)).not.toContain(stays);
+    // The first mates read failed: only the shell knows which the join does, so the question says neither.
+    expect(ask(undefined)).not.toContain(stays);
+    expect(ask(undefined)).not.toContain(replaces);
   });
 
   // INF-9920's spec, part 2: a link made with Can control off says it only takes work.

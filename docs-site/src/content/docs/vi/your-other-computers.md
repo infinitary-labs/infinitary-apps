@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "beaecc5329073605"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -117,7 +117,9 @@ Một máy tính chỉ dùng để điều khiển thuyền phó cần một li�
 Một máy tính có thể giữ nhiều thuyền phó, chẳng hạn thuyền phó của chính nó và một thuyền phó trên máy tính khác, và cửa sổ của nó hiển thị từng thuyền phó một.
 Để thêm một thuyền phó, mở Cài đặt → **Thiết bị** và, dưới **Thêm một thuyền phó khác**, chọn **Dán liên kết** hoặc **Tham gia bằng địa chỉ**.
 Các thuyền phó khác của bạn vẫn ở lại, và thuyền phó trên máy tính này vẫn tiếp tục chạy.
-Ở lần mở đầu tiên khi chưa có gì được thiết lập, việc tham gia sẽ thay thế thuyền phó riêng của máy tính này, và câu hỏi trước khi tham gia cho biết điều nào sẽ xảy ra.
+Ở lần mở đầu tiên khi chưa có gì được thiết lập, việc tham gia sẽ thay thế thuyền phó riêng của máy tính này.
+Tham gia từ một cửa sổ mở bên cạnh một thuyền phó do một lệnh khởi động ([Máy tính không có màn hình](/vi/a-computer-with-no-screen/)) cũng vậy, kể cả từ **Thêm một thuyền phó khác**: thuyền phó đó dừng lại.
+Câu hỏi trước khi tham gia cho biết điều nào sẽ xảy ra.
 Một máy tính có thuyền phó riêng, hoặc chạy công việc cho một thuyền phó, chỉ điều khiển các thuyền phó mà nó thêm, và công việc của các thuyền phó đó không chạy ở đó.
 
 Khi có nhiều hơn một thuyền phó, góc trên bên trái của cửa sổ ghi tên thuyền phó đang hiển thị.

@@ -1762,7 +1762,6 @@
     <string name="devicesJoinControl">Le contrôler d’ici</string>
     <string name="devicesJoinDidNotJoin">%1$s n’a pas rejoint</string>
     <string name="devicesJoinElsewhere">Votre second est sur un autre %1$s</string>
-    <string name="devicesJoinKeepHere">Pour garder plutôt votre second sur %1$s, annulez et configurez-le ici.</string>
     <string name="devicesJoinKeepsOthers">Vos autres seconds restent. Passez de l’un à l’autre en haut de la fenêtre.</string>
     <string name="devicesJoinKeyYes">C’est bien cet %1$s</string>
     <string name="devicesJoinLinkLabel">Le lien de votre autre %1$s</string>
@@ -1775,6 +1774,7 @@
     <string name="devicesJoinPickHint">Saisissez votre compte, puis choisissez votre %1$s pour remplir son adresse.</string>
     <string name="devicesJoinReaching">Connexion à l’%2$s à l’adresse %1$s…</string>
     <string name="devicesJoinRefusedWorkOnly">Ce lien ne fait que prendre du travail, et %1$s ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.</string>
+    <string name="devicesJoinReplacesHere">Cela remplace le second sur %1$s. Pour le garder plutôt, annulez.</string>
     <string name="devicesJoinSetUpChip">Configurer depuis l’ordinateur de votre second</string>
     <string name="devicesJoinSetUpCompare">Quand il ajoute cet ordinateur à %1$s, l’ordinateur de votre second vous demande de comparer cette ligne.</string>
     <string name="devicesJoinSetUpCopy">Copier</string>

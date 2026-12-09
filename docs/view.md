@@ -147,8 +147,10 @@ A `home.json` holding the grant the list says was left is a leave cut short, whi
 
 **Joining another.**
 At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.
+So is a join from a window beside a command's first mate, Add another first mate's included: that first mate is this computer's own, and it stops (`docs/run.md`, "Joining another computer").
 Anywhere else - its own first mate was used, it shows another first mate, or it is a view - a join by link or by address keeps every other first mate, and this computer's own keeps running.
 The list says which a join will do (`FirstMatesView.keeps`), read again as the join's question opens, so the question says the others stay, or that this computer's own first mate is replaced and its work runs here, as the join then does.
+When that read fails, Add another first mate's question says neither, since only the shell knows which the join does.
 It joins as a computer that only controls (`docs/devices.md`, "A computer that only controls"), the list keeps it, and the window shows it.
 An older first mate refuses that field before it spends the link, so the join claims it as before: that first mate lists this computer as one that runs work, nothing is set up here for it, and its row in Settings -> Devices says so.
 

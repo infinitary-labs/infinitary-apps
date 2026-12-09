@@ -53233,38 +53233,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate is on another ${computer}`;
   }
-  function devicesJoinKeepHere(input2) {
-    const here = input2.here;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لإبقاء نائب القبطان على ${here} بدلًا من ذلك، ألغِ وأعدّه هنا.`;
-      case "de":
-        return `Wenn dein erster Offizier stattdessen auf ${here} bleiben soll, brich ab und richte ihn hier ein.`;
-      case "es":
-        return `Para mantener a tu primer oficial en ${here}, cancela y configúralo aquí.`;
-      case "fr":
-        return `Pour garder plutôt votre second sur ${here}, annulez et configurez-le ici.`;
-      case "ja":
-        return `一等航海士を ${here} に置きたい場合は、キャンセルしてここで設定してください。`;
-      case "ko":
-        return `일등항해사를 ${here}에 두려면 취소하고 여기서 설정하세요.`;
-      case "pt-BR":
-        return `Para manter seu imediato em ${here}, cancele e configure-o aqui.`;
-      case "ru":
-        return `Чтобы ${here} оставил старпома у себя, отмените и настройте старпома здесь.`;
-      case "vi":
-        return `Để giữ thuyền phó của bạn trên ${here}, hãy hủy và thiết lập tại đây.`;
-      case "zh-Hans":
-        return `如果想让大副留在 ${here} 上，请取消并在这里设置。`;
-      case "zh-Hant":
-        return `如果想讓大副留在 ${here} 上，請取消並在這裡設定。`;
-      case "en-XA":
-        return `[Ţö ķééþ ýöûŕ ƒîŕšţ ɱáţé öñ ${here} îñšţéáð, çáñçéļ áñð šéţ îţ ûþ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮To keep your first mate on ‬${here}‮ instead, cancel and set it up here.‬`;
-    }
-    return `To keep your first mate on ${here} instead, cancel and set it up here.`;
-  }
   function devicesJoinKeepsOthers() {
     switch (currentLanguage()) {
       case "ar":
@@ -53643,6 +53611,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮That link only takes work, and ‬${here}‮ only controls your first mate. Make a link there with Can control your first mate on.‬`;
     }
     return `That link only takes work, and ${here} only controls your first mate. Make a link there with Can control your first mate on.`;
+  }
+  function devicesJoinReplacesHere(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحلّ هذا محلّ نائب القبطان على ${here}. لإبقائه بدلًا من ذلك، ألغِ.`;
+      case "de":
+        return `Damit wird der erste Offizier auf ${here} ersetzt. Wenn du ihn stattdessen behalten willst, brich ab.`;
+      case "es":
+        return `Esto reemplaza al primer oficial en ${here}. Para mantenerlo, cancela.`;
+      case "fr":
+        return `Cela remplace le second sur ${here}. Pour le garder plutôt, annulez.`;
+      case "ja":
+        return `これにより ${here} の一等航海士は置き換えられます。残したい場合はキャンセルしてください。`;
+      case "ko":
+        return `이렇게 하면 ${here}의 일등항해사가 바뀌어요. 그대로 두려면 취소하세요.`;
+      case "pt-BR":
+        return `Isso substitui o imediato em ${here}. Para mantê-lo, cancele.`;
+      case "ru":
+        return `Старпом, которого держит ${here}, будет заменён. Чтобы оставить его, отмените.`;
+      case "vi":
+        return `Thao tác này thay thế thuyền phó trên ${here}. Để giữ thuyền phó đó, hãy hủy.`;
+      case "zh-Hans":
+        return `这会替换 ${here} 上的大副。如果想保留它，请取消。`;
+      case "zh-Hant":
+        return `這會取代 ${here} 上的大副。如果想保留它，請取消。`;
+      case "en-XA":
+        return `[Ţĥîš ŕéþļáçéš ţĥé ƒîŕšţ ɱáţé öñ ${here}. Ţö ķééþ îţ îñšţéáð, çáñçéļ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This replaces the first mate on ‬${here}‮. To keep it instead, cancel.‬`;
+    }
+    return `This replaces the first mate on ${here}. To keep it instead, cancel.`;
   }
   function devicesJoinSetUpChip() {
     switch (currentLanguage()) {
@@ -193442,7 +193442,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinControl,
     devicesJoinDidNotJoin,
     devicesJoinElsewhere,
-    devicesJoinKeepHere,
     devicesJoinKeepsOthers,
     devicesJoinKeyYes,
     devicesJoinLinkLabel,
@@ -193455,6 +193454,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinPickHint,
     devicesJoinReaching,
     devicesJoinRefusedWorkOnly,
+    devicesJoinReplacesHere,
     devicesJoinSetUpChip,
     devicesJoinSetUpCompare,
     devicesJoinSetUpCopy,
@@ -198943,7 +198943,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinControl": [],
     "devicesJoinDidNotJoin": ["here"],
     "devicesJoinElsewhere": ["computer"],
-    "devicesJoinKeepHere": ["here"],
     "devicesJoinKeepsOthers": [],
     "devicesJoinKeyYes": ["computer"],
     "devicesJoinLinkLabel": ["computer"],
@@ -198956,6 +198955,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinPickHint": ["computer"],
     "devicesJoinReaching": ["address", "computer"],
     "devicesJoinRefusedWorkOnly": ["here"],
+    "devicesJoinReplacesHere": ["here"],
     "devicesJoinSetUpChip": [],
     "devicesJoinSetUpCompare": ["address"],
     "devicesJoinSetUpCopy": [],

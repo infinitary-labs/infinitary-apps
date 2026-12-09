@@ -1762,7 +1762,6 @@
     <string name="devicesJoinControl">Controlar daqui</string>
     <string name="devicesJoinDidNotJoin">%1$s não entrou</string>
     <string name="devicesJoinElsewhere">Seu imediato está em outro %1$s</string>
-    <string name="devicesJoinKeepHere">Para manter seu imediato em %1$s, cancele e configure-o aqui.</string>
     <string name="devicesJoinKeepsOthers">Seus outros imediatos continuam. Troque entre eles no topo da janela.</string>
     <string name="devicesJoinKeyYes">É este %1$s</string>
     <string name="devicesJoinLinkLabel">O link do seu outro %1$s</string>
@@ -1775,6 +1774,7 @@
     <string name="devicesJoinPickHint">Digite sua conta e depois escolha seu %1$s para preencher o endereço dele.</string>
     <string name="devicesJoinReaching">Acessando o %2$s em %1$s…</string>
     <string name="devicesJoinRefusedWorkOnly">Esse link só aceita trabalho, e %1$s só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.</string>
+    <string name="devicesJoinReplacesHere">Isso substitui o imediato em %1$s. Para mantê-lo, cancele.</string>
     <string name="devicesJoinSetUpChip">Configurar pelo computador do seu imediato</string>
     <string name="devicesJoinSetUpCompare">Quando ele adicionar este computador em %1$s, o computador do seu imediato pede que você compare esta linha.</string>
     <string name="devicesJoinSetUpCopy">Copiar</string>

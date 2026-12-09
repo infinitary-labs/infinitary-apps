@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "Le contrôler d’ici";
 "devicesJoinDidNotJoin" = "%1$@ n’a pas rejoint";
 "devicesJoinElsewhere" = "Votre second est sur un autre %1$@";
-"devicesJoinKeepHere" = "Pour garder plutôt votre second sur %1$@, annulez et configurez-le ici.";
 "devicesJoinKeepsOthers" = "Vos autres seconds restent. Passez de l’un à l’autre en haut de la fenêtre.";
 "devicesJoinKeyYes" = "C’est bien cet %1$@";
 "devicesJoinLinkLabel" = "Le lien de votre autre %1$@";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "Saisissez votre compte, puis choisissez votre %1$@ pour remplir son adresse.";
 "devicesJoinReaching" = "Connexion à l’%2$@ à l’adresse %1$@…";
 "devicesJoinRefusedWorkOnly" = "Ce lien ne fait que prendre du travail, et %1$@ ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.";
+"devicesJoinReplacesHere" = "Cela remplace le second sur %1$@. Pour le garder plutôt, annulez.";
 "devicesJoinSetUpChip" = "Configurer depuis l’ordinateur de votre second";
 "devicesJoinSetUpCompare" = "Quand il ajoute cet ordinateur à %1$@, l’ordinateur de votre second vous demande de comparer cette ligne.";
 "devicesJoinSetUpCopy" = "Copier";

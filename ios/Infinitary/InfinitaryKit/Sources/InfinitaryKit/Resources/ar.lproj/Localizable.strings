@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "التحكم فيه من هنا";
 "devicesJoinDidNotJoin" = "لم ينضم %1$@";
 "devicesJoinElsewhere" = "نائب القبطان على %1$@ آخر";
-"devicesJoinKeepHere" = "لإبقاء نائب القبطان على %1$@ بدلًا من ذلك، ألغِ وأعدّه هنا.";
 "devicesJoinKeepsOthers" = "يبقى نواب القبطان الآخرون. بدّل بينهم من أعلى النافذة.";
 "devicesJoinKeyYes" = "هذا هو %1$@";
 "devicesJoinLinkLabel" = "الرابط من %1$@ الآخر لديك";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "اكتب حسابك، ثم اختر %1$@ لملء عنوانه.";
 "devicesJoinReaching" = "جارٍ الوصول إلى %2$@ على %1$@…";
 "devicesJoinRefusedWorkOnly" = "هذا الرابط يأخذ العمل فقط، و%1$@ يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».";
+"devicesJoinReplacesHere" = "يحلّ هذا محلّ نائب القبطان على %1$@. لإبقائه بدلًا من ذلك، ألغِ.";
 "devicesJoinSetUpChip" = "الإعداد من حاسوب نائب القبطان";
 "devicesJoinSetUpCompare" = "عندما يضيف هذا الحاسوب على %1$@، سيطلب منك حاسوب نائب القبطان مقارنة هذا السطر.";
 "devicesJoinSetUpCopy" = "نسخ";

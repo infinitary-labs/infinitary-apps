@@ -1435,7 +1435,6 @@
 "devicesJoinControl" = "Controlarlo desde aquí";
 "devicesJoinDidNotJoin" = "%1$@ no se unió";
 "devicesJoinElsewhere" = "Tu primer oficial está en otra %1$@";
-"devicesJoinKeepHere" = "Para mantener a tu primer oficial en %1$@, cancela y configúralo aquí.";
 "devicesJoinKeepsOthers" = "Tus otros primeros oficiales se quedan. Cambia entre ellos en la parte superior de la ventana.";
 "devicesJoinKeyYes" = "Es esta %1$@";
 "devicesJoinLinkLabel" = "El enlace de tu otra %1$@";
@@ -1448,6 +1447,7 @@
 "devicesJoinPickHint" = "Escribe tu cuenta y luego elige tu %1$@ para completar su dirección.";
 "devicesJoinReaching" = "Conectando con la %2$@ en %1$@…";
 "devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y %1$@ solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
+"devicesJoinReplacesHere" = "Esto reemplaza al primer oficial en %1$@. Para mantenerlo, cancela.";
 "devicesJoinSetUpChip" = "Configurar desde la computadora de tu primer oficial";
 "devicesJoinSetUpCompare" = "Cuando agregue esta computadora en %1$@, la computadora de tu primer oficial te pide comparar esta línea.";
 "devicesJoinSetUpCopy" = "Copiar";

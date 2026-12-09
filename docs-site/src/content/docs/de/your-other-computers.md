@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "beaecc5329073605"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -117,7 +117,9 @@ Ein Computer, der deinen ersten Offizier nur steuert, braucht einen neuen Link, 
 Ein Computer kann mehrere erste Offiziere behalten, etwa seinen eigenen und einen auf einem anderen Computer, und sein Fenster zeigt jeweils einen.
 Um einen hinzuzufügen, öffne die Einstellungen → **Geräte** und wähl unter **Weiteren ersten Offizier hinzufügen** **Link einfügen** oder **Über die Adresse beitreten**.
 Deine anderen ersten Offiziere bleiben, und ein erster Offizier auf diesem Computer läuft weiter.
-Beim ersten Start, bevor etwas eingerichtet wurde, ersetzt der Beitritt stattdessen den eigenen ersten Offizier dieses Computers, und die Frage vor dem Beitritt sagt, was passiert.
+Beim ersten Start, bevor etwas eingerichtet wurde, ersetzt der Beitritt stattdessen den eigenen ersten Offizier dieses Computers.
+Das gilt auch für einen Beitritt aus einem Fenster, das neben einem von einem Befehl gestarteten ersten Offizier geöffnet ist ([Ein Computer ohne Bildschirm](/de/a-computer-with-no-screen/)), auch über **Weiteren ersten Offizier hinzufügen**: Dieser erste Offizier stoppt.
+Die Frage vor dem Beitritt sagt, was passiert.
 Ein Computer, der einen eigenen ersten Offizier hat oder Arbeit für einen ausführt, steuert die ersten Offiziere, die er hinzufügt, nur, und ihre Arbeit läuft dort nicht.
 
 Bei mehr als einem nennt die obere linke Ecke des Fensters den gezeigten ersten Offizier.

@@ -1697,7 +1697,6 @@
     <string name="devicesJoinControl">Control it from here</string>
     <string name="devicesJoinDidNotJoin">%1$s did not join</string>
     <string name="devicesJoinElsewhere">Your first mate is on another %1$s</string>
-    <string name="devicesJoinKeepHere">To keep your first mate on %1$s instead, cancel and set it up here.</string>
     <string name="devicesJoinKeepsOthers">Your other first mates stay. Switch between them at the top of the window.</string>
     <string name="devicesJoinKeyYes">This is the %1$s</string>
     <string name="devicesJoinLinkLabel">The link from your other %1$s</string>
@@ -1710,6 +1709,7 @@
     <string name="devicesJoinPickHint">Type your account, then pick your %1$s to fill its address.</string>
     <string name="devicesJoinReaching">Reaching the %2$s at %1$s…</string>
     <string name="devicesJoinRefusedWorkOnly">That link only takes work, and %1$s only controls your first mate. Make a link there with Can control your first mate on.</string>
+    <string name="devicesJoinReplacesHere">This replaces the first mate on %1$s. To keep it instead, cancel.</string>
     <string name="devicesJoinSetUpChip">Set up from your first mate’s computer</string>
     <string name="devicesJoinSetUpCompare">When it adds this computer at %1$s, your first mate’s computer asks you to compare this line.</string>
     <string name="devicesJoinSetUpCopy">Copy</string>

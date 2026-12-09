@@ -1632,7 +1632,6 @@
     <string name="devicesJoinControl">Điều khiển từ đây</string>
     <string name="devicesJoinDidNotJoin">%1$s chưa tham gia</string>
     <string name="devicesJoinElsewhere">Thuyền phó của bạn đang ở trên %1$s khác</string>
-    <string name="devicesJoinKeepHere">Để giữ thuyền phó của bạn trên %1$s, hãy hủy và thiết lập tại đây.</string>
     <string name="devicesJoinKeepsOthers">Các thuyền phó khác của bạn vẫn được giữ. Chuyển giữa họ ở đầu cửa sổ.</string>
     <string name="devicesJoinKeyYes">Đây đúng là %1$s</string>
     <string name="devicesJoinLinkLabel">Liên kết từ %1$s kia của bạn</string>
@@ -1645,6 +1644,7 @@
     <string name="devicesJoinPickHint">Nhập tài khoản của bạn, sau đó chọn %1$s để tự điền địa chỉ.</string>
     <string name="devicesJoinReaching">Đang liên lạc với %2$s tại %1$s…</string>
     <string name="devicesJoinRefusedWorkOnly">Liên kết này chỉ nhận công việc, còn %1$s chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.</string>
+    <string name="devicesJoinReplacesHere">Thao tác này thay thế thuyền phó trên %1$s. Để giữ thuyền phó đó, hãy hủy.</string>
     <string name="devicesJoinSetUpChip">Thiết lập từ máy tính của thuyền phó</string>
     <string name="devicesJoinSetUpCompare">Khi thêm máy tính này tại %1$s, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.</string>
     <string name="devicesJoinSetUpCopy">Sao chép</string>

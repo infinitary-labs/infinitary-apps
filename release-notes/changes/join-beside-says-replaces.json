@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "join-beside-says-replaces",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Joining another first mate says when it replaces the one on this computer",
+      "body": "When Infinitary's window is open beside a first mate a command started, joining another computer's first mate stops that one, even from Add another first mate. The question before the join now says so: This replaces the first mate on this computer. To keep it instead, cancel. It no longer says your other first mates stay when it cannot tell which the join will do.",
+      "picture": {
+        "dark": "join-beside-says-replaces-dark.webp",
+        "light": "join-beside-says-replaces-light.webp",
+        "alt": "The question before joining the first mate on the computer at 192.168.1.20, reading This replaces the first mate on this computer. To keep it instead, cancel, above Control it from here and Cancel"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

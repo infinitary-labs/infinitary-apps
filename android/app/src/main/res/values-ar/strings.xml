@@ -1957,7 +1957,6 @@
     <string name="devicesJoinControl">التحكم فيه من هنا</string>
     <string name="devicesJoinDidNotJoin">لم ينضم %1$s</string>
     <string name="devicesJoinElsewhere">نائب القبطان على %1$s آخر</string>
-    <string name="devicesJoinKeepHere">لإبقاء نائب القبطان على %1$s بدلًا من ذلك، ألغِ وأعدّه هنا.</string>
     <string name="devicesJoinKeepsOthers">يبقى نواب القبطان الآخرون. بدّل بينهم من أعلى النافذة.</string>
     <string name="devicesJoinKeyYes">هذا هو %1$s</string>
     <string name="devicesJoinLinkLabel">الرابط من %1$s الآخر لديك</string>
@@ -1970,6 +1969,7 @@
     <string name="devicesJoinPickHint">اكتب حسابك، ثم اختر %1$s لملء عنوانه.</string>
     <string name="devicesJoinReaching">جارٍ الوصول إلى %2$s على %1$s…</string>
     <string name="devicesJoinRefusedWorkOnly">هذا الرابط يأخذ العمل فقط، و%1$s يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».</string>
+    <string name="devicesJoinReplacesHere">يحلّ هذا محلّ نائب القبطان على %1$s. لإبقائه بدلًا من ذلك، ألغِ.</string>
     <string name="devicesJoinSetUpChip">الإعداد من حاسوب نائب القبطان</string>
     <string name="devicesJoinSetUpCompare">عندما يضيف هذا الحاسوب على %1$s، سيطلب منك حاسوب نائب القبطان مقارنة هذا السطر.</string>
     <string name="devicesJoinSetUpCopy">نسخ</string>

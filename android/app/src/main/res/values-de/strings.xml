@@ -1697,7 +1697,6 @@
     <string name="devicesJoinControl">Von hier aus steuern</string>
     <string name="devicesJoinDidNotJoin">%1$s ist nicht beigetreten</string>
     <string name="devicesJoinElsewhere">Dein erster Offizier ist auf einem anderen %1$s</string>
-    <string name="devicesJoinKeepHere">Wenn dein erster Offizier stattdessen auf %1$s bleiben soll, brich ab und richte ihn hier ein.</string>
     <string name="devicesJoinKeepsOthers">Deine anderen ersten Offiziere bleiben. Wechsle oben im Fenster zwischen ihnen.</string>
     <string name="devicesJoinKeyYes">Das ist der %1$s</string>
     <string name="devicesJoinLinkLabel">Der Link von deinem anderen %1$s</string>
@@ -1710,6 +1709,7 @@
     <string name="devicesJoinPickHint">Gib dein Konto ein und wähl dann deinen %1$s, um seine Adresse einzutragen.</string>
     <string name="devicesJoinReaching">%2$s unter %1$s wird erreicht …</string>
     <string name="devicesJoinRefusedWorkOnly">Dieser Link übernimmt nur Arbeit, und %1$s steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.</string>
+    <string name="devicesJoinReplacesHere">Damit wird der erste Offizier auf %1$s ersetzt. Wenn du ihn stattdessen behalten willst, brich ab.</string>
     <string name="devicesJoinSetUpChip">Vom Computer deines ersten Offiziers einrichten</string>
     <string name="devicesJoinSetUpCompare">Wenn er diesen Computer unter %1$s hinzufügt, bittet dich der Computer deines ersten Offiziers, diese Zeile zu vergleichen.</string>
     <string name="devicesJoinSetUpCopy">Kopieren</string>

@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "beaecc5329073605"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -117,7 +117,9 @@ Um computador que só controla seu imediato precisa de um novo link para voltar.
 Um computador pode manter vários imediatos, como o seu e um em outro computador, e a janela mostra um de cada vez.
 Para adicionar um, abra os Ajustes → **Dispositivos** e, em **Adicionar outro imediato**, escolha **Colar o link dele** ou **Entrar pelo endereço**.
 Seus outros imediatos continuam, e um imediato neste computador segue rodando.
-Na primeira abertura, quando nada foi configurado ainda, entrar substitui o imediato próprio deste computador, e a pergunta antes de entrar diz o que acontece.
+Na primeira abertura, quando nada foi configurado ainda, entrar substitui o imediato próprio deste computador.
+O mesmo vale para entrar de uma janela aberta ao lado de um imediato que um comando iniciou ([Um computador sem tela](/pt-br/a-computer-with-no-screen/)), inclusive por **Adicionar outro imediato**: esse imediato para.
+A pergunta antes de entrar diz o que acontece.
 Um computador que tem seu próprio imediato, ou executa trabalho para um, só controla os imediatos que adiciona, e o trabalho deles não roda ali.
 
 Com mais de um, o canto superior esquerdo da janela mostra o nome do imediato exibido.

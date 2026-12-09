@@ -1632,7 +1632,6 @@
     <string name="devicesJoinControl">ここから操作する</string>
     <string name="devicesJoinDidNotJoin">%1$s は参加できませんでした</string>
     <string name="devicesJoinElsewhere">一等航海士は別の %1$s にいます</string>
-    <string name="devicesJoinKeepHere">一等航海士を %1$s に置きたい場合は、キャンセルしてここで設定してください。</string>
     <string name="devicesJoinKeepsOthers">ほかの一等航海士はそのまま残ります。ウインドウ上部で切り替えられます。</string>
     <string name="devicesJoinKeyYes">この %1$s で間違いありません</string>
     <string name="devicesJoinLinkLabel">もう1台の %1$s からのリンク</string>
@@ -1645,6 +1644,7 @@
     <string name="devicesJoinPickHint">アカウントを入力してから %1$s を選ぶと、アドレスが入力されます。</string>
     <string name="devicesJoinReaching">%1$s の %2$s に接続中…</string>
     <string name="devicesJoinRefusedWorkOnly">このリンクは作業を引き受けるだけで、%1$s は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。</string>
+    <string name="devicesJoinReplacesHere">これにより %1$s の一等航海士は置き換えられます。残したい場合はキャンセルしてください。</string>
     <string name="devicesJoinSetUpChip">一等航海士のコンピューターから設定する</string>
     <string name="devicesJoinSetUpCompare">%1$s でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。</string>
     <string name="devicesJoinSetUpCopy">コピー</string>

@@ -1064,6 +1064,8 @@
 "commandFirstMatesOpen" = "تبديل نائب القبطان";
 "commandFirstMatesOpenWords" = "نائب القبطان, كمبيوتر, تبديل, آخر";
 "commandFirstMatesShow" = "عرض نائب القبطان على %1$@";
+"commandFirstmateNewConversation" = "بدء محادثة جديدة";
+"commandFirstmateNewConversationWords" = "محادثة جديدة, جلسة جديدة, البدء من جديد, إعادة تعيين, تبديل";
 "commandFirstmateReply" = "فتح المحادثة";
 "commandFirstmateReplyWords" = "محادثة, دردشة, سجل, رد, رسالة, بطاقات";
 "commandFocusCardActions" = "الانتقال إلى أزرار البطاقة";
@@ -1679,6 +1681,8 @@
 "feedFirstMateProblem" = "نائب القبطان · مشكلة: %1$@";
 "feedFirstMateSaid" = "نائب القبطان: %1$@";
 "feedFirstMateSet" = "نائب القبطان · %1$@";
+"feedFirstmateFreshConversation" = "بدأ نائب القبطان محادثة جديدة بالسياق الأخير.";
+"feedFirstmateNewConversationQueued" = "سيبدأ نائب القبطان محادثة جديدة عند انتهاء هذه الجولة.";
 "feedFirstmateStepFiled" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج";
 "feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
 "feedHandedToFirstmate" = "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة";

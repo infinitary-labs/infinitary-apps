@@ -1122,6 +1122,8 @@ public enum PhoneMessages {
     public static func `commandFirstMatesOpen`() -> String { PhoneWords.format("commandFirstMatesOpen", []) }
     public static func `commandFirstMatesOpenWords`() -> String { PhoneWords.format("commandFirstMatesOpenWords", []) }
     public static func `commandFirstMatesShow`(`name`: String) -> String { PhoneWords.format("commandFirstMatesShow", [`name`]) }
+    public static func `commandFirstmateNewConversation`() -> String { PhoneWords.format("commandFirstmateNewConversation", []) }
+    public static func `commandFirstmateNewConversationWords`() -> String { PhoneWords.format("commandFirstmateNewConversationWords", []) }
     public static func `commandFirstmateReply`() -> String { PhoneWords.format("commandFirstmateReply", []) }
     public static func `commandFirstmateReplyWords`() -> String { PhoneWords.format("commandFirstmateReplyWords", []) }
     public static func `commandFocusCardActions`() -> String { PhoneWords.format("commandFocusCardActions", []) }
@@ -1747,6 +1749,8 @@ public enum PhoneMessages {
     public static func `feedFirstMateProblem`(`problem`: String) -> String { PhoneWords.format("feedFirstMateProblem", [`problem`]) }
     public static func `feedFirstMateSaid`(`text`: String) -> String { PhoneWords.format("feedFirstMateSaid", [`text`]) }
     public static func `feedFirstMateSet`(`text`: String) -> String { PhoneWords.format("feedFirstMateSet", [`text`]) }
+    public static func `feedFirstmateFreshConversation`() -> String { PhoneWords.format("feedFirstmateFreshConversation", []) }
+    public static func `feedFirstmateNewConversationQueued`() -> String { PhoneWords.format("feedFirstmateNewConversationQueued", []) }
     public static func `feedFirstmateStepFiled`(`change`: String) -> String { PhoneWords.format("feedFirstmateStepFiled", [`change`]) }
     public static func `feedFirstmateStepFiledWhy`(`change`: String, `why`: String) -> String { PhoneWords.format("feedFirstmateStepFiledWhy", [`change`, `why`]) }
     public static func `feedHandedToFirstmate`() -> String { PhoneWords.format("feedHandedToFirstmate", []) }
@@ -7783,6 +7787,8 @@ extension PhoneWords {
         "commandFirstMatesOpen": [],
         "commandFirstMatesOpenWords": [],
         "commandFirstMatesShow": ["name"],
+        "commandFirstmateNewConversation": [],
+        "commandFirstmateNewConversationWords": [],
         "commandFirstmateReply": [],
         "commandFirstmateReplyWords": [],
         "commandFocusCardActions": [],
@@ -8408,6 +8414,8 @@ extension PhoneWords {
         "feedFirstMateProblem": ["problem"],
         "feedFirstMateSaid": ["text"],
         "feedFirstMateSet": ["text"],
+        "feedFirstmateFreshConversation": [],
+        "feedFirstmateNewConversationQueued": [],
         "feedFirstmateStepFiled": ["change"],
         "feedFirstmateStepFiledWhy": ["change", "why"],
         "feedHandedToFirstmate": [],

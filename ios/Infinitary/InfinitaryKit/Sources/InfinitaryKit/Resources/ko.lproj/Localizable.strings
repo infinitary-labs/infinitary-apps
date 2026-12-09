@@ -1064,6 +1064,8 @@
 "commandFirstMatesOpen" = "일등항해사 전환";
 "commandFirstMatesOpenWords" = "일등항해사, 컴퓨터, 전환, 다른";
 "commandFirstMatesShow" = "%1$@의 일등항해사 표시";
+"commandFirstmateNewConversation" = "새 대화 시작";
+"commandFirstmateNewConversationWords" = "새 대화, 새 세션, 다시 시작, 초기화, 전환";
 "commandFirstmateReply" = "대화 열기";
 "commandFirstmateReplyWords" = "대화, 채팅, 기록, 답장, 메시지, 카드";
 "commandFocusCardActions" = "카드 버튼으로 이동";
@@ -1679,6 +1681,8 @@
 "feedFirstMateProblem" = "일등항해사 · 문제: %1$@";
 "feedFirstMateSaid" = "일등항해사: %1$@";
 "feedFirstMateSet" = "일등항해사 · %1$@";
+"feedFirstmateFreshConversation" = "일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.";
+"feedFirstmateNewConversationQueued" = "이 턴이 끝나면 일등항해사가 새 대화를 시작할게요.";
 "feedFirstmateStepFiled" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함";
 "feedFirstmateStepFiledWhy" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$@";
 "feedHandedToFirstmate" = "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요";

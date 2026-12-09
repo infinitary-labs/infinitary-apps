@@ -1064,6 +1064,8 @@
 "commandFirstMatesOpen" = "Cambiar de primer oficial";
 "commandFirstMatesOpenWords" = "primer oficial, ordenador, cambiar, otro";
 "commandFirstMatesShow" = "Mostrar tu primer oficial en %1$@";
+"commandFirstmateNewConversation" = "Iniciar una conversación nueva";
+"commandFirstmateNewConversationWords" = "conversación nueva, sesión nueva, empezar de nuevo, reiniciar, rotar";
 "commandFirstmateReply" = "Abrir la conversación";
 "commandFirstmateReplyWords" = "conversación, chat, historial, respuesta, mensaje, tarjetas";
 "commandFocusCardActions" = "Ir a los botones de la tarjeta";
@@ -1679,6 +1681,8 @@
 "feedFirstMateProblem" = "Primer oficial · problema: %1$@";
 "feedFirstMateSaid" = "Primer oficial: %1$@";
 "feedFirstMateSet" = "Primer oficial · %1$@";
+"feedFirstmateFreshConversation" = "Tu primer oficial inició una nueva conversación con el contexto reciente.";
+"feedFirstmateNewConversationQueued" = "Tu primer oficial iniciará una nueva conversación cuando termine este turno.";
 "feedFirstmateStepFiled" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión";
 "feedFirstmateStepFiledWhy" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión: %2$@";
 "feedHandedToFirstmate" = "Entregada a tu primer oficial, que la hace con sus propias herramientas";

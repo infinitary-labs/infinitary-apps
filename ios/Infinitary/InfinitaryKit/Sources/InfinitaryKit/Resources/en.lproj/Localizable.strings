@@ -1064,6 +1064,8 @@
 "commandFirstMatesOpen" = "Switch first mate";
 "commandFirstMatesOpenWords" = "first mate, computer, switch, other";
 "commandFirstMatesShow" = "Show your first mate on %1$@";
+"commandFirstmateNewConversation" = "Start a new conversation";
+"commandFirstmateNewConversationWords" = "new conversation, fresh session, start over, reset, rotate";
 "commandFirstmateReply" = "Open the conversation";
 "commandFirstmateReplyWords" = "conversation, chat, history, reply, message, cards";
 "commandFocusCardActions" = "Go to the card's buttons";
@@ -1679,6 +1681,8 @@
 "feedFirstMateProblem" = "First mate · problem: %1$@";
 "feedFirstMateSaid" = "First mate: %1$@";
 "feedFirstMateSet" = "First mate · %1$@";
+"feedFirstmateFreshConversation" = "Your first mate started a new conversation with recent context.";
+"feedFirstmateNewConversationQueued" = "Your first mate will start a new conversation when this turn ends.";
 "feedFirstmateStepFiled" = "Filed for your first mate when %1$@ merged, as its merge card listed";
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";

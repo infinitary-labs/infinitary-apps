@@ -45,6 +45,9 @@ import type { SeatMoveReason, WakeSeat } from "./noticeWakes";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
+  FIRSTMATE_ANTIGRAVITY_ROTATE_TOKENS,
+  FIRSTMATE_IDLE_ROTATE_MS,
+  FIRSTMATE_IDLE_ROTATE_TOKENS,
   type SeatBackend,
   type SeatBinding,
   type SeatPause,
@@ -139,6 +142,12 @@ export class FirstmateSeat {
   private seatChanged = false;
   /** A Settings model change waiting for the current turn's idle boundary. */
   private modelChanged = false;
+  /** Latest observed input context size (tokens) for the currently bound session. */
+  private lastContextTokens = 0;
+  /** Timestamp of the last settled turn on the currently bound session. */
+  private lastTurnAt: number | undefined;
+  /** A person asked for a fresh conversation; the next idle boundary rotates. */
+  private freshConversationRequested = false;
 
   /**
    * The pause the seat is in (W1 S9, docs/architecture.md §16 "A paused
@@ -249,6 +258,21 @@ export class FirstmateSeat {
     }
   }
 
+  /** Record the latest observed input context size for the current session. */
+  noteContextTokens(tokens: number): void {
+    if (Number.isFinite(tokens) && tokens >= 0) this.lastContextTokens = tokens;
+  }
+
+  /** Compaction just shrank the session's context; clear the pre-fold reading. */
+  noteContextCompacted(): void {
+    this.lastContextTokens = 0;
+  }
+
+  /** Record when the current session last settled a turn. */
+  noteTurnEnded(at: number): void {
+    if (Number.isFinite(at)) this.lastTurnAt = at;
+  }
+
   /**
    * The purge (captain decision Q4): let go of the rolling session, forget
    * every backend's pointer and the digest, and remove the transcripts.
@@ -259,6 +283,9 @@ export class FirstmateSeat {
     this.creating = undefined;
     this.runawayStreak = 0;
     this.runawayRefused = false;
+    this.lastContextTokens = 0;
+    this.lastTurnAt = undefined;
+    this.pendingMove = undefined;
     // Every backend keeps its own rolling session; the purge forgets them all.
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
@@ -414,6 +441,10 @@ export class FirstmateSeat {
       provider: model.provider,
       model: model.id,
     };
+    if (this.boundSeat?.identity !== seat.identity) {
+      this.lastContextTokens = 0;
+      this.lastTurnAt = undefined;
+    }
     this.boundSeat = seat;
     this.announceMove(seat);
     return session;
@@ -482,9 +513,11 @@ export class FirstmateSeat {
     const carried = move.fromIdentity === seat.identity;
     const to: WakeSeat = { provider: this.providerNameOf(seat.provider), model: seat.model };
     // Read once the seat names its new model, which decides what is withheld
-    // from it; a renewal keeps the model, so it has nothing new to name.
+    // from it; a renewal or fresh rotation keeps the model, so it has nothing new to name.
     const unserved =
-      move.reason === "instructions" ? [] : (this.options.scheduler?.unservedByFirstmate() ?? []);
+      move.reason === "instructions" || move.reason === "rotated"
+        ? []
+        : (this.options.scheduler?.unservedByFirstmate() ?? []);
     this.options.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       {
@@ -635,12 +668,101 @@ export class FirstmateSeat {
   }
 
   /**
-   * The pre-turn admission check and exhaustion ladder. Returns the session
-   * to run on (possibly rebound to a sibling), or undefined when the
-   * orchestrator is benched - rung 2 and 3 raise their cards and the turn
-   * waits in the durable inbox.
+   * The manual fresh-conversation control (command search or app_change):
+   * rotate at the next idle boundary through the same clean rotation as the
+   * automatic one. An idle seat rotates now; a busy one when its turn ends.
+   * Answers whether a rotation started now (a turn's admission does it
+   * otherwise), false when there is no conversation yet to rotate.
+   */
+  async startFreshConversation(): Promise<boolean> {
+    const session = this.session;
+    // Before the first conversation exists there is nothing to rotate: a
+    // request now would rotate away the conversation it opened.
+    if (!session && !this.creating) {
+      this.freshConversationRequested = false;
+      return false;
+    }
+    this.freshConversationRequested = true;
+    if (!session || this.host.running() || session.isStreaming() || this.creating) {
+      // A busy seat, or one still attaching, rotates at a later admission;
+      // this line is how the person learns the request landed, and that it
+      // was theirs.
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        text: m.feedFirstmateNewConversationQueued(),
+      });
+      return false;
+    }
+    const rotated = (await this.rotateIfDue(session)) !== undefined;
+    if (rotated) void this.host.drain();
+    return rotated;
+  }
+
+  /**
+   * The pre-turn admission check, exhaustion ladder, and idle/threshold fresh
+   * rotation. Returns the session to run on (possibly rebound to a sibling or
+   * rotated to a fresh conversation), or undefined when the orchestrator is
+   * benched - rung 2 and 3 raise their cards and the turn waits in the durable
+   * inbox.
    */
   async admitTurn(initial: ModelSession): Promise<ModelSession | undefined> {
+    const admitted = await this.admitSeat(initial);
+    if (!admitted) return undefined;
+    return this.rotateIfDue(admitted);
+  }
+
+  private shouldRotate(session: ModelSession): boolean {
+    // Asked for by hand (the command or app_change): no threshold waits. A
+    // conversation that has said nothing yet is never rotated away, so a
+    // request made while the first attach is in flight waits for its answer.
+    if (this.freshConversationRequested) return this.lastTurnAt !== undefined;
+    const backend = session.resume()?.backend;
+    if (
+      backend === "antigravity" &&
+      this.lastContextTokens >= FIRSTMATE_ANTIGRAVITY_ROTATE_TOKENS
+    ) {
+      return true;
+    }
+    const now = this.options.now ? this.options.now() : Date.now();
+    return (
+      this.lastTurnAt !== undefined &&
+      now - this.lastTurnAt >= FIRSTMATE_IDLE_ROTATE_MS &&
+      this.lastContextTokens >= FIRSTMATE_IDLE_ROTATE_TOKENS
+    );
+  }
+
+  /**
+   * Auto-rotate a long first-mate conversation at an idle boundary (or between
+   * turns on Antigravity once context reaches its ceiling): keep the old JSONL
+   * untouched on disk, clear only this backend's resume pointer, reset
+   * ContextDelivery via the fresh attach, and enqueue the bounded seatDigest
+   * wake with a subtle feed note.
+   */
+  private async rotateIfDue(session: ModelSession): Promise<ModelSession | undefined> {
+    if (!this.shouldRotate(session)) return session;
+    this.freshConversationRequested = false;
+    const backend = session.resume()?.backend;
+    const previousSeat = this.boundSeat;
+    this.lastContextTokens = 0;
+    this.lastTurnAt = undefined;
+    if (backend === "claude") this.options.settings.setFirstmateClaudeSession(null);
+    else if (backend === "antigravity") this.options.settings.setFirstmateAntigravitySession(null);
+    else this.options.settings.setFirstmateSessionFile(null);
+    if (previousSeat) {
+      this.pendingMove = {
+        from: {
+          provider: this.providerNameOf(previousSeat.provider),
+          model: previousSeat.model,
+        },
+        fromIdentity: previousSeat.identity,
+        reason: "rotated",
+      };
+    }
+    this.detach();
+    return this.ensureSession();
+  }
+
+  private async admitSeat(initial: ModelSession): Promise<ModelSession | undefined> {
     if (this.runawayRefused) return undefined;
     let session = initial;
     // The dev-only local seat (roadmap 1.7) changed while a turn ran: this

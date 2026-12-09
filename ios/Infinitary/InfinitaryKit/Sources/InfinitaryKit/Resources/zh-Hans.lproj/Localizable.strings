@@ -1064,6 +1064,8 @@
 "commandFirstMatesOpen" = "切换大副";
 "commandFirstMatesOpenWords" = "大副, 电脑, 切换, 其他";
 "commandFirstMatesShow" = "显示 %1$@ 上的大副";
+"commandFirstmateNewConversation" = "开始新对话";
+"commandFirstmateNewConversationWords" = "新对话, 新会话, 重新开始, 重置, 切换";
 "commandFirstmateReply" = "打开对话";
 "commandFirstmateReplyWords" = "对话, 聊天, 历史, 回复, 消息, 卡片";
 "commandFocusCardActions" = "前往卡片的按钮";
@@ -1679,6 +1681,8 @@
 "feedFirstMateProblem" = "大副 · 问题：%1$@";
 "feedFirstMateSaid" = "大副：%1$@";
 "feedFirstMateSet" = "大副 · %1$@";
+"feedFirstmateFreshConversation" = "你的大副带着近期上下文开始了新对话。";
+"feedFirstmateNewConversationQueued" = "这一轮结束后，你的大副将开始新对话。";
 "feedFirstmateStepFiled" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务";
 "feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
 "feedHandedToFirstmate" = "已交给大副，由大副用自己的工具完成";

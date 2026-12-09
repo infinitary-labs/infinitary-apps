@@ -40546,6 +40546,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show your first mate on ${name}`;
   }
+  function commandFirstmateNewConversation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء محادثة جديدة`;
+      case "de":
+        return `Neue Unterhaltung starten`;
+      case "es":
+        return `Iniciar una conversación nueva`;
+      case "fr":
+        return `Démarrer une nouvelle conversation`;
+      case "ja":
+        return `新しい会話を開始`;
+      case "ko":
+        return `새 대화 시작`;
+      case "pt-BR":
+        return `Iniciar uma nova conversa`;
+      case "ru":
+        return `Начать новый разговор`;
+      case "vi":
+        return `Bắt đầu cuộc trò chuyện mới`;
+      case "zh-Hans":
+        return `开始新对话`;
+      case "zh-Hant":
+        return `開始新對話`;
+      case "en-XA":
+        return `[Šţáŕţ á ñéŵ çöñṽéŕšáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start a new conversation‬`;
+    }
+    return `Start a new conversation`;
+  }
+  function commandFirstmateNewConversationWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثة جديدة, جلسة جديدة, البدء من جديد, إعادة تعيين, تبديل`;
+      case "de":
+        return `neue Unterhaltung, neuer Chat, neu anfangen, zurücksetzen, rotieren`;
+      case "es":
+        return `conversación nueva, sesión nueva, empezar de nuevo, reiniciar, rotar`;
+      case "fr":
+        return `nouvelle conversation, nouvelle session, recommencer, réinitialiser, rotation`;
+      case "ja":
+        return `新しい会話, 新規セッション, やり直す, リセット, 切り替え`;
+      case "ko":
+        return `새 대화, 새 세션, 다시 시작, 초기화, 전환`;
+      case "pt-BR":
+        return `nova conversa, nova sessão, começar de novo, redefinir, rotacionar`;
+      case "ru":
+        return `новый разговор, новая сессия, начать заново, сброс, переключение`;
+      case "vi":
+        return `cuộc trò chuyện mới, phiên mới, bắt đầu lại, đặt lại, chuyển`;
+      case "zh-Hans":
+        return `新对话, 新会话, 重新开始, 重置, 切换`;
+      case "zh-Hant":
+        return `新對話, 新工作階段, 重新開始, 重設, 切換`;
+      case "en-XA":
+        return `[ñéŵ çöñṽéŕšáţîöñ, ƒŕéšĥ šéššîöñ, šţáŕţ öṽéŕ, ŕéšéţ, ŕöţáţé ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮new conversation, fresh session, start over, reset, rotate‬`;
+    }
+    return `new conversation, fresh session, start over, reset, rotate`;
+  }
   function commandFirstmateReply() {
     switch (currentLanguage()) {
       case "ar":
@@ -61031,6 +61093,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮First mate · ‬${text}`;
     }
     return `First mate · ${text}`;
+  }
+  function feedFirstmateFreshConversation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان محادثة جديدة بالسياق الأخير.`;
+      case "de":
+        return `Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.`;
+      case "es":
+        return `Tu primer oficial inició una nueva conversación con el contexto reciente.`;
+      case "fr":
+        return `Votre second a démarré une nouvelle conversation avec le contexte récent.`;
+      case "ja":
+        return `一等航海士が最近の文脈を引き継いで新しい会話を開始しました。`;
+      case "ko":
+        return `일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou uma nova conversa com o contexto recente.`;
+      case "ru":
+        return `Ваш старпом начал новый разговор с недавним контекстом.`;
+      case "vi":
+        return `Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.`;
+      case "zh-Hans":
+        return `你的大副带着近期上下文开始了新对话。`;
+      case "zh-Hant":
+        return `你的大副帶著近期上下文開始了新對話。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð á ñéŵ çöñṽéŕšáţîöñ ŵîţĥ ŕéçéñţ çöñţéẋţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started a new conversation with recent context.‬`;
+    }
+    return `Your first mate started a new conversation with recent context.`;
+  }
+  function feedFirstmateNewConversationQueued() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيبدأ نائب القبطان محادثة جديدة عند انتهاء هذه الجولة.`;
+      case "de":
+        return `Dein erster Offizier startet eine neue Unterhaltung, sobald dieser Durchgang endet.`;
+      case "es":
+        return `Tu primer oficial iniciará una nueva conversación cuando termine este turno.`;
+      case "fr":
+        return `Votre second démarrera une nouvelle conversation à la fin de ce tour.`;
+      case "ja":
+        return `このターンが終わると、一等航海士が新しい会話を始めます。`;
+      case "ko":
+        return `이 턴이 끝나면 일등항해사가 새 대화를 시작할게요.`;
+      case "pt-BR":
+        return `Seu imediato vai iniciar uma nova conversa quando este turno terminar.`;
+      case "ru":
+        return `Ваш старпом начнёт новый разговор, когда завершится этот ход.`;
+      case "vi":
+        return `Thuyền phó sẽ bắt đầu cuộc trò chuyện mới khi lượt này kết thúc.`;
+      case "zh-Hans":
+        return `这一轮结束后，你的大副将开始新对话。`;
+      case "zh-Hant":
+        return `這一輪結束後，你的大副將開始新對話。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŵîļļ šţáŕţ á ñéŵ çöñṽéŕšáţîöñ ŵĥéñ ţĥîš ţûŕñ éñðš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate will start a new conversation when this turn ends.‬`;
+    }
+    return `Your first mate will start a new conversation when this turn ends.`;
   }
   function feedFirstmateStepFiled(input2) {
     const change = input2.change;
@@ -189227,6 +189351,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandFirstMatesOpen,
     commandFirstMatesOpenWords,
     commandFirstMatesShow,
+    commandFirstmateNewConversation,
+    commandFirstmateNewConversationWords,
     commandFirstmateReply,
     commandFirstmateReplyWords,
     commandFocusCardActions,
@@ -189852,6 +189978,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateProblem,
     feedFirstMateSaid,
     feedFirstMateSet,
+    feedFirstmateFreshConversation,
+    feedFirstmateNewConversationQueued,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedHandedToFirstmate,
@@ -194614,6 +194742,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandFirstMatesOpen": [],
     "commandFirstMatesOpenWords": [],
     "commandFirstMatesShow": ["name"],
+    "commandFirstmateNewConversation": [],
+    "commandFirstmateNewConversationWords": [],
     "commandFirstmateReply": [],
     "commandFirstmateReplyWords": [],
     "commandFocusCardActions": [],
@@ -195239,6 +195369,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateProblem": ["problem"],
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
+    "feedFirstmateFreshConversation": [],
+    "feedFirstmateNewConversationQueued": [],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedHandedToFirstmate": [],
@@ -206629,6 +206761,22 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandFirstmateReplyWords());
       }
     },
+    // A fresh first-mate conversation without the purge (docs/keyboard.md):
+    // the same clean rotation the idle check makes, at the next idle boundary,
+    // keeping every old transcript. Chosen by name, with no default key.
+    "firstmate.new-conversation": {
+      get label() {
+        return commandFirstmateNewConversation();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandFirstmateNewConversationWords());
+      }
+    },
     // Taking back the newest message within a minute of sending it
     // (docs/composer.md "The last turn"): chosen by name, with no default key.
     "message.take-back": {
@@ -207385,6 +207533,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "automation-edit": true,
     "automation-state": true,
     "automation-pause-all": true,
+    "firstmate-new-conversation": true,
     "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
     "automation-delete": ["destructive", "Deletes an automation and its run history"],
     "automation-apply": ["consent", "Applies a project file's change the captain looked at"],

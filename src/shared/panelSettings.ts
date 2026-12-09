@@ -162,6 +162,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "automation-edit": { unreadable: "read" },
   "automation-state": { unreadable: "read" },
   "automation-pause-all": { unreadable: "read" },
+  "firstmate-new-conversation": { unreadable: "act" },
   "automation-notes": { unreadable: "read" },
   "automation-delete": { unreadable: "read" },
   "automation-apply": { unreadable: "read" },

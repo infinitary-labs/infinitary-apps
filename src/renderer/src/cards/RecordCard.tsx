@@ -16,6 +16,7 @@ import { RIGOR_LABELS } from "@shared/vocabulary";
 import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
+import { readCardsAgain } from "../app/cardsReadAgain";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { useProjectFact } from "../character/crew/useCrewBoard";
@@ -284,8 +285,16 @@ export function RecordCard({
   const openListedCard = async (cardId: string) => {
     const listed = detailRef.current?.cards.find((card) => card.id === cardId);
     if (!listed) return;
-    if (listed.state === "open") useShellStore.getState().focusCard(cardId);
-    else await window.infinitary.cards.showPast(cardId).catch(() => {});
+    if (listed.state === "open") {
+      // The record's read can run ahead of this window's own cards list, most
+      // of all on a window that views another computer's home: focusing a card
+      // the window does not hold yet is refused, so read the cards again once
+      // and ask again rather than leave the click with no answer.
+      const shell = useShellStore.getState();
+      if (shell.focusCard(cardId)) return;
+      await readCardsAgain(useShellStore.getState).catch(() => {});
+      useShellStore.getState().focusCard(cardId);
+    } else await window.infinitary.cards.showPast(cardId).catch(() => {});
   };
   const [optimisticStart, setOptimisticStart] = useState(false);
   const runOp = async (op: TaskLifecycleOp, review?: DropTaskReview) => {

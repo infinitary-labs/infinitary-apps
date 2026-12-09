@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-row-opens-after-sync",
+      "reason": "A fork-only repair: a Cards row for an open card reads the cards again when this window did not hold the card yet, instead of doing nothing."
+    }
+  ]
+}

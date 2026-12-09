@@ -1,8 +1,9 @@
-import { mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { sdkBundledClaudeClient, writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
   answerText,
   beginAnthropicStream,
@@ -12,128 +13,152 @@ import {
   startStubApi,
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
-import { codingSpec } from "../../../tests/helpers/codingSession";
+import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { SessionEvent } from "../session/session";
+import { crewmateSessionSpec } from "../orchestrator/crewSession";
+import { appPathsFor, crewmateSessionsDir } from "../paths";
+import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
+import { SessionRecordStore } from "../storage/sessionRecordStore";
+import { resolveClaudeExecutable } from "./claudeCli";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
 
 /**
- * The order of a command's events on the real client, hermetically (the
- * boxed client of `tests/e2e/mockClaudeClient.ts` against a local stub API:
- * no sign-in, nothing billed). The quiet note names a call as open from its
- * `tool_start` until its `tool_end`, so a start heard again after its end,
- * or a result heard before its start (which the normalizer drops), would
- * leave a returned call listed. Measured on the pinned client with commands
- * that return at once, one and three in a single model response: it sends
- * each call once, before its result, and every result arrives, in any order
- * among parallel calls. A call open in the note is therefore one whose
- * result the host has not heard.
+ * The order of a crewmate's tool events on the client the product would run
+ * (the installed one, else the SDK's own), boxed (`tests/e2e/mockClaudeClient.ts`
+ * turn mode) against a local stub API: no sign-in, nothing billed. The quiet
+ * note lists a call as open from its `tool_start` until its `tool_end`, so a
+ * call whose end the app does not hear stays listed after it returned. The
+ * crewmate here binds the app's own tools, so the client asks the app's
+ * post-batch hook between a result and its next request, and the stub holds
+ * its answer to that next request, as a model that goes quiet after a result
+ * does: every end must be heard while the model is silent. Measured on the
+ * installed 2.1.292 client with two instant commands and an app tool in one
+ * response: each start comes once, before its result, and each end is heard
+ * before the model's next answer, in any order among parallel calls.
  */
-const seen: Array<{ type: string; ids: string[] }> = [];
-
-vi.mock("./claudeEvents", async (importOriginal) => {
-  const original = await importOriginal<typeof import("./claudeEvents")>();
-  return {
-    ...original,
-    fmEventsFromClaudeMessage: (...args: Parameters<typeof original.fmEventsFromClaudeMessage>) => {
-      const message = args[0] as { type?: string; message?: { content?: unknown } };
-      const content = Array.isArray(message.message?.content) ? message.message.content : [];
-      seen.push({
-        type: String(message.type),
-        ids: content.flatMap((block: { type?: string; id?: string; tool_use_id?: string }) =>
-          block.type === "tool_use"
-            ? [`use:${block.id}`]
-            : block.type === "tool_result"
-              ? [`result:${block.tool_use_id}`]
-              : [],
-        ),
-      });
-      return original.fmEventsFromClaudeMessage(...args);
-    },
-  };
-});
-
 vi.setConfig({ testTimeout: 15_000 });
 
 const MODEL = "claude-haiku-4-5";
-const INSTRUCTION = "You are a crewmate running quick commands for the event-order measurement.";
+const CREWMATE = "You are a crewmate";
+const HELD_MS = 3_000;
 
 let api: StubApi;
 beforeAll(async () => {
-  api = await startStubApi((body) => JSON.stringify(body.system ?? "").includes(INSTRUCTION));
+  api = await startStubApi((body) => JSON.stringify(body.system ?? "").includes(CREWMATE));
 });
 afterAll(async () => {
-  resetStoreLeasesForTest();
   await api.close();
 });
+const stores: SessionRecordStore[] = [];
+afterEach(async () => {
+  resetStoreLeasesForTest();
+  await Promise.all(stores.splice(0).map((store) => store.flushed()));
+});
 
-function callsThenAnswers(count: number): void {
+/** Two instant commands and one app tool, then, once released, the answer. */
+function callsThenHeldAnswer(release: Promise<void>): void {
   const first = api.requests.length;
   api.answer((request: StubRequest, res: ServerResponse) => {
     if (request.n - first - 1 === 0) {
+      const noted = request.body.tools?.find((tool) => tool.name.endsWith("note_progress"))?.name;
       beginAnthropicStream(res, 42, request.n);
-      for (let at = 0; at < count; at++)
-        writeAnthropicToolUse(res, at, {
-          id: `toolu_${request.n}_${at}`,
-          name: "Bash",
-          args: { command: "true", description: "Return at once" },
-        });
+      writeAnthropicToolUse(res, 0, {
+        id: "toolu_bash_a",
+        name: "Bash",
+        args: { command: "true", description: "Return at once" },
+      });
+      writeAnthropicToolUse(res, 1, {
+        id: "toolu_bash_b",
+        name: "Bash",
+        args: { command: "true", description: "Return at once again" },
+      });
+      writeAnthropicToolUse(res, 2, {
+        id: "toolu_note",
+        name: noted ?? "note_progress",
+        args: { text: "Ran the commands." },
+      });
       finishAnthropicStream(res, "tool_use", 7);
       return;
     }
-    answerText(request, res, "Done.");
+    void release.then(() => answerText(request, res, "Done."));
   });
 }
 
-describe("the order of a fast tool call's events on the real client", () => {
-  it.each([1, 3])("reports %s instant commands", async (count) => {
+describe("the order of a crewmate's tool events on the client the product runs", () => {
+  it("hears every end before the model answers the request that carries the results", async () => {
     const home = scratchDir("infinitary-claude-order-home-");
+    const client = resolveClaudeExecutable() ?? sdkBundledClaudeClient();
     const stub = writeMockClaudeClient(home, {
-      turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0 },
+      turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
     });
-    const cwd = join(home, "worktree");
+    const cwd = join(home, "worktrees", "repo");
     mkdirSync(cwd, { recursive: true });
+    execFileSync("git", ["init", "-q", cwd]);
+    const paths = appPathsFor(scratchDir("infinitary-claude-order-app-"));
+    const store = new SessionRecordStore(crewmateSessionsDir(paths, "task-1"));
+    stores.push(store);
     const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
     const factory = createClaudeSessionFactory({
       configDir: join(home, ".claude"),
       env: () => env,
       clock: { now: () => Date.now(), register: () => () => {} },
       log: () => {},
+      records: () => store,
     });
-    const spec = codingSpec({
-      binding: { backend: "claude", accountId: "acct_claude" },
-      cwd,
-      instructions: INSTRUCTION,
-      model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
-    });
-    callsThenAnswers(count);
-    seen.length = 0;
+    const { calls: _calls, ...delegate } = crewmateToolDelegate();
+    const spec = crewmateSessionSpec(
+      paths,
+      {
+        ...delegate,
+        machineId: LOCAL_MACHINE_ID,
+        taskId: "task-1",
+        cwd,
+        model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
+      },
+      { backend: "claude", accountId: "acct_claude" },
+    );
+
+    let release!: () => void;
+    callsThenHeldAnswer(
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+    );
     const session = await factory.open(spec);
     const events: SessionEvent[] = [];
     session.subscribe((event) => events.push(event));
+    const entries = () =>
+      events.flatMap((event) =>
+        event.type === "tool_start" || event.type === "tool_end"
+          ? [`${event.type}:${event.callId}`]
+          : [],
+      );
     try {
-      await session.prompt("Run the quick commands.");
+      const turn = session.prompt("Run the quick commands.");
+      const deadline = Date.now() + HELD_MS;
+      while (
+        Date.now() < deadline &&
+        entries().filter((entry) => entry.startsWith("tool_end:")).length < 3
+      )
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      const heard = entries();
+      release();
+      await turn;
+      for (const id of ["toolu_bash_a", "toolu_bash_b", "toolu_note"]) {
+        expect(heard.filter((entry) => entry === `tool_start:${id}`)).toHaveLength(1);
+        expect(heard.filter((entry) => entry === `tool_end:${id}`)).toHaveLength(1);
+        expect(heard.indexOf(`tool_start:${id}`)).toBeLessThan(heard.indexOf(`tool_end:${id}`));
+      }
+      // Opt-in evidence of the order heard, credential-free.
+      const out = process.env.INFINITARY_CLAUDE_ORDER_OUT;
+      if (out) writeFileSync(out, JSON.stringify({ client, heard }, null, 1));
     } finally {
+      release();
       session.dispose();
       await session.closed();
+      await store.flushed();
     }
-    const raw = seen.flatMap((message) => message.ids);
-    const tools = events.flatMap((event) =>
-      event.type === "tool_start" || event.type === "tool_end"
-        ? [`${event.type}:${event.callId}`]
-        : [],
-    );
-    const uses = raw.filter((id) => id.startsWith("use:"));
-    const results = raw.filter((id) => id.startsWith("result:"));
-    expect(uses).toHaveLength(count);
-    expect(new Set(uses).size).toBe(count);
-    expect(results.map((id) => id.slice("result:".length)).sort()).toEqual(
-      uses.map((id) => id.slice("use:".length)).sort(),
-    );
-    expect(raw.indexOf(results[0] ?? "")).toBeGreaterThan(raw.indexOf(uses.at(-1) ?? ""));
-    expect(tools.filter((entry) => entry.startsWith("tool_start:"))).toHaveLength(count);
-    expect(tools.filter((entry) => entry.startsWith("tool_end:"))).toHaveLength(count);
   });
 });

@@ -214,6 +214,7 @@ describe("an Antigravity crewmate", () => {
       "tool_end",
       "request_started",
       "assistant_delta",
+      "response_measured",
       "turn_end",
       "turn_closed",
     ]);
@@ -228,6 +229,8 @@ describe("an Antigravity crewmate", () => {
       taskId: "task-1",
       usage: { input: 1200, output: 80, reasoning: 40 },
     });
+    // One answered prompt is one response for the low-output guard.
+    expect(run.events).toContainEqual({ type: "response_measured", output: 80 });
     expect(run.events.at(-1)).toEqual({ type: "turn_closed", text: "Done: the tests pass." });
     // Each turn's start and end pace the allowance's working reads (docs/quota.md).
     expect(run.turnMarks).toEqual([true, false]);
@@ -267,6 +270,94 @@ describe("an Antigravity crewmate", () => {
     expect(
       run.events.flatMap((event) => (event.type === "input_read" ? [event.entry] : [])),
     ).toEqual(saved.map((entry) => `id:${sessionId}/${entry.id}`));
+  });
+
+  it("hints a polling shell command owner-only, as Pi and Claude do", async () => {
+    // Intent: the spin breakers' repeated-command guard reads a closed hint,
+    // never the command text, and every backend that runs a shell emits one.
+    const run = setUp({
+      version: "1.5.4",
+      models: [GEMINI],
+      currentModel: GEMINI.id,
+      turns: [
+        [
+          { shell: { command: "sleep 30", output: "waited" } },
+          { usage: { inputTokens: 900, outputTokens: 40 } },
+          { say: "Waited." },
+        ],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("Wait for the build.");
+
+    const hint = run.events.find((event) => event.type === "tool_command_hint");
+    expect(hint).toEqual(
+      expect.objectContaining({
+        type: "tool_command_hint",
+        toolName: "bash",
+        shellPrefix: "sleep",
+      }),
+    );
+    const at = run.events.indexOf(hint as SessionEvent);
+    expect(run.events[at + 1]).toEqual(
+      expect.objectContaining({ type: "tool_start", toolName: "bash" }),
+    );
+    // The command text itself never rides a session event.
+    expect(JSON.stringify(run.events)).not.toContain("sleep 30");
+  });
+
+  it("records a finished turn's measured token usage and context reading in its transcript", async () => {
+    // Intent: PERS-34's specification, "Antigravity transcripts record no token
+    // usage" - a finished turn's usage and the program's context reading reach
+    // the record, so a reader of the transcript sees them.
+    const run = setUp({
+      turns: [
+        [
+          { say: "Working." },
+          { contextUsed: 5_000 },
+          {
+            usage: {
+              inputTokens: 1200,
+              outputTokens: 80,
+              cachedReadTokens: 300,
+              thoughtTokens: 40,
+            },
+          },
+        ],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("Begin.");
+    expect(run.events).toContainEqual({
+      type: "turn_end",
+      taskId: "task-1",
+      usage: { input: 1200, output: 80, cacheRead: 300, reasoning: 40 },
+    });
+
+    const path = session.recordPath();
+    if (!path) throw new Error("no record");
+    const entries = readSession(path).entries as {
+      type?: string;
+      customType?: string;
+      data?: unknown;
+      message?: { role?: string; usage?: unknown };
+    }[];
+    // The end message keeps the turn's counts in the Pi dialect's shape, its
+    // total the context they read.
+    const assistant = entries.filter((entry) => entry.message?.role === "assistant");
+    expect(assistant.at(-1)?.message?.usage).toEqual({
+      input: 1200,
+      output: 80,
+      cacheRead: 300,
+      reasoning: 40,
+      totalTokens: 1580,
+    });
+    // The program's context report is kept as its own entry, not only a flag.
+    expect(
+      entries
+        .filter((entry) => entry.type === "custom" && entry.customType === "fm-context")
+        .map((entry) => entry.data),
+    ).toEqual([{ used: 5_000, size: 1_048_576 }]);
   });
 
   it("gives the account the Gemini models the program offered when a conversation opened", async () => {

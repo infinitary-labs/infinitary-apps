@@ -29,6 +29,11 @@ import type {
   SessionSpec,
   ThinkingLevel,
 } from "../session/session";
+import {
+  classifyShellCommand,
+  extractShellCommand,
+  isShellToolName,
+} from "../session/shellCommandHint";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, AcpTimeout, isRecord } from "./acpConnection";
@@ -58,7 +63,7 @@ import {
   hasAntigravityTokenFile,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
-import { AntigravityRecord } from "./antigravityRecord";
+import { AntigravityRecord, recordedUsage } from "./antigravityRecord";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
@@ -1168,7 +1173,12 @@ export class AntigravitySession implements ModelSession {
       this.noteModel(update);
       return;
     }
-    if (update.sessionUpdate === "usage_update") this.live.reportsContext = true;
+    if (update.sessionUpdate === "usage_update") {
+      this.live.reportsContext = true;
+      if (typeof update.used === "number" && Number.isFinite(update.used) && update.used >= 0) {
+        this.emit({ type: "context_usage", tokens: update.used });
+      }
+    }
     if (turn.kind !== "running" || !this.record) return;
     const taskId = this.spec.owner;
     // One request's calls can come one by one, each answered before the next
@@ -1184,6 +1194,9 @@ export class AntigravitySession implements ModelSession {
     }
     // Only the model's own answer - words, thinking or a call - shows it took the prompt.
     switch (update.sessionUpdate) {
+      case "usage_update":
+        this.record.context(countOf(update.used), countOf(update.size));
+        return;
       case "agent_message_chunk": {
         const text = contentText(update.content);
         if (!text) return;
@@ -1216,7 +1229,13 @@ export class AntigravitySession implements ModelSession {
           this.read(turn);
           turn.started.add(callId);
           const toolName = toolNameOf(update, this.own);
-          this.record.toolCall(callId, toolName, toolArgsOf(update));
+          const args = toolArgsOf(update);
+          this.record.toolCall(callId, toolName, args);
+          if (isShellToolName(toolName)) {
+            const command = extractShellCommand(args);
+            const hint = command ? classifyShellCommand(command) : undefined;
+            if (hint) this.emit({ type: "tool_command_hint", callId, toolName, ...hint });
+          }
           this.emit({ type: "tool_start", taskId, callId, toolName });
         }
         if (
@@ -1395,7 +1414,13 @@ export class AntigravitySession implements ModelSession {
     sent.taken = true;
     sent.answer = answer;
     if (this.turn !== turn) return true;
-    turn.usage = addedUsage(turn.usage, usageOf(answer));
+    const answered = usageOf(answer);
+    turn.usage = addedUsage(turn.usage, answered);
+    // Each answered prompt is one response the low-output guard counts; a
+    // refused or failed prompt measures nothing and is no response.
+    if (typeof answered?.output === "number" && answered.output >= 0) {
+      this.emit({ type: "response_measured", output: answered.output });
+    }
     // A later prompt still out carries the turn's end.
     if (turn.sent.slice(turn.sent.indexOf(sent) + 1).some((other) => !other.answered)) return true;
     this.settle(turn, answer);
@@ -1492,6 +1517,7 @@ export class AntigravitySession implements ModelSession {
       end.cancelled ? "aborted" : end.length ? "length" : failure ? "error" : "stop",
       this.modelRef(),
       failure,
+      recordedUsage(end.usage),
     );
     if (failure !== undefined) {
       this.emit({
@@ -1718,6 +1744,11 @@ function addedUsage(sum: FmUsage | undefined, more: FmUsage | undefined): FmUsag
     if (more[key] !== undefined) added[key] = (sum[key] ?? 0) + more[key];
   }
   return added;
+}
+
+/** A finite count an update names, or none. */
+function countOf(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */

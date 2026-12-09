@@ -1439,6 +1439,69 @@ describe("the Crewmate tab's transcript", () => {
     protocol.dispose();
   });
 
+  // Intent: the Crewmate read repair (a working crewmate's tab rebuilt and re-redacted its whole
+  // session on each read, stalling the main thread): a read of a grown session builds only the
+  // entries that changed, and reads the same as before for the ones that did.
+  it("builds only what a grown session changed: a line read before is the same line", () => {
+    const { dir, transcripts } = setup();
+    const file = join(dir, `${SESSION}.jsonl`);
+    writeFileSync(
+      file,
+      jsonl([
+        claude.prompt(1, BRIEF),
+        claude.block(2, "m1", { type: "text", text: "I'll read the Settings code first." }),
+        claude.block(3, "m1", {
+          type: "tool_use",
+          id: "read1",
+          name: "Read",
+          input: { file_path: `${WORKTREE}/src/settings/Appearance.tsx` },
+        }),
+      ]),
+    );
+    const first = transcripts.of(task(), [], false).lines;
+    expect(kinds(first)).toEqual(["brief", "said", "tool"]);
+    expect(ofKind(first, "tool")[0]?.result).toBeNull();
+    // The call's result arrives, then a new message whose second block the client writes later.
+    appendFileSync(
+      file,
+      jsonl([
+        claude.result(4, "read1", "line one\nline two"),
+        claude.block(5, "m2", { type: "text", text: "The toggle goes in Appearance." }),
+      ]),
+    );
+    const grown = transcripts.of(task(), [], false).lines;
+    expect(kinds(grown)).toEqual(["brief", "said", "tool", "said"]);
+    expect(grown[0]).toBe(first[0]);
+    expect(grown[1]).toBe(first[1]);
+    expect(ofKind(grown, "tool")[0]?.result).toMatchObject({ lines: 2, preview: "line one" });
+    appendFileSync(
+      file,
+      jsonl([
+        claude.block(6, "m2", {
+          type: "tool_use",
+          id: "edit1",
+          name: "Edit",
+          input: {
+            file_path: `${WORKTREE}/src/settings/Appearance.tsx`,
+            old_string: "a",
+            new_string: "b",
+          },
+        }),
+      ]),
+    );
+    const later = transcripts.of(task(), [], false).lines;
+    expect(kinds(later)).toEqual(["brief", "said", "tool", "said", "tool"]);
+    expect(later.slice(0, 3)).toEqual(grown.slice(0, 3));
+    for (const [index, line] of later.slice(0, 3).entries()) expect(line).toBe(grown[index]);
+    // The message that grew in place is read again whole: its words, then its new call.
+    expect(later[3]).toMatchObject({ kind: "said", text: "The toggle goes in Appearance." });
+    expect(later[4]).toMatchObject({
+      kind: "tool",
+      name: "Edit",
+      target: "src/settings/Appearance.tsx",
+    });
+  });
+
   it("names the app's own tools it draws as blocks by the names the tools give themselves", () => {
     expect(CREW_BLOCK_TOOLS).toEqual({
       plan: NOTE_PROGRESS_TOOL_NAME,

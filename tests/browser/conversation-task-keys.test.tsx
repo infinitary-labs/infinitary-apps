@@ -111,6 +111,15 @@ test("a recorded task's key in the conversation links, rests open its summary an
         .records.some((record) => "taskId" in record && record.taskId === task.id),
     )
     .toBe(true);
+  // Esc from where the click left the keyboard closes the record, not the conversation.
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .poll(() =>
+      useShellStore
+        .getState()
+        .records.some((record) => "taskId" in record && record.taskId === task.id),
+    )
+    .toBe(true);
   // Hide on the record, which Esc runs in the app: the record's body is a frame the page leaves empty,
   // so it cannot take the keyboard here.
   useShellStore.getState().closeRecord();
@@ -124,4 +133,9 @@ test("a recorded task's key in the conversation links, rests open its summary an
   expect(
     document.querySelector('[data-view-column="conversation"] [data-conversation]'),
   ).not.toBeNull();
+  await expect
+    .poll(() =>
+      document.activeElement?.closest("[data-view-column]")?.getAttribute("data-view-column"),
+    )
+    .toBe("conversation");
 });

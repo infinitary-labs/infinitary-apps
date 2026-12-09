@@ -279,7 +279,7 @@ function You({
                 </span>
               ))
             : words.trim() ? (
-                <KeyedText text={words} />
+                <KeyedText text={words.trim()} />
               ) : rows ? null : (
                 m.shellLastTurnPictureOnly()
               )}
@@ -290,7 +290,7 @@ function You({
         <details className="conversation-edited" data-conversation-edited="">
           <summary>{m.shellConversationEdited()}</summary>
           <div className="conversation-bubble" data-conversation-replaced="">
-            {replaces.trim() ? <KeyedText text={replaces} /> : m.shellLastTurnPictureOnly()}
+            {replaces.trim() ? <KeyedText text={replaces.trim()} /> : m.shellLastTurnPictureOnly()}
           </div>
         </details>
       )}

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "opencode-go-muse-ember",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Muse Ember 1.1 Free joins the OpenCode Go models",
+      "body": "With an OpenCode Go subscription signed in, the model list now shows Muse Ember 1.1 Free beside Muse Spark 1.2 and 1.3 Contributor, and you can use it like any other model your plan serves. Before, its row was missing until the catalog refresh caught up with the new model.",
+      "noPicture": "The change adds one row to the existing OpenCode Go model list; no hero picture pair was taken for this fix.",
+      "noDocsSite": "No docs site page lists OpenCode Go's models.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

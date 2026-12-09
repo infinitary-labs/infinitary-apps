@@ -71,6 +71,7 @@ Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remai
 Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
 Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.8.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
+Until Pi bundles Muse Ember 1.1 Free for OpenCode Go, the app lists that row itself from the definition OpenCode publishes, and Pi's row replaces it by id once Pi carries it (`openCodeGoEmber.ts`, #955).
 Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.8.0 bundles GPT-6.2 Sol and Astra for Codex, which list in no level.
 Moving any of these starters is a captain call, through the served starter list or a release.
 Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; Orchestrator models are left out everywhere because they work only inside Antigravity, and a plan that offers only Hydrogen seeds only that row.

@@ -8,6 +8,7 @@ import { bedrockAccountProvider } from "./bedrock";
 import type { BedrockResolver } from "./bedrockConnection";
 import { googleAiPlanGuard } from "./googleAiPlanGuard";
 import { withOpenCodeGoDecisions } from "./openCodeGoDecisions";
+import { withOpenCodeGoEmber } from "./openCodeGoEmber";
 import { storedKeyOnly } from "./storedKeyOnly";
 
 /**
@@ -242,7 +243,8 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
  * Every offered Pi provider signed in with a key takes it from the account's
  * own store alone (`storedKeyOnly`). Amazon Bedrock is left out: its account
  * runtime registers its own sign-in (`bedrock.ts`), and no other runtime
- * serves it. OpenCode Go also gets its decision models (`openCodeGoDecisions.ts`).
+ * serves it. OpenCode Go also gets its decision models (`openCodeGoDecisions.ts`)
+ * and, until Pi bundles it, Muse Ember 1.1 Free (`openCodeGoEmber.ts`).
  */
 function keepKeysInTheStore(runtime: ModelRuntime): void {
   for (const entry of PROVIDER_CATALOG) {
@@ -251,7 +253,9 @@ function keepKeysInTheStore(runtime: ModelRuntime): void {
     if (!stock?.auth.apiKey) continue;
     const kept = storedKeyOnly(stock);
     runtime.registerNativeProvider(
-      entry.id === OPENCODE_GO_PROVIDER_ID ? withOpenCodeGoDecisions(kept) : kept,
+      entry.id === OPENCODE_GO_PROVIDER_ID
+        ? withOpenCodeGoEmber(withOpenCodeGoDecisions(kept))
+        : kept,
     );
   }
 }

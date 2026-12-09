@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { CrewLine } from "@shared/crewTranscript";
+import { withTail } from "@shared/crewTranscript";
 import type { KnowledgeDirectionRow } from "@shared/knowledge";
 import { fenced } from "@shared/outsideData";
 import { servedTextBlocks } from "@shared/servedFrame";
@@ -1500,6 +1501,61 @@ describe("the Crewmate tab's transcript", () => {
       name: "Edit",
       target: "src/settings/Appearance.tsx",
     });
+  });
+
+  // Intent: the same repair with a record behind the session: a steer recorded late changes only
+  // the prompt it was noted at, and the tail a reader holding the earlier read gets rebuilds
+  // the transcript.
+  it("builds again only the prompt a late steer was noted at, and the tail still rebuilds the read", () => {
+    const { dir, transcripts } = setup();
+    const db = freshDatabase();
+    seedProject(db, { id: "r1", name: "theme", path: WORKTREE, delivery: "direct-pr", addedAt: 1 });
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => T0 + 90_000 });
+    tasks.create({ id: "t1", title: "Theme toggle", prompt: "p", repoId: "r1", status: "active" });
+    const file = join(dir, `${SESSION}.jsonl`);
+    const send = (inboxId: number, seconds: number, words: string) => {
+      const prompt = renderWake(typedLine(words));
+      tasks.turns.recordSteer("t1", {
+        text: prompt,
+        actor: "captain",
+        outcome: "mid-turn",
+        via: "crewmate-tab",
+        decision: null,
+        cardId: null,
+        inboxId,
+        words: replyWordsSpan(typedLine(words)),
+      });
+      tasks.turns.notePromptRows("t1", [inboxId], inputNote(prompt, `id:u${seconds}`));
+      return prompt;
+    };
+    writeFileSync(
+      file,
+      jsonl([claude.prompt(1, BRIEF), claude.prompt(31, send(1, 31, "Keep it reachable by Tab"))]),
+    );
+    const read = () =>
+      transcripts.of(
+        task(),
+        tasks.timeline("t1").filter((event) => event.kind === "steered"),
+        false,
+      );
+    const held = read();
+    expect(ofKind(held.lines, "sent").map(({ from, text }) => ({ from, text }))).toEqual([
+      { from: "captain", text: "Keep it reachable by Tab" },
+    ]);
+    appendFileSync(file, jsonl([claude.prompt(61, send(2, 61, "And label it Theme"))]));
+    const grown = read();
+    expect(ofKind(grown.lines, "sent").map(({ from, text }) => ({ from, text }))).toEqual([
+      { from: "captain", text: "Keep it reachable by Tab" },
+      { from: "captain", text: "And label it Theme" },
+    ]);
+    // The first steer's prompt read the same record it read before, so its line is the one held;
+    // the brief alone reads the whole record, so a new steer builds it again to the same words.
+    expect(grown.lines[1]).toBe(held.lines[1]);
+    expect(grown.lines[0]).toEqual(held.lines[0]);
+    const tail = transcripts.tail(grown, held.revision);
+    expect(tail).toMatchObject({ from: 2 });
+    expect(tail && withTail(held, tail)).toEqual(grown);
+    db.close();
   });
 
   it("names the app's own tools it draws as blocks by the names the tools give themselves", () => {

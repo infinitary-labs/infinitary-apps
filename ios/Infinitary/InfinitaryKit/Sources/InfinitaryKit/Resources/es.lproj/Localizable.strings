@@ -3949,12 +3949,15 @@
 "settingsAppearanceSizeDescriptionKeys" = "Agranda el texto y todo lo que lo rodea. %1$@ y %2$@ cambian el mismo tamaño.";
 "settingsAppearanceTheme" = "Tema";
 "settingsAppearanceThemeDark" = "Oscuro";
-"settingsAppearanceThemeDescription" = "Oscuro, Claro o un tema con el nombre que le dio su autor. Todos los colores de la ventana lo siguen.";
+"settingsAppearanceThemeDarkPalette" = "Cuando el sistema está en modo oscuro";
+"settingsAppearanceThemeDescription" = "Sigue la apariencia de esta computadora o elige un tema fijo.";
 "settingsAppearanceThemeLight" = "Claro";
+"settingsAppearanceThemeLightPalette" = "Cuando el sistema está en modo claro";
 "settingsAppearanceThemeOwnDescribe" = "Describe el tuyo";
 "settingsAppearanceThemeOwnDraft" = "Haz mi propio tema de colores: ";
 "settingsAppearanceThemeOwnRemove" = "Quitar";
 "settingsAppearanceThemeOwnRemoveNamed" = "Quitar %1$@";
+"settingsAppearanceThemeSystem" = "Seguir al sistema";
 "settingsAppearanceThemeYours" = "Tuyos";
 "settingsAppearanceThemeYoursNote" = "Tus temas propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo use vuelve a Oscuro o Claro.";
 "settingsAppearanceWash" = "Velo de la ventana";

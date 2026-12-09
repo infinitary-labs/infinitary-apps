@@ -6,7 +6,7 @@ import { followColorTheme } from "./app/colorTheme";
 import { followFonts } from "./app/fonts";
 import { LanguageRoot } from "./app/LanguageRoot";
 import { documentLanguage, followLanguage } from "./app/language";
-import { hydratePreferences } from "./app/preferences";
+import { followSystemTheme, hydratePreferences } from "./app/preferences";
 import { countPresses } from "./app/presses";
 import { useShellStore } from "./app/store";
 import { followUnsentWords } from "./app/unsentWords";
@@ -61,6 +61,7 @@ function startWindow(): void {
 // its preload marked on the document, read before anything is worded and
 // followed after (docs/i18n.md, "The language choice"); only that language's
 // words load (docs/i18n.md, "The catalog").
+followSystemTheme();
 void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, computer]) => {
   // A language other than English loads its words before the first render.
   await followLanguage(

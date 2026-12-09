@@ -116,6 +116,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | main message | tin nhắn chính | |
 | maintainers (of another project, who review a contribution) | người bảo trì | |
 | mark (a place marked on a picture or a page) | dấu đánh dấu | "dấu {mark}", "Ảnh đã đánh dấu". |
+| Match system | Theo hệ thống | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | dịch vụ MCP | "dịch vụ MCP cho Gmail"; off is "tắt", turn on is "bật". |
 | median (Usage, Cost per task) | trung vị | The middle task of a week's finished tasks; never "trung bình" (average). |
 | merge | gộp | "Gộp pull request", "Gộp nhánh", "Không thể gộp". |

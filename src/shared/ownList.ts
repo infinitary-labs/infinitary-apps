@@ -172,6 +172,13 @@ export function withoutGonePicks(look: Appearance, list: OwnList, held?: OwnList
   const { colorTheme, ...rest } = look;
   return {
     ...rest,
+    ...(look.themePalettes && Object.values(look.themePalettes).some((pick) => gone(pick, "themes"))
+      ? {
+          themePalettes: Object.fromEntries(
+            Object.entries(look.themePalettes).filter(([, pick]) => !gone(pick, "themes")),
+          ),
+        }
+      : {}),
     ...(colorTheme === undefined || gone(colorTheme, "themes") ? {} : { colorTheme }),
     ...(gone(look.ambientStyle, "styles") ? { ambientStyle: DEFAULT_AMBIENT_STYLE } : {}),
   };

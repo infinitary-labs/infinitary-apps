@@ -111,6 +111,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | machine | (not used) | 컴퓨터 instead |
 | maintainers (of another project, who review a contribution) | 메인테이너 | |
 | mark (a place marked on a picture or a page) | 표시 | "표시 {mark}", "표시한 사진". |
+| Match system | 시스템 설정 따르기 | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | MCP 서비스 | "Gmail MCP 서비스"; off is 꺼져 있음, turn on is 켜다. |
 | median (Usage, Cost per task) | 중앙값 | The middle task of a week's finished tasks; never "average". |
 | merge | 병합, 병합하다 | GitHub's Korean docs; "Cannot merge" is 병합할 수 없어요 |

@@ -79,7 +79,9 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   Command search and your first mate can switch it too.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
-- **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
+- Under **Theme**, choose **Match system** to switch themes whenever this computer switches between light and dark.
+  Choose a theme for each appearance under **When the system is light** and **When the system is dark**.
+  For a fixed theme, choose **Dark**, **Light**, or one of thirteen named themes such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.
   **Describe your own** starts that message, and **Remove** takes away the theme of yours you have on.

@@ -7,12 +7,14 @@ import {
   themeOf,
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
-import type { CSSProperties } from "react";
+import type { Theme } from "@shared/preferences";
+import { type CSSProperties, useId } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
+import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 
-type Tile = { value: string; label: string; tokens: Record<string, string> };
+type Tile = { base: Theme; value: string; label: string; tokens: Record<string, string> };
 
 /** The unseen radio a tile holds; the tile draws its focus (design/styles.css). */
 const UNSEEN: CSSProperties = {
@@ -97,36 +99,37 @@ function describeOwnTheme(): void {
   shell.beginDraft(m.settingsAppearanceThemeOwnDraft());
 }
 
-/**
- * The Theme row's choices as one group of tiles: Dark, Light, each built-in
- * theme under its maker's name, then the person's own under Yours, each
- * under the name they gave it. They are native radios of one name, so the
- * arrow keys move the pick and every pick applies at once. Below them,
- * Remove takes away the own theme the window wears, and Describe your own
- * starts the ask to the first mate.
- */
+/** Theme choices share a native radio group so arrow keys work across both rows. */
 export function ThemeTiles() {
+  const paletteId = useId();
   const theme = useShellStore((s) => s.theme);
   const colorTheme = useShellStore((s) => s.colorTheme);
+  const system = useShellStore((s) => s.themeMode === "system");
+  const palettes = useShellStore((s) => s.themePalettes);
+  const setThemePalette = useShellStore((s) => s.setThemePalette);
   const own = useShellStore((s) => s.ownColorThemes);
   const setTheme = useShellStore((s) => s.setTheme);
   const setColorTheme = useShellStore((s) => s.setColorTheme);
   const removeOwn = useShellStore((s) => s.removeOwnColorTheme);
-  const value = shownTheme(colorTheme, theme, own) ?? theme;
+  const value = system ? "system" : (shownTheme(colorTheme, theme, own) ?? theme);
   const ownChosen = own.find((saved) => saved.id === value);
   const ownTiles: Tile[] = own.flatMap((saved) => {
     const worked = themeOf(saved.id, own);
-    return worked ? [{ value: saved.id, label: saved.name, tokens: worked.tokens }] : [];
+    return worked
+      ? [{ base: worked.base, value: saved.id, label: saved.name, tokens: worked.tokens }]
+      : [];
   });
-  const tiles: Tile[] = [
-    { value: "dark", label: m.settingsAppearanceThemeDark(), tokens: shippedTokens("dark") },
-    { value: "light", label: m.settingsAppearanceThemeLight(), tokens: shippedTokens("light") },
-    ...BUILT_IN_THEME_IDS.map((id) => ({
-      value: id,
-      label: BUILT_IN_THEMES[id].name,
-      tokens: builtInTheme(id).tokens,
-    })),
-  ];
+  const modes = [
+    { value: "system", label: m.settingsAppearanceThemeSystem() },
+    { value: "light", label: m.settingsAppearanceThemeLight() },
+    { value: "dark", label: m.settingsAppearanceThemeDark() },
+  ] as const;
+  const tiles = BUILT_IN_THEME_IDS.map((id) => ({
+    base: builtInTheme(id).base,
+    value: id,
+    label: BUILT_IN_THEMES[id].name,
+    tokens: builtInTheme(id).tokens,
+  }));
   const tile = (tile: Tile) => {
     const checked = tile.value === value;
     return (
@@ -136,11 +139,7 @@ export function ThemeTiles() {
           name="appearance-theme"
           value={tile.value}
           checked={checked}
-          onChange={() => {
-            if (checked) return;
-            if (tile.value === "dark" || tile.value === "light") setTheme(tile.value);
-            else setColorTheme(tile.value);
-          }}
+          onChange={() => setColorTheme(tile.value)}
           style={UNSEEN}
         />
         <Swatch tokens={tile.tokens} />
@@ -161,46 +160,138 @@ export function ThemeTiles() {
   };
   return (
     <>
-      <div
-        role="radiogroup"
-        aria-label={m.settingsAppearanceTheme()}
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(124px, 1fr))",
-          gap: "var(--space-2)",
-          marginTop: "var(--space-3)",
-        }}
-      >
-        {tiles.map(tile)}
-        {ownTiles.length > 0 && (
-          <span
-            data-theme-yours=""
+      <div role="radiogroup" aria-label={m.settingsAppearanceTheme()}>
+        <div className="theme-modes">
+          {modes.map((mode) => (
+            <label key={mode.value} data-theme-tile={mode.value} className="theme-mode">
+              <input
+                type="radio"
+                name="appearance-theme"
+                value={mode.value}
+                checked={mode.value === value}
+                onChange={() => setTheme(mode.value)}
+                style={UNSEEN}
+              />
+              <span className="theme-mode-preview" aria-hidden="true">
+                {(mode.value === "system" ? (["light", "dark"] as const) : [mode.value]).map(
+                  (base) => {
+                    const tokens = shippedTokens(base);
+                    return (
+                      <span
+                        key={base}
+                        data-half={mode.value === "system" ? base : undefined}
+                        className="theme-mode-window"
+                        style={{
+                          background: tokens["--bg-0"],
+                          color: tokens["--fg-2"],
+                          borderColor: tokens["--line-1"],
+                        }}
+                      >
+                        <span
+                          className="theme-mode-rail"
+                          style={{ background: tokens["--bg-1"], borderColor: tokens["--line-1"] }}
+                        >
+                          <i style={{ background: tokens["--accent"] }} />
+                          <i />
+                          <i />
+                        </span>
+                        <span
+                          className="theme-mode-card"
+                          style={{ background: tokens["--bg-2"], borderColor: tokens["--line-1"] }}
+                        >
+                          <i />
+                          <i />
+                        </span>
+                      </span>
+                    );
+                  },
+                )}
+              </span>
+              <span className="theme-mode-label">{mode.label}</span>
+            </label>
+          ))}
+        </div>
+        {system && (
+          <div
             style={{
-              gridColumn: "1 / -1",
-              marginTop: "var(--space-2)",
-              fontFamily: "var(--font-ui)",
-              fontSize: "var(--text-xs)",
-              fontWeight: 500,
-              color: "var(--fg-3)",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "var(--space-3)",
+              marginTop: "var(--space-3)",
             }}
           >
-            {m.settingsAppearanceThemeYours()}
-          </span>
+            {(["light", "dark"] as const).map((base) => (
+              <div
+                key={base}
+                style={{
+                  display: "grid",
+                  gap: "var(--space-1)",
+                  color: "var(--fg-2)",
+                  fontSize: "var(--text-sm)",
+                }}
+              >
+                <label htmlFor={`${paletteId}-${base}`}>
+                  {base === "light"
+                    ? m.settingsAppearanceThemeLightPalette()
+                    : m.settingsAppearanceThemeDarkPalette()}
+                </label>
+                <select
+                  id={`${paletteId}-${base}`}
+                  value={shownTheme(palettes[base], base, own) ?? base}
+                  onChange={(event) =>
+                    setThemePalette(base, event.target.value === base ? null : event.target.value)
+                  }
+                  style={FIRSTMATE_SELECT_STYLE}
+                >
+                  <option value={base}>
+                    {base === "light"
+                      ? m.settingsAppearanceThemeLight()
+                      : m.settingsAppearanceThemeDark()}
+                  </option>
+                  {[...tiles, ...ownTiles]
+                    .filter((choice) => choice.base === base)
+                    .map((choice) => (
+                      <option key={choice.value} value={choice.value}>
+                        {choice.label}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            ))}
+          </div>
         )}
-        {ownTiles.length > 0 && (
-          <span
-            data-theme-yours-note=""
-            style={{
-              gridColumn: "1 / -1",
-              fontFamily: "var(--font-ui)",
-              fontSize: "var(--text-xs)",
-              color: "var(--fg-3)",
-            }}
-          >
-            {m.settingsAppearanceThemeYoursNote()}
-          </span>
-        )}
-        {ownTiles.map(tile)}
+        <div className="theme-palette-grid">
+          {tiles.map(tile)}
+          {ownTiles.length > 0 && (
+            <span
+              data-theme-yours=""
+              style={{
+                gridColumn: "1 / -1",
+                marginTop: "var(--space-2)",
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--text-xs)",
+                fontWeight: 500,
+                color: "var(--fg-3)",
+              }}
+            >
+              {m.settingsAppearanceThemeYours()}
+            </span>
+          )}
+          {ownTiles.length > 0 && (
+            <span
+              data-theme-yours-note=""
+              style={{
+                gridColumn: "1 / -1",
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--text-xs)",
+                color: "var(--fg-3)",
+              }}
+            >
+              {m.settingsAppearanceThemeYoursNote()}
+            </span>
+          )}
+          {ownTiles.map(tile)}
+        </div>
       </div>
       <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
         {ownChosen && (

@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "08db36d5959c0ac2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -98,7 +98,9 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Auch die Befehlssuche und dein erster Offizier können es umschalten.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
-- **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
+- Wähle unter **Design** die Option **Systemeinstellung folgen**, damit das Design mit diesem Computer zwischen Hell und Dunkel wechselt.
+  Unter **Wenn das System hell ist** und **Wenn das System dunkel ist** wählst du für jedes Erscheinungsbild ein Design.
+  Für ein festes Design wählst du **Dunkel**, **Hell** oder eines der dreizehn Designs mit eigenen Namen wie **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.
   **Eigenes beschreiben** beginnt diese Nachricht, und **Entfernen** löscht das eigene Design, das du gerade trägst.

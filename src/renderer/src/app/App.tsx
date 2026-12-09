@@ -32,7 +32,6 @@ import {
   leaveMessageField,
   typingTarget,
 } from "./notTypingKeys";
-import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
 import {
@@ -80,10 +79,6 @@ export function App() {
     markShellPainted();
     init();
   }, [init]);
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
 
   useEffect(() => followDictationKey(), []);
 

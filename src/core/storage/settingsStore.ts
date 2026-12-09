@@ -85,6 +85,7 @@ import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import type { AppDatabase } from "./db";
+import { readSystemTheme, savedSystemTheme } from "./savedSystemTheme";
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 
@@ -465,6 +466,7 @@ export class SettingsStore {
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
     const color = colorThemeRowSchema.safeParse(this.get("color-theme"));
     const ownThemes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
+    const colorTheme = color.data?.base === appearance.theme ? color.data.theme : undefined;
     return foldAmbientPause({
       ...DEFAULT_APPEARANCE,
       ...appearance,
@@ -491,9 +493,8 @@ export class SettingsStore {
         ? { ownColorThemes: ownThemes.data.themes }
         : {}),
       // An older build that switched Dark or Light left the theme on the other base: the base wins.
-      ...(color.success && color.data.base === appearance.theme
-        ? { colorTheme: color.data.theme }
-        : {}),
+      ...(colorTheme === undefined ? {} : { colorTheme }),
+      ...readSystemTheme(this.get("system-theme"), appearance.theme, colorTheme),
     });
   }
 
@@ -529,6 +530,7 @@ export class SettingsStore {
       language: _saved,
       fonts: _savedFonts,
       colorTheme: _savedColorTheme,
+      themeMode: _savedThemeMode,
       ...was
     } = this.getAppearance();
     const {
@@ -543,6 +545,8 @@ export class SettingsStore {
       ambientStyle,
       ambientOwnStyles: _ownStyles,
       colorTheme,
+      themeMode,
+      themePalettes,
       ownColorThemes: _ownThemes,
       crewGrouping,
       cardView,
@@ -572,6 +576,9 @@ export class SettingsStore {
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
+    const system = savedSystemTheme({ theme: look.theme, colorTheme, themeMode, themePalettes });
+    if (system) this.set("system-theme", system);
+    else this.remove("system-theme");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");

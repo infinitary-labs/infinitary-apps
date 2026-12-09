@@ -121,6 +121,7 @@ import { installCsp } from "./security/baseline";
 import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
+import { followNativeTheme } from "./shellLooks";
 import { ownStartEntry } from "./startAtBootContext";
 import { showTrayIcon } from "./trayIcon";
 import {
@@ -1242,6 +1243,7 @@ export async function startApp(
         endRun(1, RUN_WORDS.controls);
         return;
       }
+      if (!windowless) followNativeTheme(nativeTheme, shell.preferences);
       // Only now, this computer's own first mate started on the accepted folder, does Start it here
       // let the job go: a refused launch ends above, and a window that opened as a view of another
       // computer started nothing here, with the folder's job as it was.
@@ -1326,13 +1328,6 @@ export async function startApp(
       }
       const ownCore = shell.core();
       if (ownCore) host.presence.setShowInDock(ownCore.services.settings.getShowInDock());
-      // The window material follows the window's appearance, so the captain's
-      // theme is also the window's: a dark material under dark tokens, light
-      // under light. Seeded before the window exists, then kept in step.
-      nativeTheme.themeSource = shell.preferences.get().appearance.theme;
-      shell.preferences.subscribe((value) => {
-        nativeTheme.themeSource = value.appearance.theme;
-      });
       // The core's start and the window's creation, most of it Electron's
       // own native work, are each a long stretch of the main thread on a
       // slow processor. Waiting for a timer turn between them runs every

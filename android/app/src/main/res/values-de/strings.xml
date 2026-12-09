@@ -4643,12 +4643,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">Text und alles drumherum größer machen. %1$s und %2$s ändern dieselbe Größe.</string>
     <string name="settingsAppearanceTheme">Design</string>
     <string name="settingsAppearanceThemeDark">Dunkel</string>
-    <string name="settingsAppearanceThemeDescription">Dunkel, Hell oder ein Design unter dem Namen seiner Macher. Jede Farbe im Fenster folgt.</string>
+    <string name="settingsAppearanceThemeDarkPalette">Wenn das System dunkel ist</string>
+    <string name="settingsAppearanceThemeDescription">Folge dem Erscheinungsbild dieses Computers oder wähle ein festes Design.</string>
     <string name="settingsAppearanceThemeLight">Hell</string>
+    <string name="settingsAppearanceThemeLightPalette">Wenn das System hell ist</string>
     <string name="settingsAppearanceThemeOwnDescribe">Eigenes beschreiben</string>
     <string name="settingsAppearanceThemeOwnDraft">Mach mir ein eigenes Farbdesign:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">Entfernen</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">%1$s entfernen</string>
+    <string name="settingsAppearanceThemeSystem">Systemeinstellung folgen</string>
     <string name="settingsAppearanceThemeYours">Deine</string>
     <string name="settingsAppearanceThemeYoursNote">Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.</string>
     <string name="settingsAppearanceWash">Fenstertönung</string>

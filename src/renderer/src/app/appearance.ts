@@ -12,6 +12,7 @@ import {
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
   type Theme,
+  type ThemePalettes,
   type UiSize,
 } from "@shared/preferences";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
@@ -34,6 +35,13 @@ export type AppearanceChoice = keyof Appearance;
 export type AppearanceSlice = {
   /** Dark or Light; with a color theme chosen, that theme's base. */
   theme: Theme;
+  fixedTheme: Theme;
+  fixedColorTheme: string | null;
+  themeMode: "system" | null;
+  themePalettes: ThemePalettes;
+  systemTheme: Theme;
+  setSystemTheme: (theme: Theme) => void;
+  setThemePalette: (base: Theme, color: string | null) => void;
   /**
    * The color theme over the base, as saved, or null for plain Dark or Light
    * (docs/themes.md). A name this build lacks stays saved and shows the base.
@@ -105,7 +113,7 @@ export type AppearanceSlice = {
   applyAppearance: (appearance: Appearance) => void;
   /** Reads the saved look again, as each Settings view that shows it opens. */
   refreshAppearance: () => void;
-  setTheme: (theme: Theme) => void;
+  setTheme: (theme: Theme | "system") => void;
   setWashStrength: (strength: number) => void;
   setShowCrewModelNames: (shown: boolean) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
@@ -123,12 +131,35 @@ export type AppearanceSlice = {
   markWrappedOpened: (day: string) => void;
 };
 
+type ThemeChoice = Pick<Appearance, "theme" | "colorTheme" | "themeMode" | "themePalettes">;
+
+function windowTheme(choice: ThemeChoice, system: Theme) {
+  const theme = choice.themeMode === "system" ? system : choice.theme;
+  const color = choice.themeMode === "system" ? choice.themePalettes?.[system] : choice.colorTheme;
+  return {
+    theme,
+    colorTheme: color ?? null,
+    fixedTheme: choice.theme,
+    fixedColorTheme: choice.colorTheme ?? null,
+    themeMode: choice.themeMode ?? null,
+    themePalettes: choice.themePalettes ?? {},
+  };
+}
+
+function fixedChoice(s: AppearanceSlice): ThemeChoice {
+  return {
+    theme: s.fixedTheme,
+    ...(s.fixedColorTheme ? { colorTheme: s.fixedColorTheme } : {}),
+    ...(s.themeMode ? { themeMode: s.themeMode } : {}),
+    ...(Object.keys(s.themePalettes).length ? { themePalettes: s.themePalettes } : {}),
+  };
+}
+
 /** The window's state for a saved look. Idempotent, so an echo of its own write is a no-op. */
 function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
   const overlay = isCardOverlayPage();
   const look = {
-    theme: appearance.theme,
-    colorTheme: appearance.colorTheme ?? null,
+    ...windowTheme(appearance, s.systemTheme),
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
     keepCardsMaximized: appearance.keepCardsMaximized ?? false,
@@ -155,6 +186,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
   } satisfies Partial<ShellState>;
   return Object.fromEntries(
     Object.entries(look).filter(([key, value]) =>
+      key === "themePalettes" ||
       key === "fonts" ||
       key === "ambientOwnStyles" ||
       key === "ownColorThemes" ||
@@ -210,7 +242,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
    */
   function saveAppearance(
     choice: AppearanceChoice,
-    change: Partial<Appearance>,
+    change: Partial<Appearance> | ((saved: Appearance) => Partial<Appearance>),
     removal?: OwnListRemoval,
   ): void {
     void appearanceSave.save(async () => {
@@ -222,8 +254,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       if (removal) await window.infinitary.settings.removeOwn(removal);
       const s = get();
       const saved = appearanceSave.state.value ?? {
-        theme: s.theme,
-        ...(s.colorTheme ? { colorTheme: s.colorTheme } : {}),
+        ...fixedChoice(s),
         ownColorThemes: s.ownColorThemes,
         defaultCardSize: s.defaultCardSize,
         keepCardsMaximized: s.keepCardsMaximized,
@@ -245,15 +276,18 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(s.language ? { language: s.language } : {}),
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
-      return window.infinitary.settings.setAppearance({ ...saved, ...change });
+      return window.infinitary.settings.setAppearance({
+        ...saved,
+        ...(typeof change === "function" ? change(saved) : change),
+      });
     });
   }
 
   return {
     // Replaced before the first render by the core's own value
     // (./preferences); the default is only what an unread core would say.
-    theme: DEFAULT_APPEARANCE.theme,
-    colorTheme: null,
+    ...windowTheme(DEFAULT_APPEARANCE, DEFAULT_APPEARANCE.theme),
+    systemTheme: DEFAULT_APPEARANCE.theme,
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
     keepCardsMaximized: false,
@@ -298,28 +332,55 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       set({ cardsMaximized });
       saveAppearance("cardsMaximized", { cardsMaximized });
     },
-    // Dark or Light is a look with no color theme: the core removes the saved one.
+    setSystemTheme: (systemTheme) => {
+      const s = get();
+      if (s.systemTheme === systemTheme) return;
+      set({ systemTheme, ...(s.themeMode ? windowTheme(fixedChoice(s), systemTheme) : {}) });
+    },
     setTheme: (theme) => {
-      set({ theme, colorTheme: null });
-      saveAppearance("theme", { theme, colorTheme: undefined });
+      const s = get();
+      const change =
+        theme === "system"
+          ? { themeMode: theme }
+          : { theme, colorTheme: undefined, themeMode: undefined };
+      set(windowTheme({ ...fixedChoice(s), ...change }, s.systemTheme));
+      saveAppearance("theme", change);
+    },
+    setThemePalette: (base, color) => {
+      const s = get();
+      if (color !== null && themeOf(color, s.ownColorThemes)?.base !== base) return;
+      const change = (saved: ThemeChoice) => {
+        const { [base]: _was, ...others } = saved.themePalettes ?? {};
+        return { themePalettes: color ? { ...others, [base]: color } : others };
+      };
+      const choice = fixedChoice(s);
+      set(windowTheme({ ...choice, ...change(choice) }, s.systemTheme));
+      saveAppearance("theme", change);
     },
     setColorTheme: (colorTheme) => {
-      const theme = themeOf(colorTheme, get().ownColorThemes)?.base;
+      const s = get();
+      const theme = themeOf(colorTheme, s.ownColorThemes)?.base;
       if (!theme) return;
-      set({ theme, colorTheme });
-      saveAppearance("theme", { theme, colorTheme });
+      const change = { theme, colorTheme, themeMode: undefined };
+      set(windowTheme({ ...fixedChoice(s), ...change }, s.systemTheme));
+      saveAppearance("theme", change);
     },
     removeOwnColorTheme: (id) => {
       const s = get();
       const ownColorThemes = s.ownColorThemes.filter((theme) => theme.id !== id);
-      const colorTheme = s.colorTheme === id ? null : s.colorTheme;
-      set({ ownColorThemes, colorTheme });
+      const change = (saved: ThemeChoice) => ({
+        colorTheme: saved.colorTheme === id ? undefined : saved.colorTheme,
+        themePalettes:
+          saved.themePalettes &&
+          Object.fromEntries(Object.entries(saved.themePalettes).filter(([, pick]) => pick !== id)),
+      });
+      const choice = fixedChoice(s);
+      set({ ownColorThemes, ...windowTheme({ ...choice, ...change(choice) }, s.systemTheme) });
       // The Theme row holds Remove, so a refusal is told there.
-      saveAppearance(
-        "theme",
-        { ownColorThemes, colorTheme: colorTheme ?? undefined },
-        { kind: "theme", id },
-      );
+      saveAppearance("theme", (saved) => ({ ownColorThemes, ...change(saved) }), {
+        kind: "theme",
+        id,
+      });
     },
     setWashStrength: (washStrength) => {
       set({ washStrength });

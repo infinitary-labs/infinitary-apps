@@ -4816,12 +4816,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">Agrandir le texte et tout ce qui l’entoure. %1$s et %2$s modifient la même taille.</string>
     <string name="settingsAppearanceTheme">Thème</string>
     <string name="settingsAppearanceThemeDark">Sombre</string>
-    <string name="settingsAppearanceThemeDescription">Sombre, Clair ou un thème sous le nom donné par ses auteurs. Toutes les couleurs de la fenêtre suivent.</string>
+    <string name="settingsAppearanceThemeDarkPalette">Quand le système est en mode sombre</string>
+    <string name="settingsAppearanceThemeDescription">Suivez l’apparence de cet ordinateur ou choisissez un thème fixe.</string>
     <string name="settingsAppearanceThemeLight">Clair</string>
+    <string name="settingsAppearanceThemeLightPalette">Quand le système est en mode clair</string>
     <string name="settingsAppearanceThemeOwnDescribe">Décrire le vôtre</string>
     <string name="settingsAppearanceThemeOwnDraft">Crée mon propre thème de couleurs :\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">Supprimer</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">Supprimer %1$s</string>
+    <string name="settingsAppearanceThemeSystem">Suivre le système</string>
     <string name="settingsAppearanceThemeYours">Les vôtres</string>
     <string name="settingsAppearanceThemeYoursNote">Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.</string>
     <string name="settingsAppearanceWash">Voile de la fenêtre</string>

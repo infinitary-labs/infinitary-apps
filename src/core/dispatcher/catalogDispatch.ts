@@ -31,7 +31,7 @@ import {
   sameArrangement,
 } from "@shared/panelArrangement";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import type { Layout } from "@shared/preferences";
+import type { Appearance, Layout } from "@shared/preferences";
 import type { RepoPolicyPatch, RepoSetupResult, RepoView } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
 import { devicePlace } from "@shared/signIns";
@@ -43,6 +43,8 @@ import {
 } from "@shared/windowAsks";
 import { addedPrivateSite } from "../browser/privateSites";
 import { keepSeveralTimes } from "../connection/automationCompatibility";
+import { appearanceFromOlderView, DESKTOP_SYSTEM_THEME } from "../connection/cardCompatibility";
+import { listsChange } from "../connection/contractChanges";
 import type { CoreServices } from "../coreServices";
 import { unstepped } from "../freeze/passSteps";
 import { appPanelGatesOf } from "../personal/appPanelsServed";
@@ -105,6 +107,7 @@ export function createCatalogDispatch({
     channel: C,
     rawArgs: unknown,
     actor: ActionActor = { kind: "captain" },
+    connectionChanges?: readonly string[],
   ): Promise<InvokeResponse<C>> => {
     if (actor.kind === "firstmate" && invokeContract[channel].effect === "change") {
       const line = actor.action && ACTIONS[actor.action];
@@ -325,7 +328,19 @@ export function createCatalogDispatch({
         .map((field) => ({ field, was: base[field] }));
     }
     if (names.length) automation.said = undefined;
-    const result = (await call(channel, args)) as InvokeResponse<C>;
+    const writing =
+      channel === "inf:settings:appearance:set" &&
+      connectionChanges &&
+      !listsChange(connectionChanges, DESKTOP_SYSTEM_THEME)
+        ? [
+            appearanceFromOlderView(
+              args[0] as Appearance,
+              services.settings.getAppearance(),
+              connectionChanges,
+            ),
+          ]
+        : args;
+    const result = (await call(channel, writing)) as InvokeResponse<C>;
     // Every line's trail reads the window's own value from just before, so
     // an edit made there since the first mate read it is no line of its own.
     if (windowBefore !== undefined) for (const name of names) before.set(name, windowBefore);

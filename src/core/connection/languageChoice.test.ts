@@ -430,3 +430,35 @@ it("leaves own color themes out of the look a view without own-color-themes is a
   await older.close();
   await current.close();
 });
+
+it("sends system theme preferences only to views that advertise them", async () => {
+  const fixed = DEFAULT_SHELL_PREFERENCES.appearance;
+  const preferences = {
+    ...DEFAULT_SHELL_PREFERENCES,
+    appearance: {
+      ...fixed,
+      themeMode: "system" as const,
+      themePalettes: { dark: "dracula", light: "rose-pine-dawn" },
+    },
+  };
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:settings:appearance:get") return preferences.appearance;
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: ["color-theme"] });
+  const current = await connectClient(grant, { changes: ["color-theme", "desktop-system-theme"] });
+  expect(await older.invoke("inf:settings:appearance:get", [])).toEqual(fixed);
+  expect(await current.invoke("inf:settings:appearance:get", [])).toEqual(preferences.appearance);
+  at.events.emit("inf:shell:preferences", preferences);
+  expect((await older.push((push) => push.channel === "inf:shell:preferences")).payload).toEqual(
+    DEFAULT_SHELL_PREFERENCES,
+  );
+  expect((await current.push((push) => push.channel === "inf:shell:preferences")).payload).toEqual(
+    preferences,
+  );
+  await older.close();
+  await current.close();
+});

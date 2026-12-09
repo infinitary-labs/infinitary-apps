@@ -105,6 +105,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | machine (avoided) | computador | Also in the voice consent line, where the English says "this machine". |
 | maintainers (of another project, who review a contribution) | mantenedores | |
 | mark (a place marked on a picture or a page) | marca | "a marca {mark}", "Imagem marcada". |
+| Match system | Seguir o sistema | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | serviço MCP | "o serviço MCP do Gmail", off is "desativado", turn on is "ativar". |
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | mesclar, mesclagem | GitHub's Portuguese docs say "mesclar uma solicitação de pull"; the noun is "mesclagem". |

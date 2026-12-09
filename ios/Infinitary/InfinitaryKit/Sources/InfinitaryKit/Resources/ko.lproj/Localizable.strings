@@ -3949,12 +3949,15 @@
 "settingsAppearanceSizeDescriptionKeys" = "글자와 그 주변의 모든 것을 크게 해요. %1$@, %2$@ 키로도 같은 크기를 바꿀 수 있어요.";
 "settingsAppearanceTheme" = "테마";
 "settingsAppearanceThemeDark" = "다크";
-"settingsAppearanceThemeDescription" = "다크, 라이트, 또는 제작자가 이름 붙인 테마. 창의 모든 색이 따라 바뀝니다.";
+"settingsAppearanceThemeDarkPalette" = "시스템이 다크 모드일 때";
+"settingsAppearanceThemeDescription" = "이 컴퓨터의 화면 모드를 따르거나 하나의 테마를 계속 사용하세요.";
 "settingsAppearanceThemeLight" = "라이트";
+"settingsAppearanceThemeLightPalette" = "시스템이 라이트 모드일 때";
 "settingsAppearanceThemeOwnDescribe" = "직접 설명하기";
 "settingsAppearanceThemeOwnDraft" = "나만의 색상 테마를 만들어 주세요: ";
 "settingsAppearanceThemeOwnRemove" = "삭제";
 "settingsAppearanceThemeOwnRemoveNamed" = "%1$@ 삭제";
+"settingsAppearanceThemeSystem" = "시스템 설정 따르기";
 "settingsAppearanceThemeYours" = "내 테마";
 "settingsAppearanceThemeYoursNote" = "내 테마는 모든 컴퓨터에 있습니다. 하나를 삭제하면 모든 컴퓨터에서 사라지고, 그 테마를 쓰던 컴퓨터는 다크 또는 라이트로 돌아갑니다.";
 "settingsAppearanceWash" = "창 색조";

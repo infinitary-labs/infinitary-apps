@@ -13,7 +13,12 @@ import { fileURLToPath } from "node:url";
 import type { HandoverOffer } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import { CONNECTION_CLOSE, CONNECTION_PORT, REPLACED_PUSH_CHANNEL } from "@shared/connection";
-import { deviceJoinedLine, PAIRING_LINK_PREFIX, parsePairingLink } from "@shared/devices";
+import {
+  type DeviceGrant,
+  deviceJoinedLine,
+  PAIRING_LINK_PREFIX,
+  parsePairingLink,
+} from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { NOTICE_ACCEPTED } from "@shared/integrations";
 import {
@@ -27,6 +32,7 @@ import { presetKeymap, type SavedKeymap } from "@shared/keymap";
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
 import type { AppPanels } from "@shared/personal/appPanels";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
+import { appearanceSchema } from "@shared/preferences";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { mockModelsJson } from "../../tests/e2e/mockModels";
 import {
@@ -57,6 +63,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import type { BrowserViewer } from "./browser/browserViews";
 import { startConnection } from "./connection/connection";
 import { replayOf } from "./connection/journal";
+import { dialLocalDoor } from "./connection/localDoor";
 import { claimLink } from "./devices/dial";
 import { type Core, startCore } from "./index";
 import { createAppTools } from "./pi/appTools";
@@ -823,6 +830,66 @@ describe("a first mate started by a command, controlled from another computer", 
     await connection?.close();
     await core?.dispose();
     rmSync(userDataDir, { recursive: true, force: true });
+  });
+
+  it("keeps system matching across an older beside window's size edit and honors fixed picks", async () => {
+    const door = join(userDataDir, "appearance-door");
+    const beside = startConnection({
+      dispatch: core.dispatch,
+      events: core.events,
+      devices: core.services.devices,
+      port: await claimedPort(),
+      localDoor: door,
+    });
+    const open = (changes: string[]) =>
+      connectClient({} as DeviceGrant, { as: "view", changes, open: () => dialLocalDoor(door) });
+    const legacy = appearanceSchema.omit({ themeMode: true, themePalettes: true });
+    const original = await core.dispatch("inf:settings:appearance:get", []);
+    try {
+      await beside.settled();
+      const current = await open(["color-theme", "desktop-system-theme"]);
+      const older = await open(["color-theme"]);
+      const plain = await open([]);
+      const get = "inf:settings:appearance:get";
+      const set = "inf:settings:appearance:set";
+      const themePalettes = { dark: "dracula", light: "rose-pine-dawn" };
+      const matching = {
+        ...original,
+        theme: "dark" as const,
+        colorTheme: "tokyo-night",
+        themeMode: "system" as const,
+        themePalettes,
+      };
+      await current.invoke(set, [matching]);
+      const resized = { ...legacy.parse(await older.invoke(get, [])), size: 125 };
+      const reply = await older.invoke(set, [resized]);
+      expect.soft(await current.invoke(get, [])).toEqual({ ...matching, size: 125 });
+      expect(legacy.parse(reply)).toEqual(resized);
+
+      const plainLook = legacy.omit({ colorTheme: true });
+      const resizedAgain = { ...plainLook.parse(await plain.invoke(get, [])), size: 150 };
+      expect(plainLook.parse(await plain.invoke(set, [resizedAgain]))).toEqual(resizedAgain);
+      expect(await current.invoke(get, [])).toEqual({ ...matching, size: 150 });
+
+      const picked = { ...legacy.parse(await older.invoke(get, [])), colorTheme: "dracula" };
+      expect(legacy.parse(await older.invoke(set, [picked]))).toEqual(picked);
+      expect(await current.invoke(get, [])).toEqual({ ...picked, themePalettes });
+
+      await current.invoke(set, [matching]);
+      const light = { ...plainLook.parse(await plain.invoke(get, [])), theme: "light" as const };
+      expect(plainLook.parse(await plain.invoke(set, [light]))).toEqual(light);
+      expect(await current.invoke(get, [])).toEqual({ ...light, themePalettes });
+
+      await current.invoke(set, [matching]);
+      const { themeMode: _mode, ...sameFixedPick } = matching;
+      expect(await current.invoke(set, [sameFixedPick])).toEqual(sameFixedPick);
+      expect(await current.invoke(get, [])).toEqual(sameFixedPick);
+    } finally {
+      await beside.close();
+      await core.dispatch("inf:settings:appearance:set", [
+        { ...original, themePalettes: original.themePalettes },
+      ]);
+    }
   });
 
   it("answers the controlling computer's Settings and opens a page there, never on its own computer", async () => {

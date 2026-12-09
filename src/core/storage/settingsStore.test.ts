@@ -484,6 +484,38 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().theme).toBe("dark");
   });
 
+  it("restores system mode and both palettes without adding fields to an older build's appearance row", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const themePalettes = { light: "rose-pine-dawn", dark: "rose-pine-moon" };
+    settings.setAppearance({
+      theme: "dark",
+      colorTheme: "dracula",
+      themeMode: "system",
+      themePalettes,
+      size: 125,
+    });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      theme: "dark",
+      themeMode: "system",
+      themePalettes,
+      colorTheme: "dracula",
+      size: 125,
+    });
+    const row = db.prepare("SELECT value FROM settings WHERE key = 'appearance'").get() as {
+      value: string;
+    };
+    expect(
+      appearanceSchema.omit({ themeMode: true, themePalettes: true }).parse(JSON.parse(row.value)),
+    ).toMatchObject({ theme: "dark", size: 125 });
+    db.prepare("DELETE FROM settings WHERE key = 'color-theme'").run();
+    const olderPick = new SettingsStore(db).getAppearance();
+    expect(olderPick.themeMode).toBeUndefined();
+    expect(olderPick.themePalettes).toEqual(themePalettes);
+    settings.setAppearance({ ...olderPick, theme: "light" });
+    expect(settings.getAppearance()).toMatchObject({ theme: "light", themePalettes, size: 125 });
+  });
+
   // The approved plan for color themes (INF-6888, part 1): the theme is its own row beside
   // its base, an older build reads the appearance row unchanged, and when that older build
   // switches Dark or Light the base wins and the theme is dropped.

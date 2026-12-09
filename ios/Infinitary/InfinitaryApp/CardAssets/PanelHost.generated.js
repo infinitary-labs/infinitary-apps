@@ -104497,36 +104497,67 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Dark`;
   }
+  function settingsAppearanceThemeDarkPalette() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عندما يكون مظهر النظام داكنًا`;
+      case "de":
+        return `Wenn das System dunkel ist`;
+      case "es":
+        return `Cuando el sistema está en modo oscuro`;
+      case "fr":
+        return `Quand le système est en mode sombre`;
+      case "ja":
+        return `システムがダークのとき`;
+      case "ko":
+        return `시스템이 다크 모드일 때`;
+      case "pt-BR":
+        return `Quando o sistema está no modo escuro`;
+      case "ru":
+        return `Когда в системе тёмный режим`;
+      case "vi":
+        return `Khi hệ thống ở chế độ tối`;
+      case "zh-Hans":
+        return `系统使用深色模式时`;
+      case "zh-Hant":
+        return `系統使用深色模式時`;
+      case "en-XA":
+        return `[Ŵĥéñ ţĥé šýšţéɱ îš ðáŕķ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When the system is dark‬`;
+    }
+    return `When the system is dark`;
+  }
   function settingsAppearanceThemeDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `داكنة أو فاتحة أو سمة باسم صانعيها. تتبعها كل ألوان النافذة.`;
+        return `اتبع مظهر هذا الحاسوب أو اختر سمة ثابتة.`;
       case "de":
-        return `Dunkel, Hell oder ein Design unter dem Namen seiner Macher. Jede Farbe im Fenster folgt.`;
+        return `Folge dem Erscheinungsbild dieses Computers oder wähle ein festes Design.`;
       case "es":
-        return `Oscuro, Claro o un tema con el nombre que le dio su autor. Todos los colores de la ventana lo siguen.`;
+        return `Sigue la apariencia de esta computadora o elige un tema fijo.`;
       case "fr":
-        return `Sombre, Clair ou un thème sous le nom donné par ses auteurs. Toutes les couleurs de la fenêtre suivent.`;
+        return `Suivez l’apparence de cet ordinateur ou choisissez un thème fixe.`;
       case "ja":
-        return `ダーク、ライト、または作者が名付けたテーマ。ウィンドウのすべての色が切り替わります。`;
+        return `このコンピュータの外観に合わせるか、固定のテーマを選びます。`;
       case "ko":
-        return `다크, 라이트, 또는 제작자가 이름 붙인 테마. 창의 모든 색이 따라 바뀝니다.`;
+        return `이 컴퓨터의 화면 모드를 따르거나 하나의 테마를 계속 사용하세요.`;
       case "pt-BR":
-        return `Escuro, Claro ou um tema com o nome dado por quem o criou. Todas as cores da janela acompanham.`;
+        return `Siga a aparência deste computador ou escolha um tema fixo.`;
       case "ru":
-        return `Тёмная, светлая или тема, которой автор дал своё название. Ей следуют все цвета в окне.`;
+        return `Используйте оформление этого компьютера или выберите постоянную тему.`;
       case "vi":
-        return `Tối, Sáng hoặc chủ đề do tác giả đặt tên. Mọi màu sắc trong cửa sổ đều theo đó.`;
+        return `Dùng giao diện của máy tính này hoặc chọn một chủ đề cố định.`;
       case "zh-Hans":
-        return `深色、浅色，或由作者命名的主题。窗口中的所有颜色都会随之改变。`;
+        return `跟随这台电脑的外观，或选择固定主题。`;
       case "zh-Hant":
-        return `深色、淺色，或由作者命名的主題。視窗中的所有顏色都會隨之改變。`;
+        return `跟隨這台電腦的外觀，或選擇固定的主題。`;
       case "en-XA":
-        return `[Ðáŕķ, Ļîĝĥţ, öŕ á ţĥéɱé îţš ɱáķéŕ ñáɱéð. Éṽéŕý çöļöŕ îñ ţĥé ŵîñðöŵ ƒöļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁáţçĥ ţĥîš çöɱþûţéŕ’š áþþéáŕáñçé, öŕ çĥööšé á ƒîẋéð ţĥéɱé. ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Dark, Light, or a theme its maker named. Every color in the window follows.‬`;
+        return `‮Match this computer’s appearance, or choose a fixed theme.‬`;
     }
-    return `Dark, Light, or a theme its maker named. Every color in the window follows.`;
+    return `Match this computer’s appearance, or choose a fixed theme.`;
   }
   function settingsAppearanceThemeLight() {
     switch (currentLanguage()) {
@@ -104558,6 +104589,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Light‬`;
     }
     return `Light`;
+  }
+  function settingsAppearanceThemeLightPalette() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عندما يكون مظهر النظام فاتحًا`;
+      case "de":
+        return `Wenn das System hell ist`;
+      case "es":
+        return `Cuando el sistema está en modo claro`;
+      case "fr":
+        return `Quand le système est en mode clair`;
+      case "ja":
+        return `システムがライトのとき`;
+      case "ko":
+        return `시스템이 라이트 모드일 때`;
+      case "pt-BR":
+        return `Quando o sistema está no modo claro`;
+      case "ru":
+        return `Когда в системе светлый режим`;
+      case "vi":
+        return `Khi hệ thống ở chế độ sáng`;
+      case "zh-Hans":
+        return `系统使用浅色模式时`;
+      case "zh-Hant":
+        return `系統使用淺色模式時`;
+      case "en-XA":
+        return `[Ŵĥéñ ţĥé šýšţéɱ îš ļîĝĥţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When the system is light‬`;
+    }
+    return `When the system is light`;
   }
   function settingsAppearanceThemeOwnDescribe() {
     switch (currentLanguage()) {
@@ -104683,6 +104745,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Remove ‬${name}`;
     }
     return `Remove ${name}`;
+  }
+  function settingsAppearanceThemeSystem() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتباع مظهر النظام`;
+      case "de":
+        return `Systemeinstellung folgen`;
+      case "es":
+        return `Seguir al sistema`;
+      case "fr":
+        return `Suivre le système`;
+      case "ja":
+        return `システムに合わせる`;
+      case "ko":
+        return `시스템 설정 따르기`;
+      case "pt-BR":
+        return `Seguir o sistema`;
+      case "ru":
+        return `Как в системе`;
+      case "vi":
+        return `Theo hệ thống`;
+      case "zh-Hans":
+        return `跟随系统`;
+      case "zh-Hant":
+        return `跟隨系統`;
+      case "en-XA":
+        return `[Ṁáţçĥ šýšţéɱ ~~~~]`;
+      case "ar-XB":
+        return `‮Match system‬`;
+    }
+    return `Match system`;
   }
   function settingsAppearanceThemeYours() {
     switch (currentLanguage()) {
@@ -196934,12 +197027,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceSizeDescriptionKeys,
     settingsAppearanceTheme,
     settingsAppearanceThemeDark,
+    settingsAppearanceThemeDarkPalette,
     settingsAppearanceThemeDescription,
     settingsAppearanceThemeLight,
+    settingsAppearanceThemeLightPalette,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
     settingsAppearanceThemeOwnRemove,
     settingsAppearanceThemeOwnRemoveNamed,
+    settingsAppearanceThemeSystem,
     settingsAppearanceThemeYours,
     settingsAppearanceThemeYoursNote,
     settingsAppearanceWash,
@@ -202489,12 +202585,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceSizeDescriptionKeys": ["larger", "smaller"],
     "settingsAppearanceTheme": [],
     "settingsAppearanceThemeDark": [],
+    "settingsAppearanceThemeDarkPalette": [],
     "settingsAppearanceThemeDescription": [],
     "settingsAppearanceThemeLight": [],
+    "settingsAppearanceThemeLightPalette": [],
     "settingsAppearanceThemeOwnDescribe": [],
     "settingsAppearanceThemeOwnDraft": [],
     "settingsAppearanceThemeOwnRemove": [],
     "settingsAppearanceThemeOwnRemoveNamed": ["name"],
+    "settingsAppearanceThemeSystem": [],
     "settingsAppearanceThemeYours": [],
     "settingsAppearanceThemeYoursNote": [],
     "settingsAppearanceWash": [],

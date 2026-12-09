@@ -110,6 +110,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | log (a check's kept output) | 日志 | Distinct from the record, 记录. |
 | maintainers (of another project, who review a contribution) | 维护者 | |
 | mark (a place marked on a picture or a page) | 标记 | “标记 {mark}”, “带标记的图片”. |
+| Match system | 跟随系统 | Desktop theme setting. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服务 | “Gmail 的 MCP 服务”; on and off are 开启 and 关闭. |
 | median (Usage, Cost per task) | 中位数 | The middle task of a week's finished tasks; never "average". |
 | merge | 合并 | |

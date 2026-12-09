@@ -4470,12 +4470,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">放大文字和它周圍的一切。%1$s 和 %2$s 調整的是同一個大小。</string>
     <string name="settingsAppearanceTheme">主題</string>
     <string name="settingsAppearanceThemeDark">深色</string>
-    <string name="settingsAppearanceThemeDescription">深色、淺色，或由作者命名的主題。視窗中的所有顏色都會隨之改變。</string>
+    <string name="settingsAppearanceThemeDarkPalette">系統使用深色模式時</string>
+    <string name="settingsAppearanceThemeDescription">跟隨這台電腦的外觀，或選擇固定的主題。</string>
     <string name="settingsAppearanceThemeLight">淺色</string>
+    <string name="settingsAppearanceThemeLightPalette">系統使用淺色模式時</string>
     <string name="settingsAppearanceThemeOwnDescribe">描述你自己的</string>
     <string name="settingsAppearanceThemeOwnDraft">為我做一個自己的顏色主題：</string>
     <string name="settingsAppearanceThemeOwnRemove">移除</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">移除 %1$s</string>
+    <string name="settingsAppearanceThemeSystem">跟隨系統</string>
     <string name="settingsAppearanceThemeYours">你的</string>
     <string name="settingsAppearanceThemeYoursNote">你自己的主題在每台電腦上都有。移除一個會從所有電腦上移除它，正在使用它的電腦會回到深色或淺色。</string>
     <string name="settingsAppearanceWash">視窗底色</string>

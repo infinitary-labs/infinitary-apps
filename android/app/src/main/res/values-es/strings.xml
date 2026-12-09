@@ -4816,12 +4816,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">Agranda el texto y todo lo que lo rodea. %1$s y %2$s cambian el mismo tamaño.</string>
     <string name="settingsAppearanceTheme">Tema</string>
     <string name="settingsAppearanceThemeDark">Oscuro</string>
-    <string name="settingsAppearanceThemeDescription">Oscuro, Claro o un tema con el nombre que le dio su autor. Todos los colores de la ventana lo siguen.</string>
+    <string name="settingsAppearanceThemeDarkPalette">Cuando el sistema está en modo oscuro</string>
+    <string name="settingsAppearanceThemeDescription">Sigue la apariencia de esta computadora o elige un tema fijo.</string>
     <string name="settingsAppearanceThemeLight">Claro</string>
+    <string name="settingsAppearanceThemeLightPalette">Cuando el sistema está en modo claro</string>
     <string name="settingsAppearanceThemeOwnDescribe">Describe el tuyo</string>
     <string name="settingsAppearanceThemeOwnDraft">Haz mi propio tema de colores:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">Quitar</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">Quitar %1$s</string>
+    <string name="settingsAppearanceThemeSystem">Seguir al sistema</string>
     <string name="settingsAppearanceThemeYours">Tuyos</string>
     <string name="settingsAppearanceThemeYoursNote">Tus temas propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo use vuelve a Oscuro o Claro.</string>
     <string name="settingsAppearanceWash">Velo de la ventana</string>

@@ -614,7 +614,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         show: (frame) => showLive(client, frame),
         onGone: (listener) => client.gone.push(listener),
         get changes() {
-          return client.changes;
+          return client.changes ?? [];
         },
       };
       return client.viewer;

@@ -81,6 +81,30 @@ it("keeps a window's own color themes beside its look", () => {
   expect(joined.look()?.appearance).not.toHaveProperty("ownColorThemes");
 });
 
+it("restores system mode and both palettes for this view, and respects a fixed pick made in an older build", () => {
+  const dir = scratchDir("joined-system-theme-");
+  const joined = new JoinedHome(dir);
+  const themePalettes = { dark: "dracula", light: "one-light" };
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, themeMode: "system", themePalettes },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(new JoinedHome(dir).look()?.appearance).toMatchObject({
+    themeMode: "system",
+    themePalettes,
+  });
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(
+    appearanceSchema.omit({ themeMode: true, themePalettes: true }).parse(saved.appearance),
+  ).toMatchObject({ theme: "dark" });
+  writeFileSync(
+    join(dir, "appearance.json"),
+    JSON.stringify({ ...saved, appearance: { ...saved.appearance, theme: "light" } }),
+  );
+  expect(joined.look()?.appearance.themeMode).toBeUndefined();
+  expect(joined.look()?.appearance).toMatchObject({ theme: "light", themePalettes });
+});
+
 it("keeps a window's color theme beside its look, where an older version still reads the look", () => {
   const dir = scratchDir("joined-color-theme-");
   const joined = new JoinedHome(dir);

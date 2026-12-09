@@ -16,6 +16,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
+import type { Appearance } from "@shared/preferences";
 import { secretKeepFields } from "@shared/secrets";
 import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
@@ -36,6 +37,7 @@ export const CARD_VIEW = contractChange("card-view");
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
+export const DESKTOP_SYSTEM_THEME = contractChange("desktop-system-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
 export const OWN_COLOR_THEMES = contractChange("own-color-themes");
 export const AMBIENT_OWN_STYLES = contractChange("ambient-own-styles");
@@ -299,6 +301,22 @@ export function threadLinesFor(
   };
 }
 
+export function appearanceFromOlderView(
+  edit: Appearance,
+  saved: Appearance,
+  changes: readonly string[],
+): Appearance {
+  const sameBase = edit.theme === saved.theme;
+  const colorTheme =
+    sameBase && !listsChange(changes, COLOR_THEME) ? saved.colorTheme : edit.colorTheme;
+  return {
+    ...edit,
+    colorTheme,
+    themeMode: sameBase && colorTheme === saved.colorTheme ? saved.themeMode : undefined,
+    themePalettes: saved.themePalettes,
+  };
+}
+
 /**
  * A view reads the look strictly, so each choice added after it - the
  * language (`language-choice`) and the fonts (`font-choice`) when it is
@@ -329,7 +347,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       ...value,
       signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
     };
-  if (channel === "inf:settings:appearance:get" || ADDRESS_CHANNELS.has(channel))
+  if (
+    channel === "inf:settings:appearance:get" ||
+    channel === "inf:settings:appearance:set" ||
+    ADDRESS_CHANNELS.has(channel)
+  )
     return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));

@@ -161,7 +161,18 @@ export function heroClip(boxes: Box[], window: { width: number; height: number }
 async function themed(app: ElectronApplication, page: Page, theme?: Theme): Promise<void> {
   const saved = await page.evaluate(() => window.infinitary.settings.getPreferences());
   const shown: ShellPreferences = theme
-    ? { ...saved, appearance: { ...saved.appearance, theme } }
+    ? {
+        ...saved,
+        appearance: {
+          ...saved.appearance,
+          theme,
+          themeMode: undefined,
+          colorTheme:
+            saved.appearance.themeMode === "system"
+              ? saved.appearance.themePalettes?.[theme]
+              : saved.appearance.colorTheme,
+        },
+      }
     : saved;
   const channel: PushChannel = "inf:shell:preferences";
   const windowId = await (await app.browserWindow(page)).evaluate((window) => window.id);
@@ -170,12 +181,17 @@ async function themed(app: ElectronApplication, page: Page, theme?: Theme): Prom
       // A hidden task browser may be first; theme the window whose page we photograph.
       const appWindow = BrowserWindow.fromId(windowId);
       if (!appWindow) throw new Error("No window to show the theme in");
-      nativeTheme.themeSource = shown.appearance.theme;
+      nativeTheme.themeSource = shown.appearance.themeMode ?? shown.appearance.theme;
       appWindow.webContents.send(channel, shown);
     },
     { channel, shown, windowId },
   );
-  const next = shown.appearance.theme;
+  const next =
+    shown.appearance.themeMode === "system"
+      ? await page.evaluate(() =>
+          matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+        )
+      : shown.appearance.theme;
   await expect.poll(() => page.evaluate(() => document.body.dataset.theme)).toBe(next);
   await expect
     .poll(async () => {

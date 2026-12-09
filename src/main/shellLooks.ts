@@ -1,6 +1,19 @@
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import type { NativeTheme } from "electron";
 import type { PreferenceSource } from "./windowSize";
+
+export function followNativeTheme(
+  nativeTheme: Pick<NativeTheme, "themeSource">,
+  preferences: Pick<PreferenceSource, "get" | "subscribe">,
+): void {
+  const apply = ({ appearance }: ShellPreferences) => {
+    const source = appearance.themeMode ?? appearance.theme;
+    if (nativeTheme.themeSource !== source) nativeTheme.themeSource = source;
+  };
+  apply(preferences.get());
+  preferences.subscribe(apply);
+}
 
 /** The window's look and keys, from whichever this app is now; a switch tells every follower. */
 export class SwitchablePreferences implements PreferenceSource {

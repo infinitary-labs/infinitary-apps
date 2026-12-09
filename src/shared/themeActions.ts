@@ -10,19 +10,25 @@ import {
   THEME_COLOR_JOBS,
 } from "./ownColorThemes";
 import type { OwnList } from "./ownList";
-import { type Appearance, themeSchema } from "./preferences";
+import { type Appearance, themePalettesSchema } from "./preferences";
 import { ownColorThemesValue, themeChoiceValue } from "./settingValues";
 
 /** What the theme line takes beside the person's own: Dark, Light, or a built-in color theme's id (docs/themes.md). */
-const THEME_CHOICES: readonly string[] = ["dark", "light", ...BUILT_IN_THEME_IDS];
+const THEME_CHOICES: readonly string[] = ["dark", "light", ...BUILT_IN_THEME_IDS, "system"];
 
 // An own theme's id is checked against the look in toRequest, which alone reads the saved ones.
-const themeChoiceSchema = z.strictObject({
-  theme: z.string().refine((id) => THEME_CHOICES.includes(id) || id.startsWith("own-"), {
-    // i18n-exempt: served to the first mate, a model, never shown
-    message: `Choose one of ${THEME_CHOICES.join(", ")}, or an own- id the own-theme line names.`,
-  }),
-});
+const themeChoiceSchema = z
+  .strictObject({
+    theme: z.string().refine((id) => THEME_CHOICES.includes(id) || id.startsWith("own-"), {
+      // i18n-exempt: served to the first mate, a model, never shown
+      message: `Choose one of ${THEME_CHOICES.join(", ")}, or an own- id the own-theme line names.`,
+    }),
+    palettes: themePalettesSchema.optional(),
+  })
+  .refine((pick) => !pick.palettes || pick.theme === "system", {
+    // i18n-exempt: served to the first mate
+    message: "Choose palettes with the system theme.",
+  });
 type ThemeChoice = z.infer<typeof themeChoiceSchema>;
 
 /** The look wearing a theme on its base: a theme changes the base only through its background. */
@@ -33,20 +39,33 @@ function wearing(look: Appearance, id: string, base: Appearance["theme"]): Appea
 /** Settings → Appearance's Theme row as the first mate's line (primitives/app-actions.md). */
 export const themeLines = {
   theme: {
-    fields: ["theme", "colorTheme"],
+    fields: ["theme", "colorTheme", "themeMode", "themePalettes"],
     area: "appearance",
     tier: "asked",
     change: "inf:settings:appearance:set",
     current: "inf:settings:appearance:get",
     value: themeChoiceSchema,
     // i18n-exempt: served to the first mate, a model, never shown
-    line: `The window's color theme when asked, preserving size, window wash and crew model names: dark, light, a built-in theme by its id (${BUILT_IN_THEME_IDS.map((id) => `${id} for ${BUILT_IN_THEMES[id].name}`).join(", ")}), or one of the person's own by its id (own-theme). A theme changes colors only. Each computer's window keeps its own; the phone keeps its own Theme setting.`,
+    line: `The window's color theme when asked, preserving size, window wash and crew model names: system to follow this computer’s appearance, dark, light, a built-in theme by its id (${BUILT_IN_THEME_IDS.map((id) => `${id} for ${BUILT_IN_THEMES[id].name}`).join(", ")}), or one of the person's own by its id (own-theme). With system you can set palettes.light and palettes.dark to matching theme ids (light or dark for the plain base); an omitted side keeps its pick. A theme changes colors only. Each computer's window keeps its own; the phone keeps its own Theme setting.`,
     // A color theme saves its base as the theme, so whatever knows only Dark and Light follows it.
     toRequest: (v, c) => {
-      const { colorTheme: _was, ...look } = c as Appearance;
-      const { theme } = v as ThemeChoice;
-      if (theme === "dark" || theme === "light")
-        return [{ ...look, theme: themeSchema.parse(theme) }];
+      const { theme, palettes } = v as ThemeChoice;
+      if (theme === "system") {
+        const saved = c as Appearance;
+        if (!palettes) return [{ ...saved, themeMode: "system" }];
+        const themePalettes = { ...saved.themePalettes };
+        for (const base of ["dark", "light"] as const) {
+          const pick = palettes[base];
+          if (!pick) continue;
+          if (pick === base) delete themePalettes[base];
+          else if (themeOf(pick, saved.ownColorThemes)?.base === base) themePalettes[base] = pick;
+          // i18n-exempt: served to the first mate
+          else throw new Error(`Choose a ${base} palette for ${base} appearance.`);
+        }
+        return [{ ...saved, themeMode: "system", themePalettes }];
+      }
+      const { colorTheme: _was, themeMode: _mode, ...look } = c as Appearance;
+      if (theme === "dark" || theme === "light") return [{ ...look, theme }];
       const worked = themeOf(theme, look.ownColorThemes);
       if (!worked)
         throw new Error(

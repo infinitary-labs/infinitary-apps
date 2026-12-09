@@ -4989,12 +4989,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">Увеличивает текст и всё вокруг него. Сочетания %1$s и %2$s меняют этот же размер.</string>
     <string name="settingsAppearanceTheme">Тема</string>
     <string name="settingsAppearanceThemeDark">Тёмная</string>
-    <string name="settingsAppearanceThemeDescription">Тёмная, светлая или тема, которой автор дал своё название. Ей следуют все цвета в окне.</string>
+    <string name="settingsAppearanceThemeDarkPalette">Когда в системе тёмный режим</string>
+    <string name="settingsAppearanceThemeDescription">Используйте оформление этого компьютера или выберите постоянную тему.</string>
     <string name="settingsAppearanceThemeLight">Светлая</string>
+    <string name="settingsAppearanceThemeLightPalette">Когда в системе светлый режим</string>
     <string name="settingsAppearanceThemeOwnDescribe">Описать свою</string>
     <string name="settingsAppearanceThemeOwnDraft">Хочу свою цветовую тему:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">Удалить</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">Удалить тему %1$s</string>
+    <string name="settingsAppearanceThemeSystem">Как в системе</string>
     <string name="settingsAppearanceThemeYours">Ваши</string>
     <string name="settingsAppearanceThemeYoursNote">Ваши собственные темы есть на каждом компьютере. Удалённая тема исчезает со всех, а компьютер, где она выбрана, возвращается к тёмной или светлой.</string>
     <string name="settingsAppearanceWash">Тонировка окна</string>

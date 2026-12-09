@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "08db36d5959c0ac2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -98,7 +98,9 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   A busca de comandos e o seu imediato também podem alterá-lo.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
-- **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
+- Em **Tema**, escolha **Seguir o sistema** para que o tema mude quando este computador alternar entre os modos claro e escuro.
+  Escolha um tema para cada modo em **Quando o sistema está no modo claro** e **Quando o sistema está no modo escuro**.
+  Para manter um tema fixo, escolha **Escuro**, **Claro** ou um dos treze temas com nome próprio, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.
   **Descrever o seu** começa essa mensagem, e **Remover** apaga o tema seu que está em uso.

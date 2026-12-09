@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "08db36d5959c0ac2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -98,7 +98,9 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   La recherche de commandes et votre second peuvent aussi le basculer.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
-- **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
+- Dans **Thème**, choisissez **Suivre le système** pour que le thème change lorsque cet ordinateur passe du mode clair au mode sombre ou inversement.
+  Choisissez un thème pour chaque mode sous **Quand le système est en mode clair** et **Quand le système est en mode sombre**.
+  Pour garder un thème fixe, choisissez **Sombre**, **Clair** ou l’un des treize thèmes nommés par leurs auteurs, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.

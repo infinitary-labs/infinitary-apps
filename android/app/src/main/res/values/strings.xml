@@ -4643,12 +4643,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">Make text and everything around it larger. %1$s and %2$s change the same size.</string>
     <string name="settingsAppearanceTheme">Theme</string>
     <string name="settingsAppearanceThemeDark">Dark</string>
-    <string name="settingsAppearanceThemeDescription">Dark, Light, or a theme its maker named. Every color in the window follows.</string>
+    <string name="settingsAppearanceThemeDarkPalette">When the system is dark</string>
+    <string name="settingsAppearanceThemeDescription">Match this computer’s appearance, or choose a fixed theme.</string>
     <string name="settingsAppearanceThemeLight">Light</string>
+    <string name="settingsAppearanceThemeLightPalette">When the system is light</string>
     <string name="settingsAppearanceThemeOwnDescribe">Describe your own</string>
     <string name="settingsAppearanceThemeOwnDraft">Make my own color theme:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">Remove</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">Remove %1$s</string>
+    <string name="settingsAppearanceThemeSystem">Match system</string>
     <string name="settingsAppearanceThemeYours">Yours</string>
     <string name="settingsAppearanceThemeYoursNote">Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.</string>
     <string name="settingsAppearanceWash">Window wash</string>

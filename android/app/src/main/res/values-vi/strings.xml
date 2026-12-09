@@ -4470,12 +4470,15 @@
     <string name="settingsAppearanceSizeDescriptionKeys">Làm chữ và mọi thành phần xung quanh lớn hơn. %1$s và %2$s cũng chỉnh cùng kích thước này.</string>
     <string name="settingsAppearanceTheme">Chủ đề</string>
     <string name="settingsAppearanceThemeDark">Tối</string>
-    <string name="settingsAppearanceThemeDescription">Tối, Sáng hoặc chủ đề do tác giả đặt tên. Mọi màu sắc trong cửa sổ đều theo đó.</string>
+    <string name="settingsAppearanceThemeDarkPalette">Khi hệ thống ở chế độ tối</string>
+    <string name="settingsAppearanceThemeDescription">Dùng giao diện của máy tính này hoặc chọn một chủ đề cố định.</string>
     <string name="settingsAppearanceThemeLight">Sáng</string>
+    <string name="settingsAppearanceThemeLightPalette">Khi hệ thống ở chế độ sáng</string>
     <string name="settingsAppearanceThemeOwnDescribe">Tự mô tả chủ đề riêng</string>
     <string name="settingsAppearanceThemeOwnDraft">Tạo chủ đề màu riêng cho tôi:\u0020</string>
     <string name="settingsAppearanceThemeOwnRemove">Gỡ bỏ</string>
     <string name="settingsAppearanceThemeOwnRemoveNamed">Gỡ bỏ %1$s</string>
+    <string name="settingsAppearanceThemeSystem">Theo hệ thống</string>
     <string name="settingsAppearanceThemeYours">Của bạn</string>
     <string name="settingsAppearanceThemeYoursNote">Các chủ đề của riêng bạn có trên mọi máy tính. Gỡ bỏ một chủ đề sẽ xóa nó khỏi tất cả máy tính, và máy tính đang dùng chủ đề đó sẽ quay lại Tối hoặc Sáng.</string>
     <string name="settingsAppearanceWash">Lớp phủ cửa sổ</string>

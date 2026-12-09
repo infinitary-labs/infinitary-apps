@@ -1,8 +1,17 @@
 # Color themes
 
 A color theme recolors the computer's window: its surfaces, words and marks, every open card and panel, the first mate, the crew ring and the voice waveform.
-Settings → Appearance → Theme offers Dark, Light and the built-in themes as one group of tiles, each a small window in its own colors; the arrow keys move the pick, and a pick applies at once.
+Settings → Appearance → Theme shows Match system, Light and Dark in a dedicated first row above the named theme tiles.
+The arrow keys move between tiles, and choosing one applies it at once.
 The first mate's `theme` line takes the same choices (`src/shared/themeActions.ts`).
+
+## Matching the computer
+
+Match system follows the light or dark appearance of the computer displaying the window, including a computer that connects to a first mate elsewhere.
+The **When the system is light** and **When the system is dark** lists appear directly under the first row when Match system is selected.
+Each offers its plain Light or Dark palette and the built-in and saved themes with that base.
+For example, choosing Rosé Pine Dawn for light and Dracula for dark switches the open window, cards and panels between those themes as the computer changes appearance.
+Choosing a fixed tile ends system matching and keeps both palette choices for the next time Match system is selected.
 
 ## A theme is six colors
 
@@ -73,7 +82,7 @@ Remove under them takes away the theme worn, on every computer, and Describe you
 
 ## Where the choice lives
 
-The look's optional `colorTheme` holds the chosen theme, and `theme` keeps its base.
+For a fixed look, the optional `colorTheme` holds the chosen theme, and `theme` keeps its base.
 `SettingsStore` keeps it in a row of its own, `color-theme`, with the base it was chosen on, and never in the `appearance` row.
 Picking Dark or Light is a look with no color theme, which removes the row.
 The look's optional `ownColorThemes` holds the saved own themes, each as its six colors were asked, and `SettingsStore` keeps them in a row of their own, `own-color-themes`, which an empty list removes.
@@ -81,11 +90,26 @@ A joined view keeps them in its own `own-color-themes.json`.
 An older build writes only the `appearance` row, so when the saved base no longer matches it, the base wins and the window shows plain Dark or Light.
 A theme name this build does not know stays saved and shows the base (`shownTheme`).
 
+The look records system matching as `themeMode: "system"`.
+A look without this field uses its fixed theme.
+The optional `themePalettes.light` and `themePalettes.dark` hold the named themes for each appearance.
+A missing, unknown or mismatched palette uses plain Light or Dark for that appearance.
+`SettingsStore` keeps the mode and both palette choices in the `system-theme` row, alongside the fixed base and color theme they were saved with.
+A joined view keeps the same information in its own `system-theme.json`.
+If an older build changes the fixed base or color theme, that choice takes effect the next time this build opens.
+A computer that does not list the `desktop-system-theme` contract change receives only the theme fields it understands, including in replies to changes it requested.
+Changing another setting, such as Size, from an older window keeps the system choice and palettes when the fixed theme it sends back is unchanged.
+When an older first mate explicitly asks a paired window for a fixed theme, the window switches to it even if it matches the saved fallback.
+It keeps both palettes for the next time Match system is selected.
+
 A view that does not list the `color-theme` contract change is never sent the field, and one that does not list `own-color-themes` is never sent `ownColorThemes` (`viewHello.ts`), so it never saves a look it cannot read back.
 A view keeps its own look, color theme included.
 
 ## Drawing it
 
+The main process sets Electron's `nativeTheme.themeSource` to `system` in Match system and to the fixed base otherwise.
+In Match system the renderer follows its window's `prefers-color-scheme` media query and applies the matching base and palette without changing the saved choice.
+A desktop panel reading the theme through `settings.current` receives the displayed light or dark base and can subscribe to changes, including when its first mate is on another computer.
 The window lays the theme with one rule in a sheet of its own, `<style id="inf-color-theme">`, kept last in the head, and marks the body `data-color-theme` (`src/renderer/src/app/colorTheme.ts`).
 Dark and Light lay nothing: they are the color sheets themselves.
 The sheet's `data-base` names the base its rule is for, so a picture of a placed panel copies the window's own rule when its base matches, an own theme included, and otherwise works out the theme's rule for the picture's base (`src/main/host/panelCaptureDocument.ts`).

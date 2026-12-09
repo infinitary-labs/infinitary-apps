@@ -6,7 +6,6 @@ import { JoinedHome } from "@core/devices/joinedHome";
 import { ShellPreferencesService } from "@core/preferences/shellPreferences";
 import { openInMemoryDatabase } from "@core/storage/db";
 import { SettingsStore } from "@core/storage/settingsStore";
-import type { UpdateChecker } from "@core/update/updateChecker";
 import { withAnythingElse } from "@shared/cards";
 import { customApiConnectInputSchema } from "@shared/customApi";
 import type { ThisMac } from "@shared/devices";
@@ -23,30 +22,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { home } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { unusedUpdates } from "../../../tests/helpers/unusedUpdates";
 import { ViewBackend } from "./viewBackend";
 
 const views: ViewBackend[] = [];
 afterEach(() => {
   for (const view of views.splice(0)) view.dispose();
 });
-
-const notUsed = (action: keyof UpdateChecker) => () => {
-  throw new Error(`The update checker's ${action} is not used by this test.`);
-};
-
-/**
- * This Mac's own update checker, which no test here uses: a test that reaches one of its actions
- * fails saying so. It has no `follow`, `installFollowed` or `unfollow`, like a copy that cannot
- * follow the other Mac's version, because every view's dispose calls `unfollow` when it is there.
- */
-const unusedUpdates: UpdateChecker = {
-  getStatus: notUsed("getStatus"),
-  checkNow: notUsed("checkNow"),
-  setChannel: notUsed("setChannel"),
-  openReleasePage: notUsed("openReleasePage"),
-  install: notUsed("install"),
-  later: notUsed("later"),
-};
 
 /** A window joined to a stand-in other Mac whose link reads `state` and answers with `invoke`. */
 function viewOf(state: () => HomeLinkState, invoke: (...args: never[]) => unknown): ViewBackend {

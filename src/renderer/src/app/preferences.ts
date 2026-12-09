@@ -1,7 +1,8 @@
-import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences, type Theme } from "@shared/preferences";
+import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import { setInstalledKeymap } from "../design/core/installedKeys";
 import { createPanelSlot } from "../plugins/createPanelSlotStore";
 import { railStore } from "../plugins/railStore";
+import { applyTheme } from "./colorTheme";
 import { useShellStore } from "./store";
 
 /**
@@ -12,9 +13,12 @@ import { useShellStore } from "./store";
  * light", "hide tasks"), and the window has to follow without a relaunch.
  */
 
-/** The one writer of the theme attribute the token files key off. */
-export function applyTheme(theme: Theme): void {
-  document.body.dataset.theme = theme;
+export function followSystemTheme(): () => void {
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const apply = () => useShellStore.getState().setSystemTheme(media.matches ? "dark" : "light");
+  media.addEventListener("change", apply);
+  apply();
+  return () => media.removeEventListener("change", apply);
 }
 
 /**

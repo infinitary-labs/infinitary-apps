@@ -4,6 +4,7 @@ import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
 import {
   HOME_ADDED_ADDRESSES,
+  lookFor,
   MCP_OWN_APPS,
   SIGN_IN_ATTEMPTS,
 } from "@core/connection/cardCompatibility";
@@ -13,6 +14,7 @@ import {
   DEVICES_FROM_A_VIEW,
   EVERY_VIEW_ASKS,
   PANELS_IN_EVERY_WINDOW,
+  unreadLook,
 } from "@core/connection/viewHello";
 import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
@@ -653,7 +655,8 @@ export class ViewBackend {
         // A Settings change the first mate there asked of this Mac's own window. Kept in the
         // background, it answers only asks of this Mac's own built-in Tailscale, which its row
         // there offers live from the status this link pushes; every other ask stays unanswered.
-        if (channel === WINDOW_ASK_LIVE && (!this.background || asksLocalTailscale(payload)))
+        if (channel === WINDOW_ASK_LIVE && (!this.background || asksLocalTailscale(payload))) {
+          const { homeChanges, homeVersion } = this.link.state();
           void answerWindowAsk(
             payload,
             options.record.grant.deviceId,
@@ -664,7 +667,16 @@ export class ViewBackend {
                   ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
                   : this.dispatch(asked as CoreInvokeChannel, [...args]),
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
+            (read, value) =>
+              read === "inf:settings:appearance:get"
+                ? lookFor(
+                    read,
+                    value,
+                    unreadLook({ protocolVersion: homeVersion ?? "", changes: homeChanges ?? [] }),
+                  )
+                : value,
           );
+        }
         // A streamed reply piece or a tool's start or end, outside the numbering.
         if (channel === "inf:event") options.broadcast("inf:event", payload);
         // The computers' live readings, outside the numbering.

@@ -27,7 +27,7 @@ Files are written only on send; previews and pointers appear as plain words in t
 The limit is a reply's 4,000 typed characters (file previews do not count), with the composer's count and refusal: from 80% the mono count ("3,200 / 4,000") sits under the field on the right; over it the count turns `--warn`, Chat is off, Enter does nothing, and "Too long to send.
 Trim it, or paste the long part so it goes as a file." sits on the left in `--fg-2`.
 A reply that did not send keeps its draft and file chips.
-The field keeps the focus through a send, by Enter or by Chat, so the next reply is typed straight away; on send the words and chips clear immediately; while the core takes the reply, the empty field stays read-only and never goes disabled.
+The field keeps the focus through a send, by Enter or by Chat, so the next reply is typed straight away, except that with keys used when not typing installed a taken reply leaves the field for the card, as Escape would, so the next such key pages; on send the words and chips clear immediately; while the core takes the reply, the empty field stays read-only and never goes disabled.
 When not-typing keys are installed, an unused Escape follows the window's Escape chain and its last action leaves the reply for the shown card, preserving its draft.
 Without such keys, Escape stays isolated in the reply as before.
 The dictation key records into the reply while it has focus, the only key that passes the reply's isolation: the dictation mark and any voice line hang under the field (`../voice/VoiceInput.prompt.md`, "Dictating into another field"), and Esc while it records abandons the recording and keeps the draft.

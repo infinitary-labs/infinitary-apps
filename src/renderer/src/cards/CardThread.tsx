@@ -34,6 +34,7 @@ import {
 import { ComposerNoticeView } from "../app/ComposerNotice";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
+import { leaveReplyAfterSend } from "../app/notTypingKeys";
 import { pressInputOf } from "../app/pressInput";
 import { useShellStore } from "../app/store";
 import { useTypingMark } from "../app/typingMarkState";
@@ -272,7 +273,7 @@ export function ChatButton({
         // The caret goes to the field either way, as a send by Enter leaves it.
         if (focusField) focusField();
         else fieldIn(event.currentTarget, cardId)?.focus();
-        if (lit) void sendReply(cardId, collect);
+        if (lit) void sendReply(cardId, collect).then((taken) => taken && leaveReplyAfterSend());
       }}
     >
       {naming ? sendNotesLabel(notes.length) : m.cardChat()}
@@ -334,7 +335,9 @@ const REPLY_LINE_CAP = 5;
  * count against a reply's limit. Enter, or Chat, sends the words as a reply
  * to the card's author and never resolves anything; a click on any of the
  * card's choices carries them with it instead (`withAnythingElse`). The
- * field keeps the focus through a send, by Enter or by Chat.
+ * field keeps the focus through a send, by Enter or by Chat; once the core
+ * takes the reply, keys used when not typing move it to the card, as Escape
+ * would (`leaveReplyAfterSend`).
  */
 export function ReplyRow({
   cardId,
@@ -396,7 +399,7 @@ export function ReplyRow({
   const preparing = (files?.pending.length ?? 0) > 0;
   const send = () => {
     field.current?.focus();
-    void sendReply(cardId, collect);
+    void sendReply(cardId, collect).then((taken) => taken && leaveReplyAfterSend());
   };
   useLayoutEffect(() => {
     if (focusCarried.delete(cardId) || focusOpened.delete(cardId)) field.current?.focus();

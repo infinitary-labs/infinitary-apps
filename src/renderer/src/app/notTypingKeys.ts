@@ -53,13 +53,22 @@ export function followNotTypingKeys(): () => void {
 
 /** The last Escape action, only for message fields and only with this layer installed. */
 export function leaveMessageField(): void {
+  leaveFieldMatching('[name="task-prompt"], [data-card-reply] textarea');
+}
+
+/**
+ * A card reply the core took leaves its field as that Escape would, so the
+ * next not-typing key, such as Vim's Shift+L, pages at once (docs/composer.md,
+ * "The card reply row"). Focus the person already moved elsewhere stays put.
+ */
+export function leaveReplyAfterSend(): void {
+  leaveFieldMatching("[data-card-reply] textarea");
+}
+
+function leaveFieldMatching(fields: string): void {
   if (!hasNotTypingKeys(installedBindings())) return;
   const active = document.activeElement;
-  if (
-    !(active instanceof HTMLElement) ||
-    !active.matches('[name="task-prompt"], [data-card-reply] textarea')
-  )
-    return;
+  if (!(active instanceof HTMLElement) || !active.matches(fields)) return;
   const target = shownCard() ?? document.querySelector<HTMLElement>("[data-stage]");
   if (target && available(target)) focusWithRing(target, { preventScroll: true });
 }

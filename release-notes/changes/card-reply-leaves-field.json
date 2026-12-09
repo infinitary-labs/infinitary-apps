@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-reply-leaves-field",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "With Vim-style keys, a reply under a card hands the keyboard back to the card",
+      "body": "When you use keys that work while you are not typing, such as the Vim preset's Shift+L, sending a reply under a card now moves the keyboard from the reply field to the card, as Escape would. Your next key, such as Shift+L for the next card, works at once. With the standard keys the reply field keeps the keyboard, so you can type a second reply straight away.",
+      "noPicture": "Only the keyboard's place changes after a reply: the card's focus ring moves from the reply field to the card.",
+      "noDocsSite": "The docs site's cards page does not say where the keyboard goes after a reply; the change keeps every step it describes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

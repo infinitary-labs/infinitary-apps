@@ -5,7 +5,7 @@ source:
   "#the-stack":
     "708592d99e378612"
   "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
+    "8afd8eabe376c80d"
   "#the-list":
     "0e3838dbc6218dd8"
   "#side-by-side-on-a-wide-window":
@@ -64,7 +64,7 @@ Su parte de proyecto, `WEB`, es más brillante que su número, así que ves de u
 Señala la parte de proyecto, o llega a ella con Tab, para ver el nombre del proyecto, cuántas de sus tareas te esperan, trabajan ahora o están inactivas, y sus repositorios cuando tiene más de uno.
 Señala el número para ver el resumen de la tarea.
 Hacer clic en cualquiera de las dos partes, o pulsar Enter sobre ella, abre la tarea.
-Una clave de tarea en las palabras de una tarjeta, en su conversación o en el panel Actividad se divide igual, y sus partes funcionan igual.
+Una clave de tarea en las palabras de una tarjeta, en su conversación, en las palabras de la conversación con el primer oficial o en el panel Actividad se divide igual, y sus partes funcionan igual.
 Una tarjeta que escribe tu primer oficial no nombra ninguna tarea en su línea superior. En su lugar nombra los proyectos de las tareas sobre las que actúa o que menciona, como `APP · WEB · first mate`, y una cuenta como `+1` para los proyectos después de los dos primeros.
 Señala un proyecto, o llega a él con Tab, para ver su resumen; hacer clic en él abre la tarea de ese proyecto.
 

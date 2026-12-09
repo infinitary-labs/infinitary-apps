@@ -1,11 +1,12 @@
 import { mkdirSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { secretHistorySchema } from "@shared/secrets";
+import { secretHistorySchema, secretUseSchema } from "@shared/secrets";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { ProtectedSecrets } from "./protected";
+import { receiptView } from "./receiptView";
 import { type Injection, SecretRequests } from "./requests";
 
 // Intent: INA-6's approved plan, part 1 (the captain's "Approve and build"):
@@ -142,6 +143,20 @@ describe("typed result from a secret use", () => {
     expect(items).toHaveLength(1);
     expect(secretHistorySchema.safeParse(items[0]).success).toBe(true);
     expect(JSON.stringify(items)).not.toContain("424");
+  });
+
+  // Intent: the INA-10 review finding: the receipt the crew's wake reads carries the
+  // handed-back values, but the Settings view parses a strict schema and shows none.
+  it("keeps the handed-back values out of the Settings uses view", async () => {
+    const cwd = project(spend(GOOD));
+    const { backend, requests } = await owner();
+    const receipt = await requests.inject(cost(cwd, "cost-1"));
+    await approve(backend, requests, receipt.request);
+    const done = requests.receipts().find((item) => item.request === receipt.request);
+    expect(done?.result).toEqual({ cost_usd: 424.8, period_start: "2026-12-01" });
+    const shown = receiptView({ protected: backend, requests }, done as never);
+    expect(secretUseSchema.safeParse(shown).success).toBe(true);
+    expect(JSON.stringify(shown)).not.toContain("424");
   });
 
   it("reads nothing from a run that exits with any other status", async () => {

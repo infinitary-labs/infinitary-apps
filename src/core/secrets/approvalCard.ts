@@ -481,6 +481,9 @@ export function secretRowsBody(
       `<label class="inf-ask-out"><input type="checkbox" name="${text(secretRowField(use.request))}" value="${SECRET_ROW_VALUE}" checked> ${text(words.allow)}</label>`,
       "</div>",
       `<ul class="secret-row-secrets" aria-label="${text(card.listSecrets)}">${secrets}</ul>`,
+      run.returns?.length
+        ? `<p class="secret-row-returns"><b>${text(card.returns)}</b> ${text(run.returns.join("; "))}</p>`
+        : "",
       `<p class="inf-ask-why">“${text(use.reason)}”</p>`,
       `<p class="secret-row-task">${text(ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? ` · ${text(words.on(run.computer))}` : ""}</p>`,
       `<details class="secret-row-checked"><summary>${text(card.checked)}</summary><dl class="secret-request-deep" aria-label="${text(card.listChecked)}">${checked}</dl></details>`,
@@ -506,6 +509,7 @@ export function secretRowsBody(
     .secret-request .inf-ask-call { white-space:normal; overflow-wrap:anywhere; }
     .secret-row-secrets { list-style:none; margin:var(--space-1) 0 0; padding:0; display:grid; row-gap:2px; font-size:var(--text-sm); }
     .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
+    .secret-row-returns { margin:var(--space-1) 0 0; font-size:var(--text-sm); }
     .secret-row-task { margin:var(--space-1) 0 0; font-size:var(--text-sm); color:var(--fg-3); }
     .secret-row-checked { margin:var(--space-1) 0 0; padding:0; border:0; border-radius:0; }
     .secret-row-checked summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }

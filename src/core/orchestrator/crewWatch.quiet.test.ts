@@ -154,7 +154,7 @@ describe("CrewSupervisor", () => {
     await tick();
     const start = Date.now();
     crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "bash" });
-    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "bash" });
+    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "bash", isError: false });
 
     supervisor.watch.checkQuietTasks(start + QUIET_CARD_MS + 60_000);
     await tick();

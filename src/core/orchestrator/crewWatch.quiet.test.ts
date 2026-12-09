@@ -285,7 +285,13 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     await tick();
     const callId = `${taskId}:compaction`;
     crewmate.emit({ type: "tool_start", taskId, callId, toolName: "compact_context" });
-    crewmate.emit({ type: "tool_end", taskId, callId, toolName: "compact_context", isError: false });
+    crewmate.emit({
+      type: "tool_end",
+      taskId,
+      callId,
+      toolName: "compact_context",
+      isError: false,
+    });
     crewmate.emit({ type: "tool_start", taskId, callId, toolName: "compact_context" });
     vi.setSystemTime(Date.now() + 21 * MIN);
     supervisor.watch.checkQuietTasks(Date.now());

@@ -297,11 +297,12 @@ export type LaunchOptions = {
    * store reference there (`tests/helpers/launchedStore.ts`), for a check
    * outside Playwright that runs only on a store this launcher ran the app
    * on, such as the Cursor backend's live check on the account the app's own
-   * sign-in made there. A launch that also names a data, work or home folder
-   * or a shell startup file of its own is refused before anything starts
-   * (`refuseOtherFolders`), and the app's work folder and its login shell's
-   * startup files are the store's and the scratch home's, whatever the
-   * runner's environment names (`hermeticEnv`'s `confined`).
+   * sign-in made there. A launch that also names a data, work or home
+   * folder, a shell or a shell startup file of its own is refused before
+   * anything starts (`refuseOtherFolders`), and the app's work folder is the
+   * store's, its login shell the system's own sh and its shells' startup
+   * files the scratch home's, whatever the runner's environment names
+   * (`hermeticEnv`'s `confined`).
    */
   storeReference?: { parent: string };
 };
@@ -462,9 +463,8 @@ async function connectionPort(userDataDir: string): Promise<number> {
  * computer's own network and privacy log stood in. `launchApp` adds its
  * voice, microphone and Claude stand-ins; a spec that starts the built app
  * as a command of its own (`<app> run`) starts it in this one too. A
- * `confined` start also pins the app's work folder and its login shell's
- * startup files to the launch's own, never what the runner's own
- * environment names.
+ * `confined` start also pins the app's work folder, its login shell and its
+ * shells' startup files, never what the runner's own environment names.
  */
 export function hermeticEnv(input: {
   userDataDir: string;
@@ -577,10 +577,14 @@ export function hermeticEnv(input: {
             ]),
           ),
           // The login shell the app asks for its search path as it starts
-          // (src/core/userBin.ts) reads its startup files from the scratch
-          // home alone: zsh reads them from ZDOTDIR ahead of HOME, bash the
-          // file BASH_ENV names, sh, dash and ksh the one ENV names, and an
-          // empty name names none.
+          // (`$SHELL`, src/core/userBin.ts) is the system's own sh, never the
+          // runner's: each shell reads startup files from roots of its own,
+          // such as fish's snippets on XDG_DATA_DIRS. Windows asks none.
+          ...(process.platform === "win32" ? {} : { SHELL: "/bin/sh" }),
+          // Its shells read startup files from the scratch home alone: zsh,
+          // which the app's other shells may still be, from ZDOTDIR ahead of
+          // HOME, bash the file BASH_ENV names, sh, dash and ksh the one ENV
+          // names, and an empty name names none.
           ZDOTDIR: homeDir,
           BASH_ENV: "",
           ENV: "",
@@ -590,10 +594,11 @@ export function hermeticEnv(input: {
 }
 
 /**
- * The settings naming a folder or a file a confined start would read as the
- * person's own: its data and work folders, its home under each name a
- * system or a shell reads it by, and each shell's startup root. What the
- * launch sets wins for each (`hermeticEnv`), so its caller may name none.
+ * The settings naming a folder, a file or a shell a confined start would
+ * read as the person's own: its data and work folders, its home under each
+ * name a system or a shell reads it by, its login shell and each shell's
+ * startup root. What the launch sets wins for each (`hermeticEnv`), so its
+ * caller may name none.
  */
 const CONFINED_SETTINGS = [
   ...["USER_DATA_DIR", "HELPER_DATA_DIR"].flatMap((setting) =>
@@ -604,6 +609,7 @@ const CONFINED_SETTINGS = [
   "XDG_CONFIG_HOME",
   "XDG_CACHE_HOME",
   "XDG_DATA_HOME",
+  "SHELL",
   "ZDOTDIR",
   "BASH_ENV",
   "ENV",
@@ -611,9 +617,9 @@ const CONFINED_SETTINGS = [
 
 /**
  * Refuses a launch that leaves a store reference when its caller names a
- * data, work or home folder or a shell startup file of its own, as a folder
- * to reuse, in the app's environment or as Chromium's switch: any of them
- * would win over the folders the launch makes, so the app would open
+ * data, work or home folder, a shell or a shell startup file of its own, as
+ * a folder to reuse, in the app's environment or as Chromium's switch: any
+ * of them would win over what the launch makes, so the app would open
  * another folder, possibly the person's own or a computer's joined work, or
  * its login shell would run the person's startup files, before the
  * reference's check after it starts could refuse it.

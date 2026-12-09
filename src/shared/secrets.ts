@@ -1339,8 +1339,13 @@ export const SECRET_CHECKED_WORDS = {
   /** One field's name and what it may hold; a number's limits, or a date. */
   fieldNumber: (name: string, minimum: number, maximum: number, places: number) =>
     places === 0
-      ? m.secretsFieldWhole({ name, minimum, maximum })
-      : m.secretsFieldNumber({ name, minimum, maximum, places }),
+      ? m.secretsFieldWhole({ name, minimum: String(minimum), maximum: String(maximum) })
+      : m.secretsFieldNumber({
+          name,
+          minimum: String(minimum),
+          maximum: String(maximum),
+          places: String(places),
+        }),
   fieldDate: (name: string) => m.secretsFieldDate({ name }),
   limit: "Not checked",
   limitValue: "Other files the program reads while it runs, and what it does with the secrets.",

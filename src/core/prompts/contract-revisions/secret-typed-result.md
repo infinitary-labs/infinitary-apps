@@ -5,3 +5,7 @@ The crewmate's Secrets line says that only these approved fields, and only after
 The `secrets-use-ended` wake gains one sentence, sent only for a run that named fields: the fields it handed back, or the one that did not fit, never other output.
 A run that names fields is never covered by Allow for this task.
 Each rule's one home is its wake, the command's help or the crewmate's Secrets line. The first mate's prompt and tools are unchanged; the crewmate line grows by about 35 tokens.
+
+Served sentences removed or altered (`node scripts/served-sentences.ts`), crewmate prompt, 1:
+
+1. Before: "Values and raw recipient output never return to you." After: "Values and raw recipient output never return to you; only the typed fields a run names with --result, and the captain approves, come back after exit status 0." Mark: kept, since values and raw output still never return and the clause names the one exception.

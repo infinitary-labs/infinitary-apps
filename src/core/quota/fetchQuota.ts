@@ -22,6 +22,7 @@ import { fetchCodexQuota } from "./providers/codex";
 import { fetchCopilotQuota } from "./providers/copilot";
 import { fetchGrokQuota } from "./providers/grok";
 import { fetchKimiQuota } from "./providers/kimi";
+import { fetchKiroQuota } from "./providers/kiro";
 import { fetchOpenCodeGoQuota } from "./providers/opencodeGo";
 
 /** Anthropic's usage service is asked at most this often per account. */
@@ -94,6 +95,8 @@ export type QuotaFetcherOptions = {
   auth: QuotaAuth;
   http: QuotaHttp;
   models: () => QuotaCatalogModel[];
+  /** The enabled accounts of each pay-per-use provider, as `buildModelsCatalog` reads them. */
+  payPerUseAccounts?: (provider: string) => readonly string[] | undefined;
   /**
    * Account rows whose quota arrives on their own sessions rather than from
    * a sensor call (account-broker phase 7). They are merged into the same
@@ -220,7 +223,13 @@ export function createQuotaFetcher(
       fetchedAt,
       providers: [...providers, ...(options.pushed?.(fetchedAt) ?? [])],
     };
-    const catalog = buildModelsCatalog(options.models(), snapshot.providers, generatedAt);
+    const catalog = buildModelsCatalog(
+      options.models(),
+      snapshot.providers,
+      generatedAt,
+      undefined,
+      options.payPerUseAccounts,
+    );
     return { snapshot, catalog };
   };
 }
@@ -489,5 +498,7 @@ async function dispatch(
       return fetchCopilotQuota(http, auth, now, options.endpoints?.copilotUsageUrl);
     case "opencode-go":
       return fetchOpenCodeGoQuota(http, auth, now, options.endpoints?.openCodeGoUsageUrl);
+    case "kiro":
+      return fetchKiroQuota(http, auth, now);
   }
 }

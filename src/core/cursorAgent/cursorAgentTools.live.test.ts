@@ -4,6 +4,7 @@ import {
   liveCrewmate,
   liveCursorAccount,
   openedModels,
+  ownTools,
   promptsOf,
 } from "../../../tests/helpers/cursorAgentLiveCheck";
 import { modelChoiceOf } from "../acp/acpReading";
@@ -43,7 +44,8 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     second in the conversation reopened by its token; `cancel`: one turn
  *     stopped early; `models`: no turn, a conversation opened on Claude
  *     Opus 5.5 and on the first model the program offers of each of the
- *     Gemini, GPT, GLM and Kimi families
+ *     Gemini, GPT, GLM and Kimi families, each run listing no web search
+ *     or fetch of its own
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -274,6 +276,15 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
         // Each run of the program confirmed the model its conversation was opened on.
         expect(openedModels(log).map((run) => run.model)).toEqual([OPUS, ...others]);
+        // The crewmate's search is the app's routed web_search, so no run
+        // lists the program's own web search or fetch beside its shell.
+        const lists = ownTools(log);
+        expect(lists).toHaveLength(1 + others.length);
+        for (const { tools } of lists) {
+          expect(tools).toContain("run_terminal_command");
+          expect(tools).not.toContain("web_search");
+          expect(tools).not.toContain("web_fetch");
+        }
       });
     },
   );

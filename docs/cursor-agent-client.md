@@ -68,7 +68,8 @@ When the program cannot reopen it there, that prompt fails before any of its wor
 
 ## Tools
 
-The program runs its own coding tools: files, edits, its shell and its search.
+The program runs its own coding tools: files, edits, its shell and its file search.
+Its own web search follows no row of the Web search list (`docs/web-search.md`), so a session the app opens with its provider's search taken away, as it opens every Cursor crewmate, starts the program with `--disable-web-search`, which also turns off its own web fetch; the crewmate then searches with the app's `web_search` while a row is on.
 The app's tools reach it as an MCP server on this computer's loopback (`src/core/acp/acpToolServer.ts`), named `infinitary`, with the same names, descriptions and schemas Pi and Claude serve.
 Each session's server has its own 256-bit key, handed to the program only inside `session/new` or `session/resume`, never on a command line.
 The program names a call of an MCP tool `infinitary__<tool>` inside a `use_tool` call of its own, and may keep the app's tools behind its own tool search, so the crewmate's instructions name the tools that way and say to search for one its list does not show (`crewmateBackendNote`, `src/core/pi/piResources.ts`).

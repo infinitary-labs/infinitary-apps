@@ -190,6 +190,29 @@ export function openedModels(seen: readonly Seen[]): { pid: number; model?: stri
 }
 
 /**
+ * The tools each run of the program said it runs itself, by the last list
+ * it gave (`_meta.tools` of its `available_commands_update`), in the order
+ * the runs started; a run that gave none has none.
+ */
+export function ownTools(seen: readonly Seen[]): { pid: number; tools?: string[] }[] {
+  const runs = [...new Set(seen.flatMap((line) => (line.pid === undefined ? [] : [line.pid])))];
+  return runs.map((pid) => {
+    const lists = seen.flatMap((line) => {
+      if (line.pid !== pid || line.from?.method !== "session/update") return [];
+      const update = (line.from.params?.update ?? {}) as {
+        sessionUpdate?: unknown;
+        _meta?: { tools?: unknown };
+      };
+      const tools = update._meta?.tools;
+      return update.sessionUpdate === "available_commands_update" && Array.isArray(tools)
+        ? [tools.filter((tool): tool is string => typeof tool === "string")]
+        : [];
+    });
+    return { pid, tools: lists.at(-1) };
+  });
+}
+
+/**
  * The program's own runs of a shell command, found by the command it was
  * given (`rawInput.command`, where the protocol puts it), never by words
  * anywhere else in an update; each with whether the program said it
@@ -363,9 +386,10 @@ const TEARDOWN_MS = 60_000;
  * A crewmate on a Cursor account: its session factory and spec on the
  * account's home, in a scratch working copy, with the app's real crewmate
  * tool list answering through a stand-in (`calls`), so nothing reaches the
- * person's cards, tasks or project host. The session itself starts and
- * stops the program, and the check sees what the program said it would
- * load and each message through the session's observer.
+ * person's cards, tasks or project host, and the program's own web search
+ * taken away. The session itself starts and stops the program, and the
+ * check sees what the program said it would load and each message through
+ * the session's observer.
  *
  * The check's evidence goes in a folder of its own, made in
  * `evidence.folder` before anything opens: a folder that cannot take it
@@ -422,14 +446,19 @@ export function liveCrewmate(input: {
     stopOpening: stopping.signal,
     ...(input.isolationWaitMs !== undefined ? { isolationWaitMs: input.isolationWaitMs } : {}),
   });
-  const spec = codingSpec({
-    binding: { backend: "cursor-agent", accountId: input.accountId },
-    cwd,
-    instructions: input.instructions,
-    tools: bindTools(CREWMATE_TOOLS, delegate),
-    recordDir: join(root, "record"),
-    model: { provider: CURSOR_AGENT_PROVIDER_ID, id: input.model },
-  });
+  const spec = {
+    ...codingSpec({
+      binding: { backend: "cursor-agent", accountId: input.accountId },
+      cwd,
+      instructions: input.instructions,
+      tools: bindTools(CREWMATE_TOOLS, delegate),
+      recordDir: join(root, "record"),
+      model: { provider: CURSOR_AGENT_PROVIDER_ID, id: input.model },
+    }),
+    // As the app opens every Cursor crewmate: its search is the app's
+    // routed `web_search`, never the program's own (docs/web-search.md).
+    providerSearch: false as const,
+  };
   const sessions: ModelSession[] = [];
   const opening = new Set<Promise<unknown>>();
   let over = false;

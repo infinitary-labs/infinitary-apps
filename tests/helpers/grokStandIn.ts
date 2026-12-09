@@ -15,7 +15,9 @@
  * - `inspect --json`: what it would load, as the scenario says, at once or
  *   once the test lets it answer.
  * - `agent --no-leader stdio`: the Agent Client Protocol on its stdin and
- *   stdout, one JSON-RPC message per line. A call of one of the app's tools
+ *   stdout, one JSON-RPC message per line. Opening a conversation, it lists
+ *   the tools it runs itself, less its web search and fetch when started
+ *   with `--disable-web-search`. A call of one of the app's tools
  *   comes wrapped in its own `use_tool`, named `<server>__<tool>`, asks
  *   permission first, then reaches the tool server the client named over
  *   loopback HTTP; a prompt's answer carries its usage in `_meta.usage`,
@@ -305,6 +307,35 @@ function update(sessionId: string, body: Record<string, unknown>): void {
   send({ method: "session/update", params: { sessionId, update: body } });
 }
 
+/** The tools the installed 2.0.15 listed as its own as it opened a conversation. */
+const OWN_TOOLS = [
+  "run_terminal_command",
+  "read_file",
+  "search_replace",
+  "list_dir",
+  "grep",
+  "todo_write",
+  "spawn_subagent",
+  "search_tool",
+  "use_tool",
+  "send_feedback",
+  "write",
+  "exit_plan_mode",
+  "ask_user_question",
+  "web_search",
+  "image_gen",
+  "image_edit",
+  "image_to_video",
+  "reference_to_video",
+  "web_fetch",
+  "Delete",
+  "glob",
+];
+// Its help: "Disable web search and web fetch tools".
+const ownTools = args.includes("--disable-web-search")
+  ? OWN_TOOLS.filter((tool) => tool !== "web_search" && tool !== "web_fetch")
+  : OWN_TOOLS;
+
 function configOptions(): unknown[] {
   return [
     {
@@ -556,6 +587,11 @@ async function handle(message: Message): Promise<void> {
         openedHere.add(id);
         log({ created: id });
         send({ id: message.id, result: { sessionId: id, configOptions: configOptions() } });
+        update(id, {
+          sessionUpdate: "available_commands_update",
+          availableCommands: [],
+          _meta: { tools: ownTools },
+        });
       };
       if (scenario.opensLate) answerOnClose = open;
       else open();

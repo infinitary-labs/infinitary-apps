@@ -4,8 +4,8 @@
       "id": "quiet-note-returned-call",
       "kind": "fix",
       "area": "crewmates",
-      "title": "A quiet crewmate's note no longer says it is inside a tool call that already returned",
-      "body": "When a crewmate goes quiet, the note on its task record names only the calls still running. A call that finished no longer appears as the place it is stuck.",
+      "title": "A quiet crewmate's note no longer names a step that already finished",
+      "body": "When a crewmate goes quiet, the note on its task record says which step it is inside only while that step is still running. If a step reports that it started again after it had finished, the note no longer says the crewmate is inside it.",
       "noPicture": "This changes one line of text in a task's record, not how any view looks.",
       "provenance": { "origin": "change" }
     }

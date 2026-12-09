@@ -302,8 +302,10 @@ export type TaskRuntime = {
    */
   openCalls: Map<string, { tool: string; since: number }>;
   /**
-   * The ids of calls that returned this turn: a `tool_start` heard for one
-   * afterwards is not listed as open, since no end would follow to close it.
+   * The ids of the model's tool calls that returned this turn: a `tool_start`
+   * heard for one afterwards is not listed as open, since no end would follow
+   * to close it. Progress calls (context shortening, retries) repeat their
+   * ids within a turn, so they are never kept here.
    */
   endedCalls: Set<string>;
   /**

@@ -272,6 +272,9 @@ type SessionEntries = { file: string; entries: readonly JsonRecord[] };
 
 type Call = Extract<CrewLine, { kind: "tool" }>;
 
+/** The steers the prompts read so far showed, as `sentLines` reads and adds to them. */
+type Delivered = { add(steer: number): void; has(steer: number): boolean };
+
 /**
  * The lines each session entry built, kept beside the entry the session
  * follower holds, so a read of a grown session builds and redacts only the
@@ -379,16 +382,24 @@ export class EntryLines {
     at: number,
     context: string,
     delivered: Set<number>,
-    build: () => CrewLine[],
+    build: (shown: Delivered) => CrewLine[],
   ): readonly CrewLine[] {
     const held = this.sent.get(entry);
     if (held && held.id === id && held.at === at && held.context === context) {
       for (const steer of held.delivered) delivered.add(steer);
       return held.lines;
     }
-    const before = delivered.size;
-    const lines = build();
-    this.sent.set(entry, { id, at, context, lines, delivered: [...delivered].slice(before) });
+    // Every steer the prompt shows is kept, one an earlier prompt showed too: the retry's lines
+    // stay warm when that earlier prompt goes, and then it is the one that delivers the steer.
+    const shown: number[] = [];
+    const lines = build({
+      add: (steer) => {
+        shown.push(steer);
+        delivered.add(steer);
+      },
+      has: (steer) => delivered.has(steer),
+    });
+    this.sent.set(entry, { id, at, context, lines, delivered: shown });
     return lines;
   }
 
@@ -469,6 +480,7 @@ export function transcriptLines(
     for (const note of readsOf(steer) ?? [])
       notedAt.set(note, [...(notedAt.get(note) ?? []), steer]);
   }
+  const position = new Map(steers.map((steer, index) => [steer, index]));
   const older = steers.filter(unnoted);
   const olderKey = digest(older.map((steer) => recorded.get(steer)));
   const wholeKey = digest([receipt, ...recorded.values()]);
@@ -477,9 +489,8 @@ export function transcriptLines(
    * noted at, the steers noted there; for any other, the steers recorded before reads were noted
    * and which of them the prompts before it carried.
    */
-  const contextOf = (notes: readonly string[]): string => {
+  const contextOf = (noted: readonly TaskEvent[]): string => {
     if (!briefed) return `brief|${wholeKey}`;
-    const noted = [...new Set(notes.flatMap((note) => notedAt.get(note) ?? []))];
     if (noted.length > 0) return `noted|${digest(noted.map((steer) => recorded.get(steer)))}`;
     return `older|${olderKey}|${older.flatMap((steer) => (delivered.has(steer.id) ? [steer.id] : [])).join(",")}`;
   };
@@ -516,16 +527,19 @@ export function transcriptLines(
           return { text, held, notes: notesOf(text, held) };
         });
         if (!prompt) return;
-        const sent = kept.user(entry, id, at, contextOf(prompt.notes), delivered, () =>
+        const noted = [...new Set(prompt.notes.flatMap((note) => notedAt.get(note) ?? []))].sort(
+          (a, b) => (position.get(a) ?? 0) - (position.get(b) ?? 0),
+        );
+        const sent = kept.user(entry, id, at, contextOf(noted), delivered, (shown) =>
           sentLines(
             id,
             at,
             prompt.text,
             steers,
-            delivered,
+            shown,
             briefed ? undefined : receipt,
             false,
-            prompt.held,
+            noted,
           ),
         );
         lastPrompt = Math.max(lastPrompt, at);
@@ -640,16 +654,12 @@ function sentLines(
   at: number,
   text: string,
   steers: readonly TaskEvent[],
-  delivered: Set<number>,
+  delivered: Delivered,
   brief?: ServedBrief | null,
   carriedKnown = false,
-  held: readonly string[] = [],
+  // The steers the session's read of this very entry noted as carried, in record order.
+  noted: readonly TaskEvent[] = [],
 ): CrewLine[] {
-  // The steers its session's read of this very entry noted as carried.
-  const notes = new Set(notesOf(text, held));
-  const noted = carriedKnown
-    ? []
-    : steers.filter((steer) => readsOf(steer)?.some((note) => notes.has(note)));
   if (brief) {
     // The brief the receipt served, whole, ends where it ends in the prompt. The lane's messages
     // that rode with it follow it, and the context its turn added follows them, as the receipt kept

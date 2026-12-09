@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { CrewLine } from "@shared/crewTranscript";
 import { withTail } from "@shared/crewTranscript";
@@ -1555,6 +1555,52 @@ describe("the Crewmate tab's transcript", () => {
     const tail = transcripts.tail(grown, held.revision);
     expect(tail).toMatchObject({ from: 2 });
     expect(tail && withTail(held, tail)).toEqual(grown);
+    db.close();
+  });
+
+  // Intent: the same repair keeps a retry the transcript shows once: a steer a prompt carried
+  // twice stays delivered by the later prompt after the earlier one's session is gone.
+  it("keeps a retried line delivered by its later prompt after the earlier session is gone", () => {
+    const { dir, transcripts } = setup();
+    const db = freshDatabase();
+    seedProject(db, { id: "r1", name: "theme", path: WORKTREE, delivery: "direct-pr", addedAt: 1 });
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => T0 + 90_000 });
+    tasks.create({ id: "t1", title: "Theme toggle", prompt: "p", repoId: "r1", status: "active" });
+    const prompt = renderWake(typedLine(TYPED));
+    tasks.turns.recordSteer("t1", {
+      text: prompt,
+      actor: "captain",
+      outcome: "mid-turn",
+      via: "crewmate-tab",
+      decision: null,
+      cardId: null,
+      inboxId: 1,
+      words: replyWordsSpan(typedLine(TYPED)),
+    });
+    const earlier = join(dir, `${SESSION}.jsonl`);
+    const later = join(dir, "7b2e9a10-5c3d-4e8f-9a41-0d6c1f2b3e77.jsonl");
+    writeFileSync(earlier, jsonl([claude.prompt(1, BRIEF), claude.prompt(31, prompt)]));
+    writeFileSync(later, jsonl([claude.prompt(40, "Carry on"), claude.prompt(61, prompt)]));
+    tasks.turns.notePromptRows("t1", [1], inputNote(prompt, "id:u31"));
+    const read = () =>
+      ofKind(
+        transcripts.of(
+          task(),
+          tasks.timeline("t1").filter((event) => event.kind === "steered"),
+          false,
+        ).lines,
+        "sent",
+      )
+        .filter((line) => line.from === "captain")
+        .map(({ id, queued }) => ({ at: id.split("#")[1], queued }));
+    // Both inputs carried the steer: the later one is a retry.
+    tasks.turns.notePromptRows("t1", [1], inputNote(prompt, "id:u61"));
+    expect(read()).toEqual([
+      { at: "u31", queued: false },
+      { at: "u61", queued: false },
+    ]);
+    rmSync(earlier);
+    expect(read()).toEqual([{ at: "u61", queued: false }]);
     db.close();
   });
 

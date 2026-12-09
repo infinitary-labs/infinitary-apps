@@ -10,6 +10,7 @@ import {
   ACP_AUTH_REQUIRED,
   AcpConnection,
   AcpError,
+  type AcpSeen,
   AcpTimeout,
   isRecord,
 } from "../acp/acpConnection";
@@ -184,6 +185,12 @@ export type CursorAgentSessionDeps = {
   onCutOff?: (accountId: string, cutOff: CutOff) => void;
   /** Platform override for tests; defaults to `hostPlatform()`. */
   platform?: NodeJS.Platform;
+  /**
+   * Each protocol message the program was sent or sent back, with the
+   * process it went to, for a check that keeps a trace of them. A header
+   * given for a tool server, which carries its key, is named only as present.
+   */
+  observe?: (pid: number, seen: AcpSeen) => void;
 };
 
 /** A refusal that carries the class it was typed with. */
@@ -451,7 +458,8 @@ export class CursorAgentSession implements ModelSession {
       this.note(`the program did not say what it would load: ${isolation.why}`);
       throw new Error(CURSOR_AGENT_WORDS.unchecked);
     }
-    const acp = new AcpConnection(
+    const observe = this.deps.observe;
+    const acp: AcpConnection = new AcpConnection(
       {
         command: program.command,
         args: [...program.args, "agent", "--no-leader", "stdio"],
@@ -460,6 +468,7 @@ export class CursorAgentSession implements ModelSession {
       },
       (method, params) => this.answerRequest(method, params),
       GROK_ACP_WORDS,
+      observe && ((seen) => observe(acp.pid ?? 0, headersHidden(seen))),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
@@ -987,6 +996,25 @@ export function grokUsageOf(answer: unknown): FmUsage | undefined {
 }
 
 /** The name an MCP server the program loaded on its own goes by, for the refusal. */
+/** A message with the value of each header it names for a server shown only as present. */
+function headersHidden(seen: AcpSeen): AcpSeen {
+  const message = "to" in seen ? seen.to : seen.from;
+  const params = isRecord(message.params) ? message.params : undefined;
+  if (!params || !Array.isArray(params.mcpServers)) return seen;
+  const mcpServers = params.mcpServers.map((server: unknown) =>
+    isRecord(server) && Array.isArray(server.headers)
+      ? {
+          ...server,
+          headers: server.headers.map((header: unknown) =>
+            isRecord(header) ? { ...header, value: "(present)" } : header,
+          ),
+        }
+      : server,
+  );
+  const hidden = { ...message, params: { ...params, mcpServers } };
+  return "to" in seen ? { to: hidden } : { from: hidden };
+}
+
 function serverName(server: unknown): string {
   return isRecord(server) && typeof server.name === "string"
     ? `“${server.name}”`

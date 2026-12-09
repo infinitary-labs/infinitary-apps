@@ -297,10 +297,11 @@ export type LaunchOptions = {
    * store reference there (`tests/helpers/launchedStore.ts`), for a check
    * outside Playwright that runs only on a store this launcher ran the app
    * on, such as the Cursor backend's live check on the account the app's own
-   * sign-in made there. A launch that also names a data or work folder of
-   * its own is refused before anything starts (`refuseOtherDataFolder`), and
-   * the app's work folder is the store's own, whatever the runner's
-   * environment names (`hermeticEnv`'s `workDir`).
+   * sign-in made there. A launch that also names a data, work or home folder
+   * or a shell startup file of its own is refused before anything starts
+   * (`refuseOtherFolders`), and the app's work folder and its login shell's
+   * startup files are the store's and the scratch home's, whatever the
+   * runner's environment names (`hermeticEnv`'s `confined`).
    */
   storeReference?: { parent: string };
 };
@@ -460,17 +461,18 @@ async function connectionPort(userDataDir: string): Promise<number> {
  * it: a throwaway data folder and HOME, Pi offline, and every reach to this
  * computer's own network and privacy log stood in. `launchApp` adds its
  * voice, microphone and Claude stand-ins; a spec that starts the built app
- * as a command of its own (`<app> run`) starts it in this one too. With
- * `workDir`, the work folder is that one under every name the app reads
- * (`HELPER_DATA_DIR`), never one the runner's own environment names.
+ * as a command of its own (`<app> run`) starts it in this one too. A
+ * `confined` start also pins the app's work folder and its login shell's
+ * startup files to the launch's own, never what the runner's own
+ * environment names.
  */
 export function hermeticEnv(input: {
   userDataDir: string;
   homeDir: string;
   loopbackPort: string;
-  workDir?: string;
+  confined?: boolean;
 }): Record<string, string> {
-  const { userDataDir, homeDir, loopbackPort, workDir } = input;
+  const { userDataDir, homeDir, loopbackPort, confined } = input;
   return {
     // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
     // even when this launch runs outside the e2e global setup.
@@ -565,34 +567,68 @@ export function hermeticEnv(input: {
     // the journeys expect (docs/i18n.md, "The language choice").
     INFINITARY_LANGUAGE: "en",
     INFINITARY_CONNECTION_LOOPBACK_PORT: loopbackPort,
-    ...(workDir
-      ? Object.fromEntries(SETTING_PREFIXES.map((prefix) => [`${prefix}HELPER_DATA_DIR`, workDir]))
+    ...(confined
+      ? {
+          // The folder the app would choose inside its store were none named (src/main/workContext.ts).
+          ...Object.fromEntries(
+            SETTING_PREFIXES.map((prefix) => [
+              `${prefix}HELPER_DATA_DIR`,
+              join(userDataDir, "work"),
+            ]),
+          ),
+          // The login shell the app asks for its search path as it starts
+          // (src/core/userBin.ts) reads its startup files from the scratch
+          // home alone: zsh reads them from ZDOTDIR ahead of HOME, bash the
+          // file BASH_ENV names, sh, dash and ksh the one ENV names, and an
+          // empty name names none.
+          ZDOTDIR: homeDir,
+          BASH_ENV: "",
+          ENV: "",
+        }
       : {}),
   };
 }
 
 /**
- * Refuses a launch that leaves a store reference when its caller names a
- * data or work folder of its own, as a folder to reuse, in the app's
- * environment or as Chromium's switch: any of them would win over the store
- * the launch makes, so the app would open another folder, possibly the
- * person's own or a computer's joined work, before the reference's check
- * after it starts could refuse it.
+ * The settings naming a folder or a file a confined start would read as the
+ * person's own: its data and work folders, its home under each name a
+ * system or a shell reads it by, and each shell's startup root. What the
+ * launch sets wins for each (`hermeticEnv`), so its caller may name none.
  */
-function refuseOtherDataFolder(options: LaunchOptions): void {
+const CONFINED_SETTINGS = [
+  ...["USER_DATA_DIR", "HELPER_DATA_DIR"].flatMap((setting) =>
+    SETTING_PREFIXES.map((prefix) => `${prefix}${setting}`),
+  ),
+  "HOME",
+  "CFFIXED_USER_HOME",
+  "XDG_CONFIG_HOME",
+  "XDG_CACHE_HOME",
+  "XDG_DATA_HOME",
+  "ZDOTDIR",
+  "BASH_ENV",
+  "ENV",
+];
+
+/**
+ * Refuses a launch that leaves a store reference when its caller names a
+ * data, work or home folder or a shell startup file of its own, as a folder
+ * to reuse, in the app's environment or as Chromium's switch: any of them
+ * would win over the folders the launch makes, so the app would open
+ * another folder, possibly the person's own or a computer's joined work, or
+ * its login shell would run the person's startup files, before the
+ * reference's check after it starts could refuse it.
+ */
+function refuseOtherFolders(options: LaunchOptions): void {
   const named = [
     ...(options.userDataDir ? ["userDataDir"] : []),
-    ...["USER_DATA_DIR", "HELPER_DATA_DIR"].flatMap((setting) =>
-      SETTING_PREFIXES.flatMap((prefix) =>
-        options.env?.[`${prefix}${setting}`] === undefined ? [] : [`${prefix}${setting}`],
-      ),
-    ),
+    ...(options.homeDir ? ["homeDir"] : []),
+    ...CONFINED_SETTINGS.filter((setting) => options.env?.[setting] !== undefined),
     // Chromium reads a switch after `--`, `-` or, on Windows, `/`.
     ...(options.args ?? []).filter((arg) => /^(--?|\/)user-data-dir(=|$)/i.test(arg)),
   ];
   if (named.length > 0) {
     throw new Error(
-      `A store reference goes only in a data folder this launch makes; it names another: ${named.join(", ")}.`,
+      `A store reference goes only with folders this launch makes; it names another: ${named.join(", ")}.`,
     );
   }
 }
@@ -606,7 +642,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   const startedAt = performance.now();
   if (options.entry && options.packaged)
     throw new Error("A custom main entry is not a packaged launch.");
-  if (options.storeReference) refuseOtherDataFolder(options);
+  if (options.storeReference) refuseOtherFolders(options);
   const appDir = builtAppDir();
   // Throwaway dirs survive `close()`: a relaunch test reads the same
   // userData after the first app has quit. scratchDir removes them when this
@@ -692,8 +728,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         userDataDir,
         homeDir,
         loopbackPort,
-        // The folder the app would choose inside its store were none named (src/main/workContext.ts).
-        ...(options.storeReference ? { workDir: join(userDataDir, "work") } : {}),
+        confined: options.storeReference !== undefined,
       }),
       INFINITARY_VOICE_MODEL_READY: options.voiceModelReady === false ? "0" : "1",
       // macOS's microphone answer is the spec's, never this Mac's own

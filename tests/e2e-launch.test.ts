@@ -1,9 +1,10 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { helperPlace } from "../src/core/helper/place";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
+import { readLoginShellPath } from "../src/core/userBin";
 import { SETTING_PREFIXES } from "../src/shared/envSettings";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
 import { builtAppDir, hermeticEnv, launchApp } from "./e2e/launch";
@@ -78,17 +79,19 @@ describe("the hermetic environment", () => {
 /**
  * Intent: the Cursor backend's live check (outside request #379) runs only
  * on a store the isolated launcher made and ran the app on
- * (`tests/helpers/launchedStore.ts`). A data or work folder the caller or
- * the runner's own environment names would win over that store, so the app
- * could open another folder, possibly the person's own or a computer's
- * joined work, before the reference's check after it starts.
+ * (`tests/helpers/launchedStore.ts`). A data, work or home folder or a
+ * shell startup file the caller or the runner's own environment names would
+ * win over the folders that launch makes, so the app could open another
+ * folder, possibly the person's own or a computer's joined work, or its
+ * login shell could run the person's startup files, before the reference's
+ * check after it starts.
  */
 describe("a launch that leaves a store reference", () => {
   // The parent folder does not exist, so a launch the refusal let through
   // would fail making its store, before any app starts.
   const parent = () => join(temporaryCheckout(), "missing");
 
-  it("is refused before anything starts when its caller names another data folder", async () => {
+  it("is refused before anything starts when its caller names another folder", async () => {
     const other = temporaryCheckout();
     const named = [
       [{ userDataDir: other }, "userDataDir"],
@@ -98,15 +101,24 @@ describe("a launch that leaves a store reference", () => {
       [{ env: { FM3000_HELPER_DATA_DIR: other } }, "FM3000_HELPER_DATA_DIR"],
       [{ args: [`--user-data-dir=${other}`] }, `--user-data-dir=${other}`],
       [{ args: ["-user-data-dir", other] }, "-user-data-dir"],
+      [{ homeDir: other }, "homeDir"],
+      [{ env: { HOME: other } }, "HOME"],
+      [{ env: { CFFIXED_USER_HOME: other } }, "CFFIXED_USER_HOME"],
+      [{ env: { XDG_CONFIG_HOME: join(other, ".config") } }, "XDG_CONFIG_HOME"],
+      [{ env: { XDG_CACHE_HOME: join(other, ".cache") } }, "XDG_CACHE_HOME"],
+      [{ env: { XDG_DATA_HOME: join(other, ".local", "share") } }, "XDG_DATA_HOME"],
+      [{ env: { ZDOTDIR: other } }, "ZDOTDIR"],
+      [{ env: { BASH_ENV: join(other, ".bashrc") } }, "BASH_ENV"],
+      [{ env: { ENV: "" } }, "ENV"],
     ] as const;
     for (const [options, name] of named) {
       await expect(launchApp({ storeReference: { parent: parent() }, ...options })).rejects.toThrow(
-        `A store reference goes only in a data folder this launch makes; it names another: ${name}.`,
+        `A store reference goes only with folders this launch makes; it names another: ${name}.`,
       );
     }
   });
 
-  it("is not refused when nothing else names a data folder", async () => {
+  it("is not refused when nothing else names a folder", async () => {
     const failure = await launchApp({
       storeReference: { parent: parent() },
       env: { INFINITARY_LANGUAGE: "en" },
@@ -123,7 +135,12 @@ describe("a launch that leaves a store reference", () => {
     vi.stubEnv("FM3000_HELPER_DATA_DIR", joined);
     const store = join(dir, "infinitary-store-a1");
     const workDir = join(store, "work");
-    const env = hermeticEnv({ userDataDir: store, homeDir: dir, loopbackPort: "40123", workDir });
+    const env = hermeticEnv({
+      userDataDir: store,
+      homeDir: dir,
+      loopbackPort: "40123",
+      confined: true,
+    });
 
     // Read as the app's window and its work read it, and under each name a background run carries.
     expect(helperPlace({ packaged: false, flavor: "dev", appData: dir, env }).dataDir).toBe(
@@ -134,4 +151,52 @@ describe("a launch that leaves a store reference", () => {
       workDir,
     ]);
   });
+
+  // Each shell this computer has, by the name the person's `$SHELL` gives it.
+  const shells = ["zsh", "bash", "sh", "dash", "ksh"].flatMap((name) => {
+    const found = ["/bin", "/usr/bin"]
+      .map((dir) => join(dir, name))
+      .find((path) => existsSync(path));
+    return found ? [found] : [];
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "asks a login shell that runs no startup file the runner's own environment names",
+    async () => {
+      const dir = temporaryCheckout();
+      // The person's startup files, each leaving a mark when a shell runs it.
+      const person = join(dir, "person");
+      mkdirSync(person);
+      const startupFiles = [".zshenv", ".zprofile", ".zshrc", ".zlogin", ".bashrc", ".shrc"];
+      for (const file of startupFiles) {
+        writeFileSync(join(person, file), `touch '${join(person, `ran${file}`)}'\n`);
+      }
+      vi.stubEnv("ZDOTDIR", person);
+      vi.stubEnv("BASH_ENV", join(person, ".bashrc"));
+      vi.stubEnv("ENV", join(person, ".shrc"));
+      const home = join(dir, "home");
+      mkdirSync(home);
+      const env = hermeticEnv({
+        userDataDir: join(dir, "infinitary-store-a1"),
+        homeDir: home,
+        loopbackPort: "40123",
+        confined: true,
+      });
+
+      expect(shells).toEqual(expect.arrayContaining([expect.stringMatching(/\/bash$/)]));
+      for (const shell of shells) {
+        for (const mode of ["interactive", "login"] as const) {
+          // The app's own ask, as it starts; a slow shell on a loaded runner still answers.
+          const answer = await readLoginShellPath({ ...env, SHELL: shell }, mode, 15_000);
+          expect({ shell, mode, answered: "entries" in answer }).toEqual({
+            shell,
+            mode,
+            answered: true,
+          });
+        }
+      }
+      expect(readdirSync(person).sort()).toEqual([...startupFiles].sort());
+    },
+    60_000,
+  );
 });

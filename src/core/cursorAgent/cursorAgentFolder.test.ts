@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { grokInspectReport } from "../../../tests/helpers/grokInspect";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -9,6 +9,7 @@ import {
   ensureCursorAgentHome,
   inspectedLists,
   loadedFromOutside,
+  personCommandShell,
 } from "./cursorAgentFolder";
 
 /**
@@ -124,8 +125,8 @@ describe("what Grok Build would load", () => {
 });
 
 describe("the account folder's config and environment", () => {
-  it("turns off the program's updates and memory and what it would gather from Claude's, Cursor's and Codex's folders, and gives commands the person's home", () => {
-    const config = cursorAgentConfig({ HOME: "/Users/ada" }, "darwin", "/vault/acct/home/.grok");
+  it("turns off the program's updates and memory and what it would gather from Claude's, Cursor's and Codex's folders", () => {
+    const config = cursorAgentConfig("/vault/acct/home/.grok");
     expect(config).toContain("[cli]\nauto_update = false");
     expect(config).toContain("[auth]\nforce_cursor_sign_in = true");
     expect(config).toContain("[memory]\nenabled = false");
@@ -135,10 +136,6 @@ describe("the account folder's config and environment", () => {
       );
     }
     expect(config).toContain("[compat.codex]\nhooks = false\nskills = false");
-    expect(config).toContain('[env]\nHOME = "/Users/ada"');
-    expect(
-      cursorAgentConfig({ USERPROFILE: "C:\\Users\\Ada" }, "win32", "C:\\vault\\acct\\home\\.grok"),
-    ).toContain('[env]\nUSERPROFILE = "C:\\\\Users\\\\Ada"');
   });
 
   it("hides the skills the program ships and caches in the account's own folder", () => {
@@ -155,6 +152,7 @@ describe("the account folder's config and environment", () => {
       {
         HOME: "/Users/ada",
         PATH: "/usr/bin",
+        SHELL: "/bin/zsh",
         GROK_HOME: "/Users/ada/.grok",
         XAI_API_KEY: "xai-key",
         CURSOR_API_KEY: "cursor-key",
@@ -166,6 +164,7 @@ describe("the account folder's config and environment", () => {
     expect(env).toEqual({
       HOME: "/vault/acct/home",
       PATH: "/usr/bin",
+      SHELL: "/vault/acct/home/.infinitary/shell/zsh",
       GROK_HOME: "/vault/acct/home/.grok",
       GROK_DISABLE_AUTOUPDATER: "1",
     });
@@ -173,5 +172,46 @@ describe("the account folder's config and environment", () => {
       cursorAgentEnv({ USERPROFILE: "C:\\Users\\Ada" }, "C:\\vault\\acct\\home", "win32")
         .USERPROFILE,
     ).toBe("C:\\vault\\acct\\home");
+  });
+});
+
+/**
+ * Intent: the approved plan's shell-keeps-real-home - a crewmate's
+ * commands keep the person's own git and ssh settings while the program
+ * runs in the account's folder. Grok Build 2.0.15 gives each command its
+ * own home and starts commands in the shell `SHELL` names, by its name, so
+ * the account's shell is the one the program itself would pick.
+ */
+describe("the shell a crewmate's commands run in", () => {
+  it("is the person's zsh or bash, else zsh, then bash, from the search path, and none on Windows", () => {
+    const root = scratchDir("cursor-shell-path-");
+    const program = (folder: string, name: string) => {
+      mkdirSync(join(root, folder), { recursive: true });
+      writeFileSync(join(root, folder, name), "#!/bin/sh\n", { mode: 0o755 });
+    };
+    program("homebrew", "bash");
+    program("system", "zsh");
+    const path = [join(root, "homebrew"), join(root, "system")].join(delimiter);
+    expect(personCommandShell({ SHELL: "/usr/local/bin/bash", PATH: path }, "linux")).toBe(
+      "/usr/local/bin/bash",
+    );
+    expect(personCommandShell({ SHELL: "/opt/homebrew/bin/fish", PATH: path }, "darwin")).toBe(
+      join(root, "system", "zsh"),
+    );
+    expect(personCommandShell({ PATH: join(root, "homebrew") }, "linux")).toBe(
+      join(root, "homebrew", "bash"),
+    );
+    expect(personCommandShell({ SHELL: "/bin/zsh", PATH: path }, "win32")).toBeUndefined();
+
+    // With neither, commands keep the account's home: no shell is written or named.
+    const accountHome = join(root, "acct", "home");
+    const fishOnly = {
+      HOME: "/Users/ada",
+      SHELL: "/opt/homebrew/bin/fish",
+      PATH: join(root, "none"),
+    };
+    ensureCursorAgentHome(accountHome, fishOnly, "darwin");
+    expect(existsSync(join(accountHome, ".infinitary"))).toBe(false);
+    expect(cursorAgentEnv(fishOnly, accountHome, "darwin").SHELL).toBe("/opt/homebrew/bin/fish");
   });
 });

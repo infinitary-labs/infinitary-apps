@@ -41,7 +41,16 @@ A missing program, an older one, one with no `agent stdio` mode, one without MCP
 Each account keeps the program's home inside its vault folder, `accounts/cursor-agent/<id>/home` (mode `0700`), and its sign-in lands there, in `home/.grok/auth.json` (`cursorAgentFolder.ts`).
 Every run of the program for the account sets `HOME` and `GROK_HOME` to that folder (and `USERPROFILE` on Windows), turns the program's updater off (`GROK_DISABLE_AUTOUPDATER=1`), and leaves out every variable named `GROK_`, `XAI_` or `CURSOR_`, since one could point the program at the person's own config, sign-in or key.
 So the program reads none of the person's own rules, skills, hooks, plugins or MCP servers, which it otherwise gathers from its own folder and from Claude's and Cursor's beside it.
-The app writes the folder's `config.toml` at every start: no automatic updates, sign-in only through Cursor's page, no memory between conversations, the skills the program ships hidden (it caches them in its folder, `bundled/skills`, during a session, and the next session's check would otherwise refuse them), nothing gathered from Claude's, Cursor's or Codex's folders, and the person's real home in `[env]`, so the commands a crewmate runs keep the person's own git and ssh settings.
+The home matters, not only `GROK_HOME`: with the person's home, 2.0.15 loads the rules, skills, hooks and MCP servers in their `.claude`, `.cursor` and `.agents` folders even when the account's config turns those folders off, and unpacks its runtime into their `~/.grok`.
+The app writes the folder's `config.toml` at every start: no automatic updates, sign-in only through Cursor's page, no memory between conversations, the skills the program ships hidden (it caches them in its folder, `bundled/skills`, during a session, and the next session's check would otherwise refuse them), and nothing gathered from Claude's, Cursor's or Codex's folders.
+
+### A crewmate's commands
+
+The program gives every command it runs its own home, the account's folder, and takes no home from its config (`[env]` and `[shell_environment_policy]` set every other variable, never `HOME`).
+So on macOS and Linux the app writes the shell the program runs commands in, `home/.infinitary/shell/<zsh or bash>`, at every start (`cursorAgentShell`), and names it as the program's `SHELL`.
+It sets `HOME` to the person's home and `SHELL` to the person's shell, then starts that shell with the program's arguments, so a crewmate's commands read the person's own login files, git and ssh settings, as in the person's own terminal.
+Its name is the shell it starts, since the program takes a `SHELL` by its name alone: the person's `SHELL` when it is zsh or bash, else zsh, then bash, from `PATH`, which is the program's own rule (`personCommandShell`).
+Where neither is found, and on Windows, the app writes no shell and commands keep the account's folder as their home.
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.

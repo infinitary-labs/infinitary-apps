@@ -122,12 +122,12 @@ describe("CrewSupervisor", () => {
         .timeline(taskId)
         .some(
           (event) =>
-            event.text?.includes("may be stuck; inside bash for") &&
+            event.text?.includes("may be stuck; no result from bash for") &&
             event.text.includes("1 steer unread"),
         ),
     ).toBe(true);
     expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toMatch(
-      /^inside bash .*; 1 steer unread /,
+      /^no result from bash .*; 1 steer unread /,
     );
     expect(ops.some((line) => line.includes("still unread"))).toBe(false);
     supervisor.watch.checkQuietTasks(start + 2 * QUIET_CARD_MS + 120_000);
@@ -252,52 +252,22 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     expect(stuck()[2]).not.toContain("turn before this one");
   });
 
-  // A call that has returned is never what a quiet turn is inside, even when
-  // its start is heard again afterwards.
-  it("never names a call that already returned as what a quiet turn is inside", async () => {
+  // The note says what the host has heard, not where the turn is: a call whose
+  // result has not reached the host may have returned inside the client.
+  it("says a quiet turn's open call has had no result, never that the turn is inside it", async () => {
     const crewmate = fakeCrewmate();
-    const { supervisor, tasks, ops } = setup(crewmate);
+    const { supervisor, tasks } = setup(crewmate);
     const { taskId } = await supervisor.intake.commission({
       title: "Slow build",
       intent: intentOf("build it"),
     });
     await tick();
     crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "Bash" });
-    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "Bash", isError: false });
-    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "Bash" });
     vi.setSystemTime(Date.now() + 21 * MIN);
     supervisor.watch.checkQuietTasks(Date.now());
     await tick();
-    const stuck = ops.filter((line) => line.includes("may be stuck"));
-    expect(stuck).toHaveLength(1);
-    expect(stuck[0]).not.toContain("inside Bash");
-    expect(stuck[0]).not.toContain("is inside");
-    expect(tasks.timeline(taskId).at(-1)?.text).not.toContain("inside");
-  });
-
-  it("names a second context shortening in one turn as what a quiet turn is inside", async () => {
-    const crewmate = fakeCrewmate();
-    const { supervisor, ops } = setup(crewmate);
-    const { taskId } = await supervisor.intake.commission({
-      title: "Slow build",
-      intent: intentOf("build it"),
-    });
-    await tick();
-    const callId = `${taskId}:compaction`;
-    crewmate.emit({ type: "tool_start", taskId, callId, toolName: "compact_context" });
-    crewmate.emit({
-      type: "tool_end",
-      taskId,
-      callId,
-      toolName: "compact_context",
-      isError: false,
-    });
-    crewmate.emit({ type: "tool_start", taskId, callId, toolName: "compact_context" });
-    vi.setSystemTime(Date.now() + 21 * MIN);
-    supervisor.watch.checkQuietTasks(Date.now());
-    await tick();
-    expect(ops.filter((line) => line.includes("may be stuck"))[0]).toContain(
-      "It is inside compact_context since",
+    expect(tasks.timeline(taskId).at(-1)?.text).toBe(
+      "quiet for 21 minutes; may be stuck; no result from Bash for 21m",
     );
   });
 

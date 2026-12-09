@@ -4596,6 +4596,7 @@
     <string name="secretsApprovalReason">Sa raison</string>
     <string name="secretsApprovalReasonCrewmate">Raison de l’équipier</string>
     <string name="secretsApprovalRequest">Requête</string>
+    <string name="secretsApprovalReturns">Renvoie</string>
     <string name="secretsApprovalRuns">Exécute</string>
     <string name="secretsApprovalSecret">Secret</string>
     <string name="secretsApprovalSecrets">Secrets</string>

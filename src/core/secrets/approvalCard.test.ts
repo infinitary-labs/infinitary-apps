@@ -6,7 +6,7 @@ import {
   SECRETS_WORDS,
   type SecretsView,
 } from "../../shared/secrets";
-import { runWords, type SecretAsk, secretApprovalBody } from "./approvalCard";
+import { checkedFacts, runWords, type SecretAsk, secretApprovalBody } from "./approvalCard";
 
 // Intent: INF-1690's accepted plan (the captain's direction B), piece 2: the
 // approval card "names the key and the task, says who asks, what runs and
@@ -259,5 +259,44 @@ describe("the approval card that asks the person's question", () => {
     );
     expect(first?.attribs.role).toBe("status");
     expect(first && DomUtils.textContent(first)).toBe(notice);
+  });
+
+  // Intent: INA-6's approved plan, part 1: the card names the fields a run may
+  // hand back, on an open row and on the Output line, so a changed field set
+  // is something the person reads before it binds.
+  it("names the typed fields a run may hand back, in the open rows and on the Output line", () => {
+    const fields = [
+      { name: "cost_usd", kind: "number", minimum: 0, maximum: 1_000_000, multipleOf: 0.01 },
+      { name: "period_start", kind: "date" },
+    ] as const;
+    const returns = [
+      "cost_usd (a number from 0 to 1000000, up to 2 decimal places)",
+      "period_start (a date)",
+    ];
+    const body = secretApprovalBody(
+      request,
+      { ...ask, run: { ...ask.run, returns } as SecretAsk["run"] },
+      request.secrets,
+    );
+    expect(
+      rows(body, SECRET_APPROVAL_CARD_WORDS.listRequest).find(
+        ([label]) => label === SECRET_APPROVAL_CARD_WORDS.returns,
+      )?.[1],
+    ).toBe(returns.join("; "));
+    const facts = checkedFacts(
+      {
+        executable: { path: "/bin/sh", sha256: "a".repeat(64), copied: false },
+        argv: ["/bin/sh"],
+        inputs: [],
+        cwd: "/workspace",
+        env: { ANTHROPIC_ADMIN_API_KEY: "key" },
+        delivery: "environment",
+        result: [...fields],
+      },
+      [{ ref: "key", label: "Anthropic admin key" }],
+    );
+    expect(facts.find((fact) => fact.name === SECRET_CHECKED_WORDS.output)?.value).toBe(
+      `Stays private except ${returns.join("; ")}, which the crew hears after exit status 0, with whether it finished and its exit code.`,
+    );
   });
 });

@@ -117,6 +117,7 @@ La tarjeta dice exactamente qué lo recibiría:
 - **Secreto**: cada secreto, y el nombre con el que lo recibe el programa.
 - **Ejecuta**: el comando exacto.
 - **Motivo del tripulante**: el motivo del tripulante, con sus propias palabras.
+- **Devuelve**: aparece solo cuando la ejecución nombra hasta cuatro números o fechas que puede devolver, como el costo de un mes. El tripulante oye solo esos campos, y solo después de que el programa termine con estado 0; **Permitir para esta tarea** no se ofrece para ella.
 
 **Todo lo que se comprobó** enumera lo que Infinitary comprobó sobre el programa, y lo que no pudo comprobar.
 Luego elige:

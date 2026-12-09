@@ -4761,6 +4761,7 @@
     <string name="secretsApprovalReason">Причина</string>
     <string name="secretsApprovalReasonCrewmate">Причина от члена экипажа</string>
     <string name="secretsApprovalRequest">Запрос</string>
+    <string name="secretsApprovalReturns">Возвращает</string>
     <string name="secretsApprovalRuns">Запускает</string>
     <string name="secretsApprovalSecret">Секрет</string>
     <string name="secretsApprovalSecrets">Секреты</string>

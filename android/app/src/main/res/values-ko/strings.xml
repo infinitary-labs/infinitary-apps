@@ -4266,6 +4266,7 @@
     <string name="secretsApprovalReason">이유</string>
     <string name="secretsApprovalReasonCrewmate">선원의 이유</string>
     <string name="secretsApprovalRequest">요청</string>
+    <string name="secretsApprovalReturns">돌려주는 값</string>
     <string name="secretsApprovalRuns">실행</string>
     <string name="secretsApprovalSecret">비밀 정보</string>
     <string name="secretsApprovalSecrets">비밀 정보</string>

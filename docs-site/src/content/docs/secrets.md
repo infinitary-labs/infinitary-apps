@@ -84,6 +84,7 @@ The card says exactly what would receive it:
 - **Secret**: each secret, and the name the program gets it under.
 - **Runs**: the exact command.
 - **Crewmate's reason**: the crewmate's reason, in its own words.
+- **Hands back**: shown only when the run names up to four numbers or dates it may hand back, such as a month's cost. The crewmate hears only those fields, only after the program exits with status 0, and **Allow for this task** is not offered for it.
 
 **Everything that was checked** lists what Infinitary checked about the program, and what it could not check.
 Then choose:

@@ -122,6 +122,19 @@ describe("named JSON fields (the approved secrets move)", () => {
       ]),
     );
   });
+  // Intent: INA-6's approved plan, part 1: a number is read as its own text,
+  // exactly as written, and only for a name asked for as a number.
+  it("reads a name asked for as a number as its exact text, and a quoted number as not text", () => {
+    const output = Buffer.from('{"cost": 424.80, "quoted": "7", "other": 1e3, "text": "x"}');
+    expect(readJson(output, ["cost", "quoted", "other", "text"], ["cost", "quoted"])).toEqual(
+      new Map<string, Buffer | string>([
+        ["cost", Buffer.from("424.80")],
+        ["quoted", "not-text"],
+        ["other", "not-text"],
+        ["text", Buffer.from("x")],
+      ]),
+    );
+  });
   it.each([
     '[{"key":"value"}]',
     '{"key":"first","\\u006bey":"second"}',

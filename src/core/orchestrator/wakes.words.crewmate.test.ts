@@ -113,6 +113,33 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words: `[fm-op] Secrets request ${completedSecret.request}: completed. The recipient exited with status ${completedSecret.exitCode}. This is a receipt, not permission for another use or an external action.`,
     },
     {
+      // INA-6's plan, part 1: only the approved fields reach the crew.
+      name: "a completed protected recipient that handed back its approved fields",
+      wake: {
+        facts: {
+          kind: "secrets-use-ended",
+          receipt: {
+            ...completedSecret,
+            result: { cost_usd: 424.8, period_start: "2026-12-01" },
+          },
+        },
+      },
+      words: `[fm-op] Secrets request ${completedSecret.request}: completed. The recipient exited with status ${completedSecret.exitCode}. It handed back the approved fields: {"cost_usd":424.8,"period_start":"2026-12-01"}. This is a receipt, not permission for another use or an external action.`,
+    },
+    {
+      name: "a completed protected recipient whose approved field did not fit",
+      wake: {
+        facts: {
+          kind: "secrets-use-ended",
+          receipt: {
+            ...completedSecret,
+            resultProblem: { field: "cost_usd", problem: "range" },
+          },
+        },
+      },
+      words: `[fm-op] Secrets request ${completedSecret.request}: completed. The recipient exited with status ${completedSecret.exitCode}. Its approved fields did not fit: cost_usd (range). Nothing else was read from the output. This is a receipt, not permission for another use or an external action.`,
+    },
+    {
       name: "an unknown protected effect",
       wake: { facts: { kind: "secrets-use-ended", receipt: unknownSecret } },
       words: `[fm-op] Secrets request ${unknownSecret.request}: unknown. This is a receipt, not permission for another use or an external action. Do not repeat this request; reconcile what happened before depending on it.`,

@@ -2,6 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import type { SecretAskAnswer, SecretAskInput } from "./asks";
 import { type BrokeredUse, brokerInputDigest, validBrokeredUse } from "./brokers";
 import { keepsHostVariable, type LaunchResult, type RecipientFacts } from "./recipient";
+import {
+  type ResultFacts,
+  type ResultProblem,
+  type ResultValues,
+  resultFieldsOf,
+} from "./resultFields";
 
 /** Metadata only. Values never cross this contract. Task labels are not authority (INF-1093). */
 /** One listed secret: metadata only, with the captain's environment label when it has one. */
@@ -13,6 +19,12 @@ export type Injection = {
   argv: string[];
   /** The folder relative arguments resolve from: context the backend binds, never authority. */
   cwd?: string;
+  /**
+   * The typed fields the run may hand back, written as a task's result_schema
+   * (`resultFieldsOf`): the person approves them with the run, and only they
+   * reach the crew, after exit status 0 (docs/secrets.md, "Typed result").
+   */
+  result?: Record<string, unknown>;
 };
 export type UseState =
   | "waiting"
@@ -33,11 +45,15 @@ export type UseReceipt = {
   request: string;
   state: UseState;
   exitCode?: number;
+  /** After exit status 0, the approved fields as the program wrote them; never other output. */
+  result?: ResultValues;
+  /** After exit status 0, the approved field that did not fit and how; never a value. */
+  resultProblem?: ResultProblem;
   reason?: UseRefused["refused"];
 };
 
 /** What the crew's pre-check reads: an injection's run, before it is asked with a reason. */
-export type UseCheckInput = Pick<Injection, "argv" | "env" | "cwd">;
+export type UseCheckInput = Pick<Injection, "argv" | "env" | "cwd" | "result">;
 /**
  * Which check a run failed, as a typed fact (docs/secrets.md, "The crew's
  * pre-check"): a named secret the crew cannot use, the working folder, a
@@ -54,7 +70,8 @@ export type UseCheckProblem =
   | "program"
   | "interpreter"
   | "unavailable"
-  | "confirmation";
+  | "confirmation"
+  | "result";
 /**
  * The pre-check's answer: the failed check, or the checked run - the program
  * and interpreter by real path, the file arguments bound by content, the
@@ -134,7 +151,7 @@ export type PreparedUse = {
   execute: (
     launched?: () => void,
   ) => Promise<
-    | { exitCode: number }
+    | ({ exitCode: number } & ResultFacts)
     | { completed: true }
     | { state: "invalidated" | "unavailable" | "unknown" }
   >;
@@ -318,6 +335,7 @@ export class SecretRequests {
    */
   async check(input: UseCheckInput, asker?: UseAsker): Promise<UseCheck> {
     const copied: UseCheckInput = JSON.parse(JSON.stringify(input));
+    if (copied.result !== undefined && !resultFieldsOf(copied.result)) return { problem: "result" };
     if (!validInjection({ ...copied, id: "check", reason: "Check before asking" }))
       throw new Error("Invalid check request.");
     if (this.paused || !this.backend.check) return { problem: "unavailable" };
@@ -641,6 +659,8 @@ export class SecretRequests {
             request: kept.receipt.request,
             state: "completed",
             exitCode: result.exitCode,
+            ...(result.result ? { result: result.result } : {}),
+            ...(result.resultProblem ? { resultProblem: result.resultProblem } : {}),
           };
       }
     } catch {
@@ -696,6 +716,8 @@ export function inputDigest(input: Injection): string {
         argv: input.argv,
         env: Object.entries(input.env).sort(([a], [b]) => a.localeCompare(b)),
         cwd: input.cwd ?? null,
+        // Only a run that names fields hashes them, so every other keeps its digest.
+        ...(input.result !== undefined ? { result: resultFieldsOf(input.result) } : {}),
       }),
     )
     .digest("hex");
@@ -724,7 +746,10 @@ export function elsewhereInjection(use: ElsewhereUse): Injection | undefined {
 export function validInjection(input: Injection): boolean {
   return (
     typeof input?.id === "string" &&
-    Object.keys(input).every((key) => ["id", "reason", "env", "argv", "cwd"].includes(key)) &&
+    Object.keys(input).every((key) =>
+      ["id", "reason", "env", "argv", "cwd", "result"].includes(key),
+    ) &&
+    (input.result === undefined || resultFieldsOf(input.result) !== undefined) &&
     (input.cwd === undefined ||
       (typeof input.cwd === "string" &&
         /^(?:\/|[A-Za-z]:[\\/])/.test(input.cwd) &&

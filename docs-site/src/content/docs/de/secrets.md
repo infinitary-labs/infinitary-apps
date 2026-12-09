@@ -117,6 +117,7 @@ Die Karte sagt genau, was es erhalten würde:
 - **Geheimnis**: jedes Geheimnis und der Name, unter dem das Programm es bekommt.
 - **Führt aus**: der genaue Befehl.
 - **Grund des Crewmitglieds**: der Grund des Crewmitglieds, in seinen eigenen Worten.
+- **Gibt zurück**: nur zu sehen, wenn der Lauf bis zu vier Zahlen oder Daten nennt, die er zurückgeben darf, etwa die Kosten eines Monats. Das Crewmitglied hört nur diese Felder, und nur nachdem das Programm mit Status 0 beendet wurde; **Für diese Aufgabe erlauben** wird dafür nicht angeboten.
 
 **Alles, was überprüft wurde** listet auf, was Infinitary am Programm überprüft hat und was es nicht überprüfen konnte.
 Wähl dann:

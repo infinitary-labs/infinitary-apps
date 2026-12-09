@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { RuleEffect } from "./authority";
 import { canonical, type RootKeys, writePrivateFile } from "./custody";
 import type { EndedUseReceipt, UseReceipt, UseState } from "./requests";
+import type { ResultFacts, ResultProblem, ResultValues } from "./resultFields";
 
 /** How a use was approved: fresh authentication here, a signed decision elsewhere, or a saved rule. */
 /** `sign-in`: the app spent its own sign-in, made in the app, which is the consent. */
@@ -66,7 +67,7 @@ export type JournalEntry =
   | { kind: "approved"; request: string; method: ApprovalMethod; device?: string }
   /** Written and synced before the recipient starts; the effect may follow. */
   | { kind: "consumed"; request: string }
-  | { kind: "completed"; request: string; exitCode?: number }
+  | ({ kind: "completed"; request: string; exitCode?: number } & ResultFacts)
   /** `reconciled` marks a state the owner settled at its next open, not one it watched happen. */
   | { kind: "ended"; request: string; state: EndState; reconciled?: true };
 
@@ -81,6 +82,9 @@ export type HistoryItem = {
   requestedAt: number;
   state: UseState;
   exitCode?: number;
+  /** The approved fields the program handed back, or the problem with them, kept so a restored answer has them. */
+  result?: ResultValues;
+  resultProblem?: ResultProblem;
   approval?: Exclude<ApprovalMethod, "sign-in">;
   /** An app sign-in covered it (docs/secrets.md, "App sign-ins"); no one approved it. */
   signIn?: true;
@@ -257,6 +261,8 @@ export class UseJournal {
       else if (entry.kind === "completed") {
         item.state = "completed";
         if (entry.exitCode !== undefined) item.exitCode = entry.exitCode;
+        if (entry.result) item.result = entry.result;
+        if (entry.resultProblem) item.resultProblem = entry.resultProblem;
       } else {
         item.state = entry.state;
         if (entry.reconciled) item.reconciled = true;
@@ -277,6 +283,8 @@ export class UseJournal {
         request: item.request,
         state: item.state,
         ...(item.exitCode !== undefined ? { exitCode: item.exitCode } : {}),
+        ...(item.result ? { result: item.result } : {}),
+        ...(item.resultProblem ? { resultProblem: item.resultProblem } : {}),
       },
     }));
   }

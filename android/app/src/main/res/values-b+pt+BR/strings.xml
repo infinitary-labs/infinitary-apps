@@ -4596,6 +4596,7 @@
     <string name="secretsApprovalReason">O motivo</string>
     <string name="secretsApprovalReasonCrewmate">Motivo do tripulante</string>
     <string name="secretsApprovalRequest">Requisição</string>
+    <string name="secretsApprovalReturns">Devolve</string>
     <string name="secretsApprovalRuns">Executa</string>
     <string name="secretsApprovalSecret">Segredo</string>
     <string name="secretsApprovalSecrets">Segredos</string>

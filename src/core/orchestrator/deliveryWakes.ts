@@ -1279,13 +1279,26 @@ function webAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
   return `[fm-op] ${WRITE_ANSWERED_LEAD} ${facts.ask} (${facts.call}), and what came of opening it is unknown${because(facts.why)} The captain allowed that address: call web_read with it again if you still need the page.`;
 }
 
+/**
+ * The approved typed fields a use handed back, or the one that did not fit
+ * (docs/secrets.md, "Typed result"); nothing else of the program's output.
+ */
+// i18n-exempt: served to the crewmate as its steer, stays English
+function resultWords(receipt: EndedUseReceipt): string {
+  if (receipt.result)
+    return ` It handed back the approved fields: ${JSON.stringify(receipt.result)}.`;
+  const problem = receipt.resultProblem;
+  if (!problem) return "";
+  return ` Its approved fields did not fit: ${problem.field ? `${problem.field} (${problem.problem})` : "its output was not one JSON object of at most 64 KiB"}. Nothing else was read from the output.`;
+}
+
 export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   // i18n-exempt: served to the crewmate as its steer, stays English
   "secrets-use-started": (facts) =>
     `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. This is a receipt, not permission for another use or an external action.`,
   // i18n-exempt: served to the crewmate as its steer, stays English
   "secrets-use-ended": (facts) =>
-    `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.receipt.request}: ${facts.receipt.state}.${facts.restarted ? ` ${SECRETS_USE_RESTARTED}` : ""}${facts.receipt.exitCode === undefined ? "" : ` The recipient exited with status ${facts.receipt.exitCode}.`} This is a receipt, not permission for another use or an external action.${facts.receipt.state === "unknown" ? " Do not repeat this request; reconcile what happened before depending on it." : ""}`,
+    `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.receipt.request}: ${facts.receipt.state}.${facts.restarted ? ` ${SECRETS_USE_RESTARTED}` : ""}${facts.receipt.exitCode === undefined ? "" : ` The recipient exited with status ${facts.receipt.exitCode}.`}${resultWords(facts.receipt)} This is a receipt, not permission for another use or an external action.${facts.receipt.state === "unknown" ? " Do not repeat this request; reconcile what happened before depending on it." : ""}`,
   "secrets-ask-ended": (facts) => secretsAskEndedWords(facts.ended),
   "secrets-bring-ended": (facts) => secretsBringEndedWords(facts.ended),
   settled: (facts) =>

@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "Die Begründung";
 "secretsApprovalReasonCrewmate" = "Grund des Crewmitglieds";
 "secretsApprovalRequest" = "Anfrage";
+"secretsApprovalReturns" = "Gibt zurück";
 "secretsApprovalRuns" = "Führt aus";
 "secretsApprovalSecret" = "Geheimnis";
 "secretsApprovalSecrets" = "Geheimnisse";

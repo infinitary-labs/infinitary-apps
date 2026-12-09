@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "سببه";
 "secretsApprovalReasonCrewmate" = "سبب فرد الطاقم";
 "secretsApprovalRequest" = "الطلب";
+"secretsApprovalReturns" = "يعيد";
 "secretsApprovalRuns" = "يشغّل";
 "secretsApprovalSecret" = "السر";
 "secretsApprovalSecrets" = "الأسرار";

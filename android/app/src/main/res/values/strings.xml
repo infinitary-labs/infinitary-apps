@@ -4431,6 +4431,7 @@
     <string name="secretsApprovalReason">Its reason</string>
     <string name="secretsApprovalReasonCrewmate">Crewmate\'s reason</string>
     <string name="secretsApprovalRequest">Request</string>
+    <string name="secretsApprovalReturns">Hands back</string>
     <string name="secretsApprovalRuns">Runs</string>
     <string name="secretsApprovalSecret">Secret</string>
     <string name="secretsApprovalSecrets">Secrets</string>

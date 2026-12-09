@@ -1071,6 +1071,10 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get runs() {
     return m.secretsApprovalRuns();
   },
+  /** The typed fields a run may hand back to the crew, on the open card. */
+  get returns() {
+    return m.secretsApprovalReturns();
+  },
   /** The computer that runs work a program runs on, when it is not the home (docs/secrets.md, "On a computer that runs work"). */
   get on() {
     return m.secretsApprovalComputer();
@@ -1327,6 +1331,18 @@ export const SECRET_CHECKED_WORDS = {
   gets: "gets",
   output: "Output",
   outputValue: "Stays private. The crew hears only whether it finished and its exit code.",
+  /**
+   * A run that names typed fields: the fields and their limits, which the
+   * crew hears after exit status 0 and nothing else (docs/secrets.md, "Typed result").
+   */
+  outputFields: (fields: string) =>
+    `Stays private except ${fields}, which the crew hears after exit status 0, with whether it finished and its exit code.`,
+  /** One field's name and what it may hold; a number's limits, or a date. */
+  fieldNumber: (name: string, minimum: number, maximum: number, places: number) =>
+    places === 0
+      ? `${name} (a whole number from ${minimum} to ${maximum})`
+      : `${name} (a number from ${minimum} to ${maximum}, up to ${places} decimal ${places === 1 ? "place" : "places"})`,
+  fieldDate: (name: string) => `${name} (a date)`,
   limit: "Not checked",
   limitValue: "Other files the program reads while it runs, and what it does with the secrets.",
   /** A file this user could change runs from a copy taken when it was checked. */

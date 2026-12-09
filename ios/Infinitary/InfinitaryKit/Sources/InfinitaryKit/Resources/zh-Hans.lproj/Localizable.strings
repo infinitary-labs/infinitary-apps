@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "理由";
 "secretsApprovalReasonCrewmate" = "船员的理由";
 "secretsApprovalRequest" = "请求";
+"secretsApprovalReturns" = "返回";
 "secretsApprovalRuns" = "运行";
 "secretsApprovalSecret" = "机密";
 "secretsApprovalSecrets" = "机密";

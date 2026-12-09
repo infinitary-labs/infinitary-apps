@@ -4266,6 +4266,7 @@
     <string name="secretsApprovalReason">理由</string>
     <string name="secretsApprovalReasonCrewmate">船員的理由</string>
     <string name="secretsApprovalRequest">請求</string>
+    <string name="secretsApprovalReturns">回傳</string>
     <string name="secretsApprovalRuns">執行</string>
     <string name="secretsApprovalSecret">機密</string>
     <string name="secretsApprovalSecrets">機密</string>

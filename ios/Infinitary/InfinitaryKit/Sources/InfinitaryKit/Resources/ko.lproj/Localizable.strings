@@ -3769,6 +3769,7 @@
 "secretsApprovalReason" = "이유";
 "secretsApprovalReasonCrewmate" = "선원의 이유";
 "secretsApprovalRequest" = "요청";
+"secretsApprovalReturns" = "돌려주는 값";
 "secretsApprovalRuns" = "실행";
 "secretsApprovalSecret" = "비밀 정보";
 "secretsApprovalSecrets" = "비밀 정보";

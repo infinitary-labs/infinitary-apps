@@ -3939,6 +3939,7 @@ object PhoneMessages {
     fun `secretsApprovalReason`(): String = PhoneWords.format("secretsApprovalReason", listOf())
     fun `secretsApprovalReasonCrewmate`(): String = PhoneWords.format("secretsApprovalReasonCrewmate", listOf())
     fun `secretsApprovalRequest`(): String = PhoneWords.format("secretsApprovalRequest", listOf())
+    fun `secretsApprovalReturns`(): String = PhoneWords.format("secretsApprovalReturns", listOf())
     fun `secretsApprovalRuns`(): String = PhoneWords.format("secretsApprovalRuns", listOf())
     fun `secretsApprovalSecret`(): String = PhoneWords.format("secretsApprovalSecret", listOf())
     fun `secretsApprovalSecrets`(): String = PhoneWords.format("secretsApprovalSecrets", listOf())

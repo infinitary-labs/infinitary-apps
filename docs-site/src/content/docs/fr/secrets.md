@@ -117,6 +117,7 @@ La carte indique exactement ce qui le recevrait :
 - **Secret** : chaque secret, et le nom sous lequel le programme le reçoit.
 - **Exécute** : la commande exacte.
 - **Raison de l’équipier** : la raison de l’équipier, dans ses propres mots.
+- **Renvoie** : s’affiche seulement quand l’exécution nomme jusqu’à quatre nombres ou dates qu’elle peut renvoyer, comme le coût d’un mois. L’équipier n’entend que ces champs, et seulement après la fin du programme avec le statut 0 ; **Autoriser pour cette tâche** n’est pas proposé pour elle.
 
 **Tout ce qui a été vérifié** liste ce qu’Infinitary a vérifié sur le programme, et ce qu’il n’a pas pu vérifier.
 Choisissez ensuite :

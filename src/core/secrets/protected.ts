@@ -59,6 +59,7 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
+import { resultFieldsOf } from "./resultFields";
 import { SecretCopies } from "./secretCopies";
 import { type TaskUse, type TaskUseSecret, TaskUses } from "./taskUses";
 import {
@@ -336,9 +337,17 @@ export class ProtectedSecrets implements SecretsBackend {
     const runDir = join(this.options.dir, "runs", request);
     const base = this.options.environment();
     const place = asker ? this.options.workingCopy?.(asker.task) : undefined;
+    const fields = input.result === undefined ? undefined : resultFieldsOf(input.result);
+    if (input.result !== undefined && !fields) return undefined;
     const recipientFor = (inPlace: boolean) =>
       prepareRecipient(
-        { argv: input.argv, cwd: input.cwd as string, env: input.env, ...(place ? { place } : {}) },
+        {
+          argv: input.argv,
+          cwd: input.cwd as string,
+          env: input.env,
+          ...(place ? { place } : {}),
+          ...(fields ? { result: fields } : {}),
+        },
         runDir,
         base.PATH ?? "",
         capture,
@@ -347,8 +356,10 @@ export class ProtectedSecrets implements SecretsBackend {
     // A task holding an allowance for these secrets runs in place when the
     // allowance covers the program; otherwise the run is prepared again as an
     // exact run, from private copies.
+    // A run that names result fields is never covered by a task's allowance.
     const holds =
       !capture &&
+      !fields &&
       !!asker &&
       this.taskUses.holds(
         asker.task,
@@ -394,7 +405,7 @@ export class ProtectedSecrets implements SecretsBackend {
     recipient: Pick<PreparedRecipient, "facts" | "operations">,
     computer: string | undefined,
   ): TaskUse | undefined {
-    if (!asker) return undefined;
+    if (!asker || recipient.facts.result) return undefined;
     const saved = ready.authority.evaluate(
       entries.map((entry) => entry.ref),
       recipient.operations,
@@ -503,6 +514,7 @@ export class ProtectedSecrets implements SecretsBackend {
       asker &&
       (!computer || computer.inPlace) &&
       !freshOnly &&
+      !recipient.facts.result &&
       saved.effect === "ask" &&
       saved.matched.length === 0
         ? asker.task
@@ -652,11 +664,21 @@ export class ProtectedSecrets implements SecretsBackend {
           }
           recorded = true;
           await ready.journal
-            .append({ kind: "completed", request, exitCode: launched.exitCode })
+            .append({
+              kind: "completed",
+              request,
+              exitCode: launched.exitCode,
+              ...(launched.result ? { result: launched.result } : {}),
+              ...(launched.resultProblem ? { resultProblem: launched.resultProblem } : {}),
+            })
             .catch(() => {
               // The effect happened; the next open reads this use as unknown, which is honest.
             });
-          return { exitCode: launched.exitCode };
+          return {
+            exitCode: launched.exitCode,
+            ...(launched.result ? { result: launched.result } : {}),
+            ...(launched.resultProblem ? { resultProblem: launched.resultProblem } : {}),
+          };
         } finally {
           for (const value of Object.values(values)) value.fill(0);
         }
@@ -1080,14 +1102,24 @@ export class ProtectedSecrets implements SecretsBackend {
     if (!ready || !(await this.custodyCurrent())) return { problem: "unavailable" };
     if (!input.cwd) return { problem: "folder" };
     if (!validInjection({ ...input, id: "check", reason: "Check before asking" }))
-      return { problem: "variable" };
+      return {
+        problem:
+          input.result !== undefined && !resultFieldsOf(input.result) ? "result" : "variable",
+      };
+    const fields = input.result === undefined ? undefined : resultFieldsOf(input.result);
     const entries = await this.crewEntries(ready, input.env);
     if (!entries) return { problem: "secret" };
     const runDir = join(this.options.dir, "runs", `check-${randomUUID()}`);
     const place = asker ? this.options.workingCopy?.(asker.task) : undefined;
     try {
       const recipient = await prepareRecipient(
-        { argv: input.argv, cwd: input.cwd, env: input.env, ...(place ? { place } : {}) },
+        {
+          argv: input.argv,
+          cwd: input.cwd,
+          env: input.env,
+          ...(place ? { place } : {}),
+          ...(fields ? { result: fields } : {}),
+        },
         runDir,
         this.options.environment().PATH ?? "",
       ).catch(() => undefined);
@@ -1174,10 +1206,11 @@ export class ProtectedSecrets implements SecretsBackend {
       !validInjection({ ...input, id: "rehearsal", reason: "Check rules without running" })
     )
       return undefined;
+    const fields = input.result === undefined ? undefined : resultFieldsOf(input.result);
     const runDir = join(this.options.dir, "runs", `rehearsal-${randomUUID()}`);
     try {
       const recipient = await prepareRecipient(
-        { argv: input.argv, cwd: input.cwd, env: input.env },
+        { argv: input.argv, cwd: input.cwd, env: input.env, ...(fields ? { result: fields } : {}) },
         runDir,
         this.options.environment().PATH ?? "",
       ).catch(() => undefined);

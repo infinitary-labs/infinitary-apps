@@ -4431,6 +4431,7 @@
     <string name="secretsApprovalReason">Die Begründung</string>
     <string name="secretsApprovalReasonCrewmate">Grund des Crewmitglieds</string>
     <string name="secretsApprovalRequest">Anfrage</string>
+    <string name="secretsApprovalReturns">Gibt zurück</string>
     <string name="secretsApprovalRuns">Führt aus</string>
     <string name="secretsApprovalSecret">Geheimnis</string>
     <string name="secretsApprovalSecrets">Geheimnisse</string>

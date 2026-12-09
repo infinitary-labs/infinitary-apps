@@ -20,6 +20,7 @@ import { hostPlatform } from "../platform";
 import { windowsGit } from "../windowsGit";
 import { readRunOutput, type SourceOutput } from "./bringOutput";
 import { canonical, sha256 } from "./custody";
+import { type ResultFacts, type ResultField, readResultFile } from "./resultFields";
 
 /**
  * The only names a recipient keeps from the host environment (docs/secrets.md,
@@ -167,6 +168,11 @@ export type RecipientFacts = {
   /** Recipient variable to secret reference. */
   env: Record<string, string>;
   delivery: "environment";
+  /**
+   * The typed fields the run may hand back (`resultFieldsOf`). Absent for a run
+   * that names none, so its operation key is the one it always had.
+   */
+  result?: ResultField[];
 };
 
 /**
@@ -184,7 +190,11 @@ export type RecipientRefusal = { refused: "folder" | "variable" | "program" | "i
  */
 export type WorkingCopy = { root: string; project: string };
 
-export type LaunchResult = { exitCode: number } | { signal: string } | "changed" | "undeliverable";
+export type LaunchResult =
+  | ({ exitCode: number } & ResultFacts)
+  | { signal: string }
+  | "changed"
+  | "undeliverable";
 
 export type PreparedRecipient = {
   facts: RecipientFacts;
@@ -237,7 +247,13 @@ export type PreparedRecipient = {
  * so every saved decision meets it as it meets that run.
  */
 export async function prepareRecipient(
-  input: { argv: string[]; cwd: string; env: Record<string, string>; place?: WorkingCopy },
+  input: {
+    argv: string[];
+    cwd: string;
+    env: Record<string, string>;
+    place?: WorkingCopy;
+    result?: ResultField[];
+  },
   runDir: string,
   searchPath: string,
   capture?: { limitMs: number; authorized(): boolean; receive(output: SourceOutput): void },
@@ -354,6 +370,7 @@ export async function prepareRecipient(
     cwd,
     env: { ...input.env },
     delivery: "environment",
+    ...(input.result ? { result: structuredClone(input.result) } : {}),
   };
   const interpreterPath = runs.get("interpreter")?.path;
   const command = interpreterPath
@@ -413,34 +430,42 @@ export async function prepareRecipient(
           ? { exitCode: output.failed.exitCode }
           : { signal: output.failed.signal ?? "unknown" };
       }
-      const stdout = await open(join(runDir, "out", "stdout"), "w", 0o600);
-      try {
-        const stderr = await open(join(runDir, "out", "stderr"), "w", 0o600);
+      const run = async (): Promise<LaunchResult> => {
+        const stdout = await open(join(runDir, "out", "stdout"), "w", 0o600);
         try {
-          // Finish every awaited launch check before the owner's synchronous
-          // authorization check. No await separates that decision from spawn.
-          if (!(await check()) || !authorized()) return "changed";
-          return await new Promise<LaunchResult>((settle, fail) => {
-            const child = spawn(command.path, command.args, {
-              argv0: command.argv0,
-              cwd,
-              env,
-              stdio: ["ignore", stdout.fd, stderr.fd],
-              // The installed app has no console: a console program opens none.
-              windowsHide: true,
+          const stderr = await open(join(runDir, "out", "stderr"), "w", 0o600);
+          try {
+            // Finish every awaited launch check before the owner's synchronous
+            // authorization check. No await separates that decision from spawn.
+            if (!(await check()) || !authorized()) return "changed";
+            return await new Promise<LaunchResult>((settle, fail) => {
+              const child = spawn(command.path, command.args, {
+                argv0: command.argv0,
+                cwd,
+                env,
+                stdio: ["ignore", stdout.fd, stderr.fd],
+                // The installed app has no console: a console program opens none.
+                windowsHide: true,
+              });
+              child.once("error", fail);
+              child.once("spawn", () => launched?.());
+              child.once("exit", (code, signal) =>
+                settle(code !== null ? { exitCode: code } : { signal: signal ?? "unknown" }),
+              );
             });
-            child.once("error", fail);
-            child.once("spawn", () => launched?.());
-            child.once("exit", (code, signal) =>
-              settle(code !== null ? { exitCode: code } : { signal: signal ?? "unknown" }),
-            );
-          });
+          } finally {
+            await stderr.close();
+          }
         } finally {
-          await stderr.close();
+          await stdout.close();
         }
-      } finally {
-        await stdout.close();
-      }
+      };
+      const ended = await run();
+      // Only a run that ended with status 0 is read, and only for the fields
+      // its approval named; any other output, and all error output, stays private.
+      if (typeof ended !== "object" || !("exitCode" in ended) || ended.exitCode !== 0) return ended;
+      if (!facts.result) return ended;
+      return { ...ended, ...(await readResultFile(join(runDir, "out", "stdout"), facts.result)) };
     },
     dispose: async () => {
       await rm(runDir, { recursive: true, force: true });
@@ -503,6 +528,7 @@ function placedOperation(
     cwd: inside(facts.cwd),
     env: facts.env,
     delivery: facts.delivery,
+    ...(facts.result ? { result: facts.result } : {}),
   };
   return placed ? sha256(canonical({ project: place.project, facts: placedFacts })) : undefined;
 }

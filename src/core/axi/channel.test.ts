@@ -1078,6 +1078,69 @@ describe("the Secrets command's disposable operation proof", () => {
     });
   });
 
+  // Intent: INA-6's approved plan, part 1: --result names up to four number or
+  // date fields on check and inject; a field set Secrets does not take is
+  // refused before any card, and `check` names it as the problem `result`.
+  it("takes --result on check and inject, and refuses a field set Secrets does not take", async () => {
+    const channel = await openChannel();
+    const prepared: unknown[] = [];
+    const owner = new SecretRequests({
+      list: async () => [{ ref: "s1", label: "Disposable staging", version: "1" }],
+      authenticate: async () => false,
+      check: async () => ({ decision: "ask", program: "/bin/sh", files: [], folder: "/" }),
+      prepare: async (input) => {
+        prepared.push(input);
+        return undefined;
+      },
+    });
+    const grant = channel.grant("typed-result-secrets", { secrets: owner });
+    const run = (args: string[]) => shell(grant, args, {}, SECRETS_COMMAND);
+    const cost = JSON.stringify({
+      type: "object",
+      required: ["cost_usd", "period_start"],
+      properties: {
+        cost_usd: { type: "number", minimum: 0, maximum: 1000000, multipleOf: 0.01 },
+        period_start: { type: "string", format: "date" },
+      },
+    });
+    const text = JSON.stringify({
+      type: "object",
+      required: ["note"],
+      properties: { note: { type: "string" } },
+    });
+    const env = '{"SERVICE_TOKEN":"s1"}';
+    expect(
+      decode((await run(["check", "--env", env, "--result", cost, "--", "/bin/sh"])).stdout),
+    ).toMatchObject({ check: { decision: "ask" } });
+    expect(
+      decode((await run(["check", "--env", env, "--result", text, "--", "/bin/sh"])).stdout),
+    ).toEqual({
+      check: { problem: "result" },
+      help: SECRETS_CHECK_WORDS.problem.result,
+    });
+    const inject = (result: string) =>
+      run([
+        "inject",
+        "--env",
+        env,
+        "--result",
+        result,
+        "--reason",
+        "Spend",
+        "--id",
+        "spend-1",
+        "--",
+        "/bin/sh",
+      ]);
+    expect((await inject(text)).exitCode).toBe(2);
+    expect(prepared).toEqual([]);
+    await inject(cost);
+    expect(prepared).toMatchObject([{ id: "spend-1", result: JSON.parse(cost) }]);
+    // A key written twice is read two ways, so it refuses as --env does.
+    const twice = cost.replace('"maximum":1000000', '"maximum":1000000,"maximum":5');
+    expect((await inject(twice)).exitCode).toBe(2);
+  });
+
   // Intent: INF-4239, direction A: a crewmate asks by name, place and reason,
   // never a value, and hears at once that the card waits; several secrets ask
   // on one card; cancel withdraws the ask by the id it asked with.

@@ -5,8 +5,8 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A quiet task's note says what the app has heard, not where the crewmate is",
-      "body": "When a crewmate goes quiet, its task's Activity now says there has been no result from a step for a stretch of time, instead of saying the crewmate is inside that step. Before, a step that had already finished could still be named as where it was stuck. Your first mate is told the same, and to check the crewmate's saved session before treating it as hung.",
-      "noPicture": "The Activity line's picture is kept with this change's story, not as a release picture.",
+      "body": "When a crewmate goes quiet, its task's Activity now says there has been no result from a step for a stretch of time, instead of saying the crewmate is inside that step. Before, a step that had already finished could still be named as where it was stuck. Your first mate is told the same, and that the step may already have finished.",
+      "noPicture": "Only the words of one existing Activity line change; no view or layout does.",
       "provenance": { "origin": "change" }
     }
   ],

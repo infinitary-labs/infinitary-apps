@@ -470,6 +470,7 @@
   "cardRecordRunsOn": "Работает на",
   "cardRecordSpend": "Расходы",
   "cardRecordStillStarting": "Всё ещё запускается. Можно продолжать работу.",
+  "cardRecordCardUnavailable": "эта карточка пока недоступна в этом окне",
   "cardRecordUnreadable": "этот журнал не удалось прочитать",
   "cardRecordVerdict": "Старпом: {verdict}",
   "cardRecordWaitsOn": "Ждёт",

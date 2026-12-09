@@ -12,3 +12,13 @@ export function readCardsAgain(get: ShellGet, settled?: () => void): Promise<voi
     settled?.();
   });
 }
+
+/**
+ * Brings a card to the front, reading the cards again once when this window
+ * does not hold it yet. Whether the card is in front afterward.
+ */
+export async function focusCardReadingAgain(get: ShellGet, cardId: string): Promise<boolean> {
+  if (get().focusCard(cardId)) return true;
+  await readCardsAgain(get).catch(() => {});
+  return get().focusCard(cardId);
+}

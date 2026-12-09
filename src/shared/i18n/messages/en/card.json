@@ -422,6 +422,7 @@
   "cardRecordRunsOn": "Runs on",
   "cardRecordSpend": "Spend",
   "cardRecordStillStarting": "Still starting. You can keep working.",
+  "cardRecordCardUnavailable": "this card is not available in this window yet",
   "cardRecordUnreadable": "this record could not be read",
   "cardRecordVerdict": "First mate: {verdict}",
   "cardRecordWaitsOn": "Waits on",

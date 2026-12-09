@@ -518,6 +518,7 @@
   "cardRecordRunsOn": "تعمل على",
   "cardRecordSpend": "الإنفاق",
   "cardRecordStillStarting": "لا تزال قيد البدء. يمكنك متابعة العمل.",
+  "cardRecordCardUnavailable": "هذه البطاقة غير متاحة في هذه النافذة بعد",
   "cardRecordUnreadable": "تعذّرت قراءة هذا السجل",
   "cardRecordVerdict": "نائب القبطان: {verdict}",
   "cardRecordWaitsOn": "تنتظر",

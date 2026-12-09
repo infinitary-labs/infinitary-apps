@@ -398,6 +398,7 @@
   "cardRecordRunsOn": "运行于",
   "cardRecordSpend": "花费",
   "cardRecordStillStarting": "仍在启动。你可以继续工作。",
+  "cardRecordCardUnavailable": "此卡片在此窗口中暂不可用",
   "cardRecordUnreadable": "无法读取此记录",
   "cardRecordVerdict": "大副：{verdict}",
   "cardRecordWaitsOn": "等待",

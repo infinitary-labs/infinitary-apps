@@ -398,6 +398,7 @@
   "cardRecordRunsOn": "実行先",
   "cardRecordSpend": "費用",
   "cardRecordStillStarting": "まだ開始中です。作業を続けられます。",
+  "cardRecordCardUnavailable": "このカードはまだこのウィンドウにありません",
   "cardRecordUnreadable": "この記録を読み取れませんでした",
   "cardRecordVerdict": "一等航海士：{verdict}",
   "cardRecordWaitsOn": "待機対象",

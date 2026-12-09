@@ -398,6 +398,7 @@
   "cardRecordRunsOn": "실행 위치",
   "cardRecordSpend": "사용 비용",
   "cardRecordStillStarting": "아직 시작하는 중이에요. 계속 작업해도 돼요.",
+  "cardRecordCardUnavailable": "이 카드는 아직 이 창에서 사용할 수 없어요",
   "cardRecordUnreadable": "이 기록을 읽을 수 없었어요",
   "cardRecordVerdict": "일등항해사: {verdict}",
   "cardRecordWaitsOn": "기다리는 작업",

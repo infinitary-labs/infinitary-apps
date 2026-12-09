@@ -16,7 +16,7 @@ import { RIGOR_LABELS } from "@shared/vocabulary";
 import { type ComponentProps, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { focusPanelCard } from "../app/shellCommands";
 import type { RecordView } from "../app/stack";
-import { readCardsAgain } from "../app/cardsReadAgain";
+import { focusCardReadingAgain } from "../app/cardsReadAgain";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { useProjectFact } from "../character/crew/useCrewBoard";
@@ -282,18 +282,17 @@ export function RecordCard({
     if (id !== "open-card" || typeof cardId !== "string") return;
     await openListedCard(cardId);
   };
+  const [cardGone, setCardGone] = useState<{ taskId: string; cardId: string } | null>(null);
   const openListedCard = async (cardId: string) => {
     const listed = detailRef.current?.cards.find((card) => card.id === cardId);
     if (!listed) return;
     if (listed.state === "open") {
       // The record's read can run ahead of this window's own cards list, most
-      // of all on a window that views another computer's home: focusing a card
-      // the window does not hold yet is refused, so read the cards again once
-      // and ask again rather than leave the click with no answer.
-      const shell = useShellStore.getState();
-      if (shell.focusCard(cardId)) return;
-      await readCardsAgain(useShellStore.getState).catch(() => {});
-      useShellStore.getState().focusCard(cardId);
+      // of all on a window that views another computer's home: a card this
+      // window does not hold is read for again once, and said plainly when it
+      // is still missing.
+      const found = await focusCardReadingAgain(useShellStore.getState, cardId);
+      setCardGone(found ? null : { taskId, cardId });
     } else await window.infinitary.cards.showPast(cardId).catch(() => {});
   };
   const [optimisticStart, setOptimisticStart] = useState(false);
@@ -399,6 +398,14 @@ export function RecordCard({
       attachment={
         refusedLink !== null ? (
           <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedState(null)} />
+        ) : cardGone?.taskId === taskId ? (
+          <div
+            role="status"
+            data-card-unavailable=""
+            style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}
+          >
+            {m.cardRecordCardUnavailable()}
+          </div>
         ) : undefined
       }
       recordTaskId={taskId}

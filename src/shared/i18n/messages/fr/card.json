@@ -446,6 +446,7 @@
   "cardRecordRunsOn": "S’exécute sur",
   "cardRecordSpend": "Dépense",
   "cardRecordStillStarting": "Démarrage en cours. Vous pouvez continuer à travailler.",
+  "cardRecordCardUnavailable": "cette carte n’est pas encore disponible dans cette fenêtre",
   "cardRecordUnreadable": "cette fiche n’a pas pu être lue",
   "cardRecordVerdict": "Second : {verdict}",
   "cardRecordWaitsOn": "Attend",

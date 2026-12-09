@@ -398,6 +398,7 @@
   "cardRecordRunsOn": "Chạy trên",
   "cardRecordSpend": "Chi phí",
   "cardRecordStillStarting": "Vẫn đang khởi chạy. Bạn có thể tiếp tục làm việc.",
+  "cardRecordCardUnavailable": "thẻ này chưa có trong cửa sổ này",
   "cardRecordUnreadable": "không thể đọc hồ sơ này",
   "cardRecordVerdict": "Thuyền phó: {verdict}",
   "cardRecordWaitsOn": "Đang chờ",

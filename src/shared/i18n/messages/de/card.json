@@ -422,6 +422,7 @@
   "cardRecordRunsOn": "Läuft auf",
   "cardRecordSpend": "Kosten",
   "cardRecordStillStarting": "Startet noch. Du kannst weiterarbeiten.",
+  "cardRecordCardUnavailable": "diese Karte ist in diesem Fenster noch nicht verfügbar",
   "cardRecordUnreadable": "dieses Protokoll konnte nicht gelesen werden",
   "cardRecordVerdict": "Erster Offizier: {verdict}",
   "cardRecordWaitsOn": "Wartet auf",

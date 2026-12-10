@@ -1,7 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
-import type { KnowledgeDirectionHeard, KnowledgeDirectionRow } from "@shared/knowledge";
+import {
+  type KnowledgeDirectionHeard,
+  type KnowledgeDirectionRow,
+  servedUntil,
+} from "@shared/knowledge";
 import { z } from "zod";
 import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
@@ -339,8 +343,7 @@ export class CorrectionCases {
         text: offer.text,
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
-        // i18n-exempt: tool answer served to the first mate, never shown to a person
-        ...(offer.until ? { until: `${offer.until.key} is done` } : {}),
+        ...servedUntil(offer.until),
       },
     };
   }

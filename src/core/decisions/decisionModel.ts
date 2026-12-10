@@ -414,15 +414,12 @@ export class AdaptedDecisionModel implements DecisionModel {
     signal: AbortSignal,
   ): Promise<DecisionRun> {
     const instruction = renderTogetherInstruction(questions);
-    const named = caller.on
-      ? undefined
-      : parseDecisionOffering(this.options.offering?.() ?? "auto");
+    const named = parseDecisionOffering(this.options.offering?.() ?? "auto");
     const turn = await this.turns.turn({
       attribution: caller.taskId ?? caller.purpose,
       instruction,
       text: renderAdapterState(state),
       signal,
-      ...(caller.on ? { on: caller.on } : {}),
       set: true,
       ...(named ? { named } : {}),
     });
@@ -456,15 +453,12 @@ export class AdaptedDecisionModel implements DecisionModel {
   ): Promise<{ answer: DecisionAnswer; usage: DecisionUsage[] }> {
     const instruction = renderAdapterInstruction(question);
     const version = questionVersion(question, instruction);
-    const named = caller.on
-      ? undefined
-      : parseDecisionOffering(this.options.offering?.() ?? "auto");
+    const named = parseDecisionOffering(this.options.offering?.() ?? "auto");
     const turn = await this.turns.turn({
       attribution: caller.taskId ?? caller.purpose,
       instruction,
       text: renderAdapterState(state),
       signal,
-      ...(caller.on ? { on: caller.on } : {}),
       ...(named ? { named } : {}),
     });
     const usage = burnedBy(turn);
@@ -605,7 +599,7 @@ export class DecisionModels {
     // asks nothing: no model is read, no key, and the person's own models
     // do not answer in its place. This runs before any model or key is read.
     if (!this.allowsUse(caller.use)) return off();
-    const native = caller.on ? undefined : this.nativeModel();
+    const native = this.nativeModel();
     if (!native) return this.run(this.options.adapted, caller, state, questions, signal);
 
     const answers = await this.run(native, caller, state, questions, signal);

@@ -429,6 +429,14 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.next-new", { ...resting, listOpen: true }, CLEAR)).toBe(
       m.refuseNoOtherCardIsNew(),
     );
+    // Side by side, or under the conversation, the list does not rest, so the
+    // key counts from the shown card as the stage's "N new" does.
+    expect(commandRefusal("cards.next-new", { ...resting, viewBand: 2 }, CLEAR)).toBe(
+      m.refuseNoOtherCardIsNew(),
+    );
+    expect(commandRefusal("cards.next-new", { ...resting, conversation: {} }, CLEAR)).toBe(
+      m.refuseNoOtherCardIsNew(),
+    );
   });
 
   it("holds every shell command while the dictation key is picked, and all but its own while search is open", () => {

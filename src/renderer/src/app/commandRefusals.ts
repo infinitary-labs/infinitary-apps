@@ -86,6 +86,8 @@ export type RefusalState = Pick<
       | "firstMates"
       | "cardView"
       | "listOpen"
+      | "conversation"
+      | "viewBand"
     >
   >;
 
@@ -389,7 +391,7 @@ const REFUSALS: Readonly<
         ? shown.findIndex((entry) => entry.id === stage?.visibleId)
         : -1;
     // The resting list shows no card, so its lit row is a new card like any other.
-    const resting = listRests({ cardView: s.cardView ?? "stack", listOpen: s.listOpen ?? false });
+    const resting = listRests(s);
     const at = resting ? NONE_SHOWN : visible >= 0 ? visible : index;
     if (newCardIndex(shown, at, s.unreadCardIds) < 0) return m.refuseNoOtherCardIsNew();
     return newCardIndex(shown, at, s.unreadCardIds, s.newPass) < 0

@@ -1521,6 +1521,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           newKeys={newKeys}
           viewSwitch={viewSwitch}
           listing={listing || conversationOn}
+          resting={listing}
         >
           {lines && card && !sideColumns && (
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>

@@ -33,7 +33,9 @@ describe('the pager\'s "N new" badge', () => {
 // resting list shows no card, so its badge presses for every new card.
 describe('the resting list\'s "N new" badge', () => {
   const list = (props: Parameters<typeof CardStack>[0]) =>
-    renderToStaticMarkup(<CardStack count={2} index={1} onNew={() => {}} listing {...props} />);
+    renderToStaticMarkup(
+      <CardStack count={2} index={1} onNew={() => {}} listing resting {...props} />,
+    );
 
   it("presses when the lit row is the only new card", () => {
     const html = list({ unreadCurrent: true, newLeft: true });
@@ -44,6 +46,25 @@ describe('the resting list\'s "N new" badge', () => {
   it("presses when a row besides the lit one is new", () => {
     const html = list({ index: 0, unreadAfter: 1, newLeft: true });
     expect(html).toContain("data-card-new");
+    expect(html).toContain(m.uiCardStackNew({ count: 1 }));
+  });
+});
+
+// The fix covers only the resting list: under the conversation, which also
+// draws the count of cards, "N new" stays the plain count it was before.
+describe('the conversation\'s "N new" badge', () => {
+  const conversation = (props: Parameters<typeof CardStack>[0]) =>
+    renderToStaticMarkup(<CardStack count={2} index={0} onNew={() => {}} listing {...props} />);
+
+  it("counts the card behind the conversation when it is the only new one", () => {
+    const html = conversation({ unreadCurrent: true, newLeft: false });
+    expect(html).not.toContain("data-card-new");
+    expect(html).toContain(m.uiCardStackNew({ count: 1 }));
+  });
+
+  it("counts, without pressing, while another new card is left", () => {
+    const html = conversation({ unreadAfter: 1, newLeft: true });
+    expect(html).not.toContain("data-card-new");
     expect(html).toContain(m.uiCardStackNew({ count: 1 }));
   });
 });

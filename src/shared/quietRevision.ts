@@ -13,6 +13,14 @@ export function actionsKey(actions: readonly CardAction[]): string {
   );
 }
 
+/** A plan card's Critique line as the host draws it (`critiqueLine` in `src/core/orchestrator/planCritiques.ts`). */
+export const CRITIQUE_LINE = /<p class="inf-plan-critique" data-inf-plan-critique [^>]*>[^<]*<\/p>/;
+
+/** A body without the host's Critique line, which the app redraws as a critique runs and the author never writes. */
+function authoredBody(body: string): string {
+  return body.replace(CRITIQUE_LINE, "");
+}
+
 /** The parts of a version what it asks is read from. */
 export type AskedVersion = { title: string; body: string; actions: readonly CardAction[] };
 
@@ -36,7 +44,9 @@ export function askedChange(
     title: before.title !== after.title,
     question: !preview && asked[0] !== asked[1],
     choices: actionsKey(before.actions) !== actionsKey(after.actions),
-    subject: (preview || (!asked[0] && !asked[1])) && before.body !== after.body,
+    subject:
+      (preview || (!asked[0] && !asked[1])) &&
+      authoredBody(before.body) !== authoredBody(after.body),
   };
 }
 

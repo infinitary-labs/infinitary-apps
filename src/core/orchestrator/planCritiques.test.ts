@@ -14,6 +14,7 @@ import {
   PLAN_CRITIQUE_ACTION,
   type PlanCritiqueVerdict,
 } from "@shared/planCritique";
+import { asksTheSame } from "@shared/quietRevision";
 import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
@@ -194,6 +195,7 @@ describe("Critique on a ready plan card", () => {
     if (!after) throw new Error("no plan card");
     expect(after.body).not.toBe(before.body);
     expect(cardChanges(before, after, 0)).toBeUndefined();
+    expect(asksTheSame(before, after)).toBe(true);
   });
 
   it("sends the verdict to the planner once, counts it on the line and closes the critique", async () => {
@@ -202,6 +204,8 @@ describe("Critique on a ready plan card", () => {
     await briefed(h.critic);
     const critique = h.critiques()[0];
     if (!critique) throw new Error("no critique started");
+    const running = h.shown();
+    if (!running) throw new Error("no plan card");
     const before = h.planner.promptCalls.length;
     await h.specs[1]?.onReport?.("Critiqued the plan.", undefined, { result: VERDICT });
     await reportTurn(h.critic, critique.id, "Critiqued the plan.");
@@ -218,6 +222,9 @@ describe("Critique on a ready plan card", () => {
     );
     // A finished critique at this very version offers no Critique until the plan changes.
     expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
+    const done = h.shown();
+    if (!done) throw new Error("no plan card");
+    expect(asksTheSame(running, done)).toBe(true);
   });
 
   it("never answers the plan, and Decide automatically still takes the plan's own default", async () => {
@@ -255,6 +262,8 @@ describe("Critique on a ready plan card", () => {
     await h.specs[1]?.onReport?.("Critiqued the plan.", undefined, { result: VERDICT });
     await reportTurn(h.critic, critique.id, "Critiqued the plan.");
     await tick();
+    const critiqued = h.shown();
+    if (!critiqued) throw new Error("no plan card");
     await h.specs[0]?.onCard?.({
       ...PLAN,
       body: "<p>The plan starts the poll at once.</p><details><summary>Critique findings</summary><p>F1 taken.</p></details>",
@@ -263,6 +272,9 @@ describe("Critique on a ready plan card", () => {
     await tick();
     const again = h.shown()?.actions.filter((action) => action.critique) ?? [];
     expect(again).toMatchObject([{ id: PLAN_CRITIQUE_ACTION, label: m.cardPlanCritiqueAgain() }]);
+    const revised = h.shown();
+    if (!revised) throw new Error("no plan card");
+    expect(asksTheSame(critiqued, revised)).toBe(false);
     expect(h.shown()?.body).toContain(m.cardPlanCritiqueEarlier({ model: CRITIC_MODEL }));
     expect(h.resolved()).toBe(0);
   });
@@ -293,6 +305,8 @@ describe("Critique on a ready plan card", () => {
     await briefed(h.critic);
     const critique = h.critiques()[0];
     if (!critique) throw new Error("no critique started");
+    const running = h.shown();
+    if (!running) throw new Error("no plan card");
     const before = h.planner.promptCalls.length;
     await reportTurn(h.critic, critique.id, "I read the plan and it looks fine.");
     await tick();

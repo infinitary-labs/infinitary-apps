@@ -9,6 +9,7 @@ import {
   planCritiqueVerdictOf,
 } from "@shared/planCritique";
 import type { PlanPart } from "@shared/planParts";
+import { CRITIQUE_LINE } from "@shared/quietRevision";
 import type { EmittedAction } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { PlanCritique, PlanCritiqueRun } from "../storage/taskRecordTypes";
@@ -109,7 +110,6 @@ export function withCritiqueAction<A extends { critique?: true }>(
 
 // i18n-exempt: the Critique line's markup attributes, never words
 const LINE_ATTRIBUTES = 'class="inf-plan-critique" data-inf-plan-critique';
-const LINE = /<p class="inf-plan-critique" data-inf-plan-critique [^>]*>[^<]*<\/p>/;
 
 /** The card's one Critique line, in the app's words; empty while no critique was asked for. */
 export function critiqueLine(run: PlanCritiqueRun | undefined, version: string): string {
@@ -145,7 +145,7 @@ export function critiqueLine(run: PlanCritiqueRun | undefined, version: string):
 
 /** A plan card's body with its Critique line as given: replaced where one stands, else placed with the plan's own strips. */
 export function withCritiqueLine(body: string, line: string): string {
-  if (LINE.test(body)) return body.replace(LINE, line);
+  if (CRITIQUE_LINE.test(body)) return body.replace(CRITIQUE_LINE, line);
   return line ? placePlanStrips(body, line) : body;
 }
 

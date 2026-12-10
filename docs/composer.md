@@ -218,7 +218,9 @@ A round is one thing the captain did and what came back: a message and the reply
   It is 720 px wide until dragged, carries a quiet Conversation heading and two views, Everything and Cards, and no kind chip, buttons or reply row; the shared minus or Esc closes it and the view it stood over shows again.
   While it is shown the lines above the input are not drawn, and the message box stays where it stands with a card up and is its field: a message sent there joins its foot as it is sent, and the first mate's reply follows.
   There is one conversation: opening it again shows it at the round asked.
-  Everything holds the captain's acts oldest at the top and the newest at the foot: their messages with the first mate's whole reply as written, unboxed beside its mark; a press of a card's own button as a small tile naming the card, then "Chose" and the button's words; and a line typed under a card as its tile, the line, and the card author's first answer under it.
+  Everything holds the captain's acts oldest at the top and the newest at the foot: their messages with the first mate's whole reply, unboxed beside its mark; a press of a card's own button as a small tile naming the card, then "Chose" and the button's words; and a line typed under a card as its tile, the line, and the card author's first answer under it.
+  The desktop Conversation formats bullet lists, bold and inline code in the first mate's replies and shows raw HTML as text.
+  The compact reply line keeps its existing plain-text presentation.
   A day line separates days, a time shows where the minute changes, the captain's words are whole in the grey bubble, and a problem reads in `--danger`.
   A message taken back draws Reverted before its struck bubble, as on the strip; a replacement draws an Edited mark under its bubble that unfolds the words it replaced (`takenBack` and `replaces` on a message round).
   Cards lists the cards waiting on the captain first, those put aside included and those still waiting on their author's first close-out left out, newest first, then the cards they answered, newest first, each once with what they last did and when.

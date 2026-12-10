@@ -27,6 +27,7 @@ import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
 import { useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
+import { ConversationReply } from "./ConversationReply";
 import {
   type ConversationLoaded,
   conversationReadingPlaceId,
@@ -247,7 +248,11 @@ function Mate({
         data-conversation-words=""
         data-state={words === null ? "working" : problem ? "problem" : "reply"}
       >
-        {words ?? m.shellLastTurnWorking()}
+        {who === "firstmate" && words !== null && !problem ? (
+          <ConversationReply words={words} />
+        ) : (
+          (words ?? m.shellLastTurnWorking())
+        )}
       </div>
     </div>
   );

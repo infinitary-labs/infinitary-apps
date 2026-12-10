@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "conversation-reply-markdown",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "First mate replies in Conversation show Markdown formatting",
+      "body": "On the desktop, the Everything view shows bullet lists, bold text and inline code in first mate replies, instead of their Markdown marks.",
+      "picture": {
+        "dark": "conversation-reply-markdown-dark.webp",
+        "light": "conversation-reply-markdown-light.webp",
+        "alt": "In Conversation, the first mate's reply shows a bulleted list with bold Build and Release labels and build-42 in monospace"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

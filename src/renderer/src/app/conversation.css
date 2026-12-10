@@ -185,6 +185,15 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+.conversation-words ul {
+  margin-block: 0;
+  padding-inline-start: var(--space-4);
+  list-style: disc;
+}
+.conversation-words code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
 .conversation-words[data-state="working"] {
   color: var(--fg-3);
 }

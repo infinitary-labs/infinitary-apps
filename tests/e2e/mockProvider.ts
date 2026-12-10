@@ -18,6 +18,7 @@ import {
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import { WELCOME_WAKE_WORDS } from "../../src/core/orchestrator/noticeWakes";
 import { FINISHED_REPORT_WORDS } from "../../src/core/orchestrator/reportWakes";
+import { messageBesideSourcesRefusal } from "../../src/core/orchestrator/turnSources";
 import { FIRSTMATE_PERSONA, KIND_CLASSIFIER_OPENING } from "../../src/core/pi/piResources";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../../src/core/storage/sessionReader";
 import {
@@ -1098,9 +1099,9 @@ export async function startMockProvider(
           // A call the host refused for naming no source beside a wake goes
           // again naming the captain's message the refusal lists, as a model
           // reading the refusal does (INF-11307).
-          const named = hasToolResults ? refusedCallNamed(body, latestUserTail) : undefined;
-          if (named) {
-            streamToolCalls([named], true);
+          const named = hasToolResults ? refusedCallsNamed(body) : [];
+          if (named.length > 0) {
+            streamToolCalls(named, true);
             return;
           }
           // The answer-delivery retry (a captain message nothing took effect
@@ -1519,11 +1520,18 @@ export async function startMockProvider(
 }
 
 /**
- * The newest open_asks id in a served context block, whole or as the rows
- * that changed (`changed[N]{ask_id,...}`): either lists newest first.
+ * The newest open_asks id in a served context block, newest first in every
+ * form the context writes: a table (`open_asks[N]{ask_id,...}:`), its
+ * changed rows as a table (`changed[N]{ask_id,...}:`), or its changed rows
+ * as a list (`changed[N]:` then `- ask_id: ...`) when a row carries a
+ * nested field such as `running`.
  */
 function newestOpenAsk(served: string): string | undefined {
-  return served.match(/open_asks[\s\S]{0,40}?\{ask_id[^}]*\}:(?:\\n|\n)\s*([0-9a-f]{8})/)?.[1];
+  const at = served.indexOf("open_asks");
+  if (at < 0) return undefined;
+  return served
+    .slice(at, at + 400)
+    .match(/(?:\{ask_id[^}]*\}:(?:\\n|\n)\s*|- ask_id: )([0-9a-f]{8})/)?.[1];
 }
 
 /** Whether the newest captain segment served is words they typed, not a card's choice. */
@@ -1542,20 +1550,29 @@ function namingAsk(call: ScriptedCall, askId: string): ScriptedCall {
 }
 
 /**
- * The first mate's last call again, naming the newest captain message its
- * refusal lists, when the host refused it for leaving its source to the turn.
+ * The words that tell a refusal for leaving an action's source to the turn
+ * (`messageBesideSourcesRefusal`): what follows the held sources, up to its
+ * first comma.
  */
-function refusedCallNamed(body: string, latestUserTail: string): ScriptedCall | undefined {
-  if (!latestUserTail.includes("name the one this action answers")) return undefined;
-  const askId = [...latestUserTail.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
-  if (!askId) return undefined;
+const SOURCE_REFUSAL = messageBesideSourcesRefusal(["0"], []).split(": ")[1]?.split(",")[0] ?? "";
+
+/**
+ * The first mate's last calls again, each the host refused for leaving its
+ * source to the turn, naming the newest captain message its own refusal
+ * lists. A scripted turn makes several calls at once, and each refused one
+ * goes again, in order, as a model reading the refusals does.
+ */
+function refusedCallsNamed(body: string): ScriptedCall[] {
   let request: unknown;
   try {
     request = JSON.parse(body);
   } catch {
-    return undefined;
+    return [];
   }
-  const calls: { name: string; args: Record<string, unknown> }[] = [];
+  /** The model's answers in order, each the calls it made at once. */
+  const batches: { id: string; name: string; args: Record<string, unknown> }[][] = [];
+  const results = new Map<string, string>();
+  let resultSince = true;
   const parsed = (text: unknown) => {
     try {
       return typeof text === "string" ? (JSON.parse(text) as Record<string, unknown>) : {};
@@ -1563,25 +1580,47 @@ function refusedCallNamed(body: string, latestUserTail: string): ScriptedCall | 
       return {};
     }
   };
+  const call = (id: unknown, name: string, args: Record<string, unknown>) => {
+    if (resultSince) batches.push([]);
+    resultSince = false;
+    batches.at(-1)?.push({ id: String(id ?? ""), name, args });
+  };
+  const result = (id: string, content: unknown) => {
+    resultSince = true;
+    results.set(id, typeof content === "string" ? content : JSON.stringify(content ?? ""));
+  };
   const visit = (item: unknown) => {
     if (!item || typeof item !== "object") return;
     const entry = item as Record<string, unknown>;
-    // Chat completions, Anthropic messages and responses each say a call their own way.
+    // Chat completions, Anthropic messages and responses each say a call
+    // and its result their own way.
     if (Array.isArray(entry.tool_calls))
-      for (const call of entry.tool_calls as { function?: { name?: string; arguments?: string } }[])
-        if (call.function?.name)
-          calls.push({ name: call.function.name, args: parsed(call.function.arguments) });
+      for (const one of entry.tool_calls as {
+        id?: string;
+        function?: { name?: string; arguments?: string };
+      }[])
+        if (one.function?.name) call(one.id, one.function.name, parsed(one.function.arguments));
+    if (entry.role === "tool" && typeof entry.tool_call_id === "string")
+      result(entry.tool_call_id, entry.content);
     if (entry.type === "tool_use" && typeof entry.name === "string")
-      calls.push({ name: entry.name, args: (entry.input ?? {}) as Record<string, unknown> });
+      call(entry.id, entry.name, (entry.input ?? {}) as Record<string, unknown>);
+    if (entry.type === "tool_result" && typeof entry.tool_use_id === "string")
+      result(entry.tool_use_id, entry.content);
     if (entry.type === "function_call" && typeof entry.name === "string")
-      calls.push({ name: entry.name, args: parsed(entry.arguments) });
+      call(entry.call_id, entry.name, parsed(entry.arguments));
+    if (entry.type === "function_call_output" && typeof entry.call_id === "string")
+      result(entry.call_id, entry.output);
     for (const value of Object.values(entry)) if (Array.isArray(value)) value.forEach(visit);
   };
   visit(request);
-  const last = calls.at(-1);
-  if (!last || "ask_id" in last.args) return undefined;
-  const name = last.name.startsWith(CLAUDE_SEAT_TOOL_PREFIX)
-    ? last.name.slice(CLAUDE_SEAT_TOOL_PREFIX.length)
-    : last.name;
-  return { name, args: { ...last.args, ask_id: askId } } as ScriptedCall;
+  return (batches.at(-1) ?? []).flatMap((made) => {
+    const answer = results.get(made.id);
+    if (!answer?.includes(SOURCE_REFUSAL) || "ask_id" in made.args) return [];
+    const askId = [...answer.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
+    if (!askId) return [];
+    const name = made.name.startsWith(CLAUDE_SEAT_TOOL_PREFIX)
+      ? made.name.slice(CLAUDE_SEAT_TOOL_PREFIX.length)
+      : made.name;
+    return [{ name, args: { ...made.args, ask_id: askId } } as ScriptedCall];
+  });
 }

@@ -20,6 +20,7 @@ import { WORK_UPDATE_ORDER } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../../../tests/helpers/socketForward";
 import {
@@ -1013,8 +1014,8 @@ describe("running work for a home", () => {
     const at = await joined();
     const dir = scratchDir("infinitary-worker-policy-");
     const owner = await createManagedPolicy({ standIns: { policyDir: dir } });
-    const entered = Promise.withResolvers<void>();
-    const proceed = Promise.withResolvers<void>();
+    const entered = deferred<void>();
+    const proceed = deferred<void>();
     const receipt = join(at.dataDir, "updated-release");
     try {
       const started = startHelper({

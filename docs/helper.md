@@ -7,7 +7,8 @@ Its words in Terminal are the design skill's `components/devices/AddAMac`; a per
 When the administrator sets `disableRemoteAccess`, this computer refuses `work join`, an interactive `work run`, and remote setup and maintenance commands.
 An installed background run waits without network activity until the policy lifts.
 A live policy change closes the work run’s device sockets and stops its standby peers immediately, without removing enrollment.
-It refuses new remote steps and cancels remote preparation. A local update, rejoin, restart, removal or home move already under way finishes.
+It refuses new remote steps and cancels remote preparation.
+A local update, rejoin, restart, removal or home move already under way finishes.
 
 ## What it is
 

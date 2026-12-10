@@ -4,7 +4,7 @@ import { type ComputerSignIns, devicePlace } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
 import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { PlacedAccounts } from "../placed/placedAccounts";
-import type { QuotaGateReads } from "../routing/quotaGate";
+import { buildModelsCatalog } from "../quota/catalog";
 import { quotaGateWhere } from "./quotaGateWhere";
 
 /**
@@ -73,7 +73,8 @@ function says(signs: readonly Sign[]): ComputerSignIns {
 /**
  * The gate as the home wires it (`startHomeCrew`), with this Mac's own
  * accounts as `home` says them and the Mac mini's as `mini` says them; every
- * task is in `PROJECT`.
+ * task is in `PROJECT`. This Mac serves GPT-6 Astra while one of its own
+ * sign-ins does, and its catalog is built from its readings, as routing's.
  */
 function gateOver(home: ComputerSignIns, mini: ComputerSignIns) {
   const selectors = computerSelectors(() => mini, {
@@ -89,28 +90,17 @@ function gateOver(home: ComputerSignIns, mini: ComputerSignIns) {
     selectors: () => selectors,
     now: () => NOW,
   });
-  const homeModels = (taskId: string | undefined) =>
-    home.accounts.length === 0
-      ? []
-      : [{ provider: ASTRA.provider, id: ASTRA.id }].filter((model) =>
-          selectors.at(null).servesProject(model.provider, taskId, model.id),
-        );
-  const homeReads = (taskId: string | undefined): QuotaGateReads => ({
-    availableModels: () => homeModels(taskId),
+  const readings = home.quota?.providers ?? [];
+  return quotaGateWhere({
+    availableModels: () =>
+      home.accounts.length === 0 ? [] : [{ provider: ASTRA.provider, id: ASTRA.id }],
     slotsOf: () => ["high"],
     quota: {
-      latest: () => ({ providers: home.quota?.providers ?? [] }),
-      latestModels: () => ({ models: [] }),
+      latest: () => ({ providers: readings }),
+      latestModels: () => buildModelsCatalog([ASTRA], readings, new Date(NOW).toISOString(), NOW),
     },
-  });
-  return quotaGateWhere({
-    home: homeReads,
+    selectors,
     pool: (deviceId, taskId) => accounts.served(deviceId, false, taskId),
-    allows: (deviceId, taskId) => {
-      const selector = selectors.at(deviceId);
-      const project = selector.projectOf(taskId);
-      return (accountId) => selector.allows(accountId, project);
-    },
   });
 }
 
@@ -139,15 +129,13 @@ describe("a wait for an allowance's reset, on the computer its task runs on", ()
 
   it("holds while that computer's pool cannot be read", async () => {
     const cleared = quotaGateWhere({
-      home: () => ({
-        availableModels: () => [],
-        slotsOf: () => ["high"],
-        quota: { latest: () => undefined, latestModels: () => undefined },
-      }),
+      availableModels: () => [],
+      slotsOf: () => ["high"],
+      quota: { latest: () => undefined, latestModels: () => undefined },
+      selectors: computerSelectors(() => NONE, { now: () => NOW, projectOf: () => PROJECT }),
       pool: async () => {
         throw new Error("Mac mini did not say what it serves now.");
       },
-      allows: () => () => true,
     });
     expect(await cleared("codex", "mini", TASK)).toBe(false);
   });
@@ -187,13 +175,23 @@ function everyComputer(): Sign[][] {
   ];
 }
 
-/** The rule, worked out from the signs alone: a sign-in Use on lets serve the task reads room. */
+const lets = (sign: Sign) => sign.useOn === undefined || sign.useOn.includes(PROJECT);
+
+/** The provider rule, worked out from the signs alone: a sign-in Use on lets serve the task reads room. */
 function ruleClears(signs: readonly Sign[]): boolean {
-  return signs.some(
-    (sign) =>
-      (sign.useOn === undefined || sign.useOn.includes(PROJECT)) &&
-      sign.percent !== undefined &&
-      sign.percent > 0,
+  return signs.some((sign) => lets(sign) && sign.percent !== undefined && sign.percent > 0);
+}
+
+/**
+ * The bucket rule, from the signs alone: among the sign-ins Use on lets
+ * serve the task, one that is read reads room, or none is read yet, since
+ * unknown headroom stays eligible (`quotaGateCleared`).
+ */
+function bucketClears(signs: readonly Sign[]): boolean {
+  const lettingIn = signs.filter(lets);
+  const read = lettingIn.filter((sign) => sign.percent !== undefined);
+  return (
+    lettingIn.length > 0 && (read.length === 0 || read.some((sign) => (sign.percent ?? 0) > 0))
   );
 }
 
@@ -211,6 +209,22 @@ describe("the gate rule, bounded: every computer of up to two sign-ins, here and
       cases += 2;
     }
     // One empty computer, 9 with one sign-in, 81 with two; each read here and there.
+    expect(cases).toBe((1 + 9 + 81) * 2);
+  });
+
+  it("clears a slot's gate exactly when a read sign-in whose Use on serves the task reads room, or none is read", async () => {
+    let cases = 0;
+    for (const signs of everyComputer()) {
+      const expected = bucketClears(signs);
+      const what = JSON.stringify(signs);
+      expect(await gateOver(says(signs), NONE)("bucket:high", null, TASK), `here ${what}`).toBe(
+        expected,
+      );
+      expect(await gateOver(NONE, says(signs))("bucket:high", "mini", TASK), `there ${what}`).toBe(
+        expected,
+      );
+      cases += 2;
+    }
     expect(cases).toBe((1 + 9 + 81) * 2);
   });
 });

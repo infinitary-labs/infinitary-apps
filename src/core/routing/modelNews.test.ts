@@ -35,18 +35,22 @@ describe("model news", () => {
 
 // INF-11366's plan, part 2 (gap 11): a model leaving an account on a
 // computer that runs work is said as one leaving the home's own, from a
-// list that computer marks read, and never from one it does not.
+// list that computer marks read, and never from one it does not. A Claude
+// account's read list is the case a real computer sends: a Codex or Grok
+// list there never drops a slotted model, which this Mac keeps
+// (`narrowServedThere`).
 describe("model news over every computer's accounts", () => {
   const MAC_MINI = "dev-mac-mini";
+  const CLAUDE = "anthropic-claude";
   const said = (ids: readonly string[], read: boolean | undefined): ComputerSignIns =>
     computerSignInsSchema.parse({
       providers: [],
       accounts: [
         {
-          id: "acct-grok-there",
-          providerId: "xai",
-          kind: "api_key",
-          label: "team",
+          id: "acct-claude-there",
+          providerId: CLAUDE,
+          kind: "subscription_oauth",
+          label: "work",
           enabled: true,
           connected: true,
           pinned: false,
@@ -56,28 +60,29 @@ describe("model news over every computer's accounts", () => {
       quota: null,
       served: [
         {
-          accountId: "acct-grok-there",
-          models: ids.map((id) => ({ provider: "xai", id })),
+          accountId: "acct-claude-there",
+          models: ids.map((id) => ({ provider: CLAUDE, id })),
           ...(read === undefined ? {} : { read }),
         },
       ],
     });
+  const SERVED = ["claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5"];
   const world = () => {
     const settings = new SettingsStore(openInMemoryDatabase());
     const slots = new ModelSlots({
       settings,
       accounts: () => [
         {
-          accountId: "acct-grok-there",
-          accountLabel: "team",
-          providerId: "xai",
-          models: ["grok-4.7", "grok-4.6", "grok-build-0.1"].map((id) => ({ provider: "xai", id })),
+          accountId: "acct-claude-there",
+          accountLabel: "work",
+          providerId: CLAUDE,
+          models: SERVED.map((id) => ({ provider: CLAUDE, id })),
         },
       ],
       quotaModels: () => undefined,
     });
     slots.reconcile();
-    slots.setSlotMembership("xai/grok-4.6", "low", true);
+    slots.setSlotMembership(`${CLAUDE}/claude-sonnet-4-6`, "low", true);
     const notes: string[] = [];
     const pass = (computers: readonly { deviceId: string; said: ComputerSignIns }[]) =>
       reconcileModelNews({
@@ -85,28 +90,28 @@ describe("model news over every computer's accounts", () => {
         served: { reads: () => true, read: () => undefined },
         computers,
         slots,
-        providerName: () => "Grok",
+        providerName: () => "Claude",
         note: (text) => notes.push(text),
       });
     return { pass, notes };
   };
+  const gone = (notes: readonly string[]) =>
+    notes.filter((text) => text.startsWith(modelGoneLead("Claude")));
 
   it("says a model left an account there once its read list no longer names it", () => {
     const { pass, notes } = world();
-    pass([{ deviceId: MAC_MINI, said: said(["grok-4.7", "grok-4.6", "grok-build-0.1"], true) }]);
-    expect(notes).toEqual([]);
-    pass([{ deviceId: MAC_MINI, said: said(["grok-4.7", "grok-build-0.1"], true) }]);
-    expect(notes.filter((text) => text.startsWith(modelGoneLead("Grok")))).toEqual([
-      "Grok no longer serves grok-4.6 - it was in low.",
-    ]);
+    pass([{ deviceId: MAC_MINI, said: said(SERVED, true) }]);
+    expect(gone(notes)).toEqual([]);
+    pass([{ deviceId: MAC_MINI, said: said(["claude-opus-4-8", "claude-haiku-4-5"], true) }]);
+    expect(gone(notes)).toEqual(["Claude no longer serves claude-sonnet-4-6 - it was in low."]);
   });
 
   it("says nothing from a list that computer did not read, or from one too old to say", () => {
     for (const read of [false, undefined]) {
       const { pass, notes } = world();
-      pass([{ deviceId: MAC_MINI, said: said(["grok-4.7", "grok-4.6", "grok-build-0.1"], read) }]);
-      pass([{ deviceId: MAC_MINI, said: said(["grok-4.7", "grok-build-0.1"], read) }]);
-      expect(notes.filter((text) => text.startsWith(modelGoneLead("Grok")))).toEqual([]);
+      pass([{ deviceId: MAC_MINI, said: said(SERVED, read) }]);
+      pass([{ deviceId: MAC_MINI, said: said(["claude-opus-4-8", "claude-haiku-4-5"], read) }]);
+      expect(gone(notes)).toEqual([]);
     }
   });
 });

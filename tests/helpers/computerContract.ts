@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { CLAUDE_ACCESS_ALLOWANCE_TEXT, CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
+import type { CustomApiInput } from "@shared/customApi";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { type ComputerSignIns, devicePlace, type LimitRefusal } from "@shared/signIns";
@@ -10,6 +11,7 @@ import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/a
 import { CUT_OFF_REFUSED } from "../../src/core/accounts/credentialHealth";
 import { heldBySignIn, withheldModelsOf } from "../../src/core/computers/accountChoice";
 import type { Computer } from "../../src/core/computers/computers";
+import { quotaGateWhere } from "../../src/core/computers/quotaGateWhere";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
 import { accountLimits } from "../../src/core/placed/accountLimits";
@@ -17,7 +19,6 @@ import { accountKey, PlacedAccounts } from "../../src/core/placed/placedAccounts
 import { allowanceOfComputers } from "../../src/core/quota/allowanceAt";
 import { allowanceLine } from "../../src/core/quota/homeQuota";
 import { reportedSnapshots } from "../../src/core/routing/modelNews";
-import { poolGateReads, quotaGateCleared } from "../../src/core/routing/quotaGate";
 import { homeWebSearch } from "../../src/core/search/homeWebSearch";
 import { git } from "../../src/core/workspace/git";
 import { NO_POLICY } from "../../src/shared/managedPolicy";
@@ -77,6 +78,12 @@ export type ComputerWorld = {
     reads: (snapshot: QuotaSnapshotView | null) => void;
     refused: (refusal: LimitRefusal) => void;
   };
+  /**
+   * A checked custom connection's input on a token command with no allowance
+   * reader, against a stand-in model API that answers its check
+   * (`customApiAccountsFixture`).
+   */
+  customConnection: () => Promise<CustomApiInput>;
   /** Takes the computer out of reach; absent for one that never leaves it (the home). */
   drop?: () => void;
   close: () => Promise<void> | void;
@@ -115,7 +122,14 @@ function poolOver(said: ComputerSignIns) {
   });
   return {
     served: (taskId: string) => accounts.served(THERE, false, taskId),
-    allows: (accountId: string) => selectors.at(THERE).allows(accountId, PROJECT),
+    /** The home's quota-reset gate over this computer, as the home wires it (`quotaGateWhere`). */
+    gate: quotaGateWhere({
+      availableModels: () => [],
+      slotsOf: () => ["high"],
+      quota: { latest: () => undefined, latestModels: () => undefined },
+      selectors,
+      pool: (deviceId, taskId) => accounts.served(deviceId, false, taskId),
+    }),
   };
 }
 
@@ -520,6 +534,25 @@ export function computerContract(
       );
     });
 
+    it("says a custom connection on a token command with no allowance reader, so the allowance line offers one on that computer", async () => {
+      const { world: w } = await world();
+      const draft = w.vault.customPrepare(await w.customConnection());
+      await w.vault.customCheck(draft.draftId ?? "", "operator-model");
+      const account = await w.vault.customSave(draft.draftId ?? "", false);
+      try {
+        await w.computer.signIns.fresh();
+        expect(w.computer.signIns.now()?.readerless).toEqual([
+          { accountId: account.id, providerId: account.providerId, label: "Team hub" },
+        ]);
+        const on = w.computer.place ? ` ${w.computer.place.where}` : "";
+        expect(allowanceLine(allowanceOfComputers([w.computer]), {})).toContain(
+          `${account.providerId}/Team hub${on} not measured (account ${account.id}: custom connection with a token command and no allowance reader, reader offer none;`,
+        );
+      } finally {
+        await w.vault.remove(account.id);
+      }
+    });
+
     it("says which of its lists it read, so a departure reads only those", async () => {
       const { world: w, accounts } = await world();
       const said = (await w.computer.signIns.fresh())?.signIns;
@@ -539,11 +572,7 @@ export function computerContract(
       const cleared = async () => {
         const said = (await signIns.said())?.signIns;
         if (!said) throw new Error("the computer said nothing");
-        const pool = poolOver(said);
-        return quotaGateCleared(
-          "bucket:high",
-          poolGateReads(await pool.served(TASK), () => ["high"], pool.allows),
-        );
+        return poolOver(said).gate("bucket:high", THERE, TASK);
       };
       expect(await cleared()).toBe(false);
       await signIns.set({ kind: "use-on", accountId: accounts.claude, projects: [PROJECT] });

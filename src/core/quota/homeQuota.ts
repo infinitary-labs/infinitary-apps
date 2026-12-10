@@ -25,6 +25,7 @@ import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import type { Computer } from "../computers/computers";
 import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
@@ -32,7 +33,7 @@ import { formatServedLocalTime } from "../prompts/timeZone";
 import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
-import type { AllowanceAt } from "./allowanceAt";
+import { type AllowanceAt, allowanceOfComputers } from "./allowanceAt";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
 import {
@@ -105,10 +106,10 @@ export type HomeQuota = {
   readerChanged: (accountId: string) => void;
   /**
    * The first mate's one-line allowance digest (`allowanceLine`): the
-   * home's own accounts, then each other computer's in `others`, as the
-   * computer port reads them (`allowanceAt`).
+   * home's own accounts, then each computer that runs work's, as the
+   * computer port reads them (`allowanceOfComputers`).
    */
-  contextLine: (others?: readonly AllowanceAt[]) => string;
+  contextLine: () => string;
   /**
    * A changed login (the machine's Claude login switched, say): what the old
    * login was refused or read is not this account's any more, so its saved
@@ -168,6 +169,8 @@ export function startHomeQuota(options: {
    * the home connection's one budget.
    */
   copies?: () => readonly BudgetCopy[];
+  /** Each computer that runs work, through the computer port (`ComputerPort.at`); absent, none. */
+  computers?: () => readonly Pick<Computer, "place" | "signIns">[];
 }): HomeQuota {
   const { db, own, auth } = options;
   const { vault, served, allowance } = own;
@@ -515,7 +518,7 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
-    contextLine: (others = []) =>
+    contextLine: () =>
       allowanceLine(
         [
           {
@@ -523,7 +526,7 @@ export function startHomeQuota(options: {
             limitRefused: allowance.refusedForLimit(),
             readerless: customTokenConnectionsWithoutReader(vault),
           },
-          ...others,
+          ...allowanceOfComputers(options.computers?.() ?? []),
         ],
         options.allowanceReaderOffers?.() ?? {},
       ),
@@ -551,7 +554,7 @@ export { type CustomTokenConnection, customTokenConnectionsWithoutReader } from 
 /**
  * The first mate's allowance line over every computer it is given
  * (docs/quota.md, "Offering a reader"): each computer's accounts by the one
- * rule `quotaContextLine` words, those of a computer that runs work named
+ * rule `lineParts` words, those of a computer that runs work named
  * with where they are, and the first mate's reader offers kept by account
  * id on the home.
  */
@@ -580,7 +583,7 @@ export function allowanceLine(
 export type ReaderFacts = {
   offers: AllowanceReaderOffers;
   limitRefusedAt: (accountId: string) => number | undefined;
-  /** Enabled custom connections on the home with a token command and no allowance reader. */
+  /** Enabled custom connections on that computer with a token command and no allowance reader. */
   customTokenConnections?: readonly CustomTokenConnection[];
 };
 

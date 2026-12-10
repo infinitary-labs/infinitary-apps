@@ -206,6 +206,7 @@ The first mate offers, once per account, to have a crewmate write an account's a
   The offer card names the account as its row does and has Start beside Not now; a Not now is kept, and the first mate offers again only when asked for a reader, and puts no button or draft on a card that invites the ask.
 - **The crewmate.**
   On Start, a crewmate finds how the hub reports what is left and writes the reader.
+  It runs on the computer that holds the account, the one the allowance line names after the account's subject, and tries the reader from that computer's home folder, since a reader runs where its account lives.
   A script longer than one command line goes in the kept folder `infinitary-stops-axi keep` answers, with the command as its check (`docs/leftover-programs.md`, "A job the captain asked to keep"), so it outlives the task and Settings, Automation lists it under Kept running.
   A hub key stays where the account's token command keeps its own, never in the command: a reader runs with no task, so it reaches no Secrets.
   The crewmate runs the command in its own shell; no crewmate tool reaches the sheet's Check now runner, which the person presses in the sheet.
@@ -388,6 +389,8 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 - A resume's check and a pick ask the accounts one lookup at a time, and a computer that runs work's pool reads its last report anew for each, narrowing it against the kept models in settings: each run of a resume's or a pick's lookups shares one read projection of the task record and the facts it composes (`AccountSelectorOptions.readFacts`, `TaskService.readProjection`), so it narrows that report once, however many accounts the computer holds.
 - What stops a task's turns reads the computer it runs on, too: a cut-off or a hold on its model there holds its lane (`AccountServeability`, over that computer's rows), and a task waiting for an allowance's reset goes on once that computer's own sign-ins have room (`quotaGateWhere`).
   The reset gate reads that computer's pool built for the task, as routing builds it, so only an account whose Use on allows the task's project clears it, on every computer (`QuotaGateReads.allows`).
+  A provider's gate counts only those accounts' readings.
+  A level's gate reads each model's catalog row, which is the best of every account's readings; once an account the task's Use on leaves out holds a reading of that model's provider, only the readings of the accounts it lets in judge the model, and none of them read yet stays eligible.
   The gates are checked again when the home's own reading arrives and when a computer that runs work's sign-ins report arrives.
 
 ## Credits past the allowance

@@ -22,7 +22,7 @@ import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
+import { type Computer, computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -92,7 +92,6 @@ import { crewApprovals } from "./policy/crewApprovals";
 import { createManagedPolicy } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
-import { type AllowanceAt, allowanceOfComputers } from "./quota/allowanceAt";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
@@ -497,6 +496,9 @@ export async function createServices(
   // A home connection's copies on computers that run work count against its
   // one budget and are routed there by it (docs/quota.md, "A spending budget").
   let budgetCopies: () => BudgetCopy[] = () => [];
+  // Each computer that runs work, whose accounts follow the home's on the
+  // first mate's allowance line (docs/quota.md, "Offering a reader").
+  let workComputers: () => Computer[] = () => [];
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -513,6 +515,7 @@ export async function createServices(
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,
     copies: () => budgetCopies(),
+    computers: () => workComputers(),
   });
   const quota = homeQuota.quota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
@@ -1221,7 +1224,6 @@ export async function createServices(
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
-  let computersAllowance: () => AllowanceAt[] = () => [];
   const firstmate = startHomeFirstmate({
     step,
     corrections,
@@ -1253,7 +1255,7 @@ export async function createServices(
     localSeat,
     routing: homeRouting,
     slots,
-    homeQuota: { contextLine: () => homeQuota.contextLine(computersAllowance()) },
+    homeQuota,
     repos,
     supervisor,
     tasks,
@@ -1432,8 +1434,7 @@ export async function createServices(
     }),
     (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
   );
-  computersAllowance = () =>
-    allowanceOfComputers(deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId)));
+  workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
   firstmate.startDeliveryAtBoot();
   const credits = startHomeCredits({
     homeQuota,

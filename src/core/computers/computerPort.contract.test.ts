@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { CustomApiInput } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
@@ -22,6 +23,7 @@ import type { HeldForges } from "../helper/forges";
 import { SignInHost } from "../helper/signIns";
 import { WorkingCopies } from "../helper/workingCopies";
 import { appPathsFor } from "../paths";
+import { fixture, input } from "../pi/customApiAccountsFixture";
 import { SaidPolicies } from "../policy/computerPolicies";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { reportPolicy } from "../policy/reportPolicy";
@@ -238,6 +240,17 @@ async function homeWorld(prefix: string) {
   };
 }
 
+/** A custom connection on a token command, checked against a stand-in model API, with no allowance reader. */
+async function customConnection(): Promise<CustomApiInput> {
+  const api = await fixture();
+  return {
+    ...input(api.baseUrl),
+    label: "Team hub",
+    key: "",
+    tokenCommand: { command: "printf hub-token-0001", refreshSeconds: 300 },
+  };
+}
+
 computerContract("the home's own", async () => {
   const {
     computer,
@@ -255,6 +268,7 @@ computerContract("the home's own", async () => {
     world: {
       computer,
       vault,
+      customConnection,
       loginControl,
       copyFixture,
       forgeCancels: () => told.forgeCancels,
@@ -384,6 +398,7 @@ async function remoteWorld(prefix: string) {
     world: {
       computer,
       vault,
+      customConnection,
       loginControl,
       copyFixture: copies.fixture,
       forgeCancels: () => forgeCancels,

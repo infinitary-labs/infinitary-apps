@@ -1,3 +1,4 @@
+import type { AccountSelector } from "../routing/accountRouter";
 import { poolGateReads, type QuotaGateReads, quotaGateCleared } from "../routing/quotaGate";
 import type { RoutingPool } from "../routing/router";
 
@@ -11,23 +12,42 @@ import type { RoutingPool } from "../routing/router";
  * computer alike. A computer whose pool cannot be read keeps the gate.
  */
 export function quotaGateWhere(options: {
-  /** The home's own reads for one task's gate, its models those an account allowed for the task serves. */
-  home: (taskId: string | undefined) => QuotaGateReads;
+  /** The home's routing pool: every model one of its sign-ins serves now. */
+  availableModels: QuotaGateReads["availableModels"];
+  slotsOf: QuotaGateReads["slotsOf"];
+  /** The home's own readings and catalog. */
+  quota: QuotaGateReads["quota"];
+  /** Every computer's account selector (`AccountSelectors.at`). */
+  selectors: {
+    at(deviceId: string | null): Pick<AccountSelector, "servesProject" | "projectOf" | "allows">;
+  };
   /** A computer's pool for the task (`CrewMachines.served`), its Use on applied. */
   pool: (
     deviceId: string,
     taskId: string | undefined,
   ) => Promise<Pick<RoutingPool, "available" | "catalog" | "readings">>;
-  /** Whether an account on that computer may serve the task's project (`AccountSelector.allows`). */
-  allows: (deviceId: string | null, taskId: string | undefined) => (accountId: string) => boolean;
 }): (ref: string, deviceId: string | null, taskId?: string) => Promise<boolean> {
+  const allows = (deviceId: string | null, taskId: string | undefined) => {
+    const selector = options.selectors.at(deviceId);
+    const project = selector.projectOf(taskId);
+    return (accountId: string) => selector.allows(accountId, project);
+  };
   return async (ref, deviceId, taskId) => {
-    const home = options.home(taskId);
-    if (deviceId === null)
-      return quotaGateCleared(ref, { ...home, allows: options.allows(null, taskId) });
+    if (deviceId === null) {
+      const home = options.selectors.at(null);
+      return quotaGateCleared(ref, {
+        availableModels: () =>
+          options
+            .availableModels()
+            .filter((model) => home.servesProject(model.provider, taskId, model.id)),
+        slotsOf: options.slotsOf,
+        quota: options.quota,
+        allows: allows(null, taskId),
+      });
+    }
     const pool = await options.pool(deviceId, taskId).catch(() => undefined);
     return pool
-      ? quotaGateCleared(ref, poolGateReads(pool, home.slotsOf, options.allows(deviceId, taskId)))
+      ? quotaGateCleared(ref, poolGateReads(pool, options.slotsOf, allows(deviceId, taskId)))
       : false;
   };
 }

@@ -102,8 +102,9 @@ export type ModelNewsSources = {
  *
  * It runs on the same beats the availability snapshot moves on: app start,
  * the daily liveness sweep, every quota refresh (which is also when a 4h
- * pi.dev catalog overlay has had a chance to land), and after an account
- * is added.
+ * pi.dev catalog overlay has had a chance to land), after an account is
+ * added, and when a computer that runs work reports its sign-ins
+ * (`computerReported`).
  */
 export function reconcileModelNews(sources: ModelNewsSources): void {
   const { vault, served, slots, providerName, note } = sources;

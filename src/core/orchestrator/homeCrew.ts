@@ -512,20 +512,11 @@ export function startHomeCrew({
       : {}),
     quotaGateRefValid,
     quotaGateCleared: quotaGateWhere({
-      home: (taskId) => ({
-        availableModels: () =>
-          availableModels().filter((model) =>
-            selectors.at(null).servesProject(model.provider, taskId, model.id),
-          ),
-        slotsOf: (model) => slots.slotsOf(model),
-        quota,
-      }),
+      availableModels,
+      slotsOf: (model) => slots.slotsOf(model),
+      quota,
+      selectors,
       pool: (deviceId, taskId) => placed.served(deviceId, false, taskId),
-      allows: (deviceId, taskId) => {
-        const selector = selectors.at(deviceId);
-        const project = selector.projectOf(taskId);
-        return (accountId) => selector.allows(accountId, project);
-      },
     }),
     broadcastEvent,
     crewCountsPass: () => crewCountsPass(),

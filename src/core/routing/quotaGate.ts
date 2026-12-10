@@ -3,6 +3,7 @@ import {
   answersOnCredits,
   isAllowanceProvider,
   type ModelsCatalogView,
+  type QuotaProviderView,
   type QuotaSnapshotView,
   servedModelKey,
 } from "@shared/quota";
@@ -64,17 +65,31 @@ export function quotaGateRefValid(ref: string): boolean {
  * clears when any available model placed in that slot has headroom, or
  * unknown headroom - uncertainty stays eligible - so a slot no model sits
  * in clears only once one is placed there, never on a reset. A provider
- * ref clears when any of its windows has headroom, on an account whose Use
- * on serves the task (`allows`). Either clears, too, on an account that
- * keeps going on credits (`answersOnCredits`).
+ * ref clears when any of its windows has headroom. Either counts only the
+ * readings of accounts whose Use on serves the task (`allows`), and either
+ * clears, too, on an account that keeps going on credits
+ * (`answersOnCredits`).
  */
 export function quotaGateCleared(ref: string, reads: QuotaGateReads): boolean {
+  const allowed = (provider: QuotaProviderView) =>
+    provider.accountId === undefined || reads.allows?.(provider.accountId) !== false;
   if (ref.startsWith("bucket:")) {
     const bucket = ref.slice("bucket:".length) as Slot;
     const catalog = reads.quota.latestModels()?.models ?? [];
     return reads.availableModels().some((model) => {
       if (!reads.slotsOf(model).includes(bucket)) return false;
       const row = catalog.find((entry) => servedModelKey(entry) === servedModelKey(model));
+      // The catalog row is the best of every account's readings; once an
+      // account the task's Use on leaves out holds a reading of the row's
+      // provider, only the readings of the accounts it lets in judge it, and
+      // none read yet stays eligible.
+      const readings = (row ? (reads.quota.latest()?.providers ?? []) : []).filter(
+        (provider) => provider.provider === row?.provider,
+      );
+      if (readings.some((provider) => !allowed(provider))) {
+        const lettingIn = readings.filter(allowed);
+        return lettingIn.length === 0 || lettingIn.some(hasRoom);
+      }
       // A spent allowance that keeps going on credits serves (INF-4104).
       return !(row && allowanceSpent(row));
     });
@@ -83,14 +98,17 @@ export function quotaGateCleared(ref: string, reads: QuotaGateReads): boolean {
     reads.quota
       .latest()
       ?.providers.some(
-        (provider) =>
-          provider.provider === ref &&
-          (provider.accountId === undefined || reads.allows?.(provider.accountId) !== false) &&
-          (answersOnCredits(provider) ||
-            provider.windows.some(
-              (window) =>
-                typeof window.percentRemaining !== "number" || window.percentRemaining > 0,
-            )),
+        (provider) => provider.provider === ref && allowed(provider) && hasRoom(provider),
       ) ?? false
+  );
+}
+
+/** A reading with a window that has headroom, or unknown headroom, or one that keeps going on credits. */
+function hasRoom(provider: QuotaProviderView): boolean {
+  return (
+    answersOnCredits(provider) ||
+    provider.windows.some(
+      (window) => typeof window.percentRemaining !== "number" || window.percentRemaining > 0,
+    )
   );
 }

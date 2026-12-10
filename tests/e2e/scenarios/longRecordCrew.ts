@@ -1,6 +1,6 @@
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import { prose } from "../captainSizedRecord";
-import type { Scenario } from "../mockProvider";
+import type { Scenario, ScenarioAnswer, ScenarioRequest } from "../mockProvider";
 
 /**
  * A long task's crewmate and the tasks beside it (the latency check's long
@@ -59,7 +59,20 @@ const note = (round: number, n: number): ScriptedCall => ({
   },
 });
 
-export const longRecordCrew: Scenario = () => (request) => {
+/**
+ * The paced look-ups the stand-in has answered: the first comes only once the
+ * whole history is written. Counted here, since the record the window reads
+ * may carry less of the history than the app keeps.
+ */
+let pacedLooks = 0;
+export const pacedLooksAnswered = () => pacedLooks;
+
+export const longRecordCrew: Scenario = () => {
+  pacedLooks = 0;
+  return answer;
+};
+
+const answer = (request: ScenarioRequest): ScenarioAnswer | undefined => {
   const { body, isFirstmate, wantsStream } = request;
   if (isFirstmate || !wantsStream) return undefined;
   if (body.includes(BOARD_CREW_MARKER)) {
@@ -79,6 +92,7 @@ export const longRecordCrew: Scenario = () => (request) => {
   if (noteRounds < NOTE_ROUNDS)
     return { calls: Array.from({ length: NOTES_PER_ROUND }, (_, n) => note(noteRounds, n)) };
   const paced = body.split("notes/paced-look-").length;
+  pacedLooks += 1;
   return {
     afterMs: LONG_RECORD_CALL_MS,
     calls: [{ name: "read", args: { path: `notes/paced-look-${paced}.md` } }],

@@ -24,18 +24,33 @@ class JoinAwayJourney : Journey() {
         launchFresh()
         join()
         cardTitle("Your phone is reading your Mac")
-        // A short trip away: the phone comes back in reach with what changed meanwhile.
+        // A short trip away keeps the connection, as on the iPhone: the return is in reach at once, on the same
+        // connection, with what changed meanwhile already read.
+        val connections = readings().getInt("connections")
         device.pressHome()
+        waitForStop()
         val whileAway = home("change")
-        reopen()
-        reach()
-        // INF-11681: the iPhone keeps its connection through a short trip; Android closes it at once, so the return
-        // dials again. Until that is fixed this waits for the new connection rather than asserting there was none.
-        if (!waitForGone(By.res("reach-line"), 40000)) fail("The phone is not back in reach ${readings()}\n${dump()}")
+        bringBack()
+        assertFalse("No out-of-reach line shows on the return\n${dump()}", exists(By.res("reach-line")))
+        assertEquals("The short trip made no new connection", connections, readings().getInt("connections"))
         val title = whileAway.getString("title")
         showCard(title)
         cardTitle(title)
         home("seen-wait", body = title)
+
+        // A longer trip, past the time the connection is kept, closes it; the return reaches the computer again and
+        // catches up on what it missed.
+        device.pressHome()
+        waitForStop()
+        home("disconnected")
+        val whileLongAway = home("change")
+        bringBack()
+        if (!waitForGone(By.res("reach-line"), 40000)) fail("The phone is not back in reach ${readings()}\n${dump()}")
+        assertEquals("The return after a long trip opens one new connection", connections + 1, readings().getInt("connections"))
+        val replayed = whileLongAway.getString("title")
+        showCard(replayed)
+        cardTitle(replayed)
+        home("seen-wait", body = replayed)
 
         // Leave asks first, and Keep it leaves the join as it was.
         tap(By.res("settings-button"))
@@ -54,7 +69,7 @@ class JoinAwayJourney : Journey() {
         home("offline")
         tap(By.res("settings-button"))
         tap(By.res("settings-computer"))
-        seeText("Forget", 40_000)
+        seeText("Forget", OUT_OF_REACH_MS)
         tap(By.res("computer-leave"))
         seeText("Keep it")
         picture("forget-confirmation")
@@ -77,6 +92,8 @@ class JoinAwayJourney : Journey() {
         submitLink(linkFrom("link-with-unreachable"))
         reach()
         device.pressHome()
+        waitForStop()
+        home("disconnected") // The removal below is proved by refusals, so the kept connection must have closed first.
         home("link") // Keep the real home listening after its final phone is removed.
         val removed = home("remove")
         launch()

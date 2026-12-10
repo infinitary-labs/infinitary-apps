@@ -48,7 +48,7 @@ class JoinAwayJourney : Journey() {
         tap(By.res("computer-leave-confirm"))
         requireVisible(By.res("join-paste"), "Leaving returns to the join screen", REACH_MS)
         assertEquals(0, state().getJSONArray("devices").length())
-        join()
+        join(linkFrom("link"))
 
         // A computer that cannot answer must not keep the phone joined forever: Forget replaces Leave.
         home("offline")
@@ -65,7 +65,7 @@ class JoinAwayJourney : Journey() {
         picture("forgotten")
         assertEquals("Forgetting locally does not claim the computer removed the phone", 1, state().getJSONArray("devices").length())
         home("online")
-        join() // A fresh link reuses the identity still listed on this computer
+        join(linkFrom("link")) // A fresh link reuses the identity still listed on this computer
 
         // Removal: the computer drops the phone and the phone says so.
         home("remove")

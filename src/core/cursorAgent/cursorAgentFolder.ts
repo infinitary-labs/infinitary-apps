@@ -120,10 +120,13 @@ export function ensureCursorAgentHome(
  * back. Undefined, writing nothing, on Windows and when the person has no
  * home or no zsh or bash, where commands keep the account's home.
  *
- * Its folders are made fresh wherever a link or a file stands in their
- * place, and the script replaces whatever had its name rather than writing
- * through it, so the write stays in the account's home. Sessions on one
- * account start at once, so each finds a whole script there at any moment.
+ * It is written only in folders of the app's own in the account's home:
+ * anything but a folder where one goes, a link included, and a folder
+ * where the script goes, refuse the session and stay as they were, never
+ * followed or removed. The script is written beside its name, then
+ * renamed over it, so a script or a link already there is replaced by its
+ * name, never written through. Sessions on one account start at once, so
+ * each finds a whole script there at any moment.
  */
 export function ensureCursorAgentShell(
   home: string,
@@ -139,10 +142,7 @@ export function ensureCursorAgentShell(
   try {
     writeFileSync(staged, shellScript(env.HOME, runs), { mode: 0o700, flag: "wx" });
     chmodSync(staged, 0o700);
-    // A rename replaces a file or a link by its name, never a folder.
-    if (lstatSync(path, { throwIfNoEntry: false })?.isDirectory()) {
-      rmSync(path, { recursive: true, force: true });
-    }
+    // A rename replaces a file or a link by its name, and refuses a folder.
     renameSync(staged, path);
   } finally {
     rmSync(staged, { force: true });
@@ -150,17 +150,18 @@ export function ensureCursorAgentShell(
   return path;
 }
 
-/** A folder made at `path`, where anything but a folder, a link included, is removed and never followed. */
+/**
+ * A folder at `path`, made where nothing stands; anything else there, a
+ * link included, refuses as it stands, never followed or removed.
+ */
 function ownFolder(path: string): void {
-  const found = lstatSync(path, { throwIfNoEntry: false });
-  if (found?.isDirectory()) return;
-  if (found) rmSync(path, { force: true });
   try {
     mkdirSync(path, { mode: 0o700 });
   } catch (caught) {
-    // Another session on the account made it first.
-    if ((caught as NodeJS.ErrnoException).code !== "EEXIST") throw caught;
-    if (!lstatSync(path).isDirectory()) throw caught;
+    // A folder already there was made by an earlier start or another session on the account.
+    if ((caught as NodeJS.ErrnoException).code !== "EEXIST" || !lstatSync(path).isDirectory()) {
+      throw caught;
+    }
   }
 }
 

@@ -50,7 +50,8 @@ On macOS 2.0.15 gives every command it runs its own home, the account's folder, 
 So on macOS and Linux a crewmate's session writes the shell the program runs commands in, `home/.infinitary/shell/<zsh or bash>`, at every start (`ensureCursorAgentShell`), and names it as that run's `SHELL`; a sign-in or sign-out writes none and keeps the person's own `SHELL`.
 It sets `HOME` to the home the session's environment names, the person's own, and `SHELL` to the person's shell, then starts that shell with the program's arguments, so a crewmate's commands read the person's own login files, git and ssh settings, as in the person's own terminal.
 Its name is the shell it starts, since the program takes a `SHELL` by its name alone: the person's `SHELL` when it is zsh or bash and a program they may run, else zsh, then bash, from `PATH`, which is the program's own rule (`personCommandShell`).
-It is written only inside the account's folder: each folder on the way is made afresh where a link or a file stands in its place, and the script is written beside its name, then renamed over it, so a link or a second name there never carries the write outside, and a session starting at the same time always finds a whole script.
+It is written only in folders of the app's own inside the account's folder: anything but a folder where one of them goes, a link included, or a folder where the script goes, refuses the session and stays as it was, never followed or removed.
+The script is written beside its name, then renamed over it, so a link or a second name there never carries the write outside, and a session starting at the same time always finds a whole script.
 Where neither shell is found, and on Windows, the app writes no shell and commands keep the account's folder as their home.
 On Windows the config's `[env]` names the person's profile folder as `USERPROFILE` instead; no Windows run has yet shown whether the program's commands take it.
 

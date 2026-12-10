@@ -83,6 +83,16 @@ export class SessionPolicyRefusal extends Error {
   }
 }
 
+/** The runbooks a session serves under `own`, or `SessionPolicyRefusal` thrown when it refuses them. */
+export function runbooksUnder(
+  runbooks: readonly ServedRunbook[],
+  own: EffectivePolicy,
+): ServedRunbook[] {
+  const shaped = sessionPolicy({ runbooks }, own);
+  if (shaped.refusal) throw new SessionPolicyRefusal(shaped.refusal);
+  return shaped.runbooks;
+}
+
 /**
  * The refusal for a session whose model is not Claude's while this
  * computer's own policy keeps its crew outside Full access: only Claude's

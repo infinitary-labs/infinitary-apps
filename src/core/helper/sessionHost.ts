@@ -794,9 +794,10 @@ export class SessionHost {
     let lingering = false;
     let state: PlacedState | undefined;
     const opening = (async () => {
-      // This computer's own policy holds what the home sent, the strictest
-      // winning, before anything is bound (docs/managed-policy.md, "On every computer").
-      const own = this.options.policy?.() ?? NO_POLICY;
+      // This computer's own policy, as it is at the open and at each turn, holds what the home
+      // sent, the strictest winning (docs/managed-policy.md, "On every computer").
+      const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
+      const own = ownPolicy();
       const runbooks =
         spec.runbooks ??
         (listsChange(this.options.homeChanges?.(), SESSION_POLICY) ? [] : undefined);
@@ -975,9 +976,7 @@ export class SessionHost {
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
-        // The approval the home sent, held to this computer's own policy as it is now.
-        approval: () =>
-          sessionPolicy({ approval: held.approval }, this.options.policy?.() ?? NO_POLICY).approval,
+        approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
       };
       let session: ModelSession;
       try {

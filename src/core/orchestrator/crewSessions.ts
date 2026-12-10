@@ -19,7 +19,7 @@ import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../pa
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
 import { parseAccountKey } from "../placed/placedAccounts";
 import { sameModel } from "../placed/placedSpecs";
-import { SessionPolicyRefusal, sessionPolicy } from "../policy/sessionPolicy";
+import { runbooksUnder, sessionPolicy } from "../policy/sessionPolicy";
 import { crewRunbookText, crewServing } from "../runbooks/runbooks";
 import { summaryCompaction } from "../session/compaction";
 import {
@@ -216,9 +216,7 @@ export class CrewSessions {
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
         crewServing(policy),
       );
-      const shaped = sessionPolicy({ runbooks: served.served }, policy);
-      if (shaped.refusal) throw new SessionPolicyRefusal(shaped.refusal);
-      servedRunbooks = shaped.runbooks;
+      servedRunbooks = runbooksUnder(served.served, policy);
       Object.assign(briefed, {
         runbookText: crewRunbookText(served),
       });

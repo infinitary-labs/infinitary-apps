@@ -23,10 +23,13 @@ export function writeUserHookScript(home: string, body: string): string {
   return script;
 }
 
-/** A home whose user settings hold `hooks` around a guard script that lets every call through. */
-export function userHooksHome(hooks: (script: string) => unknown): (home: string) => void {
+/** A home whose user settings hold `hooks` around a guard script running `body`, by default letting every call through. */
+export function userHooksHome(
+  hooks: (script: string) => unknown,
+  body = "cat >/dev/null; exit 0",
+): (home: string) => void {
   return (home) => {
-    const script = writeUserHookScript(home, "cat >/dev/null; exit 0");
+    const script = writeUserHookScript(home, body);
     writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ hooks: hooks(script) }));
   };
 }

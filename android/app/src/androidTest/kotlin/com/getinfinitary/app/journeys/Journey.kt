@@ -109,7 +109,9 @@ abstract class Journey {
             tap(By.res("join-paste"))
             val field = requireVisible(By.clazz("android.widget.EditText"), "the paste field")
             field.text = link
-            tap(By.res("join-paste-continue"))
+            // The keyboard can cover the sheet's Continue on a small screen, so Back puts it away first.
+            if (!exists(By.text("Continue"))) device.pressBack()
+            tap(By.text("Continue"))
         } else {
             device.executeShellCommand("am start -W -a android.intent.action.VIEW -d '$link' $PACKAGE")
         }
@@ -177,8 +179,15 @@ abstract class Journey {
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
         waitFor(selector, timeout) ?: run { fail("Never showed: $why\n${dump()}"); error("unreachable") }
 
-    /** What the screen holds, for a failure's message. */
-    protected fun dump(): String = java.io.ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString().take(DUMP_LIMIT)
+    /** What the screen holds, one line a part that has a name, for a failure's message. */
+    protected fun dump(): String {
+        val xml = java.io.ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
+        val node = Regex("<node [^>]*>")
+        fun attribute(tag: String, name: String) = Regex("""$name="([^"]*)"""").find(tag)?.groupValues?.get(1).orEmpty()
+        return node.findAll(xml).map { it.value }.filter { attribute(it, "text").isNotEmpty() || attribute(it, "resource-id").isNotEmpty() || attribute(it, "content-desc").isNotEmpty() }
+            .joinToString("\n") { "${attribute(it, "resource-id")} | ${attribute(it, "text")} | ${attribute(it, "content-desc")} | ${attribute(it, "class").substringAfterLast('.')} | ${attribute(it, "bounds")}" }
+            .take(DUMP_LIMIT)
+    }
 
     /** Keeps a picture of the screen in the journey's reports, as the iPhone's `picture(_:)` does. */
     protected fun picture(name: String) {
@@ -199,6 +208,6 @@ abstract class Journey {
         const val LAUNCH_MS = 20_000L
         private const val MOST_CARDS = 12
         private const val CONTROL_BUDGET_MS = 60_000
-        private const val DUMP_LIMIT = 6_000
+        private const val DUMP_LIMIT = 8_000
     }
 }

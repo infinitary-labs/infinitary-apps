@@ -2,7 +2,10 @@ package com.getinfinitary.app.journeys
 
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
@@ -91,12 +94,27 @@ abstract class Journey {
         assertTrue("The app never came forward", device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), LAUNCH_MS))
     }
 
-    /** Back to the app as a person does from the launcher icon: the task the app left is brought forward, not rebuilt. */
-    protected fun reopen() {
+    /** Brings the app back from the launcher as a person's tap on its icon does: the same window starts again. */
+    protected fun bringBack() {
         val intent = instrumentation.targetContext.packageManager.getLaunchIntentForPackage(PACKAGE)!!
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         instrumentation.targetContext.startActivity(intent)
         assertTrue("The app never came forward", device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), LAUNCH_MS))
+    }
+
+    /** Waits until no window of the app is started, as the iPhone's journey waits for the app to leave the front. */
+    protected fun waitForStop(timeout: Long = WAIT_MS) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (SystemClock.uptimeMillis() < deadline) {
+            var shown = true
+            instrumentation.runOnMainSync {
+                val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+                shown = listOf(Stage.STARTED, Stage.RESUMED, Stage.PAUSED).any { monitor.getActivitiesInStage(it).isNotEmpty() }
+            }
+            if (!shown) return
+            SystemClock.sleep(100)
+        }
+        fail("The app's window never stopped")
     }
 
     /** Starts the app on the join screen: the first thing a person sees before they have a computer. */
@@ -221,6 +239,8 @@ abstract class Journey {
         const val PACKAGE = "com.getinfinitary.app"
         const val WAIT_MS = 10_000L
         const val REACH_MS = 20_000L
+        /** The phone says Out of reach only after the 20-second grace, so a wait for it allows 35, as the iPhone's does. */
+        const val OUT_OF_REACH_MS = 35_000L
         const val LAUNCH_MS = 20_000L
         private const val MOST_CARDS = 12
         private const val CONTROL_BUDGET_MS = 60_000

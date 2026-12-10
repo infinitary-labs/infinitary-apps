@@ -27,7 +27,7 @@ class JoinAwayJourney : Journey() {
         // A short trip away: the phone comes back in reach with what changed meanwhile.
         device.pressHome()
         val whileAway = home("change")
-        launch()
+        reopen()
         reach()
         // INF-11681: the iPhone keeps its connection through a short trip; Android closes it at once, so the return
         // dials again. Until that is fixed this waits for the new connection rather than asserting there was none.

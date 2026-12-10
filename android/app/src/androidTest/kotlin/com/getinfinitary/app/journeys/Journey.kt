@@ -91,6 +91,14 @@ abstract class Journey {
         assertTrue("The app never came forward", device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), LAUNCH_MS))
     }
 
+    /** Back to the app as a person does from the launcher icon: the task the app left is brought forward, not rebuilt. */
+    protected fun reopen() {
+        val intent = instrumentation.targetContext.packageManager.getLaunchIntentForPackage(PACKAGE)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        instrumentation.targetContext.startActivity(intent)
+        assertTrue("The app never came forward", device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), LAUNCH_MS))
+    }
+
     /** Starts the app on the join screen: the first thing a person sees before they have a computer. */
     protected fun launchFresh() {
         launch()

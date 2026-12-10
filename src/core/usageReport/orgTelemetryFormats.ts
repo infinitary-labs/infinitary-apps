@@ -26,7 +26,7 @@ export type OrgError = {
   workKind?: UsageWorkKind | null;
   /** The task's id, and its key where this computer keeps the task's record. */
   task?: { id: string; key?: string };
-  /** The session's harness (`SessionFactory.backend`): pi, claude or antigravity. */
+  /** The session's harness, the backend of the factory that opened it (`SessionFactory.backend`). */
   harness?: string;
   provider?: string;
   model?: string;

@@ -893,6 +893,7 @@ describe("a live check on the scripted stand-in", () => {
     expect(commandRuns(seen, entries, 'echo "$HOME"')).toEqual([
       {
         callId: expect.any(String),
+        command: 'echo "$HOME"',
         completed: true,
         exit: { code: 0, signal: null },
         result: { isError: false, lines: [home] },
@@ -1184,11 +1185,14 @@ describe("the commands of a live check's crewmate", () => {
       const command = 'printf "<%s|%s>" "$HOME" "$SHELL"';
       // It prints what the first does, then fails.
       const failing = `${command}; exit 3`;
+      // The program may give a named command with spaces around it, which
+      // the permission check and the audit report both keep.
+      const padded = `  ${command} `;
       const run = await standIn(
         () => ({
           turns: [
             [
-              { shell: { command, description: "Print the home and shell", run: true } },
+              { shell: { command: padded, description: "Print the home and shell", run: true } },
               { shell: { command: failing, run: true } },
               { say: "done" },
             ],
@@ -1207,6 +1211,7 @@ describe("the commands of a live check's crewmate", () => {
       const printed = `<${run.check.commandHome}|${SHELL_PROGRAM}>`;
       const [shell, ...more] = commandRuns(run.check.seen(), entries, command);
       expect(more).toEqual([]);
+      expect(shell?.command).toBe(padded);
       expect(shell?.completed).toBe(true);
       expect(shell?.exit).toEqual({ code: 0, signal: null });
       expect(shell?.result?.isError).toBe(false);
@@ -1216,25 +1221,26 @@ describe("the commands of a live check's crewmate", () => {
       expect(failed?.exit).toEqual({ code: 3, signal: null });
       expect(failed?.result?.isError).toBe(true);
       expect(failed?.result?.lines.join("\n").match(/<[^>]*>/)?.[0]).toBe(printed);
-      // The session reported each run once for the audit stream, the one
-      // with a description too, and the check keeps those reports.
+      // The session reported each run once for the audit stream, the padded
+      // one with a description too, and the check keeps those reports.
+      if (!shell || !failed) throw new Error("a command did not run");
       const heard = run.check.heard();
-      expect(shellAuditProblems(heard, shell?.callId ?? "", command)).toEqual([]);
-      expect(shellAuditProblems(heard, failed?.callId ?? "", failing)).toEqual([
+      expect(shellAuditProblems(heard, shell)).toEqual([]);
+      expect(shellAuditProblems(heard, failed)).toEqual([
         "reported as not successful",
         "reported with exit code 3",
       ]);
       const unreported = heard.filter(
         (body) => body.name !== "shell.command" || body.callId !== shell?.callId,
       );
-      expect(shellAuditProblems(unreported, shell?.callId ?? "", command)).toEqual([
-        `call ${shell?.callId} was reported 0 times, not once`,
+      expect(shellAuditProblems(unreported, shell)).toEqual([
+        `call ${shell.callId} was reported 0 times, not once`,
       ]);
       expect(
         JSON.parse(readFileSync(join(run.check.evidenceDir, "audit.json"), "utf8")),
       ).toMatchObject([
-        { callId: shell?.callId, command, description: "Print the home and shell", exitCode: 0 },
-        { callId: failed?.callId, command: failing, success: false, exitCode: 3 },
+        { callId: shell.callId, command: padded, description: "Print the home and shell" },
+        { callId: failed.callId, command: failing, success: false, exitCode: 3 },
       ]);
       expect(existsSync(marks)).toBe(false);
       expect(existsSync(shellRan)).toBe(false);

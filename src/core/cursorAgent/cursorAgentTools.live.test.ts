@@ -207,7 +207,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         // The session reported that one command for the audit stream, by
         // the program's own call, with how it ended (docs/audit-stream.md,
         // "Shell commands"); the collector's own test covers the sending.
-        expect(shellAuditProblems(check.heard(), shell?.callId ?? "", COMMAND)).toEqual([]);
+        if (!shell) throw new Error("the command did not run");
+        expect(shellAuditProblems(check.heard(), shell)).toEqual([]);
       });
     },
   );

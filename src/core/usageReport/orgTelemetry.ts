@@ -301,12 +301,14 @@ export class OrgTelemetry {
    * other factories, so a turn failure is sent once, by the computer it ran on.
    */
   factories<F extends Partial<SessionFactories>>(factories: F): F {
-    const watched = { ...factories };
-    for (const backend of ["pi", "claude", "antigravity", "cursor-agent"] as const) {
+    // Every factory given is watched, so a backend added later reports its
+    // shell commands and failed turns without being named here.
+    const watched: Partial<SessionFactories> = { ...factories };
+    for (const backend of Object.keys(factories) as (keyof SessionFactories)[]) {
       const factory = factories[backend];
-      if (factory) (watched as Partial<SessionFactories>)[backend] = this.watch(factory);
+      if (factory) watched[backend] = this.watch(factory);
     }
-    return watched;
+    return watched as F;
   }
 
   /**

@@ -45,6 +45,7 @@ Quand votre correction change une consigne que vous avez déjà, la carte montre
 Quand vous voulez qu’une règle s’applique dès maintenant pendant qu’une tâche l’intègre à l’app, votre second peut la garder jusqu’à ce que ce travail soit livré : à la fusion de la tâche ou, si le changement vous arrive dans une version, dès qu’une version le contient.
 L’app retire alors la consigne et l’indique sur la tâche.
 Si le travail se ferme sans être livré, la consigne reste, et votre second vous demande s’il faut la garder.
+
 Une consigne concerne l’un de ces cas, qui dit qui la lit :
 
 - **Partout** : votre second la lit, ainsi que chaque équipier dans chaque projet, y compris les projets que vous ajoutez plus tard.

@@ -45,6 +45,7 @@ Wähle **Für dieses Projekt behalten** oder **Nur dieses Mal**, oder antworte a
 Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Arbeit ausgeliefert ist: wenn die Aufgabe zusammengeführt ist oder, wenn die Änderung dich erst mit einer Version erreicht, sobald eine Version sie enthält.
 Dann beendet die App die Vorgabe und vermerkt das bei der Aufgabe.
 Wird die Arbeit ohne Auslieferung geschlossen, bleibt die Vorgabe, und dein erster Offizier fragt, ob du sie behalten willst.
+
 Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 
 - **Überall**: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied in jedem Projekt, auch in Projekten, die du später hinzufügst.

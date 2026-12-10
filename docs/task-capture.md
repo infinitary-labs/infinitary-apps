@@ -124,6 +124,7 @@ The check runs at the turn's end, after reply capture and the first mate's close
 
 Boot reconciles from the saved facts: a message stranded mid-turn is judged as uncovered, a retrying message whose wake was served is judged now, and a message whose parked words are still on the lane waits for them; the once-name and the fixed card id rule out a second retry or notice.
 Operational wakes and card clicks open no message and are never checked.
+A `/feedback` message the app turned into a feedback task itself while the first mate could not answer (`docs/feedback.md`, "When the first mate cannot answer") is attached to that task (`attached_via` `host:feedback`) and `covered` at once; the first mate never sees it, so the reading of whether the first mate can answer skips it (`AskStore.latestForFirstmate`).
 The local model's own no-output check is separate: it looks only at the messages its own turn read.
 The replay and the developer evaluations wire the agent with `answerDelivery: "observe"`, which judges nothing; the replay's observational `asks_without_action` row reads the recording (`docs/replay-harness.md`).
 

@@ -138,9 +138,20 @@ class SampleJourney {
         key(KeyEvent.KEYCODE_ENTER)
         waitFor("the first screen after leaving") { exists(hasTestTag("join-paste")) }
 
-        // The line under the bar leaves too, and a sample opened again starts over.
+        // After a tap the phone is in touch mode, which Ctrl+I keeps, so no button takes focus as Your computer opens:
+        // Enter still leaves, through the sheet, and a sample opened again starts over. A tap the test injects does not
+        // reach Android's touch mode, so the journey sets it.
         compose.onNodeWithTag("open-sample").performClick()
         waitFor("the photo card back in a new sample") { exists(photo) }
+        instrumentation.setInTouchMode(true)
+        key(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON)
+        waitFor("Your computer") { exists(hasTestTag("computer-leave-sample")) }
+        key(KeyEvent.KEYCODE_ENTER)
+        waitFor("the first screen after leaving by Enter") { exists(hasTestTag("join-paste")) }
+
+        // The line under the bar leaves too.
+        compose.onNodeWithTag("open-sample").performClick()
+        waitFor("the photo card back again") { exists(photo) }
         compose.onNodeWithTag("leave-sample").performClick()
         waitFor("the first screen after leaving") { exists(hasTestTag("join-paste")) }
 

@@ -62,6 +62,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -548,7 +549,7 @@ private fun Thread(thread: JsonElement) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ComputerSheet(home: PhoneHome, session: PhoneSession, frosted: Boolean, onClose: () -> Unit) {
-    PhoneSheet(frosted, onClose) {
+    PhoneSheet(frosted, onClose, onEnter = if (session.isSample) home::leaveSample else null) {
         Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space5)) {
             Text(PhoneMessages.`phoneComputerTitle`(), style = PhoneFonts.headline, color = LocalPalette.current.text)
             Spacer(Modifier.height(PhoneTheme.space3))
@@ -565,7 +566,9 @@ internal fun ComputerSheet(home: PhoneHome, session: PhoneSession, frosted: Bool
 private fun SamplePanel(home: PhoneHome) {
     val palette = LocalPalette.current
     val leave = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { leave.requestFocus() } }
+    // Asked once the sheet's window is focused, since a focus asked before then is lost.
+    val window = LocalWindowInfo.current
+    LaunchedEffect(window.isWindowFocused) { if (window.isWindowFocused) runCatching { leave.requestFocus() } }
     Row(
         Modifier.fillMaxWidth().background(palette.raised, RoundedCornerShape(PhoneTheme.cardRadius)).border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius))
             .padding(PhoneTheme.space3).testTag("computer-row"),

@@ -699,9 +699,14 @@ function offerBody(offer: {
   const source = offer.taskKey
     ? filled(words.fromTask(SLOT), `<a href="#" data-inf-task="${key}">${key}</a>`)
     : escapeCardText(words.fromConversation);
-  const until = offer.until
-    ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(offer.until.key)}">${escapeCardText(offer.until.key)}</a> ${offer.until.doneTitle !== undefined ? `is done (${escapeCardText(offer.until.doneTitle)})` : "merges"}, when the app retires it.</p>`
+  const untilLink = offer.until
+    ? `<a href="#" data-inf-task="${escapeCardText(offer.until.key)}">${escapeCardText(offer.until.key)}</a>`
     : "";
+  const until = !offer.until
+    ? ""
+    : offer.until.doneTitle !== undefined
+      ? `<p>It applies now and is kept until ${untilLink} is done (${escapeCardText(offer.until.doneTitle)}), when the app retires it.</p>`
+      : `<p>It applies now and is kept until ${untilLink} merges, when the app retires it.</p>`;
   const wording =
     offer.current === undefined
       ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`

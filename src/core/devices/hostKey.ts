@@ -342,7 +342,12 @@ function portAnswer(
   signal?: AbortSignal,
 ): Promise<"refused" | "open" | "silent" | "unknown"> {
   return new Promise((resolve) => {
-    const socket = createConnection({ host, port, autoSelectFamily: false, ...(signal ? { signal } : {}) });
+    const socket = createConnection({
+      host,
+      port,
+      autoSelectFamily: false,
+      ...(signal ? { signal } : {}),
+    });
     let settled = false;
     const done = (answer: "refused" | "open" | "silent" | "unknown") => {
       if (settled) return;

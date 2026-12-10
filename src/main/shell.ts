@@ -517,7 +517,8 @@ export class Shell {
     if ((mode?.kind === "home" || mode?.kind === "beside") && mode.shown?.id === id) {
       await this.switchTo(async () => {
         this.dropLink(id);
-        mode.shown = next === OWN ? null : { id: next, view: this.linkFor(next) };
+        mode.shown =
+          next === OWN || this.remoteOff() ? null : { id: next, view: this.linkFor(next) };
         this.followLook();
         this.besideFront();
       });
@@ -548,7 +549,8 @@ export class Shell {
    * link already open to it. This computer's own first mate never stops,
    * whether this program or a command runs it. A refusal says why: `busy`
    * while the app starts or a join or another switch is under way,
-   * `not-kept` for one this computer no longer keeps.
+   * `not-kept` for one this computer no longer keeps, or
+   * `remote-access-disabled` when policy forbids the remote view.
    */
   async showFirstMate(id: string): Promise<ShowFirstMateAnswer> {
     if (id !== OWN && this.remoteOff()) return { shown: false, refused: "remote-access-disabled" };
@@ -568,6 +570,7 @@ export class Shell {
       return this.switchTo(async () => {
         // Answer the window first; the switch starts it over.
         await new Promise<void>((resolve) => setImmediate(resolve));
+        if (id !== OWN && this.remoteOff()) return;
         const before = mode.shown?.view ?? null;
         mode.shown = id === OWN ? null : { id, view: this.linkFor(id) };
         if (before) this.toBackground(before);
@@ -927,9 +930,10 @@ export class Shell {
   private stopRemoteView(): void {
     const mode = this.mode;
     this.dropLinks();
-    if (mode?.kind === "home" && mode.shown) {
+    if ((mode?.kind === "home" || mode?.kind === "beside") && mode.shown) {
       mode.shown = null;
       this.followLook();
+      this.besideFront();
       this.options.restartWindows();
     } else if (mode?.kind === "view") {
       this.mode = null;
@@ -1245,6 +1249,7 @@ export class Shell {
     return this.switchTo(async () => {
       // Answer the window first; the switch starts it over.
       await new Promise<void>((resolve) => setImmediate(resolve));
+      if (this.remoteOff()) return;
       await this.home
         .stopHome(owned)
         .catch((error: unknown) =>

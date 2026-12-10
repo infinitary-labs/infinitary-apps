@@ -159,8 +159,8 @@ An older first mate refuses that field before it spends the link, so the join cl
 **Switching.**
 `Shell.show` keeps the choice and starts every window over on the chosen one: the link already open to it becomes the shown one, with no new dial, the one shown before stays open in the background, and this computer's own core never stops.
 The window opened beside a command's first mate switches the same way (`BesideMode.shown`), and that command's first mate keeps running while another is shown, as an installed app's window usually opens beside one (`docs/run.md`, "The window starts it").
-A switch is refused only while the app starts or a join or another switch is under way (`busy`), or for a first mate no longer kept (`not-kept`); the answer says which (`ShowFirstMateAnswer`), and the switcher's item or the row in Settings -> Devices says it in place of its reach line until the next switch or the menu closes.
-The window never switches by itself, and opens at its next start on the one it showed last.
+A switch is refused while the app starts or a join or another switch is under way (`busy`), for a first mate no longer kept (`not-kept`), or when managed policy forbids the remote view (`remote-access-disabled`); the answer says which (`ShowFirstMateAnswer`), and the switcher's item or the row in Settings -> Devices says it in place of its reach line until the next switch or the menu closes.
+The window opens at its next start on the one it showed last, unless managed policy requires it to show only its own first mate.
 Every first mate shows with this computer's own look and keys, and with the shown first mate's panels.
 Beside this computer's own first mate, that look is its own first mate's (`OwnLookOver`): the window reads it and the own styles and themes Settings lists there, Remove in Settings goes there (`WINDOW_LOOK`), and every look the window reads or is pushed is `OwnLookOver`'s, never the copy the shown first mate's link keeps.
 With no first mate of its own, it is the top folder's look, which every kept first mate shares, and Settings lists the shown first mate's own styles and themes ("Your own styles and themes").

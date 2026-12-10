@@ -60,7 +60,6 @@ The session answers each request through the gate (`CrewGate`, in the same file)
 ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
 Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
 A call the program refuses on its own still never runs.
-The first mate's seat on Antigravity calls only the app's tools and is not gated.
 
 ## The reviewer
 

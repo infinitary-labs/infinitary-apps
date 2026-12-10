@@ -91,6 +91,7 @@ import {
 import { gatePiCalls } from "./piGate";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
+import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import {
   guardSummaries,
   SUMMARY_FAILED_TEXT,
@@ -98,7 +99,6 @@ import {
   summaryAtLimit,
 } from "./summaryLimit";
 import { summaryCrowded } from "./summaryRoom";
-import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";

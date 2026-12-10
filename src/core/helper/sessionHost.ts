@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
-import { type GateAction, gateVerdictSchema } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
@@ -86,6 +85,7 @@ import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
+import { homeActionGate } from "./homeActionGate";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
@@ -152,10 +152,6 @@ const TASK_COMMAND_FACTS = contractChange("task-command-facts");
  * cap, which would otherwise park the command and answer it busy.
  */
 const TASK_COMMAND_FACTS_MS = 5_000;
-/** A home that decides crewmate calls through its action gate (`action-gate.md`). */
-const ACTION_GATE = contractChange("action-gate");
-/** How long a call waits for the home's gate, its reviewer included; past it the call does not run. */
-const ACTION_GATE_ASK_MS = 60_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
 /** A home that names the runbooks it serves a session (`session-policy.md`). */
@@ -953,24 +949,9 @@ export class SessionHost {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
-        // The home decides each call its gate reads (docs/action-gate.md); a
-        // home without the gate is never asked, so such a call does not run.
-        ...(listsChange(this.options.homeChanges?.(), ACTION_GATE)
-          ? {
-              actionGate: async (action: GateAction, signal?: AbortSignal) =>
-                gateVerdictSchema.parse(
-                  await this.call(
-                    held,
-                    "inf:work:action-gate",
-                    { callId: randomUUID(), action },
-                    AbortSignal.any([
-                      ...(signal ? [signal] : []),
-                      AbortSignal.timeout(ACTION_GATE_ASK_MS),
-                    ]),
-                  ),
-                ),
-            }
-          : {}),
+        ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
+          this.call(held, channel, fields, signal),
+        ),
       };
       let session: ModelSession;
       try {

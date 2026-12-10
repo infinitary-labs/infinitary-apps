@@ -10,7 +10,16 @@ import {
   SIGN_OFF_PROMPT_MARKER,
   threadSignOff,
 } from "./scenarios/threadSignOff";
-import { cardReply, closeEndedCard, expectEndedCard, shownCard } from "./stack";
+import {
+  SETTLED_CAPTAIN_LINE,
+  SETTLED_CARD_TITLE,
+  SETTLED_CHOICES,
+  SETTLED_CREWMATE_LINE,
+  SETTLED_PROMPT_MARKER,
+  SETTLED_REASON,
+  threadSettled,
+} from "./scenarios/threadSettled";
+import { cardReply, closeEndedCard, endedLine, expectEndedCard, shownCard } from "./stack";
 
 /**
  * Saying you are done under an answer closes it (INF-2845, the captain's
@@ -76,6 +85,91 @@ test("a crewmate's signed-off line under its answer ends the card in front of th
     });
 
     await closeEndedCard(page, SIGN_OFF_CARD_TITLE);
+  } finally {
+    await launched.close();
+  }
+});
+
+/**
+ * A decision the captain's reply settled ends its choices (#454: on 0.8.14
+ * the author answered a decision card with a reply in its thread, and its
+ * choices stayed pressable afterwards; the captain's pick on INF-11646:
+ * "Marked settled by your reply, your words kept as its answer").
+ */
+test("a decision the captain's reply settled loses its choices, stays ended with the settled line, and closes its answer task", async () => {
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [threadSettled],
+    userDataDir: scratchDir("infinitary-thread-settled-"),
+  });
+  const { page } = launched;
+  try {
+    await promptInput(page).fill(`${SETTLED_PROMPT_MARKER} the report's export format`);
+    await promptInput(page).press("Enter");
+    await expect(shownCard(page, SETTLED_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+    const card = (await page.evaluate(() => window.infinitary.cards.list())).find(
+      (entry) => entry.title === SETTLED_CARD_TITLE,
+    );
+    if (!card?.taskId) throw new Error("the decision never reached the stack");
+    const taskId = card.taskId;
+    const detail = (): Promise<TaskDetail> =>
+      page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+    const thread = () => page.evaluate((id) => window.infinitary.cards.thread(id), card.id);
+    for (const label of SETTLED_CHOICES) {
+      await expect(
+        shownCard(page, SETTLED_CARD_TITLE).getByRole("button", { name: label }),
+      ).toBeVisible();
+    }
+
+    const box = cardReply(page).field;
+    await box.click();
+    await box.fill(SETTLED_CAPTAIN_LINE);
+    await cardReply(page).send.click();
+
+    await expect
+      .poll(
+        async () => (await thread()).messages.some((line) => line.text === SETTLED_CREWMATE_LINE),
+        {
+          timeout: 30_000,
+        },
+      )
+      .toBe(true);
+    await page.screenshot({ path: test.info().outputPath("settled-after-answer.png") });
+
+    // The mark ends the card in front of the captain: no choice is left to
+    // press, one Close stays, and the thread's app line says their reply
+    // settled it, with the reason the crewmate gave.
+    await expectEndedCard(page, SETTLED_CARD_TITLE);
+    await expect(endedLine(page)).toContainText(SETTLED_REASON);
+    const ended = (await page.evaluate(() => window.infinitary.cards.list())).find(
+      (entry) => entry.id === card.id,
+    );
+    expect(ended?.actions).toEqual([]);
+    for (const label of [...SETTLED_CHOICES, "Decline"]) {
+      await expect(
+        shownCard(page, SETTLED_CARD_TITLE).getByRole("button", { name: label, exact: true }),
+      ).toHaveCount(0);
+    }
+    // The card did not continue, so its answer task closes as answered.
+    await expect.poll(detail, { timeout: 30_000 }).toMatchObject({
+      status: "done",
+      closedReason: "answered",
+    });
+    // The mark on the interim line was refused and wrote nothing.
+    expect((await thread()).messages.map((line) => [line.who, line.text])).toEqual([
+      ["captain", SETTLED_CAPTAIN_LINE],
+      ["crewmate", SETTLED_CREWMATE_LINE],
+    ]);
+    await test.info().attach("settled-task", {
+      body: JSON.stringify(
+        { task: await detail(), card: ended, thread: (await thread()).messages },
+        null,
+        2,
+      ),
+      contentType: "application/json",
+    });
+
+    await closeEndedCard(page, SETTLED_CARD_TITLE);
   } finally {
     await launched.close();
   }

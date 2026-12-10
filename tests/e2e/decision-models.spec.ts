@@ -602,12 +602,14 @@ test.describe("the calls", () => {
    */
   async function turnOnSelfHosted(): Promise<void> {
     const { page } = launched;
-    const view = await page.evaluate(
+    // The key call alone returns a view before the server answers, so the
+    // row is asserted on the setDecisions answer: the view builds selfHosted
+    // only while the self-hosted server is the answerer.
+    await page.evaluate(
       (key) => window.infinitary.models.setDecisionKey("self-hosted", key),
       STUB_KEY,
     );
-    expect(view.selfHosted).toMatchObject({ keyStored: true, consented: true, state: "ready" });
-    await page.evaluate(
+    const view = await page.evaluate(
       (url) =>
         window.infinitary.models.setDecisions({
           version: 1,
@@ -623,6 +625,7 @@ test.describe("the calls", () => {
         }),
       stub.url,
     );
+    expect(view.selfHosted).toMatchObject({ keyStored: true, consented: true, state: "ready" });
   }
 
   test("the self-hosted server answers one bounded request per spawn and records what served it", async () => {

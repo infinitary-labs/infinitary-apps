@@ -19,6 +19,8 @@ const FCM_TOKEN = /^[A-Za-z0-9_:-]{64,512}$/;
  */
 export type FcmMessage = {
   kind: "grant" | "push" | "withdraw";
+  /** What the computer posted for a card push or withdrawal, as it arrived. */
+  posted?: Record<string, unknown>;
   message: {
     token: string;
     data: Record<string, string>;
@@ -104,6 +106,7 @@ export async function startPhonePushRelay(
         const card = request.url === "/v1/push";
         fcm.push({
           kind: card ? "push" : "withdraw",
+          posted: value,
           message: {
             token,
             data: { sealed: value.sealed, v: "1" },

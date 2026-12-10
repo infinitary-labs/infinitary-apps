@@ -97,8 +97,9 @@ export const WITHDRAW_SPACING_MS = 20 * 60_000;
 /**
  * How long after one withdrawal to an Android phone the next may go. FCM sets
  * no hourly cap on data messages, so a withdrawal goes within a minute; the
- * spacing still gathers the cards the captain reads in one sitting into one,
- * well inside the relay's 30 requests a minute for one push address.
+ * cards seen within this spacing of the last withdrawal go together in the
+ * next, so a phone hears one at most every 10 seconds, well inside the
+ * relay's 30 requests a minute for one push address.
  */
 export const FCM_WITHDRAW_SPACING_MS = 10_000;
 
@@ -140,9 +141,9 @@ const TAG_BYTES = 16;
 /**
  * The most plain bytes a push can seal and still fit `APPLE_PAYLOAD_LIMIT`
  * once the relay wraps its base64url in `wrap` bytes for Apple, or in FCM's
- * data for an Android phone, whichever is larger: one sealing goes to every
- * phone. base64url writes 4 characters for each 3 bytes of the nonce, the
- * plain text and the tag.
+ * data for an Android phone, whichever is larger: one fitted notice goes to
+ * every phone, each sealed under its own key. base64url writes 4 characters
+ * for each 3 bytes of the nonce, the plain text and the tag.
  */
 function plainRoom(wrap: number): number {
   const largest = Math.max(wrap, FCM_DATA_BYTES);

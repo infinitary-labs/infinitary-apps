@@ -656,7 +656,20 @@ describe("an Android phone's registration (phone-push-fcm)", () => {
       { deviceId: PHONE_1, registration: iphone },
       { deviceId: PHONE_2, registration: android },
     ]);
-    // The phone moves from Android to an iPhone under the same entry: it leaves the FCM file.
+    // Removing the Android phone takes it out of the FCM file and leaves the iPhone's.
+    again.records.remove(PHONE_2);
+    expect(Object.keys((again.file("push-fcm.json") as { devices: object }).devices)).toEqual([]);
+    expect(Object.keys((again.file("pushes.json") as { devices: object }).devices)).toEqual([
+      PHONE_1,
+    ]);
+    expect(openRecords(dir, "computer-a").records.targets(entries)).toEqual([
+      { deviceId: PHONE_1, registration: iphone },
+    ]);
+    // Paired again, the phone moves from Android to an iPhone under the same entry: it leaves the FCM file.
+    again.records.set(PHONE_2, android);
+    expect(Object.keys((again.file("push-fcm.json") as { devices: object }).devices)).toEqual([
+      PHONE_2,
+    ]);
     again.records.set(PHONE_2, registration());
     expect(Object.keys((again.file("push-fcm.json") as { devices: object }).devices)).toEqual([]);
     expect(Object.keys((again.file("pushes.json") as { devices: object }).devices).sort()).toEqual([

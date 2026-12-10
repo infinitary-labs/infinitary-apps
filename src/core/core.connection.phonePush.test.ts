@@ -863,16 +863,6 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
     });
     expect(registered.status).toBe(202);
     const { grant: relayGrant } = (await registered.json()) as { grant: string };
-    expect(relay.fcm()).toEqual([
-      {
-        kind: "grant",
-        message: {
-          token,
-          data: { grant: relayGrant, v: "1" },
-          android: { priority: "NORMAL", ttl: "600s" },
-        },
-      },
-    ]);
     const pushes = {
       service: "fcm" as const,
       token,
@@ -919,17 +909,22 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
         "<p>Two links open the old docs.</p>",
       );
       await waitFor(() => sent("push").length === 2, 10_000);
-      for (const { message } of sent("push")) {
-        expect(message.token).toBe(token);
-        expect(message.android).toEqual({ priority: "HIGH", ttl: "86400s" });
-        // FCM's data holds only the sealed text and a format number, within its 4,096 bytes.
-        expect(Object.keys(message.data).sort()).toEqual(["sealed", "v"]);
-        expect(Buffer.byteLength(JSON.stringify(message.data))).toBeLessThanOrEqual(4096);
+      for (const { posted } of sent("push")) {
+        // The computer names FCM, this phone's token and the grant the phone handed it.
+        expect(posted).toMatchObject({
+          service: "fcm",
+          token,
+          environment: "production",
+          grant: relayGrant,
+        });
+        // The relay sends FCM data of the sealed text and a format number, which fits FCM's 4,096 bytes.
+        const sealed = String(posted?.sealed);
+        expect(Buffer.byteLength(JSON.stringify({ sealed, v: "1" }))).toBeLessThanOrEqual(4096);
         for (const word of ["venue", "footer", "Three dates", pushes.key])
-          expect(JSON.stringify(message)).not.toContain(word);
+          expect(JSON.stringify(posted)).not.toContain(word);
       }
       const cards = sent("push").map(
-        ({ message }) => openedWith(pushes.key, message.data.sealed ?? "").cardId,
+        ({ posted }) => openedWith(pushes.key, String(posted?.sealed)).cardId,
       );
       expect(cards.sort()).toEqual(["card-android-footer", "card-android-venue"]);
 
@@ -940,12 +935,11 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
       await waitFor(() => sent("withdraw").length === 2, 60_000);
       expect(Date.now() - secondSeen).toBeLessThanOrEqual(60_000);
       expect(secondSeen - firstSeen).toBeLessThan(60_000);
-      const named = sent("withdraw").map(({ message }) => {
-        expect(message.android).toEqual({ priority: "NORMAL", ttl: "86400s" });
-        expect(Object.keys(message.data).sort()).toEqual(["sealed", "v"]);
-        return openedWith(pushes.key, message.data.sealed ?? "").cards.map(
-          (card: { cardId: string }) => card.cardId,
-        );
+      const named = sent("withdraw").map(({ posted }) => {
+        expect(posted).toMatchObject({ service: "fcm", token, grant: relayGrant });
+        const sealed = String(posted?.sealed);
+        expect(Buffer.byteLength(JSON.stringify({ sealed, v: "1" }))).toBeLessThanOrEqual(4096);
+        return openedWith(pushes.key, sealed).cards.map((card: { cardId: string }) => card.cardId);
       });
       expect(named).toEqual([
         ["card-android-venue"],

@@ -206,7 +206,11 @@ describe("a Cursor crewmate on Grok Build", () => {
     // A variable of the program's own or xAI's could point it at the person's sign-in or key.
     vi.stubEnv("XAI_API_KEY", "xai-person-key");
     vi.stubEnv("GROK_HOME", "/Users/person/.grok");
-    vi.stubEnv("SHELL", "/bin/zsh");
+    // The person's zsh, a program of the test's own, so the account's shell
+    // is named the same on a computer with no zsh of its own.
+    const personShell = join(scratchDir("infinitary-cursor-person-shell-"), "zsh");
+    writeFileSync(personShell, "#!/bin/sh\n", { mode: 0o755 });
+    vi.stubEnv("SHELL", personShell);
     const run = setUp(
       {
         models: [AUTO, OPUS, SOL],
@@ -245,7 +249,7 @@ describe("a Cursor crewmate on Grok Build", () => {
         USERPROFILE: windows ? run.accountHome : (process.env.USERPROFILE ?? null),
         BROWSER: process.env.BROWSER ?? null,
         GROK_DISABLE_AUTOUPDATER: "1",
-        SHELL: windows ? "/bin/zsh" : join(run.accountHome, ".infinitary", "shell", "zsh"),
+        SHELL: windows ? personShell : join(run.accountHome, ".infinitary", "shell", "zsh"),
         leaked: [],
       });
     }

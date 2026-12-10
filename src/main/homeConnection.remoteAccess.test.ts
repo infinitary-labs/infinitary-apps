@@ -26,9 +26,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// The approved enterprise plan turns remote access off even when the saved
-// setup has peers, Tailscale enabled and a phone ready to receive pushes.
-it("does not start remote transports on a managed computer with saved peers", async () => {
+// The approved enterprise plan leaves the home listener, Tailscale, SSH and
+// announcement off when a managed home boots with saved peers. The direct
+// PhonePushes and HomeLink checks cover their signal guards, not their callers.
+it("gates managed home startup and checks the relay and dial signal guards", async () => {
   const enrolled = await home({ pairing: { joinsFromAnotherMac: true } });
   const grant = await claimLink(enrolled.link("mac"), { ...AT_FIRST_LAUNCH, name: "Studio Mac" });
   const invite = enrolled.pairing.invite(

@@ -20,6 +20,12 @@ export type QuotaGateReads = {
     latest: () => Pick<QuotaSnapshotView, "providers"> | undefined;
     latestModels: () => Pick<ModelsCatalogView, "models"> | undefined;
   };
+  /**
+   * Whether an account's Use on lets it serve the gated task's work
+   * (`AccountSelector.allows`): a reading of an account it leaves out never
+   * clears a provider's gate. Absent, every account's reading counts.
+   */
+  allows?: (accountId: string) => boolean;
 };
 
 /**
@@ -30,6 +36,7 @@ export type QuotaGateReads = {
 export function poolGateReads(
   pool: Pick<RoutingPool, "available" | "catalog" | "readings">,
   slotsOf: QuotaGateReads["slotsOf"],
+  allows?: QuotaGateReads["allows"],
 ): QuotaGateReads {
   return {
     availableModels: () => pool.available,
@@ -38,6 +45,7 @@ export function poolGateReads(
       latest: () => ({ providers: pool.readings ?? [] }),
       latestModels: () => ({ models: pool.catalog }),
     },
+    ...(allows ? { allows } : {}),
   };
 }
 
@@ -56,8 +64,9 @@ export function quotaGateRefValid(ref: string): boolean {
  * clears when any available model placed in that slot has headroom, or
  * unknown headroom - uncertainty stays eligible - so a slot no model sits
  * in clears only once one is placed there, never on a reset. A provider
- * ref clears when any of its windows has headroom. Either clears, too, on
- * an account that keeps going on credits (`answersOnCredits`).
+ * ref clears when any of its windows has headroom, on an account whose Use
+ * on serves the task (`allows`). Either clears, too, on an account that
+ * keeps going on credits (`answersOnCredits`).
  */
 export function quotaGateCleared(ref: string, reads: QuotaGateReads): boolean {
   if (ref.startsWith("bucket:")) {
@@ -76,6 +85,7 @@ export function quotaGateCleared(ref: string, reads: QuotaGateReads): boolean {
       ?.providers.some(
         (provider) =>
           provider.provider === ref &&
+          (provider.accountId === undefined || reads.allows?.(provider.accountId) !== false) &&
           (answersOnCredits(provider) ||
             provider.windows.some(
               (window) =>

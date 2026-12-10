@@ -27340,11 +27340,37 @@
                               "minLength": 1,
                               "maxLength": 256
                             }
+                          },
+                          "read": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "accountId",
                           "models"
+                        ]
+                      }
+                    },
+                    "limitRefused": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "at"
                         ]
                       }
                     }
@@ -146834,11 +146860,37 @@
                         "minLength": 1,
                         "maxLength": 256
                       }
+                    },
+                    "read": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "accountId",
                     "models"
+                  ]
+                }
+              },
+              "limitRefused": {
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "at"
                   ]
                 }
               }
@@ -166215,11 +166267,37 @@
                               "minLength": 1,
                               "maxLength": 256
                             }
+                          },
+                          "read": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "accountId",
                           "models"
+                        ]
+                      }
+                    },
+                    "limitRefused": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "at"
                         ]
                       }
                     }
@@ -168408,11 +168486,37 @@
                               "minLength": 1,
                               "maxLength": 256
                             }
+                          },
+                          "read": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "accountId",
                           "models"
+                        ]
+                      }
+                    },
+                    "limitRefused": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "at"
                         ]
                       }
                     }
@@ -173635,11 +173739,37 @@
                       "minLength": 1,
                       "maxLength": 256
                     }
+                  },
+                  "read": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "accountId",
                   "models"
+                ]
+              }
+            },
+            "limitRefused": {
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "accountId",
+                  "at"
                 ]
               }
             }

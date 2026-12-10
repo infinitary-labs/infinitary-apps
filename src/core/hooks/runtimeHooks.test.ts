@@ -230,6 +230,7 @@ describe("Antigravity", () => {
       cwd: work,
       approval: () => ({ mode: "full" }),
       actionGate: ask,
+      tools: [],
       hooks: set,
       sessionId: "s",
     }));

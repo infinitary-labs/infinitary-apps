@@ -2,7 +2,7 @@ import colors from "../../.claude/skills/infinitary-design/tokens/colors.css?raw
 import effects from "../../.claude/skills/infinitary-design/tokens/effects.css?raw";
 import spacing from "../../.claude/skills/infinitary-design/tokens/spacing.css?raw";
 import typography from "../../.claude/skills/infinitary-design/tokens/typography.css?raw";
-import script from "../../src/renderer/src/plugins/builtin/observe/observe.frame.js?raw";
+import script from "../../src/renderer/src/plugins/builtin/observe/observe.frame.js?frame-script";
 import html from "../../src/renderer/src/plugins/builtin/observe/observe.html?raw";
 import {
   FIRSTMATE_SESSION_ID,

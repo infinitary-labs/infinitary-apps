@@ -192,7 +192,7 @@ html[data-rails-folded-for-prompt] {
 }
 /* Expanded panels reserve card clearance. The headers of panels the person
    collapsed, or too tall even unlifted, stay on their rail but do not narrow the window-centered card or thread pair. The
-   create-your-own-panel slot reserves it as an expanded panel does, so a
+   create-your-own-panel slot's full box reserves it as an expanded panel does, so a
    wide card never covers it; its compact row reserves none, as a header.
    A held panel (`data-side-panel-held`: open at the rail's full height,
    folded or gathered into More only to clear the input, by the lift or the

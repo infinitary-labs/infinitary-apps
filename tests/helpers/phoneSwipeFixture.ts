@@ -272,11 +272,17 @@ const planner = {
   cardId: "swipe-plan",
   title: "Plan: post the tide board each morning",
   body: "<p>The plan posts the next day's tides on the harbour board every morning at six.</p>",
+  behind: {
+    id: "swipe-plan-behind",
+    title: "Moor the visiting ketch",
+    body: "<p>A visiting ketch asks for a mooring tonight.</p>",
+  },
 };
 
 /**
  * A planning task's ready plan card, which the computer gives Critique just before Approve and build (#426, "Critique
- * on plan cards"), raised through the same steps a planner's emit takes.
+ * on plan cards"), raised through the same steps a planner's emit takes, with a card behind it: a tap that took the
+ * plan off the deck would bring that card up, while the Mac's redraw of the Critique line alone cannot.
  */
 export async function seedSwipePlanFixture(core: Core): Promise<Record<string, string>> {
   await clearPhoneCards(core);
@@ -305,10 +311,24 @@ export async function seedSwipePlanFixture(core: Core): Promise<Record<string, s
     "on Mac mini",
   );
   keepPlanShown(tasks, planner.id, id, declared);
-  seededCardIds.set(core, new Map([[planner.cardId, id]]));
+  const behind = core.services.supervisor.addFirstmateCard({
+    ...planner.behind,
+    actions: [
+      { id: "not-now", label: "Not now", declines: true },
+      { id: "moor", label: "Moor her", default: true },
+    ],
+  });
+  seededCardIds.set(
+    core,
+    new Map([
+      [planner.cardId, id],
+      [planner.behind.id, behind],
+    ]),
+  );
   cards.closeOut({ kind: "crewmate", taskId: planner.id }, "idle");
+  cards.closeOut({ kind: "firstmate" }, "turn-end");
   cards.flushBroadcast();
-  return { plan: planner.title };
+  return { plan: planner.title, behind: planner.behind.title };
 }
 
 /** The planner's critique as the computer recorded it: its state once a Critique press arrived, else none. */

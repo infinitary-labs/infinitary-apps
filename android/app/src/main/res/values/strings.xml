@@ -2700,6 +2700,11 @@
     <string name="mergeButtonSendForReview">Send for review</string>
     <string name="mergeButtonWhenChecksPass">Merge when checks pass</string>
     <string name="mergeContinues">The task continues after this merge.</string>
+    <string name="mergeDiscardBody">This closes the task without merging its work.</string>
+    <string name="mergeDiscardCancel">Cancel</string>
+    <string name="mergeDiscardConfirm">Discard task</string>
+    <string name="mergeDiscardRecovery">The working copy is removed. Unmerged work may be lost, and an open pull request is closed.</string>
+    <string name="mergeDiscardTitle">Discard this task?</string>
     <string name="mergeHeldEarlier">An earlier version of Infinitary showed this card. Merge returns when this card is shown again. The change itself did not move.</string>
     <string name="mergeHeldOther">Another pull request became this task\'s current change after this card went up. Merge returns when this card shows it.</string>
     <string name="mergeHeldPushed">A newer version was pushed after this card went up. Merge returns when this card shows the newer version.</string>
@@ -2712,6 +2717,7 @@
     <string name="mergeSentForReviewUnnamed">Sent %1$s for review on %2$s.</string>
     <string name="mergeSetByFirstMate">Set by your first mate for this task.</string>
     <string name="mergeSetInProject">Set in this project\'s settings.</string>
+    <string name="mergeShowWhenCurrent">Show when up to date</string>
     <string name="mergeWaitsForReview">This merge waits until you answer the review:</string>
     <string name="mergedAt">Merged at %1$s</string>
     <string name="mergedChangeNewerOn">Merged %1$s on %2$s, with a push made after the approved version</string>

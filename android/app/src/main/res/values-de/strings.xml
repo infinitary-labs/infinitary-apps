@@ -2700,6 +2700,11 @@
     <string name="mergeButtonSendForReview">Zum Review senden</string>
     <string name="mergeButtonWhenChecksPass">Zusammenführen, sobald die Überprüfungen erfolgreich sind</string>
     <string name="mergeContinues">Die Aufgabe geht nach diesem Zusammenführen weiter.</string>
+    <string name="mergeDiscardBody">Dies schließt die Aufgabe, ohne ihre Arbeit zusammenzuführen.</string>
+    <string name="mergeDiscardCancel">Abbrechen</string>
+    <string name="mergeDiscardConfirm">Aufgabe verwerfen</string>
+    <string name="mergeDiscardRecovery">Die Arbeitskopie wird entfernt. Nicht zusammengeführte Arbeit kann verloren gehen, und ein offener Pull Request wird geschlossen.</string>
+    <string name="mergeDiscardTitle">Diese Aufgabe verwerfen?</string>
     <string name="mergeHeldEarlier">Eine frühere Version von Infinitary hat diese Karte gezeigt. Zusammenführen ist wieder verfügbar, sobald die Karte erneut gezeigt wird. Die Änderung selbst ist unverändert.</string>
     <string name="mergeHeldOther">Nachdem diese Karte erschienen ist, wurde ein anderer Pull Request zur aktuellen Änderung dieser Aufgabe. Zusammenführen ist wieder verfügbar, sobald die Karte ihn zeigt.</string>
     <string name="mergeHeldPushed">Nachdem diese Karte erschienen ist, wurde eine neuere Version gepusht. Zusammenführen ist wieder verfügbar, sobald die Karte die neuere Version zeigt.</string>
@@ -2712,6 +2717,7 @@
     <string name="mergeSentForReviewUnnamed">%1$s auf %2$s zum Review gesendet.</string>
     <string name="mergeSetByFirstMate">Von deinem ersten Offizier für diese Aufgabe festgelegt.</string>
     <string name="mergeSetInProject">In den Einstellungen dieses Projekts festgelegt.</string>
+    <string name="mergeShowWhenCurrent">Bei aktuellem Stand anzeigen</string>
     <string name="mergeWaitsForReview">Das Zusammenführen wartet auf deine Antworten zu diesen Review-Fragen:</string>
     <string name="mergedAt">Um %1$s zusammengeführt</string>
     <string name="mergedChangeNewerOn">%1$s auf %2$s zusammengeführt, mit einem Push nach der freigegebenen Version</string>

@@ -72,13 +72,23 @@ extension PhoneCardPane {
             return
         }
         let id = action["id"].text
+        let confirms = session.homeConfirmsMergeDiscard
+        if PhoneMergeCardChoice.needsNewerComputer(action, on: card, confirmsDiscard: confirms) {
+            side.refused = PhoneMessages.phoneSessionUpdateComputer()
+            return
+        }
+        let staysOpen = PhoneMergeCardChoice.staysOpen(action, on: card, confirmsDiscard: confirms)
         let label = card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
         let flyDirection = PhoneSwipeDecision.tapDirection(for: action, on: card)
         perform {
             pending = id
             defer { pending = nil }
             let prepared = try await buildSwipeRequest(.action(action, label: label))
-            let sent = await dispatchPrepared(prepared, flyOff: flyDirection)
+            // The card stays on the deck and keeps its draft: the computer answers with the card put aside or a
+            // confirmation, and says why when it refuses.
+            let sent = staysOpen
+                ? await send(prepared.intent, prepared.channel, prepared.args, predict: false)
+                : await dispatchPrepared(prepared, flyOff: flyDirection)
             if sent { host.chosen = true; onSent() }
         }
     }
@@ -167,10 +177,11 @@ extension PhoneCardPane {
     }
 
     /// Sends one change through the session's intent layer, which shows it now and says why when it is taken back,
-    /// so the pane itself says nothing more; true once the computer accepted it.
+    /// so the pane itself says nothing more; true once the computer accepted it and closed the card. An unpredicted
+    /// send's receipt that keeps the card open returns false, so the card is not marked chosen, and its refusal shows here.
     func send(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
-                      restore: (@MainActor () -> Void)? = nil) async -> Bool {
-        do { if channel != .reply { CharacterCues.pressed(card.id) }; try await session.change(kind, channel, args, restore: restore); return true } catch { return false }
+                      restore: (@MainActor () -> Void)? = nil, predict: Bool = true) async -> Bool {
+        do { if channel != .reply { CharacterCues.pressed(card.id) }; let result = try await session.change(kind, channel, args, restore: restore, predict: predict); return !result["staysOpen"].flag } catch { if !predict { side.refused = error.localizedDescription }; return false }
     }
 
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {

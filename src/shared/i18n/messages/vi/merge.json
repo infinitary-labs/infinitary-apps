@@ -7,6 +7,11 @@
   "mergeButtonSendForReview": "Gửi đi rà soát",
   "mergeButtonWhenChecksPass": "Gộp khi các kiểm tra đạt",
   "mergeContinues": "Tác vụ sẽ tiếp tục sau lần gộp này.",
+  "mergeDiscardBody": "Thao tác này đóng tác vụ mà không gộp công việc của nó.",
+  "mergeDiscardCancel": "Hủy",
+  "mergeDiscardConfirm": "Hủy bỏ tác vụ",
+  "mergeDiscardRecovery": "Bản sao làm việc sẽ bị xóa. Công việc chưa gộp có thể bị mất, và pull request đang mở sẽ bị đóng.",
+  "mergeDiscardTitle": "Hủy bỏ tác vụ này?",
   "mergeHeldEarlier": "Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này. Nút Gộp sẽ trở lại khi thẻ này được hiển thị lại. Bản thân thay đổi không dịch chuyển.",
   "mergeHeldOther": "Một pull request khác đã trở thành thay đổi hiện tại của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị pull request đó.",
   "mergeHeldPushed": "Một phiên bản mới hơn đã được đẩy lên sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị phiên bản mới hơn đó.",
@@ -19,5 +24,6 @@
   "mergeSentForReviewUnnamed": "Đã gửi {change} đi rà soát trên {place}.",
   "mergeSetByFirstMate": "Do thuyền phó của bạn đặt cho tác vụ này.",
   "mergeSetInProject": "Được đặt trong cài đặt của dự án này.",
+  "mergeShowWhenCurrent": "Hiển thị khi đã cập nhật",
   "mergeWaitsForReview": "Lần gộp này đang chờ bạn trả lời lượt rà soát:"
 }

@@ -7,6 +7,11 @@
   "mergeButtonSendForReview": "Envoyer en revue",
   "mergeButtonWhenChecksPass": "Fusionner une fois les vérifications réussies",
   "mergeContinues": "La tâche se poursuit après cette fusion.",
+  "mergeDiscardBody": "La tâche sera fermée sans fusionner son travail.",
+  "mergeDiscardCancel": "Annuler",
+  "mergeDiscardConfirm": "Abandonner la tâche",
+  "mergeDiscardRecovery": "La copie de travail est supprimée. Le travail non fusionné peut être perdu et toute demande de fusion ouverte est fermée.",
+  "mergeDiscardTitle": "Abandonner cette tâche ?",
   "mergeHeldEarlier": "Une version antérieure d’Infinitary a affiché cette carte. Fusionner revient quand la carte est affichée à nouveau. Le changement lui-même n’a pas bougé.",
   "mergeHeldOther": "Une autre demande de tirage est devenue le changement actuel de cette tâche après l’apparition de cette carte. Fusionner revient quand la carte l’affiche.",
   "mergeHeldPushed": "Une version plus récente a été poussée après l’apparition de cette carte. Fusionner revient quand la carte affiche la version plus récente.",
@@ -19,5 +24,6 @@
   "mergeSentForReviewUnnamed": "{change} envoyée en revue sur {place}.",
   "mergeSetByFirstMate": "Défini par votre second pour cette tâche.",
   "mergeSetInProject": "Défini dans les réglages de ce projet.",
+  "mergeShowWhenCurrent": "Afficher une fois à jour",
   "mergeWaitsForReview": "Cette fusion attend que vous répondiez à la revue :"
 }

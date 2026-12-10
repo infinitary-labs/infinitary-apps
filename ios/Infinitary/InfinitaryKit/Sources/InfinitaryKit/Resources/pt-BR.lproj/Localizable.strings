@@ -2334,6 +2334,11 @@
 "mergeButtonSendForReview" = "Enviar para revisão";
 "mergeButtonWhenChecksPass" = "Mesclar quando as verificações passarem";
 "mergeContinues" = "A tarefa continua depois desta mesclagem.";
+"mergeDiscardBody" = "Isso fecha a tarefa sem mesclar seu trabalho.";
+"mergeDiscardCancel" = "Cancelar";
+"mergeDiscardConfirm" = "Descartar tarefa";
+"mergeDiscardRecovery" = "A cópia de trabalho é removida. O trabalho não mesclado pode ser perdido, e uma solicitação de pull aberta é fechada.";
+"mergeDiscardTitle" = "Descartar esta tarefa?";
 "mergeHeldEarlier" = "Uma versão anterior do Infinitary mostrou este cartão. Mesclar volta quando o cartão for mostrado de novo. A mudança em si continua igual.";
 "mergeHeldOther" = "Outra solicitação de pull virou a mudança atual desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrá-la.";
 "mergeHeldPushed" = "Uma versão mais recente recebeu push depois que este cartão apareceu. Mesclar volta quando o cartão mostrar a versão mais recente.";
@@ -2346,6 +2351,7 @@
 "mergeSentForReviewUnnamed" = "%1$@ enviada para revisão no %2$@.";
 "mergeSetByFirstMate" = "Definido pelo seu imediato para esta tarefa.";
 "mergeSetInProject" = "Definido nos ajustes deste projeto.";
+"mergeShowWhenCurrent" = "Mostrar quando estiver atualizado";
 "mergeWaitsForReview" = "Esta mesclagem espera você responder à revisão:";
 "mergedAt" = "Mesclada às %1$@";
 "mergedChangeNewerOn" = "%1$@ mesclada no %2$@, com um envio feito depois da versão aprovada";

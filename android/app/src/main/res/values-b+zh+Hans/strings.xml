@@ -2609,6 +2609,11 @@
     <string name="mergeButtonSendForReview">送去审查</string>
     <string name="mergeButtonWhenChecksPass">检查通过后合并</string>
     <string name="mergeContinues">这次合并之后，任务还会继续。</string>
+    <string name="mergeDiscardBody">这会关闭任务，但不会合并其工作。</string>
+    <string name="mergeDiscardCancel">取消</string>
+    <string name="mergeDiscardConfirm">放弃任务</string>
+    <string name="mergeDiscardRecovery">工作副本将被移除。未合并的工作可能丢失，打开的拉取请求将被关闭。</string>
+    <string name="mergeDiscardTitle">放弃此任务？</string>
     <string name="mergeHeldEarlier">这张卡片是由较早版本的 Infinitary 显示的。卡片重新显示后，合并按钮会回来。更改本身没有变化。</string>
     <string name="mergeHeldOther">这张卡片出现后，另一个拉取请求成了这个任务的当前更改。卡片显示它之后，合并按钮会回来。</string>
     <string name="mergeHeldPushed">这张卡片出现后，又推送了一个更新的版本。卡片显示新版本后，合并按钮会回来。</string>
@@ -2621,6 +2626,7 @@
     <string name="mergeSentForReviewUnnamed">已在 %2$s 将 %1$s 送去审查。</string>
     <string name="mergeSetByFirstMate">由你的大副为此任务设置。</string>
     <string name="mergeSetInProject">在此项目的设置中设定。</string>
+    <string name="mergeShowWhenCurrent">更新后显示</string>
     <string name="mergeWaitsForReview">此合并会等你回答审查的问题：</string>
     <string name="mergedAt">已于 %1$s 合并</string>
     <string name="mergedChangeNewerOn">已在 %2$s 上合并 %1$s，其中包含批准版本之后的推送</string>

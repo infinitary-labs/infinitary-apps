@@ -60,6 +60,7 @@ import {
 } from "./automaticChoice";
 import { carriedText, type WakeChoice } from "./captainWakes";
 import { CardBrowserClicks } from "./cardBrowserClicks";
+import { CardChoiceUnavailableError } from "./cardChoiceUnavailable";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import type { CardInteractionEvidence } from "./cardEvidence";
 import { CardForgeSignIns } from "./cardForgeSignIns";
@@ -81,59 +82,16 @@ import { SUPERVISOR_STEER } from "./crewRuntime";
 import type { WriteAskSent } from "./githubGateway";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
+import { MergeCardChoices } from "./mergeCardChoices";
 import type { ProjectFilter } from "./projectFilter";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
 import { decliningAction, parseRunCardArg, rowOwnAnswers } from "./runCards";
-import { holdsMerge, type MergeBehind } from "./settleCardFacts";
+import { holdsMerge } from "./settleCardFacts";
 import { askedUnderCardLine } from "./threadWords";
 import type { TypedWake } from "./wakes";
 
-/** Typed refusal lets non-UI consumers retain the open card rather than accept it. */
-export class CardChoiceUnavailableError extends Error {
-  constructor(
-    reason:
-      | "not-ready"
-      | "task-closed"
-      | "undeclared"
-      | "action-changed"
-      | "merge-behind"
-      | "merge-redrawn"
-      | "nothing-ticked" = "not-ready",
-    behind?: MergeBehind,
-  ) {
-    super(
-      reason === "merge-behind"
-        ? mergeBehindRefusal(behind)
-        : reason === "merge-redrawn"
-          ? "This card changed while you were reading it, so I did not merge. Read it again before you choose."
-          : reason === "nothing-ticked"
-            ? "Tick at least one check to accept it, or choose another option."
-            : reason === "action-changed"
-              ? "This action changed or still waits for other work. Read its current card before confirming."
-              : reason === "undeclared"
-                ? "This choice is not offered on this card. Choose one of its available options."
-                : reason === "task-closed"
-                  ? "This choice is not available. Its task is no longer open."
-                  : "This choice is not ready. Wait for the card to return.",
-    );
-  }
-}
-
-/**
- * The refused click on a merge card behind its change (INF-4031): what
- * changed, and that the card now shows it, since the refusal holds or
- * redraws the card at once.
- */
-function mergeBehindRefusal(behind: MergeBehind | undefined): string {
-  if (behind?.why === "earlier") return m.mergeRefusedEarlier();
-  if (behind?.why === "unpushed") return m.mergeRefusedUnpushed();
-  if (behind?.why === "other")
-    return "Another pull request became this task's current change after this card went up, so I did not merge. The card now says so.";
-  const version = behind?.current ? `, ${behind.current.slice(0, 7)},` : "";
-  return `A newer version${version} was pushed after this card went up, so I did not merge. The card now shows it.`;
-}
-
+export { forgeHostOfSignIn } from "./cardForgeSignIns";
 /**
  * The captain's card actions (docs/card-threads.md): a click on a card's
  * button, dispatched on its declared effect, a reply typed under a card,
@@ -143,16 +101,18 @@ function mergeBehindRefusal(behind: MergeBehind | undefined): string {
  * request card's browser (`CardBrowserClicks`) and the held writes a card
  * answers (`CardWriteAsks`).
  */
-export { forgeHostOfSignIn } from "./cardForgeSignIns";
+export { CardChoiceUnavailableError };
 
 export class CardActions {
   readonly merges: MergeCardActions;
   private readonly browsers: CardBrowserClicks;
   private readonly forgeSignIns: CardForgeSignIns;
   private readonly writeAsks: CardWriteAsks;
+  private readonly mergeChoices: MergeCardChoices;
 
   constructor(private readonly core: CrewCore) {
     this.merges = new MergeCardActions(core);
+    this.mergeChoices = new MergeCardChoices(core, this.merges);
     this.browsers = new CardBrowserClicks(core, {
       taskTitle: (taskId) => this.taskTitle(taskId),
       steerChoice: (taskId, card, source, choice, browserGone) =>
@@ -474,11 +434,11 @@ export class CardActions {
     source: "chrome" | "frame" = "chrome",
     value?: unknown,
     submission?: unknown,
-  ): { effect?: ShellEffect } {
+  ): { effect?: ShellEffect; staysOpen?: boolean; refusal?: string } {
     // The version the captain chose from: the stage's, while a revision
     // waits on its author's close-out.
     const card = this.core.cards.shown(cardId);
-    if (!card) return {};
+    if (!card) return this.mergeChoices.missing(cardId);
     // A reviewer's question is the builder's to answer once its review closed.
     const asked = reviewedTaskOf(card, this.core.options.tasks) ?? card.taskId;
     const associated = asked
@@ -509,6 +469,16 @@ export class CardActions {
       }
       throw new CardChoiceUnavailableError("undeclared");
     }
+    const mergeChoice = this.mergeChoices.admit(
+      card,
+      chosen,
+      actionId,
+      source,
+      value,
+      submission,
+      associated,
+    );
+    if (mergeChoice?.kind === "kept-open") return mergeChoice.result;
     // A put-off (INF-3846 piece 3) is kept only on the captain's own click,
     // never a body's script; the frame is never offered it (`bridgeActionIds`).
     if (chosen.until && source !== "chrome") throw new CardChoiceUnavailableError("undeclared");
@@ -897,8 +867,12 @@ export class CardActions {
       recipient,
       carriedKeptCount + (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
     );
+    const pressed = this.mergeChoices.pressedFrom(card.id);
     const kept = chrome?.carried
-      ? keepCarried(chrome.carried, this.core.options.captainPlaces?.sourceComputer?.())
+      ? keepCarried(
+          chrome.carried,
+          pressed ? pressed.source : this.core.options.captainPlaces?.sourceComputer?.(),
+        )
       : undefined;
     if (kept) evidence.carried = kept.record;
     let closedAnswer: ReturnType<CardService["resolve"]>;
@@ -1210,6 +1184,10 @@ export class CardActions {
           },
         };
       case "host":
+        if (mergeChoice?.kind === "confirmation")
+          return this.mergeChoices.answer(card, mergeChoice.answer, (id, action, field) =>
+            this.act(id, action, "chrome", field),
+          );
         // A run card answers the rows the host kept for the clicked offer, so it takes that card.
         if (effect.op === "answer-run-card") {
           this.answerRunCard(card, effect.arg, answers);

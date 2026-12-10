@@ -2791,6 +2791,11 @@
     <string name="mergeButtonSendForReview">Enviar para revisão</string>
     <string name="mergeButtonWhenChecksPass">Mesclar quando as verificações passarem</string>
     <string name="mergeContinues">A tarefa continua depois desta mesclagem.</string>
+    <string name="mergeDiscardBody">Isso fecha a tarefa sem mesclar seu trabalho.</string>
+    <string name="mergeDiscardCancel">Cancelar</string>
+    <string name="mergeDiscardConfirm">Descartar tarefa</string>
+    <string name="mergeDiscardRecovery">A cópia de trabalho é removida. O trabalho não mesclado pode ser perdido, e uma solicitação de pull aberta é fechada.</string>
+    <string name="mergeDiscardTitle">Descartar esta tarefa?</string>
     <string name="mergeHeldEarlier">Uma versão anterior do Infinitary mostrou este cartão. Mesclar volta quando o cartão for mostrado de novo. A mudança em si continua igual.</string>
     <string name="mergeHeldOther">Outra solicitação de pull virou a mudança atual desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrá-la.</string>
     <string name="mergeHeldPushed">Uma versão mais recente recebeu push depois que este cartão apareceu. Mesclar volta quando o cartão mostrar a versão mais recente.</string>
@@ -2803,6 +2808,7 @@
     <string name="mergeSentForReviewUnnamed">%1$s enviada para revisão no %2$s.</string>
     <string name="mergeSetByFirstMate">Definido pelo seu imediato para esta tarefa.</string>
     <string name="mergeSetInProject">Definido nos ajustes deste projeto.</string>
+    <string name="mergeShowWhenCurrent">Mostrar quando estiver atualizado</string>
     <string name="mergeWaitsForReview">Esta mesclagem espera você responder à revisão:</string>
     <string name="mergedAt">Mesclada às %1$s</string>
     <string name="mergedChangeNewerOn">%1$s mesclada no %2$s, com um envio feito depois da versão aprovada</string>

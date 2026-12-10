@@ -2430,6 +2430,11 @@ public enum PhoneMessages {
     public static func `mergeButtonSendForReview`() -> String { PhoneWords.format("mergeButtonSendForReview", []) }
     public static func `mergeButtonWhenChecksPass`() -> String { PhoneWords.format("mergeButtonWhenChecksPass", []) }
     public static func `mergeContinues`() -> String { PhoneWords.format("mergeContinues", []) }
+    public static func `mergeDiscardBody`() -> String { PhoneWords.format("mergeDiscardBody", []) }
+    public static func `mergeDiscardCancel`() -> String { PhoneWords.format("mergeDiscardCancel", []) }
+    public static func `mergeDiscardConfirm`() -> String { PhoneWords.format("mergeDiscardConfirm", []) }
+    public static func `mergeDiscardRecovery`() -> String { PhoneWords.format("mergeDiscardRecovery", []) }
+    public static func `mergeDiscardTitle`() -> String { PhoneWords.format("mergeDiscardTitle", []) }
     public static func `mergeHeldEarlier`() -> String { PhoneWords.format("mergeHeldEarlier", []) }
     public static func `mergeHeldOther`() -> String { PhoneWords.format("mergeHeldOther", []) }
     public static func `mergeHeldPushed`() -> String { PhoneWords.format("mergeHeldPushed", []) }
@@ -2442,6 +2447,7 @@ public enum PhoneMessages {
     public static func `mergeSentForReviewUnnamed`(`change`: String, `place`: String) -> String { PhoneWords.format("mergeSentForReviewUnnamed", [`change`, `place`]) }
     public static func `mergeSetByFirstMate`() -> String { PhoneWords.format("mergeSetByFirstMate", []) }
     public static func `mergeSetInProject`() -> String { PhoneWords.format("mergeSetInProject", []) }
+    public static func `mergeShowWhenCurrent`() -> String { PhoneWords.format("mergeShowWhenCurrent", []) }
     public static func `mergeWaitsForReview`() -> String { PhoneWords.format("mergeWaitsForReview", []) }
     public static func `mergedAt`(`at`: String) -> String { PhoneWords.format("mergedAt", [`at`]) }
     public static func `mergedChangeNewerOn`(`change`: String, `place`: String) -> String { PhoneWords.format("mergedChangeNewerOn", [`change`, `place`]) }
@@ -9371,6 +9377,11 @@ extension PhoneWords {
         "mergeButtonSendForReview": [],
         "mergeButtonWhenChecksPass": [],
         "mergeContinues": [],
+        "mergeDiscardBody": [],
+        "mergeDiscardCancel": [],
+        "mergeDiscardConfirm": [],
+        "mergeDiscardRecovery": [],
+        "mergeDiscardTitle": [],
         "mergeHeldEarlier": [],
         "mergeHeldOther": [],
         "mergeHeldPushed": [],
@@ -9383,6 +9394,7 @@ extension PhoneWords {
         "mergeSentForReviewUnnamed": ["change", "place"],
         "mergeSetByFirstMate": [],
         "mergeSetInProject": [],
+        "mergeShowWhenCurrent": [],
         "mergeWaitsForReview": [],
         "mergedAt": ["at"],
         "mergedChangeNewerOn": ["change", "place"],

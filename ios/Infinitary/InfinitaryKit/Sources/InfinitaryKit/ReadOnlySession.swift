@@ -128,6 +128,7 @@ import Observation
     /// The home reads a skipped question's answer marked skipped (`card-answer-skipped`, INF-4425); one that does not reads
     /// answers strictly, so a click and a reply leave the mark out there.
     public private(set) var homeReadsSkips = false
+    public private(set) var homeConfirmsMergeDiscard = false
     /// INF-5608 piece 2: the home takes a card button's press that carries the field's photos and queued notes
     /// (`choice-attachments`); against one that does not, the buttons wait while either waits, as the Mac's do.
     public private(set) var homeTakesChoiceAttachments = false
@@ -725,13 +726,13 @@ import Observation
     /// queued or sent again.
     @discardableResult
     public func change(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
-                       restore: (@MainActor () -> Void)? = nil) async throws -> PhoneJSON {
-        let id = begin(kind, restore)
-        do {
+                       restore: (@MainActor () -> Void)? = nil, predict: Bool = true) async throws -> PhoneJSON {
+        if !predict { let result = try await ask(channel, args); if !result["staysOpen"].flag, let refusal = result["refusal"].text { throw PhoneRequestError(refusal) }; return result }
+        let id = begin(kind, restore); do {
             let result = try await ask(channel, args)
+            if result["staysOpen"].flag { ledger.drop(id); restorers.removeValue(forKey: id)?(); refold(); return result }
             if let refusal = result["refusal"].text { refuse(id, refusal); throw PhoneRequestError(refusal) }
-            accept(id)
-            if channel == .act { noteUsage(.cardAnswered) }
+            accept(id); if channel == .act { noteUsage(.cardAnswered) }
             return result
         } catch { settle(id, after: error); throw error }
     }
@@ -1408,6 +1409,7 @@ import Observation
             homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
+            homeConfirmsMergeDiscard = homeChanges.contains("card-nonsettling-receipt")
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)

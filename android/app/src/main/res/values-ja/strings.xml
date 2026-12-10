@@ -2609,6 +2609,11 @@
     <string name="mergeButtonSendForReview">レビューに送る</string>
     <string name="mergeButtonWhenChecksPass">チェックに合格したらマージ</string>
     <string name="mergeContinues">このマージの後もタスクは続きます。</string>
+    <string name="mergeDiscardBody">作業をマージせずにタスクを閉じます。</string>
+    <string name="mergeDiscardCancel">キャンセル</string>
+    <string name="mergeDiscardConfirm">タスクを破棄</string>
+    <string name="mergeDiscardRecovery">作業コピーは削除されます。マージされていない作業は失われる可能性があり、開いているプルリクエストは閉じられます。</string>
+    <string name="mergeDiscardTitle">このタスクを破棄しますか？</string>
     <string name="mergeHeldEarlier">以前のバージョンの Infinitary がこのカードを表示しました。カードがもう一度表示されると、マージが戻ります。変更そのものは動いていません。</string>
     <string name="mergeHeldOther">このカードの表示後に、別のプルリクエストがこのタスクの現在の変更になりました。カードがそれを表示すると、マージが戻ります。</string>
     <string name="mergeHeldPushed">このカードの表示後に新しいバージョンがプッシュされました。カードが新しいバージョンを表示すると、マージが戻ります。</string>
@@ -2621,6 +2626,7 @@
     <string name="mergeSentForReviewUnnamed">%2$s で %1$s をレビューに送りました。</string>
     <string name="mergeSetByFirstMate">このタスクのために一等航海士が設定しました。</string>
     <string name="mergeSetInProject">このプロジェクトの設定で決まっています。</string>
+    <string name="mergeShowWhenCurrent">最新になったら表示</string>
     <string name="mergeWaitsForReview">このマージは、レビューへのあなたの回答を待っています：</string>
     <string name="mergedAt">%1$s にマージ</string>
     <string name="mergedChangeNewerOn">%2$s で %1$s をマージしました。承認後のバージョンへのプッシュも含まれています</string>

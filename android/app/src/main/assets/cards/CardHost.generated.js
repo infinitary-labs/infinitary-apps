@@ -75707,6 +75707,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The task continues after this merge.`;
   }
+  function mergeDiscardBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يؤدي هذا إلى إغلاق المهمة دون دمج عملها.`;
+      case "de":
+        return `Dies schließt die Aufgabe, ohne ihre Arbeit zusammenzuführen.`;
+      case "es":
+        return `Esto cierra la tarea sin fusionar su trabajo.`;
+      case "fr":
+        return `La tâche sera fermée sans fusionner son travail.`;
+      case "ja":
+        return `作業をマージせずにタスクを閉じます。`;
+      case "ko":
+        return `작업을 병합하지 않고 닫습니다.`;
+      case "pt-BR":
+        return `Isso fecha a tarefa sem mesclar seu trabalho.`;
+      case "ru":
+        return `Это закроет задачу, не сливая её работу.`;
+      case "vi":
+        return `Thao tác này đóng tác vụ mà không gộp công việc của nó.`;
+      case "zh-Hans":
+        return `这会关闭任务，但不会合并其工作。`;
+      case "zh-Hant":
+        return `這會關閉任務，但不會合併其工作。`;
+      case "en-XA":
+        return `[Ţĥîš çļöšéš ţĥé ţášķ ŵîţĥöûţ ɱéŕĝîñĝ îţš ŵöŕķ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This closes the task without merging its work.‬`;
+    }
+    return `This closes the task without merging its work.`;
+  }
+  function mergeDiscardCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function mergeDiscardConfirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجاهل المهمة`;
+      case "de":
+        return `Aufgabe verwerfen`;
+      case "es":
+        return `Descartar tarea`;
+      case "fr":
+        return `Abandonner la tâche`;
+      case "ja":
+        return `タスクを破棄`;
+      case "ko":
+        return `작업 버리기`;
+      case "pt-BR":
+        return `Descartar tarefa`;
+      case "ru":
+        return `Отбросить задачу`;
+      case "vi":
+        return `Hủy bỏ tác vụ`;
+      case "zh-Hans":
+        return `放弃任务`;
+      case "zh-Hant":
+        return `捨棄任務`;
+      case "en-XA":
+        return `[Ðîšçáŕð ţášķ ~~~~]`;
+      case "ar-XB":
+        return `‮Discard task‬`;
+    }
+    return `Discard task`;
+  }
+  function mergeDiscardRecovery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُزال نسخة العمل. قد يُفقد العمل غير المدمج ويُغلق طلب السحب المفتوح.`;
+      case "de":
+        return `Die Arbeitskopie wird entfernt. Nicht zusammengeführte Arbeit kann verloren gehen, und ein offener Pull Request wird geschlossen.`;
+      case "es":
+        return `Se elimina la copia de trabajo. El trabajo sin fusionar puede perderse y se cierra la solicitud de incorporación abierta.`;
+      case "fr":
+        return `La copie de travail est supprimée. Le travail non fusionné peut être perdu et toute demande de fusion ouverte est fermée.`;
+      case "ja":
+        return `作業コピーは削除されます。マージされていない作業は失われる可能性があり、開いているプルリクエストは閉じられます。`;
+      case "ko":
+        return `작업 복사본이 제거됩니다. 병합되지 않은 작업이 손실될 수 있으며 열려 있는 풀 리퀘스트는 닫힙니다.`;
+      case "pt-BR":
+        return `A cópia de trabalho é removida. O trabalho não mesclado pode ser perdido, e uma solicitação de pull aberta é fechada.`;
+      case "ru":
+        return `Рабочая копия будет удалена. Неслитая работа может быть потеряна, а открытый пул-реквест будет закрыт.`;
+      case "vi":
+        return `Bản sao làm việc sẽ bị xóa. Công việc chưa gộp có thể bị mất, và pull request đang mở sẽ bị đóng.`;
+      case "zh-Hans":
+        return `工作副本将被移除。未合并的工作可能丢失，打开的拉取请求将被关闭。`;
+      case "zh-Hant":
+        return `工作副本將被移除。未合併的工作可能遺失，開啟的拉取請求將被關閉。`;
+      case "en-XA":
+        return `[Ţĥé ŵöŕķîñĝ çöþý îš ŕéɱöṽéð. Ûñɱéŕĝéð ŵöŕķ ɱáý ƀé ļöšţ, áñð áñ öþéñ þûļļ ŕéǫûéšţ îš çļöšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The working copy is removed. Unmerged work may be lost, and an open pull request is closed.‬`;
+    }
+    return `The working copy is removed. Unmerged work may be lost, and an open pull request is closed.`;
+  }
+  function mergeDiscardTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تريد تجاهل هذه المهمة؟`;
+      case "de":
+        return `Diese Aufgabe verwerfen?`;
+      case "es":
+        return `¿Descartar esta tarea?`;
+      case "fr":
+        return `Abandonner cette tâche ?`;
+      case "ja":
+        return `このタスクを破棄しますか？`;
+      case "ko":
+        return `이 작업을 버릴까요?`;
+      case "pt-BR":
+        return `Descartar esta tarefa?`;
+      case "ru":
+        return `Отбросить эту задачу?`;
+      case "vi":
+        return `Hủy bỏ tác vụ này?`;
+      case "zh-Hans":
+        return `放弃此任务？`;
+      case "zh-Hant":
+        return `捨棄此任務？`;
+      case "en-XA":
+        return `[Ðîšçáŕð ţĥîš ţášķ? ~~~~~~]`;
+      case "ar-XB":
+        return `‮Discard this task?‬`;
+    }
+    return `Discard this task?`;
+  }
   function mergeHeldEarlier() {
     switch (currentLanguage()) {
       case "ar":
@@ -76084,6 +76239,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Set in this project's settings.‬`;
     }
     return `Set in this project's settings.`;
+  }
+  function mergeShowWhenCurrent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار عند التحديث`;
+      case "de":
+        return `Bei aktuellem Stand anzeigen`;
+      case "es":
+        return `Mostrar cuando esté actualizado`;
+      case "fr":
+        return `Afficher une fois à jour`;
+      case "ja":
+        return `最新になったら表示`;
+      case "ko":
+        return `최신 상태가 되면 표시`;
+      case "pt-BR":
+        return `Mostrar quando estiver atualizado`;
+      case "ru":
+        return `Показать, когда будет актуально`;
+      case "vi":
+        return `Hiển thị khi đã cập nhật`;
+      case "zh-Hans":
+        return `更新后显示`;
+      case "zh-Hant":
+        return `更新後顯示`;
+      case "en-XA":
+        return `[Šĥöŵ ŵĥéñ ûþ ţö ðáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show when up to date‬`;
+    }
+    return `Show when up to date`;
   }
   function mergeWaitsForReview() {
     switch (currentLanguage()) {
@@ -199151,6 +199337,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeButtonSendForReview,
     mergeButtonWhenChecksPass,
     mergeContinues,
+    mergeDiscardBody,
+    mergeDiscardCancel,
+    mergeDiscardConfirm,
+    mergeDiscardRecovery,
+    mergeDiscardTitle,
     mergeHeldEarlier,
     mergeHeldOther,
     mergeHeldPushed,
@@ -199163,6 +199354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeSentForReviewUnnamed,
     mergeSetByFirstMate,
     mergeSetInProject,
+    mergeShowWhenCurrent,
     mergeWaitsForReview,
     mergedAt,
     mergedChangeNewerOn,
@@ -204804,6 +204996,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeButtonSendForReview": [],
     "mergeButtonWhenChecksPass": [],
     "mergeContinues": [],
+    "mergeDiscardBody": [],
+    "mergeDiscardCancel": [],
+    "mergeDiscardConfirm": [],
+    "mergeDiscardRecovery": [],
+    "mergeDiscardTitle": [],
     "mergeHeldEarlier": [],
     "mergeHeldOther": [],
     "mergeHeldPushed": [],
@@ -204816,6 +205013,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeSentForReviewUnnamed": ["change", "place"],
     "mergeSetByFirstMate": [],
     "mergeSetInProject": [],
+    "mergeShowWhenCurrent": [],
     "mergeWaitsForReview": [],
     "mergedAt": ["at"],
     "mergedChangeNewerOn": ["change", "place"],

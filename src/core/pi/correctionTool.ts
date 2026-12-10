@@ -31,6 +31,12 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
             "On offer, the kept direction from inspect's keptDirections whose wording this replaces, instead of adding a second rule beside it.",
         }),
       ),
+      untilTask: Type.Optional(
+        Type.String({
+          description:
+            "On offer, the key of the open task that builds this rule for good, when the captain wants it applied until that task merges.",
+        }),
+      ),
       expectedRevision: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.Integer({ description: "On offer, that kept direction's current revision." }),

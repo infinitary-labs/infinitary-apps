@@ -23,9 +23,9 @@ import {
 } from "./cursorAgentFolder";
 
 /**
- * Intent: outside request #379 - "the program runs in an
- * app-owned folder away from the person's own rules and MCP servers, or the
- * session refuses". The reports are real `grok inspect --json` answers from
+ * Intent: outside request #379, with `docs/cursor-agent-client.md` - the
+ * program runs in an app-owned folder away from the person's own rules and
+ * MCP servers, or the session refuses. The reports are real `grok inspect --json` answers from
  * the installed 2.0.15 (`tests/helpers/grokInspect.ts`), their folders moved
  * to real folders here, since a file is inside the working copy only by its
  * real path.
@@ -191,9 +191,9 @@ describe("the account folder's config and environment", () => {
  * commands keep the person's own git and ssh settings while the program
  * runs in the account's folder. Grok Build 2.0.15 gives each command its
  * own home and starts commands in the shell `SHELL` names, by its name, so
- * the account's shell is the one the program itself would pick. The
- * request's "the program runs in an app-owned folder" keeps that shell's write inside
- * the account's folder too.
+ * the account's shell is the one the program itself would pick. Running
+ * the program in an app-owned folder keeps that shell's write inside the
+ * account's folder too.
  */
 describe("the shell a crewmate's commands run in", () => {
   it("is the person's zsh or bash, else zsh, then bash, from the search path, and none on Windows", () => {

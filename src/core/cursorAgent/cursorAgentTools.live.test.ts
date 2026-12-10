@@ -16,11 +16,12 @@ import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage
 import { defaultGrokProgram } from "./cursorAgentAuth";
 
 /**
- * Intent: outside request #379, "use that cursor subscription for these
- * models" (Claude Opus 5.5, Gemini, GPT, GLM and Kimi), and its crewmate backend: "the app's tools over
- * loopback MCP with a per-session key, allow-once permissions, cancel,
- * resume by a prefixed token, the app's own record", with "one opt-in live
- * test [that] spends one turn after asking". The installed Grok Build
+ * Intent: outside request #379, crewmates on the models a Cursor plan
+ * carries (Claude Opus 5.5, Gemini, GPT, GLM and Kimi), with the backend
+ * `docs/cursor-agent-client.md` describes ("The protocol", "Tools"): the app's tools over loopback MCP
+ * with a per-session key, allow-once permissions, cancel, resume by a
+ * prefixed token and the app's own record, checked by one opt-in live test
+ * that spends one turn after asking ("What it may and may not do"). The installed Grok Build
  * program, signed in to Cursor by the app's own sign-in in a scratch store,
  * runs a crewmate's turn on the model named here, with the app's real
  * crewmate tool list, every tool answering through a stand-in so nothing

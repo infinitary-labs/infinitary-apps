@@ -320,8 +320,8 @@ describe("selectAccount keeps to each account's Use on", () => {
   });
 });
 
-// Outside request #379: a Cursor plan runs on "one active
-// account", the one its group marks, never spread across sign-ins.
+// Outside request #379 (`docs/cursor-agent-client.md`, "Cursor's terms"): a Cursor plan runs
+// on one active account, the one its group marks, never spread across sign-ins.
 describe("selectAccount on a Cursor plan", () => {
   it("runs work on the one active account only, however much another has left", () => {
     const decision = selectAccount({

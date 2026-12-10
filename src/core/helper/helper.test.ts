@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import {
   buildPairingLink,
+  type DeviceGrant,
   type DeviceKind,
   parsePairingLink,
   splitDialAddress,

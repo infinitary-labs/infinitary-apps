@@ -16,13 +16,20 @@ import { promptInput } from "./prompt";
 import { cardSurface, stageAtRest } from "./stack";
 
 const markdownAsk = "Summarize the two release checks in a list.";
-const markdownReply = "- **Build:** tests passed\n- **Release:** see `build-42`";
+const buildLabel = "Build:";
+const releaseLabel = "Release:";
+const buildStatus = "tests passed";
+const buildId = "build-42";
+const markdownReply = `- **${buildLabel}** ${buildStatus}\n- **${releaseLabel}** see \`${buildId}\``;
 const htmlAsk = "Show me the opening and closing tags for release emphasis.";
+const htmlTagText = "The tags are <em>Release</em> and the label is ";
+const htmlLabel = "Build";
 const plainAsk = "What should I do before tagging?";
+const plainReply = "Read the build log.\nWait for the release checks.";
 const asks = {
   [markdownAsk]: markdownReply,
-  [htmlAsk]: "The tags are <em>Release</em> and the label is **Build**.",
-  [plainAsk]: "Read the build log.\nWait for the release checks.",
+  [htmlAsk]: `${htmlTagText}**${htmlLabel}**.`,
+  [plainAsk]: plainReply,
 };
 
 const releaseReplies: Scenario =
@@ -55,11 +62,11 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await expect(reply).toBeInViewport();
     await regionShot(cardSurface(page), test.info().outputPath("conversation-markdown.png"));
     await expect(reply.getByRole("list").getByRole("listitem")).toHaveText([
-      "Build: tests passed",
-      "Release: see build-42",
+      `${buildLabel} ${buildStatus}`,
+      `${releaseLabel} see ${buildId}`,
     ]);
-    await expect(reply.locator("strong")).toHaveText(["Build:", "Release:"]);
-    await expect(reply.locator("code")).toHaveText("build-42");
+    await expect(reply.locator("strong")).toHaveText([buildLabel, releaseLabel]);
+    await expect(reply.locator("code")).toHaveText(buildId);
 
     await stageAtRest(page);
     await page.keyboard.press("Escape");
@@ -69,11 +76,11 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await mateBubble(page).click();
     await expect(conversationYou(page).last()).toHaveText(plainAsk);
     const htmlReply = conversationReplies(page).filter({ hasText: "The tags are" });
-    await expect(htmlReply).toHaveText("The tags are <em>Release</em> and the label is Build.");
+    await expect(htmlReply).toHaveText(`${htmlTagText}${htmlLabel}.`);
     await expect(htmlReply.locator("em")).toHaveCount(0);
-    await expect(htmlReply.locator("strong")).toHaveText("Build");
+    await expect(htmlReply.locator("strong")).toHaveText(htmlLabel);
     await expect(reply).toBeVisible();
-    expect(await reply.innerText()).toBe("Read the build log.\nWait for the release checks.");
+    expect(await reply.innerText()).toBe(plainReply);
     await regionShot(
       cardSurface(page),
       test.info().outputPath("conversation-literal-and-plain.png"),

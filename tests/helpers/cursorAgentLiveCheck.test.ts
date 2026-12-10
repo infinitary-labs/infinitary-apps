@@ -22,6 +22,7 @@ import {
 } from "../../src/core/cursorAgent/cursorAgentFolder";
 import { CURSOR_AGENT_WORDS } from "../../src/core/cursorAgent/cursorAgentSession";
 import { crewmateResume, crewmateResumeToken } from "../../src/core/orchestrator/crewSession";
+import { findFolderHolders } from "../../src/core/placed/folderHolders";
 import { readProcesses } from "../../src/core/placed/processResources";
 import { openDatabase } from "../../src/core/storage/db";
 import { readSession } from "../../src/core/storage/sessionReader";
@@ -39,6 +40,7 @@ import {
   placedOpenings,
   promptsOf,
   type Seen,
+  storeHolders,
 } from "./cursorAgentLiveCheck";
 import { grokInspectReport } from "./grokInspect";
 import type { GrokScenario, GrokStep } from "./grokStandIn";
@@ -397,9 +399,17 @@ function placeOnBoard(root: string, assignments: ModelSlotsState["assignments"])
 /** A folder a board read keeps its reading of the store's programs in. */
 const scratchEvidence = () => realpathSync(scratchDir("infinitary-cursor-live-evidence-"));
 
-/** The board a stand-in run's store placed, read as the live check reads it, into the check's own evidence. */
+/**
+ * The board a stand-in run's store placed, read as the live check reads it,
+ * into the check's own evidence, on every system: Windows, whose reading
+ * names no open files and so refuses the live check (`storeHolders`), gives
+ * here its reading of the programs working in the store.
+ */
 function boardOf(run: Awaited<ReturnType<typeof standIn>>): Promise<string[]> {
-  return livePlacedModels(run.root, run.check.evidenceDir, { personHomes: [run.personHome] });
+  return livePlacedModels(run.root, run.check.evidenceDir, {
+    personHomes: [run.personHome],
+    holders: (store) => findFolderHolders([store], { protectDescendants: false }),
+  });
 }
 
 describe("a live check on the scripted stand-in", () => {
@@ -943,50 +953,100 @@ describe("the models a live check opens", () => {
     }
   });
 
-  it("are read only once no program has the store open, as the app the launcher ran on it does, keeping that reading first", async () => {
-    const run = await standIn(() => ({ models: OFFERED }));
-    placeOnBoard(run.root, PLACED_ON_BOARD);
-    // As the app does while it runs, a program keeps the store's record open.
-    const app = spawn(
-      process.execPath,
-      [
-        "-e",
-        `require("node:fs").openSync(${JSON.stringify(join(run.root, "firstmate.db"))}, "r"); console.log("open"); setTimeout(() => {}, 60000);`,
-      ],
-      { stdio: ["ignore", "pipe", "ignore"] },
-    );
-    const pid = app.pid;
-    if (pid === undefined) throw new Error("the app's stand-in did not start");
-    const quit = new Promise((done) => app.once("exit", done));
-    try {
-      await new Promise((opened) => app.stdout.once("data", opened));
-      const failure = await run.check
-        .within(async () => openPlaced(run.check, await boardOf(run), OPUS, FAMILIES, ALLOWED))
-        .catch((caught: Error) => caught.message);
-      expect(failure).toContain(
-        `(${pid}) still has ${realpathSync(run.root)} open: quit the app before its board is read.`,
+  // Windows names no program's open files, so only macOS and Linux can show the record held open.
+  it.skipIf(process.platform === "win32")(
+    "are read only once no program has the store open, as the app the launcher ran on it does, keeping that reading first",
+    async () => {
+      const run = await standIn(() => ({ models: OFFERED }));
+      placeOnBoard(run.root, PLACED_ON_BOARD);
+      // As the app does while it runs, a program keeps the store's record open.
+      const app = spawn(
+        process.execPath,
+        [
+          "-e",
+          `require("node:fs").openSync(${JSON.stringify(join(run.root, "firstmate.db"))}, "r"); console.log("open"); setTimeout(() => {}, 60000);`,
+        ],
+        { stdio: ["ignore", "pipe", "ignore"] },
       );
+      const pid = app.pid;
+      if (pid === undefined) throw new Error("the app's stand-in did not start");
+      const quit = new Promise((done) => app.once("exit", done));
+      const read = () =>
+        livePlacedModels(run.root, run.check.evidenceDir, { personHomes: [run.personHome] });
+      try {
+        await new Promise((opened) => app.stdout.once("data", opened));
+        const failure = await run.check
+          .within(async () => openPlaced(run.check, await read(), OPUS, FAMILIES, ALLOWED))
+          .catch((caught: Error) => caught.message);
+        expect(failure).toContain(
+          `(${pid}) still has ${realpathSync(run.root)} open: quit the app before its board is read.`,
+        );
+        expect(JSON.parse(run.kept("store-holders.json"))).toEqual({
+          status: "checked",
+          holders: [expect.objectContaining({ pid })],
+        });
+        expect(existsSync(join(run.check.evidenceDir, "placed.json"))).toBe(false);
+        expect(run.check.seen()).toEqual([]);
+        expect(run.programs()).toEqual([]);
+      } finally {
+        app.kill("SIGKILL");
+      }
+      await quit;
+      // Once it has quit, the board is read.
+      expect(await read()).toEqual(ALLOWED);
       expect(JSON.parse(run.kept("store-holders.json"))).toEqual({
         status: "checked",
-        holders: [expect.objectContaining({ pid })],
+        holders: [],
       });
-      expect(existsSync(join(run.check.evidenceDir, "placed.json"))).toBe(false);
-      expect(run.check.seen()).toEqual([]);
-      expect(run.programs()).toEqual([]);
-    } finally {
-      app.kill("SIGKILL");
+    },
+  );
+
+  it("are refused while a reading names a program with the store open, or none can show it, as on Windows, keeping that reading first", async () => {
+    const run = await standIn(() => ({ models: OFFERED }));
+    placeOnBoard(run.root, PLACED_ON_BOARD);
+    const root = realpathSync(run.root);
+    const holder = { pid: 4242, started: "Thu Dec 10 09:00:00 2026", name: "Infinitary" };
+    const failure = await run.check
+      .within(async () =>
+        openPlaced(
+          run.check,
+          await livePlacedModels(run.root, run.check.evidenceDir, {
+            personHomes: [run.personHome],
+            holders: async () => ({ status: "checked", holders: [holder] }),
+          }),
+          OPUS,
+          FAMILIES,
+          ALLOWED,
+        ),
+      )
+      .catch((caught: Error) => caught.message);
+    expect(failure).toBe(
+      `Infinitary (4242) still has ${root} open: quit the app before its board is read.`,
+    );
+    expect(JSON.parse(run.kept("store-holders.json"))).toEqual({
+      status: "checked",
+      holders: [holder],
+    });
+    expect(existsSync(join(run.check.evidenceDir, "placed.json"))).toBe(false);
+    expect(run.check.seen()).toEqual([]);
+    expect(run.programs()).toEqual([]);
+
+    // Windows' own reading names no open files, so it shows nothing, as a failed reading does.
+    const readings: [string, ProgramSweep["find"]][] = [
+      ["unsupported", (store) => storeHolders(store, "win32")],
+      ["unreadable", async () => ({ status: "unreadable" })],
+    ];
+    for (const [status, holders] of readings) {
+      const evidence = scratchEvidence();
+      await expect(
+        livePlacedModels(run.root, evidence, { personHomes: [run.personHome], holders }),
+      ).rejects.toThrow(
+        `No reading shows which programs have ${root} open (${status}), so the app may still be running on it.`,
+      );
+      expect(JSON.parse(readFileSync(join(evidence, "store-holders.json"), "utf8"))).toEqual({
+        status,
+      });
     }
-    await quit;
-    // Once it has quit, the board is read.
-    expect(await boardOf(run)).toEqual(ALLOWED);
-    expect(JSON.parse(run.kept("store-holders.json"))).toEqual({ status: "checked", holders: [] });
-    // A reading that cannot be had reads nothing.
-    await expect(
-      livePlacedModels(run.root, scratchEvidence(), {
-        personHomes: [run.personHome],
-        holders: async () => ({ status: "unreadable" }),
-      }),
-    ).rejects.toThrow("were unreadable, so the app may still be running on it.");
   });
 
   it("open nothing after Claude Opus 5.5 when the plan offers no model by a placed id, or names it as another family's", async () => {

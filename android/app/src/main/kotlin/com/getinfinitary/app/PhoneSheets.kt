@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -44,7 +46,7 @@ fun PhoneSheet(
         containerColor = if (frosted) palette.panel.copy(alpha = 0.78f) else palette.panel,
         contentColor = palette.text,
         scrimColor = palette.background.copy(alpha = if (frosted) 0.2f else 0.45f),
-        modifier = Modifier.onPreviewKeyEvent { event ->
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
             if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) { onClose(); true } else false
         }.focusRequester(focus).focusable(),
     ) {

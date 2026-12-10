@@ -24,7 +24,7 @@ La tarjeta pregunta por el lugar que propone tu primer oficial, como **Guardar p
 La tarjeta también dice que la regla es una directriz permanente que guarda la app, no parte de los documentos propios del proyecto, y quién la sigue.
 Cuando una tarea está escribiendo la misma regla en esos documentos, la tarjeta nombra esa tarea y dice si la directriz se mantiene o se retira cuando se fusione.
 Elige **Solo esta vez** para no guardar nada, o responde en la tarjeta para cambiar antes la redacción o el lugar, o para poner la regla, en su lugar, en los documentos propios del proyecto.
-Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que añade, resaltadas.
+Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que agrega, resaltadas.
 
 Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que ese trabajo se entregue: cuando la tarea se fusione o, si el cambio te llega en una versión, cuando una versión lo contenga.
 Entonces la app retira la directriz y lo indica en la tarea.

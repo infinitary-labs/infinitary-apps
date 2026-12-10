@@ -14,10 +14,13 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneWords
+import com.getinfinitary.kit.get
+import com.getinfinitary.kit.text
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -133,5 +136,19 @@ class CardChoicesTest {
         assertEquals(critique.top, approve.top)
         assertTrue("Abandon comes before Critique", abandon.right <= critique.left)
         assertTrue("Critique comes just before the default", critique.right <= approve.left)
+    }
+
+    /**
+     * #426, "Critique on plan cards": a tap on the drawn Critique hands the card page that very action, which it sends
+     * in place (`PhoneCard.isCritique`, `PhoneSession.pressInPlace`) instead of as the card's answer.
+     */
+    @Test fun aTapOnCritiqueChoosesTheCritique() {
+        val chosen = mutableListOf<JsonElement>()
+        compose.setContent { PhoneLook(dark = false) { CardChoices(plan, null, enabled = true, onChoose = { chosen += it }, onNoteDone = {}) } }
+
+        compose.onNodeWithTag("card-action-critique").performClick()
+
+        assertEquals(listOf("critique"), chosen.map { it["id"].text })
+        assertTrue("The tapped action reads as the Critique", PhoneCard.isCritique(chosen.single()))
     }
 }

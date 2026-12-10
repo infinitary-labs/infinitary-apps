@@ -80,23 +80,25 @@ function list(
     const key = at++;
     const content: ReactNode[] = [<Fragment key={key}>{inline(item.words, literal)}</Fragment>];
     while (at < lines.length) {
-      let childAt = at;
-      while (childAt < lines.length && !lines[childAt]?.trim()) childAt++;
-      const next = listLine(lines[childAt]);
+      let nextAt = at;
+      while (nextAt < lines.length && !lines[nextAt]?.trim()) nextAt++;
+      const next = listLine(lines[nextAt]);
       if (next) {
         if (next.indent <= indent || depth >= 8) break;
-        const nested = list(lines, literal, childAt, next.indent, depth + 1);
+        const nested = list(lines, literal, nextAt, next.indent, depth + 1);
         content.push(nested.view);
         at = nested.next;
         continue;
       }
-      const continuation = lines[at] ?? "";
-      if (!continuation.startsWith(" ".repeat(indent + 2)) || !continuation.trim()) break;
+      const continuation = lines[nextAt] ?? "";
+      if (!continuation.startsWith(" ".repeat(indent + 2))) break;
+      const paragraphBreak = nextAt === at ? "\n" : "\n\n";
+      at = nextAt;
       const end = fenceEnd(lines, at);
       if (end !== undefined) {
         content.push(
           <Fragment key={at}>
-            {"\n"}
+            {paragraphBreak}
             {literal(lines.slice(at, end).join("\n"))}
           </Fragment>,
         );
@@ -104,7 +106,7 @@ function list(
       } else {
         content.push(
           <Fragment key={at}>
-            {"\n"}
+            {paragraphBreak}
             {inline(continuation.trimStart(), literal)}
           </Fragment>,
         );

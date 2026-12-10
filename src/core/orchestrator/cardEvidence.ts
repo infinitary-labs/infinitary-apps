@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { withAppDecline } from "@shared/cardDecline";
 import {
+  CARD_AUTHORED_REPLY_FACT,
   CARD_OBSERVATION_NOTE_MAX,
   CARD_QUESTIONS_MAX_BYTES,
   type Card,
@@ -416,7 +417,7 @@ export class CardEvidence {
       this.host.cardStore.observe({
         ...reference,
         id: randomUUID(),
-        kind: "authored_reply",
+        kind: CARD_AUTHORED_REPLY_FACT,
         payload: {},
       });
     }

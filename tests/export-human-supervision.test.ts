@@ -162,6 +162,8 @@ function buildUserData(dir: string): { first: Card; revisedTitle: string } {
     body: "<p>FYI.</p>",
     actions: [],
   });
+  cards.addMessage(dismissed, "captain", "Does this change the archive?");
+  cards.recordFirstmateThreadAnswer(dismissed, "No, the **archive** is unchanged.");
   cards.pressNote(cards.shown(dismissed) as Card, { id: "gesture-close" });
   db.close();
 
@@ -202,7 +204,7 @@ describe("corpus export - the human-supervision view", () => {
     const dir = scratchDir("infinitary-hs-");
     const { first, revisedTitle } = buildUserData(dir);
     const out = join(dir, "pack");
-    exported(exportInto(dir, out));
+    const result = exported(exportInto(dir, out));
     const episodes = episodesIn(out);
     expect(episodes.map((episode) => [episode.basis, episode.card_id])).toEqual([
       ["captured", "card-t1-1"],
@@ -261,6 +263,11 @@ describe("corpus export - the human-supervision view", () => {
       { interaction_id: "gesture-close", actor: "captain", label: NOTE_GOT_IT_LABEL, closes: true },
     ]);
     expect(gotIt.end).toMatchObject({ kind: "action", interaction_id: "gesture-close" });
+    // Issue #392: export the original authored thread reference, not its private marker.
+    expect(gotIt.thread.filter((line) => line.who === "firstmate")).toMatchObject([
+      { text: "No, the **archive** is unchanged.", offer_id: gotIt.offers[0]?.offer_id },
+    ]);
+    expect(result.manifest.human_supervision?.exclusions).toEqual([]);
   });
 
   it("reconstructs a card from before the capture without inventing a click or a shown version", () => {

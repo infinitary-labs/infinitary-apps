@@ -25,6 +25,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { redactDeep } from "../src/core/observe/redact.ts";
 import {
+  CARD_AUTHORED_REPLY_FACT,
   CARD_CAPTURE_VERSION,
   CARD_OBSERVATION_KINDS,
   type CardObservation,
@@ -489,6 +490,7 @@ export function buildHumanSupervision(input: {
 
   const lifecycles = new Map<string, Observation[]>();
   for (const row of snapshot.observations) {
+    if (row.kind === CARD_AUTHORED_REPLY_FACT) continue;
     const parsed = parseObservation(row);
     if ("excluded" in parsed) {
       exclude(parsed.excluded, row.seq);

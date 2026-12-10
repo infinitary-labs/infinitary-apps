@@ -33,8 +33,10 @@ export type FirstmateTurn = {
   origin: KnowledgeOrigin;
   canCreate: boolean;
   appWake: "captain" | "captain-choice" | "scheduled" | "other";
-  /** The closing assistant text of the running turn: its reply line, a card-thread answer, a fallback question's answer. */
+  /** Closing prose for the fallback question, schedule history and digest. */
   closingText?: string;
+  /** The last nonempty closing prose with layout for the automatic card-thread answer. */
+  threadClosingText?: string;
   delivered: boolean;
   replyFacts: ReplyFacts;
   /**
@@ -77,6 +79,7 @@ export function beginTurn(turn: FirstmateTurn, asked: readonly string[], typed: 
     error: undefined,
     failureKind: undefined,
     closingText: undefined,
+    threadClosingText: undefined,
     delivered: false,
     replyFacts: {},
     pendingReads: [],

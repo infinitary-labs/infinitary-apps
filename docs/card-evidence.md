@@ -163,6 +163,7 @@ An outcome no observation recorded is `unknown`, never a success or a failure.
 Cards written before capture are `legacy-reconstructed` from their final rows, revisions and threads with `display: legacy-missing` and nothing shown or clicked invented.
 Every missing fact is named where it is missing (`outcome:unknown`, `pictures:missing`, `context:*`, `questions:*`, `lifecycle:start-unknown`, `offer:not-captured`, `thread:message-deleted`, ...).
 Observations from a newer capture version, of an unknown kind, or with an unreadable payload are excluded and counted.
+The export skips private Conversation authorship facts and keeps the original thread observations.
 
 Each interaction lists named eligibility facts - human source, display matched, questions complete, context present, outcome known, labelled - for a use to select on; there is no quality score.
 

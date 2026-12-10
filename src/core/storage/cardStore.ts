@@ -8,6 +8,7 @@ import {
 import { type CardNote, cardNotesSchema } from "@shared/cardNotes";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
+  CARD_AUTHORED_REPLY_FACT,
   CARD_CAPTURE_VERSION,
   type Card,
   type CardAnswer,
@@ -275,7 +276,7 @@ type ObservationRow = {
 const storedObservationPayloads = {
   ...cardObservationPayloadSchemas,
   // Conversation metadata, not a second visible thread observation.
-  authored_reply: z.strictObject({}),
+  [CARD_AUTHORED_REPLY_FACT]: z.strictObject({}),
 };
 
 function observationOf(row: ObservationRow): CardObservation | undefined {

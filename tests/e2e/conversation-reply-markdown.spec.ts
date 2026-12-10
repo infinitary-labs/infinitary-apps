@@ -53,7 +53,7 @@ const asks = {
   [markdownAsk]: markdownReply,
   [htmlAsk]: `${htmlTagText}**${htmlLabel}**.`,
   [plainAsk]: plainReply,
-  [contextAsk]: `- ${checklistLabel}\n  ${continuation}\n\n  - ${childLabel}\n\n${outside}\n\n${fenceText}\n${multilineTag}\n${comment}\n\n\`\`${codeWithBackticks}\`\``,
+  [contextAsk]: `- ${checklistLabel}\n\n  ${continuation}\n\n  - ${childLabel}\n\n${outside}\n\n${fenceText}\n${multilineTag}\n${comment}\n\n\`\`${codeWithBackticks}\`\``,
 };
 
 const releaseReplies: Scenario =
@@ -170,6 +170,42 @@ test("issue #392: Conversation formats the answer when the first mate revises it
     const revised = conversationReplies(page).filter({ hasText: FM_THREAD_REVISE_LABEL });
     await expect(revised).toHaveText(FM_THREAD_REVISE_ANSWER.replaceAll("**", ""));
     await expect(revised.locator("strong")).toHaveText(FM_THREAD_REVISE_LABEL);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("issue #392: an automatic card-thread reply keeps its authored list layout", async () => {
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [releaseReplies, firstmateThread],
+  });
+  try {
+    const { page } = launched;
+    await askFirstmate(page, FM_THREAD_PROMPT_MARKER);
+    await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+    const reply = cardReply(page);
+    const id = await reply.row.getAttribute("data-card-reply");
+    if (!id) throw new Error("The source card has no reply row");
+    await reply.field.fill(contextAsk);
+    await reply.send.click();
+    await expect
+      .poll(
+        async () =>
+          (
+            await page.evaluate((cardId) => window.infinitary.cards.thread(cardId), id)
+          ).messages.find((message) => message.who === "firstmate")?.text,
+      )
+      .toBe(asks[contextAsk]);
+    const compact = (await page.evaluate(() => window.infinitary.conversation.lastTurn()))?.reply;
+    expect(compact?.text).toBe(asks[contextAsk].replace(/\s+/g, " "));
+    await runFromSearch(launched.app, page, "firstmate.reply");
+    await expect(conversation(page)).toHaveAttribute("data-conversation", "everything");
+    const parent = conversationReplies(page).last().locator(":scope > ul > li");
+    await expect(parent).toHaveCount(1);
+    await expect(parent).toContainText(continuation);
+    await expect(parent.getByRole("list").getByRole("listitem")).toHaveText(childLabel);
+    await expect(parent).not.toContainText(outside);
   } finally {
     await launched.close();
   }

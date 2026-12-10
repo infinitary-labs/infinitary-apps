@@ -1336,7 +1336,7 @@ export class FirstmateAgent {
     // already wrote there. They name no captain message, so they answer
     // none: a handoff stays open (the captain's choice), and an answer is an
     // emit_card reply naming the message.
-    const threadAnswer = (this.turn.closingText ?? "").trim();
+    const threadAnswer = this.turn.threadClosingText;
     const repliedUnder = new Set(
       [this.turn.aboutCardId, ...tookIn.map((steer) => steer.aboutCardId)].filter(
         (cardId): cardId is string => cardId !== undefined,

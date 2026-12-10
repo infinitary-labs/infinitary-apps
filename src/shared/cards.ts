@@ -1251,6 +1251,9 @@ export type ShellEffect = z.infer<typeof shellEffectSchema>;
  */
 export const CARD_CAPTURE_VERSION = 1;
 
+/** Storage-only metadata, not part of the public evidence kinds. */
+export const CARD_AUTHORED_REPLY_FACT = "authored_reply";
+
 export const CARD_OBSERVATION_KINDS = [
   "offer",
   "availability",

@@ -17,6 +17,8 @@ import {
 } from "../../../tests/helpers/anthropicDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
+import { grokInspectReport } from "../../../tests/helpers/grokInspect";
+import type { GrokScenario } from "../../../tests/helpers/grokStandIn";
 import {
   type Arrived,
   closeCollectors,
@@ -34,6 +36,7 @@ import { CLAUDE_MODEL_PROVIDER } from "../claude/claudeQueryCore";
 import { readClaudeCompanyReporting } from "../claude/claudeReporting";
 import { resetStoreLeasesForTest } from "../claude/claudeStoreLease";
 import { createClaudeSessionFactory } from "../claude/session";
+import { createCursorAgentSessionFactory } from "../cursorAgent/session";
 import { ComputerBrowsers } from "../helper/browsers";
 import { JobManager } from "../jobs/jobManager";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
@@ -75,6 +78,7 @@ const MARK = "inventory-sync-7731";
 /** A command whose words name a key, as a crewmate's command may. */
 const COMMAND = `echo ${MARK} && GITHUB_TOKEN=${TOKEN} true`;
 const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/agyStandIn.ts");
+const GROK_STAND_IN = join(import.meta.dirname, "../../../tests/helpers/grokStandIn.ts");
 
 const started: OrgTelemetry[] = [];
 const sessions: ModelSession[] = [];
@@ -403,6 +407,98 @@ describe("an Antigravity crewmate's commands on the audit stream", () => {
       bash_command: "git",
       full_command: "git status --short",
       description: "Run a shell command",
+    });
+    expect(JSON.stringify(sent)).not.toContain(TOKEN);
+    expect(JSON.stringify(events)).not.toContain(TOKEN);
+    expect(JSON.stringify(events)).not.toContain(`echo ${MARK}`);
+  });
+});
+
+// Intent: outside request #379 and docs/audit-stream.md, "Shell commands":
+// a Cursor crewmate's commands reach the managed collector as every other
+// harness's do, opened through the computer's watched factories.
+describe("a Cursor crewmate's commands on the audit stream", () => {
+  it("sends each command Grok Build runs once, with how it ended, and no broadcast event carries it", async () => {
+    const org = await collector();
+    const telemetry = await telemetryOn(
+      "home",
+      managedSettings(org.url, { OTEL_LOG_TOOL_DETAILS: "1" }),
+    );
+    const root = scratchDir("shell-audit-cursor-");
+    const cwd = join(root, "project");
+    const personHome = join(root, "person");
+    const accountHome = join(root, "account", "home");
+    mkdirSync(cwd);
+    mkdirSync(personHome);
+    mkdirSync(join(accountHome, ".grok"), { recursive: true });
+    writeFileSync(join(accountHome, ".grok", "auth.json"), "{}");
+    const scenario: GrokScenario = {
+      inspect: { report: grokInspectReport("inspect-isolated", { cwd, personHome }) },
+      models: [{ id: "claude-haiku-5-5", name: "Claude Haiku 5.5" }],
+      currentModel: "claude-haiku-5-5",
+      turns: [
+        [
+          { shell: { command: COMMAND, description: "Sync the inventory", output: `${MARK}\n` } },
+          { shell: { command: "pnpm test", output: "1 failed\n", code: 3 } },
+          { say: "Synced; one test fails." },
+        ],
+      ],
+    };
+    const scenarioPath = join(root, "scenario.json");
+    const logPath = join(root, "grok-log.jsonl");
+    writeFileSync(scenarioPath, JSON.stringify(scenario));
+    writeFileSync(logPath, "");
+    const factories = telemetry.factories({
+      "cursor-agent": createCursorAgentSessionFactory({
+        clientVersion: "9.9.9-test",
+        cancelGraceMs: 2_000,
+        home: personHome,
+        accountHome: (accountId) => (accountId === "acct_cursor" ? accountHome : undefined),
+        program: () => ({
+          command: process.execPath,
+          args: [GROK_STAND_IN, scenarioPath, logPath],
+        }),
+      }),
+    });
+    const factory = factories["cursor-agent"];
+    if (!factory) throw new Error("no Cursor factory");
+    const session = await factory.open(
+      codingSpec({
+        binding: { backend: "cursor-agent", accountId: "acct_cursor" },
+        cwd,
+        owner: "t1",
+        instructions: "You are a crewmate on the inventory project.",
+        tools: [],
+        recordDir: join(root, "record"),
+      }),
+    );
+    sessions.push(session);
+    const events: SessionEvent[] = [];
+    session.subscribe((event) => events.push(event));
+    await session.prompt("Sync the inventory and run the tests.");
+
+    const sent = await shellRecords(telemetry, org.arrived, 2);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toMatchObject({
+      name: "claude_code.tool_result",
+      success: "true",
+      "infinitary.harness": "cursor-agent",
+      "infinitary.task.key": "ACME-12",
+      "infinitary.shell.folder": ".",
+    });
+    expect(JSON.parse(String(sent[0]?.tool_parameters))).toMatchObject({
+      bash_command: "echo",
+      description: "Sync the inventory",
+    });
+    expect(JSON.parse(String(sent[0]?.tool_parameters)).full_command).toContain(`echo ${MARK}`);
+    expect(sent[1]).toMatchObject({
+      success: "false",
+      "infinitary.harness": "cursor-agent",
+      "infinitary.shell.exit_code": "3",
+    });
+    expect(JSON.parse(String(sent[1]?.tool_parameters))).toMatchObject({
+      bash_command: "pnpm",
+      full_command: "pnpm test",
     });
     expect(JSON.stringify(sent)).not.toContain(TOKEN);
     expect(JSON.stringify(events)).not.toContain(TOKEN);

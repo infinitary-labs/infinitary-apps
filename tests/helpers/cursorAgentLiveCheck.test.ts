@@ -40,6 +40,7 @@ import {
   placedOpenings,
   promptsOf,
   type Seen,
+  shellAuditProblems,
   storeHolders,
 } from "./cursorAgentLiveCheck";
 import { grokInspectReport } from "./grokInspect";
@@ -1158,7 +1159,7 @@ const SHELL_PROGRAM =
 
 describe("the commands of a live check's crewmate", () => {
   it.skipIf(!SHELL_PROGRAM)(
-    "run in the check's own home and the system's own shell, where none of the runner's startup files or shells runs, and one that fails is read as failed",
+    "run in the check's own home and the system's own shell, where none of the runner's startup files or shells runs, and one that fails is read and reported as failed",
     async () => {
       // The runner's home and every shell's startup root, each startup file
       // leaving a mark: zsh reads ZDOTDIR ahead of HOME, bash the file
@@ -1187,7 +1188,7 @@ describe("the commands of a live check's crewmate", () => {
         () => ({
           turns: [
             [
-              { shell: { command, run: true } },
+              { shell: { command, description: "Print the home and shell", run: true } },
               { shell: { command: failing, run: true } },
               { say: "done" },
             ],
@@ -1215,6 +1216,26 @@ describe("the commands of a live check's crewmate", () => {
       expect(failed?.exit).toEqual({ code: 3, signal: null });
       expect(failed?.result?.isError).toBe(true);
       expect(failed?.result?.lines.join("\n").match(/<[^>]*>/)?.[0]).toBe(printed);
+      // The session reported each run once for the audit stream, the one
+      // with a description too, and the check keeps those reports.
+      const heard = run.check.heard();
+      expect(shellAuditProblems(heard, shell?.callId ?? "", command)).toEqual([]);
+      expect(shellAuditProblems(heard, failed?.callId ?? "", failing)).toEqual([
+        "reported as not successful",
+        "reported with exit code 3",
+      ]);
+      const unreported = heard.filter(
+        (body) => body.name !== "shell.command" || body.callId !== shell?.callId,
+      );
+      expect(shellAuditProblems(unreported, shell?.callId ?? "", command)).toEqual([
+        `call ${shell?.callId} was reported 0 times, not once`,
+      ]);
+      expect(
+        JSON.parse(readFileSync(join(run.check.evidenceDir, "audit.json"), "utf8")),
+      ).toMatchObject([
+        { callId: shell?.callId, command, description: "Print the home and shell", exitCode: 0 },
+        { callId: failed?.callId, command: failing, success: false, exitCode: 3 },
+      ]);
       expect(existsSync(marks)).toBe(false);
       expect(existsSync(shellRan)).toBe(false);
     },

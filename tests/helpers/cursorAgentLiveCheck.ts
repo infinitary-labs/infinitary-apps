@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { modelChoiceOf } from "../../src/core/acp/acpReading";
@@ -430,6 +431,31 @@ export function commandRuns(
   });
 }
 
+/**
+ * What is wrong with what the session reported to the audit stream for the
+ * program's own run of `command`, the call `callId` (`commandRuns`): it must
+ * be reported once, by that call, as the command named, successful and
+ * ending with exit code 0. A description, which the program may send, is
+ * neither required nor refused.
+ */
+export function shellAuditProblems(
+  heard: readonly ShellAuditBody[],
+  callId: string,
+  command: string,
+): string[] {
+  const reported = heard.filter((body) => body.name === "shell.command" && body.callId === callId);
+  if (reported.length !== 1) {
+    return [`call ${callId} was reported ${reported.length} times, not once`];
+  }
+  const [body] = reported;
+  if (body?.name !== "shell.command") return [];
+  return [
+    ...(body.command === command ? [] : [`reported as ${JSON.stringify(body.command)}`]),
+    ...(body.success === true ? [] : ["reported as not successful"]),
+    ...(body.exitCode === 0 ? [] : [`reported with exit code ${String(body.exitCode)}`]),
+  ];
+}
+
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, Math.max(0, ms)));
 
 /**
@@ -514,8 +540,8 @@ async function endPrograms(
  * Keeps a check's evidence in its own folder: what the program said it
  * would load and the messages it was sent and answered, the calls the
  * app's tools answered, the record's entries, the programs found still
- * running and how the check ended, each with the person's home folder's
- * path replaced by `~`.
+ * running, what the session reported to the audit stream and how the check
+ * ended, each with the person's home folder's path replaced by `~`.
  */
 function keepEvidence(
   folder: string,
@@ -523,6 +549,7 @@ function keepEvidence(
     seen: readonly Seen[];
     calls: unknown;
     record: unknown;
+    audit: readonly ShellAuditBody[];
     left: readonly string[];
     outcome: { passed: true } | { passed: false; failure: string };
   },
@@ -537,6 +564,7 @@ function keepEvidence(
   for (const [part, value] of [
     ["calls", parts.calls],
     ["record", parts.record],
+    ["audit", parts.audit],
     ["left", parts.left],
     ["outcome", parts.outcome],
   ] as const) {
@@ -688,6 +716,8 @@ export function liveCrewmate(input: {
     },
   };
   const sessions: ModelSession[] = [];
+  /** What every session of the check reported to the audit stream, in order. */
+  const heard: ShellAuditBody[] = [];
   const opening = new Set<Promise<unknown>>();
   let over = false;
   /** Opens the crewmate's conversation, reopened by `resume` when given, on `model` or the check's own. */
@@ -711,6 +741,7 @@ export function liveCrewmate(input: {
     if (over) session.dispose();
     const events: SessionEvent[] = [];
     session.subscribe((event) => events.push(event));
+    session.shellCommands?.((body) => heard.push(body));
     return { session, events };
   };
   /**
@@ -750,6 +781,7 @@ export function liveCrewmate(input: {
           seen,
           calls: delegate.calls,
           record,
+          audit: heard,
           left,
           outcome:
             failures.length === 0
@@ -830,6 +862,7 @@ export function liveCrewmate(input: {
     open,
     delegate,
     seen: (): readonly Seen[] => seen,
+    heard: (): readonly ShellAuditBody[] => heard,
     within,
   };
 }

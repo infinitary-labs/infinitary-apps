@@ -159,7 +159,7 @@ describe("where a task runs", () => {
     seedTask(tasks, {
       id: "t-there",
       title: "Footer",
-      status: "open",
+      status: "queued",
       repoId: null,
       deviceId: MINI,
       shape: { kind: "unclear", runs_on_ask: MINI },

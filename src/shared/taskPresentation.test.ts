@@ -407,6 +407,7 @@ describe("where a task runs, in the reader's language", () => {
   };
   const task = (place: TaskPlace): TaskView => ({
     ...base,
+    closedReason: null,
     id: "t1",
     key: "WEB-1",
     projectId: "website",

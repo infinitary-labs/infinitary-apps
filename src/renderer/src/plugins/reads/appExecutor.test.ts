@@ -2,7 +2,7 @@ import type { Card } from "@shared/cards";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { panelComputerResources } from "@shared/resources";
-import type { ProjectView, TaskBoard, TaskBoardDelta, TaskView } from "@shared/tasks";
+import type { ProjectView, TaskBoard, TaskBoardDelta, TaskPlace, TaskView } from "@shared/tasks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -150,23 +150,15 @@ describe("the board's places after a language change", () => {
     await (await import("@shared/i18n/load")).loadLanguage("de");
     const { firstmateReadApi } = await import("./appExecutor");
     const api = firstmateReadApi();
-    const raw = {
-      ...board(4),
-      tasks: [
-        {
-          id: "t",
-          status: "active",
-          place: {
-            name: "Running as Builder",
-            where: "as Builder",
-            said: {
-              name: { m: "placeRunningAs", a: { user: "Builder" } },
-              where: { m: "placeAs", a: { user: "Builder" } },
-            },
-          },
-        } as TaskView,
-      ],
+    const place: TaskPlace = {
+      name: "Running as Builder",
+      where: "as Builder",
+      said: {
+        name: { m: "placeRunningAs", a: { user: "Builder" } },
+        where: { m: "placeAs", a: { user: "Builder" } },
+      },
     };
+    const raw = { ...board(4), tasks: [{ id: "t", status: "active", place } as TaskView] };
     const where = () => (api.present?.("tasks.board", raw) as TaskBoard).tasks[0]?.place?.where;
     try {
       expect(where()).toBe("as Builder");

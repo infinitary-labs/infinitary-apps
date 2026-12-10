@@ -9,7 +9,7 @@
       "picture": {
         "dark": "cursor-plan-crewmates-dark.webp",
         "light": "cursor-plan-crewmates-light.webp",
-        "alt": "Settings, Intelligence: the Cursor sign-in quoting Cursor's acceptable use policy, with links to the policy and Cursor's terms, and the Sign in with Cursor and Not now buttons"
+        "alt": "Settings, Intelligence: the Add account chips with Cursor under Crew only, and the Cursor sign-in quoting Cursor's acceptable use policy, with links to the policy and Cursor's terms, and the Sign in with Cursor and Not now buttons"
       },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }

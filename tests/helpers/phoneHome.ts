@@ -2074,18 +2074,20 @@ export async function startPhoneHome(
           break;
         }
         // Waits until the card's draft holds these values for each named question, these words and notes with these
-        // comments, or is gone, on the computer's own events, then answers as draft-state does.
+        // comments, or is gone, on the computer's own events, then answers as draft-state does. `card` names another of
+        // the home's cards, such as the cards fixture's `choice`, whose draft the Android form journey reads.
         case "POST draft-wait": {
           let body = "";
           for await (const chunk of request) body += chunk.toString();
           const want = JSON.parse(body) as {
+            card?: keyof typeof cardIDs;
             answers?: Record<string, string[]>;
             words?: string;
             notes?: string[];
             gone?: boolean;
           };
-          const read = () =>
-            core.services.cardDrafts.read().find((one) => one.cardId === draftCardId);
+          const cardId = want.card === undefined ? draftCardId : cardIDs[want.card];
+          const read = () => core.services.cardDrafts.read().find((one) => one.cardId === cardId);
           const holds = () => {
             const draft = read();
             if (want.gone) return !draft;

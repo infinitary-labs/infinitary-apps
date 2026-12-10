@@ -378,7 +378,7 @@ function crewPaths(world: ContractWorld): AppPaths {
  * its record under the crew's dir), serving the contract tool in place of
  * the callbacks a task binds.
  */
-function crewmateOn(
+export function crewmateOn(
   world: ContractWorld,
   options: { tools?: BoundTool[]; resumeToken?: string; fenced?: boolean } = {},
 ): SessionSpec {

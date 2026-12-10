@@ -285,7 +285,7 @@ export async function seedSwipePlanFixture(core: Core): Promise<Record<string, s
     id: planner.id,
     title: "Plan the tide board",
     status: "idle",
-    shape: { kind: "plan" },
+    shape: { kind: "plan", kind_source: "classifier:test", deliverable: "answer" },
   });
   const declared = {
     id: planner.cardId,

@@ -344,9 +344,14 @@ export function personalSetVersion(
   home: string,
   digests: PersonalDigests,
   enabled: EnabledClaudePlugins | undefined,
+  extra: readonly PersonalFile[] = [],
 ): { version: string; files: number; left: string[] } {
   const { instructions, listed, left } = listSet(home, enabled);
-  const entries: [string, string, boolean][] = [];
+  const entries: [string, string, boolean][] = extra.map((file) => [
+    file.path,
+    sha(file.data),
+    file.exec,
+  ]);
   if (instructions) entries.push([instructions.path, sha(instructions.data), false]);
   const kept = new Set<string>();
   for (const file of listed) {
@@ -377,12 +382,13 @@ export function personalSetVersion(
 export function personalSetFiles(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
+  extra: readonly PersonalFile[] = [],
 ): {
   files: PersonalFile[];
   left: string[];
 } {
   const { instructions, listed, left } = listSet(home, enabled);
-  const files: PersonalFile[] = instructions ? [instructions] : [];
+  const files: PersonalFile[] = [...extra, ...(instructions ? [instructions] : [])];
   for (const file of listed) {
     try {
       files.push({ path: file.path, data: readListed(file), exec: file.exec });

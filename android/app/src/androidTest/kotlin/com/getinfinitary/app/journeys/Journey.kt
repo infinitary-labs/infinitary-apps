@@ -98,8 +98,8 @@ abstract class Journey {
     }
 
     /** Joins the test home by the typed way, then waits until the computer is in reach. */
-    protected fun join(typed: Boolean = true) {
-        submitLink(typed = typed)
+    protected fun join(link: String = joinLink, typed: Boolean = true) {
+        submitLink(link, typed)
         reach()
     }
 
@@ -135,7 +135,7 @@ abstract class Journey {
     /** The card whose title is on the stage, reached through the pager's chevrons the way a person pages. */
     protected fun showCard(title: String) {
         repeat(MOST_CARDS) {
-            if (card()?.text == title) return
+            if (runCatching { card()?.text }.getOrNull() == title) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
             val chevrons = pager.children.filter { it.isClickable }
             chevrons.lastOrNull()?.click()

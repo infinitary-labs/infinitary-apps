@@ -554,6 +554,17 @@ describe("newestOpenAsk names the message the served turn carries", () => {
     ).toBe("5ca3c26b");
   });
 
+  // askCapture.ts cuts ids from a UUID's hex digits, so some read as a
+  // number (all digits, or digits around one e) and the encoder quotes them.
+  it.each(["12345678", "1234e567"])("reads an id the encoder quotes, %s", (ask_id) => {
+    const quoted = { ...inTurn, ask_id, sent: "2026-12-10T21:16:36.020Z" };
+    expect(newestOpenAsk(served(complete([quoted, earlier])))).toBe(ask_id);
+    expect(newestOpenAsk(served(complete([quoted, earlierRunning])))).toBe(ask_id);
+    expect(newestOpenAsk(served(complete([quoted, inTurn]), changes({ removed: [ask_id] })))).toBe(
+      "5ca3c26b",
+    );
+  });
+
   it("names none when no message is in the turn, or the in-turn one was removed", () => {
     expect(newestOpenAsk(served(complete([earlier])))).toBeUndefined();
     expect(

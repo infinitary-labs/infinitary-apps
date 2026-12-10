@@ -1525,7 +1525,9 @@ export async function startMockProvider(
  * only the rows that changed, replacing earlier rows by ask_id, and the ids
  * it removed. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
  * when a row carries a nested field such as `running`, a list item
- * (`- ask_id: ...` then `sent:` and `state:`). None when no row is in turn.
+ * (`- ask_id: ...` then `sent:` and `state:`). The encoder quotes an id that
+ * reads as a number (all digits, or digits around one e), wherever it
+ * stands. None when no row is in turn.
  */
 export function newestOpenAsk(served: string): string | undefined {
   const rows = new Map<string, { sent: string; inTurn: boolean }>();
@@ -1541,11 +1543,12 @@ export function newestOpenAsk(served: string): string | undefined {
     for (const line of rest) {
       if (!/^\s/.test(line)) break;
       const removed = line.match(/^\s*removed\[\d+\]: (.*)$/);
-      if (removed) for (const id of removed[1]?.split(",") ?? []) rows.delete(id.trim());
-      const table = line.match(/^\s*([0-9a-f]{8}),"([^"]+)",(.*)$/);
+      if (removed)
+        for (const id of removed[1]?.split(",") ?? []) rows.delete(id.trim().replaceAll('"', ""));
+      const table = line.match(/^\s*"?([0-9a-f]{8})"?,"([^"]+)",(.*)$/);
       if (table?.[1] && table[2])
         rows.set(table[1], { sent: table[2], inTurn: table[3]?.includes(IN_TURN) ?? false });
-      const listed = line.match(/^\s*- ask_id: ([0-9a-f]{8})$/);
+      const listed = line.match(/^\s*- ask_id: "?([0-9a-f]{8})"?$/);
       if (listed?.[1]) {
         item = { sent: "", inTurn: false };
         rows.set(listed[1], item);

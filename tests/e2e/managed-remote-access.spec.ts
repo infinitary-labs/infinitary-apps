@@ -93,6 +93,8 @@ test("the organization suspends a paired computer and its controls until the pol
     await openDevices(page);
     await expect(page.locator('[data-device-add="mac"]')).toBeVisible();
     expect(existsSync(phoneDoor)).toBe(true);
+    const devices = page.locator("[data-devices]");
+    await regionShot(devices, test.info().outputPath("evidence", "devices-policy-before.png"));
 
     writeFileSync(file, OFF);
     const notice = page.locator("[data-devices-remote-policy]");
@@ -109,7 +111,7 @@ test("the organization suspends a paired computer and its controls until the pol
     await expect(
       page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" })),
     ).rejects.toThrow(REMOTE_ACCESS_DISABLED);
-    await regionShot(page.locator("[data-devices]"), test.info().outputPath("devices-after.png"));
+    await regionShot(devices, test.info().outputPath("evidence", "devices-policy-after.png"));
 
     rmSync(file);
     await expect(notice).toHaveCount(0);

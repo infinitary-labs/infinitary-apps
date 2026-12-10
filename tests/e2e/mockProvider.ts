@@ -17,6 +17,7 @@ import {
 } from "../../src/core/orchestrator/captainWakes";
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import { WELCOME_WAKE_WORDS } from "../../src/core/orchestrator/noticeWakes";
+import { IN_TURN } from "../../src/core/orchestrator/openWork";
 import { FINISHED_REPORT_WORDS } from "../../src/core/orchestrator/reportWakes";
 import { messageBesideSourcesRefusal } from "../../src/core/orchestrator/turnSources";
 import { FIRSTMATE_PERSONA, KIND_CLASSIFIER_OPENING } from "../../src/core/pi/piResources";
@@ -658,13 +659,11 @@ export async function startMockProvider(
           latestUserTail.includes('"tool_use_id"') ||
           latestUserTail.includes('"function_call_output"');
 
-        // The captain's newest message on a turn that carries their typed
-        // words, which the context lists first under open_asks. A click is
-        // served under the same label, with its card's choice after the
-        // label, and names no message.
-        const captainAsk = typedCaptainTurn(latestUserTail)
-          ? newestOpenAsk(latestUserTail)
-          : undefined;
+        // The captain's message on a turn that carries their typed words,
+        // the newest open_asks row in the in-turn state. A click is served
+        // under the same label, with its card's choice after the label, and
+        // names no message.
+        const captainAsk = typedCaptainTurn(latestUserTail) ? newestOpenAsk(body) : undefined;
         const streamToolCalls = (scripted: ScriptedCall[], asWritten = false) => {
           // A crewmate's completion decision carries its risk, as the real
           // tool asks; the Firstmate's cards carry none. The mock first
@@ -1520,18 +1519,47 @@ export async function startMockProvider(
 }
 
 /**
- * The newest open_asks id in a served context block, newest first in every
- * form the context writes: a table (`open_asks[N]{ask_id,...}:`), its
- * changed rows as a table (`changed[N]{ask_id,...}:`), or its changed rows
- * as a list (`changed[N]:` then `- ask_id: ...`) when a row carries a
- * nested field such as `running`.
+ * The captain's message the served turn carries: the newest open_asks row
+ * in the in-turn state, after playing every served context in order. A
+ * complete context lists every open message; a context of changes lists
+ * only the rows that changed, replacing earlier rows by ask_id, and the ids
+ * it removed. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
+ * when a row carries a nested field such as `running`, a list item
+ * (`- ask_id: ...` then `sent:` and `state:`). None when no row is in turn.
  */
-function newestOpenAsk(served: string): string | undefined {
-  const at = served.indexOf("open_asks");
-  if (at < 0) return undefined;
-  return served
-    .slice(at, at + 400)
-    .match(/(?:\{ask_id[^}]*\}:(?:\\n|\n)\s*|- ask_id: )([0-9a-f]{8})/)?.[1];
+export function newestOpenAsk(served: string): string | undefined {
+  const rows = new Map<string, { sent: string; inTurn: boolean }>();
+  for (const chunk of served.split("context (not the user)").slice(1)) {
+    const text = chunk.replaceAll("\\n", "\n").replaceAll('\\"', '"');
+    // A complete context lists every open message, or none by leaving the section out.
+    if (/^delivery: "?complete/m.test(text) || /^removed_sections.*\bopen_asks\b/m.test(text))
+      rows.clear();
+    const at = text.search(/^open_asks[[:]/m);
+    if (at < 0) continue;
+    const rest = text.slice(at).split("\n").slice(1);
+    let item: { sent: string; inTurn: boolean } | undefined;
+    for (const line of rest) {
+      if (!/^\s/.test(line)) break;
+      const removed = line.match(/^\s*removed\[\d+\]: (.*)$/);
+      if (removed) for (const id of removed[1]?.split(",") ?? []) rows.delete(id.trim());
+      const table = line.match(/^\s*([0-9a-f]{8}),"([^"]+)",(.*)$/);
+      if (table?.[1] && table[2])
+        rows.set(table[1], { sent: table[2], inTurn: table[3]?.includes(IN_TURN) ?? false });
+      const listed = line.match(/^\s*- ask_id: ([0-9a-f]{8})$/);
+      if (listed?.[1]) {
+        item = { sent: "", inTurn: false };
+        rows.set(listed[1], item);
+      } else if (item) {
+        const sent = line.match(/^\s*sent: "([^"]+)"/)?.[1];
+        if (sent) item.sent = sent;
+        if (/^\s*state: /.test(line)) item.inTurn = line.includes(IN_TURN);
+      }
+    }
+  }
+  let newest: { id: string; sent: string } | undefined;
+  for (const [id, row] of rows)
+    if (row.inTurn && (!newest || row.sent > newest.sent)) newest = { id, sent: row.sent };
+  return newest?.id;
 }
 
 /** Whether the newest captain segment served is words they typed, not a card's choice. */

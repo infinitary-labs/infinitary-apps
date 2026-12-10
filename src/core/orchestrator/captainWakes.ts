@@ -122,6 +122,12 @@ export type CaptainFacts =
        */
       carriedOut?: true;
       /**
+       * The captain took an earlier answer to this same card back and chose
+       * again (`docs/card-threads.md`, "Taking back a card"): the crewmate is
+       * told the choice it replaced is undone before it acts on this one.
+       */
+      tookBack?: true;
+      /**
        * The captain's Decline on a card for a step only they can do dropped
        * that step's task (INF-7234), with the steps still waiting on it.
        */
@@ -137,6 +143,15 @@ export type CaptainFacts =
         project: { id: string; name: string };
         sent: WriteAskOutcome;
       };
+    }
+  | {
+      /**
+       * The captain took back a choice they had already made on the first
+       * mate's own card (`docs/card-threads.md`, "Taking back a card"): the
+       * turn that read the choice may already have acted on it.
+       */
+      kind: "card-choice-undone";
+      card: { id: string; title: string };
     }
   | {
       /**
@@ -375,6 +390,34 @@ export const DECLINE_WORDS =
 /** What the first mate hears beside `DECLINE_WORDS` when that Decline dropped a step (INF-7234). */
 // i18n-exempt: a wake served to the first mate, never shown to a person
 export const DECLINED_STEP_WORDS = "The app dropped the step's task and closed its card.";
+
+/**
+ * What a crewmate hears when its card's earlier answer was taken back and a
+ * new choice replaces it (docs/card-threads.md, "Taking back a card"): one
+ * sentence, told apart only by who chose again, so the two never drift.
+ */
+function tookBackWords(byApp: boolean): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const actor = byApp ? "the app chose again" : "choosing again";
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `The captain took their earlier answer to this card back before ${actor}: that earlier answer is undone, so anything this task did because of it should be read again, redo it only as this choice says, and say in your reply what the earlier answer had caused.`;
+}
+
+/**
+ * Why a spawn or file call is refused when the turn read a choice the
+ * captain has since taken back (`docs/card-threads.md`, "Taking back a
+ * card"): the harm the plan names is in the tools, so they stop here.
+ */
+export function undoneChoiceRefusal(cardId: string): string {
+  // i18n-exempt: served to the first mate as a refusal, never shown to a person
+  return `The captain took back their choice on card ${cardId} within the undo minute before this turn acted, so this call is refused and nothing happened. That answer no longer stands: keep what still holds, undo what the choice alone caused, and do not choose again on your own.`;
+}
+
+/** The captain chose again on a card whose earlier answer was taken back. */
+export const TOOK_BACK_WORDS = tookBackWords(false);
+
+/** The app chose again by its Decision cards setting, never the captain. */
+export const TOOK_BACK_AUTOMATIC_WORDS = tookBackWords(true);
 
 /** The steps waiting on a declined one, which its drop never clears (INF-7234, revised INF-9684). */
 function declinedStepText(
@@ -664,7 +707,7 @@ function renderAutomaticChoice(
   // i18n-exempt: served to the crewmate, never shown to a person
   const where = mark.source === "task" ? "this task's" : "its project's";
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${answersText(facts.choice, "host")}`;
+  return `Card "${facts.card.title}": the app chose "${facts.choice.label}" (${facts.choice.id}) automatically under ${where} Decision cards setting, with every recommended answer; the user did not pick it. A note tells the user what was chosen, and the user may reply to change course: carry on with this choice until they do.${facts.tookBack ? ` ${TOOK_BACK_AUTOMATIC_WORDS}` : ""}${answersText(facts.choice, "host")}`;
 }
 
 function renderBrowserGone(facts: Extract<WakeFacts, { kind: "card-choice" }>): string {
@@ -916,8 +959,10 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     }
     if (facts.browserGone) return renderBrowserGone(facts);
     if (facts.automatic) return renderAutomaticChoice(facts, facts.automatic);
-    return `Card "${facts.card.title}": ${facts.source === "frame" ? "a script" : "the user"} chose "${facts.choice.label}" (${facts.choice.id}).${fromText(facts.from, "chose it")}${declined}${facts.carriedOut ? ` ${CARRIED_OUT_ASKER_WORDS}` : ""}${valueText(facts.choice)}${answersText(facts.choice, facts.source)}${carriedText(facts.choice.carried)}`;
+    return `Card "${facts.card.title}": ${facts.source === "frame" ? "a script" : "the user"} chose "${facts.choice.label}" (${facts.choice.id}).${fromText(facts.from, "chose it")}${declined}${facts.carriedOut ? ` ${CARRIED_OUT_ASKER_WORDS}` : ""}${facts.tookBack ? ` ${TOOK_BACK_WORDS}` : ""}${valueText(facts.choice)}${answersText(facts.choice, facts.source)}${carriedText(facts.choice.carried)}`;
   },
+  "card-choice-undone": (facts) =>
+    `The captain took back their choice on card "${facts.card.title}" (${facts.card.id}) within the undo minute, so that answer no longer stands. Read again what you did after it: keep what still holds, undo what the choice alone caused, and say in your reply what you undid. Do not choose again on your own; the card is back for the captain to answer.`,
   "card-closed": (facts) =>
     facts.duplicateOf
       ? `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) as a duplicate of "${facts.duplicateOf.title}" (${facts.duplicateOf.id}), without choosing.`

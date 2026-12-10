@@ -36,6 +36,7 @@ import { CaptainOverrides } from "./captainOverrides";
 import { CardActions } from "./cardActions";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardService } from "./cardService";
+import { CardUndo } from "./cardUndo";
 import { CostLimits } from "./costLimits";
 import { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
@@ -169,6 +170,8 @@ export class CrewSupervisor {
   readonly watch: CrewWatch;
   /** The captain's card actions: a button's effect, a reply under a card and a read's close. */
   readonly cardActions: CardActions;
+  /** Taking back the card the captain just answered (Ctrl+Z; docs/card-threads.md). */
+  readonly undo: CardUndo;
   /** The host's own operations: a card's host operation, the record's and board's buttons and their doors. */
   readonly hostOps: HostOps;
   /** The crew's facts: crew status, the crew counts and the lane facts. */
@@ -447,6 +450,45 @@ export class CrewSupervisor {
           line,
         );
         queueMicrotask(() => this.hooks.pokeInbox?.());
+      },
+    });
+    // Taking back a just-answered card: typed facts only, and one owner for
+    // every window (the captain's Ctrl+Z; docs/card-threads.md).
+    this.undo = new CardUndo({
+      now: this.now,
+      cards: this.cards,
+      cardStore: options.cardStore,
+      tasks: options.tasks,
+      drafts: {
+        seed: (cardId, lifecycle, draft) => options.seedCardDraft?.(cardId, lifecycle, draft),
+      },
+      inbox: options.inbox,
+      interrupt: async (taskId) => {
+        // Only a live conversation is reached at all, and the card's words
+        // claim a stopped turn only when a turn was really asked to stop: an
+        // opening, a background job or a row that already ended answers false
+        // (docs/card-threads.md).
+        if (!this.sessions.conversationBusy(taskId)) return false;
+        const outcome = await this.sessions.interruptCrewmate(taskId, "interrupt", {
+          actor: "captain",
+          via: "shell",
+          decision: null,
+        });
+        return outcome.stopped === true;
+      },
+      cancel: (taskId) =>
+        this.sessions.interruptCrewmate(taskId, "cancel", {
+          actor: "captain",
+          via: "shell",
+          decision: null,
+        }),
+      // The first mate's lane is the one its own turn reads: a live turn is
+      // told now and has its spawn and file tools refused, and an idle first
+      // mate meets the same words as a typed wake on its lane.
+      wakeFirstmate: (wake, ref) => {
+        const facts = wake.facts;
+        if (facts.kind === "card-choice-undone" && this.hooks.takeBackCardChoice?.(facts)) return;
+        this.hooks.notifyOp(wake, "supervision", ref);
       },
     });
     this.askEnding = askEndingOf(
@@ -1180,7 +1222,7 @@ export class CrewSupervisor {
     taskId: string,
     wake: TypedWake,
     origin: ServedWakeOrigin,
-  ): number | null | void {
+  ): number | null | undefined {
     return this.hooks.notifyOp(wake, origin, taskId);
   }
 

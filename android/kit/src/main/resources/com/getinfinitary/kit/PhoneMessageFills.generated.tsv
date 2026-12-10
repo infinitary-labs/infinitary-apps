@@ -1032,6 +1032,24 @@ cardThreadWrittenAfterClose
 cardThreadWrittenBy	label	
 cardThreadWrittenByAfterClose	label	
 cardTradeoffTable		
+cardUndo		
+cardUndoAlreadyOpen		
+cardUndoChildWork	task	
+cardUndoChildWorkItself		
+cardUndoDismiss		
+cardUndoEffect		
+cardUndoFailed		
+cardUndoGranted		
+cardUndoNone		
+cardUndoPastWindow		
+cardUndoReopened	title	
+cardUndoSettled	task	
+cardUndoSettledItself		
+cardUndoStoppedChildren		
+cardUndoStoppedTurn		
+cardUndoStoppedWake		
+cardUndoTaskReopened		
+cardUndoUnknown		
 cardUseSavedReset		
 cardUseSavedResets		
 cardWhyOnlyYou	reason	
@@ -1124,6 +1142,8 @@ commandCardsThreadNew
 commandCardsThreadNewWords		
 commandCardsThreadWords		
 commandCardsUnansweredQuestion		
+commandCardsUndo		
+commandCardsUndoWords		
 commandCardsView		
 commandCardsViewWords		
 commandCommandsSearch		
@@ -6623,6 +6643,8 @@ taskTagsRemovedByDecision	tags
 taskTagsRemovedByFirstMate	tags	
 taskTagsRemovedByYou	tags	
 taskTagsTagRemoved	tag	
+taskUndoClosedChild		
+taskUndoReopened		
 taskWaitBackgroundRunningSince	time	
 taskWaitChainUntil	end,on,time	
 taskWaitChainUpdate	end,on	

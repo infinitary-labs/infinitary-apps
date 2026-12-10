@@ -9,6 +9,7 @@ import {
   fakeClockEachTest,
   setup,
   tick,
+  toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
 import { firstmateSeat, firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -24,9 +25,11 @@ import { piToolsOf } from "../pi/toolSpec";
 import { parseAnswerPage } from "../session/answerPages";
 import { FIRSTMATE_TOOLS } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
 import { seedTask } from "../tasks/seedTask";
 import { queryTasks, taskResolutionBody } from "../tasks/taskQuery";
+import { CAPTAIN_WORDS, undoneChoiceRefusal } from "./captainWakes";
 import { formatFlagshipError } from "./firstmateSeat";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -50,6 +53,84 @@ async function startedBehind(
     expect(tasks.starts.startAttemptOf(taskId)).toBeUndefined();
   });
 }
+
+describe("a card choice the captain took back", () => {
+  const finish = async (f: ReturnType<typeof setup>, text = "Noted.") => {
+    f.session.emitTurnEnd(text);
+    f.session.resolveNextPrompt();
+    await tick();
+  };
+
+  it("refuses the turn's spawn tools until the turn ends", async () => {
+    const f = setup();
+    await f.agent.converse("read the launch card and carry on");
+    const tools = toolsOf(f.specs);
+    f.agent.takeBackCardChoice({
+      kind: "card-choice-undone",
+      card: { id: "card-x", title: "Which launch?" },
+    });
+    const refused = await tools
+      .get("create_task")
+      ?.execute("t1", { title: "Ship the checklist", goal: "Ship the checklist" });
+    expect(refused?.content[0]?.text).toBe(undoneChoiceRefusal("card-x"));
+    // Its card is back for the captain, so the next turn acts on its own words.
+    await finish(f);
+    await f.agent.converse("carry on without it");
+    const after = await toolsOf(f.specs)
+      .get("create_task")
+      ?.execute("t2", { title: "Ship the checklist", goal: "Ship the checklist" });
+    expect(after?.content[0]?.text).not.toBe(undoneChoiceRefusal("card-x"));
+    await finish(f);
+  });
+
+  it("tells a running turn the choice was taken back before it acts again", async () => {
+    const f = setup();
+    await f.agent.converse("read the launch card and carry on");
+    const words = CAPTAIN_WORDS["card-choice-undone"](
+      { kind: "card-choice-undone", card: { id: "card-y", title: "Which launch?" } },
+      { ways: [], text: "" },
+    );
+    expect(
+      f.agent.takeBackCardChoice({
+        kind: "card-choice-undone",
+        card: { id: "card-y", title: "Which launch?" },
+      }),
+    ).toBe(true);
+    expect(f.session.steers.join("\n")).toContain(words);
+    await finish(f);
+    // Nothing is queued for the next turn: the running turn already heard it.
+    expect(
+      f.agent.takeBackCardChoice({
+        kind: "card-choice-undone",
+        card: { id: "card-z", title: "x" },
+      }),
+    ).toBe(false);
+  });
+
+  it("queues the words when the turn ends before reading a take-back steer", async () => {
+    const f = setup();
+    await f.agent.converse("read the launch card and carry on");
+    // The session holds the steer, so this turn never reads it.
+    f.session.holdSteers();
+    f.agent.takeBackCardChoice({
+      kind: "card-choice-undone",
+      card: { id: "card-u", title: "Which launch?" },
+    });
+    await finish(f);
+    // The words go back on the lane: still queued, or served as the next turn's input.
+    const lane = () => {
+      const inbox = new InboxStore(f.db);
+      return [...inbox.allFor(FIRSTMATE_RECIPIENT), ...inbox.inFlight(FIRSTMATE_RECIPIENT)];
+    };
+    await vi.waitFor(() => {
+      expect(lane().some((row) => row.facts?.kind === "card-choice-undone")).toBe(true);
+    });
+    expect(lane().find((row) => row.facts?.kind === "card-choice-undone")?.facts).toEqual({
+      kind: "card-choice-undone",
+      card: { id: "card-u", title: "Which launch?" },
+    });
+  });
+});
 
 describe("the Firstmate's served tool surface", () => {
   it("serves the Pi seat the whole tool set", async () => {

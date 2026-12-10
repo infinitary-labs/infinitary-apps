@@ -66,6 +66,7 @@ import { CardForgeSignIns } from "./cardForgeSignIns";
 import type { CardService } from "./cardService";
 import {
   chromeValue,
+  crewmateChoiceWake,
   forCrewmate,
   gestureSchema,
   interactionOf,
@@ -1372,10 +1373,7 @@ export class CardActions {
           card.taskId,
           {
             facts: {
-              kind: "card-choice",
-              to: "crewmate",
-              card: { title: card.title, id: card.id },
-              choice: forCrewmate(choice),
+              ...crewmateChoiceWake(card, choice, this.core.options.cardStore.undos),
               automatic,
             },
           },
@@ -1493,12 +1491,9 @@ export class CardActions {
         taskId,
         {
           facts: {
-            kind: "card-choice",
-            to: "crewmate",
-            source,
-            card: { title: card.title, id: card.id },
             // Its pictures ride the steer, kept on the lane row by reference.
-            choice: forCrewmate(choice),
+            ...crewmateChoiceWake(card, choice, this.core.options.cardStore.undos),
+            source,
             ...(source === "chrome" ? this.captainFrom() : {}),
             ...(browserGone ? { browserGone } : {}),
             ...(carriedOut ? { carriedOut } : {}),

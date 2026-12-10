@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import java.io.File
-import java.net.HttpURLConnection
+import java.net.Socket
 import java.net.URL
 import java.util.regex.Pattern
 
@@ -49,21 +49,38 @@ abstract class Journey {
      * control fails the journey with the home's own words.
      */
     protected fun home(command: String, method: String = "POST", body: String? = null): JSONObject {
-        val connection = URL("${control.trimEnd('/')}/$command").openConnection() as HttpURLConnection
-        connection.requestMethod = method
-        connection.connectTimeout = CONTROL_BUDGET_MS
-        connection.readTimeout = CONTROL_BUDGET_MS
-        if (method != "GET") {
-            connection.doOutput = true
-            connection.outputStream.use { it.write((body ?: "{}").toByteArray()) }
-        }
-        try {
-            val said = (if (connection.responseCode == 200) connection.inputStream else connection.errorStream).bufferedReader().use { it.readText() }
-            assertEquals("The test home refused $command: $said", 200, connection.responseCode)
+        val target = URL("${control.trimEnd('/')}/$command")
+        val payload = if (method == "GET") ByteArray(0) else (body ?: "{}").toByteArray()
+        // A plain socket: the app's network policy, which this process shares, refuses cleartext HTTP to 127.0.0.1.
+        Socket(target.host, target.port).use { socket ->
+            socket.soTimeout = CONTROL_BUDGET_MS
+            val request = buildString {
+                append("$method ${target.path} HTTP/1.1\r\nHost: ${target.host}:${target.port}\r\nConnection: close\r\n")
+                if (method != "GET") append("Content-Type: application/json\r\nContent-Length: ${payload.size}\r\n")
+                append("\r\n")
+            }
+            socket.getOutputStream().apply { write(request.toByteArray()); write(payload); flush() }
+            val raw = socket.getInputStream().readBytes().toString(Charsets.UTF_8)
+            val status = raw.substringBefore("\r\n").split(" ").getOrNull(1)?.toIntOrNull()
+            val said = decodeChunks(raw.substringAfter("\r\n\r\n"), raw.substringBefore("\r\n\r\n").contains("chunked", ignoreCase = true))
+            assertEquals("The test home refused $command: $said", 200, status)
             return JSONObject(said)
-        } finally {
-            connection.disconnect()
         }
+    }
+
+    /** An HTTP/1.1 body, whole or in chunks. */
+    private fun decodeChunks(body: String, chunked: Boolean): String {
+        if (!chunked) return body
+        val out = StringBuilder()
+        var rest = body
+        while (true) {
+            val size = rest.substringBefore("\r\n").trim().toIntOrNull(16) ?: break
+            if (size == 0) break
+            rest = rest.substringAfter("\r\n")
+            out.append(rest.take(size))
+            rest = rest.drop(size + 2)
+        }
+        return out.toString()
     }
 
     /** The app's own screen: launched fresh, from the launcher, with no earlier join (the runner uninstalls it). */
@@ -90,9 +107,8 @@ abstract class Journey {
     protected fun submitLink(link: String = joinLink, typed: Boolean = true) {
         if (typed) {
             tap(By.res("join-paste"))
-            val field = waitFor(By.res("join-paste-field"))
-            assertNotNull("The paste field never showed", field)
-            field!!.text = link
+            val field = requireVisible(By.clazz("android.widget.EditText"), "the paste field")
+            field.text = link
             tap(By.res("join-paste-continue"))
         } else {
             device.executeShellCommand("am start -W -a android.intent.action.VIEW -d '$link' $PACKAGE")

@@ -334,6 +334,11 @@ extension PhoneJourney {
         try await waitForPlanCritique()
         XCTAssertTrue(cardHeading(plan).exists, "A Critique tap must leave its card on the deck")
         XCTAssertFalse(app.buttons["swipe-undo"].exists, "A Critique tap answers nothing, so it has no Undo")
+        // A tap sent as a choice also leaves the card up, since the computer keeps it open, but marks it chosen, which
+        // disables its footer; the plan must stay answerable.
+        let answerable = NSPredicate { _, _ in approve.exists && approve.isEnabled }
+        XCTAssertEqual(waitForPhonePredicate(answerable, object: nil, timeout: 10), .completed,
+                       "A Critique tap must leave the plan's default enabled: \(app.debugDescription)")
         let afterTap = try await swipeHomeState()
         XCTAssertNil(afterTap.pastActions["swipe-plan"], "A Critique tap must not answer the card")
         XCTAssertTrue(afterTap.openIds.contains("swipe-plan"), "A Critique tap must leave the card open on the computer")

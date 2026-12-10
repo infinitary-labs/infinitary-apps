@@ -84,7 +84,7 @@ export function observeRequests(
 } {
   const requests: ObservedRequest[] = [];
   let sent = 0;
-  const send: ModelRuntime["streamSimple"] = (model, context, options) => {
+  const observe = (...[model, context, options]: Parameters<ModelRuntime["streamSimple"]>) => {
     const counts = readsCounts(model.api) ? reportedCounts() : undefined;
     let forwarded = false;
     // Pi's completeSummarization alone requests retention "none"; turns
@@ -139,28 +139,33 @@ export function observeRequests(
       },
       () => {},
     );
-    return source;
+    return { source, request };
   };
+  const send: ModelRuntime["streamSimple"] = (...args) => observe(...args).source;
   const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
     const budget =
       options?.cacheRetention === "none" && isCustomApiProvider(model.provider)
         ? customSummaryBudget?.()
         : undefined;
-    if (budget === undefined || budget >= model.maxTokens) return send(model, context, options);
+    // `guardSummaries` raises a summary's request limit above the seat's per-reply copy of the model.
+    if (budget === undefined || budget >= (options?.maxTokens ?? model.maxTokens))
+      return send(model, context, options);
 
-    const first = send(model, context, { ...options, maxTokens: budget });
+    const { source: first, request } = observe(model, context, { ...options, maxTokens: budget });
     // Pi rejects a length-stopped summary. Keep both requests in the ledger,
     // but give Pi only the selected response, never the discarded partial summary.
     let selected: Promise<typeof first> | undefined;
     const response = () =>
-      (selected ??= first
-        .result()
-        .then((message) =>
-          (message.stopReason === "length" || message.stopReason === "error") &&
-          !options?.signal?.aborted
-            ? send(model, context, options)
-            : first,
-        ));
+      (selected ??= first.result().then((message) =>
+        // A larger limit fits no prompt the window refused and wakes no silent server
+        // (docs/firstmate-runaway-hardening.md), so those two end with the capped attempt.
+        (message.stopReason === "length" || message.stopReason === "error") &&
+        !request.overflowed &&
+        !request.timedOut &&
+        !options?.signal?.aborted
+          ? send(model, context, options)
+          : first,
+      ));
     return new Proxy(first, {
       get(target, property) {
         if (property === "result") return async () => (await response()).result();

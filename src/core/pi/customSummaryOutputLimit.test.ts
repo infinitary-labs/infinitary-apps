@@ -1,9 +1,15 @@
-import { type Model, normalizeContext } from "@earendil-works/pi-ai";
+import {
+  createAssistantMessageEventStream,
+  type Model,
+  normalizeContext,
+} from "@earendil-works/pi-ai";
 import { streamSimple as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { expect, it } from "vitest";
+import { CustomApiError } from "./customApiPolicy";
 import { customApiStream } from "./customApiStream";
 import type { CustomApiTransport } from "./customApiTransport";
 import { observeRequests } from "./requestObserver";
+import { guardSummaries } from "./summaryLimit";
 import type { ModelRuntime } from "./types";
 
 const model: Model<"openai-completions"> = {
@@ -28,16 +34,28 @@ const context = normalizeContext({
 const partial = "The release is ready, but";
 const complete = "The release is ready after the migration check passes.";
 
-type Finish = "stop" | "length" | "refused";
+type Finish = "stop" | "length" | "refused" | "too-large";
 
-function chatServer(first: Finish, second: Finish, cancel?: AbortController) {
+function chatServer(
+  first: Finish,
+  second: Finish,
+  cancel?: AbortController,
+  catalog: Model<"openai-completions"> = model,
+) {
   const limits: number[] = [];
+  let finish: Finish = first;
   const reply = (body: string) => {
     const sent = JSON.parse(body);
     const limit = sent.max_completion_tokens ?? sent.max_tokens;
     limits.push(limit);
-    const finish = limits.length === 1 ? first : second;
+    finish = limits.length === 1 ? first : second;
+    // The refusal review f21 named: a capped max_tokens below the thinking budget.
     if (finish === "refused")
+      return Response.json(
+        { error: { message: "max_tokens must be greater than thinking.budget_tokens" } },
+        { status: 400 },
+      );
+    if (finish === "too-large")
       return Response.json(
         { error: { message: "Request exceeds the context window." } },
         { status: 400 },
@@ -71,7 +89,12 @@ function chatServer(first: Finish, second: Finish, cancel?: AbortController) {
     });
   };
   const transport: CustomApiTransport = {
-    request: async (_operation, body) => reply(body ?? ""),
+    request: async (_operation, body) => {
+      const response = reply(body ?? "");
+      // The real transport reads an overflow from the error reply (`customApiTransport.ts`).
+      if (finish === "too-large") throw new CustomApiError("context-limit", response.status);
+      return response;
+    },
     assertSafeOutput: () => {
       if (limits.length === 1) cancel?.abort();
     },
@@ -83,11 +106,13 @@ function chatServer(first: Finish, second: Finish, cancel?: AbortController) {
     generation: {
       protocol: "openai-completions",
       model: model.id,
-      limits: { context: model.contextWindow, output: model.maxTokens },
+      limits: { context: catalog.contextWindow, output: catalog.maxTokens },
       storage: { kind: "no-store" },
     },
   }));
   const runtime = {
+    getModel: (provider: string, id: string) =>
+      id === catalog.id ? { ...catalog, provider } : undefined,
     streamSimple: (served, sent, options) =>
       served.provider === model.provider
         ? streamCompletions(model, normalizeContext(sent), {
@@ -96,13 +121,15 @@ function chatServer(first: Finish, second: Finish, cancel?: AbortController) {
             fetch: async (_url, request) => reply(String(request?.body)),
           })
         : custom(served, normalizeContext(sent), options),
-  } satisfies Pick<ModelRuntime, "streamSimple">;
+  } satisfies Pick<ModelRuntime, "streamSimple" | "getModel">;
   return { limits, runtime: runtime as ModelRuntime };
 }
 
 // The captain's f18 choice and docs/custom-api.md: try the reserved output budget first
 // for a custom summary; if the cap cuts the summary short or the attempt fails, try
-// once at the normal model limit so the cap cannot prevent that attempt.
+// once at the normal model limit so the cap cannot prevent that attempt. A capped attempt
+// refused as too large ends there (docs/firstmate-runaway-hardening.md, "A summary that
+// cannot be written at the limit").
 it("keeps summary retries within the chosen request policy", async () => {
   const budgets = [
     { available: undefined, customLimit: 8_192 },
@@ -115,16 +142,21 @@ it("keeps summary retries within the chosen request policy", async () => {
     for (const provider of ["fm-custom-0123456789abcdef", "openai"]) {
       for (const summary of [false, true]) {
         const firstLimit = provider !== "openai" && summary ? customLimit : 8_192;
-        for (const first of ["stop", "length", "refused"] as const) {
-          for (const second of ["stop", "length", "refused"] as const) {
+        for (const first of ["stop", "length", "refused", "too-large"] as const) {
+          for (const second of ["stop", "length", "refused", "too-large"] as const) {
             const { limits, runtime } = chatServer(first, second);
             const observed = observeRequests(runtime, () => available);
             const options = summary ? { cacheRetention: "none" as const } : undefined;
             const source = observed.runtime.streamSimple({ ...model, provider }, context, options);
             const result = await source.result();
-            const retried = first !== "stop" && firstLimit !== 8_192;
+            const retried = (first === "length" || first === "refused") && firstLimit !== 8_192;
             const expected = retried ? second : first;
-            const reasons = { stop: "stop", length: "length", refused: "error" };
+            const reasons = {
+              stop: "stop",
+              length: "length",
+              refused: "error",
+              "too-large": "error",
+            };
             const caseName = `${provider} ${summary ? "summary" : "turn"}, ${available}: ${first}, ${second}`;
             expect(limits, caseName).toEqual(retried ? [firstLimit, 8_192] : [firstLimit]);
             expect(result.stopReason, caseName).toBe(reasons[expected]);
@@ -165,4 +197,65 @@ it("does not start the fallback after the caller cancels the capped summary", as
   );
   expect(limits).toEqual([3_072]);
   expect(observed.requests).toMatchObject([{ message: { stopReason: "length" } }]);
+});
+
+it("caps a summary below the raised limit the summary guard asks for", async () => {
+  // Review f22: `guardSummaries` raises a summary to the connection's own output limit
+  // while the first mate's session model carries the seat's 8,192-token per-reply copy.
+  const catalog = { ...model, maxTokens: 32_768 };
+  const { runtime } = chatServer("length", "stop", undefined, catalog);
+  const observed = observeRequests(runtime, () => 12_000);
+  const guard = guardSummaries(observed.runtime);
+  const seat = { ...model, provider: "fm-custom-0123456789abcdef", maxTokens: 8_192 };
+  const result = await guard.runtime
+    .streamSimple(seat, context, { cacheRetention: "none" })
+    .result();
+  expect(result.stopReason).toBe("stop");
+  expect(observed.requests.map((request) => request.maxTokens)).toEqual([12_000, 32_768]);
+});
+
+it("ends with a capped summary that ran out of time, with no second request", async () => {
+  // docs/firstmate-runaway-hardening.md: no request follows a summary call that ran out of time.
+  let sent = 0;
+  const silent = {
+    streamSimple: (served, _context, options) => {
+      sent++;
+      const stream = createAssistantMessageEventStream();
+      setTimeout(
+        () => {
+          const message = {
+            role: "assistant" as const,
+            content: [],
+            api: served.api,
+            provider: served.provider,
+            model: served.id,
+            usage: {
+              input: 0,
+              output: 0,
+              cacheRead: 0,
+              cacheWrite: 0,
+              totalTokens: 0,
+              cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+            },
+            stopReason: "error" as const,
+            errorMessage: "Request timed out.",
+            timestamp: Date.now(),
+          };
+          stream.push({ type: "error", reason: "error", error: message });
+        },
+        (options?.timeoutMs ?? 0) + 5,
+      );
+      return stream;
+    },
+  } satisfies Pick<ModelRuntime, "streamSimple">;
+  const observed = observeRequests(silent as ModelRuntime, () => 3_072);
+  const result = await observed.runtime
+    .streamSimple({ ...model, provider: "fm-custom-0123456789abcdef" }, context, {
+      cacheRetention: "none",
+      timeoutMs: 20,
+    })
+    .result();
+  expect(result.stopReason).toBe("error");
+  expect(sent).toBe(1);
+  expect(observed.requests).toMatchObject([{ maxTokens: 3_072, timedOut: true }]);
 });

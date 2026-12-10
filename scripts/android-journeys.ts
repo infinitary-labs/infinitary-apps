@@ -11,7 +11,7 @@
  * class's milliseconds, the recorded times `scripts/android-part-times.json` keeps.
  */
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -63,6 +63,15 @@ function stopHome(child: ChildProcess): Promise<void> {
   });
 }
 
+/** Gradle rewrites its results for each class, so each class's are copied where the workflow keeps them. */
+function keepResults(testClass: string) {
+  const build = join(REPO, "android/app/build");
+  const kept = join(build, "journey-results", testClass.split(".").at(-1)!);
+  mkdirSync(kept, { recursive: true });
+  for (const folder of ["reports/androidTests", "outputs/androidTest-results"])
+    if (existsSync(join(build, folder))) cpSync(join(build, folder), join(kept, folder), { recursive: true });
+}
+
 function gradle(testClass: string, link: string, control: string): number {
   const prefix = "-Pandroid.testInstrumentationRunnerArguments";
   const result = spawnSync(
@@ -89,6 +98,7 @@ async function main() {
       // An app still joined to an earlier home opens that home out of reach and never asks to join.
       spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
       if (gradle(testClass, link, control) !== 0) failed.push(testClass);
+      keepResults(testClass);
     } finally {
       await stopHome(child);
       spawnSync("adb", ["reverse", "--remove-all"], { encoding: "utf8" });

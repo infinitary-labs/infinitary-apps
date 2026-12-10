@@ -1,7 +1,5 @@
 import { join } from "node:path";
 import type { ShellAuditBody } from "@shared/auditEvents";
-import { gateAction, piPass } from "../policy/actionKinds";
-import { gateCall } from "../policy/gateCall";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { ShellCalls } from "../session/shellCalls";
 import { clampThinkingLevel } from "./reasoning";
@@ -90,6 +88,7 @@ import {
   piSessionEvents,
   REQUEST_END_ENTRY,
 } from "./piEvents";
+import { gatePiCalls } from "./piGate";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
 import {
@@ -99,6 +98,7 @@ import {
   summaryAtLimit,
 } from "./summaryLimit";
 import { summaryCrowded } from "./summaryRoom";
+import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";
@@ -202,19 +202,6 @@ export const PI_PROVIDER_TIMEOUT_MS = 180_000;
  * model can take minutes to answer at all.
  */
 const LOCAL_PROVIDER_TIMEOUT_MS = 300_000;
-
-type QueuedMessage = Parameters<AgentSession["agent"]["steer"]>[0];
-
-/**
- * Pi's steering queue, oldest first, which its agent keeps private; undefined
- * when that agent keeps it elsewhere, and then every steer keeps Pi's order.
- */
-function steeringQueue(agent: AgentSession["agent"]): { messages: QueuedMessage[] } | undefined {
-  const queue = (agent as unknown as { steeringQueue?: { messages?: unknown } }).steeringQueue;
-  return queue && Array.isArray(queue.messages)
-    ? (queue as { messages: QueuedMessage[] })
-    : undefined;
-}
 
 /**
  * Pi carries user-turn images in PromptOptions.images / steer's second
@@ -489,16 +476,6 @@ class PiRollingSession implements ModelSession {
       summaries?: SummaryGuard;
       /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
       requestCut?: string;
-      /**
-       * A crewmate's action gate (docs/action-gate.md): its working copy,
-       * the crew's mode, the home's gate and the app's own tools by name.
-       */
-      gate?: {
-        cwd: string;
-        approval: SessionSpec["approval"];
-        ask: SessionSpec["actionGate"];
-        appTools: ReadonlySet<string>;
-      };
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -530,19 +507,6 @@ class PiRollingSession implements ModelSession {
         const result = await before?.call(agent, context, signal);
         if (result?.block) return result;
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
-        const gate = options.gate;
-        if (gate) {
-          const { name } = context.toolCall;
-          const input = context.args;
-          const verdict = await gateCall(
-            gate.approval?.(),
-            gate.ask,
-            gateAction("pi", name, input, piPass(gate.cwd, name, input, gate.appTools)),
-            signal,
-          );
-          if (!verdict.run) return { block: true, reason: verdict.text ?? "" };
-          if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
-        }
         const { id, name } = context.toolCall;
         this.executing.set(id, { callId: id, toolName: name });
         return result;
@@ -1576,9 +1540,8 @@ async function openCoding(
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
-  const appTools = piToolsOf(spec.tools);
   const customTools: ToolDefinition[] = [
-    ...appTools,
+    ...piToolsOf(spec.tools),
     ...ownTools,
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
@@ -1637,6 +1600,7 @@ async function openCoding(
     customTools,
   });
   sentRequests.set(session, observed.requests);
+  gatePiCalls(session.agent, spec);
 
   if (personal) sessionManager.appendCustomEntry("personal-resources", personal.digests);
   return new PiRollingSession(session, {
@@ -1653,14 +1617,6 @@ async function openCoding(
     instructions: { current: undefined },
     ...(reasoning ? { reasoning } : {}),
     shellCalls,
-    gate: {
-      cwd: spec.cwd,
-      approval: spec.approval,
-      ask: spec.actionGate,
-      // Only the app's own tools: Pi's shell and web search are custom tools
-      // too, and the gate decides each of their calls.
-      appTools: new Set(appTools.map((tool) => tool.name)),
-    },
   });
 }
 

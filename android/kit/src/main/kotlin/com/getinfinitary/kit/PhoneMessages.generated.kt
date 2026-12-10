@@ -1347,6 +1347,8 @@ object PhoneMessages {
     fun `correctionOfferQuestion`(`project`: String): String = PhoneWords.format("correctionOfferQuestion", listOf(`project`))
     fun `correctionOfferReword`(): String = PhoneWords.format("correctionOfferReword", listOf())
     fun `correctionOfferTitle`(): String = PhoneWords.format("correctionOfferTitle", listOf())
+    fun `correctionOfferUntilDone`(`task`: String, `title`: String): String = PhoneWords.format("correctionOfferUntilDone", listOf(`task`, `title`))
+    fun `correctionOfferUntilMerges`(`task`: String): String = PhoneWords.format("correctionOfferUntilMerges", listOf(`task`))
     fun `correctionOfferYourCorrection`(): String = PhoneWords.format("correctionOfferYourCorrection", listOf())
     fun `crewAPart`(): String = PhoneWords.format("crewAPart", listOf())
     fun `crewFirstmateLabel`(`state`: String): String = PhoneWords.format("crewFirstmateLabel", listOf(`state`))

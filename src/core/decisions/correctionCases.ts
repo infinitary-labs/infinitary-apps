@@ -718,9 +718,12 @@ function offerBody(offer: {
     : "";
   const until = !offer.until
     ? ""
-    : offer.until.doneTitle !== undefined
-      ? `<p>It applies now and is kept until ${untilLink} is done (${escapeCardText(offer.until.doneTitle)}), when the app retires it.</p>`
-      : `<p>It applies now and is kept until ${untilLink} merges, when the app retires it.</p>`;
+    : `<p>${filled(
+        offer.until.doneTitle !== undefined
+          ? words.untilDone(SLOT, offer.until.doneTitle)
+          : words.untilMerges(SLOT),
+        untilLink,
+      )}</p>`;
   const wording =
     offer.current === undefined
       ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`

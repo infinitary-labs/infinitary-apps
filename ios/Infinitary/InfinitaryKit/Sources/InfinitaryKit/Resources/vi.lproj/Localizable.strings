@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "Giữ chỉ thị này cho %1$@?";
 "correctionOfferReword" = "Trả lời để đổi cách viết trước khi giữ.";
 "correctionOfferTitle" = "Giữ điều này cho công việc sau này?";
+"correctionOfferUntilDone" = "Chỉ dẫn áp dụng ngay và được giữ đến khi %1$@ hoàn tất (%2$@), lúc đó ứng dụng sẽ gỡ nó.";
+"correctionOfferUntilMerges" = "Chỉ dẫn áp dụng ngay và được giữ đến khi %1$@ được hợp nhất, lúc đó ứng dụng sẽ gỡ nó.";
 "correctionOfferYourCorrection" = "Chỉnh sửa của bạn";
 "crewAPart" = "Một phần";
 "crewFirstmateLabel" = "Thuyền phó - %1$@";

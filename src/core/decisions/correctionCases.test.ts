@@ -1,7 +1,7 @@
 import { cardBodyMarkup } from "@shared/cardBodyMarkup";
 import { setCurrentLanguage } from "@shared/i18n/current";
-import { DomUtils, parseDocument } from "htmlparser2";
 import type { WorkShape } from "@shared/routingPolicy";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,

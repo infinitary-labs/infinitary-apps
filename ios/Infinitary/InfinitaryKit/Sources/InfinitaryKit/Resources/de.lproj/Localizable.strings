@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "Diese Anweisung für %1$@ behalten?";
 "correctionOfferReword" = "Antworte, um die Formulierung vor dem Behalten zu ändern.";
 "correctionOfferTitle" = "Für künftige Arbeit behalten?";
+"correctionOfferUntilDone" = "Sie gilt ab sofort und bleibt, bis %1$@ erledigt ist (%2$@); dann beendet die App sie.";
+"correctionOfferUntilMerges" = "Sie gilt ab sofort und bleibt, bis %1$@ zusammengeführt ist; dann beendet die App sie.";
 "correctionOfferYourCorrection" = "Deine Korrektur";
 "crewAPart" = "Ein Teil";
 "crewFirstmateLabel" = "Erster Offizier – %1$@";

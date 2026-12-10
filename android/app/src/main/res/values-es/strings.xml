@@ -1584,6 +1584,8 @@
     <string name="correctionOfferQuestion">¿Guardar esta instrucción para %1$s?</string>
     <string name="correctionOfferReword">Responde para cambiar la redacción antes de guardarla.</string>
     <string name="correctionOfferTitle">¿Guardar esto para trabajos futuros?</string>
+    <string name="correctionOfferUntilDone">Se aplica desde ahora y se mantiene hasta que %1$s esté hecha (%2$s); entonces la app la retira.</string>
+    <string name="correctionOfferUntilMerges">Se aplica desde ahora y se mantiene hasta que %1$s se fusione; entonces la app la retira.</string>
     <string name="correctionOfferYourCorrection">Tu corrección</string>
     <string name="crewAPart">Una parte</string>
     <string name="crewFirstmateLabel">Primer oficial - %1$s</string>

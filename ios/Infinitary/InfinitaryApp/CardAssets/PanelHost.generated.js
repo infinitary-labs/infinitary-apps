@@ -47667,6 +47667,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keep this for future work?`;
   }
+  function correctionOfferUntilDone(input2) {
+    const task = input2.task;
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى اكتمال ${task} (${title})، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} erledigt ist (${title}); dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} esté hecha (${title}); entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à ce que ${task} soit terminée (${title}), puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} が完了するまで保持されます（${title}）。完了するとアプリが終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되며 ${task}이(가) 완료될 때까지 유지됩니다(${title}). 완료되면 앱이 종료합니다.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser concluída (${title}); então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет выполнена (${title}); тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} hoàn tất (${title}), lúc đó ứng dụng sẽ gỡ nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 完成为止（${title}），届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 完成為止（${title}），屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} îš ðöñé (${title}), ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ is done (‬${title}‮), when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} is done (${title}), when the app retires it.`;
+  }
+  function correctionOfferUntilMerges(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى دمج ${task}، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} zusammengeführt ist; dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} se fusione; entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à la fusion de ${task}, puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} がマージされるまで保持されます。マージされるとアプリが終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되며 ${task}이(가) 병합될 때까지 유지됩니다. 병합되면 앱이 종료합니다.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser mesclada; então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет слита; тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} được hợp nhất, lúc đó ứng dụng sẽ gỡ nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 合并为止，届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 合併為止，屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} ɱéŕĝéš, ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ merges, when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} merges, when the app retires it.`;
+  }
   function correctionOfferYourCorrection() {
     switch (currentLanguage()) {
       case "ar":
@@ -200274,6 +200339,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionOfferQuestion,
     correctionOfferReword,
     correctionOfferTitle,
+    correctionOfferUntilDone,
+    correctionOfferUntilMerges,
     correctionOfferYourCorrection,
     crewAPart,
     crewFirstmateLabel,
@@ -205977,6 +206044,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionOfferQuestion": ["project"],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],
+    "correctionOfferUntilDone": ["task", "title"],
+    "correctionOfferUntilMerges": ["task"],
     "correctionOfferYourCorrection": [],
     "crewAPart": [],
     "crewFirstmateLabel": ["state"],

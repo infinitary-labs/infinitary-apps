@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "Keep this instruction for %1$@?";
 "correctionOfferReword" = "Reply to change the wording before keeping it.";
 "correctionOfferTitle" = "Keep this for future work?";
+"correctionOfferUntilDone" = "It applies now and is kept until %1$@ is done (%2$@), when the app retires it.";
+"correctionOfferUntilMerges" = "It applies now and is kept until %1$@ merges, when the app retires it.";
 "correctionOfferYourCorrection" = "Your correction";
 "crewAPart" = "A part";
 "crewFirstmateLabel" = "First mate - %1$@";

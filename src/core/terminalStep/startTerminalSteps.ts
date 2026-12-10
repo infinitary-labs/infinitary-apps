@@ -63,7 +63,9 @@ export function startTerminalSteps({
     complete: (id, generation, ran) =>
       tasks.delivery.completeCaptainAction(id, generation, "ran", ran),
     opened: (id, run) =>
-      tasks.delivery.deferCaptainAction(id, run ? { state: "deferred", opened: run } : undefined),
+      run
+        ? tasks.delivery.deferCaptainAction(id, { state: "deferred", opened: run })
+        : tasks.delivery.dropTerminalRun(id),
     offerAgain: (id) => {
       supervisor.cards.presentRequiredAction(id);
     },

@@ -136,4 +136,24 @@ describe("a terminal step's declaration and completion", () => {
     ).toBe(false);
     expect(f.tasks.get(row.id)?.status).toBe("open");
   });
+
+  // Review finding F12: a step marked blocked while its run is out must stay blocked when the
+  // run is heard, so the sweep shows it once its wait clears (docs/required-actions.md,
+  // "A plan's steps"), and the block keeps the run so a restart can still report it.
+  it("keeps the run through a block and the block through the run's result", () => {
+    const f = setup();
+    f.file("nix1", [rebuild()]);
+    const id = f.row().id;
+    const run = { runId: "run-1", computer: "this-mac" };
+    f.tasks.delivery.deferCaptainAction(id, { state: "deferred", opened: run });
+    f.tasks.delivery.deferCaptainAction(id, { state: "blocked" });
+    expect(f.tasks.get(id)?.delivery?.captainAction).toMatchObject({
+      state: "blocked",
+      opened: run,
+    });
+    f.tasks.delivery.dropTerminalRun(id);
+    const after = f.tasks.get(id)?.delivery?.captainAction;
+    expect(after?.state).toBe("blocked");
+    expect(after?.opened).toBeUndefined();
+  });
 });

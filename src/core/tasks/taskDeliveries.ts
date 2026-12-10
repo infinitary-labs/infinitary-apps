@@ -1631,12 +1631,27 @@ export class TaskDeliveries {
     return next;
   }
 
-  /** "blocked" waits for work it needs; `opened` marks a Run in Terminal still out. */
+  /**
+   * "blocked" waits for work it needs; `opened` marks a Run in Terminal still out, and a
+   * deferral keeps it, since only the run's own result or loss ends it (`dropTerminalRun`).
+   */
   deferCaptainAction(id: string, to?: Pick<CaptainAction, "state" | "opened">): void {
     const action = this.tasks.get(id)?.delivery?.captainAction;
     if (!action || this.tasks.get(id)?.status !== "open") return;
-    const { opened: _out, ...kept } = action;
-    this.writer.writeDeliveryRecords(id, { captainAction: { ...kept, state: "deferred", ...to } });
+    this.writer.writeDeliveryRecords(id, {
+      captainAction: { ...action, state: "deferred", ...to },
+    });
+  }
+
+  /**
+   * A Run in Terminal was heard or lost: only `opened` goes. The step keeps its state, so a
+   * step a wait marked blocked during the run is still shown once the wait clears.
+   */
+  dropTerminalRun(id: string): void {
+    const action = this.tasks.get(id)?.delivery?.captainAction;
+    if (!action?.opened) return;
+    const { opened: _heard, ...kept } = action;
+    this.writer.writeDeliveryRecords(id, { captainAction: kept });
   }
 
   /** Only the captain's button, a fresh typed observation or their terminal's exit 0 finish this. */

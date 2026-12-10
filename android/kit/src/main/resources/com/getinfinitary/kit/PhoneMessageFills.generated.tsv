@@ -1512,7 +1512,6 @@ devicesJoinContinue
 devicesJoinControl		
 devicesJoinDidNotJoin	here	
 devicesJoinElsewhere	computer	
-devicesJoinKeepHere	here	
 devicesJoinKeepsOthers		
 devicesJoinKeyYes	computer	
 devicesJoinLinkLabel	computer	
@@ -1525,6 +1524,7 @@ devicesJoinPasteSub
 devicesJoinPickHint	computer	
 devicesJoinReaching	address,computer	
 devicesJoinRefusedWorkOnly	here	
+devicesJoinReplacesHere	here	
 devicesJoinSetUpChip		
 devicesJoinSetUpCompare	address	
 devicesJoinSetUpCopy		

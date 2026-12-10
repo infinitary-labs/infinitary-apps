@@ -1518,7 +1518,6 @@ public enum PhoneMessages {
     public static func `devicesJoinControl`() -> String { PhoneWords.format("devicesJoinControl", []) }
     public static func `devicesJoinDidNotJoin`(`here`: String) -> String { PhoneWords.format("devicesJoinDidNotJoin", [`here`]) }
     public static func `devicesJoinElsewhere`(`computer`: String) -> String { PhoneWords.format("devicesJoinElsewhere", [`computer`]) }
-    public static func `devicesJoinKeepHere`(`here`: String) -> String { PhoneWords.format("devicesJoinKeepHere", [`here`]) }
     public static func `devicesJoinKeepsOthers`() -> String { PhoneWords.format("devicesJoinKeepsOthers", []) }
     public static func `devicesJoinKeyYes`(`computer`: String) -> String { PhoneWords.format("devicesJoinKeyYes", [`computer`]) }
     public static func `devicesJoinLinkLabel`(`computer`: String) -> String { PhoneWords.format("devicesJoinLinkLabel", [`computer`]) }
@@ -1531,6 +1530,7 @@ public enum PhoneMessages {
     public static func `devicesJoinPickHint`(`computer`: String) -> String { PhoneWords.format("devicesJoinPickHint", [`computer`]) }
     public static func `devicesJoinReaching`(`address`: String, `computer`: String) -> String { PhoneWords.format("devicesJoinReaching", [`address`, `computer`]) }
     public static func `devicesJoinRefusedWorkOnly`(`here`: String) -> String { PhoneWords.format("devicesJoinRefusedWorkOnly", [`here`]) }
+    public static func `devicesJoinReplacesHere`(`here`: String) -> String { PhoneWords.format("devicesJoinReplacesHere", [`here`]) }
     public static func `devicesJoinSetUpChip`() -> String { PhoneWords.format("devicesJoinSetUpChip", []) }
     public static func `devicesJoinSetUpCompare`(`address`: String) -> String { PhoneWords.format("devicesJoinSetUpCompare", [`address`]) }
     public static func `devicesJoinSetUpCopy`() -> String { PhoneWords.format("devicesJoinSetUpCopy", []) }
@@ -8436,7 +8436,6 @@ extension PhoneWords {
         "devicesJoinControl": [],
         "devicesJoinDidNotJoin": ["here"],
         "devicesJoinElsewhere": ["computer"],
-        "devicesJoinKeepHere": ["here"],
         "devicesJoinKeepsOthers": [],
         "devicesJoinKeyYes": ["computer"],
         "devicesJoinLinkLabel": ["computer"],
@@ -8449,6 +8448,7 @@ extension PhoneWords {
         "devicesJoinPickHint": ["computer"],
         "devicesJoinReaching": ["address", "computer"],
         "devicesJoinRefusedWorkOnly": ["here"],
+        "devicesJoinReplacesHere": ["here"],
         "devicesJoinSetUpChip": [],
         "devicesJoinSetUpCompare": ["address"],
         "devicesJoinSetUpCopy": [],

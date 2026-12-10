@@ -47,7 +47,7 @@ A link joins only by being pasted there and confirmed: nothing on either Mac ans
    A link that only takes work (`can=work`) asks instead "This link lets this computer take work for the first mate on the computer at 192.168.1.20.
    It cannot control it." with Take work for it, and a computer that would only control, beside a first mate of its own, refuses that link as one for another kind before anything is sent (`docs/devices.md`, "Choosing what it can do").
    It explains that this Mac shows the first mate while cards, tasks and conversation stay on that Mac.
-   Cancel and set it up here is the alternative for keeping the first mate on this Mac, not a move of the other Mac's record.
+   It says this replaces the first mate on this Mac, and Cancel is the way to keep it; nothing moves the other Mac's record.
 3. `inf:devices:join` uses the link once as the link's kind - `mac`, or an older home's `view` - under this Mac's own name (`computerName`, `src/core/devices/computerName.ts`: the name macOS shows in System Settings, or the network name without `.local`), saying it joins with its window and, for a Mac, the macOS user its work runs as, and saves the grant.
    Paired as a Mac, it also sets its work up (below, "A Mac that runs work").
 4. The shell stops this Mac's own core and its connection, becomes a view, and every window starts over as the other Mac's.
@@ -148,8 +148,10 @@ A `home.json` holding the grant the list says was left is a leave cut short, whi
 
 **Joining another.**
 At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.
+So is a join from a window beside a command's first mate, Add another first mate's included: that first mate is this computer's own, and it stops (`docs/run.md`, "Joining another computer").
 Anywhere else - its own first mate was used, it shows another first mate, or it is a view - a join by link or by address keeps every other first mate, and this computer's own keeps running.
 The list says which a join will do (`FirstMatesView.keeps`), read again as the join's question opens, so the question says the others stay, or that this computer's own first mate is replaced and its work runs here, as the join then does.
+When that read fails, Add another first mate's question says neither, since only the shell knows which the join does.
 It joins as a computer that only controls (`docs/devices.md`, "A computer that only controls"), the list keeps it, and the window shows it.
 An older first mate refuses that field before it spends the link, so the join claims it as before: that first mate lists this computer as one that runs work, nothing is set up here for it, and its row in Settings -> Devices says so.
 

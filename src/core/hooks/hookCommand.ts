@@ -56,18 +56,19 @@ function fromProject(word: string, runs: boolean): boolean {
   return runs && text.includes("/") && !isAbsolute(text) && !/^(?:~|\$)/.test(text);
 }
 
-/** Programs whose first argument that is not an option is the script they run. */
-const RUNS_SCRIPT = new Set([
-  "sh",
-  "bash",
-  "zsh",
-  "dash",
-  "node",
-  "python",
-  "python3",
-  "ruby",
-  "perl",
-  "bun",
+/**
+ * Programs whose first argument that is not an option is the script they
+ * run, each with its options after which it runs code given inline or a
+ * module instead.
+ */
+const RUNS_SCRIPT = new Map<string, readonly string[]>([
+  ...["sh", "bash", "zsh", "dash"].map((shell): [string, string[]] => [shell, ["-c"]]),
+  ["node", ["-e", "-p", "--eval", "--print"]],
+  ["bun", ["-e", "-p", "--eval", "--print"]],
+  ["python", ["-c", "-m"]],
+  ["python3", ["-c", "-m"]],
+  ["ruby", ["-e"]],
+  ["perl", ["-e", "-E"]],
 ]);
 
 /** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
@@ -119,15 +120,17 @@ export function hookCommandFiles(
   let unkept = false;
   let at = 0;
   let end = 0;
-  let script = false;
+  let script: readonly string[] | undefined;
   for (const match of command.matchAll(WORD)) {
     const word = match[0];
-    // The line names a program at its start and after each `;`, `&`, `|`, `(` or line break.
-    const gap = command.slice(end, match.index ?? 0);
+    // The line names a program at its start and after each `;`, `&`, `|`, `(` or line
+    // break, never after a redirection such as `&>` or `2>&1`.
+    const gap = command.slice(end, match.index ?? 0).replace(/&>>?|>>?&|<&/g, "");
     const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
-    const runs = program || (script && !word.startsWith("-"));
-    if (program) script = RUNS_SCRIPT.has(unquoted(word).split("/").pop() ?? "");
-    else if (runs) script = false;
+    const runs = program || (script !== undefined && !word.startsWith("-"));
+    if (program) script = RUNS_SCRIPT.get(unquoted(word).split("/").pop() ?? "");
+    // Code given inline, as `bash -c` or `node -e` takes it, is the command's own text, kept whole.
+    else if (runs || script?.includes(unquoted(word))) script = undefined;
     end = (match.index ?? 0) + word.length;
     const path = wordPath(word, places);
     const inside =

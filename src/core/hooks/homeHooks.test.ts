@@ -162,6 +162,12 @@ describe("a person's hook", () => {
           hooks: [{ type: "command", command: "cat >/dev/null && bash -e scripts/check.sh" }],
         },
         { matcher: "Bash", hooks: [{ type: "command", command: "npx eslint src/" }] },
+        {
+          matcher: "Glob",
+          hooks: [{ type: "command", command: "bash -c 'cd src/ && make lint'" }],
+        },
+        { matcher: "LS", hooks: [{ type: "command", command: `node -e "require('./x')"` }] },
+        { matcher: "Task", hooks: [{ type: "command", command: "pnpm lint &> logs/lint.txt" }] },
       ],
     });
     await hooks.change({ kind: "enabled", enabled: true });
@@ -171,6 +177,9 @@ describe("a person's hook", () => {
       "working-copy-file",
       "working-copy-file",
       "working-copy-file",
+      undefined,
+      undefined,
+      undefined,
       undefined,
     ]);
   });

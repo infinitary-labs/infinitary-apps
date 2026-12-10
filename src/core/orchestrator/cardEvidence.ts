@@ -373,7 +373,12 @@ export class CardEvidence {
     about: Card,
     message: CardMessage,
     by: { actor: CardObservationActor; source: CardObservationSource },
-    line: { interim: boolean; answers?: CardAnswer[]; submission?: unknown },
+    line: {
+      interim: boolean;
+      answers?: CardAnswer[];
+      submission?: unknown;
+      authored?: true | undefined;
+    },
   ): void {
     if (!about.lifecycleId) return;
     const read = readSubmission(line.submission);
@@ -391,6 +396,7 @@ export class CardEvidence {
       payload: {
         messageId: message.id,
         who: message.who,
+        ...(line.authored ? { authored: true as const } : {}),
         ...(line.interim ? { interim: true as const } : {}),
         ...(line.answers ? { answers: line.answers } : {}),
         ...(read.questions

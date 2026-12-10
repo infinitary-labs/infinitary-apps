@@ -4,12 +4,18 @@ import type { TaskService } from "../../src/core/tasks/taskService";
 import { plainProblem } from "../../src/shared/plainProblem";
 
 /** The existing multiline reply fixture, copied from the captain's INF-1102 screenshot. */
+export const REPLY_NOTE_LEAD =
+  "I've started a read-only crewmate to check the Mac mini. It's looking at:";
+export const REPLY_NOTE_ITEMS = [
+  "which Linux checks your project runs today;",
+  "whether the Mac mini has room alongside the Mac checks;",
+  "the security risk of running other people's pull request code.",
+];
+export const REPLY_NOTE_END = "It won't change anything on the Mac mini.";
 export const REPLY_NOTE_WORDS = [
-  "I've started a read-only crewmate to check the Mac mini. It's looking at:",
-  "- which Linux checks your project runs today;",
-  "- whether the Mac mini has room alongside the Mac checks;",
-  "- the security risk of running other people's pull request code.",
-  "It won't change anything on the Mac mini.",
+  REPLY_NOTE_LEAD,
+  ...REPLY_NOTE_ITEMS.map((item) => `- ${item}`),
+  REPLY_NOTE_END,
 ].join("\n");
 
 /** INF-2218's actual request, long enough to exercise the accepted two-line question fold. */

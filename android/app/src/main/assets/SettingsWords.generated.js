@@ -23828,9 +23828,9 @@ ${events}` : prompt;
      */
     withdrawn: literal(true).optional(),
     /**
-     * The Firstmate's closing words as it wrote them, line breaks kept, when
-     * they differ from the one-line `text`: the conversation shows them
-     * (docs/composer.md "The conversation"). Absent, it shows `text`.
+     * The Firstmate's authored closing words, with line breaks kept, for
+     * Conversation. A generated line or an older reply without these words
+     * uses `text` and stays literal.
      */
     words: string().optional()
   });

@@ -2,24 +2,39 @@ import { Fragment, type ReactNode } from "react";
 
 const bullet = /^( *)[-+*][ \t]+(\S.*)$/;
 const fence = /^[ \t]*(?:[-+*][ \t]+)?(?:(`{3,})[^`]*|(~{3,}).*)$/;
+const closingFence = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
 
 function fenceMarker(line: string): string | undefined {
   const match = fence.exec(line);
   return match?.[1] ?? match?.[2];
 }
 
-function inline(words: string): ReactNode {
-  // Tags are indivisible text, including quoted `>` and Markdown delimiters in attributes.
+type LiteralText = (text: string) => string;
+
+function shieldTags(words: string) {
+  // Block and inline syntax must see a tag or comment as one opaque token, even across lines.
+  const tags: string[] = [];
+  const text = words.replace(
+    /\uE000|<!--[\s\S]*?-->|<\/?[A-Za-z][\w:-]*(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>|<![A-Z][^<>]*>/g,
+    (tag) => `\uE000${tags.push(tag) - 1}\uE000`,
+  );
+  const keys = /\uE000(\d+)\uE000/g;
+  return {
+    text,
+    literal: (value: string) => value.replace(keys, (key, at) => tags[Number(at)] ?? key),
+  };
+}
+
+function inline(words: string, literal: LiteralText): ReactNode {
   const tokens =
-    /(?<tag><!--.*?-->|<\/?[A-Za-z][\w:-]*(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>|<![A-Z][^<>]*>)|(?<code>(?<!`)(?<ticks>`+)(?!`)(?<literal>.+?)\k<ticks>(?!`))|(?<bold>(?<![\\*])\*\*(?!\*))/g;
+    /(?<code>(?<!`)(?<ticks>`+)(?!`)(?<body>.+?)(?<!`)\k<ticks>(?!`))|(?<bold>(?<![\\*])\*\*(?!\*))/g;
   const parts: ReactNode[] = [];
   let opening: number | undefined;
   let end = 0;
   for (const { 0: spelling, groups, index } of words.matchAll(tokens)) {
-    parts.push(words.slice(end, index));
+    parts.push(literal(words.slice(end, index)));
     end = index + spelling.length;
-    if (groups?.tag) parts.push(spelling);
-    else if (groups?.code) parts.push(<code key={index}>{groups.literal}</code>);
+    if (groups?.body !== undefined) parts.push(<code key={index}>{literal(groups.body)}</code>);
     else if (opening === undefined) {
       opening = parts.length;
       parts.push(spelling);
@@ -29,17 +44,17 @@ function inline(words: string): ReactNode {
       opening = undefined;
     }
   }
-  if (end === 0) return words;
-  parts.push(words.slice(end));
+  if (end === 0) return literal(words);
+  parts.push(literal(words.slice(end)));
   return parts;
 }
 
 function fenceEnd(lines: readonly string[], at: number): number | undefined {
   const marker = fenceMarker(lines[at] ?? "");
   if (!marker) return undefined;
-  const close = new RegExp(`^\\s*${marker[0]}{${marker.length},}[ \\t]*$`);
   while (++at < lines.length) {
-    if (close.test(lines[at] ?? "")) return at + 1;
+    const close = closingFence.exec(lines[at] ?? "")?.[1];
+    if (close && close[0] === marker[0] && close.length >= marker.length) return at + 1;
   }
   return at;
 }
@@ -52,23 +67,49 @@ function listLine(line: string | undefined) {
     : undefined;
 }
 
-function list(lines: readonly string[], start: number, indent: number, depth = 1) {
+function list(
+  lines: readonly string[],
+  literal: LiteralText,
+  start: number,
+  indent: number,
+  depth = 1,
+) {
   const items: ReactNode[] = [];
   let at = start;
   for (let item = listLine(lines[at]); item?.indent === indent; item = listLine(lines[at])) {
     const key = at++;
-    const next = listLine(lines[at]);
-    const nested =
-      next && next.indent > indent && depth < 8
-        ? list(lines, at, next.indent, depth + 1)
-        : undefined;
-    if (nested) at = nested.next;
-    items.push(
-      <li key={key}>
-        {inline(item.words)}
-        {nested?.view}
-      </li>,
-    );
+    const content: ReactNode[] = [<Fragment key={key}>{inline(item.words, literal)}</Fragment>];
+    while (at < lines.length) {
+      const next = listLine(lines[at]);
+      if (next) {
+        if (next.indent <= indent || depth >= 8) break;
+        const nested = list(lines, literal, at, next.indent, depth + 1);
+        content.push(nested.view);
+        at = nested.next;
+        continue;
+      }
+      const continuation = lines[at] ?? "";
+      if (!continuation.startsWith(" ".repeat(indent + 2)) || !continuation.trim()) break;
+      const end = fenceEnd(lines, at);
+      if (end !== undefined) {
+        content.push(
+          <Fragment key={at}>
+            {"\n"}
+            {literal(lines.slice(at, end).join("\n"))}
+          </Fragment>,
+        );
+        at = end;
+      } else {
+        content.push(
+          <Fragment key={at}>
+            {"\n"}
+            {inline(continuation.trimStart(), literal)}
+          </Fragment>,
+        );
+        at++;
+      }
+    }
+    items.push(<li key={key}>{content}</li>);
   }
   return { view: <ul key={start}>{items}</ul>, next: at };
 }
@@ -79,7 +120,8 @@ function topListLine(line: string | undefined) {
 }
 
 export function ConversationReply({ words }: { words: string }) {
-  const lines = words.split(/\r?\n/);
+  const { text, literal } = shieldTags(words);
+  const lines = text.split(/\r?\n/);
   const blocks: ReactNode[] = [];
   let at = 0;
   while (at < lines.length) {
@@ -89,19 +131,19 @@ export function ConversationReply({ words }: { words: string }) {
     if (protectedEnd !== undefined) {
       blocks.push(
         <Fragment key={at}>
-          {lines.slice(at, protectedEnd).join("\n")}
+          {literal(lines.slice(at, protectedEnd).join("\n"))}
           {protectedEnd < lines.length ? "\n" : null}
         </Fragment>,
       );
       at = protectedEnd;
     } else if (item) {
-      const result = list(lines, at, item.indent);
+      const result = list(lines, literal, at, item.indent);
       blocks.push(result.view);
       at = result.next;
     } else {
       blocks.push(
         <Fragment key={at}>
-          {line.startsWith("    ") || line.startsWith("\t") ? line : inline(line)}
+          {line.startsWith("    ") || line.startsWith("\t") ? literal(line) : inline(line, literal)}
           {at + 1 < lines.length && !topListLine(lines[at + 1]) ? "\n" : null}
         </Fragment>,
       );

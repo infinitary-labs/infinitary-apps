@@ -1027,7 +1027,13 @@ export class CardService {
         ...(facts.clarification ? { clarification: true as const } : {}),
         ...(facts.responseId ? { responseId: facts.responseId } : {}),
       });
-      if (about) this.evidence.noteMessage(about, message, by, { interim, answers, submission });
+      if (about)
+        this.evidence.noteMessage(about, message, by, {
+          interim,
+          answers,
+          submission,
+          authored: facts.authored,
+        });
       if (who === "captain" && !facts.owesNoAnswer)
         held = this.releases.writeHold(cardId, "answer", by);
       else if (answered) held = this.releases.writeHold(cardId, "close-out", by);

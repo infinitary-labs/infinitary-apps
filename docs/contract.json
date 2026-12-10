@@ -2125,6 +2125,10 @@
                             },
                             "at": {
                               "type": "number"
+                            },
+                            "authored": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [

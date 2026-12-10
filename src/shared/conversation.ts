@@ -34,6 +34,8 @@ export const conversationAnswerSchema = z.object({
   who: z.enum(["firstmate", "crewmate"]),
   text: z.string(),
   at: z.number(),
+  /** Explicitly recorded agent prose; generated and older lines omit it. */
+  authored: z.literal(true).optional(),
 });
 export type ConversationAnswer = z.infer<typeof conversationAnswerSchema>;
 

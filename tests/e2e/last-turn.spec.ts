@@ -1,12 +1,17 @@
 import { writeFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { READING_MS } from "../../src/renderer/src/app/lastTurnFade";
 import { CONVERSATION_HEADING, PICTURE_ONLY_WORDS } from "../../src/renderer/src/app/lastTurnWords";
 import { NOTE_GOT_IT_LABEL } from "../../src/shared/cardLeave";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { seedReplyReading } from "../helpers/replyReading";
+import {
+  REPLY_NOTE_END,
+  REPLY_NOTE_ITEMS,
+  REPLY_NOTE_LEAD,
+  seedReplyReading,
+} from "../helpers/replyReading";
 import { scratchDir } from "../helpers/scratchDirs";
 import {
   askFirstmate,
@@ -443,6 +448,15 @@ test("filing work with no closing words replies with the filed task instead of a
 // instead: "clicking would open up a full card with something more like a
 // chat UX", with the reply as the first mate wrote it beside the captain's
 // own words, and the strip hidden while it is shown. Opening it sends nothing.
+async function expectFormattedReply(reply: Locator) {
+  await expect(reply.getByRole("list").getByRole("listitem")).toHaveText(REPLY_NOTE_ITEMS);
+  expect((await reply.innerText()).split("\n").filter(Boolean)).toEqual([
+    REPLY_NOTE_LEAD,
+    ...REPLY_NOTE_ITEMS,
+    REPLY_NOTE_END,
+  ]);
+}
+
 test("the reply line opens the conversation with the whole reply, by click, Enter, Space and command search, and Esc closes it", async () => {
   launched = await launchApp({ withMockProvider: true, scenarios: [replyNote, fileTask] });
   const { page } = launched;
@@ -471,7 +485,7 @@ test("the reply line opens the conversation with the whole reply, by click, Ente
     ).toBeVisible();
     await expect(page.locator("[data-last-turn]")).toHaveCount(0);
     expect(await selectFirstLine(newestYou)).not.toBe("");
-    expect(await newestReply.textContent()).toBe(REPLY_NOTE_WORDS);
+    await expectFormattedReply(newestReply);
     await expect(newestReply).toBeInViewport();
     await regionShot(cardSurface(page), test.info().outputPath("conversation.png"));
   });
@@ -489,7 +503,7 @@ test("the reply line opens the conversation with the whole reply, by click, Ente
     for (const key of ["Enter", " "]) {
       await pressKey(mateBubble(page), key);
       await expect(shown).toBeVisible();
-      expect(await newestReply.textContent()).toBe(REPLY_NOTE_WORDS);
+      await expectFormattedReply(newestReply);
       await stageAtRest(page);
       await page.keyboard.press("Escape");
       await expect(shown).toHaveCount(0);
@@ -510,7 +524,7 @@ test("the reply line opens the conversation with the whole reply, by click, Ente
     await runFromSearch(launched.app, again, "firstmate.reply");
     const reopened = conversationReplies(again).last();
     await expect(reopened).toBeVisible();
-    expect(await reopened.textContent()).toBe(REPLY_NOTE_WORDS);
+    await expectFormattedReply(reopened);
     await expect(conversationYou(again).last()).toHaveText(sent);
   });
 });
@@ -767,8 +781,8 @@ for (const theme of ["dark", "light"] as const) {
     await mateBubble(page, "older").click();
     await expect(yours.first()).toBeInViewport();
     await expect(yours.first()).toHaveText(saved?.previous?.you ?? "");
-    expect(await replies.first().textContent()).toBe(saved?.previous?.reply?.words);
-    await expect(replies.first().locator("li")).toHaveCount(0);
+    expect(saved?.previous?.reply?.words).toBe(fixture.words);
+    await expectFormattedReply(replies.first());
     expect(await selectFirstLine(replies.first())).not.toBe("");
     expect(await selectFirstLine(yours.first())).not.toBe("");
     await stageAtRest(page);

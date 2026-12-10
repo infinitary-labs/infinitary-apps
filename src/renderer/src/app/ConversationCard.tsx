@@ -326,7 +326,11 @@ function RoundView({
       <CardTile card={round.card} onOpen={onOpen} />
       <You words={round.words ?? round.you} sent={round.sent} files={round.files} />
       {answer ? (
-        <Mate words={answer.text} who={answer.who} authored={answer.who === "firstmate"} />
+        <Mate
+          words={answer.text}
+          who={answer.who}
+          authored={answer.who === "firstmate" && answer.authored === true}
+        />
       ) : reply ? (
         <FirstMateReply reply={reply} working={working} />
       ) : working ? (

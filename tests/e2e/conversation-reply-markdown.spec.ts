@@ -31,14 +31,18 @@ const plainReply = "Read the build log.\nWait for the release checks.";
 const contextAsk = "Show the build checks and the example from the release guide.";
 const checklistLabel = "Build checks";
 const childLabel = "Test the installer";
+const continuation = "Run these after the build passes.";
 const fenceText = "```md\n- **Release:** see `build-42`\n```";
+const multilineTag = '<em\n title="**Build** > Release">Release</em>';
+const comment = "<!--\n- **Draft:** do not publish\n-->";
+const codeWithBackticks = "write ``` literally";
 const receiptTitle = "Review the **Release** checklist";
 const receiptAsk = `${WORDLESS_CLOSE_PROMPT_MARKER}, ${FILE_TASK_PROMPT_MARKER} ${receiptTitle}`;
 const asks = {
   [markdownAsk]: markdownReply,
   [htmlAsk]: `${htmlTagText}**${htmlLabel}**.`,
   [plainAsk]: plainReply,
-  [contextAsk]: `- ${checklistLabel}\n  - ${childLabel}\n\n${fenceText}`,
+  [contextAsk]: `- ${checklistLabel}\n  ${continuation}\n  - ${childLabel}\n\n${fenceText}\n${multilineTag}\n${comment}\n\n\`\`${codeWithBackticks}\`\``,
 };
 
 const releaseReplies: Scenario =
@@ -105,10 +109,15 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await mateBubble(page).click();
     await expect(conversationYou(page).last()).toHaveText(contextAsk);
     const parent = reply.locator(":scope > ul > li");
+    await expect(parent).toHaveCount(1);
     await expect(parent).toContainText(checklistLabel);
+    await expect(parent).toContainText(continuation);
     await expect(parent.getByRole("list").getByRole("listitem")).toHaveText(childLabel);
     await expect(reply).toContainText(fenceText);
-    await expect(reply.locator("strong, code")).toHaveCount(0);
+    await expect(reply).toContainText(multilineTag);
+    await expect(reply).toContainText(comment);
+    await expect(reply.locator("em, strong")).toHaveCount(0);
+    await expect(reply.locator("code")).toHaveText(codeWithBackticks);
 
     await stageAtRest(page);
     await page.keyboard.press("Escape");

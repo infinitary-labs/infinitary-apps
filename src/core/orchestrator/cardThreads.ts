@@ -88,6 +88,7 @@ export type CardContribution = {
 
 /** A thread line's facts beyond its words (`CardService.addMessage`). */
 export type MessageFacts = {
+  authored?: true;
   notes?: CardNote[];
   /** The original captain caption before pasted-file or settings decoration. */
   captainText?: string;
@@ -214,7 +215,9 @@ export class CardThreads {
       .messages(cardId)
       .some((line) => line.id > asked && line.who === "firstmate" && !line.contributor);
     if (wrote) return false;
-    this.stack.addMessage(cardId, "firstmate", trimmed);
+    this.stack.addMessage(cardId, "firstmate", trimmed, undefined, undefined, undefined, false, {
+      authored: true,
+    });
     return true;
   }
 
@@ -848,7 +851,11 @@ export class CardThreads {
           undefined,
           undefined,
           false,
-          { ...answerFacts.facts, ...(answerer ? {} : { contributor }) },
+          {
+            ...answerFacts.facts,
+            ...(caller.actor === "firstmate" ? { authored: true as const } : {}),
+            ...(answerer ? {} : { contributor }),
+          },
         );
       }
       const result: CardMutation = {
@@ -913,7 +920,10 @@ export class CardThreads {
     // The card's own answerer writes as before; anyone else's line says who.
     const answerer = answersFor(card, caller, (other) => this.firstmateAnswers(other));
     const designated = open && answerer;
-    const facts: MessageFacts = answerer ? {} : { contributor };
+    const facts: MessageFacts = {
+      ...(caller.actor === "firstmate" ? { authored: true } : {}),
+      ...(answerer ? {} : { contributor }),
+    };
     if (!answerable) facts.clarification = true;
     if (!answerable && input.answersMessage !== undefined) {
       const late = this.endedAnswerRefusal(card, input.answersMessage);

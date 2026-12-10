@@ -117,36 +117,48 @@ describe("the conversation's read", () => {
     expect(page.rounds[0]).toMatchObject({ card: { presentation: "note" } });
   });
 
-  it("draws a line typed under the first mate's own card once, with its card and answer", () => {
-    const { db, cards, tasks, tick } = fixture();
-    tick();
-    const id = cards.addFirstmateCard({
-      title: "Your reminders",
-      body: "<p>One reminder on Friday.</p>",
-      actions: [],
-    });
-    tick();
-    const line = cards.addMessage(id, "captain", "move it to Monday");
-    tasks.capture.openAsk({
-      id: "under-card",
-      text: "move it to Monday",
-      at: line.at,
-      typedUnder: { cardId: id, line: line.id },
-    });
-    tasks.capture.setAskReply("under-card", { text: "Moved to Monday." });
-    tick();
-    cards.addMessage(id, "firstmate", "Moved to Monday at 9:00 AM.");
+  it.each([true, false])(
+    "reads a first mate card reply once and preserves its authored marker (%s)",
+    (authored) => {
+      const { db, cards, tasks, tick } = fixture();
+      tick();
+      const id = cards.addFirstmateCard({
+        title: "Your reminders",
+        body: "<p>One reminder on Friday.</p>",
+        actions: [],
+      });
+      tick();
+      const line = cards.addMessage(id, "captain", "move it to Monday");
+      tasks.capture.openAsk({
+        id: "under-card",
+        text: "move it to Monday",
+        at: line.at,
+        typedUnder: { cardId: id, line: line.id },
+      });
+      tasks.capture.setAskReply("under-card", { text: "Moved to Monday." });
+      tick();
+      const response = "Moved to **Monday** at 9:00 AM.";
+      cards.addMessage(id, "firstmate", response, undefined, undefined, undefined, false, {
+        ...(authored ? { authored: true } : {}),
+      });
 
-    const { rounds } = readConversation(db);
-    expect(rounds).toHaveLength(1);
-    expect(rounds[0]).toMatchObject({
-      kind: "reply",
-      card: { id, title: "Your reminders", presentation: "note" },
-      you: "move it to Monday",
-      answer: { who: "firstmate", text: "Moved to Monday at 9:00 AM." },
-      reply: { text: "Moved to Monday." },
-    });
-  });
+      const { rounds } = readConversation(db);
+      expect(rounds).toHaveLength(1);
+      expect(rounds[0]).toMatchObject({
+        kind: "reply",
+        card: { id, title: "Your reminders", presentation: "note" },
+        you: "move it to Monday",
+        reply: { text: "Moved to Monday." },
+      });
+      const round = rounds[0];
+      expect(round?.kind === "reply" && round.answer).toEqual({
+        who: "firstmate",
+        text: response,
+        at: expect.any(Number),
+        ...(authored ? { authored: true } : {}),
+      });
+    },
+  );
 
   it("gives two lines in a row under one card only the answer that followed each", () => {
     const { db, cards, crewCard, tick } = fixture();

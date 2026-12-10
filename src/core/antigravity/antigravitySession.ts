@@ -953,7 +953,7 @@ export class AntigravitySession implements ModelSession {
           // The model's next request follows the tool's answer.
           this.emit({ type: "request_started" });
           turn.afterTool = true;
-          if (!this.seat) this.gate.ended(callId, result, () => this.turn === turn && this.abort());
+          this.gate.ended(callId, result, () => this.turn === turn && this.abort());
         }
         return;
       }

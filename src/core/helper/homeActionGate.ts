@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import { type GateAction, gateVerdictSchema } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
-import type { HookRun } from "@shared/hooks";
+import { HOOK_SET_ROOT, type HookRun } from "@shared/hooks";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { SessionSpec } from "../session/session";
@@ -47,8 +48,10 @@ export function homeActionGate(
  */
 export function homeCrewHooks(
   homeChanges: readonly string[] | null | undefined,
-  crew: { runs: () => HookRun[]; copies: string | undefined; owner: string },
+  held: { hooks?: HookRun[] | undefined; task: string },
+  personalRoot: string | undefined,
 ): Pick<SessionSpec, "hooks"> {
   if (!listsChange(homeChanges, PERSONAL_HOOKS)) return {};
-  return { hooks: { runs: crew.runs, context: { copies: crew.copies, owner: crew.owner } } };
+  const copies = personalRoot ? join(personalRoot, HOOK_SET_ROOT) : undefined;
+  return { hooks: { runs: () => held.hooks ?? [], context: { copies, owner: held.task } } };
 }

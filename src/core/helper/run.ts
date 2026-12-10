@@ -25,6 +25,7 @@ import {
   RESOURCE_ORDER,
   type ResourceMemory,
   resourceOrders,
+  SYSTEM_STATS_ORDER,
 } from "@shared/resources";
 import { isSignInOrderChannel } from "@shared/signIns";
 import {
@@ -110,6 +111,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { SystemStatsSampler } from "../placed/systemStatsSampler";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
@@ -611,6 +613,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     closed: (task) => placedTasks.has(task) && placedTasks.state(task).closed,
     runs: () => loadLine.snapshot().runs,
   });
+  const systemStats = new SystemStatsSampler();
   const resources = new ResourceSampler({
     memory: options.resourceMemory,
     fseventsd: fileEventsFixture
@@ -1382,6 +1385,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === RESOURCE_ORDER) {
         const [receipt, skip] = resourceOrders[RESOURCE_ORDER].request.parse(args);
         return resources.read(receipt ?? undefined, skip);
+      }
+      if (channel === SYSTEM_STATS_ORDER) {
+        resourceOrders[SYSTEM_STATS_ORDER].request.parse(args);
+        return systemStats.read();
       }
       if (isSignInOrderChannel(channel)) return (await signingIn()).host.answer(channel, args);
       if (isTailscaleOrderChannel(channel)) {

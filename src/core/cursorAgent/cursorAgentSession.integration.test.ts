@@ -830,13 +830,53 @@ describe("a Cursor crewmate on Grok Build", () => {
     expect(JSON.stringify(run.events)).not.toContain("pnpm test");
   });
 
+  // Intent: docs/audit-stream.md, "Shell commands" - a command still open
+  // when the session closes is reported then, without a duration and as not
+  // successful, read from the update the program sends before its
+  // permission question.
+  it("reports a shell command still running when the session closes, as not successful and with no duration", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      turns: [
+        [{ shell: { command: "pnpm dev", description: "Start the dev server", hang: true } }],
+      ],
+    });
+    const session = await run.start();
+    const heard: ShellAuditBody[] = [];
+    session.shellCommands?.((body) => heard.push(body));
+    const turn = session.prompt("Start the dev server.").catch(() => undefined);
+    await vi.waitFor(() =>
+      expect(run.log()).toContainEqual({
+        permission: { outcome: { outcome: "selected", optionId: "allow-once" } },
+      }),
+    );
+    expect(heard).toEqual([]);
+    session.dispose();
+    await session.closed();
+    await turn;
+    expect(heard).toEqual([
+      {
+        name: "shell.command",
+        callId: expect.any(String),
+        command: "pnpm dev",
+        description: "Start the dev server",
+        folder: ".",
+        success: false,
+      },
+    ]);
+  });
+
   // Intent: docs/managed-policy.md, disableRepositorySkills - the program
   // loads a working copy's own skills itself, so the policy starts none.
   it("starts no crewmate while an administrator's policy turns off a project's own skills", async () => {
     const run = setUp({ turns: [] });
     const refused = run.start(undefined, { noRepositorySkills: true });
     await expect(refused).rejects.toBeInstanceOf(PolicyLocked);
-    await expect(refused).rejects.toThrow(CURSOR_AGENT_WORDS.repositorySkillsOff);
+    await expect(refused).rejects.toMatchObject({ key: "disableRepositorySkills" });
+    await expect(refused).rejects.toThrow(
+      "Your organization turned off project skills, and Grok Build loads a project's own skills itself, so it starts no crewmate on this computer. Claude models and the other providers' models still run.",
+    );
     expect(run.launches).toEqual([]);
   });
 

@@ -59,17 +59,25 @@ export type GrokStep =
   /**
    * A shell command of the program's own, in the shape 2.0.15 gave one in a
    * live turn (`kind: execute`, named on the first update only in
-   * `_meta["x.ai/tool"]`, the command in `rawInput.command`, how it
-   * ended in `rawOutput`'s `exit_code` and `signal`), asking permission
-   * first, then answering `output` as its text and `code` (0 when unset) as
-   * its exit, or with `run` what the
+   * `_meta["x.ai/tool"]`, then an update with `kind: execute` and the
+   * `Bash` input, `description` included where given, before the permission
+   * question; the command in `rawInput.command`, how it ended in
+   * `rawOutput`'s `exit_code` and `signal`), asking permission first, then
+   * answering `output` as its text and `code` (0 when unset) as its exit,
+   * with `hang` never finishing, or with `run` what the
    * command printed and how it ended, run as 2.0.15 runs its commands: by
    * the shell `SHELL` names, as a login and interactive shell, in the
    * stand-in's own folder and environment. A command that exits with
    * anything but 0, or is ended by a signal, is answered `failed`, a status
    * no live turn has shown for a command.
    */
-  | { shell: { command: string } & ({ output: string; code?: number } | { run: true }) }
+  | {
+      shell: { command: string; description?: string } & (
+        | { output: string; code?: number }
+        | { run: true }
+        | { hang: true }
+      );
+    }
   /** Waits for a cancel, then answers the prompt with `answer` (`cancelled` when unset). */
   | { wait: "cancel"; answer?: string }
   /** Never answers the prompt, a cancel included. */
@@ -462,6 +470,18 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
         rawInput,
         _meta: { "x.ai/tool": { name: "run_terminal_command", kind: "execute" } },
       });
+      update(sessionId, {
+        sessionUpdate: "tool_call_update",
+        toolCallId,
+        kind: "execute",
+        title: step.shell.command,
+        rawInput: {
+          variant: "Bash",
+          command: step.shell.command,
+          ...(step.shell.description ? { description: step.shell.description } : {}),
+          is_background: false,
+        },
+      });
       const answer = (await ask("session/request_permission", {
         sessionId,
         toolCall: { toolCallId, kind: "execute", title: step.shell.command, rawInput },
@@ -471,8 +491,12 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
         ],
       })) as { outcome?: { optionId?: string } };
       log({ permission: answer });
+      if (answer.outcome?.optionId === "allow-once" && "hang" in step.shell) {
+        await new Promise<void>(() => {});
+        return;
+      }
       const ran: ShellRun | undefined =
-        answer.outcome?.optionId !== "allow-once"
+        answer.outcome?.optionId !== "allow-once" || "hang" in step.shell
           ? undefined
           : "run" in step.shell
             ? await runShell(step.shell.command)

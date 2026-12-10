@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -126,6 +127,8 @@ class SampleJourney {
         key(KeyEvent.KEYCODE_COMMA, KeyEvent.META_CTRL_ON)
         waitFor("Settings' Your computer row") { exists(hasTestTag("settings-computer")) }
         assertTrue("The row names the sample", exists(hasAnyAncestor(hasTestTag("settings-computer")) and hasText("Sample computer · Sample", substring = true)))
+        // The sheet's window takes focus a moment after the sheet composes; a key sent before then reaches the workspace.
+        waitFor("the Settings sheet to hold focus") { exists(isFocused() and hasAnyDescendant(hasTestTag("settings-computer"))) }
         key(KeyEvent.KEYCODE_ESCAPE)
         waitFor("Settings to close") { !exists(hasTestTag("settings-computer")) }
 
@@ -145,7 +148,8 @@ class SampleJourney {
         waitFor("the photo card back in a new sample") { exists(photo) }
         instrumentation.setInTouchMode(true)
         key(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON)
-        waitFor("Your computer") { exists(hasTestTag("computer-leave-sample")) }
+        // The sheet itself holds focus, not Leave the sample, which a button cannot take in touch mode.
+        waitFor("the Your computer sheet to hold focus") { exists(isFocused() and hasAnyDescendant(hasTestTag("computer-leave-sample"))) }
         key(KeyEvent.KEYCODE_ENTER)
         waitFor("the first screen after leaving by Enter") { exists(hasTestTag("join-paste")) }
 

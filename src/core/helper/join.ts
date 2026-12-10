@@ -568,10 +568,6 @@ async function joinWithLink(
     if (kept) rmSync(kept, { recursive: true, force: true });
     return linkRefused(io, error, place);
   }
-  if (options.dial?.signal?.aborted) {
-    if (kept) rmSync(kept, { recursive: true, force: true });
-    return restricted(io);
-  }
   const joinedHome = new JoinedHome(dataDir, () => {});
   joinedHome.join(grant, (options.now ?? Date.now)());
 

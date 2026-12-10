@@ -915,8 +915,19 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       });
     return conversations;
   };
+  const maintenance = new Set<Promise<unknown>>();
+  const maintain = <T>(action: () => Promise<T>): Promise<T> => {
+    const running = action().finally(() => maintenance.delete(running));
+    maintenance.add(running);
+    return running;
+  };
+  let maintainedAs: "updated" | "restarted" | undefined;
+  const endAfterAnswer = (how: "updated" | "restarted") => {
+    maintainedAs = how;
+    setImmediate(() => void end(how));
+  };
   let ending: Promise<void> | undefined;
-  const end = (how: HelperEnded): Promise<void> => {
+  const end = (how: HelperEnded, managed = false): Promise<void> => {
     if (ending) return ending;
     stopped = true;
     // A stop asked for: what it cuts is a stop's cut, even past the let-go limit.
@@ -939,8 +950,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     loadLine.dispose();
     peers.stop();
     void options.tailscale?.close(remoteSignal?.aborted);
-    downloading?.abort();
-    stopUpdating.abort();
+    if (!managed) {
+      downloading?.abort();
+      stopUpdating.abort();
+    }
     // Every conversation lets go and writes what it holds, and a download or
     // update stopped part way takes what it fetched away, before the folder
     // goes. A tool or program that ignores the stop is cut at the limit: the
@@ -964,7 +977,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }),
     ]).finally(() => clearTimeout(limit));
     ending = letGo
-      .then(() => homeMove.drain())
+      .then(async () => {
+        await homeMove.drain();
+        if (managed) {
+          await Promise.allSettled([...maintenance]);
+          how = maintainedAs ?? how;
+        }
+      })
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
@@ -1026,7 +1045,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           fromPackage: packageKind() !== null,
           ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
           log,
-          signal: stopUpdating.signal,
+          fetchSignal: AbortSignal.any([remoteSignal, stopUpdating.signal]),
           ...(options.trialSeconds !== undefined ? { trialSeconds: options.trialSeconds } : {}),
           ...(options.sourceRun ? { fromSource: true } : {}),
         }))
@@ -1049,7 +1068,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     }
     say(helperWords.updated(place, name, answer.restarts));
     // The answer is written before the connection closes.
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return answer;
   };
 
@@ -1073,7 +1092,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // i18n-exempt: a line in that computer's own log, never shown
     log("restarting, as the home asked");
     // The answer is written before the connection closes.
-    setImmediate(() => void end("restarted"));
+    endAfterAnswer("restarted");
     return { restarts };
   };
 
@@ -1105,7 +1124,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
         log,
         download: published,
-        signal: stopping.signal,
+        signal: AbortSignal.any([remoteSignal, stopping.signal]),
         onProgress: (count) => {
           progress = count;
         },
@@ -1136,7 +1155,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     updating = Promise.resolve(got);
     downloaded = { restarts: answer.restarts };
     say(helperWords.updated(place, name, answer.restarts));
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return answer;
   };
 
@@ -1167,6 +1186,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             onStep,
             log,
             signal,
+            fetchSignal: AbortSignal.any([remoteSignal, signal]),
             ...(options.now ? { now: options.now } : {}),
             ...(options.trialSeconds ? { trialSeconds: options.trialSeconds } : {}),
             ...(options.sourceRun ? { running: options.sourceRun } : {}),
@@ -1189,7 +1209,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Kept true: this run ends now, and starts no other update.
     say(helperWords.updated(place, name, restarts));
     // The answer is written before the connection closes.
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return { restarts };
   };
 
@@ -1218,6 +1238,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         order,
         password: Buffer.from(typed, "utf8"),
         signal: stopUpdating.signal,
+        fetchSignal: AbortSignal.any([remoteSignal, stopUpdating.signal]),
         log,
         ...(options.now ? { now: options.now } : {}),
         ...(options.sudo ? { sudo: options.sudo } : {}),
@@ -1238,7 +1259,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     );
     say(helperWords.updated(place, name, restarts));
     // Kept true: the program on disk is the new one, and this run starts no other update.
-    if (restarts) setImmediate(() => void end("updated"));
+    if (restarts) endAfterAnswer("updated");
     return { restarts };
   };
 
@@ -1348,11 +1369,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         packageCopyCheck.request.parse(args);
         return canKeepCopy();
       }
-      if (channel === WORK_UPDATE_ORDER) return update(args);
-      if (channel === WORK_RESTART_ORDER) return restart(args);
-      if (channel === WORK_DOWNLOAD_ORDER) return download(args);
-      if (channel === WORK_SOURCE_ORDER) return sourceBuild(args);
-      if (channel === WORK_PACKAGE_ORDER) return packageInstall(args);
+      if (channel === WORK_UPDATE_ORDER) return maintain(() => update(args));
+      if (channel === WORK_RESTART_ORDER) return maintain(() => restart(args));
+      if (channel === WORK_DOWNLOAD_ORDER) return maintain(() => download(args));
+      if (channel === WORK_SOURCE_ORDER) return maintain(() => sourceBuild(args));
+      if (channel === WORK_PACKAGE_ORDER) return maintain(() => packageInstall(args));
       if (channel === WORK_PROGRESS_ORDER) {
         downloadOrders[WORK_PROGRESS_ORDER].request.parse(args);
         return progress;
@@ -1555,7 +1576,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       const followAccess = () => {
         heldPolicy = owner.current();
         if (!heldPolicy.effective.disableRemoteAccess) return false;
-        void end("stopped");
+        void end("stopped", true);
         return true;
       };
       remoteSignal = owner.remoteAccessSignal();

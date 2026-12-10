@@ -413,8 +413,8 @@ export class TakeOverHere {
     const words = TAKE_OVER_WORDS;
     try {
       const recovered = this.options.recover ? await this.options.recover(ask.id, signal) : null;
-      if (signal.aborted) return;
       if (!recovered) {
+        if (signal.aborted) return;
         rmSync(dirname(this.options.filesOf(ask.id)), { recursive: true, force: true });
         this.answer(ask.id, "refused", words.cutShort);
         return;

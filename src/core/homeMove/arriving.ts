@@ -381,9 +381,8 @@ export class IncomingHomeMove {
     const state = JSON.parse(readFileSync(arrivingFile, "utf8")) as Arriving;
     if (!state.starting || !state.addresses?.length) return null;
     let started = await firstMateAnswers(join(this.options.homeData, LOCAL_DOOR_FOLDER));
-    if (!started) signal?.throwIfAborted();
     try {
-      if (!started) started = await this.options.startHome(signal);
+      if (!started) started = await this.options.startHome();
     } catch (caught) {
       this.options.log(`could not start the first mate here: ${String(caught)}`);
     }

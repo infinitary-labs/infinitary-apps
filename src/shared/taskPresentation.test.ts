@@ -459,7 +459,11 @@ describe("where a task runs, in the reader's language", () => {
 
   it("gives a reader of the presented task only words, so presenting it again changes nothing", () => {
     const once = inLanguage("de", () => presentTask(task(builder), []));
-    expect(once.place).toEqual({ name: "Läuft als Builder", where: "als Builder", reach: "out-of-reach" });
+    expect(once.place).toEqual({
+      name: "Läuft als Builder",
+      where: "als Builder",
+      reach: "out-of-reach",
+    });
     expect(inLanguage("ko", () => presentTask(once, []))).toEqual(once);
   });
 });

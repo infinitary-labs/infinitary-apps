@@ -223,9 +223,7 @@ export function firstmateReadApi(): ReadApi {
     });
   };
   // Kept per language too: a board presented before a language change names its places in the old one.
-  let projected:
-    | { raw: TaskBoard; cards: unknown; language: string; value: TaskBoard }
-    | undefined;
+  let projected: { raw: TaskBoard; cards: unknown; language: string; value: TaskBoard } | undefined;
   const projectBoard = (raw: TaskBoard) => {
     const { cards } = useShellStore.getState();
     const language = currentLanguage();

@@ -159,7 +159,8 @@ describe("the board's places after a language change", () => {
       },
     };
     const raw = { ...board(4), tasks: [{ id: "t", status: "active", place } as TaskView] };
-    const where = () => (api.present?.("tasks.board", raw) as TaskBoard).tasks[0]?.place?.where;
+    const where = () =>
+      (api.present?.("tasks.board", raw) as TaskBoard | undefined)?.tasks[0]?.place?.where;
     try {
       expect(where()).toBe("as Builder");
       setCurrentLanguage("de");

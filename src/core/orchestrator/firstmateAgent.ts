@@ -577,6 +577,10 @@ export class FirstmateAgent {
     // The feed line is the receipt: fire before session work so submit
     // is visible even when Firstmate is already mid-turn (steer path).
     this.options.broadcastEvent(receiptOf(ask));
+    // Opening made this message current; a turn already running has not read
+    // it, so its tools must keep crediting the message that turn read, on the
+    // app's /feedback path too.
+    this.asks.select([...this.turn.read].at(-1));
     if (
       stuck &&
       (await this.feedbackFromApp(ask, stuck, {
@@ -590,7 +594,6 @@ export class FirstmateAgent {
       this.witnessAcceptance();
       return;
     }
-    this.asks.select([...this.turn.read].at(-1));
     this.takeBacks.handing(ask.id);
     if (correctionOf) this.takeBacks.replaced(correctionOf, trimmed);
     const accepted: AcceptedSteer = {

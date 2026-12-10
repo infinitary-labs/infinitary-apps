@@ -1,4 +1,4 @@
-import type { AskRecord } from "../storage/askStore";
+import { type AskRecord, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";
 import type { TaskCoverageFields, TaskRecord } from "../storage/taskRecords";
 import { type ThreadOrigin, threadOrigin } from "./taskOrigin";
 import type { TaskService } from "./taskService";
@@ -60,7 +60,8 @@ export class AskThreads {
    * gives the time a merge linked each task it filed or started, which
    * stands in for when that task was filed (INF-3846 piece 4). `acted` is
    * the part of that work the first mate's own tools attached these
-   * messages to, and the work the update carried for them - never the
+   * messages to, the work the update carried for them, and the feedback
+   * task the app started for one (`FEEDBACK_FROM_APP_VIA`) - never the
    * host's fallback to the task a message pointed at. `origins` false walks
    * every link, as a merged thread did before the update; only the one-time
    * update reads that.
@@ -78,7 +79,11 @@ export class AskThreads {
     const acted = new Set(
       worked
         .filter(
-          (entry) => entry.carried || entry.via?.startsWith("tool:") || entry.via === CARRIED_VIA,
+          (entry) =>
+            entry.carried ||
+            entry.via?.startsWith("tool:") ||
+            entry.via === CARRIED_VIA ||
+            entry.via === FEEDBACK_FROM_APP_VIA,
         )
         .map((entry) => entry.taskId),
     );

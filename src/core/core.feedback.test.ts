@@ -57,6 +57,28 @@ const answersInCutWords: Scenario = Object.assign(
   { answersFirst: true as const },
 );
 
+/** A message the stand-in first mate answers by starting work, a few seconds late. */
+const SLOW_MARKER = "survey the harbour once the tide turns";
+const SLOW_TASK_TITLE = "Survey the harbour";
+
+const startsWorkLate: Scenario =
+  () =>
+  ({ body, isFirstmate, wantsStream }) => {
+    if (!isFirstmate || !wantsStream) return undefined;
+    const { user, results } = sinceLastUser(body);
+    if (!user.includes(SLOW_MARKER)) return undefined;
+    if (results.length > 0) return { text: "Started the survey." };
+    return {
+      calls: [
+        {
+          name: "spawn_crewmate",
+          args: { title: SLOW_TASK_TITLE, goal: "Survey the harbour.", user_words: SLOW_MARKER },
+        },
+      ],
+      afterMs: 3_000,
+    };
+  };
+
 /** A healthy first mate: every other message gets a note, so none ends unanswered. */
 const answersWithANote: Scenario =
   () =>
@@ -81,7 +103,9 @@ describe("a /feedback message reaches the first mate from every message box", ()
   beforeAll(async () => {
     process.env.PI_OFFLINE = "1";
     userDataDir = scratchDir("infinitary-core-feedback-");
-    mock = await startMockProvider({ scenarios: [answersInCutWords, answersWithANote] });
+    mock = await startMockProvider({
+      scenarios: [answersInCutWords, startsWorkLate, answersWithANote],
+    });
     mkdirSync(join(userDataDir, "auth"), { recursive: true, mode: 0o700 });
     writeFileSync(join(userDataDir, "auth", "models.json"), mockModelsJson(mock.port));
     core = await startCore(fakeHost(userDataDir).host);
@@ -186,6 +210,8 @@ describe("a /feedback message reaches the first mate from every message box", ()
     const [ask] = core.services.tasks.capture.asksFor(task.id);
     expect(ask?.attachedVia).toBe(FEEDBACK_FROM_APP_VIA);
     expect(ask?.delivery).toBe("covered");
+    // The task is the message's own work whatever its start time, as a spawn is.
+    expect(core.services.tasks.capture.askCoverage([ask?.id ?? ""]).acted.has(task.id)).toBe(true);
     // The first mate was never handed the words; the crewmate's brief carries them.
     expect(firstmateServed(words)).toBe(false);
   }
@@ -267,6 +293,42 @@ describe("a /feedback message reaches the first mate from every message box", ()
     } finally {
       mock.failFirstmate(false);
     }
+  }, 180_000);
+
+  // A turn already running keeps crediting its own message, not the /feedback the app took.
+  it("leaves a running turn's work on that turn's message when the app takes a /feedback", async () => {
+    mock.failFirstmate(true);
+    try {
+      await core.dispatch("inf:converse", ["anyone on deck"]);
+      await waitFor(
+        () => core.services.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID) !== undefined,
+        60_000,
+      );
+    } finally {
+      mock.failFirstmate(false);
+    }
+    const from = mock.requestBodies().length;
+    await core.dispatch("inf:converse", [SLOW_MARKER]);
+    await waitFor(
+      () =>
+        mock
+          .requestBodies()
+          .slice(from)
+          .some((body) => body.includes(SLOW_MARKER)),
+      30_000,
+    );
+    const slow = core.services.tasks.capture.latestFirstmateAsk();
+    expect(slow?.text).toBe(SLOW_MARKER);
+
+    const typed = "/feedback a turn was still running";
+    await core.dispatch("inf:converse", [typed]);
+    await startedFor(typed);
+    let spawned: TaskRecord | undefined;
+    await waitFor(() => {
+      spawned = core.services.tasks.list().find((task) => task.title === SLOW_TASK_TITLE);
+      return spawned !== undefined && !core.services.firstmate.isBusy();
+    }, 60_000);
+    expect(core.services.tasks.capture.getAsk(slow?.id ?? "")?.taskId).toBe(spawned?.id);
   }, 180_000);
 
   // docs/feedback.md: turning the Feedback runbook off stops feedback tasks, the command stays.

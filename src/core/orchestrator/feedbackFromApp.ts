@@ -82,6 +82,11 @@ const STUCK_WORDS: Record<FirstmateStuck, string> = {
     "the first mate's answer to the captain's newest message had gone missing after its one retry, and the app showed the notice 'Your first mate may have missed your message'",
 };
 
+/** The goal of the feedback task the app starts, served to its crewmate. */
+// i18n-exempt: served to the crewmate's model, never shown to a person
+export const FEEDBACK_TASK_GOAL =
+  "Turn the captain's /feedback message into one report for Infinitary's maker with the feedback-report skill, and ask on your card before anything is published.";
+
 /**
  * The feedback task as the guide has the first mate start it: on this
  * computer, in no project, the captain's words verbatim, where they typed
@@ -95,8 +100,7 @@ export function feedbackTask(
   return {
     title: m.feedbackTaskTitle(),
     intent: {
-      // i18n-exempt: served to the crewmate's model, never shown to a person
-      goal: "Turn the captain's /feedback message into one report for Infinitary's maker with the feedback-report skill, and ask on your card before anything is published.",
+      goal: FEEDBACK_TASK_GOAL,
       userWords: words,
       constraints: [
         { kind: "free", text: whereTyped(at) },

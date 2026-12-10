@@ -3,8 +3,8 @@
  * the Cursor backend's tests (outside request #379's approved plan: "a
  * scripted stand-in for tests", never a real Cursor sign-in). It plays the
  * four commands the app runs, with the shapes the installed 2.0.13 and
- * 2.0.15 gave in the program check, except a shell command of its own,
- * which the check never ran and which takes the protocol's own shape:
+ * 2.0.15 gave in the program check, and a shell command of its own in the
+ * shape 2.0.15 gave one in a live turn:
  *
  * - `login`: prints Cursor's sign-in page on stderr, then exits, or waits
  *   to be stopped; on success it saves a sign-in in its own folder
@@ -57,13 +57,15 @@ export type GrokStep =
   /** The program's own tool search, which it may run before calling a tool it keeps behind it. */
   | { search: string }
   /**
-   * A shell command of the program's own, given in the protocol's shape for
-   * one (`kind: execute`, the command in `rawInput.command`), asking
-   * permission first, then answering `output` as its text, or with `run`
-   * what the command printed, run as 2.0.15 runs its commands: by the shell
-   * `SHELL` names, as a login and interactive shell, in the stand-in's own
-   * folder and environment. The installed program's own words for its
-   * shell tool are not yet recorded.
+   * A shell command of the program's own, in the shape 2.0.15 gave one in a
+   * live turn (`kind: execute`, the command in `rawInput.command`, how it
+   * ended in `rawOutput`'s `exit_code` and `signal`), asking permission
+   * first, then answering `output` as its text, or with `run` what the
+   * command printed and how it ended, run as 2.0.15 runs its commands: by
+   * the shell `SHELL` names, as a login and interactive shell, in the
+   * stand-in's own folder and environment. A command that exits with
+   * anything but 0, or is ended by a signal, is answered `failed`, a status
+   * no live turn has shown for a command.
    */
   | { shell: { command: string } & ({ output: string } | { run: true }) }
   /** Waits for a cancel, then answers the prompt with `answer` (`cancelled` when unset). */
@@ -395,8 +397,10 @@ async function callTool(server: Http, name: string, input: unknown) {
   }
 }
 
-/** What `command` printed, run by the shell `SHELL` names as a login and interactive shell. */
-function runShell(command: string): Promise<string> {
+type ShellRun = { printed: string; code: number | null; signal: NodeJS.Signals | null };
+
+/** What `command` printed and how it ended, run by the shell `SHELL` names as a login and interactive shell. */
+function runShell(command: string): Promise<ShellRun> {
   const shell = process.env.SHELL;
   if (!shell) throw new Error("no SHELL to run a command in");
   return new Promise((done, fail) => {
@@ -410,7 +414,7 @@ function runShell(command: string): Promise<string> {
       printed += chunk.toString("utf8");
     });
     run.on("error", fail);
-    run.on("close", () => done(printed));
+    run.on("close", (code, signal) => done({ printed, code, signal }));
   });
 }
 
@@ -465,19 +469,30 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
         ],
       })) as { outcome?: { optionId?: string } };
       log({ permission: answer });
-      const allowed = answer.outcome?.optionId === "allow-once";
-      const output = !allowed
-        ? ""
-        : "run" in step.shell
-          ? await runShell(step.shell.command)
-          : step.shell.output;
+      const ran: ShellRun | undefined =
+        answer.outcome?.optionId !== "allow-once"
+          ? undefined
+          : "run" in step.shell
+            ? await runShell(step.shell.command)
+            : { printed: step.shell.output, code: 0, signal: null };
       update(sessionId, {
         sessionUpdate: "tool_call_update",
         toolCallId,
         kind: "execute",
-        status: allowed ? "completed" : "failed",
+        status: ran?.code === 0 && ran.signal === null ? "completed" : "failed",
         rawInput,
-        content: allowed ? [{ type: "content", content: { type: "text", text: output } }] : [],
+        ...(ran
+          ? {
+              rawOutput: {
+                type: "Bash",
+                output_for_prompt: ran.printed,
+                exit_code: ran.code,
+                signal: ran.signal,
+                timed_out: false,
+              },
+            }
+          : {}),
+        content: ran ? [{ type: "content", content: { type: "text", text: ran.printed } }] : [],
       });
     } else if ("tool" in step) {
       const server = servers.get(sessionId)?.find((candidate) => candidate.type === "http");

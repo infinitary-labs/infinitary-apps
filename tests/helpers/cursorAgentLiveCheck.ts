@@ -11,7 +11,6 @@ import { homedir, userInfo } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { parseOfferingKey } from "@shared/modelSlots";
-import Database from "better-sqlite3";
 import { modelChoiceOf } from "../../src/core/acp/acpReading";
 import type { GrokProgram } from "../../src/core/cursorAgent/cursorAgentAuth";
 import {
@@ -21,6 +20,7 @@ import {
   type IsolationCheck,
 } from "../../src/core/cursorAgent/cursorAgentFolder";
 import type { CursorAgentSeen } from "../../src/core/cursorAgent/cursorAgentSession";
+import { isExecutable } from "../../src/core/cursorAgent/grokExecutable";
 import { createCursorAgentSessionFactory } from "../../src/core/cursorAgent/session";
 import { hostEnv } from "../../src/core/hostEnv";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools";
@@ -33,6 +33,7 @@ import {
 import { type ProcessReading, readProcesses } from "../../src/core/placed/processResources";
 import type { ModelSession, SessionEvent, SessionResume } from "../../src/core/session/session";
 import { bindTools } from "../../src/core/session/tools";
+import { readDatabaseSnapshot } from "../../src/core/storage/db";
 import { readSession } from "../../src/core/storage/sessionReader";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { codingSpec } from "./codingSession";
@@ -70,22 +71,9 @@ export function liveCursorAccount(
    * scratch one, since on Windows the system's temporary folder, where its
    * stores are made, lies in the user's own.
    */
-  personHomes: readonly string[] = [homedir(), userInfo().homedir],
+  personHomes: readonly string[] = personHomesNow(),
 ): { accountId: string; home: string } {
-  const root = realpathSync(resolve(store));
-  for (const personal of new Set(personHomes)) {
-    if (inside(realpathSync(personal), root)) {
-      throw new Error(`${root} lies in the person's home folder, not a scratch store`);
-    }
-  }
-  const referenceFile = join(root, STORE_REFERENCE_FILE);
-  if (!lstatSync(referenceFile, { throwIfNoEntry: false })) {
-    throw new Error(`${root} holds no reference from the isolated launcher`);
-  }
-  own(referenceFile, "file");
-  if (readJson(referenceFile).store !== root) {
-    throw new Error(`${root} is not the store the isolated launcher's reference names`);
-  }
+  const root = launchedStore(store, personHomes);
   const accountsDir = join(root, "accounts");
   own(accountsDir, "folder");
   const registryFile = join(accountsDir, "registry.json");
@@ -112,40 +100,68 @@ export function liveCursorAccount(
   return { accountId, home };
 }
 
+/** This user's home folders, read at each call so a test may name its own. */
+const personHomesNow = () => [homedir(), userInfo().homedir];
+
 /**
- * The Cursor models the Models board placed in the store's record, by the
- * ids it saved: each Cursor offering with a level, read as the app reads
- * them from a read-only connection to the store's own file.
+ * The real path of a store the live check may read, refused before
+ * anything in it is opened unless it lies outside the person's home
+ * folders and the isolated launcher's reference in it names its own place.
  */
-export function livePlacedModels(store: string): string[] {
-  // The app's record (src/core/storage/db.ts).
-  const file = join(realpathSync(resolve(store)), "firstmate.db");
-  own(file, "file");
-  const db = new Database(file, { readonly: true, fileMustExist: true });
-  try {
-    return Object.entries(new SettingsStore(db).getModelSlots().assignments).flatMap(
-      ([key, levels]) => {
-        const offering = parseOfferingKey(key);
-        return offering.provider === CURSOR_AGENT_PROVIDER_ID && levels.length > 0
-          ? [offering.id]
-          : [];
-      },
-    );
-  } finally {
-    db.close();
+function launchedStore(store: string, personHomes: readonly string[]): string {
+  const root = realpathSync(resolve(store));
+  for (const personal of new Set(personHomes)) {
+    if (inside(realpathSync(personal), root)) {
+      throw new Error(`${root} lies in the person's home folder, not a scratch store`);
+    }
   }
+  const referenceFile = join(root, STORE_REFERENCE_FILE);
+  if (!lstatSync(referenceFile, { throwIfNoEntry: false })) {
+    throw new Error(`${root} holds no reference from the isolated launcher`);
+  }
+  own(referenceFile, "file");
+  if (readJson(referenceFile).store !== root) {
+    throw new Error(`${root} is not the store the isolated launcher's reference names`);
+  }
+  return root;
+}
+
+/**
+ * The Cursor models the Models board placed in the record of a store the
+ * isolated launcher ran the app on, by the ids it saved: each Cursor
+ * offering with a level. The store is admitted as `liveCursorAccount`
+ * admits it, and the record and its write-ahead log must be the store's
+ * own files before a private copy of them is read, so nothing is opened
+ * in a store the launcher did not make, or through a link, and the
+ * store's own files gain no sidecar.
+ */
+export function livePlacedModels(
+  store: string,
+  personHomes: readonly string[] = personHomesNow(),
+): string[] {
+  // The app's record (src/core/storage/db.ts).
+  const file = join(launchedStore(store, personHomes), "firstmate.db");
+  own(file, "file");
+  if (lstatSync(`${file}-wal`, { throwIfNoEntry: false })) own(`${file}-wal`, "file");
+  const { assignments } = readDatabaseSnapshot(file, (db) => new SettingsStore(db).getModelSlots());
+  return Object.entries(assignments).flatMap(([key, levels]) => {
+    const offering = parseOfferingKey(key);
+    return offering.provider === CURSOR_AGENT_PROVIDER_ID && levels.length > 0 ? [offering.id] : [];
+  });
 }
 
 /**
  * The models to open after `lead`, one of each family in `families`'
  * order: what the board placed must be `lead` and exactly one model of each
- * family, by the start of its id. A placement without `lead`, a family with
- * no model or two, or a model of no family is refused, naming it.
+ * family, by the start of its id, and exactly the models `allowed`. A
+ * placement without `lead`, a family with no model or two, a model of no
+ * family, or any other placement than `allowed` is refused, naming it.
  */
 export function placedOpenings(
   placed: readonly string[],
   lead: string,
   families: readonly string[],
+  allowed: readonly string[],
 ): string[] {
   if (!placed.includes(lead)) throw new Error(`The board placed no ${lead}.`);
   const others = placed.filter((id) => id !== lead);
@@ -153,18 +169,26 @@ export function placedOpenings(
     families.find((family) => id.toLowerCase().startsWith(`${family.toLowerCase()}-`));
   const strays = others.filter((id) => familyOf(id) === undefined);
   if (strays.length > 0) throw new Error(`The board placed ${strays.join(", ")}, of no family.`);
-  return families.map((family) => {
+  const openings = families.map((family) => {
     const of = others.filter((id) => familyOf(id) === family);
     if (of.length !== 1) {
       throw new Error(`The board placed ${of.length} ${family} models, not one: ${of.join(", ")}.`);
     }
     return of[0] as string;
   });
+  const asAllowed = (ids: readonly string[]) => JSON.stringify([...ids].sort());
+  if (asAllowed(placed) !== asAllowed(allowed)) {
+    throw new Error(
+      `The board placed ${placed.join(", ")}, not the models allowed: ${allowed.join(", ")}.`,
+    );
+  }
+  return openings;
 }
 
 /**
  * Opens a conversation on `lead`, then one on each model `placedOpenings`
- * gives, sending no prompt, and gives back the ids opened after `lead`.
+ * gives from the models `allowed`, sending no prompt, and gives back the
+ * ids opened after `lead`.
  * The board's saved ids are kept as `placed.json` beside the program's own
  * answers before anything opens; a placement `placedOpenings` refuses opens
  * nothing. Each model must be one this sign-in offers by that exact id, by
@@ -176,9 +200,10 @@ export async function openPlaced(
   placed: readonly string[],
   lead: string,
   families: readonly string[],
+  allowed: readonly string[],
 ): Promise<string[]> {
   writeFileSync(join(check.evidenceDir, "placed.json"), JSON.stringify(placed));
-  const others = placedOpenings(placed, lead, families);
+  const others = placedOpenings(placed, lead, families, allowed);
   const first = await check.open(undefined, lead);
   first.session.dispose();
   await first.session.closed();
@@ -311,7 +336,9 @@ export function ownTools(seen: readonly Seen[]): { pid: number; tools?: string[]
  * The program's own runs of a shell command, found by the command it was
  * given (`rawInput.command`, where the protocol puts it), never by words
  * anywhere else in an update; each with whether the program said it
- * completed and the result the app's record kept for that call.
+ * completed, how the command ended by the program's last word on it
+ * (`rawOutput`'s `exit_code` and `signal`), and the result the app's
+ * record kept for that call.
  */
 export function commandRuns(
   seen: readonly Seen[],
@@ -325,6 +352,7 @@ export function commandRuns(
             toolCallId?: string;
             status?: string;
             rawInput?: { command?: unknown };
+            rawOutput?: { exit_code?: unknown; signal?: unknown };
           },
         ]
       : [],
@@ -348,6 +376,13 @@ export function commandRuns(
       completed: updates.some(
         (update) => update.toolCallId === callId && update.status === "completed",
       ),
+      exit: updates
+        .flatMap(({ toolCallId, rawOutput }) =>
+          toolCallId === callId && rawOutput && "exit_code" in rawOutput
+            ? [{ code: rawOutput.exit_code, signal: rawOutput.signal ?? null }]
+            : [],
+        )
+        .at(-1),
       result: result && {
         isError: result.isError === true,
         lines: (result.content ?? [])
@@ -472,6 +507,13 @@ function keepEvidence(
   }
 }
 
+/**
+ * The shells a live check's crewmate may run its commands in on macOS and
+ * Linux, by their system paths: a shell the runner names could run
+ * anything of the runner's before each command.
+ */
+export const LIVE_COMMAND_SHELLS = ["/bin/zsh", "/bin/bash"];
+
 /** The whole check, its end and its evidence included, inside the live test's 300 s limit. */
 const CHECK_MS = 270_000;
 /** The part of the check kept for its end: closing its sessions, ending its programs, keeping its evidence. */
@@ -483,7 +525,9 @@ const TEARDOWN_MS = 60_000;
  * tool list answering through a stand-in (`calls`), so nothing reaches the
  * person's cards, tasks or project host, and the program's own web search
  * taken away. Its commands run in a scratch home (`commandHome`) with no
- * startup file in it, never the runner's. The session itself starts and
+ * startup file in it, never the runner's, in the system's own zsh or bash
+ * (`LIVE_COMMAND_SHELLS`), never one the runner's `SHELL` or `PATH` names;
+ * on macOS or Linux with neither, no check runs. The session itself starts and
  * stops the program, and the check sees what the program said it would
  * load and each message through the session's observer.
  *
@@ -516,6 +560,10 @@ export function liveCrewmate(input: {
   /** How the end finds and stops programs left in the check's folder; the system's own by default. */
   sweep?: ProgramSweep;
 }) {
+  const commandShell = LIVE_COMMAND_SHELLS.find(isExecutable);
+  if (process.platform !== "win32" && !commandShell) {
+    throw new Error(`no ${LIVE_COMMAND_SHELLS.join(" or ")} to run the crewmate's commands in`);
+  }
   let evidenceDir: string;
   try {
     evidenceDir = mkdtempSync(join(input.evidence.folder, `${input.evidence.name}-`));
@@ -560,13 +608,15 @@ export function liveCrewmate(input: {
     // app's task shell names the person's own, is the check's: its login
     // shell then runs no startup file of the runner's. zsh reads them from
     // ZDOTDIR ahead of HOME, bash the file BASH_ENV names, sh the one ENV
-    // names, and an empty name names none.
+    // names, and an empty name names none. The shell it starts is the
+    // `SHELL` named here, the system's own, ahead of any on `PATH`.
     shell: {
       env: {
         HOME: commandHome,
         ZDOTDIR: commandHome,
         BASH_ENV: "",
         ENV: "",
+        ...(commandShell ? { SHELL: commandShell } : {}),
         ...(process.platform === "win32" ? { USERPROFILE: commandHome } : {}),
       },
       path: [],

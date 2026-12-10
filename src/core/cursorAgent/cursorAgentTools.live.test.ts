@@ -30,7 +30,8 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  * those readings, the account's guard, the board's placements, the
  * commands' own home, the evidence and the cleanup on a scripted
  * stand-in). The crewmate's commands run in a scratch home of the check's
- * own, so no startup file of the runner's runs.
+ * own, in the system's own zsh or bash, so no startup file or shell of the
+ * runner's runs.
  *
  * OPT-IN ONLY, never in CI: each check spends the person's Cursor plan, so
  * a crewmate asks the person first, for each check by its name, and a run
@@ -48,7 +49,8 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     stopped early; `models`: no turn, a conversation opened on Claude
  *     Opus 5.5 and on the model the store's Models board placed for each of
  *     the Gemini, GPT, GLM and Kimi families, by the id it saved, each run
- *     listing no web search or fetch of its own
+ *     listing no web search or fetch of its own; a board that placed any
+ *     other models than `ALLOWED` opens none
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -74,6 +76,8 @@ const runs = (check: "turn" | "resume" | "cancel" | "models") =>
 const OPUS = "claude-opus-5-5";
 /** The other families the person named, by the start of their models' ids and the names the program gives them. */
 const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
+/** The models the person allowed the models check to open, by the ids the Models board saves. */
+const ALLOWED = [OPUS, "gemini-4-neon", "gpt-6.2-sol", "glm-5p3", "kimi-k3"];
 
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
 vi.setConfig({ testTimeout: 300_000 });
@@ -175,6 +179,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         const [shell, ...others] = commandRuns(log, record.entries, 'echo "$HOME"');
         expect(others).toEqual([]);
         expect(shell?.completed).toBe(true);
+        expect(shell?.exit).toEqual({ code: 0, signal: null });
         expect(shell?.result?.isError).toBe(false);
         expect(shell?.result?.lines).toContain(check.commandHome);
       });
@@ -257,7 +262,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
       const placed = livePlacedModels(STORE);
       const check = crewmate("models", "You are a crewmate. Answer without tools.", OPUS);
       await check.within(async () => {
-        const others = await openPlaced(check, placed, OPUS, FAMILIES);
+        const others = await openPlaced(check, placed, OPUS, FAMILIES, ALLOWED);
         const log = check.seen();
         expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
         // Each run of the program confirmed the model its conversation was opened on.

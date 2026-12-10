@@ -23,8 +23,8 @@ class JoinAndReadJourney : Journey() {
     // One test: the join link works once, so the steps below read the one home the first step joined.
     @Test fun joinsAndReads() {
         joinAndReadTheCards()
-        growWithTheSystemFontScale()
         keepOneConnectionWhenIdleOrStreamedTo()
+        growWithTheSystemFontScale()
     }
 
     private fun joinAndReadTheCards() {
@@ -79,6 +79,19 @@ class JoinAndReadJourney : Journey() {
         assertTrue("Home is the lit tab", waitFor(By.res("tab-home")) != null)
     }
 
+    private fun keepOneConnectionWhenIdleOrStreamedTo() {
+        // No product traffic for longer than both former pairing deadlines.
+        val idle = home("idle")
+        assertEquals("An idle phone keeps its existing connection", idle.getJSONObject("before").getInt("connections"), idle.getJSONObject("after").getInt("connections"))
+        val stream = home("stream")
+        seeText("Streaming finished")
+        val streamed = readings()
+        assertEquals("Streaming does not change Activity", stream.getJSONObject("before").getInt("feed"), streamed.getInt("feed"))
+        assertEquals("The push already carries the card snapshot", stream.getJSONObject("before").getInt("cards"), streamed.getInt("cards"))
+        home("stream-reset")
+        cardTitle("Your phone is reading your Mac")
+    }
+
     private fun growWithTheSystemFontScale() {
         val words = waitForText("This card belongs to the disposable test home.")!!
         val standard = words.visibleBounds.height()
@@ -97,18 +110,5 @@ class JoinAndReadJourney : Journey() {
         } finally {
             device.executeShellCommand("settings put system font_scale 1.0")
         }
-    }
-
-    private fun keepOneConnectionWhenIdleOrStreamedTo() {
-        // No product traffic for longer than both former pairing deadlines.
-        val idle = home("idle")
-        assertEquals("An idle phone keeps its existing connection", idle.getJSONObject("before").getInt("connections"), idle.getJSONObject("after").getInt("connections"))
-        val stream = home("stream")
-        seeText("Streaming finished")
-        val streamed = readings()
-        assertEquals("Streaming does not change Activity", stream.getJSONObject("before").getInt("feed"), streamed.getInt("feed"))
-        assertEquals("The push already carries the card snapshot", stream.getJSONObject("before").getInt("cards"), streamed.getInt("cards"))
-        home("stream-reset")
-        cardTitle("Your phone is reading your Mac")
     }
 }

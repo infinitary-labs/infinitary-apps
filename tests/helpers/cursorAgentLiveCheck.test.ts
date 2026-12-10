@@ -49,13 +49,13 @@ import { ownerAlive } from "./runTempRoot";
 import { scratchDir } from "./scratchDirs";
 
 /**
- * Intent: the Cursor backend's live check (outside request #379's approved
- * plan: "one opt-in live test spends one turn after asking", in an
- * app-owned folder away from the person's own) runs only on an account the
+ * Intent: the Cursor backend's live check (outside request #379;
+ * `docs/cursor-agent-client.md`, "What it may and may not do": one opt-in live test spends one turn after
+ * asking, in an app-owned folder away from the person's own) runs only on an account the
  * app's own sign-in made in a store the isolated launcher made and saw the
  * app open, never writes the person's config or reads their sign-in, reads
  * each answer from the run of the program that gave it and the model each
- * run confirmed (the request names Claude Opus 5.5 among the plan's
+ * run confirmed (Claude Opus 5.5 is among the plan's
  * models), reads the models the person placed on the Models board only in
  * such a store once no program has it open, leaving its record as it was,
  * and opens them by the ids it saved, one of each family the request names

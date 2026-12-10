@@ -46,11 +46,12 @@ import { createCursorAgentSessionFactory } from "./session";
 
 /**
  * Intent: outside request #379, the Cursor crewmate backend
- * - "instructions at the head of the first prompt, the app's tools over
- * loopback MCP with a per-session key, allow-once permissions, cancel,
- * resume by a prefixed token, the app's own record; the program runs in an
- * app-owned folder away from the person's own rules and MCP servers, or the
- * session refuses; unsafe data readers never run on it". The stand-in
+ * `docs/cursor-agent-client.md` describes - instructions at the head of the
+ * first prompt, the app's tools over loopback MCP with a per-session key,
+ * allow-once permissions, cancel, resume by a prefixed token and the app's
+ * own record; the program runs in an app-owned folder away from the
+ * person's own rules and MCP servers, or the session refuses; unsafe data
+ * readers never run on it. The stand-in
  * (`tests/helpers/grokStandIn.ts`) plays Grok Build as a real child process
  * with the shapes the installed program gave in the program check; no
  * Cursor sign-in or network service is used.

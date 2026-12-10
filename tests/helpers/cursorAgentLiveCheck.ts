@@ -575,7 +575,9 @@ const TEARDOWN_MS = 60_000;
  * The check's evidence goes in a folder of its own, made in
  * `evidence.folder` before anything opens: a folder that cannot take it
  * refuses the check before the program starts. `within` runs the check
- * to one deadline, `checkMs` from its start: its body, every assertion of
+ * to one deadline, `checkMs` from its start, or from when the `armed` it is
+ * given settles, so a test can have the check reach a step before its limit
+ * counts: its body, every assertion of
  * the check included, gets all but the last `teardownMs`, which end it
  * whether it passed, failed or ran out of time. Every session still opening
  * is ended through its own session and every open one closed, in half of
@@ -760,24 +762,36 @@ export function liveCrewmate(input: {
     }
     return problems;
   };
-  const within = async <T>(body: () => Promise<T>): Promise<T> => {
-    const deadline = Date.now() + (input.checkMs ?? CHECK_MS);
+  const within = async <T>(body: () => Promise<T>, armed?: Promise<unknown>): Promise<T> => {
+    let deadline = Date.now() + (input.checkMs ?? CHECK_MS);
     const limitMs = (input.checkMs ?? CHECK_MS) - (input.teardownMs ?? TEARDOWN_MS);
     const running = body();
     running.catch(() => undefined);
     let timer: NodeJS.Timeout | undefined;
+    let settled = false;
+    const arm = (done: (result: { error: unknown }) => void) => {
+      if (settled) return;
+      deadline = Date.now() + (input.checkMs ?? CHECK_MS);
+      timer = setTimeout(
+        () => done({ error: new Error(`the check did not finish within ${limitMs / 1000} s`) }),
+        limitMs,
+      );
+    };
     const result = await Promise.race([
       running.then(
         (value) => ({ value }),
         (error: unknown) => ({ error }),
       ),
       new Promise<{ error: unknown }>((done) => {
-        timer = setTimeout(
-          () => done({ error: new Error(`the check did not finish within ${limitMs / 1000} s`) }),
-          limitMs,
-        );
+        if (armed)
+          armed.then(
+            () => arm(done),
+            (error: unknown) => done({ error }),
+          );
+        else arm(done);
       }),
     ]);
+    settled = true;
     clearTimeout(timer);
     const problems = await end(
       deadline,

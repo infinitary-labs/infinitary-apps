@@ -334,7 +334,7 @@ export class Computers {
           : {}),
         ...(carrying ? { carrying } : {}),
         ...this.workSaves.workOf(device.id, resuming, {
-          behind: !!otherVersion,
+          behind: version ? !!otherVersion : undefined,
           target: this.homeTarget(),
         }),
         ...(ssh ? { ssh } : {}),

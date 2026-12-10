@@ -31888,6 +31888,18 @@
                           "deviceId",
                           "minVersion"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "terminal"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
                       }
                     ]
                   },
@@ -31953,6 +31965,36 @@
                       "integration",
                       "event",
                       "why"
+                    ]
+                  },
+                  "terminal": {
+                    "type": "object",
+                    "properties": {
+                      "command": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "on": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "folder": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "command",
+                      "on"
                     ]
                   }
                 },
@@ -32356,7 +32398,8 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
-                              "answer-run-card"
+                              "answer-run-card",
+                              "run-terminal-step"
                             ]
                           },
                           "arg": {
@@ -33611,6 +33654,18 @@
                             "deviceId",
                             "minVersion"
                           ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "terminal"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
                         }
                       ]
                     },
@@ -33676,6 +33731,36 @@
                         "integration",
                         "event",
                         "why"
+                      ]
+                    },
+                    "terminal": {
+                      "type": "object",
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "on": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "folder": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "command",
+                        "on"
                       ]
                     }
                   },
@@ -34079,7 +34164,8 @@
                                 "secrets-keep",
                                 "turn-on-event-screen",
                                 "secrets-bring",
-                                "answer-run-card"
+                                "answer-run-card",
+                                "run-terminal-step"
                               ]
                             },
                             "arg": {
@@ -35137,6 +35223,18 @@
                             "deviceId",
                             "minVersion"
                           ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "terminal"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
                         }
                       ]
                     },
@@ -35202,6 +35300,36 @@
                         "integration",
                         "event",
                         "why"
+                      ]
+                    },
+                    "terminal": {
+                      "type": "object",
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "on": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "folder": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "command",
+                        "on"
                       ]
                     }
                   },
@@ -39211,6 +39339,18 @@
                             "deviceId",
                             "minVersion"
                           ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "terminal"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
                         }
                       ]
                     },
@@ -39276,6 +39416,36 @@
                         "integration",
                         "event",
                         "why"
+                      ]
+                    },
+                    "terminal": {
+                      "type": "object",
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "on": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "folder": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "command",
+                        "on"
                       ]
                     }
                   },
@@ -41080,6 +41250,18 @@
                         "deviceId",
                         "minVersion"
                       ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "terminal"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
                     }
                   ]
                 },
@@ -41145,6 +41327,36 @@
                     "integration",
                     "event",
                     "why"
+                  ]
+                },
+                "terminal": {
+                  "type": "object",
+                  "properties": {
+                    "command": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "on": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "folder": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "command",
+                    "on"
                   ]
                 }
               },
@@ -73022,6 +73234,18 @@
                                               "deviceId",
                                               "minVersion"
                                             ]
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "const": "terminal"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind"
+                                            ]
                                           }
                                         ]
                                       },
@@ -73087,6 +73311,36 @@
                                           "integration",
                                           "event",
                                           "why"
+                                        ]
+                                      },
+                                      "terminal": {
+                                        "type": "object",
+                                        "properties": {
+                                          "command": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "on": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "folder": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                          },
+                                          "version": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "command",
+                                          "on"
                                         ]
                                       }
                                     },
@@ -73235,6 +73489,21 @@
                               "required": [
                                 "name",
                                 "inputs"
+                              ]
+                            },
+                            "ran": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer"
                               ]
                             }
                           },
@@ -75247,6 +75516,18 @@
                                         "deviceId",
                                         "minVersion"
                                       ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "terminal"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ]
                                     }
                                   ]
                                 },
@@ -75312,6 +75593,36 @@
                                     "integration",
                                     "event",
                                     "why"
+                                  ]
+                                },
+                                "terminal": {
+                                  "type": "object",
+                                  "properties": {
+                                    "command": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "on": {
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 128
+                                      }
+                                    },
+                                    "folder": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1024
+                                    },
+                                    "version": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "command",
+                                    "on"
                                   ]
                                 }
                               },
@@ -75460,6 +75771,21 @@
                         "required": [
                           "name",
                           "inputs"
+                        ]
+                      },
+                      "ran": {
+                        "type": "object",
+                        "properties": {
+                          "runId": {
+                            "type": "string"
+                          },
+                          "computer": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "runId",
+                          "computer"
                         ]
                       }
                     },
@@ -77376,6 +77702,18 @@
                                               "deviceId",
                                               "minVersion"
                                             ]
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "const": "terminal"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind"
+                                            ]
                                           }
                                         ]
                                       },
@@ -77441,6 +77779,36 @@
                                           "integration",
                                           "event",
                                           "why"
+                                        ]
+                                      },
+                                      "terminal": {
+                                        "type": "object",
+                                        "properties": {
+                                          "command": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "on": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "folder": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                          },
+                                          "version": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "command",
+                                          "on"
                                         ]
                                       }
                                     },
@@ -77589,6 +77957,21 @@
                               "required": [
                                 "name",
                                 "inputs"
+                              ]
+                            },
+                            "ran": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer"
                               ]
                             }
                           },
@@ -84632,6 +85015,18 @@
                                           "deviceId",
                                           "minVersion"
                                         ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "terminal"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ]
                                       }
                                     ]
                                   },
@@ -84697,6 +85092,36 @@
                                       "integration",
                                       "event",
                                       "why"
+                                    ]
+                                  },
+                                  "terminal": {
+                                    "type": "object",
+                                    "properties": {
+                                      "command": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "on": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        }
+                                      },
+                                      "folder": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 1024
+                                      },
+                                      "version": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "command",
+                                      "on"
                                     ]
                                   }
                                 },
@@ -84845,6 +85270,21 @@
                           "required": [
                             "name",
                             "inputs"
+                          ]
+                        },
+                        "ran": {
+                          "type": "object",
+                          "properties": {
+                            "runId": {
+                              "type": "string"
+                            },
+                            "computer": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "runId",
+                            "computer"
                           ]
                         }
                       },
@@ -86759,6 +87199,18 @@
                                           "deviceId",
                                           "minVersion"
                                         ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "terminal"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ]
                                       }
                                     ]
                                   },
@@ -86824,6 +87276,36 @@
                                       "integration",
                                       "event",
                                       "why"
+                                    ]
+                                  },
+                                  "terminal": {
+                                    "type": "object",
+                                    "properties": {
+                                      "command": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "on": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        }
+                                      },
+                                      "folder": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 1024
+                                      },
+                                      "version": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "command",
+                                      "on"
                                     ]
                                   }
                                 },
@@ -86972,6 +87454,21 @@
                           "required": [
                             "name",
                             "inputs"
+                          ]
+                        },
+                        "ran": {
+                          "type": "object",
+                          "properties": {
+                            "runId": {
+                              "type": "string"
+                            },
+                            "computer": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "runId",
+                            "computer"
                           ]
                         }
                       },
@@ -131719,7 +132216,8 @@
                                     "secrets-keep",
                                     "turn-on-event-screen",
                                     "secrets-bring",
-                                    "answer-run-card"
+                                    "answer-run-card",
+                                    "run-terminal-step"
                                   ]
                                 },
                                 "arg": {
@@ -132285,6 +132783,18 @@
                                 "deviceId",
                                 "minVersion"
                               ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "terminal"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
                             }
                           ]
                         },
@@ -132351,6 +132861,37 @@
                             "event",
                             "why"
                           ]
+                        },
+                        "terminal": {
+                          "type": "object",
+                          "properties": {
+                            "command": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "on": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              }
+                            },
+                            "folder": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024
+                            },
+                            "version": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "command",
+                            "on"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -135527,6 +136068,18 @@
                                 "deviceId",
                                 "minVersion"
                               ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "terminal"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
                             }
                           ]
                         },
@@ -135593,6 +136146,37 @@
                             "event",
                             "why"
                           ]
+                        },
+                        "terminal": {
+                          "type": "object",
+                          "properties": {
+                            "command": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "on": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              }
+                            },
+                            "folder": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024
+                            },
+                            "version": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "command",
+                            "on"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -136861,6 +137445,18 @@
                                     "deviceId",
                                     "minVersion"
                                   ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "terminal"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind"
+                                  ]
                                 }
                               ]
                             },
@@ -136927,6 +137523,37 @@
                                 "event",
                                 "why"
                               ]
+                            },
+                            "terminal": {
+                              "type": "object",
+                              "properties": {
+                                "command": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "on": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  }
+                                },
+                                "folder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "version": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "command",
+                                "on"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -152648,6 +153275,18 @@
                           "deviceId",
                           "minVersion"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "terminal"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
                       }
                     ]
                   },
@@ -152713,6 +153352,36 @@
                       "integration",
                       "event",
                       "why"
+                    ]
+                  },
+                  "terminal": {
+                    "type": "object",
+                    "properties": {
+                      "command": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "on": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "folder": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "command",
+                      "on"
                     ]
                   }
                 },
@@ -153116,7 +153785,8 @@
                               "secrets-keep",
                               "turn-on-event-screen",
                               "secrets-bring",
-                              "answer-run-card"
+                              "answer-run-card",
+                              "run-terminal-step"
                             ]
                           },
                           "arg": {
@@ -156292,6 +156962,18 @@
                                               "deviceId",
                                               "minVersion"
                                             ]
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "const": "terminal"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind"
+                                            ]
                                           }
                                         ]
                                       },
@@ -156357,6 +157039,36 @@
                                           "integration",
                                           "event",
                                           "why"
+                                        ]
+                                      },
+                                      "terminal": {
+                                        "type": "object",
+                                        "properties": {
+                                          "command": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "on": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "folder": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                          },
+                                          "version": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "command",
+                                          "on"
                                         ]
                                       }
                                     },
@@ -156505,6 +157217,21 @@
                               "required": [
                                 "name",
                                 "inputs"
+                              ]
+                            },
+                            "ran": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer"
                               ]
                             }
                           },
@@ -158468,6 +159195,18 @@
                                               "deviceId",
                                               "minVersion"
                                             ]
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "kind": {
+                                                "type": "string",
+                                                "const": "terminal"
+                                              }
+                                            },
+                                            "required": [
+                                              "kind"
+                                            ]
                                           }
                                         ]
                                       },
@@ -158533,6 +159272,36 @@
                                           "integration",
                                           "event",
                                           "why"
+                                        ]
+                                      },
+                                      "terminal": {
+                                        "type": "object",
+                                        "properties": {
+                                          "command": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "on": {
+                                            "minItems": 1,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "folder": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 1024
+                                          },
+                                          "version": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "command",
+                                          "on"
                                         ]
                                       }
                                     },
@@ -158681,6 +159450,21 @@
                               "required": [
                                 "name",
                                 "inputs"
+                              ]
+                            },
+                            "ran": {
+                              "type": "object",
+                              "properties": {
+                                "runId": {
+                                  "type": "string"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "runId",
+                                "computer"
                               ]
                             }
                           },
@@ -185721,6 +186505,144 @@
           },
           "required": [
             "data"
+          ]
+        }
+      }
+    }
+  },
+  "terminalStepOrders": {
+    "change": "terminal-step",
+    "requests": {
+      "inf:computer:terminal-step": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "task": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "generation": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "folder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "runId",
+                "task",
+                "generation",
+                "title",
+                "command"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "ran"
+                },
+                "exit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "output": {
+                  "type": "string",
+                  "maxLength": 16000
+                }
+              },
+              "required": [
+                "status",
+                "exit",
+                "output"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "not-run"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "declined",
+                    "closed",
+                    "folder-missing",
+                    "folder-version",
+                    "folder-edits"
+                  ]
+                },
+                "head": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "status",
+                "reason"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "no-terminal"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
           ]
         }
       }

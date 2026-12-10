@@ -1,3 +1,4 @@
+import { PolicyLocked } from "@shared/managedPolicy";
 import {
   admits,
   LOCAL_MACHINE_ID,
@@ -36,6 +37,11 @@ export function createCursorAgentSessionFactory(deps: CursorAgentSessionDeps): S
       // The program's own tools cannot be fenced (`providerFencesReaders`), so
       // a reader's session is refused before the program starts.
       if (spec.fenced) throw new Error(CURSOR_AGENT_WORDS.noReader);
+      // The program loads a working copy's own skills itself, and the
+      // isolation check lets those in (docs/cursor-agent-client.md), so under
+      // the policy it starts no crewmate at all, as Antigravity.
+      if (spec.noRepositorySkills)
+        throw new PolicyLocked("disableRepositorySkills", CURSOR_AGENT_WORDS.repositorySkillsOff);
       return CursorAgentSession.open(spec, deps);
     },
   };

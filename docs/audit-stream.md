@@ -11,7 +11,7 @@ The collector forwards them to the organization's SIEM by event name.
 | The log records and what of an event leaves | `orgAuditBodies`, `auditSite`, `auditAddress`, `auditInput` (`src/core/usageReport/auditFormats.ts`) |
 | A page and a download, on every engine | `TaskBrowsers`' page policy and `onDownload` (`src/core/browser/taskBrowsers.ts`), `auditDownload` (`src/core/browser/browserAudit.ts`), a refused open in `CrewmateCommands` (`src/core/browser/crewmateCommands.ts`) |
 | An integration call | `IntegrationsService.call` and `sendTaken` (`src/core/integrations/service.ts`), `callAudit` (`src/core/integrations/callAudit.ts`) |
-| A shell command, on every harness | `ShellCalls` (`src/core/session/shellCalls.ts`), fed by the Pi session's tool events and bash runner (`src/core/pi/session.ts`) and the Antigravity session's execute calls (`src/core/antigravity/antigravitySession.ts`), heard through `ModelSession.shellCommands`; a background job's end from `JobManager.run`'s `jobEnded` (`src/core/jobs/jobManager.ts`) |
+| A shell command, on every harness | `ShellCalls` (`src/core/session/shellCalls.ts`), fed by the Pi session's tool events and bash runner (`src/core/pi/session.ts`) the Antigravity session's execute calls (`src/core/antigravity/antigravitySession.ts`) and the Cursor session's (`src/core/cursorAgent/cursorAgentSession.ts`), heard through `ModelSession.shellCommands`; a background job's end from `JobManager.run`'s `jobEnded` (`src/core/jobs/jobManager.ts`) |
 | From a computer that runs work to the home | `ComputerBrowsers` (`src/core/helper/browsers.ts`), `inf:work:browser-event`'s `audit` kind (`src/shared/work.ts`, `src/shared/contract-changes/audit-events.md`), `PlacedBrowsers.heardEvent` (`src/core/placed/placedBrowsers.ts`) |
 
 ## The events
@@ -31,7 +31,7 @@ Each event is a log record in Claude Code's event shape: a body naming it (`infi
 - `claude_code.tool_result` with `tool_name` `Bash`: each shell command the agent asked for, shaped as Claude's own client sends its own ("Shell commands" below).
 - `infinitary.shell.job_end`: a background job's exit, after its command.
 
-Every record carries the task's `infinitary.task.id`, its `infinitary.task.key` (the home keeps the task's record, and a computer that runs work has the key from the home's open, `taskKey`), `infinitary.role`, the harness as `infinitary.harness` (`pi`, `claude` or `antigravity`), the Claude sign-in's email as `user.email` where the setup names one, the computer as `infinitary.computer` (`home` or `work`), `host.name`, and the account the app runs under as `user.name`.
+Every record carries the task's `infinitary.task.id`, its `infinitary.task.key` (the home keeps the task's record, and a computer that runs work has the key from the home's open, `taskKey`), `infinitary.role`, the harness as `infinitary.harness` (`pi`, `claude`, `antigravity` or `cursor-agent`), the Claude sign-in's email as `user.email` where the setup names one, the computer as `infinitary.computer` (`home` or `work`), `host.name`, and the account the app runs under as `user.name`.
 `infinitary.audit.id` is one id per event, the same on every collector it reaches, so a collector can drop a repeat.
 No record carries a prompt, a reply or a task's title.
 
@@ -39,10 +39,11 @@ No record carries a prompt, a reply or a task's title.
 
 Each command is read from the harness's own view of the call, the arguments the agent's tool call carried, so a person's own shell setup, such as a prefix their shell adds, neither hides nor changes it.
 A Pi session hears each `bash` call at its start and its answer, and its bash runner says how the command ended; an Antigravity session hears each `execute` call the program reports or asks leave for, the same call id once, reading the input its `run_command` carries (`CommandLine`, `Cwd` where given and `toolSummary` as the description).
+A Cursor session hears each `execute` call Grok Build reports, from the first update naming that kind, reading `rawInput.command` and `description`, and the exit code in its finished call's `rawOutput.exit_code` (`docs/cursor-agent-client.md`).
 A call id longer than 256 characters, such as one a LiteLLM proxy in front of Vertex AI signs, leaves as its first 128 characters, a colon and the SHA-256 of the whole id, so a command and its job end keep one id.
 The record goes once the call's answer reaches the agent, or when the session closes on a call still open, which then goes without a duration and as not successful.
 It carries `tool_use_id`, `success`, `duration_ms` and, on Pi, the exit code as `infinitary.shell.exit_code` where the command ended (a signal leaves it out).
-On Pi, `success` is `true` only for a call answered without error whose command exited 0; Antigravity tells the app no exit code, so its records carry none, and its `success` is the program's own word that the call completed rather than failed.
+On Pi and Cursor, `success` is `true` only for a call answered without error whose command exited 0; Antigravity tells the app no exit code, so its records carry none, and its `success` is the program's own word that the call completed rather than failed.
 On Pi it also carries, for a command that became a background job (one the agent sent to the background, or still running when the tool stops waiting, `SYNC_CAP_MS` in `src/core/jobs/jobManager.ts`), the job as `infinitary.shell.job_id` and no exit code: the job's own `infinitary.shell.job_end` follows when it exits on its own, with its `exit_code`, `success` and `duration_ms`, a job its crewmate stopped by its id sends one too, and a job stopped by its task's end or the app's quit sends none.
 
 A Claude session sends none: Claude's own client sends each of its commands to the same managed setup as `claude_code.tool_result`, so the app never repeats one, and what that record holds is the client's own choice.

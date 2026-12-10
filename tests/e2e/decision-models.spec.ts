@@ -610,7 +610,7 @@ test.describe("the calls", () => {
       STUB_KEY,
     );
     const view = await page.evaluate(
-      (url) =>
+      ({ url, approvalVersion }) =>
         window.infinitary.models.setDecisions({
           version: 1,
           answerer: {
@@ -620,10 +620,10 @@ test.describe("the calls", () => {
             abstainBelow: 0.6,
           },
           egress: {
-            "self-hosted": { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION },
+            "self-hosted": { enabled: true, consentedVersion: approvalVersion },
           },
         }),
-      stub.url,
+      { url: stub.url, approvalVersion: DECISION_APPROVAL_VERSION },
     );
     expect(view.selfHosted).toMatchObject({ keyStored: true, consented: true, state: "ready" });
   }

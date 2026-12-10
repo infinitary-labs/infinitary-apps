@@ -230,11 +230,13 @@ function Mate({
   problem = false,
   working = false,
   who = "firstmate",
+  authored = false,
 }: {
   words: string | null;
   problem?: boolean;
   working?: boolean;
   who?: "firstmate" | "crewmate";
+  authored?: boolean;
 }) {
   return (
     <div className="conversation-mate" data-conversation-mate={who}>
@@ -248,13 +250,30 @@ function Mate({
         data-conversation-words=""
         data-state={words === null ? "working" : problem ? "problem" : "reply"}
       >
-        {who === "firstmate" && words !== null && !problem ? (
+        {authored && words !== null ? (
           <ConversationReply words={words} />
         ) : (
           (words ?? m.shellLastTurnWorking())
         )}
       </div>
     </div>
+  );
+}
+
+function FirstMateReply({
+  reply,
+  working,
+}: {
+  reply: NonNullable<LastTurn["reply"]>;
+  working: boolean;
+}) {
+  return (
+    <Mate
+      words={replyText(reply, reply.words ?? reply.text)}
+      problem={reply.problem === true}
+      working={working}
+      authored={reply.words !== undefined && !reply.problem && !reply.withdrawn}
+    />
   );
 }
 
@@ -281,11 +300,7 @@ function RoundView({
           files={round.files}
         />
         {reply ? (
-          <Mate
-            words={replyText(reply, reply.words ?? reply.text)}
-            problem={reply.problem === true}
-            working={working}
-          />
+          <FirstMateReply reply={reply} working={working} />
         ) : working ? (
           <Mate words={null} working />
         ) : null}
@@ -311,13 +326,9 @@ function RoundView({
       <CardTile card={round.card} onOpen={onOpen} />
       <You words={round.words ?? round.you} sent={round.sent} files={round.files} />
       {answer ? (
-        <Mate words={answer.text} who={answer.who} />
+        <Mate words={answer.text} who={answer.who} authored={answer.who === "firstmate"} />
       ) : reply ? (
-        <Mate
-          words={replyText(reply, reply.words ?? reply.text)}
-          problem={reply.problem === true}
-          working={working}
-        />
+        <FirstMateReply reply={reply} working={working} />
       ) : working ? (
         <Mate words={null} working />
       ) : null}

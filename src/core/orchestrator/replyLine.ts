@@ -30,15 +30,11 @@ export function replyLine(facts: ReplyFacts): string | undefined {
 }
 
 /**
- * The closing words as the Firstmate wrote them, line breaks kept, when they
- * are the reply line and differ from it: the conversation shows them
- * (docs/composer.md "The conversation"). Otherwise nothing, and it shows
- * the line.
+ * Only authored words can carry formatting in Conversation. Keep them even
+ * when they match the compact line so its generated fallbacks stay literal.
  */
 export function replyWords(facts: ReplyFacts): string | undefined {
-  const words = facts.closing?.trim();
-  const line = replyLine(facts);
-  return words && line !== undefined && words !== line ? words : undefined;
+  return facts.closing?.trim() || undefined;
 }
 
 /** Starting work says what took effect, not just the work still to do. */

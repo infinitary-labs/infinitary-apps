@@ -60,9 +60,11 @@ describe("the reply's words as written, for the conversation", () => {
     );
   });
 
-  it("keeps nothing when the line already says it, or the line is not the closing words", () => {
-    expect(replyWords({ closing: " Filed INF-9. ", acted: true })).toBeUndefined();
-    expect(replyWords({ closing: " \n ", latest: "Cut the alpha?", acted: true })).toBeUndefined();
+  it("issue #392: keeps single-line authored words but never marks generated receipts as authored", () => {
+    const words = "Use the **release** checklist.";
+    expect(replyWords({ closing: ` ${words} `, acted: true })).toBe(words);
+    expect(replyWords({ closing: " \n ", latest: words, acted: true })).toBeUndefined();
+    expect(replyWords({ app: startedReply(words), acted: true })).toBeUndefined();
     expect(replyWords({ closing: " \n " })).toBeUndefined();
   });
 });

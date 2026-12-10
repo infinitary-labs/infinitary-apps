@@ -244,6 +244,7 @@ describe("FirstmateAgent reply line", () => {
         // INF-2601, folded into INF-2715: the reply says filed work is in the backlog.
         text: closing === "closing" ? words : `Filed ${filed?.key} in the backlog: ${title}`,
         eligibility: "completed",
+        ...(closing === "closing" ? { words } : {}),
       });
     },
   );
@@ -535,10 +536,12 @@ describe("FirstmateAgent reply line", () => {
       goal: "Promote the alpha to stable",
       user_words: "start the release",
     });
-    await finish(f, "Started the alpha's promotion.");
+    const started = "Started the alpha's promotion.";
+    await finish(f, started);
     expect(f.tasks.capture.lastTurn()?.reply).toEqual({
-      text: "Started the alpha's promotion.",
+      text: started,
       eligibility: "completed",
+      words: started,
     });
 
     await f.agent.converse("remember I squash merges");
@@ -586,16 +589,13 @@ describe("FirstmateAgent reply line", () => {
     // the line and show up".
     const f = setup({ silent: true });
     await f.agent.converse("what is PR 58's state?");
-    await finish(f, "PR 58 merged an hour ago.");
+    const words = "PR 58 merged an hour ago.";
+    await finish(f, words);
     await drained(f.session, 2);
-    expect(heard(f).slice(0, 3)).toEqual([
-      "busy:true",
-      "reply:PR 58 merged an hour ago.",
-      "busy:false",
-    ]);
+    expect(heard(f).slice(0, 3)).toEqual(["busy:true", `reply:${words}`, "busy:false"]);
     expect(newestRound(f)).toEqual({
       you: "what is PR 58's state?",
-      reply: { text: "PR 58 merged an hour ago.", eligibility: "completed" },
+      reply: { text: words, eligibility: "completed", words },
     });
     expect(f.tasks.capture.listAsks().at(-1)?.delivery).toBe("retrying");
   });
@@ -606,7 +606,8 @@ describe("FirstmateAgent reply line", () => {
     // words counts as the reaction, so the host asks the model nothing more.
     const f = setup({ silent: true });
     await f.agent.converse("hi");
-    const hello = `Hello, captain. What shall we work on?\n${emoteMark("greet")}`;
+    const words = "Hello, captain. What shall we work on?";
+    const hello = `${words}\n${emoteMark("greet")}`;
     f.session.emitDelta(hello);
     await finish(f, hello);
     await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
@@ -618,7 +619,7 @@ describe("FirstmateAgent reply line", () => {
     ]);
     expect(newestRound(f)).toEqual({
       you: "hi",
-      reply: { text: "Hello, captain. What shall we work on?", eligibility: "completed" },
+      reply: { text: words, eligibility: "completed", words },
     });
   });
 
@@ -632,17 +633,19 @@ describe("FirstmateAgent reply line", () => {
     });
     f.supervisor.cardActions.replyToCard(cardId, "why A?");
     await drained(f.session, 1);
-    await finish(f, "A keeps the queue in order.");
+    const words = "A keeps the queue in order.";
+    await finish(f, words);
     expect(f.tasks.capture.lastTurn()?.reply).toEqual({
-      text: "A keeps the queue in order.",
+      text: words,
       eligibility: "completed",
+      words,
     });
     expect(
       f.supervisor.cards
         .thread(cardId)
         .messages.filter((message) => message.who === "firstmate")
         .map((message) => message.text),
-    ).toEqual(["A keeps the queue in order."]);
+    ).toEqual([words]);
   });
 
   it("is the title of the card the turn showed, sent before busy falls and kept beside the message", async () => {

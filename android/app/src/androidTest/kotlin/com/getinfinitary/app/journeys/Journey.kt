@@ -147,7 +147,15 @@ abstract class Journey {
     /** The shown card's title, or null. */
     protected fun card(): UiObject2? = waitFor(By.res("card-title"), 5_000)
 
-    protected fun cardTitle(title: String): UiObject2? = waitFor(By.res("card-title").text(title), WAIT_MS)
+    protected fun cardTitle(title: String): UiObject2 = requireVisible(By.res("card-title").text(title), "the card titled $title")
+
+    /** Fails with the screen's contents when something matching is there. */
+    protected fun requireAbsent(selector: BySelector, why: String) {
+        if (device.hasObject(selector)) fail("$why\n${dump()}")
+    }
+
+    /** Waits for a view with these words and fails with the screen's contents when none shows. */
+    protected fun seeText(text: String, timeout: Long = WAIT_MS): UiObject2 = requireVisible(By.text(text), "the words \"$text\"", timeout)
 
     /** The Android back gesture, which closes a sheet or a record. */
     protected fun back() = device.pressBack()

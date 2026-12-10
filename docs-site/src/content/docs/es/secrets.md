@@ -131,7 +131,7 @@ Permitir nunca aprueba nada más, como desplegar o enviar algo.
 El tripulante se entera de cuándo empieza su programa, para seguir trabajando, y de si la ejecución terminó, nunca de lo que imprimió.
 Una petición te espera mientras su tarea siga abierta, así que puedes responderla horas después.
 Si mientras tanto cambió algo que usaría, como el programa o el secreto, Infinitary no ejecuta nada y el tripulante vuelve a preguntar.
-Un tripulante que vuelve a pedir el mismo programa con los mismos secretos actualiza su ejecución en espera en lugar de añadir otra.
+Un tripulante que vuelve a pedir el mismo programa con los mismos secretos actualiza su ejecución en espera en lugar de agregar otra.
 Si Infinitary se cierra mientras una petición espera o su programa se ejecuta, el tripulante se entera de cómo terminó cuando Infinitary vuelve a abrirse.
 
 Mientras una petición espera, Configuración → Secretos la muestra arriba, con **Revisar la petición** para abrir su tarjeta.
@@ -143,10 +143,10 @@ Cada fila viene marcada, y el número encima de los botones dice cuántas estás
 Una sola confirmación permite cada ejecución marcada, cada una exactamente como la muestra su fila, y una ejecución desmarcada se rechaza, y su tripulante se entera.
 **Permitir para cada tarea**, **Permitir para cada proyecto** y **Permitir siempre** aparecen solo cuando todas las ejecuciones de la tarjeta podrían tenerlos.
 **Permitir siempre** pone en Siempre permitida cada secreto que nombran las ejecuciones marcadas.
-Una ejecución que pide mientras la tarjeta está a la vista se suma a ella, y pulsar la tarjeta tal como estaba antes no hace nada, así que vuelve a leerla y elige.
+Una ejecución que pide mientras la tarjeta está a la vista se suma a ella, y presionar la tarjeta tal como estaba antes no hace nada, así que vuelve a leerla y elige.
 Una petición que Infinitary hace para sí mismo, no para un tripulante, conserva una tarjeta propia.
 Un teléfono, una Mac o una PC con Windows que aprueba por la computadora donde vive tu primer oficial permite todas las ejecuciones marcadas al presionar una sola vez y confirmar en ella, como Face ID, Touch ID o Windows Hello, para esta vez o para cada tarea.
-Uno con una versión anterior de Infinitary permite una ejecución marcada por cada pulsación.
+Uno con una versión anterior de Infinitary permite una ejecución marcada cada vez que se presiona.
 
 ### Cuando una conexión necesita uno {#when-a-connection-needs-one}
 
@@ -245,7 +245,7 @@ Infinitary ejecuta el comando o lee el archivo por sí mismo, y solo guarda lo q
 Para un archivo como un .env, **Leerlo** enumera primero los nombres que contiene.
 El tripulante recibe nombres, nunca un valor, y la copia de la otra herramienta se queda como está.
 Puedes elegirlos en la ventana de Infinitary de la computadora donde vive tu primer oficial, o en la tarjeta de tu iPhone o iPad.
-Cuando el comando necesita una clave que guarda Secretos, como la clave de desbloqueo de tu bóveda, **Traer a Secretos** te pide confirmar donde lo eliges, como lo hace un permiso: un teléfono, un Mac o una PC con Windows necesita tener activado **Aprueba usos de secretos** primero.
+Cuando el comando necesita una clave que guarda Secretos, como la clave de desbloqueo de tu bóveda, **Traer a Secretos** te pide confirmar donde lo eliges, como lo hace un permiso: un teléfono, una Mac o una PC con Windows necesita tener activado **Aprueba usos de secretos** primero.
 
 Si la herramienta está en otra de tus computadoras que hacen trabajo, nombra esa computadora en tu petición, y un tripulante que trabaja allí trae los secretos desde ella.
 La tarjeta sigue apareciendo en la computadora donde vive tu primer oficial, con una línea **En la computadora** que nombra la computadora donde se ejecuta el comando.

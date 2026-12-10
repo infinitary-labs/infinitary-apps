@@ -32,7 +32,7 @@ Si el trabajo se cierra sin entregarse, la directriz se mantiene, y tu primer of
 
 Una directriz es para una de estas opciones, que dice quién la lee:
 
-- **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que añadas más adelante.
+- **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que agregues más adelante.
 - **Solo el primer oficial**: la lee tu primer oficial, y ningún tripulante.
 - Un proyecto: la lee tu primer oficial, y también cada tripulante en las tareas de ese proyecto.
 

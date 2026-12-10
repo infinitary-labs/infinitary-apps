@@ -385,7 +385,7 @@ En **Inteligencia**, después de **Modelos**, **Búsqueda web** enumera con qué
 
 Todas las fuentes empiezan permitidas.
 Un tripulante busca con la búsqueda de su propio plan cuando esa fuente está permitida y, si no, con la primera fuente permitida de la lista.
-Un tripulante que trabaja en otro de tus ordenadores busca desde ese ordenador, con las suscripciones conectadas allí, y se salta un plan del que ese ordenador no tiene ninguna.
+Un tripulante que trabaja en otra de tus computadoras busca desde esa computadora, con las suscripciones conectadas allí, y se salta un plan del que esa computadora no tiene ninguna.
 Solo se envían las palabras que busca, nunca tu proyecto.
 Cuando Exa Free está ocupado, el tripulante recibe el aviso de que está limitado por ahora y vuelve a intentarlo más tarde o usa direcciones que conoce.
 Desactiva todas las fuentes y tu tripulación no tendrá herramienta de búsqueda.

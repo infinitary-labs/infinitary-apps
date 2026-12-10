@@ -109,7 +109,7 @@ Para retirarlo, quítalo como dice [Quitar un panel](#remove-a-panel), o pide a 
 
 Un campo de un panel que pediste envía desde el teclado.
 En un campo de una línea, presiona Enter.
-En un cuadro de varias líneas, Enter añade una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
+En un cuadro de varias líneas, Enter agrega una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
 Si un panel creado antes no envía así, pide a tu primer oficial que lo actualice.
 
 ## Archivos que muestra un panel {#files-a-panel-shows}

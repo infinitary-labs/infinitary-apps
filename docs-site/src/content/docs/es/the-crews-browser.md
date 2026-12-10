@@ -33,9 +33,9 @@ Abre sitios web y páginas que sirve tu proyecto, los lee, hace clic y escribe e
 Puedes mirarlo trabajar, tomar el control cuando una página necesita a una persona y devolvérselo.
 Una compra, una reserva o cualquier otra cosa que te comprometa siempre la haces tú.
 
-Si tu organización desactiva los navegadores de tareas en el equipo principal o en el que ejecuta la tarea, esta no tendrá pestaña de navegador. Si hay un navegador de tarea abierto, se cierra. Los enlaces y los inicios de sesión que abras siguen usando tu navegador predeterminado. En Ajustes aún puedes eliminar inicios de sesión en sitios web y sitios privados guardados.
+Si tu organización desactiva los navegadores de tareas en la computadora principal o en la que ejecuta la tarea, esta no tendrá pestaña de navegador. Si hay un navegador de tarea abierto, se cierra. Los enlaces y los inicios de sesión que abras siguen usando tu navegador predeterminado. En Ajustes aún puedes eliminar inicios de sesión en sitios web y sitios privados guardados.
 
-Si el ordenador de trabajo está desconectado cuando el ordenador de casa desactiva los navegadores de tareas, seguirá aplicando la última política recibida hasta que vuelva a conectarse.
+Si la computadora de trabajo está desconectada cuando la computadora principal desactiva los navegadores de tareas, seguirá aplicando la última política recibida hasta que vuelva a conectarse.
 
 <img class="picture-dark" src="/pictures/browser-dark.webp" alt="La tarjeta de una tarea en su pestaña Navegador mientras tienes el control: Devolver el control está al inicio de la barra de direcciones sobre la página inventada de un club, la línea de abajo dice que el tripulante no puede ver la página, y la tarjeta de decisión del tripulante, al lado, te pide iniciar sesión en la página del club." width="1272" height="636" />
 <img class="picture-light" src="/pictures/browser-light.webp" alt="La tarjeta de una tarea en su pestaña Navegador mientras tienes el control: Devolver el control está al inicio de la barra de direcciones sobre la página inventada de un club, la línea de abajo dice que el tripulante no puede ver la página, y la tarjeta de decisión del tripulante, al lado, te pide iniciar sesión en la página del club." width="1272" height="636" />

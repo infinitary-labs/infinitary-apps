@@ -978,11 +978,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ]).finally(() => clearTimeout(limit));
     ending = letGo
       .then(async () => {
+        if (!managed) return;
+        // A policy cutoff retires the connection, not an admitted local step.
+        // An ordinary stop must still finish if the destination never answers.
         await homeMove.drain();
-        if (managed) {
-          await Promise.allSettled([...maintenance]);
-          how = maintainedAs ?? how;
-        }
+        await Promise.allSettled([...maintenance]);
+        how = maintainedAs ?? how;
       })
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;

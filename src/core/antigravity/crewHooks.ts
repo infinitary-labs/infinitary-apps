@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { acpPass, gateAction } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
+import { toolNameOf } from "./acpReading";
 
 /**
  * The program's hooks in a crewmate's folder (`<gemini-dir>/config/hooks.json`):
@@ -56,6 +57,30 @@ export function pickOption(options: readonly Json[], kind: "allow_once" | "rejec
 }
 
 /**
+ * The protocol's kinds for the program's own shell, file and web calls: a
+ * call of one of these is the program's, whatever its title says, so a
+ * command titled like an app tool still reaches the gate.
+ */
+const PROGRAM_EFFECT_KINDS: ReadonlySet<string> = new Set([
+  "execute",
+  "edit",
+  "delete",
+  "move",
+  "fetch",
+]);
+
+/**
+ * Whether a permission question's call is one of the session's own app
+ * tools, read as the session's activity reads it (`toolNameOf`), in any of
+ * the forms the program names them by.
+ */
+export function appToolCall(call: Json, own: ReadonlySet<string>): boolean {
+  if (typeof call.kind === "string" && PROGRAM_EFFECT_KINDS.has(call.kind)) return false;
+  if (own.has(toolNameOf(call, own))) return true;
+  return typeof call.name === "string" && own.has(toolNameOf({ title: call.name }, own));
+}
+
+/**
  * The action gate's answers to a crewmate's program (docs/action-gate.md,
  * "Antigravity"). A call runs once, never always: a remembered grant would
  * skip the gate on the next such call and leave rules behind in the
@@ -68,7 +93,9 @@ export class CrewGate {
    */
   private stopped: string[] = [];
 
-  constructor(private readonly spec: () => Pick<SessionSpec, "cwd" | "approval" | "actionGate">) {}
+  constructor(
+    private readonly spec: () => Pick<SessionSpec, "cwd" | "approval" | "actionGate" | "tools">,
+  ) {}
 
   async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
     const call = typeof toolCall === "object" && toolCall !== null ? (toolCall as Json) : {};
@@ -82,7 +109,12 @@ export class CrewGate {
     const verdict = await gateCall(
       spec.approval?.(),
       spec.actionGate,
-      gateAction("antigravity", tool, call.rawInput ?? {}, acpPass(spec.cwd, call)),
+      gateAction(
+        "antigravity",
+        tool,
+        call.rawInput ?? {},
+        acpPass(spec.cwd, call, appToolCall(call, new Set(spec.tools.map((each) => each.name)))),
+      ),
     );
     if (verdict.run) return pickOption(options, "allow_once");
     if (verdict.text) this.stopped.push(verdict.text);

@@ -49,25 +49,33 @@ describe("piPass", () => {
 
 describe("acpPass", () => {
   it("reads the protocol's kind and locations", () => {
-    expect(acpPass(cwd, { kind: "read", name: "view_file" })).toBe("read");
-    expect(acpPass(cwd, { kind: "edit", locations: [{ path: join(cwd, "src/a.ts") }] })).toBe(
-      "edit",
-    );
+    expect(acpPass(cwd, { kind: "read", name: "view_file" }, false)).toBe("read");
     expect(
-      acpPass(cwd, {
-        kind: "edit",
-        locations: [{ path: join(cwd, "src/a.ts") }, { path: "/etc/hosts" }],
-      }),
+      acpPass(cwd, { kind: "edit", locations: [{ path: join(cwd, "src/a.ts") }] }, false),
+    ).toBe("edit");
+    expect(
+      acpPass(
+        cwd,
+        {
+          kind: "edit",
+          locations: [{ path: join(cwd, "src/a.ts") }, { path: "/etc/hosts" }],
+        },
+        false,
+      ),
     ).toBeUndefined();
-    expect(acpPass(cwd, { kind: "edit", locations: [] })).toBeUndefined();
-    expect(acpPass(cwd, { name: "mcp_infinitary_report", kind: "other" })).toBe("app");
+    expect(acpPass(cwd, { kind: "edit", locations: [] }, false)).toBeUndefined();
+    expect(acpPass(cwd, { name: "mcp_infinitary_report", kind: "other" }, true)).toBe("app");
     expect(
-      acpPass(cwd, { kind: "execute", rawInput: { CommandLine: "rm -rf /" } }),
+      acpPass(cwd, { kind: "execute", rawInput: { CommandLine: "rm -rf /" } }, false),
     ).toBeUndefined();
     expect(
-      acpPass(cwd, { kind: "execute", rawInput: { CommandLine: "infinitary-task-axi report" } }),
+      acpPass(
+        cwd,
+        { kind: "execute", rawInput: { CommandLine: "infinitary-task-axi report" } },
+        false,
+      ),
     ).toBe("app");
-    expect(acpPass(cwd, { kind: "fetch", name: "read_url_content" })).toBeUndefined();
+    expect(acpPass(cwd, { kind: "fetch", name: "read_url_content" }, false)).toBeUndefined();
   });
 });
 

@@ -152,12 +152,13 @@ export function piPass(
 
 /**
  * An Antigravity permission question's tool call, by the Agent Client
- * Protocol's own kind and locations; the app's tools are named after their
- * server (`mcp_infinitary_<name>`).
+ * Protocol's own kind and locations. `appTool` is whether the call names one
+ * of the session's own app tools: the program names them with or without
+ * their server (`report`, `infinitary/report`, `mcp_infinitary_report`), so
+ * the session that knows its tools says so (`appToolCall`).
  */
-export function acpPass(cwd: string, call: Json): GatePass | undefined {
-  const name = typeof call.name === "string" ? call.name : "";
-  if (name.startsWith(`mcp_${CLAUDE_SEAT_TOOL_SERVER}_`)) return "app";
+export function acpPass(cwd: string, call: Json, appTool: boolean): GatePass | undefined {
+  if (appTool) return "app";
   const kind = typeof call.kind === "string" ? call.kind : "";
   if (kind === "read" || kind === "search" || kind === "think") return "read";
   if (kind === "edit") {

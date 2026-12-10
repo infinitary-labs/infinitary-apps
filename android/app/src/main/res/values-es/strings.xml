@@ -1561,10 +1561,10 @@
         <item quantity="many">%1$s de líneas</item>
         <item quantity="other">%1$s líneas</item>
     </plurals>
-    <string name="composerPictureTooBig">Esa imagen es demasiado grande, así que no se añadió. Cada imagen puede tener hasta %1$s MB.</string>
+    <string name="composerPictureTooBig">Esa imagen es demasiado grande, así que no se agregó. Cada imagen puede tener hasta %1$s MB.</string>
     <string name="composerPicturesBudget">Un mensaje lleva hasta %1$s MB de imágenes en total.</string>
     <string name="composerReplacesLast">Reemplaza tu último mensaje</string>
-    <string name="composerTextTooBig">Ese texto es demasiado grande, así que no se añadió. El texto pegado puede tener hasta %1$s MB.</string>
+    <string name="composerTextTooBig">Ese texto es demasiado grande, así que no se agregó. El texto pegado puede tener hasta %1$s MB.</string>
     <string name="composerTooLargeForHome">Este mensaje es demasiado largo para enviarlo de una vez a la otra computadora. Envía menos imágenes o archivos más cortos con él, o actualiza Infinitary allí.</string>
     <string name="composerTooLongShorten">Demasiado largo para enviar. Acórtalo primero.</string>
     <string name="composerWordsOnly">Solo se pueden enviar palabras hasta que se actualice Infinitary. Quita las imágenes y los archivos para enviar esto.</string>
@@ -1869,7 +1869,7 @@
     <string name="devicesMoveReachDevices">%2$s llegaron a %1$s, así que podrán llegar a tu primer oficial allí después de la mudanza.</string>
     <string name="devicesMoveReachFailed">%1$s no pudo escuchar allí</string>
     <string name="devicesMoveReachInUse">%1$s no pudo escuchar allí, porque otro programa usa ese puerto</string>
-    <string name="devicesMoveReachLocalNetwork">macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a %1$s allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.</string>
+    <string name="devicesMoveReachLocalNetwork">macOS no ha dejado que Infinitary use tu red local en esta Mac, así que no pudo llegar a %1$s allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.</string>
     <string name="devicesMoveReachNoAnswer">sin respuesta a tiempo</string>
     <string name="devicesMoveReachNone">%1$s no respondió en ninguna de las direcciones que daría a tus dispositivos, así que no podrían llegar a tu primer oficial allí. Tu primer oficial se queda aquí hasta que una responda.</string>
     <string name="devicesMoveReachNotHere">%1$s no pudo escuchar allí, porque la dirección ya no es suya</string>
@@ -2466,7 +2466,7 @@
     <string name="integrationsSignInWaiting">Termina de iniciar sesión en %1$s en tu navegador.</string>
     <string name="integrationsSlackMcpOff">Slack rechazó la conexión porque MCP está desactivado para esta app. Abre la app en la página de apps de Slack, activa MCP en su configuración y vuelve a conectar.</string>
     <string name="integrationsSlackOfferBody">%1$s se conecta a través de una app que tu equipo crea en la página de Slack y que Infinitary rellena. Sus herramientas te preguntan en una tarjeta hasta que elijas Permitir siempre.</string>
-    <string name="integrationsSlackOfferOpen">Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que pulses Conectar.</string>
+    <string name="integrationsSlackOfferOpen">Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que presiones Conectar.</string>
     <string name="integrationsSlackSetupClientId">Client ID</string>
     <string name="integrationsSlackSetupClientSecret">Client Secret</string>
     <string name="integrationsSlackSetupConnect">Conectar</string>
@@ -2476,9 +2476,9 @@
     <string name="integrationsSlackSetupOpenPage">Abrir la página de Slack</string>
     <string name="integrationsSlackSetupStays">Infinitary guarda el Client Secret en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.</string>
     <string name="integrationsSlackSetupStepAdmin">Si tu espacio de trabajo necesita que un administrador apruebe las apps nuevas, Slack se lo pide. Espera su aprobación antes de conectar.</string>
-    <string name="integrationsSlackSetupStepConnect">Pulsa Conectar, luego inicia sesión en Slack en tu navegador y pulsa Allow.</string>
+    <string name="integrationsSlackSetupStepConnect">Presiona Conectar, luego inicia sesión en Slack en tu navegador y presiona Allow.</string>
     <string name="integrationsSlackSetupStepCopy">En la página Basic Information de la app, copia aquí su Client ID y su Client Secret.</string>
-    <string name="integrationsSlackSetupStepPage">Pulsa Abrir la página de Slack, elige tu espacio de trabajo y pulsa Create. Deja como está lo que Infinitary rellenó.</string>
+    <string name="integrationsSlackSetupStepPage">Presiona Abrir la página de Slack, elige tu espacio de trabajo y presiona Create. Deja como está lo que Infinitary rellenó.</string>
     <string name="integrationsSlackSetupTitle">Conectar Slack con la app propia de tu equipo</string>
     <string name="keptCap">Todavía no se puede fusionar: espera tu respuesta sobre sus intentos de reparación. Tu fusión queda pendiente para después.</string>
     <string name="keptChecks">Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar, salvo que la tarea fusione por su cuenta; si no, la fusión se hace cuando se superen sus comprobaciones.</string>
@@ -3114,7 +3114,7 @@
     <string name="panelChangeFirstmateModel">El modelo del primer oficial</string>
     <string name="panelChangeFont">Fuentes</string>
     <string name="panelChangeHomeMoveCancel">Cancelar un traslado del registro</string>
-    <string name="panelChangeHomeOnly">%1$s pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.</string>
+    <string name="panelChangeHomeOnly">%1$s pertenece a la computadora donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de esa computadora. No se cambió nada.</string>
     <string name="panelChangeInboxLink">Vincular una bandeja de entrada</string>
     <string name="panelChangeIntegrationCheck">Comprobar una integración</string>
     <string name="panelChangeIntegrationSettings">Los ajustes de una integración</string>
@@ -3127,7 +3127,7 @@
     <string name="panelChangeNotGranted">Este panel no puede cambiar %1$s. No se cambió nada.</string>
     <string name="panelChangeNotifications">Notificaciones</string>
     <string name="panelChangeOrigin">Un panel nunca cambia dónde está el código de un proyecto ni adónde se envía. No se cambió nada.</string>
-    <string name="panelChangeOwnWindow">%1$s pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.</string>
+    <string name="panelChangeOwnWindow">%1$s pertenece a la ventana propia de cada computadora. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.</string>
     <string name="panelChangePanel">Dónde están los paneles</string>
     <string name="panelChangePanelCollapse">Plegar o abrir un panel</string>
     <string name="panelChangePersonalResources">Tus recursos personales</string>
@@ -3354,7 +3354,7 @@
     <string name="phoneCardsSwipeChoose">Elegir…</string>
     <string name="phoneCardsSwipeNotSentChanged">No se envió: la tarjeta cambió</string>
     <string name="phoneCardsSwipeNotSentClosed">No se envió: la tarjeta se cerró</string>
-    <string name="phoneCardsSwipeNotSentOutOfReach">No se envió: tu ordenador está fuera de alcance</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">No se envió: tu computadora está fuera de alcance</string>
     <string name="phoneCardsSwipeOnComputer">En tu computadora</string>
     <string name="phoneCardsSwipeOtherChoices">Otras opciones</string>
     <string name="phoneCardsSwipeOutOfReach">Fuera de alcance</string>
@@ -4531,7 +4531,7 @@
     <string name="refuseDevicesOn">Dispositivos está en %1$s</string>
     <string name="refuseEachNewCardWasAlreadyShown">Ya se mostró cada tarjeta nueva</string>
     <string name="refuseEveryProjectIsShown">Ya se muestran todos los proyectos</string>
-    <string name="refuseFirstMateCannotControl">Este ordenador no puede controlarlo</string>
+    <string name="refuseFirstMateCannotControl">Esta computadora no puede controlarlo</string>
     <string name="refuseFirstMateShownNow">Ya se muestra</string>
     <string name="refuseInfinitaryCouldNotConfirmHowThisCopy">Infinitary no pudo confirmar cómo se instaló esta copia</string>
     <string name="refuseNoCardIsShown">No se muestra ninguna tarjeta</string>
@@ -4794,18 +4794,18 @@
         <item quantity="other">permitir %1$s usos de Secretos para sus tareas en %2$s</item>
     </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s no puede confirmar que eres tú, así que permite este uso en %1$s.</string>
-    <string name="secretsMacSaveOnHomeTask">Guarda una decisión en %1$s. Este Mac solo puede permitir esta vez o para esta tarea.</string>
+    <string name="secretsMacSaveOnHomeTask">Guarda una decisión en %1$s. Esta Mac solo puede permitir esta vez o para esta tarea.</string>
     <string name="secretsMoveReasonApprovers">Mudar los Secretos y los dispositivos que aprueban de tu primer oficial a %1$s, sellados para que solo %1$s pueda abrirlos.</string>
     <string name="secretsMoveReplaceReason">Usar los Secretos que tu primer oficial trajo de su computadora anterior, reemplazar los valores guardados en esta computadora, restablecer todos los permisos guardados y conservar los dispositivos que aprueban que trajo.</string>
     <string name="secretsMoveWaitingBody">Tus Secretos llegaron con tu primer oficial, sellados para que solo esta computadora pueda abrirlos. Su llavero estaba bloqueado u ocupado, así que aún no están abiertos. Desbloquéalo en esta computadora y luego presiona Volver a intentar.</string>
     <string name="secretsMoveWaitingRetry">Volver a intentar</string>
     <string name="secretsMoveWaitingTitle">Tus Secretos esperan al llavero de esta computadora</string>
-    <string name="secretsPcCode">Este PC muestra el código %1$s.</string>
-    <string name="secretsPcNoHello">Este PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en él. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en %1$s.</string>
+    <string name="secretsPcCode">Esta PC muestra el código %1$s.</string>
+    <string name="secretsPcNoHello">Esta PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en ella. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en %1$s.</string>
     <string name="secretsPcNotConfirmed">No se permitió nada. Windows Hello no confirmó que eres tú.</string>
-    <string name="secretsPcNotSetUp">Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en %1$s.</string>
-    <string name="secretsPcSaveOnHome">Guarda una decisión en %1$s. Este PC solo puede permitir esta vez.</string>
-    <string name="secretsPcSaveOnHomeTask">Guarda una decisión en %1$s. Este PC solo puede permitir esta vez o para esta tarea.</string>
+    <string name="secretsPcNotSetUp">Esta PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en %1$s.</string>
+    <string name="secretsPcSaveOnHome">Guarda una decisión en %1$s. Esta PC solo puede permitir esta vez.</string>
+    <string name="secretsPcSaveOnHomeTask">Guarda una decisión en %1$s. Esta PC solo puede permitir esta vez o para esta tarea.</string>
     <string name="secretsRowsAllow">Permitir</string>
     <string name="secretsRowsAlways">Cada ejecución marcada exacta, desde cualquier tarea, hasta que la quites en Configuración</string>
     <string name="secretsRowsAskedBy">Tarea: %1$s</string>
@@ -4815,7 +4815,7 @@
         <item quantity="many">Permitir los %1$s usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</item>
         <item quantity="other">Permitir los %1$s usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$s: una sola pulsación allí permite todas las filas marcadas.</string>
+    <string name="secretsRowsConfirmElsewhere">Esta computadora no puede confirmar que eres tú, así que permítelo desde %1$s: presionar una sola vez allí permite todas las filas marcadas.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="one">Permitir una vez el %1$s uso exacto de Secretos que muestra Infinitary.</item>
         <item quantity="many">Permitir una vez los %1$s usos exactos de Secretos que muestra Infinitary.</item>
@@ -4829,7 +4829,7 @@
     <string name="secretsRowsDeny">Rechaza todas las filas; cada tripulante lo sabrá</string>
     <string name="secretsRowsEachTask">El programa de cada fila marcada con sus secretos, con cualquier script, para la tarea de esa fila</string>
     <string name="secretsRowsJoined">Se unió mientras esta tarjeta esperaba</string>
-    <string name="secretsRowsLead">Esperan en este ordenador, del más antiguo al más reciente. Cada fila viene marcada; desmarca Permitir en las que no quieras ejecutar.</string>
+    <string name="secretsRowsLead">Esperan en esta computadora, del más antiguo al más reciente. Cada fila viene marcada; desmarca Permitir en las que no quieras ejecutar.</string>
     <string name="secretsRowsNoneTicked">No hay ninguna fila marcada, así que no se permitió nada. Marca una fila o elige Ahora no.</string>
     <string name="secretsRowsOf">\u0020de\u0020</string>
     <string name="secretsRowsOn">En %1$s</string>
@@ -5183,7 +5183,7 @@
     <string name="settingsControllingReachPlaceholder">host o host:puerto</string>
     <string name="settingsControllingReachReached">%2$s respondió en %1$s con su propia clave. Esta computadora llega a ella allí ahora.</string>
     <string name="settingsControllingReachTry">Probar</string>
-    <string name="settingsControllingReachTrying">Probando...</string>
+    <string name="settingsControllingReachTrying">Probando…</string>
     <string name="settingsControllingSay">Lo que haces aquí ocurre en %1$s. Sus Secretos y su voz se quedan allí.</string>
     <string name="settingsControllingStay">Quedarse</string>
     <string name="settingsControllingWorkGoes">Su trabajo sin fusionar va primero a %1$s.</string>
@@ -6156,7 +6156,7 @@
     <string name="settingsPolicyUpdateChannelAlpha">Esta computadora también se actualiza a versiones tempranas.</string>
     <string name="settingsPolicyUpdateChannelStable">Esta computadora solo se actualiza a versiones estables, y espera a la siguiente en lugar de volver a una versión anterior.</string>
     <string name="settingsPolicyUsageConnection">Informes de uso</string>
-    <string name="settingsPolicyUsageConnectionOff">Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.</string>
+    <string name="settingsPolicyUsageConnectionOff">Desactivados. El uso de tu tripulación no va a ninguna conexión de informes agregada en Ajustes.</string>
     <string name="settingsPrivateSitesEmpty">No hay ninguno. Cuando un tripulante necesite uno, tu primer oficial te preguntará primero.</string>
     <string name="settingsPrivateSitesLead">Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.</string>
     <string name="settingsPrivateSitesOpen">Sitio</string>
@@ -6940,7 +6940,7 @@
     <string name="settingsUsageConnectionLineRefused">El uso de tu tripulación no está llegando a %1$s, tu conexión de informes en Configuración → Inteligencia. %1$s rechazó el último envío: revisa allí la dirección y los encabezados de la conexión.</string>
     <string name="settingsUsageConnectionLineSecure">El uso de tu tripulación no está llegando a %1$s, tu conexión de informes en Configuración → Inteligencia. La app no pudo conectarse de forma segura a %1$s. Si %1$s es de tu empresa, haz que esta computadora confíe en él; luego cierra Infinitary y vuelve a abrirlo.</string>
     <string name="settingsUsageConnectionLineUnreachable">El uso de tu tripulación no está llegando a %1$s, tu conexión de informes en Configuración → Inteligencia. El último envío no pudo llegar a %1$s.</string>
-    <string name="settingsUsageConnectionLockedNone">Tu organización desactiva los informes de uso en esta computadora, así que no se puede añadir ninguna conexión.</string>
+    <string name="settingsUsageConnectionLockedNone">Tu organización desactiva los informes de uso en esta computadora, así que no se puede agregar ninguna conexión.</string>
     <string name="settingsUsageConnectionLockedSaved">Tu organización desactiva los informes de uso en esta computadora, así que no se envía nada a %1$s. Quitar olvida la conexión y sus encabezados.</string>
     <string name="settingsUsageConnectionNone">Envía el uso de tu tripulación a una herramienta de monitoreo o trazas que elijas, como Grafana, Datadog o Langfuse. No se envía nada hasta que agregues una.</string>
     <string name="settingsUsageConnectionProblemAddress">Esa dirección no se puede usar: escríbela completa, empezando por https://, sin inicio de sesión, consulta ni #.</string>

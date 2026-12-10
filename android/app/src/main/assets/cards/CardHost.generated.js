@@ -46720,7 +46720,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens ${max} MB groß sein.`;
       case "es":
-        return `Esa imagen es demasiado grande, así que no se añadió. Cada imagen puede tener hasta ${max} MB.`;
+        return `Esa imagen es demasiado grande, así que no se agregó. Cada imagen puede tener hasta ${max} MB.`;
       case "fr":
         return `Cette image est trop volumineuse, elle n’a donc pas été ajoutée. Chaque image peut faire jusqu’à ${max} Mo.`;
       case "ja":
@@ -46815,7 +46815,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Text ist zu groß und wurde nicht hinzugefügt. Eingefügter Text darf höchstens ${max} MB groß sein.`;
       case "es":
-        return `Ese texto es demasiado grande, así que no se añadió. El texto pegado puede tener hasta ${max} MB.`;
+        return `Ese texto es demasiado grande, así que no se agregó. El texto pegado puede tener hasta ${max} MB.`;
       case "fr":
         return `Ce texte est trop volumineux, il n’a donc pas été ajouté. Un texte collé peut faire jusqu’à ${max} Mo.`;
       case "ja":
@@ -56082,7 +56082,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `macOS lässt Infinitary dein lokales Netzwerk auf diesem Mac nicht nutzen, also konnte es ${computer} dort nicht erreichen. Erlaube es in Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk und versuche es dann erneut.`;
       case "es":
-        return `macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a ${computer} allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.`;
+        return `macOS no ha dejado que Infinitary use tu red local en esta Mac, así que no pudo llegar a ${computer} allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.`;
       case "fr":
         return `macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre ${computer} là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.`;
       case "ja":
@@ -74542,7 +74542,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Integrationen öffnen: Die Einrichtung für Slack öffnet sich, und nichts beginnt, bevor du Verbinden drückst.`;
       case "es":
-        return `Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que pulses Conectar.`;
+        return `Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que presiones Conectar.`;
       case "fr":
         return `Ouvrir Intégrations : la configuration de Slack s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.`;
       case "ja":
@@ -74852,7 +74852,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drücke Verbinden, melde dich dann im Browser bei Slack an und drücke Allow.`;
       case "es":
-        return `Pulsa Conectar, luego inicia sesión en Slack en tu navegador y pulsa Allow.`;
+        return `Presiona Conectar, luego inicia sesión en Slack en tu navegador y presiona Allow.`;
       case "fr":
         return `Appuyez sur Connecter, puis connectez-vous à Slack dans votre navigateur et appuyez sur Allow.`;
       case "ja":
@@ -74914,7 +74914,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drücke Slacks Seite öffnen, wähle deinen Workspace und drücke Create. Lass, was Infinitary ausgefüllt hat, wie es ist.`;
       case "es":
-        return `Pulsa Abrir la página de Slack, elige tu espacio de trabajo y pulsa Create. Deja como está lo que Infinitary rellenó.`;
+        return `Presiona Abrir la página de Slack, elige tu espacio de trabajo y presiona Create. Deja como está lo que Infinitary rellenó.`;
       case "fr":
         return `Appuyez sur Ouvrir la page de Slack, choisissez votre espace de travail et appuyez sur Create. Laissez tel quel ce qu'Infinitary a rempli.`;
       case "ja":
@@ -79368,7 +79368,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${setting} gehört zu dem Computer, auf dem dein erster Offizier läuft. Ändere es dort im Fenster von Infinitary. Nichts wurde geändert.`;
       case "es":
-        return `${setting} pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.`;
+        return `${setting} pertenece a la computadora donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de esa computadora. No se cambió nada.`;
       case "fr":
         return `${setting} reste sur l’ordinateur où tourne votre second. Modifiez-le dans la fenêtre d’Infinitary sur cet ordinateur. Rien n’a été modifié.`;
       case "ja":
@@ -79773,7 +79773,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${setting} gehört zum eigenen Fenster jedes Computers. Ändere es in den Einstellungen dieses Geräts. Nichts wurde geändert.`;
       case "es":
-        return `${setting} pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.`;
+        return `${setting} pertenece a la ventana propia de cada computadora. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.`;
       case "fr":
         return `${setting} appartient à la fenêtre propre de chaque ordinateur. Modifiez-le dans les Réglages de cet appareil. Rien n’a été modifié.`;
       case "ja":
@@ -94995,7 +94995,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer kann ihn nicht steuern`;
       case "es":
-        return `Este ordenador no puede controlarlo`;
+        return `Esta computadora no puede controlarlo`;
       case "fr":
         return `Cet ordinateur ne peut pas le contrôler`;
       case "ja":
@@ -102838,7 +102838,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Speichere eine Entscheidung auf ${home}. Dieser Mac kann nur für dieses Mal oder für diese Aufgabe erlauben.`;
       case "es":
-        return `Guarda una decisión en ${home}. Este Mac solo puede permitir esta vez o para esta tarea.`;
+        return `Guarda una decisión en ${home}. Esta Mac solo puede permitir esta vez o para esta tarea.`;
       case "fr":
         return `Enregistrez une décision sur ${home}. Ce Mac ne peut autoriser que cette fois ou pour cette tâche.`;
       case "ja":
@@ -103026,7 +103026,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser PC zeigt den Code ${code}.`;
       case "es":
-        return `Este PC muestra el código ${code}.`;
+        return `Esta PC muestra el código ${code}.`;
       case "fr":
         return `Ce PC affiche le code ${code}.`;
       case "ja":
@@ -103058,7 +103058,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf ${home}.`;
       case "es":
-        return `Este PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en él. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en ${home}.`;
+        return `Esta PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en ella. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en ${home}.`;
       case "fr":
         return `Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur ${home}.`;
       case "ja":
@@ -103121,7 +103121,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf ${home}.`;
       case "es":
-        return `Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en ${home}.`;
+        return `Esta PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en ${home}.`;
       case "fr":
         return `Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur ${home}.`;
       case "ja":
@@ -103153,7 +103153,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Speichere eine Entscheidung auf ${home}. Dieser PC kann nur für dieses Mal erlauben.`;
       case "es":
-        return `Guarda una decisión en ${home}. Este PC solo puede permitir esta vez.`;
+        return `Guarda una decisión en ${home}. Esta PC solo puede permitir esta vez.`;
       case "fr":
         return `Enregistrez une décision sur ${home}. Ce PC ne peut autoriser que cette fois.`;
       case "ja":
@@ -103185,7 +103185,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Speichere eine Entscheidung auf ${home}. Dieser PC kann nur für dieses Mal oder für diese Aufgabe erlauben.`;
       case "es":
-        return `Guarda una decisión en ${home}. Este PC solo puede permitir esta vez o para esta tarea.`;
+        return `Guarda una decisión en ${home}. Esta PC solo puede permitir esta vez o para esta tarea.`;
       case "fr":
         return `Enregistrez une décision sur ${home}. Ce PC ne peut autoriser que cette fois ou pour cette tâche.`;
       case "ja":
@@ -103452,7 +103452,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf ${devices}: Ein Druck dort erlaubt jede angehakte Zeile.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que permítelo desde ${devices}: una sola pulsación allí permite todas las filas marcadas.`;
+        return `Esta computadora no puede confirmar que eres tú, así que permítelo desde ${devices}: presionar una sola vez allí permite todas las filas marcadas.`;
       case "fr":
         return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis ${devices}, où une seule pression autorise toutes les lignes cochées.`;
       case "ja":
@@ -103796,7 +103796,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Warten auf diesem Computer, älteste zuerst. Jede Zeile ist angehakt; entferne den Haken bei Erlauben, wenn etwas nicht laufen soll.`;
       case "es":
-        return `Esperan en este ordenador, del más antiguo al más reciente. Cada fila viene marcada; desmarca Permitir en las que no quieras ejecutar.`;
+        return `Esperan en esta computadora, del más antiguo al más reciente. Cada fila viene marcada; desmarca Permitir en las que no quieras ejecutar.`;
       case "fr":
         return `En attente sur cet ordinateur, de la plus ancienne à la plus récente. Chaque ligne est cochée ; décochez Autoriser pour celles que vous ne voulez pas exécuter.`;
       case "ja":
@@ -114619,7 +114619,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird versucht ...`;
       case "es":
-        return `Probando...`;
+        return `Probando…`;
       case "fr":
         return `Essai...`;
       case "ja":
@@ -144436,7 +144436,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.`;
       case "es":
-        return `Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.`;
+        return `Desactivados. El uso de tu tripulación no va a ninguna conexión de informes agregada en Ajustes.`;
       case "fr":
         return `Désactivés. L’utilisation de votre équipage ne va vers aucune connexion de rapport ajoutée dans les Réglages.`;
       case "ja":
@@ -168130,7 +168130,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher lässt sich keine Verbindung hinzufügen.`;
       case "es":
-        return `Tu organización desactiva los informes de uso en esta computadora, así que no se puede añadir ninguna conexión.`;
+        return `Tu organización desactiva los informes de uso en esta computadora, así que no se puede agregar ninguna conexión.`;
       case "fr":
         return `Votre organisation désactive les rapports d’utilisation sur cet ordinateur : aucune connexion ne peut être ajoutée.`;
       case "ja":

@@ -166,6 +166,10 @@ describe("a person's hook", () => {
           matcher: "Glob",
           hooks: [{ type: "command", command: "bash -c 'cd src/ && make lint'" }],
         },
+        {
+          matcher: "WebFetch",
+          hooks: [{ type: "command", command: "bash -lc 'cd src/ && make lint'" }],
+        },
         { matcher: "LS", hooks: [{ type: "command", command: `node -e "require('./x')"` }] },
         { matcher: "Task", hooks: [{ type: "command", command: "pnpm lint &> logs/lint.txt" }] },
       ],
@@ -177,6 +181,7 @@ describe("a person's hook", () => {
       "working-copy-file",
       "working-copy-file",
       "working-copy-file",
+      undefined,
       undefined,
       undefined,
       undefined,

@@ -71,6 +71,16 @@ const RUNS_SCRIPT = new Map<string, readonly string[]>([
   ["perl", ["-e", "-E"]],
 ]);
 
+/**
+ * Whether `option` is one of `options`, alone or within a cluster of short
+ * options such as `-lc` or `-ne`, where the code still follows.
+ */
+function inlineCode(option: string, options: readonly string[]): boolean {
+  if (options.includes(option)) return true;
+  if (!/^-[A-Za-z]{2,}$/.test(option)) return false;
+  return options.some((one) => /^-[A-Za-z]$/.test(one) && option.includes(one[1] ?? ""));
+}
+
 /** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
 function wordPath(word: string, places: HookPlaces): string | undefined {
   const text = unquoted(word);
@@ -130,7 +140,7 @@ export function hookCommandFiles(
     const runs = program || (script !== undefined && !word.startsWith("-"));
     if (program) script = RUNS_SCRIPT.get(unquoted(word).split("/").pop() ?? "");
     // Code given inline, as `bash -c` or `node -e` takes it, is the command's own text, kept whole.
-    else if (runs || script?.includes(unquoted(word))) script = undefined;
+    else if (runs || (script && inlineCode(unquoted(word), script))) script = undefined;
     end = (match.index ?? 0) + word.length;
     const path = wordPath(word, places);
     const inside =

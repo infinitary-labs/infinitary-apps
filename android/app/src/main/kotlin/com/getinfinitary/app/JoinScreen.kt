@@ -115,11 +115,12 @@ fun JoinScreen(home: PhoneHome) {
             Spacer(Modifier.size(PhoneTheme.space3))
             // Without Infinitary on a computer there is nothing to join, so the screen says so, and where to get it, first.
             Text(PhoneMessages.`phoneJoinNeedsComputer`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
+            // A phone with no app for https links makes openUri throw, as a card link would; the press then does nothing.
             val links = LocalUriHandler.current
             Text(
                 PhoneMessages.`phoneJoinGetInfinitary`(), style = PhoneFonts.caption, color = palette.accent, textAlign = TextAlign.Center,
                 modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
-                    .clickable(role = Role.Button) { links.openUri(PhoneContract.downloadsPage) }
+                    .clickable(role = Role.Button) { runCatching { links.openUri(PhoneContract.downloadsPage) } }
                     .padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3).testTag("get-infinitary"),
             )
             Spacer(Modifier.size(PhoneTheme.space3))

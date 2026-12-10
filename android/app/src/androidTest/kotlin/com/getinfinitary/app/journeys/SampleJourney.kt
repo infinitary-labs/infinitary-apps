@@ -33,13 +33,14 @@ import java.io.File
 import java.security.KeyStore
 
 /**
- * The first screen's sample (docs/android.md, "The sample"; the iPhone's `testSample`): made-up cards, tasks and Activity
- * drawn by the app's own views, with no computer joined. Data: the sample's own English words from the catalog.
- * Completion: the first screen says the app needs Infinitary on a computer and links the downloads page; a hardware
- * keyboard opens the sample; a message and a reply get the sample's fixed answer; an answered card leaves and its task is
- * done; a started task's Crewmate tab reads; a Start is refused in the sample's words; Your computer and the line under
- * the bar each leave to the first screen; and the phone keeps no joined computer and makes no key. The `sample` part of
- * the Android check (scripts/android-test-plan.ts). The emulator starts with the app's data cleared, so nothing is joined.
+ * The first screen's sample (docs/android.md, "The sample"; the iPhone's `testSample`): made-up cards, tasks and
+ * Activity drawn by the app's own views, with no computer joined. Data: the sample's own English words from the
+ * catalog. Completion: the first screen says the app needs Infinitary on a computer and links the downloads page; a
+ * hardware keyboard opens the sample; a message and a reply get the sample's fixed answer; an answered card leaves and
+ * its task is done; a started task's Crewmate tab reads; pinning a task from its row's long press is refused in the
+ * sample's words; Settings names the sample; Your computer and the line under the bar each leave to the first screen;
+ * and the phone keeps no joined computer and makes no key. The `sample` part of the Android check
+ * (scripts/android-test-plan.ts). The emulator starts with the app's data cleared, so nothing is joined.
  */
 @RunWith(AndroidJUnit4::class)
 class SampleJourney {
@@ -120,6 +121,13 @@ class SampleJourney {
 
         key(KeyEvent.KEYCODE_3, KeyEvent.META_CTRL_ON)
         waitFor("the sample's Activity") { exists(hasTestTag("activity-text") and hasText("Started writing the spring newsletter")) }
+
+        // Settings' Your computer row names the sample and says it is one, rather than a reach.
+        key(KeyEvent.KEYCODE_COMMA, KeyEvent.META_CTRL_ON)
+        waitFor("Settings' Your computer row") { exists(hasTestTag("settings-computer")) }
+        assertTrue("The row names the sample", exists(hasAnyAncestor(hasTestTag("settings-computer")) and hasText("Sample computer · Sample", substring = true)))
+        key(KeyEvent.KEYCODE_ESCAPE)
+        waitFor("Settings to close") { !exists(hasTestTag("settings-computer")) }
 
         // Your computer shows only the sample; its Leave the sample has focus as it opens, so Enter leaves.
         key(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON)

@@ -156,12 +156,19 @@ describe("a person's hook", () => {
           hooks: [{ type: "command", command: `"$CLAUDE_PROJECT_DIR"/.claude/hooks/check.sh` }],
         },
         { matcher: "Write", hooks: [{ type: "command", command: "./scripts/lint.sh --fix" }] },
+        { matcher: "Read", hooks: [{ type: "command", command: ".claude/hooks/guard.sh" }] },
+        {
+          matcher: "Grep",
+          hooks: [{ type: "command", command: "cat >/dev/null && bash -e scripts/check.sh" }],
+        },
         { matcher: "Bash", hooks: [{ type: "command", command: "npx eslint src/" }] },
       ],
     });
     await hooks.change({ kind: "enabled", enabled: true });
     const { rows } = await hooks.view();
     expect(rows.map((row) => row.hook.notRun)).toEqual([
+      "working-copy-file",
+      "working-copy-file",
       "working-copy-file",
       "working-copy-file",
       undefined,

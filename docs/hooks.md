@@ -17,7 +17,7 @@ Turned on, it lists every hook found, each with:
 
 Above the list, a line says hooks run on the computer that runs the crewmate, in its working copy, and that what the programs a command starts do is not kept.
 No hook runs until the person presses its Turn on.
-A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse` or `PostToolUse` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy (a user hook's `$CLAUDE_PROJECT_DIR/...` or `./...`, or a project hook's file missing from the project's folder), which would run what the crewmate's working copy holds, a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
+A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse` or `PostToolUse` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy, which would run what the crewmate's working copy holds (a user hook's `$CLAUDE_PROJECT_DIR/...`, `./...` or `../...` anywhere in the line, or a relative path where the line names its program or the script a shell or interpreter runs, such as `.claude/hooks/guard.sh` or `bash scripts/check.sh`; for a project hook, such a file missing from the project's folder), a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
 Turning the row off stops every hook at once and keeps what was turned on, so turning it on again restores them.
 
 ## Where hooks come from
@@ -75,7 +75,8 @@ Hooks run on the computer that runs the crewmate, under its task's process root,
   The client waits for both callbacks as long as a timer can, since a callback it gives up on lets its call run (`GATE_HOOK_TIMEOUT_SECONDS`).
 - Pi: `beforeToolCall` and `afterToolCall` (`gatePiCalls`); a failed result is an error carrying the hook's words.
 - Antigravity: the permission ask the program sends before every call runs them first, and a stopped call's words lead the next prompt (`CrewGate`).
-  The program's own after-call hook cannot reach the app, so the app runs the after-call hooks when the program reports a call done; one that fails the result ends the turn, and its words lead the next prompt.
+  The program's own after-call hook can only replace a call's result, is not given the result, and leaves the result as it was when it fails to run or times out, so it cannot fail a result as a hook that cannot start must here.
+  The app runs the after-call hooks itself when the program reports a call done; one that fails the result ends the turn, and its words lead the next prompt.
 
 ### On another computer
 

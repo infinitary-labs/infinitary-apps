@@ -14,10 +14,14 @@ import { hostPlatform } from "../platform";
  * path, one under `~`, `$HOME` or `$CLAUDE_PROJECT_DIR` (in Claude Code's
  * documented form `"$CLAUDE_PROJECT_DIR"/.claude/hooks/x.sh` too), or a
  * relative path, which Claude Code runs from the project's folder. A word
- * naming a file from the project's folder that is not kept so (a user
- * hook's, or one missing there) marks the hook `unkept`: it would run what
- * the crewmate's working copy holds. What the named programs read when they
- * run is not pinned.
+ * that names a file from the project's folder and is not kept so marks the
+ * hook `unkept`, since it would run what the crewmate's working copy holds:
+ * one under `$CLAUDE_PROJECT_DIR`, `./` or `../` anywhere in the line, or a
+ * relative path where the line names a program to run or the script a shell
+ * or interpreter runs (`.claude/hooks/guard.sh`, `bash scripts/check.sh`),
+ * in a user hook or missing from the project's folder. Other relative
+ * arguments, such as `eslint src/`, are what a program reads, which is not
+ * pinned.
  */
 
 export type HookPlaces = {
@@ -46,8 +50,25 @@ function unquoted(word: string): string {
  * hook would read from its working copy, where the crewmate writes, unless
  * a kept copy runs in its place.
  */
-const fromProject = (word: string) =>
-  /^(?:\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b|\.\.?\/)/.test(unquoted(word));
+function fromProject(word: string, runs: boolean): boolean {
+  const text = unquoted(word);
+  if (/^(?:\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b|\.\.?\/)/.test(text)) return true;
+  return runs && text.includes("/") && !isAbsolute(text) && !/^(?:~|\$)/.test(text);
+}
+
+/** Programs whose first argument that is not an option is the script they run. */
+const RUNS_SCRIPT = new Set([
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "node",
+  "python",
+  "python3",
+  "ruby",
+  "perl",
+  "bun",
+]);
 
 /** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
 function wordPath(word: string, places: HookPlaces): string | undefined {
@@ -97,8 +118,17 @@ export function hookCommandFiles(
   let large = false;
   let unkept = false;
   let at = 0;
+  let end = 0;
+  let script = false;
   for (const match of command.matchAll(WORD)) {
     const word = match[0];
+    // The line names a program at its start and after each `;`, `&`, `|`, `(` or line break.
+    const gap = command.slice(end, match.index ?? 0);
+    const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
+    const runs = program || (script && !word.startsWith("-"));
+    if (program) script = RUNS_SCRIPT.has(unquoted(word).split("/").pop() ?? "");
+    else if (runs) script = false;
+    end = (match.index ?? 0) + word.length;
     const path = wordPath(word, places);
     const inside =
       path !== undefined &&
@@ -106,7 +136,7 @@ export function hookCommandFiles(
     const read = inside && path ? readFile(path) : undefined;
     if (read === "large") large = true;
     if (!path || !read || read === "large") {
-      if (fromProject(word)) unkept = true;
+      if (fromProject(word, runs)) unkept = true;
       continue;
     }
     const start = match.index ?? 0;

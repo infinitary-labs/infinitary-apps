@@ -85,6 +85,11 @@ const ISOLATED = {
   lspServers: [],
 };
 
+// Measured on a Mac: the slowest case about 3.2 s, most of it checks that
+// wait out their windows on purpose; five times that, rounded up to a whole
+// 5 s (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 20_000 });
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -409,6 +414,17 @@ const workingIn: ProgramSweep["find"] = (store) =>
   findFolderHolders([store], { protectDescendants: false });
 
 /**
+ * Settles once a stand-in run's session has sent `method`, so a check armed
+ * with it counts its limit only from then: a program slow to start, on a
+ * busy computer, never reaches its limit before the step the test is about.
+ */
+function hasSent(run: Awaited<ReturnType<typeof standIn>>, method: string): Promise<void> {
+  return vi.waitFor(() =>
+    expect(run.check.seen().some((line) => line.to?.method === method)).toBe(true),
+  );
+}
+
+/**
  * The board a stand-in run's store placed, read as the live check reads it,
  * into the check's own evidence.
  */
@@ -466,18 +482,22 @@ describe("a live check on the scripted stand-in", () => {
 
   it("ends a check whose prompt never settles at its limit, keeping the prompt it sent", async () => {
     const run = await standIn(() => ({ turns: [[{ wait: "forever" }]] }), {
-      checkMs: 4000,
-      teardownMs: 2500,
+      checkMs: 9500,
+      teardownMs: 8000,
     });
     await expect(
-      run.check.within(async () => {
-        const { session } = await run.check.open();
-        await session.prompt("Wait.");
-      }),
+      run.check.within(
+        async () => {
+          const { session } = await run.check.open();
+          await session.prompt("Wait.");
+        },
+        hasSent(run, "session/prompt"),
+      ),
     ).rejects.toThrow("the check did not finish within 1.5 s");
     expect(run.programs().filter(ownerAlive)).toEqual([]);
     const seen = run.keptSeen();
     const [sent, ...more] = seen.filter((line) => line.to?.method === "session/prompt");
+    expect(sent).toBeDefined();
     expect(more).toEqual([]);
     expect(seen.filter((line) => line.pid === sent?.pid && line.from?.id === sent?.to?.id)).toEqual(
       [],
@@ -487,27 +507,28 @@ describe("a live check on the scripted stand-in", () => {
 
   it("still ends its program when its evidence is lost, and fails saying so", async () => {
     const run = await standIn(() => ({ turns: [[{ wait: "forever" }]] }), {
-      checkMs: 4000,
-      teardownMs: 2500,
+      checkMs: 9500,
+      teardownMs: 8000,
     });
     await expect(
-      run.check.within(async () => {
-        const { session } = await run.check.open();
-        rmSync(run.check.evidenceDir, { recursive: true });
-        await session.prompt("Wait.");
-      }),
+      run.check.within(
+        async () => {
+          const { session } = await run.check.open();
+          rmSync(run.check.evidenceDir, { recursive: true });
+          await session.prompt("Wait.");
+        },
+        hasSent(run, "session/prompt"),
+      ),
     ).rejects.toThrow(/did not finish within 1\.5 s; evidence not kept: /);
     expect(run.programs().length).toBeGreaterThan(0);
     expect(run.programs().filter(ownerAlive)).toEqual([]);
   });
 
   it("ends an opening that never finishes through its own session by the check's deadline, keeping how the check ended", async () => {
-    const run = await standIn(() => ({ neverOpens: true }), { checkMs: 4000, teardownMs: 2500 });
-    const started = Date.now();
-    await expect(run.check.within(() => run.check.open())).rejects.toThrow(
-      /^the check did not finish within 1\.5 s$/,
-    );
-    expect(Date.now() - started).toBeLessThanOrEqual(4000);
+    const run = await standIn(() => ({ neverOpens: true }), { checkMs: 9500, teardownMs: 8000 });
+    await expect(
+      run.check.within(() => run.check.open(), hasSent(run, "session/new")),
+    ).rejects.toThrow(/^the check did not finish within 1\.5 s$/);
     expect(run.programs().length).toBeGreaterThan(0);
     expect(run.programs().filter(ownerAlive)).toEqual([]);
     // Its own session ended the program, so none was left for the check to end.
@@ -524,10 +545,12 @@ describe("a live check on the scripted stand-in", () => {
 
   it("ends a program check that never answers through its own session by the check's deadline", async () => {
     const run = await standIn(() => ({ inspectWait: { from: 1, until: "never" } }), {
-      checkMs: 4000,
-      teardownMs: 2500,
+      checkMs: 9500,
+      teardownMs: 8000,
     });
-    await expect(run.check.within(() => run.check.open())).rejects.toThrow(
+    // The program's check has started once the stand-in has said it runs.
+    const checking = vi.waitFor(() => expect(run.programs().length).toBeGreaterThan(0));
+    await expect(run.check.within(() => run.check.open(), checking)).rejects.toThrow(
       /^the check did not finish within 1\.5 s$/,
     );
     expect(run.programs().length).toBeGreaterThan(0);
@@ -679,7 +702,7 @@ describe("a live check on the scripted stand-in", () => {
   });
 
   it("ends a program its run left at work in the check's folder, and fails naming it", async () => {
-    const run = await standIn(() => ({ turns: [] }), { checkMs: 4000, teardownMs: 3000 });
+    const run = await standIn(() => ({ turns: [] }), { checkMs: 7000, teardownMs: 6000 });
     // As a command the program ran in the background would, it outlives the program.
     const stray = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], {
       cwd: run.check.cwd,

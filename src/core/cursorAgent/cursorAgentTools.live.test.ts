@@ -1,3 +1,4 @@
+import type { ShellAuditBody } from "@shared/auditEvents";
 import { describe, expect, it, vi } from "vitest";
 import {
   commandRuns,
@@ -134,6 +135,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
       const check = crewmate("turn", instructions, MODEL, [COMMAND]);
       await check.within(async () => {
         const turn = await check.open();
+        const heard: ShellAuditBody[] = [];
+        turn.session.shellCommands?.((body) => heard.push(body));
         await turn.session.prompt(
           `Call the tool note_progress once with the text "Live check", then run the shell command \`${COMMAND}\` once. Then answer with the check's word only.`,
         );
@@ -202,6 +205,20 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         expect(shell?.exit).toEqual({ code: 0, signal: null });
         expect(shell?.result?.isError).toBe(false);
         expect(shell?.result?.lines).toContain(check.commandHome);
+
+        // The audit stream heard that one command, by the program's own
+        // call, with how it ended (docs/audit-stream.md, "Shell commands").
+        expect(heard).toEqual([
+          {
+            name: "shell.command",
+            callId: expect.any(String),
+            command: COMMAND,
+            folder: expect.any(String),
+            success: true,
+            exitCode: 0,
+            durationMs: expect.any(Number),
+          },
+        ]);
       });
     },
   );

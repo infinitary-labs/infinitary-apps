@@ -1,8 +1,9 @@
 import { homedir, userInfo } from "node:os";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { readInstalled, type ServiceManager, stopInBackground } from "@core/helper/background";
 import { hostPlatform } from "@core/platform";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
+import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddress";
 import type { ResetOutsideKind } from "@core/reset/mark";
 import { withinMs } from "@core/reset/prepare";
 import type { FreshAuthentication } from "@core/secrets/approvals";
@@ -270,6 +271,11 @@ async function clearStartEntries(
   await attempt(async () => {
     const policy = await createManagedPolicy({
       standIns: readStandIns(app.isPackaged, process.env),
+      address: {
+        folder: join(input.work.dataDir, POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(app.getVersion()),
+        loadOnly: true,
+      },
     });
     try {
       if (

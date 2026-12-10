@@ -26,7 +26,7 @@ import { homeFinder } from "../devices/findHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
-import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "../policy/managedPolicy";
+import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
@@ -321,6 +321,11 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
   const owner = await createManagedPolicy({
     env: context.env,
     standIns: readStandIns(context.place.packaged, context.env),
+    address: {
+      folder: join(context.place.dataDir, POLICY_ADDRESS_FOLDER),
+      userAgent: policyUserAgent(context.version),
+      loadOnly: true,
+    },
   });
   const service = command === "run" ? readInstalled(context.place.dataDir).service : null;
   const manager = context.serviceManager;
@@ -522,15 +527,9 @@ async function runCommand(
         background: backgroundOf(context, uid),
         backgroundEnv: context.backgroundEnv,
         version: context.version,
-        // Read once here: this command lives only as long as the update.
-        keepsStable: () =>
-          keepsStableNow({
-            standIns: { policyDir: readStandIns(place.packaged, context.env).policyDir },
-            env: context.env,
-            userAgent: policyUserAgent(context.version),
-            // The helper's run (./run.ts) keeps each address's last good copy here.
-            folder: join(place.dataDir, POLICY_ADDRESS_FOLDER),
-          }),
+        ...(owner
+          ? { keepsStable: async () => owner.current().effective.updateChannel === "stable" }
+          : {}),
         ...(signal ? { signal } : {}),
       };
       if (command === "restart") {
@@ -648,7 +647,7 @@ async function runCommand(
       });
       const { serviceManager } = context;
       const started = startHelper({
-        ...(owner ? { managedPolicy: owner } : {}),
+        ...(owner && dataDir === place.dataDir ? { managedPolicy: owner } : {}),
         dataDir,
         say: io.say,
         packaged: place.packaged,

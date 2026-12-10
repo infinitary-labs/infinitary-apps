@@ -573,12 +573,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const policyOwner = options.managedPolicy
     ? Promise.resolve(options.managedPolicy)
     : createManagedPolicy({
-    standIns: { policyDir },
-    address: {
-      folder: join(dataDir, POLICY_ADDRESS_FOLDER),
-      userAgent: policyUserAgent(options.appVersion),
-    },
-  });
+        standIns: { policyDir },
+        address: {
+          folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+          userAgent: policyUserAgent(options.appVersion),
+        },
+      });
+  options.managedPolicy?.startKeepingAddressCopies();
   let stopFollowingPolicy: (() => void) | undefined;
   let remoteSignal: AbortSignal = AbortSignal.abort();
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
@@ -972,6 +973,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         }
       })
       .then(async () => {
+        await policyOwner.then(
+          (owner) => owner.stopKeepingAddressCopies(),
+          () => undefined,
+        );
         release();
         // What an update that moved or rewrote the background leaves for last.
         if (how === "updated" && afterUpdate)

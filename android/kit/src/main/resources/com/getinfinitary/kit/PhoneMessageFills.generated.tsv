@@ -764,6 +764,9 @@ cardCrewmateLog
 cardCrewmateSendFailed		
 cardCrewmateSurface		
 cardDecline		
+cardFallbackMoved	model,provider	
+cardFallbackReturned	model,provider	
+cardFallbackSpent	sentence	
 cardFileInChange		
 cardFileInFolder	folder	
 cardFileLabel		
@@ -4865,6 +4868,10 @@ settingsDevicesWorkOtherHome	device
 settingsDevicesWorkRemovalUnfinished	device	
 settingsDevicesWorkStarting	device	
 settingsDevicesWorksOnce	left	
+settingsFallbackModel		
+settingsFallbackModelActive	model	
+settingsFallbackModelDescription		
+settingsFallbackModelNone		
 settingsFirstMatesLabel		
 settingsFirstMatesListedAsWork	name	
 settingsFirstMatesRunsWork		

@@ -33,7 +33,12 @@ import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
-import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
+import {
+  FallbackModelRow,
+  FIRSTMATE_SELECT_STYLE,
+  FirstmateModelRow,
+  SettingRow,
+} from "./GeneralTab";
 import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
@@ -82,11 +87,13 @@ export { LABEL_STYLE };
  */
 export function IntelligenceBoard({
   firstmateModel,
+  fallbackModel,
   models,
   webSearch,
   additionalSettings,
 }: {
   firstmateModel: React.ReactNode;
+  fallbackModel?: React.ReactNode;
   models: React.ReactNode;
   webSearch?: React.ReactNode;
   additionalSettings?: React.ReactNode;
@@ -102,6 +109,7 @@ export function IntelligenceBoard({
       }}
     >
       <div data-intelligence-block="firstmate-model">{firstmateModel}</div>
+      {fallbackModel ? <div data-intelligence-block="fallback-model">{fallbackModel}</div> : null}
       {models ? <div data-intelligence-block="models">{models}</div> : null}
       {webSearch ? <div data-intelligence-block="web-search">{webSearch}</div> : null}
       {additionalSettings ? (
@@ -796,6 +804,7 @@ export function SubscriptionsTab() {
                 : {})}
             />
           }
+          fallbackModel={<FallbackModelRow />}
           models={
             // Whenever any model can be placed, a custom API's alone included.
             routing?.dormantPins?.length ||

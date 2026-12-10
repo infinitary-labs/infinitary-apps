@@ -175,6 +175,7 @@ export function setupWithFlagship(options: {
     return undefined;
   };
   const tryAgains: string[] = [];
+  const heldModels: { accountId: string; model: string; resetsAt?: number }[] = [];
   const ledger: AccountDecisionInput[] = [];
   const vault: FlagshipVaultView = {
     list: (providerId?: string) =>
@@ -190,6 +191,12 @@ export function setupWithFlagship(options: {
     withheldDetail: (accountId) => find(accountId)?.detail,
     keepsGoingOnCredits: (accountId) => find(accountId)?.keepGoingOnCredits === true,
     cutOff: (accountId) => find(accountId)?.cutOff,
+    modelHolds: {
+      held: (accountId, model) => {
+        const hold = heldModels.find((row) => row.accountId === accountId && row.model === model);
+        return hold ? { resetsAt: hold.resetsAt ?? Date.now() + 3_600_000 } : undefined;
+      },
+    },
     accessSync: (accountId) => find(accountId)?.access,
     limitedToSync: (accountId) => find(accountId)?.useOn,
     tryAgain: (accountId) => {
@@ -283,6 +290,7 @@ export function setupWithFlagship(options: {
   });
   return {
     agent,
+    flagship,
     settings,
     events,
     cards: () => cards,
@@ -300,6 +308,7 @@ export function setupWithFlagship(options: {
     accounts: options.accounts,
     setHeadroom: (accountId: string, percent: number | undefined) =>
       headroom.set(accountId, percent),
+    holdModel: (accountId: string, model: string) => heldModels.push({ accountId, model }),
   };
 }
 

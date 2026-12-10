@@ -866,7 +866,11 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
     expect(relay.fcm()).toEqual([
       {
         kind: "grant",
-        message: { token, data: { grant: relayGrant, v: "1" }, android: { priority: "NORMAL" } },
+        message: {
+          token,
+          data: { grant: relayGrant, v: "1" },
+          android: { priority: "NORMAL", ttl: "600s" },
+        },
       },
     ]);
     const pushes = {
@@ -937,7 +941,7 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
       expect(Date.now() - secondSeen).toBeLessThanOrEqual(60_000);
       expect(secondSeen - firstSeen).toBeLessThan(60_000);
       const named = sent("withdraw").map(({ message }) => {
-        expect(message.android.priority).toBe("NORMAL");
+        expect(message.android).toEqual({ priority: "NORMAL", ttl: "86400s" });
         expect(Object.keys(message.data).sort()).toEqual(["sealed", "v"]);
         return openedWith(pushes.key, message.data.sealed ?? "").cards.map(
           (card: { cardId: string }) => card.cardId,

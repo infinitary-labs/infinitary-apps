@@ -14,15 +14,15 @@ const FCM_TOKEN = /^[A-Za-z0-9_:-]{64,512}$/;
 
 /**
  * One message the relay would send through FCM HTTP v1's messages:send for an Android phone: data holding only the
- * sealed text (or a grant) and a format number, a card push at high priority kept for a day, a withdrawal or grant
- * at normal priority (docs/phone-push.md, "An Android phone").
+ * sealed text (or a grant) and a format number, a card push at high priority and a withdrawal at normal, each kept
+ * for a day, and a grant at normal priority kept ten minutes (docs/phone-push.md, "An Android phone").
  */
 export type FcmMessage = {
   kind: "grant" | "push" | "withdraw";
   message: {
     token: string;
     data: Record<string, string>;
-    android: { priority: "HIGH" | "NORMAL"; ttl?: string };
+    android: { priority: "HIGH" | "NORMAL"; ttl: string };
   };
 };
 
@@ -83,7 +83,11 @@ export async function startPhonePushRelay(
         if (android)
           fcm.push({
             kind: "grant",
-            message: { token, data: { grant, v: "1" }, android: { priority: "NORMAL" } },
+            message: {
+              token,
+              data: { grant, v: "1" },
+              android: { priority: "NORMAL", ttl: "600s" },
+            },
           });
         response
           .writeHead(202, { "content-type": "application/json" })
@@ -103,7 +107,8 @@ export async function startPhonePushRelay(
           message: {
             token,
             data: { sealed: value.sealed, v: "1" },
-            android: card ? { priority: "HIGH", ttl: "86400s" } : { priority: "NORMAL", ttl: "0s" },
+            // A withdrawal is kept for a day too: FCM drops a normal message with no time to live for a dozing phone.
+            android: { priority: card ? "HIGH" : "NORMAL", ttl: "86400s" },
           },
         });
         response.writeHead(204).end();

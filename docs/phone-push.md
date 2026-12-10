@@ -179,7 +179,7 @@ What differs:
 
 - Its registration names `service: "fcm"`, its FCM registration token and `environment: "production"`; the computer refuses one with any other environment or a token outside FCM's form.
   It hands that registration only to a computer whose hello lists `phone-push-fcm`, since an older computer refuses a field it does not know; such a computer gets none, and the phone says it needs an update.
-- The relay checks the grant as for an iPhone, its signature naming the service, and sends FCM HTTP v1's `messages:send` a data-only message whose data holds only the sealed text and a format number, `{ "sealed", "v": "1" }`: a card push at high priority kept for a day, a withdrawal and a grant at normal priority.
+- The relay checks the grant as for an iPhone, its signature naming the service, and sends FCM HTTP v1's `messages:send` a data-only message whose data holds only the sealed text and a format number, `{ "sealed", "v": "1" }`: a card push at high priority and a withdrawal at normal priority, each kept for a day, since FCM drops a normal message with no time to live for a phone in Doze, and a grant at normal priority kept ten minutes.
   FCM shows nothing of a data-only message itself: opening the sealed text and showing the card is the Android app's, as the notification part's is on an iPhone.
 - One sealed text goes to every phone, so it is sized for the larger of Apple's wrapping and FCM's data (`plainRoom`), each within 4,096 bytes; FCM's data, counted as its JSON, is the smaller.
 - Withdrawals go within a minute rather than 20 minutes apart ("Withdrawals" above).

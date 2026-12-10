@@ -28,6 +28,7 @@ import {
   startConnection,
   type WorkDeviceContact,
 } from "../connection/connection";
+import * as dial from "../devices/dial";
 import { claimLink } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
@@ -517,6 +518,43 @@ describe("finding the home again after its address changes", () => {
     runs.push(started.run);
     return { run: started.run, said };
   }
+
+  it("keeps an accepted rejoin route and completes local startup when policy turns off reach", async () => {
+    const at = await home();
+    const { dataDir, grant } = await joinedAt(at);
+    await at.move();
+    const policy = new AbortController();
+    const find = dial.findHomeAgain;
+    const afterClaim = vi.spyOn(dial, "findHomeAgain").mockImplementation(async (...args) => {
+      const accepted = await find(...args);
+      policy.abort(new Error("Remote access turned off"));
+      return accepted;
+    });
+    const installed = join(dataDir, "startup-receipt");
+    try {
+      const link = await at.link();
+      const outcome = await joinHome({
+        text: link,
+        dataDir,
+        io: person().io,
+        device: { name: "MacBook Pro", user: BUILDER },
+        timeoutMs: 2_000,
+        dial: { signal: policy.signal },
+        background: async () => {
+          writeFileSync(installed, "startup configured locally\n");
+          return "running";
+        },
+      });
+      expect(outcome).toMatchObject({ ok: true, again: true });
+      expect(new JoinedHome(dataDir).read()?.grant).toMatchObject({
+        at: at.at,
+        deviceId: grant.deviceId,
+      });
+      expect(readFileSync(installed, "utf8")).toBe("startup configured locally\n");
+    } finally {
+      afterClaim.mockRestore();
+    }
+  });
 
   it("finds its home where a new link says, as the same computer, with its run stopped first and everything kept", async () => {
     const joinedNames: { again: boolean }[] = [];

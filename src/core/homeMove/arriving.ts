@@ -121,7 +121,7 @@ export type IncomingHomeMoveOptions = {
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
-  startHome: (signal?: AbortSignal) => Promise<boolean>;
+  startHome: () => Promise<boolean>;
   /**
    * This computer's own lock for the first mate's Secrets, the custody a
    * copy's lock lives in (docs/devices.md, "Secrets in a move"); absent, no

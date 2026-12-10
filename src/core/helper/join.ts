@@ -363,7 +363,6 @@ async function findWithLink(
     ]);
     return joinWithLink(options, link, place, { probed: true, asked: false });
   }
-  if (options.dial?.signal?.aborted) return restricted(io);
   joinedHome.dialAt(grant.at, grant.via);
   const heard = await hearHome(grant, joinHearing(options));
   return {

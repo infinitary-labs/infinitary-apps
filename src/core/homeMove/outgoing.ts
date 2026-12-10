@@ -839,7 +839,7 @@ export class OutgoingHomeMove {
     // Back in reach, or with an order on its way, the destination may be starting the first mate.
     if (
       running.asking ||
-      (!running.remoteSignal?.aborted && this.host.inReach(running.to)) ||
+      this.host.inReach(running.to) ||
       running.outSince === undefined ||
       now - running.outSince < (this.host.offerMs ?? START_HERE_OFFER_MS)
     )
@@ -1023,7 +1023,6 @@ export class OutgoingHomeMove {
     const pending = readPendingMove(this.host.stagingDir);
     if (!pending || this.running) return false;
     const running: Running = {
-      remoteSignal: this.host.remoteAccessSignal?.(),
       move: pending.move,
       to: pending.to,
       name: pending.name,
@@ -1147,7 +1146,7 @@ export class OutgoingHomeMove {
   private async untilAnswered(running: Running, ask: () => Promise<unknown>): Promise<unknown> {
     for (;;) {
       if (running.startedHere) throw new StartedHere();
-      if (!running.remoteSignal?.aborted && this.host.inReach(running.to)) {
+      if (this.host.inReach(running.to)) {
         // Back in reach: the wait starts over, and the offer goes until it is out again.
         running.outSince = undefined;
         if (running.offered) {
@@ -1157,8 +1156,6 @@ export class OutgoingHomeMove {
       }
       running.asking = true;
       try {
-        // The pending mark remains for numbered local recovery, not a fresh remote attempt.
-        if (running.remoteSignal?.aborted) throw new DeviceOutOfReachError();
         const answer = await ask();
         if (running.startedHere) throw new StartedHere();
         running.outSince = undefined;

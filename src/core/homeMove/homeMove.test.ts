@@ -634,9 +634,23 @@ describe("moving the first mate to a computer that runs work", () => {
     await vi.waitFor(() => expect(to.started).toHaveLength(1));
     expect(movePending(join(old.userData, "home-moving"))).toBe(true);
     expect(first.handOvers).toEqual([]);
-    // It launches again on the same data folder: its first mate stays stopped and the move ends.
-    const second = move(old, to);
+    // The old home cannot ask for the committed arrival while managed access is off.
+    let restricted = AbortSignal.abort(new Error(REMOTE_ACCESS_DISABLED));
+    let attempts = 0;
+    const second = move(old, to, {
+      remoteAccessSignal: () => restricted,
+      inReach: () => !restricted.aborted,
+      ask: async (_id, channel, args) => {
+        attempts++;
+        if (restricted.aborted) throw new DeviceOutOfReachError();
+        return to.incoming.answer(channel as HomeMoveOrderChannel, args);
+      },
+    });
     expect(await second.outgoing.resume()).toBe(true);
+    expect(attempts).toBe(1);
+    expect(second.handOvers).toEqual([]);
+    restricted = new AbortController().signal;
+    expect(second.outgoing.startHere().ok).toBe(false);
     expect(await finished(second.progress)).toMatchObject({ stage: "moved" });
     expect(second.held).toEqual([HOME_MOVE_WORDS.holding("Mac mini")]);
     expect(second.handOvers).toEqual([expect.objectContaining({ homeNumber: 2 })]);

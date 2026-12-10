@@ -1,5 +1,12 @@
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
-import { afterCall, afterWords, beforeCall, type CrewHooks } from "../hooks/hookStep";
+import {
+  afterCall,
+  afterWords,
+  beforeCall,
+  beforeWords,
+  type CrewHooks,
+  hookAction,
+} from "../hooks/hookStep";
 import { gateAction, piPass } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
@@ -26,6 +33,8 @@ export function gatePiCalls(
   const hooks: CrewHooks | undefined = spec.hooks
     ? { ...spec.hooks, sessionId: () => session.sessionId }
     : undefined;
+  /** The words of each running call's before-call hooks, read with its result. */
+  const notes = new Map<string, string[]>();
   const before = agent.beforeToolCall;
   agent.beforeToolCall = async (context, signal) => {
     const result = await before?.call(agent, context, signal);
@@ -43,12 +52,17 @@ export function gatePiCalls(
       ran.stop
         ? {
             ...action,
-            hook: { answer: ran.stop.answer, name: ran.stop.hook, words: ran.stop.words },
+            hook: hookAction(ran.stop.answer, ran.stop),
           }
         : action,
       signal,
     );
-    return verdict.run ? result : { block: true, reason: verdict.text ?? "" };
+    if (verdict.run) {
+      if (ran.notes.length > 0) notes.set(context.toolCall.id, ran.notes);
+      return result;
+    }
+    const said = beforeWords(ran.notes);
+    return { block: true, reason: [verdict.text ?? "", said].filter(Boolean).join("\n") };
   };
   if (!hooks) return;
   const after = agent.afterToolCall;
@@ -59,13 +73,15 @@ export function gatePiCalls(
       appTools,
       ...(signal ? { signal } : {}),
     });
-    const words = afterWords(ran);
+    const said = notes.get(context.toolCall.id) ?? [];
+    notes.delete(context.toolCall.id);
+    const words = afterWords(ran, said);
     if (!words) return earlier;
     if (ran.fail)
       void spec
         .actionGate?.({
           ...gateAction("pi", name, context.args, piPass(spec.cwd, name, context.args, appTools)),
-          hook: { answer: "fail-result", name: ran.fail.hook, words: ran.fail.words },
+          hook: hookAction("fail-result", ran.fail),
         })
         .catch(() => {});
     const content = earlier?.content ?? context.result.content;

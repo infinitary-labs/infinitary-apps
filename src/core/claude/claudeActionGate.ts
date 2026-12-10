@@ -1,7 +1,14 @@
 import type { CanUseTool, HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
-import { afterCall, afterWords, beforeCall, type CrewHooks } from "../hooks/hookStep";
+import {
+  afterCall,
+  afterWords,
+  beforeCall,
+  beforeWords,
+  type CrewHooks,
+  hookAction,
+} from "../hooks/hookStep";
 import { claudePass, gateAction } from "../policy/actionKinds";
 import { type ActionGateAsk, gateCall } from "../policy/gateCall";
 
@@ -83,22 +90,25 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
           input.ask,
           {
             ...action(hookInput.tool_name, hookInput.tool_input, false),
-            hook: { answer: hooks.stop.answer, name: hooks.stop.hook, words: hooks.stop.words },
+            hook: hookAction(hooks.stop.answer, hooks.stop),
           },
           options.signal,
         )
       : await decide(hookInput.tool_name, hookInput.tool_input, false, options.signal);
+    const said = beforeWords(hooks.notes);
     if (!verdict.run)
       return {
         hookSpecificOutput: {
           hookEventName: "PreToolUse",
           permissionDecision: "deny",
-          permissionDecisionReason: verdict.text ?? "",
+          permissionDecisionReason: [verdict.text ?? "", said].filter(Boolean).join("\n"),
         },
       };
     const id = toolUseId ?? hookInput.tool_use_id;
     if (id) keep(id, verdict);
-    return {};
+    return said
+      ? { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: said } }
+      : {};
   };
   const canUseTool: CanUseTool = async (tool, toolInput, options) => {
     const mode = input.clientMode();
@@ -134,15 +144,15 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       void input
         .ask?.({
           ...action(hookInput.tool_name, hookInput.tool_input, false),
-          hook: { answer: "fail-result", name: ran.fail.hook, words: ran.fail.words },
+          hook: hookAction("fail-result", ran.fail),
         })
         .catch(() => {});
     const words = afterWords(ran);
     if (!words) return {};
-    return {
-      ...(ran.fail ? { decision: "block" as const, reason: words } : {}),
-      hookSpecificOutput: { hookEventName: "PostToolUse" as const, additionalContext: words },
-    };
+    // A failed result's words go once, as the block's reason; other words join the result.
+    return ran.fail
+      ? { decision: "block" as const, reason: words }
+      : { hookSpecificOutput: { hookEventName: "PostToolUse" as const, additionalContext: words } };
   };
   return { hook, canUseTool, after };
 }

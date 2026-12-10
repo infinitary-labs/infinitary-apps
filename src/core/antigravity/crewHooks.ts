@@ -1,6 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterCall, afterWords, beforeCall, type CrewHooks } from "../hooks/hookStep";
+import {
+  afterCall,
+  afterWords,
+  beforeCall,
+  beforeWords,
+  type CrewHooks,
+  hookAction,
+} from "../hooks/hookStep";
 import { acpPass, gateAction } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
@@ -149,10 +156,13 @@ export class CrewGate {
       ran.stop
         ? {
             ...action,
-            hook: { answer: ran.stop.answer, name: ran.stop.hook, words: ran.stop.words },
+            hook: hookAction(ran.stop.answer, ran.stop),
           }
         : action,
     );
+    // The protocol's answer carries no words, so a hook's words lead the next prompt.
+    const said = beforeWords(ran.notes);
+    if (said) this.stopped.push(said);
     if (verdict.run) return pickOption(options, "allow_once");
     if (verdict.text) this.stopped.push(verdict.text);
     return pickOption(options, "reject_once");
@@ -187,7 +197,7 @@ export class CrewGate {
               appToolCall(call, new Set(spec.tools.map((each) => each.name))),
             ),
           ),
-          hook: { answer: "fail-result", name: ran.fail.hook, words: ran.fail.words },
+          hook: hookAction("fail-result", ran.fail),
         })
         .catch(() => {});
     return { fails: ran.fail !== undefined };

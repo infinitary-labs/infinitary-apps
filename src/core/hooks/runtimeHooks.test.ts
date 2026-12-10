@@ -52,6 +52,22 @@ const hooks: NonNullable<SessionSpec["hooks"]> = {
   context: { copies: undefined, owner: "task-1" },
 };
 
+/**
+ * A warning that lets the call go on: any non-zero exit but 2, which the
+ * approved plan says "Runs; the crewmate reads its words".
+ */
+const WARN: HookRun = {
+  id: "user-warn",
+  name: "Claude Code user settings: warn",
+  event: "PreToolUse",
+  matcher: "Bash",
+  timeout: 10,
+  parts: [`cat >/dev/null; echo "this repository builds with make, not npm" >&2; exit 1`],
+  files: [],
+};
+const WARNING = "this repository builds with make, not npm";
+const warns: NonNullable<SessionSpec["hooks"]> = { ...hooks, runs: () => [WARN] };
+
 /** The home's gate under Full access: it runs what it is asked, and keeps each ask. */
 function home() {
   const asked: GateAction[] = [];
@@ -101,6 +117,21 @@ describe("Claude", () => {
     expect(await gate.hook(pre("Bash", { command: "ls" }) as never, "u2", { signal })).toEqual({});
   });
 
+  it("runs a call a hook warns about, and gives the model the warning", async () => {
+    const { ask } = home();
+    const gate = claudeActionGate({
+      cwd: work,
+      approval: () => ({ mode: "full" }),
+      ask,
+      clientMode: () => "bypassPermissions",
+      hooks: { ...warns, sessionId: () => "s" },
+    });
+    const out = await gate.hook(pre("Bash", { command: "npm test" }) as never, "u4", { signal });
+    expect(out).toMatchObject({ hookSpecificOutput: { hookEventName: "PreToolUse" } });
+    expect(out).not.toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+    expect(JSON.stringify(out)).toContain(WARNING);
+  });
+
   it("gives the model an after-call hook's words with the call's result", async () => {
     const { ask } = home();
     const gate = claudeActionGate({
@@ -131,7 +162,7 @@ describe("Claude", () => {
 
 describe("Pi", () => {
   type Before = (context: unknown, signal?: AbortSignal) => Promise<unknown>;
-  function agent() {
+  function agent(set = hooks) {
     const runtime: { beforeToolCall?: Before; afterToolCall?: Before } = {};
     const { ask, asked } = home();
     gatePiCalls(
@@ -141,7 +172,7 @@ describe("Pi", () => {
         tools: [],
         approval: () => ({ mode: "full" }),
         actionGate: ask,
-        hooks,
+        hooks: set,
       },
     );
     return { runtime, asked };
@@ -158,6 +189,20 @@ describe("Pi", () => {
     expect(
       await runtime.beforeToolCall?.({ toolCall: { name: "bash" }, args: { command: "ls" } }),
     ).toBeUndefined();
+  });
+
+  it("runs a shell call a hook warns about, and its result carries the warning", async () => {
+    const { runtime } = agent(warns);
+    const toolCall = { id: "t1", name: "bash" };
+    const args = { command: "npm test" };
+    expect(await runtime.beforeToolCall?.({ toolCall, args })).toBeUndefined();
+    const result = await runtime.afterToolCall?.({
+      toolCall,
+      args,
+      result: { content: [{ type: "text", text: "ok" }], isError: false },
+    });
+    expect(result).not.toMatchObject({ isError: true });
+    expect(JSON.stringify(result)).toContain(WARNING);
   });
 
   it("fails an edit's result with an after-call hook's words", async () => {
@@ -179,16 +224,25 @@ describe("Antigravity", () => {
     { kind: "allow_once", optionId: "yes" },
     { kind: "reject_once", optionId: "no" },
   ];
-  function crew() {
+  function crew(set = hooks) {
     const { ask } = home();
     return new CrewGate(() => ({
       cwd: work,
       approval: () => ({ mode: "full" }),
       actionGate: ask,
-      hooks,
+      hooks: set,
       sessionId: "s",
     }));
   }
+
+  it("runs a command a hook warns about, and the warning leads the next prompt", async () => {
+    const gate = crew(warns);
+    const call = { name: "run_command", kind: "execute", rawInput: { CommandLine: "npm test" } };
+    expect(await gate.answer(call, OPTIONS)).toEqual({
+      outcome: { outcome: "selected", optionId: "yes" },
+    });
+    expect(JSON.stringify(gate.words())).toContain(WARNING);
+  });
 
   it("rejects a command a hook denies, and its words lead the next prompt", async () => {
     const gate = crew();

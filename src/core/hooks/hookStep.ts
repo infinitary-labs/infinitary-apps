@@ -1,4 +1,9 @@
-import type { GateRuntime } from "@shared/actionGate";
+import {
+  GATE_HOOK_NAME_MAX,
+  GATE_HOOK_WORDS_MAX,
+  type GateAction,
+  type GateRuntime,
+} from "@shared/actionGate";
 import type { HookRun } from "@shared/hooks";
 import { type HookRunContext, runHook } from "./hookRunner";
 import { hookInput, matches, postAnswer, preAnswer, type WireCall, wireCall } from "./hookWire";
@@ -16,11 +21,6 @@ import { hookInput, matches, postAnswer, preAnswer, type WireCall, wireCall } fr
 export type CrewHooks = {
   /** The turned-on hooks now; none while Hooks is off. */
   runs: () => readonly HookRun[];
-  /**
-   * Why each covered call stops on this computer, when its hooks cannot run
-   * here: it keeps no copy of this version, or it lacks the change.
-   */
-  missing?: () => string | undefined;
   context: Omit<HookRunContext, "signal" | "cwd">;
   sessionId: () => string;
   transcriptPath?: () => string | undefined;
@@ -59,12 +59,6 @@ export async function beforeCall(
   const call = wireCall(runtime, cwd, tool, input, options.appTools);
   const run = covering(hooks, "PreToolUse", call.tool);
   if (run.length === 0) return NONE;
-  const missing = hooks.missing?.();
-  if (missing)
-    return {
-      stop: { answer: "deny", hook: run.map((hook) => hook.name).join(", "), words: missing },
-      notes: [],
-    };
   const answers = await Promise.all(
     run.map(async (hook) => ({
       hook,
@@ -111,13 +105,6 @@ export async function afterCall(
   const call = wireCall(runtime, cwd, tool, input, options.appTools);
   const run = covering(hooks, "PostToolUse", call.tool);
   if (run.length === 0) return none;
-  const missing = hooks.missing?.();
-  if (missing)
-    return {
-      fail: { hook: run.map((hook) => hook.name).join(", "), words: missing },
-      context: [],
-      notes: [],
-    };
   const answers = await Promise.all(
     run.map(async (hook) => ({
       hook,
@@ -177,9 +164,25 @@ function wireInput(
   });
 }
 
-/** The words a crewmate's result carries after a call whose hook failed it or added words. */
-export function afterWords(after: PostHooks): string | undefined {
+/**
+ * The words of hooks that let a call go on with another non-zero exit
+ * (docs/hooks.md, "Answers"): the crewmate reads them with the call's
+ * result, or with the gate's stop.
+ */
+export function beforeWords(notes: readonly string[]): string | undefined {
+  if (notes.length === 0) return undefined;
+  // i18n-exempt: served to the crewmate's model, never shown
+  return notes.map((note) => `A hook said before this call: ${note}`).join("\n");
+}
+
+/**
+ * The words a crewmate's result carries after a call whose hook failed it or
+ * added words, after the words its before-call hooks gave.
+ */
+export function afterWords(after: PostHooks, before: readonly string[] = []): string | undefined {
   const lines: string[] = [];
+  const said = beforeWords(before);
+  if (said) lines.push(said);
   // i18n-exempt: served to the crewmate's model, never shown
   if (after.fail)
     lines.push(
@@ -190,4 +193,28 @@ export function afterWords(after: PostHooks): string | undefined {
   // i18n-exempt: served to the crewmate's model, never shown
   for (const note of after.notes) lines.push(`A hook said: ${note}`);
   return lines.length > 0 ? lines.join("\n") : undefined;
+}
+
+/** Cut to `max` characters, saying so, as the home's schema would refuse longer. */
+function cut(text: string, max: number): string {
+  if (text.length <= max) return text;
+  // i18n-exempt: a length note inside a hook's own words, which stay as the hook wrote them
+  const note = ` [cut: ${text.length} characters]`;
+  return `${text.slice(0, max - note.length)}${note}`;
+}
+
+/**
+ * A hook's answer as the gate action carries it to the home, its name and
+ * words cut to what the home reads: a refused ask would leave the stop
+ * unrecorded and an ask that no yes could lift.
+ */
+export function hookAction(
+  answer: "deny" | "ask" | "fail-result",
+  from: { hook: string; words: string },
+): NonNullable<GateAction["hook"]> {
+  return {
+    answer,
+    name: cut(from.hook, GATE_HOOK_NAME_MAX),
+    words: cut(from.words, GATE_HOOK_WORDS_MAX),
+  };
 }

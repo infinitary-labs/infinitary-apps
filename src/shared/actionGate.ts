@@ -39,6 +39,10 @@ export const GATE_INPUT_MAX = 100_000;
  */
 export const GATE_CALL_MAX = FRAME_TEMPLATE_MAX_BYTES;
 
+/** The longest hook name and words a gate action carries; the computer cuts longer ones (`hookAction`). */
+export const GATE_HOOK_NAME_MAX = 4096;
+export const GATE_HOOK_WORDS_MAX = 16_384;
+
 export const gateActionSchema = z.object({
   runtime: gateRuntimeSchema,
   /** The tool's name as its runtime calls it. */
@@ -87,8 +91,8 @@ export const gateActionSchema = z.object({
   hook: z
     .object({
       answer: z.enum(["deny", "ask", "fail-result"]),
-      name: z.string().max(4096),
-      words: z.string().max(16_384),
+      name: z.string().max(GATE_HOOK_NAME_MAX),
+      words: z.string().max(GATE_HOOK_WORDS_MAX),
     })
     .optional(),
 });

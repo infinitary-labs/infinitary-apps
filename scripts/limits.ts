@@ -59,8 +59,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.
   "src/shared/hooks.ts": {
-    HOOK_TIMEOUT_MAX_SECONDS: physical(
-      "a timer waits at most 2^31 - 1 ms; a longer time limit waits that long, about 24 days",
+    HOOK_TIMEOUT_MAX_SECONDS: outside(
+      "the Claude client library gives a hook callback 10 minutes by default; a hook naming more is listed as Not run, and the person shortens it or splits its work",
     ),
     HOOKS_MAX: physical(
       "hooks past the 64th are listed as Not run; the person removes hooks they no longer use",
@@ -145,6 +145,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/actionGate.ts": {
+    GATE_HOOK_NAME_MAX: physical(
+      "a longer hook name is cut on the computer, saying so, and the gate still records and holds the stop",
+    ),
+    GATE_HOOK_WORDS_MAX: physical(
+      "a hook's longer words are cut on the computer, saying so; the crewmate reads the hook's whole words there",
+    ),
     GATE_INPUT_MAX: physical(
       "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
     ),

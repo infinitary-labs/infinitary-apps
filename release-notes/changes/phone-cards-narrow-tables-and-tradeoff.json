@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "phone-cards-narrow-tables-and-tradeoff",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Wide tables and option charts fit narrow cards",
+      "body": "A table on a narrow card, such as on an iPhone or a card dragged to its smallest width, no longer runs off the edge. Each row stacks, with every cell under its column's name. On an option chart, each box shows its round or square button again, with a brighter edge, so it is clear you can tap it.",
+      "provenance": {
+        "origin": "change"
+      },
+      "picture": {
+        "dark": "phone-cards-narrow-tables-and-tradeoff-dark.webp",
+        "light": "phone-cards-narrow-tables-and-tradeoff-light.webp",
+        "alt": "A narrow decision card: a table stacked into rows with each folder and status under its own column name, then a question whose three option boxes each show a round button"
+      }
+    }
+  ],
+  "exclusions": []
+}

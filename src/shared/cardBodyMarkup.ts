@@ -2,6 +2,7 @@ import { withAppParts } from "./appParts";
 import { cardNavigationParts } from "./cardParts";
 import { REVISION_TARGETS_MAX } from "./cards";
 import { splitCardBodyUrls } from "./linkify";
+import { withTableLabels } from "./tableLabels";
 import { withTradeoffCharts } from "./tradeoffChart";
 
 /**
@@ -55,9 +56,11 @@ function plainTextBody(text: string): string {
  * Last, each app part the body names takes this build's own code in its place
  * (`withAppParts`; docs/card-authoring.md, "Parts by reference"), after every
  * offset above was read against the body as written, so every reader that
- * draws or hashes the body's scripts draws the part's; and each tradeoff
+ * draws or hashes the body's scripts draws the part's; each tradeoff
  * table is drawn as its chart, the table folded under it
- * (`withTradeoffCharts`; docs/card-authoring.md, "The tradeoff chart").
+ * (`withTradeoffCharts`; docs/card-authoring.md, "The tradeoff chart"); and
+ * each table with a header row is marked to stack on a narrow card
+ * (`withTableLabels`; docs/card-authoring.md, "Tables on a narrow card").
  */
 export function cardBodyMarkup(
   body: string,
@@ -95,5 +98,5 @@ export function cardBodyMarkup(
 
 /** The app's own parts and drawings, put in the markup after every offset was read. */
 function drawnParts(html: string): string {
-  return withTradeoffCharts(withAppParts(html));
+  return withTableLabels(withTradeoffCharts(withAppParts(html)));
 }

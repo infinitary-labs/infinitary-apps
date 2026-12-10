@@ -1,13 +1,15 @@
 /**
  * A program as the crew runs it (docs/programs.md; `CrewPrograms`). These
  * cases pin the behaviour no other test reaches: its ask() answered through
- * the one-question session, a part the host refuses to file, and a drop
- * while a part is underway. Each runs the script in the real program
+ * the one-question session, a part the host refuses to file, a drop
+ * while a part is underway, and the program's cost limit card coming down
+ * when its script ends. Each runs the script in the real program
  * process and reads the record, the first mate's wake and the answer.
  */
 
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import { describe, expect, it, vi } from "vitest";
 import {
   type FakeCrewmate,
@@ -17,7 +19,10 @@ import {
   setup,
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { costCardId } from "../orchestrator/costLimits";
 import { forkChildProcess } from "../sql/forkChildProcess";
+import { CostLimitStore } from "../storage/costLimitStore";
+import { UsageStore } from "../storage/usageStore";
 
 const PROGRAM_WAIT = { timeout: 20_000, interval: 25 };
 const programProcess = forkChildProcess(
@@ -107,4 +112,58 @@ describe("a program the crew runs", () => {
     // The script never finished: the first mate hears no program end.
     expect(h.ops.join("\n")).not.toContain(`the program on task ${h.program.key}`);
   });
+
+  // Issue 526: a program's cost limit card stayed up after its script
+  // ended, and every button refused because its task was closed.
+  it.each([
+    {
+      end: "fails",
+      script: `await ask("Which file?", FILE); throw new Error("the meter file is gone");`,
+      status: "dropped",
+    },
+    { end: "returns", script: `return await ask("Which file?", FILE);`, status: "done" },
+  ])(
+    "takes its cost limit card down when its script $end and it closes",
+    async ({ script, status }) => {
+      let usage: UsageStore | undefined;
+      let answer: (text: string) => void = () => {};
+      let asking = false;
+      const asked = new Promise<string>((resolve) => {
+        answer = resolve;
+      });
+      const h = await running(
+        `const FILE = { type: "object", properties: { file: { type: "string" } } }; ${script}`,
+        {
+          answerJson: async () => {
+            asking = true;
+            return { text: await asked };
+          },
+          costLimits: (db) => {
+            usage = new UsageStore(db);
+            return { store: new CostLimitStore(db), appLimit: () => DEFAULT_COST_LIMIT };
+          },
+        },
+      );
+      await vi.waitFor(() => expect(asking).toBe(true), PROGRAM_WAIT);
+      // $51.50 passes the app's default $50 limit, held while the script waits on its ask.
+      usage?.record({
+        taskId: h.program.id,
+        usage: { input: 90_000, output: 3_000, cost: 51.5 },
+        at: Date.now(),
+      });
+      h.supervisor.costLimits.recorded(h.program.id);
+      await vi.waitFor(
+        () => expect(h.cards().map((card) => card.id)).toContain(costCardId(h.program.id)),
+        PROGRAM_WAIT,
+      );
+
+      answer('{"file":"src/meter.ts"}');
+      await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe(status), PROGRAM_WAIT);
+      await vi.waitFor(
+        () => expect(h.cards().map((card) => card.id)).not.toContain(costCardId(h.program.id)),
+        PROGRAM_WAIT,
+      );
+    },
+    30_000,
+  );
 });

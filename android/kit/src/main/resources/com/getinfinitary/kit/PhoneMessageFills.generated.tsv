@@ -4540,6 +4540,18 @@ settingsDecisionsProviderShared	model,provider,vendor
 settingsDecisionsProviderUnavailable	provider	
 settingsDecisionsRemove	model	
 settingsDecisionsReplaceKey	model	
+settingsDecisionsSelfHosted		
+settingsDecisionsSelfHostedAddress		
+settingsDecisionsSelfHostedAddressPlaceholder		
+settingsDecisionsSelfHostedCost		
+settingsDecisionsSelfHostedFloor		
+settingsDecisionsSelfHostedForm		
+settingsDecisionsSelfHostedKeyLabel		
+settingsDecisionsSelfHostedKeyPlaceholder		
+settingsDecisionsSelfHostedModel		
+settingsDecisionsSelfHostedShared	address	
+settingsDecisionsSelfHostedTurnOn		
+settingsDecisionsSelfHostedVendor		
 settingsDecisionsSubtitle		
 settingsDecisionsTurnOff	model	
 settingsDecisionsTurnOnThrough	model,provider	

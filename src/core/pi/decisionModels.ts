@@ -197,7 +197,8 @@ export const TYPESAFE_INPUT_PRICE_PER_MTOK = 0.042;
 export async function classifyTypeSafe(input: {
   model: string;
   endpoint: string;
-  key: string;
+  /** The app-owned key, or undefined for a self-hosted server that takes none. */
+  key: string | undefined;
   context: ClassifierContext;
   signal: AbortSignal;
   timeoutMs: number;
@@ -205,11 +206,15 @@ export async function classifyTypeSafe(input: {
 }) {
   const observer = classifierObserver(
     (async (url, init) => {
-      // The app-owned private key enters only this bounded request. Pi receives
-      // no ambient credential or configuration source.
+      // The app-owned private key enters only this bounded request, and only
+      // when there is one: a self-hosted server may take no key at all. Pi
+      // receives no ambient credential or configuration source.
       const response = await input.http(String(url), {
         method: init?.method,
-        headers: { Authorization: `Bearer ${input.key}`, "Content-Type": "application/json" },
+        headers: {
+          ...(input.key ? { Authorization: `Bearer ${input.key}` } : {}),
+          "Content-Type": "application/json",
+        },
         body: new TextEncoder().encode(String(init?.body ?? "")),
         signal: init?.signal ?? input.signal,
         responseType: "bytes",

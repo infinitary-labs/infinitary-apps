@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "self-hosted-decision-server",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Decisions can be answered by a server you host yourself",
+      "body": "Infinitary answers small questions about your work, such as what kind of task a new message is and which screen to open, and it can now ask a server you run yourself instead of a hosted one. In Settings, Intelligence, Decisions, choose Use your own server, then type the server's address, the name of its model, and how sure it must be before it answers. The server's key is optional. Infinitary asks once, on an approval screen naming the server, before it answers, and if the server cannot answer, your own models answer instead.",
+      "picture": {
+        "dark": "self-hosted-decision-server-dark.webp",
+        "light": "self-hosted-decision-server-light.webp",
+        "alt": "Settings, Intelligence: the Decisions panel with the Use your own server form open, its Server address filled with http://127.0.0.1:8080/v1/systemone, Model alias mlx-decision and Abstention floor 0.6, above the Uses list"
+      },
+      "noDocsSite": "No docs site page covers decision models or the servers that answer them, so no page needs to change.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -2,6 +2,7 @@ import {
   DEFAULT_DECISIONS,
   type DecisionQuestion,
   type DecisionsSettings,
+  SELF_HOSTED_DECISION_ID,
 } from "@shared/decisions";
 import {
   DECISION_APPROVAL_VERSION,
@@ -15,6 +16,7 @@ import { CARD_READINGS } from "./cardReader";
 import {
   AdaptedDecisionModel,
   adapterOptions,
+  type DecisionKeys,
   type DecisionModel,
   DecisionModels,
   type DecisionRun,
@@ -396,6 +398,114 @@ describe("DecisionModels", () => {
     expect(view.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
     expect(view.settings.egress.jev).toBeUndefined();
     expect(view.natives[0]?.state).toBe("absent");
+  });
+});
+
+describe("a self-hosted System One server", () => {
+  // Intent: the captain's plan - a self-hosted server reuses the native
+  // System One path, its key is optional, and the same egress, consent and
+  // fail-soft rules apply to it as to Jev.
+
+  const SELF_HOSTED: DecisionsSettings = {
+    version: 1,
+    answerer: {
+      kind: "self-hosted",
+      endpoint: "http://127.0.0.1:8080/v1/systemone",
+      model: "mlx-decision",
+      abstainBelow: 0.6,
+    },
+    egress: { "self-hosted": { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+  };
+
+  function selfHostedService(
+    adapted: DecisionModel,
+    selfHosted: DecisionModel,
+    settings: DecisionsSettings = SELF_HOSTED,
+    keys: DecisionKeys = {
+      has: () => true,
+      read: () => STORED_KEY,
+      set: () => {},
+      remove: () => {},
+    },
+  ): DecisionModels {
+    return new DecisionModels({
+      settings: settingsPort(settings),
+      adapted,
+      createSelfHosted: () => selfHosted,
+      keys,
+    });
+  }
+
+  it("answers with the self-hosted server while its egress is on and approved", async () => {
+    const answers = await selfHostedService(
+      answering("adapted", false, "left"),
+      answering("self-hosted", true, "right", 42),
+    ).decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(answers.q).toMatchObject({ value: "right", outcome: "answered" });
+  });
+
+  it("answers with no key stored, because a self-hosted server may take none", async () => {
+    const answers = await selfHostedService(
+      answering("adapted", false, "left"),
+      answering("self-hosted", true, "right"),
+      SELF_HOSTED,
+      { has: () => false, read: () => undefined, set: () => {}, remove: () => {} },
+    ).decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(answers.q).toMatchObject({ value: "right", outcome: "answered" });
+  });
+
+  it("stays on the adapter when the self-hosted egress is off", async () => {
+    const answers = await selfHostedService(
+      answering("adapted", false, "left"),
+      answering("self-hosted", true, "right"),
+      {
+        ...SELF_HOSTED,
+        egress: { "self-hosted": { enabled: false, consentedVersion: DECISION_APPROVAL_VERSION } },
+      },
+    ).decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(answers.q?.source).toBe("adapted/v1");
+  });
+
+  it("lets the adapter answer when the server fails, and says so on the record", async () => {
+    const answers = await selfHostedService(
+      answering("adapted", false, "left"),
+      failing("self-hosted", true, "rate-limited"),
+    ).decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(answers.q).toMatchObject({ value: "left", outcome: "answered", source: "adapted/v1" });
+    expect(answers.q?.detail).toBe(
+      "decision model self-hosted failed: rate-limited; answered by adapted:adapted/v1",
+    );
+  });
+
+  it("shows the server's row in the view, and removing it falls back to auto", async () => {
+    const service = selfHostedService(
+      answering("adapted", false, "left"),
+      answering("self-hosted", true, "right", 42),
+    );
+    expect(service.view().selfHosted).toMatchObject({ state: "ready", consented: true });
+    const removed = service.removeKey(SELF_HOSTED_DECISION_ID);
+    expect(removed.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+    expect(removed.selfHosted).toBeUndefined();
   });
 });
 

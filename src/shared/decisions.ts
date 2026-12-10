@@ -33,6 +33,20 @@ import { catalogEntry } from "./providers";
 export const decisionModelIdSchema = z.literal("jev");
 export type DecisionModelId = z.infer<typeof decisionModelIdSchema>;
 
+/** The id the self-hosted System One server's key, egress and row use. */
+export const SELF_HOSTED_DECISION_ID = "self-hosted";
+
+/**
+ * The id a decision key is stored under (`DecisionKeyStore`): a pinned
+ * catalog row's id, or the self-hosted server's. The self-hosted key is
+ * optional, so that id may have no key at all.
+ */
+export const decisionKeyIdSchema = z.union([
+  decisionModelIdSchema,
+  z.literal(SELF_HOSTED_DECISION_ID),
+]);
+export type DecisionKeyId = z.infer<typeof decisionKeyIdSchema>;
+
 /**
  * The shapes a typed question can take. A yes/no question is a two-option
  * `choice`; it needs no third shape. `score` is here because the class is
@@ -197,6 +211,46 @@ export function decisionModelRow(id: DecisionModelId): DecisionModelCatalogRow {
 }
 
 /**
+ * What a native decision model needs to serve a question: its id, display
+ * name, vendor, endpoint, pinned model alias and abstention floor. A pinned
+ * catalog row and a self-hosted server both fill it.
+ */
+export type DecisionEndpointRow = {
+  id: string;
+  name: string;
+  vendor: string;
+  endpoint: string;
+  model: string;
+  abstainBelow: number;
+};
+
+/**
+ * The System One endpoint a self-hosted server address names: the address
+ * as it stands when its path already ends in `systemone`, else `systemone`
+ * appended to its path - the same rule the provider decision path uses
+ * (`classifyWithProvider`). Undefined for anything that is not an http(s)
+ * address with a host, so the form can refuse it before it is saved.
+ */
+export function systemOneEndpoint(address: string): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+  if (!url.hostname) return undefined;
+  const base = url.href.replace(/\/+$/u, "");
+  if (/\/systemone$/iu.test(new URL(base).pathname)) return base;
+  return new URL("systemone", `${base}/`).href;
+}
+
+/** Whether a self-hosted server address names a reachable System One endpoint. */
+export function isSystemOneAddress(address: string): boolean {
+  return systemOneEndpoint(address) !== undefined;
+}
+
+/**
  * The feed's note, once per key, when a native model's vendor rejects the
  * key (its own 401): the row says key rejected and the user's own models
  * answer until the key is replaced. `name` is the model's catalog name.
@@ -213,7 +267,9 @@ export function decisionKeyRejectedNote(name: string): string {
  * usable only while its egress is on and its key is stored. `provider` is a
  * decision model a signed-in account's Pi catalog lists, such as
  * OpenRouter's or OpenCode Go's, usable only while that provider's egress is
- * on. `openrouter` is how a home before `decision-providers` saved an
+ * on. `self-hosted` is a server the person names themselves, speaking the
+ * same System One protocol as Jev, usable only while its egress is on; its
+ * key is optional. `openrouter` is how a home before `decision-providers` saved an
  * OpenRouter pick: it is still read, as provider `openrouter`
  * (`decisionProviderPick`), and this home never writes it.
  */
@@ -228,6 +284,19 @@ export const decisionAnswererSchema = z.discriminatedUnion("kind", [
     kind: z.literal("provider"),
     provider: z.string().min(1),
     model: z.string().min(1),
+  }),
+  z.strictObject({
+    kind: z.literal("self-hosted"),
+    /**
+     * The server's address. An address whose path already ends in
+     * `/systemone` is valid as it stands; any other http(s) address gets
+     * `systemone` appended to its path when the request is built.
+     */
+    endpoint: z.string().min(1).refine(isSystemOneAddress),
+    /** The model alias the server serves. */
+    model: z.string().min(1),
+    /** Below this certainty the implementation answers the question's abstention. */
+    abstainBelow: z.number().min(0).max(1),
   }),
 ]);
 export type DecisionAnswerer = z.infer<typeof decisionAnswererSchema>;
@@ -248,17 +317,20 @@ export function decisionModelDone(value: unknown): string {
   const name =
     answerer.kind === "native"
       ? answerer.id
-      : pick
-        ? `${decisionProviderName(pick.provider)} · ${pick.model}`
-        : answerer.kind === "adapted" && answerer.offering !== "auto"
-          ? answerer.offering
-          : undefined;
+      : answerer.kind === "self-hosted"
+        ? answerer.model
+        : pick
+          ? `${decisionProviderName(pick.provider)} · ${pick.model}`
+          : answerer.kind === "adapted" && answerer.offering !== "auto"
+            ? answerer.offering
+            : undefined;
   // i18n-exempt: served to the first mate, which reads English
   return `decision model ${name ?? "Auto"}`;
 }
 
-/** The egress entry the answerer's approval lives in: a native model's id or a provider's. */
+/** The egress entry the answerer's approval lives in: a native model's id, a provider's, or the self-hosted server's. */
 export function decisionEgressKey(answerer: DecisionAnswerer): string | undefined {
+  if (answerer.kind === "self-hosted") return SELF_HOSTED_DECISION_ID;
   return answerer.kind === "native" ? answerer.id : decisionProviderPick(answerer)?.provider;
 }
 
@@ -429,6 +501,25 @@ export function providerDecisionConsent(
   ];
 }
 
+/**
+ * The approval screen for a self-hosted System One server. It names the
+ * server's address, states what Infinitary sends, and says the server runs
+ * on the person's own machine with no per-token charge. Its key is optional
+ * and entered write-only in the dialog.
+ */
+export function selfHostedDecisionConsent(address: string): DecisionConsentText {
+  return [
+    m.settingsDecisionsSelfHostedShared({ address }),
+    m.settingsDecisionsProviderChoice(),
+    m.settingsDecisionsSelfHostedCost(),
+  ];
+}
+
+/** The Decisions row's line while the self-hosted server answers. */
+export function selfHostedDecisionLine(model: string): string {
+  return m.settingsDecisionsLineNative({ model, vendor: m.settingsDecisionsSelfHostedVendor() });
+}
+
 /** What a pick's test question came to, as the provider's model list says it; nothing once answered. */
 export function decisionCheckLine(
   check: DecisionCheck,
@@ -515,6 +606,22 @@ export const decisionsViewSchema = z.strictObject({
     .optional(),
   /** Each enabled, signed-in provider whose catalog lists decision models; absent on an older home. */
   providers: z.array(decisionProviderViewSchema).optional(),
+  /**
+   * The self-hosted server's row state, while it is the named answerer;
+   * absent on a home before `decision-self-hosted` and while another
+   * answerer answers.
+   */
+  selfHosted: z
+    .strictObject({
+      state: decisionRowStateSchema,
+      /** Whether a key is stored at all; never the key. The key is optional. */
+      keyStored: z.boolean(),
+      /** Whether the person has approved it on any approval screen. */
+      consented: z.boolean(),
+      /** The last answer this server gave, for the row's mono line. */
+      last: lastAnswerSchema,
+    })
+    .optional(),
   natives: z.array(
     z.strictObject({
       id: decisionModelIdSchema,
@@ -548,6 +655,20 @@ export function decisionsViewBeforeChecks(view: DecisionsView): DecisionsView {
       models: row.models.map(({ refused: _refused, ...model }) => model),
     })),
   };
+}
+
+/**
+ * The view as a view from before `decision-self-hosted` draws it, for a view
+ * that reads the answerer and this view strictly: a self-hosted pick reads
+ * as auto, which that view can name, and the self-hosted row goes.
+ */
+export function decisionsViewBeforeSelfHosted(view: DecisionsView): DecisionsView {
+  const { selfHosted: _selfHosted, ...rest } = view;
+  const answerer: DecisionAnswerer =
+    view.settings.answerer.kind === "self-hosted"
+      ? { kind: "adapted", offering: "auto" }
+      : view.settings.answerer;
+  return { ...rest, settings: { ...view.settings, answerer } };
 }
 
 /**

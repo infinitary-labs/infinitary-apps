@@ -1,5 +1,5 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
-import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
+import type { DecisionKeyId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import {
   DECISION_MODEL_CATALOG,
   decisionProviderName,
@@ -105,8 +105,8 @@ export function ModelsSection({
   /** The row, never a key. */
   onSetDecisions: (decisions: DecisionsSettings) => unknown;
   /** Write-only: the key goes down, the row's new state comes back. */
-  onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
-  onRemoveDecisionKey: (id: DecisionModelId) => void;
+  onSetDecisionKey: (id: DecisionKeyId, key: string) => Promise<boolean>;
+  onRemoveDecisionKey: (id: DecisionKeyId) => void;
   /** One use switched, after the consent dialog when it asks first. */
   onSetDecisionUse: (request: DecisionUseRequest) => void;
 }) {
@@ -316,6 +316,9 @@ function decisionsSummary(
   if (answerer.kind === "native") {
     const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === answerer.id);
     return m.settingsModelsSummaryDecisions({ model: row?.name ?? answerer.id });
+  }
+  if (answerer.kind === "self-hosted") {
+    return m.settingsModelsSummaryDecisions({ model: answerer.model });
   }
   const pick = decisionProviderPick(answerer);
   if (pick)

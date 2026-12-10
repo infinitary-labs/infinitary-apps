@@ -3,8 +3,8 @@ import type {
   DecisionAnswer,
   DecisionCaller,
   DecisionCheck,
+  DecisionKeyId,
   DecisionModelCatalogRow,
-  DecisionModelId,
   DecisionOffering,
   DecisionPinState,
   DecisionQuestion,
@@ -20,6 +20,7 @@ import {
   decisionKeyRejectedNote,
   decisionProviderPick,
   parseDecisionOffering,
+  SELF_HOSTED_DECISION_ID,
 } from "@shared/decisions";
 import {
   DECISION_APPROVAL_VERSION,
@@ -396,10 +397,10 @@ export class AdaptedDecisionModel implements DecisionModel {
 }
 
 export type DecisionKeys = {
-  has(id: DecisionModelId): boolean;
-  read(id: DecisionModelId): string | undefined;
-  set(id: DecisionModelId, key: string): void;
-  remove(id: DecisionModelId): void;
+  has(id: DecisionKeyId): boolean;
+  read(id: DecisionKeyId): string | undefined;
+  set(id: DecisionKeyId, key: string): void;
+  remove(id: DecisionKeyId): void;
 };
 
 export type DecisionModelsOptions = {
@@ -438,6 +439,16 @@ export type DecisionModelsOptions = {
    * default" is enforced in code rather than by remembering to check.
    */
   createNative?: (row: DecisionModelCatalogRow, key: string) => DecisionModel;
+  /**
+   * Builds the self-hosted server's model around its address, model alias,
+   * abstention floor and optional key. The key is undefined when the person
+   * stored none, which a self-hosted server may accept. Absent in a host
+   * that serves none.
+   */
+  createSelfHosted?: (
+    config: { endpoint: string; model: string; abstainBelow: number },
+    key: string | undefined,
+  ) => DecisionModel;
   recordUsage?: (input: { taskId: string } & DecisionUsage) => void;
   /**
    * One feed line, when a native model's key is rejected by its own vendor.
@@ -457,8 +468,8 @@ export class DecisionModels {
   private readonly last = new Map<string, { value: string; tokens: number; at: number }>();
   /** Whether the vendor rejected this key. Cleared when a new key is stored. */
   private readonly rejected = new Set<string>();
-  /** Built once per key, so a stored key is not re-read on every decision. */
-  private cachedNative: { id: string; key: string; model: DecisionModel } | undefined;
+  /** Built once per key and pick, so a stored key is not re-read on every decision. */
+  private cachedNative: { id: string; signature: string; model: DecisionModel } | undefined;
   /** Counts every use switch set since launch (`switchMark`). */
   private useSets = 0;
   /** Counts every `setSettings` call, so a check's pass never lands over a later write. */
@@ -609,6 +620,7 @@ export class DecisionModels {
         this.signedInProvider(pick.provider)?.models.find((model) => model.id === pick.model)
           ?.name ?? pick.model
       );
+    if (answerer.kind === "self-hosted") return answerer.model;
     if (answerer.kind !== "native") return null;
     return DECISION_MODEL_CATALOG.find((row) => row.id === answerer.id)?.name ?? null;
   }
@@ -621,12 +633,34 @@ export class DecisionModels {
       settings.answerer.kind === "adapted" && settings.answerer.offering !== "auto"
         ? (this.options.pinState?.(settings.answerer.offering) ?? "ready")
         : undefined;
+    // The self-hosted server's row, while it is the named answerer. Its key
+    // is optional, so a stored key is not what makes it ready: its egress and
+    // approval are.
+    const selfHosted =
+      settings.answerer.kind === "self-hosted"
+        ? (() => {
+            const id = SELF_HOSTED_DECISION_ID;
+            const egress = settings.egress[id];
+            const consented = (egress?.consentedVersion ?? -1) >= DECISION_FIRST_APPROVAL_VERSION;
+            return {
+              state: !(egress?.enabled && consented)
+                ? ("off" as const)
+                : this.rejected.has(id)
+                  ? ("key-rejected" as const)
+                  : ("ready" as const),
+              keyStored: this.options.keys?.has(id) ?? false,
+              consented,
+              last: this.last.get(id) ?? null,
+            };
+          })()
+        : undefined;
     return {
       settings,
       stateVersion: DECISION_FIRST_APPROVAL_VERSION,
       approvalVersion: DECISION_APPROVAL_VERSION,
       uses: decisionUsesView(settings, this.options.settings.getDecisionUses()),
       ...(pinned ? { pinned } : {}),
+      ...(selfHosted ? { selfHosted } : {}),
       providers: (this.options.providers?.signedIn() ?? []).map(({ provider, models }) => {
         const egress = settings.egress[provider];
         const consented = (egress?.consentedVersion ?? -1) >= DECISION_FIRST_APPROVAL_VERSION;
@@ -765,7 +799,7 @@ export class DecisionModels {
    * an older view never approves a newer screen by echoing a newer number.
    * A key replaced later keeps an approval already given.
    */
-  setKey(id: DecisionModelId, key: string): DecisionsView {
+  setKey(id: DecisionKeyId, key: string): DecisionsView {
     this.options.keys?.set(id, key);
     this.rejected.delete(id);
     this.cachedNative = undefined;
@@ -784,8 +818,8 @@ export class DecisionModels {
     return this.view();
   }
 
-  /** "Remove Jev": the key goes, the egress goes off, the pick falls back. */
-  removeKey(id: DecisionModelId): DecisionsView {
+  /** "Remove Jev" or "Remove your server": the key goes, the egress goes off, the pick falls back. */
+  removeKey(id: DecisionKeyId): DecisionsView {
     this.options.keys?.remove(id);
     this.rejected.delete(id);
     this.last.delete(id);
@@ -799,7 +833,9 @@ export class DecisionModels {
       answerer:
         settings.answerer.kind === "native" && settings.answerer.id === id
           ? { kind: "adapted", offering: "auto" }
-          : settings.answerer,
+          : settings.answerer.kind === "self-hosted" && id === SELF_HOSTED_DECISION_ID
+            ? { kind: "adapted", offering: "auto" }
+            : settings.answerer,
     });
     return this.view();
   }
@@ -822,6 +858,25 @@ export class DecisionModels {
       if (!offered?.models.some((model) => model.id === pick.model)) return undefined;
       return this.options.providers?.create(pick.provider, pick.model);
     }
+    if (settings.answerer.kind === "self-hosted") {
+      const id = SELF_HOSTED_DECISION_ID;
+      const egress = settings.egress[id];
+      if (!egress?.enabled) return undefined;
+      if ((egress.consentedVersion ?? -1) < DECISION_FIRST_APPROVAL_VERSION) return undefined;
+      const create = this.options.createSelfHosted;
+      if (!create) return undefined;
+      const { endpoint, model, abstainBelow } = settings.answerer;
+      // The self-hosted key is optional: a server on the person's own machine
+      // may accept no key at all, so an absent key is not a refusal here.
+      const key = this.options.keys?.read(id);
+      const signature = JSON.stringify([endpoint, model, abstainBelow, key ?? null]);
+      if (this.cachedNative?.id === id && this.cachedNative.signature === signature) {
+        return this.cachedNative.model;
+      }
+      const built = create({ endpoint, model, abstainBelow }, key);
+      this.cachedNative = { id, signature, model: built };
+      return built;
+    }
     if (settings.answerer.kind !== "native") return undefined;
     const id = settings.answerer.id;
     const egress = settings.egress[id];
@@ -831,13 +886,13 @@ export class DecisionModels {
     if (!key) return undefined;
     const create = this.options.createNative;
     if (!create) return undefined;
-    if (this.cachedNative?.id === id && this.cachedNative.key === key) {
+    if (this.cachedNative?.id === id && this.cachedNative.signature === key) {
       return this.cachedNative.model;
     }
     const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
     if (!row) return undefined;
     const model = create(row, key);
-    this.cachedNative = { id, key, model };
+    this.cachedNative = { id, signature: key, model };
     return model;
   }
 
@@ -889,7 +944,11 @@ export class DecisionModels {
       if (first.reason === "key-rejected" && !this.rejected.has(id)) {
         this.rejected.add(id);
         const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
-        this.options.onNote?.(decisionKeyRejectedNote(row?.name ?? id));
+        const answerer = this.decisions().answerer;
+        const name =
+          row?.name ??
+          (id === SELF_HOSTED_DECISION_ID && answerer.kind === "self-hosted" ? answerer.model : id);
+        this.options.onNote?.(decisionKeyRejectedNote(name));
       }
       return;
     }

@@ -3,12 +3,19 @@ import {
   DECISION_MODEL_CATALOG,
   DEFAULT_DECISIONS,
   type DecisionsView,
+  decisionAnswererSchema,
   decisionConsent,
+  decisionEgressKey,
   decisionKeyRejectedNote,
+  decisionModelDone,
   decisionProviderPick,
   decisionsSettingsSchema,
   decisionsViewBeforeProviders,
+  decisionsViewBeforeSelfHosted,
+  isSystemOneAddress,
   providerDecisionConsent,
+  SELF_HOSTED_DECISION_ID,
+  systemOneEndpoint,
 } from "./decisions";
 
 describe("decision consent wording", () => {
@@ -139,5 +146,96 @@ describe("decision settings from before decision-providers", () => {
       view({ kind: "provider", provider: "opencode-go", model: "jev-1.14" }),
     );
     expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+  });
+});
+
+describe("a self-hosted System One decision server", () => {
+  // Intent: the captain's plan - a server address, an optional key, a model
+  // alias and an abstention floor, reusing the native System One path - and
+  // his words that `/v1/systemone` is a valid server address as it stands.
+
+  it("names the System One endpoint an address points at", () => {
+    // An address whose path already ends in /systemone is used as it stands
+    // (the captain's words); any other http(s) address gets systemone
+    // appended to its path, the rule the provider decision path uses.
+    expect(systemOneEndpoint("http://127.0.0.1:8080/v1/systemone")).toBe(
+      "http://127.0.0.1:8080/v1/systemone",
+    );
+    expect(systemOneEndpoint("http://127.0.0.1:8080/v1")).toBe(
+      "http://127.0.0.1:8080/v1/systemone",
+    );
+    expect(systemOneEndpoint("http://127.0.0.1:8080")).toBe("http://127.0.0.1:8080/systemone");
+    expect(systemOneEndpoint("https://decision.example.com/v1/")).toBe(
+      "https://decision.example.com/v1/systemone",
+    );
+  });
+
+  it("refuses anything that is not an http(s) address with a host", () => {
+    expect(systemOneEndpoint("not a url")).toBeUndefined();
+    expect(systemOneEndpoint("ftp://127.0.0.1:8080/v1")).toBeUndefined();
+    expect(systemOneEndpoint("")).toBeUndefined();
+    expect(isSystemOneAddress("http://127.0.0.1:8080/v1/systemone")).toBe(true);
+    expect(isSystemOneAddress("ftp://127.0.0.1:8080/v1")).toBe(false);
+  });
+
+  it("reads a self-hosted answerer and refuses an address it cannot reach", () => {
+    const saved = decisionsSettingsSchema.parse({
+      ...DEFAULT_DECISIONS,
+      answerer: {
+        kind: "self-hosted",
+        endpoint: "http://127.0.0.1:8080/v1/systemone",
+        model: "mlx-decision",
+        abstainBelow: 0.6,
+      },
+    });
+    expect(saved.answerer).toEqual({
+      kind: "self-hosted",
+      endpoint: "http://127.0.0.1:8080/v1/systemone",
+      model: "mlx-decision",
+      abstainBelow: 0.6,
+    });
+    expect(
+      decisionsSettingsSchema.safeParse({
+        ...DEFAULT_DECISIONS,
+        answerer: {
+          kind: "self-hosted",
+          endpoint: "ftp://127.0.0.1:8080/v1",
+          model: "mlx-decision",
+          abstainBelow: 0.6,
+        },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("keys the self-hosted server's egress and names it on the done line", () => {
+    const answerer = decisionAnswererSchema.parse({
+      kind: "self-hosted",
+      endpoint: "http://127.0.0.1:8080/v1",
+      model: "mlx-decision",
+      abstainBelow: 0.6,
+    });
+    expect(decisionEgressKey(answerer)).toBe(SELF_HOSTED_DECISION_ID);
+    expect(decisionModelDone(answerer)).toBe("decision model mlx-decision");
+  });
+
+  it("gives an older view a self-hosted pick as auto and no self-hosted row", () => {
+    const view: DecisionsView = {
+      settings: {
+        ...DEFAULT_DECISIONS,
+        answerer: {
+          kind: "self-hosted",
+          endpoint: "http://127.0.0.1:8080/v1/systemone",
+          model: "mlx-decision",
+          abstainBelow: 0.6,
+        },
+        egress: { "self-hosted": { enabled: true, consentedVersion: 2 } },
+      },
+      stateVersion: 1,
+      selfHosted: { state: "ready", keyStored: false, consented: true, last: null },
+      natives: [],
+    };
+    const older = decisionsViewBeforeSelfHosted(view);
+    expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+    expect(older.selfHosted).toBeUndefined();
   });
 });

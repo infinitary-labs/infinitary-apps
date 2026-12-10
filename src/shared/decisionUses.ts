@@ -212,7 +212,12 @@ export function decisionApproval(settings: DecisionsSettings): number | null {
         ? answerer.id
         : answerer.kind === "provider"
           ? answerer.provider
-          : "openrouter"
+          : // The self-hosted server's egress entry, `SELF_HOSTED_DECISION_ID`
+            // in decisions.ts; spelled here so this module imports no value
+            // from decisions.ts and keeps the two from forming a cycle.
+            answerer.kind === "self-hosted"
+            ? "self-hosted"
+            : "openrouter"
     ];
   const seen = egress?.consentedVersion ?? -1;
   return egress?.enabled && seen >= DECISION_FIRST_APPROVAL_VERSION ? seen : null;

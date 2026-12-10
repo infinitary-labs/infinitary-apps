@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { DecisionModelId } from "@shared/decisions";
+import type { DecisionKeyId } from "@shared/decisions";
 
 /**
  * A native decision model's key, in its own tiny store (S7b, design section
@@ -24,16 +24,16 @@ import type { DecisionModelId } from "@shared/decisions";
 export class DecisionKeyStore {
   constructor(private readonly userData: string) {}
 
-  private dirFor(id: DecisionModelId): string {
+  private dirFor(id: DecisionKeyId): string {
     return join(this.userData, "decisions", id);
   }
 
-  private fileFor(id: DecisionModelId): string {
+  private fileFor(id: DecisionKeyId): string {
     return join(this.dirFor(id), "key");
   }
 
   /** Whether a key is stored at all. The one question outside callers may ask. */
-  has(id: DecisionModelId): boolean {
+  has(id: DecisionKeyId): boolean {
     return existsSync(this.fileFor(id));
   }
 
@@ -41,7 +41,7 @@ export class DecisionKeyStore {
    * The stored key, for the one caller that places it in a header. It is
    * deliberately not exported through any view, IPC response or event.
    */
-  read(id: DecisionModelId): string | undefined {
+  read(id: DecisionKeyId): string | undefined {
     try {
       const key = readFileSync(this.fileFor(id), "utf8").trim();
       return key.length > 0 ? key : undefined;
@@ -50,7 +50,7 @@ export class DecisionKeyStore {
     }
   }
 
-  set(id: DecisionModelId, key: string): void {
+  set(id: DecisionKeyId, key: string): void {
     const trimmed = key.trim();
     if (!trimmed) throw new Error("a decision model's key cannot be empty");
     const dir = this.dirFor(id);
@@ -64,7 +64,7 @@ export class DecisionKeyStore {
   }
 
   /** "Remove Jev": the key and its directory go; the D-13 purge does not touch them. */
-  remove(id: DecisionModelId): void {
+  remove(id: DecisionKeyId): void {
     rmSync(this.dirFor(id), { recursive: true, force: true });
   }
 }

@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+import { SELF_HOSTED_DECISION_ID, systemOneEndpoint } from "@shared/decisions";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -128,6 +129,23 @@ export function startHomeDecisions(options: {
         // packaged app never reads it, so the real endpoint cannot be
         // redirected in a build anyone runs.
         ...(standIns.jevUrl ? { endpoint: standIns.jevUrl } : {}),
+      }),
+    // The self-hosted server (docs/decision-models.md): the same native
+    // System One path as Jev, around the address, alias and floor the person
+    // named. Its key is optional, and the Jev dev/e2e override never touches
+    // it - the person's own address is authoritative.
+    createSelfHosted: (config, key) =>
+      new JevDecisionModel({
+        row: {
+          id: SELF_HOSTED_DECISION_ID,
+          name: config.model,
+          vendor: SELF_HOSTED_DECISION_ID,
+          endpoint: systemOneEndpoint(config.endpoint) ?? config.endpoint,
+          model: config.model,
+          abstainBelow: config.abstainBelow,
+        },
+        key: () => key,
+        keyOptional: true,
       }),
     recordUsage: options.recordUsage,
     onNote: options.onNote,

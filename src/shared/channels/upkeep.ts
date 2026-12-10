@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
+import { decisionKeyIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
 import { decisionUseRequestSchema } from "../decisionUses";
 import { homeUpdateSchema } from "../homeUpdate";
 import { keptFilesComputersSchema, keptFilesLengthSchema, keptFilesViewSchema } from "../keptFiles";
@@ -39,15 +39,15 @@ export const upkeepChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    /** The user's own key, write-only: the response is the row's new state. */
-    request: z.tuple([decisionModelIdSchema, z.string().min(1)]),
+    /** The user's own key, write-only: the response is the row's new state. The id is a pinned row's or the self-hosted server's. */
+    request: z.tuple([decisionKeyIdSchema, z.string().min(1)]),
     response: decisionsViewSchema,
   },
   "inf:decisions:key:remove": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([decisionModelIdSchema]),
+    request: z.tuple([decisionKeyIdSchema]),
     response: decisionsViewSchema,
   },
   /** One decision model use switched in Settings (`src/shared/decisionUses.ts`). */

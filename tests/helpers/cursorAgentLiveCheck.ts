@@ -34,7 +34,7 @@ import { type ProcessReading, readProcesses } from "../../src/core/placed/proces
 import type { ModelSession, SessionEvent, SessionResume } from "../../src/core/session/session";
 import { bindTools } from "../../src/core/session/tools";
 import { readDatabaseSnapshot } from "../../src/core/storage/db";
-import { readSession } from "../../src/core/storage/sessionReader";
+import { CLAUDE_SEAT_TOOL_SERVER, readSession } from "../../src/core/storage/sessionReader";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { codingSpec } from "./codingSession";
 import { crewmateToolDelegate } from "./crewmateToolDelegate";
@@ -130,17 +130,37 @@ function launchedStore(store: string, personHomes: readonly string[]): string {
  * The Cursor models the Models board placed in the record of a store the
  * isolated launcher ran the app on, by the ids it saved: each Cursor
  * offering with a level. The store is admitted as `liveCursorAccount`
- * admits it, and the record and its write-ahead log must be the store's
- * own files before a private copy of them is read, so nothing is opened
- * in a store the launcher did not make, or through a link, and the
- * store's own files gain no sidecar.
+ * admits it; then no program may have a file in it open, the app the
+ * launcher ran on it included, as the system's own reading (`holders`)
+ * shows, kept as `store-holders.json` in `evidenceDir` before anything in
+ * the store is read; and the record and its write-ahead log must be the
+ * store's own files before a private copy of them is read. So nothing is
+ * opened in a store the launcher did not make, or through a link, the
+ * store's own files gain no sidecar, and no app moves its log into the
+ * record between the copies of the two.
  */
-export function livePlacedModels(
+export async function livePlacedModels(
   store: string,
-  personHomes: readonly string[] = personHomesNow(),
-): string[] {
+  evidenceDir: string,
+  {
+    personHomes = personHomesNow(),
+    holders = SYSTEM_SWEEP.find,
+  }: { personHomes?: readonly string[]; holders?: ProgramSweep["find"] } = {},
+): Promise<string[]> {
+  const root = launchedStore(store, personHomes);
+  const reading = await holders(root);
+  writeFileSync(join(evidenceDir, "store-holders.json"), JSON.stringify(reading));
+  if (reading.status !== "checked") {
+    throw new Error(
+      `The programs with ${root} open were ${reading.status}, so the app may still be running on it.`,
+    );
+  }
+  if (reading.holders.length > 0) {
+    const named = reading.holders.map((holder) => `${holder.name} (${holder.pid})`).join(", ");
+    throw new Error(`${named} still has ${root} open: quit the app before its board is read.`);
+  }
   // The app's record (src/core/storage/db.ts).
-  const file = join(launchedStore(store, personHomes), "firstmate.db");
+  const file = join(root, "firstmate.db");
   own(file, "file");
   if (lstatSync(`${file}-wal`, { throwIfNoEntry: false })) own(`${file}-wal`, "file");
   const { assignments } = readDatabaseSnapshot(file, (db) => new SettingsStore(db).getModelSlots());
@@ -527,7 +547,11 @@ const TEARDOWN_MS = 60_000;
  * taken away. Its commands run in a scratch home (`commandHome`) with no
  * startup file in it, never the runner's, in the system's own zsh or bash
  * (`LIVE_COMMAND_SHELLS`), never one the runner's `SHELL` or `PATH` names;
- * on macOS or Linux with neither, no check runs. The session itself starts and
+ * on macOS or Linux with neither, no check runs. The program runs only the
+ * commands the check names (`commands`), each once, and none by default:
+ * the session refuses it every other command, a repeat, and every other
+ * tool of its own that asks, before it runs, while the app's own tools,
+ * answered by the stand-in, are allowed. The session itself starts and
  * stops the program, and the check sees what the program said it would
  * load and each message through the session's observer.
  *
@@ -559,6 +583,8 @@ export function liveCrewmate(input: {
   teardownMs?: number;
   /** How the end finds and stops programs left in the check's folder; the system's own by default. */
   sweep?: ProgramSweep;
+  /** The shell commands the program may run, by their words, each once; none when unset. */
+  commands?: readonly string[];
 }) {
   const commandShell = LIVE_COMMAND_SHELLS.find(isExecutable);
   if (process.platform !== "win32" && !commandShell) {
@@ -584,12 +610,31 @@ export function liveCrewmate(input: {
   const seen: Seen[] = [];
   const delegate = crewmateToolDelegate();
   const stopping = new AbortController();
+  const commandsLeft = [...(input.commands ?? [])];
+  const permits = (toolCall: Readonly<Record<string, unknown>>): boolean => {
+    const asked = toolCall.rawInput;
+    const call =
+      asked !== null && typeof asked === "object" ? (asked as Record<string, unknown>) : {};
+    // The program wraps a call of the app's tools as `<server>__<tool>`.
+    if (call.variant === "MCPTool") {
+      return (
+        typeof call.tool_name === "string" &&
+        call.tool_name.startsWith(`${CLAUDE_SEAT_TOOL_SERVER}__`)
+      );
+    }
+    if (toolCall.kind !== "execute" || typeof call.command !== "string") return false;
+    const at = commandsLeft.indexOf(call.command.trim());
+    if (at < 0) return false;
+    commandsLeft.splice(at, 1);
+    return true;
+  };
   const factory = createCursorAgentSessionFactory({
     clientVersion: "0.0.0-live",
     accountHome: (accountId) => (accountId === input.accountId ? input.home : undefined),
     program: input.program,
     observe: (message: CursorAgentSeen) => seen.push(message as Seen),
     stopOpening: stopping.signal,
+    permits,
     ...(input.isolationWaitMs !== undefined ? { isolationWaitMs: input.isolationWaitMs } : {}),
   });
   const spec = {

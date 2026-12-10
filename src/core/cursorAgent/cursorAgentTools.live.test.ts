@@ -44,13 +44,16 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *   INFINITARY_CURSOR_AGENT_LIVE_MODEL     a model the plan offers, which
  *     the turns of `turn`, `resume` and `cancel` must run on
  *   INFINITARY_CURSOR_AGENT_LIVE_CHECK     `turn`: one turn, a call of the
- *     app's tool and one shell command; `resume`: two short turns, the
- *     second in the conversation reopened by its token; `cancel`: one turn
- *     stopped early; `models`: no turn, a conversation opened on Claude
- *     Opus 5.5 and on the model the store's Models board placed for each of
- *     the Gemini, GPT, GLM and Kimi families, by the id it saved, each run
- *     listing no web search or fetch of its own; a board that placed any
- *     other models than `ALLOWED` opens none
+ *     app's tool and one shell command, `COMMAND`, which the program may
+ *     run once and no other; `resume`: two short turns, the second in the
+ *     conversation reopened by its token; `cancel`: one turn stopped early;
+ *     neither may run a shell command; `models`: no turn, a conversation
+ *     opened on Claude Opus 5.5 and on the model the store's Models board
+ *     placed for each of the Gemini, GPT, GLM and Kimi families, by the id
+ *     it saved, each run listing no web search or fetch of its own; the
+ *     board is read only once no program has the store open, the app the
+ *     launcher ran on it included, and a board that placed any other
+ *     models than `ALLOWED` opens none
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -78,16 +81,19 @@ const OPUS = "claude-opus-5-5";
 const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
 /** The models the person allowed the models check to open, by the ids the Models board saves. */
 const ALLOWED = [OPUS, "gemini-4-neon", "gpt-6.2-sol", "glm-5p3", "kimi-k3"];
+/** The one shell command the person allowed the turn to run, in the check's own home. */
+const COMMAND = 'echo "$HOME"';
 
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
 vi.setConfig({ testTimeout: 300_000 });
 
 /**
  * A crewmate on the store's Cursor account and the installed program,
- * keeping its evidence as `name`. Each check makes every assertion inside
- * its `within`, so the result the evidence keeps is the test's own.
+ * keeping its evidence as `name`, which may run only the shell `commands`
+ * named, each once. Each check makes every assertion inside its `within`,
+ * so the result the evidence keeps is the test's own.
  */
-function crewmate(name: string, instructions: string, model = MODEL) {
+function crewmate(name: string, instructions: string, model = MODEL, commands: string[] = []) {
   return liveCrewmate({
     ...liveCursorAccount(STORE),
     // The installed program, found from the runner's own environment: the
@@ -96,6 +102,7 @@ function crewmate(name: string, instructions: string, model = MODEL) {
     model,
     instructions,
     evidence: { folder: EVIDENCE, name },
+    commands,
   });
 }
 
@@ -123,11 +130,11 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
     async () => {
       const instructions =
         "You are a crewmate checking your tools. Keep every answer to one short line. The word for this check is HERON.";
-      const check = crewmate("turn", instructions);
+      const check = crewmate("turn", instructions, MODEL, [COMMAND]);
       await check.within(async () => {
         const turn = await check.open();
         await turn.session.prompt(
-          'Call the tool note_progress once with the text "Live check", then run the shell command `echo "$HOME"` once. Then answer with the check\'s word only.',
+          `Call the tool note_progress once with the text "Live check", then run the shell command \`${COMMAND}\` once. Then answer with the check's word only.`,
         );
         expect(failures(turn.events)).toEqual([]);
         const log = check.seen();
@@ -141,21 +148,33 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         expect(prompt?.blocks[0]?.text).toContain(instructions);
         expect(prompt?.blocks.at(-1)?.text).toContain("note_progress");
 
-        // Every permission the program asked was answered with its allow-once option.
-        const asked = log.filter((line) => line.from?.method === "session/request_permission");
-        expect(asked.length).toBeGreaterThan(0);
-        for (const ask of asked) {
-          const options = (ask.from?.params?.options ?? []) as {
-            optionId: string;
-            kind: string;
-          }[];
-          const once = options.find((option) => option.kind === "allow_once")?.optionId;
-          const answer = log.find(
-            (line) => line.pid === ask.pid && line.to?.id === ask.from?.id && !line.to?.method,
-          )?.to;
-          expect(once).toBeDefined();
-          expect(answer?.result).toEqual({ outcome: { outcome: "selected", optionId: once } });
-        }
+        // Every permission the program asked was answered once, never
+        // always: allowed for the app's tools and for the one command, once,
+        // and refused for anything else, the command again included.
+        const answers = log
+          .filter((line) => line.from?.method === "session/request_permission")
+          .map((ask) => {
+            const params = ask.from?.params as {
+              toolCall?: { rawInput?: { tool_name?: string; command?: string } };
+              options?: { optionId: string; kind: string }[];
+            };
+            const chosen = (
+              log.find(
+                (line) => line.pid === ask.pid && line.to?.id === ask.from?.id && !line.to?.method,
+              )?.to?.result as { outcome?: { optionId?: string } } | undefined
+            )?.outcome?.optionId;
+            const raw = params.toolCall?.rawInput;
+            return {
+              call: raw?.tool_name ?? raw?.command?.trim(),
+              answer: params.options?.find((option) => option.optionId === chosen)?.kind,
+            };
+          });
+        for (const { answer } of answers) expect(["allow_once", "reject_once"]).toContain(answer);
+        const allowed = answers.flatMap(({ call, answer }) =>
+          answer === "allow_once" ? [call] : [],
+        );
+        expect(allowed).toContain("infinitary__note_progress");
+        expect(allowed.filter((call) => !call?.startsWith("infinitary__"))).toEqual([COMMAND]);
 
         // The app's tool ran once, on the words the prompt gave it.
         expect(check.delegate.calls.filter((call) => call.callback === "onProgress")).toEqual([
@@ -176,7 +195,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         // result in the record is the home the session named, the check's
         // own, which the account's shell gives the commands the program runs
         // in the account's folder.
-        const [shell, ...others] = commandRuns(log, record.entries, 'echo "$HOME"');
+        const [shell, ...others] = commandRuns(log, record.entries, COMMAND);
         expect(others).toEqual([]);
         expect(shell?.completed).toBe(true);
         expect(shell?.exit).toEqual({ code: 0, signal: null });
@@ -259,9 +278,10 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   it.runIf(runs("models"))(
     "opens a conversation on Claude Opus 5.5 and on the model the board placed for each other family named, sending no prompt",
     async () => {
-      const placed = livePlacedModels(STORE);
       const check = crewmate("models", "You are a crewmate. Answer without tools.", OPUS);
       await check.within(async () => {
+        // The board is read once the app that placed it has quit, before any program starts.
+        const placed = await livePlacedModels(STORE, check.evidenceDir);
         const others = await openPlaced(check, placed, OPUS, FAMILIES, ALLOWED);
         const log = check.seen();
         expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);

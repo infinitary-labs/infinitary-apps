@@ -1467,7 +1467,7 @@ export function DevicesTabView(
             <div className="fm-devices-row" data-device-row={device.id} key={device.id}>
               <span className="fm-devices-dot" />
               <span className="fm-devices-text">
-                <span className="fm-devices-name">{deviceLabel(device)}</span>
+                <span className="fm-devices-name">{wordedDeviceLabel(device)}</span>
               </span>
             </div>
           ))}

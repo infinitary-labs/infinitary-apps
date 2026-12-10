@@ -4,7 +4,7 @@ import type { HookRun } from "@shared/hooks";
 import { hostEnv } from "../hostEnv";
 import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
-import { endWindowsTree } from "../tasks/leftoverPrograms";
+import { endWindowsTree } from "../tasks/windowsTree";
 import { keptCopyPath, runLine } from "./hookCommand";
 import type { HookEnd } from "./hookWire";
 

@@ -228,18 +228,13 @@ function ensureUnit(context: RunAgentContext): void {
  * written anew where it is, so it starts the program this window is,
  * keeping the settings file and log `start-at-boot` gave it.
  */
-export async function startRunAgent(
-  context: RunAgentContext,
-  signal?: AbortSignal,
-): Promise<MacLoad> {
-  signal?.throwIfAborted();
+export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> {
   if ("schtasks" in context) {
     // Registered anew, so it runs the program this window is, keeping the
     // settings file and sign-in trigger the task in place had.
     const kept = readRunTask(runTaskFile(context.dataDir));
     if (!(await registerWindowsTask(context, kept?.atLogin ?? false, kept?.settings)))
       return "failed";
-    signal?.throwIfAborted();
     return (await startRunTask(context.schtasks, context.label)) ? "running" : "failed";
   }
   if ("launchctl" in context) {
@@ -247,10 +242,8 @@ export async function startRunAgent(
     const file = atLogin ? loginAgentFile(context) : sessionAgentFile(context);
     writeMacAgent(context, file);
     // A run that ended stays loaded: launchd reads the file again only once it is let go.
-    const loaded = await launchdOf(context).load(
-      { label: context.label, file },
-      (facts) => writeMacStart(context.dataDir, facts),
-      signal,
+    const loaded = await launchdOf(context).load({ label: context.label, file }, (facts) =>
+      writeMacStart(context.dataDir, facts),
     );
     // The window runs the first mate itself next, so a held job is let go: a start launchd gave it
     // later would be refused the folder's lock, and KeepAlive would retry and raise the window.
@@ -258,7 +251,7 @@ export async function startRunAgent(
     return loaded;
   }
   // A run going under an earlier unit stops first, as a Mac's load lets the job go first.
-  return await systemdOf(context).load(context.label, () => ensureUnit(context), signal);
+  return await systemdOf(context).load(context.label, () => ensureUnit(context));
 }
 
 /**

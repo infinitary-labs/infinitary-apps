@@ -530,7 +530,6 @@ async function runCommand(
         ...(owner
           ? { keepsStable: async () => owner.current().effective.updateChannel === "stable" }
           : {}),
-        ...(signal ? { signal } : {}),
       };
       if (command === "restart") {
         if (flags.fetched || flags.onHomeMac !== undefined) break;
@@ -683,20 +682,17 @@ async function runCommand(
         // this work folder, in the background, as the window's would.
         ...(serviceManager
           ? {
-              startHome: async (signal) =>
-                (await startRunAgent(
-                  {
-                    label: runLabelOf(place.flavor),
-                    dataDir: dirname(dataDir),
-                    homeDir: homedir(),
-                    uid,
-                    unitsDir: userUnitsDir(context.env, homedir()),
-                    launcher: fetchedLauncher(readInstalled(dataDir).app) ?? context.launcher,
-                    env: context.backgroundEnv,
-                    ...serviceManager,
-                  },
-                  signal,
-                )) === "running",
+              startHome: async () =>
+                (await startRunAgent({
+                  label: runLabelOf(place.flavor),
+                  dataDir: dirname(dataDir),
+                  homeDir: homedir(),
+                  uid,
+                  unitsDir: userUnitsDir(context.env, homedir()),
+                  launcher: fetchedLauncher(readInstalled(dataDir).app) ?? context.launcher,
+                  env: context.backgroundEnv,
+                  ...serviceManager,
+                })) === "running",
             }
           : {}),
       });

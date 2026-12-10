@@ -115392,6 +115392,379 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Replace ${model} key`;
   }
+  function settingsDecisionsSelfHosted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام خادمك الخاص`;
+      case "de":
+        return `Eigenen Server verwenden`;
+      case "es":
+        return `Usar tu propio servidor`;
+      case "fr":
+        return `Utiliser votre propre serveur`;
+      case "ja":
+        return `自分のサーバーを使う`;
+      case "ko":
+        return `내 서버 사용`;
+      case "pt-BR":
+        return `Usar seu próprio servidor`;
+      case "ru":
+        return `Использовать свой сервер`;
+      case "vi":
+        return `Dùng máy chủ riêng`;
+      case "zh-Hans":
+        return `使用你自己的服务器`;
+      case "zh-Hant":
+        return `使用你自己的伺服器`;
+      case "en-XA":
+        return `[Ûšé ýöûŕ öŵñ šéŕṽéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use your own server‬`;
+    }
+    return `Use your own server`;
+  }
+  function settingsDecisionsSelfHostedAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان الخادم`;
+      case "de":
+        return `Server-Adresse`;
+      case "es":
+        return `Dirección del servidor`;
+      case "fr":
+        return `Adresse du serveur`;
+      case "ja":
+        return `サーバーのアドレス`;
+      case "ko":
+        return `서버 주소`;
+      case "pt-BR":
+        return `Endereço do servidor`;
+      case "ru":
+        return `Адрес сервера`;
+      case "vi":
+        return `Địa chỉ máy chủ`;
+      case "zh-Hans":
+        return `服务器地址`;
+      case "zh-Hant":
+        return `伺服器位址`;
+      case "en-XA":
+        return `[Šéŕṽéŕ áððŕéšš ~~~~~]`;
+      case "ar-XB":
+        return `‮Server address‬`;
+    }
+    return `Server address`;
+  }
+  function settingsDecisionsSelfHostedAddressPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `http://127.0.0.1:8080/v1`;
+      case "de":
+        return `http://127.0.0.1:8080/v1`;
+      case "es":
+        return `http://127.0.0.1:8080/v1`;
+      case "fr":
+        return `http://127.0.0.1:8080/v1`;
+      case "ja":
+        return `http://127.0.0.1:8080/v1`;
+      case "ko":
+        return `http://127.0.0.1:8080/v1`;
+      case "pt-BR":
+        return `http://127.0.0.1:8080/v1`;
+      case "ru":
+        return `http://127.0.0.1:8080/v1`;
+      case "vi":
+        return `http://127.0.0.1:8080/v1`;
+      case "zh-Hans":
+        return `http://127.0.0.1:8080/v1`;
+      case "zh-Hant":
+        return `http://127.0.0.1:8080/v1`;
+      case "en-XA":
+        return `[ĥţţþ://127.0.0.1:8080/ṽ1 ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮http://127.0.0.1:8080/v1‬`;
+    }
+    return `http://127.0.0.1:8080/v1`;
+  }
+  function settingsDecisionsSelfHostedCost() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل خادمك على جهازك الخاص، دون رسوم لكل رمز. إذا لم يستطع الإجابة، تجيب نماذجك الخاصة بدلاً منه.`;
+      case "de":
+        return `Dein Server läuft auf deinem eigenen Rechner, ohne Gebühr pro Token. Wenn er nicht antworten kann, antworten deine eigenen Modelle stattdessen.`;
+      case "es":
+        return `Tu servidor se ejecuta en tu propia máquina, sin cargo por token. Si no puede responder, responden tus propios modelos en su lugar.`;
+      case "fr":
+        return `Votre serveur fonctionne sur votre propre machine, sans frais par jeton. S’il ne peut pas répondre, vos propres modèles répondent à sa place.`;
+      case "ja":
+        return `あなたのサーバーはあなたのマシンで動作し、トークンごとの課金はありません。答えられない場合、あなたのモデルが代わりに答えます。`;
+      case "ko":
+        return `서버는 선장님 자신의 컴퓨터에서 작동하며 토큰당 요금은 없어요. 답하지 못하면 선장님의 모델이 대신 답해요.`;
+      case "pt-BR":
+        return `Seu servidor roda na sua própria máquina, sem cobrança por token. Se ele não puder responder, seus próprios modelos respondem em vez dele.`;
+      case "ru":
+        return `Ваш сервер работает на вашей собственной машине, без платы за токен. Если он не сможет ответить, вместо него ответят ваши собственные модели.`;
+      case "vi":
+        return `Máy chủ của bạn chạy trên máy của chính bạn, không tính phí theo token. Nếu nó không thể trả lời, các mô hình của chính bạn sẽ trả lời thay.`;
+      case "zh-Hans":
+        return `你的服务器在你自己的机器上运行，不按 token 收费。如果它无法回答，你自己的模型会代为回答。`;
+      case "zh-Hant":
+        return `你的伺服器在你自己的機器上執行，不按 token 收費。如果它無法回答，你自己的模型會代替回答。`;
+      case "en-XA":
+        return `[Ýöûŕ šéŕṽéŕ ŕûñš öñ ýöûŕ öŵñ ɱáçĥîñé, ŵîţĥ ñö þéŕ-ţöķéñ çĥáŕĝé. Îƒ îţ çáññöţ áñšŵéŕ, ýöûŕ öŵñ ɱöðéļš áñšŵéŕ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your server runs on your own machine, with no per-token charge. If it cannot answer, your own models answer instead.‬`;
+    }
+    return `Your server runs on your own machine, with no per-token charge. If it cannot answer, your own models answer instead.`;
+  }
+  function settingsDecisionsSelfHostedFloor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عتبة الامتناع`;
+      case "de":
+        return `Enthaltungsschwelle`;
+      case "es":
+        return `Umbral de abstención`;
+      case "fr":
+        return `Seuil d’abstention`;
+      case "ja":
+        return `棄権しきい値`;
+      case "ko":
+        return `弃权 임계값`;
+      case "pt-BR":
+        return `Piso de abstenção`;
+      case "ru":
+        return `Порог воздержания`;
+      case "vi":
+        return `Ngưỡng từ chối`;
+      case "zh-Hans":
+        return `弃权阈值`;
+      case "zh-Hant":
+        return `棄權閾值`;
+      case "en-XA":
+        return `[Åƀšţéñţîöñ ƒļööŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Abstention floor‬`;
+    }
+    return `Abstention floor`;
+  }
+  function settingsDecisionsSelfHostedForm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خادم القرارات الخاص بك`;
+      case "de":
+        return `Dein eigener Entscheidungsserver`;
+      case "es":
+        return `Tu propio servidor de decisiones`;
+      case "fr":
+        return `Votre propre serveur de décision`;
+      case "ja":
+        return `自分の判断サーバー`;
+      case "ko":
+        return `내 결정 서버`;
+      case "pt-BR":
+        return `Seu próprio servidor de decisões`;
+      case "ru":
+        return `Ваш собственный сервер решений`;
+      case "vi":
+        return `Máy chủ quyết định riêng của bạn`;
+      case "zh-Hans":
+        return `你自己的决定服务器`;
+      case "zh-Hant":
+        return `你自己的決定伺服器`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ ðéçîšîöñ šéŕṽéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your own decision server‬`;
+    }
+    return `Your own decision server`;
+  }
+  function settingsDecisionsSelfHostedKeyLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح (اختياري)`;
+      case "de":
+        return `Schlüssel (optional)`;
+      case "es":
+        return `Clave (opcional)`;
+      case "fr":
+        return `Clé (facultatif)`;
+      case "ja":
+        return `キー（任意）`;
+      case "ko":
+        return `키(선택)`;
+      case "pt-BR":
+        return `Chave (opcional)`;
+      case "ru":
+        return `Ключ (необязательно)`;
+      case "vi":
+        return `Khóa (tùy chọn)`;
+      case "zh-Hans":
+        return `密钥（可选）`;
+      case "zh-Hant":
+        return `金鑰（選填）`;
+      case "en-XA":
+        return `[Ķéý (öþţîöñáļ) ~~~~~]`;
+      case "ar-XB":
+        return `‮Key (optional)‬`;
+    }
+    return `Key (optional)`;
+  }
+  function settingsDecisionsSelfHostedKeyPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح الذي يتوقعه الخادم، إن وجد`;
+      case "de":
+        return `Schlüssel, den der Server erwartet, falls vorhanden`;
+      case "es":
+        return `La clave que espera el servidor, si la hay`;
+      case "fr":
+        return `La clé que le serveur attend, le cas échéant`;
+      case "ja":
+        return `サーバーが必要とするキー（あれば）`;
+      case "ko":
+        return `서버가 요구하는 키(있다면)`;
+      case "pt-BR":
+        return `A chave que o servidor espera, se houver`;
+      case "ru":
+        return `Ключ, который ожидает сервер, если есть`;
+      case "vi":
+        return `Khóa mà máy chủ yêu cầu, nếu có`;
+      case "zh-Hans":
+        return `服务器要求的密钥（如有）`;
+      case "zh-Hant":
+        return `伺服器要求的金鑰（如有）`;
+      case "en-XA":
+        return `[Ķéý ţĥé šéŕṽéŕ éẋþéçţš, îƒ áñý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Key the server expects, if any‬`;
+    }
+    return `Key the server expects, if any`;
+  }
+  function settingsDecisionsSelfHostedModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاسم المستعار للنموذج`;
+      case "de":
+        return `Modell-Alias`;
+      case "es":
+        return `Alias del modelo`;
+      case "fr":
+        return `Alias du modèle`;
+      case "ja":
+        return `モデルのエイリアス`;
+      case "ko":
+        return `모델 별칭`;
+      case "pt-BR":
+        return `Alias do modelo`;
+      case "ru":
+        return `Псевдоним модели`;
+      case "vi":
+        return `Biệt danh mô hình`;
+      case "zh-Hans":
+        return `模型别名`;
+      case "zh-Hant":
+        return `模型別名`;
+      case "en-XA":
+        return `[Ṁöðéļ áļîáš ~~~~]`;
+      case "ar-XB":
+        return `‮Model alias‬`;
+    }
+    return `Model alias`;
+  }
+  function settingsDecisionsSelfHostedShared(input2) {
+    const address = input2.address;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب خادمك في ${address} عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة.`;
+      case "de":
+        return `Dein Server unter ${address} beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.`;
+      case "es":
+        return `Tu servidor en ${address} responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código.`;
+      case "fr":
+        return `Votre serveur à l’adresse ${address} répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code.`;
+      case "ja":
+        return `アドレス ${address} のサーバーは、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。`;
+      case "ko":
+        return `${address}의 선장님 서버는 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.`;
+      case "pt-BR":
+        return `Seu servidor em ${address} responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código.`;
+      case "ru":
+        return `Ваш сервер по адресу ${address} отвечает на вопросы решений Infinitary, как и другие ваши модели. В вопросах могут быть подробности задачи, ваши ответы, ближайшая часть разговора и код.`;
+      case "vi":
+        return `Máy chủ của bạn tại ${address} trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.`;
+      case "zh-Hans":
+        return `你在 ${address} 的服务器像你的其他模型一样，回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。`;
+      case "zh-Hant":
+        return `你在 ${address} 的伺服器像你的其他模型一樣，回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。`;
+      case "en-XA":
+        return `[Ýöûŕ šéŕṽéŕ áţ ${address} áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your server at ‬${address}‮ answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.‬`;
+    }
+    return `Your server at ${address} answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.`;
+  }
+  function settingsDecisionsSelfHostedTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل الخادم`;
+      case "de":
+        return `Server einschalten`;
+      case "es":
+        return `Activar tu servidor`;
+      case "fr":
+        return `Activer votre serveur`;
+      case "ja":
+        return `サーバーをオンにする`;
+      case "ko":
+        return `서버 켜기`;
+      case "pt-BR":
+        return `Ativar seu servidor`;
+      case "ru":
+        return `Включить сервер`;
+      case "vi":
+        return `Bật máy chủ`;
+      case "zh-Hans":
+        return `开启你的服务器`;
+      case "zh-Hant":
+        return `開啟你的伺服器`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ýöûŕ šéŕṽéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on your server‬`;
+    }
+    return `Turn on your server`;
+  }
+  function settingsDecisionsSelfHostedVendor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خادمك`;
+      case "de":
+        return `dein Server`;
+      case "es":
+        return `tu servidor`;
+      case "fr":
+        return `votre serveur`;
+      case "ja":
+        return `あなたのサーバー`;
+      case "ko":
+        return `선장님의 서버`;
+      case "pt-BR":
+        return `seu servidor`;
+      case "ru":
+        return `ваш сервер`;
+      case "vi":
+        return `máy chủ của bạn`;
+      case "zh-Hans":
+        return `你的服务器`;
+      case "zh-Hant":
+        return `你的伺服器`;
+      case "en-XA":
+        return `[ýöûŕ šéŕṽéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮your server‬`;
+    }
+    return `your server`;
+  }
   function settingsDecisionsSubtitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -199400,6 +199773,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsProviderUnavailable,
     settingsDecisionsRemove,
     settingsDecisionsReplaceKey,
+    settingsDecisionsSelfHosted,
+    settingsDecisionsSelfHostedAddress,
+    settingsDecisionsSelfHostedAddressPlaceholder,
+    settingsDecisionsSelfHostedCost,
+    settingsDecisionsSelfHostedFloor,
+    settingsDecisionsSelfHostedForm,
+    settingsDecisionsSelfHostedKeyLabel,
+    settingsDecisionsSelfHostedKeyPlaceholder,
+    settingsDecisionsSelfHostedModel,
+    settingsDecisionsSelfHostedShared,
+    settingsDecisionsSelfHostedTurnOn,
+    settingsDecisionsSelfHostedVendor,
     settingsDecisionsSubtitle,
     settingsDecisionsTurnOff,
     settingsDecisionsTurnOnThrough,
@@ -205020,6 +205405,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsProviderUnavailable": ["provider"],
     "settingsDecisionsRemove": ["model"],
     "settingsDecisionsReplaceKey": ["model"],
+    "settingsDecisionsSelfHosted": [],
+    "settingsDecisionsSelfHostedAddress": [],
+    "settingsDecisionsSelfHostedAddressPlaceholder": [],
+    "settingsDecisionsSelfHostedCost": [],
+    "settingsDecisionsSelfHostedFloor": [],
+    "settingsDecisionsSelfHostedForm": [],
+    "settingsDecisionsSelfHostedKeyLabel": [],
+    "settingsDecisionsSelfHostedKeyPlaceholder": [],
+    "settingsDecisionsSelfHostedModel": [],
+    "settingsDecisionsSelfHostedShared": ["address"],
+    "settingsDecisionsSelfHostedTurnOn": [],
+    "settingsDecisionsSelfHostedVendor": [],
     "settingsDecisionsSubtitle": [],
     "settingsDecisionsTurnOff": ["model"],
     "settingsDecisionsTurnOnThrough": ["model", "provider"],

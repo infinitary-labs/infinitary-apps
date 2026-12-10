@@ -4466,6 +4466,18 @@ public enum PhoneMessages {
     public static func `settingsDecisionsProviderUnavailable`(`provider`: String) -> String { PhoneWords.format("settingsDecisionsProviderUnavailable", [`provider`]) }
     public static func `settingsDecisionsRemove`(`model`: String) -> String { PhoneWords.format("settingsDecisionsRemove", [`model`]) }
     public static func `settingsDecisionsReplaceKey`(`model`: String) -> String { PhoneWords.format("settingsDecisionsReplaceKey", [`model`]) }
+    public static func `settingsDecisionsSelfHosted`() -> String { PhoneWords.format("settingsDecisionsSelfHosted", []) }
+    public static func `settingsDecisionsSelfHostedAddress`() -> String { PhoneWords.format("settingsDecisionsSelfHostedAddress", []) }
+    public static func `settingsDecisionsSelfHostedAddressPlaceholder`() -> String { PhoneWords.format("settingsDecisionsSelfHostedAddressPlaceholder", []) }
+    public static func `settingsDecisionsSelfHostedCost`() -> String { PhoneWords.format("settingsDecisionsSelfHostedCost", []) }
+    public static func `settingsDecisionsSelfHostedFloor`() -> String { PhoneWords.format("settingsDecisionsSelfHostedFloor", []) }
+    public static func `settingsDecisionsSelfHostedForm`() -> String { PhoneWords.format("settingsDecisionsSelfHostedForm", []) }
+    public static func `settingsDecisionsSelfHostedKeyLabel`() -> String { PhoneWords.format("settingsDecisionsSelfHostedKeyLabel", []) }
+    public static func `settingsDecisionsSelfHostedKeyPlaceholder`() -> String { PhoneWords.format("settingsDecisionsSelfHostedKeyPlaceholder", []) }
+    public static func `settingsDecisionsSelfHostedModel`() -> String { PhoneWords.format("settingsDecisionsSelfHostedModel", []) }
+    public static func `settingsDecisionsSelfHostedShared`(`address`: String) -> String { PhoneWords.format("settingsDecisionsSelfHostedShared", [`address`]) }
+    public static func `settingsDecisionsSelfHostedTurnOn`() -> String { PhoneWords.format("settingsDecisionsSelfHostedTurnOn", []) }
+    public static func `settingsDecisionsSelfHostedVendor`() -> String { PhoneWords.format("settingsDecisionsSelfHostedVendor", []) }
     public static func `settingsDecisionsSubtitle`() -> String { PhoneWords.format("settingsDecisionsSubtitle", []) }
     public static func `settingsDecisionsTurnOff`(`model`: String) -> String { PhoneWords.format("settingsDecisionsTurnOff", [`model`]) }
     public static func `settingsDecisionsTurnOnThrough`(`model`: String, `provider`: String) -> String { PhoneWords.format("settingsDecisionsTurnOnThrough", [`model`, `provider`]) }
@@ -11367,6 +11379,18 @@ extension PhoneWords {
         "settingsDecisionsProviderUnavailable": ["provider"],
         "settingsDecisionsRemove": ["model"],
         "settingsDecisionsReplaceKey": ["model"],
+        "settingsDecisionsSelfHosted": [],
+        "settingsDecisionsSelfHostedAddress": [],
+        "settingsDecisionsSelfHostedAddressPlaceholder": [],
+        "settingsDecisionsSelfHostedCost": [],
+        "settingsDecisionsSelfHostedFloor": [],
+        "settingsDecisionsSelfHostedForm": [],
+        "settingsDecisionsSelfHostedKeyLabel": [],
+        "settingsDecisionsSelfHostedKeyPlaceholder": [],
+        "settingsDecisionsSelfHostedModel": [],
+        "settingsDecisionsSelfHostedShared": ["address"],
+        "settingsDecisionsSelfHostedTurnOn": [],
+        "settingsDecisionsSelfHostedVendor": [],
         "settingsDecisionsSubtitle": [],
         "settingsDecisionsTurnOff": ["model"],
         "settingsDecisionsTurnOnThrough": ["model", "provider"],

@@ -368,6 +368,84 @@ test.describe("the surface", () => {
         .toBe(false);
     });
   });
+
+  test("a self-hosted server takes the address, an optional key and the approval, and removing it falls back to auto", async () => {
+    const { page, userDataDir } = launched;
+    await test.step("turning on a self-hosted server takes the address, the optional key and the approval", async () => {
+      const group = await openDecisions(page);
+
+      await group.getByRole("button", { name: "Decision model actions" }).click();
+      await page.getByRole("menuitem", { name: "Use your own server" }).click();
+
+      // The form lives inside the decisions group; its fields carry their
+      // labels as aria-labels, and its Turn on button is the group's only one
+      // (the uses are switches).
+      await group.getByLabel("Server address").fill(stub.url);
+      await group.getByLabel("Model alias").fill("mlx-decision");
+      await group.getByLabel("Abstention floor").fill("0.6");
+      await group.getByRole("button", { name: "Turn on" }).click();
+
+      const dialog = page.getByRole("dialog", { name: "Turn on your server" });
+      // The approval screen names the server the person pointed at.
+      await expect(dialog).toContainText(stub.url);
+      const keyField = dialog.getByLabel("Key (optional)");
+      // Write-only: a password field, empty, and nothing can read a stored key
+      // back into it. The key is optional here - a server on the person's own
+      // machine may take none.
+      await expect(keyField).toHaveAttribute("type", "password");
+      await expect(keyField).toHaveValue("");
+      await keyField.fill(STUB_KEY);
+      await dialog.getByRole("button", { name: "Turn on" }).click();
+      await expect(dialog).toHaveCount(0);
+
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+        .toMatchObject({
+          settings: {
+            answerer: {
+              kind: "self-hosted",
+              endpoint: stub.url,
+              model: "mlx-decision",
+              abstainBelow: 0.6,
+            },
+          },
+        });
+
+      // The key is its own 0600 file under the self-hosted id - never the
+      // settings row, which is read, exported and pushed.
+      const keyFile = join(userDataDir, "decisions", "self-hosted", "key");
+      await expect.poll(() => existsSync(keyFile), { timeout: 10_000 }).toBe(true);
+      expect(statSync(keyFile).mode & 0o777).toBe(0o600);
+      expect(statSync(join(userDataDir, "decisions", "self-hosted")).mode & 0o777).toBe(0o700);
+      const row = readSavedData(
+        userDataDir,
+        (db) =>
+          db.prepare("SELECT value FROM settings WHERE key = 'decisions'").get() as
+            | { value: string }
+            | undefined,
+      );
+      expect(row?.value ?? "").not.toContain(STUB_KEY);
+      // Approved on this version's screen, keyed by the self-hosted id.
+      expect(JSON.parse(row?.value ?? "{}").egress?.["self-hosted"]).toEqual({
+        enabled: true,
+        consentedVersion: DECISION_APPROVAL_VERSION,
+      });
+    });
+
+    await test.step("removing the server takes the key, the switch and the pick with it", async () => {
+      const group = await openDecisions(page);
+      await group.getByRole("button", { name: "Decision model actions" }).click();
+      await page.getByRole("menuitem", { name: "Remove your server" }).click();
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+        .toMatchObject({ settings: { answerer: { kind: "adapted", offering: "auto" } } });
+      await closeSettings(page);
+
+      await expect
+        .poll(() => existsSync(join(userDataDir, "decisions", "self-hosted")), { timeout: 10_000 })
+        .toBe(false);
+    });
+  });
 });
 
 test.describe("the calls", () => {

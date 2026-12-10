@@ -1,7 +1,7 @@
 import type {
   DecisionAnswer,
   DecisionCaller,
-  DecisionModelCatalogRow,
+  DecisionEndpointRow,
   DecisionQuestion,
   DecisionState,
 } from "@shared/decisions";
@@ -57,9 +57,16 @@ export const JEV_INPUT_PRICE_PER_MTOK = TYPESAFE_INPUT_PRICE_PER_MTOK;
 export const JEV_MAX_OPTIONS = 255;
 
 export type JevDecisionModelOptions = {
-  row: DecisionModelCatalogRow;
-  /** Reads the user's own key. Undefined means no key, which means no request. */
+  /** A pinned catalog row, or the self-hosted server's row the factory builds. */
+  row: DecisionEndpointRow;
+  /**
+   * Reads the user's own key. Undefined means no key: for a pinned catalog
+   * row that means no request, while a self-hosted server with
+   * `keyOptional` may accept a request with no key at all.
+   */
   key: () => string | undefined;
+  /** A self-hosted server may run without a key; a pinned catalog row may not. */
+  keyOptional?: boolean;
   /** Dev/e2e endpoint override; a packaged build never reaches this. */
   endpoint?: string;
   http?: QuotaHttp;
@@ -118,7 +125,7 @@ export class JevDecisionModel implements DecisionModel {
     });
 
     const key = this.options.key();
-    if (!key) return fail("no-key");
+    if (!key && !this.options.keyOptional) return fail("no-key");
     if (signal.aborted) return fail("aborted");
     const oversized = Object.entries(questions).find(
       ([, question]) => Object.keys(question.criteria).length > JEV_MAX_OPTIONS,

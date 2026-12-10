@@ -107,6 +107,12 @@ Four rules the client keeps:
 - certainty stays inside, as above;
 - the abstention is **withheld from the model**, so its distribution is over the real options, and the implementation returns the abstention itself below the catalog row's floor (0.6).
 
+**The self-hosted server** reuses that same native path.
+The person names a server address (for example `http://127.0.0.1:8080/v1`), an optional key, a model alias and an abstention floor, and `JevDecisionModel` serves it exactly as it serves Jev: one bounded System One request, an unrecognised body is never an answer, and below the floor the implementation returns the abstention.
+An address whose path already ends in `/systemone` is used as it stands; any other http(s) address gets `systemone` appended to its path (`systemOneEndpoint`).
+The key is optional - a server on the person's own machine may take none - and when there is one it is stored in the same `DecisionKeyStore` under the `self-hosted` id.
+The same egress, consent and fail-soft rules apply: a self-hosted failure is answered by one of the person's own models with one reason line, exactly as a Jev failure is.
+
 ## Egress and opt-in
 
 Six rules, from design section 6.
@@ -115,7 +121,7 @@ Six rules, from design section 6.
    The endpoint is a bullet in `docs/architecture.md` §1.
 2. **Off by default, twice.**
    The default record names no native model and no egress.
-   `DecisionModels` constructs no native client unless the row names it, its egress is on, an approval is recorded AND a key is stored.
+   `DecisionModels` constructs no native client unless the row names it, its egress is on, an approval is recorded AND - for a pinned catalog row - a key is stored; the self-hosted server's key is optional, so its egress and approval alone let it answer.
    Every call names its use (`DecisionCaller.use`), and the use's switch and the answering model's approval are checked before any model or key is read ("The uses" below).
    A fresh install makes zero requests, which `tests/e2e/decision-models.spec.ts` asserts.
 3. **The user's own key, nowhere else.**
@@ -152,6 +158,7 @@ The picker lists the listed models, and a pick binds from the whole signed-in po
 The row names a pick only while it is the model answering: the view's `pinned` state comes from the same checks the call makes before it picks an account (`AdaptedDecisionModel.pinState`).
 A pick no signed-in account serves reads `chosen model unavailable · using your cheapest slotted model`, and the walk answers in its place; a named custom connection that cannot answer reads `chosen model unavailable · decisions go unanswered`, because it never moves to another account.
 "Use Jev (TypeSafe)" opens the consent dialog with the three rows, a write-only key field inside it, and one "Turn on"; "Replace key" opens the same dialog.
+"Use your own server" opens a form for the server address, the model alias and the abstention floor; its "Turn on" opens the consent dialog with the server's address named, an optional write-only key field, and one "Turn on".
 Its view records the current approval screen in the existing settings owner; the key call alone records the first.
 
 Below the row sits the **Uses** list: one row per entry of `DECISION_USES`, its name, one sentence of what it reads, and a switch.

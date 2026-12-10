@@ -1,5 +1,6 @@
 import type {
   DecisionConsentText,
+  DecisionKeyId,
   DecisionModelId,
   DecisionOffering,
   DecisionsSettings,
@@ -16,8 +17,12 @@ import {
   decisionProviderName,
   decisionProviderPick,
   decisionProvidersOf,
+  isSystemOneAddress,
   providerDecisionConsent,
   providerDecisionLine,
+  SELF_HOSTED_DECISION_ID,
+  selfHostedDecisionConsent,
+  selfHostedDecisionLine,
 } from "@shared/decisions";
 import {
   DECISION_APPROVAL_VERSION,
@@ -50,6 +55,7 @@ const LABEL_STYLE = {
 type Consent =
   | { kind: "native"; id: DecisionModelId }
   | { kind: "provider"; provider: string; model: DecisionOffering }
+  | { kind: "self-hosted"; config: { endpoint: string; model: string; abstainBelow: number } }
   | { kind: "use"; use: DecisionUseView };
 
 function rows(text: DecisionConsentText | readonly string[]) {
@@ -80,8 +86,8 @@ export function DecisionsGroup({
   slots: Pick<ModelSlotsView, "models" | "byName">;
   /** Settles once the home answered, a provider pick's test question included. */
   onSetDecisions: (decisions: DecisionsSettings) => unknown;
-  onSetDecisionKey: (id: DecisionModelId, key: string) => Promise<boolean>;
-  onRemoveDecisionKey: (id: DecisionModelId) => void;
+  onSetDecisionKey: (id: DecisionKeyId, key: string) => Promise<boolean>;
+  onRemoveDecisionKey: (id: DecisionKeyId) => void;
   onSetDecisionUse: (request: DecisionUseRequest) => void;
 }) {
   const { models, byName } = slots;
@@ -99,6 +105,16 @@ export function DecisionsGroup({
    * holds a key that was already stored: the view cannot return one.
    */
   const [keyDraft, setKeyDraft] = useState("");
+  /**
+   * The self-hosted server form's drafts while it is open: the address, the
+   * model alias and the abstention floor as they are being typed. The key is
+   * not here - it is typed in the consent dialog and cleared like Jev's.
+   */
+  const [selfHostedDraft, setSelfHostedDraft] = useState<{
+    address: string;
+    model: string;
+    floor: string;
+  } | null>(null);
 
   const answerer = decisions.settings.answerer;
   const write = (next: DecisionsSettings) => onSetDecisions(next);
@@ -167,16 +183,18 @@ export function DecisionsGroup({
   const pickRow = pick && providers.find((entry) => entry.provider === pick.provider);
   const pickModel = pick && pickRow?.models.find((model) => model.id === pick.model);
   const providerReady = pickModel && pickRow?.state === "ready";
-  /** The answering Jev or provider model, by name and with its approval screen's rows. */
+  /** The answering Jev, provider or self-hosted model, by name and with its approval screen's rows. */
   const answering =
     answerer.kind === "native"
       ? (() => {
           const row = decisionModelRow(answerer.id);
           return row ? { name: row.name, consent: decisionConsent(row) } : undefined;
         })()
-      : pick && pickModel
-        ? { name: pickModel.name, consent: providerDecisionConsent(pickModel, pick.provider) }
-        : undefined;
+      : answerer.kind === "self-hosted"
+        ? { name: answerer.model, consent: selfHostedDecisionConsent(answerer.endpoint) }
+        : pick && pickModel
+          ? { name: pickModel.name, consent: providerDecisionConsent(pickModel, pick.provider) }
+          : undefined;
 
   const menu: RowMenuItem[] = [
     ...providers
@@ -238,34 +256,80 @@ export function DecisionsGroup({
           onSelect: () => onRemoveDecisionKey(entry.row.id),
         },
       ]),
+    ...(answerer.kind === "self-hosted"
+      ? [
+          {
+            id: "self-hosted-off",
+            label: m.settingsDecisionsTurnOff({ model: m.settingsDecisionsSelfHostedVendor() }),
+            onSelect: () => chooseAdapted("auto"),
+          },
+          {
+            id: "self-hosted-replace",
+            label: m.settingsDecisionsReplaceKey({
+              model: m.settingsDecisionsSelfHostedVendor(),
+            }),
+            onSelect: () =>
+              setConsent({
+                kind: "self-hosted",
+                config: {
+                  endpoint: answerer.endpoint,
+                  model: answerer.model,
+                  abstainBelow: answerer.abstainBelow,
+                },
+              }),
+          },
+          {
+            id: "self-hosted-remove",
+            label: m.settingsDecisionsRemove({ model: m.settingsDecisionsSelfHostedVendor() }),
+            onSelect: () => onRemoveDecisionKey(SELF_HOSTED_DECISION_ID),
+          },
+        ]
+      : [
+          {
+            id: "self-hosted-use",
+            label: m.settingsDecisionsSelfHosted(),
+            onSelect: () => setSelfHostedDraft({ address: "", model: "", floor: "0.6" }),
+          },
+        ]),
   ];
 
   const line = pick
     ? providerReady
       ? providerDecisionLine(pickModel, pick.provider)
       : m.settingsDecisionsProviderUnavailable({ provider: decisionProviderName(pick.provider) })
-    : activeNative
-      ? m.settingsDecisionsLineNative({
-          model: activeNative.row.name,
-          vendor: activeNative.row.vendor,
-        })
-      : rejected
+    : answerer.kind === "self-hosted" && decisions.selfHosted?.state === "ready"
+      ? selfHostedDecisionLine(answerer.model)
+      : answerer.kind === "self-hosted" && decisions.selfHosted?.state === "key-rejected"
         ? m.settingsDecisionsKeyRejected()
-        : pinned === "ready" && answerer.kind === "adapted"
-          ? modelNames([...models, ...byName])(answerer.offering)
-          : pinned === "fallback"
-            ? m.settingsDecisionsChosenFallback()
-            : pinned === "held"
-              ? m.settingsDecisionsChosenHeld()
-              : m.settingsDecisionsAuto();
-  const tone = rejected
-    ? "danger"
-    : pinned === "held"
-      ? "warn"
-      : activeNative || providerReady
-        ? "ok"
-        : "ring";
-  const last = providerReady ? pickRow?.last : activeNative?.native?.last;
+        : activeNative
+          ? m.settingsDecisionsLineNative({
+              model: activeNative.row.name,
+              vendor: activeNative.row.vendor,
+            })
+          : rejected
+            ? m.settingsDecisionsKeyRejected()
+            : pinned === "ready" && answerer.kind === "adapted"
+              ? modelNames([...models, ...byName])(answerer.offering)
+              : pinned === "fallback"
+                ? m.settingsDecisionsChosenFallback()
+                : pinned === "held"
+                  ? m.settingsDecisionsChosenHeld()
+                  : m.settingsDecisionsAuto();
+  const tone =
+    rejected || (answerer.kind === "self-hosted" && decisions.selfHosted?.state === "key-rejected")
+      ? "danger"
+      : pinned === "held"
+        ? "warn"
+        : activeNative ||
+            providerReady ||
+            (answerer.kind === "self-hosted" && decisions.selfHosted?.state === "ready")
+          ? "ok"
+          : "ring";
+  const last = providerReady
+    ? pickRow?.last
+    : answerer.kind === "self-hosted"
+      ? (decisions.selfHosted?.last ?? null)
+      : activeNative?.native?.last;
 
   const switchUse = (use: DecisionUseView, on: boolean) => {
     if (use.kind === "always-on") return;
@@ -350,6 +414,53 @@ export function DecisionsGroup({
             closeConsent();
           }}
         />
+      );
+    }
+    if (consent.kind === "self-hosted") {
+      const { config } = consent;
+      return (
+        <ConsentDialog
+          title={m.settingsDecisionsSelfHostedTurnOn()}
+          facts={rows(selfHostedDecisionConsent(config.endpoint))}
+          act={DECISION_USES_WORDS.turnOn}
+          onClose={closeConsent}
+          onAct={() => {
+            const key = keyDraft.trim();
+            // The key is optional here: a server on the person's own machine
+            // may take none. When one is typed it is stored first, then the
+            // server becomes the answerer with the approval just given.
+            const saved = key
+              ? onSetDecisionKey(SELF_HOSTED_DECISION_ID, key)
+              : Promise.resolve(true);
+            void saved.then((stored) => {
+              if (!stored) return;
+              write({
+                ...decisions.settings,
+                answerer: { kind: "self-hosted", ...config },
+                egress: {
+                  ...decisions.settings.egress,
+                  [SELF_HOSTED_DECISION_ID]: approved(SELF_HOSTED_DECISION_ID),
+                },
+              });
+            });
+            closeConsent();
+            setSelfHostedDraft(null);
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
+            <Input
+              // Write-only: the field starts empty every time, and no call
+              // this component can make ever returns a stored key.
+              type="password"
+              mono
+              autoComplete="off"
+              aria-label={m.settingsDecisionsSelfHostedKeyLabel()}
+              placeholder={m.settingsDecisionsSelfHostedKeyPlaceholder()}
+              value={keyDraft}
+              onChange={(event) => setKeyDraft(event.target.value)}
+            />
+          </div>
+        </ConsentDialog>
       );
     }
     const { use } = consent;
@@ -543,6 +654,56 @@ export function DecisionsGroup({
           ))}
         </fieldset>
       )}
+      {selfHostedDraft && (
+        <fieldset
+          aria-label={m.settingsDecisionsSelfHostedForm()}
+          style={{
+            borderTop: "1px solid var(--line-1)",
+            margin: 0,
+            padding: "8px 0",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
+          <SelfHostedField
+            label={m.settingsDecisionsSelfHostedAddress()}
+            value={selfHostedDraft.address}
+            placeholder={m.settingsDecisionsSelfHostedAddressPlaceholder()}
+            mono
+            onChange={(address) => setSelfHostedDraft({ ...selfHostedDraft, address })}
+          />
+          <SelfHostedField
+            label={m.settingsDecisionsSelfHostedModel()}
+            value={selfHostedDraft.model}
+            onChange={(model) => setSelfHostedDraft({ ...selfHostedDraft, model })}
+          />
+          <SelfHostedField
+            label={m.settingsDecisionsSelfHostedFloor()}
+            value={selfHostedDraft.floor}
+            type="number"
+            onChange={(floor) => setSelfHostedDraft({ ...selfHostedDraft, floor })}
+          />
+          <div>
+            <Button
+              size="sm"
+              disabled={!selfHostedFormValid(selfHostedDraft)}
+              onClick={() =>
+                setConsent({
+                  kind: "self-hosted",
+                  config: {
+                    endpoint: selfHostedDraft.address,
+                    model: selfHostedDraft.model.trim(),
+                    abstainBelow: Number(selfHostedDraft.floor),
+                  },
+                })
+              }
+            >
+              {DECISION_USES_WORDS.turnOn}
+            </Button>
+          </div>
+        </fieldset>
+      )}
       {decisions.uses && (
         <section
           aria-label={DECISION_USES_WORDS.group}
@@ -708,6 +869,54 @@ function DecisionAnswerer({
       )}
       <RowMenu label={m.settingsDecisionsActions()} items={items} size={24} />
     </div>
+  );
+}
+
+/** One labelled field in the self-hosted server form. */
+function SelfHostedField({
+  label,
+  value,
+  placeholder,
+  type,
+  mono,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  type?: string;
+  mono?: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+      <span style={{ ...LABEL_STYLE, textTransform: "none", letterSpacing: 0 }}>{label}</span>
+      <Input
+        mono={mono}
+        type={type}
+        autoComplete="off"
+        aria-label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
+/**
+ * Whether the self-hosted form can turn on: an address that names a System
+ * One endpoint, a model alias, and an abstention floor between 0 and 1.
+ */
+function selfHostedFormValid(draft: { address: string; model: string; floor: string }): boolean {
+  const floor = Number(draft.floor);
+  return (
+    isSystemOneAddress(draft.address) &&
+    draft.model.trim() !== "" &&
+    draft.floor.trim() !== "" &&
+    Number.isFinite(floor) &&
+    floor >= 0 &&
+    floor <= 1
   );
 }
 

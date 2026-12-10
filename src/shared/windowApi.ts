@@ -57,7 +57,7 @@ import type {
   CustomListedModel,
 } from "./customApi";
 import type { CustomApiFileView } from "./customApiFile";
-import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
+import type { DecisionKeyId, DecisionsSettings, DecisionsView } from "./decisions";
 import type { DecisionUseRequest } from "./decisionUses";
 import type { AbilityAnswer, DeviceAbility } from "./deviceAbilities";
 import type { DeviceRestartResult } from "./deviceRestart";
@@ -1107,8 +1107,8 @@ export type FirstmateApi = {
      */
     decisions: () => Promise<DecisionsView>;
     setDecisions: (decisions: DecisionsSettings) => Promise<DecisionsView>;
-    setDecisionKey: (id: DecisionModelId, key: string) => Promise<DecisionsView>;
-    removeDecisionKey: (id: DecisionModelId) => Promise<DecisionsView>;
+    setDecisionKey: (id: DecisionKeyId, key: string) => Promise<DecisionsView>;
+    removeDecisionKey: (id: DecisionKeyId) => Promise<DecisionsView>;
     /** One decision model use switched; `approve` only after the person agreed in the consent dialog. */
     setDecisionUse: (request: DecisionUseRequest) => Promise<DecisionsView>;
   };

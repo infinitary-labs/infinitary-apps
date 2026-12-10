@@ -8,6 +8,7 @@ import {
   type DecisionsView,
   decisionsViewBeforeChecks,
   decisionsViewBeforeProviders,
+  decisionsViewBeforeSelfHosted,
 } from "@shared/decisions";
 import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
 import {
@@ -706,6 +707,8 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
 export const DECISION_PROVIDERS = contractChange("decision-providers");
 /** A provider's decision model asked one test question on a pick (`decision-checks.md`). */
 export const DECISION_CHECKS = contractChange("decision-checks");
+/** A self-hosted System One decision server (`decision-self-hosted.md`). */
+export const DECISION_SELF_HOSTED = contractChange("decision-self-hosted");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:settings:decisions",
@@ -715,13 +718,22 @@ const DECISIONS_CHANNELS = new Set([
   "inf:decisions:use:set",
 ]);
 
-/** The Decisions view as a view from before `decision-checks` or `decision-providers` reads it. */
+/**
+ * The Decisions view as a view from before `decision-self-hosted`,
+ * `decision-checks` or `decision-providers` reads it. Each strip runs on its
+ * own, newest first, so a view missing only the newest change still reads
+ * the older ones: a self-hosted pick becomes auto before the provider strip
+ * sees it, and the self-hosted row never reaches a view that cannot read it.
+ */
 export function decisionsFor(
   channel: string,
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (listsChange(changes, DECISION_CHECKS) || !DECISIONS_CHANNELS.has(channel)) return value;
-  const checked = decisionsViewBeforeChecks(value as DecisionsView);
-  return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);
+  if (!DECISIONS_CHANNELS.has(channel)) return value;
+  let view = value as DecisionsView;
+  if (!listsChange(changes, DECISION_SELF_HOSTED)) view = decisionsViewBeforeSelfHosted(view);
+  if (!listsChange(changes, DECISION_CHECKS)) view = decisionsViewBeforeChecks(view);
+  if (!listsChange(changes, DECISION_PROVIDERS)) view = decisionsViewBeforeProviders(view);
+  return view;
 }

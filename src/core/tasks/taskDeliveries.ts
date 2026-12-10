@@ -964,6 +964,8 @@ export class TaskDeliveries {
         cardId: `card-fm-required-action-${id}`,
         presentedGeneration: prior?.presentedGeneration ?? 0,
         activatedAt: prior?.activatedAt ?? this.writer.now(),
+        // A re-filing leaves a Run in Terminal still out on the step (`dropTerminalRun`).
+        ...(prior?.opened ? { opened: prior.opened } : {}),
       };
       this.writer.writeDeliveryRecords(id, { captainAction: state });
       const first = state.requirements[0]?.action;

@@ -156,4 +156,21 @@ describe("a terminal step's declaration and completion", () => {
     expect(after?.state).toBe("blocked");
     expect(after?.opened).toBeUndefined();
   });
+
+  // Review finding F13: re-filing the same step while its run is out keeps the run, so a
+  // restart can still offer it again with an unknown outcome (docs/required-actions.md).
+  it("keeps the run out on a step through a re-filing of the same step", () => {
+    const f = setup();
+    f.file("nix1", [rebuild()]);
+    const id = f.row().id;
+    const run = { runId: "run-1", computer: "this-mac" };
+    f.tasks.delivery.deferCaptainAction(id, { state: "deferred", opened: run });
+    f.tasks.delivery.declareRequiredActions(
+      "nix1",
+      { cardId: "card-nix1-2", offerId: "offer-nix1-2", actions: [rebuild()] },
+      true,
+    );
+    expect(f.row().id).toBe(id);
+    expect(f.tasks.get(id)?.delivery?.captainAction?.opened).toEqual(run);
+  });
 });

@@ -317,6 +317,9 @@ describe("Critique on a ready plan card", () => {
     expect(h.tasks.get(critique.id)?.status).toBe("done");
     expect(h.shown()?.body).toContain(m.cardPlanCritiqueFailed());
     expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
+    const notRun = h.shown();
+    if (!notRun) throw new Error("no plan card");
+    expect(asksTheSame(running, notRun)).toBe(true);
     expect(h.planner.promptCalls.slice(before).join("\n")).not.toContain(
       PLAN_CRITIQUE_FINDINGS_OPENING,
     );

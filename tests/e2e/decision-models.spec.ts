@@ -638,14 +638,18 @@ test.describe("the calls", () => {
     const before = stub.seen.length;
     const task = await spawn("Cable the shelf");
 
-    // ONE request, to the address the person named, with the stored key as a
-    // bearer and the model alias in the body.
+    // ONE request for the spawn's kind question (a second one, the reply
+    // correction use, goes out beside it), to the address the person named,
+    // with the stored key as a bearer and the model alias in the body.
     const calls = stub.seen.slice(before);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.bearer).toBe(STUB_KEY);
-    expect(calls[0]?.contentType).toBe("application/json");
-    const sent = calls[0]?.body as { model: string };
-    expect(sent.model).toBe("mlx-decision");
+    const kindCalls = calls.filter(
+      (call) =>
+        (call.body as { questions?: Record<string, unknown> }).questions?.kind !== undefined,
+    );
+    expect(kindCalls).toHaveLength(1);
+    expect(kindCalls[0]?.bearer).toBe(STUB_KEY);
+    expect(kindCalls[0]?.contentType).toBe("application/json");
+    expect((kindCalls[0]?.body as { model: string }).model).toBe("mlx-decision");
 
     // The answer reaches the record under the server's own name, and the
     // usage names the server as the provider.
@@ -665,10 +669,17 @@ test.describe("the calls", () => {
     const before = stub.seen.length;
     const task = await spawn("Sort the pantry");
 
-    // It tried once, the server failed, and one of the captain's own
+    // It tried once for the spawn's kind question (the reply correction use
+    // goes out beside it), the server failed, and one of the captain's own
     // subscription models answered in its place - the fail-soft rule, with
     // the failure named on the record.
-    expect(stub.seen.slice(before)).toHaveLength(1);
+    const kindCalls = stub.seen
+      .slice(before)
+      .filter(
+        (call) =>
+          (call.body as { questions?: Record<string, unknown> }).questions?.kind !== undefined,
+      );
+    expect(kindCalls).toHaveLength(1);
     expect(String(shapeOf(task).kind_source ?? "")).toMatch(/^classifier/);
     expect(String(shapeOf(task).kind_source ?? "")).not.toContain("self-hosted");
     expect(String(shapeOf(task).kind_detail ?? "")).toContain(

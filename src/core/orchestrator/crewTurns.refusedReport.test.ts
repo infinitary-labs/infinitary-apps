@@ -31,7 +31,7 @@ describe("a provider's refusal in a crewmate's report", () => {
    * the hold left (`AccountVault.noteCutOff`, `tryAgain`).
    */
   async function onSuspendedAccount(
-    options: { holdsAccounts?: boolean; anotherProvider?: boolean } = {},
+    options: { holdsAccounts?: boolean; anotherProvider?: boolean; seatOn?: string } = {},
   ) {
     const holds: [string, boolean][] = [];
     const cutOffs = new Map<string, { class: "refused"; since: number }>();
@@ -43,6 +43,7 @@ describe("a provider's refusal in a crewmate's report", () => {
         else cutOffs.delete(key);
       },
       label: (key: string) => (key === "acct_agy" ? "Work Google account" : undefined),
+      seat: (key: string) => key === options.seatOn,
     };
     const harness = await stopped(
       {
@@ -184,5 +185,22 @@ describe("a provider's refusal in a crewmate's report", () => {
     cutOffs.delete("acct_agy");
     supervisor.reconcileCutOffs();
     expect(card()).toBeUndefined();
+  });
+
+  // The captain's pick on the review's hold-scope question: "Hold it, but
+  // never the account your first mate runs on".
+  it("never holds the account the first mate runs on, and still moves the task", async () => {
+    const { supervisor, taskId, tasks, holds, card } = await onSuspendedAccount({
+      seatOn: "acct_agy",
+    });
+
+    const answer = await supervisor.turns.unstick(taskId, "move", NOTICE);
+    await settle();
+
+    expect(answer.ok).toBe(true);
+    expect(answer.text).toContain("account is the one you run on, so it was not held");
+    expect(holds).toEqual([]);
+    expect(card()).toBeUndefined();
+    expect(tasks.get(taskId)?.model).toBe("anthropic-claude/claude-opus-5-5");
   });
 });

@@ -260,6 +260,9 @@ export class CrewRenewals {
     if (!accountKey || !refusals) {
       // i18n-exempt: a tool answer served to the agent, not shown to a person
       heldText = `${handle} names no account it runs on, so nothing was held.`;
+    } else if (refusals.seat(accountKey)) {
+      // i18n-exempt: a tool answer served to the agent, not shown to a person
+      heldText = `${handle}'s account is the one you run on, so it was not held; a real refusal there reaches you on your own turn.`;
     } else {
       try {
         await refusals.set(accountKey, true);

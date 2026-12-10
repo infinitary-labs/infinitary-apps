@@ -150,6 +150,7 @@ Whether such a report is a refusal is the first mate's judgment, and the host ac
 - Once the move answers, one card per account quotes the provider's words and says whether the task moved or stayed (`crewRefusedCard`), so its words never name a move that did not happen; Keep it held is its default, and Resume crew work there ends the hold where the account lives (`try-again` with the `crew-refused:` argument, `CrewRenewals.resumeRefused`; `inf:sign-ins:try-again` on another computer).
   The card comes down once no refused cut-off stands on its account, however the hold ended: the seat's own try-again, a new sign-in, a new client, or the account removed (`IdleLadder.checkCutOffs`).
 - The task's record keeps one line saying the first mate read its report as a refusal (`taskRecordCrewRefusedNote`).
+- The account the first mate's own seat runs on is never held this way (`refusals.seat`), the captain's pick on the review of this change: a seat on a truly refused account meets the refusal on its own turn, and a wrong reading would otherwise stop the first mate and all crew work on a shared account; the task still moves and the answer says the account was not held.
 - The reading never pauses a sign-in or signs it out: the account's switch stays the captain's.
   A wrong reading costs the account's crew work until the captain's Resume, which the card offers in one click.
 

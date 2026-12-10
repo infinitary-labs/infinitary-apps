@@ -313,7 +313,7 @@ The rules above still hold: only a 401 renews, and "sign in again" comes only fr
 
 W1 S7.
 Whoever observes a typed cut-off - a crewmate's turn (`CrewTurns.turnComplete`), the seat's (`FirstmateSessionEvents.onSessionEvent`) or the kind classifier's (`AdaptedDecisionModel`, W1 S10) - records it on the account with `AccountVault.noteCutOff`.
-The first mate's reading of a provider's refusal in a crewmate's report records `refused` the same way, on the account where it lives (`docs/inbox.md`, "A refusal in a crewmate's report").
+The first mate's reading of a provider's refusal in a crewmate's report records `refused` the same way, on the account where it lives, except the account the first mate's own seat runs on (`docs/inbox.md`, "A refusal in a crewmate's report").
 A crewmate's turn on another computer met it on that computer's own sign-in, so that computer records it in its own store and this Mac records nothing; that computer's account rows carry it to this Mac, which holds the task on it as it holds one on its own (`docs/helper.md`, "Its own sign-ins").
 The fact lives on the account's registry row (`cutOff`, additive: a row an older build wrote has none, which is no cut-off), so it survives a restart, and it goes with the account when the account is removed.
 

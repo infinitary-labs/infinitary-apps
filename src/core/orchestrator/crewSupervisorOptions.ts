@@ -500,11 +500,15 @@ export type CrewSupervisorOptions = {
    * or ends that refusal on the captain's word: the first mate read a
    * crewmate's report as its provider's refusal (docs/inbox.md, "A refusal
    * in a crewmate's report"). `label` names the account as its row does.
+   * `seat` says whether the first mate's own seat runs on the account,
+   * which a reading never holds: a seat on a truly refused account meets
+   * the refusal itself, and a wrong reading would stop the first mate too.
    * Absent = no account is held that way.
    */
   refusals?: {
     set: (accountKey: string, refused: boolean) => Promise<void>;
     label: (accountKey: string) => string | undefined;
+    seat: (accountKey: string) => boolean;
   };
   /**
    * Whether each account serves, and the cut-off standing on it (the

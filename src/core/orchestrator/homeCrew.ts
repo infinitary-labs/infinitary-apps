@@ -33,7 +33,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
-import { accountOnKey } from "../placed/placedAccounts";
+import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
@@ -253,7 +253,10 @@ export function startHomeCrew({
     fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
     /** The computer port (`computerPortOf`). */
     port: () => Pick<import("../computers/computers").ComputerPort, "at">;
-    firstmate: () => Pick<import("./firstmateAgent").FirstmateAgent, "applyAccountSetting">;
+    firstmate: () => Pick<
+      import("./firstmateAgent").FirstmateAgent,
+      "applyAccountSetting" | "boundAccount"
+    >;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -381,6 +384,12 @@ export function startHomeCrew({
           .at(deviceId)
           .signIns.now()
           ?.accounts.find((account) => account.id === accountId)?.label;
+      },
+      // The seat's account is the bound one or, before it binds, the one
+      // Settings names (as homeComputer.ts reads it), always this Mac's own.
+      seat: (key) => {
+        const seat = later.firstmate().boundAccount() ?? settings.getFirstmateAccount();
+        return seat !== null && accountKeyOn(null, seat) === key;
       },
     },
     // Crew delivery reads that fact: a lane is held while a cut-off stands

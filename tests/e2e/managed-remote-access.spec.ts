@@ -14,8 +14,8 @@ import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
 import { builtAppDir, hermeticEnv, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
-import { regionShot } from "./pictures";
+import { atRest, resizeWindow } from "./layout";
+import { windowShot } from "./pictures";
 
 const OFF = '{"disableRemoteAccess":true}';
 
@@ -93,15 +93,18 @@ test("the organization suspends a paired computer and its controls until the pol
     await openDevices(page);
     await expect(page.locator('[data-device-add="mac"]')).toBeVisible();
     expect(existsSync(phoneDoor)).toBe(true);
-    const devices = page.locator("[data-devices]");
-    await regionShot(devices, test.info().outputPath("evidence", "devices-policy-before.png"));
+    const studio = page.locator(`[data-device-select="${device.deviceId}"]`);
+    await expect(studio).toContainText("Studio Mac");
+    await atRest(studio);
+    await studio.scrollIntoViewIfNeeded();
+    await expect(studio).toBeInViewport({ ratio: 1 });
+    await windowShot(page, test.info().outputPath("evidence", "devices-policy-before.png"));
 
     writeFileSync(file, OFF);
     const notice = page.locator("[data-devices-remote-policy]");
+    const suspended = page.locator(`[data-device-row="${device.deviceId}"]`);
     await expect(notice).toContainText(m.settingsPolicyHeading());
-    await expect(page.locator(`[data-device-row="${device.deviceId}"]`)).toContainText(
-      "Studio Mac",
-    );
+    await expect(suspended).toContainText("Studio Mac");
     await expect(page.locator("[data-device-add]")).toHaveCount(0);
     expect(await peer.closed).toBe(1006);
     expect(existsSync(phoneDoor)).toBe(false);
@@ -111,7 +114,11 @@ test("the organization suspends a paired computer and its controls until the pol
     await expect(
       page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" })),
     ).rejects.toThrow(REMOTE_ACCESS_DISABLED);
-    await regionShot(devices, test.info().outputPath("evidence", "devices-policy-after.png"));
+    await atRest(notice);
+    await notice.scrollIntoViewIfNeeded();
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expect(suspended).toBeInViewport({ ratio: 1 });
+    await windowShot(page, test.info().outputPath("evidence", "devices-policy-after.png"));
 
     rmSync(file);
     await expect(notice).toHaveCount(0);

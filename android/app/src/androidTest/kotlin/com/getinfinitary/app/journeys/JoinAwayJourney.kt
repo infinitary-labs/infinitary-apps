@@ -59,7 +59,6 @@ class JoinAwayJourney : Journey() {
         picture("forget-confirmation")
         tap(By.res("computer-leave-confirm"))
         assertNotNull(waitFor(By.res("join-paste")))
-        device.executeShellCommand("am force-stop $PACKAGE")
         launch()
         assertNotNull("Forgotten stays forgotten after a relaunch", waitFor(By.res("join-paste")))
         picture("forgotten")

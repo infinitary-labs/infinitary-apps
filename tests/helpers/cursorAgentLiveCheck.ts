@@ -405,12 +405,16 @@ export function commandRuns(
     ),
   );
   return [...ids].map((callId) => {
+    const raw = updates.find(
+      (update) => update.toolCallId === callId && typeof update.rawInput?.command === "string",
+    )?.rawInput?.command as string;
     const result = entries.find((entry) => {
       const message = entry.message as { role?: string; toolCallId?: string } | undefined;
       return message?.role === "toolResult" && message.toolCallId === callId;
     })?.message as { isError?: boolean; content?: { text?: string }[] } | undefined;
     return {
       callId,
+      command: raw,
       completed: updates.some(
         (update) => update.toolCallId === callId && update.status === "completed",
       ),
@@ -432,17 +436,18 @@ export function commandRuns(
 }
 
 /**
- * What is wrong with what the session reported to the audit stream for the
- * program's own run of `command`, the call `callId` (`commandRuns`): it must
- * be reported once, by that call, as the command named, successful and
- * ending with exit code 0. A description, which the program may send, is
- * neither required nor refused.
+ * What is wrong with what the session reported to the audit stream for one
+ * of the program's own runs of a command (`commandRuns`): it must be
+ * reported once, by that run's call, with the command exactly as the
+ * program gave it, spaces around it included, successful and ending with
+ * exit code 0. A description, which the program may send, is neither
+ * required nor refused.
  */
 export function shellAuditProblems(
   heard: readonly ShellAuditBody[],
-  callId: string,
-  command: string,
+  run: { callId: string; command: string },
 ): string[] {
+  const { callId, command } = run;
   const reported = heard.filter((body) => body.name === "shell.command" && body.callId === callId);
   if (reported.length !== 1) {
     return [`call ${callId} was reported ${reported.length} times, not once`];

@@ -63,8 +63,8 @@ import type { OrgTelemetry } from "./orgTelemetry";
  *
  * The Pi sessions are real, on a real Pi runtime whose model is a local
  * stand-in of the Anthropic API, with the app's own bash runner
- * (`JobManager`); the Antigravity session talks to the program's scripted
- * stand-in over the real protocol; the collectors are real local HTTP
+ * (`JobManager`); the Antigravity and Cursor sessions talk to their
+ * programs' scripted stand-ins over the real protocol; the collectors are real local HTTP
  * servers and the managed settings stand-in files the Claude SDK's resolver
  * reads.
  */

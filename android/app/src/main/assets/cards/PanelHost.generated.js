@@ -52882,7 +52882,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Nicht gewechselt: Dieser Computer behält diesen Ersten Offizier nicht mehr.`;
       case "es":
-        return `No se cambió: este ordenador ya no conserva a este primer oficial.`;
+        return `No se cambió: esta computadora ya no conserva a este primer oficial.`;
       case "fr":
         return `Pas de changement : cet ordinateur ne garde plus ce second.`;
       case "ja":

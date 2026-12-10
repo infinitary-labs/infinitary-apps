@@ -24,6 +24,12 @@ export const ANDROID_PARTS = [
   // The scene's renderer keeps drawing on its own thread through a stalled main thread: the device's Choreographer and
   // EGL are what it proves.
   { name: "scene-thread", test: "com.getinfinitary.app.scene.SceneRendererThreadTest", owns: ["android/app/src/main/kotlin/com/getinfinitary/app/scene/"] },
+  // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
+  // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches
+  // every part and a change to the app reaches them all.
+  { name: "join-read", test: "com.getinfinitary.app.journeys.JoinAndReadJourney", iphone: "join-read" },
+  { name: "join-activity", test: "com.getinfinitary.app.journeys.JoinActivityJourney", iphone: "join-activity" },
+  { name: "join-away", test: "com.getinfinitary.app.journeys.JoinAwayJourney", iphone: "join-away" },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];
@@ -50,6 +56,7 @@ export const ANDROID_LANE_FILES = [
   "scripts/android-test-plan.ts",
   "scripts/affected-android.ts",
   "scripts/android-part-times.json",
+  "scripts/android-journeys.ts",
 ] as const;
 
 /** A path whose change the Android check reads: the app, a phone generator, or the check itself. */

@@ -259,9 +259,9 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 
 | iPhone part | iPhone test | Android |
 | --- | --- | --- |
-| `join-read` | `testJoinAndRead` | Phase 1 |
-| `join-activity` | `testActivityAndCatchUp` | Phase 1 |
-| `join-away` | `testAwayLeaveAndRemoved` | Phase 1 |
+| `join-read` | `testJoinAndRead` | `JoinAndReadJourney` |
+| `join-activity` | `testActivityAndCatchUp` | `JoinActivityJourney` |
+| `join-away` | `testAwayLeaveAndRemoved` | `JoinAwayJourney` |
 | `task-updates-bottom` | `testTaskListStartAtBottom` | Phase 1 |
 | `task-updates-middle` | `testTaskListStartInMiddle` | Phase 1 |
 | `task-updates-finish` | `testTaskListFamilyFinishes` | Phase 1 |

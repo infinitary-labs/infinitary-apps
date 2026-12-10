@@ -519,42 +519,53 @@ describe("finding the home again after its address changes", () => {
     return { run: started.run, said };
   }
 
-  it("keeps an accepted rejoin route and completes local startup when policy turns off reach", async () => {
-    const at = await home();
-    const { dataDir, grant } = await joinedAt(at);
-    await at.move();
-    const policy = new AbortController();
-    const find = dial.findHomeAgain;
-    const afterClaim = vi.spyOn(dial, "findHomeAgain").mockImplementation(async (...args) => {
-      const accepted = await find(...args);
-      policy.abort(new Error("Remote access turned off"));
-      return accepted;
-    });
-    const installed = join(dataDir, "startup-receipt");
-    try {
-      const link = await at.link();
-      const outcome = await joinHome({
-        text: link,
-        dataDir,
-        io: person().io,
-        device: { name: "MacBook Pro", user: BUILDER },
-        timeoutMs: 2_000,
-        dial: { signal: policy.signal },
-        background: async () => {
-          writeFileSync(installed, "startup configured locally\n");
-          return "running";
-        },
-      });
-      expect(outcome).toMatchObject({ ok: true, again: true });
-      expect(new JoinedHome(dataDir).read()?.grant).toMatchObject({
-        at: at.at,
-        deviceId: grant.deviceId,
-      });
-      expect(readFileSync(installed, "utf8")).toBe("startup configured locally\n");
-    } finally {
-      afterClaim.mockRestore();
-    }
-  });
+  it.each(["join", "rejoin"] as const)(
+    "finishes an accepted %s locally when policy turns off reach",
+    async (kind) => {
+      const at = await home();
+      const before = kind === "rejoin" ? await joinedAt(at) : null;
+      const dataDir = before?.dataDir ?? scratchDir("infinitary-helper-");
+      if (before) await at.move();
+      const policy = new AbortController();
+      const find = dial.findHomeAgain;
+      const claim = dial.claimLink;
+      const accepted = (grant: DeviceGrant) => {
+        policy.abort(new Error("Remote access turned off"));
+        return grant;
+      };
+      const afterClaim = before
+        ? vi
+            .spyOn(dial, "findHomeAgain")
+            .mockImplementation(async (...args) => accepted(await find(...args)))
+        : vi
+            .spyOn(dial, "claimLink")
+            .mockImplementation(async (...args) => accepted(await claim(...args)));
+      const installed = join(dataDir, "startup-receipt");
+      try {
+        const link = await at.link();
+        const outcome = await joinHome({
+          text: link,
+          dataDir,
+          io: person().io,
+          device: { name: "MacBook Pro", user: BUILDER },
+          timeoutMs: 2_000,
+          dial: { signal: policy.signal },
+          background: async () => {
+            writeFileSync(installed, "startup configured locally\n");
+            return "running";
+          },
+        });
+        expect(outcome).toMatchObject({ ok: true, again: Boolean(before) });
+        expect(new JoinedHome(dataDir).read()?.grant).toMatchObject({
+          at: at.at,
+          deviceId: before?.grant.deviceId ?? at.pairing.list()[0]?.id,
+        });
+        expect(readFileSync(installed, "utf8")).toBe("startup configured locally\n");
+      } finally {
+        afterClaim.mockRestore();
+      }
+    },
+  );
 
   it("finds its home where a new link says, as the same computer, with its run stopped first and everything kept", async () => {
     const joinedNames: { again: boolean }[] = [];

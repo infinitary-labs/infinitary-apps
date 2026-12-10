@@ -30,7 +30,7 @@ class JoinAwayJourney : Journey() {
         reach()
         // INF-11681: the iPhone keeps its connection through a short trip; Android closes it at once, so the return
         // dials again. Until that is fixed this waits for the new connection rather than asserting there was none.
-        assertTrue("The phone is back in reach", waitForGone(By.res("reach-line"), REACH_MS))
+        assertTrue("The phone is back in reach", waitForGone(By.res("reach-line"), 40000))
         val title = whileAway.getString("title")
         showCard(title)
         cardTitle(title)

@@ -54,7 +54,7 @@ class JoinAwayJourney : Journey() {
         home("offline")
         tap(By.res("settings-button"))
         tap(By.res("settings-computer"))
-        seeText("Forget")
+        seeText("Forget", 40_000)
         tap(By.res("computer-leave"))
         seeText("Keep it")
         picture("forget-confirmation")

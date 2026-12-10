@@ -215,6 +215,7 @@ export type CoreDispatcherOptions = {
 
 export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispatch {
   const { services, host, emit, ownWindow } = options;
+  const remoteOff = () => services.policy.current().effective.disableRemoteAccess;
   const readBrowserData = () => services.browserData ?? services.browsers;
   const withoutDisabledBrowser = <
     T extends Parameters<typeof withoutBrowserAttachment>[0] & { taskId?: string | undefined },
@@ -666,8 +667,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:tailscale:get": () => services.tailscale.status(),
     "inf:devices:tailscale:devices": () => deviceTailscale.list(),
     "inf:devices:tailscale:set": ({ enabled, deviceId }) => {
-      if (services.policy.current().effective.disableRemoteAccess)
-        throw new Error(REMOTE_ACCESS_DISABLED);
+      if (remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
       return deviceTailscale.setEnabled(deviceId, enabled);
     },
     "inf:devices:tailscale:logout": (input) => deviceTailscale.logout(input?.deviceId),
@@ -1378,14 +1378,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:forges:changes": () => services.forgeChanges(),
 
     ...secretsHandlers(services),
-    ...homeMoveHandlers(
-      options.homeMove,
-      () => services.policy.current().effective.disableRemoteAccess,
-    ),
-    ...standbyHandlers(
-      options.standbys,
-      () => services.policy.current().effective.disableRemoteAccess,
-    ),
+    ...homeMoveHandlers(options.homeMove, remoteOff),
+    ...standbyHandlers(options.standbys, remoteOff),
     // Integrations (docs/integrations.md): Settings and app_change alike.
     "inf:integrations:list": () => services.integrations.view(),
     "inf:integrations:add": (server, how) =>

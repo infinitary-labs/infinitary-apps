@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":

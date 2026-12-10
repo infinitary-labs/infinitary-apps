@@ -595,7 +595,10 @@ export class ViewBackend {
         ((grant, reached, signal) =>
           dialHome(grant, {
             reached,
-            signal: options.remoteAccessSignal && signal ? AbortSignal.any([options.remoteAccessSignal, signal]) : options.remoteAccessSignal ?? signal,
+            signal:
+              options.remoteAccessSignal && signal
+                ? AbortSignal.any([options.remoteAccessSignal, signal])
+                : (options.remoteAccessSignal ?? signal),
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),
@@ -682,6 +685,7 @@ export class ViewBackend {
                       args,
                       options.reachDial ?? pinnedReach,
                       options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                      options.remoteAccessSignal,
                     )
                   : WINDOW_ONLY_CHANNELS.has(asked)
                     ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))

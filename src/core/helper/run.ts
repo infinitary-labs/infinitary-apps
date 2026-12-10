@@ -829,12 +829,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Its built-in Tailscale addresses go after its own, as the first mate started here offers them.
     addresses: () => moveReach.offered(),
     reach: moveReach,
-    dial: (ask) =>
+    dial: (ask, signal) =>
       answerDial(
         ask,
         options.homeMoveDial ?? pinnedReach,
         REACH_DIAL_MS,
         options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+        signal,
       ),
     background: Boolean(options.startHome),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),

@@ -366,7 +366,6 @@ async function findWithLink(
   if (options.dial?.signal?.aborted) return restricted(io);
   joinedHome.dialAt(grant.at, grant.via);
   const heard = await hearHome(grant, joinHearing(options));
-  if (options.dial?.signal?.aborted) return restricted(io);
   return {
     ok: true,
     grant: keepHeard(joinedHome, grant, heard),
@@ -579,7 +578,6 @@ async function joinWithLink(
   // Once, to hear the home say its own name, and where this computer runs,
   // before its background is set up.
   const heard = await hearHome(grant, joinHearing(options));
-  if (options.dial?.signal?.aborted) return restricted(io);
   return {
     ok: true,
     grant: keepHeard(joinedHome, grant, heard),
@@ -622,7 +620,7 @@ function keepFetchedAgain(options: JoinOptions, dataDir: string): string | null 
 
 /** Sets it up in the background from the copy kept here, or from this program; `none` with nothing to do it. */
 async function inBackground(options: JoinOptions, kept: string | null): Promise<InBackground> {
-  if (options.dial?.signal?.aborted || !options.background) return "none";
+  if (!options.background) return "none";
   const result = await options
     .background({ launcher: fetchedLauncher(kept), app: kept })
     .catch((): InBackground => "failed");

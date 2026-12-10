@@ -112,12 +112,12 @@ export type IncomingHomeMoveOptions = {
    * Listens at `addresses` for the old home's reach check
    * (`home-move-reach`), and stops before an arrive places anything.
    */
-  reach: { answer: () => Promise<HomeReachAnswer>; close: () => void };
+  reach: { answer: (signal?: AbortSignal) => Promise<HomeReachAnswer>; close: () => void };
   /**
    * This computer's side of your devices' check of another computer a first
    * mate moves to (`inf:home:dial`, `answerDial`); absent where it cannot dial.
    */
-  dial?: (ask: HomeDialAsk) => Promise<HomeDialAnswer>;
+  dial?: (ask: HomeDialAsk, signal?: AbortSignal) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
@@ -183,12 +183,12 @@ export class IncomingHomeMove {
         return this.facts();
       case HOME_REACH_ORDER:
         homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
-        return this.options.reach.answer();
+        return this.options.reach.answer(signal);
       case HOME_DIAL_ORDER: {
         const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
         if (!this.options.dial)
           return Promise.reject(new Error("This computer cannot dial for a move's check."));
-        return this.options.dial(ask);
+        return this.options.dial(ask, signal);
       }
       case HOME_RECEIVE_ORDER:
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
@@ -786,13 +786,14 @@ export class IncomingHomeMove {
       addresses,
     };
     const keep = () => writePrivate(join(dir, ARRIVING_FILE), `${JSON.stringify(state)}\n`);
+    // From the arrival mark onward, finish or undo this local install even if reach closes.
+    signal?.throwIfAborted();
     keep();
     let started = false;
     try {
       // What this data folder held of a first mate of its own, the window's
       // own grant to another home and its local-only repository go aside:
       // nothing here is deleted.
-      signal?.throwIfAborted();
       setAsideRecord(
         homeData,
         order.move,
@@ -805,13 +806,11 @@ export class IncomingHomeMove {
         if (!landing || (file.path.startsWith("claude/") && !claudeDir)) continue;
         place(join(files, ...file.path.split("/")), landing);
         await turn();
-        signal?.throwIfAborted();
       }
       rewriteDatabases(homeData, [manifest.from.userData], homeData);
       // The new home asks for each sign-in the old one had: none crossed.
       if (manifest.signIns) keepSignInsToAsk(homeData, manifest.name, manifest.signIns);
       for (const project of manifest.projects) {
-        signal?.throwIfAborted();
         const to = await this.cloneProject(
           project,
           manifest,
@@ -824,7 +823,6 @@ export class IncomingHomeMove {
         );
         if (to !== project.path) rewriteDatabases(homeData, [project.path], to);
       }
-      signal?.throwIfAborted();
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);
       if (checked && !ownAddresses.includes(checked.at)) {
@@ -842,7 +840,7 @@ export class IncomingHomeMove {
       state.starting = true;
       keep();
       try {
-        started = await this.options.startHome(signal);
+        started = await this.options.startHome();
       } catch (caught) {
         this.options.log(`could not start the first mate here: ${String(caught)}`);
       }

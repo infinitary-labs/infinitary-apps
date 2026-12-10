@@ -217,10 +217,15 @@ export function outgoingHomeMove(
     // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
     dialTailscale: () =>
       services.tailscale.status().state === "running"
-        ? pinnedReachThrough((target, timeoutMs) => services.tailscale.dial(target, timeoutMs))
+        ? pinnedReachThrough((target, timeoutMs, signal) =>
+            services.tailscale.dial(target, timeoutMs, signal),
+          )
         : null,
     devicesReach: (to, ask) => devicesReach(devicesReachHost(services, viewWindows), to, ask),
-    ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
+    remoteAccessSignal: () => services.policy.remoteAccessSignal(),
+    ...(dnsSd
+      ? { localNetworkRefused: (signal) => localNetworkRefused(runDnsSd(dnsSd), signal) }
+      : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),
     homeKey: () => services.devices.identity().pin,

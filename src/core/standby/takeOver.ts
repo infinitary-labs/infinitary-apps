@@ -387,7 +387,6 @@ export class TakeOverHere {
       const manifestSha256 = await hashFile(join(files, HOME_MOVE_MANIFEST));
       signal.throwIfAborted();
       const arrived = await this.options.arrive({ move, homeNumber, manifestSha256, signal });
-      if (signal.aborted) return;
       this.options.started(arrived.addresses, homeNumber);
       this.options.log(`took over as the home from the copy, as home ${homeNumber}`);
       this.answer(

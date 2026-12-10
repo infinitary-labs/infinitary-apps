@@ -10,14 +10,19 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { asAView } from "../askedFromAView";
+import { CaptainPlaces } from "../devices/captainPlaces";
 import { TaskService } from "../tasks/taskService";
 
 fakeCrewTimersEachTest();
 
-async function readyMerge() {
+async function readyMerge(captainPlaces?: CaptainPlaces) {
   const crewmate = fakeCrewmate();
   const closePullRequest = vi.fn(async () => ({ ok: true, text: "Pull request closed" }));
-  const harness = setup(crewmate, { closePullRequest });
+  const harness = setup(crewmate, {
+    closePullRequest,
+    ...(captainPlaces ? { captainPlaces } : {}),
+  });
   const { taskId } = await harness.supervisor.intake.commission({
     title: "Drop it",
     intent: intentOf("done work"),
@@ -202,9 +207,15 @@ describe("merge-card discard confirmation (issue #467)", () => {
     expect(tasks.get(taskId)?.status).not.toBe("dropped");
   });
 
-  it("admits the same fresh confirmation after a host restart", async () => {
+  // The words typed beside Discard live only with the press in memory, so a
+  // confirmation the restart restored cannot discard as pressed: it retires,
+  // and the merge card returns with nothing settled (review finding
+  // discard-field-lifetime).
+  it("retires a confirmation restored after a host restart, so typed words are never discarded without", async () => {
     const h = await readyMerge();
-    h.supervisor.cardActions.act(h.original.id, "discard");
+    h.supervisor.cardActions.act(h.original.id, "discard", "chrome", {
+      answers: [{ name: "anything_else", values: ["Keep the branch notes"], changed: true }],
+    });
     await tick();
     const question = confirmation(h.cards, h.taskId)!;
     await h.supervisor.disposeAll();
@@ -214,11 +225,57 @@ describe("merge-card discard confirmation (issue #467)", () => {
       async () => fakeCrewmate(),
       { tasks },
     );
-    restarted.cardActions.act(question.id, "confirm-discard");
+    expect(() => restarted.cardActions.act(question.id, "confirm-discard")).toThrow(
+      "This action changed or still waits for other work. Read its current card before confirming.",
+    );
+    await tick();
+    expect(h.workspace.removeTaskWorktree).not.toHaveBeenCalled();
+    expect(h.cardStore.chosenAction(question.id)).toBe("superseded");
+    expect(h.cardStore.chosenAction(h.original.id)).toBeUndefined();
+    expect(restarted.cards.get(h.original.id)?.status).toBe("ready");
+    expect(tasks.get(h.taskId)?.status).not.toBe("dropped");
+    await restarted.disposeAll();
+  });
+
+  // A file attached beside Discard stays on the computer it was pressed
+  // from, even when Confirm comes from another window (review finding
+  // discard-field-origin).
+  it("keeps a confirmed Discard's file as from the computer its first press came from", async () => {
+    const mini = { id: "device-mini", name: "Sam's Mac mini", system: "macos" as const };
+    const places = new CaptainPlaces({
+      devices: () => [mini],
+      homeName: () => "Sam's MacBook Pro",
+      now: () => Date.now(),
+    });
+    const h = await readyMerge(places);
+    asAView(
+      () =>
+        places.during(() =>
+          h.supervisor.cardActions.act(h.original.id, "discard", "chrome", {
+            answers: [],
+            attachedFiles: [
+              {
+                kind: "reference",
+                name: "notes.tar",
+                path: "/Users/sam/notes.tar",
+                bytes: 40 * 1024 * 1024,
+                sha256: "c".repeat(64),
+              },
+            ],
+          }),
+        ),
+      { view: mini.id },
+    );
+    await tick();
+    places.during(() =>
+      h.supervisor.cardActions.act(confirmation(h.cards, h.taskId)!.id, "confirm-discard"),
+    );
     await tick();
     expect(h.workspace.removeTaskWorktree).toHaveBeenCalledTimes(1);
-    expect(tasks.get(h.taskId)).toMatchObject({ status: "dropped", closedReason: "discarded" });
-    await restarted.disposeAll();
+    const told = h.ops.filter((line) => line.includes("notes.tar"));
+    expect(told).toHaveLength(1);
+    expect(told[0]).toContain("stays on Sam's Mac mini");
+    expect(told[0]).not.toContain("Sam's MacBook Pro: /Users/sam/notes.tar");
   });
 
   it("keeps the confirmation binding across a host restart", async () => {

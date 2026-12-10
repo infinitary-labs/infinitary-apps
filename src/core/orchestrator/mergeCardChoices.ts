@@ -4,6 +4,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import { mergeCardEffect, readMergeCardOp } from "@shared/mergeCardOps";
 import { heldMerges, mergeActionsOf } from "@shared/mergeHeld";
+import type { FileReferenceComputer } from "../attachments";
 import { CardChoiceUnavailableError } from "./cardChoiceUnavailable";
 import { gestureSchema } from "./cardSubmissionValue";
 import type { CrewCore } from "./crewCore";
@@ -13,6 +14,9 @@ import type { MergeCardActions } from "./mergeCardActions";
 import { holdsMerge } from "./settleCardFacts";
 
 const CONFIRMATION = "card-host-merge-discard-";
+
+/** What a merge card's Discard was pressed with, and the computer it came from. */
+type DiscardPress = { value: unknown; source: FileReferenceComputer | undefined };
 
 /** A confirmation's admitted press: the merge card and Discard it answers. */
 export type DiscardAnswer = { card: string; action: string; cancel: boolean };
@@ -29,14 +33,17 @@ export type MergeCardChoice =
  * card's Discard asks for before its settle runs. `CardActions` composes it.
  */
 export class MergeCardChoices {
-  /** The merge card whose Discard a confirmation is running, so it settles. */
-  private confirming: string | undefined;
+  /** The Discard press a confirmation is running, so it settles as pressed. */
+  private confirming: { card: string; press: DiscardPress } | undefined;
   /**
-   * What the field held at a merge card's Discard press, by its confirmation
-   * card: Confirm discards with it, so words typed beside Discard reach their
-   * reader once (INF-9547), and Cancel leaves them in the field unsent.
+   * The Discard press, by its confirmation card: Confirm discards with what
+   * the field held, so words typed beside Discard reach their reader once
+   * (INF-9547), its files kept as from the computer that sent them; Cancel
+   * leaves them in the field unsent. It lives in memory only, so a
+   * confirmation restored after a restart, whose press is gone, is retired
+   * rather than discarding without them.
    */
-  private readonly fields = new Map<string, unknown>();
+  private readonly presses = new Map<string, DiscardPress>();
 
   constructor(
     private readonly core: CrewCore,
@@ -58,6 +65,7 @@ export class MergeCardChoices {
     submission: unknown,
     associated: Parameters<MergeCardActions["mergeBehind"]>[1],
   ): MergeCardChoice {
+    for (const id of this.presses.keys()) if (!this.core.cards.get(id)) this.presses.delete(id);
     const op = readMergeCardOp(chosen.effect);
     if (op?.kind === "defer") {
       if (
@@ -80,6 +88,7 @@ export class MergeCardChoices {
       const original = target && this.core.cards.shown(target.card);
       const current = target && this.core.cards.get(target.card);
       if (
+        !this.presses.has(card.id) ||
         !target ||
         !original ||
         !current ||
@@ -87,7 +96,7 @@ export class MergeCardChoices {
         original.lifecycleId !== current.lifecycleId ||
         discardBinding(original, target.action, this.core.options.tasks) !== op.binding
       ) {
-        this.fields.delete(card.id);
+        this.presses.delete(card.id);
         this.core.cards.takeDown(card.id, "superseded");
         if (current && !deferredMerge(current, this.core.options.tasks))
           this.core.cards.showOpenCard(current.id);
@@ -99,7 +108,7 @@ export class MergeCardChoices {
       source === "chrome" &&
       chosen.effect?.kind === "settle" &&
       chosen.effect.mode === "discard" &&
-      this.confirming !== card.id &&
+      this.confirming?.card !== card.id &&
       mergeActionsOf(card).some((action) => {
         const merge = mergeEffectOf(action);
         return merge?.after === "close" && !merge.review;
@@ -112,28 +121,33 @@ export class MergeCardChoices {
     return undefined;
   }
 
-  /** Cancel shows the merge card again; Confirm runs its Discard with the field it was pressed with. */
+  /** Cancel shows the merge card again; Confirm runs its Discard as it was pressed. */
   answer<T>(
     confirmation: Card,
     answer: DiscardAnswer,
     act: (cardId: string, actionId: string, value: unknown) => T,
   ): T | Record<string, never> {
-    const field = this.fields.get(confirmation.id);
-    this.fields.delete(confirmation.id);
-    if (answer.cancel) {
+    const press = this.presses.get(confirmation.id);
+    this.presses.delete(confirmation.id);
+    if (answer.cancel || !press) {
       this.core.cards.showOpenCard(answer.card);
       return {};
     }
-    this.confirming = answer.card;
+    this.confirming = { card: answer.card, press };
     try {
-      return act(answer.card, answer.action, field);
+      return act(answer.card, answer.action, press.value);
     } finally {
       this.confirming = undefined;
     }
   }
 
+  /** The computer a confirmed Discard's files came from: the one its first press came from. */
+  pressedFrom(cardId: string): { source: FileReferenceComputer | undefined } | undefined {
+    return this.confirming?.card === cardId ? { source: this.confirming.press.source } : undefined;
+  }
+
   private askConfirmation(card: Card, actionId: string, value: unknown): void {
-    for (const id of this.fields.keys()) if (!this.core.cards.get(id)) this.fields.delete(id);
+    const press = { value, source: this.core.options.captainPlaces?.sourceComputer?.() };
     if (card.taskId && !this.core.options.tasks.get(card.taskId)?.delivery?.discardChangeToken)
       this.core.options.tasks.delivery.recordChangeEvidence(card.taskId, {
         discardChangeToken: randomUUID(),
@@ -149,12 +163,12 @@ export class MergeCardChoices {
         }),
     );
     if (existing) {
-      this.fields.set(existing.id, value);
+      this.presses.set(existing.id, press);
       this.core.cards.showOpenCard(existing.id);
       return;
     }
     const id = `${CONFIRMATION}${randomUUID()}`;
-    this.fields.set(id, value);
+    this.presses.set(id, press);
     const title = said("mergeDiscardTitle");
     const body = said("mergeDiscardBody");
     const recovery = said("mergeDiscardRecovery");

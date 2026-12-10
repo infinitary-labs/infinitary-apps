@@ -867,8 +867,12 @@ export class CardActions {
       recipient,
       carriedKeptCount + (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
     );
+    const pressed = this.mergeChoices.pressedFrom(card.id);
     const kept = chrome?.carried
-      ? keepCarried(chrome.carried, this.core.options.captainPlaces?.sourceComputer?.())
+      ? keepCarried(
+          chrome.carried,
+          pressed ? pressed.source : this.core.options.captainPlaces?.sourceComputer?.(),
+        )
       : undefined;
     if (kept) evidence.carried = kept.record;
     let closedAnswer: ReturnType<CardService["resolve"]>;

@@ -63,6 +63,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -171,6 +174,30 @@ internal fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> 
         Box(Modifier.size(7.dp).background(if (reach == PhoneReach.Lost) palette.warning else palette.idle, CircleShape))
         Spacer(Modifier.size(PhoneTheme.space2))
         Text(words, style = PhoneFonts.micro, color = palette.secondary)
+    }
+}
+
+/**
+ * The sample says so on the line under the bar, on every tab, with Leave the sample beside it, so leaving is one press;
+ * on a narrow window the button goes under the words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SampleLine(onLeave: () -> Unit) {
+    val palette = LocalPalette.current
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).testTag("sample-line"),
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.micro, color = palette.secondary, textAlign = TextAlign.Center)
+        Text(
+            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.micro, color = palette.accent,
+            modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
+                .clickable(role = Role.Button, onClick = onLeave).padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
+                .testTag("leave-sample"),
+        )
     }
 }
 
@@ -530,9 +557,37 @@ internal fun ComputerSheet(home: PhoneHome, session: PhoneSession, frosted: Bool
     }
 }
 
+/**
+ * The sample is not kept, so its page lists only itself, with Leave the sample as its one control. The control takes
+ * focus as the page opens, so from a keyboard Enter or Space leaves at once.
+ */
+@Composable
+private fun SamplePanel(home: PhoneHome) {
+    val palette = LocalPalette.current
+    val leave = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { leave.requestFocus() } }
+    Row(
+        Modifier.fillMaxWidth().background(palette.raised, RoundedCornerShape(PhoneTheme.cardRadius)).border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius))
+            .padding(PhoneTheme.space3).testTag("computer-row"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(PhoneIcons.computer, contentDescription = null, tint = palette.text, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.size(PhoneTheme.space3))
+        Column(Modifier.weight(1f)) {
+            Text(PhoneMessages.`phoneSampleComputer`(), style = PhoneFonts.headline, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("home-name"))
+            Text(PhoneMessages.`phoneSampleReach`(), style = PhoneFonts.micro, color = palette.secondary)
+        }
+        Box(Modifier.focusRequester(leave)) {
+            PhoneButton(PhoneMessages.`phoneSampleLeave`(), tag = "computer-leave-sample", onClick = home::leaveSample)
+        }
+    }
+}
+
 /** The computer shown, its reach and address, and Leave or Forget behind one question; Settings shows it too. */
 @Composable
 internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
+    if (session.isSample) { SamplePanel(home); return }
     val palette = LocalPalette.current
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()

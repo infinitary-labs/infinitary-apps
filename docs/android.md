@@ -260,14 +260,14 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `join-read` | `testJoinAndRead` | `JoinAndReadJourney` |
 | `join-activity` | `testActivityAndCatchUp` | `JoinActivityJourney` |
 | `join-away` | `testAwayLeaveAndRemoved` | `JoinAwayJourney` |
-| `task-updates-bottom` | `testTaskListStartAtBottom` | Phase 1 |
-| `task-updates-middle` | `testTaskListStartInMiddle` | Phase 1 |
-| `task-updates-finish` | `testTaskListFamilyFinishes` | Phase 1 |
-| `task-updates-start` | `testTaskListFamilyStarts` | Phase 1 |
-| `task-updates-finish-middle` | `testTaskListFamilyFinishesInMiddle` | Phase 1 |
-| `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | Phase 1 |
-| `task-updates-short` | `testTaskListShortListKeepsPosition` | Phase 1 |
-| `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | Phase 1 |
+| `task-updates-bottom` | `testTaskListStartAtBottom` | `TaskListStartAtBottomJourney` |
+| `task-updates-middle` | `testTaskListStartInMiddle` | `TaskListStartInMiddleJourney` |
+| `task-updates-finish` | `testTaskListFamilyFinishes` | `TaskListFamilyFinishesJourney` |
+| `task-updates-start` | `testTaskListFamilyStarts` | `TaskListFamilyStartsJourney` |
+| `task-updates-finish-middle` | `testTaskListFamilyFinishesInMiddle` | `TaskListFamilyFinishesInMiddleJourney` |
+| `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | `TaskListOpensDoneAtBottomJourney` |
+| `task-updates-short` | `testTaskListShortListKeepsPosition` | `TaskListShortListKeepsPositionJourney` |
+| `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | `TaskListFamilyFinishesToFitJourney` |
 | `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
 | `cards-merge` | `testMergeCard` | Phase 1 |
 | `cards-files` | `testCardFiles` | Phase 2 |

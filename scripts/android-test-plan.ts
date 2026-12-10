@@ -15,6 +15,8 @@ export type AndroidPartRow = {
   owns?: readonly string[];
 };
 
+const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
+
 export const ANDROID_PARTS = [
   // The words a count is told in on Android's own ICU, and Arabic's direction: an Android-only device check.
   { name: "words", test: "com.getinfinitary.app.journeys.WordsOnDeviceJourney", owns: ["android/app/src/main/res/values"] },
@@ -30,6 +32,15 @@ export const ANDROID_PARTS = [
   { name: "join-read", test: "com.getinfinitary.app.journeys.JoinAndReadJourney", iphone: "join-read" },
   { name: "join-activity", test: "com.getinfinitary.app.journeys.JoinActivityJourney", iphone: "join-activity" },
   { name: "join-away", test: "com.getinfinitary.app.journeys.JoinAwayJourney", iphone: "join-away" },
+  // The iPhone's task-list parts (issue #46): each sizes its own board through `TaskListJourney`, which only they read.
+  { name: "task-updates-bottom", test: "com.getinfinitary.app.journeys.TaskListStartAtBottomJourney", iphone: "task-updates-bottom", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-middle", test: "com.getinfinitary.app.journeys.TaskListStartInMiddleJourney", iphone: "task-updates-middle", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-finish", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesJourney", iphone: "task-updates-finish", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-start", test: "com.getinfinitary.app.journeys.TaskListFamilyStartsJourney", iphone: "task-updates-start", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-finish-middle", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesInMiddleJourney", iphone: "task-updates-finish-middle", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-open-done", test: "com.getinfinitary.app.journeys.TaskListOpensDoneAtBottomJourney", iphone: "task-updates-open-done", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-short", test: "com.getinfinitary.app.journeys.TaskListShortListKeepsPositionJourney", iphone: "task-updates-short", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-finish-short", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesToFitJourney", iphone: "task-updates-finish-short", owns: [TASK_LIST_JOURNEY] },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];

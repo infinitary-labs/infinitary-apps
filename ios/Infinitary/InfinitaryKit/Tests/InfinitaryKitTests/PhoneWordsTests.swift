@@ -58,19 +58,19 @@ struct PhoneWordsTests {
     }
 
     /// INF-6917's goal: the phone's Tasks and crew summary read where a task runs in the phone's language, from the
-    /// place facts the Mac sends beside its English (`TaskPlacement.taskPlace`): another user's facts, a computer's own
-    /// name as a plain fill, and an older Mac's place with no facts all decode, and so does the board that holds them.
-    /// This package's tests run in English, where the worded place reads as the Mac's English.
-    @Test func readsWhereATaskRunsWithItsFactsAndWithout() throws {
+    /// place facts the Mac sends beside its English (`TaskPlacement.taskPlace`), and an older Mac's place with no facts
+    /// as the Mac wrote it. This package's tests run in English, where the facts word as the Mac's own English, so the
+    /// words beside the facts here are German, as `wordsAPremiumWaitFromItsFact` does, to see which of the two it read.
+    @Test func readsWhereATaskRunsFromItsFacts() throws {
         let places: [[String: Any]] = [
-            ["name": "Running as Builder", "where": "as Builder", "reach": "out-of-reach",
+            ["name": "Läuft als Builder", "where": "als Builder", "reach": "out-of-reach",
              "said": ["name": ["m": "placeRunningAs", "a": ["user": "Builder"]], "where": ["m": "placeAs", "a": ["user": "Builder"]]]],
-            ["name": "Mac mini", "where": "on Mac mini", "reach": "connecting",
+            ["name": "Mac mini", "where": "auf Mac mini", "reach": "connecting",
              "said": ["name": "Mac mini", "where": ["m": "placeOn", "a": ["computer": "Mac mini"]]]],
-            ["name": "Mac mini", "where": "on Mac mini", "reach": "out-of-reach"],
+            ["name": "Mac mini", "where": "auf Mac mini", "reach": "out-of-reach"],
         ]
         let decoded = try JSONDecoder().decode([PhoneTask.Place].self, from: JSONSerialization.data(withJSONObject: places))
-        #expect(decoded.map(\.wordedWhere) == ["as Builder", "on Mac mini", "on Mac mini"])
+        #expect(decoded.map(\.wordedWhere) == ["as Builder", "on Mac mini", "auf Mac mini"])
         #expect(decoded.map(\.wordedName) == ["Running as Builder", "Mac mini", "Mac mini"])
         #expect(decoded.map(\.reach) == ["out-of-reach", "connecting", "out-of-reach"])
     }

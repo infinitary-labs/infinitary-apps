@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { acpPass, gateAction } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
-import { toolNameOf } from "./acpReading";
+import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 
 /**
  * The program's hooks in a crewmate's folder (`<gemini-dir>/config/hooks.json`):
@@ -69,15 +69,26 @@ const PROGRAM_EFFECT_KINDS: ReadonlySet<string> = new Set([
   "fetch",
 ]);
 
+/** The forms the program names an app tool by, after the app's own server. */
+const APP_SERVER_PREFIXES = [`${CLAUDE_SEAT_TOOL_SERVER}/`, `mcp_${CLAUDE_SEAT_TOOL_SERVER}_`];
+
 /**
  * Whether a permission question's call is one of the session's own app
- * tools, read as the session's activity reads it (`toolNameOf`), in any of
- * the forms the program names them by.
+ * tools. Only the tool's name counts, which the program sets (`run_command`,
+ * `write_file`), bare or after the app's server (`report`,
+ * `infinitary/report`, `mcp_infinitary_report`): the title and the
+ * arguments are written from what the model sent, so a call could shape
+ * either to read as an app tool.
  */
 export function appToolCall(call: Json, own: ReadonlySet<string>): boolean {
   if (typeof call.kind === "string" && PROGRAM_EFFECT_KINDS.has(call.kind)) return false;
-  if (own.has(toolNameOf(call, own))) return true;
-  return typeof call.name === "string" && own.has(toolNameOf({ title: call.name }, own));
+  const name = typeof call.name === "string" ? call.name : "";
+  return [
+    name,
+    ...APP_SERVER_PREFIXES.map((prefix) =>
+      name.startsWith(prefix) ? name.slice(prefix.length) : "",
+    ),
+  ].some((each) => each !== "" && own.has(each));
 }
 
 /**

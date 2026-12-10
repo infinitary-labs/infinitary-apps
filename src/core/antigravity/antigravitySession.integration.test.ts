@@ -159,7 +159,7 @@ function setUp(
 describe("an Antigravity crewmate under the action gate", () => {
   // INF-10838's brief: "Antigravity: session/request_permission (answerRequest),
   // with --gemini-dir settings that make the program ask before commands".
-  it("asks before every call, and the gate answers each question", async () => {
+  it("asks before every call, and the gate answers each question but the app's own tools", async () => {
     const asked: GateAction[] = [];
     const ask = async (action: GateAction): Promise<GateVerdict> => {
       asked.push(action);
@@ -185,6 +185,7 @@ describe("an Antigravity crewmate under the action gate", () => {
               },
             },
             { permission: { name: "view_file", kind: "read" } },
+            { permission: { name: "infinitary/note_progress", kind: "other" } },
             { say: "Done." },
           ],
           [{ say: "Second turn." }],
@@ -204,6 +205,7 @@ describe("an Antigravity crewmate under the action gate", () => {
     const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
     expect(answers).toEqual([
       { outcome: { outcome: "selected", optionId: "no" } },
+      { outcome: { outcome: "selected", optionId: "once" } },
       { outcome: { outcome: "selected", optionId: "once" } },
     ]);
     expect(asked).toEqual([

@@ -58,7 +58,7 @@ An Antigravity crewmate's program asks over ACP's `session/request_permission` b
 To make it ask before every call, the crewmate's own `--gemini-dir` holds `config/hooks.json` with one `PreToolUse` hook that answers `{"decision":"force_ask"}` (`crewHooks`, `src/core/antigravity/crewHooks.ts`); the program then asks even for a call it was told to allow always.
 The session answers each request through the gate (`CrewGate`, in the same file) and picks only an allow-once option, never allow-always.
 ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
-The program names the app's tools bare, after their server or in a title (`report`, `infinitary/report`, `mcp_infinitary_report`), so a call runs as an app tool when it names one of the session's own tools in any of those forms and is not one of the program's shell, edit, delete, move or fetch calls (`appToolCall`).
+A call runs as an app tool when the tool name the program sets on it names one of the session's own tools, bare or after the app's server (`report`, `infinitary/report`, `mcp_infinitary_report`), and it is not one of the program's shell, edit, delete, move or fetch calls (`appToolCall`); its title and arguments are written from what the model sent, so they never count.
 Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
 A call the program refuses on its own still never runs.
 

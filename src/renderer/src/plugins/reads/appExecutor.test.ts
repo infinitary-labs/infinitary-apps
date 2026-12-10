@@ -138,6 +138,46 @@ describe("the shell's shared task projection", () => {
   });
 });
 
+// Intent: INF-6917's goal - where a task runs reads in the reader's language
+// on the Tasks row, the Now panel and the crew summary, which read this board.
+// A language change draws the window again, and the board it reads must be
+// worded again too, not the one presented before the change.
+describe("the board's places after a language change", () => {
+  it("presents the same board again in the new language", async () => {
+    fakeWindow();
+    const { setCurrentLanguage } = await import("@shared/i18n/current");
+    // This file resets its modules after each case, which drops the words the setup loaded.
+    await (await import("@shared/i18n/load")).loadLanguage("de");
+    const { firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    const raw = {
+      ...board(4),
+      tasks: [
+        {
+          id: "t",
+          status: "active",
+          place: {
+            name: "Running as Builder",
+            where: "as Builder",
+            said: {
+              name: { m: "placeRunningAs", a: { user: "Builder" } },
+              where: { m: "placeAs", a: { user: "Builder" } },
+            },
+          },
+        } as TaskView,
+      ],
+    };
+    const where = () => (api.present?.("tasks.board", raw) as TaskBoard).tasks[0]?.place?.where;
+    try {
+      expect(where()).toBe("as Builder");
+      setCurrentLanguage("de");
+      expect(where()).toBe("als Builder");
+    } finally {
+      setCurrentLanguage("en");
+    }
+  });
+});
+
 /**
  * #356: a view on a slow link read the whole board again after every
  * project re-run, and the project list re-runs on every board push.

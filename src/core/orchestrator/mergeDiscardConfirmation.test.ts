@@ -237,6 +237,38 @@ describe("merge-card discard confirmation (issue #467)", () => {
     await restarted.disposeAll();
   });
 
+  // Discard pressed again after a restart asks a fresh question: the restored
+  // one, whose press is gone, retires rather than taking the new press under
+  // its old identity (review finding discard-field-lifetime).
+  it("asks a fresh confirmation when Discard is pressed again after a host restart", async () => {
+    const h = await readyMerge();
+    h.supervisor.cardActions.act(h.original.id, "discard");
+    await tick();
+    const restored = confirmation(h.cards, h.taskId)!;
+    await h.supervisor.disposeAll();
+    const tasks = new TaskService({ db: h.db, strict: true });
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      { tasks },
+    );
+    restarted.cardActions.act(h.original.id, "discard");
+    await tick();
+    const fresh = restarted.cards
+      .snapshot()
+      .find((card) => card.author === "host" && card.taskId === h.taskId);
+    expect(fresh?.id).toBeDefined();
+    expect(fresh?.id).not.toBe(restored.id);
+    expect(h.cardStore.chosenAction(restored.id)).toBe("superseded");
+    expect(() => restarted.cardActions.act(restored.id, "confirm-discard")).toThrow();
+    expect(h.workspace.removeTaskWorktree).not.toHaveBeenCalled();
+    restarted.cardActions.act(fresh!.id, "confirm-discard");
+    await tick();
+    expect(h.workspace.removeTaskWorktree).toHaveBeenCalledTimes(1);
+    expect(tasks.get(h.taskId)).toMatchObject({ status: "dropped", closedReason: "discarded" });
+    await restarted.disposeAll();
+  });
+
   // A file attached beside Discard stays on the computer it was pressed
   // from, even when Confirm comes from another window (review finding
   // discard-field-origin).

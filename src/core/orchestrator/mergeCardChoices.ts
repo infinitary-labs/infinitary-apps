@@ -162,11 +162,14 @@ export class MergeCardChoices {
           return op?.kind === "confirm" && op.binding === binding;
         }),
     );
-    if (existing) {
+    // A repeated press reuses a live attempt; a confirmation restored after a
+    // restart has lost its press and retires, so every attempt is fresh.
+    if (existing && this.presses.has(existing.id)) {
       this.presses.set(existing.id, press);
       this.core.cards.showOpenCard(existing.id);
       return;
     }
+    if (existing) this.core.cards.takeDown(existing.id, "superseded");
     const id = `${CONFIRMATION}${randomUUID()}`;
     this.presses.set(id, press);
     const title = said("mergeDiscardTitle");

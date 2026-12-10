@@ -1,0 +1,187 @@
+package com.getinfinitary.app.journeys
+
+import android.content.Intent
+import android.net.Uri
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.regex.Pattern
+
+/**
+ * The base every emulator journey shares (docs/testing.md, "The Android check on request"): the disposable test home
+ * the journey joins, the waits and the helpers the iPhone's `PhoneJourney` gives its parts. Each journey class is one
+ * part of `scripts/android-test-plan.ts` and runs from its own fresh test home through `scripts/android-journeys.ts`,
+ * which names the home to the test through two instrumentation arguments: `joinLink`, an `infinitary://join` link that
+ * joins once, and `control`, the home's control address. Both reach the emulator through `adb reverse`.
+ *
+ * The app is driven through UiAutomator, since a card's body lives in a WebView that Compose's own test rule cannot
+ * read, and the app's tags are the resource names its Compose tree publishes (`testTagsAsResourceId`).
+ */
+abstract class Journey {
+    protected val instrumentation = InstrumentationRegistry.getInstrumentation()
+    protected val device: UiDevice = UiDevice.getInstance(instrumentation)
+    private val arguments = InstrumentationRegistry.getArguments()
+
+    private val joinLink: String get() = requireNotNull(arguments.getString("joinLink")) { "joinLink names the test home's link" }
+    private val control: String get() = requireNotNull(arguments.getString("control")) { "control names the test home" }
+
+    @Before fun startFromTheHomeScreen() {
+        device.pressHome()
+        device.executeShellCommand("am force-stop $PACKAGE")
+    }
+
+    /**
+     * Asks the test home for one of its controls, as the iPhone's `home(_:)` does, and reads its JSON answer. A refused
+     * control fails the journey with the home's own words.
+     */
+    protected fun home(command: String, method: String = "POST", body: String? = null): JSONObject {
+        val connection = URL("${control.trimEnd('/')}/$command").openConnection() as HttpURLConnection
+        connection.requestMethod = method
+        connection.connectTimeout = CONTROL_BUDGET_MS
+        connection.readTimeout = CONTROL_BUDGET_MS
+        if (method != "GET") {
+            connection.doOutput = true
+            connection.outputStream.use { it.write((body ?: "{}").toByteArray()) }
+        }
+        try {
+            val said = (if (connection.responseCode == 200) connection.inputStream else connection.errorStream).bufferedReader().use { it.readText() }
+            assertEquals("The test home refused $command: $said", 200, connection.responseCode)
+            return JSONObject(said)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** The app's own screen: launched fresh, from the launcher, with no earlier join (the runner uninstalls it). */
+    protected fun launch() {
+        val intent = instrumentation.targetContext.packageManager.getLaunchIntentForPackage(PACKAGE)!!
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+        instrumentation.targetContext.startActivity(intent)
+        assertTrue("The app never came forward", device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), LAUNCH_MS))
+    }
+
+    /** Starts the app on the join screen: the first thing a person sees before they have a computer. */
+    protected fun launchFresh() {
+        launch()
+        assertNotNull("The join screen never showed", waitFor(By.res("join-paste")))
+    }
+
+    /** Joins the test home by the typed way, then waits until the computer is in reach. */
+    protected fun join(typed: Boolean = true) {
+        submitLink(typed = typed)
+        reach()
+    }
+
+    /** Opens the link as the iPhone's `submitLink` does, typed into the paste field or opened as a link, and confirms it. */
+    protected fun submitLink(link: String = joinLink, typed: Boolean = true) {
+        if (typed) {
+            tap(By.res("join-paste"))
+            val field = waitFor(By.res("join-paste-field"))
+            assertNotNull("The paste field never showed", field)
+            field!!.text = link
+            tap(By.res("join-paste-continue"))
+        } else {
+            device.executeShellCommand("am start -W -a android.intent.action.VIEW -d '$link' $PACKAGE")
+        }
+        val confirm = waitFor(By.res("join-confirm")) ?: waitFor(By.text(Pattern.compile("Join [^?]+")))
+        assertNotNull("The app never asked to join", confirm)
+        confirm!!.click()
+    }
+
+
+    /** The test home's counters, as the iPhone's `home("state", method: "GET")`. */
+    protected fun state(): JSONObject = home("state", method = "GET")
+
+    protected fun readings(): JSONObject = state().getJSONObject("readings")
+
+    /** Presses a tab of the bar's strip: `home`, `tasks` or `activity`. */
+    protected fun tab(name: String) {
+        tap(By.res("tab-$name"))
+        device.waitForIdle()
+    }
+
+    /** The card whose title is on the stage, reached through the pager's chevrons the way a person pages. */
+    protected fun showCard(title: String) {
+        repeat(MOST_CARDS) {
+            if (card()?.text == title) return
+            val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
+            val chevrons = pager.children.filter { it.isClickable }
+            chevrons.lastOrNull()?.click()
+            device.waitForIdle()
+        }
+        assertEquals("The card never came to the stage\n${dump()}", title, card()?.text)
+    }
+
+    /** The shown card's title, or null. */
+    protected fun card(): UiObject2? = waitFor(By.res("card-title"), 5_000)
+
+    protected fun cardTitle(title: String): UiObject2? = waitFor(By.res("card-title").text(title), WAIT_MS)
+
+    /** The Android back gesture, which closes a sheet or a record. */
+    protected fun back() = device.pressBack()
+
+    /** The link a control makes, as the iPhone's `home("wrong-link")` and others hand one back. */
+    protected fun linkFrom(command: String): String = home(command).getString("link")
+
+    /** Waits until the computer is in reach: Home shows and its reach line is not about to change. */
+    protected fun reach(timeout: Long = REACH_MS) {
+        assertNotNull("Home never showed after joining", waitFor(By.res("settings-button"), timeout))
+    }
+
+    /** The first object matching, waiting up to `timeout`, or null. */
+    protected fun waitFor(selector: BySelector, timeout: Long = WAIT_MS): UiObject2? = device.wait(Until.findObject(selector), timeout)
+
+    protected fun waitForText(text: String, timeout: Long = WAIT_MS): UiObject2? = waitFor(By.text(text), timeout)
+
+    protected fun waitForGone(selector: BySelector, timeout: Long = WAIT_MS): Boolean = device.wait(Until.gone(selector), timeout)
+
+    /** True once something matches, without waiting longer than the app takes to draw. */
+    protected fun exists(selector: BySelector): Boolean = device.hasObject(selector)
+
+    protected fun tap(selector: BySelector, timeout: Long = WAIT_MS): UiObject2 {
+        val target = waitFor(selector, timeout) ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
+        target.click()
+        return target
+    }
+
+    protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
+        waitFor(selector, timeout) ?: run { fail("Never showed: $why\n${dump()}"); error("unreachable") }
+
+    /** What the screen holds, for a failure's message. */
+    protected fun dump(): String = java.io.ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString().take(DUMP_LIMIT)
+
+    /** Keeps a picture of the screen in the journey's reports, as the iPhone's `picture(_:)` does. */
+    protected fun picture(name: String) {
+        val directory = File(instrumentation.targetContext.getExternalFilesDir(null), "journey-pictures").apply { mkdirs() }
+        device.takeScreenshot(File(directory, "$name.png"))
+    }
+
+    protected fun openLink(link: String) {
+        instrumentation.targetContext.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    companion object {
+        const val PACKAGE = "com.getinfinitary.app"
+        const val WAIT_MS = 10_000L
+        const val REACH_MS = 20_000L
+        const val LAUNCH_MS = 20_000L
+        private const val MOST_CARDS = 12
+        private const val CONTROL_BUDGET_MS = 60_000
+        private const val DUMP_LIMIT = 6_000
+    }
+}

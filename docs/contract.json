@@ -139523,6 +139523,57 @@
                   "tool",
                   "input"
                 ]
+              },
+              "approval": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "auto",
+                      "ask"
+                    ]
+                  },
+                  "autoReview": {
+                    "type": "object",
+                    "properties": {
+                      "environment": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "allow": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "soft_deny": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "hard_deny": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "environment",
+                      "allow",
+                      "soft_deny",
+                      "hard_deny"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
               }
             },
             "required": [

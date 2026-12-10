@@ -46,12 +46,7 @@ export type SessionPolicy = {
  */
 export function sessionPolicy(sent: SentSession, own: EffectivePolicy): SessionPolicy {
   const asked = sent.approval ?? FULL_ACCESS;
-  const allowsSent: EffectivePolicy = {
-    ...NO_POLICY,
-    allowedApprovalModes: APPROVAL_MODES.slice(APPROVAL_MODES.indexOf(asked.mode)),
-    ...(asked.autoReview ? { autoReview: asked.autoReview } : {}),
-  };
-  const approval = crewApproval(strictestPolicy([allowsSent, own]), asked.mode);
+  const approval = crewApproval(strictestPolicy([allowing(asked), own]), asked.mode);
   const keptOff = (runbook: ServedRunbook) =>
     own.runbooks[runbook.id] === false ||
     (runbook.source === "personal" && own.disablePersonalResources);
@@ -65,6 +60,27 @@ export function sessionPolicy(sent: SentSession, own: EffectivePolicy): SessionP
     runbooks: sent.runbooks.filter((runbook) => !keptOff(runbook)),
     ...(off.length > 0 ? { refusal: { kind: "kept-off", runbooks: off } } : {}),
   };
+}
+
+/** A policy that allows `approval`'s mode and every stricter one, with its review rules. */
+function allowing(approval: CrewApproval): EffectivePolicy {
+  return {
+    ...NO_POLICY,
+    allowedApprovalModes: APPROVAL_MODES.slice(APPROVAL_MODES.indexOf(approval.mode)),
+    ...(approval.autoReview ? { autoReview: approval.autoReview } : {}),
+  };
+}
+
+/**
+ * The stricter of two approvals, by the same rule as `sessionPolicy`: the
+ * home's for a computer and the one that computer holds a call under, which
+ * its own policy may have made stricter before the home read it.
+ */
+export function stricterApproval(
+  home: CrewApproval,
+  there: CrewApproval | undefined,
+): CrewApproval {
+  return there ? sessionPolicy({ approval: home }, allowing(there)).approval : home;
 }
 
 /**

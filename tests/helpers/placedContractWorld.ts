@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { EffectivePolicy } from "@shared/managedPolicy";
 import { Type } from "typebox";
 import { vi } from "vitest";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../../src/core/antigravity/antigravitySession";
@@ -120,6 +121,8 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     schedule?: (ms: number, run: () => void) => () => void;
     /** A native work-side case uses the production conversation composition. */
     conversations?: Parameters<typeof startHelper>[0]["conversations"];
+    /** The work computer's own administrator policy (`SessionHostOptions.policy`). */
+    policy?: () => EffectivePolicy;
   } = {},
 ) {
   const db = freshDatabase();
@@ -228,6 +231,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
           ...(homeVersion ? { homeVersion } : {}),
           factories: { [inner.factory.backend]: inner.factory },
           bind: async () => inner.binding,
+          ...(options.policy ? { policy: options.policy } : {}),
           tools: [lookUpThere],
           log: () => {},
         });

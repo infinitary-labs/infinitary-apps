@@ -11,6 +11,7 @@ import {
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { actionKey, gateOrder, recordsStep, verdictOf } from "./actionOrder";
+import { stricterApproval } from "./sessionPolicy";
 
 /**
  * The home's action gate (docs/action-gate.md): every crewmate call a
@@ -121,18 +122,23 @@ export function stoppedCall(
 export class ActionGate {
   constructor(private readonly options: ActionGateOptions) {}
 
-  /** Decide one call of the task's crewmate, running on `machineId`. */
+  /**
+   * Decide one call of the task's crewmate, running on `machineId`, under
+   * the stricter of the home's approval for it and `there`, the one the call
+   * is held under on that computer.
+   */
   async decide(
     taskId: string,
     machineId: string,
     action: GateAction,
     signal?: AbortSignal,
+    there?: CrewApproval,
   ): Promise<GateVerdict> {
     const key = actionKey(action);
     const task = this.options.task(taskId);
     // A call from a task this home no longer knows runs nowhere.
     if (!task) return verdictOf({ run: false, step: "ask", usesGrant: false }, key);
-    const approval = this.options.approval(machineId);
+    const approval = stricterApproval(this.options.approval(machineId), there);
     const card = this.options.grant(taskId, key);
     let answer: ReviewAnswer | undefined;
     let outcome = await gateOrder(

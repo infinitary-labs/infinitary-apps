@@ -52,6 +52,18 @@ export type OrderOutcome = {
   usesGrant: boolean;
 };
 
+/** The steps that run a call under each mode, as `gateOrder` decides them. */
+const RUNNING_STEPS: Record<OrderFacts["mode"], readonly GateStep[]> = {
+  full: ["pass", "full", "consent"],
+  auto: ["pass", "runtime-review", "reviewer", "consent"],
+  ask: ["pass", "consent"],
+};
+
+/** Whether `gateOrder` can run a call by `step` under `mode`. */
+export function runsUnder(mode: OrderFacts["mode"], step: GateStep): boolean {
+  return RUNNING_STEPS[mode].includes(step);
+}
+
 /**
  * Decide one call. `review` is asked at most once, and only under
  * Automatic review when the runtime does not review on its own and the call

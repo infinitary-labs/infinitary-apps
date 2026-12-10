@@ -236,6 +236,9 @@ describe("a computer's own policy on a session's approval and runbooks", () => {
     const opened = at.opened.at(-1);
     expect(opened?.approval?.()).toEqual({ mode: "ask" });
     expect(opened?.actionGate).toBeTypeOf("function");
+    const asked = api.requests.length;
+    await at.order("inf:session:prompt", [{ orderId: "rows:gated", task: TASK, text: "Go." }]);
+    await expect.poll(() => api.requests.length, { timeout: 5_000 }).toBeGreaterThan(asked);
   });
 
   it("refuses a runbook the home served that its own policy keeps off, and opens with it once the lock is gone", async () => {

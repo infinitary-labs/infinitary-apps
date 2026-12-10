@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type GateAction, gateVerdictSchema } from "@shared/actionGate";
+import type { CrewApproval } from "@shared/approvalMode";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { SessionSpec } from "../session/session";
@@ -25,11 +26,11 @@ export function homeActionGate(
 ): Pick<SessionSpec, "actionGate"> {
   if (!homeGates(homeChanges)) return {};
   return {
-    actionGate: async (action: GateAction, signal?: AbortSignal) =>
+    actionGate: async (action: GateAction, signal?: AbortSignal, approval?: CrewApproval) =>
       gateVerdictSchema.parse(
         await call(
           "inf:work:action-gate",
-          { callId: randomUUID(), action },
+          { callId: randomUUID(), action, ...(approval ? { approval } : {}) },
           AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(ACTION_GATE_ASK_MS)]),
         ),
       ),

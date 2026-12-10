@@ -1,10 +1,17 @@
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import { gateVerdictSchema } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
-import { actionKey, verdictOf } from "./actionOrder";
+import { actionKey, runsUnder, verdictOf } from "./actionOrder";
 
-/** Asks the home's action gate about one call: this Mac's own, or the home's over `inf:work:action-gate`. */
-export type ActionGateAsk = (action: GateAction, signal?: AbortSignal) => Promise<GateVerdict>;
+/**
+ * Asks the home's action gate about one call: this Mac's own, or the home's
+ * over `inf:work:action-gate`, with the approval the call is held under here.
+ */
+export type ActionGateAsk = (
+  action: GateAction,
+  signal?: AbortSignal,
+  approval?: CrewApproval,
+) => Promise<GateVerdict>;
 
 /**
  * One call at a runtime's entry point (docs/action-gate.md, "Where each
@@ -35,13 +42,12 @@ export async function gateCall(
     );
   if (!ask) return unanswered();
   try {
-    const parsed = gateVerdictSchema.safeParse(await ask(action, signal));
-    // A home that has not yet read this computer's own policy answers by Full
-    // access; the stricter mode here still holds (docs/managed-policy.md, "A
+    const parsed = gateVerdictSchema.safeParse(await ask(action, signal, approval));
+    // A call runs here only by a step this computer's own mode allows,
+    // whatever mode the home answered under (docs/managed-policy.md, "A
     // session's own computer").
-    return parsed.success && parsed.data.key === key && parsed.data.step !== "full"
-      ? parsed.data
-      : unanswered();
+    if (!parsed.success || parsed.data.key !== key) return unanswered();
+    return !parsed.data.run || runsUnder(mode, parsed.data.step) ? parsed.data : unanswered();
   } catch {
     return unanswered();
   }

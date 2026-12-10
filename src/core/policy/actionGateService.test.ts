@@ -206,3 +206,19 @@ it("stops a call from a task the home no longer knows", async () => {
   const { gate } = harness("full");
   expect(await gate.decide("gone", "local", PUSH)).toMatchObject({ run: false });
 });
+
+// docs/managed-policy.md, "A session's own computer": a computer's own policy holds before its home has read it.
+it("decides and records a call under the stricter mode the computer that runs it sent", async () => {
+  for (const home of ["full", "auto"] as const) {
+    const { gate, grants, records, asked } = harness(home);
+    const stopped = await gate.decide(TASK.id, "mini", PUSH, undefined, { mode: "ask" });
+    expect(stopped).toMatchObject({ run: false, step: "ask", key: PUSH_KEY });
+    expect(asked).toEqual([]);
+    expect(records.map(({ record }) => record.mode)).toEqual(["ask"]);
+    grants.set(PUSH_KEY, "card-1");
+    expect(await gate.decide(TASK.id, "mini", PUSH, undefined, { mode: "ask" })).toMatchObject({
+      run: true,
+      step: "consent",
+    });
+  }
+});

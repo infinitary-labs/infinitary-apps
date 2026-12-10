@@ -1,4 +1,5 @@
-import type { GateAction, GateVerdict } from "@shared/actionGate";
+import { GATE_STEPS, type GateAction, type GateStep, type GateVerdict } from "@shared/actionGate";
+import type { CrewApproval } from "@shared/approvalMode";
 import { describe, expect, it } from "vitest";
 import { gateAction } from "./actionKinds";
 import { actionKey } from "./actionOrder";
@@ -59,17 +60,53 @@ describe("gateCall", () => {
     });
   });
 
-  // INF-11374: a computer's own policy holds what the home sent, the stricter winning.
-  it("blocks when the home answers by Full access a call this computer's stricter mode holds", async () => {
-    const full = async (a: GateAction): Promise<GateVerdict> => ({
-      run: true,
-      step: "full",
-      key: actionKey(a),
-    });
-    expect(await gateCall({ mode: "ask" }, full, CURL)).toMatchObject({ run: false, step: "ask" });
-    expect(await gateCall({ mode: "auto" }, full, CURL)).toMatchObject({
-      run: false,
-      review: "failed",
-    });
+  it("hands the home the approval the call is held under here", async () => {
+    const seen: (CrewApproval | undefined)[] = [];
+    await gateCall(
+      { mode: "ask" },
+      async (a, _signal, approval) => {
+        seen.push(approval);
+        return ran(a);
+      },
+      CURL,
+    );
+    expect(seen).toEqual([{ mode: "ask" }]);
+  });
+});
+
+/**
+ * The rule (docs/managed-policy.md, "A session's own computer"): a call runs
+ * on a computer only by a step its own mode allows, whatever the home
+ * answered. Every local mode against every step the home may answer, run
+ * or not: under Ask first only the first-step pass and the captain's yes
+ * run; under Automatic review also the reviewer and the model's own review;
+ * under Full access also Full access itself.
+ */
+describe("gateCall over every local mode and home answer", () => {
+  const RUNS: Record<CrewApproval["mode"], readonly GateStep[]> = {
+    ask: ["pass", "consent"],
+    auto: ["pass", "consent", "reviewer", "runtime-review"],
+    full: ["pass", "consent", "full"],
+  };
+  const held = { ...CURL, held: true as const };
+  it("runs a home answer only by a step the local mode allows", async () => {
+    let cases = 0;
+    for (const mode of ["full", "auto", "ask"] as const)
+      for (const step of GATE_STEPS)
+        for (const run of [true, false]) {
+          // Under Full access only a held call reaches the home.
+          const action = mode === "full" ? held : CURL;
+          const answer = async (a: GateAction): Promise<GateVerdict> => ({
+            run,
+            step,
+            key: actionKey(a),
+          });
+          const verdict = await gateCall({ mode }, answer, action);
+          expect(verdict.run, JSON.stringify({ mode, step, run })).toBe(
+            run && RUNS[mode].includes(step),
+          );
+          cases++;
+        }
+    expect(cases).toBe(3 * GATE_STEPS.length * 2);
   });
 });

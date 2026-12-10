@@ -618,7 +618,9 @@ export const workRequests = {
    */
   "inf:work:action-gate": {
     effect: "change",
-    request: asked({ action: gateActionSchema }),
+    // `approval` is the one the call is held under there: the home decides
+    // under the stricter of it and its own for that computer.
+    request: asked({ action: gateActionSchema, approval: crewApprovalSchema.optional() }),
     response: gateVerdictSchema,
   },
   /**

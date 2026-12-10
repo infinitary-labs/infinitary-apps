@@ -200,8 +200,8 @@ export class CrewToolHooks {
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
       ...(this.core.options.actionGate
         ? {
-            actionGate: (action, signal) =>
-              this.core.options.actionGate?.(task.id, machine, action, signal) ??
+            actionGate: (action, signal, approval) =>
+              this.core.options.actionGate?.(task.id, machine, action, signal, approval) ??
               Promise.reject(new Error("No action gate.")),
           }
         : {}),

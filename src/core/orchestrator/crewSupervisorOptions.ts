@@ -414,6 +414,7 @@ export type CrewSupervisorOptions = {
     machineId: string,
     action: import("@shared/actionGate").GateAction,
     signal?: AbortSignal,
+    approval?: import("@shared/approvalMode").CrewApproval,
   ) => Promise<import("@shared/actionGate").GateVerdict>;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;

@@ -123,9 +123,15 @@ test("the crew animation is drawn by default and the switch hides it", async () 
     // and that picture are both waited for before either is read: the spin
     // check over no mark at all would answer false on its first tick.
     await expect(page.locator("[data-last-turn-mark]")).toHaveCount(1, { timeout: 60_000 });
+    // The turn is running: the mark carries the working signal the bubble reads
+    // (tests/e2e/lastTurn.ts), never the character's pose name, which reads
+    // idle before a turn has started as well as after it ended
+    // (docs/testing.md, "The e2e assertion contract").
     await expect
-      .poll(() => page.locator(FIRSTMATE).getAttribute("aria-label"), { timeout: 60_000 })
-      .toBe("First mate - working");
+      .poll(() => page.locator("[data-last-turn-mark]").getAttribute("data-working"), {
+        timeout: 60_000,
+      })
+      .toBe("");
     await expect.poll(() => markSpins(page), { timeout: 60_000 }).toBe(false);
     const pictures = await picturesOnceSettled(page, 10);
     expect(new Set(pictures).size, "the first mate holds one frame").toBe(1);

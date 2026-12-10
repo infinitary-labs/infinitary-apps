@@ -929,6 +929,8 @@
     <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
     <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
+    <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
+    <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">ほか%1$s件のプロジェクト</item>

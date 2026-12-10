@@ -838,6 +838,8 @@ object PhoneMessages {
     fun `cardFirstmateCrewOnlyChoose`(): String = PhoneWords.format("cardFirstmateCrewOnlyChoose", listOf())
     fun `cardFirstmateCrewOnlyOpen`(): String = PhoneWords.format("cardFirstmateCrewOnlyOpen", listOf())
     fun `cardFirstmateCrewOnlyTitle`(`model`: String): String = PhoneWords.format("cardFirstmateCrewOnlyTitle", listOf(`model`))
+    fun `cardGateStripHeading`(`label`: String): String = PhoneWords.format("cardGateStripHeading", listOf(`label`))
+    fun `cardGateStripNote`(): String = PhoneWords.format("cardGateStripNote", listOf())
     fun `cardHeadMoreProjects`(`count`: String): String = PhoneWords.format("cardHeadMoreProjects", listOf(`count`))
     fun `cardHeadMoreProjectsLabel`(`count`: Int): String = PhoneWords.format("cardHeadMoreProjectsLabel", listOf(`count`), count = `count`)
     fun `cardHeadProject`(`key`: String): String = PhoneWords.format("cardHeadProject", listOf(`key`))

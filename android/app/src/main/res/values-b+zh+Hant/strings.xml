@@ -929,6 +929,8 @@
     <string name="cardFirstmateCrewOnlyChoose">要為大副選擇其他模型，請打開 設定 → 智慧等級。</string>
     <string name="cardFirstmateCrewOnlyOpen">打開設定</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已換到 %1$s</string>
+    <string name="cardGateStripHeading">「%1$s」讓這個被攔下的呼叫執行一次</string>
+    <string name="cardGateStripNote">點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">另外 %1$s 個專案</item>

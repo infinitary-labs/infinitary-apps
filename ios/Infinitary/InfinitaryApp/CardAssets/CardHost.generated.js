@@ -30030,6 +30030,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate moved to ${model}`;
   }
+  function cardGateStripHeading(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${label} يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة`;
+      case "de":
+        return `${label} lässt diesen gestoppten Aufruf einmal laufen`;
+      case "es":
+        return `${label} deja que esta llamada detenida se ejecute una vez`;
+      case "fr":
+        return `${label} laisse cet appel arrêté s’exécuter une fois`;
+      case "ja":
+        return `${label} で、止められたこの呼び出しを一度だけ実行します`;
+      case "ko":
+        return `${label}을(를) 누르면 멈춘 이 호출이 한 번 실행됩니다`;
+      case "pt-BR":
+        return `${label} deixa esta chamada interrompida rodar uma vez`;
+      case "ru":
+        return `«${label}» разрешает один раз выполнить этот остановленный вызов`;
+      case "vi":
+        return `${label} cho lệnh gọi bị dừng này chạy một lần`;
+      case "zh-Hans":
+        return `“${label}”让这个被拦下的调用运行一次`;
+      case "zh-Hant":
+        return `「${label}」讓這個被攔下的呼叫執行一次`;
+      case "en-XA":
+        return `[${label} ļéţš ţĥîš šţöþþéð çáļļ ŕûñ öñçé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${label}‮ lets this stopped call run once‬`;
+    }
+    return `${label} lets this stopped call run once`;
+  }
+  function cardGateStripNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.`;
+      case "de":
+        return `Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.`;
+      case "es":
+        return `Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.`;
+      case "fr":
+        return `Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.`;
+      case "ja":
+        return `クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。`;
+      case "ko":
+        return `클릭하기 전에는 아무것도 실행되지 않습니다. 같은 호출을 다시 하려면 다시 허락해야 합니다.`;
+      case "pt-BR":
+        return `Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.`;
+      case "ru":
+        return `До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.`;
+      case "vi":
+        return `Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.`;
+      case "zh-Hans":
+        return `点击之前不会运行任何内容。同一调用再次运行需要再次同意。`;
+      case "zh-Hant":
+        return `點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕûñš ƀéƒöŕé ýöûŕ çļîçķ. Ţĥé šáɱé çáļļ áĝáîñ ñééðš áñöţĥéŕ ýéš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing runs before your click. The same call again needs another yes.‬`;
+    }
+    return `Nothing runs before your click. The same call again needs another yes.`;
+  }
   function cardHeadMoreProjects(input2) {
     const count = input2.count;
     switch (currentLanguage()) {
@@ -204667,6 +204730,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFirstmateCrewOnlyChoose,
     cardFirstmateCrewOnlyOpen,
     cardFirstmateCrewOnlyTitle,
+    cardGateStripHeading,
+    cardGateStripNote,
     cardHeadMoreProjects,
     cardHeadMoreProjectsLabel,
     cardHeadProject,
@@ -210526,6 +210591,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFirstmateCrewOnlyChoose": [],
     "cardFirstmateCrewOnlyOpen": [],
     "cardFirstmateCrewOnlyTitle": ["model"],
+    "cardGateStripHeading": ["label"],
+    "cardGateStripNote": [],
     "cardHeadMoreProjects": ["count"],
     "cardHeadMoreProjectsLabel": ["count"],
     "cardHeadProject": ["key"],

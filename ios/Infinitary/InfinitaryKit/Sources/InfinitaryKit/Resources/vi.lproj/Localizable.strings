@@ -786,6 +786,8 @@
 "cardFirstmateCrewOnlyChoose" = "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.";
 "cardFirstmateCrewOnlyOpen" = "Mở Cài đặt";
 "cardFirstmateCrewOnlyTitle" = "Thuyền phó của bạn đã chuyển sang %1$@";
+"cardGateStripHeading" = "%1$@ cho lệnh gọi bị dừng này chạy một lần";
+"cardGateStripNote" = "Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Dự án %1$@";
 "cardHeadingAfter" = "Sau";

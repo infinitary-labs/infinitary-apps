@@ -1070,6 +1070,8 @@
     <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
     <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
     <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
+    <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
+    <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">ещё %1$s проект</item>

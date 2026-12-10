@@ -786,6 +786,8 @@
 "cardFirstmateCrewOnlyChoose" = "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.";
 "cardFirstmateCrewOnlyOpen" = "Einstellungen öffnen";
 "cardFirstmateCrewOnlyTitle" = "Dein erster Offizier ist zu %1$@ gewechselt";
+"cardGateStripHeading" = "%1$@ lässt diesen gestoppten Aufruf einmal laufen";
+"cardGateStripNote" = "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Projekt %1$@";
 "cardHeadingAfter" = "Nachher";

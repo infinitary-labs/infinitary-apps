@@ -1023,6 +1023,8 @@
     <string name="cardFirstmateCrewOnlyChoose">Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Ajustes</string>
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
+    <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
+    <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">Mais %1$s projeto</item>

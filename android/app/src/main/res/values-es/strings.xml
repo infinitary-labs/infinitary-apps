@@ -1023,6 +1023,8 @@
     <string name="cardFirstmateCrewOnlyChoose">Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Configuración</string>
     <string name="cardFirstmateCrewOnlyTitle">Tu primer oficial pasó a %1$s</string>
+    <string name="cardGateStripHeading">%1$s deja que esta llamada detenida se ejecute una vez</string>
+    <string name="cardGateStripNote">Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s proyecto más</item>

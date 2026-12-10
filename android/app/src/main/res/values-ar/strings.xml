@@ -1164,6 +1164,8 @@
     <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
     <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
     <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
+    <string name="cardGateStripHeading">%1$s يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة</string>
+    <string name="cardGateStripNote">لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="zero">%1$s مشروع آخر</item>

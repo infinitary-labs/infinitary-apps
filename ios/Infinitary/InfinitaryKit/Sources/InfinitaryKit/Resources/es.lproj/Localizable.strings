@@ -786,6 +786,8 @@
 "cardFirstmateCrewOnlyChoose" = "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.";
 "cardFirstmateCrewOnlyOpen" = "Abrir Configuración";
 "cardFirstmateCrewOnlyTitle" = "Tu primer oficial pasó a %1$@";
+"cardGateStripHeading" = "%1$@ deja que esta llamada detenida se ejecute una vez";
+"cardGateStripNote" = "Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Proyecto %1$@";
 "cardHeadingAfter" = "Después";

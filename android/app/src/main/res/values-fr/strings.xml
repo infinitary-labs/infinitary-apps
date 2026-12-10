@@ -1023,6 +1023,8 @@
     <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
     <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
+    <string name="cardGateStripHeading">%1$s laisse cet appel arrêté s’exécuter une fois</string>
+    <string name="cardGateStripNote">Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s autre projet</item>

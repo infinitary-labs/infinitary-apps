@@ -976,6 +976,8 @@
     <string name="cardFirstmateCrewOnlyChoose">Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.</string>
     <string name="cardFirstmateCrewOnlyOpen">Einstellungen öffnen</string>
     <string name="cardFirstmateCrewOnlyTitle">Dein erster Offizier ist zu %1$s gewechselt</string>
+    <string name="cardGateStripHeading">%1$s lässt diesen gestoppten Aufruf einmal laufen</string>
+    <string name="cardGateStripNote">Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s weiteres Projekt</item>

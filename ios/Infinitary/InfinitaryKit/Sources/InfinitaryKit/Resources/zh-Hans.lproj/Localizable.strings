@@ -786,6 +786,8 @@
 "cardFirstmateCrewOnlyChoose" = "要为大副选择其他模型，请打开 设置 → 智能。";
 "cardFirstmateCrewOnlyOpen" = "打开设置";
 "cardFirstmateCrewOnlyTitle" = "你的大副已换到 %1$@";
+"cardGateStripHeading" = "“%1$@”让这个被拦下的调用运行一次";
+"cardGateStripNote" = "点击之前不会运行任何内容。同一调用再次运行需要再次同意。";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "项目 %1$@";
 "cardHeadingAfter" = "之后";

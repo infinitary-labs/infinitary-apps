@@ -929,6 +929,8 @@
     <string name="cardFirstmateCrewOnlyChoose">Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.</string>
     <string name="cardFirstmateCrewOnlyOpen">Mở Cài đặt</string>
     <string name="cardFirstmateCrewOnlyTitle">Thuyền phó của bạn đã chuyển sang %1$s</string>
+    <string name="cardGateStripHeading">%1$s cho lệnh gọi bị dừng này chạy một lần</string>
+    <string name="cardGateStripNote">Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">Thêm %1$s dự án</item>

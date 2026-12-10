@@ -52,8 +52,8 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     placed for each of the Gemini, GPT, GLM and Kimi families, by the id
  *     it saved, each run listing no web search or fetch of its own; the
  *     board is read only once no program has the store open, the app the
- *     launcher ran on it included, and a board that placed any other
- *     models than `ALLOWED` opens none
+ *     launcher ran on it included, which only macOS and Linux can show, and
+ *     a board that placed any other models than `ALLOWED` opens none
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record

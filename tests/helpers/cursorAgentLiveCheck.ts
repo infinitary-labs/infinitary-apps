@@ -31,6 +31,7 @@ import {
   type HoldersReading,
 } from "../../src/core/placed/folderHolders";
 import { type ProcessReading, readProcesses } from "../../src/core/placed/processResources";
+import { hostPlatform } from "../../src/core/platform";
 import type { ModelSession, SessionEvent, SessionResume } from "../../src/core/session/session";
 import { bindTools } from "../../src/core/session/tools";
 import { readDatabaseSnapshot } from "../../src/core/storage/db";
@@ -131,10 +132,11 @@ function launchedStore(store: string, personHomes: readonly string[]): string {
  * isolated launcher ran the app on, by the ids it saved: each Cursor
  * offering with a level. The store is admitted as `liveCursorAccount`
  * admits it; then no program may have a file in it open, the app the
- * launcher ran on it included, as the system's own reading (`holders`)
- * shows, kept as `store-holders.json` in `evidenceDir` before anything in
- * the store is read; and the record and its write-ahead log must be the
- * store's own files before a private copy of them is read. So nothing is
+ * launcher ran on it included, as the system's own reading (`holders`,
+ * `storeHolders` by default) shows, kept as `store-holders.json` in
+ * `evidenceDir` before anything in the store is read; and the record and
+ * its write-ahead log must be the store's own files before a private copy
+ * of them is read. So nothing is
  * opened in a store the launcher did not make, or through a link, the
  * store's own files gain no sidecar, and no app moves its log into the
  * record between the copies of the two.
@@ -144,7 +146,7 @@ export async function livePlacedModels(
   evidenceDir: string,
   {
     personHomes = personHomesNow(),
-    holders = SYSTEM_SWEEP.find,
+    holders = storeHolders,
   }: { personHomes?: readonly string[]; holders?: ProgramSweep["find"] } = {},
 ): Promise<string[]> {
   const root = launchedStore(store, personHomes);
@@ -152,7 +154,7 @@ export async function livePlacedModels(
   writeFileSync(join(evidenceDir, "store-holders.json"), JSON.stringify(reading));
   if (reading.status !== "checked") {
     throw new Error(
-      `The programs with ${root} open were ${reading.status}, so the app may still be running on it.`,
+      `No reading shows which programs have ${root} open (${reading.status}), so the app may still be running on it.`,
     );
   }
   if (reading.holders.length > 0) {
@@ -168,6 +170,21 @@ export async function livePlacedModels(
     const offering = parseOfferingKey(key);
     return offering.provider === CURSOR_AGENT_PROVIDER_ID && levels.length > 0 ? [offering.id] : [];
   });
+}
+
+/**
+ * The programs with a file in `store` open, by the system's own reading. On
+ * Windows the system names a program's working folder and program file but
+ * none of its open files (`findFolderHolders`), so no reading there shows
+ * that the app has closed the store's record: it reads as unsupported.
+ */
+export function storeHolders(
+  store: string,
+  platform: NodeJS.Platform = hostPlatform(),
+): Promise<HoldersReading> {
+  return platform === "win32"
+    ? Promise.resolve({ status: "unsupported" })
+    : findFolderHolders([store], { protectDescendants: false });
 }
 
 /**

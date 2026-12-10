@@ -1,10 +1,11 @@
 # Harness policies
 
 Infinitary is the harness its first mate and crew run in.
-It runs models through third-party runtimes - Pi in process, and the Claude Code client and the Antigravity program the person installed - but it is not an orchestrator that calls other harnesses and follows each one's policy.
+It runs models through third-party runtimes - Pi in process, and the Claude Code client and the Antigravity and Grok Build programs the person installed - but it is not an orchestrator that calls other harnesses and follows each one's policy.
 An administrator sets the crew's rules in one place, Infinitary's own policy (`docs/managed-policy.md`), and the same rules hold whichever model routing picks.
 
 Two runtimes are whole programs with a company policy of their own, which they enforce inside every session whatever Infinitary asks: the Claude Code client and Antigravity.
+Grok Build, which runs crewmates on a Cursor plan, is a whole program too; Infinitary reads no company policy from it, and whatever it refuses on its own stays refused.
 Infinitary adopts neither policy, but it reads what Claude Code's would refuse, so a Claude crewmate keeps working within it instead of stopping ("Claude Code's policy", below).
 A model on either of those runtimes answers to two policies, Infinitary's and its program's; a model through Pi answers to Infinitary's alone.
 
@@ -30,11 +31,12 @@ The docs site's administrator guide carries this table for administrators, in ev
 Codex's requirements are not read: a Codex model runs through Pi, inside Infinitary, where Infinitary's policy is the only one.
 An existing Codex policy is written again in Infinitary's, and until it is, a Codex model follows only Infinitary's rules.
 
-## What Claude Code and Antigravity still enforce
+## What Claude Code, Antigravity and Grok Build still enforce
 
 - **The Claude Code client** reads its managed tier in every session, whatever `settingSources` says (`docs/claude-client.md`, "Access a company set up"): its `deny` and `ask` rules, its sandbox, its auto mode's own rules (`autoMode`) and the modes it accepts.
   `claudeBypassPolicy.integration.test.ts` holds on the real client that its `deny` rules, `ask` rules, its auto mode's reviewer and, on a Mac, its sandbox keep holding in each mode the app asks for (under bypass the app passes no permission prompt, so the client refuses an action its `ask` rule holds on its own), and that its MCP server lists leave the app's own tools, an in-process server neither list names, and a crewmate's commands running.
 - **Antigravity** runs its own agent loop and answers to the person's Google account and Google's terms (`docs/antigravity-client.md`); a crewmate's program asks before every call, and Infinitary answers each question through the action gate, with allow-once or a refusal (`docs/action-gate.md`, "Antigravity"); whatever the program refuses on its own stays refused.
+- **Grok Build** runs its own agent loop and answers to the person's Cursor account and Cursor's terms (`docs/cursor-agent-client.md`, "Cursor's terms"); Infinitary answers each permission question it asks a crewmate with allow-once, and whatever the program refuses on its own stays refused.
 
 A program's policy that breaks the crew is named in Settings, never loosened: Infinitary passes no setting that weakens a company's managed tier, and never runs a refused action another way.
 

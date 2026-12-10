@@ -108,8 +108,7 @@ const CARD = `SELECT c.id, c.title, c.author, c.actions_json, c.task_id, t.key A
 // i18n-exempt: SQL, never shown to a person
 const ANSWER = `SELECT a.who, a.text, a.at, EXISTS (
     SELECT 1 FROM card_observations AS o WHERE o.card_id = a.card_id
-      AND o.message_id = a.id AND o.kind = 'message_ref'
-      AND json_extract(o.payload_json, '$.authored') = 1
+      AND o.message_id = a.id AND o.kind = 'authored_reply'
     ) AS authored FROM card_messages AS a
   WHERE a.card_id = ? AND a.id > ? AND a.who IN ('firstmate', 'crewmate')
   AND NOT EXISTS (SELECT 1 FROM card_messages AS c

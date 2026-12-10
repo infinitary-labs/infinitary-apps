@@ -272,6 +272,12 @@ type ObservationRow = {
   payload_json: string;
 };
 
+const storedObservationPayloads = {
+  ...cardObservationPayloadSchemas,
+  // Conversation metadata, not a second visible thread observation.
+  authored_reply: z.strictObject({}),
+};
+
 function observationOf(row: ObservationRow): CardObservation | undefined {
   const schema = cardObservationPayloadSchemas[row.kind];
   if (!schema) return undefined;
@@ -1389,7 +1395,7 @@ export class CardStore {
    * the same interaction on the same card is already recorded - a
    * retransmitted click is one observation, never two.
    */
-  observe<K extends CardObservationKind>(input: {
+  observe<K extends keyof typeof storedObservationPayloads>(input: {
     id: string;
     kind: K;
     cardId: string;
@@ -1402,9 +1408,9 @@ export class CardStore {
     interactionId?: string | undefined;
     messageId?: number | undefined;
     build?: string | undefined;
-    payload: CardObservationPayload<K>;
+    payload: z.infer<(typeof storedObservationPayloads)[K]>;
   }): boolean {
-    const payload = cardObservationPayloadSchemas[input.kind].parse(input.payload);
+    const payload = storedObservationPayloads[input.kind].parse(input.payload);
     const result = this.db
       .prepare(
         `INSERT INTO card_observations

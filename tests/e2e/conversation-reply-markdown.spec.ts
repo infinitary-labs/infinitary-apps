@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
+import { FM_THREAD_CARD_TITLE } from "./crewCards";
+import { THREAD_REVISE_REPLY } from "./crewScripts";
 import {
   askFirstmate,
   bubbleWords,
@@ -14,8 +16,16 @@ import type { Scenario } from "./mockProvider";
 import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { FILE_TASK_PROMPT_MARKER, fileTask } from "./scenarios/fileTask";
+import {
+  FM_THREAD_CARD_REVISED_TITLE,
+  FM_THREAD_PROMPT_MARKER,
+  FM_THREAD_REVISE_ANSWER,
+  FM_THREAD_REVISE_LABEL,
+  firstmateThread,
+} from "./scenarios/firstmateThread";
 import { lastTurnWords, WORDLESS_CLOSE_PROMPT_MARKER } from "./scenarios/lastTurnWords";
-import { cardSurface, stageAtRest } from "./stack";
+import { cardReply, cardSurface, shownCard, stageAtRest } from "./stack";
+import { runFromSearch } from "./windowKeys";
 
 const markdownAsk = "Summarize the two release checks in a list.";
 const buildLabel = "Build:";
@@ -27,11 +37,12 @@ const htmlAsk = "Show me the opening and closing tags for release emphasis.";
 const htmlTagText = 'The tags are <em title="**Build** > Release">Release</em> and the label is ';
 const htmlLabel = "Build";
 const plainAsk = "What should I do before tagging?";
-const plainReply = "Read the build log.\nWait for the release checks.";
+const plainReply = "Read the build log.\nThe calculator evaluates 2 ** 3 ** 2.";
 const contextAsk = "Show the build checks and the example from the release guide.";
 const checklistLabel = "Build checks";
 const childLabel = "Test the installer";
 const continuation = "Run these after the build passes.";
+const outside = "Save the installation log for the release notes.";
 const fenceText = "```md\n- **Release:** see `build-42`\n```";
 const multilineTag = '<em\n title="**Build** > Release">Release</em>';
 const comment = "<!--\n- **Draft:** do not publish\n-->";
@@ -42,7 +53,7 @@ const asks = {
   [markdownAsk]: markdownReply,
   [htmlAsk]: `${htmlTagText}**${htmlLabel}**.`,
   [plainAsk]: plainReply,
-  [contextAsk]: `- ${checklistLabel}\n  ${continuation}\n  - ${childLabel}\n\n${fenceText}\n${multilineTag}\n${comment}\n\n\`\`${codeWithBackticks}\`\``,
+  [contextAsk]: `- ${checklistLabel}\n  ${continuation}\n\n  - ${childLabel}\n\n${outside}\n\n${fenceText}\n${multilineTag}\n${comment}\n\n\`\`${codeWithBackticks}\`\``,
 };
 
 const releaseReplies: Scenario =
@@ -97,6 +108,7 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await expect(htmlReply.locator("strong")).toHaveText(htmlLabel);
     await expect(reply).toBeVisible();
     expect(await reply.innerText()).toBe(plainReply);
+    await expect(reply.locator("strong")).toHaveCount(0);
     await regionShot(
       cardSurface(page),
       test.info().outputPath("conversation-literal-and-plain.png"),
@@ -106,6 +118,9 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
     await askFirstmate(page, contextAsk);
+    expect(
+      (await page.evaluate(() => window.infinitary.conversation.lastTurn()))?.reply?.words,
+    ).toBe(asks[contextAsk]);
     await mateBubble(page).click();
     await expect(conversationYou(page).last()).toHaveText(contextAsk);
     const parent = reply.locator(":scope > ul > li");
@@ -113,6 +128,8 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await expect(parent).toContainText(checklistLabel);
     await expect(parent).toContainText(continuation);
     await expect(parent.getByRole("list").getByRole("listitem")).toHaveText(childLabel);
+    await expect(parent).not.toContainText(outside);
+    await expect(reply).toContainText(outside);
     await expect(reply).toContainText(fenceText);
     await expect(reply).toContainText(multilineTag);
     await expect(reply).toContainText(comment);
@@ -130,6 +147,29 @@ test("issue #392: only the expanded first mate reply formats bullets, bold and i
     await expect(conversationYou(page).last()).toHaveText(receiptAsk);
     await expect(reply).toHaveText(receipt?.text ?? "");
     await expect(reply.locator("strong")).toHaveCount(0);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("issue #392: Conversation formats the answer when the first mate revises its own card", async () => {
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [firstmateThread],
+  });
+  try {
+    const { page } = launched;
+    await askFirstmate(page, FM_THREAD_PROMPT_MARKER);
+    await expect(shownCard(page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+    const reply = cardReply(page);
+    await reply.field.fill(THREAD_REVISE_REPLY);
+    await reply.send.click();
+    await expect(shownCard(page, FM_THREAD_CARD_REVISED_TITLE)).toBeVisible({ timeout: 30_000 });
+    await runFromSearch(launched.app, page, "firstmate.reply");
+    await expect(conversation(page)).toHaveAttribute("data-conversation", "everything");
+    const revised = conversationReplies(page).filter({ hasText: FM_THREAD_REVISE_LABEL });
+    await expect(revised).toHaveText(FM_THREAD_REVISE_ANSWER.replaceAll("**", ""));
+    await expect(revised.locator("strong")).toHaveText(FM_THREAD_REVISE_LABEL);
   } finally {
     await launched.close();
   }

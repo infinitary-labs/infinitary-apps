@@ -138,9 +138,27 @@ describe("the conversation's read", () => {
       tasks.capture.setAskReply("under-card", { text: "Moved to Monday." });
       tick();
       const response = "Moved to **Monday** at 9:00 AM.";
-      cards.addMessage(id, "firstmate", response, undefined, undefined, undefined, false, {
-        ...(authored ? { authored: true } : {}),
-      });
+      if (authored) {
+        cards.addFirstmateCard({
+          id,
+          title: "Your reminders",
+          body: "<p>One reminder on Monday.</p>",
+          actions: [],
+          reply: response,
+          answersMessage: line.id,
+        });
+      } else cards.addMessage(id, "firstmate", response);
+
+      const stored = new CardStore(db);
+      const message = stored.messages(id).find((entry) => entry.text === response);
+      const evidence = stored.observations(id).filter((entry) => entry.messageId === message?.id);
+      expect(evidence.map(({ kind, payload, offerId }) => ({ kind, payload, offerId }))).toEqual([
+        {
+          kind: "message_ref",
+          payload: { who: "firstmate", messageId: message?.id },
+          offerId: cards.get(id)?.offerId,
+        },
+      ]);
 
       const { rounds } = readConversation(db);
       expect(rounds).toHaveLength(1);

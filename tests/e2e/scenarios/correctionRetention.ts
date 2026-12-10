@@ -1,5 +1,7 @@
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
 import { renderAdapterState } from "../../../src/core/decisions/decisionModel";
+import { ANSWER_MISSING_OPENING } from "../../../src/core/orchestrator/captainWakes";
+import { emoteMark } from "../../../src/core/orchestrator/emoteMarks";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer, ScenarioRequest } from "../mockProvider";
 import { providerMessages, sinceLastUser } from "../providerRequest";
@@ -51,7 +53,10 @@ function decoded(text: string | undefined): Record<string, unknown> | undefined 
   }
 }
 
-export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
+export function correctionRetention(
+  seen: CorrectionRetentionSeen,
+  { rule = CORRECTION_RULE, captionAnswer = CORRECTION_DELIVERED } = {},
+): Scenario {
   const start = () => {
     let packet: Packet | undefined;
     let writing = false;
@@ -87,7 +92,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
             });
           return { text: keptProjectDirection(CORRECTION_PROJECT.name, CORRECTION_RULE) };
         }
-        if (user.includes(CORRECTION_CAPTION)) return { text: CORRECTION_DELIVERED };
+        if (user.includes(CORRECTION_CAPTION)) return { text: captionAnswer };
         if (user.includes(CORRECTION_OFFER_WORDS.keep))
           return { text: "I am checking the requested project instruction." };
         return undefined;
@@ -111,7 +116,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
             op: "offer",
             inputId,
             projectId: CORRECTION_PROJECT.id,
-            text: CORRECTION_RULE,
+            text: rule,
           });
         return call("correction_case", { op: "recover", inputId });
       }
@@ -155,3 +160,18 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
   };
   return Object.assign(start, { answersReplyCheck: true as const });
 }
+
+// The saved-direction journey leaves the under-card caption to the generated confirmation.
+// A wordless turn may receive one answer-delivery retry before the correction case runs.
+export const wordlessCorrectionCaption: Scenario = Object.assign(
+  (): ReturnType<Scenario> =>
+    ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) =>
+      isFirstmate &&
+      wantsStream &&
+      !hasToolResults &&
+      latestUserTail.includes(CORRECTION_CAPTION) &&
+      latestUserTail.includes(ANSWER_MISSING_OPENING)
+        ? { text: emoteMark("nod") }
+        : undefined,
+  { answersFirst: true as const },
+);

@@ -18,7 +18,8 @@ import { answering, providerToolCalls } from "../providerRequest";
  */
 export const FM_THREAD_PROMPT_MARKER = "keep a firstmate thread open";
 export const FM_THREAD_CARD_REVISED_TITLE = "Lead with the caption, not the chips";
-export const FM_THREAD_REVISE_ANSWER = "Good catch; the card now leads with the caption.";
+export const FM_THREAD_REVISE_LABEL = "Caption first";
+export const FM_THREAD_REVISE_ANSWER = `**${FM_THREAD_REVISE_LABEL}**. The chips now follow it.`;
 export const FM_THREAD_PROSE_ANSWER = "The chips stay; the caption is the first thing you read.";
 
 const ORIGINAL_CARD = {

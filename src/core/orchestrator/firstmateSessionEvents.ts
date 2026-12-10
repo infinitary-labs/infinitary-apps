@@ -123,7 +123,11 @@ export class FirstmateSessionEvents {
       if (text) this.host.turn.closingText = text;
       // The reply line takes the words of the turn's last model request,
       // and only after the newest message was read (./replyLine).
-      if (this.host.running()) this.host.turn.replyFacts.closing = text;
+      if (this.host.running()) {
+        // Conversation needs the authored indentation; the compact line folds whitespace itself.
+        this.host.turn.replyFacts.closing =
+          event.text === undefined ? undefined : withoutEmoteMarks(event.text, true);
+      }
       return;
     }
     if (event.type === "tool_start") this.host.turn.tools.push(event.toolName);

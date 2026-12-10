@@ -12,6 +12,7 @@ import {
 import { INTEGRATIONS_WORDS } from "@shared/integrations";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
+import { readConversation } from "../storage/conversationRead";
 import { seedTask } from "../tasks/seedTask";
 import {
   FIRSTMATE_FAILURE_CARD_ID,
@@ -640,7 +641,7 @@ describe("host cards", () => {
   });
 
   it("presents a ready required action's card once with its offer, and nothing for one not ready", () => {
-    const { tasks, cardStore, make } = setup();
+    const { db, tasks, cardStore, make } = setup();
     const cards = make();
     expect(cards.presentRequiredAction("nothing")).toBe(false);
     seedTask(tasks, { id: "dop208", title: "Retire the job host", status: "completed" });
@@ -682,6 +683,31 @@ describe("host cards", () => {
     // Presenting the shown generation again writes nothing.
     expect(cards.presentRequiredAction(row.id)).toBe(true);
     expect(offers()).toBe(1);
+
+    // Issue #392: an authored answer to a required-action card is still first mate prose.
+    const question = "Which service should I remove?";
+    const asked = cards.addMessage(action.cardId, "captain", question);
+    tasks.capture.openAsk({
+      id: "required-action-reply",
+      text: question,
+      at: asked.at,
+      typedUnder: { cardId: action.cardId, line: asked.id },
+    });
+    const response = "Remove only the **job host**, not the runner.";
+    cards.addFirstmateCard({
+      id: action.cardId,
+      title: expected.title,
+      body: expected.body,
+      actions: [],
+      reply: response,
+      answersMessage: asked.id,
+    });
+    expect(readConversation(db).rounds).toContainEqual(
+      expect.objectContaining({
+        kind: "reply",
+        answer: expect.objectContaining({ text: response, authored: true }),
+      }),
+    );
     cards.dispose();
   });
 });

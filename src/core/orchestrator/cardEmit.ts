@@ -437,7 +437,7 @@ export class CardEmits {
           undefined,
           undefined,
           false,
-          named.facts,
+          { ...named.facts, authored: true },
         );
         this.noteWrite(written, existing.id, false, this.threads.lineResult(line, named));
         return existing.id;
@@ -568,7 +568,7 @@ export class CardEmits {
           undefined,
           undefined,
           context.author === "crewmate" && input.interim === true,
-          named.facts,
+          { ...named.facts, authored: context.author === "firstmate" ? true : undefined },
         );
         line = this.threads.lineResult(added, named);
       }

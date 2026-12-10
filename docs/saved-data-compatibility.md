@@ -320,6 +320,13 @@ Answers saved before it read the same.
 An older build reads an answer set that has `written` as no answers at all, because its schema is strict: a past card shows no picks and a reply its whole saved text, and nothing is rewritten or misread as an option.
 The format revision therefore stays at 1.
 
+## Authored first mate card replies
+
+Conversation reads authorship from a separate `authored_reply` fact keyed by card and message, saved in the same transaction as the line.
+The strict `message_ref` payload and its offer link stay unchanged, so an older reader still sees the original evidence and ignores the new fact.
+A reply without that fact reads as literal text.
+No database migration or format revision is needed.
+
 ## Files on a merge card
 
 A saved change story may carry an optional `files` list (`docs/forge.md`, "Files on a merge card"): each file's id, name, size, SHA-256, kept copy, the computer holding it, its `project` path for a file in the change, and `from`, the version it was read or made from.

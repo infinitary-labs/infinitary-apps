@@ -382,9 +382,7 @@ export class CardEvidence {
   ): void {
     if (!about.lifecycleId) return;
     const read = readSubmission(line.submission);
-    this.host.cardStore.observe({
-      id: randomUUID(),
-      kind: "message_ref",
+    const reference = {
       cardId: message.cardId,
       lifecycleId: about.lifecycleId,
       taskId: about.taskId,
@@ -393,10 +391,14 @@ export class CardEvidence {
       offerId: about.offerId,
       messageId: message.id,
       build: this.host.build,
+    };
+    this.host.cardStore.observe({
+      ...reference,
+      id: randomUUID(),
+      kind: "message_ref",
       payload: {
         messageId: message.id,
         who: message.who,
-        ...(line.authored ? { authored: true as const } : {}),
         ...(line.interim ? { interim: true as const } : {}),
         ...(line.answers ? { answers: line.answers } : {}),
         ...(read.questions
@@ -409,6 +411,15 @@ export class CardEvidence {
         ...(line.submission !== undefined ? { display: displayOf(read, about) } : {}),
       },
     });
+    // Older readers still decode the original strict message_ref and skip this separate fact.
+    if (message.who === "firstmate" && line.authored) {
+      this.host.cardStore.observe({
+        ...reference,
+        id: randomUUID(),
+        kind: "authored_reply",
+        payload: {},
+      });
+    }
   }
 
   /**

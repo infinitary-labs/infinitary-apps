@@ -32,12 +32,13 @@ export function emoteMarks(text: string): AgentEmote[] {
 /**
  * The words with every mark taken out, and the blank space a mark leaves
  * folded: a mark alone on a line leaves no empty line, and one inside a
- * sentence leaves one space. Words that were only marks come back empty.
+ * sentence leaves one space. Preserve layout when saved prose needs its original spacing.
  */
-export function withoutEmoteMarks(text: string): string {
+export function withoutEmoteMarks(text: string, preserveLayout = false): string {
   if (!text.includes(EMOTE_MARK_OPEN)) return text;
-  return text
-    .replace(ANY_MARK, "")
+  const words = text.replace(ANY_MARK, "");
+  if (preserveLayout) return words;
+  return words
     .split("\n")
     .map((line) => line.replace(/[ \t]{2,}/g, " ").trimEnd())
     .join("\n")

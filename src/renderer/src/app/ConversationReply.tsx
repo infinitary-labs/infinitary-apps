@@ -35,14 +35,14 @@ function inline(words: string, literal: LiteralText): ReactNode {
     parts.push(literal(words.slice(end, index)));
     end = index + spelling.length;
     if (groups?.body !== undefined) parts.push(<code key={index}>{literal(groups.body)}</code>);
-    else if (opening === undefined) {
-      opening = parts.length;
-      parts.push(spelling);
-    } else {
+    else if (opening !== undefined && /\S/.test(words[index - 1] ?? "")) {
       const contents = parts.splice(opening);
       parts.push(<strong key={index}>{contents.slice(1)}</strong>);
       opening = undefined;
-    }
+    } else if (opening === undefined && /\S/.test(words[end] ?? "")) {
+      opening = parts.length;
+      parts.push(spelling);
+    } else parts.push(spelling);
   }
   if (end === 0) return literal(words);
   parts.push(literal(words.slice(end)));
@@ -80,10 +80,12 @@ function list(
     const key = at++;
     const content: ReactNode[] = [<Fragment key={key}>{inline(item.words, literal)}</Fragment>];
     while (at < lines.length) {
-      const next = listLine(lines[at]);
+      let childAt = at;
+      while (childAt < lines.length && !lines[childAt]?.trim()) childAt++;
+      const next = listLine(lines[childAt]);
       if (next) {
         if (next.indent <= indent || depth >= 8) break;
-        const nested = list(lines, literal, at, next.indent, depth + 1);
+        const nested = list(lines, literal, childAt, next.indent, depth + 1);
         content.push(nested.view);
         at = nested.next;
         continue;

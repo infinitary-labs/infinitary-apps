@@ -13,11 +13,16 @@ import { DECISION_USES_WORDS, MODELS_WORDS } from "../../src/renderer/src/settin
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { cardBody } from "./frames";
-import { askFirstmate } from "./lastTurn";
+import { askFirstmate, conversation, conversationReplies } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { openModelsBoard } from "./modelsBoard";
 import { seedProject } from "./projectSeed";
 import { readKnowledgeData } from "./savedData";
+import {
+  BACKLOG_ASK,
+  BACKLOG_CARD_TITLE,
+  conversationRounds,
+} from "./scenarios/conversationRounds";
 import {
   CORRECTION_CAPTION,
   CORRECTION_EXPLICIT,
@@ -27,9 +32,10 @@ import {
   CORRECTION_RULE,
   type CorrectionRetentionSeen,
   correctionRetention,
+  wordlessCorrectionCaption,
 } from "./scenarios/correctionRetention";
 import { cardReply, putAwayAndRestore, showCard, shownEntry } from "./stack";
-import { pressKey } from "./windowKeys";
+import { pressKey, runFromSearch } from "./windowKeys";
 
 /** Intent: the accepted separate, project-only retention offer uses ordinary
  * keyboard/card behavior, exact saved data and restart recovery. The named
@@ -113,6 +119,52 @@ test("a wording reply and restart keep one exact project direction through the k
     await running.close();
     running = await open(dir, readings);
     expect(directions(dir)).toEqual(stored);
+  } finally {
+    await running.close();
+  }
+});
+
+test("issue #392: Conversation keeps a generated confirmation after an under-card message literal", async () => {
+  const rule = "For the next 3 reviews, **ask me** before adding scope.";
+  const receiptLead = "Kept for Harbor:";
+  const confirmation = `${receiptLead} ${rule}`;
+  const readings = seen();
+  const running = await launchApp({
+    userDataDir: seed(true),
+    withMockProvider: true,
+    scenarios: [
+      wordlessCorrectionCaption,
+      correctionRetention(readings, { rule, captionAnswer: "" }),
+      conversationRounds,
+    ],
+  });
+  try {
+    const { page } = running;
+    await askFirstmate(page, BACKLOG_ASK);
+    await showCard(page, BACKLOG_CARD_TITLE);
+    const sourceId = await cardReply(page).row.getAttribute("data-card-reply");
+    if (!sourceId) throw new Error("The source card has no reply row");
+    const reply = cardReply(page);
+    await reply.field.fill(CORRECTION_CAPTION);
+    await pressKey(reply.send, "Enter");
+    await expect.poll(() => readings.offer, { timeout: 30_000 }).toMatchObject({ text: rule });
+    await showCard(page, CORRECTION_OFFER_WORDS.title);
+    await pressKey(
+      shownEntry(page).getByRole("button", { name: CORRECTION_OFFER_WORDS.keep, exact: true }),
+      "Enter",
+    );
+    await expect
+      .poll(async () =>
+        (await page.evaluate((id) => window.infinitary.cards.thread(id), sourceId)).messages.map(
+          (message) => message.text,
+        ),
+      )
+      .toContain(confirmation);
+    await runFromSearch(running.app, page, "firstmate.reply");
+    await expect(conversation(page)).toHaveAttribute("data-conversation", "everything");
+    const receipt = conversationReplies(page).filter({ hasText: receiptLead });
+    await expect(receipt).toHaveText(confirmation);
+    await expect(receipt.locator("strong")).toHaveCount(0);
   } finally {
     await running.close();
   }

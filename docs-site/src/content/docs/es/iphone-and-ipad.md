@@ -112,8 +112,8 @@ Está desactivado de forma predeterminada y se guarda solo en ese iPhone o iPad.
 
 - Desliza una tarjeta hacia su botón principal para elegir su opción predeterminada o el botón de una nota.
 - Deslizar funciona igual mientras una tarjeta muestra su hilo de chat.
-- Desliza hacia el otro lado para apartar una nota, pulsar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
-- Un deslizamiento por sí solo nunca pulsa una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
+- Desliza hacia el otro lado para apartar una nota, presionar el único otro botón de la tarjeta o abrir un menú sobre las flechas cuando la tarjeta tiene más de otro botón o una opción roja.
+- Un deslizamiento por sí solo nunca presiona una opción roja, una opción que se responde en tu computadora, una acción de Secretos ni una opción predeterminada con una pregunta obligatoria sin responder.
 - Un marcador sale de detrás de la tarjeta y muestra el nombre de la opción antes de soltar; cuando un deslizamiento no puede decidir, el motivo aparece arriba en la pantalla en lugar de las pestañas.
 - **Deshacer** retiene una respuesta deslizada en tu teléfono durante 4 segundos antes de enviarla.
 
@@ -127,13 +127,13 @@ Con cinco archivos o más, la tarjeta muestra los tres primeros; **Mostrar todo*
 Después el archivo se abre en el visor de tu teléfono, donde **Compartir** lo envía a otra app, a Archivos o, si es una imagen o un video, a Fotos.
 Tu teléfono guarda el archivo solo mientras el visor lo muestra.
 Una tarjeta anterior que ya respondiste conserva las mismas filas de su última versión, para que puedas volver a abrir sus archivos más tarde.
-Un panel que te muestra un archivo, como un informe que obtuvo, hace lo mismo: pulsa su botón, como **Show**, y el archivo llega de tu computadora con **Cancelar** bajo el panel, y luego se abre en el visor de tu teléfono con **Compartir**.
+Un panel que te muestra un archivo, como un informe que obtuvo, hace lo mismo: presiona su botón, como **Show**, y el archivo llega de tu computadora con **Cancelar** bajo el panel, y luego se abre en el visor de tu teléfono con **Compartir**.
 
 ## Los archivos de una tarea en un solo lugar {#a-tasks-files-in-one-place}
 
 En el registro de una tarea, **Archivos** va después de **Tarjetas** y reúne cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, una vez cada uno, con cuántos hay al lado.
 Aparecen bajo la tarjeta de la que vienen, la más reciente primero; toca el título de una tarjeta para mostrarla.
-Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer todas las imágenes de la tarea, toca una grabación para reproducirla y pulsa **Escuchar** para oír un clip de sonido.
+Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer todas las imágenes de la tarea, toca una grabación para reproducirla y presiona **Escuchar** para oír un clip de sonido.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 
@@ -168,8 +168,8 @@ Tus últimos mensajes y las respuestas de tu primer oficial se muestran encima d
 
 ## Infinitary en tu pantalla de inicio {#infinitary-on-your-home-screen}
 
-Añade el widget de Infinitary para ver lo que te espera sin abrir la app.
-Mantén pulsado un espacio vacío de tu pantalla de inicio, toca **Editar** y luego **Añadir widget**, y elige **Infinitary** en tamaño pequeño, mediano o grande.
+Agrega el widget de Infinitary para ver lo que te espera sin abrir la app.
+Mantén presionado un espacio vacío de tu pantalla de inicio, toca **Editar** y luego **Agregar widget**, y elige **Infinitary** en tamaño pequeño, mediano o grande.
 
 - El widget cuenta las tareas que te esperan y las tareas en curso en la computadora que muestra tu teléfono, en todos sus proyectos, y nombra las tarjetas en espera más recientes y las tareas en curso.
 - Toca una tarjeta para abrirla en **Inicio**, o una tarea en curso para abrir su registro en **Tareas**.
@@ -184,7 +184,7 @@ Cuando dejas u olvidas la computadora mostrada, el widget se vacía y te pide ab
 
 ## Atajos y Siri {#shortcuts-and-siri}
 
-Infinitary añade tres acciones a la app Atajos, que también puedes ejecutar desde Siri o Spotlight.
+Infinitary agrega tres acciones a la app Atajos, que también puedes ejecutar desde Siri o Spotlight.
 
 - **Escribir a tu primer oficial** envía un mensaje al primer oficial de la computadora que muestra tu teléfono, sin abrir Infinitary.
   Solo dice que lo envió cuando tu computadora tiene el mensaje; si tu computadora sigue fuera de alcance durante 15 segundos, dice que no se envió nada y no vuelve a intentarlo.
@@ -208,15 +208,15 @@ El teléfono necesita tu computadora despierta, con Infinitary abierto.
 Si no puede alcanzarla, dice «Tu computadora está fuera de alcance. Comprueba que Infinitary esté abierto y que ambos dispositivos compartan una red».
 
 Con las notificaciones activadas, tu teléfono muestra una notificación por cada tarjeta nueva, incluso mientras Infinitary está cerrado ahí.
-Mientras estás en un computador que muestra a tu primer oficial, tu teléfono se queda en silencio; las tarjetas que llegaron entretanto le llegan en cuanto te vas, tras cinco minutos sin teclado ni ratón o en cuanto se bloquea la pantalla, y una tarjeta que ya viste ahí nunca le llega.
+Mientras estás en una computadora que muestra a tu primer oficial, tu teléfono se queda en silencio; las tarjetas que llegaron entretanto le llegan en cuanto te vas, tras cinco minutos sin teclado ni ratón o en cuanto se bloquea la pantalla, y una tarjeta que ya viste ahí nunca le llega.
 Con más de una computadora conservada, cada una envía las suyas, y la notificación nombra la computadora de la que viene; al tocarla, se muestra esa computadora y se abre la tarjeta.
 Cada computadora sigue enviándolas mientras muestras otra: tu teléfono le deja una nota sellada a través del relé de Infinitary cada vez que se renueva su permiso de notificaciones, y solo esa computadora puede leerla.
 
 ## Tailscale en esta app {#tailscale-in-this-app}
 
-Si tu iPhone o iPad ya usa otra app de VPN, iOS solo permite ejecutar una app de VPN a la vez. Abre **Configuración → Dispositivos** en Infinitary y activa **Tailscale en esta app** (desactivado de forma predeterminada) para unirte a tu red de Tailscale directamente dentro de Infinitary, sin tener instalada la app de Tailscale y sin ocupar el espacio de VPN de iOS. Si tu primera unión por enlace falla antes de que tu ordenador responda y el enlace incluye una dirección de Tailscale con Tailscale desactivado, el error ofrece **Activar Tailscale en esta app** para iniciar sesión y reintentar el enlace cuando Tailscale esté en marcha.
+Si tu iPhone o iPad ya usa otra app de VPN, iOS solo permite ejecutar una app de VPN a la vez. Abre **Configuración → Dispositivos** en Infinitary y activa **Tailscale en esta app** (desactivado de forma predeterminada) para unirte a tu red de Tailscale directamente dentro de Infinitary, sin tener instalada la app de Tailscale y sin ocupar el espacio de VPN de iOS. Si tu primera unión por enlace falla antes de que tu computadora responda y el enlace incluye una dirección de Tailscale con Tailscale desactivado, el error ofrece **Activar Tailscale en esta app** para iniciar sesión y reintentar el enlace cuando Tailscale esté en marcha.
 
-Inicia sesión en la página de Tailscale dentro de la hoja del navegador integrado; hace falta una cuenta gratuita de Tailscale, e Infinitary se une como `infinitary-` más el nombre de tu dispositivo con el envío de registros de Tailscale desactivado; el servidor de coordinación de Tailscale sigue conociendo los nombres de dispositivos, sus direcciones y cuándo están en línea. Infinitary prueba primero las direcciones directas guardadas de tu ordenador e inicia la dirección de Tailscale 1,5 segundos después en la misma ronda para que gane la que abra primero, volviendo a directo primero en la siguiente reconexión. Atajos, varios ordenadores y unirse por enlace funcionan a través de ella; **Tomar el relevo** sigue siendo directo. Cuando se conecta así, la línea de estado muestra **En línea por Tailscale**, y una clave caducada muestra **Volver a iniciar sesión**.
+Inicia sesión en la página de Tailscale dentro de la hoja del navegador integrado; hace falta una cuenta gratuita de Tailscale, e Infinitary se une como `infinitary-` más el nombre de tu dispositivo con el envío de registros de Tailscale desactivado; el servidor de coordinación de Tailscale sigue conociendo los nombres de dispositivos, sus direcciones y cuándo están en línea. Infinitary prueba primero las direcciones directas guardadas de tu computadora e inicia la dirección de Tailscale 1,5 segundos después en la misma ronda para que gane la que abra primero, volviendo a directo primero en la siguiente reconexión. Atajos, varias computadoras y unirse por enlace funcionan a través de ella; **Tomar el relevo** sigue siendo directo. Cuando se conecta así, la línea de estado muestra **En línea por Tailscale**, y una clave caducada muestra **Volver a iniciar sesión**.
 ## Salir o quitar {#leave-or-remove}
 
 Para dejar de mostrar tu computadora, abre Configuración en el teléfono, toca **Tu computadora** y elige **Salir** con el nombre de tu computadora.

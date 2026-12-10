@@ -117,13 +117,13 @@ Una computadora que solo controla a tu primer oficial necesita un enlace nuevo p
 ## Mantener varios primeros oficiales {#keep-several-first-mates}
 
 Una computadora puede mantener varios primeros oficiales, como el suyo y uno en otra computadora, y su ventana muestra uno a la vez.
-Para añadir uno, abre Configuración → **Dispositivos** y, en **Añadir otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
+Para agregar uno, abre Configuración → **Dispositivos** y, en **Agregar otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
 Tus otros primeros oficiales se quedan, y un primer oficial en esta computadora sigue funcionando.
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial propio de esta computadora, y la pregunta antes de unirse dice cuál de las dos cosas hace.
-Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
+Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que agrega, y su trabajo no se ejecuta allí.
 
 Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
-Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
+Presiónala, o presiona ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Agregar otro primer oficial** y **Gestionar primeros oficiales**.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
 La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.
@@ -133,7 +133,7 @@ Al salir del que se muestra, la ventana muestra el que mostrabas antes.
 
 Cada computadora que agregas, tu teléfono y la computadora donde vive tu primer oficial pueden llevar un nombre que tú elijas.
 Abre el menú de su fila, los tres puntos, y elige **Cambiar nombre**, o pídele a tu primer oficial que le cambie el nombre.
-Escribe el nombre y pulsa Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
+Escribe el nombre y presiona Intro: todos los lugares de Infinitary muestran ese nombre, y su propio nombre la sigue seleccionando cuando lo pides.
 Deja el nombre vacío para volver a su propio nombre.
 Se rechaza un nombre que ya muestra otro de tus dispositivos.
 
@@ -195,12 +195,12 @@ Una computadora donde Infinitary tuvo que dejar entrar su propia clave con una c
 En una de ellas, usa primero acciones de Configuración, como actualizar o reiniciar.
 Para un paso que ninguna acción cubre, como leer un registro allí, inicia una tarea en la computadora donde vive, que hace ese único paso por tu SSH y deja todo lo demás allí como está.
 
-Un ordenador Linux vinculado que ejecuta Infinitary desde un paquete puede actualizarse solo si puede ejecutar una copia sin desactivar el aislamiento.
+Una computadora Linux vinculada que ejecuta Infinitary desde un paquete puede actualizarse sola si puede ejecutar una copia sin desactivar el aislamiento.
 Dispositivos indica entonces que ejecuta su propia copia de Infinitary.
-El paquete y el comando `infinitary` conservan la versión instalada. Al quitar el ordenador se borra la copia y se conserva el paquete.
-Si el ordenador no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
+El paquete y el comando `infinitary` conservan la versión instalada. Al quitar la computadora se borra la copia y se conserva el paquete.
+Si la computadora no puede guardar su propia copia, actualizar el paquete de Ubuntu sigue requiriendo un clic y la contraseña de la cuenta.
 
-## Espacio en disco en un equipo que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
+## Espacio en disco en una computadora que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
 
 Actividad avisa una vez si un disco se va a llenar en dos horas o tiene menos de 20 GiB libres, incluso cuando la tripulación no está trabajando.
 Tu primer oficial avisa al tripulante cuya tarea escribe el archivo o te pregunta si la tripulación no puede intervenir.
@@ -231,7 +231,7 @@ Con Tailscale integrado activado allí, también escucha en Tailscale, y esta co
 Cuando ninguna responde, la lista nombra cada dirección y el motivo, y **Mudar ahora** queda desactivado; si el firewall de esa computadora puede impedir la entrada de tus dispositivos, la lista muestra el comando que los deja entrar.
 Si sabes de otra dirección para esa computadora, como un puerto redirigido, elige **Indicar otra dirección**, escríbela y selecciona **Comprobar**.
 Si la nueva computadora responde en esa dirección, tus dispositivos la prueban primero después de la mudanza.
-En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
+En una Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
 Tus otras computadoras y ventanas conectadas también la llaman, cada una a través de su propio Tailscale integrado cuando está activado, y la lista nombra las que llegaron; una que no pudo aparece como aviso con cada dirección que probó, y **Mudar ahora** sigue disponible, ya que quizá llegues a tu primer oficial de otra forma después de la mudanza.
 Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.
 La computadora que dejó sigue aceptando trabajo, y mantiene **Puede controlar a tu primer oficial** y **Puede ejecutar a tu primer oficial** activados, a menos que hayas desactivado uno de ellos para empezar la mudanza.
@@ -309,8 +309,8 @@ Para controlar a tu primer oficial desde otro lugar, pon las dos computadoras en
 
 Una computadora puede pasar uno de sus puertos a otro, como una PC con Windows a un sistema Linux que ejecuta.
 Tu primer oficial responde entonces en una dirección que su propia computadora no conoce.
-En una computadora que lo controla, mientras está fuera de alcance, abre Configuración → **Dispositivos** y pulsa **Llegar a … en otra dirección** bajo su fila.
-Escribe la dirección, o la dirección y el puerto, y pulsa **Probar**.
+En una computadora que lo controla, mientras está fuera de alcance, abre Configuración → **Dispositivos** y presiona **Llegar a … en otra dirección** bajo su fila.
+Escribe la dirección, o la dirección y el puerto, y presiona **Probar**.
 Infinitary guarda la dirección solo si tu primer oficial responde allí con su propia clave, y entonces se conecta allí.
 Tu primer oficial ofrece entonces esa dirección a tus otros dispositivos después de las suyas, en **Direcciones que dieron tus dispositivos**, donde **Quitar** la quita.
 

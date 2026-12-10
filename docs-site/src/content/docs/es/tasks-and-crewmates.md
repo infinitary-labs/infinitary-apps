@@ -88,7 +88,7 @@ Una tarea dividida en partes enumera sus partes debajo.
 Cuando una de sus partes empieza, la tarea aparece en Trabajando, con sus partes abiertas debajo.
 Una tarea en cola conserva ahí la marca de En cola, mientras que una tarea de Pendientes cuyas partes hacen el trabajo toma la marca de su parte abierta más urgente, como Esperándote mientras la tarjeta de una parte espera.
 
-Mientras una tarea está abierta o en curso, una prioridad urgente, alta o baja añade una marca junto a su marca de estado: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Alta**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Baja**.
+Mientras una tarea está abierta o en curso, una prioridad urgente, alta o baja agrega una marca junto a su marca de estado: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Alta**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Baja**.
 Una tarea con prioridad normal no muestra ninguna.
 Su ficha en el tablero y sus tarjetas muestran la misma marca, su registro nombra su prioridad, y al dejar el puntero sobre la marca se ve su palabra.
 En cada grupo de Tareas, las tareas más urgentes aparecen primero.
@@ -204,14 +204,14 @@ En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
 ### Cuándo se hace una revisión nueva {#when-a-new-review-runs}
 
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
-Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de los commits, los reordena o los combina.
+Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de las confirmaciones, las reordena o las combina.
 El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
 Un envío que cambia archivos recibe una revisión de lo que cambió, y el tripulante vuelve a ejecutar las comprobaciones a las que llega ese cambio.
 Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la tarea como una línea, como «La ronda de revisión 2 en 7551832 encontró 8 cosas que corregir; la app se las envió al tripulante.», y las palabras que recibió el tripulante quedan en su pestaña **Tripulante**.
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
-Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
+Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de agregar al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
 
 ### Qué modelo revisa {#which-model-reviews}
 
@@ -240,14 +240,14 @@ Para cambiarlo en una tarea, díselo a tu primer oficial.
 ## Un paso que espera al trabajo {#a-step-that-waits-on-work}
 
 Cuando pides algo fuera de tu proyecto para cuando el trabajo termine, como cerrar una incidencia o publicar una novedad, tu primer oficial registra ese paso como una tarea propia.
-Espera a cada tarea que hace el trabajo, incluidas las partes que se añadan después.
+Espera a cada tarea que hace el trabajo, incluidas las partes que se agreguen después.
 
 - Empieza solo cuando cada una de esas tareas ha fusionado su cambio, o ha terminado sin nada que fusionar.
 - Si una de ellas se abandona, el paso no hace nada y tu primer oficial te avisa.
 - Si pediste el paso para cuando el trabajo esté en una versión publicada, espera hasta que uno de los tags de tu proyecto contenga el trabajo; consulta [Automatización](/es/automation/#when-it-runs).
   Infinitary lee por sí mismo los tags de tu proyecto cada 5 minutos, así que el paso empieza poco después de que un tag contenga el trabajo; un proyecto que nunca pone tags a sus versiones no tiene nada que esperar.
 
-Infinitary no añade a un cambio fusionado palabras que cierren una incidencia, así que una incidencia se cierra mediante la tarea propia de ese paso.
+Infinitary no agrega a un cambio fusionado palabras que cierren una incidencia, así que una incidencia se cierra mediante la tarea propia de ese paso.
 
 ## Cerrar una tarea {#closing-a-task}
 

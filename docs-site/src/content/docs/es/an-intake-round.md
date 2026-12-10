@@ -79,7 +79,7 @@ Para cambiar o borrar esa respuesta, pídeselo a tu primer oficial.
 
 ## Ver lo que salió {#see-what-went-out}
 
-Cada respuesta publicada sin tarjeta añade una línea a la **Actividad** de su tarea, citando las palabras tuyas en las que se apoyó.
+Cada respuesta publicada sin tarjeta agrega una línea a la **Actividad** de su tarea, citando las palabras tuyas en las que se apoyó.
 Una respuesta cuyo resultado se desconoce nunca se vuelve a enviar; lee el elemento donde vive tu proyecto para ver si llegó.
 
 ## Detenerla {#stop-it}

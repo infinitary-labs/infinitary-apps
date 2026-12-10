@@ -13611,7 +13611,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Konventionelle Namen für Commits, Pull Requests und Arbeitszweige.`;
       case "es":
-        return `Nombres convencionales para commits, solicitudes de incorporación de cambios y ramas de trabajo.`;
+        return `Nombres convencionales para confirmaciones, solicitudes de incorporación de cambios y ramas de trabajo.`;
       case "fr":
         return `Des noms conventionnels pour les commits, les demandes de tirage et les branches de travail.`;
       case "ja":
@@ -13642,7 +13642,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Commit- und PR-Namen`;
       case "es":
-        return `Nombres de commits y PR`;
+        return `Nombres de confirmaciones y PR`;
       case "fr":
         return `Nommage des commits et des demandes de tirage`;
       case "ja":

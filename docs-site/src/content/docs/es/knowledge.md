@@ -40,11 +40,11 @@ Tu primer oficial decide cuándo tus palabras deben perdurar, y las guarda como 
 También puede guardar una a partir de una elección que haces en una tarjeta, cuando esa elección debe valer para el trabajo posterior.
 Cuando corriges a tu tripulación en una respuesta, tu primer oficial puede ofrecerte, en una tarjeta titulada **¿Guardar esto para trabajos futuros?**, guardar tu corrección para el proyecto.
 Elige **Guardar para este proyecto** o **Solo esta vez**, o responde en la tarjeta para cambiar antes la redacción.
-Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que añade, resaltadas.
+Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que agrega, resaltadas.
 
 Una directriz es para una de estas opciones, que dice quién la lee:
 
-- **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que añadas más adelante.
+- **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que agregues más adelante.
 - **Solo el primer oficial**: la lee tu primer oficial, y ningún tripulante.
 - Un proyecto: la lee tu primer oficial, y también cada tripulante en las tareas de ese proyecto.
 

@@ -96,7 +96,7 @@ Google no lo revisa, no muestra ninguna advertencia y no cierra su sesión a los
 
    - Escribe cualquier nombre, por ejemplo Infinitary.
    - Marca “I agree to the Google API Services: User Data Policy.”
-   - Pulsa Continue y luego Download JSON.
+   - Presiona Continue y luego Download JSON.
 
    Deja todo lo demás como está.
 3. Suelta ese archivo en **Suelta aquí el archivo de cliente**, elígelo con **Elegir archivo**, o pega su contenido en **Archivo de cliente**.
@@ -110,8 +110,8 @@ Infinitary guarda el secreto del cliente en [Secretos](/es/secrets/) en esta com
 Tu cliente solo sirve para la cuenta de Google que lo creó.
 Lo configuras una sola vez: después, iniciar sesión en Google empieza en el aviso.
 Si dejas sin marcar un permiso de Gmail o de Calendar, Infinitary no guarda nada y puedes volver a iniciar sesión.
-Si dejas sin marcar solo Drive, Gmail y Calendar se conectan igualmente, y la fila de Google dice **Drive, Documentos y Hojas de cálculo sin añadir**.
-Presiona **Volver a iniciar sesión** en la fila, y presiona Select all en la página de Google, para añadirlo.
+Si dejas sin marcar solo Drive, Gmail y Calendar se conectan igualmente, y la fila de Google dice **Drive, Documentos y Hojas de cálculo sin agregar**.
+Presiona **Volver a iniciar sesión** en la fila, y presiona Select all en la página de Google, para agregarlo.
 Cada vez que inicias sesión en Google, el aviso aparece primero.
 
 La fila de Google dice cuándo la conexión te necesita:
@@ -221,20 +221,20 @@ Quitar el servidor olvida el inicio de sesión, y le pone fin en el servicio cua
 
 **Slack**, junto a **Servidor MCP**, conecta Slack a través de una app que tu equipo crea en su propio espacio de trabajo, porque Slack no deja entrar a una app como Infinitary de otra forma.
 
-1. Pulsa **Slack**, que abre **Conectar Slack con la app propia de tu equipo**.
-2. Pulsa **Abrir la página de Slack**, elige tu espacio de trabajo y pulsa **Create**.
+1. Presiona **Slack**, que abre **Conectar Slack con la app propia de tu equipo**.
+2. Presiona **Abrir la página de Slack**, elige tu espacio de trabajo y presiona **Create**.
    Infinitary rellena la app: su nombre, lo que puede hacer y la dirección de retorno `http://localhost:47613/callback`.
 3. Si tu espacio de trabajo necesita que un administrador apruebe las apps nuevas, espera su aprobación.
 4. En la página **Basic Information** de la app, copia su **Client ID** y su **Client Secret** en la configuración.
-5. Pulsa **Conectar**, inicia sesión en Slack en tu navegador y pulsa **Allow**.
+5. Presiona **Conectar**, inicia sesión en Slack en tu navegador y presiona **Allow**.
 
 Infinitary guarda el Client Secret en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
 Las acciones de Slack actúan en Slack como tú.
 Buscar y leer leen, enviar o programar un mensaje y compartir un archivo envían, y todo lo demás, como una reacción o un canvas, cambia.
 **Permitir para esta tarea** y **Permitir siempre aquí** en un mensaje o un archivo compartido cubren una conversación, así que enviar a otra conversación te vuelve a preguntar.
 Cuando Slack pide a Infinitary que vaya más despacio, esa acción espera lo que Slack diga antes de volver a ejecutarse.
-Para conectar un segundo espacio de trabajo, pulsa **Slack** otra vez y dale otro nombre a su fila.
-Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que pulses **Conectar**.
+Para conectar un segundo espacio de trabajo, presiona **Slack** otra vez y dale otro nombre a su fila.
+Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que presiones **Conectar**.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 
@@ -269,7 +269,7 @@ El interruptor junto a una acción la desactiva, y entonces nadie puede ejecutar
 Cuando tu primer oficial o un tripulante usa una acción que te pregunta, Infinitary pone su propia tarjeta de aprobación.
 La tarjeta muestra exactamente lo que se ejecutaría, y el motivo que se dio.
 
-- **Permitir siempre aquí**, en un añadido, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
+- **Permitir siempre aquí**, en un agregado, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
   En GitHub, GitLab y Bitbucket el lugar es un proyecto: borrar algo y cambiar el propio proyecto siguen preguntando, y sus tarjetas no ofrecen **Permitir siempre**. Un cambio en otro proyecto también pregunta, y su tarjeta ofrece ese proyecto como su propio lugar. Fuera de un proyecto, el lugar es el mismo tipo de solicitud a esa dirección, como crear cualquier repositorio.
 - **Permitir siempre**, en una lectura o una acción sin lugar, la ejecuta, y esa acción se ejecuta desde entonces sin preguntar hasta que la cambies en Configuración, reemplaces la conexión o la acción cambie.
 - **Permitir para esta tarea**, en la petición de un tripulante, la ejecuta y deja que ese tripulante ejecute la misma acción en el mismo lugar sin preguntar hasta que se cierre su tarea.

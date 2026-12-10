@@ -110,6 +110,7 @@
     <string name="accountsCursorAgentNotNow">ليس الآن</string>
     <string name="accountsCursorAgentNotReopened">توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تبدأ محادثة جديدة، ويبقى سجل المحادثة السابقة متاحًا.</string>
     <string name="accountsCursorAgentOnlyHere">يشغّل Cursor أفراد الطاقم على %1$s فقط.</string>
+    <string name="accountsCursorAgentRepositorySkillsOff">أوقفت مؤسستك مهارات المشروع، وGrok Build يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على %1$s. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.</string>
     <string name="accountsCursorAgentSignInGo">سجّل الدخول باستخدام Cursor</string>
     <string name="accountsCursorAgentSignedOut">لم يسجّل Grok Build على %1$s الدخول إلى Cursor لصالح Infinitary. اربط Cursor مجددًا في الإعدادات، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsCursorAgentStopped">توقّف Grok Build.</string>

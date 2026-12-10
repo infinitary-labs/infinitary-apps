@@ -63,6 +63,7 @@ It refuses to start, naming each one, when the answer lists an instruction file 
 It names each by its file, else its name, else its place in the report, such as `hooks[0]`, and never by anything else an entry holds, which can be a command, its environment or a key (`entryLabel`).
 A file counts as inside only when its real path, links followed, lies inside the working copy's real path, so a link in the working copy to a file elsewhere, or a listed file that cannot be found, refuses the session too.
 An answer that is late (30 seconds), unreadable or missing one of those lists refuses the session too, so a program that changed its answer is never read as loading nothing; at the deadline the check kills the program and stops reading its output, even while a process it started holds that output open.
+The program loads the working copy's own skills itself, so while an administrator's `disableRepositorySkills` is on no Cursor crewmate starts; the refusal names the policy (`docs/managed-policy.md`).
 The program's `initialize` answer names the MCP servers it loaded on its own, and any there also refuses the session, as does a report of them that is no list; the observer keeps such a report only as unreadable.
 
 ## The protocol
@@ -89,6 +90,7 @@ The app's tools reach it as an MCP server on this computer's loopback (`src/core
 Each session's server has its own 256-bit key, handed to the program only inside `session/new` or `session/resume`, never on a command line.
 The program names a call of an MCP tool `infinitary__<tool>` inside a `use_tool` call of its own, and may keep the app's tools behind its own tool search, so the crewmate's instructions name the tools that way and say to search for one its list does not show (`crewmateBackendNote`, `src/core/pi/piResources.ts`).
 The session reads such a call as the app's tool with its own input (`grokToolView`) and its answer from the program's output (`grokResultText`), so the record and the task's timeline name the app's tool.
+Each shell command the program runs for the agent reaches the audit stream (`docs/audit-stream.md`): the session reads its `execute` call from the first update naming that kind, which Grok Build sends before it asks leave to run the command: its `rawInput.command` and `description`, and the exit code its finished call carries in `rawOutput.exit_code`.
 
 ## Instructions
 

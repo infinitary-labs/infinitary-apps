@@ -108,6 +108,7 @@
   "accountsCursorAgentNotNow": "暫不",
   "accountsCursorAgentNotReopened": "Grok Build 已停止，且無法重新開啟這個 Cursor 對話，因此這一輪的內容都沒有送達。重新開始任務會開始一個新對話，之前對話的紀錄仍然可用。",
   "accountsCursorAgentOnlyHere": "Cursor 只在 {here} 上執行船員。",
+  "accountsCursorAgentRepositorySkillsOff": "你的組織關閉了專案技能，而 Grok Build 會自行載入專案的技能，所以它不會在 {here} 上啟動船員。Claude 模型和其他供應商的模型仍會執行。",
   "accountsCursorAgentSignInGo": "使用 Cursor 登入",
   "accountsCursorAgentSignedOut": "{here} 上的 Grok Build 未替 Infinitary 登入 Cursor。請在「設定」中重新連接 Cursor，然後重新開始任務。",
   "accountsCursorAgentStopped": "Grok Build 已停止。",

@@ -314,6 +314,7 @@ A conversation already open keeps what it read until it opens again.
   The personal workspace's seeded skills are the app's, so a task there keeps them.
   A computer whose version cannot leave project skills out takes no turn: the task waits, open, for its update and carries on by itself once it lists `policy-skill-switches` (`docs/helper.md`, "Waiting for its update").
   Antigravity loads a working copy's own Antigravity skills itself, and a crewmate agent with `inheritCustomizations: false` still hands them to its model, so no Antigravity crewmate starts under this key; the refusal names the policy and says Claude models and the other providers' models still run (`docs/antigravity-client.md`).
+  Grok Build loads a working copy's own skills itself too, and its isolation check lets those in, so no Cursor crewmate starts under this key either, with the same refusal (`docs/cursor-agent-client.md`).
 
 A computer that says its policy from an earlier version names none of these keys, which read as `false` for it; its home's own policy still holds for work it sends there.
 

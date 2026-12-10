@@ -9,8 +9,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, join } from "node:path";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
+import { PolicyLocked } from "@shared/managedPolicy";
 import type { WebSearchChoice } from "@shared/webSearch";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -782,6 +784,60 @@ describe("a Cursor crewmate on Grok Build", () => {
     await expect(noAgent.start()).rejects.toThrow(CURSOR_AGENT_WORDS.old);
     const noHttp = setUp({ mcpHttp: false, turns: [] });
     await expect(noHttp.start()).rejects.toThrow(CURSOR_AGENT_WORDS.noTools);
+  });
+
+  // Intent: docs/audit-stream.md, "Shell commands" - every harness sends
+  // each command its agent asked for, and no broadcast event carries one.
+  it("hears each shell command the program runs for the agent, with how it ended, for the audit stream alone", async () => {
+    const run = setUp({
+      currentModel: OPUS.id,
+      models: [AUTO, OPUS],
+      turns: [
+        [
+          { shell: { command: "git status --short", output: " M menu.txt\n" } },
+          { shell: { command: "pnpm test", output: "1 failed\n", code: 3 } },
+          { say: "One test fails." },
+        ],
+      ],
+    });
+    const session = await run.start();
+    const heard: ShellAuditBody[] = [];
+    session.shellCommands?.((body) => heard.push(body));
+    await session.prompt("Check the tree and run the tests.");
+    expect(heard).toEqual([
+      {
+        name: "shell.command",
+        callId: expect.any(String),
+        command: "git status --short",
+        folder: ".",
+        success: true,
+        exitCode: 0,
+        durationMs: expect.any(Number),
+      },
+      {
+        name: "shell.command",
+        callId: expect.any(String),
+        command: "pnpm test",
+        folder: ".",
+        success: false,
+        exitCode: 3,
+        durationMs: expect.any(Number),
+      },
+    ]);
+    expect(
+      new Set(heard.map((body) => (body.name === "shell.command" ? body.callId : ""))).size,
+    ).toBe(2);
+    expect(JSON.stringify(run.events)).not.toContain("pnpm test");
+  });
+
+  // Intent: docs/managed-policy.md, disableRepositorySkills - the program
+  // loads a working copy's own skills itself, so the policy starts none.
+  it("starts no crewmate while an administrator's policy turns off a project's own skills", async () => {
+    const run = setUp({ turns: [] });
+    const refused = run.start(undefined, { noRepositorySkills: true });
+    await expect(refused).rejects.toBeInstanceOf(PolicyLocked);
+    await expect(refused).rejects.toThrow(CURSOR_AGENT_WORDS.repositorySkillsOff);
+    expect(run.launches).toEqual([]);
   });
 
   it("refuses an unsafe data reader, another computer, the one-shot roles and another backend before the program starts", async () => {

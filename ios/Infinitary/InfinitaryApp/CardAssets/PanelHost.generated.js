@@ -10163,6 +10163,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cursor runs crewmates only on ${here}.`;
   }
+  function accountsCursorAgentRepositorySkillsOff(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت مؤسستك مهارات المشروع، وGrok Build يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على ${here}. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.`;
+      case "de":
+        return `Deine Organisation hat Projekt-Skills ausgeschaltet, und Grok Build lädt die Skills eines Projekts selbst, deshalb startet es auf ${here} kein Crewmitglied. Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.`;
+      case "es":
+        return `Tu organización desactivó las habilidades del proyecto, y Grok Build carga por sí mismo las habilidades de un proyecto, así que no inicia ningún tripulante en ${here}. Los modelos de Claude y los de los demás proveedores siguen funcionando.`;
+      case "fr":
+        return `Votre organisation a désactivé les compétences du projet, et Grok Build charge lui-même les compétences d’un projet : il ne lance donc aucun équipier sur ${here}. Les modèles Claude et ceux des autres fournisseurs fonctionnent toujours.`;
+      case "ja":
+        return `組織がプロジェクトのスキルをオフにしており、Grok Build はプロジェクトのスキルを自分で読み込むため、${here} では乗組員を起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。`;
+      case "ko":
+        return `조직이 프로젝트 스킬을 껐는데 Grok Build는 프로젝트 스킬을 스스로 불러오기 때문에, ${here}에서는 선원을 시작하지 않아요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.`;
+      case "pt-BR":
+        return `Sua organização desativou as habilidades do projeto, e o Grok Build carrega sozinho as habilidades de um projeto, então ele não inicia nenhum tripulante em ${here}. Os modelos do Claude e os dos outros provedores continuam funcionando.`;
+      case "ru":
+        return `Ваша организация отключила навыки проекта, а Grok Build сам загружает навыки проекта, поэтому на ${here} он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.`;
+      case "vi":
+        return `Tổ chức của bạn đã tắt kỹ năng của dự án, và Grok Build tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên ${here}. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.`;
+      case "zh-Hans":
+        return `你的组织关闭了项目技能，而 Grok Build 会自行加载项目的技能，所以它不会在 ${here} 上启动船员。Claude 模型和其他提供商的模型仍会运行。`;
+      case "zh-Hant":
+        return `你的組織關閉了專案技能，而 Grok Build 會自行載入專案的技能，所以它不會在 ${here} 上啟動船員。Claude 模型和其他供應商的模型仍會執行。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ţûŕñéð öƒƒ þŕöĵéçţ šķîļļš, áñð Ĝŕöķ Ɓûîļð ļöáðš á þŕöĵéçţ'š öŵñ šķîļļš îţšéļƒ, šö îţ šţáŕţš ñö çŕéŵɱáţé öñ ${here}. Çļáûðé ɱöðéļš áñð ţĥé öţĥéŕ þŕöṽîðéŕš' ɱöðéļš šţîļļ ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization turned off project skills, and Grok Build loads a project's own skills itself, so it starts no crewmate on ‬${here}‮. Claude models and the other providers' models still run.‬`;
+    }
+    return `Your organization turned off project skills, and Grok Build loads a project's own skills itself, so it starts no crewmate on ${here}. Claude models and the other providers' models still run.`;
+  }
   function accountsCursorAgentSignInGo() {
     switch (currentLanguage()) {
       case "ar":
@@ -212143,6 +212175,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCursorAgentNotNow,
     accountsCursorAgentNotReopened,
     accountsCursorAgentOnlyHere,
+    accountsCursorAgentRepositorySkillsOff,
     accountsCursorAgentSignInGo,
     accountsCursorAgentSignedOut,
     accountsCursorAgentStopped,
@@ -218246,6 +218279,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCursorAgentNotNow": [],
     "accountsCursorAgentNotReopened": [],
     "accountsCursorAgentOnlyHere": ["here"],
+    "accountsCursorAgentRepositorySkillsOff": ["here"],
     "accountsCursorAgentSignInGo": [],
     "accountsCursorAgentSignedOut": ["here"],
     "accountsCursorAgentStopped": [],

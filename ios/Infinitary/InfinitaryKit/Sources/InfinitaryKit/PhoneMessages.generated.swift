@@ -113,6 +113,7 @@ public enum PhoneMessages {
     public static func `accountsCursorAgentNotNow`() -> String { PhoneWords.format("accountsCursorAgentNotNow", []) }
     public static func `accountsCursorAgentNotReopened`() -> String { PhoneWords.format("accountsCursorAgentNotReopened", []) }
     public static func `accountsCursorAgentOnlyHere`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentOnlyHere", [`here`]) }
+    public static func `accountsCursorAgentRepositorySkillsOff`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentRepositorySkillsOff", [`here`]) }
     public static func `accountsCursorAgentSignInGo`() -> String { PhoneWords.format("accountsCursorAgentSignInGo", []) }
     public static func `accountsCursorAgentSignedOut`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentSignedOut", [`here`]) }
     public static func `accountsCursorAgentStopped`() -> String { PhoneWords.format("accountsCursorAgentStopped", []) }
@@ -7528,6 +7529,7 @@ extension PhoneWords {
         "accountsCursorAgentNotNow": [],
         "accountsCursorAgentNotReopened": [],
         "accountsCursorAgentOnlyHere": ["here"],
+        "accountsCursorAgentRepositorySkillsOff": ["here"],
         "accountsCursorAgentSignInGo": [],
         "accountsCursorAgentSignedOut": ["here"],
         "accountsCursorAgentStopped": [],

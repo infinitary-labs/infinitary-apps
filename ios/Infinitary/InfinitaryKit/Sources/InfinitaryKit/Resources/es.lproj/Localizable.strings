@@ -108,6 +108,7 @@
 "accountsCursorAgentNotNow" = "Ahora no";
 "accountsCursorAgentNotReopened" = "Grok Build se detuvo y no pudo reabrir esta conversación de Cursor, así que nada de este turno le llegó. Reiniciar la tarea empieza una conversación nueva, y el registro de la anterior sigue disponible.";
 "accountsCursorAgentOnlyHere" = "Cursor solo ejecuta tripulantes en %1$@.";
+"accountsCursorAgentRepositorySkillsOff" = "Tu organización desactivó las habilidades del proyecto, y Grok Build carga por sí mismo las habilidades de un proyecto, así que no inicia ningún tripulante en %1$@. Los modelos de Claude y los de los demás proveedores siguen funcionando.";
 "accountsCursorAgentSignInGo" = "Iniciar sesión con Cursor";
 "accountsCursorAgentSignedOut" = "Grok Build no tiene iniciada la sesión de Cursor para Infinitary en %1$@. Vuelve a conectar Cursor en Configuración y vuelve a iniciar la tarea.";
 "accountsCursorAgentStopped" = "Grok Build se detuvo.";

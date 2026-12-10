@@ -108,6 +108,7 @@
   "accountsCursorAgentNotNow": "今はしない",
   "accountsCursorAgentNotReopened": "Grok Build が停止し、この Cursor の会話を開き直せなかったため、このターンの内容は何も届いていません。タスクを再開すると新しい会話が始まり、前の会話の記録はそのまま残ります。",
   "accountsCursorAgentOnlyHere": "Cursor で乗組員を動かせるのは {here} だけです。",
+  "accountsCursorAgentRepositorySkillsOff": "組織がプロジェクトのスキルをオフにしており、Grok Build はプロジェクトのスキルを自分で読み込むため、{here} では乗組員を起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。",
   "accountsCursorAgentSignInGo": "Cursor でサインイン",
   "accountsCursorAgentSignedOut": "{here} の Grok Build は、Infinitary 用に Cursor にサインインしていません。設定で Cursor をもう一度接続してから、タスクをもう一度開始してください。",
   "accountsCursorAgentStopped": "Grok Build が停止しました。",

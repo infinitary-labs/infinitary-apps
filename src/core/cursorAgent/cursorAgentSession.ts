@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID, cursorAgentMissingText } from "@shared/cursorAgent";
 import { HERE } from "@shared/deviceNames";
@@ -39,6 +40,7 @@ import type {
   SessionResume,
   SessionSpec,
 } from "../session/session";
+import { ShellCalls } from "../session/shellCalls";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import type { BoundTool } from "../session/tools";
 import { defaultGrokProgram, type GrokProgram } from "./cursorAgentAuth";
@@ -141,6 +143,9 @@ export const CURSOR_AGENT_WORDS = {
   },
   get noReader() {
     return m.accountsCursorAgentNoReader();
+  },
+  get repositorySkillsOff() {
+    return m.accountsCursorAgentRepositorySkillsOff({ here: HERE.this });
   },
   get notReopened() {
     return m.accountsCursorAgentNotReopened();
@@ -266,6 +271,8 @@ export class CursorAgentSession implements ModelSession {
   private afterSettle: (() => void)[] = [];
   private readonly toolServer: AcpToolServer;
   private readonly own: ReadonlySet<string>;
+  /** The shell commands the program runs for the agent, for the audit stream alone. */
+  private readonly shells: ShellCalls;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
   /** Aborted by `dispose`, which ends a start of the program under way at once. */
   private readonly ending = new AbortController();
@@ -278,6 +285,7 @@ export class CursorAgentSession implements ModelSession {
   ) {
     this.toolServer = new AcpToolServer(spec.tools, servedTool);
     this.own = new Set(spec.tools.map((tool) => tool.name));
+    this.shells = new ShellCalls({ workingCopy: spec.cwd });
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
     const promise = new Promise<void>((done) => {
@@ -349,6 +357,10 @@ export class CursorAgentSession implements ModelSession {
   subscribe(listener: (event: SessionEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  shellCommands(listener: (body: ShellAuditBody) => void): () => void {
+    return this.shells.listen(listener);
   }
 
   prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
@@ -439,6 +451,7 @@ export class CursorAgentSession implements ModelSession {
     const live = this.live;
     this.live = undefined;
     this.staging?.release();
+    this.shells.close();
     void (async () => {
       await this.attaching?.catch(() => undefined);
       await Promise.all([live?.acp.close(), this.live?.acp.close(), this.toolServer.stop()]);
@@ -803,6 +816,7 @@ export class CursorAgentSession implements ModelSession {
           this.record.toolCall(callId, toolName, toolArgsOf(update));
           this.emit({ type: "tool_start", taskId, callId, toolName });
         }
+        this.noteShell(update);
         if (
           (update.status === "completed" || update.status === "failed") &&
           !turn.ended.has(callId)
@@ -811,6 +825,7 @@ export class CursorAgentSession implements ModelSession {
           const isError = update.status === "failed";
           const toolName = this.record.toolNameOf(callId);
           this.record.toolResult(callId, grokResultText(update), isError);
+          this.shells.ended(callId, isError);
           this.emit({ type: "tool_end", taskId, callId, toolName, isError });
           // The model's next request follows the tool's answer.
           this.emit({ type: "request_started" });
@@ -819,6 +834,34 @@ export class CursorAgentSession implements ModelSession {
       }
       default:
         return;
+    }
+  }
+
+  /**
+   * A command the program runs for the agent, read from its own `execute`
+   * call (`run_terminal_command`), so a shell prefix of the person's own
+   * cannot hide it: `rawInput.command` and `description` from the first
+   * update naming the call's kind, which 2.0.15 sends before it asks leave
+   * to run it, and the exit code its finished call carries in
+   * `rawOutput.exit_code`.
+   */
+  private noteShell(call: Record<string, unknown>): void {
+    const callId = typeof call.toolCallId === "string" ? call.toolCallId : "";
+    if (!callId || call.kind !== "execute") return;
+    const input = isRecord(call.rawInput) ? call.rawInput : {};
+    if (typeof input.command === "string") {
+      this.shells.started(callId, {
+        command: input.command,
+        ...(typeof input.cwd === "string" ? { cwd: input.cwd } : {}),
+        ...(typeof input.description === "string" ? { description: input.description } : {}),
+      });
+    }
+    const output = isRecord(call.rawOutput) ? call.rawOutput : undefined;
+    if (output && "exit_code" in output) {
+      const code = output.exit_code;
+      this.shells.answered(callId, {
+        exitCode: typeof code === "number" && Number.isInteger(code) ? code : null,
+      });
     }
   }
 

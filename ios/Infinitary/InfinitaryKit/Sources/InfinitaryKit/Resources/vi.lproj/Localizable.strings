@@ -108,6 +108,7 @@
 "accountsCursorAgentNotNow" = "Để sau";
 "accountsCursorAgentNotReopened" = "Grok Build đã dừng và không mở lại được cuộc trò chuyện Cursor này, nên không phần nào của lượt này đến được nó. Khởi động lại tác vụ sẽ bắt đầu một cuộc trò chuyện mới, và bản ghi của cuộc trước vẫn còn đó.";
 "accountsCursorAgentOnlyHere" = "Cursor chỉ chạy các thủy thủ trên %1$@.";
+"accountsCursorAgentRepositorySkillsOff" = "Tổ chức của bạn đã tắt kỹ năng của dự án, và Grok Build tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên %1$@. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.";
 "accountsCursorAgentSignInGo" = "Đăng nhập bằng Cursor";
 "accountsCursorAgentSignedOut" = "Grok Build chưa đăng nhập Cursor cho Infinitary trên %1$@. Hãy kết nối lại Cursor trong Cài đặt, rồi khởi chạy lại tác vụ.";
 "accountsCursorAgentStopped" = "Grok Build đã dừng.";

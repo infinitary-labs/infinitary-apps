@@ -58,16 +58,18 @@ export type GrokStep =
   | { search: string }
   /**
    * A shell command of the program's own, in the shape 2.0.15 gave one in a
-   * live turn (`kind: execute`, the command in `rawInput.command`, how it
+   * live turn (`kind: execute`, named on the first update only in
+   * `_meta["x.ai/tool"]`, the command in `rawInput.command`, how it
    * ended in `rawOutput`'s `exit_code` and `signal`), asking permission
-   * first, then answering `output` as its text, or with `run` what the
+   * first, then answering `output` as its text and `code` (0 when unset) as
+   * its exit, or with `run` what the
    * command printed and how it ended, run as 2.0.15 runs its commands: by
    * the shell `SHELL` names, as a login and interactive shell, in the
    * stand-in's own folder and environment. A command that exits with
    * anything but 0, or is ended by a signal, is answered `failed`, a status
    * no live turn has shown for a command.
    */
-  | { shell: { command: string } & ({ output: string } | { run: true }) }
+  | { shell: { command: string } & ({ output: string; code?: number } | { run: true }) }
   /** Waits for a cancel, then answers the prompt with `answer` (`cancelled` when unset). */
   | { wait: "cancel"; answer?: string }
   /** Never answers the prompt, a cancel included. */
@@ -456,9 +458,9 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
       update(sessionId, {
         sessionUpdate: "tool_call",
         toolCallId,
-        kind: "execute",
-        title: step.shell.command,
+        title: "run_terminal_command",
         rawInput,
+        _meta: { "x.ai/tool": { name: "run_terminal_command", kind: "execute" } },
       });
       const answer = (await ask("session/request_permission", {
         sessionId,
@@ -474,7 +476,7 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
           ? undefined
           : "run" in step.shell
             ? await runShell(step.shell.command)
-            : { printed: step.shell.output, code: 0, signal: null };
+            : { printed: step.shell.output, code: step.shell.code ?? 0, signal: null };
       update(sessionId, {
         sessionUpdate: "tool_call_update",
         toolCallId,

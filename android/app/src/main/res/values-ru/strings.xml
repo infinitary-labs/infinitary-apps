@@ -110,6 +110,7 @@
     <string name="accountsCursorAgentNotNow">Не сейчас</string>
     <string name="accountsCursorAgentNotReopened">Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи начинает новый разговор, а запись прежнего остаётся доступной.</string>
     <string name="accountsCursorAgentOnlyHere">Cursor запускает членов экипажа только на %1$s.</string>
+    <string name="accountsCursorAgentRepositorySkillsOff">Ваша организация отключила навыки проекта, а Grok Build сам загружает навыки проекта, поэтому на %1$s он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.</string>
     <string name="accountsCursorAgentSignInGo">Войти через Cursor</string>
     <string name="accountsCursorAgentSignedOut">Grok Build на %1$s не выполнил вход в Cursor для Infinitary. Снова подключите Cursor в Настройках, затем снова запустите задачу.</string>
     <string name="accountsCursorAgentStopped">Grok Build остановился.</string>

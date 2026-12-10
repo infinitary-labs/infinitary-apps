@@ -152302,7 +152302,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "cursor-agent"
                                 ]
                               },
                               "name": {
@@ -152379,7 +152380,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "cursor-agent"
                                 ]
                               },
                               "name": {
@@ -152476,7 +152478,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "cursor-agent"
                                 ]
                               },
                               "name": {
@@ -152593,7 +152596,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "cursor-agent"
                                 ]
                               },
                               "name": {
@@ -152699,7 +152703,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "cursor-agent"
                                 ]
                               },
                               "name": {

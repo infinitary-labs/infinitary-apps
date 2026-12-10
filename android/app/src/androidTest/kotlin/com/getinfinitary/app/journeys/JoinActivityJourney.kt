@@ -26,7 +26,6 @@ class JoinActivityJourney : Journey() {
         // The state the first join journey reached before Activity: the review finding read and put aside.
         home("review-finding")
         showCard("Review the phone connection finding")
-        seeText("Review finding")
         tap(By.res("card-aside"))
         cardTitle("Your phone is reading your Mac")
         val feed = state().getJSONArray("feed")

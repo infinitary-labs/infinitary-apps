@@ -2421,6 +2421,11 @@ mergeButtonPullRequest
 mergeButtonSendForReview		
 mergeButtonWhenChecksPass		
 mergeContinues		
+mergeDiscardBody		
+mergeDiscardCancel		
+mergeDiscardConfirm		
+mergeDiscardRecovery		
+mergeDiscardTitle		
 mergeHeldEarlier		
 mergeHeldOther		
 mergeHeldPushed		
@@ -2433,6 +2438,7 @@ mergeSentForReview	change,place,who
 mergeSentForReviewUnnamed	change,place	
 mergeSetByFirstMate		
 mergeSetInProject		
+mergeShowWhenCurrent		
 mergeWaitsForReview		
 mergedAt	at	
 mergedChangeNewerOn	change,place	

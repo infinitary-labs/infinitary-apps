@@ -3061,6 +3061,11 @@
     <string name="mergeButtonSendForReview">الإرسال للمراجعة</string>
     <string name="mergeButtonWhenChecksPass">الدمج عند نجاح الفحوصات</string>
     <string name="mergeContinues">تستمر المهمة بعد هذا الدمج.</string>
+    <string name="mergeDiscardBody">يؤدي هذا إلى إغلاق المهمة دون دمج عملها.</string>
+    <string name="mergeDiscardCancel">إلغاء</string>
+    <string name="mergeDiscardConfirm">تجاهل المهمة</string>
+    <string name="mergeDiscardRecovery">تُزال نسخة العمل. قد يُفقد العمل غير المدمج ويُغلق طلب السحب المفتوح.</string>
+    <string name="mergeDiscardTitle">هل تريد تجاهل هذه المهمة؟</string>
     <string name="mergeHeldEarlier">عرضت نسخة سابقة من Infinitary هذه البطاقة. يعود الدمج عندما تُعرض البطاقة من جديد. التغيير نفسه لم يتغيّر.</string>
     <string name="mergeHeldOther">أصبح طلب سحب آخر هو التغيير الحالي لهذه المهمة بعد ظهور هذه البطاقة. يعود الدمج عندما تعرضه البطاقة.</string>
     <string name="mergeHeldPushed">دُفعت نسخة أحدث بعد ظهور هذه البطاقة. يعود الدمج عندما تعرض البطاقة النسخة الأحدث.</string>
@@ -3073,6 +3078,7 @@
     <string name="mergeSentForReviewUnnamed">أُرسل %1$s للمراجعة على %2$s.</string>
     <string name="mergeSetByFirstMate">ضبطه نائب القبطان لهذه المهمة.</string>
     <string name="mergeSetInProject">مضبوط في إعدادات هذا المشروع.</string>
+    <string name="mergeShowWhenCurrent">إظهار عند التحديث</string>
     <string name="mergeWaitsForReview">ينتظر هذا الدمج إجابتك عن المراجعة:</string>
     <string name="mergedAt">دُمج في %1$s</string>
     <string name="mergedChangeNewerOn">دُمج %1$s على %2$s مع دفع أُجري بعد النسخة المعتمدة</string>

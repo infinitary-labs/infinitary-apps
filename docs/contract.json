@@ -32819,6 +32819,9 @@
           },
           "refusal": {
             "type": "string"
+          },
+          "staysOpen": {
+            "type": "boolean"
           }
         }
       }

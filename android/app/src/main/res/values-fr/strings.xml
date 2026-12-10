@@ -2788,6 +2788,11 @@
     <string name="mergeButtonSendForReview">Envoyer en revue</string>
     <string name="mergeButtonWhenChecksPass">Fusionner une fois les vérifications réussies</string>
     <string name="mergeContinues">La tâche se poursuit après cette fusion.</string>
+    <string name="mergeDiscardBody">La tâche sera fermée sans fusionner son travail.</string>
+    <string name="mergeDiscardCancel">Annuler</string>
+    <string name="mergeDiscardConfirm">Abandonner la tâche</string>
+    <string name="mergeDiscardRecovery">La copie de travail est supprimée. Le travail non fusionné peut être perdu et toute demande de fusion ouverte est fermée.</string>
+    <string name="mergeDiscardTitle">Abandonner cette tâche ?</string>
     <string name="mergeHeldEarlier">Une version antérieure d’Infinitary a affiché cette carte. Fusionner revient quand la carte est affichée à nouveau. Le changement lui-même n’a pas bougé.</string>
     <string name="mergeHeldOther">Une autre demande de tirage est devenue le changement actuel de cette tâche après l’apparition de cette carte. Fusionner revient quand la carte l’affiche.</string>
     <string name="mergeHeldPushed">Une version plus récente a été poussée après l’apparition de cette carte. Fusionner revient quand la carte affiche la version plus récente.</string>
@@ -2800,6 +2805,7 @@
     <string name="mergeSentForReviewUnnamed">%1$s envoyée en revue sur %2$s.</string>
     <string name="mergeSetByFirstMate">Défini par votre second pour cette tâche.</string>
     <string name="mergeSetInProject">Défini dans les réglages de ce projet.</string>
+    <string name="mergeShowWhenCurrent">Afficher une fois à jour</string>
     <string name="mergeWaitsForReview">Cette fusion attend que vous répondiez à la revue :</string>
     <string name="mergedAt">Fusionnée à %1$s</string>
     <string name="mergedChangeNewerOn">%1$s fusionnée sur %2$s, avec un envoi fait après la version approuvée</string>

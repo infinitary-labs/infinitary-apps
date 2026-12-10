@@ -2879,6 +2879,11 @@
     <string name="mergeButtonSendForReview">Отправить на ревью</string>
     <string name="mergeButtonWhenChecksPass">Слить, когда проверки пройдут</string>
     <string name="mergeContinues">После этого слияния задача продолжится.</string>
+    <string name="mergeDiscardBody">Это закроет задачу, не сливая её работу.</string>
+    <string name="mergeDiscardCancel">Отменить</string>
+    <string name="mergeDiscardConfirm">Отбросить задачу</string>
+    <string name="mergeDiscardRecovery">Рабочая копия будет удалена. Неслитая работа может быть потеряна, а открытый пул-реквест будет закрыт.</string>
+    <string name="mergeDiscardTitle">Отбросить эту задачу?</string>
     <string name="mergeHeldEarlier">Эту карточку показала более ранняя версия Infinitary. Слияние снова станет доступно, когда эту карточку покажут ещё раз. Само изменение осталось прежним.</string>
     <string name="mergeHeldOther">После появления этой карточки текущим изменением задачи стал другой пул-реквест. Слияние снова станет доступно, когда карточка покажет его.</string>
     <string name="mergeHeldPushed">После появления этой карточки была отправлена более новая версия. Слияние снова станет доступно, когда карточка покажет более новую версию.</string>
@@ -2891,6 +2896,7 @@
     <string name="mergeSentForReviewUnnamed">%1$s отправлен на ревью на %2$s.</string>
     <string name="mergeSetByFirstMate">Задано вашим старпомом для этой задачи.</string>
     <string name="mergeSetInProject">Задано в настройках этого проекта.</string>
+    <string name="mergeShowWhenCurrent">Показать, когда будет актуально</string>
     <string name="mergeWaitsForReview">Это слияние ждёт, пока вы ответите на ревью:</string>
     <string name="mergedAt">Слито в %1$s</string>
     <string name="mergedChangeNewerOn">Слит %1$s на %2$s, вместе с отправкой, сделанной после одобренной версии</string>

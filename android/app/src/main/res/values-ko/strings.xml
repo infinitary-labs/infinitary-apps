@@ -2606,6 +2606,11 @@
     <string name="mergeButtonSendForReview">검토 요청 보내기</string>
     <string name="mergeButtonWhenChecksPass">검사를 통과하면 병합</string>
     <string name="mergeContinues">이 병합 뒤에도 작업은 계속돼요.</string>
+    <string name="mergeDiscardBody">작업을 병합하지 않고 닫습니다.</string>
+    <string name="mergeDiscardCancel">취소</string>
+    <string name="mergeDiscardConfirm">작업 버리기</string>
+    <string name="mergeDiscardRecovery">작업 복사본이 제거됩니다. 병합되지 않은 작업이 손실될 수 있으며 열려 있는 풀 리퀘스트는 닫힙니다.</string>
+    <string name="mergeDiscardTitle">이 작업을 버릴까요?</string>
     <string name="mergeHeldEarlier">이전 버전의 Infinitary가 이 카드를 보여 줬어요. 카드가 다시 표시되면 병합이 다시 생겨요. 변경 자체는 그대로예요.</string>
     <string name="mergeHeldOther">이 카드가 올라온 뒤 다른 끌어오기 요청이 이 작업의 현재 변경이 됐어요. 카드가 그것을 보여 주면 병합이 다시 생겨요.</string>
     <string name="mergeHeldPushed">이 카드가 올라온 뒤 더 새로운 버전이 푸시됐어요. 카드가 새 버전을 보여 주면 병합이 다시 생겨요.</string>
@@ -2618,6 +2623,7 @@
     <string name="mergeSentForReviewUnnamed">%2$s에서 %1$s의 검토를 요청했어요.</string>
     <string name="mergeSetByFirstMate">일등항해사가 이 작업에 맞춰 정했어요.</string>
     <string name="mergeSetInProject">이 프로젝트의 설정에서 정했어요.</string>
+    <string name="mergeShowWhenCurrent">최신 상태가 되면 표시</string>
     <string name="mergeWaitsForReview">이 병합은 검토에 대한 답을 기다려요:</string>
     <string name="mergedAt">%1$s에 병합됨</string>
     <string name="mergedChangeNewerOn">%2$s에서 %1$s 병합됨, 승인된 버전 이후의 푸시가 포함됨</string>

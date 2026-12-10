@@ -469,6 +469,11 @@ describe("CrewSupervisor", () => {
 
     supervisor.cardActions.act(settle.id, "discard");
     await tick();
+    expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
+    const confirmation = cards().find((card) => card.author === "host" && card.taskId === taskId);
+    expect(confirmation).toBeDefined();
+    supervisor.cardActions.act(confirmation!.id, "confirm-discard");
+    await tick();
 
     expect(workspace.removeTaskWorktree).toHaveBeenCalled();
     expect(workspace.landTaskWork).not.toHaveBeenCalled();

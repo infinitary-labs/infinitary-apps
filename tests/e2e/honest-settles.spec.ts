@@ -126,6 +126,13 @@ test("discarding a task that never opened a pull request asks GitHub nothing and
   try {
     const { page } = launched;
     await page.getByRole("button", { name: "Discard", exact: true }).click();
+    const confirmation = shownCard(page, "Discard this task?");
+    await expect(confirmation).toBeVisible();
+    await expect
+      .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))
+      .toMatchObject({ status: "idle" });
+    expect(github.requests()).toEqual([]);
+    await confirmation.getByRole("button", { name: "Discard task", exact: true }).click();
     // The feed says it is gone on the task's own close line (INF-1845), and nothing about a pull request.
     const key = await taskKey(page, DISCARDED_TITLE);
     await expect(statusLine(page, key).filter({ hasText: DISCARDED_LINE })).toBeVisible({

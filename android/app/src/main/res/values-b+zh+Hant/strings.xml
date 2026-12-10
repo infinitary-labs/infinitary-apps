@@ -2606,6 +2606,11 @@
     <string name="mergeButtonSendForReview">送交審查</string>
     <string name="mergeButtonWhenChecksPass">檢查通過後合併</string>
     <string name="mergeContinues">這次合併後，任務會繼續進行。</string>
+    <string name="mergeDiscardBody">這會關閉任務，但不會合併其工作。</string>
+    <string name="mergeDiscardCancel">取消</string>
+    <string name="mergeDiscardConfirm">捨棄任務</string>
+    <string name="mergeDiscardRecovery">工作副本將被移除。未合併的工作可能遺失，開啟的拉取請求將被關閉。</string>
+    <string name="mergeDiscardTitle">捨棄此任務？</string>
     <string name="mergeHeldEarlier">這張卡片是由較早版本的 Infinitary 顯示的。卡片重新顯示後，合併按鈕會回來。變更本身沒有變化。</string>
     <string name="mergeHeldOther">這張卡片出現後，另一個 pull request 成了這個任務目前的變更。卡片顯示它之後，合併按鈕會回來。</string>
     <string name="mergeHeldPushed">這張卡片出現後，又推送了一個較新的版本。卡片顯示新版本後，合併按鈕會回來。</string>
@@ -2618,6 +2623,7 @@
     <string name="mergeSentForReviewUnnamed">已在 %2$s 將 %1$s 送交審查。</string>
     <string name="mergeSetByFirstMate">由你的大副為這項任務設定。</string>
     <string name="mergeSetInProject">依這個專案的設定。</string>
+    <string name="mergeShowWhenCurrent">更新後顯示</string>
     <string name="mergeWaitsForReview">此合併會等你回答審查的問題：</string>
     <string name="mergedAt">已於 %1$s 合併</string>
     <string name="mergedChangeNewerOn">已在 %2$s 合併 %1$s，其中包含核准版本之後的推送</string>

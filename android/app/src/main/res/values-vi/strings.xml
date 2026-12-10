@@ -2606,6 +2606,11 @@
     <string name="mergeButtonSendForReview">Gửi đi rà soát</string>
     <string name="mergeButtonWhenChecksPass">Gộp khi các kiểm tra đạt</string>
     <string name="mergeContinues">Tác vụ sẽ tiếp tục sau lần gộp này.</string>
+    <string name="mergeDiscardBody">Thao tác này đóng tác vụ mà không gộp công việc của nó.</string>
+    <string name="mergeDiscardCancel">Hủy</string>
+    <string name="mergeDiscardConfirm">Hủy bỏ tác vụ</string>
+    <string name="mergeDiscardRecovery">Bản sao làm việc sẽ bị xóa. Công việc chưa gộp có thể bị mất, và pull request đang mở sẽ bị đóng.</string>
+    <string name="mergeDiscardTitle">Hủy bỏ tác vụ này?</string>
     <string name="mergeHeldEarlier">Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này. Nút Gộp sẽ trở lại khi thẻ này được hiển thị lại. Bản thân thay đổi không dịch chuyển.</string>
     <string name="mergeHeldOther">Một pull request khác đã trở thành thay đổi hiện tại của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị pull request đó.</string>
     <string name="mergeHeldPushed">Một phiên bản mới hơn đã được đẩy lên sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị phiên bản mới hơn đó.</string>
@@ -2618,6 +2623,7 @@
     <string name="mergeSentForReviewUnnamed">Đã gửi %1$s đi rà soát trên %2$s.</string>
     <string name="mergeSetByFirstMate">Do thuyền phó của bạn đặt cho tác vụ này.</string>
     <string name="mergeSetInProject">Được đặt trong cài đặt của dự án này.</string>
+    <string name="mergeShowWhenCurrent">Hiển thị khi đã cập nhật</string>
     <string name="mergeWaitsForReview">Lần gộp này đang chờ bạn trả lời lượt rà soát:</string>
     <string name="mergedAt">Đã gộp lúc %1$s</string>
     <string name="mergedChangeNewerOn">Đã gộp %1$s trên %2$s, kèm một lần đẩy lên sau phiên bản đã phê duyệt</string>

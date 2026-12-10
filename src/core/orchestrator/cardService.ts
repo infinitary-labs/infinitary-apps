@@ -56,6 +56,8 @@ import {
   type ThreadActivity,
   type ThreadOwed,
 } from "./cardThreads";
+import { deferredMerge, setDeferredMerge } from "./deferredMerge";
+import { retireDiscardConfirmations } from "./discardConfirmation";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
@@ -125,6 +127,7 @@ export class CardService {
   private readonly stage = new CardStage();
   /** A held merge card's recheck is queued for after the current record change. */
   private recheckQueued = false;
+  private disposed = false;
   private presentation = "";
   private readonly threadOffers = new Map<string, string | undefined>();
   private readonly evidence: CardEvidence;
@@ -261,6 +264,7 @@ export class CardService {
           });
       }
     }
+    this.releases.reconcileTask();
     this.unsubscribeTasks = host.tasks.onChange(({ taskIds }) => {
       this.refreshSettleFacts(taskIds);
       this.recheckAfterChange();
@@ -269,19 +273,24 @@ export class CardService {
   }
 
   /**
-   * A record change may end what holds a reworked merge card; its return
-   * writes the task, so it runs once the change seam has finished.
+   * Card returns and confirmation retirement can write tasks, so they run
+   * after the task writer finishes notifying every listener.
    */
   private recheckAfterChange(): void {
-    if (this.recheckQueued || this.stage.forChecks().length === 0) return;
+    if (this.recheckQueued) return;
     this.recheckQueued = true;
     queueMicrotask(() => {
       this.recheckQueued = false;
+      // A record change just before dispose or the database close queues this after it.
+      if (this.disposed || !this.host.cardStore.isOpen()) return;
+      retireDiscardConfirmations(this.cards, this.host.tasks, undefined, this);
+      this.releases.reconcileTask();
       this.recheckHeld();
     });
   }
 
   dispose(): void {
+    this.disposed = true;
     this.unsubscribeTasks();
     this.order.dispose();
     if (this.broadcastTimer) clearTimeout(this.broadcastTimer);
@@ -298,6 +307,7 @@ export class CardService {
    */
   refreshSettleFacts(taskIds?: readonly string[]): void {
     this.factsRefresh.refresh(taskIds);
+    this.recheckAfterChange();
   }
 
   /**
@@ -991,9 +1001,13 @@ export class CardService {
         : undefined;
     const answered = question !== undefined && answersMessage === question.id;
     const settles = answered || (!interim && !asking);
-    if (who === "firstmate" && settles && !contributed) this.setMinimized(cardId, false);
-    if (who === "crewmate" && settles && !contributed) this.backAtTurnEnd(cardId);
-    if (answered && contributed) this.setMinimized(cardId, false);
+    const deferred = this.cards.get(cardId);
+    if (
+      ((who === "firstmate" && settles && !contributed) || (answered && contributed)) &&
+      !(deferred && deferredMerge(deferred, this.host.tasks))
+    )
+      this.setMinimized(cardId, false);
+    if (who === "crewmate" && settles && !contributed) this.releases.backAtTurnEnd(cardId);
     const card = this.cards.get(cardId);
     // The captain writes about the version the stage shows him; an author,
     // or the host's line for its revision, about the newest one it wrote.
@@ -1134,6 +1148,7 @@ export class CardService {
    */
   setMinimized(cardId: string, minimized: boolean): void {
     const card = this.cards.get(cardId);
+    if (card && !minimized) setDeferredMerge(card, this.host.tasks, false);
     if (!card || Boolean(card.minimized || this.stage.of(card).aside) === minimized) return;
     this.stage.release(card, "aside");
     if (Boolean(card.minimized) !== minimized) {
@@ -1143,19 +1158,6 @@ export class CardService {
     }
     this.scheduleBroadcast();
     this.flushBroadcast();
-  }
-
-  /**
-   * A crewmate wrote on a card the captain put aside: the saved card is no
-   * longer aside, so a restart - a close-out - brings it back, while the
-   * stage keeps it aside until that crewmate's turn ends (INF-926).
-   */
-  private backAtTurnEnd(cardId: string): void {
-    const card = this.cards.get(cardId);
-    if (!card?.minimized) return;
-    const { minimized: _aside, ...rest } = card;
-    this.saveCard(rest);
-    this.stage.hold(rest, { aside: true });
   }
 
   /** Publish a newly reopened card before asking either the local or paired view to focus it. */
@@ -1259,6 +1261,8 @@ export class CardService {
 
   /** Every exit from the stack, answered or not, so the tasks a shared card listed are released (`ListedTasks`). */
   private drop(id: string): void {
+    const card = this.cards.get(id);
+    if (card) setDeferredMerge(card, this.host.tasks, false);
     this.cards.delete(id);
     this.stage.leave(id);
     for (const task of this.host.tasks.listedTasks.released(id))

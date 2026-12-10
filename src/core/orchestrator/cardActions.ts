@@ -30,10 +30,12 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
+import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
 import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
-import { heldMerges } from "@shared/mergeHeld";
+import { mergeCardEffect, readMergeCardOp } from "@shared/mergeCardOps";
+import { heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
@@ -78,6 +80,8 @@ import {
 import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
+import { deferMergeUntilCurrent, deferredMerge } from "./deferredMerge";
+import { discardBinding, discardTarget } from "./discardConfirmation";
 import type { WriteAskSent } from "./githubGateway";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
@@ -150,6 +154,72 @@ export class CardActions {
   private readonly browsers: CardBrowserClicks;
   private readonly forgeSignIns: CardForgeSignIns;
   private readonly writeAsks: CardWriteAsks;
+  private confirmingDiscard: string | undefined;
+  /**
+   * What the field held at a merge card's Discard press, by its confirmation
+   * card: Confirm discards with it, so words typed beside Discard reach their
+   * reader once (INF-9547), and Cancel leaves them in the field unsent.
+   */
+  private readonly discardFields = new Map<string, unknown>();
+
+  private askDiscardConfirmation(card: Card, actionId: string, value: unknown): void {
+    for (const id of this.discardFields.keys())
+      if (!this.core.cards.get(id)) this.discardFields.delete(id);
+    if (card.taskId && !this.core.options.tasks.get(card.taskId)?.delivery?.discardChangeToken)
+      this.core.options.tasks.delivery.recordChangeEvidence(card.taskId, {
+        discardChangeToken: randomUUID(),
+      });
+    const binding = discardBinding(card, actionId, this.core.options.tasks);
+    if (!binding || !card.taskId) throw new CardChoiceUnavailableError("action-changed");
+    const existing = this.core.cards.snapshot().find(
+      (entry) =>
+        entry.author === "host" &&
+        entry.actions.some((action) => {
+          const op = readMergeCardOp(action.effect);
+          return op?.kind === "confirm" && op.binding === binding;
+        }),
+    );
+    if (existing) {
+      this.discardFields.set(existing.id, value);
+      this.core.cards.showOpenCard(existing.id);
+      return;
+    }
+    const id = `card-host-merge-discard-${randomUUID()}`;
+    this.discardFields.set(id, value);
+    const title = said("mergeDiscardTitle");
+    const body = said("mergeDiscardBody");
+    const recovery = said("mergeDiscardRecovery");
+    const confirm = said("mergeDiscardConfirm");
+    const cancel = said("mergeDiscardCancel");
+    this.core.cards.put({
+      id,
+      taskId: card.taskId,
+      author: "host",
+      priority: 40,
+      title: englishOf(title),
+      meta: "",
+      body: `<p>${saidMark(body)}</p><p>${saidMark(recovery)}</p>${cardWordsMark([title, confirm, cancel])}`,
+      status: "ready",
+      createdAt: this.core.now(),
+      actions: [
+        {
+          id: "confirm-discard",
+          label: englishOf(confirm),
+          variant: "danger",
+          danger: true,
+          effect: mergeCardEffect({ kind: "confirm", binding }),
+        },
+        {
+          id: "cancel-discard",
+          label: englishOf(cancel),
+          variant: "primary",
+          default: true,
+          effect: mergeCardEffect({ kind: "cancel", binding }),
+        },
+      ],
+    });
+    this.core.cards.showOpenCard(id);
+  }
 
   constructor(private readonly core: CrewCore) {
     this.merges = new MergeCardActions(core);
@@ -474,11 +544,15 @@ export class CardActions {
     source: "chrome" | "frame" = "chrome",
     value?: unknown,
     submission?: unknown,
-  ): { effect?: ShellEffect } {
+  ): { effect?: ShellEffect; staysOpen?: boolean; refusal?: string } {
     // The version the captain chose from: the stage's, while a revision
     // waits on its author's close-out.
     const card = this.core.cards.shown(cardId);
-    if (!card) return {};
+    if (!card) {
+      if (cardId.startsWith("card-host-merge-discard-"))
+        throw new CardChoiceUnavailableError("action-changed");
+      return {};
+    }
     // A reviewer's question is the builder's to answer once its review closed.
     const asked = reviewedTaskOf(card, this.core.options.tasks) ?? card.taskId;
     const associated = asked
@@ -508,6 +582,83 @@ export class CardActions {
         throw new CardChoiceUnavailableError("action-changed");
       }
       throw new CardChoiceUnavailableError("undeclared");
+    }
+    const mergeOp = readMergeCardOp(chosen.effect);
+    if (mergeOp?.kind === "defer") {
+      const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
+      if (
+        source !== "chrome" ||
+        (gesture &&
+          (!gesture.success ||
+            gesture.data.remounted ||
+            gesture.data.offerId !== card.offerId ||
+            gesture.data.lifecycleId !== card.lifecycleId)) ||
+        !heldMerges(card.body) ||
+        !holdsMerge(this.merges.mergeBehind(card, associated))
+      )
+        throw new CardChoiceUnavailableError("action-changed");
+      deferMergeUntilCurrent(card, this.core.options.tasks, () =>
+        this.core.cards.setMinimized(card.id, true),
+      );
+      return { staysOpen: true, refusal: m.mergeShowWhenCurrent() };
+    }
+    let discardConfirmation: { card: string; action: string } | undefined;
+    if (mergeOp?.kind === "confirm" || mergeOp?.kind === "cancel") {
+      if (
+        source !== "chrome" ||
+        card.author !== "host" ||
+        !card.id.startsWith("card-host-merge-discard-")
+      )
+        throw new CardChoiceUnavailableError("undeclared");
+      const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
+      if (
+        gesture &&
+        (!gesture.success ||
+          gesture.data.remounted ||
+          gesture.data.offerId !== card.offerId ||
+          gesture.data.lifecycleId !== card.lifecycleId)
+      )
+        throw new CardChoiceUnavailableError("action-changed");
+      discardConfirmation = discardTarget(mergeOp.binding);
+      const original = discardConfirmation && this.core.cards.shown(discardConfirmation.card);
+      const current = discardConfirmation && this.core.cards.get(discardConfirmation.card);
+      if (
+        !discardConfirmation ||
+        !original ||
+        !current ||
+        original.offerId !== current.offerId ||
+        original.lifecycleId !== current.lifecycleId ||
+        discardBinding(original, discardConfirmation.action, this.core.options.tasks) !==
+          mergeOp.binding
+      ) {
+        this.discardFields.delete(card.id);
+        this.core.cards.takeDown(card.id, "superseded");
+        if (current && !deferredMerge(current, this.core.options.tasks))
+          this.core.cards.showOpenCard(current.id);
+        throw new CardChoiceUnavailableError("action-changed");
+      }
+    }
+    if (
+      source === "chrome" &&
+      chosen.effect?.kind === "settle" &&
+      chosen.effect.mode === "discard" &&
+      this.confirmingDiscard !== card.id &&
+      mergeActionsOf(card).some((action) => {
+        const merge = mergeEffectOf(action);
+        return merge?.after === "close" && !merge.review;
+      })
+    ) {
+      const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
+      if (
+        gesture &&
+        (!gesture.success ||
+          gesture.data.remounted ||
+          gesture.data.offerId !== card.offerId ||
+          gesture.data.lifecycleId !== card.lifecycleId)
+      )
+        throw new CardChoiceUnavailableError("action-changed");
+      this.askDiscardConfirmation(card, actionId, value);
+      return { staysOpen: true, refusal: m.mergeDiscardTitle() };
     }
     // A put-off (INF-3846 piece 3) is kept only on the captain's own click,
     // never a body's script; the frame is never offered it (`bridgeActionIds`).
@@ -1210,6 +1361,20 @@ export class CardActions {
           },
         };
       case "host":
+        if (discardConfirmation) {
+          const field = this.discardFields.get(card.id);
+          this.discardFields.delete(card.id);
+          if (mergeOp?.kind === "cancel") {
+            this.core.cards.showOpenCard(discardConfirmation.card);
+            return {};
+          }
+          this.confirmingDiscard = discardConfirmation.card;
+          try {
+            return this.act(discardConfirmation.card, discardConfirmation.action, "chrome", field);
+          } finally {
+            this.confirmingDiscard = undefined;
+          }
+        }
         // A run card answers the rows the host kept for the clicked offer, so it takes that card.
         if (effect.op === "answer-run-card") {
           this.answerRunCard(card, effect.arg, answers);

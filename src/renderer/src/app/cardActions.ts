@@ -31,6 +31,7 @@ import {
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
+import { heldMerges } from "@shared/mergeHeld";
 import {
   messagePicturesGo,
   picturesBytes,
@@ -404,6 +405,37 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       const chosen = get()
         .cards.find((card) => card.id === cardId)
         ?.actions.find((action) => action.id === actionId);
+      if (
+        isView(thisMac) &&
+        chosen?.effect?.kind === "settle" &&
+        chosen.effect.mode === "discard" &&
+        (offered.actions.some((action) => action.effect?.kind === "merge") ||
+          !!heldMerges(offered.body)?.length)
+      ) {
+        let supported = false;
+        try {
+          supported =
+            (await window.infinitary.app.healthcheck()).changes?.includes(
+              "card-nonsettling-receipt",
+            ) ?? false;
+        } catch {
+          supported = false;
+        }
+        if (!supported) {
+          set((s) => ({
+            cardActionErrors: {
+              ...s.cardActionErrors,
+              [cardId]: m.shellCardSearchUpdateThere({ mac: thisMac.name }),
+            },
+          }));
+          return;
+        }
+        if (
+          get().pendingCardActions[cardId] ||
+          get().cards.find((card) => card.id === cardId) !== offered
+        )
+          return;
+      }
       const there = isView(thisMac) && chosen ? doneThereWords(thisMac, chosen) : null;
       if (there) {
         // The task's browser page stays on the other computer, and a first
@@ -511,19 +543,20 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           }
           if (pick.kind === "refused") throw new Error(pick.text);
         }
-        const { effect, refusal } = await window.infinitary.cards.act(
+        const { effect, refusal, staysOpen } = await window.infinitary.cards.act(
           cardId,
           actionId,
           source,
           sent,
           submission,
         );
-        if (refusal) throw new Error(refusal);
+        if (refusal && !staysOpen) throw new Error(refusal);
         if (held) {
           sentHeld = true;
           // A docked request answered nothing: the field keeps what it held for Return
           // control's reply. Otherwise the press left with its marked pictures.
-          if (effect?.kind === "open" && effect.browser?.docked) restoreHeld(cardId, held);
+          if (staysOpen || (effect?.kind === "open" && effect.browser?.docked))
+            restoreHeld(cardId, held);
           else forgetMarked(cardId, []);
         }
         // A request's open-browser click answers nothing: the card stays,
@@ -539,12 +572,13 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         // The field's words went with the choice: they are not left to send
         // again. A click that answers nothing keeps them in the docked
         // field, where they go with Return control.
-        if (!opensBrowser && anythingElseOf(sentAnswers) !== undefined) {
+        if (!staysOpen && !opensBrowser && anythingElseOf(sentAnswers) !== undefined) {
           set((s) => ({ replyDrafts: withoutKey(s.replyDrafts, cardId) }));
         }
         // Acceptance closes only the chosen offer, never a newer offer the
         // core already reissued under the same card id.
         if (
+          !staysOpen &&
           !opensBrowser &&
           get().pendingCardActions[cardId] === request &&
           get().cards.find((card) => card.id === cardId)?.offerId === offered.offerId

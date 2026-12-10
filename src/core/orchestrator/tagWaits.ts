@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 import { TAG_LOOK_MINUTES } from "@shared/tagExpression";
+import { hostEnv } from "../hostEnv";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -27,33 +28,127 @@ export type TagHolding = { repoId: string; project: string; tag: string };
 const MATCH_MS = 1000;
 
 // i18n-exempt: code the matching thread runs
-const MATCHER = `const { parentPort, workerData } = require("node:worker_threads");
-const pattern = new RegExp(workerData.expression);
-parentPort.postMessage(workerData.names.filter((name) => pattern.test(name)));`;
+const MATCHER = `const { parentPort } = require("node:worker_threads");
+parentPort.on("message", ({ names, expression }) => {
+  try {
+    const pattern = new RegExp(expression);
+    parentPort.postMessage({ ok: true, matched: names.filter((name) => pattern.test(name)) });
+  } catch (error) {
+    parentPort.postMessage({
+      ok: false,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+});`;
 
-/** The names of `tags` that `expression` matches, on a thread of its own with a time limit. */
+type MatchRequest = {
+  names: readonly string[];
+  expression: string;
+  resolve: (matched: Set<string>) => void;
+  reject: (error: unknown) => void;
+};
+
+type MatchSlot = {
+  thread: Worker;
+  held: (MatchRequest & { timer: ReturnType<typeof setTimeout> }) | null;
+};
+
+/**
+ * One thread kept between looks, matching one tag expression at a time so
+ * periodic checks do not spawn short-lived workers (which leave permanent
+ * virtual-memory mappings behind in Electron on Linux). A runaway expression
+ * past `MATCH_MS` terminates its thread and starts a fresh one for later calls.
+ */
+class MatchThread {
+  private slot: MatchSlot | null = null;
+  private readonly queue: MatchRequest[] = [];
+
+  match(names: readonly string[], expression: string): Promise<Set<string>> {
+    return new Promise((resolve, reject) => {
+      this.queue.push({ names, expression, resolve, reject });
+      this.next();
+    });
+  }
+
+  private next(): void {
+    if (this.slot?.held) return;
+    const request = this.queue.shift();
+    if (!request) return;
+    let slot: MatchSlot;
+    try {
+      slot = this.slot ?? this.start();
+    } catch (caught) {
+      request.reject(caught);
+      this.next();
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (slot.held?.timer !== timer) return;
+      slot.held = null;
+      if (this.slot === slot) this.slot = null;
+      void slot.thread.terminate();
+      request.reject(
+        new Error(`The tag expression "${request.expression}" timed out after ${MATCH_MS} ms.`),
+      );
+      this.next();
+    }, MATCH_MS);
+    timer.unref();
+    slot.held = { ...request, timer };
+    slot.thread.postMessage({ names: request.names, expression: request.expression });
+  }
+
+  private start(): MatchSlot {
+    const slot: MatchSlot = {
+      thread: new Worker(MATCHER, { eval: true, env: hostEnv() }),
+      held: null,
+    };
+    slot.thread.unref();
+    slot.thread.on("message", (reply: { ok?: unknown; matched?: unknown; message?: unknown }) => {
+      const held = slot.held;
+      slot.held = null;
+      if (!held) return;
+      clearTimeout(held.timer);
+      if (reply?.ok) {
+        held.resolve(new Set(Array.isArray(reply.matched) ? reply.matched.map(String) : []));
+      } else {
+        held.reject(
+          new SyntaxError(
+            typeof reply?.message === "string"
+              ? reply.message
+              : `Invalid tag expression "${held.expression}".`,
+          ),
+        );
+      }
+      this.next();
+    });
+    const gone = (caught?: unknown) => {
+      if (this.slot === slot) this.slot = null;
+      const held = slot.held;
+      slot.held = null;
+      if (held) {
+        clearTimeout(held.timer);
+        held.reject(
+          caught instanceof Error
+            ? caught
+            : new Error("The tag matching thread exited unexpectedly."),
+        );
+      }
+      this.next();
+    };
+    slot.thread.once("error", gone);
+    slot.thread.once("exit", () => gone());
+    this.slot = slot;
+    return slot;
+  }
+}
+
+const matchThread = new MatchThread();
+
+/** The names of `tags` that `expression` matches, on a kept thread with a time limit. */
 function matching(tags: readonly ProjectTag[], expression: string): Promise<Set<string>> {
   const names = tags.map((tag) => tag.name);
   if (!expression || names.length === 0) return Promise.resolve(new Set(names));
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(MATCHER, { eval: true, workerData: { names, expression } });
-    const done = () => {
-      clearTimeout(timer);
-      void worker.terminate();
-    };
-    const timer = setTimeout(() => {
-      done();
-      reject(new Error(`The tag expression "${expression}" timed out after ${MATCH_MS} ms.`));
-    }, MATCH_MS);
-    worker.once("message", (matched: unknown) => {
-      done();
-      resolve(new Set(Array.isArray(matched) ? matched.map(String) : []));
-    });
-    worker.once("error", (caught) => {
-      done();
-      reject(caught);
-    });
-  });
+  return matchThread.match(names, expression);
 }
 
 /** What the tag waits reach of the supervisor beyond its options. */

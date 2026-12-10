@@ -23,20 +23,33 @@ const ASTRA = { provider: "openai-codex", id: "gpt-6-astra", name: "GPT-6 Astra"
 const TASK = "task-checkout";
 const PROJECT = "acme-api";
 
-/** A Codex reading of one sign-in, its weekly window at `percent`. */
-function codexReading(accountId: string, percent: number): QuotaProviderView {
+/**
+ * How one sign-in's Codex reading reads: its weekly window spent or with
+ * room; `split`, its five-hour window with room and its weekly window spent;
+ * `unmeasured`, a reading with no windows, as a failed read gives.
+ */
+type Reading = "spent" | "room" | "split" | "unmeasured";
+
+/** A Codex reading of one sign-in, as `reading` says. */
+function codexReading(accountId: string, reading: Reading): QuotaProviderView {
+  const weekly = { id: "weekly", label: "weekly", percentRemaining: reading === "room" ? 40 : 0 };
   return {
     provider: "codex",
     label: "Codex",
     accountId,
-    status: "ok",
+    status: reading === "unmeasured" ? "not_measured" : "ok",
     stale: false,
-    windows: [{ id: "weekly", label: "weekly", percentRemaining: percent }],
+    windows:
+      reading === "unmeasured"
+        ? []
+        : reading === "split"
+          ? [{ id: "five_hour", label: "five_hour", percentRemaining: 40 }, weekly]
+          : [weekly],
   };
 }
 
-/** One Codex sign-in on a computer: its Use on, and its weekly reading (none when undefined). */
-type Sign = { id: string; useOn?: string[]; percent?: number };
+/** One Codex sign-in on a computer: its Use on, and its reading (none when undefined). */
+type Sign = { id: string; useOn?: string[]; reading?: Reading };
 
 /** A computer's report of its Codex sign-ins, each serving GPT-6 Astra. */
 function says(signs: readonly Sign[]): ComputerSignIns {
@@ -60,7 +73,7 @@ function says(signs: readonly Sign[]): ComputerSignIns {
       generatedAt: new Date(NOW).toISOString(),
       fetchedAt: NOW,
       providers: signs.flatMap((sign) =>
-        sign.percent === undefined ? [] : [codexReading(sign.id, sign.percent)],
+        sign.reading === undefined ? [] : [codexReading(sign.id, sign.reading)],
       ),
     },
     served: signs.map((sign) => ({
@@ -109,8 +122,8 @@ const NONE = says([]);
 describe("a wait for an allowance's reset, on the computer its task runs on", () => {
   it("clears there once that computer's sign-in has room, while this Mac's is spent", async () => {
     const cleared = gateOver(
-      says([{ id: "home-codex", percent: 0 }]),
-      says([{ id: "mini-codex", percent: 40 }]),
+      says([{ id: "home-codex", reading: "spent" }]),
+      says([{ id: "mini-codex", reading: "room" }]),
     );
     expect(await cleared("codex", "mini", TASK)).toBe(true);
     expect(await cleared("bucket:high", "mini", TASK)).toBe(true);
@@ -119,8 +132,8 @@ describe("a wait for an allowance's reset, on the computer its task runs on", ()
 
   it("holds there while that computer's sign-in is spent, though this Mac's has room", async () => {
     const cleared = gateOver(
-      says([{ id: "home-codex", percent: 60 }]),
-      says([{ id: "mini-codex", percent: 0 }]),
+      says([{ id: "home-codex", reading: "room" }]),
+      says([{ id: "mini-codex", reading: "spent" }]),
     );
     expect(await cleared("codex", "mini", TASK)).toBe(false);
     expect(await cleared("bucket:high", "mini", TASK)).toBe(false);
@@ -141,13 +154,19 @@ describe("a wait for an allowance's reset, on the computer its task runs on", ()
   });
 
   it("holds there while the only sign-in with room leaves the task's project out of its Use on", async () => {
-    const cleared = gateOver(NONE, says([{ id: "mini-codex", useOn: ["acme-web"], percent: 40 }]));
+    const cleared = gateOver(
+      NONE,
+      says([{ id: "mini-codex", useOn: ["acme-web"], reading: "room" }]),
+    );
     expect(await cleared("codex", "mini", TASK)).toBe(false);
     expect(await cleared("bucket:high", "mini", TASK)).toBe(false);
   });
 
   it("holds here while the only sign-in with room leaves the task's project out of its Use on", async () => {
-    const cleared = gateOver(says([{ id: "home-codex", useOn: ["acme-web"], percent: 40 }]), NONE);
+    const cleared = gateOver(
+      says([{ id: "home-codex", useOn: ["acme-web"], reading: "room" }]),
+      NONE,
+    );
     expect(await cleared("codex", null, TASK)).toBe(false);
     expect(await cleared("bucket:high", null, TASK)).toBe(false);
   });
@@ -155,17 +174,23 @@ describe("a wait for an allowance's reset, on the computer its task runs on", ()
 
 /** Every Use on a sign-in can hold, as the task's project reads it. */
 const USE_ON: readonly (string[] | undefined)[] = [undefined, [PROJECT], ["acme-web"]];
-/** Every weekly reading a sign-in can carry: none yet, spent, room. */
-const PERCENT: readonly (number | undefined)[] = [undefined, 0, 40];
+/** Every reading a sign-in can carry: none yet, and each `Reading`. */
+const READINGS: readonly (Reading | undefined)[] = [
+  undefined,
+  "spent",
+  "room",
+  "split",
+  "unmeasured",
+];
 
 /** Every computer holding up to two Codex sign-ins, each with every Use on and reading. */
 function everyComputer(): Sign[][] {
   const one = (id: string) =>
     USE_ON.flatMap((useOn) =>
-      PERCENT.map((percent) => ({
+      READINGS.map((reading) => ({
         id,
         ...(useOn ? { useOn } : {}),
-        ...(percent !== undefined ? { percent } : {}),
+        ...(reading !== undefined ? { reading } : {}),
       })),
     );
   return [
@@ -175,23 +200,33 @@ function everyComputer(): Sign[][] {
   ];
 }
 
+/** One empty computer, 15 with one sign-in, 225 with two; each read here and there. */
+const CASES = (1 + 15 + 225) * 2;
+
 const lets = (sign: Sign) => sign.useOn === undefined || sign.useOn.includes(PROJECT);
 
-/** The provider rule, worked out from the signs alone: a sign-in Use on lets serve the task reads room. */
+/**
+ * The provider rule, worked out from the signs alone: a sign-in Use on lets
+ * serve the task has a window with room.
+ */
 function ruleClears(signs: readonly Sign[]): boolean {
-  return signs.some((sign) => lets(sign) && sign.percent !== undefined && sign.percent > 0);
+  return signs.some((sign) => lets(sign) && (sign.reading === "room" || sign.reading === "split"));
 }
 
 /**
- * The bucket rule, from the signs alone: among the sign-ins Use on lets
- * serve the task, one that is read reads room, or none is read yet, since
- * unknown headroom stays eligible (`quotaGateCleared`).
+ * The level rule, from the signs alone: among the sign-ins Use on lets serve
+ * the task, one that is measured has room on every window that bounds the
+ * model, or none is measured yet, since unknown headroom stays eligible
+ * (`quotaGateCleared`).
  */
 function bucketClears(signs: readonly Sign[]): boolean {
   const lettingIn = signs.filter(lets);
-  const read = lettingIn.filter((sign) => sign.percent !== undefined);
+  const measured = lettingIn.filter(
+    (sign) => sign.reading !== undefined && sign.reading !== "unmeasured",
+  );
   return (
-    lettingIn.length > 0 && (read.length === 0 || read.some((sign) => (sign.percent ?? 0) > 0))
+    lettingIn.length > 0 &&
+    (measured.length === 0 || measured.some((sign) => sign.reading === "room"))
   );
 }
 
@@ -208,11 +243,10 @@ describe("the gate rule, bounded: every computer of up to two sign-ins, here and
       expect(await there("codex", "mini", TASK), `there ${what}`).toBe(expected);
       cases += 2;
     }
-    // One empty computer, 9 with one sign-in, 81 with two; each read here and there.
-    expect(cases).toBe((1 + 9 + 81) * 2);
+    expect(cases).toBe(CASES);
   });
 
-  it("clears a slot's gate exactly when a read sign-in whose Use on serves the task reads room, or none is read", async () => {
+  it("clears a slot's gate exactly when a measured sign-in whose Use on serves the task has room on every window, or none is measured", async () => {
     let cases = 0;
     for (const signs of everyComputer()) {
       const expected = bucketClears(signs);
@@ -225,6 +259,6 @@ describe("the gate rule, bounded: every computer of up to two sign-ins, here and
       );
       cases += 2;
     }
-    expect(cases).toBe((1 + 9 + 81) * 2);
+    expect(cases).toBe(CASES);
   });
 });

@@ -390,7 +390,7 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 - What stops a task's turns reads the computer it runs on, too: a cut-off or a hold on its model there holds its lane (`AccountServeability`, over that computer's rows), and a task waiting for an allowance's reset goes on once that computer's own sign-ins have room (`quotaGateWhere`).
   The reset gate reads that computer's pool built for the task, as routing builds it, so only an account whose Use on allows the task's project clears it, on every computer (`QuotaGateReads.allows`).
   A provider's gate counts only those accounts' readings.
-  A level's gate reads each model's catalog row, which is the best of every account's readings; once an account the task's Use on leaves out holds a reading of that model's provider, only the readings of the accounts it lets in judge the model, and none of them read yet stays eligible.
+  A level's gate reads each model's catalog row, which is the best of every account's readings; once an account the task's Use on leaves out holds a reading of that model's provider, the accounts it lets in judge the model by the catalog's own rule for that model (`effectiveFromProvider`), and none of them measured yet stays eligible.
   The gates are checked again when the home's own reading arrives and when a computer that runs work's sign-ins report arrives.
 
 ## Credits past the allowance

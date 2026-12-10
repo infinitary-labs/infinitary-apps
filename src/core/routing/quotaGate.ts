@@ -8,6 +8,7 @@ import {
   servedModelKey,
 } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
+import { effectiveFromProvider } from "../quota/catalog";
 import type { RoutingPool } from "./router";
 import type { PiModelRef } from "./routingEngine";
 
@@ -81,14 +82,19 @@ export function quotaGateCleared(ref: string, reads: QuotaGateReads): boolean {
       const row = catalog.find((entry) => servedModelKey(entry) === servedModelKey(model));
       // The catalog row is the best of every account's readings; once an
       // account the task's Use on leaves out holds a reading of the row's
-      // provider, only the readings of the accounts it lets in judge it, and
-      // none read yet stays eligible.
+      // provider, the accounts it lets in are judged by the catalog's own
+      // per-model rule (`effectiveFromProvider`), and none of them measured
+      // yet stays eligible, as the catalog skips an unmeasurable reading.
       const readings = (row ? (reads.quota.latest()?.providers ?? []) : []).filter(
         (provider) => provider.provider === row?.provider,
       );
       if (readings.some((provider) => !allowed(provider))) {
-        const lettingIn = readings.filter(allowed);
-        return lettingIn.length === 0 || lettingIn.some(hasRoom);
+        const now = Date.now();
+        const measured = readings
+          .filter(allowed)
+          .map((provider) => effectiveFromProvider(provider, now, model.id))
+          .filter((effective) => effective.effectivePercentRemaining !== undefined);
+        return measured.length === 0 || measured.some((effective) => !allowanceSpent(effective));
       }
       // A spent allowance that keeps going on credits serves (INF-4104).
       return !(row && allowanceSpent(row));

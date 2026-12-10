@@ -1,10 +1,15 @@
 import { cardFormKey } from "./cardQuestions";
 import { type CardAction, isPreviewBody } from "./cards";
 
-/** A card's buttons as one string to compare two versions by: each one's id, words, default and effect. */
+/**
+ * A card's buttons as one string to compare two versions by: each one's id, words, default and effect. The
+ * host's own Critique comes and goes with its line, never the author's change, so it is left out.
+ */
 export function actionsKey(actions: readonly CardAction[]): string {
   return JSON.stringify(
-    actions.map((action) => [action.id, action.label, action.default ?? false, action.effect]),
+    actions
+      .filter((action) => !action.critique)
+      .map((action) => [action.id, action.label, action.default ?? false, action.effect]),
   );
 }
 

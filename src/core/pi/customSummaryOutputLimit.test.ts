@@ -49,7 +49,7 @@ function chatServer(
     const limit = sent.max_completion_tokens ?? sent.max_tokens;
     limits.push(limit);
     finish = limits.length === 1 ? first : second;
-    // The refusal review f21 named: a capped max_tokens below the thinking budget.
+    // A capped max_tokens below the thinking budget, which Anthropic-style servers refuse.
     if (finish === "refused")
       return Response.json(
         { error: { message: "max_tokens must be greater than thinking.budget_tokens" } },
@@ -125,7 +125,7 @@ function chatServer(
   return { limits, runtime: runtime as ModelRuntime };
 }
 
-// The captain's f18 choice and docs/custom-api.md: try the reserved output budget first
+// docs/custom-api.md: try the reserved output budget first
 // for a custom summary; if the cap cuts the summary short or the attempt fails, try
 // once at the normal model limit so the cap cannot prevent that attempt. A capped attempt
 // refused as too large ends there (docs/firstmate-runaway-hardening.md, "A summary that
@@ -200,7 +200,7 @@ it("does not start the fallback after the caller cancels the capped summary", as
 });
 
 it("caps a summary below the raised limit the summary guard asks for", async () => {
-  // Review f22: `guardSummaries` raises a summary to the connection's own output limit
+  // `guardSummaries` raises a summary to the connection's own output limit
   // while the first mate's session model carries the seat's 8,192-token per-reply copy.
   const catalog = { ...model, maxTokens: 32_768 };
   const { runtime } = chatServer("length", "stop", undefined, catalog);

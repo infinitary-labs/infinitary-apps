@@ -311,7 +311,7 @@ The words "extension" and "plugin" still reach no user surface: the control is "
 
 **The evidence.**
 `tests/e2e/personal-panels-hardening.spec.ts` is the acceptance: the switch unmounts every fixture in exactly one pushed snapshot while the app's own panels stay, and the server action is gone with it (what the first mate's context then says is `personalizeTool.test.ts`'s); then the app is SIGKILLed twice before it settles - what a force quit of a wedged window leaves behind - and the third launch comes up with the panels off, says why in the feed and in Settings, and is one click from back on.
-`safeMode.test.ts` drives the marker directly, `personalExtensions.test.ts` pins the one-tick unmount and the stopped background task, and `observe.frame.test.ts` pins the Panels group.
+`safeMode.test.ts` drives the marker directly, `personalExtensions.test.ts` pins the one-tick unmount and the stopped background task, and `tests/browser/observe-frame-list.test.ts` pins the Panels group.
 
 ## Background work runs apart
 

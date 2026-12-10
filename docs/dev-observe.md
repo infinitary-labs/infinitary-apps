@@ -236,6 +236,7 @@ Streaming follows the bottom only while the reader is there; changing sessions r
 Arrow keys, Home and End reach offscreen sessions; Enter selects.
 Browser find and cross-window text selection only cover mounted rows, not the full history.
 `tests/e2e/observe-windowing.spec.ts` exercises 6,581 turns and 280 crew records through the built app; `tests/browser/observe-frame.test.ts` exercises live updates, resize, compaction, focus and selection through the real frame program in the browser layer.
+`observe-frame-list.test.ts` and `observe-frame-detail.test.ts` beside it pin what the list and the detail pane draw.
 
 ## Live vs historical
 

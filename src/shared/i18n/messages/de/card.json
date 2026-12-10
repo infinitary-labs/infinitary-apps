@@ -272,6 +272,7 @@
   "cardCrewRefusedKeep": "Zurückgehalten lassen",
   "cardCrewRefusedMoved": "Dein erster Offizier hat den Bericht von {task} als Ablehnung dieses Kontos durch {provider} gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:",
   "cardCrewRefusedResume": "Crew-Arbeit dort fortsetzen",
+  "cardCrewRefusedStayed": "Dein erster Offizier hat den Bericht von {task} als Ablehnung dieses Kontos durch {provider} gelesen. Die Aufgabe konnte noch nicht zu einem anderen Anbieter wechseln. Der Bericht lautete:",
   "cardCrewRefusedTitle": "{provider} hat Crew-Arbeit auf {account} abgelehnt",
   "cardCrewmateAddFiles": "Dateien für das Crewmitglied hinzufügen",
   "cardCrewmateLog": "Die Notizen des Crewmitglieds",

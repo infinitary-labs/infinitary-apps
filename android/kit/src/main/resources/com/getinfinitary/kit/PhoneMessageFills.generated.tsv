@@ -805,6 +805,7 @@ cardCrewRefusedHeld
 cardCrewRefusedKeep		
 cardCrewRefusedMoved	provider,task	
 cardCrewRefusedResume		
+cardCrewRefusedStayed	provider,task	
 cardCrewRefusedTitle	account,provider	
 cardCrewmateAddFiles		
 cardCrewmateLog		
@@ -6901,6 +6902,7 @@ taskQueueWaitSinceUnrecorded	wait
 taskQueueWaitTag	tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
+taskRecordCrewRefusedNote	provider	
 taskRecordLeftBacklogHeldFirstmate		
 taskRecordLeftBacklogHeldYou		
 taskStartWaitsTag	task	

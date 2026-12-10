@@ -255,6 +255,7 @@
   "cardCrewRefusedKeep": "繼續保留",
   "cardCrewRefusedMoved": "你的大副把 {task} 的報告理解為 {provider} 拒絕了這個帳戶，並把該任務移到了另一家提供方。報告原文：",
   "cardCrewRefusedResume": "恢復那裡的乘組工作",
+  "cardCrewRefusedStayed": "你的大副把 {task} 的報告理解為 {provider} 拒絕了這個帳戶。該任務暫時還沒能移到另一家提供方。報告原文：",
   "cardCrewRefusedTitle": "{provider} 拒絕了 {account} 上的乘組工作",
   "cardCrewmateAddFiles": "加入給船員的檔案",
   "cardCrewmateLog": "船員的對話",

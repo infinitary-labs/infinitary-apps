@@ -289,6 +289,7 @@
   "cardCrewRefusedKeep": "Manter retida",
   "cardCrewRefusedMoved": "Seu imediato leu o relatório de {task} como uma recusa desta conta pelo {provider} e moveu a tarefa para outro provedor. O relatório dizia:",
   "cardCrewRefusedResume": "Retomar o trabalho da tripulação lá",
+  "cardCrewRefusedStayed": "Seu imediato leu o relatório de {task} como uma recusa desta conta pelo {provider}. A tarefa ainda não pôde ir para outro provedor. O relatório dizia:",
   "cardCrewRefusedTitle": "{provider} recusou o trabalho da tripulação em {account}",
   "cardCrewmateAddFiles": "Adicionar arquivos para o tripulante",
   "cardCrewmateLog": "A sessão do tripulante",

@@ -255,43 +255,47 @@ export class CrewRenewals {
     const handle = `${record.key || record.id} "${record.title}"`;
     const accountKey = this.core.ladder.accountOf(record.id);
     const refusals = this.core.options.refusals;
-    if (!accountKey || !refusals)
-      return {
-        ok: false,
+    let held: { account: string; provider: string } | undefined;
+    let heldText: string;
+    if (!accountKey || !refusals) {
+      // i18n-exempt: a tool answer served to the agent, not shown to a person
+      heldText = `${handle} names no account it runs on, so nothing was held.`;
+    } else {
+      try {
+        await refusals.set(accountKey, true);
+        held = {
+          account: refusals.label(accountKey) ?? accountKey,
+          provider: this.core.facts.serveability()?.providerName(accountKey) ?? accountKey,
+        };
         // i18n-exempt: a tool answer served to the agent, not shown to a person
-        text: `${handle} names no account it runs on, so nothing was held; update_task unstick move without refusal moves it.`,
-      };
-    const provider =
-      this.core.facts.serveability()?.providerName(accountKey) ??
-      (record.model?.split("/")[0] || accountKey);
-    let held: string;
-    try {
-      await refusals.set(accountKey, true);
-      const account = refusals.label(accountKey) ?? accountKey;
+        heldText = `Held ${held.provider} account ${held.account} for crew work until the captain resumes it on its card.`;
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : String(caught);
+        // i18n-exempt: a tool answer served to the agent, not shown to a person
+        heldText = `The account was not held: ${message}`;
+      }
+    }
+    // The card names the move only once it is answered, so its words stay
+    // true when the move is refused and the hold stands alone.
+    const moved = await this.core.moves.requestMove(record.id, { by: "firstmate" });
+    if (accountKey && held) {
       this.core.cards.hostCards.raiseHostCard(
         crewRefusedCard({
           accountKey,
-          provider,
-          account,
+          provider: held.provider,
+          account: held.account,
           task: record.key || record.id,
+          moved: moved.ok,
           words,
         }),
       );
-      this.core.options.tasks.note(
-        record.id,
-        // i18n-exempt: a task note's reason stays English, as a restart reason's does (docs/i18n.md)
-        `the first mate read its report as ${provider} refusing its account, which now takes no new crew work until the captain resumes it`,
-        { news: false },
-      );
-      // i18n-exempt: a tool answer served to the agent, not shown to a person
-      held = `Held ${provider} account ${account} for crew work until the captain resumes it on its card.`;
-    } catch (caught) {
-      const message = caught instanceof Error ? caught.message : String(caught);
-      // i18n-exempt: a tool answer served to the agent, not shown to a person
-      held = `The account was not held: ${message}`;
+      const fact = said("taskRecordCrewRefusedNote", { provider: held.provider });
+      this.core.options.tasks.note(record.id, englishOf(fact), {
+        news: false,
+        data: { said: fact },
+      });
     }
-    const moved = await this.core.moves.requestMove(record.id, { by: "firstmate" });
-    return { ok: moved.ok, text: `${held} ${moved.text}` };
+    return { ok: held !== undefined || moved.ok, text: `${heldText} ${moved.text}` };
   }
 
   /**
@@ -309,9 +313,7 @@ export class CrewRenewals {
         // i18n-exempt: a feed line from the host's own English, as the move's refusals are
         text: `The account was not resumed: ${message}`,
       });
-      return;
     }
-    this.core.ladder.checkCutOffs();
   }
 
   servedBrief(taskId: string): string | undefined {

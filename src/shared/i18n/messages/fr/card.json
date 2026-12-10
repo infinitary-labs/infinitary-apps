@@ -289,6 +289,7 @@
   "cardCrewRefusedKeep": "Le garder en attente",
   "cardCrewRefusedMoved": "Votre second a lu le rapport de {task} comme un refus de ce compte par {provider} et a déplacé la tâche vers un autre fournisseur. Le rapport disait :",
   "cardCrewRefusedResume": "Reprendre le travail de l’équipage là-bas",
+  "cardCrewRefusedStayed": "Votre second a lu le rapport de {task} comme un refus de ce compte par {provider}. La tâche n’a pas encore pu passer à un autre fournisseur. Le rapport disait :",
   "cardCrewRefusedTitle": "{provider} a refusé le travail de l’équipage sur {account}",
   "cardCrewmateAddFiles": "Ajouter des fichiers pour l’équipier",
   "cardCrewmateLog": "La conversation de l’équipier",

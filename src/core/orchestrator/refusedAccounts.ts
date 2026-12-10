@@ -24,8 +24,17 @@ export function crewRefusedOf(arg: string): string | undefined {
 }
 
 /** One card per held account, by its key (`accountKeyOn`): a second hold revises it. */
+const CREW_REFUSED_CARD_PREFIX = "card-crew-refused-";
+
 export function crewRefusedCardId(accountKey: string): string {
-  return `card-crew-refused-${accountKey}`;
+  return `${CREW_REFUSED_CARD_PREFIX}${accountKey}`;
+}
+
+/** The account key a crew hold's card names, else undefined. */
+export function crewRefusedKeyOfCard(cardId: string): string | undefined {
+  return cardId.startsWith(CREW_REFUSED_CARD_PREFIX)
+    ? cardId.slice(CREW_REFUSED_CARD_PREFIX.length)
+    : undefined;
 }
 
 /**
@@ -40,8 +49,10 @@ export function crewRefusedCard(input: {
   provider: string;
   /** The account as its row names it. */
   account: string;
-  /** The moved task, by its key. */
+  /** The task, by its key. */
   task: string;
+  /** Whether the task moved off the provider; a refused move leaves it where it was. */
+  moved: boolean;
   /** The provider's words, as the first mate quoted them from the report. */
   words: string;
 }): Omit<Card, "createdAt"> {
@@ -50,7 +61,7 @@ export function crewRefusedCard(input: {
     title: m.cardCrewRefusedTitle({ provider: input.provider, account: input.account }),
     meta: m.cardSpentStartMeta(),
     body: [
-      `<p>${saidMark(said("cardCrewRefusedMoved", { task: input.task, provider: input.provider }))}</p>`,
+      `<p>${saidMark(said(input.moved ? "cardCrewRefusedMoved" : "cardCrewRefusedStayed", { task: input.task, provider: input.provider }))}</p>`,
       `<blockquote>${escapeHtml(input.words)}</blockquote>`,
       `<p>${saidMark(said("cardCrewRefusedHeld"))}</p>`,
     ].join(""),

@@ -255,6 +255,7 @@
   "cardCrewRefusedKeep": "Tiếp tục giữ lại",
   "cardCrewRefusedMoved": "Thuyền phó của bạn đọc báo cáo của {task} là {provider} từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:",
   "cardCrewRefusedResume": "Tiếp tục công việc của thủy thủ đoàn ở đó",
+  "cardCrewRefusedStayed": "Thuyền phó của bạn đọc báo cáo của {task} là {provider} từ chối tài khoản này. Tác vụ chưa thể chuyển sang nhà cung cấp khác. Báo cáo viết:",
   "cardCrewRefusedTitle": "{provider} đã từ chối công việc của thủy thủ đoàn trên {account}",
   "cardCrewmateAddFiles": "Thêm tệp cho thủy thủ",
   "cardCrewmateLog": "Cuộc trò chuyện của thủy thủ",

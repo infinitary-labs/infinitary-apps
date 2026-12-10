@@ -289,6 +289,7 @@
   "cardCrewRefusedKeep": "Mantenerla retenida",
   "cardCrewRefusedMoved": "Tu primer oficial interpretó el informe de {task} como un rechazo de esta cuenta por parte de {provider} y movió la tarea a otro proveedor. El informe decía:",
   "cardCrewRefusedResume": "Reanudar ahí el trabajo de la tripulación",
+  "cardCrewRefusedStayed": "Tu primer oficial interpretó el informe de {task} como un rechazo de esta cuenta por parte de {provider}. La tarea todavía no pudo pasar a otro proveedor. El informe decía:",
   "cardCrewRefusedTitle": "{provider} rechazó el trabajo de la tripulación en {account}",
   "cardCrewmateAddFiles": "Agregar archivos para el tripulante",
   "cardCrewmateLog": "Las notas del tripulante",

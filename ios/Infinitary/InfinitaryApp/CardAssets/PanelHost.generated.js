@@ -29257,6 +29257,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Resume crew work there`;
   }
+  function cardCrewRefusedStayed(input2) {
+    const provider = input2.provider;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير ${task} على أنه رفض من ${provider} لهذا الحساب. لم يتمكن من نقل المهمة إلى مزوّد آخر بعد. قال التقرير:`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht von ${task} als Ablehnung dieses Kontos durch ${provider} gelesen. Die Aufgabe konnte noch nicht zu einem anderen Anbieter wechseln. Der Bericht lautete:`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de ${task} como un rechazo de esta cuenta por parte de ${provider}. La tarea todavía no pudo pasar a otro proveedor. El informe decía:`;
+      case "fr":
+        return `Votre second a lu le rapport de ${task} comme un refus de ce compte par ${provider}. La tâche n’a pas encore pu passer à un autre fournisseur. Le rapport disait :`;
+      case "ja":
+        return `一等航海士は ${task} の報告を ${provider} によるこのアカウントの拒否と読み取りました。タスクはまだ別のプロバイダーに移せていません。報告の内容：`;
+      case "ko":
+        return `일등항해사가 ${task}의 보고를 ${provider}의 이 계정 거부로 읽었습니다. 작업은 아직 다른 제공자로 옮기지 못했습니다. 보고 내용:`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório de ${task} como uma recusa desta conta pelo ${provider}. A tarefa ainda não pôde ir para outro provedor. O relatório dizia:`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт ${task} как отказ ${provider} этому аккаунту. Задачу пока не удалось перенести к другому провайдеру. В отчёте сказано:`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của ${task} là ${provider} từ chối tài khoản này. Tác vụ chưa thể chuyển sang nhà cung cấp khác. Báo cáo viết:`;
+      case "zh-Hans":
+        return `你的大副把 ${task} 的报告理解为 ${provider} 拒绝了这个账户。该任务暂时还没能移到另一家提供方。报告原文：`;
+      case "zh-Hant":
+        return `你的大副把 ${task} 的報告理解為 ${provider} 拒絕了這個帳戶。該任務暫時還沒能移到另一家提供方。報告原文：`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ${task}'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ ţĥîš áççöûñţ. Ţĥé ţášķ çöûļð ñöţ ɱöṽé ţö áñöţĥéŕ þŕöṽîðéŕ ýéţ. Ţĥé ŕéþöŕţ šáîð: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read ‬${task}‮'s report as ‬${provider}‮ refusing this account. The task could not move to another provider yet. The report said:‬`;
+    }
+    return `Your first mate read ${task}'s report as ${provider} refusing this account. The task could not move to another provider yet. The report said:`;
+  }
   function cardCrewRefusedTitle(input2) {
     const account = input2.account;
     const provider = input2.provider;
@@ -195155,6 +195188,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Held, not carried on, because the app stopped unexpectedly twice during its turn.`;
   }
+  function taskRecordCrewRefusedNote(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من ${provider} لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب حتى تستأنفه.`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch ${provider} gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, bis du es fortsetzt.`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de ${provider}. Esa cuenta no recibe trabajo nuevo de la tripulación hasta que la reanudes.`;
+      case "fr":
+        return `Votre second a lu le rapport de cette tâche comme un refus de son compte par ${provider}. Ce compte ne prend aucun nouveau travail de l’équipage tant que vous ne le reprenez pas.`;
+      case "ja":
+        return `一等航海士はこのタスクの報告を ${provider} によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まりません。`;
+      case "ko":
+        return `일등항해사가 이 작업의 보고를 ${provider}의 계정 거부로 읽었습니다. 다시 시작할 때까지 그 계정에서는 새 크루 작업이 시작되지 않습니다.`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo ${provider}. Essa conta não recebe trabalho novo da tripulação até você retomá-la.`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт этой задачи как отказ ${provider} её аккаунту. Этот аккаунт не берёт новую работу команды, пока вы его не возобновите.`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của tác vụ này là ${provider} từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn cho đến khi bạn tiếp tục nó.`;
+      case "zh-Hans":
+        return `你的大副把这个任务的报告理解为 ${provider} 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作。`;
+      case "zh-Hant":
+        return `你的大副把這個任務的報告理解為 ${provider} 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ţĥîš ţášķ'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ îţš áççöûñţ. Ţĥáţ áççöûñţ ţáķéš ñö ñéŵ çŕéŵ ŵöŕķ ûñţîļ ýöû ŕéšûɱé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read this task's report as ‬${provider}‮ refusing its account. That account takes no new crew work until you resume it.‬`;
+    }
+    return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work until you resume it.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -208323,6 +208388,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCrewRefusedKeep,
     cardCrewRefusedMoved,
     cardCrewRefusedResume,
+    cardCrewRefusedStayed,
     cardCrewRefusedTitle,
     cardCrewmateAddFiles,
     cardCrewmateLog,
@@ -213266,6 +213332,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitTag,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
+    taskRecordCrewRefusedNote,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
     taskStartWaitsTag,
@@ -214289,6 +214356,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCrewRefusedKeep": [],
     "cardCrewRefusedMoved": ["provider", "task"],
     "cardCrewRefusedResume": [],
+    "cardCrewRefusedStayed": ["provider", "task"],
     "cardCrewRefusedTitle": ["account", "provider"],
     "cardCrewmateAddFiles": [],
     "cardCrewmateLog": [],
@@ -219232,6 +219300,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitTag": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
+    "taskRecordCrewRefusedNote": ["provider"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
     "taskStartWaitsTag": ["task"],

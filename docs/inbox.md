@@ -145,8 +145,11 @@ Whether such a report is a refusal is the first mate's judgment, and the host ac
 - `update_task unstick move` with `refusal`, the provider's words quoted from the report, takes any started task, stuck or not (`CrewRenewals.moveOffRefused`); `refusal` with `restart` is refused, since a fresh conversation stays on the refusing account.
 - The account the task's turns run on (`AccountHolds.accountOf`) is held as refused where it lives: the home's own through `AccountVault.noteCutOff`, a computer that runs work's own through the order `inf:sign-ins:hold-refused` (`computer-account-refusal`; docs/helper.md, "Its own sign-ins").
   It is the same `refused` cut-off a typed refusal records (docs/quota.md, "The cut-off on the account"), so routing starts no new crew work there and work still on it waits on its lane ("A lane on a withheld account" below), and the first mate hears it once for the account.
-- One card per account quotes the provider's words and names the task it moved (`crewRefusedCard`); Keep it held is its default, and Resume crew work there ends the hold where the account lives (`try-again` with the `crew-refused:` argument, `CrewRenewals.resumeRefused`; `inf:sign-ins:try-again` on another computer).
-- The task then moves to the app's pick off that provider, as a plain `unstick move` does; a hold that could not be recorded, such as on a computer without the change, is said in the answer and the task still moves.
+- The task then moves to the app's pick off that provider, as a plain `unstick move` does; a hold that could not be recorded, such as on a computer without the change or a task no account can be held for, is said in the answer and the task still moves.
+  The call answers as done when the hold took effect, even if the move was refused.
+- Once the move answers, one card per account quotes the provider's words and says whether the task moved or stayed (`crewRefusedCard`), so its words never name a move that did not happen; Keep it held is its default, and Resume crew work there ends the hold where the account lives (`try-again` with the `crew-refused:` argument, `CrewRenewals.resumeRefused`; `inf:sign-ins:try-again` on another computer).
+  The card comes down once no refused cut-off stands on its account, however the hold ended: the seat's own try-again, a new sign-in, a new client, or the account removed (`IdleLadder.checkCutOffs`).
+- The task's record keeps one line saying the first mate read its report as a refusal (`taskRecordCrewRefusedNote`).
 - The reading never pauses a sign-in or signs it out: the account's switch stays the captain's.
   A wrong reading costs the account's crew work until the captain's Resume, which the card offers in one click.
 

@@ -132,9 +132,9 @@ At 1280 by 800 with no panel expanded, two computers of eight shrink nothing; fi
 
 **The room the panels leave.**
 The room is the window less what each rail reserves (`--crew-stage-rail-left` and `--crew-stage-rail-right`).
-A rail with an expanded or held panel, or the create-your-own-panel slot, reserves its width; a held panel is one folded only to clear the input (`docs/renderer.md`, "The header-only fallback").
+A rail with an expanded or held panel, or the create-your-own-panel slot's full box, reserves its width; a held panel is one folded only to clear the input (`docs/renderer.md`, "The header-only fallback").
 A card can fold a rail out of sight to borrow its space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
-A rail whose collapsed headers hold no held panel reserves nothing without that slot, and neither rail does while both fold to give the message box its width.
+A rail whose collapsed headers hold no held panel reserves nothing without that full box, even with the slot's compact row, and neither rail does while both fold to give the message box its width.
 The scene's reach is kept per side from the first mate's center, read from its orbits rather than its circling crew so it holds still while they circle, an idle crewmate's share further out, each fixed star where it stands, half the largest glyph and 24 px of clear air (`sceneReach` in `sceneFrame.ts`).
 The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
 While neither rail reserves room, the rails inset nothing: the room is the whole window.

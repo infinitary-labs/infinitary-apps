@@ -540,7 +540,7 @@ it("keeps an Antigravity conversation's resume token apart from a Claude one's",
   });
 });
 
-// Outside request #379's approved plan: a Cursor crewmate resumes "by a
+// Outside request #379: a Cursor crewmate resumes "by a
 // prefixed token", so neither a bare id nor another backend's token reopens
 // as one, and its token reopens on no other backend.
 it("keeps a Cursor conversation's resume token apart from a Claude or Antigravity one's", () => {

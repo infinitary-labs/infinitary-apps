@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveGrokExecutable } from "./grokExecutable";
 
 /**
- * Intent: outside request #379's approved plan - "macOS, Linux and Windows
+ * Intent: outside request #379 - "macOS, Linux and Windows
  * find it". The folders are where Grok Build's own installers put the
  * program: `install.sh` puts `grok` in `~/.grok/bin` (or `$GROK_HOME/bin`)
  * and links it from `~/.local/bin`; `install.ps1` puts `grok.exe` in

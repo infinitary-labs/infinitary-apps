@@ -230,7 +230,7 @@ describe("the shell a crewmate's commands run in", () => {
 
   // No account shell is written on Windows, and a link to a folder there is a junction.
   it.skipIf(process.platform === "win32")(
-    "is written in the account's own folder, never through a link or another name of a file outside it",
+    "is written only in the account's own folders, never through a link or another name of a file outside it, and removes nothing standing in their place",
     () => {
       const root = scratchDir("cursor-shell-contained-");
       const zsh = join(root, "bin", "zsh");
@@ -246,15 +246,36 @@ describe("the shell a crewmate's commands run in", () => {
         expect(readdirSync(join(outside, "shell"))).toEqual(["zsh"]);
       };
 
-      // The account's app folder is a link to a folder outside the account.
+      // The account's app folder is a link to a folder outside the account,
+      // then a file: each refuses and stays as it was.
       const linked = join(root, "linked", "home");
       mkdirSync(linked, { recursive: true });
       symlinkSync(outside, join(linked, ".infinitary"));
-      const written = ensureCursorAgentShell(linked, person, "darwin");
-      expect(written).toBe(join(linked, ".infinitary", "shell", "zsh"));
-      expect(lstatSync(join(linked, ".infinitary")).isDirectory()).toBe(true);
-      expect(readFileSync(written ?? "", "utf8")).toContain("HOME='/Users/ada'");
+      expect(() => ensureCursorAgentShell(linked, person, "darwin")).toThrow(/EEXIST/);
+      expect(lstatSync(join(linked, ".infinitary")).isSymbolicLink()).toBe(true);
       unchanged();
+      const filed = join(root, "filed", "home");
+      mkdirSync(filed, { recursive: true });
+      writeFileSync(join(filed, ".infinitary"), "a file of someone's\n");
+      expect(() => ensureCursorAgentShell(filed, person, "darwin")).toThrow(/EEXIST/);
+      expect(readFileSync(join(filed, ".infinitary"), "utf8")).toBe("a file of someone's\n");
+
+      // A folder where the script goes refuses, and keeps what it holds.
+      const foldered = join(root, "foldered", "home");
+      mkdirSync(join(foldered, ".infinitary", "shell", "zsh"), { recursive: true });
+      writeFileSync(join(foldered, ".infinitary", "shell", "zsh", "kept"), "kept\n");
+      expect(() => ensureCursorAgentShell(foldered, person, "darwin")).toThrow(/EISDIR/);
+      expect(readFileSync(join(foldered, ".infinitary", "shell", "zsh", "kept"), "utf8")).toBe(
+        "kept\n",
+      );
+      expect(readdirSync(join(foldered, ".infinitary", "shell"))).toEqual(["zsh"]);
+
+      // A home with none of them gets the script, giving the person's home.
+      const fresh = join(root, "fresh", "home");
+      mkdirSync(fresh, { recursive: true });
+      const written = ensureCursorAgentShell(fresh, person, "darwin");
+      expect(written).toBe(join(fresh, ".infinitary", "shell", "zsh"));
+      expect(readFileSync(written ?? "", "utf8")).toContain("HOME='/Users/ada'");
 
       // The script's own name is a link to, then another name of, a file outside.
       for (const place of [symlinkSync, linkSync]) {

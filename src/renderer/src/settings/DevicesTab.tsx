@@ -12,7 +12,6 @@ import {
   type DeviceView,
   deviceRunsWork,
   isPhone,
-  type OwnComputerNames,
   ownNameOf,
   wordedDeviceLabel,
 } from "@shared/devices";
@@ -86,8 +85,9 @@ import {
   useSetups,
 } from "./devicesState";
 import type { DevicePanelMake } from "./devicesWords";
+import { thisFacts, useOwnComputerNames } from "./ownComputerNames";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
-import { useManagedPolicy } from "./useManagedPolicy";
+import { useManagedPolicyRead } from "./useManagedPolicy";
 
 /**
  * Settings -> Devices (design skill components/devices/DevicesTab and
@@ -159,18 +159,20 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
  * to a view says so in their place.
  */
 export function DevicesTab() {
-  const remoteOff = useManagedPolicy()?.effective.disableRemoteAccess === true;
+  const { policy, failed } = useManagedPolicyRead();
+  const remoteOff = policy?.effective.disableRemoteAccess === true;
   const thisMac = useShellStore((s) => s.thisMac);
   // Several first mates kept: Your first mates leads, with Leave on the shown row.
   const several = useShellStore((s) => switches(s.firstMates));
   if (remoteOff) return <HomeDevicesTab remoteOff />;
-  if (!isView(thisMac))
+  if (!isView(thisMac)) {
     return (
       <>
-        <FirstMatesSection />
-        <HomeDevicesTab />
+        {policy && <FirstMatesSection />}
+        <HomeDevicesTab policyPending={!policy} policyFailed={failed} />
       </>
     );
+  }
   return (
     <>
       {several && <FirstMatesSection />}
@@ -211,7 +213,15 @@ function canEditAddress(device: DeviceView): boolean {
   return Boolean(device.remoteLogin || device.heldOnLocalNetwork);
 }
 
-function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
+function HomeDevicesTab({
+  remoteOff = false,
+  policyPending = false,
+  policyFailed = false,
+}: {
+  remoteOff?: boolean;
+  policyPending?: boolean;
+  policyFailed?: boolean;
+}) {
   const thisMac = useShellStore((s) => s.thisMac);
   const fromView = isView(thisMac);
   const [joinedUbuntuUpdate, setJoinedUbuntuUpdate] = useState(false);
@@ -946,7 +956,7 @@ function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
   // The click was the captain's own; this only carries it out - but a
   // computer out of reach asks how first.
   useEffect(() => {
-    if (!arrival || packageUpdate || packageUpdateOwner.current) return;
+    if (policyPending || !arrival || packageUpdate || packageUpdateOwner.current) return;
     let active = true;
     // Consume only this arrival, and only when its action can run.
     const takeArrival = () => {
@@ -1050,6 +1060,7 @@ function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
   }, [
     arrival,
     remoteOff,
+    policyPending,
     make,
     phoneStep,
     remove,
@@ -1088,7 +1099,9 @@ function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
 
   return (
     <DevicesTabView
-      remoteOff={remoteOff}
+      remoteOff={remoteOff || policyPending}
+      policyPending={policyPending}
+      policyFailed={policyFailed}
       selection={selected}
       onSelect={setSelected}
       devices={devices}
@@ -1270,52 +1283,11 @@ function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
   );
 }
 
-/**
- * This computer's own name and the one chosen for it (docs/devices.md, "A
- * name the person chooses"), read again whenever the list changes and after
- * a rename here, which leaves the list as it was when it renames this
- * computer. Null until it answers, and on a home too old to answer, which
- * cannot rename: no row offers Rename then.
- */
-function useOwnComputerNames(
-  devices: readonly DeviceView[],
-): [OwnComputerNames | null, () => void] {
-  const [names, setNames] = useState<OwnComputerNames | null>(null);
-  const [asked, setAsked] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new list, or a rename here, is the sign to read again.
-  useEffect(() => {
-    let live = true;
-    window.infinitary.devices.ownName().then(
-      (read) => {
-        if (live) setNames(read);
-      },
-      () => {
-        if (live) setNames(null);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [devices, asked]);
-  return [names, () => setAsked((count) => count + 1)];
-}
-
-/**
- * This computer's mono line (design skill `components/devices/DevicesTab`,
- * "Rename"): where the first mate lives and, once renamed, the name other
- * places show and its own name. A computer that controls it already draws the
- * chosen name as the row's name, so there it adds only the own name.
- */
-function thisFacts(fromAView: boolean, names: OwnComputerNames | null): string {
-  const lives = fromAView ? m.settingsDevicesLivesThere() : m.settingsDevicesLivesHere();
-  if (!names?.chosen) return lives;
-  const shownAs = fromAView ? [] : [m.settingsDevicesShownAsPart({ name: names.chosen })];
-  return [lives, ...shownAs, m.settingsDevicesOwnNamePart({ name: names.name })].join(" · ");
-}
-
 export function DevicesTabView(
   given: DevicesTabViewProps & {
     remoteOff?: boolean;
+    policyPending?: boolean;
+    policyFailed?: boolean;
     selection?: string | null;
     onSelect?: (id: string | null) => void;
   },
@@ -1480,9 +1452,13 @@ export function DevicesTabView(
     return (
       <div data-devices="" ref={reveal.tab}>
         <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
-        <div className="fm-devices-say" data-devices-remote-policy="" role="status">
-          {m.settingsPolicyHeading()} · {m.settingsPolicyRemote()}: {m.settingsPolicyRemoteOff()}
-        </div>
+        {(!given.policyPending || given.policyFailed) && (
+          <div className="fm-devices-say" data-devices-remote-policy="" role="status">
+            {given.policyFailed
+              ? m.settingsPolicyUnreadable()
+              : `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`}
+          </div>
+        )}
         {problem && <SettingError error={here(problem)} surface="devices" />}
         {standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} localOnly />}
         <div className="fm-devices-box" data-devices-list="">

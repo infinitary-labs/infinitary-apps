@@ -93,6 +93,8 @@ export function hookNotRunWords(why: HookNotRun): string {
       return m.settingsHooksNotRunLongCommand();
     case "large-file":
       return m.settingsHooksNotRunLargeFile();
+    case "working-copy-file":
+      return m.settingsHooksNotRunWorkingCopyFile();
     case "timeout":
       return m.settingsHooksNotRunTimeout();
     case "too-many":

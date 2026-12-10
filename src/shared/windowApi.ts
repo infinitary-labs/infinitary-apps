@@ -94,7 +94,7 @@ import type {
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
-import type { HooksChange, HooksView } from "./hooks";
+import type { HookFileText, HooksChange, HooksView } from "./hooks";
 import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration";
 import type {
   IntegrationAddHow,
@@ -1064,6 +1064,8 @@ export type FirstmateApi = {
     /** The person's own hooks for crew work (docs/hooks.md). */
     getHooks: () => Promise<HooksView>;
     changeHooks: (change: HooksChange) => Promise<HooksView>;
+    /** A file a listed hook names, by the hook's id and the file's fingerprint. */
+    readHookFile: (id: string, sha256: string) => Promise<HookFileText>;
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;

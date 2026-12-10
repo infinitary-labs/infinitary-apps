@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "f0dd0c0856ce8813"
+    "5fa44a2d21dde264"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -67,6 +67,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   Anfangs ist es aus; eingeschaltet listet es jeden Hook aus deinen Claude-Code-Benutzereinstellungen, den `.claude`-Einstellungen deiner Projekte und denen, die du dort hinzufügst, mit seinem genauen Befehl und den Dateien, die er ausführt.
   Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten.
   Ändern sich später Befehl oder Dateien eines Hooks, zeigt er **Geändert**, und die Version, die du eingeschaltet hast, läuft weiter, bis du **Wieder einschalten** drückst.
+  Jede Datei, die ein Befehl ausführt, hat eine Schaltfläche **Lesen**, die ihren Text zeigt, und die Zeile sagt, dass Hooks auf dem Computer laufen, der das Crewmitglied ausführt, in seiner Arbeitskopie.
 - **Diktat** lässt dich eine Taste drücken oder halten, um zu sprechen statt zu tippen, auf deinem Computer in Text umgewandelt.
   Aus lässt die Taste und das Mikrofon anderen Apps.
   Siehe [Der erste Offizier](/de/the-first-mate/#talk-instead-of-typing).

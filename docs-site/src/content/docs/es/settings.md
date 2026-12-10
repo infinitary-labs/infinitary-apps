@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "f0dd0c0856ce8813"
+    "5fa44a2d21dde264"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -67,6 +67,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   Al principio está desactivado; activado, muestra cada hook de tu configuración de usuario de Claude Code, de la configuración `.claude` de tus proyectos y los que agregas allí, con su comando exacto y los archivos que ejecuta.
   Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada o dar su resultado por fallido.
   Si el comando o los archivos de un hook cambian después, muestra **Cambiado**, y la versión que activaste se sigue ejecutando hasta que presionas **Volver a activar**.
+  Cada archivo que ejecuta un comando tiene un botón **Leer** que muestra su texto, y la fila indica que los hooks se ejecutan en la computadora que ejecuta al tripulante, en su copia de trabajo.
 - **Dictado** te deja presionar o mantener una tecla para hablar en lugar de escribir, y lo convierte en palabras en tu computadora.
   Desactivado deja la tecla y el micrófono a otras apps.
   Consulta [El primer oficial](/es/the-first-mate/#talk-instead-of-typing).

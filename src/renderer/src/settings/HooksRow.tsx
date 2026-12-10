@@ -4,6 +4,7 @@ import {
   HOOK_TIMEOUT_DEFAULT_SECONDS,
   HOOK_TIMEOUT_MAX_SECONDS,
   type HookEvent,
+  type HookFileText,
   type HookRow,
   type HooksChange,
   type HooksView,
@@ -92,6 +93,9 @@ export function HooksRow() {
               marginTop: "var(--space-3)",
             }}
           >
+            <div style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}>
+              {m.settingsHooksWhere()}
+            </div>
             {view.rows.length === 0 ? (
               <div style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}>
                 {m.settingsHooksNone()}
@@ -136,24 +140,70 @@ const MONO_BLOCK = {
 
 const QUIET = { fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT } as const;
 
-/** What a hook runs: its command, each file it names with its fingerprint, and its time limit. */
-function HookRuns({ hook }: { hook: Pick<FoundHook, "command" | "files" | "timeout"> }) {
+/** What a hook runs: its command, each file it names with its fingerprint and a way to read it, and its time limit. */
+function HookRuns({ hook }: { hook: Pick<FoundHook, "id" | "command" | "files" | "timeout"> }) {
   return (
     <>
       <div style={MONO_BLOCK} data-hook-command="">
         {hook.command}
       </div>
       {hook.files.map((file) => (
-        <div
-          key={file.path}
-          data-hook-file={file.sha256}
-          style={{ ...QUIET, fontFamily: "var(--font-mono)", overflowWrap: "anywhere" }}
-        >
-          {m.settingsHooksFile({ path: file.path, fingerprint: file.sha256.slice(0, 16) })}
-        </div>
+        <HookFileLine key={file.path} id={hook.id} file={file} />
       ))}
       <div style={QUIET}>{m.settingsHooksTimeLimit({ seconds: String(hook.timeout) })}</div>
     </>
+  );
+}
+
+/** One file a hook names, which the person can read before they turn the hook on. */
+function HookFileLine({ id, file }: { id: string; file: FoundHook["files"][number] }) {
+  const [read, setRead] = useState<HookFileText | "reading" | undefined>(undefined);
+  const shown = read !== undefined;
+  const toggle = () => {
+    if (shown) {
+      setRead(undefined);
+      return;
+    }
+    setRead("reading");
+    void window.infinitary.settings
+      .readHookFile(id, file.sha256)
+      .then(setRead)
+      .catch(() => setRead(null));
+  };
+  return (
+    <div
+      data-hook-file={file.sha256}
+      style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+        <div
+          style={{
+            ...QUIET,
+            flex: 1,
+            minWidth: 0,
+            fontFamily: "var(--font-mono)",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {m.settingsHooksFile({ path: file.path, fingerprint: file.sha256.slice(0, 16) })}
+        </div>
+        <Button size="sm" variant="ghost" aria-expanded={shown} onClick={toggle}>
+          {shown ? m.settingsHooksHideFile() : m.settingsHooksReadFile()}
+        </Button>
+      </div>
+      {read === null ? <div style={QUIET}>{m.settingsHooksFileUnreadable()}</div> : null}
+      {read && read !== "reading" && read.binary ? (
+        <div style={QUIET}>{m.settingsHooksFileNotText()}</div>
+      ) : null}
+      {read && read !== "reading" && !read.binary ? (
+        <pre
+          data-hook-file-text=""
+          style={{ ...MONO_BLOCK, margin: 0, maxHeight: 320, overflow: "auto" }}
+        >
+          {read.text}
+        </pre>
+      ) : null}
+    </div>
   );
 }
 

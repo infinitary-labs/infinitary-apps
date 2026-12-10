@@ -145,6 +145,52 @@ describe("a person's hook", () => {
     expect(hooks.runsFor(null)).toEqual([]);
   });
 
+  // Only kept copies run: a user hook naming a file from the project's
+  // folder would run what the crewmate's working copy holds, which the
+  // crewmate writes. Claude Code's own documented form is the case here.
+  it("lists a user hook naming a project file as not run, since no copy of it can be kept", async () => {
+    const hooks = store({
+      PostToolUse: [
+        {
+          matcher: "Edit",
+          hooks: [{ type: "command", command: `"$CLAUDE_PROJECT_DIR"/.claude/hooks/check.sh` }],
+        },
+        { matcher: "Write", hooks: [{ type: "command", command: "./scripts/lint.sh --fix" }] },
+        { matcher: "Bash", hooks: [{ type: "command", command: "npx eslint src/" }] },
+      ],
+    });
+    await hooks.change({ kind: "enabled", enabled: true });
+    const { rows } = await hooks.view();
+    expect(rows.map((row) => row.hook.notRun)).toEqual([
+      "working-copy-file",
+      "working-copy-file",
+      undefined,
+    ]);
+  });
+
+  // The approved plan: the list shows "each file it names with a
+  // fingerprint and a way to read it".
+  it("reads a listed hook's file as its source holds it, then as its kept copy once the source changed", async () => {
+    const guard = script("guard.sh", BULK_DELETE_GUARD);
+    const hooks = store({
+      PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: guard }] }],
+    });
+    await turnOnFirst(hooks);
+    const [row] = (await hooks.view()).rows;
+    const sha = row?.hook.files[0]?.sha256 ?? "";
+    const id = row?.hook.id ?? "";
+    expect(await hooks.file(id, sha)).toEqual({
+      text: `#!/bin/sh\n${BULK_DELETE_GUARD}\n`,
+      binary: false,
+    });
+    script("guard.sh", "exit 0");
+    expect(await hooks.file(id, sha)).toEqual({
+      text: `#!/bin/sh\n${BULK_DELETE_GUARD}\n`,
+      binary: false,
+    });
+    expect(await hooks.file(id, "0".repeat(64))).toBeNull();
+  });
+
   it("stops a Pi shell call it denies, reading Claude Code's names, and lets another through", async () => {
     const guard = script("guard.sh", BULK_DELETE_GUARD);
     const hooks = store({

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "f0dd0c0856ce8813"
+    "5fa44a2d21dde264"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -67,6 +67,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   Ban đầu mục này tắt; khi bật, nó liệt kê từng hook trong cài đặt người dùng Claude Code của bạn, trong cài đặt `.claude` của các dự án và những hook bạn thêm ở đó, kèm lệnh chính xác và các tệp mà hook chạy.
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại.
   Nếu sau đó lệnh hoặc các tệp của một hook thay đổi, nó hiện **Đã thay đổi**, và phiên bản bạn đã bật vẫn tiếp tục chạy cho đến khi bạn nhấn **Bật lại**.
+  Mỗi tệp mà lệnh chạy có nút **Đọc** để hiện nội dung của tệp, và dòng này cho biết hook chạy trên máy tính chạy thủy thủ, trong bản sao làm việc của thủy thủ đó.
 - **Nhập giọng nói** cho phép bạn nhấn hoặc giữ một phím để nói thay vì gõ, được chuyển thành chữ trên máy tính của bạn.
   Khi tắt, phím và micrô được để lại cho các ứng dụng khác.
   Xem [Thuyền phó](/vi/the-first-mate/#talk-instead-of-typing).

@@ -76,7 +76,10 @@ function timeoutOf(raw: unknown): { timeout: number; notRun?: HookNotRun } {
   if (raw === undefined || raw === null) return { timeout: HOOK_TIMEOUT_DEFAULT_SECONDS };
   if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0)
     return { timeout: HOOK_TIMEOUT_DEFAULT_SECONDS, notRun: "timeout" };
-  return { timeout: Math.min(Math.ceil(raw), HOOK_TIMEOUT_MAX_SECONDS) };
+  const timeout = Math.ceil(raw);
+  return timeout > HOOK_TIMEOUT_MAX_SECONDS
+    ? { timeout: HOOK_TIMEOUT_MAX_SECONDS, notRun: "timeout" }
+    : { timeout };
 }
 
 /**
@@ -114,7 +117,7 @@ export function readHooksKey(
                 home: from.home,
                 ...(from.project ? { project: from.project.path } : {}),
               })
-            : { files: [], parts: command ? [command] : [], large: false };
+            : { files: [], parts: command ? [command] : [], large: false, unkept: false };
         const notRun: HookNotRun | undefined = !(HOOK_EVENTS as readonly string[]).includes(event)
           ? "event"
           : type !== "command"
@@ -125,9 +128,11 @@ export function readHooksKey(
                 ? "long-command"
                 : read.large
                   ? "large-file"
-                  : !matcherReads(matcher)
-                    ? "matcher"
-                    : limit.notRun;
+                  : read.unkept
+                    ? "working-copy-file"
+                    : !matcherReads(matcher)
+                      ? "matcher"
+                      : limit.notRun;
         const shown = {
           source: from.source,
           ...(from.project ? { project: { id: from.project.id, name: from.project.name } } : {}),

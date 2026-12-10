@@ -93,6 +93,7 @@ export function plainSettingsChannels(
     },
     "inf:settings:hooks:get": () => services.hooks.view(),
     "inf:settings:hooks:change": (change: HooksChange) => services.hooks.change(change),
+    "inf:settings:hooks:file": (id: string, sha256: string) => services.hooks.file(id, sha256),
     "inf:settings:summary-point:get": () => summaryPointView(services),
     "inf:settings:summary-point:set": (point: SummaryPoint) => {
       services.settings.setSummaryPoint(point);

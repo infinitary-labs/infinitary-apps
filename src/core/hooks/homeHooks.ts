@@ -14,6 +14,7 @@ import {
   type ApprovedHook,
   type FoundHook,
   HOOK_SET_ROOT,
+  type HookFileText,
   type HookRow,
   type HookRun,
   type HooksChange,
@@ -163,8 +164,43 @@ export class HomeHooks {
     return { enabled: saved.enabled, rows, written: saved.written };
   }
 
+  /**
+   * A file a listed hook names, for the person to read: the source's bytes
+   * while they still have that fingerprint, else the kept copy's.
+   */
+  async file(id: string, sha256: string): Promise<HookFileText> {
+    const found = (await this.found()).find((hook) => hook.id === id);
+    const index = found?.files.findIndex((file) => file.sha256 === sha256) ?? -1;
+    let data = index >= 0 ? found?.data[index] : undefined;
+    if (!data) {
+      const kept = this.options.saved
+        .get()
+        .approved.find((hook) => hook.id === id)
+        ?.files.find((file) => file.sha256 === sha256);
+      try {
+        data = kept
+          ? readFileSync(keptCopyPath(this.options.copies, { sha256, name: basename(kept.path) }))
+          : undefined;
+      } catch {}
+    }
+    if (!data) return null;
+    // A NUL byte marks a file that is not text, as git and most editors read it.
+    return data.includes(0)
+      ? { text: "", binary: true }
+      : { text: data.toString("utf8"), binary: false };
+  }
+
+  /** Changes run one at a time, so each reads the list the one before it saved. */
+  private changing: Promise<unknown> = Promise.resolve();
+
   /** The person's change, answered with the list as it stands after. */
-  async change(change: HooksChange): Promise<HooksView> {
+  change(change: HooksChange): Promise<HooksView> {
+    const run = this.changing.then(() => this.apply(change));
+    this.changing = run.catch(() => {});
+    return run;
+  }
+
+  private async apply(change: HooksChange): Promise<HooksView> {
     const saved = this.options.saved.get();
     switch (change.kind) {
       case "enabled":

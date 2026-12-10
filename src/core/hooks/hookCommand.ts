@@ -13,8 +13,11 @@ import { hostPlatform } from "../platform";
  * regular file under the home folder or the project's folder: an absolute
  * path, one under `~`, `$HOME` or `$CLAUDE_PROJECT_DIR` (in Claude Code's
  * documented form `"$CLAUDE_PROJECT_DIR"/.claude/hooks/x.sh` too), or a
- * relative path, which Claude Code runs from the project's folder. What the
- * named programs read when they run is not pinned.
+ * relative path, which Claude Code runs from the project's folder. A word
+ * naming a file from the project's folder that is not kept so (a user
+ * hook's, or one missing there) marks the hook `unkept`: it would run what
+ * the crewmate's working copy holds. What the named programs read when they
+ * run is not pinned.
  */
 
 export type HookPlaces = {
@@ -28,13 +31,27 @@ const WORD = /(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|<>()`'"])+/g;
 
 const sha256 = (data: Buffer) => createHash("sha256").update(data).digest("hex");
 
-/** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
-function wordPath(word: string, places: HookPlaces): string | undefined {
+/** A word's text with its quotes taken off. */
+function unquoted(word: string): string {
   let text = "";
   for (const piece of word.match(/"[^"]*"|'[^']*'|[^'"]+/g) ?? []) {
     if (piece.startsWith("'")) text += piece.slice(1, -1);
     else text += piece.startsWith('"') ? piece.slice(1, -1) : piece;
   }
+  return text;
+}
+
+/**
+ * A word that names a file from the project's folder, which a crewmate's
+ * hook would read from its working copy, where the crewmate writes, unless
+ * a kept copy runs in its place.
+ */
+const fromProject = (word: string) =>
+  /^(?:\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b|\.\.?\/)/.test(unquoted(word));
+
+/** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
+function wordPath(word: string, places: HookPlaces): string | undefined {
+  const text = unquoted(word);
   const project = places.project;
   const expanded = text
     .replace(/^~(?=\/|$)/, places.home)
@@ -68,10 +85,17 @@ function readFile(path: string): { data: Buffer; exec: boolean } | "large" | und
 export function hookCommandFiles(
   command: string,
   places: HookPlaces,
-): { files: (HookFile & { data: Buffer })[]; parts: HookPart[]; large: boolean } {
+): {
+  files: (HookFile & { data: Buffer })[];
+  parts: HookPart[];
+  large: boolean;
+  /** A word names a file from the project's folder that has no kept copy, so it would run from the working copy. */
+  unkept: boolean;
+} {
   const files: (HookFile & { data: Buffer })[] = [];
   const parts: HookPart[] = [];
   let large = false;
+  let unkept = false;
   let at = 0;
   for (const match of command.matchAll(WORD)) {
     const word = match[0];
@@ -81,7 +105,10 @@ export function hookCommandFiles(
       (under(path, places.home) || (places.project !== undefined && under(path, places.project)));
     const read = inside && path ? readFile(path) : undefined;
     if (read === "large") large = true;
-    if (!path || !read || read === "large") continue;
+    if (!path || !read || read === "large") {
+      if (fromProject(word)) unkept = true;
+      continue;
+    }
     const start = match.index ?? 0;
     if (start > at) parts.push(command.slice(at, start));
     let index = files.findIndex((file) => file.path === path);
@@ -99,7 +126,7 @@ export function hookCommandFiles(
     at = start + word.length;
   }
   if (at < command.length) parts.push(command.slice(at));
-  return { files, parts, large };
+  return { files, parts, large, unkept };
 }
 
 /** A path as one shell word, in single quotes. */

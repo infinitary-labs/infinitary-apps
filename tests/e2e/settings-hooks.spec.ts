@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { userHookScript, userHooksHome, writeUserHookScript } from "./hooksFixtures";
@@ -7,7 +8,8 @@ import { pressKey, pressWindowKey } from "./windowKeys";
 
 // INF-11292's approved plan, part personal-hooks, from outside request #422:
 // Settings, General's Hooks row is off by default; turned on, it lists each
-// hook with the exact command and each file it names with a fingerprint, and
+// hook with the exact command and each file it names with a fingerprint and a
+// way to read it, says where hooks run, and
 // nothing runs until the person presses Turn on. A changed source shows
 // Changed beside the approved copy until turned on again. Every feature
 // works from the keyboard (AGENTS.md).
@@ -53,7 +55,14 @@ test("Hooks lists exactly what would run, runs nothing until Turn on, and shows 
       const found = view.rows.find((each) => each.hook.event === "PreToolUse");
       const sha = found?.hook.files[0]?.sha256 ?? "";
       expect(sha).toMatch(/^[0-9a-f]{64}$/);
-      await expect(guard.locator(`[data-hook-file="${sha}"]`)).toContainText(sha.slice(0, 16));
+      const file = guard.locator(`[data-hook-file="${sha}"]`);
+      await expect(file).toContainText(sha.slice(0, 16));
+      await pressKey(
+        file.getByRole("button", { name: m.settingsHooksReadFile(), exact: true }),
+        "Enter",
+      );
+      await expect(file.locator("[data-hook-file-text]")).toHaveText(readFileSync(script, "utf8"));
+      await expect(row).toContainText(m.settingsHooksWhere());
       await expect(guard).toContainText(m.settingsHooksTimeLimit({ seconds: "60" }));
       await expect(guard).toContainText(m.settingsHooksSourceUser());
       await expect(

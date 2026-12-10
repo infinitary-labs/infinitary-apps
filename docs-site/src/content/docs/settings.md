@@ -50,6 +50,7 @@ See [Your other computers](/your-other-computers/).
   It is off at first; turned on, it lists each hook from your Claude Code user settings, your projects' `.claude` settings and the ones you add there, with its exact command and the files it runs.
   None runs until you press its **Turn on**, and a hook can stop a call or fail its result.
   If a hook's command or files change later, it shows **Changed**, and the version you turned on keeps running until you press **Turn on again**.
+  Each file a command runs has a **Read** button that shows its text, and the row says hooks run on the computer that runs the crewmate, in its working copy.
 - **Dictation** lets you press or hold a key to talk instead of typing, turned into words on your computer.
   Off leaves the key and the microphone to other apps.
   See [The first mate](/the-first-mate/#talk-instead-of-typing).

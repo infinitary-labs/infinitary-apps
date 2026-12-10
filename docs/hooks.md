@@ -11,12 +11,13 @@ Turned on, it lists every hook found, each with:
 
 - when it runs, before or after a call, and which calls it covers on every model, read from its matcher;
 - its exact command;
-- each file the command names, with the first 16 hex characters of the SHA-256 of its bytes;
-- its time limit, its own or 60 seconds;
+- each file the command names, with the first 16 hex characters of the SHA-256 of its bytes and a Read button that shows its text, as the source holds it at that fingerprint or as its kept copy (`inf:settings:hooks:file`);
+- its time limit, its own or 60 seconds, at most 10 minutes;
 - where it was found.
 
+Above the list, a line says hooks run on the computer that runs the crewmate, in its working copy, and that what the programs a command starts do is not kept.
 No hook runs until the person presses its Turn on.
-A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse` or `PostToolUse` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a matcher that is not a regular expression, a time limit that is not a positive number of seconds, or more than 64 hooks.
+A hook Infinitary does not run is listed as Not run, with the reason: another event than `PreToolUse` or `PostToolUse` (`Stop`, `SessionStart` and the rest), a hook type other than `command`, a command longer than 8,192 characters, a command naming a file over 1 MiB under the home or project folder, a command naming a file from the project's folder that has no kept copy (a user hook's `$CLAUDE_PROJECT_DIR/...` or `./...`, or a project hook's file missing from the project's folder), which would run what the crewmate's working copy holds, a matcher that is not a regular expression, a time limit that is not between 1 second and 10 minutes, or more than 64 hooks.
 Turning the row off stops every hook at once and keeps what was turned on, so turning it on again restores them.
 
 ## Where hooks come from
@@ -28,6 +29,7 @@ Turning the row off stops every hook at once and keeps what was turned on, so tu
 - Hooks written in the row's Add a hook form, kept in Settings.
 
 A crewmate cannot add, change or turn on a hook: it writes only in its working copy, which is never a source.
+The first mate reads the list through the `hooks` catalog line and says which hooks are on; its offer opens Settings, General, and it never turns one on.
 Plugin hooks never reach a crewmate.
 
 ## Kept copies
@@ -38,6 +40,7 @@ The command that runs names each kept copy in place of the file; what the named 
 Only kept copies run.
 A source that changed since, in its command, matcher, time limit or any file's bytes, shows Changed beside the approved copy, which keeps running until the person presses Turn on again; a hook no longer found shows Removed and keeps running until turned off.
 Turn on names the fingerprint of what the person saw, and the home refuses it when the source changed since.
+The kept copies cross with the record in a home move and stream to each computer that keeps a copy of it (`RECORD_ROOTS`, [devices](devices.md)).
 
 ## The wire
 
@@ -55,7 +58,7 @@ Before a call:
 - Exit 2, `deny`, `block` or `continue: false` stops the call, and no yes lifts it.
 - `ask` stops the call until the captain's yes on a consent card covers that exact call, once, as any gate stop's yes does.
 - `allow` never skips a later step of the gate.
-- Any other non-zero exit lets the call go on to the gate, as Claude Code does.
+- Any other non-zero exit lets the call go on to the gate, as Claude Code does, and the crewmate reads the hook's words: with the call's result on Claude and Pi, or with the gate's stop, and leading the next prompt on Antigravity.
 - A hook that cannot start, whose kept copy is missing, or that runs past its time limit stops the call.
 
 When hooks disagree, a stop wins over an ask.
@@ -69,6 +72,7 @@ A hook's stop, ask or failed result is a line on the task's timeline, with step 
 Hooks run on the computer that runs the crewmate, under its task's process root, with the system shell (`runHook`, `src/core/hooks/hookRunner.ts`).
 
 - Claude: the crewmate's `PreToolUse` hook runs them before the gate, and an in-app `PostToolUse` hook runs the after-call ones, whose failure the model reads after the call (`claudeActionGate`).
+  The client waits for both callbacks as long as a timer can, since a callback it gives up on lets its call run (`GATE_HOOK_TIMEOUT_SECONDS`).
 - Pi: `beforeToolCall` and `afterToolCall` (`gatePiCalls`); a failed result is an error carrying the hook's words.
 - Antigravity: the permission ask the program sends before every call runs them first, and a stopped call's words lead the next prompt (`CrewGate`).
   The program's own after-call hook cannot reach the app, so the app runs the after-call hooks when the program reports a call done; one that fails the result ends the turn, and its words lead the next prompt.

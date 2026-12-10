@@ -112924,6 +112924,7 @@
                         "no-command",
                         "long-command",
                         "large-file",
+                        "working-copy-file",
                         "timeout",
                         "too-many"
                       ]
@@ -113129,7 +113130,7 @@
                 "timeout": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
-                  "maximum": 2147483
+                  "maximum": 600
                 }
               },
               "required": [
@@ -113145,6 +113146,50 @@
           "enabled",
           "rows",
           "written"
+        ]
+      }
+    },
+    "inf:settings:hooks:file": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "binary": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "text",
+              "binary"
+            ]
+          },
+          {
+            "type": "null"
+          }
         ]
       }
     },
@@ -113240,7 +113285,7 @@
                       "timeout": {
                         "type": "integer",
                         "exclusiveMinimum": 0,
-                        "maximum": 2147483
+                        "maximum": 600
                       }
                     },
                     "required": [
@@ -113410,6 +113455,7 @@
                         "no-command",
                         "long-command",
                         "large-file",
+                        "working-copy-file",
                         "timeout",
                         "too-many"
                       ]
@@ -113615,7 +113661,7 @@
                 "timeout": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
-                  "maximum": 2147483
+                  "maximum": 600
                 }
               },
               "required": [
@@ -175176,7 +175222,7 @@
                           "timeout": {
                             "type": "integer",
                             "exclusiveMinimum": 0,
-                            "maximum": 2147483
+                            "maximum": 600
                           },
                           "parts": {
                             "type": "array",
@@ -175625,7 +175671,7 @@
                       "timeout": {
                         "type": "integer",
                         "exclusiveMinimum": 0,
-                        "maximum": 2147483
+                        "maximum": 600
                       },
                       "parts": {
                         "type": "array",

@@ -3,7 +3,7 @@ import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
 import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
-import { hooksChangeSchema, hooksViewSchema } from "../hooks";
+import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { managedPolicySchema } from "../managedPolicy";
 import { workedOwnThemeSchema } from "../ownColorThemes";
@@ -364,6 +364,14 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: hooksViewSchema,
+  },
+  /** A file a listed hook names, by the hook's id and the file's fingerprint, for the person to read. */
+  "inf:settings:hooks:file": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(128), z.string().regex(/^[0-9a-f]{64}$/)]),
+    response: hookFileTextSchema,
   },
   /** The person's change to the Hooks row, answered with the row as it stands after; a refused one says why. */
   "inf:settings:hooks:change": {

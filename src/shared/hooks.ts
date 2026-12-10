@@ -25,12 +25,9 @@ export type HookSource = z.infer<typeof hookSourceSchema>;
 /** Where the personal set a computer keeps holds hook copies, beside the person's instructions and skills: `<root>/<sha256>/<name>`. */
 export const HOOK_SET_ROOT = ".infinitary-hooks";
 
-/**
- * A hook's time limit when it names none, and the longest it waits, in
- * seconds: a timer's longest delay (2^31 - 1 ms), as a longer one fires at once.
- */
+/** A hook's time limit when it names none, and the most it may name, in seconds. */
 export const HOOK_TIMEOUT_DEFAULT_SECONDS = 60;
-export const HOOK_TIMEOUT_MAX_SECONDS = 2_147_483;
+export const HOOK_TIMEOUT_MAX_SECONDS = 600;
 
 /** The most hooks the list reads, and the most bytes of one file a hook names that is kept. */
 export const HOOKS_MAX = 64;
@@ -69,6 +66,7 @@ export const HOOK_NOT_RUN = [
   "no-command",
   "long-command",
   "large-file",
+  "working-copy-file",
   "timeout",
   "too-many",
 ] as const;
@@ -159,6 +157,16 @@ export const hooksViewSchema = z.object({
   written: z.array(writtenHookSchema),
 });
 export type HooksView = z.infer<typeof hooksViewSchema>;
+
+/**
+ * A file a listed hook names, read for the person in Settings: as the
+ * source holds it at that fingerprint, or as its kept copy; null when
+ * neither holds those bytes now.
+ */
+export const hookFileTextSchema = z
+  .object({ text: z.string().max(HOOK_FILE_MAX_BYTES), binary: z.boolean() })
+  .nullable();
+export type HookFileText = z.infer<typeof hookFileTextSchema>;
 
 /** What the person asks of the list: each answers the list as it stands after. */
 export const hooksChangeSchema = z.discriminatedUnion("kind", [

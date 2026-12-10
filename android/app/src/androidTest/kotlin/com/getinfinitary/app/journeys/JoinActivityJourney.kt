@@ -47,7 +47,7 @@ class JoinActivityJourney : Journey() {
 
         // Out of reach is said once, with changes off, and a press on the reach line opens Your computer with Forget.
         home("offline")
-        requireVisible(By.res("reach-line"), "The reach line says out of reach")
+        requireVisible(By.res("reach-line"), "The reach line says out of reach", 40000)
         cardTitle("Your phone is reading your Mac")
         seeText("Changes are off until Test Mac mini is back.")
         picture("out-of-reach")

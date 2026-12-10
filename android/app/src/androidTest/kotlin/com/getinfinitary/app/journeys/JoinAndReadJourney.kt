@@ -84,10 +84,12 @@ class JoinAndReadJourney : Journey() {
         val standard = words.visibleBounds.height()
         try {
             device.executeShellCommand("settings put system font_scale 1.5")
-            val grown = device.wait(androidx.test.uiautomator.Until.findObject(By.text("This card belongs to the disposable test home.")), WAIT_MS)!!
+            val words = "This card belongs to the disposable test home."
             val end = System.currentTimeMillis() + WAIT_MS
-            while (grown.visibleBounds.height() <= standard && System.currentTimeMillis() < end) Thread.sleep(250)
-            assertTrue("At 150% the card's words grow past ${standard}px", waitFor(By.text("This card belongs to the disposable test home."))!!.visibleBounds.height() > standard)
+            // The activity restarts for the new scale, so each reading finds the words again rather than keeping a node.
+            fun height() = runCatching { waitFor(By.text(words), 2000)?.visibleBounds?.height() }.getOrNull() ?: 0
+            while (height() <= standard && System.currentTimeMillis() < end) Thread.sleep(250)
+            assertTrue("At 150% the card's words grow past ${standard}px", height() > standard)
             tap(By.res("settings-button"))
             requireVisible(By.res("settings-sheet"), "Settings stays pressable at the largest size")
             back()

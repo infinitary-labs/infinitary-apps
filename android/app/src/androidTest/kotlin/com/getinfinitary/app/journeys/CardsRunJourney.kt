@@ -1,0 +1,123 @@
+package com.getinfinitary.app.journeys
+
+import android.graphics.Rect
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.json.JSONArray
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The `cards-run` part (scripts/android-test-plan.ts), what the iPhone's `testRunCard` checks: the approved plan's "one
+ * card per automation run" (docs/automation.md, "A run's card"), whose rows are the questions a rule's run tasks ask.
+ *
+ * Data: the home's `run-card`, one rule's run card on the home's real core with three rows, each asking whether to close
+ * an issue as a duplicate, keep it open or ask its reporter, the crew's pick Close it; then `run-card-leave` closes the
+ * first row's task and `run-card-revise` revises the last row's own card. Completion: the phone draws every row's
+ * question; after each step every row shows, and the computer's draft holds, exactly that row's own pick; the second
+ * row's pick stays on it once the first row has left; the last row's pick clears once its own card changed; and Send my
+ * picks answers each remaining row's own card with its pick, which its task keeps as the captain's words and its
+ * crewmate is told.
+ */
+@RunWith(AndroidJUnit4::class)
+class CardsRunJourney : Journey() {
+    private val order = listOf("Keep it open", "Ask the reporter", "Close it Default")
+
+    @Test fun runCardSendsEachRowsOwnPick() {
+        launchFresh()
+        join()
+        cardTitle("Your phone is reading your Mac")
+        val fixture = home("run-card")
+        val title = fixture.getString("title")
+        val questions = fixture.getJSONArray("questions").strings()
+        val keep = fixture.getString("keep")
+        val ask = fixture.getString("ask")
+        val revised = fixture.getString("revised")
+        assertEquals(3, questions.size)
+        requireVisible(By.res("card-title").text(title), "the run card", REACH_MS)
+        for (question in questions) {
+            if (!waitUntil { drawn(question) }) fail("The run card on the phone does not draw the row asking \"$question\"\n${tree()}")
+        }
+        picks(listOf(null, null, null), "501.crew_502.crew_503.crew")
+        picture("run-card-rows")
+
+        // Keep the second issue open and ask the third's reporter; the first row keeps the crew's pick.
+        choose(keep, row = 1)
+        choose(ask, row = 2)
+        picks(listOf(null, keep, ask), "501.crew_502.keep_503.ask")
+        picture("run-card-picked")
+
+        home("run-card-leave")
+        if (!waitUntil(15_000) { !drawn(questions[0]) }) fail("The first row is still drawn after its task closed\n${tree()}")
+        picks(listOf(keep, ask), "502.keep_503.ask")
+        picture("run-card-after-a-row-left")
+
+        home("run-card-revise")
+        if (!waitUntil(15_000) { drawn(revised) }) fail("The last row never drew its card's new words\n${tree()}")
+        picks(listOf(keep, null), "502.keep_503.crew")
+        picture("run-card-after-a-row-changed")
+
+        reveal { CardNodes.bounds(instrumentation, "card-action-send") }
+        val send = requireVisible(By.res("card-action-send").enabled(true), "Send my picks, enabled")
+        send.click()
+        assertTrue("Send my picks left the run card up\n${dump()}", waitForGone(By.res("card-title").text(title), 15_000))
+        val rows = home("run-card-sent").getJSONArray("rows")
+        val byIssue = (0 until rows.length()).map { rows.getJSONObject(it) }.associateBy { it.getInt("issue") }
+        fun chosen(issue: Int): String? = byIssue[issue]?.let { row -> if (row.isNull("chosen")) null else row.getString("chosen") }
+        fun heard(issue: Int) = byIssue[issue]?.optJSONArray("heard")?.strings().orEmpty()
+        fun input(issue: Int) = byIssue[issue]?.optJSONArray("input")?.strings().orEmpty()
+        assertNull("The row whose task closed was answered", chosen(501))
+        assertEquals("The task that closed heard a choice", emptyList<String>(), heard(501))
+        assertEquals("The crewmate whose task closed was told a choice", emptyList<String>(), input(501))
+        assertEquals("The second row's pick did not stay on its row after the first row left", "keep", chosen(502))
+        assertTrue("The second row's task did not hear Keep it open: ${heard(502)}", heard(502).size == 1 && heard(502)[0].contains("\"$keep\""))
+        assertEquals("The second row's crewmate was not told Keep it open alone", listOf("keep"), input(502))
+        assertEquals("The last row sent a pick made before its own card changed, not the crew's pick", "close", chosen(503))
+        assertTrue("The last row's task did not hear the crew's pick: ${heard(503)}", heard(503).size == 1 && heard(503)[0].contains("\"Close it\""))
+        assertEquals("The last row's crewmate was not told the crew's pick alone", listOf("close"), input(503))
+    }
+
+    /**
+     * The run card's choices as the phone shows them: the body's page offers each choice as a radio button named by its
+     * label, and the crew's pick as the one tagged Default, which stays unpicked until the captain picks it. Every drawn
+     * row shows its card's three choices in its card's order and nothing else, and its picked choices are exactly the one
+     * named for it, none for the crew's. Then the computer's draft of the card holds `drafted`
+     * (`run-card-picks-<drafted>` in tests/helpers/phoneRunCard.ts), which the phone saved from that form.
+     */
+    private fun picks(shown: List<String?>, drafted: String) {
+        val expected = shown.map { pick -> Row(order, listOfNotNull(pick)) }
+        if (!waitUntil { rows() == expected }) fail("The run card shows ${rows()}, not $expected\n${tree()}")
+        home("run-card-picks-$drafted")
+    }
+
+    /** The radio buttons in the body's reading order, three to a row. */
+    private fun rows(): List<Row> {
+        val choices = CardNodes.read(instrumentation).filter { it.className == "RadioButton" }
+        return choices.chunked(order.size).map { row -> Row(row.map { it.label }, row.filter { it.checked }.map { it.label }) }
+    }
+
+    /** Presses the choice named `label` on the row at `row`, counted from the top, once the card shows it. */
+    private fun choose(label: String, row: Int) {
+        val find = { CardNodes.read(instrumentation).filter { it.className == "RadioButton" && it.label == label }.getOrNull(row)?.bounds }
+        val bounds = reveal(find) ?: run { fail("No \"$label\" on row ${row + 1}\n${tree()}"); error("unreachable") }
+        device.click(bounds.centerX(), bounds.centerY())
+        if (!waitUntil { CardNodes.read(instrumentation).filter { it.className == "RadioButton" && it.label == label }.getOrNull(row)?.checked == true })
+            fail("The press left \"$label\" on row ${row + 1} unpicked\n${tree()}")
+    }
+
+    private fun drawn(words: String) = CardNodes.read(instrumentation).any { it.label == words }
+
+    private fun reveal(where: () -> Rect?): Rect? = CardNodes.reveal(device, where)
+
+    private fun waitUntil(timeout: Long = WAIT_MS, test: () -> Boolean): Boolean = CardNodes.waitUntil(timeout, test)
+
+    private fun tree(): String = CardNodes.tree(instrumentation)
+
+    private fun JSONArray.strings(): List<String> = List(length()) { getString(it) }
+
+    private data class Row(val labels: List<String>, val picked: List<String>)
+}

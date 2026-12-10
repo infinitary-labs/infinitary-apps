@@ -30,6 +30,13 @@ export const ANDROID_PARTS = [
   { name: "join-read", test: "com.getinfinitary.app.journeys.JoinAndReadJourney", iphone: "join-read" },
   { name: "join-activity", test: "com.getinfinitary.app.journeys.JoinActivityJourney", iphone: "join-activity" },
   { name: "join-away", test: "com.getinfinitary.app.journeys.JoinAwayJourney", iphone: "join-away" },
+  // The iPhone's card parts on a thread's place, notes, the diagram's cover, drafts and a run's card: each joins its own
+  // home through `Journey` and reads a card body's page through `CardNodes`, beside them.
+  { name: "cards-place", test: "com.getinfinitary.app.journeys.CardsPlaceJourney", iphone: "cards-place" },
+  { name: "cards-notes", test: "com.getinfinitary.app.journeys.CardsNotesJourney", iphone: "cards-notes" },
+  { name: "cards-diagram", test: "com.getinfinitary.app.journeys.CardsDiagramJourney", iphone: "cards-diagram" },
+  { name: "cards-drafts", test: "com.getinfinitary.app.journeys.CardsDraftsJourney", iphone: "cards-drafts" },
+  { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];

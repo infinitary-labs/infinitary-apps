@@ -287,13 +287,13 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `cards-reader` | `testReaderCardUnsafeLine` | Phase 1 |
 | `cards-edges` | `testCardRowEdges` | Phase 1 |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
-| `cards-place` | `testThreadKeepsItsPlace` | Phase 1 |
-| `cards-notes` | `testCardNotes` | Phase 1 |
-| `cards-diagram` | `testCardDiagramCover` | Phase 1 |
+| `cards-place` | `testThreadKeepsItsPlace` | `CardsPlaceJourney` |
+| `cards-notes` | `testCardNotes` | `CardsNotesJourney` |
+| `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | Phase 2 |
 | `cards-secret-bring` | `testSecretBringFromPhone` | Phase 2 |
-| `cards-drafts` | `testCardDrafts` | Phase 1 |
-| `cards-run` | `testRunCard` | Phase 1 |
+| `cards-drafts` | `testCardDrafts` | `CardsDraftsJourney` |
+| `cards-run` | `testRunCard` | `CardsRunJourney` |
 | `cards-reads` | `testCardLiveReads` | Phase 1 |
 | `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1 |
 | `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1 |

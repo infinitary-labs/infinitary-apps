@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "eb370c889d969f09"
+    "acb3a683db2a65b6"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -42,10 +42,9 @@ Quando você corrige sua tripulação em uma resposta, seu imediato pode oferece
 Escolha **Guardar para este projeto** ou **Só desta vez**, ou responda no cartão para mudar a redação antes.
 Quando sua correção muda uma diretriz que você já tem, o cartão mostra a redação atual ao lado da proposta: as palavras removidas aparecem riscadas e as adicionadas, destacadas.
 
-Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até essa tarefa ser mesclada.
-Então o app retira a diretriz e registra isso nessa tarefa.
-Se a tarefa for fechada sem mesclagem, a diretriz continua, e seu imediato pergunta se você quer mantê-la.
-
+Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até esse trabalho ser entregue: quando a tarefa for mesclada ou, se a mudança chega a você numa versão, quando uma versão a contiver.
+Então o app retira a diretriz e registra isso na tarefa.
+Se o trabalho for fechado sem ser entregue, a diretriz continua, e seu imediato pergunta se você quer mantê-la.
 Uma diretriz é para uma destas opções, que diz quem a lê:
 
 - **Em todo lugar**: seu imediato a lê, e também cada tripulante em cada projeto, inclusive os projetos que você adicionar depois.

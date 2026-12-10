@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "eb370c889d969f09"
+    "acb3a683db2a65b6"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -42,10 +42,9 @@ Quand vous corrigez votre équipage dans une réponse, votre second peut propose
 Choisissez **Garder pour ce projet** ou **Juste cette fois**, ou répondez sur la carte pour changer d’abord la formulation.
 Quand votre correction change une consigne que vous avez déjà, la carte montre la formulation actuelle à côté de la formulation proposée : les mots retirés sont barrés et les mots ajoutés sont surlignés.
 
-Quand vous voulez qu’une règle s’applique dès maintenant pendant qu’une tâche l’intègre à l’app, votre second peut la garder jusqu’à la fusion de cette tâche.
-L’app retire alors la consigne et l’indique sur cette tâche.
-Si la tâche se ferme sans fusion, la consigne reste, et votre second vous demande s’il faut la garder.
-
+Quand vous voulez qu’une règle s’applique dès maintenant pendant qu’une tâche l’intègre à l’app, votre second peut la garder jusqu’à ce que ce travail soit livré : à la fusion de la tâche ou, si le changement vous arrive dans une version, dès qu’une version le contient.
+L’app retire alors la consigne et l’indique sur la tâche.
+Si le travail se ferme sans être livré, la consigne reste, et votre second vous demande s’il faut la garder.
 Une consigne concerne l’un de ces cas, qui dit qui la lit :
 
 - **Partout** : votre second la lit, ainsi que chaque équipier dans chaque projet, y compris les projets que vous ajoutez plus tard.

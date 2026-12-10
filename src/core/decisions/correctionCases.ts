@@ -7,6 +7,7 @@ import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import { shipsNothing } from "../orchestrator/directionsUntilTask";
 import { STABLE_CARD_ID_MAX } from "../pi/cardTool";
 import type { EmittedCardInput } from "../session/tools";
 import type { CardStore } from "../storage/cardStore";
@@ -255,7 +256,7 @@ export class CorrectionCases {
       throw new Error(`No task ${request.untilTask}: untilTask names an open task by its key.`);
     if (untilTask && untilTask.status !== "open" && untilTask.status !== "active")
       throw new Error(
-        `${untilTask.key} is closed: untilTask names an open task whose merge retires the direction.`,
+        `${untilTask.key} is closed: untilTask names an open task whose finish retires the direction.`,
       );
     const cardId =
       input.offer?.cardId ??
@@ -295,7 +296,9 @@ export class CorrectionCases {
         current: existing?.text,
         proposed: offer.text,
         quote,
-        untilKey: untilTask?.key,
+        until: untilTask
+          ? { key: untilTask.key, doneTitle: shipsNothing(untilTask) ? untilTask.title : undefined }
+          : undefined,
       }),
       actions: [
         { id: offer.declineActionId, label: CORRECTION_OFFER_WORDS.decline, declines: true },
@@ -337,7 +340,7 @@ export class CorrectionCases {
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
         // i18n-exempt: tool answer served to the first mate, never shown to a person
-        ...(offer.until ? { until: `${offer.until.key} merges` } : {}),
+        ...(offer.until ? { until: `${offer.until.key} is done` } : {}),
       },
     };
   }
@@ -689,15 +692,15 @@ function offerBody(offer: {
   current: string | undefined;
   proposed: string;
   quote: string;
-  untilKey: string | undefined;
+  until: { key: string; doneTitle: string | undefined } | undefined;
 }): string {
   const words = CORRECTION_OFFER_WORDS;
   const key = offer.taskKey ? escapeCardText(offer.taskKey) : "";
   const source = offer.taskKey
     ? filled(words.fromTask(SLOT), `<a href="#" data-inf-task="${key}">${key}</a>`)
     : escapeCardText(words.fromConversation);
-  const until = offer.untilKey
-    ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(offer.untilKey)}">${escapeCardText(offer.untilKey)}</a> merges, when the app retires it.</p>`
+  const until = offer.until
+    ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(offer.until.key)}">${escapeCardText(offer.until.key)}</a> ${offer.until.doneTitle !== undefined ? `is done (${escapeCardText(offer.until.doneTitle)})` : "merges"}, when the app retires it.</p>`
     : "";
   const wording =
     offer.current === undefined

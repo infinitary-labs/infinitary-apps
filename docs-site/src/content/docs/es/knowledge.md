@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "eb370c889d969f09"
+    "acb3a683db2a65b6"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -42,10 +42,9 @@ Cuando corriges a tu tripulación en una respuesta, tu primer oficial puede ofre
 Elige **Guardar para este proyecto** o **Solo esta vez**, o responde en la tarjeta para cambiar antes la redacción.
 Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que añade, resaltadas.
 
-Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que esa tarea se fusione.
-Entonces la app retira la directriz y lo indica en esa tarea.
-Si la tarea se cierra sin fusionarse, la directriz se mantiene, y tu primer oficial te pregunta si quieres conservarla.
-
+Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que ese trabajo se entregue: cuando la tarea se fusione o, si el cambio te llega en una versión, cuando una versión lo contenga.
+Entonces la app retira la directriz y lo indica en la tarea.
+Si el trabajo se cierra sin entregarse, la directriz se mantiene, y tu primer oficial te pregunta si quieres conservarla.
 Una directriz es para una de estas opciones, que dice quién la lee:
 
 - **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que añadas más adelante.

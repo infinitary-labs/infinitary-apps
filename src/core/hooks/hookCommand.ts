@@ -1,0 +1,136 @@
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { isAbsolute, join, resolve, sep } from "node:path";
+import { HOOK_FILE_MAX_BYTES, type HookFile, type HookPart } from "@shared/hooks";
+import { hostPlatform } from "../platform";
+
+/**
+ * The files a hook's command line names, and the line with each replaced by
+ * a placeholder for its kept copy (docs/hooks.md, "Kept copies"): only a
+ * copy of what the person approved runs, never the file as it is later.
+ *
+ * A file counts when a word of the line, quotes taken off, resolves to a
+ * regular file under the home folder or the project's folder: an absolute
+ * path, one under `~`, `$HOME` or `$CLAUDE_PROJECT_DIR` (in Claude Code's
+ * documented form `"$CLAUDE_PROJECT_DIR"/.claude/hooks/x.sh` too), or a
+ * relative path, which Claude Code runs from the project's folder. What the
+ * named programs read when they run is not pinned.
+ */
+
+export type HookPlaces = {
+  home: string;
+  /** The project's own folder, for a project's hook; never a task's working copy. */
+  project?: string;
+};
+
+/** A run of characters a shell reads as one word's text, quotes and expansions of the two folders included. */
+const WORD = /(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|<>()`'"])+/g;
+
+const sha256 = (data: Buffer) => createHash("sha256").update(data).digest("hex");
+
+/** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
+function wordPath(word: string, places: HookPlaces): string | undefined {
+  let text = "";
+  for (const piece of word.match(/"[^"]*"|'[^']*'|[^'"]+/g) ?? []) {
+    if (piece.startsWith("'")) text += piece.slice(1, -1);
+    else text += piece.startsWith('"') ? piece.slice(1, -1) : piece;
+  }
+  const project = places.project;
+  const expanded = text
+    .replace(/^~(?=\/|$)/, places.home)
+    .replace(/\$\{HOME\}|\$HOME\b/g, places.home)
+    .replace(/\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR\b/g, project ?? "\u0000");
+  if (expanded.includes("\u0000") || expanded.includes("$")) return undefined;
+  if (!expanded.includes("/") && !expanded.includes(sep)) return undefined;
+  if (expanded.startsWith("-")) return undefined;
+  return isAbsolute(expanded)
+    ? resolve(expanded)
+    : project
+      ? resolve(project, expanded)
+      : undefined;
+}
+
+const under = (path: string, folder: string) =>
+  path === folder || path.startsWith(`${folder}${sep}`);
+
+function readFile(path: string): { data: Buffer; exec: boolean } | "large" | undefined {
+  try {
+    const stat = statSync(path);
+    if (!stat.isFile()) return undefined;
+    if (stat.size > HOOK_FILE_MAX_BYTES) return "large";
+    return { data: readFileSync(path), exec: (stat.mode & 0o111) !== 0 };
+  } catch {
+    return undefined;
+  }
+}
+
+/** The files a command names and its parts, each file read now. */
+export function hookCommandFiles(
+  command: string,
+  places: HookPlaces,
+): { files: (HookFile & { data: Buffer })[]; parts: HookPart[]; large: boolean } {
+  const files: (HookFile & { data: Buffer })[] = [];
+  const parts: HookPart[] = [];
+  let large = false;
+  let at = 0;
+  for (const match of command.matchAll(WORD)) {
+    const word = match[0];
+    const path = wordPath(word, places);
+    const inside =
+      path !== undefined &&
+      (under(path, places.home) || (places.project !== undefined && under(path, places.project)));
+    const read = inside && path ? readFile(path) : undefined;
+    if (read === "large") large = true;
+    if (!path || !read || read === "large") continue;
+    const start = match.index ?? 0;
+    if (start > at) parts.push(command.slice(at, start));
+    let index = files.findIndex((file) => file.path === path);
+    if (index < 0) {
+      files.push({
+        path,
+        sha256: sha256(read.data),
+        size: read.data.length,
+        exec: read.exec,
+        data: read.data,
+      });
+      index = files.length - 1;
+    }
+    parts.push({ file: index });
+    at = start + word.length;
+  }
+  if (at < command.length) parts.push(command.slice(at));
+  return { files, parts, large };
+}
+
+/** A path as one shell word, in single quotes. */
+export function shellWord(path: string, platform: NodeJS.Platform = hostPlatform()): string {
+  if (platform === "win32") return `"${path.replace(/"/g, '""')}"`;
+  return `'${path.replace(/'/g, `'\\''`)}'`;
+}
+
+/**
+ * The command line that runs, each file part naming its kept copy (`copy`
+ * gives a file index's path), or undefined when a copy is missing.
+ */
+export function runLine(
+  parts: readonly HookPart[],
+  copy: (index: number) => string | undefined,
+  platform: NodeJS.Platform = hostPlatform(),
+): string | undefined {
+  let line = "";
+  for (const part of parts) {
+    if (typeof part === "string") {
+      line += part;
+      continue;
+    }
+    const path = copy(part.file);
+    if (!path) return undefined;
+    line += shellWord(path, platform);
+  }
+  return line;
+}
+
+/** Where a kept copy sits under a folder of copies: its fingerprint, then its own name. */
+export function keptCopyPath(root: string, file: { sha256: string; name: string }): string {
+  return join(root, file.sha256, file.name);
+}

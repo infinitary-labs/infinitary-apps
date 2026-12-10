@@ -228,7 +228,7 @@ type ClaudeSessionOptionsInput = {
      * A crewmate's action gate (`claudeActionGate`, docs/action-gate.md):
      * its hook before every call, and its answer to the client's prompts.
      */
-    actionGate?: { hook: HookCallback; canUseTool: CanUseTool };
+    actionGate?: { hook: HookCallback; canUseTool: CanUseTool; after?: HookCallback };
   };
 };
 
@@ -303,6 +303,7 @@ function sessionHooks(
   skillHooks?: HookCallback,
   searchGate?: HookCallback,
   actionGate?: HookCallback,
+  afterGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
@@ -315,6 +316,7 @@ function sessionHooks(
   const hooks: NonNullable<Options["hooks"]> = {
     ...(gates.length > 0 ? { PreToolUse: [{ hooks: gates }] } : {}),
     ...(tools.length > 0 ? { PostToolBatch: [{ hooks: [claudeToolNameHint(tools)] }] } : {}),
+    ...(afterGate ? { PostToolUse: [{ hooks: [afterGate] }] } : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
 }
@@ -499,6 +501,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           ? claudeWebSearchGate(spec.providerSearch)
           : undefined,
         attachment.actionGate?.hook,
+        attachment.actionGate?.after,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

@@ -55,6 +55,28 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A person's hooks cross the connection with each prompt and their kept
+  // copies travel in the personal set (docs/hooks.md); the list and each
+  // copy stay inside one message and one set.
+  "src/shared/hooks.ts": {
+    HOOK_TIMEOUT_MAX_SECONDS: physical(
+      "a timer waits at most 2^31 - 1 ms; a longer time limit waits that long, about 24 days",
+    ),
+    HOOKS_MAX: physical(
+      "hooks past the 64th are listed as Not run; the person removes hooks they no longer use",
+    ),
+    HOOK_FILE_MAX_BYTES: physical(
+      "a hook whose command names a file over 1 MiB is listed as Not run; the person points the command at a smaller script",
+    ),
+    HOOK_COMMAND_MAX: physical(
+      "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
+    ),
+  },
+  "src/core/hooks/hookRunner.ts": {
+    OUTPUT_MAX: physical(
+      "a hook's output past 64 KiB per stream is not read; its exit code still decides, and the hook writes its answer first",
+    ),
+  },
   "src/shared/planParts.ts": {
     PLAN_PART_GOAL_MAX: record(
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",

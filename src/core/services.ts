@@ -1,3 +1,4 @@
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
@@ -55,8 +56,9 @@ import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
 import { PassSteps, type StepRunner } from "./freeze/passSteps";
 import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
+import { HomeHooks } from "./hooks/homeHooks";
 import type { HostCapabilities } from "./host";
-import { captureLoginPath } from "./hostEnv";
+import { captureLoginPath, hostEnv } from "./hostEnv";
 import { HomeImages } from "./image/homeImages";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
@@ -689,7 +691,20 @@ export async function createServices(
   // The browsers of tasks there, composed below with this Mac's own.
   let browsersThere: PlacedBrowsers | undefined;
   // The home's personal set, kept on each computer that runs work (docs/personal-resources.md).
-  const homePersonalSet = homePersonalSetOver(settings, { now: ticker.now });
+  // The person's own hooks for crew work, run at every crewmate's gate (docs/hooks.md).
+  const homeHooks = new HomeHooks({
+    saved: { get: () => settings.getHooks(), set: (hooks) => settings.setHooks(hooks) },
+    copies: join(paths.userData, "hooks", "files"),
+    home: hostEnv().HOME ?? homedir(),
+    projects: () => repos.list().map((repo) => ({ id: repo.id, name: repo.name, path: repo.path })),
+    now: ticker.now,
+  });
+  const homePersonalSet = homePersonalSetOver(settings, {
+    now: ticker.now,
+    hooks: { enabled: () => homeHooks.enabled(), files: () => homeHooks.setFiles() },
+  });
+  // A hook turned on or off is a new set: computers that run work are sent its copies.
+  homeHooks.onChange(() => void homePersonalSet.current().catch(() => {}));
   const placed = startHomePlacedSessions({
     tasks,
     paths,
@@ -1011,6 +1026,7 @@ export async function createServices(
     slots,
     settings,
     homePersonalSet,
+    homeHooks,
     runbooks,
     sourceLocation,
     sessionFactories,
@@ -1686,6 +1702,7 @@ export async function createServices(
     computerPort,
     policy,
     localYes: yesAtHome.localYes,
+    hooks: homeHooks,
     saidPolicies,
     claudePolicy: async () => {
       const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);

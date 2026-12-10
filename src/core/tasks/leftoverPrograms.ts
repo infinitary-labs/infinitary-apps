@@ -58,7 +58,7 @@ export type LeftoverSweep = {
 };
 
 /** Ends a program and every program under it on Windows, by force; `fallback` where taskkill cannot start. */
-function endWindowsTree(pid: number, fallback: () => void): void {
+export function endWindowsTree(pid: number, fallback: () => void): void {
   const root = process.env.SystemRoot ?? "C:\\Windows";
   const kill = spawn(join(root, "System32", "taskkill.exe"), ["/F", "/T", "/PID", String(pid)], {
     env: hostEnv(),

@@ -212,6 +212,10 @@ export class IncomingHomeMove {
     }
   }
 
+  async drain(): Promise<void> {
+    await Promise.allSettled([...this.arriving.values(), ...this.abandoning.values()]);
+  }
+
   /**
    * The lock the first mate's Secrets cross sealed to (docs/devices.md,
    * "Secrets in a move"): this computer's own, or one made now when it keeps

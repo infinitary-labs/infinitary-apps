@@ -235,7 +235,7 @@ export function outgoingHomeMove(
       leaveBehind(userData, services.devices, deviceId, leave, (line) =>
         console.warn(`[home-move] ${line}`),
       ),
-    localTasks: async (to) => {
+    localTasks: async (to, signal) => {
       const found: LocalTask[] = [];
       for (const record of services.tasks.listActive()) {
         if (services.supervisor.moves.computerOf(record) !== RUNS_ON_THIS_MAC) continue;
@@ -247,7 +247,8 @@ export function outgoingHomeMove(
               ...(move.problem ? { problem: `${handle} cannot move: ${move.problem}` } : {}),
             }
           : undefined;
-        const options = await services.supervisor.moves.readMoveOptions(record.id);
+        signal?.throwIfAborted();
+        const options = await services.supervisor.moves.readMoveOptions(record.id, new Set([to]));
         // Movable means movable to this computer: its own refusal shows before the click.
         const destination = options.ok
           ? options.destinations.find((each) => each.id === to)

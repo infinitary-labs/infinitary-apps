@@ -379,9 +379,6 @@ export class NearbyMacs {
     const look = this.look;
     let done = false;
     let running: { stop: () => void } | null = null;
-    const stop = () => {
-      finish(false, true);
-    };
     const finish = () => {
       if (done) return;
       done = true;

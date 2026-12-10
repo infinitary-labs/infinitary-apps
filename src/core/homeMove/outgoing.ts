@@ -214,7 +214,7 @@ export type OutgoingHost = {
    */
   leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
   /** The started tasks on this computer, each read against moving to `to`. */
-  localTasks: (to: string) => Promise<LocalTask[]>;
+  localTasks: (to: string, signal?: AbortSignal) => Promise<LocalTask[]>;
   moveTask: (taskId: string, to: string) => Promise<{ ok: boolean; text: string }>;
   cancelTask: (taskId: string) => void;
   /** The project folders the first mate keeps, but the personal workspace, which is in the record. */
@@ -452,6 +452,7 @@ export class OutgoingHomeMove {
       return { deviceId, name, gaps, secrets };
     }
     let facts: HomeMoveFacts;
+    signal?.throwIfAborted();
     try {
       facts = homeMoveFactsSchema.parse(await this.host.ask(deviceId, HOME_READY_ORDER, []));
     } catch {
@@ -523,7 +524,8 @@ export class OutgoingHomeMove {
         text: words.spaceHere(await this.host.ownName(), free, needsHere),
         ...offer(free, needsHere),
       });
-    const tasks = await this.host.localTasks(deviceId);
+    signal?.throwIfAborted();
+    const tasks = await this.host.localTasks(deviceId, signal);
     // A computer that stopped answering is its own line, once, never a reason a task cannot move.
     if (tasks.some((task) => !task.movable && task.unanswered))
       gaps.push({ id: "stopped-answering", level: "blocks", text: words.stoppedAnswering(shown) });
@@ -747,6 +749,7 @@ export class OutgoingHomeMove {
       // the Ready list the captain read may have said they go.
       if (checked.stay) secrets = "stay";
       if (checked.secrets === "move") {
+        signal?.throwIfAborted();
         const answer = await this.confirmSecrets(
           move,
           deviceId,
@@ -836,7 +839,7 @@ export class OutgoingHomeMove {
     // Back in reach, or with an order on its way, the destination may be starting the first mate.
     if (
       running.asking ||
-      this.host.inReach(running.to) ||
+      (!running.remoteSignal?.aborted && this.host.inReach(running.to)) ||
       running.outSince === undefined ||
       now - running.outSince < (this.host.offerMs ?? START_HERE_OFFER_MS)
     )
@@ -1020,6 +1023,7 @@ export class OutgoingHomeMove {
     const pending = readPendingMove(this.host.stagingDir);
     if (!pending || this.running) return false;
     const running: Running = {
+      remoteSignal: this.host.remoteAccessSignal?.(),
       move: pending.move,
       to: pending.to,
       name: pending.name,
@@ -1143,7 +1147,7 @@ export class OutgoingHomeMove {
   private async untilAnswered(running: Running, ask: () => Promise<unknown>): Promise<unknown> {
     for (;;) {
       if (running.startedHere) throw new StartedHere();
-      if (this.host.inReach(running.to)) {
+      if (!running.remoteSignal?.aborted && this.host.inReach(running.to)) {
         // Back in reach: the wait starts over, and the offer goes until it is out again.
         running.outSince = undefined;
         if (running.offered) {
@@ -1153,6 +1157,8 @@ export class OutgoingHomeMove {
       }
       running.asking = true;
       try {
+        // The pending mark remains for numbered local recovery, not a fresh remote attempt.
+        if (running.remoteSignal?.aborted) throw new DeviceOutOfReachError();
         const answer = await ask();
         if (running.startedHere) throw new StartedHere();
         running.outSince = undefined;
@@ -1187,7 +1193,8 @@ export class OutgoingHomeMove {
     const words = HOME_MOVE_WORDS;
     const asked = new Set<string>();
     for (;;) {
-      const local = await this.host.localTasks(running.to);
+      running.remoteSignal?.throwIfAborted();
+      const local = await this.host.localTasks(running.to, running.remoteSignal);
       if (local.some((task) => !task.movable && task.unanswered && !asked.has(task.id)))
         throw new Error(words.stoppedAnswering(this.shownOf(running.to, running.name)));
       const stays = local.find((task) => !task.movable && !asked.has(task.id));
@@ -1207,6 +1214,7 @@ export class OutgoingHomeMove {
       }
       for (const task of left) {
         if (asked.has(task.id)) continue;
+        running.remoteSignal?.throwIfAborted();
         asked.add(task.id);
         const done = await this.host.moveTask(task.id, running.to);
         if (!done.ok) throw new Error(done.text);
@@ -1218,7 +1226,7 @@ export class OutgoingHomeMove {
         asked.size - left.length,
         asked.size,
       );
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      await wait(1_000, undefined, { signal: running.remoteSignal });
     }
   }
 

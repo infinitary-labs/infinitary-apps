@@ -964,6 +964,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }),
     ]).finally(() => clearTimeout(limit));
     ending = letGo
+      .then(() => homeMove.drain())
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
@@ -1339,6 +1340,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (options.tailscale) sayTailscale(options.tailscale.status());
     },
     onInvoke: async (channel, args) => {
+      remoteSignal.throwIfAborted();
       if (stopped) throw new Error("This computer is stopping.");
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);

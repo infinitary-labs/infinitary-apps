@@ -624,6 +624,8 @@ async function runCommand(
       });
       if (finished === "busy") return 1;
       if (finished) return finished.unremoved ? 1 : 0;
+      // A local move or recovery may have completed under a different remote policy.
+      if (signal?.aborted) return refused();
       // A development run may stand in the publisher check a download here
       // runs, for a stand-in release a test serves; an installed app never does.
       const verifier = place.packaged ? undefined : settingFrom(context.env, "CODESIGN")?.trim();

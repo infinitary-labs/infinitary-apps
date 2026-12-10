@@ -23,7 +23,6 @@ import {
   FETCH_SOURCE_PATH,
   invokeArgs,
   listedChanges,
-  PAIR_BODY_MAX_BYTES,
   PAIR_PATH,
   REMOVAL_NOTICE,
   REPLACED_PUSH_CHANNEL,
@@ -117,7 +116,6 @@ import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { reposFor } from "./projectFileCompatibility";
 import { readBody } from "./requestBody";
-import { checkWhileWaiting, REQUEST_CHECKS_IDLE_MS } from "./requestChecks";
 import { webSearchServicesFor } from "./webSearchServicesCompatibility";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */

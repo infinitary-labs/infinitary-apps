@@ -94,6 +94,7 @@ import type {
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
+import type { HooksChange, HooksView } from "./hooks";
 import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration";
 import type {
   IntegrationAddHow,
@@ -1060,6 +1061,9 @@ export type FirstmateApi = {
     /** The person's Crew actions pick and what the policy allows (docs/managed-policy.md). */
     getCrewActions: () => Promise<CrewActionsView>;
     setCrewActions: (pick: ApprovalMode) => Promise<CrewActionsView>;
+    /** The person's own hooks for crew work (docs/hooks.md). */
+    getHooks: () => Promise<HooksView>;
+    changeHooks: (change: HooksChange) => Promise<HooksView>;
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;

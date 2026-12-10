@@ -4,6 +4,7 @@ import {
   type CrewActionsView,
   crewApprovalMode,
 } from "@shared/approvalMode";
+import type { HooksChange } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import type { ImageGenerationRow } from "@shared/imageGeneration";
 import { PolicyLocked } from "@shared/managedPolicy";
@@ -46,6 +47,7 @@ export function plainSettingsChannels(
     | "webSearchKeys"
     | "images"
     | "policy"
+    | "hooks"
   > &
     Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
@@ -89,6 +91,8 @@ export function plainSettingsChannels(
       services.settings.setCrewApprovalMode(pick);
       return crewActionsView(services);
     },
+    "inf:settings:hooks:get": () => services.hooks.view(),
+    "inf:settings:hooks:change": (change: HooksChange) => services.hooks.change(change),
     "inf:settings:summary-point:get": () => summaryPointView(services),
     "inf:settings:summary-point:set": (point: SummaryPoint) => {
       services.settings.setSummaryPoint(point);

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "d475311c3a7fb237"
+    "f0dd0c0856ce8813"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -63,6 +63,10 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 - **登入時啟動** 會在你登入電腦時打開 Infinitary。
 - **在 Dock 中顯示**（在 Mac 上）關閉時會隱藏 Dock 圖示，視窗則會保留。
 - **大副需要我時通知我** 會在視窗位於背景時，為決定和回報傳送安靜的通知。
+- **Hook** 會在每次船員呼叫前後執行你自己的 Claude Code Hook，在 Claude、Pi 和 Antigravity 模型上都一樣。
+  它一開始是關閉的；開啟後，它會列出你的 Claude Code 使用者設定、專案的 `.claude` 設定中的每個 Hook，以及你在這裡新增的 Hook，並附上確切的指令和它執行的檔案。
+  在你按下某個 Hook 的 **開啟** 之前，它都不會執行；Hook 可以停止一次呼叫，或把它的結果判為失敗。
+  如果之後 Hook 的指令或檔案有變更，它會顯示 **已變更**，你開啟時的版本會繼續執行，直到你按下 **重新開啟**。
 - **聽寫** 讓你按一下或按住某個鍵來用說的代替打字，聲音會在你的電腦上轉成文字。
   關閉時，那個鍵和麥克風就留給其他 App 使用。
   請看 [大副](/zh-hant/the-first-mate/#talk-instead-of-typing)。

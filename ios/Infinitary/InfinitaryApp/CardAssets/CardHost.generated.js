@@ -6725,7 +6725,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Es wird geprüft, ob Antigravity auf diesem Computer bereits angemeldet ist...`;
       case "es":
-        return `Comprobando si Antigravity ya tiene la sesión iniciada en esta computadora...`;
+        return `Comprobando si Antigravity ya tiene la sesión iniciada en esta computadora…`;
       case "fr":
         return `Vérification de la connexion d'Antigravity sur cet ordinateur...`;
       case "ja":
@@ -6911,7 +6911,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Google wird im Browser geöffnet, um dich bei Antigravity anzumelden...`;
       case "es":
-        return `Abriendo Google en tu navegador para iniciar sesión en Antigravity...`;
+        return `Abriendo Google en tu navegador para iniciar sesión en Antigravity…`;
       case "fr":
         return `Ouverture de Google dans votre navigateur pour vous connecter à Antigravity...`;
       case "ja":
@@ -7477,7 +7477,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Google hat den Durchgang beendet, weil das Kontingent deines Tarifs für Antigravity aufgebraucht ist.`;
       case "es":
-        return `Google terminó el turno porque se agotó la cuota de tu plan para Antigravity.`;
+        return `Google terminó el turno porque se agotó la asignación de tu plan para Antigravity.`;
       case "fr":
         return `Google a mis fin au tour, car le quota de votre forfait pour Antigravity est épuisé.`;
       case "ja":
@@ -8014,7 +8014,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieses Claude-Konto ist bereits verbunden. Um ein weiteres hinzuzufügen, melde dich bei einem anderen Claude-Konto an.`;
       case "es":
-        return `Esta cuenta de Claude ya está conectada. Para añadir otra, inicia sesión en una cuenta de Claude distinta.`;
+        return `Esta cuenta de Claude ya está conectada. Para agregar otra, inicia sesión en una cuenta de Claude distinta.`;
       case "fr":
         return `Ce compte Claude est déjà connecté. Pour en ajouter un autre, connectez-vous à un autre compte Claude.`;
       case "ja":
@@ -8172,7 +8172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Das ist ein anderes Claude-Konto als das, das dieses Abo hatte. Melde dich beim selben Konto an, oder trenne dieses Abo und füge das andere Konto hinzu.`;
       case "es":
-        return `Esa cuenta de Claude no es la que tenía esta suscripción. Inicia sesión en la misma cuenta, o desconecta esta suscripción y añade la otra cuenta.`;
+        return `Esa cuenta de Claude no es la que tenía esta suscripción. Inicia sesión en la misma cuenta, o desconecta esta suscripción y agrega la otra cuenta.`;
       case "fr":
         return `Ce compte Claude n’est pas celui de cet abonnement. Connectez-vous au même compte, ou déconnectez cet abonnement et ajoutez l’autre compte.`;
       case "ja":
@@ -8268,7 +8268,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Warten auf ${site} ...`;
       case "es":
-        return `Esperando a ${site}...`;
+        return `Esperando a ${site}…`;
       case "fr":
         return `En attente de ${site}...`;
       case "ja":
@@ -8675,7 +8675,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird verbunden ...`;
       case "es":
-        return `Conectando...`;
+        return `Conectando…`;
       case "fr":
         return `Connexion...`;
       case "ja":
@@ -9208,7 +9208,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird kopiert ...`;
       case "es":
-        return `Copiando...`;
+        return `Copiando…`;
       case "fr":
         return `Copie...`;
       case "ja":
@@ -12479,7 +12479,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary kann eigene Verbindungen aus einer Datei im models.json-Format von Pi lesen und ändert sie nie. Du gibst jede Verbindung hier mit dem eigenen Schlüssel dieses Computers frei.`;
       case "es":
-        return `Infinitary puede leer conexiones propias desde un archivo en el formato models.json de Pi, y nunca lo cambia. Apruebas cada conexión aquí con la clave propia de este ordenador.`;
+        return `Infinitary puede leer conexiones propias desde un archivo en el formato models.json de Pi, y nunca lo cambia. Apruebas cada conexión aquí con la clave propia de esta computadora.`;
       case "fr":
         return `Infinitary peut lire des connexions personnalisées depuis un fichier au format models.json de Pi, sans jamais le modifier. Vous approuvez chaque connexion ici avec la clé propre à cet ordinateur.`;
       case "ja":
@@ -12572,7 +12572,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary verwendet nie einen Schlüssel aus der Datei. Gib beim Freigeben den eigenen Schlüssel dieses Computers ein.`;
       case "es":
-        return `Infinitary nunca usa una clave del archivo. Escribe la clave propia de este ordenador al aprobar.`;
+        return `Infinitary nunca usa una clave del archivo. Escribe la clave propia de esta computadora al aprobar.`;
       case "fr":
         return `Infinitary n’utilise jamais une clé du fichier. Saisissez la clé propre à cet ordinateur au moment d’approuver.`;
       case "ja":
@@ -18646,7 +18646,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Um einen gespeicherten Reset aus Infinitary einzulösen, braucht dieser Computer Codex ${floor} oder neuer. Installiere Codex oder löse den Reset auf ${site} ein.`;
       case "es":
-        return `Para usar un restablecimiento guardado desde Infinitary, este equipo necesita Codex ${floor} o posterior. Instala Codex o usa el restablecimiento en ${site}.`;
+        return `Para usar un restablecimiento guardado desde Infinitary, esta computadora necesita Codex ${floor} o posterior. Instala Codex o usa el restablecimiento en ${site}.`;
       case "fr":
         return `Utiliser une réinitialisation enregistrée depuis Infinitary demande Codex ${floor} ou plus récent sur cet ordinateur. Installez Codex, ou utilisez la réinitialisation sur ${site}.`;
       case "ja":
@@ -18744,7 +18744,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer hat Codex ${version2}; zum Einlösen eines gespeicherten Resets braucht es ${floor} oder neuer. Aktualisiere Codex oder löse den Reset auf ${site} ein.`;
       case "es":
-        return `Este equipo tiene Codex ${version2} y para usar un restablecimiento guardado se necesita ${floor} o posterior. Actualiza Codex o usa el restablecimiento en ${site}.`;
+        return `Esta computadora tiene Codex ${version2} y para usar un restablecimiento guardado se necesita ${floor} o posterior. Actualiza Codex o usa el restablecimiento en ${site}.`;
       case "fr":
         return `Cet ordinateur a Codex ${version2}, et utiliser une réinitialisation enregistrée demande ${floor} ou plus récent. Mettez Codex à jour, ou utilisez la réinitialisation sur ${site}.`;
       case "ja":
@@ -18869,7 +18869,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wenn dein Browser auf einem anderen Computer ist, füge die Adresse ein, bei der seine Seite nach der Anmeldung gelandet ist.`;
       case "es":
-        return `Si tu navegador está en otro equipo, pega la dirección en la que terminó su página después de iniciar sesión.`;
+        return `Si tu navegador está en otra computadora, pega la dirección en la que terminó su página después de iniciar sesión.`;
       case "fr":
         return `Si votre navigateur est sur un autre ordinateur, collez l’adresse où sa page s’est arrêtée après la connexion.`;
       case "ja":
@@ -19604,7 +19604,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Die Notizen der Automatisierung "${rule}" haben sich geändert, nachdem diese Aufgabe sie bekommen hat; die Zeilen, die sie hinzugefügt hat und die den neueren Notizen fehlen, gehen an die nächste Aufgabe dieser Automatisierung`;
       case "es":
-        return `Las notas de la automatización "${rule}" cambiaron después de entregarse a esta tarea; las líneas que añadió y que faltan en las notas más nuevas pasan a la siguiente tarea de esa automatización`;
+        return `Las notas de la automatización "${rule}" cambiaron después de entregarse a esta tarea; las líneas que agregó y que faltan en las notas más nuevas pasan a la siguiente tarea de esa automatización`;
       case "fr":
         return `Les notes de l’automatisation "${rule}" ont changé après leur remise à cette tâche ; les lignes qu’elle a ajoutées et qui manquent aux notes plus récentes passent à la prochaine tâche de cette automatisation`;
       case "ja":
@@ -21981,7 +21981,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. ${account} ${where} nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.`;
       case "es":
-        return `Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. ${account} ${where} todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.`;
+        return `Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. ${account} ${where} todavía usa el inicio de sesión de Antigravity del Terminal de esa computadora.`;
       case "fr":
         return `Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. ${account} ${where} utilise encore la connexion Antigravity du Terminal de cet ordinateur.`;
       case "ja":
@@ -22045,7 +22045,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Melde dich einmal mit einem eingefügten Code an, dann wechselt ${account} dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.`;
       case "es":
-        return `Inicia sesión una vez con un código pegado y ${account} pasará a su propia carpeta allí. El inicio de sesión del Terminal de ese equipo sigue igual.`;
+        return `Inicia sesión una vez con un código pegado y ${account} pasará a su propia carpeta allí. El inicio de sesión del Terminal de esa computadora sigue igual.`;
       case "fr":
         return `Connectez-vous une fois avec un code collé et ${account} passera dans son propre dossier là-bas. La connexion du Terminal de cet ordinateur reste inchangée.`;
       case "ja":
@@ -25551,7 +25551,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Jedes Claude-Konto hat jetzt seinen eigenen Claude-Code-Ordner, daher können mehrere gleichzeitig verbunden sein. ${account} ${where} nutzt noch die Claude-Anmeldung des Terminals dieses Computers.`;
       case "es":
-        return `Cada cuenta de Claude tiene ahora su propia carpeta de Claude Code, así que puedes conectar varias a la vez. ${account} ${where} sigue usando el inicio de sesión de Claude que usa la Terminal de ese ordenador.`;
+        return `Cada cuenta de Claude tiene ahora su propia carpeta de Claude Code, así que puedes conectar varias a la vez. ${account} ${where} sigue usando el inicio de sesión de Claude que usa la Terminal de esa computadora.`;
       case "fr":
         return `Chaque compte Claude a désormais son propre dossier Claude Code, ce qui permet d'en connecter plusieurs à la fois. ${account} ${where} utilise encore la connexion Claude du Terminal de cet ordinateur.`;
       case "ja":
@@ -25615,7 +25615,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Melde dich einmal mit einem eingefügten Code an, dann zieht ${account} dort in seinen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt, wie sie ist.`;
       case "es":
-        return `Inicia sesión una vez con un código pegado y ${account} pasará a su propia carpeta allí. El inicio de sesión de la Terminal de ese ordenador se queda como está.`;
+        return `Inicia sesión una vez con un código pegado y ${account} pasará a su propia carpeta allí. El inicio de sesión de la Terminal de esa computadora se queda como está.`;
       case "fr":
         return `Connectez-vous une fois avec un code collé et ${account} passe dans son propre dossier sur cet ordinateur. La connexion du Terminal de cet ordinateur reste telle quelle.`;
       case "ja":
@@ -26217,7 +26217,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Diese Arbeit läuft ${where}, und ${to} ist dort ebenfalls angemeldet, daher bleibt die Arbeit auf diesem Computer.`;
       case "es":
-        return `Este trabajo se ejecuta ${where} y ${to} también tiene la sesión iniciada allí, así que el trabajo se queda en ese ordenador.`;
+        return `Este trabajo se ejecuta ${where} y ${to} también tiene la sesión iniciada allí, así que el trabajo se queda en esa computadora.`;
       case "fr":
         return `Ce travail tourne ${where}, et ${to} y est aussi connecté, donc le travail reste sur cet ordinateur.`;
       case "ja":
@@ -26438,7 +26438,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Diese Einstellungen, jede nur, wenn du im Panel klickst oder eine Taste drückst. Es löscht nie etwas.`;
       case "es":
-        return `Estos ajustes, cada uno solo cuando haces clic o pulsas una tecla en el panel. Nunca borra nada.`;
+        return `Estos ajustes, cada uno solo cuando haces clic o presionas una tecla en el panel. Nunca borra nada.`;
       case "fr":
         return `Ces réglages, chacun seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne supprime jamais rien.`;
       case "ja":
@@ -26719,7 +26719,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Aufgaben, jede nur, wenn du darin klickst oder eine Taste drückst. Es kann nie zusammenführen oder verwerfen.`;
       case "es":
-        return `Tus tareas, cada una solo cuando haces clic o pulsas una tecla en el panel. Nunca puede fusionar ni descartar.`;
+        return `Tus tareas, cada una solo cuando haces clic o presionas una tecla en el panel. Nunca puede fusionar ni descartar.`;
       case "fr":
         return `Vos tâches, chacune seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne peut jamais fusionner ni abandonner.`;
       case "ja":
@@ -30842,7 +30842,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Rahmen ziehen oder Stelle drücken · Pfeile bewegen den Rahmen, Shift ändert die Größe, Enter schreibt die Notiz`;
       case "es":
-        return `Arrastra un recuadro o pulsa un punto · las flechas mueven el recuadro, Mayús cambia su tamaño, Enter escribe la nota`;
+        return `Arrastra un recuadro o presiona un punto · las flechas mueven el recuadro, Mayús cambia su tamaño, Enter escribe la nota`;
       case "fr":
         return `Tracez un cadre ou appuyez sur un point · les flèches déplacent le cadre, Maj le redimensionne, Enter écrit la note`;
       case "ja":
@@ -31000,7 +31000,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Die Seite steht still · Stelle drücken, Rahmen ziehen oder zeichnen · Pfeile gehen durch die Seite, Enter schreibt die Notiz`;
       case "es":
-        return `La página está detenida · pulsa un punto, arrastra un recuadro o dibuja · las flechas recorren la página, Enter escribe la nota`;
+        return `La página está detenida · presiona un punto, arrastra un recuadro o dibuja · las flechas recorren la página, Enter escribe la nota`;
       case "fr":
         return `La page est figée · appuyez sur un point, tracez un cadre ou dessinez · les flèches parcourent la page, Enter écrit la note`;
       case "ja":
@@ -46390,7 +46390,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Diese Datei ist größer als 1 GB, das Maximum, das ein Crewmate kopieren kann.`;
       case "es":
-        return `Ese archivo supera 1 GB, el máximo que un compañero puede copiar.`;
+        return `Ese archivo supera 1 GB, el máximo que un tripulante puede copiar.`;
       case "fr":
         return `Ce fichier dépasse 1 Go, le maximum qu’un équipier peut copier.`;
       case "ja":
@@ -46453,7 +46453,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Ordner konnte nicht als Projekt hinzugefügt werden.`;
       case "es":
-        return `No se pudo añadir esa carpeta como proyecto.`;
+        return `No se pudo agregar esa carpeta como proyecto.`;
       case "fr":
         return `Impossible d’ajouter ce dossier comme projet.`;
       case "ja":
@@ -52338,7 +52338,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Weiteren ersten Offizier hinzufügen`;
       case "es":
-        return `Añadir otro primer oficial`;
+        return `Agregar otro primer oficial`;
       case "fr":
         return `Ajouter un autre second`;
       case "ja":
@@ -52774,7 +52774,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Auf diesem Computer`;
       case "es":
-        return `En este ordenador`;
+        return `En esta computadora`;
       case "fr":
         return `Sur cet ordinateur`;
       case "ja":
@@ -58740,7 +58740,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} baut den Code dieses Computers.`;
       case "es":
-        return `${device} está compilando el código de este ordenador.`;
+        return `${device} está compilando el código de esta computadora.`;
       case "fr":
         return `${device} compile le code de cet ordinateur.`;
       case "ja":
@@ -58805,7 +58805,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer führt Infinitary aus seinem Code beim Commit ${commit} aus, und ${device} führt einen anderen Build aus. Angleichen lässt ${device} diesen committeten Code holen, bauen und damit starten. Nicht committete Änderungen bleiben auf diesem Computer.`;
       case "es":
-        return `Este ordenador usa Infinitary desde su código en el commit ${commit}, y ${device} usa otra compilación. Igualar hace que ${device} obtenga ese código confirmado, lo compile y se inicie con él. Los cambios sin confirmar se quedan en este ordenador.`;
+        return `Esta computadora usa Infinitary desde su código en la confirmación ${commit}, y ${device} usa otra compilación. Igualar hace que ${device} obtenga ese código confirmado, lo compile y se inicie con él. Los cambios sin confirmar se quedan en esta computadora.`;
       case "fr":
         return `Cet ordinateur exécute Infinitary à partir de son code au commit ${commit}, et ${device} exécute une autre compilation. Aligner fait récupérer ce code commité par ${device}, qui le compile et démarre avec. Les changements non commités restent sur cet ordinateur.`;
       case "ja":
@@ -58837,7 +58837,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Beim ersten Mal fragt ${device} eventuell einmal nach dem Mac-Passwort, damit dieser Build die dort gespeicherten Passwörter lesen kann.`;
       case "es":
-        return `La primera vez, ${device} puede pedir una vez la contraseña del Mac para que esta compilación lea las contraseñas guardadas allí.`;
+        return `La primera vez, ${device} puede pedir una vez la contraseña de la Mac para que esta compilación lea las contraseñas guardadas allí.`;
       case "fr":
         return `La première fois, ${device} peut demander une fois le mot de passe du Mac, pour que cette compilation lise les mots de passe enregistrés là-bas.`;
       case "ja":
@@ -58931,7 +58931,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Du wirst für ${device} nur einmal gefragt. Danach gleicht er sich von selbst an, sobald dieser Computer anderen Code ausführt.`;
       case "es":
-        return `Se te pregunta una sola vez por ${device}. Después, se iguala solo cada vez que este ordenador use otro código.`;
+        return `Se te pregunta una sola vez por ${device}. Después, se iguala solo cada vez que esta computadora use otro código.`;
       case "fr":
         return `On vous le demande une seule fois pour ${device}. Ensuite, il s’aligne de lui-même chaque fois que cet ordinateur exécute un autre code.`;
       case "ja":
@@ -58995,7 +58995,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Den Code dieses Computers auf ${device} ausführen?`;
       case "es":
-        return `¿Usar el código de este ordenador en ${device}?`;
+        return `¿Usar el código de esta computadora en ${device}?`;
       case "fr":
         return `Exécuter le code de cet ordinateur sur ${device} ?`;
       case "ja":
@@ -59027,7 +59027,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} konnte den Code dieses Computers nicht bauen.`;
       case "es":
-        return `${device} no pudo compilar el código de este ordenador.`;
+        return `${device} no pudo compilar el código de esta computadora.`;
       case "fr":
         return `${device} n’a pas pu compiler le code de cet ordinateur.`;
       case "ja":
@@ -59059,7 +59059,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} konnte den Code dieses Computers nicht holen.`;
       case "es":
-        return `${device} no pudo obtener el código de este ordenador.`;
+        return `${device} no pudo obtener el código de esta computadora.`;
       case "fr":
         return `${device} n’a pas pu récupérer le code de cet ordinateur.`;
       case "ja":
@@ -59091,7 +59091,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} konnte seinen Build des Codes dieses Computers nicht starten. Angleichen baut ihn dort erst wieder, wenn dieser Computer anderen Code ausführt.`;
       case "es":
-        return `${device} no pudo iniciar su compilación del código de este ordenador, así que Igualar no la vuelve a compilar allí hasta que este ordenador use otro código.`;
+        return `${device} no pudo iniciar su compilación del código de esta computadora, así que Igualar no la vuelve a compilar allí hasta que esta computadora use otro código.`;
       case "fr":
         return `${device} n’a pas pu démarrer sa compilation du code de cet ordinateur : Aligner ne la recompile pas là-bas tant que cet ordinateur n’exécute pas un autre code.`;
       case "ja":
@@ -59123,7 +59123,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} konnte nicht installieren, was der Code dieses Computers braucht.`;
       case "es":
-        return `${device} no pudo instalar lo que necesita el código de este ordenador.`;
+        return `${device} no pudo instalar lo que necesita el código de esta computadora.`;
       case "fr":
         return `${device} n’a pas pu installer ce dont le code de cet ordinateur a besoin.`;
       case "ja":
@@ -59155,7 +59155,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} hat den Code dieses Computers gebaut, konnte aber nicht damit starten.`;
       case "es":
-        return `${device} compiló el código de este ordenador, pero no pudo iniciarse con él.`;
+        return `${device} compiló el código de esta computadora, pero no pudo iniciarse con él.`;
       case "fr":
         return `${device} a compilé le code de cet ordinateur mais n’a pas pu démarrer avec.`;
       case "ja":
@@ -59187,7 +59187,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} braucht Node und pnpm, um den Code dieses Computers zu bauen.`;
       case "es":
-        return `${device} necesita Node y pnpm para compilar el código de este ordenador.`;
+        return `${device} necesita Node y pnpm para compilar el código de esta computadora.`;
       case "fr":
         return `${device} a besoin de Node et de pnpm pour compiler le code de cet ordinateur.`;
       case "ja":
@@ -59219,7 +59219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} holt den Code dieses Computers.`;
       case "es":
-        return `${device} está obteniendo el código de este ordenador.`;
+        return `${device} está obteniendo el código de esta computadora.`;
       case "fr":
         return `${device} récupère le code de cet ordinateur.`;
       case "ja":
@@ -59251,7 +59251,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} installiert, was der Code dieses Computers braucht.`;
       case "es":
-        return `${device} está instalando lo que necesita el código de este ordenador.`;
+        return `${device} está instalando lo que necesita el código de esta computadora.`;
       case "fr":
         return `${device} installe ce dont le code de cet ordinateur a besoin.`;
       case "ja":
@@ -59345,7 +59345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Nur ein Mac baut Infinitary aus Code, und ${device} ist kein Mac.`;
       case "es":
-        return `Solo un Mac compila Infinitary desde el código, y ${device} no es un Mac.`;
+        return `Solo una Mac compila Infinitary desde el código, y ${device} no es una Mac.`;
       case "fr":
         return `Seul un Mac compile Infinitary à partir du code, et ${device} n’est pas un Mac.`;
       case "ja":
@@ -59377,7 +59377,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Führt einen anderen Build aus als dieser Computer, der seinen Code beim Commit ${commit} ausführt.`;
       case "es":
-        return `Usa otra compilación distinta de la de este ordenador, que usa su código en el commit ${commit}.`;
+        return `Usa otra compilación distinta de la de esta computadora, que usa su código en la confirmación ${commit}.`;
       case "fr":
         return `Exécute une autre compilation que cet ordinateur, qui exécute son code au commit ${commit}.`;
       case "ja":
@@ -59409,7 +59409,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} führt einen anderen Build aus als den Code dieses Computers.`;
       case "es":
-        return `${device} usa otra compilación distinta del código de este ordenador.`;
+        return `${device} usa otra compilación distinta del código de esta computadora.`;
       case "fr":
         return `${device} exécute une autre compilation que le code de cet ordinateur.`;
       case "ja":
@@ -59441,7 +59441,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} hat ein zu altes Infinitary, um den Code dieses Computers zu bauen.`;
       case "es":
-        return `${device} tiene un Infinitary demasiado antiguo para compilar el código de este ordenador.`;
+        return `${device} tiene un Infinitary demasiado antiguo para compilar el código de esta computadora.`;
       case "fr":
         return `${device} a un Infinitary trop ancien pour compiler le code de cet ordinateur.`;
       case "ja":
@@ -59504,7 +59504,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.`;
       case "es":
-        return `${device} volvió a la copia que usaba antes, porque su compilación del código de este ordenador no llegó a tiempo a este ordenador.`;
+        return `${device} volvió a la copia que usaba antes, porque su compilación del código de esta computadora no llegó a tiempo a esta computadora.`;
       case "fr":
         return `${device} est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.`;
       case "ja":
@@ -61797,7 +61797,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${project}: ${label} ist ohne die Geschichte von ${titles} offen, die seiner Beschreibung nicht hinzugefügt werden konnte. Sie wird hinzugefügt, sobald es geht.`;
       case "es":
-        return `${project}: ${label} está abierto sin la historia de ${titles}, que no se pudo añadir a su descripción. Se añadirá en cuanto se pueda.`;
+        return `${project}: ${label} está abierto sin la historia de ${titles}, que no se pudo agregar a su descripción. Se agregará en cuanto se pueda.`;
       case "fr":
         return `${project} : ${label} est ouvert sans le récit de ${titles}, qui n’a pas pu être ajouté à sa description. Il sera ajouté dès que possible.`;
       case "ja":
@@ -66633,7 +66633,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Bleibt auf diesem Computer`;
       case "es":
-        return `Se queda en este equipo`;
+        return `Se queda en esta computadora`;
       case "fr":
         return `Reste sur cet ordinateur`;
       case "ja":
@@ -67069,7 +67069,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Bestätige den Neustart im macOS-Dialog auf diesem Mac.`;
       case "es":
-        return `Autoriza el reinicio en el aviso de macOS de este Mac.`;
+        return `Autoriza el reinicio en el aviso de macOS de esta Mac.`;
       case "fr":
         return `Autorisez le redémarrage dans la fenêtre de macOS sur ce Mac.`;
       case "ja":
@@ -67102,7 +67102,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Dienst belegte ${before}, daher hat dieser Mac ihn nach dem Sichern einer Diagnoseprobe selbst neu gestartet. Die neue Instanz belegt ${after}. Infinitary öffnet die betroffenen Claude-Code-Sitzungen bei der nächsten Anfrage erneut.`;
       case "es":
-        return `El servicio ocupaba ${before}, así que este Mac lo reinició por sí solo después de guardar una muestra de diagnóstico. La nueva copia usa ${after}. Infinitary volverá a abrir sus sesiones de Claude Code afectadas en su próximo turno.`;
+        return `El servicio ocupaba ${before}, así que esta Mac lo reinició por sí sola después de guardar una muestra de diagnóstico. La nueva copia usa ${after}. Infinitary volverá a abrir sus sesiones de Claude Code afectadas en su próximo turno.`;
       case "fr":
         return `Le service utilisait ${before} : ce Mac l’a donc redémarré de lui-même après avoir enregistré un échantillon de diagnostic. La nouvelle instance utilise ${after}. Infinitary rouvrira les sessions Claude Code concernées à leur prochain tour.`;
       case "ja":
@@ -67134,7 +67134,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Dienst belegte ${before}, daher hat dieser Mac ihn nach dem Sichern einer Diagnoseprobe selbst neu gestartet. Infinitary öffnet die betroffenen Claude-Code-Sitzungen bei der nächsten Anfrage erneut.`;
       case "es":
-        return `El servicio ocupaba ${before}, así que este Mac lo reinició por sí solo después de guardar una muestra de diagnóstico. Infinitary volverá a abrir sus sesiones de Claude Code afectadas en su próximo turno.`;
+        return `El servicio ocupaba ${before}, así que esta Mac lo reinició por sí sola después de guardar una muestra de diagnóstico. Infinitary volverá a abrir sus sesiones de Claude Code afectadas en su próximo turno.`;
       case "fr":
         return `Le service utilisait ${before} : ce Mac l’a donc redémarré de lui-même après avoir enregistré un échantillon de diagnostic. Infinitary rouvrira les sessions Claude Code concernées à leur prochain tour.`;
       case "ja":
@@ -67423,7 +67423,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Administratordialog erscheint nur auf ${computer}. Wähle „Neu starten und im Blick behalten“ in Infinitary auf diesem Mac.`;
       case "es":
-        return `El aviso de administrador solo aparece en ${computer}. Pulsa «Reiniciar y mantener bajo control» en Infinitary en ese Mac.`;
+        return `El aviso de administrador solo aparece en ${computer}. Presiona «Reiniciar y mantener bajo control» en Infinitary en esa Mac.`;
       case "fr":
         return `L’invite administrateur n’apparaît que sur ${computer}. Choisissez « Redémarrer et garder sous contrôle » dans Infinitary sur ce Mac.`;
       case "ja":
@@ -67673,7 +67673,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der automatische Neustart ist noch eingeschaltet. Versuche es noch einmal oder führe die Zeile unten im Terminal auf diesem Mac aus.`;
       case "es":
-        return `El reinicio automático sigue activado. Inténtalo de nuevo o ejecuta la línea de abajo en Terminal en ese Mac.`;
+        return `El reinicio automático sigue activado. Inténtalo de nuevo o ejecuta la línea de abajo en Terminal en esa Mac.`;
       case "fr":
         return `Le redémarrage automatique est toujours activé. Réessayez, ou lancez la ligne ci-dessous dans Terminal sur ce Mac.`;
       case "ja":
@@ -67767,7 +67767,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Administratordialog erscheint nur auf ${computer}. Wähle „Automatischen Neustart ausschalten“ in Infinitary auf diesem Mac.`;
       case "es":
-        return `El aviso de administrador solo aparece en ${computer}. Pulsa «Desactivar el reinicio automático» en Infinitary en ese Mac.`;
+        return `El aviso de administrador solo aparece en ${computer}. Presiona «Desactivar el reinicio automático» en Infinitary en esa Mac.`;
       case "fr":
         return `La fenêtre administrateur n’apparaît que sur ${computer}. Appuyez sur « Désactiver le redémarrage automatique » dans Infinitary sur ce Mac.`;
       case "ja":
@@ -68085,7 +68085,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Computer cleanup ist aus, deshalb beobachtet Infinitary den Dateiänderungsdienst nicht mehr. ${computer} startet ihn weiterhin selbst neu, wenn er wächst, also schalte das auch aus. macOS fragt auf diesem Mac nach dem Administratorpasswort.`;
       case "es":
-        return `Computer cleanup está desactivado, así que Infinitary ya no vigila el servicio de cambios de archivos. ${computer} todavía lo reinicia por su cuenta cuando crece, así que desactiva eso también. macOS pide la contraseña de administrador en ese Mac.`;
+        return `Computer cleanup está desactivado, así que Infinitary ya no vigila el servicio de cambios de archivos. ${computer} todavía lo reinicia por su cuenta cuando crece, así que desactiva eso también. macOS pide la contraseña de administrador en esa Mac.`;
       case "fr":
         return `Computer cleanup est désactivé, donc Infinitary ne surveille plus le service de suivi des fichiers. ${computer} le redémarre toujours de lui-même quand il grossit, alors désactivez cela aussi. macOS demande le mot de passe administrateur sur ce Mac.`;
       case "ja":
@@ -68181,7 +68181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Administratordialog erscheint nur auf ${computer}. Wenn du woanders bist, öffne Terminal auf diesem Mac und führe dort diese Zeile aus.`;
       case "es":
-        return `El aviso de administrador solo aparece en ${computer}. Si estás en otro dispositivo, abre Terminal en ese Mac y ejecuta allí esta línea.`;
+        return `El aviso de administrador solo aparece en ${computer}. Si estás en otro dispositivo, abre Terminal en esa Mac y ejecuta allí esta línea.`;
       case "fr":
         return `La demande d’autorisation apparaît uniquement sur ${computer}. Si vous utilisez un autre appareil, ouvrez Terminal sur ce Mac et exécutez-y cette ligne.`;
       case "ja":
@@ -68339,7 +68339,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Bestätige das Ausschalten im macOS-Dialog auf diesem Mac.`;
       case "es":
-        return `Aprueba desactivarlo en el aviso de macOS de este Mac.`;
+        return `Aprueba desactivarlo en el aviso de macOS de esta Mac.`;
       case "fr":
         return `Approuvez la désactivation dans la fenêtre macOS de ce Mac.`;
       case "ja":
@@ -69363,7 +69363,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${path} hinzufügen oder ändern`;
       case "es":
-        return `Añadir o cambiar ${path}`;
+        return `Agregar o cambiar ${path}`;
       case "fr":
         return `Ajouter ou modifier ${path}`;
       case "ja":
@@ -69894,7 +69894,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Darin etwas hinzuzufügen oder zu ändern, fragt weiterhin.`;
       case "es":
-        return `Añadir o cambiar cualquier cosa en él sigue preguntando.`;
+        return `Agregar o cambiar cualquier cosa en él sigue preguntando.`;
       case "fr":
         return `Ajouter ou modifier quoi que ce soit dedans demande toujours.`;
       case "ja":
@@ -72186,7 +72186,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drück Continue und dann Download JSON.`;
       case "es":
-        return `Pulsa Continue y luego Download JSON.`;
+        return `Presiona Continue y luego Download JSON.`;
       case "fr":
         return `Appuyez sur Continue, puis sur Download JSON.`;
       case "ja":
@@ -72310,7 +72310,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drück „Googles Seite öffnen“ und melde dich mit dem Google-Konto an, das du verbinden willst. Google füllt die Seite aus. Dort tust du drei Dinge:`;
       case "es":
-        return `Pulsa Abrir la página de Google e inicia sesión con la cuenta de Google que vas a conectar. Google rellena la página. Haz tres cosas allí:`;
+        return `Presiona Abrir la página de Google e inicia sesión con la cuenta de Google que vas a conectar. Google rellena la página. Haz tres cosas allí:`;
       case "fr":
         return `Appuyez sur Ouvrir la page de Google et connectez-vous avec le compte Google que vous allez relier. Google remplit la page. Faites-y trois choses :`;
       case "ja":
@@ -72403,7 +72403,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wähl auf Googles Seite das Konto, das deinen Client erstellt hat, drück Select all und dann Continue.`;
       case "es":
-        return `En la página de Google, elige la cuenta que creó tu cliente, pulsa Select all y luego Continue.`;
+        return `En la página de Google, elige la cuenta que creó tu cliente, presiona Select all y luego Continue.`;
       case "fr":
         return `Sur la page de Google, choisissez le compte qui a créé votre client, appuyez sur Select all, puis sur Continue.`;
       case "ja":
@@ -72654,7 +72654,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drück „In Google Cloud einschalten“ und dann auf Googles Seite Next und Enable. Infinitary prüft erneut, wenn du zurückkommst.`;
       case "es":
-        return `Pulsa Activar en Google Cloud y luego Next y Enable en la página de Google. Infinitary vuelve a comprobarlo cuando regresas.`;
+        return `Presiona Activar en Google Cloud y luego Next y Enable en la página de Google. Infinitary vuelve a comprobarlo cuando regresas.`;
       case "fr":
         return `Appuyez sur Activer dans Google Cloud, puis sur Next et Enable sur la page de Google. Infinitary vérifie de nouveau à votre retour.`;
       case "ja":
@@ -72685,7 +72685,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drive, Docs und Tabellen nicht hinzugefügt`;
       case "es":
-        return `Drive, Documentos y Hojas de cálculo sin añadir`;
+        return `Drive, Documentos y Hojas de cálculo sin agregar`;
       case "fr":
         return `Drive, Docs et Sheets non ajoutés`;
       case "ja":
@@ -72716,7 +72716,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Google-Anmeldung lässt Drive, Docs und Tabellen aus. Gmail und Kalender funktionieren weiter. Um sie hinzuzufügen, melde dich erneut an und drück auf Googles Seite Select all.`;
       case "es":
-        return `Tu inicio de sesión de Google deja fuera Drive, Documentos y Hojas de cálculo. Gmail y Calendar siguen funcionando. Para añadirlos, vuelve a iniciar sesión y pulsa Select all en la página de Google.`;
+        return `Tu inicio de sesión de Google deja fuera Drive, Documentos y Hojas de cálculo. Gmail y Calendar siguen funcionando. Para agregarlos, vuelve a iniciar sesión y presiona Select all en la página de Google.`;
       case "fr":
         return `Votre connexion Google laisse de côté Drive, Docs et Sheets. Gmail et Agenda continuent de fonctionner. Pour les ajouter, reconnectez-vous et appuyez sur Select all sur la page de Google.`;
       case "ja":
@@ -72748,7 +72748,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${name} hinzufügen`;
       case "es":
-        return `Añadir ${name}`;
+        return `Agregar ${name}`;
       case "fr":
         return `Ajouter ${name}`;
       case "ja":
@@ -72996,7 +72996,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Entsperre oder richte Secrets ein, bevor du diesem Befehl einen Schlüssel hinzufügst.`;
       case "es":
-        return `Desbloquea o configura Secretos antes de añadir una clave a este comando.`;
+        return `Desbloquea o configura Secretos antes de agregar una clave a este comando.`;
       case "fr":
         return `Déverrouillez ou configurez Secrets avant d’ajouter une clé à cette commande.`;
       case "ja":
@@ -77100,7 +77100,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden. Zusammenführen ist wieder verfügbar, sobald das Crewmitglied sie pusht und diese Karte erneut zeigt.`;
       case "es":
-        return `La rama de esta tarea tiene commits más recientes que no se insertaron. Fusionar vuelve cuando el tripulante los inserte y muestre esta tarjeta de nuevo.`;
+        return `La rama de esta tarea tiene confirmaciones más recientes que no se insertaron. Fusionar vuelve cuando el tripulante las inserte y muestre esta tarjeta de nuevo.`;
       case "fr":
         return `La branche de cette tâche a des commits plus récents qui n’ont pas été poussés. Fusionner revient quand l’équipier les pousse et affiche à nouveau cette carte.`;
       case "ja":
@@ -77162,7 +77162,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden, deshalb habe ich nicht zusammengeführt. Das Crewmitglied muss sie pushen und die Karte erneut zeigen.`;
       case "es":
-        return `La rama de esta tarea tiene commits más recientes que no se insertaron, así que no fusioné. El tripulante debe insertarlos y mostrar la tarjeta de nuevo.`;
+        return `La rama de esta tarea tiene confirmaciones más recientes que no se insertaron, así que no fusioné. El tripulante debe insertarlas y mostrar la tarjeta de nuevo.`;
       case "fr":
         return `La branche de cette tâche a des commits plus récents qui n’ont pas été poussés, donc je n’ai pas fusionné. L’équipier doit les pousser et afficher à nouveau la carte.`;
       case "ja":
@@ -79647,7 +79647,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Nur dein eigener Klick oder Tastendruck in diesem Panel ändert eine Einstellung. Nichts wurde geändert.`;
       case "es":
-        return `Solo tu propio clic o pulsación de tecla en este panel cambia un ajuste. No se cambió nada.`;
+        return `Un ajuste solo cambia cuando tú haces clic o presionas una tecla en este panel. No se cambió nada.`;
       case "fr":
         return `Seul votre propre clic ou appui sur une touche dans ce panneau modifie un réglage. Rien n’a été modifié.`;
       case "ja":
@@ -82283,7 +82283,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${title} von ${maker} entfernen? Seine gespeicherten Daten werden gelöscht, und wenn du es wieder hinzufügst, wirst du erneut gefragt.`;
       case "es":
-        return `¿Quitar ${title} de ${maker}? Sus datos guardados se borran y, si lo vuelves a añadir, se te pregunta de nuevo.`;
+        return `¿Quitar ${title} de ${maker}? Sus datos guardados se borran y, si lo vuelves a agregar, se te pregunta de nuevo.`;
       case "fr":
         return `Retirer ${title} de ${maker} ? Ses données enregistrées sont supprimées, et l’ajouter de nouveau vous redemande votre accord.`;
       case "ja":
@@ -82316,7 +82316,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${title} von ${maker} entfernen? Die gespeicherten Daten bleiben beim anderen Panel. Beim erneuten Hinzufügen wirst du wieder gefragt.`;
       case "es":
-        return `¿Quitar ${title} de ${maker}? Sus datos guardados se conservan en el otro panel. Si lo vuelves a añadir, se te pedirá permiso otra vez.`;
+        return `¿Quitar ${title} de ${maker}? Sus datos guardados se conservan en el otro panel. Si lo vuelves a agregar, se te pedirá permiso otra vez.`;
       case "fr":
         return `Retirer ${title} de ${maker} ? Les données enregistrées restent avec l’autre panneau. Un nouvel ajout vous redemandera votre accord.`;
       case "ja":
@@ -82410,7 +82410,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird entfernt ...`;
       case "es":
-        return `Quitando...`;
+        return `Quitando…`;
       case "fr":
         return `Retrait...`;
       case "ja":
@@ -83791,7 +83791,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Kein Konto auf diesem Computer darf die Arbeit dieses Projekts ausführen. Füge das Projekt unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.`;
       case "es":
-        return `Ninguna cuenta de este ordenador tiene permitido ejecutar el trabajo de este proyecto. Añade el proyecto al «Usar en» de una cuenta en Configuración → Inteligencia.`;
+        return `Ninguna cuenta de esta computadora tiene permitido ejecutar el trabajo de este proyecto. Agrega el proyecto al «Usar en» de una cuenta en Configuración → Inteligencia.`;
       case "fr":
         return `Aucun compte de cet ordinateur ne peut faire tourner le travail de ce projet. Ajoutez le projet au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.`;
       case "ja":
@@ -83823,7 +83823,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wartet: Kein Konto, das sie nutzen könnte, darf ${project} ausführen. Füge ${project} unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.`;
       case "es":
-        return `Esperando: ninguna cuenta que pueda usar tiene permitido ejecutar ${project}. Añade ${project} al «Usar en» de una cuenta en Configuración → Inteligencia.`;
+        return `Esperando: ninguna cuenta que pueda usar tiene permitido ejecutar ${project}. Agrega ${project} al «Usar en» de una cuenta en Configuración → Inteligencia.`;
       case "fr":
         return `En attente : aucun compte utilisable ne peut faire tourner ${project}. Ajoutez ${project} au réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.`;
       case "ja":
@@ -85666,7 +85666,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Das Zusammenführen fügt die Regel ${rule} hinzu, ausgeschaltet.`;
       case "es":
-        return `Fusionar añade la regla ${rule}, desactivada.`;
+        return `Fusionar agrega la regla ${rule}, desactivada.`;
       case "fr":
         return `La fusion ajoute la règle ${rule}, désactivée.`;
       case "ja":
@@ -88401,7 +88401,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Projekte hinzufügen`;
       case "es":
-        return `Añadir proyectos`;
+        return `Agregar proyectos`;
       case "fr":
         return `Ajouter les projets`;
       case "ja":
@@ -88432,7 +88432,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dein erster Offizier möchte diese Projekte hinzufügen. Entferne das Häkchen bei allen, die du überspringen möchtest, oder öffne eine Zeile, um ihre Einstellungen zu ändern. Nichts ändert sich, bis du auf „Projekte hinzufügen“ klickst.`;
       case "es":
-        return `Tu primer oficial pide añadir estos proyectos. Desmarca los que quieras omitir o abre una fila para cambiar sus ajustes. Nada cambia hasta que hagas clic en «Añadir proyectos».`;
+        return `Tu primer oficial pide agregar estos proyectos. Desmarca los que quieras omitir o abre una fila para cambiar sus ajustes. Nada cambia hasta que hagas clic en «Agregar proyectos».`;
       case "fr":
         return `Votre second demande à ajouter ces projets. Décochez ceux que vous voulez ignorer ou ouvrez une ligne pour modifier ses réglages. Rien ne change tant que vous n’avez pas cliqué sur « Ajouter les projets ».`;
       case "ja":
@@ -88463,7 +88463,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Hinzuzufügende Projekte`;
       case "es":
-        return `Proyectos para añadir`;
+        return `Proyectos para agregar`;
       case "fr":
         return `Projets à ajouter`;
       case "ja":
@@ -88546,11 +88546,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `¿Añadir ${count} proyecto?`;
+            return `¿Agregar ${count} proyecto?`;
           case "many":
-            return `¿Añadir ${count} proyectos?`;
+            return `¿Agregar ${count} proyectos?`;
           default:
-            return `¿Añadir ${count} proyectos?`;
+            return `¿Agregar ${count} proyectos?`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
@@ -88636,7 +88636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Sobald sie hinzugefügt sind, beginnt dein erster Offizier mit dieser Arbeit: ${work}`;
       case "es":
-        return `En cuanto se añadan, tu primer oficial inicia este trabajo: ${work}`;
+        return `En cuanto se agreguen, tu primer oficial inicia este trabajo: ${work}`;
       case "fr":
         return `Une fois ajoutés, votre second lance ce travail : ${work}`;
       case "ja":
@@ -88792,7 +88792,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `„Starten“ fügt ${name} zu deinen Projekten hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.`;
       case "es":
-        return `«Empezar» añade ${name} a tus proyectos y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».`;
+        return `«Empezar» agrega ${name} a tus proyectos y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».`;
       case "fr":
         return `« Démarrer » ajoute ${name} à vos projets et un équipier commence le travail. Rien ne change tant que vous n’avez pas cliqué sur « Démarrer ».`;
       case "ja":
@@ -88826,7 +88826,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `„Starten“ fügt das Repository ${name} zu ${project} (Kürzel ${key}) hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.`;
       case "es":
-        return `«Empezar» añade el repositorio ${name} a ${project} (clave ${key}) y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».`;
+        return `«Empezar» agrega el repositorio ${name} a ${project} (clave ${key}) y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».`;
       case "fr":
         return `« Démarrer » ajoute le dépôt ${name} à ${project} (clé ${key}) et un équipier commence le travail. Rien ne change tant que vous n’avez pas cliqué sur « Démarrer ».`;
       case "ja":
@@ -93617,7 +93617,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Diese Aufgabe übernimmt das Review, das ${key} bei ${head2} bestanden hat: derselbe Commit.`;
       case "es":
-        return `Esta tarea conserva la revisión que ${key} superó en ${head2}: el mismo commit.`;
+        return `Esta tarea conserva la revisión que ${key} superó en ${head2}: la misma confirmación.`;
       case "fr":
         return `Cette tâche reprend la revue que ${key} a réussie à ${head2} : le même commit.`;
       case "ja":
@@ -93650,7 +93650,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Diese Aufgabe übernimmt das Review, das ${key} bei ${head2} bestanden hat, und den dort akzeptierten Nachweis: derselbe Commit.`;
       case "es":
-        return `Esta tarea conserva la revisión que ${key} superó en ${head2} y la prueba aceptada allí: el mismo commit.`;
+        return `Esta tarea conserva la revisión que ${key} superó en ${head2} y la prueba aceptada allí: la misma confirmación.`;
       case "fr":
         return `Cette tâche reprend la revue que ${key} a réussie à ${head2}, et la preuve acceptée là : le même commit.`;
       case "ja":
@@ -96765,7 +96765,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer kann hier nicht bestätigen, dass du es bist, also wurde nichts zurückgesetzt. Nutze Infinitary zurücksetzen unter Einstellungen → Allgemein oder auf dem Bildschirm, den Infinitary zeigt, wenn es sich nicht öffnen kann.`;
       case "es":
-        return `Este ordenador no puede confirmar aquí que eres tú, así que no se restableció nada. Usa Restablecer Infinitary en Configuración → General, o en la pantalla que muestra Infinitary cuando no puede abrirse.`;
+        return `Esta computadora no puede confirmar aquí que eres tú, así que no se restableció nada. Usa Restablecer Infinitary en Configuración → General, o en la pantalla que muestra Infinitary cuando no puede abrirse.`;
       case "fr":
         return `Cet ordinateur ne peut pas confirmer ici que c’est bien vous, rien n’a donc été réinitialisé. Utilisez Réinitialiser Infinitary dans Réglages → Général, ou sur l’écran qu’Infinitary affiche quand il ne peut pas s’ouvrir.`;
       case "ja":
@@ -96796,7 +96796,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary ist auf diesem Computer geöffnet, also wurde nichts zurückgesetzt. Nutze Infinitary zurücksetzen unter Einstellungen → Allgemein, oder beende Infinitary und führe dies erneut aus.`;
       case "es":
-        return `Infinitary está abierto en este ordenador, así que no se restableció nada. Usa Restablecer Infinitary en Configuración → General, o cierra Infinitary y vuelve a ejecutar esto.`;
+        return `Infinitary está abierto en esta computadora, así que no se restableció nada. Usa Restablecer Infinitary en Configuración → General, o cierra Infinitary y vuelve a ejecutar esto.`;
       case "fr":
         return `Infinitary est ouvert sur cet ordinateur, rien n’a donc été réinitialisé. Utilisez Réinitialiser Infinitary dans Réglages → Général, ou quittez Infinitary et relancez cette commande.`;
       case "ja":
@@ -96827,7 +96827,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary auf diesem Computer zurücksetzen.`;
       case "es":
-        return `Restablecer Infinitary en este ordenador.`;
+        return `Restablecer Infinitary en esta computadora.`;
       case "fr":
         return `Réinitialiser Infinitary sur cet ordinateur.`;
       case "ja":
@@ -96859,7 +96859,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary auf ${home} und diesem Computer zurücksetzen.`;
       case "es":
-        return `Restablecer Infinitary en ${home} y en este ordenador.`;
+        return `Restablecer Infinitary en ${home} y en esta computadora.`;
       case "fr":
         return `Réinitialiser Infinitary sur ${home} et sur cet ordinateur.`;
       case "ja":
@@ -96891,7 +96891,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary auf ${home} und diesem Computer zurückzusetzen`;
       case "es":
-        return `restablecer Infinitary en ${home} y en este ordenador`;
+        return `restablecer Infinitary en ${home} y en esta computadora`;
       case "fr":
         return `réinitialiser Infinitary sur ${home} et sur cet ordinateur`;
       case "ja":
@@ -96922,7 +96922,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Infinitary auf diesem Computer zurückzusetzen`;
       case "es":
-        return `restablecer Infinitary en este ordenador`;
+        return `restablecer Infinitary en esta computadora`;
       case "fr":
         return `réinitialiser Infinitary sur cet ordinateur`;
       case "ja":
@@ -97296,7 +97296,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Projekte in deinen eigenen Ordnern behalten jede Datei und jeden Commit.`;
       case "es":
-        return `Los proyectos en tus propias carpetas conservan todos sus archivos y commits.`;
+        return `Los proyectos en tus propias carpetas conservan todos sus archivos y confirmaciones.`;
       case "fr":
         return `Les projets dans vos propres dossiers gardent tous leurs fichiers et commits.`;
       case "ja":
@@ -98741,7 +98741,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. En Linux, el paquete .deb o .rpm instala esa confirmación; una AppImage no puede.`;
+        return `Esta computadora no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. En Linux, el paquete .deb o .rpm instala esa confirmación; una AppImage no puede.`;
       case "fr":
         return `Cet ordinateur ne peut pas confirmer que c’est vous : il ne propose donc aucune autorisation, et aucun téléphone, Mac ni PC Windows n’approuve l’utilisation des secrets. Sous Linux, le paquet .deb ou .rpm installe cette confirmation ; une AppImage ne le peut pas.`;
       case "ja":
@@ -98928,7 +98928,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf ${devices}.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que permítelo desde ${devices}.`;
+        return `Esta computadora no puede confirmar que eres tú, así que permítelo desde ${devices}.`;
       case "fr":
         return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc depuis ${devices}.`;
       case "ja":
@@ -100857,7 +100857,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Entsperre ihn, um zu speichern. Wenn der Schlüsselbund fragt, gib dein Mac-Passwort ein und wähle „Immer erlauben“.`;
       case "es":
-        return `Desbloquéalo para guardar. Si el llavero lo pide, escribe la contraseña del Mac y elige «Permitir siempre».`;
+        return `Desbloquéalo para guardar. Si el llavero lo pide, escribe la contraseña de la Mac y elige «Permitir siempre».`;
       case "fr":
         return `Déverrouillez-le pour enregistrer. Si le trousseau le demande, saisissez le mot de passe du Mac et choisissez « Toujours autoriser ».`;
       case "ja":
@@ -100919,7 +100919,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Schlüsselbund einrichten öffnet die Abfrage deines Systems direkt auf dem Linux-Computer. Wähle dort dein Anmeldepasswort, damit sich der Schlüsselbund bei jeder Anmeldung öffnet.`;
       case "es":
-        return `Configurar llavero abre el aviso de tu sistema en el propio ordenador Linux. Elige allí tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.`;
+        return `Configurar llavero abre el aviso de tu sistema en la propia computadora Linux. Elige allí tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.`;
       case "fr":
         return `Configurer le trousseau ouvre l'invite de votre système sur l'ordinateur Linux lui-même. Choisissez-y votre mot de passe de session, pour que le trousseau s'ouvre à chaque connexion.`;
       case "ja":
@@ -101013,7 +101013,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Geheimnisse bewahrt seinen Schlüssel im Geheimnisspeicher deines Systems auf. Installiere GNOME Keyring oder schalte den Geheimnisspeicher in KWallet oder KeePassXC ein und drücke dann Erneut prüfen.`;
       case "es":
-        return `Secretos guarda su clave en el almacén de secretos de tu sistema. Instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa Comprobar de nuevo.`;
+        return `Secretos guarda su clave en el almacén de secretos de tu sistema. Instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y presiona Comprobar de nuevo.`;
       case "fr":
         return `Secrets garde sa clé dans le stockage des secrets de votre système. Installez GNOME Keyring, ou activez le stockage des secrets dans KWallet ou KeePassXC, puis appuyez sur Vérifier à nouveau.`;
       case "ja":
@@ -101686,7 +101686,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Drücke erneut Schlüsselbund einrichten und wähle in der Abfrage auf dem Linux-Computer ein Passwort.`;
       case "es":
-        return `Vuelve a pulsar Configurar llavero y elige una contraseña en el aviso del ordenador Linux.`;
+        return `Vuelve a presionar Configurar llavero y elige una contraseña en el aviso de la computadora Linux.`;
       case "fr":
         return `Appuyez de nouveau sur Configurer le trousseau et choisissez un mot de passe dans l'invite de l'ordinateur Linux.`;
       case "ja":
@@ -101800,11 +101800,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `¿Añadir ${count} secreto?`;
+            return `¿Agregar ${count} secreto?`;
           case "many":
-            return `¿Añadir ${count} secretos?`;
+            return `¿Agregar ${count} secretos?`;
           default:
-            return `¿Añadir ${count} secretos?`;
+            return `¿Agregar ${count} secretos?`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
@@ -101890,7 +101890,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${name} zu Geheimnisse hinzufügen?`;
       case "es":
-        return `¿Añadir ${name} a Secretos?`;
+        return `¿Agregar ${name} a Secretos?`;
       case "fr":
         return `Ajouter ${name} à Secrets ?`;
       case "ja":
@@ -101923,7 +101923,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${first} und ${second} zu Geheimnisse hinzufügen?`;
       case "es":
-        return `¿Añadir ${first} y ${second} a Secretos?`;
+        return `¿Agregar ${first} y ${second} a Secretos?`;
       case "fr":
         return `Ajouter ${first} et ${second} à Secrets ?`;
       case "ja":
@@ -102932,7 +102932,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.`;
       case "es":
-        return `Tus Secretos llegaron con tu primer oficial, sellados para que solo esta computadora pueda abrirlos. Su llavero estaba bloqueado u ocupado, así que aún no están abiertos. Desbloquéalo en esta computadora y luego pulsa Volver a intentar.`;
+        return `Tus Secretos llegaron con tu primer oficial, sellados para que solo esta computadora pueda abrirlos. Su llavero estaba bloqueado u ocupado, así que aún no están abiertos. Desbloquéalo en esta computadora y luego presiona Volver a intentar.`;
       case "fr":
         return `Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.`;
       case "ja":
@@ -104095,7 +104095,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${computer} hat ${secret} zu Geheimnisse hinzugefügt.`;
       case "es":
-        return `${computer} añadió ${secret} a Secretos.`;
+        return `${computer} agregó ${secret} a Secretos.`;
       case "fr":
         return `${computer} a ajouté ${secret} à Secrets.`;
       case "ja":
@@ -104857,7 +104857,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird hinzugefügt ...`;
       case "es":
-        return `Agregando...`;
+        return `Agregando…`;
       case "fr":
         return `Ajout...`;
       case "ja":
@@ -105330,7 +105330,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Nicht alle deine Projekte auf ${host} wurden geprüft, daher können hier welche fehlen. Um eines hinzuzufügen, füg unten seinen Link ein.`;
       case "es":
-        return `No se revisaron todos tus repositorios de ${host}, así que puede faltar alguno. Para añadirlo, pega su enlace abajo.`;
+        return `No se revisaron todos tus repositorios de ${host}, así que puede faltar alguno. Para agregarlo, pega su enlace abajo.`;
       case "fr":
         return `Tous vos dépôts ${host} n'ont pas été vérifiés, il peut donc en manquer ici. Pour en ajouter un, collez son lien ci-dessous.`;
       case "ja":
@@ -105487,7 +105487,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Projekte werden gelesen ...`;
       case "es":
-        return `Leyendo tus repositorios...`;
+        return `Leyendo tus repositorios…`;
       case "fr":
         return `Lecture de vos dépôts...`;
       case "ja":
@@ -105552,7 +105552,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${project} wurde hinzugefügt. Der Zugriff für ${accounts} konnte nicht bestätigt werden. Prüfe „Verwenden für“ unter Einstellungen → Intelligenz.`;
       case "es":
-        return `Se añadió ${project}. No se pudo confirmar el acceso de ${accounts}. Revisa «Usar en» en Configuración → Inteligencia.`;
+        return `Se agregó ${project}. No se pudo confirmar el acceso de ${accounts}. Revisa «Usar en» en Configuración → Inteligencia.`;
       case "fr":
         return `${project} a été ajouté. Impossible de confirmer l’accès pour ${accounts}. Vérifiez « Utiliser pour » dans Réglages → Intelligence.`;
       case "ja":
@@ -106930,7 +106930,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.`;
       case "es":
-        return `Tus temas propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo use vuelve a Oscuro o Claro.`;
+        return `Tus temas propios están en todas las computadoras. Al quitar uno, desaparece de todas, y una computadora que lo use vuelve a Oscuro o Claro.`;
       case "fr":
         return `Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.`;
       case "ja":
@@ -107055,7 +107055,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Uhrzeit hinzufügen`;
       case "es":
-        return `Añadir una hora`;
+        return `Agregar una hora`;
       case "fr":
         return `Ajouter une heure`;
       case "ja":
@@ -113920,7 +113920,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gestoppt ...`;
       case "es":
-        return `Deteniendo...`;
+        return `Deteniendo…`;
       case "fr":
         return `Arrêt en cours...`;
       case "ja":
@@ -113984,7 +113984,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${name} führt diesen Mac jetzt in einer Zeile, der, die seine Arbeit ausführt. Dieses Fenster macht mit dieser Zeile weiter, also hat sich hier nichts geändert.`;
       case "es":
-        return `${name} tiene ahora una sola fila para este Mac, la que hace su trabajo. Esta ventana sigue con esa fila, así que aquí no cambió nada.`;
+        return `${name} tiene ahora una sola fila para esta Mac, la que hace su trabajo. Esta ventana sigue con esa fila, así que aquí no cambió nada.`;
       case "fr":
         return `${name} garde désormais une seule ligne pour ce Mac, celle qui fait son travail. Cette fenêtre continue avec cette ligne, donc rien n'a changé ici.`;
       case "ja":
@@ -114206,7 +114206,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird verlassen ...`;
       case "es":
-        return `Saliendo...`;
+        return `Saliendo…`;
       case "fr":
         return `Départ...`;
       case "ja":
@@ -121374,7 +121374,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Weitere Benutzer auf dem Heimcomputer`;
       case "es":
-        return `Otros usuarios del equipo principal`;
+        return `Otros usuarios de la computadora principal`;
       case "fr":
         return `Autres utilisateurs de l’ordinateur principal`;
       case "ja":
@@ -121625,7 +121625,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Heimcomputer`;
       case "es":
-        return `Equipo principal`;
+        return `Computadora principal`;
       case "fr":
         return `Ordinateur principal`;
       case "ja":
@@ -122188,7 +122188,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${device} an diesen Computer angleichen`;
       case "es":
-        return `Igualar ${device} con este ordenador`;
+        return `Igualar ${device} con esta computadora`;
       case "fr":
         return `Aligner ${device} sur cet ordinateur`;
       case "ja":
@@ -122723,7 +122723,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von ${device}, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. Deine freigebenden Geräte ziehen auch mit. Gespeicherte Entscheidungen beginnen dort leer.`;
       case "es":
-        return `Tus Secretos se mudan también, sellados con el propio candado de ${device}, cuando confirmes en esta computadora al pulsar Mudar ahora. Tus dispositivos que aprueban también se mudan. Las decisiones guardadas empiezan vacías allí.`;
+        return `Tus Secretos se mudan también, sellados con el propio candado de ${device}, cuando confirmes en esta computadora al presionar Mudar ahora. Tus dispositivos que aprueban también se mudan. Las decisiones guardadas empiezan vacías allí.`;
       case "fr":
         return `Vos Secrets suivent, scellés avec le verrou propre à ${device}, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. Vos appareils d’approbation suivent aussi. Les choix enregistrés repartent de zéro là-bas.`;
       case "ja":
@@ -122755,7 +122755,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von ${device}, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. Deine freigebenden Geräte ziehen mit, und dieser Computer wird eines davon. Gespeicherte Entscheidungen beginnen dort leer.`;
       case "es":
-        return `Tus Secretos se mudan también, sellados con el propio candado de ${device}, cuando confirmes en esta computadora al pulsar Mudar ahora. Tus dispositivos que aprueban se mudan, y esta computadora pasa a ser uno de ellos. Las decisiones guardadas empiezan vacías allí.`;
+        return `Tus Secretos se mudan también, sellados con el propio candado de ${device}, cuando confirmes en esta computadora al presionar Mudar ahora. Tus dispositivos que aprueban se mudan, y esta computadora pasa a ser uno de ellos. Las decisiones guardadas empiezan vacías allí.`;
       case "fr":
         return `Vos Secrets suivent, scellés avec le verrou propre à ${device}, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. Vos appareils d’approbation suivent, et cet ordinateur en devient un. Les choix enregistrés repartent de zéro là-bas.`;
       case "ja":
@@ -122787,7 +122787,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von ${device}, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. ${device} hat eigene Geheimnisse, also fragt dein erster Offizier dort, welche er verwenden soll.`;
       case "es":
-        return `Tus Secretos se mudan también, sellados con el propio candado de ${device}, cuando confirmes en esta computadora al pulsar Mudar ahora. ${device} tiene Secretos propios, así que tu primer oficial allí te pregunta cuáles usar.`;
+        return `Tus Secretos se mudan también, sellados con el propio candado de ${device}, cuando confirmes en esta computadora al presionar Mudar ahora. ${device} tiene Secretos propios, así que tu primer oficial allí te pregunta cuáles usar.`;
       case "fr":
         return `Vos Secrets suivent, scellés avec le verrou propre à ${device}, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. ${device} a ses propres Secrets, donc votre second vous demande là-bas lesquels utiliser.`;
       case "ja":
@@ -122818,7 +122818,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Du hast auf diesem Computer nicht bestätigt, also bleibt dein erster Offizier hier. Wähle „Jetzt umziehen“, um es noch einmal zu versuchen.`;
       case "es":
-        return `No confirmaste en esta computadora, así que tu primer oficial se queda aquí. Pulsa Mudar ahora para intentarlo de nuevo.`;
+        return `No confirmaste en esta computadora, así que tu primer oficial se queda aquí. Presiona Mudar ahora para intentarlo de nuevo.`;
       case "fr":
         return `Vous n’avez pas confirmé sur cet ordinateur, donc votre second reste ici. Appuyez sur Déplacer maintenant pour réessayer.`;
       case "ja":
@@ -122849,7 +122849,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse bleiben auf diesem Computer, weil sie hier nicht geöffnet sind. Öffne Geheimnisse auf diesem Computer, bevor du „Jetzt umziehen“ wählst, dann ziehen sie mit.`;
       case "es":
-        return `Tus Secretos se quedan en esta computadora porque no están abiertos aquí. Abre Secretos en esta computadora antes de pulsar Mudar ahora y se irán con él.`;
+        return `Tus Secretos se quedan en esta computadora porque no están abiertos aquí. Abre Secretos en esta computadora antes de presionar Mudar ahora y se irán con él.`;
       case "fr":
         return `Vos Secrets restent sur cet ordinateur, car ils ne sont pas ouverts ici. Ouvrez Secrets sur cet ordinateur avant d’appuyer sur Déplacer maintenant, et ils suivront.`;
       case "ja":
@@ -122881,7 +122881,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse bleiben auf diesem Computer, weil er dich nicht bestätigen kann. Füge sie nach dem Umzug auf ${device} erneut hinzu.`;
       case "es":
-        return `Tus Secretos se quedan en esta computadora porque no tiene forma de confirmar que eres tú. Vuelve a añadirlos en ${device} después de la mudanza.`;
+        return `Tus Secretos se quedan en esta computadora porque no tiene forma de confirmar que eres tú. Vuelve a agregarlos en ${device} después de la mudanza.`;
       case "fr":
         return `Vos Secrets restent sur cet ordinateur, car il n’a aucun moyen de vous confirmer. Ajoutez-les à nouveau sur ${device} après le déplacement.`;
       case "ja":
@@ -122913,7 +122913,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse bleiben auf diesem Computer: ${device} hat keinen Schlüsselbund, der sie aufbewahren kann. Füge sie nach dem Umzug auf ${device} erneut hinzu.`;
       case "es":
-        return `Tus Secretos se quedan en esta computadora: ${device} no tiene un llavero donde guardarlos. Vuelve a añadirlos en ${device} después de la mudanza.`;
+        return `Tus Secretos se quedan en esta computadora: ${device} no tiene un llavero donde guardarlos. Vuelve a agregarlos en ${device} después de la mudanza.`;
       case "fr":
         return `Vos Secrets restent sur cet ordinateur : ${device} n’a pas de trousseau pour les garder. Ajoutez-les à nouveau sur ${device} après le déplacement.`;
       case "ja":
@@ -122945,7 +122945,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine Geheimnisse bleiben auf diesem Computer: Auf ${device} läuft ein älteres Infinitary, das sie nicht übernehmen kann. Aktualisiere es dort vor dem Umzug oder füge sie danach auf ${device} erneut hinzu.`;
       case "es":
-        return `Tus Secretos se quedan en esta computadora: ${device} tiene un Infinitary más antiguo que no puede recibirlos. Actualízalo allí antes de la mudanza, o vuelve a añadirlos en ${device} después.`;
+        return `Tus Secretos se quedan en esta computadora: ${device} tiene un Infinitary más antiguo que no puede recibirlos. Actualízalo allí antes de la mudanza, o vuelve a agregarlos en ${device} después.`;
       case "fr":
         return `Vos Secrets restent sur cet ordinateur : ${device} exécute une version plus ancienne d’Infinitary qui ne peut pas les recevoir. Mettez-la à jour là-bas avant le déplacement, ou ajoutez-les à nouveau sur ${device} ensuite.`;
       case "ja":
@@ -123787,7 +123787,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Schritte, um ein Telefon hinzuzufügen`;
       case "es":
-        return `Pasos para añadir un teléfono`;
+        return `Pasos para agregar un teléfono`;
       case "fr":
         return `Étapes pour ajouter un téléphone`;
       case "ja":
@@ -125126,7 +125126,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird entfernt ...`;
       case "es":
-        return `Quitando...`;
+        return `Quitando…`;
       case "fr":
         return `Retrait...`;
       case "ja":
@@ -127579,7 +127579,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Melde dich auf der Tailscale-Seite an, um diesen Computer zu deinem Netzwerk hinzuzufügen.`;
       case "es":
-        return `Inicia sesión en la página de Tailscale para añadir este equipo a tu red.`;
+        return `Inicia sesión en la página de Tailscale para agregar esta computadora a tu red.`;
       case "fr":
         return `Connectez-vous sur la page Tailscale pour ajouter cet ordinateur à votre réseau.`;
       case "ja":
@@ -127611,7 +127611,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Melde dich auf der Tailscale-Seite an, um ${place} zu deinem Netzwerk hinzuzufügen.`;
       case "es":
-        return `Inicia sesión en la página de Tailscale para añadir ${place} a tu red.`;
+        return `Inicia sesión en la página de Tailscale para agregar ${place} a tu red.`;
       case "fr":
         return `Connectez-vous sur la page Tailscale pour ajouter ${place} à votre réseau.`;
       case "ja":
@@ -129795,7 +129795,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `${name} führt diesen Computer als einen, der Arbeit ausführt; hier läuft keine`;
       case "es":
-        return `${name} indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno`;
+        return `${name} indica que esta computadora ejecuta trabajo, pero aquí no se ejecuta ninguno`;
       case "fr":
         return `${name} indique que cet ordinateur exécute du travail ; aucun ne tourne ici`;
       case "ja":
@@ -130326,7 +130326,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Neue Anwendung hinzufügen`;
       case "es":
-        return `Añadir nueva aplicación`;
+        return `Agregar nueva aplicación`;
       case "fr":
         return `Ajouter une nouvelle application`;
       case "ja":
@@ -130836,7 +130836,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird geprüft ...`;
       case "es":
-        return `Comprobando...`;
+        return `Comprobando…`;
       case "fr":
         return `Vérification...`;
       case "ja":
@@ -130961,7 +130961,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Commit-Identität: ${identity}`;
       case "es":
-        return `Identidad de los commits: ${identity}`;
+        return `Identidad de las confirmaciones: ${identity}`;
       case "fr":
         return `Identité des commits : ${identity}`;
       case "ja":
@@ -130992,7 +130992,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Die Commit-Identität konnte nicht gespeichert werden.`;
       case "es":
-        return `No se pudo guardar la identidad de los commits.`;
+        return `No se pudo guardar la identidad de las confirmaciones.`;
       case "fr":
         return `Impossible d’enregistrer l’identité des commits.`;
       case "ja":
@@ -131054,7 +131054,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird verbunden ...`;
       case "es":
-        return `Conectando...`;
+        return `Conectando…`;
       case "fr":
         return `Connexion...`;
       case "ja":
@@ -131621,7 +131621,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gestartet ...`;
       case "es":
-        return `Iniciando...`;
+        return `Iniciando…`;
       case "fr":
         return `Démarrage...`;
       case "ja":
@@ -133201,7 +133201,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gelöscht ...`;
       case "es":
-        return `Eliminando...`;
+        return `Eliminando…`;
       case "fr":
         return `Effacement...`;
       case "ja":
@@ -133450,7 +133450,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Projekte in deinen eigenen Ordnern behalten jede Datei und jeden Commit. Um nur Aufgaben zu löschen, nutze Aufgabendaten endgültig löschen.`;
       case "es":
-        return `Los proyectos en tus propias carpetas conservan todos sus archivos y commits. Para borrar solo las tareas, usa Eliminar los datos de las tareas.`;
+        return `Los proyectos en tus propias carpetas conservan todos sus archivos y confirmaciones. Para borrar solo las tareas, usa Eliminar los datos de las tareas.`;
       case "fr":
         return `Les projets dans vos propres dossiers gardent tous leurs fichiers et commits. Pour effacer seulement les tâches, utilisez Effacer les données des tâches.`;
       case "ja":
@@ -134438,7 +134438,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird kopiert ...`;
       case "es":
-        return `Copiando...`;
+        return `Copiando…`;
       case "fr":
         return `Copie...`;
       case "ja":
@@ -135167,7 +135167,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gestartet ...`;
       case "es":
-        return `Iniciando...`;
+        return `Iniciando…`;
       case "fr":
         return `Démarrage...`;
       case "ja":
@@ -135698,7 +135698,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Karten über anderen Apps funktionieren auf einem Windows-PC mit Arm noch nicht, darum bleibt dieser Schalter aus.`;
       case "es":
-        return `Las tarjetas sobre otras apps aún no funcionan en un PC con Windows en Arm, así que este interruptor sigue apagado.`;
+        return `Las tarjetas sobre otras apps aún no funcionan en una PC con Windows en Arm, así que este interruptor sigue apagado.`;
       case "fr":
         return `Les cartes par-dessus les autres apps ne fonctionnent pas encore sur un PC Windows Arm, cet interrupteur reste donc désactivé.`;
       case "ja":
@@ -136896,7 +136896,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gespeichert ...`;
       case "es":
-        return `Guardando...`;
+        return `Guardando…`;
       case "fr":
         return `Enregistrement...`;
       case "ja":
@@ -137522,7 +137522,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gespeichert ...`;
       case "es":
-        return `Guardando...`;
+        return `Guardando…`;
       case "fr":
         return `Enregistrement...`;
       case "ja":
@@ -148467,7 +148467,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gewählt ...`;
       case "es":
-        return `Eligiendo...`;
+        return `Eligiendo…`;
       case "fr":
         return `Choix en cours...`;
       case "ja":
@@ -149092,7 +149092,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird verschoben ...`;
       case "es":
-        return `Moviendo...`;
+        return `Moviendo…`;
       case "fr":
         return `Déplacement...`;
       case "ja":
@@ -149559,7 +149559,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird entfernt ...`;
       case "es":
-        return `Quitando...`;
+        return `Quitando…`;
       case "fr":
         return `Retrait...`;
       case "ja":
@@ -150454,7 +150454,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Tag hinzufügen`;
       case "es":
-        return `Añadir una etiqueta`;
+        return `Agregar una etiqueta`;
       case "fr":
         return `Ajouter une étiquette`;
       case "ja":
@@ -152660,7 +152660,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Ein Befehl, der deinen Hub fragt, wie viel Kontingent übrig ist, und es als JSON ausgibt. Infinitary führt ihn alle fünf Minuten im Benutzerordner des Computers aus, der dieses Konto hat.`;
       case "es":
-        return `Un comando que pregunta a tu hub cuánta asignación queda y la muestra como JSON. Infinitary lo ejecuta cada cinco minutos desde la carpeta de inicio del ordenador que guarda esta cuenta.`;
+        return `Un comando que pregunta a tu hub cuánta asignación queda y la muestra como JSON. Infinitary lo ejecuta cada cinco minutos desde la carpeta de inicio de la computadora que guarda esta cuenta.`;
       case "fr":
         return `Une commande qui demande à votre hub combien d’allocation il reste et l’affiche en JSON. Infinitary l’exécute toutes les cinq minutes depuis le dossier personnel de l’ordinateur qui garde ce compte.`;
       case "ja":
@@ -154030,7 +154030,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Konventionelle Namen für Commits, Pull Requests und Arbeitszweige.`;
       case "es":
-        return `Nombres convencionales para commits, solicitudes de incorporación de cambios y ramas de trabajo.`;
+        return `Nombres convencionales para confirmaciones, solicitudes de incorporación de cambios y ramas de trabajo.`;
       case "fr":
         return `Des noms conventionnels pour les commits, les demandes de tirage et les branches de travail.`;
       case "ja":
@@ -154061,7 +154061,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Commit- und PR-Namen`;
       case "es":
-        return `Nombres de commits y PR`;
+        return `Nombres de confirmaciones y PR`;
       case "fr":
         return `Nommage des commits et des demandes de tirage`;
       case "ja":
@@ -156503,7 +156503,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Starte Infinitary aus der Desktop-Sitzung an diesem Computer, wo polkit dich fragen kann: Es lehnt Remote-Desktop, SSH und eine Sitzung im Hintergrund ab. Läuft es schon dort, starte polkit und den polkit-Authentifizierungsagenten deines Desktops oder installiere das Paket von Infinitary neu.`;
       case "es":
-        return `Abre Infinitary desde la sesión de escritorio de este mismo equipo, donde polkit puede preguntarte: rechaza un escritorio remoto, SSH o una sesión en segundo plano. Si ya se ejecuta ahí, inicia polkit y el agente de autenticación de polkit de tu escritorio, o vuelve a instalar el paquete de Infinitary.`;
+        return `Abre Infinitary desde la sesión de escritorio de esta misma computadora, donde polkit puede preguntarte: rechaza un escritorio remoto, SSH o una sesión en segundo plano. Si ya se ejecuta ahí, inicia polkit y el agente de autenticación de polkit de tu escritorio, o vuelve a instalar el paquete de Infinitary.`;
       case "fr":
         return `Lancez Infinitary depuis la session de bureau de cet ordinateur, où polkit peut vous le demander : il refuse un bureau à distance, SSH ou une session en arrière-plan. S’il y tourne déjà, démarrez polkit et l’agent d’authentification polkit de votre bureau, ou réinstallez le paquet d’Infinitary.`;
       case "ja":
@@ -157721,7 +157721,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers, und nur sein eigener Bildschirm öffnet diesen Speicher.`;
       case "es":
-        return `Este ordenador no tiene pantalla para el aviso del almacén de secretos, y solo su propia pantalla abre ese almacén.`;
+        return `Esta computadora no tiene pantalla para el aviso del almacén de secretos, y solo su propia pantalla abre ese almacén.`;
       case "fr":
         return `Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets, et seul son propre écran ouvre ce stockage.`;
       case "ja":
@@ -157752,7 +157752,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Computer hat keinen Bildschirm für die Abfrage des Geheimnisspeichers. Entsperre ihn in Einstellungen → Geheimnisse in einem Fenster auf einem anderen Computer, mit dem Schlüsselbund-Passwort.`;
       case "es":
-        return `Este ordenador no tiene pantalla para el aviso del almacén de secretos. Desbloquéalo en Ajustes → Secretos en una ventana de otro ordenador, con la contraseña del llavero.`;
+        return `Esta computadora no tiene pantalla para el aviso del almacén de secretos. Desbloquéalo en Configuración → Secretos en una ventana de otra computadora, con la contraseña del llavero.`;
       case "fr":
         return `Cet ordinateur n'a pas d'écran pour l'invite du stockage des secrets. Déverrouillez-le dans Réglages → Secrets dans une fenêtre sur un autre ordinateur, avec le mot de passe du trousseau.`;
       case "ja":
@@ -159567,7 +159567,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gelesen ...`;
       case "es":
-        return `Leyendo...`;
+        return `Leyendo…`;
       case "fr":
         return `Lecture...`;
       case "ja":
@@ -159973,7 +159973,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Deine eigenen Stile gibt es auf jedem Computer. Wenn du einen entfernst, verschwindet er von allen, und ein Computer, der ihn spielt, kehrt zu Infinitary zurück.`;
       case "es":
-        return `Tus estilos propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo esté reproduciendo vuelve a Infinitary.`;
+        return `Tus estilos propios están en todas las computadoras. Al quitar uno, desaparece de todas, y una computadora que lo esté reproduciendo vuelve a Infinitary.`;
       case "fr":
         return `Vos styles à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le joue revient à Infinitary.`;
       case "ja":
@@ -161248,7 +161248,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Preise eintragen`;
       case "es":
-        return `Añadir precios`;
+        return `Agregar precios`;
       case "fr":
         return `Ajouter des prix`;
       case "ja":
@@ -161735,7 +161735,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Mac legt sein eigenes Protokoll dieser Zeit beiseite, und nichts öffnet es wieder.`;
       case "es":
-        return `Este Mac aparta su propio registro de ese tiempo, y nada lo vuelve a abrir.`;
+        return `Esta Mac aparta su propio registro de ese tiempo, y nada lo vuelve a abrir.`;
       case "fr":
         return `Ce Mac met de côté sa propre fiche de cette période, et rien ne la rouvre.`;
       case "ja":
@@ -161798,7 +161798,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Nichts: ${name} hatte alles, was dieser Mac speicherte.`;
       case "es":
-        return `Nada: ${name} tenía todo lo que guardó este Mac.`;
+        return `Nada: ${name} tenía todo lo que guardó esta Mac.`;
       case "fr":
         return `Rien : ${name} avait tout ce que ce Mac a enregistré.`;
       case "ja":
@@ -161831,7 +161831,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Mac führte deinen ersten Offizier aus, bis ${name} von seiner Kopie, Stand ${when}, übernahm. Was dieser Mac danach speicherte, hat ${name} nie erreicht:`;
       case "es":
-        return `Este Mac ejecutó a tu primer oficial hasta que ${name} tomó el relevo desde su copia de ${when}. Lo que este Mac guardó después nunca llegó a ${name}:`;
+        return `Esta Mac ejecutó a tu primer oficial hasta que ${name} tomó el relevo desde su copia de ${when}. Lo que esta Mac guardó después nunca llegó a ${name}:`;
       case "fr":
         return `Ce Mac a fait tourner votre second jusqu’à ce que ${name} prenne le relais depuis sa copie de ${when}. Ce que ce Mac a enregistré ensuite n’a jamais atteint ${name} :`;
       case "ja":
@@ -161863,7 +161863,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Mac führte deinen ersten Offizier aus, bis ${name} übernahm. Was dieser Mac speicherte und ${name} nie erreichte:`;
       case "es":
-        return `Este Mac ejecutó a tu primer oficial hasta que ${name} tomó el relevo. Lo que este Mac guardó y nunca llegó a ${name}:`;
+        return `Esta Mac ejecutó a tu primer oficial hasta que ${name} tomó el relevo. Lo que esta Mac guardó y nunca llegó a ${name}:`;
       case "fr":
         return `Ce Mac a fait tourner votre second jusqu’à ce que ${name} prenne le relais. Ce que ce Mac a enregistré sans que cela atteigne ${name} :`;
       case "ja":
@@ -162306,7 +162306,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Verbinden …`;
       case "es":
-        return `Conectando...`;
+        return `Conectando…`;
       case "fr":
         return `Connexion...`;
       case "ja":
@@ -164274,7 +164274,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Nicht geprüft: ${provider} ist auf diesem Computer nicht installiert.`;
       case "es":
-        return `No comprobado: ${provider} no está instalado en este ordenador.`;
+        return `No comprobado: ${provider} no está instalado en esta computadora.`;
       case "fr":
         return `Non vérifié : ${provider} n’est pas installé sur cet ordinateur.`;
       case "ja":
@@ -165081,7 +165081,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Aktualisieren …`;
       case "es":
-        return `Actualizando...`;
+        return `Actualizando…`;
       case "fr":
         return `Actualisation...`;
       case "ja":
@@ -165391,7 +165391,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Neuer Versuch …`;
       case "es":
-        return `Reintentando...`;
+        return `Reintentando…`;
       case "fr":
         return `Nouvel essai...`;
       case "ja":
@@ -167161,7 +167161,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird übernommen...`;
       case "es":
-        return `Tomando el relevo...`;
+        return `Tomando el relevo…`;
       case "fr":
         return `Prise du relais...`;
       case "ja":
@@ -167256,7 +167256,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dieser Mac bleibt bei ${name}. Behalte einen unter Einstellungen → Geräte auf einem der beiden; der andere führt deinen ersten Offizier dann nicht mehr aus und behält eine Kopie.`;
       case "es":
-        return `Este Mac se queda con ${name}. Conserva uno en Configuración → Dispositivos en cualquiera de los dos; el otro deja entonces de ejecutar a tu primer oficial y guarda una copia.`;
+        return `Esta Mac se queda con ${name}. Conserva uno en Configuración → Dispositivos en cualquiera de los dos; el otro deja entonces de ejecutar a tu primer oficial y guarda una copia.`;
       case "fr":
         return `Ce Mac reste avec ${name}. Gardez-en un dans Réglages → Appareils sur l’un ou l’autre ; l’autre cesse alors de faire tourner votre second et garde une copie.`;
       case "ja":
@@ -167692,7 +167692,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Sendet die Nutzung deiner Crew an ${host} im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.`;
       case "es":
-        return `Envía el uso de tu tripulación a ${host} en el formato de Claude Code: modelos, tokens y costo estimado, nunca prompts ni respuestas.`;
+        return `Envía el uso de tu tripulación a ${host} en el formato de Claude Code: modelos, tokens y costo estimado, nunca indicaciones ni respuestas.`;
       case "fr":
         return `Envoie l’utilisation de votre équipage à ${host} au format de Claude Code : modèles, tokens et coût estimé, jamais de prompts ni de réponses.`;
       case "ja":
@@ -167724,7 +167724,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Sendet die Nutzung deiner Crew an ${host} im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.`;
       case "es":
-        return `Envía el uso de tu tripulación a ${host} en el formato de Claude Code: modelos, tokens y costo estimado, con prompts y respuestas.`;
+        return `Envía el uso de tu tripulación a ${host} en el formato de Claude Code: modelos, tokens y costo estimado, con indicaciones y respuestas.`;
       case "fr":
         return `Envoie l’utilisation de votre équipage à ${host} au format de Claude Code : modèles, tokens et coût estimé, avec les prompts et les réponses.`;
       case "ja":
@@ -168815,7 +168815,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Sendet die Nutzung deiner Crew an ${host} im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.`;
       case "es":
-        return `Envía el uso de tu tripulación a ${host} en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, nunca prompts ni respuestas.`;
+        return `Envía el uso de tu tripulación a ${host} en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, nunca indicaciones ni respuestas.`;
       case "fr":
         return `Envoie l’utilisation de votre équipage à ${host} au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, jamais de prompts ni de réponses.`;
       case "ja":
@@ -168847,7 +168847,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Sendet die Nutzung deiner Crew an ${host} im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.`;
       case "es":
-        return `Envía el uso de tu tripulación a ${host} en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con prompts y respuestas.`;
+        return `Envía el uso de tu tripulación a ${host} en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con indicaciones y respuestas.`;
       case "fr":
         return `Envoie l’utilisation de votre équipage à ${host} au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, avec les prompts et les réponses.`;
       case "ja":
@@ -169004,7 +169004,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Auch Prompts und Antworten senden`;
       case "es":
-        return `Enviar también prompts y respuestas`;
+        return `Enviar también indicaciones y respuestas`;
       case "fr":
         return `Envoyer aussi les prompts et les réponses`;
       case "ja":
@@ -169035,7 +169035,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Fügt die Prompts deiner Crew, ihre Antworten und das, was sie ihren Werkzeugen gibt, hinzu. Schlüssel und Passwörter, die Infinitary darin erkennt, werden vorher verborgen.`;
       case "es":
-        return `Añade los prompts que recibe tu tripulación, sus respuestas y lo que da a sus herramientas. Antes se ocultan las claves y contraseñas que Infinitary reconoce en ellos.`;
+        return `Agrega las indicaciones que recibe tu tripulación, sus respuestas y lo que da a sus herramientas. Antes se ocultan las claves y contraseñas que Infinitary reconoce en todo ello.`;
       case "fr":
         return `Ajoute les prompts que reçoit votre équipage, ses réponses et ce qu’il donne à ses outils. Les clés et mots de passe qu’Infinitary y reconnaît sont d’abord masqués.`;
       case "ja":
@@ -178661,7 +178661,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `nach dem Zusammenführen wartet sie auf dein Starten`;
       case "es":
-        return `tras esta fusión, espera a que pulses Iniciar`;
+        return `tras esta fusión, espera a que presiones Iniciar`;
       case "fr":
         return `après cette fusion, attend que vous appuyiez sur Démarrer`;
       case "ja":
@@ -178692,7 +178692,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.`;
       case "es":
-        return `Espera a que esto se fusione y luego a que pulses Iniciar. No retrasa esta fusión.`;
+        return `Espera a que esto se fusione y luego a que presiones Iniciar. No retrasa esta fusión.`;
       case "fr":
         return `Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.`;
       case "ja":
@@ -179443,7 +179443,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen`;
       case "es":
-        return `Actualiza Infinitary en este equipo para hacer cambios`;
+        return `Actualiza Infinitary en esta computadora para hacer cambios`;
       case "fr":
         return `Mettez à jour Infinitary sur cet ordinateur pour apporter des modifications`;
       case "ja":
@@ -180626,7 +180626,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird gespeichert ...`;
       case "es":
-        return `Guardando...`;
+        return `Guardando…`;
       case "fr":
         return `Enregistrement...`;
       case "ja":
@@ -181266,7 +181266,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird geprüft ...`;
       case "es":
-        return `Comprobando...`;
+        return `Comprobando…`;
       case "fr":
         return `Vérification...`;
       case "ja":
@@ -186867,7 +186867,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wartet auf dein Starten`;
       case "es":
-        return `Espera a que pulses Iniciar`;
+        return `Espera a que presiones Iniciar`;
       case "fr":
         return `Attend que vous appuyiez sur Démarrer`;
       case "ja":
@@ -187278,7 +187278,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dein erster Offizier erledigt sie, wenn du auf Starten drückst`;
       case "es":
-        return `Tu primer oficial la hace cuando pulsas Iniciar`;
+        return `Tu primer oficial la hace cuando presionas Iniciar`;
       case "fr":
         return `Votre second s’en charge quand vous appuyez sur Démarrer`;
       case "ja":
@@ -188107,7 +188107,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Wird ausgeführt ...`;
       case "es":
-        return `Trabajando...`;
+        return `Trabajando…`;
       case "fr":
         return `En cours...`;
       case "ja":
@@ -196228,7 +196228,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Dein Fenster, ein Teil pro Klick: das Nachrichtenfeld, eine Karte, Aktivität und Aufgaben`;
       case "es":
-        return `Tu ventana, una parte por cada pulsación: el cuadro de mensaje, una tarjeta, Actividad y Tareas`;
+        return `Tu ventana, una parte cada vez que presionas: el cuadro de mensaje, una tarjeta, Actividad y Tareas`;
       case "fr":
         return `Votre fenêtre, une partie à chaque appui : la zone de message, une carte, Activité et Tâches`;
       case "ja":

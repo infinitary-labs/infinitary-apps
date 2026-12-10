@@ -4298,9 +4298,9 @@
     <string name="projectsSetupBatchListLegend">Proyectos para agregar</string>
     <string name="projectsSetupBatchSuggested">Sugerido</string>
     <plurals name="projectsSetupBatchTitle">
-        <item quantity="one">¿Añadir %1$s proyecto?</item>
-        <item quantity="many">¿Añadir %1$s proyectos?</item>
-        <item quantity="other">¿Añadir %1$s proyectos?</item>
+        <item quantity="one">¿Agregar %1$s proyecto?</item>
+        <item quantity="many">¿Agregar %1$s proyectos?</item>
+        <item quantity="other">¿Agregar %1$s proyectos?</item>
     </plurals>
     <string name="projectsSetupBatchWork">En cuanto se agreguen, tu primer oficial inicia este trabajo: %1$s</string>
     <string name="projectsSetupDeliveryDirectPr">Solicitudes de incorporación de cambios</string>
@@ -4757,9 +4757,9 @@
     <string name="secretsAskStillNoKeyringTitle">Tu almacén de secretos sigue sin llavero</string>
     <string name="secretsAskStillNoStoreTitle">Sigue sin haber almacén de secretos</string>
     <plurals name="secretsAskTitleMany">
-        <item quantity="one">¿Añadir %1$s secreto?</item>
-        <item quantity="many">¿Añadir %1$s secretos?</item>
-        <item quantity="other">¿Añadir %1$s secretos?</item>
+        <item quantity="one">¿Agregar %1$s secreto?</item>
+        <item quantity="many">¿Agregar %1$s secretos?</item>
+        <item quantity="other">¿Agregar %1$s secretos?</item>
     </plurals>
     <string name="secretsAskTitleOne">¿Agregar %1$s a Secretos?</string>
     <string name="secretsAskTitleTwo">¿Agregar %1$s y %2$s a Secretos?</string>

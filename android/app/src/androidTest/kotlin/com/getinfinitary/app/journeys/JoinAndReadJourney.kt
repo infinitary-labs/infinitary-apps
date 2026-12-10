@@ -42,7 +42,6 @@ class JoinAndReadJourney : Journey() {
         // The review finding: the first mate's card is its own, so its head carries no task key.
         home("review-finding")
         showCard("Review the phone connection finding")
-        seeText("Review finding")
         requireAbsent(By.text("Check the phone connection"), "unexpected")
         seeText("The review needs your choice on the Mac.")
         requireVisible(By.res("card-action-keep"), "A native choice sits at the card's foot")

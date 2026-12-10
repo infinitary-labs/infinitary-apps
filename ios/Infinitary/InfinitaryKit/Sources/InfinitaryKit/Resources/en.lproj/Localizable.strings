@@ -757,6 +757,11 @@
 "cardConsentUsesLine" = "Uses %1$@: %2$@";
 "cardConsentUsesWhy" = "Why, in its words: “%1$@”";
 "cardCreditsKeepWaiting" = "Keep waiting";
+"cardCrewRefusedHeld" = "No new crew work starts on this account until you resume it. Pausing or removing the account stays in Settings.";
+"cardCrewRefusedKeep" = "Keep it held";
+"cardCrewRefusedMoved" = "Your first mate read %2$@'s report as %1$@ refusing this account, and moved the task to another provider. The report said:";
+"cardCrewRefusedResume" = "Resume crew work there";
+"cardCrewRefusedTitle" = "%2$@ refused crew work on %1$@";
 "cardCrewmateAddFiles" = "Add files for the crewmate";
 "cardCrewmateLog" = "The crewmate's session";
 "cardCrewmateSendFailed" = "This line could not be sent right now.";

@@ -894,6 +894,11 @@
     <string name="cardConsentUsesLine">%1$s を使用: %2$s</string>
     <string name="cardConsentUsesWhy">理由（パネル自身の言葉）:「%1$s」</string>
     <string name="cardCreditsKeepWaiting">このまま待つ</string>
+    <string name="cardCrewRefusedHeld">再開するまで、このアカウントでは新しい乗組員の作業は始まりません。アカウントの一時停止や削除は引き続き設定で行います。</string>
+    <string name="cardCrewRefusedKeep">保留のままにする</string>
+    <string name="cardCrewRefusedMoved">一等航海士は %2$s の報告を %1$s によるこのアカウントの拒否と読み取り、タスクを別のプロバイダーに移しました。報告の内容：</string>
+    <string name="cardCrewRefusedResume">そこで乗組員の作業を再開</string>
+    <string name="cardCrewRefusedTitle">%2$s が %1$s での乗組員の作業を拒否しました</string>
     <string name="cardCrewmateAddFiles">乗組員へのファイルを追加</string>
     <string name="cardCrewmateLog">乗組員のノート</string>
     <string name="cardCrewmateSendFailed">この行は今は送信できませんでした。</string>

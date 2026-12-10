@@ -939,6 +939,11 @@
     <string name="cardConsentUsesLine">Uses %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Why, in its words: “%1$s”</string>
     <string name="cardCreditsKeepWaiting">Keep waiting</string>
+    <string name="cardCrewRefusedHeld">No new crew work starts on this account until you resume it. Pausing or removing the account stays in Settings.</string>
+    <string name="cardCrewRefusedKeep">Keep it held</string>
+    <string name="cardCrewRefusedMoved">Your first mate read %2$s\'s report as %1$s refusing this account, and moved the task to another provider. The report said:</string>
+    <string name="cardCrewRefusedResume">Resume crew work there</string>
+    <string name="cardCrewRefusedTitle">%2$s refused crew work on %1$s</string>
     <string name="cardCrewmateAddFiles">Add files for the crewmate</string>
     <string name="cardCrewmateLog">The crewmate\'s session</string>
     <string name="cardCrewmateSendFailed">This line could not be sent right now.</string>

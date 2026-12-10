@@ -939,6 +939,11 @@
     <string name="cardConsentUsesLine">Nutzt %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Warum, in seinen Worten: „%1$s“</string>
     <string name="cardCreditsKeepWaiting">Weiter warten</string>
+    <string name="cardCrewRefusedHeld">Auf diesem Konto startet keine neue Crew-Arbeit, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.</string>
+    <string name="cardCrewRefusedKeep">Zurückgehalten lassen</string>
+    <string name="cardCrewRefusedMoved">Dein erster Offizier hat den Bericht von %2$s als Ablehnung dieses Kontos durch %1$s gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:</string>
+    <string name="cardCrewRefusedResume">Crew-Arbeit dort fortsetzen</string>
+    <string name="cardCrewRefusedTitle">%2$s hat Crew-Arbeit auf %1$s abgelehnt</string>
     <string name="cardCrewmateAddFiles">Dateien für das Crewmitglied hinzufügen</string>
     <string name="cardCrewmateLog">Die Notizen des Crewmitglieds</string>
     <string name="cardCrewmateSendFailed">Diese Zeile konnte gerade nicht gesendet werden.</string>

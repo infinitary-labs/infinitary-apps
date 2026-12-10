@@ -984,6 +984,11 @@
     <string name="cardConsentUsesLine">Usa %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Por quê, nas palavras dele: “%1$s”</string>
     <string name="cardCreditsKeepWaiting">Continuar esperando</string>
+    <string name="cardCrewRefusedHeld">Nenhum trabalho novo da tripulação começa nesta conta até você retomá-la. Pausar ou remover a conta continua nos Ajustes.</string>
+    <string name="cardCrewRefusedKeep">Manter retida</string>
+    <string name="cardCrewRefusedMoved">Seu imediato leu o relatório de %2$s como uma recusa desta conta pelo %1$s e moveu a tarefa para outro provedor. O relatório dizia:</string>
+    <string name="cardCrewRefusedResume">Retomar o trabalho da tripulação lá</string>
+    <string name="cardCrewRefusedTitle">%2$s recusou o trabalho da tripulação em %1$s</string>
     <string name="cardCrewmateAddFiles">Adicionar arquivos para o tripulante</string>
     <string name="cardCrewmateLog">A sessão do tripulante</string>
     <string name="cardCrewmateSendFailed">Não foi possível enviar esta linha agora.</string>

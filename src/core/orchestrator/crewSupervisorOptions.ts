@@ -496,6 +496,17 @@ export type CrewSupervisorOptions = {
    */
   noteCutOff?: (accountId: string, cutOff: CutOff) => void;
   /**
+   * Holds an account as refused where it lives, by its key (`accountKeyOn`),
+   * or ends that refusal on the captain's word: the first mate read a
+   * crewmate's report as its provider's refusal (docs/inbox.md, "A refusal
+   * in a crewmate's report"). `label` names the account as its row does.
+   * Absent = no account is held that way.
+   */
+  refusals?: {
+    set: (accountKey: string, refused: boolean) => Promise<void>;
+    label: (accountKey: string) => string | undefined;
+  };
+  /**
    * Whether each account serves, and the cut-off standing on it (the
    * cut-off contract): a lane is held while a cut-off stands on its
    * account, and the Firstmate hears the cut-off once and its end once.

@@ -801,6 +801,11 @@ cardConsentUsesEvents	count,integration,names	count
 cardConsentUsesLine	integration,names	
 cardConsentUsesWhy	why	
 cardCreditsKeepWaiting		
+cardCrewRefusedHeld		
+cardCrewRefusedKeep		
+cardCrewRefusedMoved	provider,task	
+cardCrewRefusedResume		
+cardCrewRefusedTitle	account,provider	
 cardCrewmateAddFiles		
 cardCrewmateLog		
 cardCrewmateSendFailed		

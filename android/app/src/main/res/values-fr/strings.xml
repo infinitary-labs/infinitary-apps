@@ -984,6 +984,11 @@
     <string name="cardConsentUsesLine">Utilise %1$s : %2$s</string>
     <string name="cardConsentUsesWhy">Pourquoi, selon lui : « %1$s »</string>
     <string name="cardCreditsKeepWaiting">Continuer d\'attendre</string>
+    <string name="cardCrewRefusedHeld">Aucun nouveau travail de l’équipage ne démarre sur ce compte tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.</string>
+    <string name="cardCrewRefusedKeep">Le garder en attente</string>
+    <string name="cardCrewRefusedMoved">Votre second a lu le rapport de %2$s comme un refus de ce compte par %1$s et a déplacé la tâche vers un autre fournisseur. Le rapport disait :</string>
+    <string name="cardCrewRefusedResume">Reprendre le travail de l’équipage là-bas</string>
+    <string name="cardCrewRefusedTitle">%2$s a refusé le travail de l’équipage sur %1$s</string>
     <string name="cardCrewmateAddFiles">Ajouter des fichiers pour l’équipier</string>
     <string name="cardCrewmateLog">La conversation de l’équipier</string>
     <string name="cardCrewmateSendFailed">Cette ligne n’a pas pu être envoyée pour l’instant.</string>

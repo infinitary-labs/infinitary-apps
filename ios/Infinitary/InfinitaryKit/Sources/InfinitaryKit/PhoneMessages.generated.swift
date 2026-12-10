@@ -807,6 +807,11 @@ public enum PhoneMessages {
     public static func `cardConsentUsesLine`(`integration`: String, `names`: String) -> String { PhoneWords.format("cardConsentUsesLine", [`integration`, `names`]) }
     public static func `cardConsentUsesWhy`(`why`: String) -> String { PhoneWords.format("cardConsentUsesWhy", [`why`]) }
     public static func `cardCreditsKeepWaiting`() -> String { PhoneWords.format("cardCreditsKeepWaiting", []) }
+    public static func `cardCrewRefusedHeld`() -> String { PhoneWords.format("cardCrewRefusedHeld", []) }
+    public static func `cardCrewRefusedKeep`() -> String { PhoneWords.format("cardCrewRefusedKeep", []) }
+    public static func `cardCrewRefusedMoved`(`provider`: String, `task`: String) -> String { PhoneWords.format("cardCrewRefusedMoved", [`provider`, `task`]) }
+    public static func `cardCrewRefusedResume`() -> String { PhoneWords.format("cardCrewRefusedResume", []) }
+    public static func `cardCrewRefusedTitle`(`account`: String, `provider`: String) -> String { PhoneWords.format("cardCrewRefusedTitle", [`account`, `provider`]) }
     public static func `cardCrewmateAddFiles`() -> String { PhoneWords.format("cardCrewmateAddFiles", []) }
     public static func `cardCrewmateLog`() -> String { PhoneWords.format("cardCrewmateLog", []) }
     public static func `cardCrewmateSendFailed`() -> String { PhoneWords.format("cardCrewmateSendFailed", []) }
@@ -8080,6 +8085,11 @@ extension PhoneWords {
         "cardConsentUsesLine": ["integration", "names"],
         "cardConsentUsesWhy": ["why"],
         "cardCreditsKeepWaiting": [],
+        "cardCrewRefusedHeld": [],
+        "cardCrewRefusedKeep": [],
+        "cardCrewRefusedMoved": ["provider", "task"],
+        "cardCrewRefusedResume": [],
+        "cardCrewRefusedTitle": ["account", "provider"],
         "cardCrewmateAddFiles": [],
         "cardCrewmateLog": [],
         "cardCrewmateSendFailed": [],

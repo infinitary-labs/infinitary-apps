@@ -757,6 +757,11 @@
 "cardConsentUsesLine" = "Nutzt %1$@: %2$@";
 "cardConsentUsesWhy" = "Warum, in seinen Worten: „%1$@“";
 "cardCreditsKeepWaiting" = "Weiter warten";
+"cardCrewRefusedHeld" = "Auf diesem Konto startet keine neue Crew-Arbeit, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.";
+"cardCrewRefusedKeep" = "Zurückgehalten lassen";
+"cardCrewRefusedMoved" = "Dein erster Offizier hat den Bericht von %2$@ als Ablehnung dieses Kontos durch %1$@ gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:";
+"cardCrewRefusedResume" = "Crew-Arbeit dort fortsetzen";
+"cardCrewRefusedTitle" = "%2$@ hat Crew-Arbeit auf %1$@ abgelehnt";
 "cardCrewmateAddFiles" = "Dateien für das Crewmitglied hinzufügen";
 "cardCrewmateLog" = "Die Notizen des Crewmitglieds";
 "cardCrewmateSendFailed" = "Diese Zeile konnte gerade nicht gesendet werden.";

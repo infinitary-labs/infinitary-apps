@@ -894,6 +894,11 @@
     <string name="cardConsentUsesLine">使用 %1$s：%2$s</string>
     <string name="cardConsentUsesWhy">原因，用它自己的话说：“%1$s”</string>
     <string name="cardCreditsKeepWaiting">继续等待</string>
+    <string name="cardCrewRefusedHeld">在你恢复之前，这个账户不会开始新的乘组工作。暂停或移除账户仍在设置中进行。</string>
+    <string name="cardCrewRefusedKeep">继续保留</string>
+    <string name="cardCrewRefusedMoved">你的大副把 %2$s 的报告理解为 %1$s 拒绝了这个账户，并把该任务移到了另一家提供方。报告原文：</string>
+    <string name="cardCrewRefusedResume">恢复那里的乘组工作</string>
+    <string name="cardCrewRefusedTitle">%2$s 拒绝了 %1$s 上的乘组工作</string>
     <string name="cardCrewmateAddFiles">添加发给船员的文件</string>
     <string name="cardCrewmateLog">船员的笔记</string>
     <string name="cardCrewmateSendFailed">这条消息暂时无法发送。</string>

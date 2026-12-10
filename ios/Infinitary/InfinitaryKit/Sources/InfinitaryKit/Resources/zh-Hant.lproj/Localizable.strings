@@ -757,6 +757,11 @@
 "cardConsentUsesLine" = "使用 %1$@：%2$@";
 "cardConsentUsesWhy" = "原因，用它自己的話說：「%1$@」";
 "cardCreditsKeepWaiting" = "繼續等待";
+"cardCrewRefusedHeld" = "在你恢復之前，這個帳戶不會開始新的乘組工作。暫停或移除帳戶仍在設定中進行。";
+"cardCrewRefusedKeep" = "繼續保留";
+"cardCrewRefusedMoved" = "你的大副把 %2$@ 的報告理解為 %1$@ 拒絕了這個帳戶，並把該任務移到了另一家提供方。報告原文：";
+"cardCrewRefusedResume" = "恢復那裡的乘組工作";
+"cardCrewRefusedTitle" = "%2$@ 拒絕了 %1$@ 上的乘組工作";
 "cardCrewmateAddFiles" = "加入給船員的檔案";
 "cardCrewmateLog" = "船員的對話";
 "cardCrewmateSendFailed" = "這一行現在無法送出。";

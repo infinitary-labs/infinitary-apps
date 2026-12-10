@@ -757,6 +757,11 @@
 "cardConsentUsesLine" = "Usa %1$@: %2$@";
 "cardConsentUsesWhy" = "Por quê, nas palavras dele: “%1$@”";
 "cardCreditsKeepWaiting" = "Continuar esperando";
+"cardCrewRefusedHeld" = "Nenhum trabalho novo da tripulação começa nesta conta até você retomá-la. Pausar ou remover a conta continua nos Ajustes.";
+"cardCrewRefusedKeep" = "Manter retida";
+"cardCrewRefusedMoved" = "Seu imediato leu o relatório de %2$@ como uma recusa desta conta pelo %1$@ e moveu a tarefa para outro provedor. O relatório dizia:";
+"cardCrewRefusedResume" = "Retomar o trabalho da tripulação lá";
+"cardCrewRefusedTitle" = "%2$@ recusou o trabalho da tripulação em %1$@";
 "cardCrewmateAddFiles" = "Adicionar arquivos para o tripulante";
 "cardCrewmateLog" = "A sessão do tripulante";
 "cardCrewmateSendFailed" = "Não foi possível enviar esta linha agora.";

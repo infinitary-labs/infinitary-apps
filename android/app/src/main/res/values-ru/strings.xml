@@ -1029,6 +1029,11 @@
     <string name="cardConsentUsesLine">Использует %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Зачем, по собственным словам: «%1$s»</string>
     <string name="cardCreditsKeepWaiting">Ждать дальше</string>
+    <string name="cardCrewRefusedHeld">На этом аккаунте не начнётся новая работа команды, пока вы его не возобновите. Приостановить или удалить аккаунт по-прежнему можно в Настройках.</string>
+    <string name="cardCrewRefusedKeep">Оставить удержанным</string>
+    <string name="cardCrewRefusedMoved">Ваш старпом прочитал отчёт %2$s как отказ %1$s этому аккаунту и перенёс задачу к другому провайдеру. В отчёте сказано:</string>
+    <string name="cardCrewRefusedResume">Возобновить там работу команды</string>
+    <string name="cardCrewRefusedTitle">%2$s отклонил работу команды на %1$s</string>
     <string name="cardCrewmateAddFiles">Добавить файлы для члена экипажа</string>
     <string name="cardCrewmateLog">Разговор члена экипажа</string>
     <string name="cardCrewmateSendFailed">Эту строку сейчас не удалось отправить.</string>

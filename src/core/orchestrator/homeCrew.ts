@@ -33,6 +33,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
+import { accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
@@ -366,6 +367,22 @@ export function startHomeCrew({
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
+    // The first mate's reading of a refusal holds the account where it
+    // lives, the home's own or a computer that runs work's.
+    refusals: {
+      set: async (key, refused) => {
+        const { deviceId, accountId } = accountOnKey(key);
+        await later.port().at(deviceId).signIns.set({ kind: "refusal", accountId, refused });
+      },
+      label: (key) => {
+        const { deviceId, accountId } = accountOnKey(key);
+        return later
+          .port()
+          .at(deviceId)
+          .signIns.now()
+          ?.accounts.find((account) => account.id === accountId)?.label;
+      },
+    },
     // Crew delivery reads that fact: a lane is held while a cut-off stands
     // on its account, and the Firstmate hears the cut-off and its end.
     serveability: {

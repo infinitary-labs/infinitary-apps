@@ -894,6 +894,11 @@
     <string name="cardConsentUsesLine">Sử dụng %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Lý do, theo lời mô tả: “%1$s”</string>
     <string name="cardCreditsKeepWaiting">Tiếp tục chờ</string>
+    <string name="cardCrewRefusedHeld">Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.</string>
+    <string name="cardCrewRefusedKeep">Tiếp tục giữ lại</string>
+    <string name="cardCrewRefusedMoved">Thuyền phó của bạn đọc báo cáo của %2$s là %1$s từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:</string>
+    <string name="cardCrewRefusedResume">Tiếp tục công việc của thủy thủ đoàn ở đó</string>
+    <string name="cardCrewRefusedTitle">%2$s đã từ chối công việc của thủy thủ đoàn trên %1$s</string>
     <string name="cardCrewmateAddFiles">Thêm tệp cho thủy thủ</string>
     <string name="cardCrewmateLog">Cuộc trò chuyện của thủy thủ</string>
     <string name="cardCrewmateSendFailed">Không thể gửi dòng này ngay lúc này.</string>

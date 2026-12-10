@@ -269,14 +269,14 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `task-updates-short` | `testTaskListShortListKeepsPosition` | Phase 1 |
 | `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | Phase 1 |
 | `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
-| `cards-merge` | `testMergeCard` | Phase 1 |
+| `cards-merge` | `testMergeCard` | `CardsMergeJourney` |
 | `cards-files` | `testCardFiles` | Phase 2 |
 | `task-files` | `testTaskFiles` | Phase 2 |
-| `cards-form` | `testCardForm` | Phase 1 |
-| `cards-media` | `testCardMediaAndBody` | Phase 1 |
+| `cards-form` | `testCardForm` | `CardsFormJourney` |
+| `cards-media` | `testCardMediaAndBody` | `CardsMediaJourney` |
 | `address` | `testJoinByAddress` | Phase 2 |
-| `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | Phase 1 |
-| `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1 |
+| `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
+| `cards-revise` | `testRevisionKeepsTheThreadShowing` | `CardsReviseJourney` |
 | `cards-top-bar` | `testCardTopBar` | Phase 1 |
 | `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | Phase 1 |
 | `project-filter` | `testProjectFilter` | Phase 1 |

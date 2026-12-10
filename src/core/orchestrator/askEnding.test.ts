@@ -194,6 +194,39 @@ describe("how a captain's message ends", () => {
     expect(f.tasks.capture.getAsk("m1")?.answerCardId).toBe(decision.id);
   });
 
+  // The captain's report: a line typed under the first mate's answer note,
+  // then Got it seconds later, raised "your first mate may have missed a
+  // message" for the message the note answered.
+  it("ends the message a note answered on Got it when the captain typed under that note just before", () => {
+    const f = fixture();
+    f.message("m1", "catch me up on what the crew did today");
+    const note = f.show({ id: "card-fm-catchup", title: "Here is today's catch-up" });
+    f.tasks.capture.noteDelivery(["m1"], {
+      outcome: "action",
+      kind: "card",
+      tool: "emit_card",
+      ref: note.id,
+      at: f.later(),
+    });
+    f.later();
+    f.tasks.capture.openAsk({
+      id: "m2",
+      text: "and the phone build?",
+      typedUnder: { cardId: note.id, line: 1 },
+    });
+    f.tasks.capture.noteDelivery(["m2"], {
+      outcome: "action",
+      kind: "card",
+      tool: "emit_card",
+      ref: note.id,
+      at: f.later(),
+    });
+    f.ending.captainResponded({ ...note, awaiting: "answer" }, "close");
+    expect(f.tasks.capture.getAsk("m1")?.answerCardId).toBe(note.id);
+    // The typed line's own reply still waits under the note.
+    expect(f.tasks.capture.getAsk("m2")?.acceptedAt).toBeNull();
+  });
+
   // INF-2242: the exception requires the actual terminal answer-task choice,
   // not merely the same project, a question or a button named Start.
   it.each([

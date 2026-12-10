@@ -404,11 +404,13 @@ export class AskEnding {
    * explicit Done on a marked saved answer. It is the answer for each open
    * message whose thread it is about - its work or a task the message is
    * tied to holds the card's task, or the first mate showed the card for
-   * that message - when it was shown since that message and no reply of
-   * theirs waits under it: their choice on a decision about its work that
-   * is not still asking (or an explicitly answering terminal answer-task
-   * choice), or acknowledgement of a note shaped as its answer. Each
-   * message is accepted on its own (INF-6115); a card never answers a
+   * that message - when it was shown since that message: their choice on
+   * a decision about its work that is not still asking (or an explicitly
+   * answering terminal answer-task choice) with no reply of theirs waiting
+   * under it, or acknowledgement of a note shaped as its answer. A line
+   * the captain typed under a note is its own message, which waits for
+   * that line's reply; Got it on the note still ends the messages before
+   * it. Each message is accepted on its own (INF-6115); a card never answers a
    * message whose thread does not reach its task. Aside and saved-answer
    * reads never call this acknowledgement path. A decision put aside
    * answers nothing. A message whose reply is still running counts too: a
@@ -419,7 +421,8 @@ export class AskEnding {
    * answers each message the card is about, as a choice does.
    */
   captainResponded(card: Card, response: "choice" | "close" | "signed-off", action?: string): void {
-    if (card.awaiting === "answer") return;
+    const replyWaits = card.awaiting === "answer";
+    if (replyWaits && response !== "close") return;
     if (response === "close" && card.actions.length > 0) return;
     const terminalAnswer =
       response === "choice" &&
@@ -427,6 +430,7 @@ export class AskEnding {
       answerTaskChoice(card, card.taskId ? this.host.tasks.get(card.taskId) : undefined, action);
     if (response === "choice" && (card.continues || (card.asking && !terminalAnswer))) return;
     for (const thread of this.openThreads(true)) {
+      if (replyWaits && thread.ask.typedUnder?.cardId === card.id) continue;
       // A choice on a decision about its work answers it; an acknowledged
       // note answers it only when shaped as its answer, not a note along the way.
       // A line its author signed off (INF-2845, INF-6317) answers it like a choice.

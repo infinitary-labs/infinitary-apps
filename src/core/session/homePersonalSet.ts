@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { type EnabledClaudePlugins, readEnabledClaudePlugins } from "../claude/claudePlugins";
 import {
+  extraWithinBudget,
   type PersonalDigests,
   type PersonalFile,
   type PersonalVersion,
@@ -23,7 +24,7 @@ export class HomePersonalSet {
   private readonly listeners = new Set<() => void>();
   /** Each file's fingerprint by what its listing saw, so an unchanged file is not read again. */
   private readonly digests: PersonalDigests = new Map();
-  /** The skills last left out for their size, named in the log once each time they change. */
+  /** The skills and hook copies last left out for their size, named in the log once each time they change. */
   private left = "";
   /** The plugin setting as last read, kept when a later read fails. */
   private pluginSetting: EnabledClaudePlugins | undefined;
@@ -65,7 +66,8 @@ export class HomePersonalSet {
   ): { version: string; files: number; left: string[] } {
     if (this.options.enabled())
       return personalSetVersion(this.home(), this.digests, enabled, extra);
-    return { version: personalFingerprint(extra), files: extra.length, left: [] };
+    const fit = extraWithinBudget(extra);
+    return { version: personalFingerprint(fit.files), files: fit.files.length, left: fit.left };
   }
 
   private filesOf(
@@ -73,7 +75,8 @@ export class HomePersonalSet {
     extra: readonly PersonalFile[],
   ): { files: PersonalFile[]; left: string[] } {
     if (this.options.enabled()) return personalSetFiles(this.home(), enabled, extra);
-    return { files: [...extra], left: [] };
+    const fit = extraWithinBudget(extra);
+    return { files: fit.files, left: fit.left };
   }
 
   /**
@@ -133,7 +136,9 @@ export class HomePersonalSet {
     if (changed) this.options.saved.set({ version, since });
     const named = left.join(", ");
     if (named !== this.left && named.length > 0)
-      this.options.log?.(`personal skills too large to send to other computers: ${named}`);
+      this.options.log?.(
+        `personal skills or hook copies too large to send to other computers: ${named}`,
+      );
     this.left = named;
     if (changed) for (const listener of [...this.listeners]) listener();
     return { version, since, files };

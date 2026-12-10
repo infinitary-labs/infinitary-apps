@@ -57,7 +57,6 @@ export const crewActionsLines = {
       };
     },
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done
-    // i18n-exempt: an operation's saved title, written in English like every catalog line's done
     done: () => "offered to open the hooks list",
   },
 } as const satisfies Record<string, ActionLine>;

@@ -59,9 +59,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.
   "src/shared/hooks.ts": {
-    HOOK_TIMEOUT_MAX_SECONDS: outside(
-      "the Claude client library gives a hook callback 10 minutes by default; a hook naming more is listed as Not run, and the person shortens it or splits its work",
-    ),
+    // The approved personal hooks plan caps a hook's time limit at 10 minutes.
+    HOOK_TIMEOUT_MAX_SECONDS: {
+      rests: "consent",
+      way: "a hook naming more than 10 minutes is listed as Not run, since every call it covers would wait that long; the person shortens it or splits its work",
+    },
     HOOKS_MAX: physical(
       "hooks past the 64th are listed as Not run; the person removes hooks they no longer use",
     ),

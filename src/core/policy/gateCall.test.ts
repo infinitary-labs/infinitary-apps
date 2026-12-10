@@ -58,4 +58,18 @@ describe("gateCall", () => {
       run: false,
     });
   });
+
+  // INF-11374: a computer's own policy holds what the home sent, the stricter winning.
+  it("blocks when the home answers by Full access a call this computer's stricter mode holds", async () => {
+    const full = async (a: GateAction): Promise<GateVerdict> => ({
+      run: true,
+      step: "full",
+      key: actionKey(a),
+    });
+    expect(await gateCall({ mode: "ask" }, full, CURL)).toMatchObject({ run: false, step: "ask" });
+    expect(await gateCall({ mode: "auto" }, full, CURL)).toMatchObject({
+      run: false,
+      review: "failed",
+    });
+  });
 });

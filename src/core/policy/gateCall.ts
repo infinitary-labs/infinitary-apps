@@ -36,7 +36,12 @@ export async function gateCall(
   if (!ask) return unanswered();
   try {
     const parsed = gateVerdictSchema.safeParse(await ask(action, signal));
-    return parsed.success && parsed.data.key === key ? parsed.data : unanswered();
+    // A home that has not yet read this computer's own policy answers by Full
+    // access; the stricter mode here still holds (docs/managed-policy.md, "A
+    // session's own computer").
+    return parsed.success && parsed.data.key === key && parsed.data.step !== "full"
+      ? parsed.data
+      : unanswered();
   } catch {
     return unanswered();
   }

@@ -95,12 +95,18 @@ export function runbooksUnder(
 
 /**
  * The refusal for a session whose model is not Claude's while this
- * computer's own policy keeps its crew outside Full access: only Claude's
- * client enforces a mode itself (docs/managed-policy.md, "Approval modes").
- * A stricter mode the home sent alone is the home's routing to hold.
+ * computer's own policy keeps its crew outside Full access and its home
+ * has no action gate to ask (`gated` false): then only Claude's client
+ * enforces a mode itself (docs/managed-policy.md, "A session's own
+ * computer"). A stricter mode the home sent alone is the home's routing to
+ * hold.
  */
-export function approvalModelRefusal(backend: string, own: EffectivePolicy): Error | undefined {
-  if (backend === "claude" || allowedApprovalModes(own).includes("full")) return undefined;
+export function approvalModelRefusal(
+  backend: string,
+  own: EffectivePolicy,
+  gated: boolean,
+): Error | undefined {
+  if (backend === "claude" || gated || allowedApprovalModes(own).includes("full")) return undefined;
   return new Error(
     // i18n-exempt: served to the first mate, which words it for the captain.
     "This computer's administrator policy keeps its crew outside Full access, and only a Claude model works under that, so this crewmate opens here on a Claude model.",
@@ -112,9 +118,14 @@ export function approvalModelRefusal(backend: string, own: EffectivePolicy): Err
  * its open: a runbook kept off or left unnamed, then a model that cannot
  * enforce the mode (`sessionPolicy`, `approvalModelRefusal`).
  */
-export function refuseOpen(backend: string, sent: SentSession, own: EffectivePolicy): void {
+export function refuseOpen(
+  backend: string,
+  sent: SentSession,
+  own: EffectivePolicy,
+  gated: boolean,
+): void {
   const { refusal } = sessionPolicy(sent, own);
   if (refusal) throw new SessionPolicyRefusal(refusal);
-  const refused = approvalModelRefusal(backend, own);
+  const refused = approvalModelRefusal(backend, own, gated);
   if (refused) throw refused;
 }

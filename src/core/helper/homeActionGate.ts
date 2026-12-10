@@ -9,6 +9,11 @@ const ACTION_GATE = contractChange("action-gate");
 /** How long a call waits for the home's gate, its reviewer included; past it the call does not run. */
 const ACTION_GATE_ASK_MS = 60_000;
 
+/** Whether the home decides this computer's crewmate calls through its action gate. */
+export function homeGates(homeChanges: readonly string[] | null | undefined): boolean {
+  return listsChange(homeChanges, ACTION_GATE);
+}
+
 /**
  * The spec's `actionGate` on a computer that runs work: each call the gate
  * reads is decided by the home (docs/action-gate.md). A home without the gate
@@ -18,7 +23,7 @@ export function homeActionGate(
   homeChanges: readonly string[] | null | undefined,
   call: (channel: WorkInvokeChannel, fields: object, signal: AbortSignal) => Promise<unknown>,
 ): Pick<SessionSpec, "actionGate"> {
-  if (!listsChange(homeChanges, ACTION_GATE)) return {};
+  if (!homeGates(homeChanges)) return {};
   return {
     actionGate: async (action: GateAction, signal?: AbortSignal) =>
       gateVerdictSchema.parse(

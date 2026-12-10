@@ -31,7 +31,7 @@ A call the gate cannot decide - no gate to ask, a failed or late ask, an answer 
 The first step and Full access read nothing the home holds alone, so a runtime decides them where the crewmate runs and records nothing.
 Every other call asks the home's gate (`ActionGate`, `src/core/policy/actionGateService.ts`), which holds the task, the captain's yeses, the transcript and the reviewer: directly on the home, and over `inf:work:action-gate` from a computer that runs work (`homeActionGate`, `src/core/helper/homeActionGate.ts`).
 A computer that runs work asks only a home that lists the `action-gate` contract change; with an older home, a call the gate would ask about does not run.
-The home reads the mode of the computer the task runs on, the strictest of its policy and the home's.
+The home reads the mode of the computer the task runs on, the strictest of its policy and the home's; that computer also holds its own policy's mode, so a call the home answers by Full access does not run there while its own mode is stricter ([managed policy](managed-policy.md), "A session's own computer").
 
 ### Claude
 

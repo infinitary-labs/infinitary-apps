@@ -1,0 +1,106 @@
+/**
+ * Runs the Android emulator journeys one class at a time on the connected device, each against its own disposable
+ * test home (docs/testing.md, "The Android check on request"). A journey's join link works once and the cards a
+ * control raises stay, so a class that shared a home with another would read the other's leftovers.
+ *
+ *   node scripts/android-journeys.ts <class>[,<class>...]
+ *
+ * For each class: start `scripts/phone-test-home.ts`, ask it for a join link, `adb reverse` the link's port and the
+ * control's port so the emulator reaches them at 127.0.0.1, uninstall the app so no earlier join survives, run the class
+ * through Gradle with `joinLink` and `control` as instrumentation arguments, and stop the home. The last lines name each
+ * class's milliseconds, the recorded times `scripts/android-part-times.json` keeps.
+ */
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const REPO = resolve(import.meta.dirname, "..");
+const PACKAGE = "com.getinfinitary.app";
+
+/** The ports an `infinitary://join` link and a control address name, which the emulator must reach at 127.0.0.1. */
+export function portsOf(link: string, control: string): number[] {
+  const at = new URL(link).searchParams.get("at");
+  const linkPort = Number(at?.split(":").at(-1));
+  const controlPort = Number(new URL(control).port);
+  if (!Number.isInteger(linkPort) || !Number.isInteger(controlPort))
+    throw new Error(`The link ${link} or control ${control} names no port`);
+  return [linkPort, controlPort];
+}
+
+function adb(...args: string[]) {
+  const result = spawnSync("adb", args, { encoding: "utf8" });
+  if (result.status !== 0) throw new Error(`adb ${args.join(" ")} failed: ${result.stderr || result.stdout}`);
+  return result.stdout;
+}
+
+async function startHome(scratch: string): Promise<{ child: ChildProcess; control: string }> {
+  const output = join(scratch, "home.json");
+  rmSync(output, { force: true });
+  const child = spawn(process.execPath, ["scripts/phone-test-home.ts", output], {
+    cwd: REPO,
+    stdio: ["ignore", "inherit", "inherit"],
+  });
+  for (let waited = 0; waited < 180_000; waited += 500) {
+    if (child.exitCode !== null) throw new Error(`The test home ended with ${child.exitCode} before it was ready`);
+    if (existsSync(output) && readFileSync(output, "utf8").trim() !== "") {
+      const { url } = JSON.parse(readFileSync(output, "utf8")) as { url: string };
+      return { child, control: url };
+    }
+    await sleep(500);
+  }
+  child.kill();
+  throw new Error("The test home was not ready in 3 minutes");
+}
+
+function stopHome(child: ChildProcess): Promise<void> {
+  return new Promise((done) => {
+    if (child.exitCode !== null) return done();
+    child.once("exit", () => done());
+    child.kill("SIGTERM");
+    setTimeout(() => child.kill("SIGKILL"), 15_000).unref();
+  });
+}
+
+function gradle(testClass: string, link: string, control: string): number {
+  const prefix = "-Pandroid.testInstrumentationRunnerArguments";
+  const result = spawnSync(
+    "./gradlew",
+    ["--stacktrace", ":app:connectedDebugAndroidTest", `${prefix}.class=${testClass}`, `${prefix}.joinLink=${link}`, `${prefix}.control=${control}`],
+    { cwd: join(REPO, "android"), stdio: "inherit" },
+  );
+  return result.status ?? 1;
+}
+
+async function main() {
+  const classes = (process.argv[2] ?? "").split(",").filter(Boolean);
+  if (classes.length === 0) throw new Error("usage: node scripts/android-journeys.ts <class>[,<class>...]");
+  const scratch = mkdtempSync(join(tmpdir(), "android-journeys-"));
+  const times: Record<string, number> = {};
+  const failed: string[] = [];
+  for (const testClass of classes) {
+    const started = Date.now();
+    const { child, control } = await startHome(scratch);
+    try {
+      const answer = await fetch(`${control}/link`, { method: "POST" });
+      const { link } = (await answer.json()) as { link: string };
+      for (const port of portsOf(link, control)) adb("reverse", `tcp:${port}`, `tcp:${port}`);
+      // An app still joined to an earlier home opens that home out of reach and never asks to join.
+      spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
+      if (gradle(testClass, link, control) !== 0) failed.push(testClass);
+    } finally {
+      await stopHome(child);
+      spawnSync("adb", ["reverse", "--remove-all"], { encoding: "utf8" });
+    }
+    times[testClass] = Date.now() - started;
+  }
+  rmSync(scratch, { recursive: true, force: true });
+  for (const [name, ms] of Object.entries(times)) console.log(`journey time ${name} ${ms} ms`);
+  if (failed.length > 0) {
+    console.error(`Failed journeys: ${failed.join(", ")}`);
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] === import.meta.filename) await main();

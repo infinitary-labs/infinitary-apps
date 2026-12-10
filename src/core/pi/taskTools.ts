@@ -504,7 +504,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.String({
           maxLength: 2000,
           description:
-            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account from new crew work until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
+            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account, so no new crew work starts there and crew work already on it waits, until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
         }),
       ),
       reasoning: Type.Optional(

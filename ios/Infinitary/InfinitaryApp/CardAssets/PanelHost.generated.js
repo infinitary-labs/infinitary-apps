@@ -29134,33 +29134,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardCrewRefusedHeld() {
     switch (currentLanguage()) {
       case "ar":
-        return `لن يبدأ أي عمل جديد للطاقم على هذا الحساب حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.`;
+        return `لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.`;
       case "de":
-        return `Auf diesem Konto startet keine neue Crew-Arbeit, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.`;
+        return `Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.`;
       case "es":
-        return `No empieza trabajo nuevo de la tripulación en esta cuenta hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.`;
+        return `No empieza trabajo nuevo de la tripulación en esta cuenta, y el que ya está en ella espera, hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.`;
       case "fr":
-        return `Aucun nouveau travail de l’équipage ne démarre sur ce compte tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.`;
+        return `Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.`;
       case "ja":
-        return `再開するまで、このアカウントでは新しい乗組員の作業は始まりません。アカウントの一時停止や削除は引き続き設定で行います。`;
+        return `再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。`;
       case "ko":
-        return `다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않습니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.`;
+        return `다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않고, 이미 이 계정에서 진행 중인 크루 작업도 기다립니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.`;
       case "pt-BR":
-        return `Nenhum trabalho novo da tripulação começa nesta conta até você retomá-la. Pausar ou remover a conta continua nos Ajustes.`;
+        return `Nenhum trabalho novo da tripulação começa nesta conta, e o que já está nela espera, até você retomá-la. Pausar ou remover a conta continua nos Ajustes.`;
       case "ru":
-        return `На этом аккаунте не начнётся новая работа команды, пока вы его не возобновите. Приостановить или удалить аккаунт по-прежнему можно в Настройках.`;
+        return `Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.`;
       case "vi":
-        return `Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.`;
+        return `Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.`;
       case "zh-Hans":
-        return `在你恢复之前，这个账户不会开始新的乘组工作。暂停或移除账户仍在设置中进行。`;
+        return `在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。暂停或移除账户仍在设置中进行。`;
       case "zh-Hant":
-        return `在你恢復之前，這個帳戶不會開始新的乘組工作。暫停或移除帳戶仍在設定中進行。`;
+        return `在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。暫停或移除帳戶仍在設定中進行。`;
       case "en-XA":
-        return `[Ñö ñéŵ çŕéŵ ŵöŕķ šţáŕţš öñ ţĥîš áççöûñţ ûñţîļ ýöû ŕéšûɱé îţ. Þáûšîñĝ öŕ ŕéɱöṽîñĝ ţĥé áççöûñţ šţáýš îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ñö ñéŵ çŕéŵ ŵöŕķ šţáŕţš öñ ţĥîš áççöûñţ, áñð çŕéŵ ŵöŕķ áļŕéáðý öñ îţ ŵáîţš, ûñţîļ ýöû ŕéšûɱé îţ. Þáûšîñĝ öŕ ŕéɱöṽîñĝ ţĥé áççöûñţ šţáýš îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮No new crew work starts on this account until you resume it. Pausing or removing the account stays in Settings.‬`;
+        return `‮No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.‬`;
     }
-    return `No new crew work starts on this account until you resume it. Pausing or removing the account stays in Settings.`;
+    return `No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.`;
   }
   function cardCrewRefusedKeep() {
     switch (currentLanguage()) {
@@ -195192,33 +195192,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من ${provider} لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب حتى تستأنفه.`;
+        return `قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من ${provider} لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه.`;
       case "de":
-        return `Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch ${provider} gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, bis du es fortsetzt.`;
+        return `Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch ${provider} gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.`;
       case "es":
-        return `Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de ${provider}. Esa cuenta no recibe trabajo nuevo de la tripulación hasta que la reanudes.`;
+        return `Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de ${provider}. Esa cuenta no recibe trabajo nuevo de la tripulación, y el que ya está en ella espera, hasta que la reanudes.`;
       case "fr":
-        return `Votre second a lu le rapport de cette tâche comme un refus de son compte par ${provider}. Ce compte ne prend aucun nouveau travail de l’équipage tant que vous ne le reprenez pas.`;
+        return `Votre second a lu le rapport de cette tâche comme un refus de son compte par ${provider}. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.`;
       case "ja":
-        return `一等航海士はこのタスクの報告を ${provider} によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まりません。`;
+        return `一等航海士はこのタスクの報告を ${provider} によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。`;
       case "ko":
-        return `일등항해사가 이 작업의 보고를 ${provider}의 계정 거부로 읽었습니다. 다시 시작할 때까지 그 계정에서는 새 크루 작업이 시작되지 않습니다.`;
+        return `일등항해사가 이 작업의 보고를 ${provider}의 계정 거부로 읽었습니다. 다시 시작할 때까지 그 계정에서는 새 크루 작업이 시작되지 않고, 이미 진행 중인 크루 작업도 기다립니다.`;
       case "pt-BR":
-        return `Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo ${provider}. Essa conta não recebe trabalho novo da tripulação até você retomá-la.`;
+        return `Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo ${provider}. Essa conta não recebe trabalho novo da tripulação, e o que já está nela espera, até você retomá-la.`;
       case "ru":
-        return `Ваш старпом прочитал отчёт этой задачи как отказ ${provider} её аккаунту. Этот аккаунт не берёт новую работу команды, пока вы его не возобновите.`;
+        return `Ваш старпом прочитал отчёт этой задачи как отказ ${provider} её аккаунту. Пока вы его не возобновите, этот аккаунт не берёт новую работу команды, а уже идущая работа команды ждёт.`;
       case "vi":
-        return `Thuyền phó của bạn đọc báo cáo của tác vụ này là ${provider} từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn cho đến khi bạn tiếp tục nó.`;
+        return `Thuyền phó của bạn đọc báo cáo của tác vụ này là ${provider} từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó.`;
       case "zh-Hans":
-        return `你的大副把这个任务的报告理解为 ${provider} 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作。`;
+        return `你的大副把这个任务的报告理解为 ${provider} 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。`;
       case "zh-Hant":
-        return `你的大副把這個任務的報告理解為 ${provider} 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作。`;
+        return `你的大副把這個任務的報告理解為 ${provider} 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ţĥîš ţášķ'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ îţš áççöûñţ. Ţĥáţ áççöûñţ ţáķéš ñö ñéŵ çŕéŵ ŵöŕķ ûñţîļ ýöû ŕéšûɱé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ţĥîš ţášķ'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ îţš áççöûñţ. Ţĥáţ áççöûñţ ţáķéš ñö ñéŵ çŕéŵ ŵöŕķ, áñð çŕéŵ ŵöŕķ áļŕéáðý öñ îţ ŵáîţš, ûñţîļ ýöû ŕéšûɱé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate read this task's report as ‬${provider}‮ refusing its account. That account takes no new crew work until you resume it.‬`;
+        return `‮Your first mate read this task's report as ‬${provider}‮ refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.‬`;
     }
-    return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work until you resume it.`;
+    return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
   }
   function taskRecordLeftBacklogHeldFirstmate() {
     switch (currentLanguage()) {

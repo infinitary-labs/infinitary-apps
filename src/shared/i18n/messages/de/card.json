@@ -268,7 +268,7 @@
   "cardConsentUsesLine": "Nutzt {integration}: {names}",
   "cardConsentUsesWhy": "Warum, in seinen Worten: „{why}“",
   "cardCreditsKeepWaiting": "Weiter warten",
-  "cardCrewRefusedHeld": "Auf diesem Konto startet keine neue Crew-Arbeit, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.",
+  "cardCrewRefusedHeld": "Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.",
   "cardCrewRefusedKeep": "Zurückgehalten lassen",
   "cardCrewRefusedMoved": "Dein erster Offizier hat den Bericht von {task} als Ablehnung dieses Kontos durch {provider} gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:",
   "cardCrewRefusedResume": "Crew-Arbeit dort fortsetzen",

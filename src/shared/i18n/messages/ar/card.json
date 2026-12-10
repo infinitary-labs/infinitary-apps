@@ -336,7 +336,7 @@
   "cardConsentUsesLine": "يستخدم {integration}: {names}",
   "cardConsentUsesWhy": "السبب، بكلماتها: «{why}»",
   "cardCreditsKeepWaiting": "متابعة الانتظار",
-  "cardCrewRefusedHeld": "لن يبدأ أي عمل جديد للطاقم على هذا الحساب حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.",
+  "cardCrewRefusedHeld": "لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.",
   "cardCrewRefusedKeep": "إبقاؤه محتجزًا",
   "cardCrewRefusedMoved": "قرأ نائب القبطان تقرير {task} على أنه رفض من {provider} لهذا الحساب، ونقل المهمة إلى مزوّد آخر. قال التقرير:",
   "cardCrewRefusedResume": "استئناف عمل الطاقم هناك",

@@ -29,7 +29,7 @@ A call the gate cannot decide - no gate to ask, a failed or late ask, an answer 
 ## Where it runs
 
 The first step and Full access read nothing the home holds alone, so a runtime decides them where the crewmate runs and records nothing.
-Every other call asks the home's gate (`ActionGate`, `src/core/policy/actionGateService.ts`), which holds the task, the captain's yeses, the transcript and the reviewer: directly on the home, and over `inf:work:action-gate` from a computer that runs work (`sessionHost.ts`).
+Every other call asks the home's gate (`ActionGate`, `src/core/policy/actionGateService.ts`), which holds the task, the captain's yeses, the transcript and the reviewer: directly on the home, and over `inf:work:action-gate` from a computer that runs work (`homeActionGate`, `src/core/helper/homeActionGate.ts`).
 A computer that runs work asks only a home that lists the `action-gate` contract change; with an older home, a call the gate would ask about does not run.
 The home reads the mode of the computer the task runs on, the strictest of its policy and the home's.
 
@@ -58,6 +58,7 @@ An Antigravity crewmate's program asks over ACP's `session/request_permission` b
 To make it ask before every call, the crewmate's own `--gemini-dir` holds `config/hooks.json` with one `PreToolUse` hook that answers `{"decision":"force_ask"}` (`crewHooks`, `src/core/antigravity/crewHooks.ts`); the program then asks even for a call it was told to allow always.
 The session answers each request through the gate (`CrewGate`, in the same file) and picks only an allow-once option, never allow-always.
 ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
+The program names the app's tools bare, after their server or in a title (`report`, `infinitary/report`, `mcp_infinitary_report`), so a call runs as an app tool when it names one of the session's own tools in any of those forms and is not one of the program's shell, edit, delete, move or fetch calls (`appToolCall`).
 Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
 A call the program refuses on its own still never runs.
 

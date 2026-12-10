@@ -400,15 +400,22 @@ function placeOnBoard(root: string, assignments: ModelSlotsState["assignments"])
 const scratchEvidence = () => realpathSync(scratchDir("infinitary-cursor-live-evidence-"));
 
 /**
+ * The system's reading of the programs working in a store, given to the
+ * board reads that test something other than that reading, so they reach
+ * what they test on every system: Windows' own reading names no open files
+ * and so refuses the live check (`storeHolders`).
+ */
+const workingIn: ProgramSweep["find"] = (store) =>
+  findFolderHolders([store], { protectDescendants: false });
+
+/**
  * The board a stand-in run's store placed, read as the live check reads it,
- * into the check's own evidence, on every system: Windows, whose reading
- * names no open files and so refuses the live check (`storeHolders`), gives
- * here its reading of the programs working in the store.
+ * into the check's own evidence.
  */
 function boardOf(run: Awaited<ReturnType<typeof standIn>>): Promise<string[]> {
   return livePlacedModels(run.root, run.check.evidenceDir, {
     personHomes: [run.personHome],
-    holders: (store) => findFolderHolders([store], { protectDescendants: false }),
+    holders: workingIn,
   });
 }
 
@@ -920,7 +927,10 @@ describe("the models a live check opens", () => {
     placeOnBoard(unmarked, PLACED_ON_BOARD);
     const files = readdirSync(unmarked).sort();
     await expect(
-      livePlacedModels(unmarked, scratchEvidence(), { personHomes: [personHome()] }),
+      livePlacedModels(unmarked, scratchEvidence(), {
+        personHomes: [personHome()],
+        holders: workingIn,
+      }),
     ).rejects.toThrow("holds no reference from the isolated launcher");
     expect(readdirSync(unmarked).sort()).toEqual(files);
 
@@ -946,7 +956,10 @@ describe("the models a live check opens", () => {
       const theirs = readdirSync(person).sort();
       const ours = readdirSync(root).sort();
       await expect(
-        livePlacedModels(root, scratchEvidence(), { personHomes: [personHome()] }),
+        livePlacedModels(root, scratchEvidence(), {
+          personHomes: [personHome()],
+          holders: workingIn,
+        }),
       ).rejects.toThrow(refusal);
       expect(readdirSync(person).sort()).toEqual(theirs);
       expect(readdirSync(root).sort()).toEqual(ours);

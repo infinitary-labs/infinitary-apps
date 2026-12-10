@@ -594,6 +594,92 @@ test.describe("the calls", () => {
     expect(stub.seen.slice(before)).toEqual([]);
     expect(String(shapeOf(task).kind_source ?? "")).not.toContain("jev");
   });
+
+  /**
+   * Turns the self-hosted server on through the same channels the form's
+   * buttons drive, with its key stored. Its address is the stub's own, which
+   * already ends in /v1/systemone - the address rule keeps it as it stands.
+   */
+  async function turnOnSelfHosted(): Promise<void> {
+    const { page } = launched;
+    const view = await page.evaluate(
+      (key) => window.infinitary.models.setDecisionKey("self-hosted", key),
+      STUB_KEY,
+    );
+    expect(view.selfHosted).toMatchObject({ keyStored: true, consented: true, state: "ready" });
+    await page.evaluate(
+      (url) =>
+        window.infinitary.models.setDecisions({
+          version: 1,
+          answerer: {
+            kind: "self-hosted",
+            endpoint: url,
+            model: "mlx-decision",
+            abstainBelow: 0.6,
+          },
+          egress: {
+            "self-hosted": { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION },
+          },
+        }),
+      stub.url,
+    );
+  }
+
+  test("the self-hosted server answers one bounded request per spawn and records what served it", async () => {
+    const { userDataDir } = launched;
+    stub.status = 200;
+    // The server names the alias it serves; the answer is credited to it.
+    stub.served = "mlx-decision";
+    await turnOnSelfHosted();
+
+    const before = stub.seen.length;
+    const task = await spawn("Cable the shelf");
+
+    // ONE request, to the address the person named, with the stored key as a
+    // bearer and the model alias in the body.
+    const calls = stub.seen.slice(before);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.bearer).toBe(STUB_KEY);
+    expect(calls[0]?.contentType).toBe("application/json");
+    const sent = calls[0]?.body as { model: string };
+    expect(sent.model).toBe("mlx-decision");
+
+    // The answer reaches the record under the server's own name, and the
+    // usage names the server as the provider.
+    expect(shapeOf(task).kind).toBe("chore");
+    expect(shapeOf(task).kind_source).toBe("classifier:self-hosted/mlx-decision");
+    expect(shapeOf(task).kind_detail).toBe("p=0.93");
+    expect(readUsage(userDataDir)).toContainEqual({
+      provider: "self-hosted",
+      model: "mlx-decision",
+    });
+  });
+
+  test("a failing self-hosted server falls back to the captain's own model with one reason line", async () => {
+    const { page, userDataDir } = launched;
+    await turnOnSelfHosted();
+    stub.status = 500;
+    const before = stub.seen.length;
+    const task = await spawn("Sort the pantry");
+
+    // It tried once, the server failed, and one of the captain's own
+    // subscription models answered in its place - the fail-soft rule, with
+    // the failure named on the record.
+    expect(stub.seen.slice(before)).toHaveLength(1);
+    expect(String(shapeOf(task).kind_source ?? "")).toMatch(/^classifier/);
+    expect(String(shapeOf(task).kind_source ?? "")).not.toContain("self-hosted");
+    expect(String(shapeOf(task).kind_detail ?? "")).toContain(
+      "decision model self-hosted failed: http-500",
+    );
+    expect(readReasons(userDataDir, task.id).join("\n")).toContain(
+      "decision model self-hosted failed",
+    );
+
+    // A plain failure is not a key rejection: the row stays ready and no
+    // feed line appears.
+    const view = await page.evaluate(() => window.infinitary.models.decisions());
+    expect(view.selfHosted?.state).toBe("ready");
+  });
 });
 
 /**

@@ -201,6 +201,13 @@ export type CursorAgentSessionDeps = {
    * program with it, and the opening fails.
    */
   stopOpening?: AbortSignal;
+  /**
+   * Whether the program may run the tool call it asks permission for, by the
+   * call as it names it (`toolCall`), for a check that bounds what its turns
+   * may run: a call refused is answered with the program's reject-once
+   * option. Every call is allowed once when unset.
+   */
+  permits?: (toolCall: Readonly<Record<string, unknown>>) => boolean;
 };
 
 /** What a session's observer sees (`observe`). */
@@ -718,9 +725,12 @@ export class CursorAgentSession implements ModelSession {
   private async answerRequest(method: string, params: unknown): Promise<unknown> {
     if (method === "session/request_permission" && isRecord(params)) {
       const options = Array.isArray(params.options) ? params.options.filter(isRecord) : [];
+      const allowed = this.deps.permits?.(isRecord(params.toolCall) ? params.toolCall : {}) ?? true;
       // Once, never always: a remembered grant would leave rules behind in the
       // program's folder or the working copy.
-      const once = options.find((option) => option.kind === "allow_once");
+      const once = options.find(
+        (option) => option.kind === (allowed ? "allow_once" : "reject_once"),
+      );
       return once && typeof once.optionId === "string"
         ? { outcome: { outcome: "selected", optionId: once.optionId } }
         : { outcome: { outcome: "cancelled" } };

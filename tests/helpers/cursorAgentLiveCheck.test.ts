@@ -41,7 +41,7 @@ import {
   type Seen,
 } from "./cursorAgentLiveCheck";
 import { grokInspectReport } from "./grokInspect";
-import type { GrokScenario } from "./grokStandIn";
+import type { GrokScenario, GrokStep } from "./grokStandIn";
 import { issueStoreReference } from "./launchedStore";
 import { ownerAlive } from "./runTempRoot";
 import { scratchDir } from "./scratchDirs";
@@ -55,11 +55,13 @@ import { scratchDir } from "./scratchDirs";
  * each answer from the run of the program that gave it and the model each
  * run confirmed (the request names Claude Opus 5.5 among the plan's
  * models), reads the models the person placed on the Models board only in
- * such a store, leaving its record as it was, and opens them by the ids it
- * saved, one of each family the request names and only the ones the person
- * allowed, runs the crewmate's commands in a home of its own and the
- * system's own shell, with none of the runner's startup files or shells
- * (the plan's "app-owned folder"), finds the program's shell command by
+ * such a store once no program has it open, leaving its record as it was,
+ * and opens them by the ids it saved, one of each family the request names
+ * and only the ones the person allowed, runs the crewmate's commands in a
+ * home of its own and the system's own shell, with none of the runner's
+ * startup files or shells (the plan's "app-owned folder"), and only the
+ * commands its check names, each once, as the person allowed one command
+ * in one turn, finds the program's shell command by
  * what it was given and reads one that fails as failed, has somewhere to
  * keep its evidence before anything
  * starts, and ends by one deadline with its evidence, how it ended
@@ -292,6 +294,7 @@ async function standIn(
     checkMs?: number;
     teardownMs?: number;
     sweep?: ProgramSweep;
+    commands?: readonly string[];
     report?: (isolated: Record<string, unknown>) => Record<string, unknown>;
   } = {},
 ) {
@@ -389,6 +392,14 @@ function placeOnBoard(root: string, assignments: ModelSlotsState["assignments"])
   } finally {
     db.close();
   }
+}
+
+/** A folder a board read keeps its reading of the store's programs in. */
+const scratchEvidence = () => realpathSync(scratchDir("infinitary-cursor-live-evidence-"));
+
+/** The board a stand-in run's store placed, read as the live check reads it, into the check's own evidence. */
+function boardOf(run: Awaited<ReturnType<typeof standIn>>): Promise<string[]> {
+  return livePlacedModels(run.root, run.check.evidenceDir, { personHomes: [run.personHome] });
 }
 
 describe("a live check on the scripted stand-in", () => {
@@ -746,18 +757,22 @@ describe("a live check on the scripted stand-in", () => {
   it("pairs each prompt with the answer from its own run of the program, and keeps no key or home path, with no HOME set", async () => {
     // Windows sets no HOME: the check takes the person's home as it is given.
     vi.stubEnv("HOME", undefined);
-    const run = await standIn((home) => ({
-      turns: [
-        [{ say: "OK" }, { stop: "max_tokens" }],
-        [
-          { shell: { command: 'echo "$HOME"', output: home } },
-          { shell: { command: `printf '%s' 'echo "$HOME"'`, output: 'echo "$HOME"' } },
-          { shell: { command: 'ls "$HOME"', output: join(home, "notes.txt") } },
-          { tool: { name: "note_progress", args: { text: "Live check" } } },
-          { say: "HERON" },
+    const commands = ['echo "$HOME"', `printf '%s' 'echo "$HOME"'`, 'ls "$HOME"'];
+    const run = await standIn(
+      (home) => ({
+        turns: [
+          [{ say: "OK" }, { stop: "max_tokens" }],
+          [
+            { shell: { command: 'echo "$HOME"', output: home } },
+            { shell: { command: `printf '%s' 'echo "$HOME"'`, output: 'echo "$HOME"' } },
+            { shell: { command: 'ls "$HOME"', output: join(home, "notes.txt") } },
+            { tool: { name: "note_progress", args: { text: "Live check" } } },
+            { say: "HERON" },
+          ],
         ],
-      ],
-    }));
+      }),
+      { commands },
+    );
     const home = run.personHome;
     const { first, second } = await run.check.within(async () => {
       const first = await run.check.open();
@@ -819,7 +834,7 @@ describe("the models a live check opens", () => {
     // Another provider's placement of the same model is not the Cursor plan's.
     placeOnBoard(run.root, { ...PLACED_ON_BOARD, "anthropic/claude-opus-5-5": ["premium"] });
     const files = readdirSync(run.root).sort();
-    const placed = livePlacedModels(run.root, [run.personHome]);
+    const placed = await boardOf(run);
     // The store's own record gained no sidecar from the read.
     expect(readdirSync(run.root).sort()).toEqual(files);
     expect(placed).toEqual([
@@ -842,7 +857,9 @@ describe("the models a live check opens", () => {
       "glm-5p3",
       "kimi-k3",
     ]);
-    // The board's own ids are kept beside the program's answers.
+    // The board's own ids are kept beside the program's answers, after the
+    // reading that found no program with the store open.
+    expect(JSON.parse(run.kept("store-holders.json"))).toEqual({ status: "checked", holders: [] });
     expect(JSON.parse(run.kept("placed.json"))).toEqual(placed);
     expect(JSON.parse(run.kept("outcome.json"))).toEqual({ passed: true });
   });
@@ -850,7 +867,7 @@ describe("the models a live check opens", () => {
   it("open nothing when the board placed two models of a family, none of one, one of no family or no Claude Opus 5.5", async () => {
     const run = await standIn(() => ({ models: OFFERED }));
     placeOnBoard(run.root, { ...PLACED_ON_BOARD, "cursor-agent/glm-5.2": ["low"] });
-    const placed = livePlacedModels(run.root, [run.personHome]);
+    const placed = await boardOf(run);
     const failure = await run.check
       .within(() => openPlaced(run.check, placed, OPUS, FAMILIES, ALLOWED))
       .catch((caught: Error) => caught.message);
@@ -876,7 +893,7 @@ describe("the models a live check opens", () => {
     const run = await standIn(() => ({ models: OFFERED }));
     const { "cursor-agent/glm-5p3": _allowed, ...rest } = PLACED_ON_BOARD;
     placeOnBoard(run.root, { ...rest, "cursor-agent/glm-5.2": ["medium"] });
-    const placed = livePlacedModels(run.root, [run.personHome]);
+    const placed = await boardOf(run);
     const failure = await run.check
       .within(() => openPlaced(run.check, placed, OPUS, FAMILIES, ALLOWED))
       .catch((caught: Error) => caught.message);
@@ -892,9 +909,9 @@ describe("the models a live check opens", () => {
     const unmarked = (await store(false)).root;
     placeOnBoard(unmarked, PLACED_ON_BOARD);
     const files = readdirSync(unmarked).sort();
-    expect(() => livePlacedModels(unmarked, [personHome()])).toThrow(
-      "holds no reference from the isolated launcher",
-    );
+    await expect(
+      livePlacedModels(unmarked, scratchEvidence(), { personHomes: [personHome()] }),
+    ).rejects.toThrow("holds no reference from the isolated launcher");
     expect(readdirSync(unmarked).sort()).toEqual(files);
 
     // The record, then its log, is a link to or another name of a person's
@@ -918,10 +935,58 @@ describe("the models a live check opens", () => {
       }
       const theirs = readdirSync(person).sort();
       const ours = readdirSync(root).sort();
-      expect(() => livePlacedModels(root, [personHome()])).toThrow(refusal);
+      await expect(
+        livePlacedModels(root, scratchEvidence(), { personHomes: [personHome()] }),
+      ).rejects.toThrow(refusal);
       expect(readdirSync(person).sort()).toEqual(theirs);
       expect(readdirSync(root).sort()).toEqual(ours);
     }
+  });
+
+  it("are read only once no program has the store open, as the app the launcher ran on it does, keeping that reading first", async () => {
+    const run = await standIn(() => ({ models: OFFERED }));
+    placeOnBoard(run.root, PLACED_ON_BOARD);
+    // As the app does while it runs, a program keeps the store's record open.
+    const app = spawn(
+      process.execPath,
+      [
+        "-e",
+        `require("node:fs").openSync(${JSON.stringify(join(run.root, "firstmate.db"))}, "r"); console.log("open"); setTimeout(() => {}, 60000);`,
+      ],
+      { stdio: ["ignore", "pipe", "ignore"] },
+    );
+    const pid = app.pid;
+    if (pid === undefined) throw new Error("the app's stand-in did not start");
+    const quit = new Promise((done) => app.once("exit", done));
+    try {
+      await new Promise((opened) => app.stdout.once("data", opened));
+      const failure = await run.check
+        .within(async () => openPlaced(run.check, await boardOf(run), OPUS, FAMILIES, ALLOWED))
+        .catch((caught: Error) => caught.message);
+      expect(failure).toContain(
+        `(${pid}) still has ${realpathSync(run.root)} open: quit the app before its board is read.`,
+      );
+      expect(JSON.parse(run.kept("store-holders.json"))).toEqual({
+        status: "checked",
+        holders: [expect.objectContaining({ pid })],
+      });
+      expect(existsSync(join(run.check.evidenceDir, "placed.json"))).toBe(false);
+      expect(run.check.seen()).toEqual([]);
+      expect(run.programs()).toEqual([]);
+    } finally {
+      app.kill("SIGKILL");
+    }
+    await quit;
+    // Once it has quit, the board is read.
+    expect(await boardOf(run)).toEqual(ALLOWED);
+    expect(JSON.parse(run.kept("store-holders.json"))).toEqual({ status: "checked", holders: [] });
+    // A reading that cannot be had reads nothing.
+    await expect(
+      livePlacedModels(run.root, scratchEvidence(), {
+        personHomes: [run.personHome],
+        holders: async () => ({ status: "unreadable" }),
+      }),
+    ).rejects.toThrow("were unreadable, so the app may still be running on it.");
   });
 
   it("open nothing after Claude Opus 5.5 when the plan offers no model by a placed id, or names it as another family's", async () => {
@@ -934,7 +999,7 @@ describe("the models a live check opens", () => {
       const { [`cursor-agent/${family}`]: _swapped, ...rest } = PLACED_ON_BOARD;
       placeOnBoard(run.root, { ...rest, [`cursor-agent/${placedId}`]: ["medium"] });
       // Allowed as placed, so what refuses it is the plan's own list.
-      const placed = livePlacedModels(run.root, [run.personHome]);
+      const placed = await boardOf(run);
       const said = await run.check
         .within(() => openPlaced(run.check, placed, OPUS, FAMILIES, placed))
         .catch((caught: Error) => caught.message);
@@ -974,15 +1039,18 @@ describe("the commands of a live check's crewmate", () => {
       const command = 'printf "<%s|%s>" "$HOME" "$SHELL"';
       // It prints what the first does, then fails.
       const failing = `${command}; exit 3`;
-      const run = await standIn(() => ({
-        turns: [
-          [
-            { shell: { command, run: true } },
-            { shell: { command: failing, run: true } },
-            { say: "done" },
+      const run = await standIn(
+        () => ({
+          turns: [
+            [
+              { shell: { command, run: true } },
+              { shell: { command: failing, run: true } },
+              { say: "done" },
+            ],
           ],
-        ],
-      }));
+        }),
+        { commands: [command, failing] },
+      );
       const session = await run.check.within(async () => {
         const opened = await run.check.open();
         await opened.session.prompt("Run the command.");
@@ -1005,6 +1073,48 @@ describe("the commands of a live check's crewmate", () => {
       expect(failed?.result?.lines.join("\n").match(/<[^>]*>/)?.[0]).toBe(printed);
       expect(existsSync(marks)).toBe(false);
       expect(existsSync(shellRan)).toBe(false);
+    },
+  );
+  it.skipIf(!SHELL_PROGRAM)(
+    "run only as the check names them, each once, and none when it names none, each other one refused before it runs, while the app's own tools are allowed",
+    async () => {
+      // Each command that runs leaves its letter in a file of the test's own.
+      const ran = join(realpathSync(scratchDir("infinitary-cursor-live-commands-")), "ran");
+      const named = `printf x >> '${ran}'`;
+      const steps: GrokStep[] = [
+        { shell: { command: named, run: true } },
+        { shell: { command: named, run: true } },
+        { shell: { command: `printf y >> '${ran}'`, run: true } },
+        { tool: { name: "note_progress", args: { text: "Live check" } } },
+        { say: "done" },
+      ];
+      /** The option the session chose for each permission the program asked, in turn. */
+      const answers = async (commands?: string[]) => {
+        const run = await standIn(() => ({ turns: [steps] }), commands ? { commands } : {});
+        await run.check.within(async () => {
+          const opened = await run.check.open();
+          await opened.session.prompt("Run the commands.");
+        });
+        const seen = run.check.seen();
+        const chosen = seen
+          .filter((line) => line.from?.method === "session/request_permission")
+          .map((ask) => {
+            const answer = seen.find(
+              (line) => line.pid === ask.pid && line.to?.id === ask.from?.id && !line.to?.method,
+            )?.to?.result as { outcome?: { optionId?: string } } | undefined;
+            return answer?.outcome?.optionId;
+          });
+        return { chosen, calls: run.check.delegate.calls };
+      };
+      const once = await answers([named]);
+      expect(readFileSync(ran, "utf8")).toBe("x");
+      expect(once.chosen).toEqual(["allow-once", "reject-once", "reject-once", "allow-once"]);
+      expect(once.calls).toEqual([{ callback: "onProgress", input: "Live check" }]);
+
+      const none = await answers();
+      expect(readFileSync(ran, "utf8")).toBe("x");
+      expect(none.chosen).toEqual(["reject-once", "reject-once", "reject-once", "allow-once"]);
+      expect(none.calls).toEqual([{ callback: "onProgress", input: "Live check" }]);
     },
   );
 });

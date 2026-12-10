@@ -47447,15 +47447,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Elle s’applique dès maintenant et reste jusqu’à ce que ${task} soit terminée (${title}), puis l’app la retire.`;
       case "ja":
-        return `この指示はすぐに適用され、${task} が完了するまで保持されます（${title}）。完了するとアプリが終了します。`;
+        return `この指示はすぐに適用され、${task} が完了するまで保持されます（${title}）。完了すると、アプリがこの指示を終了します。`;
       case "ko":
-        return `이 지시는 지금부터 적용되며 ${task}이(가) 완료될 때까지 유지됩니다(${title}). 완료되면 앱이 종료합니다.`;
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 완료될 때까지 유지돼요(${title}). 완료되면 앱이 이 지시를 종료해요.`;
       case "pt-BR":
         return `Ela vale a partir de agora e fica até ${task} ser concluída (${title}); então o app a encerra.`;
       case "ru":
         return `Указание действует сразу и сохраняется, пока ${task} не будет выполнена (${title}); тогда приложение его снимет.`;
       case "vi":
-        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} hoàn tất (${title}), lúc đó ứng dụng sẽ gỡ nó.`;
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} hoàn tất (${title}), lúc đó ứng dụng sẽ ngừng dùng nó.`;
       case "zh-Hans":
         return `这条指示现在就生效，保留到 ${task} 完成为止（${title}），届时应用会将其停用。`;
       case "zh-Hant":
@@ -47479,15 +47479,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Elle s’applique dès maintenant et reste jusqu’à la fusion de ${task}, puis l’app la retire.`;
       case "ja":
-        return `この指示はすぐに適用され、${task} がマージされるまで保持されます。マージされるとアプリが終了します。`;
+        return `この指示はすぐに適用され、${task} がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。`;
       case "ko":
-        return `이 지시는 지금부터 적용되며 ${task}이(가) 병합될 때까지 유지됩니다. 병합되면 앱이 종료합니다.`;
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.`;
       case "pt-BR":
         return `Ela vale a partir de agora e fica até ${task} ser mesclada; então o app a encerra.`;
       case "ru":
         return `Указание действует сразу и сохраняется, пока ${task} не будет слита; тогда приложение его снимет.`;
       case "vi":
-        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} được hợp nhất, lúc đó ứng dụng sẽ gỡ nó.`;
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.`;
       case "zh-Hans":
         return `这条指示现在就生效，保留到 ${task} 合并为止，届时应用会将其停用。`;
       case "zh-Hant":
@@ -63782,9 +63782,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `A diretriz mantida até esta tarefa terminar foi retirada: ${text}`;
       case "ru":
-        return `Указание, действовавшее до завершения этой задачи, снято: ${text}`;
+        return `Указание, действовавшее до завершения этой задачи, отозвано: ${text}`;
       case "vi":
-        return `Chỉ dẫn được giữ đến khi việc này xong đã được gỡ: ${text}`;
+        return `Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: ${text}`;
       case "zh-Hans":
         return `保留到本任务完成的指引已停用：${text}`;
       case "zh-Hant":

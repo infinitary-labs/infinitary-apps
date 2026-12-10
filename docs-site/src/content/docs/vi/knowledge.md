@@ -43,7 +43,7 @@ Chọn **Giữ cho dự án này** hoặc **Chỉ lần này**, hoặc trả l�
 Khi chỉnh sửa của bạn thay đổi một chỉ dẫn bạn đã có, thẻ hiện cách viết hiện tại bên cạnh cách viết đề xuất: những từ bị bỏ có gạch ngang, còn những từ được thêm được tô sáng.
 
 Khi bạn muốn một quy tắc được theo ngay trong lúc một tác vụ đưa nó vào ứng dụng, thuyền phó có thể giữ nó cho đến khi công việc đó đến tay bạn: khi tác vụ được gộp, hoặc nếu thay đổi đến với bạn qua một bản phát hành, khi một bản phát hành chứa nó.
-Khi đó ứng dụng gỡ chỉ dẫn và ghi lại trên tác vụ.
+Khi đó ứng dụng ngừng dùng chỉ dẫn và ghi lại trên tác vụ.
 Nếu công việc đóng mà chưa đến tay bạn, chỉ dẫn vẫn giữ nguyên, và thuyền phó hỏi bạn có muốn giữ nó không.
 
 Một chỉ dẫn dành cho một trong các loại sau, và loại đó cho biết ai đọc nó:

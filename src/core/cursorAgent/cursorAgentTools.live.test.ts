@@ -17,7 +17,7 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
 
 /**
  * Intent: outside request #379, "use that cursor subscription for these
- * models" (Claude Opus 5.5, Gemini, GPT, GLM and Kimi), and its approved plan's crewmate backend: "the app's tools over
+ * models" (Claude Opus 5.5, Gemini, GPT, GLM and Kimi), and its crewmate backend: "the app's tools over
  * loopback MCP with a per-session key, allow-once permissions, cancel,
  * resume by a prefixed token, the app's own record", with "one opt-in live
  * test [that] spends one turn after asking". The installed Grok Build

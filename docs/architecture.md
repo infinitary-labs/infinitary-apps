@@ -749,7 +749,7 @@ The per-account folder decision above stays recorded for the path behind the swi
 
 The Cursor backend that was removed keeps its id, `cursor`, retired: a stored account under it is skipped on load, and a task that ran on it is never resumed into another transport (`isRetiredProvider`, `CrewSessions.retiredProviderOf`).
 
-A Cursor plan runs crewmates again under a new id, `cursor-agent`, through Grok Build, Cursor's agent program the person installed, in its mode for other apps (outside request #379's approved plan, `docs/cursor-agent-client.md`).
+A Cursor plan runs crewmates again under a new id, `cursor-agent`, through Grok Build, Cursor's agent program the person installed, in its mode for other apps (outside request #379, `docs/cursor-agent-client.md`).
 
 - **Crewmates only, on this computer.**
   The catalog entry's only role is crewmate: no first mate's seat, no one-off question, no crewmate on another computer, and no unsafe data reader, since the program's own tools cannot be fenced to reads (`providerFencesReaders`).

@@ -1,6 +1,6 @@
 /**
  * A scripted stand-in for Grok Build, Cursor's agent program (`grok`), for
- * the Cursor backend's tests (outside request #379's approved plan: "a
+ * the Cursor backend's tests (outside request #379: "a
  * scripted stand-in for tests", never a real Cursor sign-in). It plays the
  * four commands the app runs, with the shapes the installed 2.0.13 and
  * 2.0.15 gave in the program check, and a shell command of its own in the

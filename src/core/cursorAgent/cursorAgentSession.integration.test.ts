@@ -45,7 +45,7 @@ import { CURSOR_AGENT_WORDS, type CursorAgentSeen } from "./cursorAgentSession";
 import { createCursorAgentSessionFactory } from "./session";
 
 /**
- * Intent: outside request #379's approved plan, the Cursor crewmate backend
+ * Intent: outside request #379, the Cursor crewmate backend
  * - "instructions at the head of the first prompt, the app's tools over
  * loopback MCP with a per-session key, allow-once permissions, cancel,
  * resume by a prefixed token, the app's own record; the program runs in an
@@ -859,7 +859,7 @@ describe("a Cursor crewmate on Grok Build", () => {
 });
 
 /**
- * Intent: the approved plan's shell-keeps-real-home - a crewmate's
+ * Intent: outside request #379 (`docs/cursor-agent-client.md`) - a crewmate's
  * commands keep the person's own git and ssh settings while the program
  * runs in the account's folder. Grok Build 2.0.15 starts each command in
  * the shell `SHELL` names, as a login and interactive shell, with the

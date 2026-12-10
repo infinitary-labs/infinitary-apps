@@ -15,7 +15,7 @@ import type { AuthInteractionBridge } from "../pi/piAuth";
 import { CURSOR_AGENT_LOGIN_WORDS, CursorAgentAuthBackend } from "./cursorAgentAuth";
 
 /**
- * Intent: outside request #379's approved plan - "Connect runs the
+ * Intent: outside request #379 - "Connect runs the
  * program's own sign-in and the app never reads, copies or sends its token",
  * in "an app-owned folder away from the person's own rules and MCP
  * servers". The stand-in (`tests/helpers/grokStandIn.ts`) plays Grok Build's

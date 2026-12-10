@@ -19,14 +19,17 @@ import { setTimeout as sleep } from "node:timers/promises";
 const REPO = resolve(import.meta.dirname, "..");
 const PACKAGE = "com.getinfinitary.app";
 
-/** The ports an `infinitary://join` link and a control address name, which the emulator must reach at 127.0.0.1. */
+/**
+ * The ports an `infinitary://join` link and a control address name, which the emulator must reach at 127.0.0.1: the
+ * link's own address and each `also` address, and the control's.
+ */
 export function portsOf(link: string, control: string): number[] {
-  const at = new URL(link).searchParams.get("at");
-  const linkPort = Number(at?.split(":").at(-1));
-  const controlPort = Number(new URL(control).port);
-  if (!Number.isInteger(linkPort) || !Number.isInteger(controlPort))
+  const query = new URL(link).searchParams;
+  const named = [...(query.get("at") ?? "").split(","), ...(query.get("also") ?? "").split(",")].filter(Boolean);
+  const ports = [...named.map((address) => Number(address.split(":").at(-1))), Number(new URL(control).port)];
+  if (named.length === 0 || ports.some((port) => !Number.isInteger(port) || port <= 0))
     throw new Error(`The link ${link} or control ${control} names no port`);
-  return [linkPort, controlPort];
+  return [...new Set(ports)];
 }
 
 function adb(...args: string[]) {
@@ -94,7 +97,10 @@ async function main() {
     try {
       const answer = await fetch(`${control}/link`, { method: "POST" });
       const { link } = (await answer.json()) as { link: string };
-      for (const port of portsOf(link, control)) adb("reverse", `tcp:${port}`, `tcp:${port}`);
+      // The stalled endpoint a `link-with-unreachable` names is the home's own for its whole life, so asking once
+      // forwards it for every journey that later asks for that link.
+      const stalled = (await (await fetch(`${control}/link-with-unreachable`, { method: "POST" })).json()) as { link: string };
+      for (const port of new Set([...portsOf(link, control), ...portsOf(stalled.link, control)])) adb("reverse", `tcp:${port}`, `tcp:${port}`);
       // An app still joined to an earlier home opens that home out of reach and never asks to join.
       spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
       if (gradle(testClass, link, control) !== 0) failed.push(testClass);

@@ -575,11 +575,12 @@ const TEARDOWN_MS = 60_000;
  * The check's evidence goes in a folder of its own, made in
  * `evidence.folder` before anything opens: a folder that cannot take it
  * refuses the check before the program starts. `within` runs the check
- * to one deadline, `checkMs` from its start, or from when the `armed` it is
- * given settles, so a test can have the check reach a step before its limit
- * counts: its body, every assertion of
+ * to one deadline, `checkMs` from its start: its body, every assertion of
  * the check included, gets all but the last `teardownMs`, which end it
- * whether it passed, failed or ran out of time. Every session still opening
+ * whether it passed, failed or ran out of time. A test can have the check
+ * reach a step before that limit counts (`armed`): the deadline then counts
+ * from when `armed.when` first holds, and until then the check has
+ * `armed.withinMs`, still before its last `teardownMs`. Every session still opening
  * is ended through its own session and every open one closed, in half of
  * that; any program still at work in the check's folder is then ended,
  * with no signal after the deadline; and the evidence is kept before the
@@ -762,37 +763,53 @@ export function liveCrewmate(input: {
     }
     return problems;
   };
-  const within = async <T>(body: () => Promise<T>, armed?: Promise<unknown>): Promise<T> => {
-    let deadline = Date.now() + (input.checkMs ?? CHECK_MS);
-    const limitMs = (input.checkMs ?? CHECK_MS) - (input.teardownMs ?? TEARDOWN_MS);
+  const within = async <T>(
+    body: () => Promise<T>,
+    armed?: { when: () => boolean; withinMs: number },
+  ): Promise<T> => {
+    const checkMs = input.checkMs ?? CHECK_MS;
+    const teardownMs = input.teardownMs ?? TEARDOWN_MS;
+    const limitMs = checkMs - teardownMs;
+    let deadline = Date.now() + (armed ? armed.withinMs + teardownMs : checkMs);
     const running = body();
     running.catch(() => undefined);
+    // One timer bounds the check at every moment, so however late its step
+    // comes, or never, the end keeps its whole `teardownMs`.
     let timer: NodeJS.Timeout | undefined;
-    let settled = false;
-    const arm = (done: (result: { error: unknown }) => void) => {
-      if (settled) return;
-      deadline = Date.now() + (input.checkMs ?? CHECK_MS);
-      timer = setTimeout(
-        () => done({ error: new Error(`the check did not finish within ${limitMs / 1000} s`) }),
-        limitMs,
-      );
-    };
+    let polling: NodeJS.Timeout | undefined;
     const result = await Promise.race([
       running.then(
         (value) => ({ value }),
         (error: unknown) => ({ error }),
       ),
       new Promise<{ error: unknown }>((done) => {
-        if (armed)
-          armed.then(
-            () => arm(done),
-            (error: unknown) => done({ error }),
+        const limit = () => {
+          deadline = Date.now() + checkMs;
+          timer = setTimeout(
+            () => done({ error: new Error(`the check did not finish within ${limitMs / 1000} s`) }),
+            limitMs,
           );
-        else arm(done);
+        };
+        if (!armed) return limit();
+        timer = setTimeout(
+          () =>
+            done({
+              error: new Error(
+                `the check did not reach its step within ${armed.withinMs / 1000} s`,
+              ),
+            }),
+          armed.withinMs,
+        );
+        polling = setInterval(() => {
+          if (!armed.when()) return;
+          clearInterval(polling);
+          clearTimeout(timer);
+          limit();
+        }, 20);
       }),
     ]);
-    settled = true;
     clearTimeout(timer);
+    clearInterval(polling);
     const problems = await end(
       deadline,
       "error" in result ? (result.error as Error).message : undefined,

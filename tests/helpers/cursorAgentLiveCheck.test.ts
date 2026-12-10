@@ -85,7 +85,7 @@ const ISOLATED = {
   lspServers: [],
 };
 
-// Measured on a Mac: the slowest case about 3.2 s, most of it checks that
+// Measured on a Mac: the slowest case about 3.3 s, most of it checks that
 // wait out their windows on purpose; five times that, rounded up to a whole
 // 5 s (docs/test-cohorts.md, "Budgets").
 vi.setConfig({ testTimeout: 20_000 });
@@ -414,14 +414,23 @@ const workingIn: ProgramSweep["find"] = (store) =>
   findFolderHolders([store], { protectDescendants: false });
 
 /**
- * Settles once a stand-in run's session has sent `method`, so a check armed
- * with it counts its limit only from then: a program slow to start, on a
- * busy computer, never reaches its limit before the step the test is about.
+ * How long a stand-in run has to reach the step a test is about: ample for a
+ * program slow to start on a busy computer, and with the check's teardown
+ * still inside the file's budget.
  */
-function hasSent(run: Awaited<ReturnType<typeof standIn>>, method: string): Promise<void> {
-  return vi.waitFor(() =>
-    expect(run.check.seen().some((line) => line.to?.method === method)).toBe(true),
-  );
+const STEP_MS = 8_000;
+
+/**
+ * Arms a check at the step where a stand-in run's session has sent `method`,
+ * so it counts its limit only from then: a program slow to start never
+ * reaches its limit before the step the test is about.
+ */
+function hasSent(
+  run: Awaited<ReturnType<typeof standIn>>,
+  method: string,
+  withinMs = STEP_MS,
+): { when: () => boolean; withinMs: number } {
+  return { when: () => run.check.seen().some((line) => line.to?.method === method), withinMs };
 }
 
 /**
@@ -505,6 +514,45 @@ describe("a live check on the scripted stand-in", () => {
     expect(JSON.parse(run.kept("left.json"))).toEqual([]);
   });
 
+  it("ends a check that nothing arms at its limit from its start, keeping it as failed", async () => {
+    const run = await standIn(() => ({ turns: [[{ wait: "forever" }]] }), {
+      checkMs: 9500,
+      teardownMs: 8000,
+    });
+    await expect(
+      run.check.within(async () => {
+        const { session } = await run.check.open();
+        await session.prompt("Wait.");
+      }),
+    ).rejects.toThrow(/^the check did not finish within 1\.5 s$/);
+    expect(run.programs().filter(ownerAlive)).toEqual([]);
+    expect(JSON.parse(run.kept("left.json"))).toEqual([]);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({
+      passed: false,
+      failure: "the check did not finish within 1.5 s",
+    });
+  });
+
+  it("ends a check whose step never comes at its wait for it, with its teardown left to end the program", async () => {
+    const run = await standIn(() => ({ neverOpens: true }), { checkMs: 9500, teardownMs: 8000 });
+    await expect(
+      run.check.within(
+        async () => {
+          const { session } = await run.check.open();
+          await session.prompt("Wait.");
+        },
+        hasSent(run, "session/prompt", 3000),
+      ),
+    ).rejects.toThrow(/^the check did not reach its step within 3 s$/);
+    expect(run.programs().length).toBeGreaterThan(0);
+    expect(run.programs().filter(ownerAlive)).toEqual([]);
+    expect(JSON.parse(run.kept("left.json"))).toEqual([]);
+    expect(JSON.parse(run.kept("outcome.json"))).toEqual({
+      passed: false,
+      failure: "the check did not reach its step within 3 s",
+    });
+  });
+
   it("still ends its program when its evidence is lost, and fails saying so", async () => {
     const run = await standIn(() => ({ turns: [[{ wait: "forever" }]] }), {
       checkMs: 9500,
@@ -549,7 +597,7 @@ describe("a live check on the scripted stand-in", () => {
       teardownMs: 8000,
     });
     // The program's check has started once the stand-in has said it runs.
-    const checking = vi.waitFor(() => expect(run.programs().length).toBeGreaterThan(0));
+    const checking = { when: () => run.programs().length > 0, withinMs: STEP_MS };
     await expect(run.check.within(() => run.check.open(), checking)).rejects.toThrow(
       /^the check did not finish within 1\.5 s$/,
     );

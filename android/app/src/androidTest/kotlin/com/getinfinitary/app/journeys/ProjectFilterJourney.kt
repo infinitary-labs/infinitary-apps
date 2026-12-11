@@ -116,13 +116,16 @@ class ProjectFilterJourney : Journey() {
 
         // From the keyboard: Ctrl-Shift-P opens the sheet on the checked row, Escape closes it, and the arrows and Enter
         // pick. Every computer keeps its Scratch project beside the three seeded, so the rows the keys move through are
-        // read from the open sheet, top to bottom, before Escape closes it: from All projects, the checked row, one Down
-        // and Enter pick the first project listed. The keys start from a sheet opened afresh, which the reading's
-        // scrolling has not moved.
+        // read first, top to bottom: from All projects, the checked row, one Down and Enter pick the first project
+        // listed. They are read from a sheet a tap opens, scrolled with a finger, since a sheet the keys open moves
+        // under no swipe (INF-11903); the keys then start from a sheet they open afresh.
         val all = By.res("filter-all")
-        openFilterByKeys()
+        tap(By.res("project-filter"))
+        requireVisible(all, "The Filter button opens Filter")
         val order = listed()
         if (order.size < 3) fail("Filter lists every project: $order\n${dump()}")
+        closeByBack()
+        openFilterByKeys()
         press(KeyEvent.KEYCODE_ESCAPE)
         requireGone(all, "Escape closes Filter")
         requireAbsent(By.res("focus-row"), "Escape picks nothing")

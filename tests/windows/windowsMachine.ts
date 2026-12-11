@@ -307,7 +307,7 @@ export function appProcessesOnOwnFolder(executable: string): number[] {
     $ids = @($all | ForEach-Object { $_.ProcessId })
     $all | Where-Object {
       $line = [string]$_.CommandLine
-      $ids -notcontains $_.ParentProcessId -and $line -and -not ($line -match 'user-data-dir=') -and -not ($line -match 's"?run"?(s|$)')
+      $ids -notcontains $_.ParentProcessId -and $line -and -not ($line -match 'user-data-dir=') -and -not ($line -match '\\s"?run"?(\\s|$)')
     } | ForEach-Object { [int]$_.ProcessId }`,
     { APP_EXE: executable },
   );

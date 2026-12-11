@@ -5,7 +5,6 @@ import type { ReasoningChoice } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
-import type { TaskTime } from "@shared/taskTime";
 import type {
   ProjectTagChange,
   ProjectTagChangeResult,
@@ -20,6 +19,7 @@ import {
   type TaskPolicyEdits,
 } from "@shared/taskPolicies";
 import type { DropEffects } from "@shared/tasks";
+import type { TaskTime } from "@shared/taskTime";
 import { savedTaskTitle } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";

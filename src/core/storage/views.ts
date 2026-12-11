@@ -107,8 +107,10 @@ const RIGOR_WITH_FILE = "COALESCE(json_extract(file_settings_json, '$.settings.r
  * are made: the kept totals' table, or, on a database migrating through the
  * versions before it, an empty row set with its columns.
  */
+// i18n-exempt: SQL, never shown
 const TIME_TABLE = "/* task time totals */";
 const NO_TIME_TOTALS =
+  // i18n-exempt: SQL, never shown
   "(SELECT NULL AS task_id, NULL AS lane, NULL AS total_ms, NULL AS from_at, NULL AS to_at WHERE 0)";
 
 export const PUBLISHED_VIEWS: readonly PublishedView[] = [
@@ -378,6 +380,7 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
       "minutes",
       "whole_minutes",
     ],
+    // i18n-exempt: SQL, never shown
     select: `SELECT
   k.task_id AS task_id,
   t.key AS key,

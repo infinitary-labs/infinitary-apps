@@ -65,6 +65,7 @@ import {
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
 import { REPETITION_TABLES } from "./taskRepetitionStore";
+import { addTaskTimeTotals } from "./taskTimeMigration";
 import { migratePublishedViews } from "./views";
 
 /**
@@ -1702,21 +1703,6 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "task_execution", "conversations_json", "TEXT"),
   // What the quiet look reads; its own comment says what and how to undo it.
   addQuietLookFacts,
-  // A finished task's time, kept (docs/task-record.md): one row per task
-  // and lane, written at each close from the read the Timeline tab draws.
-  // Empty on every existing install: a task closed before it keeps no row.
-  // `TaskService` is the only writer; `v_task_time_v1` reads it. Dropping
-  // the published views first (docs/ui-plugins.md), then the table, reverses it.
-  // i18n-exempt: SQL, never shown
-  `
-  CREATE TABLE IF NOT EXISTS task_time_totals (
-    task_id TEXT NOT NULL,
-    lane TEXT NOT NULL,
-    total_ms INTEGER NOT NULL,
-    from_at INTEGER NOT NULL,
-    to_at INTEGER NOT NULL,
-    PRIMARY KEY (task_id, lane)
-  ) WITHOUT ROWID;
-  CREATE INDEX IF NOT EXISTS task_time_totals_to ON task_time_totals (to_at);
-  `,
+  // A finished task's time, kept; its own comment says what and how to undo it.
+  addTaskTimeTotals,
 ];

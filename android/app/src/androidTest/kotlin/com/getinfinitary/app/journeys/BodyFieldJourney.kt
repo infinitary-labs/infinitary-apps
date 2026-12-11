@@ -164,7 +164,7 @@ class BodyFieldJourney : KeyboardJourney() {
         var foot = minOf(scroll?.bottom ?: look.window.bottom, look.keyTop ?: look.window.bottom)
         if (composer != null) foot = minOf(foot, composer.top)
         val tolerance = dp(1)
-        if (f == null) {
+        if (f == null || f.bottom < top || f.top > foot) {
             problems += "it is wholly out of view"
         } else if (natural > foot - top) {
             // A phone on its side leaves less room than the box is tall: the box fills it, its typing line in the middle.
@@ -173,15 +173,15 @@ class BodyFieldJourney : KeyboardJourney() {
             }
         } else {
             if (f.top < top - tolerance) problems += "its top is ${top - f.top} px above the visible card's top"
-            if (f.bottom > foot + tolerance) problems += "its foot is ${f.bottom - foot} px below the visible card's foot"
-            // The card's scroller cuts a box at its edge, where the box shows shorter than it is.
-            if (f.height() < natural - tolerance) problems += "the card's edge cuts it to ${f.height()} of its $natural px"
             // INF-3468, the captain: "have a little margin between the focused textbox and the bottom edge of the card":
             // 16 dp under the box, where the room holds the box and that margin.
-            if (keyboardExpected && natural + dp(16) <= foot - top && f.bottom > foot - dp(16) + tolerance) {
+            if (f.bottom > foot + tolerance) {
+                problems += "its foot is ${f.bottom - foot} px below the visible card's foot"
+            } else if (keyboardExpected && natural + dp(16) <= foot - top && f.bottom > foot - dp(16) + tolerance) {
                 problems += "its foot is ${foot - f.bottom} px above the visible card's foot, under the 16 dp margin"
             }
-            if (f.bottom < top || f.top > foot) problems += "it is wholly out of view"
+            // The card's scroller cuts a box at its edge, where the box shows shorter than it is.
+            if (f.height() < natural - tolerance) problems += "the card's edge cuts it to ${f.height()} of its $natural px"
         }
         // INF-3468, the captain: "hide pager and everything below the card (the main chat input etc) to make more space.
         // they come back when the keyboard gets collapsed".

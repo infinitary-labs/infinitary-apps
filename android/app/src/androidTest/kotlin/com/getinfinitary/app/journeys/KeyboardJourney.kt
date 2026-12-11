@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -79,8 +80,11 @@ abstract class KeyboardJourney : CardBodyJourney() {
             fun holdsTitle(node: SemanticsNode): Boolean = node.children.any { tagOf(it) == "card-title" || holdsTitle(it) }
             fun visit(node: SemanticsNode, card: String?) {
                 val tag = tagOf(node)
-                // A card's page is the one tagged node that holds a card's title; every other card- tag names a part of one.
-                val page = if (tag != null && tag.startsWith("card-") && holdsTitle(node)) tag.removePrefix("card-") else null
+                // A card's page is its own vertical scroller, tagged card-<id> around the card's title. The row of pages around
+                // them (`card-row`) holds titles too but scrolls sideways; every other card- tag names a part of one card.
+                val page = if (tag != null && tag.startsWith("card-") && SemanticsProperties.VerticalScrollAxisRange in node.config && holdsTitle(node)) {
+                    tag.removePrefix("card-")
+                } else null
                 val inCard = page ?: card
                 if (tag != null) {
                     val position = node.positionInWindow
@@ -170,10 +174,14 @@ abstract class KeyboardJourney : CardBodyJourney() {
     /**
      * Types as a person does on the keyboard: each line's words, then Enter for the next line. Waits until the field reads
      * the words, so the next look reads the field they grew.
+     *
+     * The words go after what the field holds, as the iPhone's typing adds them: a tap in a field's middle leaves Android's
+     * caret there, inside words already typed, so End takes it to the line's end first.
      */
     protected fun type(words: String, reads: String, into: () -> String?) {
+        device.executeShellCommand("input keyevent ${KeyEvent.KEYCODE_MOVE_END}")
         words.split("\n").forEachIndexed { index, line ->
-            if (index > 0) device.executeShellCommand("input keyevent 66")
+            if (index > 0) device.executeShellCommand("input keyevent ${KeyEvent.KEYCODE_ENTER}")
             if (line.isNotEmpty()) device.executeShellCommand("input text ${line.replace(" ", "%s")}")
         }
         val deadline = SystemClock.uptimeMillis() + WAIT_MS

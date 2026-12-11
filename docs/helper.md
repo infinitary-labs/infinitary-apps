@@ -300,7 +300,7 @@ Before the work mode does anything, it gives its data folder the owner-only acce
 Electron's main process on Windows ends its standard input at once, so the work mode reads what a person types or pipes, such as the join's typed yes, from the input handle itself (`windowsStdin`, `src/main/windowsStdin.ts`): off the main thread and only while a reader asks for more, since a read at a console waits for the person's next Enter.
 The installed app has a window, and its read of a PowerShell window's typing ended at once, so the Devices line for another Windows account has PowerShell read the person's line and pipe it in (`docs/devices.md`).
 A working copy's `current` link is a folder junction, which needs no administrator, where a Mac and Linux keep a symbolic link (`folderLinkType`).
-A Windows PC that runs work for another computer takes no update yet, and its window there installs none (`docs/windows.md`); the home sends it no copy and asks it for no update; its Devices row says to install the newer Infinitary on that PC (`installedThere`, `src/shared/devices.ts`).
+A Windows PC that runs work for another computer is updated by its home with its version's Windows installer, and its window there installs none of its own (below, "A Windows PC's update"); one from before `windows-work-update` is sent nothing, and its Devices row says to install the newer Infinitary on that PC (`installedThere`, `src/shared/devices.ts`).
 
 A development run may stand in its own service manager with `INFINITARY_LAUNCHCTL` on a Mac, `INFINITARY_SYSTEMCTL` on Linux or `INFINITARY_SCHTASKS` on Windows, and carries its stand-ins (`INFINITARY_HELPER_DATA_DIR`, `INFINITARY_FOLDER_SPELLING`, `INFINITARY_DEVICE_NAME`, `INFINITARY_LAUNCHCTL`, `INFINITARY_SYSTEMCTL`, `INFINITARY_SCHTASKS`, `INFINITARY_CLAUDE_CLI`, `INFINITARY_SYSTEM_GIT`, `PI_OFFLINE`) into the agent; one whose data a test isolated with `INFINITARY_HELPER_DATA_DIR` and no stand-in sets up nothing in the background, so no test ever loads an agent.
 
@@ -468,10 +468,10 @@ From `WORK_DOWNLOAD_SINCE` on, on any major, a Mac's run also answers the downlo
 
 From `windows-work-update` on, a Windows PC's run answers the download order with its version's Windows installer instead of a Mac's app (`downloadInstallerHere`, `src/core/helper/windowsWorkUpdate.ts`; `docs/devices.md`, "Updating a Windows PC"):
 
-1. A run with no Task Scheduler entry (`installed.json`'s `service`), whose end nothing would start again, answers `failed` and changes nothing; so does an installed copy whose version the run cannot read, or a run from source.
+1. A run with no Task Scheduler entry (`installed.json`'s `service`), whose end nothing would start again, answers `failed` and changes nothing; so does a run from source.
 2. It downloads the installer into `update-installer` in the work folder, answering progress as a Mac does, and keeps it only when its SHA-256 is the one the home named; otherwise the folder goes and it answers `mismatch` or `failed`.
 3. Kept, it answers `{ restarts }` and its run ends as `updated`; once the run let the folder go, it starts the hand-over the app's own update uses (`windowsHandOverScript` with `work`, `src/core/update/windowsInstall.ts`) through Windows' own process service, so it outlives the run's task.
-4. The hand-over turns the Task Scheduler entry off, so its repeat starts no old copy, and waits up to five minutes for the run to end; it then ends the app's windows open on the work folder, runs the installer as a silent update, turns the entry on and starts it at once, and opens the app again where a window was open.
+4. The hand-over turns the Task Scheduler entry off, so its repeat starts no old copy, and waits up to five minutes for the run to end; it then ends the app's windows open on the person's own folder, runs the installer as a silent update, turns the entry on and starts it at once, and opens the app again where a window was open.
    The entry is turned on again whatever happens, so a hand-over that installs nothing leaves the old copy running its work as before.
    A hand-over that could not start removes the installer, and the entry's next start runs the same version again.
 

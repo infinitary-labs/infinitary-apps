@@ -1,9 +1,11 @@
 package com.getinfinitary.app.journeys
 
 import android.graphics.Bitmap
+import android.graphics.Point
 import android.graphics.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiSelector
 import com.getinfinitary.app.PhoneLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -66,8 +68,15 @@ class CardsDiagramJourney : Journey() {
         if (!opened) facts.requireAll()
 
         facts.check("A pinch enlarges the map") {
-            probeCover()
-            coverView().pinchOpen(PINCH, PINCH_SPEED)
+            // Two fingers part around the box, which a pinch zooms about: one around the cover's middle, as the iPhone's,
+            // takes a box at this narrow screen's side off its edge.
+            val at = Point(fitted.centerX(), fitted.centerY())
+            val pinched = device.findObject(UiSelector().className("android.webkit.WebView"))
+                .performTwoPointerGesture(
+                    Point(at.x, at.y - PINCH_FROM), Point(at.x, at.y + PINCH_FROM),
+                    Point(at.x, at.y - PINCH_TO), Point(at.x, at.y + PINCH_TO), PINCH_STEPS,
+                )
+            assertTrue("The phone took the pinch", pinched)
             if (!CardNodes.waitUntil(WAIT_MS) { (inner()?.width() ?: 0) > fitted.width() * 1.3 }) {
                 val drawn = still()
                 val changed = drawn != null && fittedDrawing?.let { !drawn.sameAs(it) } == true
@@ -92,8 +101,13 @@ class CardsDiagramJourney : Journey() {
         // opened, so the box is where it was drawn then.
         val chosen = { inCover { it.label.startsWith("$part:") } }
         facts.check("A tap chooses the box") {
+            val unchosen = still()
             device.click(fitted.centerX(), fitted.centerY())
-            if (!CardNodes.waitUntil(WAIT_MS) { chosen() != null }) fail("A tap chooses $part\n${tree()}")
+            if (!CardNodes.waitUntil(WAIT_MS) { chosen() != null }) {
+                val drawn = still()
+                val changed = drawn != null && unchosen != null && !drawn.sameAs(unchosen)
+                fail("A tap chooses $part, and the drawing ${if (changed) "changed" else "stood as it was"}\n${tree()}")
+            }
             still()
             picture("3-cover-chosen")
         }
@@ -156,10 +170,6 @@ class CardsDiagramJourney : Journey() {
     /** The cover's page: its web view, which fills the cover under the head. */
     private fun coverFrame(): Rect? = inCover { it.className == "WebView" }?.bounds
 
-    private fun coverView() = device.findObjects(By.clazz("android.webkit.WebView"))
-        .maxByOrNull { runCatching { it.visibleBounds.width() * it.visibleBounds.height() }.getOrDefault(0) }
-        ?: run { fail("No cover page\n${tree()}"); error("unreachable") }
-
     /**
      * The map as the cover draws it, above its own bar, whose words and buttons a press can change: the cover's page from
      * its top to the bar's Fit.
@@ -200,33 +210,15 @@ class CardsDiagramJourney : Journey() {
 
     private fun tree(): String = CardNodes.tree(instrumentation)
 
-    private fun probeCover() {
-        instrumentation.runOnMainSync {
-            val global = Class.forName("android.view.WindowManagerGlobal")
-            val instance = global.getMethod("getInstance").invoke(null)
-            @Suppress("UNCHECKED_CAST")
-            val roots = global.getDeclaredField("mViews").apply { isAccessible = true }.get(instance) as List<android.view.View>
-            fun walk(view: android.view.View) {
-                if (view is com.getinfinitary.app.CardBody) {
-                    android.util.Log.i("journey", "probe: body at ${android.graphics.Rect().also { view.getGlobalVisibleRect(it) }} in ${view.rootView}")
-                    view.setOnTouchListener { _, e ->
-                        val at = (0 until e.pointerCount).joinToString(" ") { "${e.getPointerId(it)}@${e.getX(it).toInt()},${e.getY(it).toInt()}:${e.getToolType(it)}" }
-                        android.util.Log.i("journey", "probe touch ${android.view.MotionEvent.actionToString(e.action)} $at")
-                        false
-                    }
-                }
-                if (view is android.view.ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
-            }
-            roots.forEach(::walk)
-        }
-    }
-
     private companion object {
         const val COVER_TITLE = "Card diagram"
         const val DRAG_UP = 240
         /** About five milliseconds a step: 240 pixels over a second and a half. */
         const val DRAG_STEPS = 300
-        const val PINCH = 0.6f
-        const val PINCH_SPEED = 600
+        /** Each finger's distance from the box as the pinch starts and ends: a pinch to two and two fifths as large. */
+        const val PINCH_FROM = 25
+        const val PINCH_TO = 60
+        /** About five milliseconds a step. */
+        const val PINCH_STEPS = 40
     }
 }

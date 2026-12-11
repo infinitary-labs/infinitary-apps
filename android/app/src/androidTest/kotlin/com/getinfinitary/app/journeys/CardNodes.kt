@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Point
 import android.graphics.Rect
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
@@ -94,8 +95,13 @@ object CardNodes {
         return automation
     }
 
+    /**
+     * Every node of every window. The read starts from a clean cache, so it answers what the app's windows hold now and
+     * never a node as an earlier read kept it.
+     */
     fun read(instrumentation: Instrumentation): List<CardNode> {
         val automation = automation(instrumentation)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
         val windows = runCatching { automation.windows }.getOrDefault(emptyList())
         val roots = windows.mapNotNull { window -> window.root?.let { Triple(it, window.type, window.layer) } }
             .ifEmpty { listOfNotNull(automation.rootInActiveWindow?.let { Triple(it, AccessibilityWindowInfo.TYPE_APPLICATION, 0) }) }

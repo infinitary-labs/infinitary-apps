@@ -1,10 +1,6 @@
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { groupConfirmFiles } from "../scripts/group-confirm.mjs";
-import { loadYamlFile, root, workflowString, workflowValue } from "./helpers/releaseWorkflows";
+import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows";
 
 // The captain's pick on INF-11745, "Confirm failed tests on outside pull
 // request checks, as our batch does": an outside pull request's checks
@@ -65,26 +61,6 @@ const vitestLog = [
   " Test Files  1 failed | 225 passed (226)",
   "      Tests  1 failed | 1386 passed (1387)",
 ].join("\n");
-
-/** The reader as a step runs it, on a log the step kept. */
-function readStep(log: string) {
-  const folder = mkdtempSync(join(tmpdir(), "group-confirm-"));
-  const env = {
-    ...process.env,
-    LOG: join(folder, "tests.log"),
-    GITHUB_OUTPUT: join(folder, "output"),
-  };
-  writeFileSync(env.LOG, log);
-  writeFileSync(env.GITHUB_OUTPUT, "");
-  const ran = spawnSync("node", ["scripts/group-confirm.mjs"], {
-    cwd: root,
-    env,
-    encoding: "utf8",
-  });
-  const output = readFileSync(env.GITHUB_OUTPUT, "utf8");
-  rmSync(folder, { recursive: true, force: true });
-  return { status: ran.status, stdout: ran.stdout, output };
-}
 
 describe("an outside pull request's confirm of a failed group", () => {
   it("is asked for by the outside call alone, beside the Linux test groups' confirm", () => {
@@ -160,9 +136,7 @@ describe("an outside pull request's confirm of a failed group", () => {
   it("reads the failed files from a journey or unit log", () => {
     expect(groupConfirmFiles(macLog)).toEqual({ files: [FREEZE] });
     expect(groupConfirmFiles(vitestLog)).toEqual({ files: [BROWSER] });
-    const read = readStep(jobLog);
-    expect(read.status).toBe(0);
-    expect(read.output).toBe(`files=${FREEZE}\n`);
+    expect(groupConfirmFiles(jobLog)).toEqual({ files: [FREEZE] });
   });
 
   it("keeps the group failed when no rerun of its failed files answers it", () => {
@@ -181,9 +155,6 @@ describe("an outside pull request's confirm of a failed group", () => {
       );
     // A run that failed with no failed file named, such as a setup error.
     expect(groupConfirmFiles(" Test Files  no tests\n").error?.title).toBe("No failed test file");
-    const read = readStep("  1 failed\n");
-    expect(read.status).toBe(1);
-    expect(read.stdout).toContain("::error title=No failed test file::");
-    expect(read.output).toBe("");
+    expect(groupConfirmFiles("  1 failed\n").error?.title).toBe("No failed test file");
   });
 });

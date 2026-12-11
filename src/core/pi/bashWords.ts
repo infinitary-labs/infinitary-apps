@@ -9,6 +9,7 @@ import { LOAD_COMMAND } from "@shared/load";
  * cancel stops the job by this id (`JobManager.stopOwned`).
  */
 export function backgroundJobReceipt(jobId: string, tail?: string, stoppable?: boolean): string {
+  // i18n-exempt: the bash tool's answer, served to the crewmate's model in English
   return `Still running as background job ${jobId}; you will receive the result when it exits.${
     stoppable ? ` To stop it early, run \`${LOAD_COMMAND} cancel ${jobId}\`.` : ""
   }${tail ? ` Output so far:\n${tail}` : ""}`;

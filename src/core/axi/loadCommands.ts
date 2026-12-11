@@ -57,8 +57,10 @@ function jobStopped(stop: JobStop): string {
     return `${encode({ stopped: stop.jobId, already: true })}\n${encode({ result: "You already stopped this job; its end reaches you once, when it exits." })}\n`;
   const groups =
     stop.groups === 1
-      ? "Its process group took a termination signal"
-      : `Its process group and ${stop.groups - 1} more that programs it started lead, such as a heavy run in its own place, took a termination signal`;
+      ? // i18n-exempt: a command answer served to a model in English
+        "Its process group took a termination signal"
+      : // i18n-exempt: a command answer served to a model in English
+        `Its process group and ${stop.groups - 1} more that programs it started lead, such as a heavy run in its own place, took a termination signal`;
   // i18n-exempt: a command answer served to a model in English
   const unread = stop.unread
     ? " This computer's process list could not be read, so a group a program it started leads may still run."

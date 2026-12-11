@@ -49,7 +49,8 @@ Past that pool xAI draws the account's prepaid credit, so a Grok subscription wi
    A home that cannot be asked for the switches has words of its own, and nothing is sent.
 3. Before each later account it reads the switches and that account again, so a switch turned off or an allowance spent meanwhile stops it.
 4. On a Codex account it runs one picture session (`runCodexImage`, `src/core/pi/codexImage.ts`), on the cheapest Codex model work may use, at low thinking; on a Grok subscription it sends one request (`runGrokImage`, below).
-5. Only a limit passes the call to the next account; any other failure is the picture's own, and the crewmate reads fixed words for it, never the provider's.
+5. A Codex account with no Codex model in use or no picture session to open is passed over without a request; "no Codex model is in use" stands only when no other account drew.
+   Of the requests sent, only a limit passes the call to the next account; any other failure is the picture's own, and the crewmate reads fixed words for it, never the provider's.
 
 The picture is checked to be a whole picture in the path's format and written as a new file that never replaces one (`writeNewFile`), and the answer names the service that made it and gives the path, the size, whether it has transparent pixels, and the picture itself for the crewmate to look at.
 To change it, the crewmate calls again with it as a reference and a new path.

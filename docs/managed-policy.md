@@ -22,7 +22,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules the reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below; `docs/action-gate.md`, "The reviewer"). |
 | `updateChannel` | choice of `stable` or `alpha` | Locks the update channel of the computer that updates ("The update channel" below, `docs/alpha.md`). |
 | `runbooks` | locks by runbook id | `true` keeps a runbook on and `false` keeps it off, with no switch to change it ("The runbooks key" below, `docs/runbooks.md`). |
-| `hooks` | hooks, in Claude Code's `hooks` shape | The organization's hooks, which run before the person's at every crewmate call on every model, whether or not the person's Hooks is on (`docs/hooks.md`, "An organization's hooks"). Each command is an absolute path the administrator installs. |
+| `hooks` | hooks, in Claude Code's `hooks` shape | The organization's hooks, which run before the person's at every crewmate call on every model, whether or not the person's Hooks is on; on Claude, one Claude Code's own managed settings also hold is run by Claude's client under Claude Code's rules instead (`docs/hooks.md`, "An organization's hooks"). Each command is an absolute path the administrator installs. |
 | `allowManagedHooksOnly` | switch | `true` keeps only the organization's hooks: the person's and projects' hooks are off, and the Hooks list cannot change them (`docs/hooks.md`). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.

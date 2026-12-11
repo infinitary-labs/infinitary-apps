@@ -171,6 +171,7 @@ function OrganizationHooks({ rows }: { rows: readonly OrganizationHookRow[] }) {
         {m.settingsHooksOrganization()}
       </div>
       <div style={QUIET}>{m.settingsHooksOrganizationNote()}</div>
+      <div style={QUIET}>{m.settingsHooksOrganizationClaudeNote()}</div>
       {rows.map((row) => (
         <div
           key={row.id}

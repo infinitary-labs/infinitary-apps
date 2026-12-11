@@ -5690,6 +5690,7 @@
     <string name="settingsHooksNotRunType">Infinitary 只运行命令钩子。</string>
     <string name="settingsHooksNotRunWorkingCopyFile">它的命令指定了一个 Infinitary 无法保留副本的项目文件，因此船员的工作副本会决定运行什么。</string>
     <string name="settingsHooksOrganization">由你的组织设置</string>
+    <string name="settingsHooksOrganizationClaudeNote">在 Claude 船员上，Claude Code 自己的托管设置中也有的钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。</string>
     <string name="settingsHooksOrganizationNote">无论钩子是否打开，它们都会在每次船员调用时先于你自己的钩子运行。只有你的组织能更改它们。</string>
     <string name="settingsHooksOrganizationRuns">运行</string>
     <string name="settingsHooksOrganizationStops">停止每次调用</string>
@@ -6034,7 +6035,7 @@
     <string name="settingsPolicyFrom">来自%1$s</string>
     <string name="settingsPolicyHeading">由你的组织设置</string>
     <string name="settingsPolicyHooks">组织的钩子</string>
-    <string name="settingsPolicyHooksRun">它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。</string>
+    <string name="settingsPolicyHooksRun">它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。在 Claude 上，Claude Code 自己的托管设置中也有的钩子改为按 Claude Code 的规则运行。</string>
     <string name="settingsPolicyIntro">你的组织在这台电脑上管理这些设置，无法在这里更改。</string>
     <string name="settingsPolicyLimited">受限</string>
     <string name="settingsPolicyListAllowedNone">不允许任何内容。</string>

@@ -141594,6 +141594,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set by your organization`;
   }
+  function settingsHooksOrganizationClaudeNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند فرد طاقم يعمل على Claude، يُترك الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة إلى Claude Code: فهو يجيب عنه بقواعده الخاصة، ويشغّله بجانب خطافاتك، ولا يكتب أي سطر في المخطط الزمني للمهمة.`;
+      case "de":
+        return `Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.`;
+      case "es":
+        return `En un tripulante de Claude, un hook que también tienen los ajustes administrados de Claude Code queda en manos de Claude Code: lo responde según sus propias reglas, lo ejecuta junto a tus hooks y no escribe ninguna línea en la cronología de la tarea.`;
+      case "fr":
+        return `Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code : il y répond selon ses propres règles, l’exécute à côté de vos hooks et n’écrit aucune ligne dans la chronologie de la tâche.`;
+      case "ja":
+        return `Claude の乗組員では、Claude Code 自身の管理設定にも含まれるフックは Claude Code に任されます。Claude Code は独自のルールでそのフックに応答し、自分のフックと並行して実行し、タスクのタイムラインには何も書きません。`;
+      case "ko":
+        return `Claude 선원에서는 Claude Code 자체의 관리 설정에도 있는 훅을 Claude Code에 맡겨요. Claude Code는 자체 규칙으로 그 훅에 답하고, 내 훅과 나란히 실행하며, 작업 타임라인에는 아무 줄도 남기지 않아요.`;
+      case "pt-BR":
+        return `Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.`;
+      case "ru":
+        return `У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.`;
+      case "vi":
+        return `Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code: nó trả lời hook đó theo quy tắc riêng, chạy hook song song với hook của bạn và không ghi dòng nào vào dòng thời gian của nhiệm vụ.`;
+      case "zh-Hans":
+        return `在 Claude 船员上，Claude Code 自己的托管设置中也有的钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。`;
+      case "zh-Hant":
+        return `在 Claude 船員上，Claude Code 自己的受管設定中也有的 Hook 交給 Claude Code：它依自己的規則回應該 Hook，與你的 Hook 並行執行，且不在任務時間軸上寫任何一行。`;
+      case "en-XA":
+        return `[Öñ á Çļáûðé çŕéŵɱáţé, á ĥööķ ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð îš ļéƒţ ţö Çļáûðé Çöðé: îţ áñšŵéŕš ţĥáţ ĥööķ ƀý îţš öŵñ ŕûļéš, ŕûñš îţ ƀéšîðé ýöûŕ ĥööķš áñð ŵŕîţéš ñö ļîñé öñ ţĥé ţášķ'š ţîɱéļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.‬`;
+    }
+    return `On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.`;
+  }
   function settingsHooksOrganizationNote() {
     switch (currentLanguage()) {
       case "ar":
@@ -152418,33 +152449,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPolicyHooksRun() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل قبل كل استدعاء من أفراد الطاقم أو بعده، قبل خطافاتك الخاصة. تسرد الإعدادات، عام كل واحد منها.`;
+        return `تعمل قبل كل استدعاء من أفراد الطاقم أو بعده، قبل خطافاتك الخاصة. تسرد الإعدادات، عام كل واحد منها. على Claude، يعمل الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة وفق قواعد Claude Code بدلًا من ذلك.`;
       case "de":
-        return `Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf.`;
+        return `Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf. Auf Claude läuft ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, stattdessen nach den Regeln von Claude Code.`;
       case "es":
-        return `Se ejecutan antes o después de cada llamada de un tripulante, antes que tus propios hooks. Ajustes, General enumera cada uno.`;
+        return `Se ejecutan antes o después de cada llamada de un tripulante, antes que tus propios hooks. Ajustes, General enumera cada uno. En Claude, uno que también tienen los ajustes administrados de Claude Code se ejecuta en cambio según las reglas de Claude Code.`;
       case "fr":
-        return `Ils s’exécutent avant ou après chaque appel d’un équipier, avant vos propres hooks. Réglages, Général les liste un par un.`;
+        return `Ils s’exécutent avant ou après chaque appel d’un équipier, avant vos propres hooks. Réglages, Général les liste un par un. Sur Claude, un hook que les réglages gérés de Claude Code contiennent aussi s’exécute plutôt selon les règles de Claude Code.`;
       case "ja":
-        return `乗組員の呼び出しの前後に、自分のフックより先に実行されます。設定の「一般」にそれぞれが表示されます。`;
+        return `乗組員の呼び出しの前後に、自分のフックより先に実行されます。設定の「一般」にそれぞれが表示されます。 Claude では、Claude Code 自身の管理設定にも含まれるフックは、代わりに Claude Code のルールで実行されます。`;
       case "ko":
-        return `선원의 각 호출 전이나 후에, 내 훅보다 먼저 실행돼요. 설정의 일반에서 하나씩 볼 수 있어요.`;
+        return `선원의 각 호출 전이나 후에, 내 훅보다 먼저 실행돼요. 설정의 일반에서 하나씩 볼 수 있어요. Claude에서는 Claude Code 자체의 관리 설정에도 있는 훅이 대신 Claude Code의 규칙대로 실행돼요.`;
       case "pt-BR":
-        return `Eles são executados antes ou depois de cada chamada de um tripulante, antes dos seus próprios hooks. Ajustes, Geral lista cada um.`;
+        return `Eles são executados antes ou depois de cada chamada de um tripulante, antes dos seus próprios hooks. Ajustes, Geral lista cada um. No Claude, um que as configurações gerenciadas do próprio Claude Code também têm é executado pelas regras do Claude Code.`;
       case "ru":
-        return `Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие».`;
+        return `Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие». На Claude хук, который есть и в управляемых настройках самого Claude Code, запускается по правилам Claude Code.`;
       case "vi":
-        return `Chúng chạy trước hoặc sau mỗi lệnh gọi của thủy thủ, trước hook của riêng bạn. Cài đặt, Chung liệt kê từng hook.`;
+        return `Chúng chạy trước hoặc sau mỗi lệnh gọi của thủy thủ, trước hook của riêng bạn. Cài đặt, Chung liệt kê từng hook. Trên Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ chạy theo quy tắc của Claude Code thay vào đó.`;
       case "zh-Hans":
-        return `它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。`;
+        return `它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。在 Claude 上，Claude Code 自己的托管设置中也有的钩子改为按 Claude Code 的规则运行。`;
       case "zh-Hant":
-        return `它們在每次船員呼叫之前或之後執行，先於你自己的 Hook。設定的「一般」中逐一列出。`;
+        return `它們在每次船員呼叫之前或之後執行，先於你自己的 Hook。設定的「一般」中逐一列出。在 Claude 上，Claude Code 自己的受管設定中也有的 Hook 改為依 Claude Code 的規則執行。`;
       case "en-XA":
-        return `[Ţĥéý ŕûñ ƀéƒöŕé öŕ áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, áĥéáð öƒ ýöûŕ öŵñ ĥööķš. Šéţţîñĝš, Ĝéñéŕáļ ļîšţš éáçĥ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý ŕûñ ƀéƒöŕé öŕ áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, áĥéáð öƒ ýöûŕ öŵñ ĥööķš. Šéţţîñĝš, Ĝéñéŕáļ ļîšţš éáçĥ öñé. Öñ Çļáûðé, öñé ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð ŕûñš ûñðéŕ Çļáûðé Çöðé'š ŕûļéš îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one.‬`;
+        return `‮They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code's own managed settings also hold runs under Claude Code's rules instead.‬`;
     }
-    return `They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one.`;
+    return `They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code's own managed settings also hold runs under Claude Code's rules instead.`;
   }
   function settingsPolicyIntro() {
     switch (currentLanguage()) {
@@ -213489,6 +213520,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooksNotRunType,
     settingsHooksNotRunWorkingCopyFile,
     settingsHooksOrganization,
+    settingsHooksOrganizationClaudeNote,
     settingsHooksOrganizationNote,
     settingsHooksOrganizationRuns,
     settingsHooksOrganizationStops,
@@ -219522,6 +219554,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooksNotRunType": [],
     "settingsHooksNotRunWorkingCopyFile": [],
     "settingsHooksOrganization": [],
+    "settingsHooksOrganizationClaudeNote": [],
     "settingsHooksOrganizationNote": [],
     "settingsHooksOrganizationRuns": [],
     "settingsHooksOrganizationStops": [],

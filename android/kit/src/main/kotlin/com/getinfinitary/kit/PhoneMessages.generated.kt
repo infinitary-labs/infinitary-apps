@@ -5285,6 +5285,7 @@ object PhoneMessages {
     fun `settingsHooksNotRunType`(): String = PhoneWords.format("settingsHooksNotRunType", listOf())
     fun `settingsHooksNotRunWorkingCopyFile`(): String = PhoneWords.format("settingsHooksNotRunWorkingCopyFile", listOf())
     fun `settingsHooksOrganization`(): String = PhoneWords.format("settingsHooksOrganization", listOf())
+    fun `settingsHooksOrganizationClaudeNote`(): String = PhoneWords.format("settingsHooksOrganizationClaudeNote", listOf())
     fun `settingsHooksOrganizationNote`(): String = PhoneWords.format("settingsHooksOrganizationNote", listOf())
     fun `settingsHooksOrganizationRuns`(): String = PhoneWords.format("settingsHooksOrganizationRuns", listOf())
     fun `settingsHooksOrganizationStops`(): String = PhoneWords.format("settingsHooksOrganizationStops", listOf())

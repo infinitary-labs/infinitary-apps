@@ -5076,6 +5076,7 @@
 "settingsHooksNotRunType" = "Infinitary führt nur Befehls-Hooks aus.";
 "settingsHooksNotRunWorkingCopyFile" = "Sein Befehl nennt eine Projektdatei, von der Infinitary keine Kopie behalten kann, also würde die Arbeitskopie eines Crewmitglieds bestimmen, was läuft.";
 "settingsHooksOrganization" = "Von deiner Organisation festgelegt";
+"settingsHooksOrganizationClaudeNote" = "Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.";
 "settingsHooksOrganizationNote" = "Diese laufen bei jedem Aufruf eines Crewmitglieds vor deinen eigenen Hooks, ob Hooks eingeschaltet ist oder nicht. Nur deine Organisation kann sie ändern.";
 "settingsHooksOrganizationRuns" = "Läuft";
 "settingsHooksOrganizationStops" = "Stoppt jeden Aufruf";
@@ -5414,7 +5415,7 @@
 "settingsPolicyFrom" = "Aus %1$@";
 "settingsPolicyHeading" = "Von deiner Organisation festgelegt";
 "settingsPolicyHooks" = "Hooks der Organisation";
-"settingsPolicyHooksRun" = "Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf.";
+"settingsPolicyHooksRun" = "Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf. Auf Claude läuft ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, stattdessen nach den Regeln von Claude Code.";
 "settingsPolicyIntro" = "Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.";
 "settingsPolicyLimited" = "Eingeschränkt";
 "settingsPolicyListAllowedNone" = "Nichts ist erlaubt.";

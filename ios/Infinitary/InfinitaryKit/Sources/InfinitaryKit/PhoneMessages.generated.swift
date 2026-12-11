@@ -5285,6 +5285,7 @@ public enum PhoneMessages {
     public static func `settingsHooksNotRunType`() -> String { PhoneWords.format("settingsHooksNotRunType", []) }
     public static func `settingsHooksNotRunWorkingCopyFile`() -> String { PhoneWords.format("settingsHooksNotRunWorkingCopyFile", []) }
     public static func `settingsHooksOrganization`() -> String { PhoneWords.format("settingsHooksOrganization", []) }
+    public static func `settingsHooksOrganizationClaudeNote`() -> String { PhoneWords.format("settingsHooksOrganizationClaudeNote", []) }
     public static func `settingsHooksOrganizationNote`() -> String { PhoneWords.format("settingsHooksOrganizationNote", []) }
     public static func `settingsHooksOrganizationRuns`() -> String { PhoneWords.format("settingsHooksOrganizationRuns", []) }
     public static func `settingsHooksOrganizationStops`() -> String { PhoneWords.format("settingsHooksOrganizationStops", []) }
@@ -12630,6 +12631,7 @@ extension PhoneWords {
         "settingsHooksNotRunType": [],
         "settingsHooksNotRunWorkingCopyFile": [],
         "settingsHooksOrganization": [],
+        "settingsHooksOrganizationClaudeNote": [],
         "settingsHooksOrganizationNote": [],
         "settingsHooksOrganizationRuns": [],
         "settingsHooksOrganizationStops": [],

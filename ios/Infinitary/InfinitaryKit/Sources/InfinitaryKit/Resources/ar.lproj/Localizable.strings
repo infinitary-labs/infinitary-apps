@@ -5076,6 +5076,7 @@
 "settingsHooksNotRunType" = "لا يشغّل Infinitary إلا خطافات الأوامر.";
 "settingsHooksNotRunWorkingCopyFile" = "يذكر أمره ملفًا في المشروع لا يستطيع Infinitary الاحتفاظ بنسخة منه، فتحدد نسخة العمل لدى أحد أفراد الطاقم ما يعمل.";
 "settingsHooksOrganization" = "مضبوطة من مؤسستك";
+"settingsHooksOrganizationClaudeNote" = "عند فرد طاقم يعمل على Claude، يُترك الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة إلى Claude Code: فهو يجيب عنه بقواعده الخاصة، ويشغّله بجانب خطافاتك، ولا يكتب أي سطر في المخطط الزمني للمهمة.";
 "settingsHooksOrganizationNote" = "تعمل هذه قبل خطافاتك الخاصة في كل استدعاء من أفراد الطاقم، سواء كانت الخطافات مشغّلة أم لا. لا يستطيع تغييرها إلا مؤسستك.";
 "settingsHooksOrganizationRuns" = "يعمل";
 "settingsHooksOrganizationStops" = "يوقف كل استدعاء";
@@ -5414,7 +5415,7 @@
 "settingsPolicyFrom" = "من %1$@";
 "settingsPolicyHeading" = "مضبوط من مؤسستك";
 "settingsPolicyHooks" = "خطافات المؤسسة";
-"settingsPolicyHooksRun" = "تعمل قبل كل استدعاء من أفراد الطاقم أو بعده، قبل خطافاتك الخاصة. تسرد الإعدادات، عام كل واحد منها.";
+"settingsPolicyHooksRun" = "تعمل قبل كل استدعاء من أفراد الطاقم أو بعده، قبل خطافاتك الخاصة. تسرد الإعدادات، عام كل واحد منها. على Claude، يعمل الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة وفق قواعد Claude Code بدلًا من ذلك.";
 "settingsPolicyIntro" = "تدير مؤسستك هذه الإعدادات على هذا الحاسوب، ولا يمكن تغييرها هنا.";
 "settingsPolicyLimited" = "مقيّد";
 "settingsPolicyListAllowedNone" = "لا شيء مسموح.";

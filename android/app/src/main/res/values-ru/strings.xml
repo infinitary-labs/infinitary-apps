@@ -6302,6 +6302,7 @@
     <string name="settingsHooksNotRunType">Infinitary запускает только командные хуки.</string>
     <string name="settingsHooksNotRunWorkingCopyFile">Его команда называет файл проекта, копию которого Infinitary не может сохранить, поэтому то, что запустится, решала бы рабочая копия члена экипажа.</string>
     <string name="settingsHooksOrganization">Задано вашей организацией</string>
+    <string name="settingsHooksOrganizationClaudeNote">У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.</string>
     <string name="settingsHooksOrganizationNote">Они запускаются раньше ваших собственных хуков при каждом вызове члена экипажа, включены хуки или нет. Изменить их может только ваша организация.</string>
     <string name="settingsHooksOrganizationRuns">Запускается</string>
     <string name="settingsHooksOrganizationStops">Останавливает каждый вызов</string>
@@ -6652,7 +6653,7 @@
     <string name="settingsPolicyFrom">Источник: %1$s</string>
     <string name="settingsPolicyHeading">Задано вашей организацией</string>
     <string name="settingsPolicyHooks">Хуки организации</string>
-    <string name="settingsPolicyHooksRun">Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие».</string>
+    <string name="settingsPolicyHooksRun">Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие». На Claude хук, который есть и в управляемых настройках самого Claude Code, запускается по правилам Claude Code.</string>
     <string name="settingsPolicyIntro">Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.</string>
     <string name="settingsPolicyLimited">Ограничено</string>
     <string name="settingsPolicyListAllowedNone">Ничего не разрешено.</string>

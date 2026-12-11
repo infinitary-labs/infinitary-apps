@@ -78,7 +78,7 @@ private const val READING_MS = 15_000L
  * Enter sends from a keyboard; dictation is the keyboard's own.
  */
 @Composable
-fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
+fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -121,9 +121,14 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
         if (text.length > PhoneLimits.text) { problem = PhoneMessages.`phoneComposerTooLong`(); return }
         val words = text
         val pictures = photos.toList()
-        // Reading only, words alone go, as one plain string, as the iPhone sends them.
+        // Reading only, words alone go, as one plain string, as the iPhone sends them. A project focus goes with the
+        // words as a window's focus does on the Mac; All projects says nothing.
         val args: List<JsonElement> = if (!canChange) listOf(JsonPrimitive(words)) else listOf(
-            JsonObject(mapOf("text" to JsonPrimitive(words), "images" to JsonArray(pictures.map { it.wire }))),
+            JsonObject(buildMap {
+                put("text", JsonPrimitive(words))
+                put("images", JsonArray(pictures.map { it.wire }))
+                focus?.let { put("focusedProjectId", JsonPrimitive(it)) }
+            }),
         )
         val mark = TurnMark.of(lastTurn)
         text = ""; photos.clear(); problem = null

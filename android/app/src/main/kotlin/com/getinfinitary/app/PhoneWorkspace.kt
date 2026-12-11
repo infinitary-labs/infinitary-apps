@@ -338,7 +338,7 @@ private fun HomeColumn(
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
         HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f))
-        MessageBox(session, draft, haze, frosted, over, openConversation)
+        MessageBox(session, draft, focus, haze, frosted, over, openConversation)
     }
 }
 

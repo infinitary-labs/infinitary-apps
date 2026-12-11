@@ -907,9 +907,11 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
   },
   "validation-question-stale": (facts) =>
     facts.firstmateCard
-      ? `The captain tried to accept your gaps on the first mate's card ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh gap request for the current gap and ask about it on your own card.`
+      ? // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+        `The captain tried to accept your gaps on the first mate's card ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh gap request for the current gap and ask about it on your own card.`
       : `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and revise that same card for the current facts; do not repeat an unknown effect.`,
   "validation-gaps-decided": (facts) =>
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
     `The captain answered your gap requests on the first mate's card ${facts.card}. Accepted without live proof: ${facts.accepted.join(", ") || "none"}. Still held: ${facts.held.join(", ") || "none"}. An accepted gap stays accepted on every later version until its check runs and fails or leaves the list of checks, so ask about it on no card again.`,
   "answer-closed": (facts) => {
     const words = readerCardWords(facts.handoff.card.id, facts.readerCard);

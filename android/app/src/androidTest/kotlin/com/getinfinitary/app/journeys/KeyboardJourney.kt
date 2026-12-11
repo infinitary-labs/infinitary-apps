@@ -339,16 +339,22 @@ abstract class KeyboardJourney : CardBodyJourney() {
      * scroller clipping it, the message box or the pager covering it, or the message box itself behind the keyboard.
      */
     protected fun viewportProbe(situation: String, tag: String) {
-        val up = waitForLookOrNull { it.keyTop != null && it.part(tag)?.focused == true }
-        if (up == null) {
-            failed("KEYBOARD VIEWPORT $situation: the keyboard is down or $tag lost its focus")
-            return
-        }
-        val (look, held) = steadyLook { listOf(it.keyTop, it.part(tag)?.whole, it.part("message-box")?.whole) }
+        waitForLookOrNull { it.keyTop != null && it.part(tag)?.focused == true }
+        // A field can hold the keyboard for a moment before the screen lays itself out again without it, as a reply on
+        // a phone on its side does, so the verdict reads the screen once it holds still, never that first moment.
+        val (look, held) = steadyLook { listOf(it.keyTop, it.part(tag)?.whole, it.part(tag)?.focused, it.part("message-box")?.whole) }
         val field = look?.part(tag)
         val keyTop = look?.keyTop
-        if (look == null || field == null || keyTop == null) {
-            failed("KEYBOARD VIEWPORT $situation: the keyboard or the field was never read")
+        if (look == null || field == null || keyTop == null || !field.focused) {
+            val lost = when {
+                look == null -> listOf("the screen was never read")
+                else -> listOfNotNull(
+                    "the keyboard is down".takeIf { keyTop == null },
+                    "$tag is no longer on the screen".takeIf { field == null },
+                    "$tag lost its focus".takeIf { field != null && !field.focused },
+                )
+            }
+            failed("KEYBOARD VIEWPORT $situation: ${lost.joinToString("; ")}")
             return
         }
         val f = field.whole

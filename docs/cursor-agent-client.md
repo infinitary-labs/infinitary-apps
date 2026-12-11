@@ -2,7 +2,8 @@
 
 Infinitary runs crewmates on a person's Cursor plan through Grok Build, Cursor's agent program the person installed (`grok`), in its mode for other apps, `grok agent --no-leader stdio`.
 Pi cannot reach a Cursor plan, so this backend runs outside Pi as the Claude and Antigravity clients do (`docs/claude-client.md`, `docs/antigravity-client.md`).
-It serves crewmates only: never the first mate's seat, the app's one-off questions, an unsafe data reader or a crewmate on another computer.
+It serves crewmates only: never the first mate's seat, the app's one-off questions or an unsafe data reader.
+A computer that runs work runs Cursor crewmates on its own sign-in ("On a computer that runs work").
 Every Cursor touchpoint stays behind `src/core/cursorAgent/`, and the words and links people read live in `src/shared/cursorAgent.ts`.
 
 The provider id is `cursor-agent`.
@@ -43,7 +44,7 @@ A missing program, an older one, one with no `agent stdio` mode, one without MCP
 ## The account's folder
 
 Each account keeps the program's home inside its vault folder, `accounts/cursor-agent/<id>/home` (mode `0700`), and its sign-in lands there, in `home/.grok/auth.json` (`cursorAgentFolder.ts`).
-Every run of the program for the account sets `HOME` and `GROK_HOME` to that folder (and `USERPROFILE` on Windows), turns the program's updater off (`GROK_DISABLE_AUTOUPDATER=1`), and leaves out every variable named `GROK_`, `XAI_` or `CURSOR_`, since one could point the program at the person's own config, sign-in or key.
+Every run of the program for the account sets `GROK_HOME` to the program's folder in it and, on macOS and Linux, `HOME` to the account's folder, turns the program's updater off (`GROK_DISABLE_AUTOUPDATER=1`), and leaves out every variable named `GROK_`, `XAI_` or `CURSOR_`, since one could point the program at the person's own config, sign-in or key.
 So the program reads none of the person's own rules, skills, hooks, plugins or MCP servers, which it otherwise gathers from its own folder and from Claude's and Cursor's beside it.
 The home matters, not only `GROK_HOME`: with the person's home, 2.0.15 loads the rules, skills, hooks and MCP servers in their `.claude`, `.cursor` and `.agents` folders even when the account's config turns those folders off, and unpacks its runtime into their `~/.grok`.
 The app writes the folder's `config.toml` at every start: no automatic updates, sign-in only through Cursor's page, no memory between conversations, the skills the program ships hidden (it caches them in its folder, `bundled/skills`, during a session, and the next session's check would otherwise refuse them), and nothing gathered from Claude's, Cursor's or Codex's folders.
@@ -56,8 +57,9 @@ It sets `HOME` to the home the session's environment names, the person's own, an
 Its name is the shell it starts, since the program takes a `SHELL` by its name alone: the person's `SHELL` when it is zsh or bash and a program they may run, else zsh, then bash, from `PATH`, which is the program's own rule (`personCommandShell`).
 It is written only in folders of the app's own inside the account's folder: anything but a folder where one of them goes, a link included, or a folder where the script goes, refuses the session and stays as it was, never followed or removed.
 The script is written beside its name, then renamed over it, so a link or a second name there never carries the write outside, and a session starting at the same time always finds a whole script.
-Where neither shell is found, and on Windows, the app writes no shell and commands keep the account's folder as their home.
-On Windows the config's `[env]` names the person's profile folder as `USERPROFILE` instead; no Windows run has yet shown whether the program's commands take it.
+Where neither shell is found, the app writes no shell and commands keep the account's folder as their home.
+On Windows the app writes no shell either, and the program runs with the person's own `HOME` and `USERPROFILE`, so its commands inherit the person's profile folder whatever the program does with its config's `[env]`; only `GROK_HOME` points it at the account's folder.
+There the isolation check below alone keeps the person's own rules, skills, hooks and servers out: a profile whose `.claude`, `.cursor` or `.agents` folder the program would load refuses the session, naming each one.
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.
@@ -129,6 +131,14 @@ Each session start checks the same file before starting the program, and a sessi
 A turn already stopped or ended when that error comes still records the cut-off for the account, through the factory's `onCutOff`, without failing the stopped turn.
 One sign-in runs at a time (`MachineLogins`, `src/core/pi/machineLogins.ts`).
 Removing an account runs `grok logout` in its folder when a sign-in is there (best-effort, ten seconds at most, then stopped the same way), then deletes the folder.
+
+## On a computer that runs work
+
+A paired computer that runs work offers Cursor under its own Add account controls when both computers list `cursor-agent-on-computers` (`src/shared/contract-changes/cursor-agent-on-computers.md`) and that computer has Grok Build installed.
+It uses its own installed program and its own Cursor sign-in, in an account folder in its own vault, never the home's.
+After the terms, pressing Sign in with Cursor runs `grok login` there; the program prints Cursor's page, which opens at the home, and the program learns the sign-in from Cursor itself, so nothing is pasted back.
+A crewmate placed there binds that computer's own signed-in Cursor account (`bindHere`, `src/core/helper/conversations.ts`), opens through the same session as on the home, and resumes on the same computer; a signed-out account takes no new work until its row's Sign in runs again.
+The home never places a Cursor crewmate on, nor lists a Cursor row from, a computer without the change, and a computer that runs work neither opens, resumes nor saves a Cursor session for a home without it, nor sends it a held turn (`homeLacks`, `src/core/helper/sessionHost.ts`).
 
 ## The model list
 

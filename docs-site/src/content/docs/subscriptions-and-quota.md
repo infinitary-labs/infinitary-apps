@@ -93,6 +93,7 @@ Its allowance is read every five minutes while your crew works on it, and when y
 If Grok Build, Cursor's agent program, is installed on your computer, **Add account** also offers **Cursor**, so your crewmates can work on the models in your Cursor plan, such as Claude, GPT, Gemini, Grok, Kimi and GLM models.
 Without it, the **Cursor** button stays off and says to install Grok Build first.
 Cursor runs crewmates only, on the computer where you sign in: your first mate and crewmates that read outside data use your other accounts.
+A paired computer that runs work can also use its own Grok Build installation and Cursor sign-in.
 
 Before you sign in, Infinitary quotes Cursor's acceptable use policy, which forbids accessing its service "through automated or non-human means, whether through a bot, script, or otherwise".
 Cursor may count crewmates run by another app as such access, and if it decides a use breaks its terms, it can suspend or end your account.

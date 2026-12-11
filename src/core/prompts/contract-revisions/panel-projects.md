@@ -10,7 +10,5 @@ The line grows by about 45 tokens.
 
 ## Served sentences
 
-From `node scripts/served-sentences.ts`:
-
-- Altered: "reset alone puts every panel back where it asks to be, as Settings → Panels' Reset to defaults; shown, hidden and collapsed stay." becomes "...; shown, hidden, collapsed and projects stay." Kept: it says everything it did, and adds that a panel's projects stay too.
-- Added: "projects is the projects it shows in, each by id, key or name, or \"all\" for every project (the default): while the window is focused on another project it leaves its rail."
+`node scripts/served-sentences.ts` lists no removed or altered sentence for the first mate or a crewmate: the panel line is read through the app actions' lines, which its budget text does not count.
+Read by hand, the line keeps every sentence it had; its reset sentence gains "and projects" after "shown, hidden, collapsed", and one sentence is added: "projects is the projects it shows in, each by id, key or name, or \"all\" for every project (the default): while the window is focused on another project it leaves its rail."

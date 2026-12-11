@@ -6013,6 +6013,8 @@ public enum PhoneMessages {
     public static func `settingsSecretsCopyUnavailable`() -> String { PhoneWords.format("settingsSecretsCopyUnavailable", []) }
     public static func `settingsSecretsCopyUnknown`() -> String { PhoneWords.format("settingsSecretsCopyUnknown", []) }
     public static func `settingsSecretsCopyValue`() -> String { PhoneWords.format("settingsSecretsCopyValue", []) }
+    public static func `settingsSecretsCountedEnded`(`state`: String, `uses`: String) -> String { PhoneWords.format("settingsSecretsCountedEnded", [`state`, `uses`]) }
+    public static func `settingsSecretsCountedUses`(`count`: Int, `day`: String) -> String { PhoneWords.format("settingsSecretsCountedUses", [`count`, `day`]) }
     public static func `settingsSecretsCrewElsewhere`(`devices`: String) -> String { PhoneWords.format("settingsSecretsCrewElsewhere", [`devices`]) }
     public static func `settingsSecretsCrewOffAppImage`() -> String { PhoneWords.format("settingsSecretsCrewOffAppImage", []) }
     public static func `settingsSecretsCrewOffBody`() -> String { PhoneWords.format("settingsSecretsCrewOffBody", []) }
@@ -13342,6 +13344,8 @@ extension PhoneWords {
         "settingsSecretsCopyUnavailable": [],
         "settingsSecretsCopyUnknown": [],
         "settingsSecretsCopyValue": [],
+        "settingsSecretsCountedEnded": ["state", "uses"],
+        "settingsSecretsCountedUses": ["count", "day"],
         "settingsSecretsCrewElsewhere": ["devices"],
         "settingsSecretsCrewOffAppImage": [],
         "settingsSecretsCrewOffBody": [],
@@ -14880,6 +14884,7 @@ extension PhoneWords {
         "settingsProjectsTagsCheckProgress": "total",
         "settingsProjectsTagsRemoveQuestion": "count",
         "settingsProjectsTagsTasks": "count",
+        "settingsSecretsCountedUses": "count",
         "settingsSpendModelsNoPrice": "count",
         "settingsSpendNoCounts": "count",
         "settingsSpendNoPrice": "count",

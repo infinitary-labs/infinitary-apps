@@ -6007,6 +6007,8 @@ settingsSecretsCopyRequestedOn	computer
 settingsSecretsCopyUnavailable		
 settingsSecretsCopyUnknown		
 settingsSecretsCopyValue		
+settingsSecretsCountedEnded	state,uses	
+settingsSecretsCountedUses	count,day	count
 settingsSecretsCrewElsewhere	devices	
 settingsSecretsCrewOffAppImage		
 settingsSecretsCrewOffBody		

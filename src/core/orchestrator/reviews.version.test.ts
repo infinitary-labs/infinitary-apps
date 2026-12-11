@@ -24,8 +24,8 @@ import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_BRIEF_OPENING } from "./intentBrief";
-import { PUSH_CONDITION_OWED } from "./reviewBrief";
 import { earlierPassText } from "./reportWakes";
+import { PUSH_CONDITION_OWED } from "./reviewBrief";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -609,7 +609,9 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(second).not.toContain("- scenario meter-runs: ");
       expect(second).not.toContain("Assigned live-validation record:");
       expect(second).not.toContain(PUSH_CONDITION_OWED);
-      expect(second).toMatch(/Left out as unchanged since your last read: [^\n]*the push condition/);
+      expect(second).toMatch(
+        /Left out as unchanged since your last read: [^\n]*the push condition/,
+      );
 
       reviewer.emit({
         type: "turn_failed",

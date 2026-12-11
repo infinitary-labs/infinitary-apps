@@ -44,14 +44,17 @@ data class CardNode(
 class Facts(private val screen: () -> String) {
     private val missed = mutableListOf<String>()
 
-    fun check(name: String, test: () -> Unit) {
+    /** Whether the fact held, for a journey whose later facts can only be read on what this one shows. */
+    fun check(name: String, test: () -> Unit): Boolean {
         try {
             test()
+            return true
         } catch (failure: AssertionError) {
             missed += "$name\n${failure.message}"
         } catch (failure: Exception) {
             missed += "$name\n$failure\n${screen()}"
         }
+        return false
     }
 
     fun requireAll() {

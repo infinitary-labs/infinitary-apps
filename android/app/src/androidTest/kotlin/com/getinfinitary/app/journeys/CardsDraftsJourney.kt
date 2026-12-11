@@ -179,6 +179,7 @@ class CardsDraftsJourney : Journey() {
     }
 
     private fun replyReads(words: String, why: String) {
+        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
         val read = { device.findObject(By.res("card-reply"))?.text }
         if (!CardNodes.waitUntil(WAIT_MS) { read() == words }) fail("$why: ${runCatching(read).getOrNull() ?: "nothing"}\n${dump()}")
     }

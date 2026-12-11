@@ -1,5 +1,5 @@
+import { dirname } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
-import { isAlphaVersion } from "@shared/semver";
 import type { UpdateChannel } from "@shared/update";
 import {
   downloadOrders,
@@ -22,7 +22,11 @@ import {
 } from "@shared/workUpdate";
 import type { HomeLinkState } from "../devices/homeLink";
 import { hostEnv } from "../hostEnv";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import { lockedChannel } from "../update/channelLock";
 import { createRootUpdater } from "../update/rootUpdater";
+import { resolveUpdateChannel } from "../update/updateChannels";
+import { rememberUpdateChannel } from "../update/updateDownload";
 import { readInstalled } from "./background";
 import type { homePlace } from "./homePlace";
 import { canKeepPackageCopy } from "./packageCopy";
@@ -59,6 +63,7 @@ export function startHelperUpdates({
   remoteSignal,
   stopped,
   endAfterAnswer,
+  policy,
 }: {
   options: Pick<
     StartHelperOptions,
@@ -89,6 +94,8 @@ export function startHelperUpdates({
   remoteSignal: () => AbortSignal;
   stopped: () => boolean;
   endAfterAnswer: (how: "updated" | "restarted") => void;
+  /** This computer's administrator policy, read whole before the link starts. */
+  policy: () => Promise<ManagedPolicyOwner>;
 }) {
   const packageKind = (): SystemPackageKind | null =>
     options.packageKind !== undefined
@@ -96,17 +103,26 @@ export function startHelperUpdates({
       : options.packaged
         ? packageKindHere(process.resourcesPath)
         : null;
-  // The package's own updater, and the channel it installs from: the one this run's own version is on.
+  // The package's own updater.
   const kind = packageKind();
   const rootUpdater =
     options.rootUpdater ??
     (options.packaged && (kind === "deb" || kind === "rpm")
       ? createRootUpdater({ env: () => hostEnv() })
       : undefined);
-  const rootChannel = (): UpdateChannel =>
-    options.appVersion && isAlphaVersion(options.appVersion) ? "alpha" : "stable";
+  // The app's data folder, holding this `work` folder and the app's chosen channel.
+  const appData = dirname(dataDir);
+  // The updater's channel, chosen as the app's own updates choose it (docs/devices.md,
+  // "Updating by itself"): an alpha computer handed a stable build stays on alpha.
+  const rootChannel = async (): Promise<UpdateChannel> =>
+    lockedChannel((await policy()).current())?.channel ??
+    resolveUpdateChannel(
+      appData,
+      options.appVersion ?? "0.0.0",
+      options.packaged ? process.resourcesPath : undefined,
+    );
   const updatesItself = async (): Promise<boolean> =>
-    !!rootUpdater && (await rootUpdater.allowed(rootChannel()).catch(() => false));
+    !!rootUpdater && (await rootUpdater.allowed(await rootChannel()).catch(() => false));
   const canKeepCopy = async () => {
     const installed = readInstalled(dataDir);
     return Boolean(
@@ -169,12 +185,17 @@ export function startHelperUpdates({
     // channel's newest here, and the package's service starts the new program.
     const byRoot = !updating && rootUpdater && (await updatesItself());
     if (byRoot && rootUpdater)
-      updating = rootUpdater.run(rootChannel()).then(async () => ({
-        restarts: await canRestart(
-          { background: options.background ?? null },
-          readInstalled(dataDir).service,
-        ),
-      }));
+      updating = rootChannel().then(async (channel) => {
+        const installed = await rootUpdater.run(channel);
+        // The new version reads the same channel, as an install from the app remembers it.
+        if (installed) await rememberUpdateChannel(appData, channel, installed);
+        return {
+          restarts: await canRestart(
+            { background: options.background ?? null },
+            readInstalled(dataDir).service,
+          ),
+        };
+      });
     updating ??= (
       options.update ??
       ((grant) =>

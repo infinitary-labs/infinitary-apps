@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidMarks } from "@shared/i18n/said";
@@ -6,10 +8,14 @@ import { type UpdateDownload, WORK_SAVE_ORDER } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
 import { deferred } from "../../../tests/helpers/deferred";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import * as platform from "../platform";
+import { createManagedPolicy } from "../policy/managedPolicy";
 import type { RootUpdater } from "../update/rootUpdater";
+import { readUpdateMarker } from "../update/updateChannels";
+import { rememberUpdateChannel } from "../update/updateDownload";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 import { saveThereFor } from "./saveThere";
 
@@ -135,7 +141,8 @@ describe("a joined Ubuntu package computer whose updates need no password", () =
   }
 
   it("says no system package, so the nudge updates it by itself through the updater on its own channel", async () => {
-    const at = await world({ fromAnotherMac: true, nudge: true });
+    // In the app's data folder, where the channel it remembers is kept.
+    const at = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
     const root = rootUpdater(true);
     const before = at.start({
       appVersion: "0.1.20",
@@ -151,6 +158,46 @@ describe("a joined Ubuntu package computer whose updates need no password", () =
     expect(at.view()?.systemPackage).toBeUndefined();
     expect(at.nudged.updates).toEqual([at.deviceId]);
     expect(at.nudged.raised).toEqual([]);
+  });
+
+  // Review of INF-12012 (F2): the channel comes from what the app chose, not the version it runs.
+  it("an alpha computer handed a stable build installs alpha, and remembers it for the new version", async () => {
+    const at = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
+    const appFolder = dirname(at.dataDir);
+    // What the app remembers after installing a stable build on the alpha channel.
+    await rememberUpdateChannel(appFolder, "alpha", "0.1.20");
+    const root = rootUpdater(true);
+    const before = at.start({
+      appVersion: "0.1.20",
+      systemPackage: true,
+      rootUpdater: root.updater,
+    });
+    expect(await before.ended).toBe("updated");
+    expect(root.ran).toEqual(["alpha"]);
+    expect(readUpdateMarker(appFolder)).toMatchObject({ channel: "alpha", version: HOME_APP });
+    // The new version starts, so the home's nudge settles before the world goes.
+    at.start({ appVersion: HOME_APP, systemPackage: true, rootUpdater: root.updater });
+    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: HOME_APP });
+  });
+
+  it("installs the channel the administrator's policy locks, whatever the app remembers", async () => {
+    const at = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
+    await rememberUpdateChannel(dirname(at.dataDir), "alpha", "0.1.20");
+    const policyDir = scratchDir("package-worker-policy-");
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"updateChannel":"stable"}');
+    const managedPolicy = await createManagedPolicy({ standIns: { policyDir } });
+    const root = rootUpdater(true);
+    const before = at.start({
+      appVersion: "0.1.20",
+      systemPackage: true,
+      rootUpdater: root.updater,
+      managedPolicy,
+    });
+    expect(await before.ended).toBe("updated");
+    expect(root.ran).toEqual(["stable"]);
+    // The new version starts, so the home's nudge settles before the world goes.
+    at.start({ appVersion: HOME_APP, systemPackage: true, rootUpdater: root.updater });
+    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: HOME_APP });
   });
 
   it("without the yes, stays a system package the card asks a password for, and runs no updater", async () => {

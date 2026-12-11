@@ -210,6 +210,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     remoteSignal: () => remoteSignal,
     stopped: () => stopped,
     endAfterAnswer: (how) => endAfterAnswer(how),
+    policy: () => policyOwner,
   });
   const { checkingRollback, packageKind, canKeepCopy } = updates;
   const packaged = options.packaged ?? false;

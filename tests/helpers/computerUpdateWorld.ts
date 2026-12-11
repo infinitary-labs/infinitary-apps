@@ -361,6 +361,7 @@ export async function world(
       | "systemPackage"
       | "packageKind"
       | "rootUpdater"
+      | "managedPolicy"
       | "sudo"
       | "changes"
       | "system"

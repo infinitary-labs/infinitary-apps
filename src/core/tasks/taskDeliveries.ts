@@ -66,6 +66,7 @@ import type {
 } from "../storage/taskRecords";
 import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
+import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
 import { keptStepTag, stepWaits } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
@@ -362,62 +363,9 @@ export class TaskDeliveries {
     });
   }
 
-  /**
-   * The builder rebuilt the task's work on another branch (docs/forge.md,
-   * "A rebuild on a new branch"): `to` becomes the task's own branch, so
-   * every reading, card, batch and review follows it. The old branch's
-   * story ledger keeps its name, its tip is kept in `formerBranches`, and
-   * every fact a reading took of the old branch goes, as a selection of
-   * another change drops the facts it read (`selectOwnChange`). The caller
-   * checks who may move it; this only writes.
-   */
-  moveOwnBranch(id: string, move: { to: string; formerHead?: string; text: string }): void {
-    this.writer.write(() => {
-      const record = this.writer.mustGet(id);
-      const from = record.branch;
-      if (!from || from === move.to)
-        throw new Error("The task's change is already on that branch.");
-      const at = this.writer.now();
-      // A ledger saved with no branch is the own branch's: it keeps the old name.
-      const ledgers = storyLedgers(record.delivery).map((ledger) =>
-        ledger.branch ? ledger : { ...ledger, branch: from },
-      );
-      this.writer.patch(id, { branch: move.to, updatedAt: at });
-      this.writer.writeDeliveryRecords(id, {
-        formerBranches: [
-          ...(record.delivery?.formerBranches ?? []),
-          { branch: from, ...(move.formerHead ? { head: move.formerHead } : {}), at },
-        ],
-        presentation: undefined,
-        presentations: ledgers.length > 0 ? ledgers : undefined,
-        prNumber: undefined,
-        prUrl: undefined,
-        changeLabel: undefined,
-        prBase: undefined,
-        headSha: undefined,
-        unpushed: undefined,
-        checks: undefined,
-        ci: undefined,
-        ciAt: undefined,
-        ciStartedAt: undefined,
-        ciFinishedAt: undefined,
-        mainChecks: undefined,
-      });
-      // Its own line: an observation would copy every story ledger onto the timeline.
-      this.writer.addEvent({
-        taskId: id,
-        at,
-        actor: "crewmate",
-        kind: "note",
-        text: move.text,
-        data: {
-          formerBranch: from,
-          branch: move.to,
-          ...(move.formerHead ? { formerHead: move.formerHead } : {}),
-        },
-        feed: false,
-      });
-    })();
+  /** The builder rebuilt the task's work on another branch, which becomes its own (`moveOwnBranch`). */
+  moveOwnBranch(id: string, move: OwnBranchMove): void {
+    moveOwnBranch(this.writer, id, move);
   }
 
   /** The permission owner's typed records; no evidence or execution patch can travel with them. */

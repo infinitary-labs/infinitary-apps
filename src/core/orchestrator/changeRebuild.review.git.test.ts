@@ -25,6 +25,9 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 fakeCrewTimersEachTest();
 
+// The case chains a start, real git and a review's start: 2.0 s at its fastest (docs/test-cohorts.md).
+vi.setConfig({ testTimeout: 10_000 });
+
 const git = (dir: string, ...args: string[]) =>
   execFileSync(
     "git",

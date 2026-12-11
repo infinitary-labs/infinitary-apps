@@ -1,33 +1,11 @@
 import type { RebuildDeclaration } from "@shared/checkRepair";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
-import type { TaskRecord } from "../storage/taskRecords";
-import { git } from "../workspace/git";
 import { branchNameRefusal } from "../workspace/taskBranches";
 import { currentCarefulApproval } from "./carefulRepair";
-import { type ChangeContext, type ChangeDeliveryOptions, numberLabel } from "./changeContext";
+import { type ChangeContext, numberLabel } from "./changeContext";
+import { checkedOutBranch } from "./changePublication";
 import { standingAuthorization } from "./mergeAuthorization";
-
-/**
- * The branch the task's working copy has checked out, read where the task
- * runs: on a computer that runs work, what that computer reports, and the
- * task's own branch when it cannot say; here, the folder's own checkout.
- * Undefined for a detached checkout or a task with no working copy.
- */
-export async function checkedOutBranch(
-  options: Pick<ChangeDeliveryOptions, "checkedOut">,
-  record: TaskRecord,
-): Promise<string | undefined> {
-  if (record.deviceId) {
-    const there = await options.checkedOut?.(record.id);
-    return there ? (there.branch ?? undefined) : record.branch;
-  }
-  if (!record.worktreeDir) return undefined;
-  const branch = (
-    await git(record.worktreeDir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")
-  ).trim();
-  return branch && branch !== "HEAD" ? branch : undefined;
-}
 
 // i18n-exempt: every answer below is served to the crewmate in check_change's answer, never shown to a person
 export const REBUILD_WORDS = {
@@ -74,6 +52,7 @@ export async function declareRebuild(
   const { record, forge, repo } = located;
   const own = record.branch;
   const named = branchNameRefusal(branch);
+  // i18n-exempt: served to the crewmate in check_change's answer, never shown to a person
   if (named) return { refused: `Rebuild declaration refused: ${named} Nothing moved.` };
   if (branch === own) return { refused: REBUILD_WORDS.same(branch) };
   if (record.delivery?.checkTarget) return { refused: REBUILD_WORDS.selected(own) };

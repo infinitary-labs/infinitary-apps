@@ -333,6 +333,7 @@ export const checkChangeInputSchema = z.object({
     .optional(),
   skipRules: z.object({ headSha: z.string(), method: z.literal("squash") }).optional(),
   batch: batchDeclarationSchema.optional(),
+  rebuild: z.object({ branch: z.string().min(1).max(255), evidence: z.string() }).optional(),
   diagnosis: z
     .object({
       headSha: z.string(),

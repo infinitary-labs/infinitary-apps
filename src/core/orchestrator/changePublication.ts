@@ -43,11 +43,31 @@ import {
   reviewOf,
 } from "./changeContext";
 import type { StartingCommit } from "./changePresentations";
-import { checkedOutBranch } from "./changeRebuild";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+
+/**
+ * The branch the task's working copy has checked out, read where the task
+ * runs: on a computer that runs work, what that computer reports, and the
+ * task's own branch when it cannot say; here, the folder's own checkout.
+ * Undefined for a detached checkout or a task with no working copy.
+ */
+export async function checkedOutBranch(
+  options: Pick<ChangeDeliveryOptions, "checkedOut">,
+  record: TaskRecord,
+): Promise<string | undefined> {
+  if (record.deviceId) {
+    const there = await options.checkedOut?.(record.id);
+    return there ? (there.branch ?? undefined) : record.branch;
+  }
+  if (!record.worktreeDir) return undefined;
+  const branch = (
+    await git(record.worktreeDir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")
+  ).trim();
+  return branch && branch !== "HEAD" ? branch : undefined;
+}
 
 /**
  * A task's change offered where the project lives: its saved change story

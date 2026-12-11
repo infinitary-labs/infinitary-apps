@@ -26,7 +26,8 @@ import {
   type Located,
   projectOf,
 } from "./changeContext";
-import { checkedOutBranch, declareRebuild, REBUILD_WORDS } from "./changeRebuild";
+import { checkedOutBranch } from "./changePublication";
+import { declareRebuild, REBUILD_WORDS } from "./changeRebuild";
 import { declareCheckAction } from "./checkRepair";
 import {
   candidateHead,

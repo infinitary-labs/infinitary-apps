@@ -419,8 +419,13 @@ jobs:
         run: |
           node scripts/build-tailscale.ts --target=win32-x64
           node .release-tooling/.github/actions/electron-download/zips.mjs win32 x64
-          pnpm exec electron-builder --win --config electron-builder.win.yml --publish never \
+          # The targets and both names come from this workflow, not only the
+          # source's electron-builder.win.yml: a release cut from a commit
+          # before the zip existed builds and publishes both files too.
+          pnpm exec electron-builder --win nsis zip --x64 --config electron-builder.win.yml --publish never \
             -c.extraMetadata.version="$VERSION" \
+            -c.nsis.artifactName='Infinitary-${version}-windows-${arch}-setup.${ext}' \
+            -c.win.artifactName='Infinitary-${version}-windows-${arch}.zip' \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
           installer="dist/Infinitary-${VERSION}-windows-x64-setup.exe"
           zip="dist/Infinitary-${VERSION}-windows-x64.zip"

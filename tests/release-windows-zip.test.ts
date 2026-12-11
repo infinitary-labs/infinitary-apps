@@ -93,6 +93,55 @@ describe("the Windows app zip on every release", () => {
     );
   });
 
+  it("builds both names from a source whose config predates the zip, as the workflow's command line sets them", async () => {
+    const { getConfig, validateConfiguration, artifactPatternConfig } = electronBuilderOwn();
+    // The Windows build step's own command line: its targets and its -c names.
+    const step = readFileSync(join(root, ".github/workflows/windows.yml"), "utf8");
+    const command =
+      /pnpm exec electron-builder --win ([a-z ]+?) --x64 --config electron-builder\.win\.yml[\s\S]*?isVerifyChecksum=false/.exec(
+        step,
+      );
+    expect(command, "the build step's electron-builder command").not.toBeNull();
+    const targets = command?.[1].split(" ") ?? [];
+    expect(targets).toEqual(["nsis", "zip"]);
+    const option = (key: string) =>
+      new RegExp(`-c\\.${key.replace(".", "\\.")}='([^']+)'`).exec(command?.[0] ?? "")?.[1];
+    const overrides = {
+      nsis: { artifactName: option("nsis.artifactName") },
+      win: { artifactName: option("win.artifactName") },
+    };
+    // The keys electron-builder.win.yml had before the zip: the installer's
+    // name at the top level and the NSIS target alone.
+    const temp = scratchDir("infinitary-windows-older-source-");
+    const older = join(temp, "electron-builder.win.yml");
+    const current = await getConfig(root, "electron-builder.win.yml", null);
+    writeFileSync(
+      older,
+      JSON.stringify({
+        extends: join(root, "electron-builder.yml"),
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own macros in its artifact names.
+        artifactName: "Infinitary-${version}-windows-${arch}-setup.${ext}",
+        npmRebuild: false,
+        win: {
+          ...current.win,
+          artifactName: undefined,
+          target: [{ target: "nsis", arch: ["x64"] }],
+        },
+        nsis: { ...(current.nsis as object), artifactName: undefined },
+      }),
+    );
+    const config = await getConfig(temp, older, overrides as never);
+    await expect(validateConfiguration(config, { isEnabled: false })).resolves.toBeUndefined();
+    const named = (targetOptions: unknown, ext: string) =>
+      artifactPatternConfig
+        .call({ platformSpecificBuildOptions: config.win, config }, targetOptions, undefined)
+        .pattern.replace(/\$\{version\}/, version)
+        .replace(/\$\{arch\}/, "x64")
+        .replace(/\$\{ext\}/, ext);
+    expect(named(config.nsis, "exe")).toBe(installerName);
+    expect(named(config.zip, "zip")).toBe(zipName);
+  });
+
   it("names the zip on the channel entry the lookup reads, and refuses a zip under another name", () => {
     const sha256 = "ab".repeat(32);
     const sha512 = createHash("sha512").update("zip").digest("base64");

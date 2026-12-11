@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { policyOf } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
+import { REPO_ROOT } from "../../../scripts/moduleRunner.ts";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type ChannelPolicy, channelPolicyOf } from "./channelLock";
 import type { MacUpdateDriver } from "./macUpdates";
@@ -22,10 +24,11 @@ const HOME_VERSION = "0.8.19-alpha.3";
 
 /**
  * A scratch `brew` that records each call, fails `upgrade` when asked to,
- * and, as the cask's `uninstall quit:` does, ends the app it upgrades
- * (`quits`); and a scratch `open` that records what it opened.
+ * and, as the cask's `uninstall quit:` does, ends the app it upgrades, whose
+ * process number the file `quits` holds, and waits until it ended; and a scratch `open` that records
+ * what it opened.
  */
-function standInBrew(how: { upgradeFails?: boolean; quits?: number } = {}) {
+function standInBrew(how: { upgradeFails?: boolean; quits?: string } = {}) {
   const dir = scratchDir("inf-brew-stand-in-");
   const calls = join(dir, "calls.txt");
   const opened = join(dir, "opened.txt");
@@ -35,7 +38,13 @@ function standInBrew(how: { upgradeFails?: boolean; quits?: number } = {}) {
     [
       "#!/bin/sh",
       `echo "$*" >> '${calls}'`,
-      ...(how.quits ? [`[ "$1" = upgrade ] && kill ${how.quits}`] : []),
+      ...(how.quits
+        ? [
+            `if [ "$1" = upgrade ]; then app="$(cat '${how.quits}')"; kill "$app"`,
+            // As the cask's quit does, it goes on only once the app is gone.
+            'while kill -0 "$app" 2>/dev/null; do sleep 0.1; done; fi',
+          ]
+        : []),
       ...(how.upgradeFails ? ['[ "$1" = upgrade ] && exit 1'] : []),
       "exit 0",
       "",
@@ -173,30 +182,52 @@ describe("a cask upgrade that quits the app", () => {
     return { pid: child.pid ?? 0, ended, stop: () => child.kill() };
   };
 
-  it("goes on after the app ended and opens it again once brew finished", async () => {
-    const copy = running();
-    const brew = standInBrew({ quits: copy.pid });
-    const upgrade = runCaskUpgrade(
-      "brew update && brew upgrade --cask infinitary-labs/tap/infinitary",
-      {
-        env: brew.env,
-        reopen: { pid: copy.pid, app, waitSeconds: 10 },
-      },
+  // The app is the shell's parent here, as the installed copy is: a Node
+  // process that runs runCaskUpgrade on its own pid and stays open, until
+  // the stand-in brew ends it, closing the pipe the shell answers on.
+  it("goes on after the app that started it ended and opens it again once brew finished", async () => {
+    const dir = scratchDir("inf-cask-app-");
+    const pidFile = join(dir, "app.pid");
+    const brew = standInBrew({ quits: pidFile });
+    const appScript = `
+import { writeFileSync } from "node:fs";
+const { openModuleRunner } = await import(${JSON.stringify(pathToFileURL(join(REPO_ROOT, "scripts/moduleRunner.ts")).href)});
+const runner = await openModuleRunner();
+const { runCaskUpgrade } = await runner.import(${JSON.stringify(join(REPO_ROOT, "src/core/update/updateChecker.ts"))});
+writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+setInterval(() => {}, 60_000);
+await runCaskUpgrade("brew update && brew upgrade --cask infinitary-labs/tap/infinitary", {
+  env: ${JSON.stringify(brew.env)},
+  reopen: { pid: process.pid, app: ${JSON.stringify(app)}, waitSeconds: 10 },
+});
+`;
+    const appProcess = spawn(process.execPath, ["--input-type=module", "--eval", appScript], {
+      stdio: "ignore",
+    });
+    const ended = new Promise<NodeJS.Signals | null>((done) =>
+      appProcess.once("exit", (_code, signal) => done(signal)),
     );
-    await copy.ended;
-    await upgrade;
-    await vi.waitFor(() => expect(brew.opened()).toEqual([app]), { timeout: 10_000 });
-    expect(brew.recorded()).toEqual(["update", "upgrade --cask infinitary-labs/tap/infinitary"]);
+    try {
+      expect(await ended).toBe("SIGTERM");
+      await vi.waitFor(() => expect(brew.opened()).toEqual([app]), { timeout: 10_000 });
+      expect(brew.recorded()).toEqual(["update", "upgrade --cask infinitary-labs/tap/infinitary"]);
+    } finally {
+      appProcess.kill();
+    }
   });
 
-  it("opens nothing while the app it upgraded still runs, and nothing after a failed upgrade", async () => {
+  // A Homebrew from 6.0.22 quits no app that brew runs inside: the app
+  // hears the answer and starts again itself, so the shell opens nothing.
+  it("opens nothing for an app that heard the answer, even once it ended, nor after a failed upgrade", async () => {
     const copy = running();
     try {
       const brew = standInBrew();
       await runCaskUpgrade("brew upgrade --cask infinitary-labs/tap/infinitary", {
         env: brew.env,
-        reopen: { pid: copy.pid, app, waitSeconds: 1 },
+        reopen: { pid: copy.pid, app, waitSeconds: 3 },
       });
+      copy.stop();
+      await copy.ended;
       const failing = standInBrew({ upgradeFails: true });
       await expect(
         runCaskUpgrade("brew upgrade --cask infinitary-labs/tap/infinitary", {
@@ -204,7 +235,7 @@ describe("a cask upgrade that quits the app", () => {
           reopen: { pid: process.pid + 1_000_000, app, waitSeconds: 1 },
         }),
       ).rejects.toThrow("Homebrew could not upgrade Infinitary");
-      // Past each shell's one-second reopen wait.
+      // Past the shells' one-second checks of whether the app still runs.
       await new Promise((done) => setTimeout(done, 2_000));
       expect(brew.opened()).toEqual([]);
       expect(failing.opened()).toEqual([]);

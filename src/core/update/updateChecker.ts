@@ -1061,7 +1061,9 @@ export type CaskUpgradeOptions = {
  * it runs in a session of its own, ignores the hang-up and the broken pipe
  * of an app that ended, and sends brew's output nowhere, since brew writing
  * to that pipe would fail. It says brew's exit on its one line, then opens
- * the app again once its process ended, as a quit by the cask leaves it.
+ * the app again once its process ended, as a quit by the cask leaves it:
+ * a Homebrew before 6.0.22 quits the app even when brew runs inside it,
+ * and one before 5.1.12 does not open it again.
  */
 // i18n-exempt: a shell script, never shown to a person
 const CASK_UPGRADE_SCRIPT = `trap '' PIPE HUP
@@ -1115,12 +1117,17 @@ export function runCaskUpgrade(command: string, options: CaskUpgradeOptions = {}
       const ended = /upgraded (\d+)/.exec(said);
       if (!ended) return;
       answer(ended[1] === "0");
-      // The shell outlives this answer while it waits to open the app again.
       child.stdout?.destroy();
+      // An app that heard the answer was not quit by the cask, so it starts
+      // again itself, and the shell's reopen would start a second copy.
+      // Homebrew from 6.0.22 quits no app that brew runs inside.
+      if (reopen) child.kill();
       child.unref();
     });
     child.once("error", () => answer(false));
-    child.once("exit", () => answer(false));
+    // Close comes after the last of its output, so an answer it already
+    // wrote is read first; exit can come before it.
+    child.once("close", () => answer(false));
   });
 }
 

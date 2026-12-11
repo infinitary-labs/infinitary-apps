@@ -98,12 +98,11 @@ import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
-import { ActionGate } from "./policy/actionGateService";
+import { actionGateAtHome } from "./policy/actionGateAtHome";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
-import { trustedPlaces } from "./policy/trustedPlaces";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
@@ -990,18 +989,7 @@ export async function createServices(
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
   });
-  // Every crewmate call outside its first-step pass, under a mode other than Full access (docs/action-gate.md).
-  const actionGate = new ActionGate({
-    task: (taskId) => tasks.get(taskId),
-    approval: (machineId) => crewApproval(machineId),
-    grant: (taskId, key) => tasks.gateAllowances.find(taskId, key),
-    spendGrant: (taskId, card, key) => tasks.gateAllowances.spend(taskId, card, key),
-    transcript: (record) =>
-      crewRecords.crewTranscripts.of(record, tasks.timeline(record.id), false).lines,
-    trusted: (record) => trustedPlaces(record.repoDir),
-    models: decisions,
-    record: (taskId, verdict, text) => tasks.noteActionVerdict(taskId, verdict, text),
-  });
+  const actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const supervisor: CrewSupervisor = startHomeCrew({
     actionGate,
     webSearch,

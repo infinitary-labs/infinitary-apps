@@ -122,7 +122,10 @@ fun SettingsSheet(home: PhoneHome, session: PhoneSession, appearance: PhoneAppea
                 }
                 SettingsPage.Computer -> {
                     Heading(PhoneMessages.`phoneComputerTitle`())
-                    ComputerPanel(home, session, onClose)
+                    // A switch or Add another closes Settings and takes this computer's place off screen in the same
+                    // frame, so the place keeps this page unless it goes back to the list first; Settings would
+                    // otherwise open on Your computer the next time this computer shows.
+                    ComputerPanel(home, session) { page = SettingsPage.List; onClose() }
                 }
                 SettingsPage.Appearance -> if (appearance != null) {
                     Heading(PhoneMessages.`phoneSettingsAppearance`())

@@ -31,11 +31,14 @@ afterEach(() => {
 // PhonePushes and HomeLink checks cover their signal guards, not their callers.
 it("gates managed home startup and checks the relay and dial signal guards", async () => {
   const enrolled = await home({ pairing: { joinsFromAnotherMac: true } });
-  const grant = await claimLink(enrolled.link("mac"), { ...AT_FIRST_LAUNCH, name: "Studio Mac" });
+  const macLink = enrolled.link("mac");
+  await enrolled.connection.settled();
+  const grant = await claimLink(macLink, { ...AT_FIRST_LAUNCH, name: "Studio Mac" });
   const invite = enrolled.pairing.invite(
     { kind: "work", at: enrolled.at },
     { remoteLogin: "builder@studio.local", via: "ssh", locality: "elsewhere" },
   );
+  await enrolled.connection.settled();
   const forward = await forwardSocket(enrolled.port);
   const worker = await claimLink(
     invite.link,

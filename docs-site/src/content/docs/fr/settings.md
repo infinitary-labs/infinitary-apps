@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "5fa44a2d21dde264"
+    "73f0d4bef88bbcc9"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -68,6 +68,8 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
   Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
   Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.
+  Sur un ordinateur que gère votre organisation, ses hooks apparaissent d’abord sous **Définis par votre organisation**, avec l’endroit où chacun a été défini ; ils s’exécutent avant les vôtres sur tous les modèles, que Hooks soit activé ou non, et vous ne pouvez pas les modifier.
+  Si votre organisation n’exécute que ses propres hooks, Hooks affiche **Désactivé** avec l’endroit où cela a été défini, et les vôtres restent désactivés.
 - **Dictée** vous permet d’appuyer sur une touche ou de la maintenir pour parler au lieu de taper, transformé en mots sur votre ordinateur.
   Désactivée, elle laisse la touche et le micro aux autres apps.
   Voir [Le second](/fr/the-first-mate/#talk-instead-of-typing).

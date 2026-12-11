@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
-import { isAbsolute, join, resolve, sep } from "node:path";
+import { isAbsolute, join, posix, resolve, sep, win32 } from "node:path";
 import { HOOK_FILE_MAX_BYTES, type HookFile, type HookPart } from "@shared/hooks";
 import { hostPlatform } from "../platform";
 
@@ -170,6 +170,37 @@ export function hookCommandFiles(
   }
   if (at < command.length) parts.push(command.slice(at));
   return { files, parts, large, unkept };
+}
+
+/**
+ * Why an organization's hook command cannot run as written, or undefined
+ * when it can (docs/hooks.md, "An organization's hooks"): each program the
+ * line runs, and each script a shell or interpreter it names runs, must be
+ * an absolute path the administrator installed, and no word may name a
+ * file from the project's folder, since the crewmate's working copy would
+ * decide what runs.
+ */
+export function organizationCommandProblem(
+  command: string,
+): "not-absolute" | "working-copy" | undefined {
+  const absolute = (word: string) => {
+    const text = unquoted(word);
+    return posix.isAbsolute(text) || /^(?:[A-Za-z]:[\\/]|\\\\)/.test(text);
+  };
+  let end = 0;
+  let script: readonly string[] | undefined;
+  for (const match of command.matchAll(WORD)) {
+    const word = match[0];
+    const gap = command.slice(end, match.index ?? 0).replace(/&>>?|>>?&|<&/g, "");
+    const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
+    const runs = program || (script !== undefined && !word.startsWith("-"));
+    end = (match.index ?? 0) + word.length;
+    if (fromProject(word, runs)) return "working-copy";
+    if (runs && !absolute(word)) return "not-absolute";
+    if (program) script = RUNS_SCRIPT.get(win32.basename(unquoted(word)).replace(/\.exe$/i, ""));
+    else if (runs || (script && inlineCode(unquoted(word), script))) script = undefined;
+  }
+  return end === 0 ? "not-absolute" : undefined;
 }
 
 /** A path as one shell word, in single quotes. */

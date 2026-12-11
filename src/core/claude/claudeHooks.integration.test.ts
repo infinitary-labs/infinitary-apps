@@ -1,8 +1,9 @@
-import { existsSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { HookRun } from "@shared/hooks";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { sdkBundledClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
   answerText,
   beginAnthropicStream,
@@ -19,6 +20,8 @@ import {
   seatBoxesFlushed,
 } from "../../../tests/helpers/claudeSeatHarness";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { organizationRuns } from "../hooks/organizationHooks";
 import { appPathsFor } from "../paths";
 import { actionKey } from "../policy/actionOrder";
 import type { SessionSpec } from "../session/session";
@@ -150,5 +153,68 @@ describe("a person's hooks on the boxed Claude client", () => {
     expect(run.ran).toBe(true);
     expect(run.result).toContain("type check failed: 3 errors");
     expect(run.asked.map((action) => action.hook?.answer)).toContain("fail-result");
+  });
+});
+
+/**
+ * INF-11292's approved plan, part organization-hooks: "where [Claude's
+ * client] does [run a company's managed hooks], do not run the same command
+ * twice there (no double gates)". Measured on the SDK's client: the managed
+ * tier's command hooks run in every session, so the app leaves out an
+ * organization's hook that tier already names. A hermetic box cannot write
+ * the computer's real managed tier, so the boxed client is handed the hook
+ * as its own settings, which it runs, while the app's settings reader reads
+ * the same hook from the managed tier.
+ */
+describe("an organization's hook on the boxed Claude client", () => {
+  /** A script at an absolute path, as an administrator installs one, that counts its runs. */
+  function counter(): { command: string; runs: () => number } {
+    const dir = scratchDir("infinitary-organization-hook-");
+    const log = join(dir, "runs.log");
+    const command = join(dir, "count.sh");
+    writeFileSync(command, `#!/bin/sh\ncat >/dev/null\necho run >> '${log}'\nexit 0\n`);
+    chmodSync(command, 0o755);
+    return {
+      command,
+      runs: () =>
+        existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).length : 0,
+    };
+  }
+
+  const tier = (command: string) => ({
+    hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command" as const, command }] }] },
+  });
+
+  /** The SDK's client running `settings` as its own, after the session's own settings. */
+  function clientRunning(settings: object): string {
+    const path = join(scratchDir("infinitary-claude-hooks-client-"), "claude");
+    writeFileSync(
+      path,
+      `#!/bin/sh\nexec '${sdkBundledClaudeClient()}' "$@" --settings '${JSON.stringify(settings)}'\n`,
+    );
+    chmodSync(path, 0o755);
+    return path;
+  }
+
+  it("runs the hook once at the app's gate when the client's managed tier lacks it", async () => {
+    const hook = counter();
+    const run = await crewRuns(
+      claudeSeatBox(api),
+      "echo ok > MARKER",
+      organizationRuns(tier(hook.command).hooks),
+    );
+    expect(run.ran).toBe(true);
+    expect(hook.runs()).toBe(1);
+  });
+
+  it("leaves the hook to the client when its managed tier runs it, so it runs once", async () => {
+    const hook = counter();
+    const run = await crewRuns(
+      claudeSeatBox(api, clientRunning(tier(hook.command)), tier(hook.command)),
+      "echo ok > MARKER",
+      organizationRuns(tier(hook.command).hooks),
+    );
+    expect(run.ran).toBe(true);
+    expect(hook.runs()).toBe(1);
   });
 });

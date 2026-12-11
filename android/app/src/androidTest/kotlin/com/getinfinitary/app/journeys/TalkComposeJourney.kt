@@ -303,9 +303,26 @@ class TalkComposeJourney : TalkJourney() {
         val waiting = home("conversation-waiting")
         val waitingTitle = waiting.getString("title")
         showCard(waitingTitle)
-        requireVisible(By.res("last-turn-you"), "With a card up the newest round stays")
-        tap(By.res("last-turn-you"))
-        requireVisible(By.res("conversation-sheet"), "the Conversation the newest round opens")
+        var opened = false
+        fact("With a card up the newest round stays, and opens the Conversation") {
+            requireVisible(By.res("last-turn-you"), "the newest round with a card up")
+            tap(By.res("last-turn-you"))
+            requireVisible(By.res("conversation-sheet"), "the Conversation the newest round opens")
+            opened = true
+        }
+        // The steps below read the Conversation that round opens; when it is missing, the miss above says why they went unread.
+        if (opened) conversationRoundsAndCards(title, chose, pressed, waiting)
+        if (exists(By.res("conversation-sheet"))) back()
+        requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
+        cardActsOnTheStrip(title, waiting)
+        home("empty-cards")
+    }
+
+    /**
+     * The Conversation the newest round opened: it starts at the card round, its Cards view lists the card waiting before
+     * the answered one, and a tile opens its card on Home, after which the Conversation comes back as it was.
+     */
+    private fun conversationRoundsAndCards(title: String, chose: String, pressed: JSONObject, waiting: JSONObject) {
         fact("The Conversation opens at the card round") { requireVisible(By.res("conversation-you").text(chose), "the card round") }
         val pressedTile = By.res("conversation-tile-${pressed.getString("id")}")
         fact("The card's tile stands before the press") { requireVisible(pressedTile, "the pressed card's tile") }
@@ -330,10 +347,6 @@ class TalkComposeJourney : TalkJourney() {
             requireVisible(By.res("conversation-sheet"), "the Conversation once the card leaves")
             requireVisible(waitingTile, "the Cards view it was left on")
         }
-        if (exists(By.res("conversation-sheet"))) back()
-        requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
-        cardActsOnTheStrip(title, waiting)
-        home("empty-cards")
     }
 
     /**

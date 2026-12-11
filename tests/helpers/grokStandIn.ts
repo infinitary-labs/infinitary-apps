@@ -24,7 +24,8 @@
  *   whose input counts the cache's reads and writes.
  *
  * Without a saved sign-in in its own folder, a conversation is refused with
- * the protocol's sign-in error, as the program refuses one.
+ * the protocol's sign-in error, as the program refuses one. Started with no
+ * `GROK_HOME`, it refuses to start at all, so it never reaches a real sign-in.
  *
  * Everything it is started with and receives goes to a log, one JSON line
  * each, so a test reads what the client sent: its process id, its
@@ -155,7 +156,13 @@ type Http = { type: string; name: string; url: string; headers: { name: string; 
 const [scenarioPath, logPath, ...args] = process.argv.slice(2);
 if (!scenarioPath || !logPath) throw new Error("usage: grokStandIn.ts <scenario> <log> ...");
 const scenario = JSON.parse(readFileSync(scenarioPath, "utf8")) as GrokScenario;
-const grokHome = process.env.GROK_HOME ?? join(process.env.HOME ?? "", ".grok");
+// Never the person's own `$HOME/.grok`: its login and logout write and
+// delete a sign-in there, so a run that names no folder of its own is refused.
+const grokHome: string = process.env.GROK_HOME || noGrokHome();
+function noGrokHome(): never {
+  process.stderr.write("grokStandIn: GROK_HOME is unset, so it starts nothing.\n");
+  process.exit(2);
+}
 const tokenPath = join(grokHome, "auth.json");
 
 function log(entry: Record<string, unknown>): void {

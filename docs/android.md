@@ -319,8 +319,6 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
 | `languages` | `testLanguages` | `LanguagesJourney` |
-| `sample` | `testSample` | Phase 3 |
-| `languages` | `testLanguages` | Phase 1 |
 | `sample` | `testSample` | `SampleJourney` |
 | `panels-files` | `testPanelFiles` | Phase 2 |
 | `panels` | `testPanelsTab` | Phase 2 |

@@ -173,6 +173,9 @@ function runs(yes: LocalYes, channel: string): boolean {
   } catch (caught) {
     if (!localYesRefusalOf(caught)) throw caught;
     return false;
+  } finally {
+    // A yes left standing keeps its end timer, which writes its folder again after the file's cleanup.
+    yes.stop();
   }
 }
 

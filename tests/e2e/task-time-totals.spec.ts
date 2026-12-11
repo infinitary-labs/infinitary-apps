@@ -1,0 +1,245 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, type Page, test } from "@playwright/test";
+import { CardService } from "../../src/core/orchestrator/cardService";
+import { appPathsFor, crewmateSessionsDir } from "../../src/core/paths";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import type { CheckSnapshot } from "../../src/shared/checkSnapshot";
+import { TASK_TIME_LANES } from "../../src/shared/taskTime";
+import { scratchDir } from "../helpers/scratchDirs";
+import { cardBody } from "./frames";
+import { launchApp } from "./launch";
+import { resizeWindow } from "./layout";
+import { expandDock, openRecord, recordBar, recordTab } from "./rails";
+import { showCard } from "./stack";
+import { pressKey, runFromSearch } from "./windowKeys";
+
+const MINUTE = 60_000;
+// Two hours ago, on a whole minute: the window lists recent work beside the stage.
+const T0 = Math.floor((Date.now() - 120 * MINUTE) / MINUTE) * MINUTE;
+const at = (minutes: number) => T0 + minutes * MINUTE;
+
+const CARD_TITLE = "Where this week's tasks spent their time";
+
+const reading = (state: "pending" | "success"): CheckSnapshot => ({
+  headSha: "4f1c9a7e2b0d3c5a6e8f9b1d2c3e4f5a6b7c8d9e",
+  prNumber: 412,
+  items: [{ name: "unit", state }],
+  complete: true,
+  absenceDeclared: false,
+});
+
+/**
+ * One query, as a crewmate's card asks it: every lane's minutes summed
+ * across the tasks closed in the last seven days, and how many tasks.
+ */
+const WEEK_QUERY =
+  "SELECT lane, SUM(minutes) AS minutes, COUNT(DISTINCT task_id) AS tasks FROM v_task_time_v1 WHERE closed_at >= ? GROUP BY lane";
+
+/** A card whose own script draws one bar per lane from `WEEK_QUERY`. */
+function weekCardBody(): string {
+  const rows = TASK_TIME_LANES.map(
+    (lane) =>
+      `<div class="inf-row" data-lane="${lane}"><span>${lane}</span><span data-bar style="display:inline-block;height:10px;background:var(--accent);width:0"></span><span class="inf-mono" data-minutes>0</span></div>`,
+  ).join("");
+  return (
+    "<p>Tasks with kept time this week: <b data-tasks>0</b></p>" +
+    `<figure aria-label="Minutes by lane">${rows}` +
+    "<script>(function () {" +
+    "var since = Date.now() - 7 * 24 * 60 * 60 * 1000;" +
+    `inf.subscribe("sql", { sql: ${JSON.stringify(WEEK_QUERY)}, params: [since] }, function (value) {` +
+    "var most = 1, tasks = 0;" +
+    "value.rows.forEach(function (row) { most = Math.max(most, row.minutes); tasks = Math.max(tasks, row.tasks); });" +
+    "document.querySelector('[data-tasks]').textContent = String(tasks);" +
+    "value.rows.forEach(function (row) {" +
+    "var line = document.querySelector('[data-lane=\"' + row.lane + '\"]'); if (!line) return;" +
+    "line.querySelector('[data-minutes]').textContent = String(Math.round(row.minutes));" +
+    "line.querySelector('[data-bar]').style.width = Math.round((200 * row.minutes) / most) + 'px';" +
+    "}); });" +
+    "})();</script></figure>"
+  );
+}
+
+/**
+ * An earlier task closed by a writer that keeps no totals, the way an
+ * older app closed it; a started task with records in several lanes, left
+ * open for the window to close; and a card that charts the week.
+ */
+function seed(userDataDir: string) {
+  const db = openDatabase(userDataDir);
+  let clock = T0;
+  const now = () => clock;
+  const tasks = new TaskService({ db, strict: true, now });
+  const cards = new CardService({
+    now,
+    tasks,
+    cardStore: new CardStore(db),
+    syncCaptainGate: () => {},
+    closeAnsweredTask: () => false,
+    settleFacts: () => undefined,
+    followupNotice: () => undefined,
+    broadcastCrewCounts: () => {},
+    broadcastEvent: () => {},
+    broadcastCards: () => {},
+    broadcastThread: () => {},
+  });
+  const earlier = seedTask(tasks, {
+    id: "earlier",
+    title: "Survey the reef",
+    intent: { goal: "Survey the reef.", userWords: "Survey the reef for me." },
+    status: "queued",
+  });
+  clock = at(20);
+  tasks.close(earlier.id, { status: "done", reason: "finished", actor: "host" });
+
+  clock = T0;
+  const harbour = seedTask(tasks, {
+    id: "harbour",
+    title: "Chart the harbour",
+    intent: { goal: "Chart the harbour's soundings.", userWords: "Chart the harbour for me." },
+    status: "queued",
+  });
+  clock = at(5);
+  tasks.starts.dispatch(harbour.id, {
+    workspace: { repoDir: "", worktreeDir: "", branch: "chart-harbour" },
+    accountId: null,
+    assignee: "crewmate 7",
+  });
+  const sessions = crewmateSessionsDir(appPathsFor(userDataDir), harbour.id);
+  mkdirSync(sessions, { recursive: true });
+  const iso = (minutes: number) => new Date(at(minutes)).toISOString();
+  writeFileSync(
+    join(sessions, `${iso(5).replace(/[:.]/g, "-")}_pi-harbour.jsonl`),
+    `${[
+      { type: "session", version: 3, id: "pi-harbour", cwd: "/work/harbour" },
+      {
+        type: "message",
+        timestamp: iso(5),
+        message: { role: "user", content: [{ type: "text", text: "Chart the harbour." }] },
+      },
+      {
+        type: "message",
+        timestamp: iso(30),
+        message: { role: "assistant", content: [{ type: "text", text: "Charted." }] },
+      },
+    ]
+      .map((line) => JSON.stringify(line))
+      .join("\n")}\n`,
+  );
+  clock = at(40);
+  tasks.delivery.recordChangeEvidence(
+    harbour.id,
+    { ci: "pending", ciAt: at(40), checks: reading("pending") },
+    { kind: "ci", text: "CI pending", data: { checks: reading("pending") }, feed: false },
+  );
+  clock = at(55);
+  tasks.delivery.recordChangeEvidence(
+    harbour.id,
+    { ci: "green", ciAt: at(55), checks: reading("success") },
+    { kind: "ci", text: "CI green", data: { checks: reading("success") }, feed: false },
+  );
+
+  const weekly = seedTask(tasks, {
+    id: "weekly",
+    title: "Where this week went",
+    intent: {
+      goal: "Chart this week's tasks.",
+      userWords: "Where did this week's tasks spend their time?",
+    },
+    status: "idle",
+  });
+  cards.emitCrewmateCard(
+    weekly.id,
+    {
+      id: "week-time",
+      title: CARD_TITLE,
+      body: weekCardBody(),
+      actions: [],
+      sql: ["v_task_time_v1"],
+    },
+    "Chart",
+  );
+  db.close();
+  return { earlier, harbour };
+}
+
+type KeptRow = { lane: string; minutes: number; whole_minutes: number };
+
+const keptOf = (page: Page, id: string) =>
+  page.evaluate(
+    (taskId) =>
+      window.infinitary.plugins.read(
+        "sql",
+        {
+          sql: "SELECT lane, minutes, whole_minutes FROM v_task_time_v1 WHERE task_id = ? ORDER BY lane",
+          params: [taskId],
+        },
+        { sql: ["v_task_time_v1"] as never },
+      ),
+    id,
+  ) as Promise<{ rows: KeptRow[] }>;
+
+/**
+ * The plan for outside request #457, part time-across-tasks: "At each
+ * close, the record keeps the task's whole time and each lane's minutes
+ * once. A published view, v_task_time_v1, lets the first mate chart a week
+ * of tasks on a card and lets a personal panel sum them." Tasks closed
+ * before keep no row, and nothing is guessed for them.
+ */
+test("a task closed in the window keeps its lanes' minutes, and a card charts the week from them", async () => {
+  const userDataDir = scratchDir("infinitary-task-time-totals-");
+  const { earlier, harbour } = seed(userDataDir);
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1280, height: 860 });
+
+    await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
+      expect((await keptOf(page, earlier.id)).rows).toEqual([]);
+      expect((await keptOf(page, harbour.id)).rows).toEqual([]);
+      await showCard(page, CARD_TITLE);
+      await expect(cardBody(page, CARD_TITLE).locator("[data-tasks]")).toHaveText("0");
+    });
+
+    await test.step("Close as done keeps every lane's minutes, the same the Timeline tab reads", async () => {
+      await expandDock(page, "now");
+      await openRecord(page, harbour.key, harbour.id);
+      await runFromSearch(app, page, "task.close-done");
+      const yes = recordBar(page).locator("[data-record-close-done-confirm]");
+      await expect(yes).toBeVisible();
+      await pressKey(yes, "Enter");
+      const detail = () => page.evaluate((id) => window.infinitary.tasks.detail(id), harbour.id);
+      await expect.poll(async () => (await detail()).status, { timeout: 20_000 }).toBe("done");
+
+      const time = (await detail()).time;
+      if (!time) throw new Error("the closed task reads no time");
+      const kept = (await keptOf(page, harbour.id)).rows;
+      expect(kept.map((row) => row.lane).sort()).toEqual([...TASK_TIME_LANES].sort());
+      for (const lane of time.lanes)
+        expect(kept.find((row) => row.lane === lane.lane)?.minutes, lane.lane).toBe(
+          lane.totalMs / MINUTE,
+        );
+      for (const row of kept) expect(row.whole_minutes).toBe((time.to - time.from) / MINUTE);
+      // The seeded records: waiting to start 0-5, the turn 5-30, checks 40-55.
+      expect(kept.find((row) => row.lane === "working")?.minutes).toBe(25);
+      expect(kept.find((row) => row.lane === "checks")?.minutes).toBe(15);
+      expect(kept.find((row) => row.lane === "waiting-in-line")?.minutes).toBe(5);
+      await runFromSearch(app, page, "cards.show-timeline");
+      await expect(recordTab(page, "timeline")).toHaveAttribute("aria-selected", "true");
+      expect((await keptOf(page, earlier.id)).rows).toEqual([]);
+    });
+
+    await test.step("the card's one query sums the week by lane, and redraws after the close", async () => {
+      await showCard(page, CARD_TITLE);
+      const body = cardBody(page, CARD_TITLE);
+      await expect(body.locator("[data-tasks]")).toHaveText("1");
+      await expect(body.locator('[data-lane="working"] [data-minutes]')).toHaveText("25");
+      await expect(body.locator('[data-lane="checks"] [data-minutes]')).toHaveText("15");
+    });
+  } finally {
+    await launched.close();
+  }
+});

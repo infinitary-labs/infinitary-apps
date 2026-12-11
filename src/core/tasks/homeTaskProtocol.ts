@@ -99,6 +99,8 @@ export function startHomeTaskProtocol({
       runningTurnFrom: late.turnStartedAt?.(record) ?? null,
       now: Date.now(),
     });
+  // Each close keeps the totals of the same read, once, in its own commit.
+  tasks.keepTimeAtClose((record) => timeOf(record));
   const taskProtocol = new TaskProtocol({
     tasks,
     timeline: { history: (id) => timeline.history(id) },

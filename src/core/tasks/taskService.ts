@@ -5,6 +5,7 @@ import type { ReasoningChoice } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
+import type { TaskTime } from "@shared/taskTime";
 import type {
   ProjectTagChange,
   ProjectTagChangeResult,
@@ -1364,6 +1365,15 @@ export class TaskService {
    */
   keepLoadRuns(runs: readonly { taskId: string; run: KeptLoadRun }[]): string[] {
     return keepLoadRuns(this.writer, runs);
+  }
+
+  /**
+   * How a close reads the task's time to keep its totals (docs/task-record.md,
+   * "A finished task's time, kept"): the read its Timeline tab draws, which
+   * needs owners built after this service.
+   */
+  keepTimeAtClose(read: (record: TaskRecord) => TaskTime): void {
+    this.writer.timeAtClose = read;
   }
 
   /** Close the record (`recordCloses.ts`). */

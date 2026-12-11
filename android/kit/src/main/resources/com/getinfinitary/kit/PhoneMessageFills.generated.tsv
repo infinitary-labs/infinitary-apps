@@ -6730,6 +6730,10 @@ taskRecordLeftBacklogHeldFirstmate
 taskRecordLeftBacklogHeldYou		
 taskStartWaitsTag	task	
 taskStartWithFirstmate	task	
+taskStatusComputerCatchingUp	computer,time	
+taskStatusComputerConnecting	computer	
+taskStatusComputerNoNewWork	computer	
+taskStatusComputerOutOfReach	computer	
 taskStatusComputerRestarting	computer	
 taskStatusComputerUpdating	computer	
 taskStatusFirstmateOnStart		

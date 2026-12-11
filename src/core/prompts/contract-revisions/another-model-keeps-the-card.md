@@ -8,7 +8,7 @@ INF-11647's plan, part ask-keeps-card, approved by the captain: words asking to 
 - The escalation guide adds one sentence: words that keep the same work going on another model without rejecting its result are no escalation.
   A stronger-model retry with escalate_from stays for a rejected result, as INF-849 chose.
 
-The core grows by about 30 tokens and update_task's description by about 50.
+By the prompt budget's count (characters / 4), the core grows by about 67 tokens, update_task's description by about 70 and the escalation guide by about 40.
 
 ## Served sentences removed or altered
 

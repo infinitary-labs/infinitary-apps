@@ -88,6 +88,10 @@ describe("a switch to another model", () => {
     await tick();
 
     expect(h.tasks.get(taskId)?.model).toBe("openai-codex/gpt-6.1-sol");
+    expect(h.tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
+      "firstmate",
+      "the first mate moved it from Claude to gpt-6.1-sol on Codex",
+    ]);
     expect(h.supervisor.cards.snapshot().map((entry) => entry.id)).toContain(cardId);
     expect(h.supervisor.cards.shown(cardId)?.body).toBe(STORE_QUESTION);
     const draft = h.cardDrafts.read().find((entry) => entry.cardId === cardId);

@@ -20,6 +20,11 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedProject } from "../workspace/seedProject";
 
+// This file chains real git and is not about the utility-QoS clamp (tests/helpers/unclampedQos.ts).
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
 // The task's working copy, a real git folder on the branch named, so the
 // intake reads the checked-out branch with git as it does on this computer.
 function checkOut(dir: string | undefined, branch: string): void {

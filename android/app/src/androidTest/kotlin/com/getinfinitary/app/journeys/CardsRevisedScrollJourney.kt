@@ -53,11 +53,11 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
      * shows, so the revision has reached the card once the body on the screen is no longer the one drawn before it.
      */
     private fun reviseInPlace(card: Listed, version: String) {
-        val before = requireVisible(By.res("card-${card.id}").hasDescendant(By.res("card-body")), "${card.title} before the $version revision")
-            .findObject(By.res("card-body"))
+        val before = requireVisible(By.res("card-${card.id}").hasDescendant(body()), "${card.title} before the $version revision")
+            .findObject(body())
         home("revised-scroll-card-revise", body = """{"version":"$version"}""")
         // A node read before a redraw answers unequal once its view is gone.
-        fun rebuilt() = runCatching { frame(card, 1_000)?.findObject(By.res("card-body"))?.let { it != before } }.getOrNull() == true
+        fun rebuilt() = runCatching { frame(card, 1_000)?.findObject(body())?.let { it != before } }.getOrNull() == true
         val deadline = SystemClock.uptimeMillis() + REACH_MS
         while (!rebuilt() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(250)
         if (!rebuilt()) fail("The $version revision never reached the card\n${dump()}")
@@ -77,14 +77,14 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         fun wordsAtTop(place: String) {
             val shown = frame(card, 2_000) ?: return say("the card went away $place")
             val area = scroller(shown).visibleBounds
-            val body = shown.findObject(By.res("card-body")) ?: return
-            val top = body.visibleBounds.top
+            val drawn = shown.findObject(body()) ?: return
+            val top = drawn.visibleBounds.top
             if (top <= area.top + 1) return
-            val words = body.findObject(By.textStartsWith(first)) ?: return say("the body's first words are not in the body $place")
+            val words = drawn.findObject(By.textStartsWith(first)) ?: return say("the body's first words are not in the body $place")
             val gap = words.visibleBounds.top - top
             if (gap < -1) say("the body's first words sit %.0f dp above the body's own top %s".format(-gap / density, place))
         }
-        fun bodyTop(): Int? = runCatching { frame(card, 2_000)?.findObject(By.res("card-body"))?.visibleBounds?.top }.getOrNull()
+        fun bodyTop(): Int? = runCatching { frame(card, 2_000)?.findObject(body())?.visibleBounds?.top }.getOrNull()
 
         wordsAtTop("at rest")
         val atRest = actions.filter { pressable(card, it) }.toSet()

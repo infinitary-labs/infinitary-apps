@@ -3,6 +3,7 @@ package com.getinfinitary.app.journeys
 import android.graphics.Rect
 import android.os.SystemClock
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiObject2
 import org.junit.Assert.fail
 import java.util.regex.Pattern
@@ -62,9 +63,15 @@ abstract class CardLayoutJourney : Journey() {
         return false
     }
 
+    /**
+     * The card's body. Compose's `card-body` tag stays on the AndroidView's own node and never reaches the WebView it
+     * holds, so UiAutomator finds the body by its class.
+     */
+    protected fun body(): BySelector = By.clazz("android.webkit.WebView")
+
     /** Waits for the card's body to draw: its web view holds words. */
     protected fun waitForBody(card: Listed, timeout: Long = WAIT_MS) {
-        requireVisible(By.res("card-${card.id}").hasDescendant(By.res("card-body").hasDescendant(By.text(WORDS))), "the body of ${card.title} drawn", timeout)
+        requireVisible(By.res("card-${card.id}").hasDescendant(body().hasDescendant(By.text(WORDS))), "the body of ${card.title} drawn", timeout)
     }
 
     /** Every word the screen shows inside `area`, with where it stands: a change means the area moved. */

@@ -109,7 +109,7 @@ class CardsTopBarJourney : CardLayoutJourney() {
         val atRestChoices = card.actions.filter { pressable(card, it) }.toSet()
         if (card.actions.isEmpty()) say("no choice is drawn")
         // A body that runs past the scroller's foot at rest is taller than the room under the bar, so its end hides the title.
-        val bodyRunsPast = frame.findObject(By.res("card-body"))?.visibleBounds?.let { it.bottom >= scroll.bottom - 1 } == true
+        val bodyRunsPast = frame.findObject(body())?.visibleBounds?.let { it.bottom >= scroll.bottom - 1 } == true
         picture("top-bar $step at rest")
         settle(card, up = true)
         picture("top-bar $step at the end")

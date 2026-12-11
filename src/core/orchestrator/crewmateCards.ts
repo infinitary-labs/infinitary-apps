@@ -79,15 +79,7 @@ import { crewmateCardId, ownCardId, ownCardShown } from "./cardEmit";
 import type { CardService } from "./cardService";
 import { escapeCardText } from "./cardText";
 import type { CardCaller } from "./cardThreads";
-import {
-  allowedStop,
-  allowsRefusal,
-  gateCardRefusal,
-  standingAction,
-  standingRefusal,
-  standingStrip,
-  yesStrip,
-} from "./cardYeses";
+import { allowsStop, standingAction, standingRefusal, standingStrip, yesStrip } from "./cardYeses";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { manualHoldWords } from "./deliveryWakes";
@@ -566,9 +558,7 @@ export class CrewmateCards {
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
-    if (input.allows) allowsRefusal(input);
-    const stopped = allowedStop(() => this.options.tasks.timeline(task.id), input.allows?.gate);
-    gateCardRefusal(input, stopped);
+    const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
     // (the call that names a presentation comes back here with it).

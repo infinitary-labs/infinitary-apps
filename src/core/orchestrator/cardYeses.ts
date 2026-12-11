@@ -85,6 +85,17 @@ export function gateCardRefusal(
   if (tooLarge) throw new Error(tooLarge);
 }
 
+/** Every refusal a card's `allows` meets, then the stopped call it lets run once, if it names one. */
+export function allowsStop(
+  input: DeclaredCardInput,
+  timeline: () => readonly Pick<TaskEvent, "data">[],
+): { tool: string; input: string } | undefined {
+  if (input.allows) allowsRefusal(input);
+  const stopped = allowedStop(timeline, input.allows?.gate);
+  gateCardRefusal(input, stopped);
+  return stopped;
+}
+
 /** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */
 export function yesStrip(
   actions: readonly { id: string; label?: string }[],

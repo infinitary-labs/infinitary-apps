@@ -171,7 +171,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
             if (cardsShown) {
                 CardsView(cards, focus, shown, openCard)
             } else {
-                Everything(shown, partial, more, read || turn == null, busy, ::readEarlier, openCard)
+                Everything(session, shown, partial, more, read || turn == null, busy, ::readEarlier, openCard)
             }
         }
     }
@@ -179,6 +179,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
 
 @Composable
 private fun Everything(
+    session: PhoneSession,
     rounds: List<PhoneConversationRound>,
     partial: Boolean,
     more: Boolean,

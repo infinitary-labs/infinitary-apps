@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
-import { PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
+import { isPhoneArchitectureMap, PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
 import {
   dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePasses, phoneToolEntry,
@@ -112,7 +112,7 @@ export function phoneDecision(
   if (!paths) return { run: true, reasons: ["The change could not be read; run the native gate."] };
   const inputs = virtualMac ? [...INPUTS, ...VIRTUAL_MAC] : INPUTS;
   const reasons = paths.filter((path) =>
-    path === GENERATED_CONTRACT && versionOnly(generatedDiff) ? false : matches(inputs, path));
+    isPhoneArchitectureMap(path) ? false : path === GENERATED_CONTRACT && versionOnly(generatedDiff) ? false : matches(inputs, path));
   return { run: reasons.length > 0, reasons };
 }
 
@@ -865,7 +865,7 @@ export function placeParts(
 /** Requested coverage keeps every reached part. Harness-only changes get one short smoke part;
  * unknown production ownership remains conservative (and the ownership check refuses it). */
 export function requestedParts(reasons: readonly string[], reach: PartReach[]): PartReach[] {
-  const unknown = reasons.some((path) => path.startsWith("ios/") &&
+  const unknown = reasons.some((path) => path.startsWith("ios/") && !isPhoneArchitectureMap(path) &&
     !path.startsWith(UI_TESTS) && !hostedTest(path) && !phoneFileOwners(path).length);
   if (unknown) return reach;
   const selected = reach.filter((each) => each.distance < 2);

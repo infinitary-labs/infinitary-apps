@@ -415,9 +415,11 @@ export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries
 export function phoneFileOwners(path: string): string[] {
   return ALL.filter((part) => PART_OWNERS[part]!.some((owned) => owned.endsWith("/") ? path.startsWith(owned) : path === owned));
 }
-/** Test files are owned by their declaration consumers in affected-phone, never a broad app exemption. */
+export const isPhoneArchitectureMap = (path: string): boolean => path.startsWith("ios/") && path.endsWith("/.architecture.json");
+
+/** Test files use declaration consumers; architecture maps describe the code and need no phone-test owner. */
 export function unownedPhoneFiles(paths: readonly string[]): string[] {
-  return paths.filter((path) => path.startsWith("ios/") && !path.endsWith("/.architecture.json") &&
+  return paths.filter((path) => path.startsWith("ios/") && !isPhoneArchitectureMap(path) &&
     !/\/(?:InfinitaryUITests|InfinitaryTests|Tests)\//.test(path) && !phoneFileOwners(path).length);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

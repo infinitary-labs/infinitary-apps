@@ -505,7 +505,10 @@ export function PanelsTab() {
                           key={`${id}:projects`}
                           data-panels-picker={id}
                           style={{
-                            padding: "var(--space-2) var(--space-3) var(--space-3) 40px",
+                            paddingBlock: "var(--space-2) var(--space-3)",
+                            // The title's start: the row's padding, its grip and their gap.
+                            paddingInlineStart: "calc(var(--space-6) + var(--space-2))",
+                            paddingInlineEnd: "var(--space-3)",
                             background: "var(--bg-2)",
                             borderInlineStart: "2px solid var(--accent)",
                           }}

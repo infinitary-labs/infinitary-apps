@@ -784,7 +784,8 @@ Before the arrangement, a panel's slot came from `placements` and a full rail's 
 `SettingsStore` keeps the arrangement and the More pick in a row of their own, `panel-arrangement`, so an older build still parses the `layout` row it reads (`docs/saved-data-compatibility.md`).
 `placeSidePanels(panels, layout)` applies the arrangement and `hiddenPanels` over every registered panel, returning the placement actually used so the chrome's docking follows a move; the registered contribution is never written back.
 A hidden panel is skipped, not unregistered, so "show tasks again" is a record deletion and nothing re-mounts.
-`panelProjects` lists, per panel, the projects it shows in, with no entry for All projects; under the window's project focus a panel set to other projects leaves its rail as a gathered panel does, its page running (`docs/project-focus.md`, "Panels and the focus"). `SettingsStore` keeps it in its own row, `panel-projects`.
+`panelProjects` lists, per panel, the projects it shows in, with no entry for All projects; under the window's project focus a panel set to other projects leaves its rail as a gathered panel does, its page running (`docs/project-focus.md`, "Panels and the focus").
+`SettingsStore` keeps it in its own row, `panel-projects`.
 
 **Surfaces have ids.**
 `src/shared/surfaces.ts` declares the app's own panels once (`activity` "Activity", `now` "Tasks", with their default placements); the built-in manifest declares its side panels FROM it, and the first mate's context block gains a bounded "your surfaces" section (`FirstmateContext.renderSurfaces`, with `renderSurfacesSection` in `src/core/pi/personalizeTool.ts` its plain-text form): the theme, each app panel, each personal extension from Step 2's snapshot (marked `(yours)`, capped at twelve with a count for the rest), listed in the arrangement's order, with its rail, its end of that rail, its place in that slot (`2 of 3`) and its state.

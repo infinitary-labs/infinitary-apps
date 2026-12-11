@@ -190,8 +190,10 @@ export const PANEL_LINE_WORDS = {
   rearranged: "rearranged",
   morePick: "is the More pick",
   /** A panel set to every project again. */
+  // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
   allProjects: "shown in every project",
   /** A panel set to some projects, before their names. */
+  // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
   someProjects: "shown only in",
 } as const;
 

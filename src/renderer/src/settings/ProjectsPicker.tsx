@@ -207,7 +207,7 @@ export function ProjectsPicker({
                 background: "var(--surface-input)",
                 border: "1px solid var(--line-1)",
                 borderRadius: "var(--radius-s)",
-                padding: "4px 8px",
+                padding: "var(--space-1) var(--space-2)",
               }}
             />
             <span

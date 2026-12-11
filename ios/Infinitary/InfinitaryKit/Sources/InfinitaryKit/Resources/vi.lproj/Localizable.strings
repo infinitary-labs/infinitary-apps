@@ -2459,7 +2459,7 @@
 "modelWhyNotUsed" = "Không dùng";
 "modelWhyOutcomeAllowance" = "Còn %1$@%% hoặc ít hơn";
 "modelWhyOutcomeCannotServe" = "Không phục vụ được lượt này";
-"modelWhyOutcomeReviewer" = "Để dành cho người rà soát";
+"modelWhyOutcomeReviewer" = "Bỏ qua: nhà cung cấp của người xây dựng";
 "modelWhyOutcomeTurns" = "Lần lượt nhận việc";
 "modelWhyOutcomeUsedUp" = "Đã dùng hết";
 "modelWhyOutcomeUsedUpUntil" = "Đã dùng hết đến %1$@";

@@ -3025,7 +3025,7 @@
     <string name="modelWhyNotUsed">Не использована</string>
     <string name="modelWhyOutcomeAllowance">Осталось %1$s %% или меньше</string>
     <string name="modelWhyOutcomeCannotServe">Не может выполнить этот ход</string>
-    <string name="modelWhyOutcomeReviewer">Оставлена для ревьюера</string>
+    <string name="modelWhyOutcomeReviewer">Исключена: провайдер автора изменения</string>
     <string name="modelWhyOutcomeTurns">По очереди</string>
     <string name="modelWhyOutcomeUsedUp">Лимит исчерпан</string>
     <string name="modelWhyOutcomeUsedUpUntil">Лимит исчерпан до %1$s</string>

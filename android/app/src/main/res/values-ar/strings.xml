@@ -3213,7 +3213,7 @@
     <string name="modelWhyNotUsed">غير مستخدم</string>
     <string name="modelWhyOutcomeAllowance">بقي %1$s%% أو أقل</string>
     <string name="modelWhyOutcomeCannotServe">لا يمكنه خدمة هذه الجولة</string>
-    <string name="modelWhyOutcomeReviewer">تُرك للمراجعة</string>
+    <string name="modelWhyOutcomeReviewer">مستبعد: مزوّد من بنى التغيير</string>
     <string name="modelWhyOutcomeTurns">بالتناوب</string>
     <string name="modelWhyOutcomeUsedUp">مستنفد</string>
     <string name="modelWhyOutcomeUsedUpUntil">مستنفد حتى %1$s</string>

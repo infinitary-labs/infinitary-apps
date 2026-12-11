@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "未使用",
   "modelWhyOutcomeAllowance": "剩余 {floor}% 或更少",
   "modelWhyOutcomeCannotServe": "无法处理这一轮",
-  "modelWhyOutcomeReviewer": "留给审查者",
+  "modelWhyOutcomeReviewer": "未选：与构建者同一服务商",
   "modelWhyOutcomeTurns": "轮流接手",
   "modelWhyOutcomeUsedUp": "已用完",
   "modelWhyOutcomeUsedUpUntil": "{when} 前已用完",

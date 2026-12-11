@@ -89,7 +89,10 @@ export const modelChoiceCandidateSchema = z.object({
   budget: quotaBudgetSchema.optional(),
   /** The model the reviewer placement passed over (`ModelChoice.reviewer`). */
   passedOver: z.literal(true).optional(),
-  /** What became of it; absent on a decision saved before INF-11730. */
+  /**
+   * What became of it; on a decision saved before INF-11730, read from its
+   * saved status, and absent when that status names none.
+   */
   outcome: candidateOutcomeSchema.optional(),
   /** The levels it was placed at then; absent on a decision saved before INF-11730. */
   levels: z.array(slotSchema).optional(),
@@ -115,8 +118,8 @@ export const modelChoiceSchema = z.object({
   /**
    * The models weighed at a level the ladder tried that could not take the
    * work - used up, or unable to serve this turn - each with its outcome
-   * (INF-11730, the captain's "show them dimmed, with why"); absent on a
-   * decision saved before it.
+   * (INF-11730, the captain's "show them dimmed, with why"); on a decision
+   * saved before it, those its saved status marks; absent when there are none.
    */
   dropped: z.array(modelChoiceCandidateSchema).optional(),
   /** How many offered models sat at no level; absent on a decision saved before INF-11730. */

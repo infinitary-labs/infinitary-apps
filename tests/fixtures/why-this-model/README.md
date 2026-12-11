@@ -6,7 +6,7 @@ They were saved before routing rows held each model's levels and outcome, so the
 
 | Row | What it shows |
 | --- | --- |
-| INF-11731 | a fix not yet reproduced asks for Hard, where one model is placed; 18 offered models sit at no level |
+| INF-11731 | a fix not yet reproduced asks for Hard, where one model is placed; 18 of its saved candidates are marked not in a slot, and it saves no count of models at no level |
 | INF-9296 | a review asks for Hard, the model there has used up its allowance, and it falls to Normal |
 | INF-10759 | a build from a verified plan asks for Normal; no model sits at Normal or Hard there, so it falls to Simple, decided by allowance band |
 | INF-11696 | a lookup at Simple, decided by spend priority between two models with the same outlook |

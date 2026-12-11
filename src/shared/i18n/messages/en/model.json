@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "Not used",
   "modelWhyOutcomeAllowance": "{floor}% or less left",
   "modelWhyOutcomeCannotServe": "Cannot serve this turn",
-  "modelWhyOutcomeReviewer": "Left out for the reviewer",
+  "modelWhyOutcomeReviewer": "Left out: the builder's provider",
   "modelWhyOutcomeTurns": "Took turns",
   "modelWhyOutcomeUsedUp": "Used up",
   "modelWhyOutcomeUsedUpUntil": "Used up until {when}",

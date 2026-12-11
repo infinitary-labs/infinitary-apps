@@ -733,7 +733,6 @@ function ModelWhy({ why, model }: { why: TaskModelWhy; model: string | null }) {
         {others.length > 0 && (
           <span className="why-others">
             {others.map((other) => {
-              const full = other.note ? `${other.name} · ${other.note}` : other.name;
               return (
                 <span
                   key={other.model}
@@ -742,9 +741,9 @@ function ModelWhy({ why, model }: { why: TaskModelWhy; model: string | null }) {
                   data-outcome={other.outcome}
                   {...(other.dimmed ? { "data-dimmed": "" } : {})}
                 >
-                  <span className="why-other-name" title={full}>
+                  <span className="why-other-name">
                     <span data-task-why-name="">{other.name}</span>
-                    {other.note && <span className="why-other-why"> · {other.note}</span>}
+                    {other.note && <span className="why-other-why">{other.note}</span>}
                   </span>
                   <WhyBar candidate={other} floorPercent={comparison?.floorPercent ?? 0} />
                   <span className="why-other-left">

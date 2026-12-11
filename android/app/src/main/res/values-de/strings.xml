@@ -2837,7 +2837,7 @@
     <string name="modelWhyNotUsed">Nicht verwendet</string>
     <string name="modelWhyOutcomeAllowance">Noch %1$s %% oder weniger</string>
     <string name="modelWhyOutcomeCannotServe">Kann diesen Durchgang nicht übernehmen</string>
-    <string name="modelWhyOutcomeReviewer">Für das Review freigehalten</string>
+    <string name="modelWhyOutcomeReviewer">Ausgelassen: Anbieter des Erstellers</string>
     <string name="modelWhyOutcomeTurns">Abwechselnd dran</string>
     <string name="modelWhyOutcomeUsedUp">Aufgebraucht</string>
     <string name="modelWhyOutcomeUsedUpUntil">Aufgebraucht bis %1$s</string>

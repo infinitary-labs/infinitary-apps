@@ -2743,7 +2743,7 @@
     <string name="modelWhyNotUsed">Không dùng</string>
     <string name="modelWhyOutcomeAllowance">Còn %1$s%% hoặc ít hơn</string>
     <string name="modelWhyOutcomeCannotServe">Không phục vụ được lượt này</string>
-    <string name="modelWhyOutcomeReviewer">Để dành cho người rà soát</string>
+    <string name="modelWhyOutcomeReviewer">Bỏ qua: nhà cung cấp của người xây dựng</string>
     <string name="modelWhyOutcomeTurns">Lần lượt nhận việc</string>
     <string name="modelWhyOutcomeUsedUp">Đã dùng hết</string>
     <string name="modelWhyOutcomeUsedUpUntil">Đã dùng hết đến %1$s</string>

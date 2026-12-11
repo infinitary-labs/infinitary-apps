@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "Não usado",
   "modelWhyOutcomeAllowance": "{floor}% ou menos restante",
   "modelWhyOutcomeCannotServe": "Não pode atender este turno",
-  "modelWhyOutcomeReviewer": "Deixado para a revisão",
+  "modelWhyOutcomeReviewer": "Deixado de lado: provedor de quem construiu",
   "modelWhyOutcomeTurns": "Revezou",
   "modelWhyOutcomeUsedUp": "Esgotada",
   "modelWhyOutcomeUsedUpUntil": "Esgotada até {when}",

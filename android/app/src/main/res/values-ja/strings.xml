@@ -2743,7 +2743,7 @@
     <string name="modelWhyNotUsed">未使用</string>
     <string name="modelWhyOutcomeAllowance">残り%1$s%%以下</string>
     <string name="modelWhyOutcomeCannotServe">このターンを担当できません</string>
-    <string name="modelWhyOutcomeReviewer">レビュー用に残しました</string>
+    <string name="modelWhyOutcomeReviewer">除外：ビルダーと同じプロバイダー</string>
     <string name="modelWhyOutcomeTurns">順番に使用</string>
     <string name="modelWhyOutcomeUsedUp">使い切り</string>
     <string name="modelWhyOutcomeUsedUpUntil">%1$s まで使い切り</string>

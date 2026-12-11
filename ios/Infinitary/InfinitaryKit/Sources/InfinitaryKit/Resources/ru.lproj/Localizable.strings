@@ -2459,7 +2459,7 @@
 "modelWhyNotUsed" = "Не использована";
 "modelWhyOutcomeAllowance" = "Осталось %1$@ %% или меньше";
 "modelWhyOutcomeCannotServe" = "Не может выполнить этот ход";
-"modelWhyOutcomeReviewer" = "Оставлена для ревьюера";
+"modelWhyOutcomeReviewer" = "Исключена: провайдер автора изменения";
 "modelWhyOutcomeTurns" = "По очереди";
 "modelWhyOutcomeUsedUp" = "Лимит исчерпан";
 "modelWhyOutcomeUsedUpUntil" = "Лимит исчерпан до %1$@";

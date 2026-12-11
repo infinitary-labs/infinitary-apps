@@ -2357,7 +2357,7 @@
   {"said":{"m":"modelWhyNotUsed"},"words":"Not used"},
   {"said":{"m":"modelWhyOutcomeAllowance","a":{"floor":"‹floor›"}},"words":"‹floor›% or less left"},
   {"said":{"m":"modelWhyOutcomeCannotServe"},"words":"Cannot serve this turn"},
-  {"said":{"m":"modelWhyOutcomeReviewer"},"words":"Left out for the reviewer"},
+  {"said":{"m":"modelWhyOutcomeReviewer"},"words":"Left out: the builder's provider"},
   {"said":{"m":"modelWhyOutcomeTurns"},"words":"Took turns"},
   {"said":{"m":"modelWhyOutcomeUsedUp"},"words":"Used up"},
   {"said":{"m":"modelWhyOutcomeUsedUpUntil","a":{"when":"‹when›"}},"words":"Used up until ‹when›"},

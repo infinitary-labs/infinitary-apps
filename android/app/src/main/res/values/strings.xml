@@ -2837,7 +2837,7 @@
     <string name="modelWhyNotUsed">Not used</string>
     <string name="modelWhyOutcomeAllowance">%1$s%% or less left</string>
     <string name="modelWhyOutcomeCannotServe">Cannot serve this turn</string>
-    <string name="modelWhyOutcomeReviewer">Left out for the reviewer</string>
+    <string name="modelWhyOutcomeReviewer">Left out: the builder\'s provider</string>
     <string name="modelWhyOutcomeTurns">Took turns</string>
     <string name="modelWhyOutcomeUsedUp">Used up</string>
     <string name="modelWhyOutcomeUsedUpUntil">Used up until %1$s</string>

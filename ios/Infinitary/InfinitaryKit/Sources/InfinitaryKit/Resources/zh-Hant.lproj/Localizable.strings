@@ -2459,7 +2459,7 @@
 "modelWhyNotUsed" = "未使用";
 "modelWhyOutcomeAllowance" = "剩餘 %1$@%% 或更少";
 "modelWhyOutcomeCannotServe" = "無法處理這一輪";
-"modelWhyOutcomeReviewer" = "留給審查者";
+"modelWhyOutcomeReviewer" = "未選：與建置者同一供應商";
 "modelWhyOutcomeTurns" = "輪流接手";
 "modelWhyOutcomeUsedUp" = "已用完";
 "modelWhyOutcomeUsedUpUntil" = "%1$@ 前已用完";

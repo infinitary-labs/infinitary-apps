@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "Не использована",
   "modelWhyOutcomeAllowance": "Осталось {floor} % или меньше",
   "modelWhyOutcomeCannotServe": "Не может выполнить этот ход",
-  "modelWhyOutcomeReviewer": "Оставлена для ревьюера",
+  "modelWhyOutcomeReviewer": "Исключена: провайдер автора изменения",
   "modelWhyOutcomeTurns": "По очереди",
   "modelWhyOutcomeUsedUp": "Лимит исчерпан",
   "modelWhyOutcomeUsedUpUntil": "Лимит исчерпан до {when}",

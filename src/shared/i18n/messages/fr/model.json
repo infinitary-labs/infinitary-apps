@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "Non utilisé",
   "modelWhyOutcomeAllowance": "{floor} % ou moins restant",
   "modelWhyOutcomeCannotServe": "Ne peut pas servir ce tour",
-  "modelWhyOutcomeReviewer": "Laissé pour la revue",
+  "modelWhyOutcomeReviewer": "Écarté : fournisseur du constructeur",
   "modelWhyOutcomeTurns": "A alterné",
   "modelWhyOutcomeUsedUp": "Allocation épuisée",
   "modelWhyOutcomeUsedUpUntil": "Allocation épuisée jusqu’à {when}",

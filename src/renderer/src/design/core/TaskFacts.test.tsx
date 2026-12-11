@@ -458,7 +458,7 @@ describe("Why this model's drawing", () => {
         model: "anthropic-claude/claude-opus-5-5",
         dimmed: true,
         outcome: "used-up",
-        text: "claude-opus-5-5 · Used up0%",
+        text: "claude-opus-5-5Used up0%",
       },
     ]);
     expect(drawn.unplaced).toBe("2 more offered models sit at no level");

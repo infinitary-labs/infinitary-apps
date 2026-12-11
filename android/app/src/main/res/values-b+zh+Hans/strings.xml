@@ -2743,7 +2743,7 @@
     <string name="modelWhyNotUsed">未使用</string>
     <string name="modelWhyOutcomeAllowance">剩余 %1$s%% 或更少</string>
     <string name="modelWhyOutcomeCannotServe">无法处理这一轮</string>
-    <string name="modelWhyOutcomeReviewer">留给审查者</string>
+    <string name="modelWhyOutcomeReviewer">未选：与构建者同一服务商</string>
     <string name="modelWhyOutcomeTurns">轮流接手</string>
     <string name="modelWhyOutcomeUsedUp">已用完</string>
     <string name="modelWhyOutcomeUsedUpUntil">%1$s 前已用完</string>

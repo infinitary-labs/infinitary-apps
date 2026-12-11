@@ -2931,7 +2931,7 @@
     <string name="modelWhyNotUsed">Non utilisé</string>
     <string name="modelWhyOutcomeAllowance">%1$s %% ou moins restant</string>
     <string name="modelWhyOutcomeCannotServe">Ne peut pas servir ce tour</string>
-    <string name="modelWhyOutcomeReviewer">Laissé pour la revue</string>
+    <string name="modelWhyOutcomeReviewer">Écarté : fournisseur du constructeur</string>
     <string name="modelWhyOutcomeTurns">A alterné</string>
     <string name="modelWhyOutcomeUsedUp">Allocation épuisée</string>
     <string name="modelWhyOutcomeUsedUpUntil">Allocation épuisée jusqu’à %1$s</string>

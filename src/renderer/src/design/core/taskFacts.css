@@ -564,11 +564,17 @@
   column-gap: 6px;
   align-items: center;
 }
+/* The why wraps under the name: a dimmed model is shown with why, whole. */
 .fm-task-facts .why-other-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--fg-2);
+}
+.fm-task-facts .why-other-why {
+  font-size: var(--text-xs);
+  line-height: 1.35;
 }
 .fm-task-facts .why-other[data-dimmed] .why-other-name {
   color: var(--fg-3);

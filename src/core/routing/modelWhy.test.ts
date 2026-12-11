@@ -152,7 +152,7 @@ describe("Why this model over the eight real routing rows (INF-11730)", () => {
 
   it("dims the builder's model a review left out", () => {
     expect(seen(drawn(row("INF-3271"))).others).toEqual([
-      { name: "claude-opus-5-5", note: "Left out for the reviewer", dimmed: true },
+      { name: "claude-opus-5-5", note: "Left out: the builder's provider", dimmed: true },
     ]);
   });
 

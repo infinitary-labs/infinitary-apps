@@ -2459,7 +2459,7 @@
 "modelWhyNotUsed" = "未使用";
 "modelWhyOutcomeAllowance" = "残り%1$@%%以下";
 "modelWhyOutcomeCannotServe" = "このターンを担当できません";
-"modelWhyOutcomeReviewer" = "レビュー用に残しました";
+"modelWhyOutcomeReviewer" = "除外：ビルダーと同じプロバイダー";
 "modelWhyOutcomeTurns" = "順番に使用";
 "modelWhyOutcomeUsedUp" = "使い切り";
 "modelWhyOutcomeUsedUpUntil" = "%1$@ まで使い切り";

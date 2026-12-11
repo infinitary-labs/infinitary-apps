@@ -2931,7 +2931,7 @@
     <string name="modelWhyNotUsed">Não usado</string>
     <string name="modelWhyOutcomeAllowance">%1$s%% ou menos restante</string>
     <string name="modelWhyOutcomeCannotServe">Não pode atender este turno</string>
-    <string name="modelWhyOutcomeReviewer">Deixado para a revisão</string>
+    <string name="modelWhyOutcomeReviewer">Deixado de lado: provedor de quem construiu</string>
     <string name="modelWhyOutcomeTurns">Revezou</string>
     <string name="modelWhyOutcomeUsedUp">Esgotada</string>
     <string name="modelWhyOutcomeUsedUpUntil">Esgotada até %1$s</string>

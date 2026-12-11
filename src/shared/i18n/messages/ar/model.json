@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "غير مستخدم",
   "modelWhyOutcomeAllowance": "بقي {floor}% أو أقل",
   "modelWhyOutcomeCannotServe": "لا يمكنه خدمة هذه الجولة",
-  "modelWhyOutcomeReviewer": "تُرك للمراجعة",
+  "modelWhyOutcomeReviewer": "مستبعد: مزوّد من بنى التغيير",
   "modelWhyOutcomeTurns": "بالتناوب",
   "modelWhyOutcomeUsedUp": "مستنفد",
   "modelWhyOutcomeUsedUpUntil": "مستنفد حتى {when}",

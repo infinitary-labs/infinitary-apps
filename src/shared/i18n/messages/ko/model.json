@@ -46,7 +46,7 @@
   "modelWhyNotUsed": "사용 안 함",
   "modelWhyOutcomeAllowance": "남은 한도 {floor}% 이하",
   "modelWhyOutcomeCannotServe": "이번 차례를 맡을 수 없음",
-  "modelWhyOutcomeReviewer": "검토용으로 남겨 둠",
+  "modelWhyOutcomeReviewer": "제외: 빌더와 같은 제공자",
   "modelWhyOutcomeTurns": "번갈아 맡음",
   "modelWhyOutcomeUsedUp": "다 씀",
   "modelWhyOutcomeUsedUpUntil": "{when}까지 다 씀",

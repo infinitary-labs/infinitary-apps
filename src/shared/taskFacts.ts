@@ -159,7 +159,7 @@ export type TaskModelWhy = {
   comparison: {
     floorPercent: number;
     candidates: TaskWhyModel[];
-    /** The models at a tried level that could not take the work (absent before INF-11730). */
+    /** The models at a tried level that could not take the work; empty when none was saved as such. */
     dropped: TaskWhyModel[];
     /** How many offered models sat at no level; null when the decision did not save it. */
     unplaced: number | null;

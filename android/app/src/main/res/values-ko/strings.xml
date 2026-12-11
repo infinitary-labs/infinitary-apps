@@ -2743,7 +2743,7 @@
     <string name="modelWhyNotUsed">사용 안 함</string>
     <string name="modelWhyOutcomeAllowance">남은 한도 %1$s%% 이하</string>
     <string name="modelWhyOutcomeCannotServe">이번 차례를 맡을 수 없음</string>
-    <string name="modelWhyOutcomeReviewer">검토용으로 남겨 둠</string>
+    <string name="modelWhyOutcomeReviewer">제외: 빌더와 같은 제공자</string>
     <string name="modelWhyOutcomeTurns">번갈아 맡음</string>
     <string name="modelWhyOutcomeUsedUp">다 씀</string>
     <string name="modelWhyOutcomeUsedUpUntil">%1$s까지 다 씀</string>

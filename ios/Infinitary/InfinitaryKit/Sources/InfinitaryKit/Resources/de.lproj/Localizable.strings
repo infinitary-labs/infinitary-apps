@@ -2459,7 +2459,7 @@
 "modelWhyNotUsed" = "Nicht verwendet";
 "modelWhyOutcomeAllowance" = "Noch %1$@ %% oder weniger";
 "modelWhyOutcomeCannotServe" = "Kann diesen Durchgang nicht übernehmen";
-"modelWhyOutcomeReviewer" = "Für das Review freigehalten";
+"modelWhyOutcomeReviewer" = "Ausgelassen: Anbieter des Erstellers";
 "modelWhyOutcomeTurns" = "Abwechselnd dran";
 "modelWhyOutcomeUsedUp" = "Aufgebraucht";
 "modelWhyOutcomeUsedUpUntil" = "Aufgebraucht bis %1$@";

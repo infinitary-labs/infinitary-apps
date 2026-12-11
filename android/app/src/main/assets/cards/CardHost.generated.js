@@ -79785,33 +79785,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function modelWhyOutcomeReviewer() {
     switch (currentLanguage()) {
       case "ar":
-        return `تُرك للمراجعة`;
+        return `مستبعد: مزوّد من بنى التغيير`;
       case "de":
-        return `Für das Review freigehalten`;
+        return `Ausgelassen: Anbieter des Erstellers`;
       case "es":
-        return `Reservado para la revisión`;
+        return `Dejado de lado: proveedor de quien construyó`;
       case "fr":
-        return `Laissé pour la revue`;
+        return `Écarté : fournisseur du constructeur`;
       case "ja":
-        return `レビュー用に残しました`;
+        return `除外：ビルダーと同じプロバイダー`;
       case "ko":
-        return `검토용으로 남겨 둠`;
+        return `제외: 빌더와 같은 제공자`;
       case "pt-BR":
-        return `Deixado para a revisão`;
+        return `Deixado de lado: provedor de quem construiu`;
       case "ru":
-        return `Оставлена для ревьюера`;
+        return `Исключена: провайдер автора изменения`;
       case "vi":
-        return `Để dành cho người rà soát`;
+        return `Bỏ qua: nhà cung cấp của người xây dựng`;
       case "zh-Hans":
-        return `留给审查者`;
+        return `未选：与构建者同一服务商`;
       case "zh-Hant":
-        return `留給審查者`;
+        return `未選：與建置者同一供應商`;
       case "en-XA":
-        return `[Ļéƒţ öûţ ƒöŕ ţĥé ŕéṽîéŵéŕ ~~~~~~~~~]`;
+        return `[Ļéƒţ öûţ: ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Left out for the reviewer‬`;
+        return `‮Left out: the builder's provider‬`;
     }
-    return `Left out for the reviewer`;
+    return `Left out: the builder's provider`;
   }
   function modelWhyOutcomeTurns() {
     switch (currentLanguage()) {
@@ -232782,7 +232782,10 @@ ${startersHtml()}`;
     budget: quotaBudgetSchema.optional(),
     /** The model the reviewer placement passed over (`ModelChoice.reviewer`). */
     passedOver: literal(true).optional(),
-    /** What became of it; absent on a decision saved before INF-11730. */
+    /**
+     * What became of it; on a decision saved before INF-11730, read from its
+     * saved status, and absent when that status names none.
+     */
     outcome: candidateOutcomeSchema.optional(),
     /** The levels it was placed at then; absent on a decision saved before INF-11730. */
     levels: array(slotSchema).optional()
@@ -232805,8 +232808,8 @@ ${startersHtml()}`;
     /**
      * The models weighed at a level the ladder tried that could not take the
      * work - used up, or unable to serve this turn - each with its outcome
-     * (INF-11730, the captain's "show them dimmed, with why"); absent on a
-     * decision saved before it.
+     * (INF-11730, the captain's "show them dimmed, with why"); on a decision
+     * saved before it, those its saved status marks; absent when there are none.
      */
     dropped: array(modelChoiceCandidateSchema).optional(),
     /** How many offered models sat at no level; absent on a decision saved before INF-11730. */

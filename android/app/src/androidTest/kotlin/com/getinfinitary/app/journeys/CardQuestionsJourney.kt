@@ -145,12 +145,17 @@ class CardQuestionsJourney : TalkJourney() {
         requireWordsOnPage(google.getString("question"), "Google's question in the body", 20_000)
         val screen = Rect(0, 0, device.displayWidth, device.displayHeight)
         for (id in choices) {
-            val button = reveal(By.res("card-action-$id"), "the button for $id")
-            fact("$id can be tapped") { waitUntilEnabled(By.res("card-action-$id"), "The button for $id") }
-            fact("$id fits the screen") { requireThat(Rect(screen).apply { inset(-1, -1) }.contains(button.visibleBounds), "$id at ${button.visibleBounds} runs past the screen $screen") }
+            fact("$id can be tapped") {
+                reveal(By.res("card-action-$id"), "the button for $id")
+                waitUntilEnabled(By.res("card-action-$id"), "The button for $id")
+            }
+            fact("$id fits the screen") {
+                val button = reveal(By.res("card-action-$id"), "the button for $id")
+                requireThat(Rect(screen).apply { inset(-1, -1) }.contains(button.visibleBounds), "$id at ${button.visibleBounds} runs past the screen $screen")
+            }
         }
-        val bounds = choices.map { id -> reveal(By.res("card-action-$id"), "the button for $id").visibleBounds }
         fact("No two choices cover each other") {
+            val bounds = choices.map { id -> reveal(By.res("card-action-$id"), "the button for $id").visibleBounds }
             for (one in bounds.indices) for (other in one + 1 until bounds.size) {
                 val inner = Rect(bounds[one]).apply { inset(1, 1) }
                 requireThat(!Rect.intersects(inner, bounds[other]), "${choices[one]} at ${bounds[one]} covers ${choices[other]} at ${bounds[other]}")

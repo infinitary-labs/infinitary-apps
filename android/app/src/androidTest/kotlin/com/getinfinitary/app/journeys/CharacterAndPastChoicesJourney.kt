@@ -2,7 +2,6 @@ package com.getinfinitary.app.journeys
 
 import android.os.Build
 import android.view.KeyEvent
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.json.JSONObject
@@ -39,16 +38,13 @@ class CharacterAndPastChoicesJourney : TalkJourney() {
     /** The accessibility state of the node with this tag, or its description when it says no state. */
     private fun stateOf(tag: String): String? {
         var found: String? = null
-        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
-            if (node == null || depth > 80 || found != null) return
+        eachNode { node ->
             if (node.viewIdResourceName == tag) {
                 val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) node.stateDescription else null
                 found = (state ?: node.contentDescription)?.toString()
-                return
             }
-            for (index in 0 until node.childCount) walk(node.getChild(index), depth + 1)
+            found == null
         }
-        for (window in instrumentation.uiAutomation.windows) walk(window.root, 0)
         return found
     }
 

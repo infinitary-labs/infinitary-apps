@@ -50,14 +50,14 @@ class CardsCarriedJourney : TalkJourney() {
         requireThat(heard.optString("chosen") == "hold", "The Mac heard the choice ${heard.optString("chosen")}")
         val turn = heard.optString("turn")
         requireThat(turn.isNotEmpty(), "No first mate turn read the choice: $heard")
-        fact("The turn reads the note's comment") { requireThat(turn.contains(said), "The turn does not read the note's comment: $turn") }
+        fact("The turn reads the note's comment") { requireThat(turn.contains(said), "The turn does not read the note's comment: ${turn.take(TURN_SHOWN)}") }
         fact("The turn names the photo and carries it as an image") {
-            requireThat(turn.contains("[attached: 1 picture"), "The turn does not name the photo: $turn")
+            requireThat(turn.contains("[attached: 1 picture"), "The turn does not name the photo: ${turn.take(TURN_SHOWN)}")
             requireThat(heard.optBoolean("turnImage"), "The photo did not ride the turn as an image")
         }
         fact("The card's record keeps the note and the photo with the choice") {
             val carried = heard.optJSONObject("carried")
-            requireThat(carried != null, "The card kept nothing with the choice: $heard")
+            requireThat(carried != null, "The card kept nothing with the choice; the Mac heard ${heard.keys().asSequence().toList()}")
             val notes = objects(carried!!.getJSONArray("notes"))
             requireThat(notes.size == 1 && notes[0].optString("comment") == said, "The card kept the notes $notes")
             requireThat(carried.optJSONArray("pictures")?.length() == 1, "The card kept the pictures ${carried.optJSONArray("pictures")}")
@@ -93,5 +93,10 @@ class CardsCarriedJourney : TalkJourney() {
             picture("2-older-computer-holds-the-choices")
         }
         requireEveryFact()
+    }
+
+    private companion object {
+        /** The turn is the whole model request; its first words are where the choice's line starts. */
+        const val TURN_SHOWN = 240
     }
 }

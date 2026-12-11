@@ -10,6 +10,8 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
@@ -97,10 +99,20 @@ abstract class TalkJourney : Journey() {
         return fixture
     }
 
-    /** The app started again from the launcher and in reach, as the iPhone's terminate and launch. */
+    /**
+     * The iPhone's terminate and launch: the app's window closed, as a person swipes it away from Recents, then the app
+     * started from the launcher and back in reach. The window closes before the new one starts: a new window started over
+     * a live one is INF-11187's case, where the old window's stop lands after the new one's start and leaves it out of reach.
+     */
     protected fun relaunch() {
+        instrumentation.runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STARTED).flatMap { monitor.getActivitiesInStage(it) }.forEach { it.finishAndRemoveTask() }
+        }
+        waitForStop()
         launch()
         reach()
+        requireThat(waitForGone(By.res("reach-line"), OUT_OF_REACH_MS), "The app never came back in reach after its relaunch")
     }
 
     /** The emulator in dark or light, as the iPhone's `appearance-dark` and `appearance-light` set the simulator's. */
@@ -202,8 +214,12 @@ abstract class TalkJourney : Journey() {
 
     // ---- A card
 
-    /** The card's own scroller, which holds its title, body and choices. */
-    protected fun cardScroller(): UiObject2? = device.findObject(By.scrollable(true).hasDescendant(By.res("card-title")))
+    /**
+     * The card's own scroller, which holds its title, body and choices, tagged with the card's id. It is found by that tag,
+     * not by the title inside it, which an integration's ask does not draw and which scrolls away.
+     */
+    protected fun cardScroller(): UiObject2? =
+        device.findObjects(By.res(Pattern.compile("card-.+")).clazz("android.widget.ScrollView")).firstOrNull { inScreen(it.visibleBounds) && it.visibleBounds.width() > 0 }
 
     /**
      * Brings something on the shown card into view, scrolling the card's scroller from its top down a step at a time, as a
@@ -237,22 +253,33 @@ abstract class TalkJourney : Journey() {
      */
     protected fun allWords(): List<Pair<String, Rect>> {
         val found = mutableListOf<Pair<String, Rect>>()
-        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
-            node ?: return
-            if (depth > 80) return
+        eachNode { node ->
             val words = node.text?.toString()?.takeIf { it.isNotBlank() } ?: node.contentDescription?.toString()?.takeIf { it.isNotBlank() }
             if (words != null) found += words to Rect().also(node::getBoundsInScreen)
+            true
+        }
+        return found
+    }
+
+    /**
+     * Visits every node in every window, read fresh, until [visit] answers false. Each node is refreshed: the accessibility
+     * cache can keep a WebView part's old words after its page script changes them.
+     */
+    protected fun eachNode(visit: (AccessibilityNodeInfo) -> Boolean) {
+        var going = true
+        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
+            if (node == null || depth > 80 || !going || !node.refresh()) return
+            going = visit(node)
             for (index in 0 until node.childCount) walk(node.getChild(index), depth + 1)
         }
         val windows = instrumentation.uiAutomation.windows
         if (windows.isEmpty()) walk(instrumentation.uiAutomation.rootInActiveWindow, 0)
         for (window in windows) walk(window.root, 0)
-        return found
     }
 
     /** Words anywhere in the card's page, in view or not. */
     protected fun requireWordsOnPage(words: String, why: String, timeout: Long = WAIT_MS) {
-        requireSoon("$why: no \"$words\" on the page", timeout) { allWords().any { it.first == words } }
+        requireSoon("$why: no \"$words\" on the page", timeout) { device.hasObject(By.text(words)) || allWords().any { it.first == words } }
     }
 
     // ---- Photos

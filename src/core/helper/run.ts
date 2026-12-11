@@ -711,6 +711,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     systemPackage: updates.systemPackage,
     packageKind,
     canKeepCopy,
+    updatesItself: updates.updatesItself,
     keepsOwnCopy: updates.keepsOwnCopy,
     // A home that reaches this computer through its own SSH connection is
     // dialed at the route its connection keeps now, never at the grant's

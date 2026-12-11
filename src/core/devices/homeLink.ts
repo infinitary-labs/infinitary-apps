@@ -224,6 +224,13 @@ export type HomeLinkOptions = {
    */
   systemPackage?: () => boolean;
   canKeepCopy?: () => Promise<boolean>;
+  /**
+   * Its system package's own updater runs here with no password
+   * (docs/linux-packages.md, "Updates with no password"): read at each
+   * hello, which then says no `systemPackage`, so the home updates it by
+   * itself with the update order, as it does a computer that keeps its own copy.
+   */
+  updatesItself?: () => Promise<boolean>;
   keepsOwnCopy?: () => boolean;
   /**
    * Which system package it runs from (`package-install-order`), said beside
@@ -615,6 +622,9 @@ export class HomeLink {
     let ending: Ending = { welcomed: false };
     try {
       const canKeepCopy = this.options.canKeepCopy ? await this.options.canKeepCopy() : undefined;
+      const updatesItself = this.options.updatesItself
+        ? await this.options.updatesItself().catch(() => false)
+        : false;
       if (this.stopped) return;
       this.reachedAt = this.grant.at;
       this.dialing = new AbortController();
@@ -634,7 +644,7 @@ export class HomeLink {
         socket.terminate();
       } else {
         this.socket = socket;
-        ending = await this.run(socket, canKeepCopy);
+        ending = await this.run(socket, canKeepCopy, updatesItself);
       }
     } catch {
       // Unreachable, refused, or another computer answered at the address:
@@ -664,7 +674,11 @@ export class HomeLink {
    * result in arrival order, until it closes. One listener reads every frame,
    * so the pushes a welcome replays are handled in the same turn it is.
    */
-  private run(socket: WebSocket, canKeepCopy: boolean | undefined): Promise<Ending> {
+  private run(
+    socket: WebSocket,
+    canKeepCopy: boolean | undefined,
+    updatesItself = false,
+  ): Promise<Ending> {
     return new Promise((resolve) => {
       let welcomed = false;
       let older = false;
@@ -693,8 +707,8 @@ export class HomeLink {
             protocolVersion: this.protocolVersion,
             ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
             ...failedUpdateOf(this.options.failedUpdate),
-            ...systemPackageSaid(this.options),
-            ...(canKeepCopy ? { canKeepCopy: true } : {}),
+            ...(updatesItself ? {} : systemPackageSaid(this.options)),
+            ...(canKeepCopy && !updatesItself ? { canKeepCopy: true } : {}),
             ...(this.options.keepsOwnCopy?.() ? { keepsOwnCopy: true } : {}),
             ...(this.options.build ? { build: this.options.build } : {}),
             ...(this.cursor ? { cursor: this.cursor } : {}),

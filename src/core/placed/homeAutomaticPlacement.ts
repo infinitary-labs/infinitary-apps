@@ -1,8 +1,7 @@
 import type { ComputerSignIns } from "@shared/signIns";
-import type { Decisions } from "../decisions/decisions";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { ForgeSignIns } from "../forge/signIns";
-import type { HomeKnowledge } from "../knowledge/homeKnowledge";
+import type { startHomeKnowledge } from "../knowledge/homeKnowledge";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { HomeQuota } from "../quota/homeQuota";
 import type { HomeRouting } from "../routing/homeRouting";
@@ -51,8 +50,8 @@ export function startHomeAutomaticPlacement({
   supervisor: () => Pick<CrewSupervisor, "placement">;
   forgeSignIns: Pick<ForgeSignIns, "view" | "knownHosts">;
   homeName: () => string;
-  decisions: Decisions;
-  knowledge: Pick<HomeKnowledge, "directions">;
+  decisions: Parameters<typeof computerChooser>[0];
+  knowledge: Pick<ReturnType<typeof startHomeKnowledge>, "directions">;
 }): AutomaticPlacement {
   return new AutomaticPlacement({
     takesNoWorkUntilUpdated: homeDevices.takesNoWorkUntilUpdated,

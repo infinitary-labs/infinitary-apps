@@ -20,7 +20,7 @@ import {
 } from "@shared/workUpdate";
 import type { HomeLinkState } from "../devices/homeLink";
 import { readInstalled } from "./background";
-import type { HomePlace } from "./homePlace";
+import type { homePlace } from "./homePlace";
 import { canKeepPackageCopy } from "./packageCopy";
 import { installPackageHere, packageKindHere } from "./packageInstall";
 import type { StartHelperOptions } from "./runOptions";
@@ -75,8 +75,8 @@ export function startHelperUpdates({
   dataDir: string;
   log: (line: string) => void;
   say: (lines: readonly string[]) => void;
-  place: HomePlace;
-  name: () => string;
+  place: ReturnType<typeof homePlace>;
+  name: () => string | null;
   onHomeMac: () => boolean | null;
   dialing: () => DeviceGrant;
   linkState: () => HomeLinkState;

@@ -4,7 +4,7 @@ import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import type { AppDatabase } from "../storage/db";
 import type { SettingsStore } from "../storage/settingsStore";
-import type { CrewmateTranscript } from "../tasks/crewTranscript";
+import type { CrewTranscripts } from "../tasks/crewTranscript";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { isObserveEnabled } from "./gate";
@@ -31,7 +31,7 @@ export function startHomeObserve({
   settings: SettingsStore;
   repos: RepoRegistry;
   firstmate: Pick<FirstmateAgent, "isBusy" | "modelRef" | "sessionFile">;
-  crewmateTranscript: CrewmateTranscript;
+  crewmateTranscript: CrewTranscripts;
   supervisor: Pick<CrewSupervisor, "cards">;
   eventSeam: Pick<EventSeam, "attachObserve">;
 }): ObserveService {

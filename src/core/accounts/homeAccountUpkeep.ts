@@ -10,7 +10,7 @@ import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import type { Flagship } from "../orchestrator/flagship";
 import type { Ticker } from "../orchestrator/ticker";
 import { accountKey } from "../placed/placedAccounts";
-import type { HomeCredits } from "../quota/homeCredits";
+import type { startHomeCredits } from "../quota/homeCredits";
 import type { QuotaService } from "../quota/quotaService";
 import type { HomeRouting } from "../routing/homeRouting";
 import { reconcileModelNews, reportsOf } from "../routing/modelNews";
@@ -108,7 +108,9 @@ export function startHomeAccountUpkeep({
     await vault.sweepLiveness().catch(() => []);
   };
   return {
-    startSweeps: (credits: Pick<HomeCredits, "creditsCards" | "autoSavedResets">) => {
+    startSweeps: (
+      credits: Pick<ReturnType<typeof startHomeCredits>, "creditsCards" | "autoSavedResets">,
+    ) => {
       const { creditsCards, autoSavedResets } = credits;
       const onQuotaRefreshed = () => {
         const snapshot = quota.latest();

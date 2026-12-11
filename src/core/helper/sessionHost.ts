@@ -91,7 +91,7 @@ import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import { SecretUsesThere } from "./secretUses";
-import type { SessionHostOptions } from "./sessionHostOptions";
+import { boundHere, type SessionHostOptions } from "./sessionHostOptions";
 import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
 import { refuseSessionOpen, refuseSessionPrompt } from "./sessionRefusals";
@@ -782,10 +782,7 @@ export class SessionHost {
       const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
       const own = ownPolicy();
       refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
-      const binding = await this.options.bind(spec.binding, spec.model);
-      // Cursor runs only on the computer it is signed in on (`placedBinding`).
-      if (binding.backend === "cursor-agent")
-        throw new Error(`This computer holds no ${binding.backend} conversations.`);
+      const binding = boundHere(await this.options.bind(spec.binding, spec.model));
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
       if (this.options.copies && !this.options.copies.has(held.task))

@@ -16,6 +16,18 @@ import type { PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
 import type { WorkingCopies } from "./workingCopies";
 
+/**
+ * A binding this computer can open a conversation on. Never Cursor's: it runs
+ * only on the computer it is signed in on (`placedBinding`).
+ */
+export function boundHere(
+  binding: SessionBinding,
+): Exclude<SessionBinding, { backend: "cursor-agent" }> {
+  if (binding.backend === "cursor-agent")
+    throw new Error(`This computer holds no ${binding.backend} conversations.`);
+  return binding;
+}
+
 /** What a `SessionHost` is given (`sessionHost.ts`). */
 export type SessionHostOptions = {
   source?: SelfSourceReader;

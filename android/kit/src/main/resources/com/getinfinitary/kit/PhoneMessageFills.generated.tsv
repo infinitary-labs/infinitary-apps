@@ -1680,6 +1680,7 @@ devicesJoinWorkOnlySay
 devicesJoinYourAccount		
 devicesKeepsOwnCopy		
 devicesMoveCheckAddress		
+devicesMoveDestinationSsh	computer	
 devicesMoveGiveAddress		
 devicesMoveGivenAddressReached	address,name	
 devicesMoveLookOff		

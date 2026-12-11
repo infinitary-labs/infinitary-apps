@@ -27,8 +27,8 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Always use | 始终使用 | The setting that sends all crew work to one model; quoted as “始终使用” in sentences. |
 | Appearance | 外观 | |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
-| audit log / audit event (sent to an organization's collector) | 审计日志 / 审计事件 | What the crew did outside a person's projects, as the administrator guide names it. |
 | Ask first | 先询问 | a Crew actions mode |
+| audit log / audit event (sent to an organization's collector) | 审计日志 / 审计事件 | What the crew did outside a person's projects, as the administrator guide names it. |
 | Automatic review | 自动审查 | a Crew actions mode |
 | Automation / an automation | 自动化 | The Settings section and one scheduled prompt alike, counted with 项. |
 | backlog | 待办列表 | |
@@ -123,12 +123,12 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | mark (a place marked on a picture or a page) | 标记 | “标记 {mark}”, “带标记的图片”. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服务 | “Gmail 的 MCP 服务”; on and off are 开启 and 关闭. |
 | median (Usage, Cost per task) | 中位数 | The middle task of a week's finished tasks; never "average". |
-| metric (a reported measure) | 指标 | A log record is 日志记录. |
 | merge | 合并 | |
 | merge queue (the host's own) | 合并队列 | |
 | merged locally | 本地合并 | |
 | Merges on its own / Asks first | 自动合并 / 先询问 | Used instead of autonomy. |
 | message box / main message | 消息框 / 主消息框 | |
+| metric (a reported measure) | 指标 | A log record is 日志记录. |
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | |
 | Not now | 暂不 | |
@@ -218,9 +218,9 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Theme: Device / Dark / Light | 主题：跟随设备 / 深色 / 浅色 |  |
 | this computer | 这台电脑 | |
 | thread (on a card) | 讨论 | Short and plain, used for a card's replies. |
+| token (a collector's) | 令牌 | What a headers command prints for the collector. |
 | token (a custom API's token command) | 令牌 | Only on that form, where the person chose a command that prints one; model sizes stay "token" as on the usage line. |
 | token (on the Usage page) | token | Billable tokens stay as token, as in the first-run check line. |
-| token (a collector's) | 令牌 | What a headers command prints for the collector. |
 | unsafe data reader | 不安全数据读取者 | A crewmate that reads words anyone can write. |
 | Usage (the Settings section) | 用量 | |
 | Use on (an account's setting) | 用于 | Which projects an account may serve; 所有项目 or 选定的项目. |

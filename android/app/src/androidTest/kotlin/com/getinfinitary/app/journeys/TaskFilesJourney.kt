@@ -60,6 +60,8 @@ class TaskFilesJourney : TalkJourney() {
         requireThat(Regex("^Files[ ,]+$items$").matches(wordsIn(filesTab)), "The Files tab reads its name and count: ${wordsIn(filesTab)}")
         val end = listOf("files", "activity", "crewmate").map { requireVisible(By.res("record-tab-$it"), "the $it tab").visibleBounds.left }
         requireThat(end == end.sorted(), "The tabs run Files, Activity, Crewmate: $end")
+        // Back to the row's start, where Info is pressed later to stop a clip.
+        runCatching { requireVisible(By.res("record-tabs"), "the record's tabs").scroll(Direction.LEFT, 1f) }
         requireVisible(By.res("record-tab-files"), "the record's Files tab").click()
 
         // One group per card, newest first, each under its card's link.

@@ -9,6 +9,7 @@ import { said, saidLine } from "@shared/i18n/said";
 import {
   acceptedValidation,
   type KeptValidationInput,
+  proofReadHold,
   validationRevision,
   validationStateRevision,
 } from "@shared/liveValidation";
@@ -1274,6 +1275,16 @@ export class Reviews {
     // newest commit and evidence as its assignment without reading them.
     const unchanged =
       facts.headSha === read.head && revision === read.revision && state === read.stateRevision;
+    // INF-11899 part F: a new run at the version already read, which a read
+    // could only judge inconclusive, waits for the builder's observation or
+    // gap request; the report's receipt told the builder what passes.
+    if (
+      !answered &&
+      facts.headSha === read.head &&
+      revision !== read.revision &&
+      proofReadHold(validation)
+    )
+      return "none";
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;
     if (!answered && unchanged) {
       const due = this.answerReturn(builder, true);

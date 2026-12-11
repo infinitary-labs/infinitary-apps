@@ -12,6 +12,7 @@ import {
   type KeptValidationInput,
   keptValidationInputSchema,
   type LiveValidation,
+  proofReadHold,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -479,7 +480,10 @@ export class ReportIntake {
       !declaration.stop
     )
       return `Validation ${input.kind} recorded at ${recordedAt}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
-    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}`;
+    // INF-11899 part F: a run no read could judge past inconclusive says so
+    // at once, with what passes, instead of waiting on a reader.
+    const held = input.kind === "run" ? proofReadHold(recorded) : undefined;
+    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
   }
 
   /**

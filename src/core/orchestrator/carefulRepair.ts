@@ -1,6 +1,11 @@
 import { readyPresentation } from "@shared/changePresentation";
 import * as m from "@shared/i18n/messages.generated";
-import { demonstrated, gapPermission, latestValidationRun } from "@shared/liveValidation";
+import {
+  demonstrated,
+  gapPermission,
+  latestValidationRun,
+  observationEvidence,
+} from "@shared/liveValidation";
 import {
   LIVE_VALIDATION_RESULT_WORDS,
   type LiveValidationSummary,
@@ -304,7 +309,7 @@ export function carefulRepairValidation(
             reason: [observed.actual, observed.reason, ...observed.unproven, ...observed.standIns]
               .filter(Boolean)
               .join("\n"),
-            evidence: repair?.evidence.filter((item) => observed.evidence.includes(item.id)) ?? [],
+            evidence: observationEvidence(state, repair, observed),
           }
         : { ...row, result: m.mergeRepairValidationEarlier({ result: row.result }) };
     }),

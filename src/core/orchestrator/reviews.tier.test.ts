@@ -670,6 +670,134 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
     }
   });
 
+  // INF-11899 part F: on INF-10458 seven runs each went to a proof read that
+  // could only say inconclusive. A run whose required scenario has neither
+  // live proof nor a gap request waits for the builder, and its gap request
+  // hands it to the reader kept after the code pass.
+  it("INF-11899: holds a run with an unobserved required scenario from the kept reader until its gap is asked", async () => {
+    const repo = gitRepo();
+    try {
+      const builder = fakeCrewmate();
+      const reviewer = fakeCrewmate();
+      const { supervisor, tasks, repos, workspace, specs } = setup(builder, {
+        crewmates: [reviewer],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Verify target-device input",
+        intent: intentOf("Verify the keyboard action on the target device."),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await tick();
+      const head = execFileSync("git", ["-C", repo.dir, "rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim();
+      vi.mocked(workspace.branchHead).mockResolvedValue(head);
+      const report = specs[0]!.onReport!;
+      await report("The required scenario reaches the actual target device.", undefined, {
+        validation: {
+          kind: "plan",
+          previousRevision: 0,
+          reason: "The requested result includes the actual device input.",
+          scenarios: [
+            {
+              id: "device-input",
+              source: "Verify the keyboard action on the target device.",
+              importance: "required",
+              action: "Press the keyboard control on the target device",
+              expected: "The control responds once.",
+              adverse: "Unavailable input is not a pass.",
+              environment: "Disposable device",
+              signal: "The actual device shows the action.",
+              boundary: "Actual device input",
+              observedBy: "A manual press on a disposable target device",
+            },
+          ],
+        },
+      });
+      await reportTurn(builder, taskId, "The code is committed for review.");
+      const { taskId: reviewId } = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("Review device proof."),
+        shape: { review_of: taskId },
+      });
+      await tick();
+      await specs[1]!.onReport!("verdict: pass\nrisk: low", undefined, {
+        validation: {
+          kind: "review",
+          head,
+          revision: 0,
+          code: "clear",
+          coverage: "complete",
+          coverageReason: "The scenario covers the device input.",
+          effects: [],
+          omitted: [],
+          verdict: "inconclusive",
+          reason: "Proof runs after the code passes.",
+        },
+      });
+      await reportTurn(reviewer, reviewId, "verdict: pass\nrisk: low");
+      expect(tasks.get(reviewId)?.status).toBe("active");
+      // The run the reader is handed is its assignment's evidence revision.
+      const assigned = () => tasks.get(reviewId)?.delivery?.validationAssignment?.revision;
+      expect(assigned()).toBe(0);
+      const receipt = await report("No target device is connected.", undefined, {
+        validation: {
+          kind: "run",
+          id: "device-missing",
+          head,
+          scenarioRevision: 1,
+          completion: "complete",
+          verdict: "inconclusive",
+          reason: "A required device is not connected.",
+          observations: [
+            {
+              scenario: "device-input",
+              result: "untested",
+              live: false,
+              actual: "No target device is connected.",
+              evidence: [],
+              standIns: [],
+              unproven: ["Actual device input"],
+              attempted: ["The isolated simulator cannot exercise the device input."],
+              missingCapability: "Target device",
+              reason: "No target device is connected.",
+            },
+          ],
+          evidence: [],
+        },
+      });
+      expect(receipt).toContain("Run 1 is held from the proof read");
+      expect(receipt).toContain("device-input");
+      await reportTurn(builder, taskId, "No target device is connected.");
+      await tick();
+      expect(assigned()).toBe(0);
+      await supervisor.steer.steerCrewmate(taskId, "Ask about the device gap.");
+      await report("The gap needs your decision.", undefined, {
+        validation: {
+          kind: "request",
+          request: {
+            kind: "gap",
+            id: "missing-device",
+            head,
+            scenario: "device-input",
+            missingCapability: "Target device",
+            reason: "No target device is connected.",
+            alternatives: [{ attempted: "Isolated simulator", result: "It cannot reach it." }],
+            remedies: ["Connect a disposable target device."],
+          },
+        },
+      });
+      await reportTurn(builder, taskId, "The gap waits for your answer.");
+      await tick();
+      expect(assigned()).toBe(1);
+    } finally {
+      repo.dispose();
+    }
+  });
+
   it("INF-1824: a version's gaps share one checklist card and the click accepts exactly the ticked rows", async () => {
     const repo = gitRepo();
     try {

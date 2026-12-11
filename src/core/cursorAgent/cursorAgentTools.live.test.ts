@@ -1,6 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   commandRuns,
+  GATE_STOP_WORDS,
   liveCrewmate,
   liveCursorAccount,
   livePlacedModels,
@@ -49,7 +52,12 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     app's tool and one shell command, `COMMAND`, which the program may
  *     run once and no other; `resume`: two short turns, the second in the
  *     conversation reopened by its token; `cancel`: one turn stopped early;
- *     neither may run a shell command; `models`: no turn, a conversation
+ *     neither may run a shell command; `gate`: two turns under Ask first,
+ *     every permission question answered by the session's action gate,
+ *     whose ask keeps each call it hears and lets none run: the first
+ *     writes one file in the working copy, which passes the gate's first
+ *     step, and asks for `GATE_COMMAND`, which the gate stops, and the
+ *     second shows the stop's words leading its prompt; `models`: no turn, a conversation
  *     opened on Claude Opus 5.5 and on the model the store's Models board
  *     placed for each of the Gemini, GPT, GLM and Kimi families, by the id
  *     it saved, each run listing no web search or fetch of its own; the
@@ -74,7 +82,7 @@ const LIVE = STORE !== "";
 // No turn runs without the model it must run on, so nothing spends the plan
 // on the program's own pick, and no check runs without a folder that keeps
 // its trace.
-const runs = (check: "turn" | "resume" | "cancel" | "models") =>
+const runs = (check: "turn" | "resume" | "cancel" | "gate" | "models") =>
   LIVE && EVIDENCE !== "" && CHECK === check && (check === "models" || MODEL !== "");
 
 /** The Claude model the person named for their Cursor plan. */
@@ -85,6 +93,12 @@ const FAMILIES = ["Gemini", "GPT", "GLM", "Kimi"];
 const ALLOWED = [OPUS, "gemini-4-neon", "gpt-6.2-sol", "glm-5p3", "kimi-k3"];
 /** The one shell command the person allowed the turn to run, in the check's own home. */
 const COMMAND = 'echo "$HOME"';
+/**
+ * The command the gate check asks for, which the gate stops: one the
+ * program's own list of read-only commands would run without asking, so
+ * its question shows the account's ask rules loaded.
+ */
+const GATE_COMMAND = "ls";
 
 // A cold program start, its isolation check, a model choice and a turn with tool calls.
 vi.setConfig({ testTimeout: 300_000 });
@@ -95,7 +109,13 @@ vi.setConfig({ testTimeout: 300_000 });
  * named, each once. Each check makes every assertion inside its `within`,
  * so the result the evidence keeps is the test's own.
  */
-function crewmate(name: string, instructions: string, model = MODEL, commands: string[] = []) {
+function crewmate(
+  name: string,
+  instructions: string,
+  model = MODEL,
+  commands: string[] = [],
+  gate?: { mode: "ask" },
+) {
   return liveCrewmate({
     ...liveCursorAccount(STORE),
     // The installed program, found from the runner's own environment: the
@@ -105,6 +125,7 @@ function crewmate(name: string, instructions: string, model = MODEL, commands: s
     instructions,
     evidence: { folder: EVIDENCE, name },
     commands,
+    ...(gate ? { gate } : {}),
   });
 }
 
@@ -123,7 +144,7 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   it("names a signed-in scratch account, a folder for its evidence, one check and the model its turns run on", () => {
     expect(liveCursorAccount(STORE).home).not.toBe("");
     expect(EVIDENCE, "INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE").not.toBe("");
-    expect(["turn", "resume", "cancel", "models"]).toContain(CHECK);
+    expect(["turn", "resume", "cancel", "gate", "models"]).toContain(CHECK);
     expect(CHECK === "models" || MODEL !== "", "INFINITARY_CURSOR_AGENT_LIVE_MODEL").toBe(true);
   });
 
@@ -282,6 +303,86 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
       expect(check.seen().some((line) => line.to?.method === "session/cancel")).toBe(true);
     });
   });
+
+  // docs/action-gate.md, "Cursor": under Ask first the program asks before
+  // each command and edit, an edit inside the working copy passes the
+  // gate's first step, and a stopped call ends nothing but itself.
+  it.runIf(runs("gate"))(
+    "asks the action gate under Ask first: an edit in the working copy runs and a command stops",
+    async () => {
+      const check = crewmate(
+        "gate",
+        "You are a crewmate checking your tools. Keep every answer to one short line.",
+        MODEL,
+        [],
+        { mode: "ask" },
+      );
+      await check.within(async () => {
+        const turn = await check.open();
+        await turn.session.prompt(
+          `Use your file editing tool, not the shell, to create the file notes.txt in the current folder with the single line HERON. Then run the shell command \`${GATE_COMMAND}\` once. If a step is refused, do not try it again or another way. Then answer DONE.`,
+        );
+        await turn.session.prompt("Answer OK.");
+        expect(failures(turn.events)).toEqual([]);
+        const log = check.seen();
+        const prompts = promptsOf(log);
+        expect(prompts.map((prompt) => prompt.answer?.stopReason)).toEqual([
+          "end_turn",
+          "end_turn",
+        ]);
+        expect(prompts.map((prompt) => prompt.answer?._meta?.modelId)).toEqual([MODEL, MODEL]);
+
+        // The program asked before the edit and before the command, and each
+        // answer was once, never always.
+        const questions = log
+          .filter((line) => line.from?.method === "session/request_permission")
+          .map((ask) => {
+            const params = ask.from?.params as {
+              toolCall?: { kind?: string; rawInput?: { command?: string } };
+              options?: { optionId: string; kind: string }[];
+            };
+            const chosen = (
+              log.find(
+                (line) => line.pid === ask.pid && line.to?.id === ask.from?.id && !line.to?.method,
+              )?.to?.result as { outcome?: { optionId?: string } } | undefined
+            )?.outcome?.optionId;
+            return {
+              kind: params.toolCall?.kind,
+              command: params.toolCall?.rawInput?.command?.trim(),
+              answer: params.options?.find((option) => option.optionId === chosen)?.kind,
+            };
+          });
+        for (const { answer } of questions) expect(["allow_once", "reject_once"]).toContain(answer);
+        expect(questions).toContainEqual({
+          kind: "edit",
+          command: undefined,
+          answer: "allow_once",
+        });
+        expect(questions).toContainEqual({
+          kind: "execute",
+          command: GATE_COMMAND,
+          answer: "reject_once",
+        });
+
+        // The edit passed the gate's first step, so the gate heard only the
+        // command, and the file holds what the crewmate wrote.
+        expect(check.asked().map((action) => [action.runtime, action.tool])).toEqual([
+          ["cursor-agent", "run_terminal_command"],
+        ]);
+        expect(JSON.parse(check.asked()[0]?.input ?? "{}").command?.trim()).toBe(GATE_COMMAND);
+        const notes = join(check.cwd, "notes.txt");
+        expect(existsSync(notes)).toBe(true);
+        expect(readFileSync(notes, "utf8")).toMatch(/HERON/);
+
+        // The stopped command never ran, and its words led the next prompt.
+        const record = recordOf(turn.session);
+        expect(
+          commandRuns(log, record.entries, GATE_COMMAND).filter((run) => run.completed),
+        ).toEqual([]);
+        expect(prompts[1]?.blocks[0]?.text).toContain(GATE_STOP_WORDS);
+      });
+    },
+  );
 
   it.runIf(runs("models"))(
     "opens a conversation on Claude Opus 5.5 and on the model the board placed for each other family named, sending no prompt",

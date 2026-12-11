@@ -13,6 +13,7 @@ import {
   keptValidationInputSchema,
   type LiveValidation,
   proofReadHold,
+  runWithCarried,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -178,10 +179,11 @@ export class ReportIntake {
   }
 
   verifyValidationEvidence(taskId: string): void {
-    const run = this.options.tasks.get(taskId)?.delivery?.liveValidation?.runs.at(-1);
-    if (run)
+    const state = this.options.tasks.get(taskId)?.delivery?.liveValidation;
+    const runs = runWithCarried(state, state?.runs.at(-1));
+    if (runs.length)
       verifyKeptValidationEvidenceSync(
-        run.evidence,
+        runs.flatMap((run) => run.evidence),
         crewmateCardPicturesDir(this.options.paths, taskId),
         taskId,
       );

@@ -150,7 +150,11 @@ class SentRowsJourney : TalkJourney() {
         gate("steer", 1, "fail")
         tab("tasks")
         tap(By.res("task-${task.getString("id")}"))
-        tap(By.res("record-tab-crewmate"))
+        // A tab pressed while the record still settles can be undone by its first read, so the press repeats until the
+        // transcript shows.
+        requireSoon("The Crewmate tab shows the transcript") {
+            device.hasObject(By.res("crew-transcript")) || run { device.findObject(By.res("record-tab-crewmate"))?.click(); false }
+        }
         val scroller = { device.findObjects(By.clazz("android.widget.ScrollView").hasDescendant(By.res("crew-line-sent"))).firstOrNull() }
         val line = reveal(By.res("crew-line-sent").hasDescendant(By.text(steer)), "the steer's line", scroller)
         reveal(tile(south), "the south picture in the steer", scroller)

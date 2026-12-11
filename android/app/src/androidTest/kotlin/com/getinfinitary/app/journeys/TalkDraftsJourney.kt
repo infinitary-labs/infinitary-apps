@@ -34,9 +34,10 @@ class TalkDraftsJourney : Journey() {
     @Test fun keepsDraftsAcrossHomes() {
         try {
             checkDrafts()
-        } catch (stop: AssertionError) {
+        } catch (stop: Throwable) {
             if (problems.isEmpty()) throw stop
-            throw AssertionError("${stop.message}\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
+            val said = if (stop is AssertionError) stop.message else stop.toString()
+            throw AssertionError("$said\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
         }
         if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
@@ -105,14 +106,14 @@ class TalkDraftsJourney : Journey() {
         // line names the side to update, and a home past the phone's floor means this phone.
         val line = requireVisible(By.res("message-line"), "A home past the phone's floor refuses its changes", 20_000).text
         expect(line == PhoneMessages.`phoneSessionHearsThisPhone`(), "The line says the first mate still hears this phone: \"$line\"")
-        requireVisible(send.enabled(true), "A version-mismatched view still messages its first mate", 20_000)
+        requireVisible(sendOn(), "A version-mismatched view still messages its first mate", 20_000)
         expect(photosOff(), "Reading only, a message carries words alone")
         picture("read-only-draft")
 
         // INF-1649, the captain's direction A: a newer home whose major kept views answers this phone in full.
         switchHome("within-floor")
         requireGone(By.res("message-line"), "Within the floor nothing refuses a change", 20_000)
-        requireVisible(send.enabled(true), "A view within the home's floor can act", 20_000)
+        requireVisible(sendOn(), "A view within the home's floor can act", 20_000)
         expect(textOf(input) == draft, "The draft stays in the box across homes")
         picture("within-floor-draft")
         // INF-1649 review R8: a change across majors reaches the newer home: the kept draft sends once.
@@ -132,7 +133,7 @@ class TalkDraftsJourney : Journey() {
         expect(olderLine == PhoneMessages.`phoneSessionHearsComputer`(), "The line says the first mate still hears this phone, naming the computer: \"$olderLine\"")
         expect(photosOff(), "Reading only, a message carries words alone")
         picture("older-home-draft")
-        requireVisible(send.enabled(true), "A view newer than the home's reach still messages its first mate", 20_000)
+        requireVisible(sendOn(), "A view newer than the home's reach still messages its first mate", 20_000)
         tap(send)
         expect(waitUntil(20_000) { textOf(input, 1_000) != older }, "The box clears at the tap")
         val readingWrites = writes()
@@ -146,7 +147,7 @@ class TalkDraftsJourney : Journey() {
         type(older)
         switchHome("older-home-within")
         requireGone(By.res("message-line"), "On a home its floor reaches nothing refuses a change", 20_000)
-        requireVisible(send.enabled(true), "A view its home's floor reaches can act", 20_000)
+        requireVisible(sendOn(), "A view its home's floor reaches can act", 20_000)
         expect(textOf(input) == older, "The draft stays in the box")
         tap(send)
         expect(waitUntil(20_000) { textOf(input, 1_000) != older }, "The box clears at the tap")
@@ -184,7 +185,7 @@ class TalkDraftsJourney : Journey() {
         val keyboardWords = words + "\nUse the photo from my earlier message."
         type(keyboardWords)
         expect(textOf(input) == keyboardWords, "The box holds the multiline words")
-        requireVisible(send.enabled(true), "Send is on for the words")
+        requireVisible(sendOn(), "Send is on for the words")
         tap(input)
         hideKeyboard()
         press(KeyEvent.KEYCODE_ENTER, CTRL)
@@ -226,6 +227,9 @@ class TalkDraftsJourney : Journey() {
     private fun photosOff(): Boolean = waitFor(By.res("photos-button"), 1_000)?.isEnabled != true
 
     /** Waits until the reach line says Out of reach, which the phone says only after its grace. */
+    /** Send while it is on. A BySelector's setters change the selector they are called on, so each wait builds its own. */
+    private fun sendOn(): BySelector = By.res("send-button").enabled(true)
+
     private fun outOfReach() {
         requireVisible(By.res("reach-line").hasDescendant(By.textStartsWith(PhoneMessages.`phoneReachOutOfReach`())), "The reach line says out of reach", OUT_OF_REACH_MS + 5_000)
     }

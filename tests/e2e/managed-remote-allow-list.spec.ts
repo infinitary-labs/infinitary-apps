@@ -33,9 +33,20 @@ test("the organization's list keeps each kind of remote connection open or close
     const phoneDoor = appPathsFor(app.userDataDir).phoneDoorDir;
     const { link } = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     const mac = await claimLink(link, { kind: "mac", name: "Studio Mac", user: ANOTHER_USER });
+    const forPhone = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+    const phone = await claimLink(forPhone.link, {
+      kind: "mac",
+      name: "Test iPhone",
+      system: "ios",
+    });
+    const asPhone = { system: { system: "ios", chip: "arm64" } };
+    // A connection still open answers what it asks.
+    const answers = (client: Awaited<ReturnType<typeof connectClient>>) =>
+      client.invoke("inf:cards:list", []);
     const view = await connectClient(mac, { as: "view" });
     const work = await connectClient(mac, { as: "work" });
-    peers.push(view, work);
+    const firstPhone = await connectClient(phone, asPhone);
+    peers.push(view, work, firstPhone);
     await resizeWindow(app.app, page, { width: 1280, height: 1200 });
     await openDevices(page);
     const notice = page.locator("[data-devices-remote-policy]");
@@ -43,13 +54,16 @@ test("the organization's list keeps each kind of remote connection open or close
     await expect(add("mac")).toBeVisible();
     await expect(notice).toHaveCount(0);
 
-    // Work on other computers only: the window closes, its work stays, and
-    // the window's switch reads fixed by the organization.
+    // Work on other computers only: the window and the phone close, the
+    // work stays, and the window's switch reads fixed by the organization.
     writeFileSync(file, allow("work-computers"));
     await expect(notice).toContainText(
       m.settingsPolicyListAllowedOnly({ items: m.settingsPolicyRemoteKindWork() }),
     );
     expect(await view.closed).toBe(1006);
+    expect(await firstPhone.closed).toBe(1006);
+    await expect(connectClient(phone, asPhone)).rejects.toThrow("refused: 401");
+    await answers(work);
     await expect(add("mac")).toBeVisible();
     await expect(add("phone")).toHaveCount(0);
     await expect(add("user")).toHaveCount(0);
@@ -67,14 +81,21 @@ test("the organization's list keeps each kind of remote connection open or close
     await again.close();
 
     // Phones only, where a second source also allows work: only the kinds
-    // both list stay, so the computer's work closes too, the phone door
-    // stays, and a link for another user here is refused.
+    // both list stay, so the computer's work closes while the phone stays,
+    // the phone door stays, and a link for another user here is refused.
     const dropIns = join(folder, "managed-policy.d");
     mkdirSync(dropIns);
     writeFileSync(join(dropIns, "wider.json"), allow("phones", "work-computers"));
+    writeFileSync(file, allow("phones", "work-computers"));
+    await expect(async () => {
+      await (await connectClient(phone, asPhone)).close();
+    }).toPass();
+    const phoneBack = await connectClient(phone, asPhone);
+    peers.push(phoneBack);
     writeFileSync(file, allow("phones"));
     await expect(notice).toContainText(m.settingsPolicyRemoteKindPhones());
     expect(await work.closed).toBe(1006);
+    await answers(phoneBack);
     await expect(add("phone")).toBeVisible();
     await expect(add("mac")).toHaveCount(0);
     expect(existsSync(phoneDoor)).toBe(true);
@@ -85,15 +106,16 @@ test("the organization's list keeps each kind of remote connection open or close
     rmSync(dropIns, { recursive: true });
 
     // Other users on this computer only: no network kind is left, so the
-    // phone door closes, and the home still answers on loopback.
+    // phone closes with its door, and the home still answers on loopback.
     writeFileSync(file, allow("this-computer-users"));
     await expect(notice).toContainText(m.settingsPolicyRemoteKindUsers());
+    expect(await phoneBack.closed).toBe(1006);
     await expect(add("user")).toBeVisible();
     await expect(add("phone")).toHaveCount(0);
     await expect.poll(() => existsSync(phoneDoor)).toBe(false);
     expect(await answersAt(connectionPort)).toBe(true);
 
-    // Windows only: the computer's window gets in again.
+    // Windows only: the computer's window gets in again, and the phone stays out.
     writeFileSync(file, allow("computer-windows"));
     await expect(notice).toContainText(m.settingsPolicyRemoteKindWindows());
     await expect(page.locator("[data-first-mates-add]")).toBeVisible();
@@ -101,6 +123,7 @@ test("the organization's list keeps each kind of remote connection open or close
       const back = await connectClient(mac, { as: "view" });
       await back.close();
     }).toPass();
+    await expect(connectClient(phone, asPhone)).rejects.toThrow("refused: 401");
 
     // A source that cannot be read leaves no kind open.
     writeFileSync(file, "{ not json");
@@ -120,6 +143,9 @@ test("the organization's list keeps each kind of remote connection open or close
     await expect(add("mac")).toBeVisible();
     await expect(add("phone")).toBeVisible();
     peers.push(await connectClient(mac, { as: "work" }));
+    await expect(async () => {
+      await (await connectClient(phone, asPhone)).close();
+    }).toPass();
   } finally {
     for (const peer of peers) await peer.close();
     await app.close();

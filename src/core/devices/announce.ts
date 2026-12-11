@@ -24,6 +24,8 @@ export function looksForAnnouncement(
  * its address moved. It carries no key and no secret: the device proves this
  * computer by the invitation's or its saved public-key pin.
  */
+export const ANNOUNCE_SERVICE = "_infinitary._tcp";
+
 /**
  * The paired devices the announcement is for: those the organization's
  * policy still lets in over the network (docs/managed-policy.md, "Remote
@@ -39,8 +41,6 @@ export function announcedFor(devices: readonly DeviceView[], allows: RemoteAllow
     ),
   );
 }
-
-export const ANNOUNCE_SERVICE = "_infinitary._tcp";
 
 /** What macOS's own `dns-sd -R` is asked: the name, the service, the local domain and the port. */
 export function dnsSdAnnounceArgs(name: string, port: number): string[] {

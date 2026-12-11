@@ -755,13 +755,13 @@ export class DevicePairing implements PairedDevices {
    * Whether a socket dials from this Mac itself, as this Mac finds it from
    * the address it came from, never while it stands in for another Mac.
    */
+  private dialsFromThisMac(address: string | undefined): boolean {
+    return !this.joinsFromAnotherMac && isThisMachine(address, this.interfaces());
+  }
+
   /** This computer's addresses for a socket's route, none while a test stands in another computer. */
   private routeInterfaces(): NodeJS.Dict<NetworkInterfaceInfo[]> {
     return this.joinsFromAnotherMac ? {} : this.interfaces();
-  }
-
-  private dialsFromThisMac(address: string | undefined): boolean {
-    return !this.joinsFromAnotherMac && isThisMachine(address, this.interfaces());
   }
 
   /**

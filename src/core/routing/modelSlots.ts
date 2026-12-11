@@ -192,9 +192,10 @@ export class ModelSlots {
 
   /**
    * `routable`'s ladder over the providers that can answer the first mate: a
-   * provider that runs crewmates only (Antigravity) keeps its starter rows,
-   * and over the whole pool those rows alone would hide every other
-   * subscription from the first mate, such as an OpenRouter key with none.
+   * provider that runs crewmates only (Antigravity, `cursor-agent`) keeps its
+   * starter rows, and over the whole pool those rows alone would hide every
+   * other subscription from the first mate, such as an OpenRouter key with
+   * none.
    */
   firstmateRoutable(available: PiModelRef[]): ReturnType<ModelSlots["routable"]> {
     return this.routable(

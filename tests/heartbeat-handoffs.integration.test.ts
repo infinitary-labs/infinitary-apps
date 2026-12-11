@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { handoffCases, handoffHost } from "../scripts/evals/heartbeatHandoffs";
 import { cuts } from "../scripts/evals/heartbeatCuts";
-import { receipts, rates, type Observations } from "../scripts/evals/heartbeatScore";
+import { handoffCases, handoffHost } from "../scripts/evals/heartbeatHandoffs";
+import { type Observations, rates, receipts } from "../scripts/evals/heartbeatScore";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The approved Heartbeat comparison distinguishes what an ask can reach from

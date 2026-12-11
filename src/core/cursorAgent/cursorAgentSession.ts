@@ -28,7 +28,7 @@ import {
 } from "../acp/acpReading";
 import { AcpRecord } from "../acp/acpRecord";
 import { type AcpServedTool, AcpToolServer } from "../acp/acpToolServer";
-import { pickOption } from "../antigravity/crewHooks";
+import { CrewGate, pickOption } from "../antigravity/crewHooks";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
@@ -54,7 +54,7 @@ import {
   hasCursorAgentTokenFile,
   type IsolationCheck,
 } from "./cursorAgentFolder";
-import { CursorAgentGate } from "./cursorAgentGate";
+import { GROK_GATE } from "./cursorAgentGate";
 import { isServedCursorAgentModel } from "./cursorAgentModels";
 import { GROK_ACP_WORDS } from "./grokExecutable";
 
@@ -209,7 +209,8 @@ export type CursorAgentSessionDeps = {
    * Whether the program may run the tool call it asks permission for, by the
    * call as it names it (`toolCall`), for a check that bounds what its turns
    * may run: a call refused is answered with the program's reject-once
-   * option. Every call is allowed once when unset.
+   * option before the action gate is asked; when unset, the gate alone
+   * answers each call.
    */
   permits?: (toolCall: Readonly<Record<string, unknown>>) => boolean;
 };
@@ -273,7 +274,7 @@ export class CursorAgentSession implements ModelSession {
   /** The shell commands the program runs for the agent, for the audit stream alone. */
   private readonly shells: ShellCalls;
   /** Answers each permission question the program asks (docs/action-gate.md, "Cursor"). */
-  private readonly gate: CursorAgentGate;
+  private readonly gate: CrewGate;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
   /** Aborted by `dispose`, which ends a start of the program under way at once. */
   private readonly ending = new AbortController();
@@ -287,7 +288,7 @@ export class CursorAgentSession implements ModelSession {
     this.toolServer = new AcpToolServer(spec.tools, servedTool);
     this.own = new Set(spec.tools.map((tool) => tool.name));
     this.shells = new ShellCalls({ workingCopy: spec.cwd });
-    this.gate = new CursorAgentGate(() => this.spec);
+    this.gate = new CrewGate(() => this.spec, GROK_GATE);
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
     const promise = new Promise<void>((done) => {

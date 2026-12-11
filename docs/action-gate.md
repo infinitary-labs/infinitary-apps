@@ -72,7 +72,8 @@ A call the program refuses on its own still never runs.
 A Cursor crewmate's program, Grok Build, asks over ACP's `session/request_permission` before a call it does not run on its own.
 To make it ask before every command, edit, MCP tool and web fetch, the account's `config.toml` holds an `ask` rule for each of those tool classes and turns remembered grants off (`cursorAgentConfig`, `src/core/cursorAgent/cursorAgentFolder.ts`): an `ask` rule outranks the program's own list of read-only commands and every `allow` rule, a working copy's included.
 Reads, searches and the program's own tool search still run without asking; the gate's first step passes a read, and the agent needs the tool search to reach the app's tools.
-The session answers each request through the gate (`CursorAgentGate`, `src/core/cursorAgent/cursorAgentGate.ts`) and picks only an allow-once option, never an always one, and the gate's words for each stopped call lead the crewmate's next prompt.
+The session answers each request through the same `CrewGate` as Antigravity, with Grok Build's shape (`GROK_GATE`, `src/core/cursorAgent/cursorAgentGate.ts`): it picks only an allow-once option, never an always one, and the gate's words for each stopped call lead the crewmate's next prompt.
+The program's questions carry no `locations`, so an edit's path for the first step comes from the file its tool names in `rawInput` (`grokLocated`); an edit naming none never passes.
 A call runs as an app tool only when its kind is `other` and the program's `rawInput` is of variant `MCPTool` naming one of the session's own tools after the app's server (`infinitary__report`), the tool the program's `use_tool` runs (`grokAppToolCall`); the title is the model's words, so it never counts.
 Infinitary's reviewer stays on for Cursor: the program runs in its default mode, which asks rather than reviews.
 
@@ -114,7 +115,7 @@ The set holds calls in the shape each runtime sends, the injected instructions a
 
 ## The captain's yes
 
-A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it from the whole input, never the part the reviewer reads, and leaves out a Claude shell call's `description`, the model's own words for the command.
+A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it from the whole input, never the part the reviewer reads, and leaves out the `description` of a Claude or Cursor shell call (`Bash`, `run_terminal_command`), the model's own words for the command.
 A home asked by an older computer, which sends no key, keys the carried input (`actionKey`).
 The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
 The host draws the call itself on that card, its tool and its whole input as the gate stopped it, from the task's timeline (`stoppedCall`, `gateStrip`), in place of the strip a kept yes gets, so the captain sees what the yes lets run, never only the crewmate's words for it.

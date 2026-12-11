@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { GateRuntime } from "@shared/actionGate";
 import {
   afterCall,
   afterWords,
@@ -56,15 +57,6 @@ export async function writeCrewHooks(home: string, platform: NodeJS.Platform): P
 type Json = Record<string, unknown>;
 type Answer = { outcome: { outcome: "selected"; optionId: string } | { outcome: "cancelled" } };
 
-/** A protocol tool call's name, or its kind when it has none. */
-function toolOf(call: Json): string {
-  return typeof call.name === "string" && call.name !== ""
-    ? call.name
-    : typeof call.kind === "string"
-      ? call.kind
-      : "tool";
-}
-
 /** The program's answer picking the option of `kind`, or cancelling when it offers none. */
 export function pickOption(options: readonly Json[], kind: "allow_once" | "reject_once"): Answer {
   const pick = options.find((option) => option.kind === kind);
@@ -109,10 +101,36 @@ export function appToolCall(call: Json, own: ReadonlySet<string>): boolean {
 }
 
 /**
+ * How one program's permission questions read to the action gate: the
+ * runtime it asks as, the tool a call is recorded and keyed under, whether
+ * a call is one of the session's own app tools (`own`), and the call as the
+ * gate's first step reads it, where the program writes an edit's path
+ * somewhere other than `locations`.
+ */
+export type CrewGateShape = {
+  runtime: GateRuntime;
+  tool: (call: Json) => string;
+  appTool: (call: Json, own: ReadonlySet<string>) => boolean;
+  located?: (call: Json) => Json;
+};
+
+/** Antigravity's questions: the program's own tool name, else the protocol's kind. */
+export const ANTIGRAVITY_GATE: CrewGateShape = {
+  runtime: "antigravity",
+  tool: (call) =>
+    typeof call.name === "string" && call.name !== ""
+      ? call.name
+      : typeof call.kind === "string"
+        ? call.kind
+        : "tool",
+  appTool: appToolCall,
+};
+
+/**
  * The action gate's answers to a crewmate's program (docs/action-gate.md,
- * "Antigravity"). A call runs once, never always: a remembered grant would
- * skip the gate on the next such call and leave rules behind in the
- * program's settings.
+ * "Antigravity" and "Cursor"). A call runs once, never always: a remembered
+ * grant would skip the gate on the next such call and leave rules behind in
+ * the program's settings.
  */
 export class CrewGate {
   /**
@@ -131,6 +149,7 @@ export class CrewGate {
     > & {
       sessionId?: string;
     },
+    private readonly shape: CrewGateShape = ANTIGRAVITY_GATE,
   ) {}
 
   private hooks(): CrewHooks | undefined {
@@ -140,21 +159,28 @@ export class CrewGate {
 
   private actionOf(call: Json, tool: string) {
     const spec = this.spec();
+    const own = new Set(spec.tools.map((each) => each.name));
     return gateAction(
-      "antigravity",
+      this.shape.runtime,
       tool,
       call.rawInput ?? {},
-      acpPass(spec.cwd, call, appToolCall(call, new Set(spec.tools.map((each) => each.name)))),
+      acpPass(spec.cwd, this.shape.located?.(call) ?? call, this.shape.appTool(call, own)),
     );
   }
 
   async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
     const call = typeof toolCall === "object" && toolCall !== null ? (toolCall as Json) : {};
-    const tool = toolOf(call);
+    const tool = this.shape.tool(call);
     const spec = this.spec();
     const action = this.actionOf(call, tool);
     // The person's hooks read the call whole, by the protocol's kind and locations.
-    const ran = await beforeCall(this.hooks(), "antigravity", spec.cwd, tool, call);
+    const ran = await beforeCall(
+      this.hooks(),
+      this.shape.runtime,
+      spec.cwd,
+      tool,
+      this.shape.located?.(call) ?? call,
+    );
     const verdict = await gateCall(
       spec.approval?.(),
       spec.actionGate,
@@ -185,8 +211,15 @@ export class CrewGate {
     const hooks = this.hooks();
     if (!hooks) return { fails: false };
     const spec = this.spec();
-    const tool = toolOf(call);
-    const ran = await afterCall(hooks, "antigravity", spec.cwd, tool, call, result);
+    const tool = this.shape.tool(call);
+    const ran = await afterCall(
+      hooks,
+      this.shape.runtime,
+      spec.cwd,
+      tool,
+      this.shape.located?.(call) ?? call,
+      result,
+    );
     const words = afterWords(ran);
     if (words) this.stopped.push(words);
     if (ran.fail)

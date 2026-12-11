@@ -271,7 +271,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | `TaskListOpensDoneAtBottomJourney` |
 | `task-updates-short` | `testTaskListShortListKeepsPosition` | `TaskListShortListKeepsPositionJourney` |
 | `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | `TaskListFamilyFinishesToFitJourney` |
-| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
+| `talk-drafts` | `testDraftsAcrossHomes` | `TalkDraftsJourney` |
 | `cards-merge` | `testMergeCard` | `CardsMergeJourney` |
 | `cards-files` | `testCardFiles` | Phase 2 |
 | `task-files` | `testTaskFiles` | Phase 2 |
@@ -280,12 +280,12 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `address` | `testJoinByAddress` | Phase 2 |
 | `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
 | `cards-revise` | `testRevisionKeepsTheThreadShowing` | `CardsReviseJourney` |
-| `cards-top-bar` | `testCardTopBar` | Phase 1 |
-| `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | Phase 1 |
-| `project-filter` | `testProjectFilter` | Phase 1 |
-| `project-filter-cards` | `testProjectFilterCards` | Phase 1 |
-| `tasks-rest` | `testTasksRestAtWorkingsEnd` | Phase 1 |
-| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1 |
+| `cards-top-bar` | `testCardTopBar` | `CardsTopBarJourney` |
+| `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | `CardsRevisedScrollJourney` |
+| `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
+| `project-filter-cards` | `testProjectFilterCards` | `ProjectFilterCardsJourney` |
+| `tasks-rest` | `testTasksRestAtWorkingsEnd` | `TasksRestJourney` |
+| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | `SceneDriftJourney` |
 | `cards-new` | `testNewCardsWalk` | `CardsNewJourney` |
 | `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
 | `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
@@ -297,11 +297,11 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `cards-secret-bring` | `testSecretBringFromPhone` | Phase 2 |
 | `cards-drafts` | `testCardDrafts` | `CardsDraftsJourney` |
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
-| `cards-reads` | `testCardLiveReads` | Phase 1 |
-| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1 |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1 |
-| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1 |
-| `body-field` | `testCardBodyFieldKeyboard` | Phase 1 |
+| `cards-reads` | `testCardLiveReads` | `CardsReadsJourney` |
+| `keyboard-pinned` | `testKeyboardOverPinnedCard` | `KeyboardPinnedJourney` |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | `KeyboardScrollingJourney` |
+| `keyboard-ways-out` | `testKeyboardWaysOut` | `KeyboardWaysOutJourney` |
+| `body-field` | `testCardBodyFieldKeyboard` | `BodyFieldJourney` |
 | `card-questions` | `testCardQuestionSteps` | `CardQuestionsJourney` |
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |

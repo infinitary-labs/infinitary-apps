@@ -58,8 +58,8 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, focus: String?, modifi
     val cache = remember(host) { PhoneSceneRoster.Cache() }
     val read = remember(board) { SceneBoard.of(board) }
     val roster = cache.read(read, computers, mac.name, reach == PhoneReach.InReach, generation = 0, revision = System.identityHashCode(board), focus = focus)
-    val pan = remember(host) { PanReading() }
-    var scale by remember(host) { mutableStateOf(1.0) }
+    val pan = host.pan
+    var scale by host.scale
     var size by remember { mutableStateOf(PenSize(0.0, 0.0)) }
     var corner by remember { mutableStateOf(Offset.Zero) }
     var point by remember { mutableStateOf(Pt.ZERO) }

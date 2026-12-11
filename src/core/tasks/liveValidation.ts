@@ -58,6 +58,46 @@ function missingAllowance(source: string): string {
   return `${source === STANDING_WORDS_FROM ? "No standing override of the captain's stands on this task now." : `No current consent from ${source} stands on this task.`} Name a current direction you are served, heard from the captain, by its d: id, standing for the task override, or a kept yes's card from Already allowed whose words cover the request; a direction whose served heard is false is no yes. Otherwise ask through ${appTool("emit_card")}.validation_request.`;
 }
 
+/** The project and branch a task publishes its change on. */
+export type BranchPublication = { repoId: string; branch: string };
+
+function publishesBranch(
+  permission: ValidationPermission,
+  publication: BranchPublication,
+): permission is ValidationPermission & {
+  request: Extract<ValidationPermission["request"], { kind: "effect" }>;
+} {
+  return (
+    permission.request.kind === "effect" &&
+    permission.request.prerequisitePublication &&
+    permission.request.publication?.repoId === publication.repoId &&
+    permission.request.publication.branch === publication.branch
+  );
+}
+
+/**
+ * A prerequisite publication of this project's branch that started and has
+ * no known outcome. It holds every later publication of the branch until it
+ * is reconciled, since a repeat could send it twice.
+ */
+export function unresolvedPublication(
+  state: LiveValidation | undefined,
+  publication: BranchPublication,
+): ValidationPermission | undefined {
+  return state?.permissions.find(
+    (permission) =>
+      publishesBranch(permission, publication) &&
+      (permission.state === "started" || permission.state === "unknown"),
+  );
+}
+
+/** States in which the captain's yes to publishing a branch still stands for its later versions. */
+const BRANCH_APPROVAL_STATES: readonly ValidationPermission["state"][] = [
+  "approved",
+  "succeeded",
+  "failed",
+];
+
 function changedRequestFields(
   previousRequest: ValidationRequest,
   nextRequest: ValidationRequest,
@@ -121,6 +161,8 @@ export function recordValidation(
     decision?: { offer: string; lifecycle?: string };
     /** Current directions, standing override and kept yeses for this task. */
     allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
+    /** The task's project and branch now, which a publication approval is tied to. */
+    publication?: BranchPublication;
   },
 ): LiveValidation {
   const state = structuredClone(previous ?? emptyValidation());
@@ -295,6 +337,29 @@ export function recordValidation(
         fail(
           `Prerequisite publication needs its own approval. Omit allowance and ask through ${appTool("emit_card")}.validation_request after exact review.`,
         );
+      if (request.kind === "effect" && request.prerequisitePublication && request.publication) {
+        const unresolved = unresolvedPublication(state, request.publication);
+        if (unresolved)
+          // i18n-exempt: served only to the crewmate as its report tool's refusal
+          fail(
+            `The publication ${unresolved.request.id} of ${request.publication.branch} has no known outcome. Read the host and record its outcome before another publication; never repeat it.`,
+          );
+        const covering = state.permissions.findLast(
+          (other) =>
+            request.publication !== undefined &&
+            publishesBranch(other, request.publication) &&
+            other.request.destination === request.destination &&
+            other.request.audience === request.audience &&
+            BRANCH_APPROVAL_STATES.includes(other.state),
+        );
+        // INF-11911: the captain's yes to publishing this branch covers its
+        // later versions, so asking again would only put up another card.
+        if (covering)
+          // i18n-exempt: served only to the crewmate as its report tool's refusal
+          fail(
+            `The captain's approval ${covering.request.id} already covers publishing ${request.publication.branch} to this destination and audience, at every later version. Once the reviewer clears the code at ${context.head}, record effect-state started on ${covering.request.id} at this version, publish, then record its outcome. Ask with a new request only for another branch, project, destination or audience.`,
+          );
+      }
       if (request.kind === "effect" && request.diagnosticFor !== undefined) {
         if (request.prerequisitePublication)
           // i18n-exempt: served only to the crewmate as its report tool's refusal
@@ -433,7 +498,45 @@ export function recordValidation(
       const permission = state.permissions.find((item) => item.request.id === input.request);
       if (!permission || permission.request.kind !== "effect")
         fail("Name a recorded validation effect.");
-      if (input.state === "started") {
+      const { publication } = permission.request;
+      if (input.state === "started" && permission.request.prerequisitePublication) {
+        // The captain's yes to a publication is tied to the task's project
+        // and branch, so a task that moved to another one asks again.
+        if (
+          publication &&
+          (publication.repoId !== context.publication?.repoId ||
+            publication.branch !== context.publication.branch)
+        )
+          // i18n-exempt: served only to the crewmate as its report tool's refusal
+          fail(
+            `The approval ${permission.request.id} publishes ${publication.branch} of its project, and this task now publishes ${context.publication?.branch ?? "no branch"}${context.publication && context.publication.repoId !== publication.repoId ? " of another project" : ""}. Another branch or project asks with a new request.`,
+          );
+        if (publication) {
+          const unresolved = unresolvedPublication(state, publication);
+          if (unresolved)
+            // i18n-exempt: served only to the crewmate as its report tool's refusal
+            fail(
+              `The publication ${unresolved.request.id} of ${publication.branch} has no known outcome. Read the host and record its outcome before another publication; never repeat it.`,
+            );
+        }
+      }
+      if (
+        input.state === "started" &&
+        permission.request.prerequisitePublication &&
+        publication &&
+        (permission.request.head !== context.head || permission.state !== "approved")
+      ) {
+        if (!BRANCH_APPROVAL_STATES.includes(permission.state))
+          // i18n-exempt: served only to the crewmate as its report tool's refusal
+          fail(
+            `The approval ${permission.request.id} is ${permission.state}, so it covers no later version. Ask with a new request.`,
+          );
+        if (!validationCodeClearance(state, context.head))
+          // i18n-exempt: served only to the crewmate as its report tool's refusal
+          fail(
+            `The reviewer must clear the code at version ${context.head} before ${publication.branch} is published there under ${permission.request.id}. Hand this version to review and start the publication once it is cleared.`,
+          );
+      } else if (input.state === "started") {
         const named =
           permission.state === "requested" && !permission.decision
             ? permission.request.allowance
@@ -766,12 +869,46 @@ export function validationEffectClearance(
     ? review
     : undefined;
 }
+/**
+ * INF-11911: the captain's approval of a prerequisite publication is tied
+ * to the task's project and branch (docs/delivery-rigor.md), so it covers a
+ * later version of that branch once the reviewer clears the code at that
+ * version, with no new request or card. The reviewer cleared the effect's
+ * destination and audience at the version the captain was asked about; a
+ * later version changes only the code, which its own clearance covers.
+ * Another project or branch never matches, and a publication with no known
+ * outcome holds the branch until it is reconciled.
+ */
+export function laterBranchPublication(
+  state: LiveValidation | undefined,
+  head: string,
+  publication: BranchPublication | undefined,
+): ValidationPermission | undefined {
+  if (!state || !publication || unresolvedPublication(state, publication)) return undefined;
+  if (!validationCodeClearance(state, head)) return undefined;
+  return state.permissions.findLast(
+    (permission) =>
+      publishesBranch(permission, publication) &&
+      permission.request.head !== head &&
+      BRANCH_APPROVAL_STATES.includes(permission.state),
+  );
+}
+
+/**
+ * The approved prerequisite publication open_change consumes at this
+ * version: the one asked about at it and cleared there, or, on the same
+ * project and branch, an earlier one `laterBranchPublication` carries. With
+ * no change open yet, only an approval not yet used opens one, so a change
+ * whose branch was already published, such as one that merges in a batch,
+ * keeps its own route.
+ */
 export function earlyPublication(
   state: LiveValidation | undefined,
   head: string,
   existing = false,
+  publication?: BranchPublication,
 ): ValidationPermission | undefined {
-  return state?.permissions.find(
+  const exact = state?.permissions.find(
     (permission) =>
       permission.request.kind === "effect" &&
       permission.request.prerequisitePublication &&
@@ -780,4 +917,7 @@ export function earlyPublication(
         (existing && ["started", "unknown", "succeeded"].includes(permission.state))) &&
       validationCodeClearance(state, head)?.effects.includes(permission.request.id),
   );
+  if (exact) return exact;
+  const later = laterBranchPublication(state, head, publication);
+  return later && (existing || later.state === "approved") ? later : undefined;
 }

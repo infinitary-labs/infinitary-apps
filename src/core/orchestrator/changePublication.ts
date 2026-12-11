@@ -29,7 +29,7 @@ import {
 } from "../forge";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
-import { earlyPublication } from "../tasks/liveValidation";
+import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { requireNamed, requireNamedRange } from "../workspace/naming";
 import { checkedOutRefFor } from "../workspace/workspaceService";
@@ -556,14 +556,11 @@ export class ChangePublication {
       let validationHead: string | undefined;
       if (
         !existing &&
-        current.delivery?.liveValidation?.permissions.some(
-          (item) =>
-            item.request.kind === "effect" &&
-            item.request.prerequisitePublication &&
-            item.request.publication?.repoId === current.repoId &&
-            item.request.publication.branch === branch &&
-            (item.state === "started" || item.state === "unknown"),
-        )
+        current.repoId &&
+        unresolvedPublication(current.delivery?.liveValidation, {
+          repoId: current.repoId,
+          branch,
+        })
       )
         return "The earlier prerequisite publication has an unknown outcome. Reconcile it before another publication; a missing result does not prove it failed.";
       // A task with a review or a live-validation record carries it to the
@@ -584,7 +581,12 @@ export class ChangePublication {
         validationHead = head;
         this.options.tasks.delivery.recordChangeEvidence(taskId, { validationHead: head });
         const early =
-          earlyPublication(current.delivery?.liveValidation, head, Boolean(existing)) ??
+          earlyPublication(
+            current.delivery?.liveValidation,
+            head,
+            Boolean(existing),
+            current.repoId ? { repoId: current.repoId, branch } : undefined,
+          ) ??
           (existing
             ? current.delivery?.liveValidation?.permissions.find(
                 (item) =>

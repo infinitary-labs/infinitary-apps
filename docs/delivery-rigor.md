@@ -1047,7 +1047,7 @@ Its request names that finding's id in `diagnosticFor`; the host refuses one who
 A review with code findings that still holds that finding clears the diagnostic when it names it in `effects`; under code findings no other effect counts as cleared (`validationEffectClearance`).
 Clearing a diagnostic clears neither its finding nor the code: code clearance, accepted proof, publication and the merge read the review's code verdict as before, and the diagnostic still needs the captain's exact click or a named yes that still stands.
 
-A changed version or effect needs a new request and approval.
+A changed version or effect needs a new request and approval, except a later version of a branch an approved prerequisite publication covers (below).
 For `github_write`, `validationEffect` names that request: the gateway rechecks it when sending, including a previously kept write, and consumes it before the call.
 Other actions record `effect-state: started` before execution and an evidenced outcome afterward.
 An uncertain result stays unknown and is reconciled, never repeated.
@@ -1056,6 +1056,8 @@ The task's own pull request, ordinary checks and attachments are delivery rather
 A prerequisite publication uses its own exact-action card, not an `allowance`, and names this task's project and branch; the opening guard consumes its permission and opens a draft where supported, without granting final proof or merge.
 After proof a review accepted at the current head and a passed review cover it, the host marks that draft ready through the forge owner: GitHub's private GraphQL mutation or GitLab's removal of the `Draft: ` title prefix, never `github_write`.
 The prerequisite publication permission remains tied to the task's project and branch; later commits need their proof accepted at their own version, not another publication permission.
+A later version of that branch publishes under the same permission once the independent review clears its code at that version, with no new request or card: the builder records `effect-state: started` on the earlier request at the new version, or `open_change` consumes an approval not yet used, and the host checks the task's current project and branch, the code clearance at that version, and that no publication of the branch is started or unknown (`laterBranchPublication`).
+A new prerequisite publication request for a branch an approval already covers, at the same destination and audience, is refused with the id to start instead; another branch, project, destination or audience asks with its own request and card.
 A later ready reading settles an unknown readiness result as applied; a later still-draft reading settles it as not applied and permits a new idempotent readiness request.
 Overlapping readiness attempts do not send concurrently, and readiness failures never replace or prevent check readings.
 Readiness recorded as applied for a change number and head stops further readiness requests for that version, preserving a person's later return to draft; a newer commit still needs its own accepted proof and review.

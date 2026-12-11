@@ -156,7 +156,9 @@ object PhoneCardFileFetch {
 /**
  * The one open a card's rows run at a time, why each file last failed, and the copy the viewer shows (docs/android.md,
  * "Files on a card"). The copy goes when the viewer returns ([dismiss]), when another open starts, and, with the read,
- * when the rows that own this go ([close]): a card revised, answered or removed takes its rows away.
+ * when the rows that own this go ([close]): a card revised, answered or removed takes its rows away. A copy handed to the
+ * share sheet ([lend]) frees the rows at once and goes at the next open or with the rows, since the sheet's close is not
+ * heard.
  */
 class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val scope: CoroutineScope) {
     data class Reading(val id: String, val received: Int)
@@ -173,6 +175,9 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
 
     private var fetch: Job? = null
 
+    /** The copy the share sheet was handed, until the next open or the rows go. */
+    private var lent: File? = null
+
     /** The running read, for a test to await. */
     val pending: Job? get() = fetch
 
@@ -180,6 +185,8 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
     fun start(file: PhoneCardFile, read: suspend (Int) -> JsonElement) {
         fetch?.cancel()
         _state.value.shown?.let(store::remove)
+        lent?.let(store::remove)
+        lent = null
         _state.update { State(Reading(file.id, 0), it.failures - file.id, null) }
         lateinit var job: Job
         job = scope.launch {
@@ -217,9 +224,18 @@ class PhoneCardFileOpening(private val store: PhoneCardFileStore, private val sc
         _state.update { it.copy(shown = null) }
     }
 
+    /** The share sheet has the copy: the rows free up, and the copy stays for the app the person picks to read. */
+    fun lend() {
+        val shown = _state.value.shown ?: return
+        lent = shown
+        _state.update { it.copy(shown = null) }
+    }
+
     /** The rows went: the read stops and the copy goes. */
     fun close() {
         cancel()
         dismiss()
+        lent?.let(store::remove)
+        lent = null
     }
 }

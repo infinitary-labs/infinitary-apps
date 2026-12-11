@@ -868,21 +868,24 @@ class PhoneSession(
      * (INF-1059): Home draws a card from the first cards read while the other first reads are still out, and a reconnect
      * fails every read in flight. Only a removed phone or the caller's cancellation ends the wait.
      */
-    suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement {
+    suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement = readAcrossReaches(channel.raw, args)
+
+    private suspend fun readAcrossReaches(channel: String, args: List<JsonElement>): JsonElement {
         var asked = -1
         while (true) {
             inReach(after = asked)
             asked = reaches
-            try { return invoke(channel.raw, changes = false, args) } catch (_: PhoneError.Unavailable) {}
+            try { return invoke(channel, changes = false, args) } catch (_: PhoneError.Unavailable) {}
         }
     }
 
     /**
-     * One picture the captain sent, by its record and number from 1 (`inf:pictures:sent`); null when the read failed,
-     * which the row reads again the next time it appears or the computer comes back in reach.
+     * One picture the captain sent, by its record and number from 1 (`inf:pictures:sent`), waiting like a card's file:
+     * a reconnect inside `PATIENCE_MS` fails the read while the words never leave In reach, so a row waiting on the words
+     * would never read again. Null when the computer refused it or its answer cannot be read.
      */
     suspend fun sentPicture(sent: PhoneSentPictures, number: Int): PhoneSentPictureRead? = try {
-        PhoneSentPictureRead.read(read(PhoneRequest.`sentPicture`.raw, listOf(sent.owner, JsonPrimitive(number))))
+        PhoneSentPictureRead.read(readAcrossReaches(PhoneRequest.`sentPicture`.raw, listOf(sent.owner, JsonPrimitive(number))))
     } catch (error: CancellationException) {
         throw error
     } catch (_: Exception) {

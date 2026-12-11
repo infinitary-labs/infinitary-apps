@@ -208,6 +208,26 @@ class PhoneCardFilesTest {
         opening.close()
     }
 
+    @Test fun aCopyLentToTheShareSheetStaysUntilTheNextOpenOrTheRowsGo() = runTest {
+        val file = reference(tideTable)
+        val note = "date,time,height_m,kind\n".toByteArray()
+        val other = reference(note, "notes.csv")
+        val opening = PhoneCardFileOpening(store, this)
+        opening.start(file) { piece(file, tideTable, it) }
+        opening.pending?.join()
+        val lent = opening.state.value.shown!!
+        opening.lend()
+        assertNull(opening.state.value.shown)
+        assertArrayEquals(tideTable, lent.readBytes())
+        opening.start(other) { piece(other, note, it) }
+        opening.pending?.join()
+        assertFalse(lent.exists())
+        opening.lend()
+        assertEquals(listOf("notes.csv"), store.root.walkTopDown().filter { it.isFile }.map { it.name }.toList())
+        opening.close()
+        assertTrue(leftovers().isEmpty())
+    }
+
     @Test fun cancelWhileALaterPieceIsHeldLeavesNothing() = runTest {
         val file = reference(tideTable)
         val asked = CompletableDeferred<Unit>()

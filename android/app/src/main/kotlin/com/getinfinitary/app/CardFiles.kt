@@ -60,30 +60,30 @@ internal object CardFileViewer {
 
     fun authority(context: Context): String = "${context.packageName}.cardfiles"
 
-    /** Shows [copy] in the system viewer, or the share sheet when no app views its type; [returned] hears it come back. */
-    fun show(context: Context, copy: File, owner: Any, returned: () -> Unit): Boolean {
+    /**
+     * Shows [copy] in the system viewer, or the share sheet when no app views its type; [returned] hears the viewer come
+     * back, and [lent] hears the copy handed to the share sheet.
+     */
+    fun show(context: Context, copy: File, owner: Any, returned: () -> Unit, lent: () -> Unit): Boolean {
         val activity = context.activity() ?: return false
         val uri = FileProvider.getUriForFile(activity, authority(activity), copy)
         val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(copy.extension.lowercase()) ?: "application/octet-stream"
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        this.owner = owner
-        onReturn = returned
-        sharing = Sharing.None
         @Suppress("DEPRECATION")
         try {
             activity.startActivityForResult(view, REQUEST)
+            this.owner = owner
+            onReturn = returned
         } catch (_: ActivityNotFoundException) {
             val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             send.clipData = ClipData.newRawUri(copy.name, uri)
             try {
-                // The share sheet starts through a launcher that finishes at once, so a result would come back while the
-                // sheet still shows; its return is heard as this app's window taking focus back instead.
+                // The share sheet's close reaches this app by no signal it can trust: it starts through trampolines that
+                // answer a result and pause, resume and focus this app before the sheet shows. Its copy is lent instead.
                 activity.startActivity(Intent.createChooser(send, null))
-                sharing = Sharing.Shown
+                lent()
             } catch (_: ActivityNotFoundException) {
-                this.owner = null
-                onReturn = null
                 return false
             }
         }
@@ -95,31 +95,15 @@ internal object CardFileViewer {
         val heard = onReturn
         owner = null
         onReturn = null
-        sharing = Sharing.None
         heard?.invoke()
     }
-
-    /**
-     * MainActivity's window lost or regained focus: the share sheet took it, then gave it back as it closed. The sheet
-     * draws over the app without stopping or, through its launcher, reliably pausing it, so focus is what marks it.
-     */
-    fun focused(hasFocus: Boolean) {
-        if (!hasFocus && sharing == Sharing.Shown) sharing = Sharing.Behind
-        else if (hasFocus && sharing == Sharing.Behind) returned()
-    }
-
-    private enum class Sharing { None, Shown, Behind }
-
-    private var sharing = Sharing.None
 
     /** The rows that opened the viewer went: the viewer goes too, its copy with the rows. */
     fun close(context: Context, owner: Any) {
         if (this.owner !== owner) return
         this.owner = null
         onReturn = null
-        // The share sheet runs in the system's own activity, which this app cannot finish; its copy still goes.
-        if (sharing == Sharing.None) context.activity()?.finishActivity(REQUEST)
-        sharing = Sharing.None
+        context.activity()?.finishActivity(REQUEST)
     }
 
     private fun Context.activity(): Activity? {
@@ -162,7 +146,7 @@ private fun CardFileList(session: PhoneSession, cardId: String, files: List<Phon
     }
     LaunchedEffect(state.shown) {
         val copy = state.shown ?: return@LaunchedEffect
-        if (!CardFileViewer.show(context, copy, opening) { opening.dismiss() }) opening.dismiss()
+        if (!CardFileViewer.show(context, copy, opening, returned = opening::dismiss, lent = opening::lend)) opening.dismiss()
     }
     val folds = files.size > FOLD_AT
     // A file still opening keeps its row, and so its Cancel, when the list folds over it.

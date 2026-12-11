@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneLogSize
 import com.getinfinitary.kit.PhoneMessages
-import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSentFile
 import com.getinfinitary.kit.PhoneSentPictures
 import com.getinfinitary.kit.PhoneSession
@@ -86,10 +84,8 @@ private fun SentPictureRow(session: PhoneSession, sent: PhoneSentPictures) {
     val shown = remember(sent) { mutableStateMapOf<Int, ImageBitmap>() }
     val gone = remember(sent) { mutableStateMapOf<Int, Boolean>() }
     var open by remember(sent) { mutableStateOf<Int?>(null) }
-    val inReach = session.reach.collectAsState().value == PhoneReach.InReach
-    // Read once the row is drawn, and again each time the computer comes back in reach, for a picture whose read failed
-    // while it was away.
-    LaunchedEffect(sent, inReach) {
+    // Read once the row is drawn; a read a reconnect cuts off waits for the next reach inside `sentPicture`.
+    LaunchedEffect(sent) {
         for (index in sent.pictures.indices) {
             if (shown.containsKey(index) || gone.containsKey(index)) continue
             // Only the computer's word that a copy is gone or changed draws it gone; a read that failed stays unread.

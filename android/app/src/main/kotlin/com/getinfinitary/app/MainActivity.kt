@@ -62,11 +62,6 @@ class MainActivity : ComponentActivity() {
         if (requestCode == CardFileViewer.REQUEST) CardFileViewer.returned()
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        CardFileViewer.focused(hasFocus)
-    }
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         read(intent)

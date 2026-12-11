@@ -101,16 +101,18 @@ class CardsFilesJourney : TalkJourney() {
         closeViewer()
         noCopies("The viewer closed and left its copy")
 
-        // The tide table, two pieces, arrives whole and opens; its copy is the whole table, by its sha256.
+        // The tide table, two pieces, arrives whole and opens; its copy is the whole table, by its sha256. No app on the
+        // emulator views a table, so it goes to the share sheet, whose copy stays until the next open.
         open(lines[1])
         val tides = viewerShows("tide-table.csv")
         requireThat(sha256(tides) == digests[1], "The viewer's tide table is not the whole file")
         closeViewer()
-        noCopies("The viewer closed and left its copy")
 
-        // The card goes while its viewer shows: the viewer goes with it, and so does the copy.
+        // The card goes while its viewer shows: the viewer goes with it, and so does the copy. Opening it took the shared
+        // table's copy away.
         open(lines[0])
         viewerShows("harbour-launch-window.pdf")
+        requireThat(copies().map { it.name } == listOf("harbour-launch-window.pdf"), "The next open left the shared copy: ${copies()}")
         home("close-titled", body = title)
         requireSoon("The viewer outlived its card", 20_000) { device.currentPackageName == PACKAGE }
         noCopies("The card went and left its copy")

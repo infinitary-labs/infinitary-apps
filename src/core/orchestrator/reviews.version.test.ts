@@ -24,6 +24,7 @@ import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { CrewmateSpec } from "./crewSession";
 import { REVIEW_BRIEF_OPENING } from "./intentBrief";
+import { PUSH_CONDITION_OWED } from "./reviewBrief";
 import { earlierPassText } from "./reportWakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -594,6 +595,8 @@ describe("a review bound to the version it read (INF-3141)", () => {
       expect(first.split("Assigned live-validation record:")).toHaveLength(2);
       expect(first).not.toContain(REVIEW_BRIEF_OPENING);
       expect(first).not.toContain("Intent: fix. Committed the flush.");
+      // The plan moves the push condition from confirming the pre-push checks to owing them.
+      expect(first).toContain(PUSH_CONDITION_OWED);
       read();
       await reportTurn(reviewer, reviewId, "Read the plan.");
       await plan(1, "Run the meter test with a flush that takes a second.");
@@ -605,6 +608,8 @@ describe("a review bound to the version it read (INF-3141)", () => {
       );
       expect(second).not.toContain("- scenario meter-runs: ");
       expect(second).not.toContain("Assigned live-validation record:");
+      expect(second).not.toContain(PUSH_CONDITION_OWED);
+      expect(second).toMatch(/Left out as unchanged since your last read: [^\n]*the push condition/);
 
       reviewer.emit({
         type: "turn_failed",

@@ -176,8 +176,8 @@ function seed(userDataDir: string) {
 
 type KeptRow = { lane: string; minutes: number; whole_minutes: number };
 
-const keptOf = (page: Page, id: string) =>
-  page.evaluate(
+async function keptOf(page: Page, id: string): Promise<KeptRow[]> {
+  const answer = await page.evaluate(
     (taskId) =>
       window.infinitary.plugins.read(
         "sql",
@@ -188,7 +188,14 @@ const keptOf = (page: Page, id: string) =>
         { sql: ["v_task_time_v1"] as never },
       ),
     id,
-  ) as Promise<{ rows: KeptRow[] }>;
+  );
+  if ("refused" in answer) throw new Error(`the view's read was refused: ${answer.message}`);
+  return answer.rows.map((row) => ({
+    lane: String(row.lane),
+    minutes: Number(row.minutes),
+    whole_minutes: Number(row.whole_minutes),
+  }));
+}
 
 /**
  * The plan for outside request #457, part time-across-tasks: "At each
@@ -207,8 +214,8 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
 
     const before =
       await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
-        expect((await keptOf(page, earlier.id)).rows).toEqual([]);
-        expect((await keptOf(page, harbour.id)).rows).toEqual([]);
+        expect(await keptOf(page, earlier.id)).toEqual([]);
+        expect(await keptOf(page, harbour.id)).toEqual([]);
         await showCard(page, CARD_TITLE);
         const body = cardBody(page, CARD_TITLE);
         // The card's read is granted and answered before any task keeps time.
@@ -233,7 +240,7 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
 
       const time = (await detail()).time;
       if (!time) throw new Error("the closed task reads no time");
-      const kept = (await keptOf(page, harbour.id)).rows;
+      const kept = await keptOf(page, harbour.id);
       expect(kept.map((row) => row.lane).sort()).toEqual([...TASK_TIME_LANES].sort());
       for (const lane of time.lanes)
         expect(kept.find((row) => row.lane === lane.lane)?.minutes, lane.lane).toBe(
@@ -246,7 +253,7 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
       expect(kept.find((row) => row.lane === "waiting-in-line")?.minutes).toBe(5);
       await runFromSearch(app, page, "cards.show-timeline");
       await expect(recordTab(page, "timeline")).toHaveAttribute("aria-selected", "true");
-      expect((await keptOf(page, earlier.id)).rows).toEqual([]);
+      expect(await keptOf(page, earlier.id)).toEqual([]);
     });
 
     await test.step("the card's one query sums the week by lane, and redraws after the close", async () => {

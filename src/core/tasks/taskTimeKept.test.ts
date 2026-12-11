@@ -104,7 +104,7 @@ describe("a finished task's time, kept", () => {
     expect(reads).toBe(1);
     // A later write on the closed task reads and keeps nothing more.
     setClock(200);
-    tasks.note(task.id, "A line after the close", {});
+    tasks.note(task.id, "A line after the close", { news: false });
     expect(reads).toBe(1);
   });
 
@@ -115,7 +115,7 @@ describe("a finished task's time, kept", () => {
     tasks.close(earlier.id, { status: "done", reason: "finished", actor: "host" });
     tasks.keepTimeAtClose(readWithTurn(tasks));
     setClock(60);
-    tasks.note(earlier.id, "Read again after the reader exists", {});
+    tasks.note(earlier.id, "Read again after the reader exists", { news: false });
     expect(keptOf(db, earlier.id).size).toBe(0);
     expect(db.prepare("SELECT COUNT(*) AS n FROM task_time_totals").get()).toEqual({ n: 0 });
   });
@@ -215,7 +215,7 @@ describe("v_task_time_v1 gives back what each close kept", () => {
       records = Array.from({ length: pick(9) }, () => {
         const from = at(start) + pick(1_200 * MIN);
         return {
-          record: TASK_TIME_RECORDS[pick(TASK_TIME_RECORDS.length)],
+          record: TASK_TIME_RECORDS[pick(TASK_TIME_RECORDS.length)] ?? "crew-turn",
           from,
           to: random() < 0.2 ? null : from + pick(400 * MIN),
         };

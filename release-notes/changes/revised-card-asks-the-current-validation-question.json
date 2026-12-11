@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "revised-card-asks-the-current-validation-question",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "An approval question comes back with the current version when the work moves on",
+      "body": "When a crewmate asks you to approve a live check or an action, and the change gets a new version while that question waits, the card now updates to the question for the current version and your click answers it. Before, the card could keep holding the earlier question and the crewmate could not put the current one up, so the change waited on a question you could no longer answer.",
+      "noPicture": "This changes when an approval question can be asked again, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

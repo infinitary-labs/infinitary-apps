@@ -490,12 +490,18 @@ export function recordValidation(
       )
         fail("Bind an open decision to a current unanswered request.");
       // INF-1824: gaps of one version share one checklist card; any other
-      // request keeps its own decision.
+      // request keeps its own decision. One decision is the exact card offer
+      // the captain clicks (`decideValidation` counts a click only on the card
+      // and offer it was made on), so a binding left on an offer the card has
+      // since replaced answers nothing: it holds no other request's binding,
+      // whatever version that ask was made at.
+      const offer = context.decision.offer;
       const shared = state.permissions.filter(
         (other) =>
           other !== permission &&
           other.state === "requested" &&
-          other.decision?.card === input.card,
+          other.decision?.card === input.card &&
+          other.decision.offer === offer,
       );
       if (
         shared.length &&

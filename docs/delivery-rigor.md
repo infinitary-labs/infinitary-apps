@@ -1091,6 +1091,7 @@ A planned gap is the exception: for a required scenario whose plan names no `obs
 The host refuses a planned gap for a supplementary scenario or one that names `observedBy`, whose gap is asked from a run.
 The builder promptly asks through the same decision binding, giving the alternatives and their results, and ways to close the gap.
 Every gap of one version goes on one card: `validation_request` names one request and the rest in `gaps` (captain's INF-1824 plan).
+One decision is one card offer: the captain's click counts only on the card and the offer it was made on, so a revision replaces that offer, the ask left on the earlier one answers nothing, and it holds no other request's binding on that card, whatever version that ask was made at (`decideValidation`, `recordValidation`).
 The first mate may ask the same question on its own card (INF-11899 part G): `emit_card` with `task_id` and `validation_request` naming that task's recorded gap requests by id.
 The host refuses it without `task_id`, for a request that is not one of that task's gaps, and beside a merge, settle or write, as it refuses the builder's card; it draws the same panel or checklist, and the captain's click records the exceptions on that task exactly as the builder's card does (`firstmateGapQuestion`, `src/core/orchestrator/validationQuestion.ts`).
 The builder never saw that card, so the app tells it which gaps the click accepted and which stay held (`validation-gaps-decided`); a click the host refuses tells it to ask about the current gap on its own card.

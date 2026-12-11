@@ -930,6 +930,24 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
       ...(ticked ? { ticked } : {}),
     });
   }
+  // The same card at one of its own offers: a revision shows a new offer, as
+  // the host's own binding does (`validationQuestion`'s record).
+  function bind(
+    state: LiveValidation,
+    card: string,
+    offer: string,
+    requests: string[],
+    at = head,
+  ): LiveValidation {
+    let bound = state;
+    for (const request of requests)
+      bound = recordValidation(
+        bound,
+        { kind: "decision", request, card, action: "accept" },
+        { ...ctx, head: at, decision: { offer } },
+      );
+    return bound;
+  }
   const answeredCards = (state: LiveValidation) =>
     new Set(state.permissions.flatMap((item) => (item.answer ? [item.decision?.card] : []))).size;
   const gapRequest = (state: LiveValidation, scenarioId: string, id: string, at = head) => {
@@ -1344,6 +1362,99 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
       ctx,
     );
     expect(() => decide(effect, "both", ["gap-one", "shared-comment"])).toThrow("only one");
+  });
+
+  // Reported against the installed app: once a commit landed while its card
+  // waited, the crewmate could not bind the card's new request at all, because
+  // the ask that card no longer shows still counted as sharing it.
+  it("a card revised after a new commit binds its new request, and the replaced offer answers nothing", () => {
+    const comment = (id: string, at: string) => ({
+      kind: "request" as const,
+      request: {
+        kind: "effect" as const,
+        id,
+        head: at,
+        scenario: claudeCheck.id,
+        action: "Comment once on a test pull request",
+        destination: "The project's repository",
+        audience: "Project collaborators",
+        visibility: "others" as const,
+        persistent: true,
+        purpose: "Check the real workflow trigger",
+        lastingEffects: "One comment",
+        cleanup: "Delete the comment",
+        access: "The app's GitHub sign-in",
+        preChange: true,
+        prerequisitePublication: false,
+      },
+    });
+    const bound = bind(
+      ask(planned([claudeCheck]), comment("comment-first", head)),
+      "comment-proof",
+      "comment-proof-v1",
+      ["comment-first"],
+    );
+    // The crewmate commits while the card waits, then asks about the new version.
+    const next = ask(bound, comment("comment-next", later), later);
+    const revised = bind(next, "comment-proof", "comment-proof-v2", ["comment-next"], later);
+    const clicked = decideValidation(revised, {
+      card: "comment-proof",
+      offer: "comment-proof-v2",
+      action: "accept",
+      label: "Comment once",
+      head: later,
+      at: 6,
+    });
+    // The click on the offer the card shows approves only its own request; the
+    // ask left on the replaced offer stays unanswered, never approved.
+    expect(clicked.permissions.map((item) => [item.request.id, item.state])).toEqual([
+      ["comment-first", "requested"],
+      ["comment-next", "approved"],
+    ]);
+    // The exact version still decides whether an approval stands.
+    expect(() =>
+      decideValidation(clicked, {
+        card: "comment-proof",
+        offer: "comment-proof-v1",
+        action: "accept",
+        label: "Comment once",
+        head: later,
+        at: 7,
+      }),
+    ).toThrow("version changed");
+  });
+
+  it("a revised card asks the next version's gaps, while one offer never mixes two versions", () => {
+    const devices = [
+      { ...scenario, id: "device-a", action: "Prove device-a on the real device." },
+      { ...scenario, id: "device-b", action: "Prove device-b on the real device." },
+    ];
+    let state = observed(planned(devices), head, "r1", ["device-a", "device-b"]);
+    for (const check of devices) state = ask(state, gapRequest(state, check.id, `gap-${check.id}`));
+    state = bind(state, "gaps", "gaps-v1", ["gap-device-a", "gap-device-b"]);
+    // A new version lands; its gaps go on the same card, revised.
+    state = observed(planned(devices, state, later), later, "r2", ["device-a", "device-b"]);
+    const newer = ["gap-device-a-next", "gap-device-b-next"];
+    for (const [index, check] of devices.entries())
+      state = ask(state, gapRequest(state, check.id, newer[index]!, later), later);
+    // One offer still asks about one version, whatever the card bound before it.
+    expect(() => bind(state, "gaps", "gaps-v1", [newer[0]!], later)).toThrow("only one");
+    const revised = bind(state, "gaps", "gaps-v2", newer, later);
+    const clicked = decideValidation(revised, {
+      card: "gaps",
+      offer: "gaps-v2",
+      action: "accept",
+      label: "Accept",
+      head: later,
+      at: 8,
+      ticked: newer,
+    });
+    expect(clicked.permissions.map((item) => [item.request.id, item.state])).toEqual([
+      ["gap-device-a", "requested"],
+      ["gap-device-b", "requested"],
+      ["gap-device-a-next", "approved"],
+      ["gap-device-b-next", "approved"],
+    ]);
   });
 
   it("INF-1731: a reworded check keeps its accepted gap, so the gap is asked about once", () => {

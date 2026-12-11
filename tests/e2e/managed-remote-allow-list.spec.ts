@@ -65,7 +65,8 @@ test("the organization's list keeps each kind of remote connection open or close
     expect(await view.closed).toBe(1006);
     expect(await firstPhone.closed).toBe(1006);
     await expect(connectClient(phone, asPhone)).rejects.toThrow("refused: 401");
-    await answers(work);
+    // Work asks only work's own channels; its refusal of a window's request is still an answer.
+    await expect(answers(work)).rejects.toThrow("inf:cards:list is answered only on");
     await expect(add("mac")).toBeVisible();
     await expect(add("phone")).toHaveCount(0);
     await expect(add("user")).toHaveCount(0);

@@ -253,6 +253,20 @@ describe("a person's hook", () => {
     const asked = await beforeCall(crewHooks(hooks), "claude", work, "Bash", { command: "deploy" });
     expect(asked.stop).toMatchObject({ answer: "ask" });
     expect(asked.stop?.words).toContain("deploys need a person");
+
+    const deny = script(
+      "deny.sh",
+      `cat >/dev/null; echo '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"no force pushes"}}'`,
+    );
+    const denying = store({
+      PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: deny }] }],
+    });
+    await turnOnFirst(denying);
+    const denied = await beforeCall(crewHooks(denying), "claude", work, "Bash", {
+      command: "git push --force",
+    });
+    expect(denied.stop?.answer).toBe("deny");
+    expect(denied.stop?.words).toContain("no force pushes");
   });
 
   it("stops the call when its hook runs past its time limit", async () => {

@@ -63161,33 +63161,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `إن بقي عمل يعمل عند ${time2}، يُترك التحديث.`;
+        return `إن بقي عمل يعمل عند ${time2}، يُوقَف حينها ويُكمل بعد التحديث.`;
       case "de":
-        return `Läuft um ${time2} noch Arbeit, wird das Update zurückgestellt.`;
+        return `Läuft um ${time2} noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.`;
       case "es":
-        return `Si a las ${time2} sigue habiendo trabajo en curso, la actualización se deja pasar.`;
+        return `Si a las ${time2} sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.`;
       case "fr":
-        return `Si du travail tourne encore à ${time2}, la mise à jour est abandonnée.`;
+        return `Si du travail tourne encore à ${time2}, il est alors arrêté et reprend après la mise à jour.`;
       case "ja":
-        return `${time2} になっても作業が実行中なら、アップデートは見送られます。`;
+        return `${time2} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。`;
       case "ko":
-        return `${time2}에도 작업이 실행 중이면 업데이트는 미뤄져요.`;
+        return `${time2}에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.`;
       case "pt-BR":
-        return `Se ainda houver trabalho rodando às ${time2}, a atualização é deixada de lado.`;
+        return `Se ainda houver trabalho rodando às ${time2}, ele é interrompido e continua depois da atualização.`;
       case "ru":
-        return `Если в ${time2} работа ещё будет идти, обновление прервётся.`;
+        return `Если в ${time2} работа ещё будет идти, она будет остановлена и продолжится после обновления.`;
       case "vi":
-        return `Nếu công việc vẫn đang chạy vào lúc ${time2}, đợt cập nhật sẽ được bỏ qua.`;
+        return `Nếu công việc vẫn đang chạy vào lúc ${time2}, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.`;
       case "zh-Hans":
-        return `如果到 ${time2} 仍有工作在运行，这次更新会被放弃。`;
+        return `如果到 ${time2} 仍有工作在运行，届时会停下，并在更新后继续。`;
       case "zh-Hant":
-        return `如果到 ${time2} 仍有工作在執行，這次更新會被放棄。`;
+        return `如果到 ${time2} 仍有工作在執行，屆時會停下，並在更新後繼續。`;
       case "en-XA":
-        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, ţĥé ûþðáţé îš ļéţ ĝö. ~~~~~~~~~~~~~~~]`;
+        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, îţ îš šţöþþéð ţĥéñ áñð çáŕŕîéš öñ áƒţéŕ ţĥé ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If work still runs at ‬${time2}‮, the update is let go.‬`;
+        return `‮If work still runs at ‬${time2}‮, it is stopped then and carries on after the update.‬`;
     }
-    return `If work still runs at ${time2}, the update is let go.`;
+    return `If work still runs at ${time2}, it is stopped then and carries on after the update.`;
   }
   function devicesUpdateWaitingFor(input2) {
     const tasks = input2.tasks;
@@ -204703,33 +204703,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `إن بقي عمل يعمل عند ${time2}، يُترك التحديث وينتظرك.`;
+        return `إن بقي عمل يعمل عند ${time2}، يُوقَف حينها ويُكمل بعد التحديث.`;
       case "de":
-        return `Läuft um ${time2} noch Arbeit, wird das Update zurückgestellt und wartet auf dich.`;
+        return `Läuft um ${time2} noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.`;
       case "es":
-        return `Si a las ${time2} sigue habiendo trabajo en curso, la actualización se deja pasar y te espera.`;
+        return `Si a las ${time2} sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.`;
       case "fr":
-        return `Si du travail tourne encore à ${time2}, la mise à jour est abandonnée et vous attend.`;
+        return `Si du travail tourne encore à ${time2}, il est alors arrêté et reprend après la mise à jour.`;
       case "ja":
-        return `${time2} になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。`;
+        return `${time2} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。`;
       case "ko":
-        return `${time2}에도 작업이 실행 중이면 업데이트는 미뤄지고 당신을 기다려요.`;
+        return `${time2}에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.`;
       case "pt-BR":
-        return `Se ainda houver trabalho rodando às ${time2}, a atualização é deixada de lado e espera por você.`;
+        return `Se ainda houver trabalho rodando às ${time2}, ele é interrompido e continua depois da atualização.`;
       case "ru":
-        return `Если в ${time2} работа ещё будет идти, обновление прервётся и будет ждать вас.`;
+        return `Если в ${time2} работа ещё будет идти, она будет остановлена и продолжится после обновления.`;
       case "vi":
-        return `Nếu công việc vẫn đang chạy lúc ${time2}, bản cập nhật sẽ được tạm gác và chờ bạn.`;
+        return `Nếu công việc vẫn đang chạy lúc ${time2}, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.`;
       case "zh-Hans":
-        return `如果到 ${time2} 仍有工作在运行，这次更新会被放弃，等你再选择。`;
+        return `如果到 ${time2} 仍有工作在运行，届时会停下，并在更新后继续。`;
       case "zh-Hant":
-        return `如果到 ${time2} 仍有工作在執行，這次更新會被放棄，等你再選擇。`;
+        return `如果到 ${time2} 仍有工作在執行，屆時會停下，並在更新後繼續。`;
       case "en-XA":
-        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, ţĥé ûþðáţé îš ļéţ ĝö áñð ŵáîţš ƒöŕ ýöû. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, îţ îš šţöþþéð ţĥéñ áñð çáŕŕîéš öñ áƒţéŕ ţĥé ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If work still runs at ‬${time2}‮, the update is let go and waits for you.‬`;
+        return `‮If work still runs at ‬${time2}‮, it is stopped then and carries on after the update.‬`;
     }
-    return `If work still runs at ${time2}, the update is let go and waits for you.`;
+    return `If work still runs at ${time2}, it is stopped then and carries on after the update.`;
   }
   function updateSourceAhead(input2) {
     const branch = input2.branch;

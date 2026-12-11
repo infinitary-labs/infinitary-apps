@@ -221,9 +221,9 @@ describe("an organization's hook on the boxed Claude client", () => {
 
 /**
  * The same, with the client's real managed tier: the file Claude Code reads
- * on Linux, `/etc/claude-code/managed-settings.json`, which only a run that
- * may write there makes writable and names in
- * `INFINITARY_CLAUDE_MANAGED_TIER_FILE`. The client reads it for itself and
+ * on Linux, `/etc/claude-code/managed-settings.json`, which only
+ * `claude-managed-tier.yml` on a throwaway hosted runner makes writable and
+ * names in `INFINITARY_CLAUDE_MANAGED_TIER_FILE`. The client reads it for itself and
  * the app's own settings reader reads it as the computer's, so this checks
  * the premise the skip rests on: the client runs its tier's hooks in a
  * crewmate's session, so an organization's hook it holds runs once, and its

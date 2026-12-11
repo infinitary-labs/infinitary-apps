@@ -6,6 +6,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -97,7 +98,7 @@ class CardsMergeJourney : Journey() {
         }
         seeText(READING_NOTE_WORDS, BODY_MS)
         home("show-titled", body = title)
-        showCard(title)
+        pageTo(title)
         reveal(inCard(page, "card-reply").text(words), "the typed words, kept through Put aside")
 
         val news = home("merge-news").getString("title")
@@ -107,7 +108,7 @@ class CardsMergeJourney : Journey() {
             .getJSONObject("merge")
         assertEquals("The words in the reply went with the choice: $past", words,
             written(past.getJSONArray("answers"), fixture.getString("anythingElse")))
-        showCard(news)
+        pageTo(news)
         putAside(pageOf(news), news)
     }
 
@@ -116,7 +117,7 @@ class CardsMergeJourney : Journey() {
         val title = fixture.getString("title")
         val taskId = fixture.getString("taskId")
         val cardId = fixture.getString("id")
-        showCard(title)
+        pageTo(title)
         val page = pageOf(title)
         assertEquals("The answer note's one button\n${dump()}", DONE, label(reveal(inCard(page, "note-done"), "the note's Done")))
         reveal(By.text(fixture.getString("answerText")), "the answer's words", BODY_MS)
@@ -129,7 +130,7 @@ class CardsMergeJourney : Journey() {
         assertTrue("Its task still waits on you: $aside", aside.getBoolean("ready"))
 
         home("show-titled", body = title)
-        showCard(title)
+        pageTo(title)
         reveal(inCard(page, "note-done"), "the note's Done, back with its card")
         openRecord(taskId)
         requireVisible(By.res("record-answer-done").enabled(true), "the record's Done")
@@ -138,7 +139,7 @@ class CardsMergeJourney : Journey() {
         assertEquals("Hiding the record never answers its task: $hidden", "active", hidden.getString("status"))
         assertTrue("Its task still waits on you: $hidden", hidden.getBoolean("ready"))
         tab("home")
-        showCard(title)
+        pageTo(title)
         openRecord(taskId)
         tap(By.res("record-answer-done").enabled(true))
         assertTrue("The record's Done stayed after its press\n${dump()}", waitForGone(By.res("record-answer-done")))
@@ -152,7 +153,7 @@ class CardsMergeJourney : Journey() {
         val next = home("answer-note-fixture")
         val nextTitle = next.getString("title")
         val nextTaskId = next.getString("taskId")
-        showCard(nextTitle)
+        pageTo(nextTitle)
         val nextPage = pageOf(nextTitle)
         assertEquals("The answer note's one button\n${dump()}", DONE, label(reveal(inCard(nextPage, "note-done"), "the note's Done")))
         val dones = device.findObjects(By.clickable(true).hasAncestor(By.res(nextPage))).count { label(it) == DONE }
@@ -211,7 +212,7 @@ class CardsMergeJourney : Journey() {
         val fixture = home("held-card-fixture")
         val held = fixture.getString("held")
         val ready = fixture.getString("ready")
-        showCard(ready)
+        pageTo(ready)
         picture("card-readiness-waiting-with-ready-sibling")
         // A stage of one card draws no pager, so a held card that became a page would draw one.
         requireAbsent(By.res("card-pager"), "A held card is not a page")
@@ -247,12 +248,12 @@ class CardsMergeJourney : Journey() {
         val fixture = home("shared-seen-fixture")
         val leader = fixture.getString("leader")
         val target = fixture.getString("target")
-        showCard(leader)
+        pageTo(leader)
         home("shared-seen-mark")
         cardTitle(leader)
         picture("shared-seen-read-elsewhere")
         home("shared-seen-answer")
-        showCard(target)
+        pageTo(target)
         val read = home("shared-seen-wait")
         assertTrue("The phone's reading reached the computer: $read", read.getJSONObject("card").getBoolean("currentUpdateSeen"))
         settleOn(target, "2 of 2")
@@ -262,7 +263,7 @@ class CardsMergeJourney : Journey() {
     private fun chevronsGoRound() {
         val titles = strings(home("pager-ring-fixture").getJSONArray("titles"))
         assertEquals("The ring holds three cards: $titles", 3, titles.size)
-        showCard(titles[0])
+        pageTo(titles[0])
         settleOn(titles[0], "1 of 3")
         chevron(next = true)
         settleOn(titles[1], "2 of 3")
@@ -279,7 +280,7 @@ class CardsMergeJourney : Journey() {
         val fixture = home("ended-card-fixture")
         val id = fixture.getString("id")
         val title = fixture.getString("title")
-        showCard(title)
+        pageTo(title)
         val page = pageOf(title)
         assertEquals("The ended card's one button\n${dump()}", fixture.getString("close"),
             label(reveal(inCard(page, "note-done"), "the ended card's Close")))
@@ -296,10 +297,10 @@ class CardsMergeJourney : Journey() {
         val titles = strings(home("next-card-fixture").getJSONArray("titles"))
         assertEquals("The fixture raises four cards: $titles", 4, titles.size)
         for (title in titles) {
-            showCard(title)
+            pageTo(title)
             home("seen-wait", body = title)
         }
-        showCard(titles[1])
+        pageTo(titles[1])
         home("close-titled", body = titles[1])
         assertTrue("The closed card stayed on Home\n${dump()}", waitForGone(By.res("card-title").text(titles[1])))
         settleOn(titles[2], "2 of 3")
@@ -364,6 +365,20 @@ class CardsMergeJourney : Journey() {
 
     private fun failOnGaps() {
         if (gaps.isNotEmpty()) throw AssertionError(gaps.joinToString("\n\n"))
+    }
+
+    /**
+     * The card titled so, reached through the pager's chevrons. The pager is read afresh for each press: cards arriving
+     * from the computer redraw it between a read and a press, which the harness's showCard does not survive.
+     */
+    private fun pageTo(title: String) {
+        val shown = By.res("card-title").text(title)
+        repeat(MOST_PRESSES) {
+            if (device.wait(Until.hasObject(shown), 1_500)) return
+            runCatching { device.findObject(By.res("card-pager"))?.children?.lastOrNull { it.isClickable }?.click() }
+            device.waitForIdle()
+        }
+        if (!device.hasObject(shown)) throw AssertionError("The card titled $title never came to the stage\n${dump()}")
     }
 
     private fun inCard(page: String, tag: String): BySelector = By.res(tag).hasAncestor(By.res(page))
@@ -529,6 +544,7 @@ class CardsMergeJourney : Journey() {
         const val BACK_IN_REACH_MS = 40_000L
         const val MOST_SCROLLS = 12
         const val MOST_LEVELS = 4
+        const val MOST_PRESSES = 16
         val ANY_WORDS: Pattern = Pattern.compile(".+", Pattern.DOTALL)
     }
 }

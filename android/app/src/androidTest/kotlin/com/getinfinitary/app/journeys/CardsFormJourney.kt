@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -82,14 +83,22 @@ class CardsFormJourney : Journey() {
         settleOn(choice, leaving = second)
         picture("card-row")
 
-        // A drag that starts on the body's own slider moves the slider and never the card.
+        // A drag that starts on the body's own slider moves the slider and never the card. The finger rests on the slider
+        // for 50 ms, then drags slowly for 600 ms, as the iPhone's press and slow drag do.
         val shownPlace = place()
         val depth = reveal(By.clazz("android.widget.SeekBar"), "the body's Chart depth slider").visibleBounds
         requireVisible(By.text("Chart depth 8"), "the slider at the fixture's depth before the drag", 2_000)
-        device.swipe(depth.left + depth.width() * 8 / 10, depth.centerY(), depth.left + depth.width() / 20, depth.centerY(), 60)
-        requireVisible(By.text(Pattern.compile("Chart depth (?!8$)\\d+")), "the slider's new depth")
-        assertEquals("A drag on the body's slider changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
-        assertEquals("A drag on the body's slider changed cards\n${dump()}", shownPlace, place())
+        val from = Point(depth.left + depth.width() * 8 / 10, depth.centerY())
+        val to = depth.left + depth.width() / 20
+        device.swipe(arrayOf(from, from) + (1..12).map { Point(from.x + (to - from.x) * it / 12, from.y) }, 10)
+        device.waitForIdle()
+        val stayed = shownColumn()?.resourceName == choiceColumn && place() == shownPlace
+        gap(stayed, "INF-11855", "A drag on the body's slider changed cards")
+        if (!stayed) {
+            chevron(next = false)
+            eventually("The row never came back to the choice") { shownColumn()?.resourceName == choiceColumn && place() == shownPlace }
+        }
+        gap(waitFor(By.text(Pattern.compile("Chart depth (?!8$)\\d+")), 2_000) != null, "INF-11855", "A drag on the body's slider left it at its depth")
         val row = requireVisible(By.res("card-row"), "the card row").visibleBounds
         device.swipe(row.centerX(), row.top + row.height() * 6 / 10, row.centerX() - 30, row.top + row.height() * 6 / 10 - 160, 40)
         device.waitForIdle()
@@ -120,6 +129,21 @@ class CardsFormJourney : Journey() {
         val staged = values(answers, "chart").firstOrNull() ?: throw AssertionError("The staged chart did not leave with the choice: $past")
         assertEquals("The chart left staged at zoom 2: $past", 2, JSONObject(staged).getInt("zoom"))
         assertEquals("choose", past.getJSONObject("ending").getString("actionId"))
+        failOnGaps()
+    }
+
+    /**
+     * Steps where Android still differs from the iPhone, each owned by an open task: checked where they happen and
+     * failed once the journey ends, so every later step still runs and is proved.
+     */
+    private val gaps = mutableListOf<String>()
+
+    private fun gap(holds: Boolean, owner: String, what: String) {
+        if (!holds) gaps += "$what ($owner)\n${dump()}"
+    }
+
+    private fun failOnGaps() {
+        if (gaps.isNotEmpty()) throw AssertionError(gaps.joinToString("\n\n"))
     }
 
     /** The channels of every card change the phone sent the home. */

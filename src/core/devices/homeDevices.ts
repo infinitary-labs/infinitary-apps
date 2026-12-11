@@ -78,7 +78,7 @@ import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
+import { announcedFor, dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
 import { avahiAnnounceArgs } from "./avahi";
 import { CardAdds } from "./cardAdds";
 import { ownComputerName, ownNetworkNames } from "./computerName";
@@ -668,7 +668,7 @@ export async function startHomeDevices(options: {
   });
   const announceFor = () =>
     homeAnnouncement.devicesChanged(
-      workClosed() ? [] : devices.list(),
+      announcedFor(devices.list(), remoteAllows),
       devices.phoneMayJoin(),
       new Set(devices.sshConnections().map((each) => each.deviceId)),
     );

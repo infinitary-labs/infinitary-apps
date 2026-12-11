@@ -60,14 +60,18 @@ describe("remote access by kind", () => {
     return { open, remoteAllows: (kind: string) => open.has(kind) };
   };
 
-  it("refuses a link for another user here while only phones are allowed", () => {
+  it("refuses a link for another user here or another computer while only phones are allowed", () => {
     const { remoteAllows } = allowing("phones");
     const { pairing } = pairingAt(remoteAllows);
     expect(() => pairing.invite({ kind: "work" })).toThrow(
       "Your organization does not allow this kind of remote connection on this computer.",
     );
+    // A computer's link, which no phone needs: a phone has a link of its own.
+    expect(() => pairing.invite({ kind: "mac" })).toThrow(
+      "Your organization does not allow this kind of remote connection on this computer.",
+    );
     expect(pairing.phoneMayJoin()).toBe(false);
-    pairing.invite({ kind: "view" });
+    pairing.invite({ kind: "mac", phone: true });
     expect(pairing.phoneMayJoin()).toBe(true);
   });
 

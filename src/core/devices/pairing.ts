@@ -755,6 +755,11 @@ export class DevicePairing implements PairedDevices {
    * Whether a socket dials from this Mac itself, as this Mac finds it from
    * the address it came from, never while it stands in for another Mac.
    */
+  /** This computer's addresses for a socket's route, none while a test stands in another computer. */
+  private routeInterfaces(): NodeJS.Dict<NetworkInterfaceInfo[]> {
+    return this.joinsFromAnotherMac ? {} : this.interfaces();
+  }
+
   private dialsFromThisMac(address: string | undefined): boolean {
     return !this.joinsFromAnotherMac && isThisMachine(address, this.interfaces());
   }
@@ -972,7 +977,7 @@ export class DevicePairing implements PairedDevices {
       !remoteMayConnect(
         this.allows,
         { kind, phone: isPhone({ system }), onThisMac },
-        socketRoute(on.socket),
+        socketRoute(on.socket, this.routeInterfaces()),
       )
     )
       return { ok: false, refused: "unknown", reason: REMOTE_KIND_NOT_ALLOWED };
@@ -1150,7 +1155,7 @@ export class DevicePairing implements PairedDevices {
           phone: isPhone({ system: this.systems.get(entry.id)?.system }),
           onThisMac: entry.onThisMac,
         },
-        socketRoute(request.socket),
+        socketRoute(request.socket, this.routeInterfaces()),
       )
     )
       return null;

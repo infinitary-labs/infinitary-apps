@@ -304,7 +304,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   /** Whether the policy still admits a device's connection, in its role once welcomed. */
   const admitted = (client: Client): boolean => {
     if (client.local) return true;
-    const phone = isPhone({ system: devices.systemOf(client.device.id) });
+    const phone = isPhone({ system: devices.systemOf(client.device.id) ?? client.helloSystem });
     const device = { phone, onThisMac: client.device.onThisMac };
     return client.role
       ? allowListAdmits(allows, { ...device, role: client.role, route: client.reached })
@@ -491,7 +491,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       for (const server of remoteServers) server.close();
     }
     for (const socket of remoteSockets)
-      if (remoteOff() || (networkOff() && socketRoute(socket) !== "loopback")) socket.destroy();
+      if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
     for (const client of run?.clients ?? []) {
       if (!admitted(client)) {
         client.closing = true;
@@ -706,6 +706,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       client.role = role;
+      client.helloSystem = hello.system;
       if (!admitted(client)) {
         client.closing = true;
         client.ws.terminate();
@@ -1024,7 +1025,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       device: PairedDevice,
       viaDoor: boolean,
       remote?: string,
-      reached: RemoteRoute = "loopback",
+      reached: RemoteRoute = "here",
     ) => {
       const client: Client = {
         ws,

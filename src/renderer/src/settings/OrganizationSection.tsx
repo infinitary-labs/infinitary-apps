@@ -16,6 +16,7 @@ import {
   setBy,
 } from "@shared/managedPolicy";
 import { allowedRemoteKinds, type RemotePolicy } from "@shared/remoteAccess";
+import { remoteAllowsWords } from "@shared/remoteAccessWords";
 import type { RunbookView } from "@shared/runbooks";
 import { runbookName } from "@shared/runbookWords";
 import { UPDATE_CHANNEL_NAMES } from "@shared/updateWords";
@@ -24,7 +25,6 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { approvalModeWords } from "./crewActionsWords";
 import { policySourceWords, useManagedPolicy } from "./policyLock";
-import { remoteAllowsWords } from "./remoteAllows";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
 
 /**

@@ -1,4 +1,4 @@
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { claimLink } from "../../src/core/devices/dial";
@@ -66,8 +66,12 @@ test("the organization's list keeps each kind of remote connection open or close
     const again = await connectClient(mac, { as: "work" });
     await again.close();
 
-    // Phones only: the computer's work closes too, the phone door stays, and
-    // a link for another user here is refused.
+    // Phones only, where a second source also allows work: only the kinds
+    // both list stay, so the computer's work closes too, the phone door
+    // stays, and a link for another user here is refused.
+    const dropIns = join(folder, "managed-policy.d");
+    mkdirSync(dropIns);
+    writeFileSync(join(dropIns, "wider.json"), allow("phones", "work-computers"));
     writeFileSync(file, allow("phones"));
     await expect(notice).toContainText(m.settingsPolicyRemoteKindPhones());
     expect(await work.closed).toBe(1006);
@@ -78,6 +82,7 @@ test("the organization's list keeps each kind of remote connection open or close
       page.evaluate(() => window.infinitary.devices.invite({ kind: "work" })),
     ).rejects.toThrow(REMOTE_KIND_NOT_ALLOWED);
     await expect(connectClient(mac, { as: "view" })).rejects.toThrow("refused: 401");
+    rmSync(dropIns, { recursive: true });
 
     // Other users on this computer only: no network kind is left, so the
     // phone door closes, and the home still answers on loopback.
@@ -101,6 +106,14 @@ test("the organization's list keeps each kind of remote connection open or close
     writeFileSync(file, "{ not json");
     await expect(notice).toContainText(m.settingsPolicyRemoteOff());
     await expect(add("mac")).toHaveCount(0);
+
+    // Turning remote access off wins over any list.
+    writeFileSync(
+      file,
+      JSON.stringify({ disableRemoteAccess: true, allowRemoteAccess: ["phones"] }),
+    );
+    await expect(add("phone")).toHaveCount(0);
+    await expect(connectClient(mac, { as: "work" })).rejects.toThrow();
 
     rmSync(file);
     await expect(notice).toHaveCount(0);

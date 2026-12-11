@@ -14,16 +14,18 @@ import {
  * The rule (docs/managed-policy.md, "Remote access by kind", from the approved
  * enterprise remote allow list plan): the home admits a connection only when
  * its kind is in the list of every source that names `allowRemoteAccess`, no
- * source turns `disableRemoteAccess` on and every source could be read; and
- * another account on this computer never through Tailscale's forward.
+ * source turns `disableRemoteAccess` on and every source could be read; work
+ * from another account on this computer is that account's kind only from this
+ * computer itself, and from anywhere else another computer's work.
  *
  * A bounded check on the real merge (`strictestOf` with the app's own key
  * table) and the real admission (`allowListAdmits`, `remoteMayConnect`): every
- * list of up to three sources, each unreadable, naming nothing, turning remote
- * access off or listing any of the sixteen sets of kinds, against every
- * device fact a connection carries - phone or not, joined from this computer,
- * from another or unknown, as a window or as work, over loopback, Tailscale or
- * the network. The expected answer is worked out here from the rule's
+ * list of up to two sources, each unreadable, naming nothing, turning remote
+ * access off or listing any of the sixteen sets of kinds, and every list of
+ * three whose third is unreadable, off, an empty list or every kind, against
+ * every device fact a connection carries - phone or not, joined from this
+ * computer, from another or unknown, as a window or as work, from this
+ * computer itself, through Tailscale or over the network. The expected answer is worked out here from the rule's
  * sentences, never from the code it checks.
  */
 
@@ -56,8 +58,7 @@ function* sourceLists(): Generator<State[]> {
     yield [one];
     for (const two of STATES) {
       yield [one, two];
-      // Three sources: the third from a smaller set keeps the run short and
-      // still puts every state after two others.
+      // Three sources: the third from a smaller set keeps the run short.
       for (const three of [STATES[0], STATES[2], STATES[3], STATES[STATES.length - 1]])
         if (three) yield [one, two, three];
     }
@@ -65,10 +66,15 @@ function* sourceLists(): Generator<State[]> {
 }
 
 /** The kind of a connection, as docs/managed-policy.md names each kind. */
-function kindOf(phone: boolean, onThisMac: boolean | undefined, role: RemoteRole): RemoteKind {
+function kindOf(
+  phone: boolean,
+  onThisMac: boolean | undefined,
+  role: RemoteRole,
+  route: RemoteRoute,
+): RemoteKind {
   if (phone) return "phones";
   if (role === "view") return "computer-windows";
-  return onThisMac === true ? "this-computer-users" : "work-computers";
+  return onThisMac === true && route === "here" ? "this-computer-users" : "work-computers";
 }
 
 function expected(
@@ -80,16 +86,16 @@ function expected(
     route: RemoteRoute;
   },
 ): boolean {
-  const kind = kindOf(connection.phone, connection.onThisMac, connection.role);
+  const kind = kindOf(connection.phone, connection.onThisMac, connection.role, connection.route);
   for (const state of states) {
     if (state.kind === "unreadable" || state.kind === "off") return false;
     if (state.kind === "list" && !state.kinds.includes(kind)) return false;
   }
-  return !(kind === "this-computer-users" && connection.route === "tailscale");
+  return true;
 }
 
 const ROLES: RemoteRole[] = ["view", "work"];
-const ROUTES: RemoteRoute[] = ["loopback", "tailscale", "network"];
+const ROUTES: RemoteRoute[] = ["here", "tailscale", "network"];
 const PLACES: (boolean | undefined)[] = [true, false, undefined];
 
 describe("remote access by kind", () => {

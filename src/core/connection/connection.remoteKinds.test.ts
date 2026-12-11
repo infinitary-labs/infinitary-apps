@@ -88,6 +88,31 @@ it("closes a phone at its welcome while the list leaves phones out", async () =>
   }
 });
 
+it("knows a phone by its hello's system where its pairing kept none, and closes it while phones are left out", async () => {
+  const { policy, allow } = await policyAt();
+  const at = await home({ policy, localDoor: scratchDir("remote-kinds-local-") });
+  try {
+    const { link } = at.pairing.invite({ kind: "view", at: at.at });
+    await at.connection.settled();
+    // Paired before systems were kept: its pairing names no system.
+    const phone = await claimLink(link, { kind: "view", name: "Test iPhone" });
+    await allow(["computer-windows", "work-computers", "this-computer-users"]);
+    const late = await connectClient(phone, { hello: false });
+    late.sendRaw(
+      JSON.stringify({
+        t: "hello",
+        protocolVersion: PROTOCOL_VERSION,
+        as: "view",
+        system: "ios",
+        spellings: SPELLINGS,
+      }),
+    );
+    expect(await late.closed).toBe(1006);
+  } finally {
+    policy.stop();
+  }
+});
+
 it("listens on loopback alone for other users on this computer, and takes no Tailscale forward", async () => {
   const { policy, allow } = await policyAt();
   await allow(["this-computer-users"]);

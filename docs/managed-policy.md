@@ -198,17 +198,19 @@ A computer that does not list the change would run its crewmate with full access
 | `phones` | A phone's link and the phone door, a phone's connection, built-in Tailscale for a phone away, and the phone push relay (`docs/phone-push.md`). |
 | `computer-windows` | Another computer's window controlling this first mate, and this app as a view of another (`docs/view.md`). |
 | `work-computers` | Another computer that runs work, paired by a link, a command or its address, its work connection, Bonjour, built-in Tailscale, standby copies, take-over and moving the home (`docs/helper.md`, `docs/devices.md`). |
-| `this-computer-users` | Another account on this computer running work, over loopback, so it alone opens no network listener. |
+| `this-computer-users` | Another account on this computer running work, from this computer itself (its loopback or its own address), so it alone opens no network listener; from anywhere else its work counts as `work-computers`. |
 
 A kind is allowed while no source turns `disableRemoteAccess` on and every source that names the list lists it; an unreadable source empties the list, as it empties every allow list.
 A connection's kind is its device's and its role's: a phone's is `phones`, a computer's window `computer-windows`, and a computer's work `this-computer-users` when the home's list found it joined from this computer, otherwise `work-computers`.
-The home admits a device only while some role its kind has is allowed, and holds each connection's hello to its role (`allowListAdmits`, docs/connection.md, "Who gets in").
+The home admits a device only while some role its kind has is allowed, and holds each connection's hello to its role (`allowListAdmits`, docs/connection.md, "Who gets in"); a phone is known by its kept system, or by its hello's where none is kept.
 While no network kind is allowed, the home listens on loopback alone and takes no Tailscale forward.
-The phone door and `infinitary link` stay while any network kind is allowed, since a computer's link comes from them too, and each link they make is refused unless its kind is allowed.
+The phone door and `infinitary link` stay while any network kind is allowed, since a computer's link comes from them too, and each link they make is refused unless its kind is allowed: a phone's link is `phones`, a computer's link the parts it gives (`computer-windows`, `work-computers`), a computer added by its address `work-computers`, and another account's command `this-computer-users` (`inviteKinds`).
+The home announces itself on the local network for the paired devices the list still lets in over the network, and looks for computers nearby only while `work-computers` is allowed.
 A device's Can control and Can take work switches of a closed kind read off, fixed with the reason `policy`, and Settings → Devices names the allowed kinds and offers only their ways to pair.
 When the policy changes while the app runs, each connection of a kind no longer allowed closes at once, the work held for that kind is cancelled (`remoteAccessSignal`), and listening follows.
-A computer that runs work reads its own kind from its grant (`workKindsOf`, `src/core/helper/homePlace.ts`), so its run waits while that kind is closed.
-`src/shared/remoteAccess.bounded.test.ts` checks, on the real merge and admission, every list of up to three sources against every kind of connection.
+A computer that runs work reads its own kind from its grant (`workKindsOf`, `src/core/helper/homePlace.ts`), so its run waits while that kind is closed, and before it joins reads the kind from the link's own address (`linkWorkKinds`), refusing a link whose kind is closed before it dials.
+Refusals on the command line name the kinds the organization allows, as Settings → Devices does (`remotePolicyLine`, `src/shared/remoteAccessWords.ts`).
+`src/shared/remoteAccess.bounded.test.ts` checks, on the real merge and admission, every list of up to two sources, each in any of nineteen states, and every list of three whose third is unreadable, off, an empty list or every kind, against every kind of connection.
 
 ## Read before anything starts, then kept current
 

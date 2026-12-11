@@ -73,11 +73,12 @@ export function remoteLimited(policy: RemotePolicy): boolean {
 export type RemoteRole = "view" | "work";
 
 /**
- * How a connection reached this computer: its own loopback, through the
- * computer's built-in Tailscale, or over a network address. A connection
- * forwarded from Tailscale arrives on loopback, so the connection says so.
+ * How a connection reached this computer: from this computer itself (its
+ * loopback or one of its own addresses), through the computer's built-in
+ * Tailscale, whose forward arrives on loopback yet comes from another
+ * device, or over the network from another device.
  */
-export type RemoteRoute = "loopback" | "tailscale" | "network";
+export type RemoteRoute = "here" | "tailscale" | "network";
 
 /** What admission knows of a paired device: whether it is a phone, and whether it joined from this computer. */
 export type ConnectingDevice = {
@@ -114,18 +115,18 @@ export function someRemoteAllowedBy(
 
 /**
  * Whether the home admits one connection (docs/connection.md, "Who gets
- * in"): its kind is allowed, and another account on this computer never
- * through Tailscale's forward, which only another device takes. While no
- * network kind is allowed the home listens on loopback alone, so such an
- * account then reaches it only there.
+ * in"): its kind is allowed, where work from another account on this
+ * computer counts as that account's only from this computer itself, and
+ * from anywhere else as another computer's.
  */
 export function allowListAdmits(
   allows: RemoteAllows,
   connection: ConnectingDevice & { readonly role: RemoteRole; readonly route: RemoteRoute },
 ): boolean {
   const kind = remoteKindOf(connection, connection.role);
-  if (!allows(kind)) return false;
-  return kind !== "this-computer-users" || connection.route !== "tailscale";
+  return allows(
+    kind === "this-computer-users" && connection.route !== "here" ? "work-computers" : kind,
+  );
 }
 
 /**
@@ -163,8 +164,8 @@ export function remoteKindForAbility(
 /**
  * The kinds a pairing link may serve, by what it was made for: a phone's
  * link phones, another user's here that user, a computer added by its
- * address its work, and any other computer link the parts its form left on,
- * which a phone may use too while it names no command or part.
+ * address its work, a link for a device that only controls a phone or a
+ * window, and any other computer link the parts its form left on.
  */
 export function inviteKinds(
   request: {
@@ -178,9 +179,9 @@ export function inviteKinds(
   if (request.kind === "work") return ["this-computer-users"];
   if (request.phone) return ["phones"];
   if (byAddress) return ["work-computers"];
+  if (request.kind === "view") return ["phones", "computer-windows"];
   const parts = request.abilities ?? { control: true, work: true };
   return [
-    ...(request.command || request.abilities ? [] : (["phones"] as const)),
     ...(parts.control ? (["computer-windows"] as const) : []),
     ...(parts.work ? (["work-computers"] as const) : []),
   ];

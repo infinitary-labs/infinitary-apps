@@ -5,11 +5,11 @@ import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
-import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
+import { remotePolicyLine } from "@shared/remoteAccessWords";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import {
   type ExpectedHome,
@@ -52,7 +52,7 @@ import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
-import { workKindsOf } from "./homePlace";
+import { linkWorkKinds, workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
 import type { HelperPlace } from "./place";
@@ -415,9 +415,7 @@ async function runCommand(
   const refused = () => {
     if (rest.includes("--from-home"))
       return answerHome({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED_REASON });
-    io.say([
-      `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`,
-    ]);
+    io.say([remotePolicyLine(owner?.current().effective ?? { disableRemoteAccess: true })]);
     return 1;
   };
   if (signal?.aborted) return refused();
@@ -444,6 +442,10 @@ async function runCommand(
       const sent = fromHome ? await readJoin(context.stdin, signal) : null;
       if (signal?.aborted) return refused();
       const text = fromHome ? (sent?.link ?? "") : (flags.words[0] ?? "");
+      // The link's own address says which kind this work would be, before any dial.
+      const linkKinds = linkWorkKinds(text);
+      if (owner && linkKinds && !someRemoteAllowed(owner.current().effective, linkKinds))
+        return refused();
       const user = userInfo();
       const uid = process.getuid?.() ?? user.uid;
       const background = backgroundOf(context, uid);

@@ -1,5 +1,11 @@
 import type { NetworkInterfaceInfo } from "node:os";
-import { type DeviceGrant, type HomeVia, splitDialAddress } from "@shared/devices";
+import {
+  type DeviceGrant,
+  type HomeVia,
+  type PairingLink,
+  parsePairingLink,
+  splitDialAddress,
+} from "@shared/devices";
 import type { RemoteKind } from "@shared/remoteAccess";
 import { isThisMachine } from "../connection/addresses";
 import type { HomePlace } from "./words";
@@ -57,4 +63,21 @@ export function workKindsOf(
 ): RemoteKind[] {
   if (!grant) return ["work-computers", "this-computer-users"];
   return [onHomeMac(grant, interfaces) ? "this-computer-users" : "work-computers"];
+}
+
+/**
+ * The kind a pairing link's work would be, read from the link's own address
+ * before any dial: null when the text is no link, which joining reports.
+ */
+export function linkWorkKinds(
+  text: string,
+  interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>,
+): RemoteKind[] | null {
+  let link: PairingLink;
+  try {
+    link = parsePairingLink(text);
+  } catch {
+    return null;
+  }
+  return workKindsOf(link, interfaces);
 }

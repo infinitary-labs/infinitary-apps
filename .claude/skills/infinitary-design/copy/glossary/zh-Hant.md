@@ -27,6 +27,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Always use | 一律使用 | The setting that sends all crew work to one model; quoted as「一律使用」in sentences. |
 | Appearance | 外觀 | Standard. |
 | Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
+| audit log / audit event (sent to an organization's collector) | 稽核日誌 / 稽核事件 | Taiwan's 稽核, as Microsoft Taiwan writes it; 審計 reads as mainland. |
 | Ask first | 先問過你 | a Crew actions mode |
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |
 | Automatic review | 自動審查 | a Crew actions mode |
@@ -50,6 +51,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | check (of a finding) | 查證 | Kept apart from 檢查, which is a pull request's checks. |
 | clipboard | 剪貼簿 | Where Copy value puts a secret's value. |
 | clone | 複製 | Microsoft Taiwan's word for git clone (複製存放庫); 克隆 reads as mainland. |
+| collector (an organization's OpenTelemetry collector) | 收集器 | OpenTelemetry Collector stays in English as the product's name. |
 | command (run in Terminal) | 指令 | The one-time command run in「終端機」, macOS's own Taiwan name for Terminal. |
 | command search | 指令搜尋 | Taiwan writes 指令 and 搜尋. |
 | commit | 提交 | Taiwan developers say 提交; Microsoft's older 認可 is avoided. |
@@ -93,6 +95,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
 | Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
 | header (an extra request header) | 標頭 | Microsoft Taiwan's word. |
+| heartbeat (the metric a computer sends its collector) | 心跳 | The same word as the Heartbeat runbook. |
 | held (a batch that stopped) | 暫緩 | 暫停 stays for what a person pauses. |
 | hold (on a task) | 暫緩 | 暫緩結束 for a hold ending. |
 | holds an override passes (named on a task's Activity) | asking first: 先問過你; the open decisions: 未決的決定; the waits: 對其他工作的等待; the open parts: 未完成的部分; the checks: 檢查; the delivery proof: 交付證明; the saved story: 已儲存的變更說明; the heavy-run line: 繁重執行的排隊; the cost limit: 費用上限; a retired hold: 已停用的項目 | Joined as one list in the reader's language on the line. |
@@ -117,9 +120,11 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | local merge | 本機合併 | Taiwan writes 本機, not 本地. |
 | log (a check's kept output) | 日誌 | Distinct from the record, 紀錄. |
 | maintainers (of another project, who review a contribution) | 維護者 | |
+| managed settings (Claude Code's) | 受管理設定 | The file an administrator gives Claude Code; kept apart from 原則 (Infinitary's own policy). |
 | mark (a place marked on a picture or a page) | 標記 | 「標記 {mark}」, 「帶標記的圖片」. |
 | MCP service (one turned on in a Google Cloud project) | MCP 服務 | 「Gmail 的 MCP 服務」; on and off are 開啟 and 關閉. |
 | median (Usage, Cost per task) | 中位數 | The middle task of a week's finished tasks; never "average". |
+| metric (a reported measure) | 指標 | A log record is 日誌紀錄, counted with 筆. |
 | merge | 合併 | GitHub-adjacent Taiwan docs and Microsoft Taiwan both say 合併. |
 | merge queue (the host's own) | 合併佇列 | |
 | Merges on its own | 自行合併 | Short label. |
@@ -224,6 +229,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | thread (a card's) | 討論串 | Taiwan's forum word for a thread. |
 | token (a custom API's token command) | 權杖 | Microsoft Taiwan's word, only on that form; model sizes stay "token" as on the usage line. |
 | token, credential (never said for a sign-in) | 登入 | Billable tokens on the usage line stay as token, as in English. |
+| token (a collector's) | 權杖 | What a headers command prints for the collector. |
 | unsafe data reader | 不安全資料讀取者 | A crewmate that reads words anyone can write. |
 | Usage | 用量 | Standard. |
 | usage record (on the Usage page) | 紀錄 | Counter 筆, as in 12 筆紀錄. |

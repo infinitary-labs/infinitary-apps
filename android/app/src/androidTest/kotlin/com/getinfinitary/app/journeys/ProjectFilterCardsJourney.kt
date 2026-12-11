@@ -34,9 +34,10 @@ class ProjectFilterCardsJourney : Journey() {
     @Test fun holdsOtherProjectsCardsBack() {
         try {
             checkHeldCards()
-        } catch (stop: AssertionError) {
+        } catch (stop: Throwable) {
             if (problems.isEmpty()) throw stop
-            throw AssertionError("${stop.message}\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
+            val said = if (stop is AssertionError) stop.message else stop.toString()
+            throw AssertionError("$said\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
         }
         if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
@@ -129,12 +130,13 @@ class ProjectFilterCardsJourney : Journey() {
     }
 
     /**
-     * Scrolls the open Filter sheet a step down; false when it has no further to go. The swipe starts a quarter of the
-     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
-     * gesture strip, which sends the app to the launcher instead of scrolling.
+     * Moves the open Filter sheet a step down its rows, as a person's swipe up does: it first raises a half-open sheet,
+     * then scrolls its rows. The swipe starts a quarter of the sheet above its bottom edge: from UiAutomator's default
+     * tenth, a small screen's sheet starts it in the system's gesture strip, which sends the app to the launcher.
      */
-    private fun scrollSheet(): Boolean =
-        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f) == true
+    private fun scrollSheet() {
+        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f)
+    }
 
     /** Waits for the pager to end with `count`, such as " of 3", and fails with the screen when it never does. */
     private fun pager(count: String, why: String) {

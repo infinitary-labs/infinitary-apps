@@ -37,9 +37,10 @@ class ProjectFilterJourney : Journey() {
     @Test fun narrowsEveryTabToOneProject() {
         try {
             checkFilter()
-        } catch (stop: AssertionError) {
+        } catch (stop: Throwable) {
             if (problems.isEmpty()) throw stop
-            throw AssertionError("${stop.message}\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
+            val said = if (stop is AssertionError) stop.message else stop.toString()
+            throw AssertionError("$said\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
         }
         if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
@@ -66,8 +67,7 @@ class ProjectFilterJourney : Journey() {
         expect(isChecked(By.res("filter-all")), "All projects is the checked row")
         picture("2-filter-sheet")
         for (index in 0..2) sheetRow(By.res("filter-${field(index, "id")}"), "the Filter sheet's ${field(index, "name")} row")
-        back()
-        requireGone(By.res("filter-sheet"), "Back closes Filter")
+        closeByBack()
         tap(By.res("project-filter"))
         sheetRow(row, "the Filter sheet's $northName row").click()
         requireGone(row, "A pick closes the sheet")
@@ -85,8 +85,7 @@ class ProjectFilterJourney : Journey() {
         pill(northName).click()
         requireVisible(By.res("filter-sheet"), "The pill opens Filter")
         expect(sheetRow(row, "the Filter sheet's $northName row").let { it.isChecked || it.isSelected }, "The focused project is the checked row")
-        back()
-        requireGone(By.res("filter-sheet"), "Back closes Filter")
+        closeByBack()
 
         // A message written while focused carries the project.
         tab("home")
@@ -200,10 +199,13 @@ class ProjectFilterJourney : Journey() {
     private fun listed(): List<String> {
         val rows = LinkedHashMap<String, String>()
         repeat(SHEET_SCROLLS) {
+            val before = rows.size
             device.findObjects(By.res(Pattern.compile("filter-(?!all$|sheet$).+"))).sortedBy { it.visibleBounds.top }.forEach { row ->
                 textsOf(row).firstOrNull()?.let { rows.getOrPut(row.resourceName) { it } }
             }
-            if (!scrollSheet()) return rows.values.toList()
+            // A swipe that showed no new row reached the sheet's end.
+            if (it > 0 && rows.size == before) return rows.values.toList()
+            scrollSheet()
         }
         return rows.values.toList()
     }
@@ -221,12 +223,23 @@ class ProjectFilterJourney : Journey() {
     }
 
     /**
-     * Scrolls the open Filter sheet a step down; false when it has no further to go. The swipe starts a quarter of the
-     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
-     * gesture strip, which sends the app to the launcher instead of scrolling.
+     * Moves the open Filter sheet a step down its rows, as a person's swipe up does: it first raises a half-open sheet,
+     * then scrolls its rows. The swipe starts a quarter of the sheet above its bottom edge: from UiAutomator's default
+     * tenth, a small screen's sheet starts it in the system's gesture strip, which sends the app to the launcher.
      */
-    private fun scrollSheet(): Boolean =
-        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f) == true
+    private fun scrollSheet() {
+        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f)
+    }
+
+    /**
+     * Closes the sheet with Back as a person does. Material's sheet, once raised past half, lowers to half on the first
+     * Back and closes on the next; a sheet still open after the second is the failure.
+     */
+    private fun closeByBack() {
+        back()
+        if (!waitForGone(By.res("filter-sheet"), 3_000)) back()
+        requireGone(By.res("filter-sheet"), "Back closes Filter")
+    }
 
     private fun textsOf(node: UiObject2): List<String> = listOfNotNull(node.text?.takeIf { it.isNotEmpty() }) + node.children.flatMap(::textsOf)
 

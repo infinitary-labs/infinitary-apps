@@ -621,8 +621,10 @@ class PhoneSession(
             "welcome" -> welcome(frame, socket)
             "push" -> push(decoded, socket)
             "result" -> result(decoded, socket)
-            "live" -> if (frame["channel"].text == "inf:cards:draft") {
-                frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
+            "live" -> when (frame["channel"].text) {
+                "inf:cards:draft" -> frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
+                // The computers that keep a copy, and the routes, as the home now lists them.
+                PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, frame["payload"])?.let(::updateMac)
             }
             "unpaired" -> {
                 // The computer waits for the phone to close: a close that arrives while a read is being sent is lost.
@@ -771,8 +773,6 @@ class PhoneSession(
                 }
                 channel == "inf:event" && payload != null -> event(payload, replayed, holding, socket)
                 channel == "inf:secrets:changed" -> onSecretsChanged?.invoke()
-                // The computers that keep a copy, and the routes, as the home now lists them.
-                channel == PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, payload)?.let(::updateMac)
                 channel == "inf:computers:presence" && sceneObservations -> PhoneComputerPresence.list(payload)?.let { list ->
                     if (holding) held?.computers = list else _computers.value = list
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
@@ -1310,6 +1310,7 @@ class PhoneSession(
             PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
+            PhoneContract.secretsAsk, PhoneContract.secretsBring,
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,
         )

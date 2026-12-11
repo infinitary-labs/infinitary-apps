@@ -47,6 +47,12 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     val problem: StateFlow<String?> = _problem.asStateFlow()
     private var foreground = false
 
+    /**
+     * The app's windows started and not yet stopped. A relaunch starts its new window before the old one stops, so the
+     * app went to the back only when the last of them stops.
+     */
+    private var windows = 0
+
     init {
         store.read()?.let { open(it) }
     }
@@ -65,8 +71,15 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         (_screen.value as? Screen.Joined)?.session?.start()
     }
 
-    /** The app went to the back: the connection closes, and the next front reaches it again. */
-    fun back() {
+    fun windowStarted() {
+        windows += 1
+        front()
+    }
+
+    /** A window of the app stopped: with none left in front, the connection closes, and the next front reaches it again. */
+    fun windowStopped() {
+        windows = maxOf(0, windows - 1)
+        if (windows > 0) return
         foreground = false
         (_screen.value as? Screen.Joined)?.session?.stop()
     }

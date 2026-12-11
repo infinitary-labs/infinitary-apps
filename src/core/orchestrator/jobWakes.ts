@@ -79,6 +79,8 @@ export type JobFacts =
       tail?: string;
       /** It never exited: its computer's run, or its Claude client, ended first (`JobExit.interrupted`). */
       interrupted?: "quit" | "crash" | "client";
+      /** Its owner stopped it by its id (`JobExit.stopped`). */
+      stopped?: "owner";
     };
 
 export type RunningJob = { jobId: string; command: string; startedAt: number };
@@ -250,6 +252,8 @@ function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string 
     return `${job} did not finish there: "${facts.command}" was still running when Infinitary ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.`;
   if (facts.interrupted === "client")
     return `${job} did not finish: "${facts.command}" was stopped after ${formatJobDuration(facts.durationMs)}, when the Claude Code process it ran in ended. No exit will come; run it again if you still need its result.`;
+  if (facts.stopped === "owner")
+    return `${job} stopped: you stopped "${facts.command}" after ${formatJobDuration(facts.durationMs)}, and it exited ${facts.exitCode ?? "by signal"}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
   return `${job} finished: "${facts.command}" exited ${facts.exitCode ?? "by signal"} after ${formatJobDuration(facts.durationMs)}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
 }
 

@@ -475,7 +475,11 @@ export function startHomeCrew({
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),
           load: {
-            forTask: (taskId: string) => loadLine.forTask(taskId),
+            // A crewmate here stops its own background job with its run cancel.
+            forTask: (taskId: string) => ({
+              ...loadLine.forTask(taskId),
+              stopJob: (jobId: string) => jobs.stopOwned(taskId, jobId),
+            }),
             available: (machine: string) =>
               machine === LOCAL_MACHINE_ID ||
               (placed.keepsTaskCommands(machine) && computerLoads.supports(machine)),

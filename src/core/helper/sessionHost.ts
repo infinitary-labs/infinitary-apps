@@ -156,6 +156,8 @@ const TASK_COMMAND_FACTS_MS = 5_000;
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
 /** A home that names the runbooks it serves a session (`session-policy.md`). */
 const SESSION_POLICY = contractChange("session-policy");
+/** A job's end its crewmate's stop by id caused (`job-stopped-by-owner.md`). */
+const JOB_STOPPED_BY_OWNER = contractChange("job-stopped-by-owner");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
 const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 /** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
@@ -386,19 +388,25 @@ export class SessionHost {
    * job's own call id, which the home keeps once (`JobEnds`). A closed or
    * removed conversation has nobody waiting. A home known to be older hears
    * a client's end without why (`CLIENT_JOB_ENDS_SINCE`), as an exit by
-   * signal.
+   * signal, and a home without `JOB_STOPPED_BY_OWNER` the crewmate's own
+   * stop as a plain exit.
    */
   private tellJobEnd(end: JobExit): Told | Promise<Told> {
     const held = this.held.get(end.ownerId);
     if (!held || held.removed || held.state.closed) return "refused";
     const home = this.options.homeVersion?.() ?? null;
-    const { interrupted, ownerId: _owner, ...exit } = end;
+    const { interrupted, stopped, ownerId: _owner, ...exit } = end;
     const older = interrupted === "client" && home !== null && !hearsClientJobEnds(home);
+    const hearsStop = stopped && listsChange(this.options.homeChanges?.(), JOB_STOPPED_BY_OWNER);
     // A job's end is its own request: it carries no tool's cancellation,
     // so a tool that started the job cannot withdraw the end.
     return this.call(held, "inf:work:job-exit", {
       callId: `job:${end.jobId}`,
-      exit: { ...exit, ...(interrupted && !older ? { interrupted } : {}) },
+      exit: {
+        ...exit,
+        ...(interrupted && !older ? { interrupted } : {}),
+        ...(hearsStop ? { stopped } : {}),
+      },
     }).then(
       (): Told => "kept",
       (error: unknown): Told => {
@@ -949,6 +957,8 @@ export class SessionHost {
           : baseShell
             ? { shell: baseShell }
             : {}),
+        // Its job receipts name the load command's cancel, which stops a job here.
+        ...(spec.load && granted ? { load: true } : {}),
         shape: {
           turns: "rolling",
           record: {

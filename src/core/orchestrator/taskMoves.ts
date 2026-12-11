@@ -50,6 +50,8 @@ import {
 } from "./switchOptions";
 import type { TaskPlacement } from "./taskPlacement";
 
+const AUTO_OFF = "Automatic model choice is off, so the app cannot pick another model.";
+
 /** A move step that threw past its own handling; the next tick tries it again. */
 function warnMove(caught: unknown): void {
   console.warn("[crew] a move to another computer could not go on yet:", caught);
@@ -309,8 +311,7 @@ export class TaskMoves {
     const pool = await this.poolWhere(taskId);
     const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
     const prepared = router && (await router.prepare({ ...(pool ? { pool } : {}), images }));
-    if (!router || !prepared)
-      return { ok: false, text: "Automatic model choice is off, so the app cannot list models." };
+    if (!router || !prepared) return { ok: false, text: AUTO_OFF };
     const options = { ...prepared, taskId };
     const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
     return switchOptionsOf({
@@ -463,8 +464,7 @@ export class TaskMoves {
             ...(routes || !from ? {} : { withoutProvider: from }),
           })
         : undefined;
-    if (!preview)
-      return { refused: "Automatic model choice is off, so the app cannot pick another model." };
+    if (!preview) return { refused: AUTO_OFF };
     const choice = preview.result.choice;
     const named = choice && model ? (preview.named?.served ?? namesOffering(model, choice)) : true;
     if (!choice || !named)
@@ -590,17 +590,14 @@ export class TaskMoves {
       ? this.offeringName(choice.override_model_id)
       : levelPart(choice);
     this.carrying.delete(taskId);
+    const line = choiceKeptLine(chose, running, waiting && this.switchTarget(waiting.to));
     this.options.tasks.placement.setModelSwitch(
       taskId,
       null,
-      {
-        actor: "captain",
-        ...choiceKeptLine(chose, running, waiting && this.switchTarget(waiting.to)),
-      },
+      { actor: "captain", ...line },
       choice,
     );
-    const handle = `${record.key || record.id} "${record.title}"`;
-    return { ok: true as const, text: `${handle} keeps ${running}, now as your choice.` };
+    return { ok: true as const, text: line.text };
   }
 
   /** A switch's target as its lines name it, or as another model when the ask named none. */

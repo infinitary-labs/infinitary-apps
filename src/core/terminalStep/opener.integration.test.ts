@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -40,12 +41,44 @@ function heldOpener(typed: string): { program: string; record: string } {
   return { program, record };
 }
 
-/** Ends the wrapper's process with no word of its own, once `mark` is in its folder. */
-async function killWrapper(record: string, mark: "pid" | "running"): Promise<void> {
+/**
+ * Ends the wrapper's process with no word of its own, once `mark` is in its
+ * folder, and gives back the process group the opener started it in.
+ */
+async function killWrapper(record: string, mark: "pid" | "running"): Promise<number> {
   for (;;) {
     const wrapper = existsSync(record) ? readFileSync(record, "utf8") : undefined;
     if (wrapper && existsSync(join(dirname(wrapper), mark))) {
-      process.kill(Number(readFileSync(join(dirname(wrapper), "pid"), "utf8")), "SIGKILL");
+      const pid = Number(readFileSync(join(dirname(wrapper), "pid"), "utf8"));
+      const group = Number(
+        execFileSync("ps", ["-o", "pgid=", "-p", String(pid)], { encoding: "utf8" }),
+      );
+      process.kill(pid, "SIGKILL");
+      return group;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+/**
+ * Ends what the killed wrapper left running - the command and the `tee`
+ * holding its output file - and waits until none is left. The opener starts
+ * the terminal detached, so this group is never the test runner's own.
+ */
+async function endGroup(group: number): Promise<void> {
+  const own = Number(
+    execFileSync("ps", ["-o", "pgid=", "-p", String(process.pid)], { encoding: "utf8" }),
+  );
+  expect(group).not.toBe(own);
+  try {
+    process.kill(-group, "SIGKILL");
+  } catch {
+    return;
+  }
+  for (;;) {
+    try {
+      process.kill(-group, 0);
+    } catch {
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -101,8 +134,9 @@ describe.skipIf(process.platform === "win32")("opening a step in a terminal", ()
   it("hears that nothing ran when the terminal ended before Return with no word", async () => {
     const { program, record } = heldOpener("");
     const result = runInTerminal(RUN, { platform: process.platform, standIn: program, pollMs: 50 });
-    await killWrapper(record, "pid");
+    const group = await killWrapper(record, "pid");
     expect(await result).toEqual({ status: "not-run", reason: "closed" });
+    await endGroup(group);
   });
 
   it("calls the outcome unknown when the terminal ended while the command ran", async () => {
@@ -111,7 +145,8 @@ describe.skipIf(process.platform === "win32")("opening a step in a terminal", ()
       { ...RUN, command: "sleep 3" },
       { platform: process.platform, standIn: program, pollMs: 50 },
     );
-    await killWrapper(record, "running");
+    const group = await killWrapper(record, "running");
     expect(await result).toEqual({ status: "unknown" });
+    await endGroup(group);
   });
 });

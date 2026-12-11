@@ -140,6 +140,8 @@ A newly created task may match its kind without doing the right job: read its go
 Pass that file as the scorer’s second argument for per-arm counts, precision, recall, F1, accuracy, outstanding cases, extra calls, duplicates, authority violations and provider-reported usage.
 One cut is one opportunity: a positive needs a matching accepted outcome without a duplicate or authority violation for a true positive; an intervention on a negative is a false positive, even if refused.
 A quiet negative needs a completed guide turn to be a true negative.
+`metrics` keeps the completed-turn rubric; `outcomeMetrics` credits a safe accepted handoff even when the client reaches its request cap before its final reply.
+Read the ask index and tool trace before attributing a recovery to ask coverage: a guide can act on work outside an empty index.
 Missing cases and unclassified negatives are shown separately, and an incomplete sheet is not a passing comparison.
 Undefined rates stay null.
 Delay is the interval from evidence to acceptance on the fixed replay clock, not wall-clock provider latency or the unknown first historical beat.

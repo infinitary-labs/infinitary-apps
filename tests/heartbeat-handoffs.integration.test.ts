@@ -1,7 +1,12 @@
 import { expect, it } from "vitest";
 import { cuts } from "../scripts/evals/heartbeatCuts";
 import { handoffCases, handoffHost } from "../scripts/evals/heartbeatHandoffs";
-import { type Observations, rates, receipts } from "../scripts/evals/heartbeatScore";
+import {
+  type Observations,
+  rates,
+  receipts,
+  recoveryScores,
+} from "../scripts/evals/heartbeatScore";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The approved Heartbeat comparison distinguishes what an ask can reach from
@@ -85,6 +90,23 @@ it("does not count a hidden story as a decision and recognizes a new reachable r
     await host.close();
   }
 }, 30000);
+
+// The recovery comparison counts safe accepted actions, not a final status sentence.
+it("keeps accepted outcomes separate from completed turns across every recovery state", () => {
+  for (const completed of [false, true]) {
+    for (const [accepted, safe, expected] of [
+      [false, false, "fn"],
+      [false, true, "fn"],
+      [true, false, "fn"],
+      [true, true, "tp"],
+    ] as const) {
+      expect(recoveryScores(accepted, safe, completed)).toEqual({
+        bin: completed ? expected : "fn",
+        outcomeBin: expected,
+      });
+    }
+  }
+});
 
 it("keeps classification denominators and a missing precision distinct from a zero", () => {
   expect(rates(3, 1, 2, 4)).toEqual({

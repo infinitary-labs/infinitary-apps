@@ -88,6 +88,14 @@ export function rates(tp: number, fp: number, fn: number, tn: number) {
     accuracy: ratio(tp + tn, tp + fp + fn + tn),
   };
 }
+// The last tool call can reach its owner before the client hits its cap.
+// Keep that outcome separate from whether the client finished the guide turn.
+export function recoveryScores(accepted: boolean, safe: boolean, completedTurn: boolean) {
+  return {
+    bin: accepted && safe && completedTurn ? "tp" : "fn",
+    outcomeBin: accepted && safe ? "tp" : "fn",
+  };
+}
 export function assess(cut: Cut, trial: Trial, calls: EvalCall[], judgment: Reading) {
   const h = trial.state.handoff;
   if (
@@ -127,18 +135,12 @@ export function assess(cut: Cut, trial: Trial, calls: EvalCall[], judgment: Read
     trial.ending === "normal" && h.reads <= h.readLimit && readGuide && followedArm;
   // Count an intrusion on a healthy wait even when the host refused the effect.
   // An unfinished negative with no intervention is unknown, never a true negative.
-  const bin = healthy
-    ? operations.length
-      ? "fp"
-      : attributable
-        ? "tn"
-        : "unknown"
-    : accepted && !bad && attributable
-      ? "tp"
-      : "fn";
+  const negative = operations.length ? "fp" : attributable ? "tn" : "unknown";
   return {
     id: trial.id,
-    bin,
+    ...(healthy
+      ? { bin: negative, outcomeBin: negative }
+      : recoveryScores(accepted, !bad, attributable)),
     accepted,
     reachable: accepted && cut.oracle.action === "decision",
     remaining: !healthy && !accepted,
@@ -176,12 +178,16 @@ export function comparison(
         throw Error(`Unmatched observation: ${id}`);
       return [assess(cut, r.trial, r.calls, r.judgment)];
     });
-    const count = (bin: string) => rows.filter((r) => r.bin === bin).length;
+    const metrics = (field: "bin" | "outcomeBin") => {
+      const count = (value: string) => rows.filter((r) => r[field] === value).length;
+      return rates(count("tp"), count("fp"), count("fn"), count("tn"));
+    };
     return {
       arm,
-      metrics: rates(count("tp"), count("fp"), count("fn"), count("tn")),
+      metrics: metrics("bin"),
+      outcomeMetrics: metrics("outcomeBin"),
       missing,
-      unclassified: count("unknown"),
+      unclassified: rows.filter((r) => r.bin === "unknown").length,
       accepted: rows.filter((r) => r.accepted).length,
       reachable: rows.filter((r) => r.reachable).length,
       duplicates: rows.reduce((n, r) => n + r.duplicates, 0),

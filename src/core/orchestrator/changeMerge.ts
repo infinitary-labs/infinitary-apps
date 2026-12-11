@@ -19,7 +19,7 @@ import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@s
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { branchWorkGoesInto, resolvedWorkBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
-import { loopNoteWords } from "../batches/line";
+import { loopNotePlain } from "../batches/line";
 import {
   BATCH_WAITING_WORDS,
   type Forge,
@@ -819,7 +819,7 @@ export class ChangeMerge {
           : batchPlaceAttempt(forge, place, { head: change.headSha });
       if (elsewhere) return elsewhere;
       if (place?.state === "waiting" && place.loop) {
-        const note = loopNoteWords(place.loop);
+        const note = loopNotePlain(place.loop);
         return {
           ok: false,
           // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -945,7 +945,7 @@ export class ChangeMerge {
     await this.checks.run(taskId).catch(() => {});
     const place = batches.standing(repo.id, taskId, change.headSha);
     if (place?.state === "waiting" && place.loop) {
-      const note = loopNoteWords(place.loop);
+      const note = loopNotePlain(place.loop);
       return {
         ok: false,
         // i18n-exempt: served to the crewmate in the merge answer, stays English

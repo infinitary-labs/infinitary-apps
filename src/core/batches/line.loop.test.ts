@@ -4,6 +4,7 @@ import type { RepoView } from "@shared/repos";
 import { describe, expect, it } from "vitest";
 import { leftOutWhy } from "../../../resources/runbooks/batches/panel/words";
 import { REPO, setup } from "../../../tests/helpers/batchesHarness";
+import { batchPlaceAttempt } from "../orchestrator/batchPlaceAttempt";
 import {
   batchStatus,
   carried,
@@ -103,11 +104,13 @@ describe("a carried member holds a change only at the version the batch carried"
       "INF-11400",
       "INF-READINESS",
     ]);
-    // INF-11400's tell names INF-11679 and INF-READINESS at the versions in line, so it goes behind both.
+    // INF-11400's tell names INF-11679 and INF-READINESS at the versions in line, so it goes
+    // behind both. INF-10838 and INF-11679 name each other only at older versions, so neither
+    // holds the other: nothing else can go, and they go in line order.
     expect(carried(record, "none", closed).map((change) => change.taskId)).toEqual([
+      "INF-READINESS",
       "INF-10838",
       "INF-11679",
-      "INF-READINESS",
       "INF-11400",
     ]);
     for (const change of [GATE, TERMINAL, SECRETS]) {
@@ -124,18 +127,21 @@ describe("a carried member holds a change only at the version the batch carried"
     const turn = carried(withdraw(incident(), "INF-11679"), "none", closed).map(
       (change) => change.taskId,
     );
-    // INF-11679 has left. INF-11400 still waits on INF-READINESS at the version in line, so it goes behind that one.
-    expect(turn).toEqual(["INF-10838", "INF-READINESS", "INF-11400"]);
+    // INF-11679 has left. INF-11400 still waits on INF-READINESS at the version in line, so it
+    // goes behind that one, and INF-10838 goes behind the newer INF-11400 its tell names.
+    expect(turn).toEqual(["INF-READINESS", "INF-11400", "INF-10838"]);
   });
 
-  // The tell names INF-11400 at a9b2ab7; the line holds 483c1d4. That older version does not hold.
-  it("does not hold a newer version back for a tell that names an older one", () => {
+  // The tell names INF-11400 at a9b2ab7; the line holds 483c1d4. That older version does not
+  // hold INF-10838, which still goes right behind the newer one, as on the default branch.
+  it("goes behind a newer version of a carried change, never held by it", () => {
     const newer = { ...TERMINAL, onBatch: undefined };
     const record = [GATE, newer].reduce(enqueue, EMPTY_BATCH_RECORD);
     expect(carried(record, "none", closed).map((change) => change.taskId)).toEqual([
-      "INF-10838",
       "INF-11400",
+      "INF-10838",
     ]);
+    expect(standing(record, GATE.taskId, GATE.head)).toEqual({ state: "waiting", place: "line" });
   });
 });
 
@@ -144,6 +150,14 @@ describe("a loop of changes that wait on each other gets a note naming the loop"
     ...change,
     onBatch: { head: "f".repeat(40), members: [{ taskId, head }] },
   });
+
+  // Task ids unlike their keys, so a note that names ids instead of keys fails.
+  const KEYS: Record<string, string> = { "task-gate": "INF-10838", "task-terminal": "INF-11400" };
+  const keyed = () => {
+    const gate = { ...matched(GATE, "task-terminal", TERMINAL_HEAD), taskId: "task-gate" };
+    const terminal = { ...matched(TERMINAL, "task-gate", GATE_HEAD), taskId: "task-terminal" };
+    return { gate, terminal };
+  };
 
   it("names the two-change loop in the words the sketch gives", () => {
     const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
@@ -178,8 +192,7 @@ describe("a loop of changes that wait on each other gets a note naming the loop"
   });
 
   it("lists the loop as left out in the Batches panel, by key, and not as waiting in line", () => {
-    const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
-    const terminal = matched(TERMINAL, "INF-10838", GATE_HEAD);
+    const { gate, terminal } = keyed();
     const record = [gate, terminal].reduce(enqueue, EMPTY_BATCH_RECORD);
     const repo: RepoView = {
       id: "repo-meter",
@@ -200,10 +213,10 @@ describe("a loop of changes that wait on each other gets a note naming the loop"
       place: () => "GitHub",
       reading: () => undefined,
       task: (taskId) =>
-        taskId === "INF-10838"
-          ? { key: "INF-10838", title: gate.title }
-          : taskId === "INF-11400"
-            ? { key: "INF-11400", title: terminal.title }
+        taskId === gate.taskId
+          ? { key: KEYS[taskId] as string, title: gate.title }
+          : taskId === terminal.taskId
+            ? { key: KEYS[taskId] as string, title: terminal.title }
             : undefined,
       now: 50_000_000,
       approval: () => undefined,
@@ -222,10 +235,9 @@ describe("a loop of changes that wait on each other gets a note naming the loop"
     ]);
   });
 
-  it("says the loop on the batch check while new batches are paused", async () => {
-    const home = setup();
-    const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
-    const terminal = matched(TERMINAL, "INF-10838", GATE_HEAD);
+  it("says the loop by key on the batch check while new batches are paused", async () => {
+    const home = setup(undefined, { name: (taskId) => KEYS[taskId] });
+    const { gate, terminal } = keyed();
     await home.batches.control(REPO, { control: "pause" });
     await home.approve(gate);
     await home.approve(terminal);
@@ -235,22 +247,61 @@ describe("a loop of changes that wait on each other gets a note naming the loop"
       "Waits on INF-11400, which waits on this change",
     );
   });
+
+  it("says the loop by key in the change's merge answer", async () => {
+    const home = setup(undefined, { name: (taskId) => KEYS[taskId] });
+    const { gate, terminal } = keyed();
+    await home.batches.control(REPO, { control: "pause" });
+    await home.approve(gate);
+    await home.approve(terminal);
+    await home.pass();
+    const answer = batchPlaceAttempt(
+      home.forge,
+      home.batches.standing(REPO, gate.taskId, gate.head),
+      { head: gate.head },
+    );
+    expect(answer).toMatchObject({
+      ok: false,
+      plain: "it waits on INF-11400, which waits on this change",
+      stop: "queue",
+    });
+  });
+
+  // A change that reaches a loop through another waiting change names its own wait first.
+  it("names the walk from the change into the loop it reaches", () => {
+    const into = (change: BatchChange, taskId: string, on: BatchChange): BatchChange => ({
+      ...matched(change, on.taskId, on.head),
+      taskId,
+    });
+    const c = { ...READINESS, taskId: "C", head: "c".repeat(40) };
+    const b = into({ ...READINESS, head: "b".repeat(40) }, "B", c);
+    const loopC = into(c, "C", b);
+    const a = into({ ...READINESS, head: "a".repeat(40) }, "A", b);
+    const s = into({ ...READINESS, head: "5".repeat(40) }, "S", a);
+    const record = [s, a, b, loopC].reduce(enqueue, EMPTY_BATCH_RECORD);
+    expect(carried(record)).toEqual([]);
+    expect(wordsOf(record, "S", s.head)).toBe(
+      "Waits on A, which waits on B, which waits on C, which waits on B",
+    );
+    expect(wordsOf(record, "A", a.head)).toBe("Waits on B, which waits on C, which waits on B");
+    expect(wordsOf(record, "B", b.head)).toBe("Waits on C, which waits on this change");
+  });
 });
 
 // Formal verification (bounded check): every line of up to 3 changes, in every approval
-// order, with every mix of a version-matched wait, a version-mismatched wait and an
-// `after` wait. A change goes unless every remaining wait is on a change that is also
-// still waiting. A stuck change's note names a task it waits on.
+// order, where each change waits on any subset of the others - each one not at all, by a
+// carried member at the version in line, or by a carried member at an older version - plus
+// at most one `after` wait. A change goes unless one of its waits is on a change that is
+// also still waiting. A stuck change's note opens on a change it waits on.
 describe("line waits hold only at the carried version, and a loop is named", () => {
   const HEADS = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
   const OLD = "d".repeat(40);
 
-  function change(
-    index: number,
-    at: number,
-    waits: { on: number; matched: boolean } | undefined,
-    after: number | undefined,
-  ): BatchChange {
+  function change(index: number, at: number, waits: WaitChoice): BatchChange {
+    const members = waits.members.map(({ on, matched }) => ({
+      taskId: `t-${on}`,
+      head: matched ? (HEADS[on] ?? OLD) : OLD,
+    }));
     return {
       taskId: `t-${index}`,
       branch: `inf/t-${index}`,
@@ -258,24 +309,12 @@ describe("line waits hold only at the carried version, and a loop is named", () 
       title: `change ${index}`,
       body: "-",
       at,
-      ...(after === undefined ? {} : { after: `t-${after}` }),
-      ...(waits
-        ? {
-            onBatch: {
-              head: "f".repeat(40),
-              members: [
-                {
-                  taskId: `t-${waits.on}`,
-                  head: waits.matched ? (HEADS[waits.on] ?? OLD) : OLD,
-                },
-              ],
-            },
-          }
-        : {}),
+      ...(waits.after === undefined ? {} : { after: `t-${waits.after}` }),
+      ...(members.length ? { onBatch: { head: "f".repeat(40), members } } : {}),
     };
   }
 
-  function oracleTaken(changes: readonly BatchChange[]): Set<string> {
+  function edgesOf(changes: readonly BatchChange[]): Map<string, string[]> {
     const byId = new Map(changes.map((entry) => [entry.taskId, entry]));
     const edges = new Map<string, string[]>();
     for (const entry of changes) {
@@ -289,6 +328,11 @@ describe("line waits hold only at the carried version, and a loop is named", () 
         targets.push(entry.after);
       edges.set(entry.taskId, targets);
     }
+    return edges;
+  }
+
+  function oracleTaken(changes: readonly BatchChange[]): Set<string> {
+    const edges = edgesOf(changes);
     const left = new Set(changes.map((entry) => entry.taskId));
     let moved = true;
     while (moved) {
@@ -300,27 +344,23 @@ describe("line waits hold only at the carried version, and a loop is named", () 
         }
       }
     }
-    return new Set([...byId.keys()].filter((id) => !left.has(id)));
-  }
-
-  function noteNamesWait(words: string, waited: readonly string[]): boolean {
-    return waited.some((id) => words.includes(id));
+    return new Set(changes.map((entry) => entry.taskId).filter((id) => !left.has(id)));
   }
 
   it("carries exactly the changes a version-matched wait graph can take, and names each stuck one", () => {
     let checked = 0;
     for (let count = 1; count <= 3; count++) {
-      const orders = permutations(count);
       const waitChoices = choices(count);
-      for (const order of orders) {
+      for (const order of permutations(count)) {
         for (const waits of waitChoices) {
           const changes = order.map((index, place) =>
-            change(index, (place + 1) * 1_000, waits[index]?.member, waits[index]?.after),
+            change(index, (place + 1) * 1_000, waits[index] ?? { members: [] }),
           );
           const record = changes.reduce(enqueue, EMPTY_BATCH_RECORD);
           const taken = new Set(carried(record).map((entry) => entry.taskId));
           const expected = oracleTaken(changes);
           expect(taken).toEqual(expected);
+          const edges = edgesOf(changes);
           for (const entry of changes) {
             const place = standing(record, entry.taskId, entry.head);
             if (expected.has(entry.taskId)) {
@@ -330,35 +370,39 @@ describe("line waits hold only at the carried version, and a loop is named", () 
               const loop = place?.state === "waiting" ? place.loop : undefined;
               expect(loop).toBeDefined();
               const words = loopNoteWords(loop as LineLoop);
-              const waited = [
-                ...(entry.onBatch?.members.map((member) => member.taskId) ?? []),
-                ...(entry.after ? [entry.after] : []),
-              ];
-              expect(noteNamesWait(words, waited)).toBe(true);
+              const waited = (edges.get(entry.taskId) ?? []).filter((id) => !expected.has(id));
+              expect(waited.some((id) => words.startsWith(`Waits on ${id},`))).toBe(true);
             }
           }
           checked++;
         }
       }
     }
-    // 1 change: 1 order, 1 wait choice. 2: 2 orders, 4 choices each. 3: 6 orders, 7 choices each.
-    expect(checked).toBe(1 + 2 * 4 ** 2 + 6 * 7 ** 3);
+    // Each change has 3 choices per other change and 1 + (others) `after` choices:
+    // 1 change: 1. 2 changes: 2 orders x 6^2. 3 changes: 6 orders x 27^3.
+    expect(checked).toBe(1 + 2 * 6 ** 2 + 6 * 27 ** 3);
   });
 });
 
-type WaitChoice = { member?: { on: number; matched: boolean }; after?: number };
+type WaitChoice = { members: { on: number; matched: boolean }[]; after?: number };
 
 function choices(count: number): WaitChoice[][] {
   const perIndex: WaitChoice[][] = [];
   for (let index = 0; index < count; index++) {
-    const one: WaitChoice[] = [{}];
-    for (let on = 0; on < count; on++) {
-      if (on === index) continue;
-      one.push({ member: { on, matched: true } });
-      one.push({ member: { on, matched: false } });
-      one.push({ after: on });
-    }
-    perIndex.push(one);
+    const others = [...Array(count).keys()].filter((on) => on !== index);
+    let memberSets: WaitChoice["members"][] = [[]];
+    for (const on of others)
+      memberSets = memberSets.flatMap((set) => [
+        set,
+        [...set, { on, matched: true }],
+        [...set, { on, matched: false }],
+      ]);
+    perIndex.push(
+      memberSets.flatMap((members) => [
+        { members },
+        ...others.map((after) => ({ members, after })),
+      ]),
+    );
   }
   const out: WaitChoice[][] = [];
   const fill = (soFar: WaitChoice[]) => {
@@ -366,8 +410,7 @@ function choices(count: number): WaitChoice[][] {
       out.push(soFar);
       return;
     }
-    const index = soFar.length;
-    for (const choice of perIndex[index] ?? []) fill([...soFar, choice]);
+    for (const choice of perIndex[soFar.length] ?? []) fill([...soFar, choice]);
   };
   fill([]);
   return out;

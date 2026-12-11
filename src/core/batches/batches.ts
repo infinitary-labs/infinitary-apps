@@ -459,8 +459,16 @@ export class Batches {
   }
 
   /** What a change's own merge reads of its place; undefined when it has none at that version. */
+  /** A loop's changes are named by key here, so every word built from it names them alike. */
   standing(repoId: string, taskId: string, head: string): Standing | undefined {
-    return standing(this.record(repoId), taskId, head);
+    const place = standing(this.record(repoId), taskId, head);
+    if (place?.state !== "waiting" || !place.loop) return place;
+    const name = (id: string) => this.options.name?.(id) ?? id;
+    const { path, returnsTo } = place.loop;
+    return {
+      ...place,
+      loop: { path: path.map(name), ...(returnsTo ? { returnsTo: name(returnsTo) } : {}) },
+    };
   }
 
   /** Every send-back of a task's change, at any version, oldest first. */
@@ -477,7 +485,7 @@ export class Batches {
     if (place.state === "waiting" && place.loop)
       return {
         kind: "waiting",
-        words: loopNoteWords(place.loop, (id) => this.options.name?.(id) ?? id),
+        words: loopNoteWords(place.loop),
       };
     // In line while the project's batch gap runs: it says when the next batch starts.
     const record = this.record(repoId);

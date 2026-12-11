@@ -246,7 +246,7 @@ A person gives one yes, and from then on the package's updates install with no p
   It installs only the version the builds file publishes for its channel, this computer's chip and this package's kind, only when that version is newer than its own, and only bytes matching the published SHA-256; then the root install every update uses checks its own copy again (`rootInstallScript`).
   It says what happened on one line, `infinitary:installed=<version>`, `infinitary:current=<version> newest=<version>` or `infinitary:problem=<why>`, and exits 0 once installed, 3 with nothing newer, 5 when the release source cannot be read, 6 when the channel has no build for it, 7 when the download fails and 65 when the bytes do not match.
 - **How the app reads it.**
-  `sudo -n -k -l <updater> <channel>` answers whether the account may run it with no password, so a password typed for `sudo` a moment ago never reads as the yes (`src/core/update/rootUpdater.ts`).
+  `sudo -n -k -l <updater> <channel>` answers whether the account may run it with no password, so a password typed for `sudo` a moment ago never reads as the yes, and a read that takes over ten seconds counts as no (`src/core/update/rootUpdater.ts`).
   An account whose own `sudo` needs no password reads as allowed too.
 - **Turn off.**
   Settings → General's Turn off runs `sudo -n infinitary-allow-updates off`, which the rule itself allows; `sudo /opt/infinitary/resources/updater/infinitary-allow-updates off` does the same at the computer.

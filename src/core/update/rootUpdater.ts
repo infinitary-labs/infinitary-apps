@@ -30,6 +30,13 @@ const ALLOW_NO_SUDO = 3;
 const ALLOW_FOREIGN = 4;
 const ALLOW_REFUSED = 5;
 
+/**
+ * How long reading the rule may take before it reads as not allowed: sudo
+ * that waits on a slow name service or directory must not hold a hello or a
+ * status read.
+ */
+const ALLOWED_READ_MS = 10_000;
+
 /** pkexec's own exits: the person closed the prompt, or no prompt could be shown. */
 const PROMPT_DISMISSED = 126;
 const NO_PROMPT = 127;
@@ -43,6 +50,8 @@ export type RootUpdaterOptions = {
    * `pkexec` unless a development run stands in its own.
    */
   commands?: { sudo: string; pkexec: string };
+  /** How long reading the rule may take; `ALLOWED_READ_MS` unless a test says. */
+  allowedReadMs?: number;
   /** Whether this package ships the updater; read from its place unless a test says. */
   ships?: () => boolean;
 };
@@ -78,7 +87,7 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
   const commands = options.commands ?? { sudo: "sudo", pkexec: "pkexec" };
   const ships = options.ships ?? (() => existsSync(ROOT_UPDATER) && existsSync(ALLOW_UPDATES));
 
-  function run(program: string, args: string[]): Promise<Ran> {
+  function run(program: string, args: string[], timeoutMs?: number): Promise<Ran> {
     return new Promise((resolve) => {
       let stdout = "";
       let stderr = "";
@@ -87,6 +96,7 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
         // C words, so what sudo says reads the same on every computer.
         env: { ...options.env(), LC_ALL: "C" },
         stdio: ["ignore", "pipe", "pipe"],
+        ...(timeoutMs ? { timeout: timeoutMs, killSignal: "SIGKILL" as const } : {}),
       });
       child.stdout?.on("data", (chunk: Buffer) => {
         stdout = cutTextEnd(`${stdout}${chunk.toString("utf8")}`, 8000);
@@ -108,7 +118,11 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
     // rule that needs none reads as allowed.
     allowed: async (channel) => {
       if (!ships()) return false;
-      const ran = await run(commands.sudo, ["-n", "-k", "-l", ROOT_UPDATER, channel]);
+      const ran = await run(
+        commands.sudo,
+        ["-n", "-k", "-l", ROOT_UPDATER, channel],
+        options.allowedReadMs ?? ALLOWED_READ_MS,
+      );
       return ran.code === 0;
     },
     allow: async () => {

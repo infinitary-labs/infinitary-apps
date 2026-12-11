@@ -622,9 +622,6 @@ export class HomeLink {
     let ending: Ending = { welcomed: false };
     try {
       const canKeepCopy = this.options.canKeepCopy ? await this.options.canKeepCopy() : undefined;
-      const updatesItself = this.options.updatesItself
-        ? await this.options.updatesItself().catch(() => false)
-        : false;
       if (this.stopped) return;
       this.reachedAt = this.grant.at;
       this.dialing = new AbortController();
@@ -644,7 +641,7 @@ export class HomeLink {
         socket.terminate();
       } else {
         this.socket = socket;
-        ending = await this.run(socket, canKeepCopy, updatesItself);
+        ending = await this.run(socket, canKeepCopy);
       }
     } catch {
       // Unreachable, refused, or another computer answered at the address:
@@ -674,11 +671,7 @@ export class HomeLink {
    * result in arrival order, until it closes. One listener reads every frame,
    * so the pushes a welcome replays are handled in the same turn it is.
    */
-  private run(
-    socket: WebSocket,
-    canKeepCopy: boolean | undefined,
-    updatesItself = false,
-  ): Promise<Ending> {
+  private run(socket: WebSocket, canKeepCopy: boolean | undefined): Promise<Ending> {
     return new Promise((resolve) => {
       let welcomed = false;
       let older = false;
@@ -700,6 +693,15 @@ export class HomeLink {
         socket.terminate();
       });
       socket.once("open", () => {
+        // Read once the connection is open, never before each dial: it asks
+        // sudo, which a home out of reach would have asked every few seconds.
+        void (this.options.updatesItself?.().catch(() => false) ?? Promise.resolve(false)).then(
+          (updatesItself) => {
+            if (socket.readyState === socket.OPEN) sendHello(updatesItself);
+          },
+        );
+      });
+      const sendHello = (updatesItself: boolean) => {
         const changes = this.options.changes ?? CONTRACT_CHANGES.names;
         socket.send(
           JSON.stringify({
@@ -726,7 +728,7 @@ export class HomeLink {
             ...changeLists(changes),
           }),
         );
-      });
+      };
       const heard = () => {
         this.lastHeard = this.now();
       };

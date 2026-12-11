@@ -109,6 +109,23 @@ describe("the package's own updater", () => {
     ]);
   });
 
+  // Review of INF-12012 (F4): the read runs at each hello and status read, so a sudo that hangs ends it.
+  it("reads a sudo that never answers as not allowed, within its time limit", async () => {
+    const dir = scratchDir("inf-root-updater-hangs-");
+    const sudo = join(dir, "sudo");
+    writeFileSync(sudo, "#!/bin/sh\nexec sleep 30\n");
+    chmodSync(sudo, 0o755);
+    const root = createRootUpdater({
+      env: () => ({ PATH: "/usr/bin:/bin" }),
+      commands: { sudo, pkexec: join(dir, "pkexec") },
+      ships: () => true,
+      allowedReadMs: 200,
+    });
+    const started = Date.now();
+    expect(await root.allowed("stable")).toBe(false);
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
   it("allows it with the one password prompt, and Turn off takes it back with none", async () => {
     const s = system();
     await s.root.allow();

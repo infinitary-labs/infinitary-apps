@@ -99,6 +99,7 @@ import type {
 } from "./connectionTypes";
 import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
 import * as controlOff from "./controlOff";
+import { decisionModelKeysFor } from "./decisionModelKeysCompatibility";
 import { bindConnectionListener } from "./deviceListener";
 import { readsFrameParts } from "./frameParts";
 import { heldAsks } from "./heldAsks";
@@ -981,7 +982,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 channel,
                 reposFor(
                   channel,
-                  webSearchServicesFor(channel, answered, client.changes),
+                  webSearchServicesFor(
+                    channel,
+                    decisionModelKeysFor(channel, answered, client.changes),
+                    client.changes,
+                  ),
                   client.changes,
                 ),
                 client.changes,

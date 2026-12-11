@@ -81,6 +81,7 @@ class CardsFormJourney : Journey() {
         // A drag that starts on the body's own slider moves the slider and never the card.
         val shownPlace = place()
         val depth = reveal(By.clazz("android.widget.SeekBar"), "the body's Chart depth slider").visibleBounds
+        requireVisible(By.text("Chart depth 8"), "the slider at the fixture's depth before the drag", 2_000)
         device.swipe(depth.left + depth.width() * 8 / 10, depth.centerY(), depth.left + depth.width() / 20, depth.centerY(), 60)
         requireVisible(By.text(Pattern.compile("Chart depth (?!8$)\\d+")), "the slider's new depth")
         cardTitle(choice)
@@ -157,26 +158,46 @@ class CardsFormJourney : Journey() {
 
     /**
      * Finds what matches on the shown card, scrolling the card down and then up until it shows: UiAutomator reads only
-     * what is on the screen, and a vertical scroll never pages the row.
+     * what is on the screen.
      */
-    private fun reveal(selector: BySelector, why: String): UiObject2 {
-        waitFor(selector, 2_000)?.let { return it }
+    private fun reveal(selector: BySelector, why: String, timeout: Long = 2_000): UiObject2 {
+        waitFor(selector, timeout)?.let { return it }
         for (direction in listOf(Direction.DOWN, Direction.UP)) {
             for (step in 0 until 12) {
                 device.findObject(selector)?.let { return it }
-                val column = shownColumn() ?: break
-                if (!runCatching { column.scroll(direction, 0.5f) }.getOrDefault(false)) break
+                if (!scrollCard(direction)) break
             }
         }
         return requireVisible(selector, why, 2_000)
     }
 
-    /** The shown card's own scroller: the widest scrollable that holds a card title, the row itself aside. */
+    /**
+     * Drags the shown card one step in `direction`, answering false once nothing on it moved. The drag runs down the
+     * card's own margin, beside the body: Chromium sets a range input to wherever a touch lands on it, so a drag through
+     * the body would move its slider, and a vertical drag never pages the row.
+     */
+    private fun scrollCard(direction: Direction): Boolean {
+        val column = shownColumn() ?: return false
+        val bounds = column.visibleBounds
+        val before = shownWords(column)
+        val x = bounds.left + dp(6)
+        val low = bounds.top + bounds.height() * 3 / 4
+        val high = bounds.top + bounds.height() / 4
+        if (direction == Direction.DOWN) device.swipe(x, low, x, high, 60) else device.swipe(x, high, x, low, 60)
+        device.waitForIdle()
+        return shownWords(shownColumn() ?: return false) != before
+    }
+
+    /** The shown card's own scroller: the widest scrollable on the row, where the cards beside it show only at its edges. */
     private fun shownColumn(): UiObject2? = runCatching {
-        device.findObjects(By.scrollable(true).hasDescendant(By.res("card-title")))
-            .filter { it.resourceName != "card-row" }
-            .maxByOrNull { it.visibleBounds.width() }
+        device.findObject(By.res("card-row"))?.findObjects(By.scrollable(true))
+            ?.filter { it.resourceName != "card-row" }
+            ?.maxByOrNull { it.visibleBounds.width() }
     }.getOrNull()
+
+    private fun shownWords(column: UiObject2): List<String> = runCatching {
+        column.findObjects(By.text(Pattern.compile(".+"))).map { "${it.text}@${it.visibleBounds.top}" }
+    }.getOrDefault(emptyList())
 
     /** Polls until `check` gives a value that is true or not null, failing with the screen's contents. */
     private fun <T : Any> eventually(why: String, timeout: Long = WAIT_MS, check: () -> T?): T {

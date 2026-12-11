@@ -104,8 +104,7 @@ class TalkDraftsJourney : Journey() {
         switchHome("read-only")
         // INF-4012 piece 2: the home still hears plain words, so the box stays on and photos stay off; INF-1649: the
         // line names the side to update, and a home past the phone's floor means this phone.
-        val line = requireVisible(By.res("message-line"), "A home past the phone's floor refuses its changes", 20_000).text
-        expect(line == PhoneMessages.`phoneSessionHearsThisPhone`(), "The line says the first mate still hears this phone: \"$line\"")
+        lineSays(PhoneMessages.`phoneSessionHearsThisPhone`(), "The line says the first mate still hears this phone")
         requireVisible(sendOn(), "A version-mismatched view still messages its first mate", 20_000)
         expect(photosOff(), "Reading only, a message carries words alone")
         picture("read-only-draft")
@@ -129,8 +128,7 @@ class TalkDraftsJourney : Journey() {
         val older = "Sent to an older computer"
         type(older)
         switchHome("older-home")
-        val olderLine = requireVisible(By.res("message-line"), "An older home refuses its changes", 20_000).text
-        expect(olderLine == PhoneMessages.`phoneSessionHearsComputer`(), "The line says the first mate still hears this phone, naming the computer: \"$olderLine\"")
+        lineSays(PhoneMessages.`phoneSessionHearsComputer`(), "The line says the first mate still hears this phone, naming the computer")
         expect(photosOff(), "Reading only, a message carries words alone")
         picture("older-home-draft")
         requireVisible(sendOn(), "A view newer than the home's reach still messages its first mate", 20_000)
@@ -227,6 +225,17 @@ class TalkDraftsJourney : Journey() {
     private fun photosOff(): Boolean = waitFor(By.res("photos-button"), 1_000)?.isEnabled != true
 
     /** Waits until the reach line says Out of reach, which the phone says only after its grace. */
+    /**
+     * Waits for the line under the message box to say `words`. The home counts the phone in reach as it welcomes it,
+     * a moment before the phone has read that welcome, so the line can still say what it said out of reach.
+     */
+    private fun lineSays(words: String, why: String) {
+        var said: String? = null
+        if (!waitUntil(20_000) { waitFor(By.res("message-line"), 1_000)?.text.also { said = it } == words }) {
+            problems += "$why: \"$said\"\n${dump()}"
+        }
+    }
+
     /** Send while it is on. A BySelector's setters change the selector they are called on, so each wait builds its own. */
     private fun sendOn(): BySelector = By.res("send-button").enabled(true)
 

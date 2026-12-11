@@ -49,7 +49,7 @@ export const CHECK_CHANGE_TOOL_NAME = "check_change";
 export const OPEN_CHANGE_TOOL_DESCRIPTION = [
   "Offer your branch as a GitHub PR, GitLab MR, or pushed branch on a plain Git host. On GitHub or GitLab, push first; the app's sign-in answers the host.",
   "Native-media hosts upload inspected media before opening or replacing a story, unless card-only. A failed or uncertain upload opens no PR (even a draft): report the blocker, never omit evidence. Other hosts publish text; plain Git keeps the story on its card.",
-  "body replaces the description and is read back. Saved-story replacement preserves surrounding text (edit with around). Read held writes first; a closed story PR stops publication.",
+  "body replaces the description and is read back. Saved-story replacement preserves surrounding text (edit with around). Held writes are read first; a closed story PR stops publication.",
 ].join(" ");
 
 /** The around parameter's own words: no app tool describes a nested field, so from and to are explained here (INF-497). */
@@ -100,7 +100,7 @@ export const REMOVAL_ANSWER_DESCRIPTION = [
 export const CONFLICT_REPAIR_DESCRIPTION = [
   "After a refused merge click, declare the repair before another review. Kept merge approval and Careful approval history are separate; history alone lets you declare a same-change repair but never merges it.",
   "fromHead is the approved head or last accepted repair; toHead the pushed head (or committed head for local work); newBase the target branch commit (or, when built on another task's approved version, its newest approved version).",
-  "none keeps approval (at green, host republishes unchanged story and merges; end your turn without a card); changed-work ends approval (show a new merge card); unknown holds merge for an independent assessment (do not declare again).",
+  "none keeps approval: after checks pass the host republishes the unchanged story at the repaired version, then merges; end your turn without a card. changed-work ends approval: show a new merge card. unknown holds merge; after your turn an independent crewmate assesses the repair and its verdict decides. Do not declare it again.",
   "changedPaths lists every path differing from the approved change. Few lines or only conflicted files is not proof: compare behavior.",
 ].join(" ");
 
@@ -131,7 +131,7 @@ export const SKIP_RULES_DESCRIPTION = [
  * a crewmate writes them; the card draws them, so no prose repeats them.
  */
 export const AFTER_MERGE_STORY_RULE =
-  "Optional afterMerge: post-merge work, not repeated in prose; task: unstarted task key; doer firstmate for app changes (Automation, settings, directions), which may name blockedBy. For a slice, holds names tasks waiting on yours (tasks key, blocked tasks) that still need this step. uses names resources needing captain consent (resource, check, cost/change): their merge click allows it; an automatic merge allows nothing.";
+  "Optional afterMerge: work started once this merges, not repeated in prose; task: an unstarted task's key; doer firstmate for a change in the app itself (Automation, settings, directions): it files a task assigned to the first mate, which may name blockedBy. When shipping a slice, holds names tasks waiting on yours (tasks key, blocked tasks) that still need the step's work: they wait for the step, not this merge. uses names what a step needs the captain's yes to use (resource, check, possible cost or change): their merge click allows it, so the step does not ask again; a merge the app makes alone allows nothing.";
 
 /**
  * INF-3749's free-form part, as the captain amended it: "a freeform
@@ -146,7 +146,7 @@ export const WHAT_CHANGED_PART_RULE =
  * files its merge card offers, so the saved story stays the card's one source.
  */
 export const STORY_FILES_RULE =
-  "Optional files the merge card offers to save (never uploaded): {path} for an added/edited file (read from head) or {path, madeFrom} for a generated file (absolute or relative path, full commit id). Later pushed versions retake in-change files and mark made ones earlier.";
+  "Optional files the merge card offers to save (never uploaded): {path} of an added/edited file, by its project path, read from head; or {path, madeFrom} of a generated file (absolute or working-copy-relative path, full commit id). Later pushed versions retake in-change files and mark made ones earlier.";
 
 export function prepareChangeStoryDescription(mode?: AppToolWordsMode): string {
   return [
@@ -156,9 +156,9 @@ export function prepareChangeStoryDescription(mode?: AppToolWordsMode): string {
     STORY_FILES_RULE,
     `requiredActions entries follow ${appTool("emit_card", mode)}'s required_actions rules; keep crew work in afterMerge.`,
     "base, head and captureHead are full 40-char git rev-parse commit ids; later revisions keep the first base and kept Before media.",
-    "Before names base, After names head (other versions need applicability and are kept, not shown). Kind new has no Before.",
+    "Before media name base, After media head; another version needs applicability and is kept, not displayed. Kind new has no Before.",
     "layout adjacent needs 2 media per state.",
-    "Every After picture/poster carries faults ([] when none); faults your change caused are refused (fix, retake, re-answer); before-change/chosen faults stay on the record, never drawn.",
+    "Every After picture or poster carries faults, your answer for its final take to what a person using the view would call wrong: [] when nothing. Faults your change caused are refused (fix, retake, re-answer); before-change/chosen faults stay on the record, never drawn.",
     "One map view may sit beside noPicture when nothing on screen changed (PR shows its After picture).",
     "Public-writing rules apply (write for a stranger); publishable true declares you read it whole once as that stranger and it holds nothing personal or local.",
     AFTER_MERGE_STORY_RULE,
@@ -545,7 +545,7 @@ export function readWorkflowToolFor(mode?: AppToolWordsMode) {
       "Over 100 jobs count omissions.",
       "jobId reads run/version, steps and numbered log lines from 1-based offset (default 1), up to limit (default 200, max 500) and 20,000 chars (nextOffset continues; lines >2,000 chars clipped; logs >8 MiB refused; offset/limit need jobId).",
       "GitHub runId is an Actions run; GitLab is pipeline/job; Bitbucket is build number and 1-based step.",
-      `Find runs via ${appTool("github_read", mode)}: GitHub GET /repos/{owner}/{repo}/actions/runs?head_sha=<sha> (untouched main for baseline), GitLab GET /projects/{id}/pipelines?sha=<sha>, Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on (match target.commit.hash).`,
+      `Find runs via ${appTool("github_read", mode)}: GitHub GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id> (untouched main for baseline), GitLab GET /projects/{id}/pipelines?sha=<full commit id>, Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on (match target.commit.hash).`,
       "Bitbucket DC has no runs/logs: read build status links.",
       `Read failed logs before diagnosing ${appTool("check_change", mode)}; missing or expired evidence proves no cause.`,
     ].join(" "),

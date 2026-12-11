@@ -147,13 +147,14 @@ export const FOLLOWUP_AFTER_MERGE_RULE =
 
 export function fileFollowupToolDescription(mode?: AppToolWordsMode): string {
   return [
-    "Record a defect or safety risk found outside your task (a bug on main, or credible risk to data, accounts, signing material or merges) instead of doing it.",
-    "Optional improvements (refactors, extra assurance, wording) go as one line in your report.",
-    "Work your change needs or docs it makes stale are yours.",
+    "Record a defect or safety risk you discovered outside your task, instead of doing it:",
+    "a bug you can show on the current main line, or a credible risk to the person's data, accounts, signing material or merges.",
+    "Not for an optional improvement (a refactor, extra assurance, a nicer wording): that is one line in your report, and the first mate decides whether the captain sees it.",
+    "Not for work your own change needs to be finished, or documents it makes stale: those are yours.",
     `Search ${appTool("tasks", mode)} first (text, project); if matched, report its key instead.`,
     "Filing starts nothing and does not hold up your work; the first mate triages it.",
     FOLLOWUP_AFTER_MERGE_RULE,
-    "For a host-record takeover, file Take over: my branch in a fresh task, then needs_firstmate to start it (no merge prerequisite; never to bypass consent or repeat an unknown effect).",
+    "For a host-record takeover, file Take over: my branch in a fresh task, then needs_firstmate to start it now; no merge prerequisite, never to bypass consent or repeat an unknown effect.",
     "Set blocks_me only for a dependency your task cannot merge without (stops closing).",
     "For a test failure, pass test_failure true and test_path (missing path refused; duplicates return existing key).",
     "Never file progress, captain questions (emit a card), or work you will do yourself.",
@@ -322,7 +323,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
       validation: Type.Optional(
         Type.Unsafe<LiveValidationInput>({
           type: "object",
-          description: `Typed validation facts (Careful merges wait on them); read validation-shape.json in the careful-change skill first. Requests grant nothing; approval needs the captain's click on ${appTool("emit_card", mode)}.validation_request or an Already allowed allowance (card id or standing).`,
+          description: `Typed validation facts, kept at every care; only a Careful merge waits on them; its brief gives the rules. Before writing one, read its JSON Schema, validation-shape.json in the careful-change skill. Requests grant nothing; approval needs the captain's click on the ${appTool("emit_card", mode)}.validation_request card, or a check request's allowance naming an Already allowed yes: its card id, or standing for an override.`,
         }),
       ),
       text: Type.String({
@@ -366,7 +367,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
       waits_on: Type.Optional(
         Type.Array(Type.String(), {
           description:
-            "Open task keys whose close unblocks this task (holds start/merge until steered). Unstarted work goes to the first mate; name a needed part via needs_firstmate. Replaced tasks' waits move to their carrier.",
+            "Open task keys whose close unblocks this task (holds start/merge until steered). Unstarted work goes to the first mate. If only part gives it, name that part with needs_firstmate. Replaced tasks' waits move to their carrier.",
         }),
       ),
       stop: Type.Optional(
@@ -380,7 +381,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
           },
           {
             description:
-              "Pause/ask when project instructions, a check or the captain's words require it before review handoff or repair: moves task (reviewer: target change) to backlog until a recorded start. Never for an ordinary wait on the captain.",
+              "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on: your task (a reviewer: the change it reads) moves to the backlog, and nothing returns to review or hands off until a recorded start. Never for an ordinary wait on the captain.",
           },
         ),
       ),
@@ -405,7 +406,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
       needs_firstmate: Type.Optional(
         Type.String({
           description:
-            "Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work (exact words/spec), or unrunnable checks/other-computer work (computer, need, destination). Wakes the first mate even with a card or wait; authorizes nothing. Requested answers use responses.",
+            "Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work (exact words/spec), or unrunnable checks/other-computer work (computer, need, destination). Wakes the first mate even with a card or wait; authorizes nothing. Requested answers use responses, not progress or news.",
         }),
       ),
       captain_words_from: Type.Optional(

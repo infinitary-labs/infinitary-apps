@@ -739,10 +739,10 @@ export const SINCE_SEEN_PARAM =
 export function savedStoryRule(mode?: AppToolWordsMode): string {
   return [
     `The saved-story rule, said once: every branch and local-only change uses ${appTool("prepare_change", mode)}'s story (${appTool("show_merge_card", mode)} prepares, publishes and shows it; the rest applies where it is not served).`,
-    `Pass the current revision as presentation here and to ${appTool("open_change", mode)} with its saved title and one merge action (no body, body_file, risk or required_actions; autonomy on merges from it). Upstream contributions show their published presentation as a note without actions.`,
+    `Pass the current revision as presentation here and to ${appTool("open_change", mode)} with its saved title and one merge action (no body, body_file, risk or required_actions; autonomy on merges from it). A host-identified upstream contribution shows its published presentation as a note without actions.`,
     `Local-only skips ${appTool("open_change", mode)}: prepare then show. Other branches publish with ${appTool("open_change", mode)}; host uses it at green.`,
     "After a push, show the same presentation (host republishes at that version). Changed words or a later local-only/plain-branch commit need a new revision (same base/title, updated verification) published before the card.",
-    "After the merge click, a same-version story revision keeps approval (publish without another merge card); another commit needs a new card.",
+    "After the merge click, a same-version story revision keeps approval: publish it without another merge card; only another commit needs one.",
   ].join(" ");
 }
 
@@ -919,7 +919,7 @@ export { BROWSER_PAY_STEP } from "@shared/taskBrowser";
  * ride the top-level description, which a Claude model reads.
  */
 const BROWSER_HANDOFF_DESCRIPTION = [
-  "Optional: ask the captain to take over this task's browser for sign-in, code or payment (never in a card reply).",
+  "Optional: ask the captain to take over this task's browser for what only a person should do - a sign-in, a code, a payment - never in a card reply.",
   `Give site (host), reason (why) and after (next step), each <=${TASK_BROWSER_REQUEST_MAX} chars.`,
   `Ordinary decision naming site and why, with one { kind: "open", target: "browser" } action labeled as their step (e.g. ${BROWSER_SIGN_IN_STEP}) beside e.g. Leave waiting.`,
   "The app pauses your browser until control returns (resuming you once, earlier refs gone); put steps and values to copy in the body.",
@@ -929,7 +929,7 @@ const BROWSER_HANDOFF_DESCRIPTION = [
   // What a purchase review names lives in the browser's home view and the
   // help of the commands that press (`BROWSER_RULES.review`), read when the
   // work reaches a purchase; this keeps who makes it (INF-6570's budget card).
-  "A purchase, booking or committing submission is the captain's to make: prepare it up to its last step and ask here as its review; your browser's home view says what a review names.",
+  "A purchase, booking or other submission that commits the captain is the captain's to make: prepare it up to its last step and ask here, with the card as its review; your browser's home view says what a review names.",
 ].join(" ");
 
 /**
@@ -939,8 +939,9 @@ const BROWSER_HANDOFF_DESCRIPTION = [
  * rules ride its own top-level description, which a Claude model reads.
  */
 const BROWSER_SIGN_IN_DESCRIPTION = [
-  "Optional (only beside browser_handoff): true when the captain will sign in or create an account, opening the site in this computer's kept profile so sign-in persists under their rule.",
-  "Never for a code, payment or review alone.",
+  "Optional, only beside browser_handoff: true whenever the captain will sign in to the site or create an account there.",
+  "The captain's Take control then opens the site in this computer's kept browser profile, where the sign-in stays for later tasks under the captain's rule.",
+  "Never for a code, a payment or a review alone.",
 ].join(" ");
 
 function crewmateBrowserCardParamsFor(mode?: AppToolWordsMode) {

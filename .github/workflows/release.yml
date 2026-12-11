@@ -1000,8 +1000,9 @@ jobs:
       RELEASE_REPOSITORY: ${{ needs.resolve.outputs.release_repository }}
       DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
-      # The release's Windows installer, on both channels (docs/windows.md).
+      # The release's Windows installer and the zip of the same app, on both channels (docs/windows.md).
       WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_ZIP_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64.zip
       DOWNLOAD_URL: ${{ needs.resolve.outputs.download_base }}releases/${{ needs.resolve.outputs.tag_name }}/${{ needs.resolve.outputs.zip_name }}
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}

@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
@@ -48,14 +49,17 @@ class ProjectFilterJourney : Journey() {
         requireAbsent(By.res("focus-row"), "All projects: no focus row")
         picture("1-all-projects")
 
-        // A pick applies at once and closes the sheet.
+        // A pick applies at once and closes the sheet. A small screen shows the sheet's first rows alone, so the rows
+        // are read down the sheet, and the sheet opens again at its top for the pick.
         tap(By.res("project-filter"))
         val row = By.res("filter-$north")
-        requireVisible(row, "the Filter sheet's $northName row")
         expect(isChecked(By.res("filter-all")), "All projects is the checked row")
-        for (index in 1..2) requireVisible(By.res("filter-${field(index, "id")}"), "the Filter sheet's ${field(index, "name")} row")
         picture("2-filter-sheet")
-        tap(row)
+        for (index in 0..2) sheetRow(By.res("filter-${field(index, "id")}"), "the Filter sheet's ${field(index, "name")} row")
+        back()
+        requireGone(By.res("filter-sheet"), "Back closes Filter")
+        tap(By.res("project-filter"))
+        sheetRow(row, "the Filter sheet's $northName row").click()
         requireGone(row, "A pick closes the sheet")
         focused(northName, 1)
         picture("3-home-focused")
@@ -69,10 +73,10 @@ class ProjectFilterJourney : Journey() {
         picture("5-activity-focused")
         // The pill opens Filter on the focused project's checked row.
         pill(northName).click()
-        requireVisible(row, "The pill opens Filter")
-        expect(isChecked(row), "The focused project is the checked row")
+        requireVisible(By.res("filter-sheet"), "The pill opens Filter")
+        expect(sheetRow(row, "the Filter sheet's $northName row").let { it.isChecked || it.isSelected }, "The focused project is the checked row")
         back()
-        requireGone(row, "Back closes Filter")
+        requireGone(By.res("filter-sheet"), "Back closes Filter")
 
         // A message written while focused carries the project.
         tab("home")
@@ -103,16 +107,17 @@ class ProjectFilterJourney : Journey() {
 
         // From the keyboard: Ctrl-Shift-P opens the sheet on the checked row, Escape closes it, and the arrows and Enter
         // pick. Every computer keeps its Scratch project beside the three seeded, so the rows the keys move through are
-        // read from the open sheet, top to bottom: from All projects, the checked row, one Down and Enter pick the first
-        // project listed.
+        // read from the open sheet, top to bottom, before Escape closes it: from All projects, the checked row, one Down
+        // and Enter pick the first project listed. The keys start from a sheet opened afresh, which the reading's
+        // scrolling has not moved.
         val all = By.res("filter-all")
         openFilterByKeys()
+        val order = listed()
+        if (order.size < 3) fail("Filter lists every project: $order\n${dump()}")
         press(KeyEvent.KEYCODE_ESCAPE)
         requireGone(all, "Escape closes Filter")
         requireAbsent(By.res("focus-row"), "Escape picks nothing")
         openFilterByKeys()
-        val order = listed()
-        if (order.size < 3) fail("Filter lists every project: $order\n${dump()}")
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         press(KeyEvent.KEYCODE_ENTER)
         requireGone(all, "Enter picks and closes Filter")
@@ -180,11 +185,32 @@ class ProjectFilterJourney : Journey() {
         device.waitForIdle()
     }
 
-    /** The project rows of the open sheet, top to bottom, each by the first words it shows: its name. */
-    private fun listed(): List<String> =
-        device.findObjects(By.res(Pattern.compile("filter-(?!all$|sheet$).+")))
-            .sortedBy { it.visibleBounds.top }
-            .mapNotNull { textsOf(it).firstOrNull() }
+    /**
+     * The project rows of the open sheet, top to bottom, each by the first words it shows: its name. The sheet is read
+     * down as a person scrolls it, since a small screen shows its first rows alone.
+     */
+    private fun listed(): List<String> {
+        val rows = LinkedHashMap<String, String>()
+        repeat(SHEET_SCROLLS) {
+            device.findObjects(By.res(Pattern.compile("filter-(?!all$|sheet$).+"))).sortedBy { it.visibleBounds.top }.forEach { row ->
+                textsOf(row).firstOrNull()?.let { rows.getOrPut(row.resourceName) { it } }
+            }
+            if (waitFor(By.res("filter-sheet"), 1_000)?.scroll(Direction.DOWN, 0.6f) != true) return rows.values.toList()
+        }
+        return rows.values.toList()
+    }
+
+    /**
+     * A row of the open Filter sheet, scrolled to as a person scrolls down it. Only downward: a swipe down at the
+     * sheet's top would drag the sheet closed.
+     */
+    private fun sheetRow(selector: BySelector, why: String): UiObject2 {
+        repeat(SHEET_SCROLLS) {
+            waitFor(selector, 1_000)?.let { return it }
+            waitFor(By.res("filter-sheet"), 1_000)?.scroll(Direction.DOWN, 0.6f)
+        }
+        return requireVisible(selector, why)
+    }
 
     private fun textsOf(node: UiObject2): List<String> = listOfNotNull(node.text?.takeIf { it.isNotEmpty() }) + node.children.flatMap(::textsOf)
 
@@ -214,5 +240,9 @@ class ProjectFilterJourney : Journey() {
 
     private fun expect(fact: Boolean, why: String) {
         if (!fact) problems += "$why\n${dump()}"
+    }
+
+    private companion object {
+        const val SHEET_SCROLLS = 6
     }
 }

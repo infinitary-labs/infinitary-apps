@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import com.getinfinitary.kit.PhoneMessages
 import org.junit.Assert.fail
 import org.junit.Test
@@ -105,10 +106,16 @@ class ProjectFilterCardsJourney : Journey() {
         if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
 
-    /** Picks `id` (a project's id, or `all`) in the Filter sheet, which closes on the pick. */
+    /**
+     * Picks `id` (a project's id, or `all`) in the Filter sheet, which closes on the pick. A small screen shows the sheet's
+     * first rows alone, so the row is scrolled to as a person scrolls down it.
+     */
     private fun pickInFilter(id: String) {
         tap(By.res("project-filter"))
+        requireVisible(By.res("filter-sheet"), "Filter opens")
         val row = By.res("filter-$id")
+        var scrolls = 0
+        while (waitFor(row, 1_000) == null && scrolls++ < SHEET_SCROLLS) waitFor(By.res("filter-sheet"), 1_000)?.scroll(Direction.DOWN, 0.6f)
         tap(row)
         requireGone(row, "A pick closes the sheet")
     }
@@ -170,5 +177,6 @@ class ProjectFilterCardsJourney : Journey() {
 
     private companion object {
         const val MOST_CARDS = 12
+        const val SHEET_SCROLLS = 6
     }
 }

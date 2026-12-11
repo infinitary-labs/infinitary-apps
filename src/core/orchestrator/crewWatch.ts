@@ -500,7 +500,8 @@ export class CrewWatch {
     const backlog = this.core.facts.inBacklog(taskId);
     const admitted = backlog ? this.core.facts.admitted(taskId) : undefined;
     if (backlog && admitted === undefined) return;
-    // Words its computer refused for want of a yes go again at this sweep.
+    // Words that wait for a yes at its computer go again at this sweep;
+    // after Not now they wait for a Start.
     this.core.facts.sweptYesWait(taskId);
     if (
       this.core.restarts.observing(taskId) &&

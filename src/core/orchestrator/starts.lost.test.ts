@@ -598,4 +598,50 @@ describe("a start on a computer that waits for its person's yes", () => {
     await tick();
     expect(h.tasks.get(h.taskId)?.status).toBe("active");
   });
+
+  /**
+   * A bounded check of the same rule on the real host: every sequence of one
+   * or two of the events that start or wake a task - the gate sweep that
+   * starts ready tasks, an idle pass, the inbox sweep and the first mate's
+   * steer - after Not now asks that computer nothing, until the captain's
+   * Start puts it back in line and the gate sweep starts it.
+   */
+  const events: [string, (h: Awaited<ReturnType<typeof placedTask>>) => Promise<unknown>][] = [
+    ["gate sweep", (h) => h.supervisor.watch.sweepGates(Date.now())],
+    ["idle pass", async (h) => h.supervisor.watch.reconcileIdle(Date.now())],
+    ["inbox sweep", (h) => h.supervisor.watch.sweepInbox(Date.now())],
+    // An unstarted task takes no steer: the refusal says so, and nothing reaches the computer.
+    [
+      "first mate's steer",
+      (h) =>
+        expect(
+          h.supervisor.steer.steerCrewmate(h.taskId, "First mate: check the gauge."),
+        ).rejects.toThrow("no longer steerable"),
+    ],
+  ];
+  const cases = [
+    ...events.map((event) => [event]),
+    ...events.flatMap((first) => events.map((second) => [first, second])),
+  ];
+  it.each(cases.map((sequence) => [sequence.map(([name]) => name).join(", then "), sequence]))(
+    "after Not now, asks that computer nothing for a task named for it until the captain's Start: %s",
+    async (_name, sequence) => {
+      const h = await placedTask();
+      h.prepare.mockRejectedValueOnce(refusal("refused"));
+      await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+      const asked = h.prepare.mock.calls.length;
+      for (const [, run] of sequence) {
+        await run(h);
+        await tick();
+      }
+      expect(h.prepare.mock.calls).toHaveLength(asked);
+      expect(h.tasks.get(h.taskId)).toMatchObject({ status: "open", startPolicy: "on-request" });
+
+      h.tasks.starts.setQueued(h.taskId, "queue-task", { actor: "captain" });
+      await h.supervisor.watch.sweepGates(Date.now());
+      await tick();
+      expect(h.prepare.mock.calls.length).toBeGreaterThan(asked);
+      expect(h.tasks.get(h.taskId)?.status).toBe("active");
+    },
+  );
 });

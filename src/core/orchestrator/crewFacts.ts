@@ -179,7 +179,8 @@ export class CrewFacts {
    * The tasks whose computer refused a turn's words for want of its
    * person's yes (docs/managed-policy.md, "A yes on this computer"), by the
    * refusal they last heard: `held` holds the lane until the next sweep
-   * tries the words again, so a refusal is not asked again at once.
+   * tries the words again, so a refusal is not asked again at once; after
+   * Not now, only a Start tries them again (`startedAfterYesWait`).
    */
   private readonly yesWaits = new Map<
     string,
@@ -539,8 +540,18 @@ export class CrewFacts {
     return before?.computer !== refusal.computer || before.state !== refusal.state;
   }
 
-  /** The lane's sweep tries the words again (`waitForYes`). */
+  /**
+   * The lane's sweep tries words that wait for a yes again (`waitForYes`).
+   * Words refused by Not now stay held whatever sweeps, wakes or steers
+   * them, so nothing asks that person again on its own.
+   */
   sweptYesWait(taskId: string): void {
+    const yes = this.yesWaits.get(taskId);
+    if (yes?.state === "waiting") yes.held = false;
+  }
+
+  /** A Start of the task tries its refused words again, which asks the person there again. */
+  startedAfterYesWait(taskId: string): void {
     const yes = this.yesWaits.get(taskId);
     if (yes) yes.held = false;
   }

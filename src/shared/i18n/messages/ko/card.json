@@ -93,11 +93,11 @@
   "cardBrowserForward": "앞으로",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "other": "이 컴퓨터에 작업 브라우저가 이미 {number}개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요."
+    "other": "이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 {number}개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요."
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "other": "이 컴퓨터에 작업 브라우저가 이미 {number}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요."
+    "other": "이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 {number}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요."
   },
   "cardBrowserHandFailed": "{place}에서 지금 브라우저를 넘겨줄 수 없었어요.",
   "cardBrowserHttpUpdate": "http로 사이트를 열려면 이 브라우저가 실행 중인 컴퓨터의 Infinitary를 업데이트해야 해요.",

@@ -103,15 +103,15 @@
   "cardBrowserForward": "Adelante",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "one": "Ya hay un navegador de tarea abierto en esta computadora. Detenlo y vuelve a abrir este.",
-    "many": "Ya hay {number} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a abrir este.",
-    "other": "Ya hay {number} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a abrir este."
+    "one": "Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a abrir este.",
+    "many": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.",
+    "other": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este."
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "one": "Ya hay un navegador de tarea abierto en esta computadora. Detenlo y vuelve a pulsar el botón.",
-    "many": "Ya hay {number} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a pulsar el botón.",
-    "other": "Ya hay {number} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a pulsar el botón."
+    "one": "Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a pulsar el botón.",
+    "many": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.",
+    "other": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón."
   },
   "cardBrowserHandFailed": "{place} no pudo ceder el navegador en este momento.",
   "cardBrowserHttpUpdate": "Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de poder abrir un sitio por http.",

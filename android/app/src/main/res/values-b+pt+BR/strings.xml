@@ -790,14 +790,14 @@
     <string name="cardBrowserFit">Ajustar</string>
     <string name="cardBrowserForward">Avançar</string>
     <plurals name="cardBrowserFullOpen">
-        <item quantity="one">Já há um navegador de tarefa aberto neste computador. Pare-o e abra este de novo.</item>
-        <item quantity="many">Já há %2$s navegadores de tarefa abertos neste computador. Pare um e abra este de novo.</item>
-        <item quantity="other">Já há %2$s navegadores de tarefa abertos neste computador. Pare um e abra este de novo.</item>
+        <item quantity="one">Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.</item>
+        <item quantity="many">Já há %2$s navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.</item>
+        <item quantity="other">Já há %2$s navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.</item>
     </plurals>
     <plurals name="cardBrowserFullPress">
-        <item quantity="one">Já há um navegador de tarefa aberto neste computador. Pare-o e pressione o botão de novo.</item>
-        <item quantity="many">Já há %2$s navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.</item>
-        <item quantity="other">Já há %2$s navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.</item>
+        <item quantity="one">Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.</item>
+        <item quantity="many">Já há %2$s navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.</item>
+        <item quantity="other">Já há %2$s navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.</item>
     </plurals>
     <string name="cardBrowserHandFailed">%1$s não conseguiu passar o navegador agora.</string>
     <string name="cardBrowserHttpUpdate">O Infinitary no computador em que este navegador roda precisa de uma atualização antes de poder abrir um site por http.</string>

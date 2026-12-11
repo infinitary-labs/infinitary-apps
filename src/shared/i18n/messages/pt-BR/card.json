@@ -103,15 +103,15 @@
   "cardBrowserForward": "Avançar",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "one": "Já há um navegador de tarefa aberto neste computador. Pare-o e abra este de novo.",
-    "many": "Já há {number} navegadores de tarefa abertos neste computador. Pare um e abra este de novo.",
-    "other": "Já há {number} navegadores de tarefa abertos neste computador. Pare um e abra este de novo."
+    "one": "Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.",
+    "many": "Já há {number} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.",
+    "other": "Já há {number} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo."
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "one": "Já há um navegador de tarefa aberto neste computador. Pare-o e pressione o botão de novo.",
-    "many": "Já há {number} navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.",
-    "other": "Já há {number} navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo."
+    "one": "Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.",
+    "many": "Já há {number} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.",
+    "other": "Já há {number} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo."
   },
   "cardBrowserHandFailed": "{place} não conseguiu passar o navegador agora.",
   "cardBrowserHttpUpdate": "O Infinitary no computador em que este navegador roda precisa de uma atualização antes de poder abrir um site por http.",

@@ -790,14 +790,14 @@
     <string name="cardBrowserFit">Ajuster</string>
     <string name="cardBrowserForward">Suivant</string>
     <plurals name="cardBrowserFullOpen">
-        <item quantity="one">Un navigateur de tâche est déjà ouvert sur cet ordinateur. Arrêtez-le, puis rouvrez celui-ci.</item>
-        <item quantity="many">%2$s navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis rouvrez celui-ci.</item>
-        <item quantity="other">%2$s navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis rouvrez celui-ci.</item>
+        <item quantity="one">Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis rouvrez celui-ci.</item>
+        <item quantity="many">%2$s navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.</item>
+        <item quantity="other">%2$s navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.</item>
     </plurals>
     <plurals name="cardBrowserFullPress">
-        <item quantity="one">Un navigateur de tâche est déjà ouvert sur cet ordinateur. Arrêtez-le, puis appuyez de nouveau sur le bouton.</item>
-        <item quantity="many">%2$s navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</item>
-        <item quantity="other">%2$s navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</item>
+        <item quantity="one">Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis appuyez de nouveau sur le bouton.</item>
+        <item quantity="many">%2$s navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</item>
+        <item quantity="other">%2$s navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</item>
     </plurals>
     <string name="cardBrowserHandFailed">%1$s n’a pas pu céder le navigateur pour l’instant.</string>
     <string name="cardBrowserHttpUpdate">Infinitary sur l’ordinateur où tourne ce navigateur doit être mis à jour avant de pouvoir ouvrir un site en http.</string>

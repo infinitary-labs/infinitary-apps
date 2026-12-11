@@ -93,11 +93,11 @@
   "cardBrowserForward": "進む",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "other": "このコンピューターでは、タスクのブラウザーがすでに{number}個開いています。1つを停止してから、もう一度開いてください。"
+    "other": "このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに{number}個開いています。1つを停止してから、もう一度開いてください。"
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "other": "このコンピューターでは、タスクのブラウザーがすでに{number}個開いています。1つを停止してから、もう一度ボタンを押してください。"
+    "other": "このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに{number}個開いています。1つを停止してから、もう一度ボタンを押してください。"
   },
   "cardBrowserHandFailed": "{place} は今、ブラウザを引き渡せませんでした。",
   "cardBrowserHttpUpdate": "http でサイトを開くには、このブラウザが動いているコンピュータの Infinitary をアップデートする必要があります。",

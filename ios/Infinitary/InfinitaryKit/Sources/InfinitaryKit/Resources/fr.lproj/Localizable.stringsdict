@@ -554,11 +554,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Un navigateur de tâche est déjà ouvert sur cet ordinateur. Arrêtez-le, puis rouvrez celui-ci.</string>
+      <string>Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis rouvrez celui-ci.</string>
       <key>many</key>
-      <string>%2$@ navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis rouvrez celui-ci.</string>
+      <string>%2$@ navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.</string>
       <key>other</key>
-      <string>%2$@ navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis rouvrez celui-ci.</string>
+      <string>%2$@ navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.</string>
     </dict>
   </dict>
   <key>cardBrowserFullPress</key>
@@ -572,11 +572,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Un navigateur de tâche est déjà ouvert sur cet ordinateur. Arrêtez-le, puis appuyez de nouveau sur le bouton.</string>
+      <string>Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis appuyez de nouveau sur le bouton.</string>
       <key>many</key>
-      <string>%2$@ navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</string>
+      <string>%2$@ navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</string>
       <key>other</key>
-      <string>%2$@ navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</string>
+      <string>%2$@ navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>

@@ -494,9 +494,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Ein Aufgabenbrowser ist bereits auf diesem Computer geöffnet. Stoppe ihn und öffne diesen dann erneut.</string>
+      <string>Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.</string>
       <key>other</key>
-      <string>%2$@ Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und öffne diesen dann erneut.</string>
+      <string>%2$@ Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.</string>
     </dict>
   </dict>
   <key>cardBrowserFullPress</key>
@@ -510,9 +510,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Ein Aufgabenbrowser ist bereits auf diesem Computer geöffnet. Stoppe ihn und drücke dann die Schaltfläche erneut.</string>
+      <string>Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.</string>
       <key>other</key>
-      <string>%2$@ Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und drücke dann die Schaltfläche erneut.</string>
+      <string>%2$@ Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>

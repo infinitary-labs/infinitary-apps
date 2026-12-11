@@ -23961,87 +23961,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على هذا الحاسوب. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
           case "one":
-            return `يوجد بالفعل متصفح مهمة واحد مفتوح على هذا الحاسوب. أوقفه ثم افتح هذا المتصفح مرة أخرى.`;
+            return `يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم افتح هذا المتصفح مرة أخرى.`;
           case "two":
-            return `يوجد بالفعل متصفحا مهام مفتوحان على هذا الحاسوب. أوقف أحدهما ثم افتح هذا المتصفح مرة أخرى.`;
+            return `يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم افتح هذا المتصفح مرة أخرى.`;
           case "few":
-            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على هذا الحاسوب. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
           case "many":
-            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على هذا الحاسوب. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
           default:
-            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على هذا الحاسوب. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Ein Aufgabenbrowser ist bereits auf diesem Computer geöffnet. Stoppe ihn und öffne diesen dann erneut.`;
+            return `Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.`;
           default:
-            return `${number2} Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und öffne diesen dann erneut.`;
+            return `${number2} Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Ya hay un navegador de tarea abierto en esta computadora. Detenlo y vuelve a abrir este.`;
+            return `Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a abrir este.`;
           case "many":
-            return `Ya hay ${number2} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a abrir este.`;
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.`;
           default:
-            return `Ya hay ${number2} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a abrir este.`;
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Un navigateur de tâche est déjà ouvert sur cet ordinateur. Arrêtez-le, puis rouvrez celui-ci.`;
+            return `Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis rouvrez celui-ci.`;
           case "many":
-            return `${number2} navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis rouvrez celui-ci.`;
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.`;
           default:
-            return `${number2} navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis rouvrez celui-ci.`;
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `このコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度開いてください。`;
+            return `このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度開いてください。`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `이 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요.`;
+            return `이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요.`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Já há um navegador de tarefa aberto neste computador. Pare-o e abra este de novo.`;
+            return `Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.`;
           case "many":
-            return `Já há ${number2} navegadores de tarefa abertos neste computador. Pare um e abra este de novo.`;
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.`;
           default:
-            return `Já há ${number2} navegadores de tarefa abertos neste computador. Pare um e abra este de novo.`;
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${number2} браузер задачи уже открыт на этом компьютере. Остановите его и снова откройте этот.`;
+            return `${number2} браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова откройте этот.`;
           case "few":
-            return `${number2} браузера задач уже открыты на этом компьютере. Остановите один и снова откройте этот.`;
+            return `${number2} браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
           case "many":
-            return `${number2} браузеров задач уже открыто на этом компьютере. Остановите один и снова откройте этот.`;
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
           default:
-            return `${number2} браузеров задач уже открыто на этом компьютере. Остановите один и снова откройте этот.`;
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.`;
+            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `这台电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再重新打开。`;
+            return `运行此任务的电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再重新打开。`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `這台電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再重新開啟。`;
+            return `執行這項任務的電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再重新開啟。`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
@@ -24072,87 +24072,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على هذا الحاسوب. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
           case "one":
-            return `يوجد بالفعل متصفح مهمة واحد مفتوح على هذا الحاسوب. أوقفه ثم اضغط الزر مرة أخرى.`;
+            return `يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم اضغط الزر مرة أخرى.`;
           case "two":
-            return `يوجد بالفعل متصفحا مهام مفتوحان على هذا الحاسوب. أوقف أحدهما ثم اضغط الزر مرة أخرى.`;
+            return `يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم اضغط الزر مرة أخرى.`;
           case "few":
-            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على هذا الحاسوب. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
           case "many":
-            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على هذا الحاسوب. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
           default:
-            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على هذا الحاسوب. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Ein Aufgabenbrowser ist bereits auf diesem Computer geöffnet. Stoppe ihn und drücke dann die Schaltfläche erneut.`;
+            return `Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.`;
           default:
-            return `${number2} Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und drücke dann die Schaltfläche erneut.`;
+            return `${number2} Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Ya hay un navegador de tarea abierto en esta computadora. Detenlo y vuelve a pulsar el botón.`;
+            return `Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a pulsar el botón.`;
           case "many":
-            return `Ya hay ${number2} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a pulsar el botón.`;
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.`;
           default:
-            return `Ya hay ${number2} navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a pulsar el botón.`;
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Un navigateur de tâche est déjà ouvert sur cet ordinateur. Arrêtez-le, puis appuyez de nouveau sur le bouton.`;
+            return `Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis appuyez de nouveau sur le bouton.`;
           case "many":
-            return `${number2} navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
           default:
-            return `${number2} navigateurs de tâche sont déjà ouverts sur cet ordinateur. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `このコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度ボタンを押してください。`;
+            return `このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度ボタンを押してください。`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `이 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요.`;
+            return `이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요.`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Já há um navegador de tarefa aberto neste computador. Pare-o e pressione o botão de novo.`;
+            return `Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.`;
           case "many":
-            return `Já há ${number2} navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.`;
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.`;
           default:
-            return `Já há ${number2} navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.`;
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${number2} браузер задачи уже открыт на этом компьютере. Остановите его и снова нажмите кнопку.`;
+            return `${number2} браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова нажмите кнопку.`;
           case "few":
-            return `${number2} браузера задач уже открыты на этом компьютере. Остановите один и снова нажмите кнопку.`;
+            return `${number2} браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
           case "many":
-            return `${number2} браузеров задач уже открыто на этом компьютере. Остановите один и снова нажмите кнопку.`;
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
           default:
-            return `${number2} браузеров задач уже открыто на этом компьютере. Остановите один и снова нажмите кнопку.`;
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính này. Hãy dừng một trình duyệt rồi bấm nút lại.`;
+            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `这台电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再按一次按钮。`;
+            return `运行此任务的电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再按一次按钮。`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `這台電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再按一次按鈕。`;
+            return `執行這項任務的電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再按一次按鈕。`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {

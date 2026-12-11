@@ -93,11 +93,11 @@
   "cardBrowserForward": "Đi tiếp",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "other": "Đã có {number} trình duyệt tác vụ đang mở trên máy tính này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này."
+    "other": "Đã có {number} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này."
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "other": "Đã có {number} trình duyệt tác vụ đang mở trên máy tính này. Hãy dừng một trình duyệt rồi bấm nút lại."
+    "other": "Đã có {number} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại."
   },
   "cardBrowserHandFailed": "{place} không thể bàn giao trình duyệt ngay lúc này.",
   "cardBrowserHttpUpdate": "Infinitary trên máy tính chạy trình duyệt này cần được cập nhật trước khi có thể mở trang qua http.",

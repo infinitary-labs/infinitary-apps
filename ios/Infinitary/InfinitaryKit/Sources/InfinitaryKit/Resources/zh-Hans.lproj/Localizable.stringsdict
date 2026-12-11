@@ -434,7 +434,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>这台电脑上已经打开了 %2$@ 个任务浏览器。请先停止一个，再重新打开。</string>
+      <string>运行此任务的电脑上已经打开了 %2$@ 个任务浏览器。请先停止一个，再重新打开。</string>
     </dict>
   </dict>
   <key>cardBrowserFullPress</key>
@@ -448,7 +448,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>这台电脑上已经打开了 %2$@ 个任务浏览器。请先停止一个，再按一次按钮。</string>
+      <string>运行此任务的电脑上已经打开了 %2$@ 个任务浏览器。请先停止一个，再按一次按钮。</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>

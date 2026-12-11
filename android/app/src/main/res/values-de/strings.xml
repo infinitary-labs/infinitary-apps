@@ -760,12 +760,12 @@
     <string name="cardBrowserFit">Einpassen</string>
     <string name="cardBrowserForward">Vorwärts</string>
     <plurals name="cardBrowserFullOpen">
-        <item quantity="one">Ein Aufgabenbrowser ist bereits auf diesem Computer geöffnet. Stoppe ihn und öffne diesen dann erneut.</item>
-        <item quantity="other">%2$s Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und öffne diesen dann erneut.</item>
+        <item quantity="one">Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.</item>
+        <item quantity="other">%2$s Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.</item>
     </plurals>
     <plurals name="cardBrowserFullPress">
-        <item quantity="one">Ein Aufgabenbrowser ist bereits auf diesem Computer geöffnet. Stoppe ihn und drücke dann die Schaltfläche erneut.</item>
-        <item quantity="other">%2$s Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und drücke dann die Schaltfläche erneut.</item>
+        <item quantity="one">Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.</item>
+        <item quantity="other">%2$s Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.</item>
     </plurals>
     <string name="cardBrowserHandFailed">%1$s konnte den Browser gerade nicht übergeben.</string>
     <string name="cardBrowserHttpUpdate">Infinitary auf dem Computer, auf dem dieser Browser läuft, braucht ein Update, bevor es eine Seite über http öffnen kann.</string>

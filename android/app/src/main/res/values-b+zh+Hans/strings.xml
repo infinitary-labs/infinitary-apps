@@ -730,10 +730,10 @@
     <string name="cardBrowserFit">适应</string>
     <string name="cardBrowserForward">前进</string>
     <plurals name="cardBrowserFullOpen">
-        <item quantity="other">这台电脑上已经打开了 %2$s 个任务浏览器。请先停止一个，再重新打开。</item>
+        <item quantity="other">运行此任务的电脑上已经打开了 %2$s 个任务浏览器。请先停止一个，再重新打开。</item>
     </plurals>
     <plurals name="cardBrowserFullPress">
-        <item quantity="other">这台电脑上已经打开了 %2$s 个任务浏览器。请先停止一个，再按一次按钮。</item>
+        <item quantity="other">运行此任务的电脑上已经打开了 %2$s 个任务浏览器。请先停止一个，再按一次按钮。</item>
     </plurals>
     <string name="cardBrowserHandFailed">%1$s 暂时无法交出浏览器。</string>
     <string name="cardBrowserHttpUpdate">运行这个浏览器的电脑上的 Infinitary 需要更新，才能通过 http 打开网站。</string>

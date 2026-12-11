@@ -434,7 +434,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Đã có %2$@ trình duyệt tác vụ đang mở trên máy tính này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.</string>
+      <string>Đã có %2$@ trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.</string>
     </dict>
   </dict>
   <key>cardBrowserFullPress</key>
@@ -448,7 +448,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Đã có %2$@ trình duyệt tác vụ đang mở trên máy tính này. Hãy dừng một trình duyệt rồi bấm nút lại.</string>
+      <string>Đã có %2$@ trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại.</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>

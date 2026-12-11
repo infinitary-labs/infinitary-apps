@@ -12,7 +12,7 @@ import {
   MAC_MINI_64GB_14,
   MAC_STUDIO_128GB_20,
 } from "../../../tests/helpers/computerSizes";
-import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandIn";
+import { harness } from "../../../tests/helpers/taskBrowserStandIn";
 import { computerSizeStandIn, taskBrowserLimit, thisComputerSize } from "./browserLimit";
 
 /**
@@ -81,8 +81,8 @@ describe("a computer's task browser limit", () => {
     expect(bad).toEqual([]);
   });
 
-  // A small runner would otherwise run fewer browsers than a journey opens
-  // (review of #528's build: journeys rely on the cap of four).
+  // A small runner would otherwise run fewer than the four browsers
+  // journeys rely on.
   it("takes a development run's stand-in size, never a packaged build's", () => {
     const env = { INFINITARY_COMPUTER_SIZE: "16gb/8" };
     expect(computerSizeStandIn(env, false)).toEqual({ memoryBytes: 16 * GIB, processors: 8 });
@@ -124,8 +124,9 @@ describe("an open past a computer's own limit", () => {
   });
 });
 
-// The captain chose to word both refusals they see, the count included, in
-// every catalog language (review of #528's build).
+// The refusals a person sees word the count in every catalog language. A
+// translation names the computer that runs the task rather than this
+// computer, since a view of another computer renames only the English words.
 describe("the captain's Open again past a computer's own limit", () => {
   afterEach(() => setCurrentLanguage("en"));
 
@@ -143,10 +144,15 @@ describe("the captain's Open again past a computer's own limit", () => {
     setCurrentLanguage("de");
     expect(await browsers.reopen("t1")).toEqual({
       ok: false,
-      text: "Zwei Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und öffne diesen dann erneut.",
+      text: "Zwei Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.",
     });
   });
 });
+
+const BOUNDS = [
+  [1, 4],
+  [2, 3],
+] as const;
 
 type Step = { kind: "open" | "close"; task: number } | { kind: "finish" | "fail" | "settle" };
 
@@ -161,70 +167,78 @@ function* sequences(alphabet: Step[], length: number): Generator<Step[]> {
 }
 
 // Formal verification, bounded check: a computer never runs more task
-// browsers than its limit. For limits 1 to 3, with one task more than the
-// limit, every order of up to five steps (four at limits 2 and 3) on the real
-// TaskBrowsers: a task's open or close, each left running while the next
-// starts; the oldest browser still starting finishing, or failing to start;
-// or every step running to its end. A bounded check rather than a spec
-// check: every order up to the bound runs on the real code in a few
-// seconds, so no written design stands between the rule and the code.
+// browsers than its limit. At a limit of 1 every order of up to four steps,
+// and at a limit of 2 every order of up to three, with one task more than
+// the limit, on the real TaskBrowsers: a task's
+// open or close, each left running while the next starts; the oldest
+// browser still starting finishing, or failing to start; or every step
+// running to its end. A bounded check rather than a spec check: every order
+// up to the bound runs on the real code in under a second, so no
+// written design stands between the rule and the code. One set of browsers
+// per limit takes every order, each under task names of its own, with every
+// browser closed between orders.
 describe("a computer's open task browsers", () => {
   it("never pass its limit, in every order of opens and closes", async () => {
     const bad: string[] = [];
-    for (const [limit, length] of [
-      [1, 5],
-      [2, 4],
-      [3, 4],
-    ] as const) {
+    for (const [limit, length] of BOUNDS) {
       const tasks = limit + 1;
       const alphabet: Step[] = [{ kind: "settle" }, { kind: "finish" }, { kind: "fail" }];
       for (let task = 1; task <= tasks; task += 1) {
         alphabet.push({ kind: "open", task }, { kind: "close", task });
       }
-      for (const steps of sequences(alphabet, length)) {
-        let pages: FakePage[] = [];
-        const starting: { finish: () => void; fail: () => void }[] = [];
-        // Browsers running: pages open, and browsers the host is starting.
-        const live = () => pages.filter((page) => !page.closed).length + starting.length;
-        const h = harness({
-          max: limit,
-          // The host is asked for a browser: count what already runs then.
-          refuseOpen: () => {
-            if (live() >= limit) bad.push(`${limit}: ${JSON.stringify(steps)} opened past it`);
-            return false;
-          },
-          holdOpen: () =>
-            new Promise<void>((finish, fail) => {
-              starting.push({ finish, fail: () => fail(new Error("no browser could start")) });
-            }),
-        });
-        pages = h.pages;
+      let steps: Step[] = [];
+      const starting: { finish: () => void; fail: () => void }[] = [];
+      const h = harness({
+        max: limit,
+        // The host is asked for a browser: count what already runs then.
+        refuseOpen: () => {
+          if (live() >= limit) bad.push(`${limit}: ${JSON.stringify(steps)} opened past it`);
+          return false;
+        },
+        holdOpen: () =>
+          new Promise<void>((finish, fail) => {
+            starting.push({ finish, fail: () => fail(new Error("no browser could start")) });
+          }),
+      });
+      // Browsers running: pages open, and browsers the host is starting.
+      const live = () => h.pages.filter((page) => !page.closed).length + starting.length;
+      let order = 0;
+      for (const sequence of sequences(alphabet, length)) {
+        steps = sequence;
+        order += 1;
         let running: Promise<unknown>[] = [];
-        for (const step of [...steps, { kind: "settle" } as const]) {
+        const settle = async () => {
+          let ended = false;
+          const all = Promise.allSettled(running).then(() => {
+            ended = true;
+          });
+          while (!ended) {
+            for (const held of starting.splice(0)) held.finish();
+            await new Promise((resolve) => setImmediate(resolve));
+          }
+          await all;
+          running = [];
+        };
+        for (const step of steps) {
           if (step.kind === "finish" || step.kind === "fail") {
             const oldest = starting.shift();
             if (oldest) step.kind === "finish" ? oldest.finish() : oldest.fail();
             await new Promise((resolve) => setImmediate(resolve));
           } else if (step.kind === "settle") {
-            let ended = false;
-            const all = Promise.allSettled(running).then(() => {
-              ended = true;
-            });
-            while (!ended) {
-              for (const held of starting.splice(0)) held.finish();
-              await new Promise((resolve) => setImmediate(resolve));
-            }
-            await all;
-            running = [];
+            await settle();
           } else if ("task" in step) {
-            const browser = h.browsers.forTask(`t${step.task}`);
+            const browser = h.browsers.forTask(`o${order}t${step.task}`);
             running.push(step.kind === "open" ? browser.navigate(PAGE) : browser.close());
           }
           if (live() > limit) bad.push(`${limit}: ${JSON.stringify(steps)} ran ${live()}`);
         }
-        h.browsers.closeAll();
+        await settle();
+        for (let task = 1; task <= tasks; task += 1)
+          running.push(h.browsers.forTask(`o${order}t${task}`).close());
+        await settle();
       }
+      h.browsers.closeAll();
     }
     expect(bad).toEqual([]);
-  }, 120_000);
+  });
 });

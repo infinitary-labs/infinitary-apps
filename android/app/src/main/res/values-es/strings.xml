@@ -790,14 +790,14 @@
     <string name="cardBrowserFit">Ajustar</string>
     <string name="cardBrowserForward">Adelante</string>
     <plurals name="cardBrowserFullOpen">
-        <item quantity="one">Ya hay un navegador de tarea abierto en esta computadora. Detenlo y vuelve a abrir este.</item>
-        <item quantity="many">Ya hay %2$s navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a abrir este.</item>
-        <item quantity="other">Ya hay %2$s navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a abrir este.</item>
+        <item quantity="one">Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a abrir este.</item>
+        <item quantity="many">Ya hay %2$s navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.</item>
+        <item quantity="other">Ya hay %2$s navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.</item>
     </plurals>
     <plurals name="cardBrowserFullPress">
-        <item quantity="one">Ya hay un navegador de tarea abierto en esta computadora. Detenlo y vuelve a pulsar el botón.</item>
-        <item quantity="many">Ya hay %2$s navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a pulsar el botón.</item>
-        <item quantity="other">Ya hay %2$s navegadores de tarea abiertos en esta computadora. Detén uno y vuelve a pulsar el botón.</item>
+        <item quantity="one">Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a pulsar el botón.</item>
+        <item quantity="many">Ya hay %2$s navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.</item>
+        <item quantity="other">Ya hay %2$s navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.</item>
     </plurals>
     <string name="cardBrowserHandFailed">%1$s no pudo ceder el navegador en este momento.</string>
     <string name="cardBrowserHttpUpdate">Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de poder abrir un sitio por http.</string>

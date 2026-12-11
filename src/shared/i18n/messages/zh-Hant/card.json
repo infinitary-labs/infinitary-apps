@@ -93,11 +93,11 @@
   "cardBrowserForward": "下一頁",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "other": "這台電腦上已經開啟了 {number} 個任務瀏覽器。請先停止一個，再重新開啟。"
+    "other": "執行這項任務的電腦上已經開啟了 {number} 個任務瀏覽器。請先停止一個，再重新開啟。"
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "other": "這台電腦上已經開啟了 {number} 個任務瀏覽器。請先停止一個，再按一次按鈕。"
+    "other": "執行這項任務的電腦上已經開啟了 {number} 個任務瀏覽器。請先停止一個，再按一次按鈕。"
   },
   "cardBrowserHandFailed": "{place} 現在無法交出瀏覽器。",
   "cardBrowserHttpUpdate": "執行這個瀏覽器的電腦上的 Infinitary 需要更新，才能透過 http 開啟網站。",

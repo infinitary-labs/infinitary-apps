@@ -554,11 +554,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Já há um navegador de tarefa aberto neste computador. Pare-o e abra este de novo.</string>
+      <string>Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.</string>
       <key>many</key>
-      <string>Já há %2$@ navegadores de tarefa abertos neste computador. Pare um e abra este de novo.</string>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.</string>
       <key>other</key>
-      <string>Já há %2$@ navegadores de tarefa abertos neste computador. Pare um e abra este de novo.</string>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.</string>
     </dict>
   </dict>
   <key>cardBrowserFullPress</key>
@@ -572,11 +572,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Já há um navegador de tarefa aberto neste computador. Pare-o e pressione o botão de novo.</string>
+      <string>Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.</string>
       <key>many</key>
-      <string>Já há %2$@ navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.</string>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.</string>
       <key>other</key>
-      <string>Já há %2$@ navegadores de tarefa abertos neste computador. Pare um e pressione o botão de novo.</string>
+      <string>Já há %2$@ navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>

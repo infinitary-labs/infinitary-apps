@@ -730,10 +730,10 @@
     <string name="cardBrowserFit">合わせる</string>
     <string name="cardBrowserForward">進む</string>
     <plurals name="cardBrowserFullOpen">
-        <item quantity="other">このコンピューターでは、タスクのブラウザーがすでに%2$s個開いています。1つを停止してから、もう一度開いてください。</item>
+        <item quantity="other">このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに%2$s個開いています。1つを停止してから、もう一度開いてください。</item>
     </plurals>
     <plurals name="cardBrowserFullPress">
-        <item quantity="other">このコンピューターでは、タスクのブラウザーがすでに%2$s個開いています。1つを停止してから、もう一度ボタンを押してください。</item>
+        <item quantity="other">このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに%2$s個開いています。1つを停止してから、もう一度ボタンを押してください。</item>
     </plurals>
     <string name="cardBrowserHandFailed">%1$s は今、ブラウザを引き渡せませんでした。</string>
     <string name="cardBrowserHttpUpdate">http でサイトを開くには、このブラウザが動いているコンピュータの Infinitary をアップデートする必要があります。</string>

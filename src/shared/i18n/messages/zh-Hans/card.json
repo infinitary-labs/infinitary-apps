@@ -93,11 +93,11 @@
   "cardBrowserForward": "前进",
   "cardBrowserFullOpen": {
     "plural": "count",
-    "other": "这台电脑上已经打开了 {number} 个任务浏览器。请先停止一个，再重新打开。"
+    "other": "运行此任务的电脑上已经打开了 {number} 个任务浏览器。请先停止一个，再重新打开。"
   },
   "cardBrowserFullPress": {
     "plural": "count",
-    "other": "这台电脑上已经打开了 {number} 个任务浏览器。请先停止一个，再按一次按钮。"
+    "other": "运行此任务的电脑上已经打开了 {number} 个任务浏览器。请先停止一个，再按一次按钮。"
   },
   "cardBrowserHandFailed": "{place} 暂时无法交出浏览器。",
   "cardBrowserHttpUpdate": "运行这个浏览器的电脑上的 Infinitary 需要更新，才能通过 http 打开网站。",

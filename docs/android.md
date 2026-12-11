@@ -270,8 +270,9 @@ Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePa
 ## The parity ledger
 
 Every part of the iPhone's check (`PHONE_PARTS` in `scripts/phone-test-plan.ts`) has a row here.
-The Android column names the part's Android journey once it exists, or the phase that builds it until then.
-A part the iPhone gains adds a row in the same change, and a part the Android app gains replaces its phase with its journey.
+When the iPhone gains a part, add its row in the same change. Until Android has the journey, the Android column names the phase that builds it.
+If the journey needs an Android feature another task has not built, keep the phase first, mark the row `pending` and name the feature's task key in that cell. Do not add the journey to the emulator suite yet.
+The owning task adds the passing journey with its feature and replaces the pending entry with the journey's class name.
 The ledger is empty when every row names a journey, which is the Phase 3 gate.
 
 | iPhone part | iPhone test | Android |

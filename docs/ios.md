@@ -1400,7 +1400,8 @@ Every part runs on the iPhone, and the iPad and the iPhone Duo run only the part
 A part names the iPad only when it checks something no iPhone shows: the wide layout's sidebar when the iPad turns on its side, the iPad's own keyboard and pop-up number pad, its photo picker, its file viewer and share popover, or the words written for the iPad, such as This iPad.
 A part names the Duo only when it checks something only a fold shows; the `fold` part checks the layout in the Duo's flat poses, below.
 `phonePasses` and `phoneJobs` run a part only on the devices its row names, at a phone release and on a request alike, the chooser's `ipad_parts` and `duo_parts` keep only the parts that name each, and `phone.yml` and `ios-release.yml` check the devices the list names (`tests/phone-ci.test.ts` holds both workflows to it).
-An edited part runs three times on the iPhone and once on each other device that lists it.
+An edited part runs three times on the iPhone and once on each other device that lists it. A journey for a feature another task has not built follows the [pending journey rule](testing.md#this-projects-rulings-on-tests); it does not enter `PHONE_PARTS` until the feature and journey land together.
+When a new iPhone part lacks its Android counterpart, record the Android work in the [shared parity ledger](android.md#the-parity-ledger).
 A device's list is also its short pass: a branch request whose change edits a hand-written Swift file in the app's own folder runs every part on the iPad's and the Duo's lists, once, beside the parts the change reaches on the iPhone (INF-4241 piece 9; `docs/testing.md`, "The phone check on request").
 
 ### The Duo's hinge

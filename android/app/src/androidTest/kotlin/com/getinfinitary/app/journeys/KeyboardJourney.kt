@@ -16,7 +16,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiObject2
 import org.junit.Assert.fail
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -35,7 +34,7 @@ import kotlin.math.roundToInt
  * composer, `send-reply` is `card-send`, `send-message` is `send-button` and `card-scroll` is the shown card's own
  * `card-<id>` scroller. The bar's Done the iPhone closes the keyboard with is Android's Back.
  */
-abstract class KeyboardJourney : Journey() {
+abstract class KeyboardJourney : CardBodyJourney() {
     private val density = instrumentation.targetContext.resources.displayMetrics.density
     private val failures = mutableListOf<String>()
 
@@ -150,24 +149,6 @@ abstract class KeyboardJourney : Journey() {
     /** The shown card is still the one titled so, read from the app's tree, where a head scrolled under the bar reads too. */
     protected fun keepsCard(title: String) {
         waitForLook("the card titled $title stays shown") { it.part("card-title")?.text == title }
-    }
-
-    /** The shown card's body has drawn something, as the iPhone's `waitForShownBodyRevealed` waits for. */
-    protected fun waitForShownBodyRevealed() {
-        val deadline = SystemClock.uptimeMillis() + WAIT_MS
-        while (SystemClock.uptimeMillis() < deadline) {
-            if (runCatching { shownBody()?.hasObject(By.text(java.util.regex.Pattern.compile("\\S.*", java.util.regex.Pattern.DOTALL))) }.getOrNull() == true) return
-            SystemClock.sleep(150)
-        }
-        fail("The shown card body was never revealed\n${dump()}")
-    }
-
-    /** The shown card's body: of the bodies drawn, the one nearest the row's middle. */
-    protected fun shownBody(): UiObject2? {
-        val middle = device.displayWidth / 2
-        return device.findObjects(By.res("card-body"))
-            .filter { runCatching { it.visibleBounds.width() > device.displayWidth / 2 }.getOrDefault(false) }
-            .minByOrNull { abs(it.visibleBounds.centerX() - middle) }
     }
 
     /** Leaves the shown card holding a neighbour, so Android draws the pager the iPhone draws under any card. */

@@ -3,13 +3,10 @@ package com.getinfinitary.app.journeys
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiObject2
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.regex.Pattern
-import kotlin.math.abs
 
 /**
  * The `cards-reads` part (scripts/android-test-plan.ts), what the iPhone's `testCardLiveReads` checks for INF-5531 piece
@@ -26,7 +23,7 @@ import kotlin.math.abs
  * live value.
  */
 @RunWith(AndroidJUnit4::class)
-class CardsReadsJourney : Journey() {
+class CardsReadsJourney : CardBodyJourney() {
     @Test fun readsLiveValuesOnlyWhileTheCardIsOpen() {
         launchFresh()
         join()
@@ -109,16 +106,7 @@ class CardsReadsJourney : Journey() {
         picture("4-past-card-as-written")
     }
 
-    /** The shown card's body: of the bodies drawn, the one nearest the row's middle. A neighbour's body draws the same lines. */
-    private fun shownBody(): UiObject2? {
-        val middle = device.displayWidth / 2
-        return runCatching {
-            device.findObjects(By.res("card-body")).filter { it.visibleBounds.width() > device.displayWidth / 2 }
-                .minByOrNull { abs(it.visibleBounds.centerX() - middle) }
-        }.getOrNull()
-    }
-
-    private fun shows(words: String): Boolean = runCatching { shownBody()?.hasObject(By.text(words)) }.getOrNull() == true
+    private fun shows(words: String): Boolean = bodyTexts().contains(words)
 
     /** Waits up to `timeout` for the shown body to draw this line, as the iPhone reads its body's static texts. */
     private fun line(words: String, timeout: Long) {
@@ -131,15 +119,5 @@ class CardsReadsJourney : Journey() {
 
     private fun noLine(words: String, why: String) {
         if (shows(words)) fail("$why\n${dump()}")
-    }
-
-    /** INF-1651: the shown card's body is revealed once something inside it shows. */
-    private fun waitForShownBodyRevealed() {
-        val drawn = By.text(Pattern.compile("\\S.*", Pattern.DOTALL))
-        val deadline = SystemClock.uptimeMillis() + WAIT_MS
-        while (runCatching { shownBody()?.hasObject(drawn) }.getOrNull() != true) {
-            if (SystemClock.uptimeMillis() >= deadline) fail("The shown card body was never revealed\n${dump()}")
-            SystemClock.sleep(150)
-        }
     }
 }

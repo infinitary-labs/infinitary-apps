@@ -9,9 +9,9 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
 import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
+import { createEventBashTool } from "../pi/bashTool";
 import { LoadLine } from "../placed/loadLine";
 import { forkChildProcess } from "../sql/forkChildProcess";
-import { createEventBashTool } from "../pi/bashTool";
 import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
 
 const exec = promisify(execFile);

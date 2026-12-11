@@ -144539,7 +144539,8 @@
                     "enum": [
                       "claude",
                       "pi",
-                      "antigravity"
+                      "antigravity",
+                      "cursor-agent"
                     ]
                   },
                   "tool": {

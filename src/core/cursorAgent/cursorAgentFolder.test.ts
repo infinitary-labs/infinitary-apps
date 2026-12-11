@@ -148,6 +148,25 @@ describe("the account folder's config and environment", () => {
     expect(config).toContain("[compat.codex]\nhooks = false\nskills = false");
   });
 
+  // The action gate's rule that every crewmate call on every model passes it
+  // (docs/action-gate.md, "Cursor"): the program asks before each shell
+  // command, edit, tool server call and fetch, and keeps no grant past one.
+  it("makes the program ask leave for each shell command, edit, tool call and fetch, and remember no grant", () => {
+    const config = cursorAgentConfig("/vault/acct/home/.grok");
+    expect(config).toContain("[ui]\nremember_tool_approvals = false");
+    expect(config).toContain(
+      [
+        "[permission]",
+        "rules = [",
+        '  { action = "ask", tool = "bash" },',
+        '  { action = "ask", tool = "edit" },',
+        '  { action = "ask", tool = "mcp" },',
+        '  { action = "ask", tool = "webfetch" },',
+        "]",
+      ].join("\n"),
+    );
+  });
+
   it("hides the skills the program ships and caches in the account's own folder", () => {
     const home = join(scratchDir("cursor-account-"), "home");
     ensureCursorAgentHome(home);

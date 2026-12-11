@@ -62,7 +62,7 @@ export type GrokStep =
    * live turn (`kind: execute`, named on the first update only in
    * `_meta["x.ai/tool"]`, then an update with `kind: execute` and the
    * `Bash` input, `description` included where given, before the permission
-   * question; the command in `rawInput.command`, how it ended in
+   * question, which names it in `_meta` again and offers the four answers; the command in `rawInput.command`, how it ended in
    * `rawOutput`'s `exit_code` and `signal`), asking permission first, then
    * answering `output` as its text and `code` (0 when unset) as its exit,
    * with `hang` never finishing, or with `run` what the
@@ -491,10 +491,18 @@ async function runTurn(id: number | string, sessionId: string, steps: GrokStep[]
       });
       const answer = (await ask("session/request_permission", {
         sessionId,
-        toolCall: { toolCallId, kind: "execute", title: step.shell.command, rawInput },
+        toolCall: {
+          toolCallId,
+          kind: "execute",
+          title: `Execute \`${step.shell.command}\``,
+          rawInput: { variant: "Bash", ...rawInput, is_background: false },
+          _meta: { "x.ai/tool": { name: "run_terminal_command", kind: "execute" } },
+        },
         options: [
+          { optionId: "always-allow", name: "always allow", kind: "allow_always" },
           { optionId: "allow-once", name: "allow once", kind: "allow_once" },
           { optionId: "reject-once", name: "reject once", kind: "reject_once" },
+          { optionId: "reject-always", name: "reject always", kind: "reject_always" },
         ],
       })) as { outcome?: { optionId?: string } };
       log({ permission: answer });

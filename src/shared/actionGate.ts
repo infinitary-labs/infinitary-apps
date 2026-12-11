@@ -8,8 +8,13 @@ import { FRAME_TEMPLATE_MAX_BYTES } from "./plugins/frameDocument";
  * (`inf:work:action-gate`).
  */
 
-/** The runtime that asks: Claude's client, Pi in process, or the Antigravity program. */
-export const GATE_RUNTIMES = ["claude", "pi", "antigravity"] as const;
+/**
+ * The runtime that asks: Claude's client, Pi in process, the Antigravity
+ * program, or Grok Build for a Cursor plan. A computer that runs work sends
+ * `cursor-agent` only to a home that lists `cursor-agent-on-computers`,
+ * which reads it.
+ */
+export const GATE_RUNTIMES = ["claude", "pi", "antigravity", "cursor-agent"] as const;
 export const gateRuntimeSchema = z.enum(GATE_RUNTIMES);
 export type GateRuntime = z.infer<typeof gateRuntimeSchema>;
 

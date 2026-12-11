@@ -31,6 +31,7 @@ import { type AcpServedTool, AcpToolServer } from "../acp/acpToolServer";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
+import { pickOption } from "../antigravity/crewHooks";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import type {
   ControlProfile,
@@ -53,6 +54,7 @@ import {
   hasCursorAgentTokenFile,
   type IsolationCheck,
 } from "./cursorAgentFolder";
+import { CursorAgentGate } from "./cursorAgentGate";
 import { isServedCursorAgentModel } from "./cursorAgentModels";
 import { GROK_ACP_WORDS } from "./grokExecutable";
 
@@ -270,6 +272,8 @@ export class CursorAgentSession implements ModelSession {
   private readonly own: ReadonlySet<string>;
   /** The shell commands the program runs for the agent, for the audit stream alone. */
   private readonly shells: ShellCalls;
+  /** Answers each permission question the program asks (docs/action-gate.md, "Cursor"). */
+  private readonly gate: CursorAgentGate;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
   /** Aborted by `dispose`, which ends a start of the program under way at once. */
   private readonly ending = new AbortController();
@@ -283,6 +287,7 @@ export class CursorAgentSession implements ModelSession {
     this.toolServer = new AcpToolServer(spec.tools, servedTool);
     this.own = new Set(spec.tools.map((tool) => tool.name));
     this.shells = new ShellCalls({ workingCopy: spec.cwd });
+    this.gate = new CursorAgentGate(() => this.spec);
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
     const promise = new Promise<void>((done) => {
@@ -735,15 +740,10 @@ export class CursorAgentSession implements ModelSession {
   private async answerRequest(method: string, params: unknown): Promise<unknown> {
     if (method === "session/request_permission" && isRecord(params)) {
       const options = Array.isArray(params.options) ? params.options.filter(isRecord) : [];
-      const allowed = this.deps.permits?.(isRecord(params.toolCall) ? params.toolCall : {}) ?? true;
-      // Once, never always: a remembered grant would leave rules behind in the
-      // program's folder or the working copy.
-      const once = options.find(
-        (option) => option.kind === (allowed ? "allow_once" : "reject_once"),
-      );
-      return once && typeof once.optionId === "string"
-        ? { outcome: { outcome: "selected", optionId: once.optionId } }
-        : { outcome: { outcome: "cancelled" } };
+      // A check's bound refuses first, so a call it never named asks no gate.
+      if (this.deps.permits && !this.deps.permits(isRecord(params.toolCall) ? params.toolCall : {}))
+        return pickOption(options, "reject_once");
+      return this.gate.answer(params.toolCall, options);
     }
     // i18n-exempt: an Error's raw text, as Antigravity's
     throw new AcpError(-32601, `Infinitary does not answer ${method}.`);
@@ -895,6 +895,7 @@ export class CursorAgentSession implements ModelSession {
     const blocks: Record<string, unknown>[] = [];
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
+    blocks.push(...this.gate.words());
     blocks.push(...promptBlocks(text, images));
     this.emit({ type: "request_started" });
     this.sayModel();

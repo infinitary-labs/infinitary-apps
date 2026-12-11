@@ -274,6 +274,7 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   Browser sign-in opens `openrouter.ai/auth`, exchanges the returned authorization with `POST openrouter.ai/api/v1/auth/keys`, and listens on a local loopback callback while sign-in is underway.
   The standing rule (captain, 2026-09-24, widened 2026-11-11 and 2026-12-11): supported subscriptions are only those that run through Pi; Claude, Antigravity and Cursor (through Grok Build, crew only) are the three exceptions (`docs/principles.md`).
   Antigravity runs crewmates only, never the first mate, on the person's installed program as Google ships it, signed in by that program under its catalog entry `google-antigravity` (`docs/antigravity-client.md`).
+  Cursor runs crewmates only, never the first mate, through Grok Build on the sign-in that program holds, under its catalog entry `cursor-agent` (`docs/cursor-agent-client.md`).
   A provider off for now keeps its chip, greyed out as coming soon, and its stored accounts are skipped like a retired provider's until it is on again (`isComingSoonProvider`); no provider is off now (`setComingSoonProviders`), and a person whose computer holds a sign-in for one gets one card asking them to move (`syncComingSoonCards`), which comes down once the provider is on again.
   The earlier Cursor backend was removed; its id `cursor` stays retired, a stored account for it is skipped on load (`isRetiredProvider`) and its files stay on disk, while `cursor-agent` is the backend §16.2 describes.
   Kimi Code and GitHub Copilot were removed with it and came back through Pi on 2026-10-19 (INF-560): an account stored under `kimi-coding` or `github-copilot` before then loads again, and once its sign-in has lapsed its row says sign in again.
@@ -588,7 +589,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 |---|---|
 | D-1 | macOS-only universal (arm64 + x64 merged) v1; other platforms later |
 | D-3 | Open source |
-| D-4 | Providers (original): Codex, GitHub Copilot, and xAI first-class; Kimi and OpenRouter via a key. Current offering drops Kimi and Copilot; OpenRouter offers browser sign-in and API key. Cursor and Claude later landed as crewmate-only; Cursor was removed on 2026-09-24 (only subscriptions that run through Pi, Claude the sole exception); Claude serves the first mate too since rev-9. |
+| D-4 | Providers (original): Codex, GitHub Copilot, and xAI first-class; Kimi and OpenRouter via a key. Current offering drops Kimi and Copilot; OpenRouter offers browser sign-in and API key. Cursor and Claude later landed as crewmate-only; Cursor was removed on 2026-09-24 (only subscriptions that run through Pi, Claude the sole exception) and came back on 2026-12-11 for crewmates only, through Grok Build (§16.2); Claude serves the first mate too since rev-9. |
 | D-5 | App-scoped auth file under `userData`, Pi's own `login()` flows |
 | D-6 | API-key providers allowed; UI emphasis on subscriptions |
 | D-7 | Quota bar: usage windows + local burn tracking; no live-accuracy guarantee |

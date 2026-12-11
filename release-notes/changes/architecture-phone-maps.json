@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "architecture-phone-maps",
+      "reason": "Architecture maps document the phone code without changing the app."
+    }
+  ]
+}

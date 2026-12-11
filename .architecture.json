@@ -8,7 +8,7 @@
     },
     {
       "name": "Phone",
-      "why": "Runs on an iPhone or iPad paired with a Mac"
+      "why": "Runs on an iPhone, iPad or Android device paired with a computer"
     },
     {
       "name": "Bundled files",
@@ -62,6 +62,12 @@
       "name": "ios",
       "path": "ios",
       "about": "The phone app that reads a paired Mac",
+      "group": "Phone"
+    },
+    {
+      "name": "android",
+      "path": "android",
+      "about": "The Android app that reads a paired computer",
       "group": "Phone"
     },
     {
@@ -130,7 +136,7 @@
     },
     {
       "name": "push relay",
-      "about": "Infinitary's service that hands sealed cards to Apple, which wakes the phone"
+      "about": "Infinitary’s service that forwards sealed card pushes to a paired phone"
     },
     {
       "name": "usage collectors",
@@ -373,6 +379,21 @@
       "from": "core",
       "to": "search services you add",
       "why": "sends a crewmate's search query with the person's key while that service is added and allowed"
+    },
+    {
+      "from": "android",
+      "to": "core",
+      "why": "reads a paired computer over the connection"
+    },
+    {
+      "from": "android",
+      "to": "shared",
+      "why": "builds its phone contract, theme and words from desktop sources"
+    },
+    {
+      "from": "android",
+      "to": "renderer",
+      "why": "builds its card and settings runtimes from desktop sources"
     }
   ]
 }

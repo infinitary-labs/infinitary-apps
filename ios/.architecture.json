@@ -1,0 +1,143 @@
+{
+  "name": "iPhone and iPad",
+  "about": "The native phone app presents a paired computer and receives sealed card pushes.",
+  "parts": [
+    {
+      "name": "app",
+      "path": "ios/Infinitary/InfinitaryApp",
+      "about": "SwiftUI screens for joining, cards, tasks and settings"
+    },
+    {
+      "name": "kit",
+      "path": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit",
+      "about": "Phone identity, pinned connection, session and shared phone rules"
+    },
+    {
+      "name": "push",
+      "path": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryPush",
+      "about": "Opens sealed card pushes"
+    },
+    {
+      "name": "glance",
+      "path": "ios/Infinitary/InfinitaryKit/Sources/InfinitaryGlance",
+      "about": "Shared record for the home screen widget"
+    },
+    {
+      "name": "widget",
+      "path": "ios/Infinitary/InfinitaryWidget",
+      "about": "Shows waiting cards and working tasks on the home screen"
+    },
+    {
+      "name": "notification service",
+      "path": "ios/Infinitary/InfinitaryNotifications",
+      "about": "Handles a delivered card notification"
+    },
+    {
+      "name": "card runtime",
+      "path": "ios/Infinitary/CardRuntime",
+      "about": "Scripts that host card and panel bodies"
+    },
+    {
+      "name": "settings runtime",
+      "path": "ios/Infinitary/SettingsRuntime",
+      "about": "Scripts that host the phone settings pages"
+    }
+  ],
+  "outside": [
+    {
+      "name": "desktop core",
+      "path": "src/core",
+      "about": "The paired computer that owns work and saved state"
+    },
+    {
+      "name": "desktop renderer",
+      "path": "src/renderer",
+      "about": "The desktop surfaces used to build phone runtimes"
+    },
+    {
+      "name": "Apple push",
+      "about": "Delivers a notification to the phone"
+    },
+    {
+      "name": "iOS",
+      "about": "Provides the phone system and protected storage"
+    }
+  ],
+  "links": [
+    {
+      "from": "app",
+      "to": "kit",
+      "why": "uses the phone session and its rules"
+    },
+    {
+      "from": "app",
+      "to": "card runtime",
+      "why": "hosts interactive card and panel bodies"
+    },
+    {
+      "from": "app",
+      "to": "settings runtime",
+      "why": "hosts settings pages"
+    },
+    {
+      "from": "app",
+      "to": "iOS",
+      "why": "uses phone system services"
+    },
+    {
+      "from": "kit",
+      "to": "desktop core",
+      "why": "pairs and reads the computer over a pinned connection"
+    },
+    {
+      "from": "kit",
+      "to": "push",
+      "why": "opens sealed pushes"
+    },
+    {
+      "from": "kit",
+      "to": "glance",
+      "why": "reads and writes the widget record"
+    },
+    {
+      "from": "kit",
+      "to": "iOS",
+      "why": "uses protected identity and system networking"
+    },
+    {
+      "from": "push",
+      "to": "glance",
+      "why": "exports the shared widget record"
+    },
+    {
+      "from": "widget",
+      "to": "kit",
+      "why": "reads the widget record"
+    },
+    {
+      "from": "notification service",
+      "to": "push",
+      "why": "opens delivered sealed cards"
+    },
+    {
+      "from": "notification service",
+      "to": "Apple push",
+      "why": "receives delivered notifications"
+    },
+    {
+      "from": "card runtime",
+      "to": "desktop renderer",
+      "why": "is built from shared card behavior"
+    },
+    {
+      "from": "settings runtime",
+      "to": "desktop renderer",
+      "why": "is built from desktop settings pages"
+    },
+    {
+      "from": "notification service",
+      "to": "glance",
+      "why": "writes the widget record delivered with a push"
+    }
+  ]
+}

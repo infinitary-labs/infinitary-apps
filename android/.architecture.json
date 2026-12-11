@@ -1,0 +1,79 @@
+{
+  "name": "Android",
+  "about": "The native Android app presents a paired computer through a phone session.",
+  "parts": [
+    {
+      "name": "app",
+      "path": "android/app",
+      "about": "Compose screens, phone system integration and card WebViews"
+    },
+    {
+      "name": "kit",
+      "path": "android/kit",
+      "about": "Phone identity, pinned transport, session and shared phone rules"
+    },
+    {
+      "name": "benchmark",
+      "path": "android/benchmark",
+      "about": "Measures the app and supplies its baseline profile"
+    }
+  ],
+  "outside": [
+    {
+      "name": "desktop core",
+      "path": "src/core",
+      "about": "The paired computer that owns work and saved state"
+    },
+    {
+      "name": "desktop shared",
+      "path": "src/shared",
+      "about": "The published phone contract and shared words"
+    },
+    {
+      "name": "desktop renderer",
+      "path": "src/renderer",
+      "about": "The desktop surfaces used to build phone runtimes"
+    },
+    {
+      "name": "Android system",
+      "about": "Provides phone services, protected key storage and WebView"
+    }
+  ],
+  "links": [
+    {
+      "from": "app",
+      "to": "kit",
+      "why": "uses the phone session and its rules"
+    },
+    {
+      "from": "app",
+      "to": "Android system",
+      "why": "draws screens, reads the camera and hosts card bodies"
+    },
+    {
+      "from": "kit",
+      "to": "desktop core",
+      "why": "pairs and reads the computer over a pinned connection"
+    },
+    {
+      "from": "kit",
+      "to": "desktop shared",
+      "why": "uses generated contract and phone words"
+    },
+    {
+      "from": "kit",
+      "to": "Android system",
+      "why": "keeps the phone identity and opens pinned connections"
+    },
+    {
+      "from": "app",
+      "to": "desktop renderer",
+      "why": "uses generated card and settings runtimes"
+    },
+    {
+      "from": "benchmark",
+      "to": "app",
+      "why": "measures the app and generates its baseline profile"
+    }
+  ]
+}

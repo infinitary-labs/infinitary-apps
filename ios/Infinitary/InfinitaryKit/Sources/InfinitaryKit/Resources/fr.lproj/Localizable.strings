@@ -4480,7 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.";
 "settingsDecisionsHeading" = "Décisions";
 "settingsDecisionsKeyLabel" = "Clé %1$@";
-"settingsDecisionsKeyNotKept" = "Secrets n’a pas pu garder la clé pour l’instant · rien n’a changé";
+"settingsDecisionsKeyNotKept" = "Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.";
 "settingsDecisionsKeyPlaceholder" = "Votre clé %1$@";
 "settingsDecisionsKeyRejected" = "clé refusée · un de vos propres modèles est utilisé";
 "settingsDecisionsKeysFrom" = "Les clés s’obtiennent sur %1$@";

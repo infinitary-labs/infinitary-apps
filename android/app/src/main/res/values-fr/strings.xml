@@ -5427,7 +5427,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.</string>
     <string name="settingsDecisionsHeading">Décisions</string>
     <string name="settingsDecisionsKeyLabel">Clé %1$s</string>
-    <string name="settingsDecisionsKeyNotKept">Secrets n’a pas pu garder la clé pour l’instant · rien n’a changé</string>
+    <string name="settingsDecisionsKeyNotKept">Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.</string>
     <string name="settingsDecisionsKeyPlaceholder">Votre clé %1$s</string>
     <string name="settingsDecisionsKeyRejected">clé refusée · un de vos propres modèles est utilisé</string>
     <string name="settingsDecisionsKeysFrom">Les clés s’obtiennent sur %1$s</string>

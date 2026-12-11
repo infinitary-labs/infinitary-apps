@@ -5238,7 +5238,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.</string>
     <string name="settingsDecisionsHeading">Entscheidungen</string>
     <string name="settingsDecisionsKeyLabel">Schlüssel für %1$s</string>
-    <string name="settingsDecisionsKeyNotKept">Geheimnisse konnte den Schlüssel gerade nicht aufbewahren · nichts geändert</string>
+    <string name="settingsDecisionsKeyNotKept">Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.</string>
     <string name="settingsDecisionsKeyPlaceholder">Dein %1$s-Schlüssel</string>
     <string name="settingsDecisionsKeyRejected">Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet</string>
     <string name="settingsDecisionsKeysFrom">Schlüssel bekommst du unter %1$s</string>

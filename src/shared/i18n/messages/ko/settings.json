@@ -395,7 +395,7 @@
   "settingsDecisionsGoogleShared": "{model}({vendor})은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.",
   "settingsDecisionsHeading": "결정",
   "settingsDecisionsKeyLabel": "{model} 키",
-  "settingsDecisionsKeyNotKept": "비밀 정보가 지금 키를 보관하지 못했어요 · 바뀐 것 없음",
+  "settingsDecisionsKeyNotKept": "비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.",
   "settingsDecisionsKeyPlaceholder": "{vendor} 키",
   "settingsDecisionsKeyRejected": "키 거부됨 · 선장님의 모델 중 하나 사용 중",
   "settingsDecisionsKeysFrom": "키는 {url}에서 받아요",

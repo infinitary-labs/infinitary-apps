@@ -5616,7 +5616,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.</string>
     <string name="settingsDecisionsHeading">Решения</string>
     <string name="settingsDecisionsKeyLabel">Ключ для %1$s</string>
-    <string name="settingsDecisionsKeyNotKept">Секреты не смогли сохранить ключ сейчас · ничего не изменилось</string>
+    <string name="settingsDecisionsKeyNotKept">Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.</string>
     <string name="settingsDecisionsKeyPlaceholder">Ваш ключ %1$s</string>
     <string name="settingsDecisionsKeyRejected">ключ отклонён · используется одна из ваших моделей</string>
     <string name="settingsDecisionsKeysFrom">Ключи можно получить на %1$s</string>

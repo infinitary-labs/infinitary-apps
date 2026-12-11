@@ -4480,7 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.";
 "settingsDecisionsHeading" = "Решения";
 "settingsDecisionsKeyLabel" = "Ключ для %1$@";
-"settingsDecisionsKeyNotKept" = "Секреты не смогли сохранить ключ сейчас · ничего не изменилось";
+"settingsDecisionsKeyNotKept" = "Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.";
 "settingsDecisionsKeyPlaceholder" = "Ваш ключ %1$@";
 "settingsDecisionsKeyRejected" = "ключ отклонён · используется одна из ваших моделей";
 "settingsDecisionsKeysFrom" = "Ключи можно получить на %1$@";

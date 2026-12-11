@@ -405,7 +405,7 @@
   "settingsDecisionsGoogleShared": "{model} ({vendor}) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.",
   "settingsDecisionsHeading": "Decisões",
   "settingsDecisionsKeyLabel": "Chave do {model}",
-  "settingsDecisionsKeyNotKept": "Segredos não conseguiu guardar a chave agora · nada mudou",
+  "settingsDecisionsKeyNotKept": "Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.",
   "settingsDecisionsKeyPlaceholder": "Sua chave do {vendor}",
   "settingsDecisionsKeyRejected": "chave recusada · usando um dos seus próprios modelos",
   "settingsDecisionsKeysFrom": "As chaves vêm de {url}",

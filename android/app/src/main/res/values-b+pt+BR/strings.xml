@@ -5427,7 +5427,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.</string>
     <string name="settingsDecisionsHeading">Decisões</string>
     <string name="settingsDecisionsKeyLabel">Chave do %1$s</string>
-    <string name="settingsDecisionsKeyNotKept">Segredos não conseguiu guardar a chave agora · nada mudou</string>
+    <string name="settingsDecisionsKeyNotKept">Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.</string>
     <string name="settingsDecisionsKeyPlaceholder">Sua chave do %1$s</string>
     <string name="settingsDecisionsKeyRejected">chave recusada · usando um dos seus próprios modelos</string>
     <string name="settingsDecisionsKeysFrom">As chaves vêm de %1$s</string>

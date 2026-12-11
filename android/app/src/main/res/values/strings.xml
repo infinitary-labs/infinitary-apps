@@ -5238,7 +5238,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) answers Infinitary\'s decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.</string>
     <string name="settingsDecisionsHeading">Decisions</string>
     <string name="settingsDecisionsKeyLabel">%1$s key</string>
-    <string name="settingsDecisionsKeyNotKept">Secrets could not keep the key right now · nothing changed</string>
+    <string name="settingsDecisionsKeyNotKept">Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.</string>
     <string name="settingsDecisionsKeyPlaceholder">Your %1$s key</string>
     <string name="settingsDecisionsKeyRejected">key rejected · using one of your own models</string>
     <string name="settingsDecisionsKeysFrom">Keys come from %1$s</string>

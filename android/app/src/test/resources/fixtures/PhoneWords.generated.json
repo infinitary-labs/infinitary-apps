@@ -3702,7 +3702,7 @@
   {"said":{"m":"settingsDecisionsGoogleShared","a":{"model":"‹model›","vendor":"‹vendor›"}},"words":"‹model› (‹vendor›) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it."},
   {"said":{"m":"settingsDecisionsHeading"},"words":"Decisions"},
   {"said":{"m":"settingsDecisionsKeyLabel","a":{"model":"‹model›"}},"words":"‹model› key"},
-  {"said":{"m":"settingsDecisionsKeyNotKept"},"words":"Secrets could not keep the key right now · nothing changed"},
+  {"said":{"m":"settingsDecisionsKeyNotKept"},"words":"Secrets could not keep the key just now. Open Settings → Secrets, then add the key again."},
   {"said":{"m":"settingsDecisionsKeyPlaceholder","a":{"vendor":"‹vendor›"}},"words":"Your ‹vendor› key"},
   {"said":{"m":"settingsDecisionsKeyRejected"},"words":"key rejected · using one of your own models"},
   {"said":{"m":"settingsDecisionsKeysFrom","a":{"url":"‹url›"}},"words":"Keys come from ‹url›"},

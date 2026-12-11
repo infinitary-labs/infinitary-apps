@@ -395,7 +395,7 @@
   "settingsDecisionsGoogleShared": "{model}（{vendor}）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。",
   "settingsDecisionsHeading": "決定",
   "settingsDecisionsKeyLabel": "{model} 金鑰",
-  "settingsDecisionsKeyNotKept": "機密暫時無法保存此金鑰 · 未做變更",
+  "settingsDecisionsKeyNotKept": "機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增金鑰。",
   "settingsDecisionsKeyPlaceholder": "你的 {vendor} 金鑰",
   "settingsDecisionsKeyRejected": "金鑰被拒 · 正在使用你自己的一個模型",
   "settingsDecisionsKeysFrom": "金鑰可在 {url} 取得",

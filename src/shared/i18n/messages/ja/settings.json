@@ -395,7 +395,7 @@
   "settingsDecisionsGoogleShared": "{model}（{vendor}）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。",
   "settingsDecisionsHeading": "判断",
   "settingsDecisionsKeyLabel": "{model} キー",
-  "settingsDecisionsKeyNotKept": "シークレットが今はキーを保管できませんでした · 変更なし",
+  "settingsDecisionsKeyNotKept": "シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。",
   "settingsDecisionsKeyPlaceholder": "{vendor} のキー",
   "settingsDecisionsKeyRejected": "キーが拒否されました · 自分のモデルの1つを使用中",
   "settingsDecisionsKeysFrom": "キーは {url} で取得できます",

@@ -121440,33 +121440,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionsKeyNotKept() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر على الأسرار الاحتفاظ بالمفتاح الآن · لم يتغير شيء`;
+        return `تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.`;
       case "de":
-        return `Geheimnisse konnte den Schlüssel gerade nicht aufbewahren · nichts geändert`;
+        return `Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.`;
       case "es":
-        return `Secretos no pudo guardar la clave ahora · no cambió nada`;
+        return `Secretos no pudo guardar la clave ahora. Abre Configuración → Secretos y vuelve a agregar la clave.`;
       case "fr":
-        return `Secrets n’a pas pu garder la clé pour l’instant · rien n’a changé`;
+        return `Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.`;
       case "ja":
-        return `シークレットが今はキーを保管できませんでした · 変更なし`;
+        return `シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。`;
       case "ko":
-        return `비밀 정보가 지금 키를 보관하지 못했어요 · 바뀐 것 없음`;
+        return `비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.`;
       case "pt-BR":
-        return `Segredos não conseguiu guardar a chave agora · nada mudou`;
+        return `Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.`;
       case "ru":
-        return `Секреты не смогли сохранить ключ сейчас · ничего не изменилось`;
+        return `Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.`;
       case "vi":
-        return `Bí mật chưa giữ được khóa lúc này · không có gì thay đổi`;
+        return `Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.`;
       case "zh-Hans":
-        return `机密暂时无法保存此密钥 · 未做更改`;
+        return `机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加密钥。`;
       case "zh-Hant":
-        return `機密暫時無法保存此金鑰 · 未做變更`;
+        return `機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增金鑰。`;
       case "en-XA":
-        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ķéý ŕîĝĥţ ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ķéý ĵûšţ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš, ţĥéñ áðð ţĥé ķéý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Secrets could not keep the key right now · nothing changed‬`;
+        return `‮Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.‬`;
     }
-    return `Secrets could not keep the key right now · nothing changed`;
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.`;
   }
   function settingsDecisionsKeyPlaceholder(input2) {
     const vendor = input2.vendor;

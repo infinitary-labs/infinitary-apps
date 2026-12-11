@@ -400,7 +400,7 @@
   "settingsDecisionsGoogleShared": "{model} ({vendor}) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.",
   "settingsDecisionsHeading": "Entscheidungen",
   "settingsDecisionsKeyLabel": "Schlüssel für {model}",
-  "settingsDecisionsKeyNotKept": "Geheimnisse konnte den Schlüssel gerade nicht aufbewahren · nichts geändert",
+  "settingsDecisionsKeyNotKept": "Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.",
   "settingsDecisionsKeyPlaceholder": "Dein {vendor}-Schlüssel",
   "settingsDecisionsKeyRejected": "Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet",
   "settingsDecisionsKeysFrom": "Schlüssel bekommst du unter {url}",

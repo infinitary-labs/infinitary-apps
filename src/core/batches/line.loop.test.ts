@@ -1,0 +1,389 @@
+import { type BatchChange, type BatchRecord, EMPTY_BATCH_RECORD } from "@shared/batches";
+import { AUTOMATIC_COMPUTER } from "@shared/placement";
+import type { RepoView } from "@shared/repos";
+import { describe, expect, it } from "vitest";
+import { leftOutWhy } from "../../../resources/runbooks/batches/panel/words";
+import { REPO, setup } from "../../../tests/helpers/batchesHarness";
+import {
+  batchStatus,
+  carried,
+  enqueue,
+  type LineLoop,
+  loopNoteWords,
+  standing,
+  withdraw,
+} from "./line";
+import { type BatchesViewSources, batchesView } from "./view";
+
+// Intent: INF-12132's fix sketch, started by the captain's "Start the line fix now".
+// A carried member holds a change only while the line has that task at the version the
+// batch carried. A loop of such waits gets a left-out note naming the loop.
+// The versions are the ones the lab rebuilt from the incident, not stand-ins.
+
+const B1142_TOLD = "b652f9235489846dba61060101d05d4f41ff3eb3";
+const B1163_HELD = "f32b1c77fd3b87d68c4a113f523ea93858ed92b8";
+const PRACTICE = "1fa712ffd4b33e5a47d963e63761da7ee41e8884";
+const GATE_HEAD = "c85a4344c5f3052eb99d24580ca6be917bfa718c";
+const TERMINAL_HEAD = "483c1d494ae36fa47c2e9b839e86a27b1f98f7e2";
+const SECRETS_HEAD = "3d71f5d7d27918379693d60370b778bc05b64eda";
+const TOLD_TERMINAL = "a9b2ab71e676eebf7615646475a03ba08914292e";
+const TOLD_GATE = "279a6960fc489381e9b67890fced9824775aa885";
+
+const GATE: BatchChange = {
+  taskId: "INF-10838",
+  branch: "inf/one-action-gate-and-automatic-reviewer-for-every-7a22",
+  head: GATE_HEAD,
+  title: "feat(policy): one action gate and automatic reviewer for every model",
+  body: "-",
+  at: 1_000,
+  after: "INF-10837",
+  onBatch: {
+    head: B1142_TOLD,
+    members: [
+      { taskId: "INF-11400", head: TOLD_TERMINAL },
+      { taskId: "INF-11306", head: "1".repeat(40) },
+    ],
+  },
+};
+const TERMINAL: BatchChange = {
+  taskId: "INF-11400",
+  branch: "inf/app-change-a-step-that-opens-in-your-terminal-f338",
+  head: TERMINAL_HEAD,
+  title: "feat(required-actions): run a step's command in your terminal",
+  body: "-",
+  at: 2_000,
+  onBatch: {
+    head: PRACTICE,
+    members: [
+      { taskId: "INF-11679", head: SECRETS_HEAD },
+      { taskId: "INF-READINESS", head: "2".repeat(40) },
+    ],
+  },
+};
+const SECRETS: BatchChange = {
+  taskId: "INF-11679",
+  branch: "inf/keep-native-decision-model-keys-in-secrets",
+  head: SECRETS_HEAD,
+  title: "feat(decisions): keep native decision models' keys in Secrets",
+  body: "-",
+  at: 1_500,
+  onBatch: {
+    head: B1163_HELD,
+    members: [{ taskId: "INF-10838", head: TOLD_GATE }],
+  },
+};
+const READINESS: BatchChange = {
+  taskId: "INF-READINESS",
+  branch: "inf/share-one-readiness-rule",
+  head: "2".repeat(40),
+  title: "refactor(tasks): share one readiness rule between the ready query and a step's card",
+  body: "-",
+  at: 2_500,
+};
+
+function wordsOf(record: BatchRecord, taskId: string, head: string): string {
+  const place = standing(record, taskId, head);
+  if (!place) throw new Error(`no place for ${taskId}`);
+  return batchStatus(place).words;
+}
+
+const closed = (taskId: string) => taskId === "INF-10837";
+const incident = (): BatchRecord =>
+  [SECRETS, GATE, TERMINAL, READINESS].reduce(enqueue, EMPTY_BATCH_RECORD);
+
+describe("a carried member holds a change only at the version the batch carried", () => {
+  // Lab case 1, as the fix leaves it: the three marks name older versions, so they do not
+  // hold the versions in line, and the batch is not the unrelated change alone.
+  it("carries the incident's three versions with the rest of the line", () => {
+    const record = incident();
+    expect(record.open).toBeUndefined();
+    expect(record.line.map((change) => change.taskId)).toEqual([
+      "INF-10838",
+      "INF-11679",
+      "INF-11400",
+      "INF-READINESS",
+    ]);
+    // INF-11400's tell names INF-11679 and INF-READINESS at the versions in line, so it goes behind both.
+    expect(carried(record, "none", closed).map((change) => change.taskId)).toEqual([
+      "INF-10838",
+      "INF-11679",
+      "INF-READINESS",
+      "INF-11400",
+    ]);
+    for (const change of [GATE, TERMINAL, SECRETS]) {
+      expect(standing(record, change.taskId, change.head)).toEqual({
+        state: "waiting",
+        place: "line",
+      });
+      expect(wordsOf(record, change.taskId, change.head)).toBe("Waiting for the batch check");
+    }
+  });
+
+  // Lab case 2: one link leaving the line still leaves the others free to go.
+  it("carries the other two once one link of the incident leaves the line", () => {
+    const turn = carried(withdraw(incident(), "INF-11679"), "none", closed).map(
+      (change) => change.taskId,
+    );
+    // INF-11679 has left. INF-11400 still waits on INF-READINESS at the version in line, so it goes behind that one.
+    expect(turn).toEqual(["INF-10838", "INF-READINESS", "INF-11400"]);
+  });
+
+  // The tell names INF-11400 at a9b2ab7; the line holds 483c1d4. That older version does not hold.
+  it("does not hold a newer version back for a tell that names an older one", () => {
+    const newer = { ...TERMINAL, onBatch: undefined };
+    const record = [GATE, newer].reduce(enqueue, EMPTY_BATCH_RECORD);
+    expect(carried(record, "none", closed).map((change) => change.taskId)).toEqual([
+      "INF-10838",
+      "INF-11400",
+    ]);
+  });
+});
+
+describe("a loop of changes that wait on each other gets a note naming the loop", () => {
+  const matched = (change: BatchChange, taskId: string, head: string): BatchChange => ({
+    ...change,
+    onBatch: { head: "f".repeat(40), members: [{ taskId, head }] },
+  });
+
+  it("names the two-change loop in the words the sketch gives", () => {
+    const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
+    const terminal = matched({ ...TERMINAL, at: 2_000 }, "INF-10838", GATE_HEAD);
+    const record = [gate, terminal].reduce(enqueue, EMPTY_BATCH_RECORD);
+    expect(carried(record, "none", closed)).toEqual([]);
+    expect(wordsOf(record, gate.taskId, gate.head)).toBe(
+      "Waits on INF-11400, which waits on this change",
+    );
+    expect(wordsOf(record, terminal.taskId, terminal.head)).toBe(
+      "Waits on INF-10838, which waits on this change",
+    );
+  });
+
+  it("names the incident's three tasks when each waits on the version now in line", () => {
+    const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
+    const secrets = matched(SECRETS, "INF-10838", GATE_HEAD);
+    const terminal = matched(TERMINAL, "INF-11679", SECRETS_HEAD);
+    const record = [secrets, gate, terminal, READINESS].reduce(enqueue, EMPTY_BATCH_RECORD);
+    expect(carried(record, "none", closed).map((change) => change.taskId)).toEqual([
+      "INF-READINESS",
+    ]);
+    expect(wordsOf(record, "INF-10838", GATE_HEAD)).toBe(
+      "Waits on INF-11400, which waits on INF-11679, which waits on this change",
+    );
+    expect(wordsOf(record, "INF-11400", TERMINAL_HEAD)).toBe(
+      "Waits on INF-11679, which waits on INF-10838, which waits on this change",
+    );
+    expect(wordsOf(record, "INF-11679", SECRETS_HEAD)).toBe(
+      "Waits on INF-10838, which waits on INF-11400, which waits on this change",
+    );
+  });
+
+  it("lists the loop as left out in the Batches panel, by key, and not as waiting in line", () => {
+    const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
+    const terminal = matched(TERMINAL, "INF-10838", GATE_HEAD);
+    const record = [gate, terminal].reduce(enqueue, EMPTY_BATCH_RECORD);
+    const repo: RepoView = {
+      id: "repo-meter",
+      name: "meter",
+      path: "/projects/meter",
+      setupKind: "clone",
+      kind: "project",
+      origin: "https://github.com/acme/meter.git",
+      host: { kind: "github", name: "github.com" },
+      delivery: "queue-pr",
+      autonomy: false,
+      rigor: "standard",
+      runsOn: AUTOMATIC_COMPUTER,
+    };
+    const sources: BatchesViewSources = {
+      repos: [repo],
+      projectOf: () => "project-acme",
+      place: () => "GitHub",
+      reading: () => undefined,
+      task: (taskId) =>
+        taskId === "INF-10838"
+          ? { key: "INF-10838", title: gate.title }
+          : taskId === "INF-11400"
+            ? { key: "INF-11400", title: terminal.title }
+            : undefined,
+      now: 50_000_000,
+      approval: () => undefined,
+      review: () => undefined,
+    };
+    const view = batchesView({ ...sources, repos: [{ ...repo, batch: record }] });
+    expect(view.repos[0]?.line).toEqual([]);
+    const leftOut = view.repos[0]?.leftOut ?? [];
+    expect(leftOut.map((entry) => entry.reason)).toEqual([
+      "Waits on INF-11400, which waits on this change",
+      "Waits on INF-10838, which waits on this change",
+    ]);
+    expect(leftOut.map((entry) => leftOutWhy(entry))).toEqual([
+      "Waits on INF-11400, which waits on this change.",
+      "Waits on INF-10838, which waits on this change.",
+    ]);
+  });
+
+  it("says the loop on the batch check while new batches are paused", async () => {
+    const home = setup();
+    const gate = matched(GATE, "INF-11400", TERMINAL_HEAD);
+    const terminal = matched(TERMINAL, "INF-10838", GATE_HEAD);
+    await home.batches.control(REPO, { control: "pause" });
+    await home.approve(gate);
+    await home.approve(terminal);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.batches.status(REPO, gate.taskId, gate.head)?.words).toBe(
+      "Waits on INF-11400, which waits on this change",
+    );
+  });
+});
+
+// Formal verification (bounded check): every line of up to 3 changes, in every approval
+// order, with every mix of a version-matched wait, a version-mismatched wait and an
+// `after` wait. A change goes unless every remaining wait is on a change that is also
+// still waiting. A stuck change's note names a task it waits on.
+describe("line waits hold only at the carried version, and a loop is named", () => {
+  const HEADS = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
+  const OLD = "d".repeat(40);
+
+  function change(
+    index: number,
+    at: number,
+    waits: { on: number; matched: boolean } | undefined,
+    after: number | undefined,
+  ): BatchChange {
+    return {
+      taskId: `t-${index}`,
+      branch: `inf/t-${index}`,
+      head: HEADS[index] ?? "e".repeat(40),
+      title: `change ${index}`,
+      body: "-",
+      at,
+      ...(after === undefined ? {} : { after: `t-${after}` }),
+      ...(waits
+        ? {
+            onBatch: {
+              head: "f".repeat(40),
+              members: [
+                {
+                  taskId: `t-${waits.on}`,
+                  head: waits.matched ? (HEADS[waits.on] ?? OLD) : OLD,
+                },
+              ],
+            },
+          }
+        : {}),
+    };
+  }
+
+  function oracleTaken(changes: readonly BatchChange[]): Set<string> {
+    const byId = new Map(changes.map((entry) => [entry.taskId, entry]));
+    const edges = new Map<string, string[]>();
+    for (const entry of changes) {
+      const targets: string[] = [];
+      for (const member of entry.onBatch?.members ?? []) {
+        const held = byId.get(member.taskId);
+        if (held && held.head === member.head && member.taskId !== entry.taskId)
+          targets.push(member.taskId);
+      }
+      if (entry.after && byId.has(entry.after) && entry.after !== entry.taskId)
+        targets.push(entry.after);
+      edges.set(entry.taskId, targets);
+    }
+    const left = new Set(changes.map((entry) => entry.taskId));
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (const id of [...left]) {
+        if (!(edges.get(id) ?? []).some((to) => left.has(to))) {
+          left.delete(id);
+          moved = true;
+        }
+      }
+    }
+    return new Set([...byId.keys()].filter((id) => !left.has(id)));
+  }
+
+  function noteNamesWait(words: string, waited: readonly string[]): boolean {
+    return waited.some((id) => words.includes(id));
+  }
+
+  it("carries exactly the changes a version-matched wait graph can take, and names each stuck one", () => {
+    let checked = 0;
+    for (let count = 1; count <= 3; count++) {
+      const orders = permutations(count);
+      const waitChoices = choices(count);
+      for (const order of orders) {
+        for (const waits of waitChoices) {
+          const changes = order.map((index, place) =>
+            change(index, (place + 1) * 1_000, waits[index]?.member, waits[index]?.after),
+          );
+          const record = changes.reduce(enqueue, EMPTY_BATCH_RECORD);
+          const taken = new Set(carried(record).map((entry) => entry.taskId));
+          const expected = oracleTaken(changes);
+          expect(taken).toEqual(expected);
+          for (const entry of changes) {
+            const place = standing(record, entry.taskId, entry.head);
+            if (expected.has(entry.taskId)) {
+              expect(place?.state === "waiting" ? place.loop : undefined).toBeUndefined();
+            } else {
+              expect(place).toMatchObject({ state: "waiting", place: "line" });
+              const loop = place?.state === "waiting" ? place.loop : undefined;
+              expect(loop).toBeDefined();
+              const words = loopNoteWords(loop as LineLoop);
+              const waited = [
+                ...(entry.onBatch?.members.map((member) => member.taskId) ?? []),
+                ...(entry.after ? [entry.after] : []),
+              ];
+              expect(noteNamesWait(words, waited)).toBe(true);
+            }
+          }
+          checked++;
+        }
+      }
+    }
+    // 1 change: 1 order, 1 wait choice. 2: 2 orders, 4 choices each. 3: 6 orders, 7 choices each.
+    expect(checked).toBe(1 + 2 * 4 ** 2 + 6 * 7 ** 3);
+  });
+});
+
+type WaitChoice = { member?: { on: number; matched: boolean }; after?: number };
+
+function choices(count: number): WaitChoice[][] {
+  const perIndex: WaitChoice[][] = [];
+  for (let index = 0; index < count; index++) {
+    const one: WaitChoice[] = [{}];
+    for (let on = 0; on < count; on++) {
+      if (on === index) continue;
+      one.push({ member: { on, matched: true } });
+      one.push({ member: { on, matched: false } });
+      one.push({ after: on });
+    }
+    perIndex.push(one);
+  }
+  const out: WaitChoice[][] = [];
+  const fill = (soFar: WaitChoice[]) => {
+    if (soFar.length === count) {
+      out.push(soFar);
+      return;
+    }
+    const index = soFar.length;
+    for (const choice of perIndex[index] ?? []) fill([...soFar, choice]);
+  };
+  fill([]);
+  return out;
+}
+
+function permutations(count: number): number[][] {
+  const out: number[][] = [];
+  const fill = (soFar: number[]) => {
+    if (soFar.length === count) {
+      out.push(soFar);
+      return;
+    }
+    for (let index = 0; index < count; index++) {
+      if (!soFar.includes(index)) fill([...soFar, index]);
+    }
+  };
+  fill([]);
+  return out;
+}

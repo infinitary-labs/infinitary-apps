@@ -67,6 +67,9 @@ export {
  * nothing here reads a clock, a host or a folder.
  */
 
+/** One walk around a loop of line waits, as the note names it. */
+export type LineLoop = { path: string[]; closes: boolean };
+
 /** What a change's own merge reads of its place in the line and the batch. */
 export type Standing =
   | { state: "merged"; receipt: BatchReceipt }
@@ -83,6 +86,12 @@ export type Standing =
       notCarried?: true;
       number?: number;
       url?: string | null;
+      /**
+       * A loop of line waits that includes this change, or that this change
+       * can reach only through other waiting changes. `path` is the task ids
+       * walked from the next change; `closes` means the last waits on this one.
+       */
+      loop?: LineLoop;
     }
   /**
    * The only change of a batch whose checks failed, or a held batch's declared fix whose
@@ -172,7 +181,11 @@ export function standing(record: BatchRecord, taskId: string, head: string): Sta
     // Told to rebuild while in line, with that rebuild standing: no batch carries this version,
     // and its merge waits for the version rebuilt on that batch.
     const waits = standingRebuild(record, { taskId, head });
-    return waits ? { state: "left-out", ...waits } : { state: "waiting", place: "line" };
+    if (waits) return { state: "left-out", ...waits };
+    // A rebuild that stands is not coming this turn, so it is not a wait.
+    const waiting = record.line.filter((entry) => !rebuildStands(record, entry));
+    const loop = lineLoops(waiting).get(taskId);
+    return { state: "waiting", place: "line", ...(loop ? { loop } : {}) };
   }
   const left = record.leftOut.find((entry) => entry.taskId === taskId && entry.head === head);
   if (left)
@@ -282,7 +295,7 @@ export function batchStatus(place: Standing): BatchStatus {
       };
     case "waiting":
       return place.place === "line"
-        ? { kind: "waiting", words: BATCH_WAITING_WORDS }
+        ? { kind: "waiting", words: place.loop ? loopNoteWords(place.loop) : BATCH_WAITING_WORDS }
         : place.place === "held"
           ? {
               kind: "paused",
@@ -596,6 +609,7 @@ export function carried(
  * combine checks it builds on the version that merged, or leaves it out
  * while it carries the work of a task that closed without merging. The
  * rest wait in line, with no left-out note, since nothing is wrong with them.
+ * A loop of those waits is not silent: `standing` names it (`lineLoops`).
  */
 function inTurn(
   changes: readonly BatchChange[],
@@ -604,15 +618,15 @@ function inTurn(
 ): BatchChange[] {
   const carriedIds = new Set(ahead);
   const coming = new Set(changes.map((change) => change.taskId));
-  // Rebuilt on an open batch: behind each change that version carries that is still to come.
-  // One that is not coming, left or merged, is the combine's to judge.
+  const heads = new Map(changes.map((change) => [change.taskId, change.head]));
+  // Behind a carried member only while the line still holds that task at the version
+  // that batch carried. A member now at another version has left that batch.
   const waitsOn = (change: BatchChange) =>
-    (change.onBatch?.members ?? []).some(
-      (carried) =>
-        carried.taskId !== change.taskId &&
-        coming.has(carried.taskId) &&
-        !carriedIds.has(carried.taskId),
-    );
+    (change.onBatch?.members ?? []).some((member) => {
+      if (member.taskId === change.taskId) return false;
+      if (!coming.has(member.taskId) || carriedIds.has(member.taskId)) return false;
+      return heads.get(member.taskId) === member.head;
+    });
   const waits = (change: BatchChange) =>
     (change.after !== undefined && !carriedIds.has(change.after) && !closed(change.after)) ||
     waitsOn(change);
@@ -639,6 +653,82 @@ function inTurn(
     }
   }
   return turn;
+}
+
+/**
+ * Changes in `line` that each wait only on another change still in that set,
+ * matched by version for a carried member and by task for `after`.
+ * A member at another version is not a wait. The walk is the note's path.
+ */
+export function lineLoops(line: readonly BatchChange[]): Map<string, LineLoop> {
+  const byId = new Map(line.map((change) => [change.taskId, change]));
+  const edges = new Map<string, string[]>();
+  for (const change of line) {
+    const targets: string[] = [];
+    for (const member of change.onBatch?.members ?? []) {
+      if (member.taskId === change.taskId) continue;
+      const held = byId.get(member.taskId);
+      if (held && held.head === member.head) targets.push(member.taskId);
+    }
+    if (change.after && change.after !== change.taskId && byId.has(change.after))
+      targets.push(change.after);
+    edges.set(change.taskId, targets);
+  }
+  const stuck = new Set(line.map((change) => change.taskId));
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (const id of [...stuck]) {
+      if (!(edges.get(id) ?? []).some((to) => stuck.has(to))) {
+        stuck.delete(id);
+        moved = true;
+      }
+    }
+  }
+  const notes = new Map<string, LineLoop>();
+  for (const id of stuck) notes.set(id, loopPath(id, edges, stuck));
+  return notes;
+}
+
+function loopPath(
+  start: string,
+  edges: ReadonlyMap<string, readonly string[]>,
+  stuck: ReadonlySet<string>,
+): LineLoop {
+  const path: string[] = [];
+  const seen = new Set<string>([start]);
+  let cursor = start;
+  while (path.length < stuck.size) {
+    const nexts = (edges.get(cursor) ?? []).filter((to) => stuck.has(to));
+    const next = nexts.find((to) => !seen.has(to)) ?? nexts[0];
+    if (!next) break;
+    if (next === start) return { path, closes: true };
+    if (seen.has(next)) {
+      const at = path.indexOf(next);
+      return { path: at < 0 ? path : path.slice(at), closes: false };
+    }
+    path.push(next);
+    seen.add(next);
+    cursor = next;
+  }
+  return { path, closes: false };
+}
+
+/** The left-out note a loop gets, such as "Waits on INF-11400, which waits on this change". */
+export function loopNoteWords(
+  loop: LineLoop,
+  name: (taskId: string) => string = (id) => id,
+): string {
+  const named = loop.path.map(name);
+  // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
+  if (named.length === 0) return "Waits on another change that waits on this change";
+  const chain = named.map((label, index) =>
+    // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
+    index === 0 ? `Waits on ${label}` : `which waits on ${label}`,
+  );
+  // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
+  const close = loop.closes ? "which waits on this change" : `which waits on ${named[0]}`;
+  return [...chain, close].join(", ");
 }
 
 export function asChange(member: BatchMember): BatchChange {

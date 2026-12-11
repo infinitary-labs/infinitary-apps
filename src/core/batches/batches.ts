@@ -86,6 +86,7 @@ import {
   heldVersions,
   hold,
   type LinePlace,
+  loopNoteWords,
   nextBatchAt,
   pausedAt,
   placeOf,
@@ -472,6 +473,12 @@ export class Batches {
     const place = this.standing(repoId, taskId, head);
     // No batch carries an outside pull request that merges alone, so it has no batch check.
     if (!place || (place.state === "left-out" && place.alone)) return undefined;
+    // A loop of waits is why it cannot go, ahead of a gap or a pause, which would hide it.
+    if (place.state === "waiting" && place.loop)
+      return {
+        kind: "waiting",
+        words: loopNoteWords(place.loop, (id) => this.options.name?.(id) ?? id),
+      };
     // In line while the project's batch gap runs: it says when the next batch starts.
     const record = this.record(repoId);
     const inLine = place.state === "waiting" && place.place === "line";

@@ -705,6 +705,10 @@ Every reader of the table, on every platform, shares passes (`readProcessPass`, 
 No reader receives a pass that began before it asked, because a crew shell's claim (`claimShellGroup`, `src/core/placed/shellGroups.ts`) must see the shell that just started; so a burst of shell starts costs two passes at most, not one each.
 Each reader receives its own copy of the rows, so none changes what another read.
 Each pass carries when it began and ended, and the sample's process window runs from its first pass's end to its last's, with births compared to the first pass's start, never to when the sample asked or heard back.
+The sampler starts aggregate memory independently of process and folder reads, and gives optional attribution half the five-second read limit to join the CPU and memory sample.
+A timely process pass is paired with a subsequent memory reading that ends within one second of the pass; without that pair, aggregate capacity remains available and process use is unknown.
+At most one unresolved process acquisition and one unresolved folder lookup belong to the sampler; a late result cannot join a later sample.
+A first process pass may seed the next window without a processor figure, and an accepted earlier pass is reused only while its endpoint is within the CPU sample limit.
 The Mac adapter adds swap occupancy from `vm.swapusage`, independently of installed memory; Linux reads SwapTotal minus SwapFree from `/proc/meminfo`.
 None of these additions changes placement, its margins, sampling cadence or process priority.
 

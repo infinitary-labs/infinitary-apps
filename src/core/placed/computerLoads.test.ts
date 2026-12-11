@@ -383,7 +383,12 @@ describe("a computer's line ranked by the home's priorities", () => {
         groupExists: () => true,
       });
       cleanups.push(() => started.line.dispose());
-      started.line.observe(busy, rows);
+      started.line.observe(busy, rows, 0, undefined, undefined, {
+        began: 0,
+        ended: 0,
+        memoryStarted: 0,
+        memoryEnded: 0,
+      });
       return started;
     };
     let work = start();
@@ -431,7 +436,12 @@ describe("a computer's line ranked by the home's priorities", () => {
           const row = rows[at];
           if (row && (row.group === pid || row.pid === pid - 1)) rows.splice(at, 1);
         }
-        work.line.observe(busy, rows);
+        work.line.observe(busy, rows, 0, undefined, undefined, {
+          began: 0,
+          ended: 0,
+          memoryStarted: 0,
+          memoryEnded: 0,
+        });
       },
     };
   }
@@ -616,7 +626,12 @@ describe("a computer's line ranked by the home's priorities", () => {
       priority: (taskId) => tasks.get(taskId)?.priority,
     });
     cleanups.push(() => line.dispose());
-    line.observe(busy, rows);
+    line.observe(busy, rows, 0, undefined, undefined, {
+      began: 0,
+      ended: 0,
+      memoryStarted: 0,
+      memoryEnded: 0,
+    });
     const home = new ComputerLoads({
       local: line,
       overrides: () => [],

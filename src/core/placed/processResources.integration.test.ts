@@ -212,16 +212,24 @@ describe("live task process observation", () => {
     const orphan = Number(printed.trim());
     expect(Number.isSafeInteger(orphan) && orphan > 0).toBe(true);
     try {
-      const sample = (taskFolders?: () => DiskTaskFolders[]) =>
-        new ResourceSampler({
-          processes: readProcessPass,
+      const shares = async (taskFolders?: () => DiskTaskFolders[]) => {
+        const durations: number[] = [];
+        const observation = await new ResourceSampler({
+          processes: async () => {
+            const started = performance.now();
+            try {
+              return await readProcessPass();
+            } finally {
+              durations.push(performance.now() - started);
+            }
+          },
           memory: () => ({ totalBytes: totalmem(), freeBytes: freemem() }),
           ...(taskFolders ? { disk: { roots: [], tasks: taskFolders } } : {}),
         }).read();
-      const shares = async (taskFolders?: () => DiskTaskFolders[]) => {
-        const observation = await sample(taskFolders);
         if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
-          throw new Error("Process observation unavailable");
+          throw new Error(
+            `Process observation unavailable: ${JSON.stringify({ observation, durations })}`,
+          );
         return observation.processes;
       };
       const unclaimed = await shares();

@@ -61,7 +61,14 @@ async function started() {
     stopGroup: (_group, signal) => signals.push(signal),
   });
   lines.push(line);
-  line.observe(reading, rows);
+  const observe = (processes: ProcessReading[]) =>
+    line.observe(reading, processes, 0, undefined, undefined, {
+      began: 0,
+      ended: 0,
+      memoryStarted: 0,
+      memoryEnded: 0,
+    });
+  observe(rows);
   const run = await line.forTask("INF-10498").claim({ pid: GROUP, demand });
   if (run.state !== "running" || !run.id) throw new Error("the run starts at its first claim");
   const journal = (): LoadJournalEntry[] =>
@@ -78,10 +85,10 @@ async function started() {
     /** A fresh reading: the group, at this size, only while it lives. */
     read: (rssKib: number) => {
       rows = live ? [...wrapper(), ...group(rssKib)] : wrapper();
-      line.observe(reading, rows);
+      observe(rows);
     },
     /** A reading the sampler took before the group ended, landing after it. */
-    late: (rssKib: number) => line.observe(reading, [...wrapper(), ...group(rssKib)]),
+    late: (rssKib: number) => observe([...wrapper(), ...group(rssKib)]),
     end: () => {
       live = false;
       rows = wrapper();
@@ -93,7 +100,7 @@ async function started() {
           `19260     1  ${GROUP} 0:00.04  ${rssKib} Tue Nov  3 21:31:44 2026\n`,
         ) ?? []),
       ];
-      line.observe(reading, rows);
+      observe(rows);
     },
   };
 }

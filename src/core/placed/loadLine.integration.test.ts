@@ -403,7 +403,12 @@ describe("the declared heavy-run line through its native command", () => {
       lines.push(line);
       const processes = await readProcesses();
       expect(processes?.some((row) => row.pid === pid)).toBe(true);
-      line.observe(reading, processes);
+      line.observe(reading, processes, 0, undefined, undefined, {
+        began: 0,
+        ended: 0,
+        memoryStarted: 0,
+        memoryEnded: 0,
+      });
       expect(
         new ProcessAttribution()
           .owners(processes ?? [], processRoots.read(), processRoots.readGroups())
@@ -1067,8 +1072,8 @@ describe("the declared heavy-run line through its native command", () => {
       const sampler = new ResourceSampler({
         memory: () => reading.memory,
         processes: readProcessPass,
-        observed: (observation, processes, started, window, cpuWindow) =>
-          line.observe(observation, processes, started, window, cpuWindow),
+        observed: (observation, processes, started, window, cpuWindow, processBounds) =>
+          line.observe(observation, processes, started, window, cpuWindow, processBounds),
       });
       expect((await sampler.read()).status).toBe("sampled");
       expect(await waiting.ended).not.toBe(0);

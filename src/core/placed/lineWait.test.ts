@@ -93,7 +93,13 @@ it("queues only a fresh waiting hold at thirty minutes and remembers it after re
   try {
     await line.forTask("c0ffee01").claim({ pid: 118, demand: ASK.demand });
     clock.now += 1_000;
-    line.observe(reading.observation, processes, now());
+    const at = now();
+    line.observe(reading.observation, processes, at, undefined, undefined, {
+      began: at,
+      ended: at,
+      memoryStarted: at,
+      memoryEnded: at,
+    });
     const waiting = await line.forTask("479823ee").claim({
       ...ASK,
       demand: { ...ASK.demand, cpu: 8 },
@@ -267,7 +273,13 @@ it.each(["source starts", "destination fills", "destination goes stale"] as cons
       });
       watch.observe(latest);
       expect(notify).not.toHaveBeenCalled();
-      if (change !== "destination goes stale") line.observe(reading.observation, rows, now);
+      if (change !== "destination goes stale")
+        line.observe(reading.observation, rows, now, undefined, undefined, {
+          began: now,
+          ended: now,
+          memoryStarted: now,
+          memoryEnded: now,
+        });
       const running = line.snapshot().runs;
       latest =
         change === "destination fills"

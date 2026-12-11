@@ -34,6 +34,7 @@ import { ENDED_FILE, EndedRuns, type LineEnded, lineEndedOf } from "./loadEnded"
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
+import { ATTRIBUTION_BUDGET_MS, type ProcessBounds } from "./resourceAttribution";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
@@ -516,8 +517,23 @@ export class LoadLine {
     started = this.now(),
     _window?: ProcessWindow,
     cpuWindow?: CpuWindow,
+    processBounds?: ProcessBounds,
   ): void {
     if (this.stopped || this.failure) return;
+    if (
+      !processBounds ||
+      !Number.isFinite(processBounds.began) ||
+      !Number.isFinite(processBounds.ended) ||
+      !Number.isFinite(processBounds.memoryStarted) ||
+      !Number.isFinite(processBounds.memoryEnded) ||
+      processBounds.began < started ||
+      processBounds.ended < processBounds.began ||
+      processBounds.memoryStarted < processBounds.ended ||
+      processBounds.memoryEnded < processBounds.memoryStarted ||
+      processBounds.memoryEnded - processBounds.ended > ATTRIBUTION_BUDGET_MS ||
+      processBounds.memoryEnded > this.now()
+    )
+      processes = null;
     // A repeated endpoint is not a new interval. Never let an old lifetime or
     // out-of-order reply replace current capacity or advance startup coverage.
     if (cpuWindow) {
@@ -573,6 +589,8 @@ export class LoadLine {
         this.exited = new Set(
           this.held.filter((held) => this.programExited(held, byPid)).map((held) => held.id),
         );
+      } else {
+        this.exited.clear();
       }
       if (cpuWindow && observation.status === "sampled") {
         for (const held of this.held) {

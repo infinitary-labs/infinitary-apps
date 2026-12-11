@@ -597,7 +597,15 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
         expect(row?.group).toBeGreaterThan(0);
         expect(leader?.group).toBe(leader?.pid);
         // A reading while the program runs finds its leader alive: the run has not ended.
-        line.observe(reading, await readProcesses());
+        const sampledAt = performance.now();
+        const sampledRows = await readProcesses();
+        const endedAt = performance.now();
+        line.observe(reading, sampledRows, sampledAt, undefined, undefined, {
+          began: sampledAt,
+          ended: endedAt,
+          memoryStarted: endedAt,
+          memoryEnded: endedAt,
+        });
         expect(journalEvents(dir)).not.toContain("exited");
         child.stdin?.end("finish\n");
         expect(await ended).toBe(7);
@@ -701,7 +709,15 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
       await expect
         .poll(
           async () => {
-            line.observe(pressed, await readProcesses());
+            const sampledAt = performance.now();
+            const sampledRows = await readProcesses();
+            const endedAt = performance.now();
+            line.observe(pressed, sampledRows, sampledAt, undefined, undefined, {
+              began: sampledAt,
+              ended: endedAt,
+              memoryStarted: endedAt,
+              memoryEnded: endedAt,
+            });
             return line.snapshot().runs;
           },
           { timeout: 30_000 },

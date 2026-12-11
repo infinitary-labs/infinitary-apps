@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "fresh-resource-readings",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Work can start when resource readings stay fresh",
+      "body": "Reading which programs run on a computer can be slow and leave work waiting. Resource readings now stay fresh meanwhile, and work still starts only on readings that can be trusted.",
+      "noPicture": "This changes resource sampling and work admission, not a screen.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

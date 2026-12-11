@@ -61,7 +61,12 @@ async function world() {
     processes: async () => rows,
     groupExists: () => true,
   });
-  line.observe(busy, rows);
+  line.observe(busy, rows, 0, undefined, undefined, {
+    began: 0,
+    ended: 0,
+    memoryStarted: 0,
+    memoryEnded: 0,
+  });
   // The connection delivers orders in the order they were sent; `hold` keeps them
   // on their way, unapplied, until `release`.
   let delivered: Promise<unknown> = Promise.resolve();

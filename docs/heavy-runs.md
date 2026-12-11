@@ -259,6 +259,7 @@ The line releases a declaration only after the registered group ends.
 A descendant that survives its leader therefore keeps its hold and explicit task attribution, including after an app restart.
 The group leader is the supervisor that ran the admitted program, so a readable process table without that leader, or with it exited, means the program has ended (INF-2570).
 From then on the hold reserves nothing beyond what its surviving processes measurably use, which the reading already includes: no processor startup charge, no declared memory, and it no longer counts as an admitted run for the lone-run exception.
+A reading without a paired process table restores the full declaration until a later paired table confirms the exit again.
 Until the first reading after a restart, a restored hold keeps its full declaration.
 
 A waiting run whose caller has gone leaves the line (INF-2570).

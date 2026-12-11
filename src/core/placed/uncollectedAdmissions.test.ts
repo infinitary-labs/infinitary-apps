@@ -66,7 +66,16 @@ function setup(folder = scratchDir("uncollected-line-")) {
       .split("\n")
       .map((text) => JSON.parse(text) as LoadJournalEntry)
       .filter((entry) => entry.taskId === taskId);
-  return { clock, table, open, journal };
+  const observe = (line: LoadLine, rows: ProcessReading[] | null) => {
+    const at = clock.now;
+    line.observe(busy, rows, at, undefined, undefined, {
+      began: at,
+      ended: at,
+      memoryStarted: at,
+      memoryEnded: at,
+    });
+  };
+  return { clock, table, open, journal, observe };
 }
 
 describe("an admission no claim collected", () => {
@@ -77,18 +86,18 @@ describe("an admission no claim collected", () => {
     // before its wrapper asks again, as the timer pass did.
     expect((await line.forTask("uncollected").claim(uncollected)).state).toBe("waiting");
     expect((await line.forTask("behind").claim(behind)).state).toBe("waiting");
-    line.observe(busy, recorded);
+    f.observe(line, recorded);
     expect(line.snapshot().runs).toMatchObject([
       { taskId: "uncollected", state: "running" },
       { taskId: "behind", state: "waiting", reason: "capacity" },
     ]);
 
     f.clock.now = UNCOLLECTED_MS - 1;
-    line.observe(busy, recorded);
+    f.observe(line, recorded);
     expect(line.snapshot().runs.map((run) => run.state)).toEqual(["running", "waiting"]);
 
     f.clock.now = UNCOLLECTED_MS;
-    line.observe(busy, recorded);
+    f.observe(line, recorded);
     expect(line.snapshot().runs).toMatchObject([
       { taskId: "uncollected", state: "waiting", ahead: 0, reason: "unavailable" },
       { taskId: "behind", state: "running" },
@@ -111,9 +120,9 @@ describe("an admission no claim collected", () => {
     const f = setup();
     const line = f.open();
     await line.forTask("uncollected").claim(uncollected);
-    line.observe(busy, recorded);
+    f.observe(line, recorded);
     f.clock.now = UNCOLLECTED_MS;
-    line.observe(busy, recorded);
+    f.observe(line, recorded);
     expect((await line.forTask("behind").claim(behind)).state).toBe("running");
     // A run that joins after the lapse is first in line while the lapsed one is away.
     expect(await line.forTask("later").claim(later)).toMatchObject({
@@ -133,7 +142,7 @@ describe("an admission no claim collected", () => {
     });
 
     f.table.rows = recorded.filter((row) => row.group !== behind.pid);
-    line.observe(busy, f.table.rows);
+    f.observe(line, f.table.rows);
     expect(await line.forTask("uncollected").claim(uncollected)).toMatchObject({
       state: "running",
     });
@@ -187,7 +196,7 @@ describe("every order of events up to the bound", () => {
       let before = line.snapshot().runs[0];
       for (const [step, event] of order.entries()) {
         const where = `${order.join(", ")} at event ${step + 1}`;
-        if (event === "reading") line.observe(busy, recorded);
+        if (event === "reading") f.observe(line, recorded);
         if (event === "timer") vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
         if (event === "claim") {
           const answer = await line.forTask("U").claim(uncollected);

@@ -641,8 +641,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       tasks: () => placedTasks.open().map((task) => placedTasks.sampledFolders(task)),
     },
     repeat: restClock.every,
-    observed: (observation, processes, started, window, cpuWindow) =>
-      loadLine.observe(observation, processes, started, window, cpuWindow),
+    observed: (observation, processes, started, window, cpuWindow, processBounds) =>
+      loadLine.observe(observation, processes, started, window, cpuWindow, processBounds),
   });
   if (options.gitAskpass) configureComputerGit({ dataDir, askpass: options.gitAskpass, packaged });
   // This computer's own files, as the home reads them for a crewmate on

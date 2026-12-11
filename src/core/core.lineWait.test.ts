@@ -204,7 +204,13 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
 
     clock.now = joinedAt + 90 * 60_000;
     const admittedAt = clock.now;
-    core.services.loadLine.observe(resources, rows);
+    const sampledAt = performance.now();
+    core.services.loadLine.observe(resources, rows, sampledAt, undefined, undefined, {
+      began: sampledAt,
+      ended: sampledAt,
+      memoryStarted: sampledAt,
+      memoryEnded: sampledAt,
+    });
     expect(core.services.loadLine.snapshot().runs).toMatchObject([
       { id: claim.id, state: "running" },
     ]);

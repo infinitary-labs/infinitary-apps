@@ -71,7 +71,16 @@ function line(
       .trim()
       .split("\n")
       .map((text) => JSON.parse(text));
-  return { line: created, journal, folder };
+  const observe = (observation: ResourceObservation, processes: ProcessReading[]) => {
+    const at = now();
+    created.observe(observation, processes, at, undefined, undefined, {
+      began: at,
+      ended: at,
+      memoryStarted: at,
+      memoryEnded: at,
+    });
+  };
+  return { line: created, observe, journal, folder };
 }
 const gib = 1024 ** 3;
 const busy = { ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } };
@@ -112,7 +121,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       folder,
     );
     expect(f.line.snapshot().runs).toHaveLength(1);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs).toEqual([]);
     await expect(f.line.forTask("INF-6381").claim({ pid: group.pid, demand })).rejects.toThrow(
       "Declare at most 22118 MiB",
@@ -134,7 +143,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       undefined,
       () => clock.now,
     );
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     // 7.6 processors to give: A takes 4, so B's 6 does not fit and C's 2 does.
     const a = { pid: 4302, demand: { cpu: 4, memoryBytes: 2 * gib } };
     const b = { pid: 4403, demand: { cpu: 6, memoryBytes: 4 * gib } };
@@ -148,7 +157,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ).toMatchObject([{ event: "blocked", passing: "window" }]);
 
     // A memory warning still starts nothing, not even a run that fits, and omits passing.
-    f.line.observe({ ...busy, memory: { ...busy.memory, memoryPressure: "warning" } }, rows);
+    f.observe({ ...busy, memory: { ...busy.memory, memoryPressure: "warning" } }, rows);
     expect(await f.line.forTask("C").claim(c)).toMatchObject({
       state: "waiting",
       reason: "pressure",
@@ -161,7 +170,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     expect(pressureBlock?.passing).toBeUndefined();
 
     clock.now = 4 * minute;
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
       ["A", "running"],
       ["B", "waiting"],
@@ -177,8 +186,8 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     // After the 5-minute window, D fits the 1.6 processors left but waits behind B,
     // and B's blocked journal line records the closed passing rule once.
     clock.now = 5 * minute;
-    f.line.observe(busy, rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
+    f.observe(busy, rows);
     expect(
       f
         .journal()
@@ -194,7 +203,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     });
     // A and C finish: B starts alone, then D fits beside it.
     rows = without(without(rows, 4302), 4503);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
       ["B", "running"],
       ["D", "running"],
@@ -213,7 +222,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       undefined,
       () => clock.now,
     );
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 4, memoryBytes: 2 * gib } });
     await f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 6, memoryBytes: 4 * gib } });
     // When each small run started, by its group.
@@ -228,7 +237,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
           rows = without(rows, pid);
           running.delete(pid);
         }
-      f.line.observe(busy, rows);
+      f.observe(busy, rows);
       const pid = 5002 + 10 * at;
       await f.line.forTask(`small-${pid}`).claim({ pid, demand: { cpu: 1, memoryBytes: gib / 4 } });
       const runs = f.line.snapshot().runs;
@@ -273,7 +282,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       undefined,
       (taskId) => priorities.get(taskId),
     );
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     // 7.6 processors to give: A takes 4, leaving 3.6, so neither 6-processor run fits.
     expect(
       (await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 4, memoryBytes: gib } })).state,
@@ -317,7 +326,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
 
     // A and E finish: C starts alone, then B is first and D, less urgent, never passes it.
     rows = without(without(rows, 4302), 4703);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(
       f.line.snapshot().runs.map((run) => [run.taskId, run.state, run.ahead, run.reason]),
     ).toEqual([
@@ -344,21 +353,21 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       undefined,
       (taskId) => priorities.get(taskId),
     );
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 4, memoryBytes: gib } });
     const b = await held(
       f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 6, memoryBytes: gib } }),
     );
     // B is first for 3 minutes, then C, more urgent, joins ahead of it.
     clock.now = 3 * minute;
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(
       await f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } }),
     ).toMatchObject({ state: "waiting", ahead: 0 });
     // At 4 minutes A finishes and C starts alone; B is first again with 2 minutes of window left.
     clock.now = 4 * minute;
     rows = without(rows, 4302);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
       ["B", "waiting"],
       ["C", "running"],
@@ -369,7 +378,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ).toBe("running");
     // 1.6 processors beside C. At 5 minutes 30 seconds F fits and passes B.
     clock.now = 5 * minute + 30_000;
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(
       (await f.line.forTask("F").claim({ pid: 4603, demand: { cpu: 1, memoryBytes: gib } })).state,
     ).toBe("running");
@@ -378,7 +387,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ).toMatchObject({ passed: b.id });
     // At 6 minutes B's window is used up, 3 minutes then 2, so G fits the 0.6 left and waits.
     clock.now = 6 * minute;
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(
       await f.line.forTask("G").claim({ pid: 4703, demand: { cpu: 0.5, memoryBytes: gib } }),
     ).toMatchObject({ state: "waiting", ahead: 1, reason: "line" });
@@ -439,7 +448,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       let activeLine = open();
       let currentObs = { ...busy, cpu: { ...busy.cpu, idleFraction: pick(idleChoices) } };
       let obsAt = clock.now;
-      activeLine.line.observe(currentObs, rows);
+      activeLine.observe(currentObs, rows);
 
       // Independent oracle state derived only from observed queue transitions.
       // These wrappers never ask again after their first claim, so an admission
@@ -531,7 +540,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
           pidByTask.set(taskId, pid);
           priorities.set(taskId, pick(priorityChoices));
           rows = [...rows, ...leader(pid)];
-          if (refreshed) activeLine.line.observe(currentObs, rows);
+          if (refreshed) activeLine.observe(currentObs, rows);
           await activeLine.line.forTask(taskId).claim({
             pid,
             demand: { cpu: pick(cpuChoices), memoryBytes: pick(memChoices) },
@@ -542,11 +551,11 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
           const pid = pidByTask.get(ending.taskId);
           if (pid !== undefined) rows = without(rows, pid);
           freshReading(0.15);
-          activeLine.line.observe(currentObs, rows);
+          activeLine.observe(currentObs, rows);
         } else if (action < 8) {
           // Fresh observation arrives with varied room or pressure.
           freshReading(0.2);
-          activeLine.line.observe(currentObs, rows);
+          activeLine.observe(currentObs, rows);
         } else if (action < 10 && beforeRuns.length > 0) {
           // A task's priority changes in the record, running or waiting, and the home reconsiders.
           // A pass first settles what the clock step alone does, such as a lapse.
@@ -589,7 +598,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
             memory: { ...busy.memory, memoryPressure: "normal" },
           };
           obsAt = clock.now;
-          activeLine.line.observe(currentObs, rows);
+          activeLine.observe(currentObs, rows);
           beforeRuns = restored;
         }
 
@@ -682,7 +691,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
   it("counts only runs waiting before it, and the first in line carries the room it waits for", async () => {
     let rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
     const f = line(() => rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 3, memoryBytes: gib } });
     // The lone-run rule started A; with 7.6 to give, B's 3 fits beside it.
     await f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 3, memoryBytes: gib } });
@@ -691,7 +700,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       ...rows.filter((row) => row.pid !== 4403),
       ...table("19260     1  4403 0:00.04  7980 Tue Nov  3 16:31:44 2026"),
     ];
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const c = await held(
       f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } }),
     );
@@ -722,7 +731,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
   it("names the empty computer's room to a waiting run that asks more than half of it", async () => {
     const rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
     const f = line(() => rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const a = await held(
       f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 10, memoryBytes: gib } }),
     );
@@ -777,7 +786,12 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       lines.push(created);
       const pass = (ms: number) => {
         clock.now += ms;
-        created.observe(busy, rows);
+        created.observe(busy, rows, clock.now, undefined, undefined, {
+          began: clock.now,
+          ended: clock.now,
+          memoryStarted: clock.now,
+          memoryEnded: clock.now,
+        });
       };
       const set = (next: ProcessReading[]) => {
         rows = next;

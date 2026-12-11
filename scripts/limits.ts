@@ -1219,6 +1219,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
 
 /** Each limit that rests on a number the app made up, by file, with its way out ("none yet" when it has none). */
 export const BASELINE: Record<string, Record<string, string>> = {
+  "src/core/placed/resourceAttribution.ts": {
+    ATTRIBUTION_BUDGET_MS: "a process pass paired more than one second before its memory reading is rejected; the next sample can provide a fresh pair",
+  },
   "src/core/accounts/credentialHealth.ts": {
     CREDENTIAL_RENEW_MAX_ATTEMPTS: "proactive renewal stops; a vendor rejection or a remedy still renews",
   },

@@ -72,6 +72,7 @@ describe("the heavy-run job bound approved in INF-7916 part 2", () => {
       expect(line.snapshot().runs).toMatchObject([{ id: hold.id, state: "waiting" }]);
       await endTurn(crewmate, taskId);
       clock.now += 100;
+      const sampledAt = hostClock();
       line.observe(
         {
           status: "sampled",
@@ -87,6 +88,10 @@ describe("the heavy-run job bound approved in INF-7916 part 2", () => {
           },
         },
         processes,
+        sampledAt,
+        undefined,
+        undefined,
+        { began: sampledAt, ended: sampledAt, memoryStarted: sampledAt, memoryEnded: sampledAt },
       );
       expect(line.snapshot().runs).toMatchObject([{ id: hold.id, state: "running" }]);
       await loads.refresh(computer.id);

@@ -76,7 +76,13 @@ async function setup(readings: boolean) {
   const read = async () => {
     while (reading) {
       const rows = await readProcesses();
-      if (reading) line.observe(busy, rows);
+      if (reading)
+        line.observe(busy, rows, 0, undefined, undefined, {
+          began: 0,
+          ended: 0,
+          memoryStarted: 0,
+          memoryEnded: 0,
+        });
       await new Promise((done) => setTimeout(done, 250));
     }
   };

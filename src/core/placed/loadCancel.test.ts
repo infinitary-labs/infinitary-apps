@@ -73,7 +73,12 @@ function setup(pids: number[], survives: (pid: number, signal: Signal) => boolea
   lines.push(line);
   const pass = (ms = 0) => {
     clock.now += ms;
-    line.observe(reading, rows);
+    line.observe(reading, rows, clock.now, undefined, undefined, {
+      began: clock.now,
+      ended: clock.now,
+      memoryStarted: clock.now,
+      memoryEnded: clock.now,
+    });
   };
   const add = (pid: number) => {
     rows = [...rows, ...leader(pid)];
@@ -257,13 +262,20 @@ describe("a run that ends while its cancel looks", () => {
       stopGroup: (...signal) => signals.push(signal),
     });
     lines.push(line);
-    line.observe(reading, rows);
+    const observe = () =>
+      line.observe(reading, rows, 0, undefined, undefined, {
+        began: 0,
+        ended: 0,
+        memoryStarted: 0,
+        memoryEnded: 0,
+      });
+    observe();
     const run = await line.forTask("A").claim({ pid: 4302, demand: small });
     if (!run.id) throw new Error("the run holds a place");
     cancelling = true;
     const answer = line.forTask("A").cancel(run.id);
     rows = [];
-    line.observe(reading, rows);
+    observe();
     listing.resolve(rows);
     await expect(answer).rejects.toThrow(
       `The run ${run.id} has already ended; nothing was stopped.`,

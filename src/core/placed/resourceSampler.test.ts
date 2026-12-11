@@ -300,8 +300,6 @@ describe("which computers check writers at the disk floor", () => {
  */
 describe("a process window measured from its passes", () => {
   it("runs from the first pass's end to the last's, with births compared to the first's start", async () => {
-    let clock = 0;
-    let reads = 0;
     const row = (cpuMs: number) => ({
       pid: 4173,
       parent: 4168,
@@ -311,13 +309,14 @@ describe("a process window measured from its passes", () => {
       cpuMs,
       residentBytes: 50136 * 1024,
     });
-    // The first pass began 3 s after the sample asked, as one queued behind another does,
-    // and the sample heard of each later than it ended: 0.4 s, then 1.9 s.
     const passes: ProcessPass[] = [
-      { rows: [row(1310)], began: 3_000, ended: 3_100, beganWall: 1_796_687_300_000 },
-      { rows: [row(1810)], began: 6_250, ended: 6_350, beganWall: 1_796_687_303_250 },
+      { rows: [row(1310)], began: 100, ended: 200, beganWall: 1_796_687_300_000 },
+      { rows: [row(1810)], began: 700, ended: 800, beganWall: 1_796_687_300_600 },
     ];
+    let clock = 0;
+    let reads = 0;
     const windows: (ProcessWindow | undefined)[] = [];
+    const performanceClock = vi.spyOn(performance, "now").mockImplementation(() => clock);
     const sampler = new ResourceSampler({
       memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
       cpus: () => [
@@ -330,7 +329,7 @@ describe("a process window measured from its passes", () => {
       processes: async () => {
         const pass = passes.shift();
         if (!pass) throw new Error("No pass left");
-        clock = pass.ended + (passes.length ? 400 : 1_900);
+        clock = pass.ended + (pass.began === 100 ? 30 : 150);
         return pass;
       },
       now: () => clock,
@@ -339,12 +338,16 @@ describe("a process window measured from its passes", () => {
       },
       observed: (_observation, _processes, _started, window) => windows.push(window),
     });
-    const observation = await sampler.read();
-    expect(windows[0]?.firstAt).toBe(1_796_687_300_000);
-    expect(windows[0]?.elapsedMs).toBe(3_250);
-    if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
-      throw new Error("Process observation unavailable");
-    // 500 ms of processor time over the passes' 3.25 s.
-    expect(observation.processes.other.cpuCores).toBeCloseTo(500 / 3_250, 10);
+    try {
+      const observation = await sampler.read();
+      expect(windows[0]?.firstAt).toBe(1_796_687_300_000);
+      expect(windows[0]?.elapsedMs).toBe(600);
+      if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
+        throw new Error("Process observation unavailable");
+      expect(observation.processes.other.cpuCores).toBeCloseTo(500 / 600, 10);
+    } finally {
+      sampler.dispose();
+      performanceClock.mockRestore();
+    }
   });
 });

@@ -37,6 +37,7 @@ const reading: Extract<ResourceObservation, { status: "sampled" }> = {
     memoryPressure: "normal",
   },
 };
+const zeroPair = { began: 0, ended: 0, memoryStarted: 0, memoryEnded: 0 };
 const lines: LoadLine[] = [];
 afterEach(() => {
   for (const line of lines.splice(0)) line.dispose();
@@ -97,9 +98,23 @@ function setup() {
       end,
       undefined,
       { epoch, start, end },
+      { began: end, ended: end, memoryStarted: end, memoryEnded: end },
     );
   };
-  return { line, rows, claim, clock, receipt, sample };
+  const observe = (
+    observation: ResourceObservation,
+    processes: ProcessReading[] | null,
+    started = clock.now,
+    window?: Parameters<LoadLine["observe"]>[3],
+    cpuWindow?: Parameters<LoadLine["observe"]>[4],
+  ) =>
+    line.observe(observation, processes, started, window, cpuWindow, {
+      began: started,
+      ended: started,
+      memoryStarted: started,
+      memoryEnded: started,
+    });
+  return { line, rows, claim, clock, receipt, sample, observe };
 }
 
 // INF-2186: a posture witness needs live command ids, never a capacity sample.
@@ -243,8 +258,8 @@ describe("accepted counted-once admission", () => {
   // INF-2165's worked case: a 4 GB run using its 4 GB with 4.0 GB free admits a 1 GB run,
   // because the reading already lacks the running group's resident memory.
   it("counts a running run's memory once, and reserves an unmeasured run's declaration", async () => {
-    const { line, rows, claim } = setup();
-    line.observe(reading, rows);
+    const { line, rows, claim, observe } = setup();
+    observe(reading, rows);
     expect((await claim(0, 1, 4 * 1024 ** 3)).state).toBe("running");
     // Idle processors leave room, so only memory decides the second run.
     const four = {
@@ -253,10 +268,10 @@ describe("accepted counted-once admission", () => {
       memory: { ...reading.memory, availableBytes: 4 * 1024 ** 3 },
     };
     // No process table: nothing measured, so nothing is added back and the 1 GB run waits.
-    line.observe(four, null);
+    observe(four, null);
     expect(await claim(1, 1)).toMatchObject({ state: "waiting", reason: "capacity" });
     rows[0] = { ...rowAt(rows, 0), residentBytes: 4 * 1024 ** 3 };
-    line.observe(four, rows);
+    observe(four, rows);
     expect(line.snapshot().runs[1]?.state).toBe("running");
     console.info("Memory counted-once proof", JSON.stringify(line.snapshot()));
   });
@@ -266,30 +281,30 @@ describe("accepted counted-once admission", () => {
   // while the group's resident memory stays near zero. It is the run's declared memory
   // in use and is counted once, against that declaration and never beyond it.
   it("counts a running run's model memory once when it sits outside the run's process group", async () => {
-    const { line, rows, claim } = setup();
+    const { line, rows, claim, observe } = setup();
     const idle = { ...reading, cpu: { ...reading.cpu, idleFraction: 1 } };
     const used = (gib: number) => ({
       ...idle,
       memory: { ...idle.memory, availableBytes: (24 - gib) * 1024 ** 3 },
     });
-    line.observe(used(8), rows);
+    observe(used(8), rows);
     expect((await claim(0, 1, 10 * 1024 ** 3)).state).toBe("running");
     // 24 GiB less the 2.4 GiB margin, 8 GiB used and the 10 GiB declaration leaves 3.6 GiB.
     // Outside memory past the declaration is someone else's: 12 GiB more leaves 1.6 GiB.
-    line.observe(used(20), rows);
+    observe(used(20), rows);
     expect(await claim(1, 1, 2 * 1024 ** 3)).toMatchObject({
       state: "waiting",
       reason: "capacity",
     });
     // The model settles at 6 GiB, all inside its declaration: 3.6 GiB is free again.
-    line.observe(used(14), rows);
+    observe(used(14), rows);
     expect(line.snapshot().runs[1]?.state).toBe("running");
   });
 
   // INF-2228 approval explicitly replaces this obsolete persistent-CPU policy expectation.
   it("admits a second busy run after launch coverage, and debits that start on unchanged readings", async () => {
-    const { line, rows, claim, clock, receipt, sample } = setup();
-    line.observe(reading, null);
+    const { line, rows, claim, clock, receipt, sample, observe } = setup();
+    observe(reading, null);
     const first = await claim(0);
     const window = { first: rows.map((row) => ({ ...row })), elapsedMs: 2000 };
     addWork(rows, 4, window.elapsedMs);
@@ -315,8 +330,8 @@ describe("accepted counted-once admission", () => {
   // INF-2228 approved retyping: group CPU counters no longer create capacity or
   // a persistent maximum charge. A trustworthy aggregate interval is sufficient.
   it("uses observed idle without a busy-group add-back or per-group CPU requirement", async () => {
-    const { line, claim, clock, receipt, sample, rows } = setup();
-    line.observe(reading, null);
+    const { line, claim, clock, receipt, sample, rows, observe } = setup();
+    observe(reading, null);
     const first = await claim(0);
     clock.now = 1;
     await receipt(first.id);
@@ -332,8 +347,8 @@ describe("accepted counted-once admission", () => {
 // restart boundaries own CPU coverage; memory and the living-group count do not change.
 describe("verified processor startup coverage", () => {
   it("keeps a delayed or unconfirmed launch charged through duplicate claims and quiet readings", async () => {
-    const { line, claim, sample } = setup();
-    line.observe(reading, null);
+    const { line, claim, sample, observe } = setup();
+    observe(reading, null);
     const first = await claim(0, 8);
     sample(1, 2001);
     expect((await claim(0, 8)).id).toBe(first.id);
@@ -344,8 +359,8 @@ describe("verified processor startup coverage", () => {
   });
 
   it("does not mistake an overlapping interval, reused endpoint or older reply for coverage", async () => {
-    const { line, claim, receipt, clock, sample, rows } = setup();
-    line.observe(reading, null);
+    const { line, claim, receipt, clock, sample, rows, observe } = setup();
+    observe(reading, null);
     const first = await claim(0, 8);
     sample(0, 2000);
     await receipt(first.id);
@@ -357,13 +372,13 @@ describe("verified processor startup coverage", () => {
       sampleMs: 500,
       cpu: { ...reading.cpu, idleFraction: 1 },
     };
-    line.observe(repeated, rows, clock.now, undefined, {
+    observe(repeated, rows, clock.now, undefined, {
       epoch: reading.epoch,
       start: 2500,
       end: 3000,
     });
     expect(line.snapshot().runs[1]?.state).toBe("waiting");
-    line.observe({ ...repeated, sequence: 1 }, rows, clock.now, undefined, {
+    observe({ ...repeated, sequence: 1 }, rows, clock.now, undefined, {
       epoch: reading.epoch,
       start: 2100,
       end: 2900,
@@ -378,8 +393,8 @@ describe("verified processor startup coverage", () => {
   });
 
   it("requires fresh coverage for a new sampler lifetime and refuses stale aggregate capacity", async () => {
-    const { line, claim, receipt, sample, clock, rows } = setup();
-    line.observe(reading, null);
+    const { line, claim, receipt, sample, clock, rows, observe } = setup();
+    observe(reading, null);
     const first = await claim(0, 8);
     await receipt(first.id);
     sample(1, 2001);
@@ -402,8 +417,8 @@ describe("verified processor startup coverage", () => {
   });
 
   it("saves launch evidence before acknowledgment, keeps duplicates stable and refuses mismatched or reused identities", async () => {
-    const { line, claim, receipt, rows } = setup();
-    line.observe(reading, null);
+    const { line, claim, receipt, rows, observe } = setup();
+    observe(reading, null);
     const first = await claim(0);
     const input = await receipt(first.id);
     const task = line.forTask("same-task");
@@ -423,8 +438,8 @@ describe("verified processor startup coverage", () => {
   });
 
   it("keeps memory and pressure decisions unchanged after CPU coverage, and counts covered living groups", async () => {
-    const { line, claim, receipt, clock, sample, rows } = setup();
-    line.observe(reading, rows);
+    const { line, claim, receipt, clock, sample, rows, observe } = setup();
+    observe(reading, rows);
     const first = await claim(0, 8, 4 * 1024 ** 3);
     await receipt(first.id);
     sample(1, 2001);
@@ -437,23 +452,23 @@ describe("verified processor startup coverage", () => {
     };
     clock.now = 4002;
     // Unknown resident memory reserves the full declaration, even after CPU coverage.
-    line.observe(read, null, clock.now, undefined, {
+    observe(read, null, clock.now, undefined, {
       epoch: reading.epoch,
       start: 2002,
       end: clock.now,
     });
     expect((await claim(1, 1)).state).toBe("waiting");
     rows[0] = { ...rowAt(rows, 0), residentBytes: 4 * 1024 ** 3 };
-    line.observe({ ...read, memory: { ...memory, memoryPressure: "warning" } }, rows);
+    observe({ ...read, memory: { ...memory, memoryPressure: "warning" } }, rows);
     expect(line.snapshot().runs[1]?.reason).toBe("pressure");
-    line.observe(read, rows);
+    observe(read, rows);
     expect(line.snapshot().runs[1]?.state).toBe("running");
     console.info("Unchanged memory after processor coverage", JSON.stringify(line.snapshot()));
   });
 
   it("refuses a receipt for an exited payload or a reused supervisor without reviving the hold", async () => {
-    const { line, claim, receipt, rows } = setup();
-    line.observe(reading, rows);
+    const { line, claim, receipt, rows, observe } = setup();
+    observe(reading, rows);
     const first = await claim(0);
     const input = await receipt(first.id);
     const task = line.forTask("same-task");
@@ -463,7 +478,7 @@ describe("verified processor startup coverage", () => {
     rows[2] = child;
     rows[0] = { ...rowAt(rows, 0), started: child.started };
     await expect(task.receipt(input)).rejects.toThrow("living admitted group");
-    line.observe(reading, rows);
+    observe(reading, rows);
     await expect(task.receipt(input)).rejects.toThrow("living admitted group");
     expect(line.snapshot().runs).toEqual([]);
   });
@@ -481,7 +496,12 @@ describe("verified processor startup coverage", () => {
     };
     let line = new LoadLine(options);
     lines.push(line);
-    line.observe(reading, rows);
+    line.observe(reading, rows, now, undefined, undefined, {
+      began: now,
+      ended: now,
+      memoryStarted: now,
+      memoryEnded: now,
+    });
     const input = { pid: rowAt(rows, 0).pid, demand: { cpu: 8, memoryBytes: 1024 ** 3 } };
     const first = await held(line.forTask("restart").claim(input));
     const child = { ...rowAt(rows, 1), parent: input.pid, group: input.pid };
@@ -498,7 +518,14 @@ describe("verified processor startup coverage", () => {
     const nextRow = rowAt(processesFromPs("1 0 1 2:01.03 23008 Tue Oct 27 11:03:29 2026") ?? [], 0);
     rows.push(nextRow);
     const next = { pid: nextRow.pid, demand: { cpu: 4, memoryBytes: 1024 ** 3 } };
-    line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } }, rows);
+    line.observe(
+      { ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } },
+      rows,
+      now,
+      undefined,
+      undefined,
+      zeroPair,
+    );
     expect((await line.forTask("next").claim(next)).state).toBe("waiting");
     now = 2001;
     line.observe(
@@ -507,6 +534,7 @@ describe("verified processor startup coverage", () => {
       now,
       undefined,
       { epoch: reading.epoch, start: 1, end: now },
+      { began: now, ended: now, memoryStarted: now, memoryEnded: now },
     );
     expect(line.snapshot().runs[1]?.state).toBe("running");
     line.dispose();
@@ -523,6 +551,7 @@ describe("verified processor startup coverage", () => {
       now,
       undefined,
       { epoch: reading.epoch, start: 2002, end: now },
+      { began: now, ended: now, memoryStarted: now, memoryEnded: now },
     );
     expect((await line.forTask("next").claim(next)).state).toBe("waiting");
     console.info("Restart and legacy startup accounting", JSON.stringify(line.snapshot()));
@@ -547,7 +576,13 @@ describe("verified processor startup coverage", () => {
       },
     });
     lines.push(line);
-    line.observe(reading, rows);
+    const sampledAt = performance.now();
+    line.observe(reading, rows, sampledAt, undefined, undefined, {
+      began: sampledAt,
+      ended: sampledAt,
+      memoryStarted: sampledAt,
+      memoryEnded: sampledAt,
+    });
     const leader = rowAt(rows, 0);
     const child = rowAt(rows, 1);
     const task = line.forTask("revoked");
@@ -574,7 +609,13 @@ describe("verified processor startup coverage", () => {
     const rows = identities.map((row) => ({ ...row }));
     const line = new LoadLine({ stateFile, processes: async () => rows, groupExists: () => true });
     lines.push(line);
-    line.observe(reading, rows);
+    const sampledAt = performance.now();
+    line.observe(reading, rows, sampledAt, undefined, undefined, {
+      began: sampledAt,
+      ended: sampledAt,
+      memoryStarted: sampledAt,
+      memoryEnded: sampledAt,
+    });
     const leader = rowAt(rows, 0);
     const first = await held(
       line.forTask("store").claim({ pid: leader.pid, demand: { cpu: 8, memoryBytes: 1024 ** 3 } }),
@@ -622,7 +663,16 @@ describe("reservations that nothing uses", () => {
         .trim()
         .split("\n")
         .map((text) => JSON.parse(text));
-    return { line: created, journal, folder };
+    const observe = (observation: ResourceObservation, processes: ProcessReading[] | null) => {
+      const at = now();
+      created.observe(observation, processes, at, undefined, undefined, {
+        began: at,
+        ended: at,
+        memoryStarted: at,
+        memoryEnded: at,
+      });
+    };
+    return { line: created, journal, folder, observe };
   }
   const gib = 1024 ** 3;
   const busy = { ...reading, cpu: { ...reading.cpu, idleFraction: 9.5 / 14 } };
@@ -634,7 +684,7 @@ describe("reservations that nothing uses", () => {
   4403  4402  4403 0:00.03  3100 Tue Nov  3 21:25:10 2026
 `);
     const f = line(() => rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const first = await f.line
       .forTask("INF-2413")
       .claim({ pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } });
@@ -647,7 +697,7 @@ describe("reservations that nothing uses", () => {
       ...rows.filter((row) => row.pid !== 4302),
       ...table("19260     1  4302 0:00.04  7980 Tue Nov  3 16:31:44 2026"),
     ];
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const runs = f.line.snapshot().runs;
     expect(runs.find((run) => run.id === first.id)?.state).toBe("running");
     expect(runs.find((run) => run.taskId === "INF-2225")?.state).toBe("running");
@@ -661,7 +711,7 @@ describe("reservations that nothing uses", () => {
 
     // The helper ends too: the hold is released, once.
     rows = rows.filter((row) => row.pid !== 19260);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["INF-2225"]);
     expect(f.journal().filter((entry) => entry.event === "release")).toMatchObject([
       { hold: first.id, why: "its process group ended" },
@@ -677,7 +727,7 @@ describe("reservations that nothing uses", () => {
   4503  4502  4503 0:00.03  3100 Tue Nov  3 21:31:40 2026
 `);
     const f = line(() => rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const front = await f.line
       .forTask("running")
       .claim({ pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } });
@@ -693,7 +743,7 @@ describe("reservations that nothing uses", () => {
       .filter((row) => row.pid !== 4301 && row.pid !== 4402)
       .map(adopted(4302))
       .map(adopted(4403));
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     // A running group keeps its hold whatever became of its caller; the waiter leaves.
     expect(f.line.snapshot().runs).toMatchObject([
       { id: front.id, state: "running" },
@@ -739,7 +789,7 @@ describe("reservations that nothing uses", () => {
       adopt: () => true,
     };
     const f = line(() => rows, jobs);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const front = await f.line
       .forTask("running")
       .claim({ pid: 16020, caller: 16340, demand: { cpu: 8, memoryBytes: 8 * gib } });
@@ -749,12 +799,12 @@ describe("reservations that nothing uses", () => {
     expect(led).toEqual([16020, 16412]);
 
     // While the named caller runs, a leader with no parent keeps its place.
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["running", "INF-4253"]);
 
     // The command is stopped: its wrapper 16388 ends, and the waiter leaves.
     rows = rows.filter((row) => row.pid !== 16388);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["running"]);
     expect(f.journal().filter((entry) => entry.taskId === "INF-4253")).toMatchObject([
       { event: "wait" },
@@ -770,16 +820,16 @@ describe("reservations that nothing uses", () => {
   4403  4402  4403 0:00.03  3100 Tue Nov  3 21:25:10 2026
 `);
     const f = line(() => rows);
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     const front = await f.line
       .forTask("front")
       .claim({ pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } });
     const next = { pid: 4403, demand: { cpu: 6, memoryBytes: 10 * gib } };
     await f.line.forTask("next").claim(next);
     // Repeated passes with nothing new add no lines.
-    f.line.observe(busy, rows);
+    f.observe(busy, rows);
     await f.line.forTask("next").claim(next);
-    f.line.observe({ ...busy, memory: { ...busy.memory, memoryPressure: "warning" } }, rows);
+    f.observe({ ...busy, memory: { ...busy.memory, memoryPressure: "warning" } }, rows);
     const journal = f.journal();
     expect(journal.every((entry) => entry.at === new Date(wall).toISOString())).toBe(true);
     expect(journal.map((entry) => [entry.event, entry.taskId])).toEqual([
@@ -993,7 +1043,7 @@ describe("a task that moves", () => {
       moving: (taskId) => moving.has(taskId),
     });
     lines.push(line);
-    if (observed) line.observe(busy, rows);
+    if (observed) line.observe(busy, rows, 0, undefined, undefined, zeroPair);
     const journal = (): LoadJournalEntry[] =>
       readFileSync(join(folder, JOURNAL_FILE), "utf8")
         .trim()
@@ -1062,7 +1112,7 @@ describe("a task that moves", () => {
     const f = movingLine(scratchDir("moving-line-"), false);
     // No reading yet: the run waits; the next reading admits it before its wrapper asks again.
     expect((await f.line.forTask("moving").claim(waits)).state).toBe("waiting");
-    f.line.observe(busy, rows);
+    f.line.observe(busy, rows, 0, undefined, undefined, zeroPair);
     expect(f.line.snapshot().runs).toMatchObject([{ taskId: "moving", state: "running" }]);
     f.moving.add("moving");
     await expect(f.line.forTask("moving").claim(waits)).rejects.toThrow(words);
@@ -1130,7 +1180,7 @@ describe("held claims", () => {
       ...(claimHoldMs === undefined ? {} : { claimHoldMs }),
     });
     lines.push(line);
-    line.observe(reading, rows);
+    line.observe(reading, rows, 0, undefined, undefined, zeroPair);
     const front = { pid: rowAt(rows, 0).pid, demand: { cpu: 4, memoryBytes: gib } };
     const waiter = { pid: rowAt(rows, 1).pid, demand: { cpu: 4, memoryBytes: gib } };
     return { line, rows, listings, front, waiter };
@@ -1158,7 +1208,7 @@ describe("held claims", () => {
     expect(await unanswered(repeated)).toBe(true);
     // The front run's group ends: the next reading lists only the waiter, which starts.
     f.rows.splice(0, 1);
-    f.line.observe(reading, f.rows);
+    f.line.observe(reading, f.rows, 0, undefined, undefined, zeroPair);
     expect(await repeated).toMatchObject({ state: "running", taskId: "waiting" });
     expect(f.listings.count).toBe(0);
   });
@@ -1172,6 +1222,10 @@ describe("held claims", () => {
     f.line.observe(
       { ...reading, memory: { ...reading.memory, memoryPressure: "warning" } },
       f.rows,
+      0,
+      undefined,
+      undefined,
+      zeroPair,
     );
     expect(await repeated).toMatchObject({ state: "waiting", reason: "pressure" });
   });
@@ -1198,7 +1252,7 @@ describe("held claims", () => {
 
   it("lists the process table for a caller the sampler's table does not yet list", async () => {
     const f = heldLine();
-    f.line.observe(reading, f.rows.slice(1));
+    f.line.observe(reading, f.rows.slice(1), 0, undefined, undefined, zeroPair);
     expect((await f.line.forTask("front").claim(f.front, {})).state).toBe("running");
     expect(f.listings.count).toBe(1);
   });

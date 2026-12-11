@@ -9,6 +9,8 @@ The first mate has made schedules since R3 (`schedule_prompt`, `cancel_schedule`
 `Scheduler` (`src/core/orchestrator/scheduler.ts`) over `ScheduleStore` (`src/core/storage/scheduleStore.ts`) is the only writer.
 The first mate's tools, Settings → Automation (`src/renderer/src/settings/AutomationTab.tsx`) and the host's once-a-minute ticker all go through it.
 The home builds it once at start, with the event screen's offer, the crew's put-off cards and rule notes, and the inbox's rule (`startHomeAutomation`, `src/core/orchestrator/homeAutomation.ts`).
+The home builds the `ScheduleStore` before the crew and hands it to `startHomeAutomation`, because the crew reads rules while it is built: restoring an open merge card names the rules its change reaches (`projectFilesLine`).
+A read the crew makes at construction goes to that store, never to the `Scheduler`, which needs the crew and exists only after it.
 The `inf:automation:*` channels (`src/shared/channels/activity.ts`, reach `views`) are Settings' door, here and on a computer that controls this one; the reads `automation.list` and `automation.history` and the `inf:automation:preview` request feed it, and `automation.list` feeds the Automation panel too.
 The first mate reads a rule's runs, the jobs kept running and a schedule's next dates through `app_state`'s named reads (`src/core/pi/appReads.ts`).
 `automation.list` answers `ready` with every rule, or `unavailable` with the app's words when the rules cannot be read, never an empty list in its place.

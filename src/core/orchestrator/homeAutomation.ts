@@ -13,7 +13,7 @@ import type { Runbooks } from "../runbooks/runbooks";
 import { ChangeStore } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
 import type { InboxStore } from "../storage/inboxStore";
-import { ScheduleStore } from "../storage/scheduleStore";
+import type { ScheduleStore } from "../storage/scheduleStore";
 import { UsageStore } from "../storage/usageStore";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -32,6 +32,7 @@ import { integrationEvents, withTaskEvents } from "./taskEvents";
  * inbox"). The scheduler starts on the ticker once the first mate exists.
  */
 export function startHomeAutomation({
+  scheduleStore,
   db,
   decisions,
   supervisor,
@@ -47,6 +48,8 @@ export function startHomeAutomation({
   defaultBranchHead,
   offerAnswers,
 }: {
+  /** Built with the crew, which reads rules from it before the scheduler exists. */
+  scheduleStore: ScheduleStore;
   db: AppDatabase;
   decisions: DecisionModels;
   supervisor: Pick<
@@ -72,7 +75,6 @@ export function startHomeAutomation({
   defaultBranchHead: (repoDir: string, fetch: boolean) => Promise<string>;
   offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 }) {
-  const scheduleStore = new ScheduleStore(db);
   // A reader over the usage ledger, whose one writer is `homeUsage`'s store.
   const usage = new UsageStore(db);
   // A rule with an Only if condition saved while the screen is off offers it (docs/automation.md, "Offering the screen").
@@ -169,5 +171,5 @@ export function startHomeAutomation({
   const keepHeartbeat = () => scheduler.keepBrought(runbooks.wakes().has(HEARTBEAT_WAKE));
   keepHeartbeat();
   runbooks.subscribe(keepHeartbeat);
-  return { scheduleStore, eventScreenOffer, scheduler, projectFiles };
+  return { eventScreenOffer, scheduler, projectFiles };
 }

@@ -18,6 +18,7 @@ import { crewmateResume, crewmateResumeToken } from "../orchestrator/crewSession
 import type { ModelSession, SessionEvent } from "../session/session";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
 import { defaultGrokProgram } from "./cursorAgentAuth";
+import { CURSOR_AGENT_MODELS } from "./cursorAgentModels";
 
 /**
  * Intent: outside request #379, crewmates on the models a Cursor plan
@@ -63,7 +64,10 @@ import { defaultGrokProgram } from "./cursorAgentAuth";
  *     it saved, each run listing no web search or fetch of its own; the
  *     board is read only once no program has the store open, the app the
  *     launcher ran on it included, which only macOS and Linux can show, and
- *     a board that placed any other models than `ALLOWED` opens none
+ *     a board that placed any other models than `ALLOWED` opens none;
+ *     `shipped`: no turn, a conversation opened on each model the account
+ *     serves before its first session (`CURSOR_AGENT_MODELS`), by its id,
+ *     each confirmed by the program
  *   INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE  a folder the check makes its
  *     own folder in before anything starts, which keeps what the program
  *     was sent and answered, the calls the app's tools answered, the record
@@ -79,11 +83,13 @@ const MODEL = process.env.INFINITARY_CURSOR_AGENT_LIVE_MODEL ?? "";
 const CHECK = process.env.INFINITARY_CURSOR_AGENT_LIVE_CHECK ?? "";
 const EVIDENCE = process.env.INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE ?? "";
 const LIVE = STORE !== "";
+/** The checks that send no prompt, so need no model named for their turns. */
+const PROMPTLESS: readonly string[] = ["models", "shipped"];
 // No turn runs without the model it must run on, so nothing spends the plan
 // on the program's own pick, and no check runs without a folder that keeps
 // its trace.
-const runs = (check: "turn" | "resume" | "cancel" | "gate" | "models") =>
-  LIVE && EVIDENCE !== "" && CHECK === check && (check === "models" || MODEL !== "");
+const runs = (check: "turn" | "resume" | "cancel" | "gate" | "models" | "shipped") =>
+  LIVE && EVIDENCE !== "" && CHECK === check && (PROMPTLESS.includes(check) || MODEL !== "");
 
 /** The Claude model the person named for their Cursor plan. */
 const OPUS = "claude-opus-5-5";
@@ -144,8 +150,10 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
   it("names a signed-in scratch account, a folder for its evidence, one check and the model its turns run on", () => {
     expect(liveCursorAccount(STORE).home).not.toBe("");
     expect(EVIDENCE, "INFINITARY_CURSOR_AGENT_LIVE_EVIDENCE").not.toBe("");
-    expect(["turn", "resume", "cancel", "gate", "models"]).toContain(CHECK);
-    expect(CHECK === "models" || MODEL !== "", "INFINITARY_CURSOR_AGENT_LIVE_MODEL").toBe(true);
+    expect(["turn", "resume", "cancel", "gate", "models", "shipped"]).toContain(CHECK);
+    expect(PROMPTLESS.includes(CHECK) || MODEL !== "", "INFINITARY_CURSOR_AGENT_LIVE_MODEL").toBe(
+      true,
+    );
   });
 
   it.runIf(runs("turn"))(
@@ -405,6 +413,25 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
           expect(tools).not.toContain("web_search");
           expect(tools).not.toContain("web_fetch");
         }
+      });
+    },
+  );
+
+  it.runIf(runs("shipped"))(
+    "opens a conversation on each model a Cursor account serves before its first session, sending no prompt",
+    async () => {
+      const ids = CURSOR_AGENT_MODELS.map((model) => model.id);
+      const check = crewmate("shipped", "You are a crewmate. Answer without tools.", ids[0]);
+      await check.within(async () => {
+        for (const id of ids) {
+          const opened = await check.open(undefined, id);
+          opened.session.dispose();
+          await opened.session.closed();
+        }
+        const log = check.seen();
+        expect(log.filter((line) => line.to?.method === "session/prompt")).toEqual([]);
+        // Each run of the program confirmed the model its conversation was opened on.
+        expect(openedModels(log).map((run) => run.model)).toEqual(ids);
       });
     },
   );

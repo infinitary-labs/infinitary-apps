@@ -116,16 +116,13 @@ class ProjectFilterJourney : Journey() {
 
         // From the keyboard: Ctrl-Shift-P opens the sheet on the checked row, Escape closes it, and the arrows and Enter
         // pick. Every computer keeps its Scratch project beside the three seeded, so the rows the keys move through are
-        // read first, top to bottom: from All projects, the checked row, one Down and Enter pick the first project
-        // listed. They are read from a sheet a tap opens, scrolled with a finger, since a sheet the keys open moves
-        // under no swipe (INF-11903); the keys then start from a sheet they open afresh.
+        // read from the open sheet, top to bottom, before Escape closes it: from All projects, the checked row, one Down
+        // and Enter pick the first project listed. The keys start from a sheet opened afresh, which the reading's
+        // scrolling has not moved.
         val all = By.res("filter-all")
-        tap(By.res("project-filter"))
-        requireVisible(all, "The Filter button opens Filter")
+        openFilterByKeys()
         val order = listed()
         if (order.size < 3) fail("Filter lists every project: $order\n${dump()}")
-        closeByBack()
-        openFilterByKeys()
         press(KeyEvent.KEYCODE_ESCAPE)
         requireGone(all, "Escape closes Filter")
         requireAbsent(By.res("focus-row"), "Escape picks nothing")
@@ -197,8 +194,9 @@ class ProjectFilterJourney : Journey() {
 
     /**
      * The project rows of the open sheet, top to bottom, each by the first words it shows: its name. The sheet is read
-     * down as a person scrolls it, since a small screen shows its first rows alone. The first swipe on a sheet just
-     * opened can leave it where it stood, so the end is two swipes in a row that show no new row.
+     * down as a person scrolls it, since a small screen shows its first rows alone. A swipe that does not carry a
+     * half-open sheet far or fast enough lets it settle back where it stood, so the end is two swipes in a row that show
+     * no new row.
      */
     private fun listed(): List<String> {
         val rows = LinkedHashMap<String, String>()
@@ -228,12 +226,14 @@ class ProjectFilterJourney : Journey() {
     }
 
     /**
-     * Moves the open Filter sheet a step down its rows, as a person's swipe up does: it first raises a half-open sheet,
-     * then scrolls its rows. The swipe starts a quarter of the sheet above its bottom edge: from UiAutomator's default
-     * tenth, a small screen's sheet starts it in the system's gesture strip, which sends the app to the launcher.
+     * Moves the open Filter sheet a step down its rows, as a person's quick swipe up does: it first raises a half-open
+     * sheet, then scrolls its rows. A fling, since Material's half-open sheet settles back after a drag that stops
+     * short of halfway before it lets go, and UiAutomator's scroll is such a drag. The swipe starts a quarter of the
+     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
+     * gesture strip, which sends the app to the launcher.
      */
     private fun scrollSheet() {
-        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f)
+        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.fling(Direction.DOWN)
     }
 
     /**

@@ -642,22 +642,32 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   /**
    * The exact version this copy follows (docs/view.md, "Following the home's
    * version"), as `follow` got it ready: an AppImage's build, or for a
-   * Homebrew copy the version its cask offers now, that version or newer.
+   * Homebrew copy the home's version, which its cask offers now.
    */
   let followed: { version: string; download: BuildDownload | null } | undefined;
+
+  async function caskOffers(version: string): Promise<boolean> {
+    const status = await checkNow();
+    const offered = status.latestVersion;
+    return (
+      status.updateAvailable &&
+      !!offered &&
+      !isNewerVersion(version, offered) &&
+      !isNewerVersion(offered, version)
+    );
+  }
 
   async function follow(version: string): Promise<AppFollowResult> {
     if (options.cannotFollow) return cannotFollow(options.cannotFollow);
     if (installing || inFlight) return { ok: false, failed: m.updateAlreadyInstalling() };
     if (options.upgradeCask) {
-      // What the cask offers is what its upgrade installs: the home's version or a newer one.
+      // What the cask offers is what its upgrade installs, so it runs only while
+      // that is the home's own version: a copy never goes past the version the
+      // home was updated to, which waits for a person's click.
       // Only its own cask upgrades: under a policy that locks another channel the
       // offer is that channel's cask, which is not installed here.
       if (caskChannel && caskChannel !== channelNow()) return cannotFollow("package-manager");
-      const status = await checkNow();
-      const offered = status.latestVersion;
-      if (!status.updateAvailable || !offered || isNewerVersion(version, offered))
-        return cannotFollow("package-manager");
+      if (!(await caskOffers(version))) return cannotFollow("package-manager");
       followed = { version, download: null };
       return { ok: true };
     }
@@ -697,6 +707,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     try {
       if (options.upgradeCask) {
         await beforeReplace();
+        // Saving can wait for someone to finish: a release since `follow` would
+        // make the upgrade install a version the home has not taken.
+        if (!(await caskOffers(version))) throw new UpdateInstallProblem(m.updateNotFollowed());
         await options.upgradeCask(upgradeCommandFor(caskChannel ?? channelNow(), tapNow()));
       } else if (wanted.download && linux?.package && options.installLinux) {
         await options.installLinux(
@@ -945,7 +958,7 @@ export function createInstalledUpdateChecker(
   // Which copies get one exact version by themselves (docs/view.md,
   // "Following the home's version"): a direct Mac copy (above), an AppImage,
   // which installs its own builds, and a Homebrew copy, by its cask's own
-  // upgrade once the cask offers that version. A package manager installs
+  // upgrade while the cask offers that version. A package manager installs
   // Arch and NixOS copies, a deb or an rpm asks a password to install, a
   // Windows PC's window is updated with the work it runs, and a run from
   // source is no installation.

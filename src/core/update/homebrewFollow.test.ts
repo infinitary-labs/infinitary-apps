@@ -13,8 +13,10 @@ import { createInstalledUpdateChecker, runCaskUpgrade } from "./updateChecker";
 
 // INF-12006's approved plan, part B: a Homebrew copy open on another
 // computer follows the first mate's version by running its cask's upgrade
-// once the cask offers that version or newer (docs/view.md, "Following the
-// home's version"). The upgrade runs a shell with a stand-in brew.
+// while the cask offers that version (docs/view.md, "Following the home's
+// version"); never a newer one, since only the home's own update, which a
+// person clicks, moves the version every copy follows. The upgrade runs a
+// shell with a stand-in brew.
 
 // Integration budget (docs/test-cohorts.md): the slowest case, which starts
 // a Node app through the module runner, measured 1.02 s; five times that,
@@ -63,7 +65,7 @@ function standInBrew(how: { upgradeFails?: boolean; quits?: string; moved?: stri
 }
 
 function homebrewCopy(
-  caskVersion: string,
+  caskVersion: string | (() => string),
   brew: ReturnType<typeof standInBrew>,
   policy?: ChannelPolicy,
 ) {
@@ -73,12 +75,14 @@ function homebrewCopy(
     download: async () => {},
     install: async () => {},
   };
-  const target = buildUpdateTarget({
-    version: caskVersion,
-    assetName: `Infinitary-${caskVersion}-universal.zip`,
-    sha256: "a".repeat(64),
-    sourceCommit: "c".repeat(40),
-  });
+  const offered = typeof caskVersion === "string" ? () => caskVersion : caskVersion;
+  const target = () =>
+    buildUpdateTarget({
+      version: offered(),
+      assetName: `Infinitary-${offered()}-universal.zip`,
+      sha256: "a".repeat(64),
+      sourceCommit: "c".repeat(40),
+    });
   // Under a policy the stable cask offers a version the home could follow,
   // so only the channel tells a copy locked to it apart.
   const stableTarget = buildUpdateTarget({
@@ -97,7 +101,7 @@ function homebrewCopy(
       String(input) === targetsUrlOf(INFINITARY_TAP)
         ? Response.json({
             schemaVersion: 1,
-            targets: { alpha: target, ...(policy ? { stable: stableTarget } : {}) },
+            targets: { alpha: target(), ...(policy ? { stable: stableTarget } : {}) },
           })
         : new Response("not here", { status: 404 })) as typeof fetch,
     relaunch,
@@ -120,10 +124,31 @@ describe("a Homebrew copy open on another computer follows the home's version", 
     expect(f.relaunch).toHaveBeenCalledTimes(1);
   });
 
-  it("follows a home on an older version than the cask offers, which the upgrade passes", async () => {
+  it("answers cannot and runs no brew while the cask offers a newer version than the home's", async () => {
     const brew = standInBrew();
     const f = homebrewCopy("0.8.19-alpha.5", brew);
+    expect(await f.updates.follow?.(HOME_VERSION)).toEqual({
+      ok: false,
+      reason: "package-manager",
+    });
+    expect(await f.updates.installFollowed?.(HOME_VERSION, () => true)).toMatchObject({
+      ok: false,
+    });
+    expect(brew.recorded()).toEqual([]);
+    expect(f.relaunch).not.toHaveBeenCalled();
+  });
+
+  it("runs no brew when a newer release reached the cask while the work was saved", async () => {
+    const brew = standInBrew();
+    let cask = HOME_VERSION;
+    const f = homebrewCopy(() => cask, brew);
     expect(await f.updates.follow?.(HOME_VERSION)).toEqual({ ok: true });
+    cask = "0.8.19-alpha.5";
+    expect(await f.updates.installFollowed?.(HOME_VERSION, () => true)).toMatchObject({
+      ok: false,
+    });
+    expect(brew.recorded()).toEqual([]);
+    expect(f.relaunch).not.toHaveBeenCalled();
   });
 
   it("answers cannot while the cask offers an older version than the home's", async () => {

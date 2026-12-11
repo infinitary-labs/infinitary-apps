@@ -117344,6 +117344,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `키를 저장하는 중…`;
       case "pt-BR":
         return `Salvando a chave…`;
+      case "ru":
+        return `Сохранение ключа…`;
+      case "vi":
+        return `Đang lưu khóa…`;
       case "zh-Hans":
         return `正在保存密钥…`;
       case "zh-Hant":

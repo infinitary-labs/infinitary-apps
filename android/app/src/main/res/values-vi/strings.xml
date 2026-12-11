@@ -4906,6 +4906,7 @@
     <string name="settingsDecisionsKeyLabel">Khóa %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">Khóa %1$s của bạn</string>
     <string name="settingsDecisionsKeyRejected">khóa bị từ chối · đang dùng một trong các mô hình của bạn</string>
+    <string name="settingsDecisionsKeySaving">Đang lưu khóa…</string>
     <string name="settingsDecisionsKeysFrom">Lấy khóa tại %1$s</string>
     <string name="settingsDecisionsLastAnswer">câu trả lời gần nhất %2$s · %1$s token</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · đang bật</string>

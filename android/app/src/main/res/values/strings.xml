@@ -5089,6 +5089,7 @@
     <string name="settingsDecisionsKeyLabel">%1$s key</string>
     <string name="settingsDecisionsKeyPlaceholder">Your %1$s key</string>
     <string name="settingsDecisionsKeyRejected">key rejected · using one of your own models</string>
+    <string name="settingsDecisionsKeySaving">Saving the key…</string>
     <string name="settingsDecisionsKeysFrom">Keys come from %1$s</string>
     <string name="settingsDecisionsLastAnswer">last answer %2$s · %1$s tokens</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · on</string>

@@ -5272,6 +5272,7 @@
     <string name="settingsDecisionsKeyLabel">Chave do %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">Sua chave do %1$s</string>
     <string name="settingsDecisionsKeyRejected">chave recusada · usando um dos seus próprios modelos</string>
+    <string name="settingsDecisionsKeySaving">Salvando a chave…</string>
     <string name="settingsDecisionsKeysFrom">As chaves vêm de %1$s</string>
     <string name="settingsDecisionsLastAnswer">última resposta %2$s · %1$s tokens</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · ativado</string>

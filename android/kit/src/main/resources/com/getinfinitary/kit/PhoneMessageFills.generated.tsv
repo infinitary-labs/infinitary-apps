@@ -4537,6 +4537,7 @@ settingsDecisionsHeading
 settingsDecisionsKeyLabel	model	
 settingsDecisionsKeyPlaceholder	vendor	
 settingsDecisionsKeyRejected		
+settingsDecisionsKeySaving		
 settingsDecisionsKeysFrom	url	
 settingsDecisionsLastAnswer	tokens,value	
 settingsDecisionsLineNative	model,vendor	

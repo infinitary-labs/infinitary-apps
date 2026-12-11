@@ -409,6 +409,7 @@
   "settingsDecisionsKeyLabel": "Ключ для {model}",
   "settingsDecisionsKeyPlaceholder": "Ваш ключ {vendor}",
   "settingsDecisionsKeyRejected": "ключ отклонён · используется одна из ваших моделей",
+  "settingsDecisionsKeySaving": "Сохранение ключа…",
   "settingsDecisionsKeysFrom": "Ключи можно получить на {url}",
   "settingsDecisionsLastAnswer": "последний ответ: {value} · токенов: {tokens}",
   "settingsDecisionsLineNative": "{model} · {vendor} · вкл.",

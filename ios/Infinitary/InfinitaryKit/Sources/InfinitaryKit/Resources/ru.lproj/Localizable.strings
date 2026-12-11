@@ -4355,6 +4355,7 @@
 "settingsDecisionsKeyLabel" = "Ключ для %1$@";
 "settingsDecisionsKeyPlaceholder" = "Ваш ключ %1$@";
 "settingsDecisionsKeyRejected" = "ключ отклонён · используется одна из ваших моделей";
+"settingsDecisionsKeySaving" = "Сохранение ключа…";
 "settingsDecisionsKeysFrom" = "Ключи можно получить на %1$@";
 "settingsDecisionsLastAnswer" = "последний ответ: %2$@ · токенов: %1$@";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · вкл.";

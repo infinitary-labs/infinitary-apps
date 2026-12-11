@@ -4906,6 +4906,7 @@
     <string name="settingsDecisionsKeyLabel">%1$s キー</string>
     <string name="settingsDecisionsKeyPlaceholder">%1$s のキー</string>
     <string name="settingsDecisionsKeyRejected">キーが拒否されました · 自分のモデルの1つを使用中</string>
+    <string name="settingsDecisionsKeySaving">キーを保存しています…</string>
     <string name="settingsDecisionsKeysFrom">キーは %1$s で取得できます</string>
     <string name="settingsDecisionsLastAnswer">前回の応答 %2$s · %1$sトークン</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · オン</string>

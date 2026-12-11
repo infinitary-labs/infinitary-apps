@@ -5272,6 +5272,7 @@
     <string name="settingsDecisionsKeyLabel">Clé %1$s</string>
     <string name="settingsDecisionsKeyPlaceholder">Votre clé %1$s</string>
     <string name="settingsDecisionsKeyRejected">clé refusée · un de vos propres modèles est utilisé</string>
+    <string name="settingsDecisionsKeySaving">Enregistrement de la clé…</string>
     <string name="settingsDecisionsKeysFrom">Les clés s’obtiennent sur %1$s</string>
     <string name="settingsDecisionsLastAnswer">dernière réponse %2$s · %1$s jetons</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · activé</string>

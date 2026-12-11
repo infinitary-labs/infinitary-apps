@@ -315,14 +315,16 @@ class CardsMediaJourney : Journey() {
     /** The Mac's row: the default last at the trailing edge, every choice keeping Android's 48 dp touch area (INF-944). */
     private fun keepTheChoicesAtTheTrailingEdge(heroColumn: BySelector) {
         reveal("the default choice", By.res("card-action-keep"))
-        reveal("the other choice", By.res("card-action-wait"))
+        // A node's bounds are cut where the card's scroll cuts it, so the row is read whole from the card's foot, where
+        // the choices sit above the reply.
+        for (step in 0 until MOST_SCROLLS) if (!scrollCard(Direction.DOWN)) break
         val keep = requireVisible(By.res("card-action-keep"), "the default choice").visibleBounds
         val wait = requireVisible(By.res("card-action-wait"), "the other choice").visibleBounds
         if (abs(keep.centerY() - wait.centerY()) < 1) {
-            assertTrue("The default is drawn last: $wait, then $keep", wait.right < keep.left)
+            assertTrue("The default is drawn last: $wait, then $keep\n${dump()}", wait.right < keep.left)
         } else {
-            assertTrue("The default is drawn last: $wait, then $keep", keep.top > wait.top)
-            assertEquals("Each line sits at the trailing edge", keep.right.toDouble(), wait.right.toDouble(), 1.0)
+            assertTrue("The default is drawn last: $wait, then $keep\n${dump()}", keep.top > wait.top)
+            assertEquals("Each line sits at the trailing edge: $wait, then $keep\n${dump()}", keep.right.toDouble(), wait.right.toDouble(), 1.0)
         }
         assertTrue("The default keeps a 48 dp touch area: ${keep.height()} px", keep.height() >= dp(48) - 1)
         val card = requireVisible(heroColumn, "the hero card").visibleBounds

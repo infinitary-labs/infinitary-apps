@@ -30,9 +30,9 @@ const RACE = {
   action: "auto-fix" as const,
 };
 
-// A review must never outlive its builder (docs/delivery-rigor.md). On a
-// busy Linux runner a merged builder's review still read active more than
-// 14 s after the merge, while the builder's own folder cleanup ran first.
+// A review must never outlive its builder (docs/delivery-rigor.md), so its
+// close must not wait for the builder's folder cleanup, which can take
+// seconds on a busy computer.
 describe("a builder's close and its review", () => {
   it("closes the review while the builder's working copy is still being removed", async () => {
     const repo = gitRepo();

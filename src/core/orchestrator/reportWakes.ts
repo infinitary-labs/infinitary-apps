@@ -534,8 +534,9 @@ function cardsText(cards: WakeCard[]): string {
 function midTurnText(cards: WakeCard[], unseenWait?: string, heldMerge?: HeldMergeFact): string {
   // A declared wait with nothing up is the first mate's to surface; a
   // held merge note may never show at the end of the crewmate's turn.
-  // i18n-exempt: a wake served only to the first mate
-  if (unseenWait || (heldMerge && !cards.length)) return " Its crewmate's turn goes on after this report.";
+  if (unseenWait || (heldMerge && !cards.length))
+    // i18n-exempt: a wake served only to the first mate
+    return " Its crewmate's turn goes on after this report.";
   // i18n-exempt: a wake served to the first mate, never shown to a person
   return cards.length === 0
     ? " Its crewmate's turn goes on after this report and it has shown no card yet: its card is still coming."

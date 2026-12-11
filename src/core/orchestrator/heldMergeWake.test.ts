@@ -10,6 +10,7 @@ import { seedTask } from "../tasks/seedTask";
 import { IDLE_IGNORED_MS, IDLE_WAKE_MS, STALL_WAKE_MS } from "./idleLadder";
 import { coveredNextStep, keptApprovalLine, keptNote } from "./mergeAuthorization";
 
+import { heldMergeFact } from "./storyNoteReads";
 import { renderWake } from "./wakes";
 
 fakeClockEachTest();
@@ -32,6 +33,10 @@ it.each([
   expect(words).toContain(expected);
   expect(words).not.toContain("the captain's approval");
 });
+
+function heldFact(f: ReturnType<typeof setup>, taskId: string) {
+  return heldMergeFact(f.tasks.get(taskId), f.supervisor.cards, f.supervisor.facts);
+}
 
 function awake(f: ReturnType<typeof setup>) {
   return f.session.prompts
@@ -167,16 +172,16 @@ it("puts the held note and the approved head's red reading on a real idle-stall 
     at: now - STALL_WAKE_MS,
     idleSince: now - IDLE_WAKE_MS,
   });
-  f.supervisor.ladder.reconcileIdleTask(task.id, now);
+  f.supervisor.watch.reconcileIdle(now);
   await tick();
   const stall = awake(f).find((line) => line.includes("has been idle"));
   expect(stall).toContain(`Its story note ${card} is held off the captain's stack.`);
   expect(stall).toContain("checks for that version are red");
   expect(stall).toContain("update_task autonomy off");
   seedDelivery(f.tasks, task.id, { headSha: repaired });
-  expect(f.supervisor.ladder.heldMerge(f.tasks.get(task.id))?.checks).toBeUndefined();
+  expect(heldFact(f, task.id)?.checks).toBeUndefined();
   seedDelivery(f.tasks, task.id, { mergeAuthorization: { ...approval, issuer: "captain" } });
-  expect(f.supervisor.ladder.heldMerge(f.tasks.get(task.id))).toBeUndefined();
+  expect(heldFact(f, task.id)).toBeUndefined();
 });
 
 // The report's own wake is the first ask; neither reminder may lose the way out.
@@ -197,7 +202,7 @@ it("keeps the held merge facts on an unanswered request reminder", async () => {
     needsFirstmate: { at: asked, request: "Set this task to ask first." },
   });
   f.tasks.turns.recordRecovery(task.id, { rung: 2, count: 1, at: asked, idleSince: asked });
-  f.supervisor.ladder.reconcileIdleTask(task.id, asked + IDLE_IGNORED_MS);
+  f.supervisor.watch.reconcileIdle(asked + IDLE_IGNORED_MS);
   await tick();
   const reminder = awake(f).find((line) => line.includes("ago to act"));
   expect(reminder).toContain(`Autonomy approved ${head}, not the captain.`);
@@ -226,7 +231,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
   });
   await tick();
   expect(f.supervisor.cards.threads.stackHold(card)).toEqual({ why: "merge" });
-  const heldMerge = f.supervisor.ladder.heldMerge(f.tasks.get(taskId));
+  const heldMerge = heldFact(f, taskId);
   expect(heldMerge).toEqual({ issuer: "autonomy", heldNote: card, head, checks: "red" });
   const wake = awake(f).find((line) =>
     line.includes("Only the captain can decide whether to proceed"),
@@ -244,7 +249,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
     ?.execute("ask-first", { task: taskId, autonomy: "off" });
   expect(reply?.content[0]?.text).toContain("Asks first cancels unsent merges");
   expect(f.supervisor.facts.taskAutonomy(taskId)).toBe(false);
-  expect(f.supervisor.ladder.heldMerge(f.tasks.get(taskId))).toBeUndefined();
+  expect(heldFact(f, taskId)).toBeUndefined();
   expect(f.tasks.get(taskId)?.delivery?.ci).toBe("red");
   const steer = `Revise your held story note ${card} as the usual Merge card. Keep its id.`;
   await toolsOf(f.specs)

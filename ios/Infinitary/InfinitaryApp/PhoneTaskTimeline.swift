@@ -72,7 +72,8 @@ struct PhoneTaskTimelineView: View {
                 .contentShape(Rectangle())
         }.buttonStyle(.plain)
             .accessibilityElement(children: .ignore).accessibilityLabel(PhoneTaskTime.laneRead(lane))
-            .accessibilityAddTraits(current ? .isSelected : []).accessibilityIdentifier("task-time-lane-\(lane.lane.rawValue)")
+            // Merging the children into one element drops the Button's own trait, so VoiceOver and XCUITest would read an Other.
+            .accessibilityAddTraits(current ? [.isButton, .isSelected] : .isButton).accessibilityIdentifier("task-time-lane-\(lane.lane.rawValue)")
     }
 
     private func name(_ lane: PhoneTaskTime.LaneRead) -> some View {

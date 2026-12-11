@@ -20,6 +20,7 @@ import {
   voiceClipSchema,
   voiceStatusSchema,
 } from "../voice";
+import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
 import { type ChannelDeclaration, okSchema } from "./common";
 import { runbookFolderRequestSchema } from "./ownWindow";
 
@@ -82,7 +83,7 @@ export const shellChannels = {
   "inf:app:open-external": {
     effect: "change",
     surface: "host",
-    request: z.tuple([z.string().min(1).max(4096)]),
+    request: z.tuple([z.string().min(1).max(OPEN_EXTERNAL_HREF_MAX)]),
     response: openExternalResultSchema,
   },
   // Local folders only, chosen by identity rather than an arbitrary renderer path.

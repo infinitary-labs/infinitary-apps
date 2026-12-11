@@ -3,6 +3,7 @@ package com.getinfinitary.app.journeys
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.json.JSONObject
 import org.junit.Test
@@ -75,7 +76,10 @@ class LanguagesJourney : TalkJourney() {
         val actions = move.getJSONObject("actions")
         requireThat(actions.length() == 2, "The move card offers Apply move and Not now: $actions")
         for (id in actions.keys()) {
-            fact("The move card's $id button in $tag") { requireWords(By.res("card-action-$id"), actions.getString(id), "The $id button") }
+            fact("The move card's $id button in $tag") {
+                reveal(By.res("card-action-$id"), "the move card's $id button")
+                requireWords(By.res("card-action-$id"), actions.getString(id), "The $id button")
+            }
         }
         val asks = move.getString("asks")
         fact("The move card's body in $tag") { requireSoon("No \"$asks\" in the move card's body", 20_000) { allWords().any { it.first.contains(asks) } } }
@@ -104,8 +108,6 @@ class LanguagesJourney : TalkJourney() {
         tab("tasks"); picture("language-$tag-tasks")
         tab("activity"); picture("language-$tag-activity")
         openAppearance()
-        val name = Locale.forLanguageTag(tag).let { it.getDisplayName(it) }
-        fact("Appearance's Language names $name") { requireVisible(By.textContains(name), "the language's own name on Appearance") }
         if (tag == "ar") {
             fact("Right to left, Back sits at the right") {
                 val shown = requireVisible(By.res("settings-back"), "Appearance's Back").visibleBounds
@@ -114,14 +116,24 @@ class LanguagesJourney : TalkJourney() {
             fact("Arabic's Appearance keeps its page through a change of appearance") {
                 appearances("language-ar-appearance", By.res("phone-theme"), "Appearance's Theme")
             }
-        } else picture("language-$tag-appearance")
+        }
+        val name = Locale.forLanguageTag(tag).let { it.getDisplayName(it) }
+        fact("Appearance's Language names $name") {
+            revealLanguage()
+            requireVisible(By.textContains(name), "the language's own name on Appearance")
+        }
+        if (tag != "ar") picture("language-$tag-appearance")
     }
 
+    /** Appearance, opened at its top, where Theme and Back are. */
     private fun openAppearance() {
         tap(By.res("settings-button"))
         tap(By.res("settings-appearance"))
-        requireVisible(By.res("settings-language"), "Appearance's Language")
+        requireVisible(By.res("phone-theme"), "Appearance's Theme")
     }
+
+    /** Appearance's Language sits below its themes, so the sheet scrolls down to it as a person's thumb does. */
+    private fun revealLanguage(): UiObject2 = reveal(By.res("settings-language"), "Appearance's Language") { device.findObject(By.res("settings-sheet")) }
 
     /**
      * Android's pseudo-language en-XA brackets every word it takes from the app's string files, as Apple's surrounding
@@ -137,7 +149,7 @@ class LanguagesJourney : TalkJourney() {
             }
         }
         tap(By.res("settings-appearance"))
-        requireVisible(By.res("settings-language"), "Appearance's Language")
+        revealLanguage()
         fact("Words on Appearance come from the catalog and fit the screen") {
             val shown = device.findObjects(By.res("settings-sheet")).flatMap { it.findObjects(By.textStartsWith("")) }
                 .filter { !it.text.isNullOrBlank() }

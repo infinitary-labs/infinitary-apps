@@ -226,26 +226,29 @@ abstract class TalkJourney : Journey() {
 
     /**
      * Brings something on the shown card into view, scrolling the card's scroller from its top down a step at a time, as a
-     * person reads down to it.
+     * person reads down to it. Another scroller, such as a sheet's, is read from where it stands: a sheet scrolled up past
+     * its top is dragged down and closes.
      */
-    protected fun reveal(selector: BySelector, why: String): UiObject2 {
+    protected fun reveal(selector: BySelector, why: String, scroller: (() -> UiObject2?)? = null): UiObject2 {
+        val within = scroller ?: { cardScroller() }
         fun shown(): UiObject2? = device.findObject(selector)?.takeIf { inScreen(it.visibleBounds) && it.visibleBounds.height() > 0 }
         shown()?.let { return it }
-        val scroller = cardScroller() ?: return requireVisible(selector, why)
-        runCatching { scroller.scroll(Direction.UP, 4f) }
+        val first = within() ?: return requireVisible(selector, why)
+        if (scroller == null) runCatching { first.scroll(Direction.UP, 4f) }
         repeat(REVEAL_STEPS) {
             shown()?.let { return it }
             // UiObject2.scroll's answer reads a Compose scroll as finished after its first step, so the step is judged by
-            // whether the card's parts moved.
-            val before = cardPlaces()
-            runCatching { cardScroller()?.scroll(Direction.DOWN, 0.4f) }
+            // whether the scroller's parts moved.
+            val before = places(within)
+            runCatching { within()?.scroll(Direction.DOWN, 0.4f) }
             device.waitForIdle()
-            if (cardPlaces() == before) return shown() ?: requireVisible(selector, why)
+            if (places(within) == before) return shown() ?: requireVisible(selector, why)
         }
         return requireVisible(selector, why)
     }
 
-    private fun cardPlaces(): List<Rect> = runCatching { cardScroller()?.children?.map { it.visibleBounds }.orEmpty() }.getOrDefault(emptyList())
+    private fun places(scroller: () -> UiObject2?): List<Rect> =
+        runCatching { scroller()?.children?.map { it.visibleBounds }.orEmpty() }.getOrDefault(emptyList())
 
     protected fun inScreen(bounds: Rect): Boolean =
         bounds.left >= -1 && bounds.top >= -1 && bounds.right <= device.displayWidth + 1 && bounds.bottom <= device.displayHeight + 1

@@ -330,12 +330,6 @@ export function validationConsentWords(permission: ValidationPermission): string
 export const liveValidationSchema = z.object({
   /** Changes to facts a reviewer reads, excluding judgments themselves. Older records start at zero. */
   stateRevision: revision.optional(),
-  /**
-   * The state revisions an effect's lifecycle record (started, succeeded,
-   * failed, unknown) made: a builder's report returns none of them to its
-   * reviewer (`reviewStateRevision`). Older records have none.
-   */
-  lifecycleRevisions: z.array(revision).optional(),
   scenarioRevision: revision,
   scenarios: z.array(validationScenarioSchema),
   plans: z.array(
@@ -379,18 +373,6 @@ export const validationRevision = (state: LiveValidation | undefined) =>
   latestValidationRun(state)?.revision ?? 0;
 export const validationStateRevision = (state: LiveValidation | undefined) =>
   state?.stateRevision ?? 0;
-/**
- * The newest state revision a reviewer has something to read in: the state
- * revision less the trailing ones only an effect's lifecycle records made.
- * A report returns to its reviewer when this is past what the reviewer's
- * last verdict read.
- */
-export function reviewStateRevision(state: LiveValidation | undefined): number {
-  const lifecycle = new Set(state?.lifecycleRevisions ?? []);
-  let revision = validationStateRevision(state);
-  while (revision > 0 && lifecycle.has(revision)) revision--;
-  return revision;
-}
 export function validationAssignment(state: LiveValidation | undefined, head: string) {
   return {
     head,

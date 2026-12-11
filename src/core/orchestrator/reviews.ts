@@ -9,8 +9,8 @@ import { said, saidLine } from "@shared/i18n/said";
 import {
   acceptedValidation,
   type KeptValidationInput,
-  reviewStateRevision,
   validationRevision,
+  validationStateRevision,
 } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
 import type { RoundLines } from "@shared/provenance";
@@ -1236,15 +1236,15 @@ export class Reviews {
 
   /**
    * Return a builder's report to its existing reader: once per assignment
-   * when its head, evidence revision or validation state (less an effect's
-   * lifecycle records, `reviewStateRevision`) changed or the
+   * when its head, evidence revision or validation state changed or the
    * captain answered the reviewer's card, and otherwise once per findings
    * verdict as an answer at the same version (`answerReturn`; INF-9867: on
    * Dec 6 a builder's no-commit answer to a finding waited on a reviewer
-   * that never heard it). `spent` says a report at this version, or an
-   * answer against this verdict, already went and nothing changed since.
+   * that never heard it). `spent` says an answer against this verdict
+   * already went and nothing changed since; `again` says this version
+   * already went to the reviewer since its verdict.
    */
-  async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
+  async returnToReview(builder: TaskRecord, excerpt: string): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
@@ -1259,9 +1259,7 @@ export class Reviews {
       return "none";
     const validation = builder.delivery?.liveValidation;
     const revision = validationRevision(validation);
-    // An effect's lifecycle records (started, succeeded, failed) give the
-    // reviewer nothing new to read: the request and the captain's answer did.
-    const state = reviewStateRevision(validation);
+    const state = validationStateRevision(validation);
     // The captain's answer on the reviewer's own card since its verdict is
     // new to the reviewer too, even when the builder changed nothing (an
     // As built answer): the reviewer reads it at the same version.
@@ -1274,10 +1272,10 @@ export class Reviews {
     // What the last verdict read: a card or reply turn takes the builder's
     // newest commit and evidence as its assignment without reading them.
     const unchanged =
-      facts.headSha === read.head && revision === read.revision && state <= read.stateRevision;
+      facts.headSha === read.head && revision === read.revision && state === read.stateRevision;
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;
     if (!answered && unchanged) {
-      const due = this.answerReturn(builder, answer);
+      const due = this.answerReturn(builder, true);
       if (due !== "due") return due ?? "none";
       once = this.answerOnce(review, builder) ?? once;
     } else if (this.options.inbox.woken(review.id, once)) {
@@ -1285,7 +1283,7 @@ export class Reviews {
       // report at a version already returned would be read again, as a
       // second round at the same code, when the reviewer was still reading
       // or ended its turn without a verdict.
-      return "spent";
+      return "again";
     }
     await this.host.steer(review.id, {
       facts: {

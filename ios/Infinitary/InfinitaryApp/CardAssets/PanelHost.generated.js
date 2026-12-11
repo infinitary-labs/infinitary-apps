@@ -226403,12 +226403,6 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({
     /** Changes to facts a reviewer reads, excluding judgments themselves. Older records start at zero. */
     stateRevision: revision.optional(),
-    /**
-     * The state revisions an effect's lifecycle record (started, succeeded,
-     * failed, unknown) made: a builder's report returns none of them to its
-     * reviewer (`reviewStateRevision`). Older records have none.
-     */
-    lifecycleRevisions: array(revision).optional(),
     scenarioRevision: revision,
     scenarios: array(validationScenarioSchema),
     plans: array(

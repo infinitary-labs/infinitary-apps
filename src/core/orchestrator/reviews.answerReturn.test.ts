@@ -449,20 +449,22 @@ describe("a builder's report while its work still runs returns nothing to its re
   });
 
   // Rule: after a findings verdict, each version of the builder's goes to
-  // the reviewer at most once, never on a report naming a check-back, and
-  // the first report without one after a new commit hands that commit over;
-  // at the verdict's own version one answer goes, once per verdict.
-  // Bounded: every sequence of up to three events over a new commit, a
-  // check-back report and a plain report, from a fresh findings verdict.
-  type Step = "commit" | "checkBack" | "call";
-  const STEPS: Step[] = ["commit", "checkBack", "call"];
+  // the reviewer at most once, never on a report naming a check-back or a
+  // turn's closing words while its work still moves, and the first report
+  // without either after a new commit hands that commit over; at the
+  // verdict's own version one answer goes, once per verdict. Bounded: every
+  // sequence of up to three events over a new commit, a check-back report,
+  // closing words while a job runs and a plain report, from a fresh
+  // findings verdict.
+  type Step = "commit" | "checkBack" | "closing" | "call";
+  const STEPS: Step[] = ["commit", "checkBack", "closing", "call"];
   const orders = (length: number): Step[][] =>
     length === 0
       ? [[]]
       : orders(length - 1).flatMap((rest) => STEPS.map((step) => [...rest, step]));
   const runs = [1, 2, 3].flatMap((length) => orders(length));
 
-  it(`hands each version to the reviewer once and never on a check-back (${runs.length} sequences)`, async () => {
+  it(`hands each version to the reviewer once and never while its work still runs (${runs.length} sequences)`, async () => {
     for (const sequence of runs) {
       const env = await reviewedBuilder();
       try {
@@ -477,7 +479,9 @@ describe("a builder's report while its work still runs returns nothing to its re
           const before = env.rereads().length;
           const ops = env.ops.length;
           const text = `${step} ${index}: where F1 stands.`;
+          env.job.running = step === "closing";
           await env.builderReports(step, text);
+          env.job.running = false;
           const handed = step === "call" && !returned.has(head);
           if (handed) {
             returned.add(head);
@@ -487,9 +491,13 @@ describe("a builder's report while its work still runs returns nothing to its re
             await reportTurn(env.reviewer, env.reviewId, "Read the builder's report.");
           } else {
             expect(env.rereads(), label).toHaveLength(before);
+            // A second report at the verdict's version is its answer spent;
+            // at a version handed over since, the reviewer already has it.
             if (step === "call")
               expect(env.ops.slice(ops), label).toContainEqual(
-                expect.stringContaining(REVIEW_NEW_HEAD_NEXT.spent),
+                expect.stringContaining(
+                  REVIEW_NEW_HEAD_NEXT[head === env.head ? "spent" : "again"],
+                ),
               );
           }
         }
@@ -497,7 +505,7 @@ describe("a builder's report while its work still runs returns nothing to its re
         env.repo.dispose();
       }
     }
-  }, 120_000);
+  }, 240_000);
 
   // The scenario the effect proves, and one persistent effect it needs.
   const SCENARIO: ValidationScenario = {

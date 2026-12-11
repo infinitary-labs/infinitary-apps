@@ -1056,10 +1056,3 @@ The work folder's optional `home-browser-engine.json` holds a version, the grant
 An answer saved under another grant, a missing file or one that does not read counts as a home never heard.
 An older app never reads or writes it and leaves it in place; a newer one reads it only for its own grant.
 No database migration or saved-data format boundary changes.
-
-## Effect lifecycle revisions in live validation
-
-A task's live validation record (`delivery.liveValidation`) may carry an optional `lifecycleRevisions` list: the state revisions an effect's started, succeeded, failed or unknown record made, which a builder's report does not return to its reviewer (`docs/delivery-rigor.md`, "The review").
-It is saved inside the task's delivery JSON, so no migration adds it, and a record saved before it has none, so each of its state revisions still returns as before.
-An older build keeps the list as it copies the record and adds no entries to it, so a lifecycle record it writes returns to the reviewer as before.
-No saved-data format boundary changes.

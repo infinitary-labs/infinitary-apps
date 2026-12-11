@@ -4,13 +4,13 @@ Part `a-review-when-ready` of INF-11899's approved plan, route host: the host fo
 
 What the host now does (`ReportSorting.sortReport`, `Reviews.returnToReview`):
 
-- A builder report naming a check-back returns nothing to its open review, even with a new commit; the next report without one returns the newest version once.
-- An effect's lifecycle records (started, succeeded, failed, unknown) are no new validation state for a return: the validation record keeps which state revisions they made (`lifecycleRevisions`, read by `reviewStateRevision`). A new effect request, a new proof run and the captain's answer still return.
-- A version already returned is returned once: a second report at the same head, evidence revision and validation state answers `spent`, as a second unchanged answer against a verdict already did. Before, the steer recorded its once name but enqueued regardless, so the reviewer read the same version again.
+- A builder report naming a check-back, or a turn's closing words while its work still moves, returns nothing to its open review, even with a new commit; the next report without either returns the newest version once.
+- An effect's lifecycle records (started, succeeded, failed, unknown) no longer advance the validation record's state revision (`recordValidation`), so they return nothing and every reader of that revision agrees. A new effect request, a new proof run and the captain's answer still advance it and return.
+- A version already returned is returned once: a second report at the same head, evidence revision and validation state answers `again`, and its wake asks the first mate not to steer the reviewer with it. Before, the steer recorded its once name but enqueued regardless, so the reviewer read the same version again.
 
 The once names, the lost-return wait and the captain-decision exceptions are unchanged.
 
-The Firstmate's prompt and tools are unchanged; the fixed context does not grow. Its `report` wake's `spent` line now also follows a second report at a version already returned.
+The Firstmate's prompt and tools are unchanged; the fixed context does not grow. Its `report` wake gains one `again` line, served when a second report arrives at a version already returned: it says the reviewer is reading or has read that version and asks the first mate not to steer the reviewer with it.
 
 A builder hears in `REVIEW_HANDOFF_NEXT.fix`, its one home, that an effect's started, succeeded or failed record does not return, that progress goes to `note_progress` and never a report, that a report without a check-back hands its newest version to the reviewer so it reports a fix ready once committed even while its own test run continues in the background, and that a check-back report returns nothing even with a new commit while its next report without one returns the newest version. About 75 more words in that handoff.
 

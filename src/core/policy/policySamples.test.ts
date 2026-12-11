@@ -267,7 +267,7 @@ describe("the Windows policy templates", () => {
     },
   );
 
-  it("with every switch disabled, write values that turn nothing off", () => {
+  it("with every policy disabled, write values that turn nothing off and limit no kind of remote access", () => {
     const writes = POLICIES.flatMap(disabledWrites);
     const location = `HKEY_LOCAL_MACHINE\\${POLICY_REGISTRY_KEY}`;
     const source = sourceOf(
@@ -280,21 +280,11 @@ describe("the Windows policy templates", () => {
     expect(source.values).toEqual(
       Object.fromEntries(Object.keys(SAMPLE_SWITCHES).map((key) => [key, false])),
     );
-  });
-
-  // The captain's answer on what Disabled means for the remote allow list
-  // (review R17): Disabled limits nothing, as Not configured does, and only
-  // Turn off remote access closes every kind. On a computer that never had
-  // the list, the Local Group Policy Editor's Disabled (a lone `**delvals.`
-  // for the list's key) leaves no key, so the list writes nothing here.
-  it("with every policy disabled, leave every kind of remote access allowed", () => {
-    const location = `HKEY_LOCAL_MACHINE\\${POLICY_REGISTRY_KEY}`;
-    const source = sourceOf(
-      "windows-machine",
-      location,
-      registryObject(regAnswer("HKEY_LOCAL_MACHINE", POLICIES.flatMap(disabledWrites)), location),
-    );
-    expect(source.state).toBe("read");
+    // The captain's answer on what Disabled means for the remote allow list
+    // (review R17): Disabled limits nothing, as Not configured does, and only
+    // Turn off remote access closes every kind. On a computer that never had
+    // the list, the Local Group Policy Editor's Disabled (a lone `**delvals.`
+    // for the list's key) leaves no key, so the list writes nothing here.
     expect(allowedRemoteKinds(strictestOf<typeof POLICY_KEY_RULES>([source]))).toEqual([
       ...REMOTE_KINDS,
     ]);

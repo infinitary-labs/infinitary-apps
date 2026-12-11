@@ -104,7 +104,8 @@ private fun SentPictureRow(session: PhoneSession, sent: PhoneSentPictures) {
             val name = shownName(picture.name)
             if (gone[index] == true) {
                 Column(
-                    Modifier.width(TILE * 2).height(TILE)
+                    // The tag goes before clearAndSetSemantics, which clears whatever follows it.
+                    Modifier.testTag("sent-picture-gone").width(TILE * 2).height(TILE)
                         .drawBehind {
                             drawRoundRect(
                                 palette.line, cornerRadius = CornerRadius(PhoneTheme.controlRadius.toPx()),
@@ -112,8 +113,7 @@ private fun SentPictureRow(session: PhoneSession, sent: PhoneSentPictures) {
                             )
                         }
                         .padding(horizontal = PhoneTheme.space2)
-                        .clearAndSetSemantics { contentDescription = "$name. ${PhoneMessages.`sentPictureGone`()}" }
-                        .testTag("sent-picture-gone"),
+                        .clearAndSetSemantics { contentDescription = "$name. ${PhoneMessages.`sentPictureGone`()}" },
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(name, style = PhoneFonts.micro, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

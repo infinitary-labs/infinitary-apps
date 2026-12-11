@@ -47,7 +47,6 @@ export function crewImages(
                 cwd,
                 roots: [cwd, ...(crewmate.evidenceDir ? [dirname(crewmate.evidenceDir)] : [])],
                 ...(own ? { own } : {}),
-                ...(own && crewmate.model ? { model: crewmate.model } : {}),
               },
               input,
               signal,

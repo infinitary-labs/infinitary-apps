@@ -3,7 +3,12 @@ import type { ImageAccount, ImageGenerationChoice } from "@shared/imageGeneratio
 import { CODEX_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { PlacedSpec } from "@shared/work";
-import { type GenerateImageInput, generateImage, imageAccountsOf } from "../image/imageService";
+import {
+  type GenerateImageInput,
+  generateImage,
+  imageAccountsOf,
+  type PlanRefusals,
+} from "../image/imageService";
 import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
 import type { SessionBinding, SessionFactory } from "../session/session";
 import type { ToolOutput } from "../session/tools";
@@ -22,15 +27,14 @@ export type HomeImageChoice = {
   model?: { provider: string; id: string };
 };
 
-/** The switch off: what a call reads when the home cannot be asked, so it sends nothing. */
-const OFF: HomeImageChoice = { choice: { codex: false } };
-
 /** What this computer gives its pictures: its own accounts and allowance. */
 export type BesideImagesHere = {
   accounts: () => Promise<
     readonly { id: string; providerId: string; enabled: boolean; keepGoingOnCredits?: boolean }[]
   >;
   allowance: () => Promise<QuotaSnapshotView | null | undefined>;
+  /** The accounts here a request met OpenAI's refusal for the plan on (`PlanRefusals`). */
+  refusals: PlanRefusals;
 };
 
 type AskHome = (
@@ -66,6 +70,7 @@ export function conversationImages(
     input.binding.backend === "pi" && spec.model?.provider === CODEX_PROVIDER_ID
       ? input.binding.accountId
       : undefined;
+  const refusals = here.refusals;
   return async (asked, signal) => {
     let model: HomeImageChoice["model"];
     const choice = async (): Promise<ImageGenerationChoice> => {
@@ -76,15 +81,18 @@ export function conversationImages(
       } catch (error) {
         // i18n-exempt: a line in this computer's own log, read in English like its others
         input.log(`the Image generation switch could not be read: ${messageOf(error)}`);
-        return OFF.choice;
+        // generateImage reads a throw as the home out of reach, and sends nothing.
+        throw error;
       }
     };
     const accounts = async (): Promise<ImageAccount[]> =>
-      imageAccountsOf(
-        await here.accounts().catch(() => []),
-        await here.allowance().catch(() => undefined),
-        Date.now(),
-        CODEX_PROVIDER_ID,
+      refusals.apply(
+        imageAccountsOf(
+          await here.accounts().catch(() => []),
+          await here.allowance().catch(() => undefined),
+          Date.now(),
+          CODEX_PROVIDER_ID,
+        ),
       );
     return generateImage(
       {
@@ -99,6 +107,7 @@ export function conversationImages(
           }),
         open: host.factories.pi?.open,
         model: () => model,
+        onPlanRefused: (account) => refusals.mark(account),
         recordUsage: ({ taskId: _task, ...spent }: { taskId: string } & SpentPicture) => {
           void input.ask("inf:work:image-usage", { ...spent }).catch((error: unknown) =>
             // i18n-exempt: a line in this computer's own log, read in English like its others
@@ -111,7 +120,6 @@ export function conversationImages(
         cwd: input.cwd,
         roots: [input.cwd, input.taskFolder],
         ...(own ? { own } : {}),
-        ...(own && spec.model ? { model: spec.model } : {}),
       },
       asked,
       signal,

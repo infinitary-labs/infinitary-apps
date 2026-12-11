@@ -17,6 +17,7 @@ import {
   generateImage,
   type ImageCaller,
   imageAccountsOf,
+  PlanRefusals,
 } from "./imageService";
 
 /**
@@ -59,6 +60,9 @@ export type HomeImagesOptions = {
 };
 
 export class HomeImages {
+  /** This home's accounts a request met OpenAI's refusal for the plan on. */
+  private readonly refusals = new PlanRefusals();
+
   constructor(private readonly options: HomeImagesOptions) {}
 
   private now(): number {
@@ -68,11 +72,13 @@ export class HomeImages {
   /** The Codex accounts of one computer, read now: this home's own, or what that computer last said. */
   accountsOn(machineId: string): ImageAccount[] {
     if (machineId === LOCAL_MACHINE_ID)
-      return imageAccountsOf(
-        this.options.accounts(),
-        this.options.quota(),
-        this.now(),
-        CODEX_PROVIDER_ID,
+      return this.refusals.apply(
+        imageAccountsOf(
+          this.options.accounts(),
+          this.options.quota(),
+          this.now(),
+          CODEX_PROVIDER_ID,
+        ),
       );
     const there = this.options
       .computers()
@@ -130,6 +136,7 @@ export class HomeImages {
         open: this.options.sessions.pi?.open,
         model: () => this.model(),
         recordUsage: (spent) => this.options.recordUsage(spent),
+        onPlanRefused: (account) => this.refusals.mark(account),
       },
       caller,
       input,

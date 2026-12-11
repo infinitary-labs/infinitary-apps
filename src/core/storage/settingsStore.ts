@@ -182,15 +182,15 @@ const colorThemeRowSchema = z.strictObject({ theme: colorThemeSchema, base: them
  * rewrites it whole, so the services live under a row of their own; a row's
  * switch a newer build adds stays as written.
  */
-/** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
-const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
-
 const savedWebSearchSchema = z.looseObject({
   codex: z.boolean().optional(),
   claude: z.boolean().optional(),
   exa: z.boolean().optional(),
 });
 type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
+
+/** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
+const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
 
 /**
  * An added search service as saved under `web-search-services`: its key's

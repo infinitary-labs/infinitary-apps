@@ -15,6 +15,7 @@ import {
   type SessionSpec,
 } from "../session/session";
 import { HomeImages, type HomeImagesOptions } from "./homeImages";
+import { PlanRefusals } from "./imageService";
 
 /**
  * INF-11689's approved plan, part 1: `generate_image` and its line are served
@@ -184,6 +185,7 @@ describe("a picture on a computer that runs work", () => {
   const plusHere = {
     accounts: async () => [CODEX_ACCOUNT],
     allowance: async () => planReading("acct-codex", "plus"),
+    refusals: new PlanRefusals(),
   };
   const spec = (tools: string[]) =>
     ({
@@ -195,7 +197,9 @@ describe("a picture on a computer that runs work", () => {
     };
 
   /** That computer's session host, with a home answering the switch as given. */
-  function there(answer: { choice: { codex?: boolean } } | Error) {
+  function there(
+    answer: { choice: { codex?: boolean }; model?: { provider: string; id: string } } | Error,
+  ) {
     const asked: string[] = [];
     const bound: string[] = [];
     const host = {
@@ -244,19 +248,27 @@ describe("a picture on a computer that runs work", () => {
   });
 
   it("sends nothing when the home says the switch is off or cannot be asked", async () => {
-    for (const answer of [{ choice: { codex: false } }, new Error("the home is out of reach")]) {
+    for (const [answer, words] of [
+      [{ choice: { codex: false } }, "Image generation is off in Settings > Intelligence"],
+      [
+        new Error("the home is out of reach"),
+        "the computer that holds the Image generation switch could not be asked, so nothing was sent",
+      ],
+    ] as const) {
       const { host, input, asked, bound } = there(answer);
       const generate = conversationImages(host, spec(["generate_image"]), input);
       const made = await generate?.({ prompt: "A fox", path: "fox.png" });
       expect(bound).toEqual([]);
       expect(asked[0]).toBe("inf:work:image-choice");
       expect(made).toMatchObject({ isError: true });
-      expect(made?.text).toContain("Image generation is off in Settings > Intelligence");
+      expect(made?.text).toContain(words);
     }
   });
 
   it("makes the picture there, asks the home first, and books what it spent at the home", async () => {
-    const { host, input, asked, bound } = there({ choice: {} });
+    // The home answers the switch and the cheapest Codex model work may use.
+    const cheapest = { provider: "openai-codex", id: "gpt-6.1-mini" };
+    const { host, input, asked, bound } = there({ choice: {}, model: cheapest });
     const cwd = join(scratchDir("beside-images-"), "work");
     mkdirSync(cwd, { recursive: true });
     // The Codex backend's one picture reply, as the picture session's runtime streams it.
@@ -317,11 +329,8 @@ describe("a picture on a computer that runs work", () => {
     );
     expect(readFileSync(join(cwd, "fox.png")).equals(SPRITE)).toBe(true);
     expect(bound).toEqual(["acct-codex"]);
-    expect(opened).toHaveLength(1);
-    expect(asked).toEqual([
-      "inf:work:image-choice",
-      "inf:work:image-choice",
-      "inf:work:image-usage acct-codex",
-    ]);
+    expect(opened.map((each) => each.model)).toEqual([cheapest]);
+    // One ask before the one account's request, and the usage booked at the home.
+    expect(asked).toEqual(["inf:work:image-choice", "inf:work:image-usage acct-codex"]);
   });
 });

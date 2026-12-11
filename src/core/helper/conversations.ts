@@ -23,6 +23,7 @@ import { createClaudeSessionFactory } from "../claude/session";
 import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
 import { captureLoginPath, hostEnv } from "../hostEnv";
+import { PlanRefusals } from "../image/imageService";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
@@ -474,6 +475,7 @@ export async function startConversations(options: {
     images: {
       accounts: async () => (await options.signedIn?.())?.vault.list(CODEX_PROVIDER_ID) ?? [],
       allowance: async () => (await options.signedIn?.())?.allowance?.() ?? undefined,
+      refusals: new PlanRefusals(),
     },
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),

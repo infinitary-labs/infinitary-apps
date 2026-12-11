@@ -10,7 +10,6 @@ import { type GenerateImageInput, generateImage } from "../image/imageService";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor, crewmateEvidenceDir } from "../paths";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
-import { actionText } from "../tasks/crewActions";
 import { IMAGE_INSTRUCTION } from "./codexImage";
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
 import { createPiSessionFactory } from "./session";
@@ -170,6 +169,19 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
                   output_tokens_details: { reasoning_tokens: 8 },
                 }
               : { input_tokens: 30_000, output_tokens: 40 },
+          // The Responses API reports the image tool's own tokens apart from the turn's.
+          ...(answer.kind === "picture"
+            ? {
+                tool_usage: {
+                  image_gen: {
+                    input_tokens: 70,
+                    input_tokens_details: { image_tokens: 0, text_tokens: 70 },
+                    output_tokens: 1400,
+                    total_tokens: 1470,
+                  },
+                },
+              }
+            : {}),
         },
       });
     }),
@@ -252,7 +264,6 @@ async function crewmate(runtime: ModelRuntime, accounts = ["acct-codex"]) {
             cwd,
             roots: [cwd, join(evidenceDir, "..")],
             own: accounts[0],
-            model: CODEX,
           },
           input,
           signal,
@@ -334,12 +345,13 @@ describe("a crewmate's generate_image on a Codex plan", () => {
     expect(
       events.find((event) => event.type === "tool_end" && event.toolName === "generate_image"),
     ).toMatchObject({ isError: false });
-    // What the picture's request spent is booked on its account, under the task.
+    // What the picture's request spent, the turn's 900 in and 60 out and the
+    // image tool's own 70 in and 1,400 out, is booked on its account, under the task.
     expect(booked).toEqual([
       {
         taskId: "task-1",
         accountId: "acct-codex",
-        usage: expect.objectContaining({ input: 900, output: 60 }),
+        usage: expect.objectContaining({ input: 970, output: 1460 }),
       },
     ]);
   });
@@ -437,14 +449,5 @@ describe("a crewmate's generate_image on a Codex plan", () => {
     expect(bound).toEqual(["acct-a", "acct-b"]);
     expect(readFileSync(join(cwd, "fox.png")).equals(SPRITE)).toBe(true);
     expect(requests.filter(isPicture)).toHaveLength(2);
-  });
-
-  it("reads as a picture the crewmate made in the task's actions", () => {
-    const call = {
-      at: null,
-      name: "generate_image",
-      arguments: { path: "/work/task-1/art/fox.png" },
-    };
-    expect(actionText(call, "/work/task-1")).toBe("Made a picture: art/fox.png");
   });
 });

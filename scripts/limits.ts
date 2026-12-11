@@ -155,8 +155,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "refused before anything is sent, naming 5; the crewmate picks the references that matter most",
     },
-    MAX_REFERENCE_BYTES: outside(
-      "refused before anything is sent, naming 50 MB, OpenAI's bound on one request's input; the crewmate names a smaller picture",
+    MAX_REFERENCE_MB: outside(
+      "refused before anything is sent, naming 50 MB, OpenAI's bound on one request's input; the crewmate names fewer or smaller pictures",
     ),
   },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.

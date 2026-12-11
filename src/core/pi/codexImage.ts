@@ -1,18 +1,23 @@
-import { parse } from "node:path";
 import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
-import type { ModelSession, SessionFactory, SessionImage, SessionSpec } from "../session/session";
-import { summedUsage } from "./codexSearch";
-import type { ModelRuntime } from "./types";
+import type { SessionImage } from "../session/session";
+import {
+  type HostedCapture,
+  type HostedRunEnd,
+  type HostedToolSession,
+  hostedToolRuntime,
+  hostedToolSpec,
+  record,
+  runHostedTool,
+  summedUsage,
+} from "./hostedToolSession";
 
 /**
  * One picture from a Codex plan (INF-11689's approved plan;
  * docs/image-generation.md): each call opens one short Pi session on a Codex
  * account whose requests carry the Codex backend's hosted `image_generation`
- * tool through Pi's `onPayload`, the method `codexSearch.ts` uses for search.
- * Pi 1.8.0 drops `image_generation_call` items from the assistant message
- * (`createSlot`, pi-ai's openai-responses-shared.js), so the picture is read
- * from the provider's own stream events. Only the prompt and the reference
- * pictures go into the session.
+ * tool (`hostedToolSession.ts`, as `codexSearch.ts` carries search), and the
+ * picture is read from the provider's own stream events. Only the prompt and
+ * the reference pictures go into the session.
  */
 
 /** OpenAI's picture model the hosted tool is asked to use. */
@@ -55,20 +60,10 @@ export type ImageFailure =
 export type ImageOutcome = {
   /** The picture as base64 PNG, when one came back whole. */
   picture?: string;
-  /** Whether the stream showed the hosted tool running. */
-  drew: boolean;
   failure?: ImageFailure;
   /** What the picture session's requests spent, summed, in Pi's terms. */
   usage?: Usage;
 };
-
-type JsonRecord = Record<string, unknown>;
-
-function record(value: unknown): JsonRecord | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : undefined;
-}
 
 /**
  * The picture session's request body: the hosted image tool as its one
@@ -126,34 +121,70 @@ function failureOfCode(code: unknown): ImageFailure | undefined {
   return undefined;
 }
 
-/** What one picture session's stream named: the picture, whether the tool ran, and an error's code. */
-export class ImageCapture {
-  drew = false;
+/**
+ * The image tool's own tokens, which the Responses API reports apart from
+ * the turn's usage (`response.tool_usage.image_gen`).
+ */
+type ImageTokens = { input: number; output: number; total: number };
+
+/** What one picture session's stream named: the picture, the image tool's tokens, and an error's code. */
+export class ImageCapture implements HostedCapture {
   picture: string | undefined;
   /** A failure the stream's own error named by its code, before Pi's words about it. */
   failure: ImageFailure | undefined;
+  tokens: ImageTokens | undefined;
   readonly messages: AssistantMessage[] = [];
   readonly replies: Promise<unknown>[] = [];
 
   read(event: unknown): void {
     const typed = record(event);
     const type = typeof typed?.type === "string" ? typed.type : "";
-    if (type.startsWith("response.image_generation_call")) this.drew = true;
     if (type === "response.output_item.done") this.readItem(typed?.item);
     if (type === "response.completed" || type === "response.done") {
-      const output = record(typed?.response)?.output;
+      const response = record(typed?.response);
+      const output = response?.output;
       if (Array.isArray(output)) for (const item of output) this.readItem(item);
+      this.readTokens(record(record(response?.tool_usage)?.image_gen));
     }
     if (type === "response.failed" || type === "response.incomplete")
       this.failure ??= failureOfCode(record(record(typed?.response)?.error)?.code) ?? "failed";
     if (type === "error") this.failure ??= failureOfCode(typed?.code) ?? "failed";
   }
 
+  /** The session's usage with the image tool's own tokens added, or undefined when none came. */
+  usage(): Usage | undefined {
+    const usage = summedUsage(this.messages);
+    const tokens = this.tokens;
+    if (!tokens) return usage;
+    const base = usage ?? {
+      input: 0,
+      output: 0,
+      cacheRead: 0,
+      cacheWrite: 0,
+      totalTokens: 0,
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+    };
+    return {
+      ...base,
+      input: base.input + tokens.input,
+      output: base.output + tokens.output,
+      imageOutput: (base.imageOutput ?? 0) + tokens.output,
+      totalTokens: base.totalTokens + tokens.total,
+    };
+  }
+
+  private readTokens(usage: Record<string, unknown> | undefined): void {
+    if (!usage) return;
+    const count = (value: unknown) =>
+      typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+    const input = count(usage.input_tokens);
+    const output = count(usage.output_tokens);
+    this.tokens = { input, output, total: count(usage.total_tokens) || input + output };
+  }
+
   private readItem(item: unknown): void {
     const typed = record(item);
-    if (typed?.type !== "image_generation_call") return;
-    this.drew = true;
-    if (this.picture) return;
+    if (typed?.type !== "image_generation_call" || this.picture) return;
     const result = typed.result;
     if (typed.status === "completed" && typeof result === "string" && result) {
       this.picture = result;
@@ -161,81 +192,12 @@ export class ImageCapture {
   }
 }
 
-/**
- * A runtime whose Codex requests are the picture session's: each body is
- * `imagePayload`'s, each stream event the provider sent is read by
- * `capture`, and each finished reply is kept for its usage.
- */
-export function codexImageRuntime(
-  runtime: ModelRuntime,
-  capture: ImageCapture,
-  request: Pick<ImageRequest, "size" | "background">,
-): ModelRuntime {
-  const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
-    const source = runtime.streamSimple(model, context, {
-      ...options,
-      onPayload: async (payload, served) => {
-        const changed = await options?.onPayload?.(payload, served);
-        return imagePayload(changed ?? payload, request);
-      },
-      onProviderStreamEvent: async (data, served) => {
-        await options?.onProviderStreamEvent?.(data, served);
-        capture.read(data);
-      },
-    });
-    capture.replies.push(
-      source.result().then(
-        (message) => capture.messages.push(message),
-        () => {},
-      ),
-    );
-    return source;
-  };
-  return new Proxy(runtime, {
-    get(target, property) {
-      if (property === "streamSimple") return stream;
-      if (property === "completeSimple")
-        return (...args: Parameters<typeof stream>) => stream(...args).result();
-      const value = Reflect.get(target, property, target);
-      return typeof value === "function" ? value.bind(target) : value;
-    },
-  });
+/** The picture session's request body for one request: `imagePayload` at its size and background. */
+function imageRuntimePayload(request: Pick<ImageRequest, "size" | "background">) {
+  return (body: unknown) => imagePayload(body, request);
 }
 
-export type CodexImageSession = {
-  open: SessionFactory["open"];
-  /** The account's own runtime, before any per-session policy wraps it. */
-  runtime: ModelRuntime;
-  accountId?: string;
-  machine: string;
-  owner: string;
-  model: { provider: string; id: string };
-};
-
-/** The picture session: one turn, no tools of its own, run from the drive's root so no path leaves. */
-export function codexImageSpec(
-  input: CodexImageSession,
-  capture: ImageCapture,
-  request: Pick<ImageRequest, "size" | "background">,
-): SessionSpec {
-  return {
-    machine: input.machine,
-    owner: input.owner,
-    cwd: parse(process.cwd()).root || "/",
-    binding: {
-      backend: "pi",
-      ...(input.accountId ? { accountId: input.accountId } : {}),
-      runtime: codexImageRuntime(input.runtime, capture, request),
-    },
-    model: input.model,
-    thinking: { level: "low" },
-    instructions: { base: IMAGE_INSTRUCTION },
-    builtins: "none",
-    tools: [],
-    shape: { turns: "one" },
-    bounds: { request: { maxModelTurns: 1, retries: 1 } },
-  };
-}
+export type CodexImageSession = HostedToolSession;
 
 /** Pi's words on a failed turn that say a limit or a plan stopped it, read only to pick fixed words. */
 function failureOfWords(words: string): ImageFailure {
@@ -251,40 +213,29 @@ export async function runCodexImage(
   timeoutMs = IMAGE_TIMEOUT_MS,
 ): Promise<ImageOutcome> {
   const capture = new ImageCapture();
-  const outcome = (failure?: ImageFailure): ImageOutcome => {
-    const usage = summedUsage(capture.messages);
-    const picture = capture.picture;
-    return {
-      drew: capture.drew,
-      ...(picture ? { picture } : { failure: capture.failure ?? failure ?? "no-picture" }),
-      ...(usage ? { usage } : {}),
-    };
+  const spec = hostedToolSpec(
+    input,
+    hostedToolRuntime(input.runtime, capture, imageRuntimePayload(request)),
+    IMAGE_INSTRUCTION,
+  );
+  const end = await runHostedTool(
+    spec,
+    input.open,
+    capture,
+    { text: request.prompt, images: request.references },
+    timeoutMs,
+    signal,
+  );
+  const usage = capture.usage();
+  const picture = capture.picture;
+  return {
+    ...(picture ? { picture } : { failure: capture.failure ?? endFailure(end) ?? "no-picture" }),
+    ...(usage ? { usage } : {}),
   };
-  if (signal?.aborted) return outcome("stopped");
-  let session: ModelSession | undefined;
-  let failed: string | undefined;
-  let ended: ImageFailure | undefined;
-  const stop = (reason: ImageFailure) => {
-    ended ??= reason;
-    void session?.abort().catch(() => {});
-  };
-  const onAbort = () => stop("stopped");
-  signal?.addEventListener("abort", onAbort, { once: true });
-  const timer = setTimeout(() => stop("timeout"), timeoutMs);
-  try {
-    session = await input.open(codexImageSpec(input, capture, request));
-    if (ended) return outcome(ended);
-    session.subscribe((event) => {
-      if (event.type === "turn_failed") failed ??= event.error;
-    });
-    await session.prompt(request.prompt, request.references);
-    await Promise.all(capture.replies);
-    return outcome(ended ?? (failed !== undefined ? failureOfWords(failed) : undefined));
-  } catch (caught) {
-    return outcome(ended ?? failureOfWords(caught instanceof Error ? caught.message : ""));
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", onAbort);
-    session?.dispose();
-  }
+}
+
+function endFailure(end: HostedRunEnd): ImageFailure | undefined {
+  if ("error" in end) return failureOfWords(end.error);
+  if (!("stopped" in end)) return undefined;
+  return end.stopped === "timeout" ? "timeout" : "stopped";
 }

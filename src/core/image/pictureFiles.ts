@@ -2,6 +2,8 @@ import { constants } from "node:fs";
 import { mkdir, open, readFile, realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { inflateSync } from "node:zlib";
+import { readPicture } from "../pictureFormat";
+import { PNG_BYTES_PER_PIXEL, unfilteredRows } from "../pngRows";
 import type { SessionImage } from "../session/session";
 
 /**
@@ -13,8 +15,13 @@ import type { SessionImage } from "../session/session";
 
 /** The most reference pictures one call sends. */
 export const MAX_REFERENCES = 5;
-/** The largest reference picture: OpenAI takes at most 50 MB of input in one request. */
-export const MAX_REFERENCE_BYTES = 50 * 1024 * 1024;
+/** The reference pictures' whole size: OpenAI takes at most 50 MB of input in one request. */
+export const MAX_REFERENCE_MB = 50;
+
+/** Whether pictures of this many bytes, alone or together, pass `MAX_REFERENCE_MB`. */
+export function overReferenceBound(bytes: number): boolean {
+  return bytes > MAX_REFERENCE_MB * 1024 * 1024;
+}
 
 /** Why a path was refused, in fixed words the crewmate reads. */
 // i18n-exempt: served to a crewmate model
@@ -24,7 +31,7 @@ export const PATH_WORDS = {
   notPng: "must end in .png",
   missing: "could not be read",
   notPicture: "is not a PNG, JPEG or WebP picture",
-  tooLarge: `is larger than ${MAX_REFERENCE_BYTES / 1024 / 1024} MB`,
+  tooLarge: `is larger than ${MAX_REFERENCE_MB} MB`,
 } as const;
 export type PathProblem = keyof typeof PATH_WORDS;
 
@@ -83,41 +90,32 @@ export async function pictureTarget(
   return there ? { problem: "exists" } : place;
 }
 
-/** The picture's kind from its first bytes. */
-export function pictureType(bytes: Uint8Array): string | undefined {
-  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e)
-    return "image/png";
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
-    return "image/jpeg";
-  if (
-    bytes.length >= 12 &&
-    Buffer.from(bytes.subarray(0, 4)).toString("latin1") === "RIFF" &&
-    Buffer.from(bytes.subarray(8, 12)).toString("latin1") === "WEBP"
-  )
-    return "image/webp";
-  return undefined;
-}
+/** The type a reference picture is sent as, by the format its own bytes are. */
+const MIME_TYPES = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" } as const;
 
 /** One reference picture, read from inside the working copy or task folder. */
 export async function readReference(
   named: string,
   cwd: string,
   roots: readonly string[],
-): Promise<{ image: SessionImage } | { problem: PathProblem }> {
+): Promise<{ image: SessionImage; bytes: number } | { problem: PathProblem }> {
   const place = await placeOf(named.trim(), cwd, roots);
   if ("problem" in place) return place;
   let bytes: Buffer;
   try {
     const real = await realpath(place.path);
     if (!(await realRoots(roots)).some((root) => within(root, real))) return { problem: "outside" };
-    if ((await stat(real)).size > MAX_REFERENCE_BYTES) return { problem: "tooLarge" };
+    if (overReferenceBound((await stat(real)).size)) return { problem: "tooLarge" };
     bytes = await readFile(real);
   } catch {
     return { problem: "missing" };
   }
-  const mimeType = pictureType(bytes);
-  if (!mimeType) return { problem: "notPicture" };
-  return { image: { mimeType, data: bytes.toString("base64") } };
+  const picture = readPicture(bytes);
+  if (!picture) return { problem: "notPicture" };
+  return {
+    image: { mimeType: MIME_TYPES[picture.format.extension], data: bytes.toString("base64") },
+    bytes: bytes.length,
+  };
 }
 
 /** Writes the picture as a new file; false when a file appeared there meanwhile. */
@@ -141,20 +139,17 @@ export async function writeNewFile(path: string, bytes: Uint8Array): Promise<boo
 /** A PNG's size, and whether any pixel is less than fully opaque. */
 export type PngFacts = { width: number; height: number; transparent: boolean };
 
-const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
-
 /**
- * Reads a PNG's header and, for the 8-bit non-interlaced pictures the
- * image model returns, every pixel's alpha. A picture with no alpha
- * channel and no transparency chunk is opaque; any other layout it cannot
- * decode reads as transparent only when it carries alpha at all.
+ * A PNG's size, read by `readPicture`, and, for the 8-bit non-interlaced
+ * pictures the image model returns, every pixel's alpha. A picture with no
+ * alpha channel and no transparency chunk is opaque; any other layout it
+ * cannot decode reads as transparent only when it carries alpha at all.
  */
 export function pngFacts(bytes: Uint8Array): PngFacts | undefined {
   const png = Buffer.from(bytes);
-  if (pictureType(png) !== "image/png" || png.length < 33) return undefined;
-  if (png.toString("latin1", 12, 16) !== "IHDR") return undefined;
-  const width = png.readUInt32BE(16);
-  const height = png.readUInt32BE(20);
+  const read = readPicture(png);
+  if (read?.format.extension !== "png") return undefined;
+  const { width, height } = read.size;
   const depth = png[24] ?? 0;
   const color = png[25] ?? 0;
   const interlace = png[28] ?? 0;
@@ -171,38 +166,15 @@ export function pngFacts(bytes: Uint8Array): PngFacts | undefined {
   const hasAlpha = color === 4 || color === 6;
   if (!hasAlpha) return { width, height, transparent: tRNS };
   if (depth !== 8 || interlace !== 0) return { width, height, transparent: true };
-  const channels = CHANNELS[color] ?? 4;
+  const channels = PNG_BYTES_PER_PIXEL[color] ?? 4;
   let raw: Buffer;
   try {
     raw = inflateSync(Buffer.concat(parts));
   } catch {
     return undefined;
   }
-  const stride = width * channels;
-  let previous = Buffer.alloc(stride);
-  for (let y = 0; y < height; y++) {
-    const start = y * (stride + 1);
-    const filter = raw[start] ?? 0;
-    const line = Buffer.from(raw.subarray(start + 1, start + 1 + stride));
-    for (let x = 0; x < stride; x++) {
-      const left = x >= channels ? (line[x - channels] ?? 0) : 0;
-      const up = previous[x] ?? 0;
-      const corner = x >= channels ? (previous[x - channels] ?? 0) : 0;
-      const value = line[x] ?? 0;
-      if (filter === 1) line[x] = (value + left) & 0xff;
-      else if (filter === 2) line[x] = (value + up) & 0xff;
-      else if (filter === 3) line[x] = (value + ((left + up) >> 1)) & 0xff;
-      else if (filter === 4) {
-        const p = left + up - corner;
-        const pa = Math.abs(p - left);
-        const pb = Math.abs(p - up);
-        const pc = Math.abs(p - corner);
-        line[x] = (value + (pa <= pb && pa <= pc ? left : pb <= pc ? up : corner)) & 0xff;
-      }
-    }
-    for (let x = channels - 1; x < stride; x += channels)
+  for (const line of unfilteredRows(raw, width * channels, channels, height))
+    for (let x = channels - 1; x < line.length; x += channels)
       if ((line[x] ?? 255) < 255) return { width, height, transparent: true };
-    previous = line;
-  }
   return { width, height, transparent: false };
 }

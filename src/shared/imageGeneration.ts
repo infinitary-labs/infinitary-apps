@@ -55,6 +55,8 @@ export type ImageAccount = {
   plan?: string;
   spent: boolean;
   onCredits: boolean;
+  /** A picture request on it met OpenAI's refusal for its plan, and its plan reading has not changed since. */
+  planRefused?: boolean;
 };
 
 /**
@@ -68,11 +70,18 @@ export function isFreePlan(plan: string | undefined): boolean {
 
 /**
  * Whether an account is served the tool as a session opens: it is on, its
- * plan is not a Free plan, and the Codex switch is on. A plan not yet read
- * is not called Free; the provider's refusal is what stops it then.
+ * plan is not a Free plan, the Codex switch is on, and no request on it met
+ * a refusal for its plan since its plan was last read. A plan not yet read
+ * is not called Free; the provider's refusal is what stops it then, and
+ * marks it.
  */
 export function imageAccountServes(choice: ImageGenerationChoice, account: ImageAccount): boolean {
-  return imageRowAllowed(choice, "codex") && account.enabled && !isFreePlan(account.plan);
+  return (
+    imageRowAllowed(choice, "codex") &&
+    account.enabled &&
+    !isFreePlan(account.plan) &&
+    account.planRefused !== true
+  );
 }
 
 /**
@@ -80,8 +89,8 @@ export function imageAccountServes(choice: ImageGenerationChoice, account: Image
  * call: it is served, and its allowance is left or it keeps going on
  * credits. This is the rule that no picture request reaches an account
  * whose switch is off, whose plan is Free, or whose allowance is spent
- * without Keep going on credits (`imageGeneration.test.ts` checks it in
- * every case up to its bound).
+ * without Keep going on credits (`src/core/image/imageService.test.ts`
+ * checks it in every case up to its bound).
  */
 export function imageAccountDraws(choice: ImageGenerationChoice, account: ImageAccount): boolean {
   return imageAccountServes(choice, account) && (!account.spent || account.onCredits);
@@ -106,7 +115,7 @@ export function imageAccountsToTry(
 }
 
 /** Why a call found no account to draw on, in the order a person would fix it. */
-export type ImageRefusal = "off" | "none" | "free" | "spent";
+export type ImageRefusal = "off" | "none" | "free" | "plan" | "spent";
 
 /** The first reason no account may draw, read off the accounts as they stand. */
 export function imageRefusal(
@@ -116,6 +125,7 @@ export function imageRefusal(
   if (!imageRowAllowed(choice, "codex")) return "off";
   const on = accounts.filter((account) => account.enabled);
   if (on.length === 0) return "none";
-  if (on.every((account) => isFreePlan(account.plan))) return "free";
+  if (on.every((account) => isFreePlan(account.plan) || account.planRefused))
+    return on.some((account) => account.planRefused) ? "plan" : "free";
   return "spent";
 }

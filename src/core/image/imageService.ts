@@ -16,11 +16,14 @@ import {
   runCodexImage,
 } from "../pi/codexImage";
 import { usageFromMessage } from "../pi/piEvents";
+import { readPicture } from "../pictureFormat";
 import { effectiveFromProvider } from "../quota/catalog";
 import { LOCAL_MACHINE_ID, type SessionBinding, type SessionFactory } from "../session/session";
 import type { ToolOutput } from "../session/tools";
 import {
+  MAX_REFERENCE_MB,
   MAX_REFERENCES,
+  overReferenceBound,
   PATH_WORDS,
   pictureTarget,
   pngFacts,
@@ -51,19 +54,20 @@ export type ImageCaller = {
   roots: readonly string[];
   /** The crewmate's own Codex account, tried first when it may draw. */
   own?: string;
-  /** The crewmate's own Codex model, used when it runs on its own account. */
-  model?: { provider: string; id: string };
 };
 
 export type ImageServiceOptions = {
-  /** The home's switch, read at each call (here, or `inf:work:image-choice` there). */
+  /**
+   * The home's switch, read at each call (here, or `inf:work:image-choice`
+   * there); it throws when the home cannot be asked, and then nothing is sent.
+   */
   choice(): ImageGenerationChoice | Promise<ImageGenerationChoice>;
   /** This computer's Codex accounts as they stand, read at each call. */
   accounts(): readonly ImageAccount[] | Promise<readonly ImageAccount[]>;
   /** The account bound on this computer; undefined when it cannot be. */
   bind(accountId: string): Promise<SessionBinding | undefined>;
   open: SessionFactory["open"] | undefined;
-  /** The cheapest Codex model work may use, where the crewmate does not own the account. */
+  /** The cheapest Codex model work may use. */
   model():
     | { provider: string; id: string }
     | undefined
@@ -75,8 +79,34 @@ export type ImageServiceOptions = {
     model: { provider: string; id: string };
     usage: FmUsage;
   }): void;
+  /** Marks an account whose request met OpenAI's refusal for its plan (`PlanRefusals`). */
+  onPlanRefused?(account: ImageAccount): void;
   run?: typeof runCodexImage;
 };
+
+/**
+ * The accounts a picture request met OpenAI's refusal for the plan on, each
+ * with its plan reading then: such an account is not served again until
+ * that reading changes (INF-11689's approved plan, item 2). Kept by the
+ * computer whose accounts they are, for as long as the app runs.
+ */
+export class PlanRefusals {
+  private readonly marks = new Map<string, string | undefined>();
+
+  mark(account: ImageAccount): void {
+    this.marks.set(account.id, account.plan);
+  }
+
+  /** The accounts with each mark whose plan reading is unchanged; a changed reading drops its mark. */
+  apply(accounts: ImageAccount[]): ImageAccount[] {
+    return accounts.map((account) => {
+      if (!this.marks.has(account.id)) return account;
+      if (this.marks.get(account.id) === account.plan) return { ...account, planRefused: true };
+      this.marks.delete(account.id);
+      return account;
+    });
+  }
+}
 
 /** The fixed words for why no account drew. */
 // i18n-exempt: served to a crewmate model
@@ -84,17 +114,28 @@ const REFUSAL_WORDS: Record<ImageRefusal, string> = {
   off: "Image generation is off in Settings > Intelligence",
   none: "no Codex account is connected and on on this computer",
   free: "the Codex plan here is a Free plan, which makes no pictures",
+  plan: "the Codex plan here does not include image generation",
   spent: "the Codex allowance is spent and Keep going on credits is off",
 };
 
-/** The fixed words for a failure the picture session met. */
+/** The fixed words for accounts that may draw but none of which could be signed in here. */
 // i18n-exempt: served to a crewmate model
-const FAILURE_WORDS: Record<ImageFailure, string> = {
+const UNBOUND_WORDS = "no Codex account here could be signed in";
+
+/** The fixed words for a home that could not be asked for the switch. */
+// i18n-exempt: served to a crewmate model
+const UNREACHABLE_WORDS =
+  "the computer that holds the Image generation switch could not be asked, so nothing was sent";
+
+/** The fixed words for a failure the picture session met, or a picture that is not a PNG. */
+// i18n-exempt: served to a crewmate model
+const FAILURE_WORDS: Record<ImageFailure | "not-png", string> = {
   refused: "OpenAI declined this prompt or its reference pictures; change them and try again",
   limited: "the Codex plan is limited for now; try again later",
   unsupported: "the Codex backend did not accept the picture request",
   plan: "the Codex plan does not include image generation",
   "no-picture": "Codex answered without making a picture",
+  "not-png": "Codex answered with something that is not a PNG picture",
   timeout: "the picture took longer than 5 minutes",
   stopped: "the call was stopped",
   failed: "the picture request failed",
@@ -146,28 +187,45 @@ export async function generateImage(
   const target = await pictureTarget(input.path, caller.cwd, caller.roots);
   if ("problem" in target) return failed(`${named(input.path)} ${PATH_WORDS[target.problem]}`);
   const images = [];
+  let referenceBytes = 0;
   for (const reference of references) {
     const read = await readReference(reference, caller.cwd, caller.roots);
     if ("problem" in read) return failed(`${named(reference)} ${PATH_WORDS[read.problem]}`);
+    referenceBytes += read.bytes;
     images.push(read.image);
   }
+  if (overReferenceBound(referenceBytes))
+    // i18n-exempt: served to a crewmate model
+    return failed(`the reference pictures together are larger than ${MAX_REFERENCE_MB} MB`);
   const open = options.open;
   // i18n-exempt: served to a crewmate model
   if (!open) return failed("this computer cannot open a Codex session");
-  const order = imageAccountsToTry(await options.choice(), await options.accounts(), caller.own);
-  if (order.length === 0)
-    return failed(REFUSAL_WORDS[imageRefusal(await options.choice(), await options.accounts())]);
+  const readChoice = async () => {
+    try {
+      return await options.choice();
+    } catch {
+      return undefined;
+    }
+  };
+  let choice = await readChoice();
+  if (!choice) return failed(UNREACHABLE_WORDS);
+  let accounts = await options.accounts();
+  const order = imageAccountsToTry(choice, accounts, caller.own);
+  if (order.length === 0) return failed(REFUSAL_WORDS[imageRefusal(choice, accounts)]);
   let last: ImageFailure | undefined;
-  for (const candidate of order) {
-    // The switch and the account are read again just before each request,
-    // so a switch turned off or an allowance spent meanwhile stops it.
-    const choice = await options.choice();
-    const now = (await options.accounts()).find((account) => account.id === candidate.id);
+  for (const [index, candidate] of order.entries()) {
+    // The switch and the accounts are read again before each later
+    // request, so a switch turned off or an allowance spent meanwhile stops it.
+    if (index > 0) {
+      choice = await readChoice();
+      if (!choice) return failed(UNREACHABLE_WORDS);
+      accounts = await options.accounts();
+    }
+    const now = accounts.find((account) => account.id === candidate.id);
     if (!now || !imageAccountDraws(choice, now)) continue;
     const binding = await options.bind(candidate.id).catch(() => undefined);
     if (binding?.backend !== "pi") continue;
-    const model =
-      candidate.id === caller.own && caller.model ? caller.model : await options.model();
+    const model = await options.model();
     // i18n-exempt: served to a crewmate model
     if (!model) return failed("no Codex model is in use");
     const outcome: ImageOutcome = await (options.run ?? runCodexImage)(
@@ -178,6 +236,7 @@ export async function generateImage(
         machine: LOCAL_MACHINE_ID,
         owner: caller.taskId,
         model,
+        cwd: caller.cwd,
       },
       {
         prompt,
@@ -192,15 +251,24 @@ export async function generateImage(
       options.recordUsage({ taskId: caller.taskId, accountId: candidate.id, model, usage });
     if (outcome.picture) {
       const bytes = Buffer.from(outcome.picture, "base64");
+      if (readPicture(bytes)?.format.extension !== "png") return failed(FAILURE_WORDS["not-png"]);
       if (!(await writeNewFile(target.path, bytes)))
         return failed(`${named(input.path)} ${PATH_WORDS.exists}`);
       return madeAnswer(input.path, bytes, outcome.picture);
     }
     last = outcome.failure;
+    if (last === "plan") options.onPlanRefused?.(now);
     // Only a limit passes the call to the next account; any other failure is the picture's own.
     if (last !== "limited" || signal?.aborted) break;
   }
-  return failed(last ? FAILURE_WORDS[last] : REFUSAL_WORDS.none);
+  if (last) return failed(FAILURE_WORDS[last]);
+  // No request went out: say why as the switch and accounts last read stand,
+  // or, when they would still draw, that none of them could be signed in.
+  return failed(
+    imageAccountsToTry(choice, accounts).length > 0
+      ? UNBOUND_WORDS
+      : REFUSAL_WORDS[imageRefusal(choice, accounts)],
+  );
 }
 
 /**

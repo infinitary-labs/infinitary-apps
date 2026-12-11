@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -183,9 +184,19 @@ class SentRowsJourney : TalkJourney() {
 
     /** Waits until the tile, within [scope] where given, has its small copy and can be pressed. */
     private fun tileLit(name: String, why: String, timeout: Long = 20_000, scope: BySelector? = null) {
-        requireSoon("$why never drew", timeout) {
-            (if (scope == null) device.findObject(tile(name)) else device.findObject(scope)?.findObject(tile(name)))?.isEnabled == true
-        }
+        val lit = { (if (scope == null) device.findObject(tile(name)) else device.findObject(scope)?.findObject(tile(name)))?.isEnabled == true }
+        if (soon(timeout, lit)) return
+        val held = tiles()
+        // The accessibility service's own copy of the nodes, cleared, tells a tile the app never lit from one whose change
+        // never reached the service.
+        val cleared = Build.VERSION.SDK_INT >= 34 && instrumentation.uiAutomation.clearCache()
+        throw AssertionError("$why never drew; tiles $held; the service's copy cleared ($cleared), ${runCatching(lit).getOrDefault(false)}: ${tiles()}\n${dump()}")
+    }
+
+    /** Each sent picture's tile as the accessibility service reads it, and the nodes inside it. */
+    private fun tiles(): String = device.findObjects(By.res(Pattern.compile("sent-picture-.+"))).joinToString("; ") { node ->
+        fun one(it: UiObject2) = "${it.resourceName}|${it.className}|${it.contentDescription}|clickable ${it.isClickable}|enabled ${it.isEnabled}|${it.visibleBounds}"
+        one(node) + node.children.joinToString("") { " > " + one(it) }
     }
 
     /** The paste's row names it Pasted text with its size, and the log it holds never shows. */

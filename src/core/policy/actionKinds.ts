@@ -208,6 +208,7 @@ function cutInput(whole: string): string {
 }
 
 /** The shell tools whose input carries the model's own `description` of the command. */
+// i18n-exempt: the client's tool names.
 const DESCRIBED_SHELLS: Readonly<Partial<Record<GateRuntime, string>>> = {
   claude: "Bash",
   "cursor-agent": "run_terminal_command",

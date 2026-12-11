@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneLastRound
 import com.getinfinitary.kit.PhoneLastTurn
@@ -88,6 +89,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     val changesOff by session.changesOff.collectAsState()
     val canMessage by session.canMessage.collectAsState()
     val messageLine by session.messageLine.collectAsState()
+    val intents by session.intents.collectAsState()
     var text by draft.text
     val photos = draft.photos
     var problem by remember { mutableStateOf<String?>(null) }
@@ -96,8 +98,12 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
 
     val turn = remember(lastTurn) { lastTurn?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
     // The sent words stand as the newest round until the computer's own last turn moves past the mark taken at the tap.
+    // A message whose answer was lost stands, marked sending, until the snapshot after reconnecting settles it: the
+    // session's ledger lets it go, and a message taken back is back in the box (INF-2553).
     var sentFrom by remember { mutableStateOf<TurnMark?>(null) }
+    var lost by remember { mutableStateOf(false) }
     LaunchedEffect(lastTurn) { if (sending != null && TurnMark.of(lastTurn) != sentFrom) sending = null }
+    LaunchedEffect(intents, lost) { if (lost && intents.none { it.kind is PhoneIntent.Kind.Send }) { lost = false; sending = null } }
 
     val picker = rememberLauncherForActivityResult(
         // The picker takes no fewer than two; one more than the room left is weighed and refused like any other.
@@ -135,6 +141,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         text = ""; photos.clear(); problem = null
         sending = words.trim().ifEmpty { PhoneMessages.`phoneComposerPictureOnly`() }
         sentFrom = mark
+        lost = false
         scope.launch {
             try {
                 session.change(PhoneIntent.Kind.Send(words.trim(), mark), PhoneRequest.`converse`, args, restore = {
@@ -142,9 +149,10 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
                     val kept = PhonePictureBudget.kept(pictures + photos, sets) { it.data.size }
                     photos.clear(); photos.addAll(kept)
                 })
-            } catch (error: kotlinx.coroutines.CancellationException) { throw error } catch (_: Exception) {
-                // The session says why in the change notice; the restore above put the message back.
-                sending = null
+            } catch (error: kotlinx.coroutines.CancellationException) { throw error } catch (error: Exception) {
+                // A lost answer leaves the message standing until the session settles it. Any other failure is a
+                // refusal: the session already said why in the change notice and the restore above put the message back.
+                if (error is PhoneError.Unconfirmed) lost = true else sending = null
             }
         }
     }

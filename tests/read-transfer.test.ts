@@ -122,7 +122,7 @@ describe("read values across the frame boundary (INF-2221)", () => {
       for (const from of ["en", "de"])
         for (const to of ["en", "de"]) {
           for (const moved of [false, true])
-            for (const cards of [[sibling], [{ ...sibling, minimized: true }], []]) {
+            for (const cards of [[sibling], [{ ...sibling, minimized: true as const }], []]) {
               const first = inLanguage(from, () => presentBoard(source, [choice, sibling]));
               const held = structuredClone(first);
               const next = inLanguage(to, () =>

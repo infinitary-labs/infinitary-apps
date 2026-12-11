@@ -8,6 +8,7 @@
  * intake reads the branch the working copy has checked out.
  */
 
+import { execFileSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -19,13 +20,12 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedProject } from "../workspace/seedProject";
 
-// Which branch the working copy has checked out is read with git where it
-// lives; this stand-in answers it so the file stays in memory.
-const checkout = vi.hoisted(() => ({ branch: undefined as string | undefined }));
-vi.mock("./checkedOutHead", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./checkedOutHead")>()),
-  otherCheckedOutBranch: async () => checkout.branch,
-}));
+// The task's working copy, a real git folder on the branch named, so the
+// intake reads the checked-out branch with git as it does on this computer.
+function checkOut(dir: string | undefined, branch: string): void {
+  if (!dir) throw new Error("the task has no working copy");
+  execFileSync("git", ["init", "--quiet", "--initial-branch", branch, dir]);
+}
 
 fakeCrewTimersEachTest();
 
@@ -149,13 +149,13 @@ async function approvedOnNarrowBranch() {
         evidence: "The worktree is clean at the cleared version and the push begins.",
       },
     });
-  return { h, taskId, start };
+  return { h, taskId, start, dir: task.worktreeDir };
 }
 
 describe("a builder's publication start under its branch's approval", () => {
   it("starts a later version from the branch the working copy has checked out, not the record's", async () => {
-    const { h, taskId, start } = await approvedOnNarrowBranch();
-    checkout.branch = NARROW;
+    const { h, taskId, start, dir } = await approvedOnNarrowBranch();
+    checkOut(dir, NARROW);
     await start();
     expect(h.tasks.get(taskId)?.delivery?.liveValidation?.permissions[0]).toMatchObject({
       state: "started",
@@ -164,9 +164,10 @@ describe("a builder's publication start under its branch's approval", () => {
   });
 
   it("refuses it when the working copy is back on the record's own branch", async () => {
-    const { h, taskId, start } = await approvedOnNarrowBranch();
-    checkout.branch = undefined;
+    const { h, taskId, start, dir } = await approvedOnNarrowBranch();
     const own = h.tasks.get(taskId)?.branch;
+    if (!own) throw new Error("the task's own branch is missing");
+    checkOut(dir, own);
     await expect(start()).rejects.toThrow(`this version is published from ${own}`);
     expect(h.tasks.get(taskId)?.delivery?.liveValidation?.permissions[0]?.state).toBe("succeeded");
   });

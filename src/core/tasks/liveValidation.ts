@@ -360,7 +360,7 @@ export function recordValidation(
         if (covering)
           // i18n-exempt: served only to the crewmate as its report tool's refusal
           fail(
-            `The captain's approval ${covering.request.id} already covers publishing ${request.publication.branch} to this destination and audience, at every later version, once the reviewer clears the code at that version. While nothing is open for the branch and that approval is unused, ${appTool("open_change")} consumes it at the cleared version. To push a branch that is already published, record effect-state started on ${covering.request.id} at the cleared version, push, then record its outcome. Ask with a new request only for another branch, project, destination or audience.`,
+            `The captain's approval ${covering.request.id} already covers publishing ${request.publication.branch} to this destination and audience, at every later version, once the reviewer clears the code at that version. While nothing is open for the branch and that approval is unused or its publication failed, ${appTool("open_change")} consumes it at the cleared version. To push a branch that is already published, record effect-state started on ${covering.request.id} at the cleared version, push, then record its outcome. Ask with a new request only for another branch, project, destination or audience.`,
           );
       }
       if (request.kind === "effect" && request.diagnosticFor !== undefined) {
@@ -924,7 +924,9 @@ export function branchPublication(
  * The approved prerequisite publication open_change consumes at this
  * version: the one asked about at it and cleared there, or, on the same
  * project and branch, one `branchPublication` lets publish it. With
- * no change open yet, only an approval not yet used opens one, so a change
+ * no change open yet, only an approval not yet used, or one whose
+ * publication failed, opens one: a new request for a covered branch is
+ * refused, so a failed opening has no other route to its draft. A change
  * whose branch was already published, such as one that merges in a batch,
  * keeps its own route.
  */
@@ -945,5 +947,7 @@ export function earlyPublication(
   );
   if (exact) return exact;
   const later = branchPublication(state, head, publication);
-  return later && (existing || later.state === "approved") ? later : undefined;
+  return later && (existing || later.state === "approved" || later.state === "failed")
+    ? later
+    : undefined;
 }

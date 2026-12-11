@@ -171,6 +171,29 @@ describe("open_change under a branch's publication approval", () => {
     expect(tasks.get(task.id)!.delivery!.liveValidation!.permissions[0]?.state).toBe("approved");
   });
 
+  it("retries a draft opening that failed under the same approval, with no new request", async () => {
+    const { tasks, service, forge, task, first } = await approvedAtFirstVersion();
+    forge.opened = { ...forge.opened, headSha: first };
+    forge.fail.openChange = new Error("The host refused the pull request.");
+    await service.publication.open(task.id, input);
+    delete forge.fail.openChange;
+    tasks.delivery.recordLiveValidation(
+      task.id,
+      {
+        kind: "effect-state",
+        request: "publish-branch",
+        state: "failed",
+        evidence: "The host lists no pull request and no branch for the change.",
+      },
+      { head: first },
+    );
+    expect(await service.publication.open(task.id, input)).not.toContain("Cannot");
+    expect(forge.drafts).toEqual([true, true]);
+    const permissions = tasks.get(task.id)!.delivery!.liveValidation!.permissions;
+    expect(permissions).toHaveLength(1);
+    expect(permissions[0]?.state).toBe("succeeded");
+  });
+
   it("refuses another publication of the branch while the earlier outcome is unknown", async () => {
     const { tasks, service, forge, task } = await approvedAtFirstVersion();
     forge.opened = {

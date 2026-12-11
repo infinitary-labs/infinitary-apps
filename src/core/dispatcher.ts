@@ -1580,7 +1580,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // Its own queue still takes the readiness snapshot after the previous download.
   const voiceQueue = createQueue();
   const setupQueue = createQueue();
-  // A sign-in left unfinished holds `catalogTail`; Jev's key and pick take no part in it.
+  // A sign-in left unfinished holds `catalogTail`; no Decisions write (`DECISION_CHANNELS`) waits on it.
   const decisionsQueue = createQueue();
   const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */

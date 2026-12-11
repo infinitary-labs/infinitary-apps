@@ -12,9 +12,10 @@ export function createQueue(): <T>(work: () => Promise<T>) => Promise<T> {
 }
 
 /**
- * The Decisions writes: the key and the pick Turn on Jev sends. They share
- * nothing with an account's credentials, so they keep their own order and are
- * never held by a sign-in on the Settings queue.
+ * Every write to the Decisions settings: a model's key and its removal, a
+ * use's switch, and the pick. Each one belongs here, so they keep their order
+ * among themselves; they share nothing with an account's credentials, so a
+ * sign-in on the Settings queue never holds them.
  */
 export const DECISION_CHANNELS: ReadonlySet<string> = new Set([
   "inf:decisions:key:set",

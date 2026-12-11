@@ -178,10 +178,15 @@ class LanguagesJourney : TalkJourney() {
         fact("The keyboard reaches Language and opens the system's language page") {
             requireVisible(By.res("settings-language"))
             // Each theme tile is a stop of its own before Text size and Language.
+            val stops = mutableListOf<String>()
             repeat(30) {
-                if (!languageFocused()) { device.pressKeyCode(KeyEvent.KEYCODE_TAB); device.waitForIdle() }
+                if (!languageFocused()) {
+                    device.pressKeyCode(KeyEvent.KEYCODE_TAB)
+                    device.waitForIdle()
+                    stops += focused().joinToString(" + ").ifEmpty { "nothing" }
+                }
             }
-            requireThat(languageFocused(), "The keyboard never reached Language; the focus rests on ${focused()}")
+            requireThat(languageFocused(), "The keyboard never reached Language; Tab by Tab the focus went ${stops.joinToString(" → ")}")
             device.pressEnter()
             requireThat(device.wait(Until.hasObject(By.pkg("com.android.settings")), 20_000), "Enter on Language opened no system Settings")
         }

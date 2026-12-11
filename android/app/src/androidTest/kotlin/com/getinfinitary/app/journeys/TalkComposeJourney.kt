@@ -3,6 +3,7 @@ package com.getinfinitary.app.journeys
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Rect
+import android.os.PersistableBundle
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -188,7 +189,11 @@ class TalkComposeJourney : TalkJourney() {
         val photo = putPhotoInLibrary()
         instrumentation.runOnMainSync {
             val clipboard = instrumentation.targetContext.getSystemService(ClipboardManager::class.java)
-            clipboard.setPrimaryClip(ClipData.newUri(instrumentation.targetContext.contentResolver, "Screenshot", photo))
+            val clip = ClipData.newUri(instrumentation.targetContext.contentResolver, "Screenshot", photo)
+            // SystemUI's copied-picture preview opens over the message box, where the long press below then lands and
+            // opens the system's share sheet; on an emulator SystemUI leaves the preview out for this extra.
+            clip.description.extras = PersistableBundle().apply { putBoolean(SUPPRESS_CLIPBOARD_PREVIEW, true) }
+            clipboard.setPrimaryClip(clip)
         }
         requireVisible(By.res("message-input"), "the message box").longClick()
         tap(By.text("Paste"))
@@ -462,5 +467,10 @@ class TalkComposeJourney : TalkJourney() {
             picture("conversation-take-back")
         }
         if (exists(By.res("conversation-sheet"))) back()
+    }
+
+    private companion object {
+        /** SystemUI's `ClipboardListener.EXTRA_SUPPRESS_OVERLAY`, which it honours only on an emulator or from the shell. */
+        const val SUPPRESS_CLIPBOARD_PREVIEW = "com.android.systemui.SUPPRESS_CLIPBOARD_OVERLAY"
     }
 }

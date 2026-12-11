@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ Claude Code는 `http/protobuf`와 `http/json`에서만 명령의 헤더를 쓰�
 | `infinitary.role` | `firstmate` 또는 `crewmate`. |
 | `infinitary.harness` | `pi`, `claude` 또는 `antigravity`. |
 
-이벤트와 각 이벤트의 필드는 다음과 같아요:
+이벤트와 각 이벤트의 필드, 그리고 `OTEL_LOG_TOOL_DETAILS`가 각각에 더하는 것은 다음과 같아요:
 
-| 이벤트 | 항상 | `OTEL_LOG_TOOL_DETAILS`가 켜져 있으면 추가 |
-| --- | --- | --- |
-| `infinitary.browser.page` | 선원들의 브라우저가 열었거나 거부당한 페이지마다: `url.domain`(사이트), `browser.outcome`(`opened` 또는 `refused`), 거부된 경우 `browser.refusal`(이유) | `url.full` |
-| `infinitary.browser.download` | 다운로드마다 시작과 끝에(`download.phase`): `url.domain`, `file.size`, `download.outcome`(`completed`, `cancelled`, `interrupted` 또는 `not-saved`), 완료된 다운로드의 끝에는 `file.hash.sha256`으로 파일의 SHA-256 | `url.full`, `file.name` |
-| `infinitary.integration.call` | 연동 호출마다: `integration.kind`, `integration.connection`, `integration.action`, `integration.effect`(`reads`, `changes` 또는 `sends`), `integration.caller`, `integration.approval`(실행을 허락한 승인), `integration.outcome`(`ran`, `refused`, `unknown` 또는 `asked`) | `integration.input`, 2,000자에서 자름 |
-| `claude_code.tool_result` | 일등항해사나 선원이 요청한 셸 명령마다, Claude Code가 자기 것을 보내듯 `tool_name`은 `Bash`: `tool_use_id`, `success`, `duration_ms`, 프로그램 이름을 `bash_command`로 담은 `tool_parameters`, 알 수 있으면 `infinitary.shell.exit_code`로 종료 코드 | `tool_parameters`의 `full_command`와 `description`, `tool_input`, 그리고 `infinitary.shell.folder`로 프로젝트 기준 상대 폴더. 명령은 2,000자에서 자름 |
-| `infinitary.shell.job_end` | 백그라운드에서 계속 실행된 명령이 끝날 때: `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success`, `duration_ms` | |
+- `infinitary.browser.page`: 선원들의 브라우저가 열었거나 거부당한 페이지마다.
+  `url.domain`으로 사이트, `browser.outcome`(`opened` 또는 `refused`), 거부된 경우 `browser.refusal`로 이유가 붙어요.
+  이 스위치는 `url.full`로 전체 주소를 더해요.
+- `infinitary.browser.download`: 다운로드마다, 시작할 때 한 번과 끝날 때 한 번(`download.phase`).
+  `url.domain`, `file.size`, `download.outcome`(`completed`, `cancelled`, `interrupted` 또는 `not-saved`), 완료된 다운로드의 끝에는 `file.hash.sha256`으로 파일의 SHA-256이 붙어요.
+  이 스위치는 `url.full`과 `file.name`으로 파일 이름을 더해요.
+- `infinitary.integration.call`: 연동 호출마다.
+  `integration.kind`, `integration.connection`, `integration.action`, `integration.effect`(`reads`, `changes` 또는 `sends`), `integration.caller`, `integration.approval`로 실행을 허락한 승인, `integration.outcome`(`ran`, `refused`, `unknown` 또는 `asked`)이 붙어요.
+  이 스위치는 `integration.input`으로 2,000자에서 자른 호출의 입력을 더해요.
+- `tool_name`이 `Bash`인 `claude_code.tool_result`: 일등항해사나 선원이 요청한 셸 명령마다, Claude Code가 자기 것을 보내는 방식 그대로.
+  `tool_use_id`, `success`, `duration_ms`, 프로그램 이름을 `bash_command`로 담은 `tool_parameters`, 알 수 있으면 `infinitary.shell.exit_code`로 종료 코드가 붙어요.
+  이 스위치는 전체 명령과 그 설명을 `tool_parameters`에 `full_command`와 `description`으로 더하고(`tool_input`에도 똑같이), 프로젝트 기준 상대 폴더를 `infinitary.shell.folder`로 더해요. 명령은 2,000자에서 잘라요.
+- `infinitary.shell.job_end`: 백그라운드에서 계속 실행된 명령이 끝날 때.
+  `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success`, `duration_ms`가 붙어요.
 
 Infinitary가 알아보는 키, 토큰, 비밀번호는 자르기 전에 가려지고, 주소의 사용자 이름과 비밀번호는 빠져요.
 Claude에서 실행되는 작업은 Infinitary의 `claude_code.tool_result`를 보내지 않아요: 같은 `OTEL_LOG_TOOL_DETAILS`에 따라 Claude Code 자체 클라이언트가 자기 명령마다 하나씩 보내요.
@@ -325,7 +332,7 @@ service:
 ```
 
 필터는 SIEM의 파이프라인에 감사 이벤트만 남기고, 다른 파이프라인은 여전히 모든 기록을 받아요.
-`claude_code.tool_result`에는 Claude Code 자체 클라이언트가 보고하는 다른 도구도 담겨요. 셸 명령만 남기려면 `and attributes["tool_name"] == "Bash"`를 더하세요.
+`claude_code.tool_result`에는 Claude Code 자체 클라이언트가 보고하는 다른 도구도 담겨요. 셸 명령만 남기려면 그 줄을 `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`로 쓰세요.
 예시의 주소를 내 주소로 바꾸고, 컬렉터가 실행되는 곳에 `SIEM_TOKEN`을 설정하세요.
 
 ### 보고가 멈춘 컴퓨터 알아차리기 {#notice-a-computer-that-stops-reporting}

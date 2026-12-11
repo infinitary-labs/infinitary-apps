@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ Jedes trägt außerdem:
 | `infinitary.role` | `firstmate` oder `crewmate`. |
 | `infinitary.harness` | `pi`, `claude` oder `antigravity`. |
 
-Die Ereignisse und ihre eigenen Felder:
+Die Ereignisse, ihre eigenen Felder und was `OTEL_LOG_TOOL_DETAILS` jedem hinzufügt:
 
-| Ereignis | Immer | Zusätzlich, wenn `OTEL_LOG_TOOL_DETAILS` an ist |
-| --- | --- | --- |
-| `infinitary.browser.page` | Jede Seite, die der Browser der Crew geöffnet oder abgelehnt hat: `url.domain` (die Website), `browser.outcome` (`opened` oder `refused`) und bei einer Ablehnung `browser.refusal` (warum) | `url.full` |
-| `infinitary.browser.download` | Jeder Download, an seinem Anfang und an seinem Ende (`download.phase`): `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` oder `not-saved`) und am Ende eines abgeschlossenen der SHA-256 der Datei als `file.hash.sha256` | `url.full`, `file.name` |
-| `infinitary.integration.call` | Jeder Aufruf einer Integration: `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` oder `sends`), `integration.caller`, `integration.approval` (das Ja, das ihn erlaubt hat) und `integration.outcome` (`ran`, `refused`, `unknown` oder `asked`) | `integration.input`, nach 2.000 Zeichen abgeschnitten |
-| `claude_code.tool_result` | Jeder Shell-Befehl, den der erste Offizier oder ein Crewmitglied angefordert hat, mit `tool_name` `Bash`, so wie Claude Code seine eigenen sendet: `tool_use_id`, `success`, `duration_ms`, `tool_parameters` mit dem Namen des Programms als `bash_command` und, wo er bekannt ist, dem Exit-Code als `infinitary.shell.exit_code` | `full_command` und `description` aus `tool_parameters`, `tool_input` und der Ordner relativ zum Projekt als `infinitary.shell.folder`; der Befehl wird nach 2.000 Zeichen abgeschnitten |
-| `infinitary.shell.job_end` | Ein Befehl, der im Hintergrund weiterlief, wenn er endet: `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` und `duration_ms` | |
+- `infinitary.browser.page`: jede Seite, die der Browser der Crew geöffnet oder abgelehnt hat.
+  Es trägt die Website als `url.domain`, `browser.outcome` (`opened` oder `refused`) und bei einer Ablehnung den Grund als `browser.refusal`.
+  Der Schalter fügt die ganze Adresse als `url.full` hinzu.
+- `infinitary.browser.download`: jeder Download, einmal an seinem Anfang und einmal an seinem Ende (`download.phase`).
+  Es trägt `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` oder `not-saved`) und am Ende eines abgeschlossenen den SHA-256 der Datei als `file.hash.sha256`.
+  Der Schalter fügt `url.full` und den Namen der Datei als `file.name` hinzu.
+- `infinitary.integration.call`: jeder Aufruf einer Integration.
+  Es trägt `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` oder `sends`), `integration.caller`, das Ja, das ihn erlaubt hat, als `integration.approval` und `integration.outcome` (`ran`, `refused`, `unknown` oder `asked`).
+  Der Schalter fügt die Eingabe des Aufrufs als `integration.input` hinzu, nach 2.000 Zeichen abgeschnitten.
+- `claude_code.tool_result` mit `tool_name` `Bash`: jeder Shell-Befehl, den der erste Offizier oder ein Crewmitglied angefordert hat, so wie Claude Code seine eigenen sendet.
+  Es trägt `tool_use_id`, `success`, `duration_ms`, `tool_parameters` mit dem Namen des Programms als `bash_command` und, wo er bekannt ist, den Exit-Code als `infinitary.shell.exit_code`.
+  Der Schalter fügt `tool_parameters` den ganzen Befehl und seine Beschreibung als `full_command` und `description` hinzu, dasselbe als `tool_input`, und den Ordner relativ zum Projekt als `infinitary.shell.folder`; der Befehl wird nach 2.000 Zeichen abgeschnitten.
+- `infinitary.shell.job_end`: ein Befehl, der im Hintergrund weiterlief, wenn er endet.
+  Es trägt `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` und `duration_ms`.
 
 Schlüssel, Tokens und Passwörter, die Infinitary erkennt, werden verborgen, bevor etwas abgeschnitten wird, und Benutzername und Passwort einer Adresse werden entfernt.
 Eine Sitzung mit Claude sendet kein `claude_code.tool_result` von Infinitary: Der eigene Client von Claude Code sendet eins für jeden seiner Befehle, nach demselben `OTEL_LOG_TOOL_DETAILS`.
@@ -325,7 +332,7 @@ service:
 ```
 
 Der Filter lässt in der Pipeline des SIEM nur die Audit-Ereignisse durch, während die anderen Pipelines weiterhin jeden Eintrag bekommen.
-`claude_code.tool_result` trägt auch die anderen Werkzeuge, die der eigene Client von Claude Code meldet; füge `and attributes["tool_name"] == "Bash"` hinzu, um nur seine Shell-Befehle zu behalten.
+`claude_code.tool_result` trägt auch die anderen Werkzeuge, die der eigene Client von Claude Code meldet; um nur Shell-Befehle zu behalten, schreib diese Zeile als `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
 Ersetze die Adressen des Beispiels durch deine eigenen und setze `SIEM_TOKEN` dort, wo der Collector läuft.
 
 ### Einen Computer bemerken, der nicht mehr berichtet {#notice-a-computer-that-stops-reporting}

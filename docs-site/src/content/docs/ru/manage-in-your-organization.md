@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ Claude Code использует заголовки команды только 
 | `infinitary.role` | `firstmate` или `crewmate`. |
 | `infinitary.harness` | `pi`, `claude` или `antigravity`. |
 
-События и их собственные поля:
+События, их собственные поля и то, что добавляет к каждому `OTEL_LOG_TOOL_DETAILS`:
 
-| Событие | Всегда | Добавляется, если `OTEL_LOG_TOOL_DETAILS` включён |
-| --- | --- | --- |
-| `infinitary.browser.page` | Каждая страница, которую браузер экипажа открыл или отказался открыть: `url.domain` (сайт), `browser.outcome` (`opened` или `refused`) и, при отказе, `browser.refusal` (причина) | `url.full` |
-| `infinitary.browser.download` | Каждая загрузка, в начале и в конце (`download.phase`): `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` или `not-saved`) и, в конце завершённой загрузки, SHA-256 файла как `file.hash.sha256` | `url.full`, `file.name` |
-| `infinitary.integration.call` | Каждый вызов интеграции: `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` или `sends`), `integration.caller`, `integration.approval` (согласие, которое позволило его выполнить) и `integration.outcome` (`ran`, `refused`, `unknown` или `asked`) | `integration.input`, обрезанный до 2000 символов |
-| `claude_code.tool_result` | Каждая команда оболочки, которую запросил старпом или член экипажа, с `tool_name` `Bash`, как Claude Code отправляет свои: `tool_use_id`, `success`, `duration_ms`, `tool_parameters` с именем программы как `bash_command` и код выхода как `infinitary.shell.exit_code`, если он известен | `full_command` и `description` из `tool_parameters`, `tool_input` и папка относительно проекта как `infinitary.shell.folder`; команда обрезается до 2000 символов |
-| `infinitary.shell.job_end` | Команда, продолжавшая работать в фоне, при её завершении: `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` и `duration_ms` | |
+- `infinitary.browser.page`: каждая страница, которую браузер экипажа открыл или отказался открыть.
+  Событие содержит сайт как `url.domain`, `browser.outcome` (`opened` или `refused`) и, при отказе, его причину как `browser.refusal`.
+  Переключатель добавляет полный адрес как `url.full`.
+- `infinitary.browser.download`: каждая загрузка, один раз в начале и один раз в конце (`download.phase`).
+  Событие содержит `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` или `not-saved`) и, в конце завершённой загрузки, SHA-256 файла как `file.hash.sha256`.
+  Переключатель добавляет `url.full` и имя файла как `file.name`.
+- `infinitary.integration.call`: каждый вызов интеграции.
+  Событие содержит `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` или `sends`), `integration.caller`, согласие, которое позволило его выполнить, как `integration.approval`, и `integration.outcome` (`ran`, `refused`, `unknown` или `asked`).
+  Переключатель добавляет входные данные вызова как `integration.input`, обрезанные до 2000 символов.
+- `claude_code.tool_result` с `tool_name` `Bash`: каждая команда оболочки, которую запросил старпом или член экипажа, — так же, как Claude Code отправляет свои.
+  Событие содержит `tool_use_id`, `success`, `duration_ms`, `tool_parameters` с именем программы как `bash_command` и код выхода как `infinitary.shell.exit_code`, если он известен.
+  Переключатель добавляет полную команду и её описание в `tool_parameters` как `full_command` и `description`, то же самое как `tool_input`, и папку относительно проекта как `infinitary.shell.folder`; команда обрезается до 2000 символов.
+- `infinitary.shell.job_end`: команда, продолжавшая работать в фоне, при её завершении.
+  Событие содержит `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` и `duration_ms`.
 
 Ключи, токены и пароли, которые распознаёт Infinitary, скрываются до любой обрезки, а имя пользователя и пароль в адресе удаляются.
 Сеанс в Claude не отправляет `claude_code.tool_result` от Infinitary: собственный клиент Claude Code отправляет такую запись для каждой своей команды по тому же `OTEL_LOG_TOOL_DETAILS`.
@@ -325,7 +332,7 @@ service:
 ```
 
 Фильтр оставляет в конвейере SIEM только события аудита, а остальные конвейеры по-прежнему получают все записи.
-`claude_code.tool_result` также содержит другие инструменты, о которых сообщает собственный клиент Claude Code; добавьте `and attributes["tool_name"] == "Bash"`, чтобы оставить только его команды оболочки.
+`claude_code.tool_result` также содержит другие инструменты, о которых сообщает собственный клиент Claude Code; чтобы оставить только команды оболочки, запишите эту строку как `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
 Замените адреса из примера своими и задайте `SIEM_TOKEN` там, где работает коллектор.
 
 ### Замечайте компьютер, который перестал присылать отчёты {#notice-a-computer-that-stops-reporting}

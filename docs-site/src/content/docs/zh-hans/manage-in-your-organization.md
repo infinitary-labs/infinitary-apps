@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ Claude Code 只在 `http/protobuf` 和 `http/json` 下使用这个命令的请�
 | `infinitary.role` | `firstmate` 或 `crewmate`。 |
 | `infinitary.harness` | `pi`、`claude` 或 `antigravity`。 |
 
-各事件及其自身的字段：
+各事件及其自身的字段，以及 `OTEL_LOG_TOOL_DETAILS` 为每个事件加入的内容：
 
-| 事件 | 始终带有 | 开启 `OTEL_LOG_TOOL_DETAILS` 后加入 |
-| --- | --- | --- |
-| `infinitary.browser.page` | 船员的浏览器打开或被拒绝打开的每个网页：`url.domain`（网站）、`browser.outcome`（`opened` 或 `refused`），被拒绝时还有 `browser.refusal`（原因） | `url.full` |
-| `infinitary.browser.download` | 每次下载，在开始和结束时各一条（`download.phase`）：`url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted` 或 `not-saved`），已完成的下载在结束时还有作为 `file.hash.sha256` 的文件 SHA-256 | `url.full`、`file.name` |
-| `infinitary.integration.call` | 每次集成调用：`integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes` 或 `sends`）、`integration.caller`、`integration.approval`（允许它运行的那次同意）和 `integration.outcome`（`ran`、`refused`、`unknown` 或 `asked`） | `integration.input`，截断到 2,000 个字符 |
-| `claude_code.tool_result` | 大副或船员要求运行的每个 shell 命令，`tool_name` 为 `Bash`，与 Claude Code 发送它自己的命令时相同：`tool_use_id`、`success`、`duration_ms`、以 `bash_command` 记录程序名称的 `tool_parameters`，以及在已知时作为 `infinitary.shell.exit_code` 的退出码 | `tool_parameters` 中的 `full_command` 和 `description`、`tool_input`，以及作为 `infinitary.shell.folder` 的相对于项目的文件夹；命令截断到 2,000 个字符 |
-| `infinitary.shell.job_end` | 在后台持续运行的命令退出时：`tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success` 和 `duration_ms` | |
+- `infinitary.browser.page`：船员的浏览器打开或被拒绝打开的每个网页。
+  它带有作为 `url.domain` 的网站、`browser.outcome`（`opened` 或 `refused`），被拒绝时还有作为 `browser.refusal` 的原因。
+  这个开关会加入作为 `url.full` 的完整地址。
+- `infinitary.browser.download`：每次下载，在开始和结束时各一条（`download.phase`）。
+  它带有 `url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted` 或 `not-saved`），已完成的下载在结束时还有作为 `file.hash.sha256` 的文件 SHA-256。
+  这个开关会加入 `url.full`，以及作为 `file.name` 的文件名。
+- `infinitary.integration.call`：每次集成调用。
+  它带有 `integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes` 或 `sends`）、`integration.caller`、作为 `integration.approval` 的允许它运行的那次同意，以及 `integration.outcome`（`ran`、`refused`、`unknown` 或 `asked`）。
+  这个开关会加入作为 `integration.input` 的调用输入，截断到 2,000 个字符。
+- `tool_name` 为 `Bash` 的 `claude_code.tool_result`：大副或船员要求运行的每个 shell 命令，与 Claude Code 发送它自己的命令时相同。
+  它带有 `tool_use_id`、`success`、`duration_ms`、以 `bash_command` 记录程序名称的 `tool_parameters`，以及在已知时作为 `infinitary.shell.exit_code` 的退出码。
+  这个开关会把完整命令及其说明作为 `full_command` 和 `description` 加入 `tool_parameters`，`tool_input` 中也是如此，并加入作为 `infinitary.shell.folder` 的相对于项目的文件夹；命令截断到 2,000 个字符。
+- `infinitary.shell.job_end`：在后台持续运行的命令退出时。
+  它带有 `tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success` 和 `duration_ms`。
 
 Infinitary 识别出的密钥、令牌和密码会在任何截断之前被隐藏，地址中的用户名和密码会被删除。
 在 Claude 上进行的对话不会发送 Infinitary 的 `claude_code.tool_result`：Claude Code 自己的客户端会根据同一个 `OTEL_LOG_TOOL_DETAILS`，为它的每个命令发送一条。
@@ -325,7 +332,7 @@ service:
 ```
 
 过滤器只把审计事件保留在 SIEM 的管道中，而其他管道仍会收到每条记录。
-`claude_code.tool_result` 还带有 Claude Code 自己的客户端报告的其他工具；加上 `and attributes["tool_name"] == "Bash"`，就只保留它的 shell 命令。
+`claude_code.tool_result` 还带有 Claude Code 自己的客户端报告的其他工具；要只保留 shell 命令，请把那一行写成 `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`。
 请把示例中的地址换成你自己的，并在收集器运行的地方设置 `SIEM_TOKEN`。
 
 ### 发现停止报告的电脑 {#notice-a-computer-that-stops-reporting}

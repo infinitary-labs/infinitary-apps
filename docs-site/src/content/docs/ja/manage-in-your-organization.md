@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ Claude Code がコマンドのヘッダーを使うのは `http/protobuf` と `h
 | `infinitary.role` | `firstmate` または `crewmate`。 |
 | `infinitary.harness` | `pi`、`claude`、`antigravity` のいずれか。 |
 
-イベントとそれぞれのフィールドは次のとおりです。
+イベントとそれぞれのフィールド、そして `OTEL_LOG_TOOL_DETAILS` がそれぞれに加えるものは次のとおりです。
 
-| イベント | 常に | `OTEL_LOG_TOOL_DETAILS` がオンのときに追加 |
-| --- | --- | --- |
-| `infinitary.browser.page` | 乗組員のブラウザが開いた、または拒否された各ページ：`url.domain`（サイト）、`browser.outcome`（`opened` または `refused`）、拒否の場合は `browser.refusal`（理由） | `url.full` |
-| `infinitary.browser.download` | 各ダウンロードの開始時と終了時（`download.phase`）：`url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted`、`not-saved` のいずれか）、完了したダウンロードの終了時には `file.hash.sha256` としてファイルの SHA-256 | `url.full`、`file.name` |
-| `infinitary.integration.call` | 各連携の呼び出し：`integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes`、`sends` のいずれか）、`integration.caller`、`integration.approval`（実行を許可した承認）、`integration.outcome`（`ran`、`refused`、`unknown`、`asked` のいずれか） | `integration.input`（2,000 文字で切ります） |
-| `claude_code.tool_result` | 一等航海士や乗組員が求めた各シェルコマンド。Claude Code が自身のコマンドを送るのと同じく `tool_name` は `Bash`：`tool_use_id`、`success`、`duration_ms`、`bash_command` としてプログラム名を含む `tool_parameters`、わかる場合は `infinitary.shell.exit_code` として終了コード | `tool_parameters` の `full_command` と `description`、`tool_input`、`infinitary.shell.folder` としてプロジェクトからの相対フォルダー。コマンドは 2,000 文字で切ります |
-| `infinitary.shell.job_end` | バックグラウンドで実行し続けたコマンドが終了したとき：`tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success`、`duration_ms` | |
+- `infinitary.browser.page`：乗組員のブラウザが開いた、または拒否された各ページ。
+  `url.domain` としてサイト、`browser.outcome`（`opened` または `refused`）、拒否の場合は `browser.refusal` として理由が付きます。
+  このスイッチで、`url.full` として完全なアドレスが加わります。
+- `infinitary.browser.download`：各ダウンロード。開始時と終了時に 1 回ずつ送られます（`download.phase`）。
+  `url.domain`、`file.size`、`download.outcome`（`completed`、`cancelled`、`interrupted`、`not-saved` のいずれか）、完了したダウンロードの終了時には `file.hash.sha256` としてファイルの SHA-256 が付きます。
+  このスイッチで、`url.full` と、`file.name` としてファイル名が加わります。
+- `infinitary.integration.call`：各連携の呼び出し。
+  `integration.kind`、`integration.connection`、`integration.action`、`integration.effect`（`reads`、`changes`、`sends` のいずれか）、`integration.caller`、`integration.approval` として実行を許可した承認、`integration.outcome`（`ran`、`refused`、`unknown`、`asked` のいずれか）が付きます。
+  このスイッチで、`integration.input` として 2,000 文字で切った呼び出しの入力が加わります。
+- `tool_name` が `Bash` の `claude_code.tool_result`：一等航海士や乗組員が求めた各シェルコマンド。Claude Code が自身のコマンドを送るのと同じ形です。
+  `tool_use_id`、`success`、`duration_ms`、`bash_command` としてプログラム名を含む `tool_parameters`、わかる場合は `infinitary.shell.exit_code` として終了コードが付きます。
+  このスイッチで、`tool_parameters` に `full_command` と `description` として完全なコマンドとその説明が（`tool_input` にも同じものが）、`infinitary.shell.folder` としてプロジェクトからの相対フォルダーが加わります。コマンドは 2,000 文字で切ります。
+- `infinitary.shell.job_end`：バックグラウンドで実行し続けたコマンドが終了したとき。
+  `tool_use_id`、`infinitary.shell.job_id`、`infinitary.shell.exit_code`、`success`、`duration_ms` が付きます。
 
 Infinitary が認識したキー、トークン、パスワードは、切る前に隠され、アドレスのユーザー名とパスワードは取り除かれます。
 Claude で動くタスクは、Infinitary の `claude_code.tool_result` を送りません。同じ `OTEL_LOG_TOOL_DETAILS` に従って、Claude Code 自身のクライアントが自分の各コマンドについて送ります。
@@ -325,7 +332,7 @@ service:
 ```
 
 フィルターは SIEM のパイプラインに監査イベントだけを残し、ほかのパイプラインには引き続きすべての記録が届きます。
-`claude_code.tool_result` には Claude Code 自身のクライアントが報告するほかのツールも含まれます。シェルコマンドだけを残すには `and attributes["tool_name"] == "Bash"` を加えてください。
+`claude_code.tool_result` には Claude Code 自身のクライアントが報告するほかのツールも含まれます。シェルコマンドだけを残すには、その行を `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")` と書いてください。
 例のアドレスを自分のものに置き換え、コレクターを実行する場所で `SIEM_TOKEN` を設定してください。
 
 ### レポートが途絶えたコンピューターに気づく {#notice-a-computer-that-stops-reporting}

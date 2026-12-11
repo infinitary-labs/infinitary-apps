@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ Mỗi sự kiện còn mang:
 | `infinitary.role` | `firstmate` hoặc `crewmate`. |
 | `infinitary.harness` | `pi`, `claude` hoặc `antigravity`. |
 
-Các sự kiện và trường riêng của chúng:
+Các sự kiện, trường riêng của chúng, và những gì `OTEL_LOG_TOOL_DETAILS` thêm vào mỗi sự kiện:
 
-| Sự kiện | Luôn có | Thêm khi bật `OTEL_LOG_TOOL_DETAILS` |
-| --- | --- | --- |
-| `infinitary.browser.page` | Mỗi trang mà trình duyệt của thủy thủ đoàn đã mở hoặc bị từ chối: `url.domain` (trang web), `browser.outcome` (`opened` hoặc `refused`) và, khi bị từ chối, `browser.refusal` (lý do) | `url.full` |
-| `infinitary.browser.download` | Mỗi lượt tải xuống, khi bắt đầu và khi kết thúc (`download.phase`): `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` hoặc `not-saved`) và, khi kết thúc một lượt đã hoàn tất, mã SHA-256 của tệp dưới dạng `file.hash.sha256` | `url.full`, `file.name` |
-| `infinitary.integration.call` | Mỗi lần gọi tích hợp: `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` hoặc `sends`), `integration.caller`, `integration.approval` (sự đồng ý đã cho phép nó chạy) và `integration.outcome` (`ran`, `refused`, `unknown` hoặc `asked`) | `integration.input`, cắt ở 2.000 ký tự |
-| `claude_code.tool_result` | Mỗi lệnh shell mà thuyền phó hoặc một thủy thủ yêu cầu, với `tool_name` `Bash`, giống cách Claude Code gửi lệnh của chính nó: `tool_use_id`, `success`, `duration_ms`, `tool_parameters` với tên chương trình dưới dạng `bash_command`, và mã thoát dưới dạng `infinitary.shell.exit_code` khi biết được | `full_command` và `description` của `tool_parameters`, `tool_input`, và thư mục tương đối so với dự án dưới dạng `infinitary.shell.folder`; lệnh được cắt ở 2.000 ký tự |
-| `infinitary.shell.job_end` | Một lệnh tiếp tục chạy trong nền, khi nó thoát: `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` và `duration_ms` | |
+- `infinitary.browser.page`: mỗi trang mà trình duyệt của thủy thủ đoàn đã mở hoặc bị từ chối.
+  Sự kiện mang trang web dưới dạng `url.domain`, `browser.outcome` (`opened` hoặc `refused`) và, khi bị từ chối, lý do dưới dạng `browser.refusal`.
+  Công tắc thêm địa chỉ đầy đủ dưới dạng `url.full`.
+- `infinitary.browser.download`: mỗi lượt tải xuống, một lần khi bắt đầu và một lần khi kết thúc (`download.phase`).
+  Sự kiện mang `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` hoặc `not-saved`) và, khi kết thúc một lượt đã hoàn tất, mã SHA-256 của tệp dưới dạng `file.hash.sha256`.
+  Công tắc thêm `url.full` và tên tệp dưới dạng `file.name`.
+- `infinitary.integration.call`: mỗi lần gọi tích hợp.
+  Sự kiện mang `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` hoặc `sends`), `integration.caller`, sự đồng ý đã cho phép nó chạy dưới dạng `integration.approval`, và `integration.outcome` (`ran`, `refused`, `unknown` hoặc `asked`).
+  Công tắc thêm dữ liệu đầu vào của lần gọi dưới dạng `integration.input`, cắt ở 2.000 ký tự.
+- `claude_code.tool_result` với `tool_name` `Bash`: mỗi lệnh shell mà thuyền phó hoặc một thủy thủ yêu cầu, giống cách Claude Code gửi lệnh của chính nó.
+  Sự kiện mang `tool_use_id`, `success`, `duration_ms`, `tool_parameters` với tên chương trình dưới dạng `bash_command`, và mã thoát dưới dạng `infinitary.shell.exit_code` khi biết được.
+  Công tắc thêm toàn bộ lệnh và mô tả của nó vào `tool_parameters` dưới dạng `full_command` và `description`, giống như `tool_input`, và thư mục tương đối so với dự án dưới dạng `infinitary.shell.folder`; lệnh được cắt ở 2.000 ký tự.
+- `infinitary.shell.job_end`: một lệnh tiếp tục chạy trong nền, khi nó thoát.
+  Sự kiện mang `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` và `duration_ms`.
 
 Các khóa, token và mật khẩu mà Infinitary nhận ra được ẩn trước khi cắt bất cứ gì, và tên người dùng cùng mật khẩu trong một địa chỉ bị bỏ đi.
 Một phiên trên Claude không gửi `claude_code.tool_result` nào của Infinitary: ứng dụng khách của chính Claude Code gửi một bản ghi cho mỗi lệnh của nó, theo cùng `OTEL_LOG_TOOL_DETAILS`.
@@ -325,7 +332,7 @@ service:
 ```
 
 Bộ lọc chỉ giữ các sự kiện kiểm tra trong pipeline của SIEM, trong khi các pipeline khác vẫn nhận mọi bản ghi.
-`claude_code.tool_result` cũng mang các công cụ khác mà ứng dụng khách của chính Claude Code báo cáo; thêm `and attributes["tool_name"] == "Bash"` để chỉ giữ các lệnh shell của nó.
+`claude_code.tool_result` cũng mang các công cụ khác mà ứng dụng khách của chính Claude Code báo cáo; để chỉ giữ các lệnh shell, hãy viết dòng đó thành `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
 Thay các địa chỉ trong ví dụ bằng địa chỉ của bạn, và đặt `SIEM_TOKEN` ở nơi bộ thu thập chạy.
 
 ### Nhận ra máy tính ngừng gửi báo cáo {#notice-a-computer-that-stops-reporting}

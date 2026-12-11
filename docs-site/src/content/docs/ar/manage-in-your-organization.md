@@ -35,9 +35,9 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "59d41b0e0c203061"
+    "4fdab5b94a3bacad"
   "#forward-audit-events-to-your-siem":
-    "217546447154b8a9"
+    "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
@@ -285,15 +285,22 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 | `infinitary.role` | `firstmate` أو `crewmate`. |
 | `infinitary.harness` | `pi` أو `claude` أو `antigravity`. |
 
-الأحداث وحقولها الخاصة:
+الأحداث وحقولها الخاصة، وما يضيفه `OTEL_LOG_TOOL_DETAILS` إلى كل منها:
 
-| الحدث | دائمًا | يُضاف عند تشغيل `OTEL_LOG_TOOL_DETAILS` |
-| --- | --- | --- |
-| `infinitary.browser.page` | كل صفحة فتحها متصفح الطاقم أو رُفضت: `url.domain` (الموقع)، و`browser.outcome` (`opened` أو `refused`)، وعند الرفض `browser.refusal` (السبب) | `url.full` |
-| `infinitary.browser.download` | كل تنزيل، عند بدئه وعند انتهائه (`download.phase`): `url.domain`، و`file.size`، و`download.outcome` (`completed` أو `cancelled` أو `interrupted` أو `not-saved`)، وعند انتهاء تنزيل اكتمل، بصمة SHA-256 للملف بوصفها `file.hash.sha256` | `url.full`، `file.name` |
-| `infinitary.integration.call` | كل استدعاء لتكامل: `integration.kind`، و`integration.connection`، و`integration.action`، و`integration.effect` (`reads` أو `changes` أو `sends`)، و`integration.caller`، و`integration.approval` (الموافقة التي سمحت بتشغيله)، و`integration.outcome` (`ran` أو `refused` أو `unknown` أو `asked`) | `integration.input`، مقطوعًا عند 2,000 حرف |
-| `claude_code.tool_result` | كل أمر طرفية طلبه نائب القبطان أو فرد من الطاقم، مع `tool_name` `Bash`، كما يرسل Claude Code أوامره: `tool_use_id`، و`success`، و`duration_ms`، و`tool_parameters` مع اسم البرنامج بوصفه `bash_command`، ورمز الخروج بوصفه `infinitary.shell.exit_code` حيث يُعرف | `full_command` و`description` من `tool_parameters`، و`tool_input`، والمجلد نسبةً إلى المشروع بوصفه `infinitary.shell.folder`؛ ويُقطع الأمر عند 2,000 حرف |
-| `infinitary.shell.job_end` | أمر استمر يعمل في الخلفية، عند خروجه: `tool_use_id`، و`infinitary.shell.job_id`، و`infinitary.shell.exit_code`، و`success`، و`duration_ms` | |
+- `infinitary.browser.page`: كل صفحة فتحها متصفح الطاقم أو رُفضت.
+  يحمل الموقع بوصفه `url.domain`، و`browser.outcome` (`opened` أو `refused`)، وعند الرفض سببه بوصفه `browser.refusal`.
+  يضيف المفتاح العنوان كاملًا بوصفه `url.full`.
+- `infinitary.browser.download`: كل تنزيل، مرة عند بدئه ومرة عند انتهائه (`download.phase`).
+  يحمل `url.domain`، و`file.size`، و`download.outcome` (`completed` أو `cancelled` أو `interrupted` أو `not-saved`)، وعند انتهاء تنزيل اكتمل، بصمة SHA-256 للملف بوصفها `file.hash.sha256`.
+  يضيف المفتاح `url.full` واسم الملف بوصفه `file.name`.
+- `infinitary.integration.call`: كل استدعاء لتكامل.
+  يحمل `integration.kind`، و`integration.connection`، و`integration.action`، و`integration.effect` (`reads` أو `changes` أو `sends`)، و`integration.caller`، والموافقة التي سمحت بتشغيله بوصفها `integration.approval`، و`integration.outcome` (`ran` أو `refused` أو `unknown` أو `asked`).
+  يضيف المفتاح مدخلات الاستدعاء بوصفها `integration.input`، مقطوعة عند 2,000 حرف.
+- `claude_code.tool_result` مع `tool_name` `Bash`: كل أمر طرفية طلبه نائب القبطان أو فرد من الطاقم، كما يرسل Claude Code أوامره.
+  يحمل `tool_use_id`، و`success`، و`duration_ms`، و`tool_parameters` مع اسم البرنامج بوصفه `bash_command`، ورمز الخروج بوصفه `infinitary.shell.exit_code` حيث يُعرف.
+  يضيف المفتاح إلى `tool_parameters` الأمر كاملًا ووصفه بوصفهما `full_command` و`description`، والشيء نفسه بوصفه `tool_input`، والمجلد نسبةً إلى المشروع بوصفه `infinitary.shell.folder`؛ ويُقطع الأمر عند 2,000 حرف.
+- `infinitary.shell.job_end`: أمر استمر يعمل في الخلفية، عند خروجه.
+  يحمل `tool_use_id`، و`infinitary.shell.job_id`، و`infinitary.shell.exit_code`، و`success`، و`duration_ms`.
 
 المفاتيح ورموز الوصول وكلمات السر التي يتعرّف عليها Infinitary تُخفى قبل قطع أي شيء، ويُحذف اسم المستخدم وكلمة السر من أي عنوان.
 الجلسة على Claude لا ترسل أي `claude_code.tool_result` من Infinitary: يرسل عميل Claude Code نفسه واحدًا لكل أمر من أوامره، وفق `OTEL_LOG_TOOL_DETAILS` نفسه.
@@ -325,7 +332,7 @@ service:
 ```
 
 يُبقي المرشّح أحداث التدقيق وحدها في مسار SIEM، بينما تظل المسارات الأخرى تتلقى كل سجل.
-يحمل `claude_code.tool_result` أيضًا الأدوات الأخرى التي يبلّغ عنها عميل Claude Code نفسه؛ أضف `and attributes["tool_name"] == "Bash"` لتُبقي أوامر الطرفية وحدها.
+يحمل `claude_code.tool_result` أيضًا الأدوات الأخرى التي يبلّغ عنها عميل Claude Code نفسه؛ ولتُبقي أوامر الطرفية وحدها، اكتب ذلك السطر بوصفه `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
 استبدل عناوين المثال بعناوينك، واضبط `SIEM_TOKEN` حيث يعمل المُجمِّع.
 
 ### ملاحظة حاسوب يتوقف عن إرسال التقارير {#notice-a-computer-that-stops-reporting}

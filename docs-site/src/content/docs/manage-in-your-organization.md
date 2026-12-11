@@ -242,15 +242,22 @@ Each also carries:
 | `infinitary.role` | `firstmate` or `crewmate`. |
 | `infinitary.harness` | `pi`, `claude` or `antigravity`. |
 
-The events and their own fields:
+The events and their own fields, and what `OTEL_LOG_TOOL_DETAILS` adds to each:
 
-| Event | Always | Added with `OTEL_LOG_TOOL_DETAILS` on |
-| --- | --- | --- |
-| `infinitary.browser.page` | Each page the crew's browser opened or was refused: `url.domain` (the site), `browser.outcome` (`opened` or `refused`) and, for a refusal, `browser.refusal` (why) | `url.full` |
-| `infinitary.browser.download` | Each download, at its start and its end (`download.phase`): `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` or `not-saved`) and, at the end of one that completed, the file's SHA-256 as `file.hash.sha256` | `url.full`, `file.name` |
-| `infinitary.integration.call` | Each integration call: `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` or `sends`), `integration.caller`, `integration.approval` (the yes that let it run) and `integration.outcome` (`ran`, `refused`, `unknown` or `asked`) | `integration.input`, cut at 2,000 characters |
-| `claude_code.tool_result` | Each shell command the first mate or a crewmate asked for, with `tool_name` `Bash`, as Claude Code sends its own: `tool_use_id`, `success`, `duration_ms`, `tool_parameters` with the program's name as `bash_command`, and the exit code as `infinitary.shell.exit_code` where it is known | `tool_parameters`'s `full_command` and `description`, `tool_input`, and the folder relative to the project as `infinitary.shell.folder`; the command is cut at 2,000 characters |
-| `infinitary.shell.job_end` | A command that kept running in the background, when it exits: `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` and `duration_ms` | |
+- `infinitary.browser.page`: each page the crew's browser opened or was refused.
+  It carries the site as `url.domain`, `browser.outcome` (`opened` or `refused`) and, for a refusal, why as `browser.refusal`.
+  The switch adds the whole address as `url.full`.
+- `infinitary.browser.download`: each download, once at its start and once at its end (`download.phase`).
+  It carries `url.domain`, `file.size`, `download.outcome` (`completed`, `cancelled`, `interrupted` or `not-saved`) and, at the end of one that completed, the file's SHA-256 as `file.hash.sha256`.
+  The switch adds `url.full` and the file's name as `file.name`.
+- `infinitary.integration.call`: each integration call.
+  It carries `integration.kind`, `integration.connection`, `integration.action`, `integration.effect` (`reads`, `changes` or `sends`), `integration.caller`, the yes that let it run as `integration.approval`, and `integration.outcome` (`ran`, `refused`, `unknown` or `asked`).
+  The switch adds the call's input as `integration.input`, cut at 2,000 characters.
+- `claude_code.tool_result` with `tool_name` `Bash`: each shell command the first mate or a crewmate asked for, as Claude Code sends its own.
+  It carries `tool_use_id`, `success`, `duration_ms`, `tool_parameters` with the program's name as `bash_command`, and the exit code as `infinitary.shell.exit_code` where it is known.
+  The switch adds the whole command and its description to `tool_parameters` as `full_command` and `description`, the same as `tool_input`, and the folder relative to the project as `infinitary.shell.folder`; the command is cut at 2,000 characters.
+- `infinitary.shell.job_end`: a command that kept running in the background, when it exits.
+  It carries `tool_use_id`, `infinitary.shell.job_id`, `infinitary.shell.exit_code`, `success` and `duration_ms`.
 
 Keys, tokens and passwords Infinitary recognizes are hidden before anything is cut, and an address's user name and password are dropped.
 A session on Claude sends no `claude_code.tool_result` of Infinitary's: Claude Code's own client sends one for each of its commands, by the same `OTEL_LOG_TOOL_DETAILS`.
@@ -282,7 +289,7 @@ service:
 ```
 
 The filter keeps only the audit events in the SIEM's pipeline, while the other pipelines still get every record.
-`claude_code.tool_result` also carries the other tools Claude Code's own client reports; add `and attributes["tool_name"] == "Bash"` to keep only its shell commands.
+`claude_code.tool_result` also carries the other tools Claude Code's own client reports; to keep only shell commands, write that line as `or (body == "claude_code.tool_result" and attributes["tool_name"] == "Bash")`.
 Replace the example's addresses with your own, and set `SIEM_TOKEN` where the collector runs.
 
 ### Notice a computer that stops reporting

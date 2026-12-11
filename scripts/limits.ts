@@ -1265,7 +1265,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     // The captain picked 2 minutes, and cutting what still runs at it, for every update.
     UPDATE_SAVE_LIMIT_MS: record(
-      "the update cuts what still runs, as Update now does, and goes on; the carry-on row resumes each cut turn",
+      "the update cuts what still runs and goes on; the carry-on row resumes each cut turn",
     ),
   },
   "src/shared/writeAsk.ts": {

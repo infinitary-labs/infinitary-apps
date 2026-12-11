@@ -67,9 +67,9 @@ export const homeUpdateSchema = z.object({
   }),
   /** The home's own words for why it cannot update from here, or what went wrong. */
   problem: z.string().nullable(),
-  /** Saving: when the save's limit passes and the update is let go, in milliseconds since the epoch. */
+  /** Saving: when the save's limit passes and what still runs is cut, in milliseconds since the epoch. */
   until: z.number().optional(),
-  /** Offered again after the save's limit let the update go: Update now cuts that work. */
+  /** Sent only by an older home, whose save's limit let the update go; read as its offer. */
   letGo: updateLetGoSchema.optional(),
 });
 export type HomeUpdate = z.infer<typeof homeUpdateSchema>;

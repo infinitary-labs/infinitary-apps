@@ -135,10 +135,6 @@ export async function chooseUpdateChannel(channel: UpdateChannel): Promise<void>
   }
 }
 
-/**
- * Installs the offered version. `now` (Update now, docs/alpha.md, "Saving
- * work before an update") cuts the running work instead of waiting for it.
- */
 export async function installOfferedUpdate(): Promise<void> {
   const own = subscription;
   useUpdateState.setState({ busy: true, installing: true, problem: null, later: null });

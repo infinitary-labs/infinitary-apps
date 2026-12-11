@@ -48,7 +48,7 @@ export type SaveThere = {
   /**
    * Its save may go on waiting once every turn there has ended (a computer
    * without `work-update-save-past-let-go`): the update goes on once no
-   * turn runs there, as Update now would.
+   * turn runs there, as it does past the save's limit.
    */
   mayWaitPastTurns?: boolean;
 };

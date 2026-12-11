@@ -72,8 +72,8 @@ import { createClaudeSessionFactory } from "./session";
  * the client reports a turn's tokens and cost only in the result that
  * follows the interrupt, after the abort returned, and that turn still
  * reaches the usage ledger exactly once. And what an update's save does
- * to a foreground command that never ends: its limit lets the update go,
- * and Update now cuts the turn, ending the command and keeping its carry-on row.
+ * to a foreground command that never ends: its limit cuts the turn, ending
+ * the command and keeping its carry-on row.
  */
 
 // Eight-worker Mac remeasurement (docs/test-cohorts.md): continuation

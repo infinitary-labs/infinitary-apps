@@ -563,7 +563,7 @@ describe("a computer that runs work saving its crew's work before its update", (
   // INF-11585, the captain's ask: a computer from before
   // `work-update-save-past-let-go` may never answer its save once its turns
   // stopped (INF-11578), so its home goes on once no turn runs there, as
-  // Update now would, and stops asking that save.
+  // past the save's limit, and stops asking that save.
   it("goes on once the stopped turn's end is here when an older computer's save never answers, and carries it on once after", async () => {
     const progress = holdingProgress();
     const at = await world(undefined, {

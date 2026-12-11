@@ -499,10 +499,8 @@ export class TaskMoves {
     plan: Awaited<ReturnType<TaskMoves["planMove"]>>,
   ): Answer {
     if ("refused" in plan) {
-      if ("already" in plan && ask.by === "captain") {
-        const kept = this.keepChoice(taskId, switchChoice(ask).choice);
-        if (kept) return kept;
-      }
+      const kept = "already" in plan && ask.by === "captain" && this.keepChoice(taskId, ask);
+      if (kept) return kept;
       if ("already" in plan && this.options.tasks.get(taskId)?.shape?.model_switch)
         return this.keepModel(taskId, ask.by);
       return { ok: false, text: plan.refused };
@@ -578,11 +576,14 @@ export class TaskMoves {
    * The captain's choice whose route lands on the model the task runs on
    * (the menu's Running model, or a level whose pick it is): kept on the
    * shape with no switch, ending one that waits, so the menu checks it and
-   * a later reopen routes by it. Nothing when the shape already keeps it.
+   * a later reopen routes by it. Nothing when the shape already keeps it, or
+   * while a switch is under way, which goes on with its own choice as Keep leaves it.
    */
-  private keepChoice(taskId: string, choice: ReturnType<typeof switchChoice>["choice"]) {
+  private keepChoice(taskId: string, ask: MoveAsk) {
     const record = this.options.tasks.get(taskId);
+    const { choice } = switchChoice(ask);
     if (!record || !choice || keepsChoice(record.shape ?? undefined, choice)) return undefined;
+    if (this.switches.has(taskId) || this.isMoving(taskId)) return undefined;
     const waiting = record.shape?.model_switch;
     const running = this.offeringName(record.model);
     const chose = choice.override_model_id

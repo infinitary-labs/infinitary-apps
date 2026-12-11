@@ -23,7 +23,7 @@ import type { TaskView } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
-import { waitForFirstmateIdle } from "./crew";
+import { nextFrame, waitForFirstmateIdle } from "./crew";
 import { type LaunchedApp, launchApp } from "./launch";
 import { minimumWindowSize, resizeWindow, settled } from "./layout";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
@@ -283,17 +283,6 @@ test("the record's model menu lists each level's models, walks by keys, and a pi
     await page.keyboard.press("Escape");
   });
 
-  await test.step("a pick of the checked Auto only closes the menu", async () => {
-    const before = await view(page, task.id);
-    await pressKey(trigger, "ArrowDown");
-    await page.keyboard.press("ArrowRight");
-    await expect(item(page, "auto:premium")).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(menus(page)).toHaveCount(0);
-    await expect(recordCard(page).getByRole("alert")).toHaveCount(0);
-    expect((await view(page, task.id))?.modelSwitch).toEqual(before?.modelSwitch);
-  });
-
   await test.step("Auto at Normal, whose pick is the running model, ends the waiting switch", async () => {
     await pressKey(trigger, "ArrowDown");
     await page.keyboard.press("ArrowDown");
@@ -329,6 +318,30 @@ test("the record's model menu lists each level's models, walks by keys, and a pi
     expect((await view(page, task.id))?.modelSwitch).toBeUndefined();
     expect((await view(page, task.id))?.model).toBe(`xai/${GROK}`);
     expect(mock.heldRequests()).toBe(1);
+  });
+
+  // With no switch waiting, a pick that reached the host here was refused in
+  // red: the task already runs on that model.
+  await test.step("a pick of the checked model only closes the menu", async () => {
+    const before = await view(page, task.id);
+    await pressKey(trigger, "ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    const running = item(page, `model:medium:xai/${GROK}`);
+    await expect(running).toBeFocused();
+    await expect(running).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Enter");
+    await expect(menus(page)).toHaveCount(0);
+    // The same ask sent after the pick answers after any the menu sent: the
+    // host refuses it, so the menu's own would have drawn that refusal by now.
+    const asked = await page.evaluate(
+      ([id, model]) => window.infinitary.task.switchModel(id, { model }),
+      [task.id, `xai/${GROK}`] as const,
+    );
+    expect(asked.ok).toBe(false);
+    await nextFrame(page);
+    await expect(recordCard(page).locator("[data-record-model-menu-error]")).toHaveCount(0);
+    expect((await view(page, task.id))?.modelSwitch).toEqual(before?.modelSwitch);
   });
 
   await test.step("at the smallest window the submenu sits beside its panel, inside the window", async () => {

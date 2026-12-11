@@ -405,10 +405,13 @@ export class Router {
     const assigned = this.options.slots?.placements() ?? [];
     const has = (models: readonly PiModelRef[], ref: PiModelRef) =>
       models.some((model) => servedModelKey(model) === servedModelKey(ref));
+    // A computer's pool keeps what only Use on leaves out in `leftOut`, and
+    // models admitted by slot membership alone in `unowned`: both are served there.
+    const served = [...pooled, ...(options.pool?.leftOut ?? []), ...(options.pool?.unowned ?? [])];
+    const usable = [...input.available, ...(input.unowned ?? [])];
     return (assigned.length > 0 ? assigned : placedModels(input)).map(({ ref, slots }) => {
-      // Served here, but Use on, the crew's approval mode or the reader fence leaves it out.
-      const miss =
-        has(pooled, ref) && !has(input.available, ref) ? "kept" : preferenceMissKind(input, ref);
+      // Served, but Use on, the crew's approval mode or the reader fence leaves it out.
+      const miss = has(served, ref) && !has(usable, ref) ? "kept" : preferenceMissKind(input, ref);
       return { ref, slots, ...(miss ? { miss } : {}) };
     });
   }

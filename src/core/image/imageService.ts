@@ -283,7 +283,6 @@ export function imageAccountsOf(
     id: string;
     providerId: string;
     enabled: boolean;
-    keepGoingOnCredits?: boolean;
   }[],
   quota: Pick<QuotaSnapshotView, "providers"> | null | undefined,
   now: number,
@@ -301,12 +300,9 @@ export function imageAccountsOf(
         enabled: account.enabled,
         ...(row?.plan ? { plan: row.plan } : {}),
         spent: remaining !== undefined && remaining <= 0,
-        onCredits: answersOnCredits(
-          row && {
-            ...row,
-            keepGoingOnCredits: row.keepGoingOnCredits ?? account.keepGoingOnCredits === true,
-          },
-        ),
+        // Keep going on credits as the reading's stamp gives it, as routing reads
+        // it: the stamp drops the switch once the provider refused the account.
+        onCredits: answersOnCredits(row),
       };
     });
 }

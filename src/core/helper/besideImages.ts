@@ -29,9 +29,7 @@ export type HomeImageChoice = {
 
 /** What this computer gives its pictures: its own accounts and allowance. */
 export type BesideImagesHere = {
-  accounts: () => Promise<
-    readonly { id: string; providerId: string; enabled: boolean; keepGoingOnCredits?: boolean }[]
-  >;
+  accounts: () => Promise<readonly { id: string; providerId: string; enabled: boolean }[]>;
   allowance: () => Promise<QuotaSnapshotView | null | undefined>;
   /** The accounts here a request met OpenAI's refusal for the plan on (`PlanRefusals`). */
   refusals: PlanRefusals;

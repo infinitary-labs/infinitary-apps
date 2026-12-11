@@ -480,6 +480,27 @@ describe("a Codex account's picture facts", () => {
     });
   });
 
+  // The review's finding on this change: the switch is read from the reading's
+  // stamp alone, which drops it once the provider refused the account, here
+  // and on a computer that runs work alike (docs/helper.md, "A new feature").
+  it("reads Keep going on credits from the reading alone, not from the account's own switch", () => {
+    // A vault row as the vault keeps it, with its own switch on.
+    const switchedOn = {
+      id: "acct-a",
+      providerId: "openai-codex",
+      enabled: true,
+      keepGoingOnCredits: true,
+    };
+    expect(
+      imageAccountsOf(
+        [switchedOn],
+        { providers: [reading({ used: 100 })] },
+        NOW,
+        "openai-codex",
+      )[0],
+    ).toMatchObject({ spent: true, onCredits: false });
+  });
+
   it("reads a Free plan as the reading names it", () => {
     expect(read(reading({ plan: "free" }))).toMatchObject({ plan: "free" });
   });

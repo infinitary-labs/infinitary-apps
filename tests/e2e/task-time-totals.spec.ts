@@ -47,18 +47,22 @@ function weekCardBody(): string {
   ).join("");
   return (
     "<p>Tasks with kept time this week: <b data-tasks>0</b></p>" +
+    "<p class='inf-muted'>Answers: <span data-answers>0</span><span data-mount></span><span data-refused></span></p>" +
     `<figure aria-label="Minutes by lane">${rows}` +
     "<script>(function () {" +
-    "var since = Date.now() - 7 * 24 * 60 * 60 * 1000;" +
+    "var since = Date.now() - 7 * 24 * 60 * 60 * 1000, answers = 0;" +
+    // Which mount of the frame drew it, so a redraw reads apart from a fresh mount.
+    "document.querySelector('[data-mount]').dataset.mount = String(Math.random());" +
     `inf.subscribe("sql", { sql: ${JSON.stringify(WEEK_QUERY)}, params: [since] }, function (value) {` +
-    "var most = 1, tasks = 0;" +
+    "var most = 1, tasks = 0; answers += 1;" +
+    "document.querySelector('[data-answers]').textContent = String(answers);" +
     "value.rows.forEach(function (row) { most = Math.max(most, row.minutes); tasks = Math.max(tasks, row.tasks); });" +
     "document.querySelector('[data-tasks]').textContent = String(tasks);" +
     "value.rows.forEach(function (row) {" +
     "var line = document.querySelector('[data-lane=\"' + row.lane + '\"]'); if (!line) return;" +
     "line.querySelector('[data-minutes]').textContent = String(Math.round(row.minutes));" +
     "line.querySelector('[data-bar]').style.width = Math.round((200 * row.minutes) / most) + 'px';" +
-    "}); });" +
+    "}); }, function (error) { document.querySelector('[data-refused]').textContent = error.code; });" +
     "})();</script></figure>"
   );
 }
@@ -197,12 +201,21 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1280, height: 860 });
 
-    await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
-      expect((await keptOf(page, earlier.id)).rows).toEqual([]);
-      expect((await keptOf(page, harbour.id)).rows).toEqual([]);
-      await showCard(page, CARD_TITLE);
-      await expect(cardBody(page, CARD_TITLE).locator("[data-tasks]")).toHaveText("0");
-    });
+    const before =
+      await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
+        expect((await keptOf(page, earlier.id)).rows).toEqual([]);
+        expect((await keptOf(page, harbour.id)).rows).toEqual([]);
+        await showCard(page, CARD_TITLE);
+        const body = cardBody(page, CARD_TITLE);
+        // The card's read is granted and answered before any task keeps time.
+        await expect(body.locator("[data-answers]")).not.toHaveText("0");
+        await expect(body.locator("[data-refused]")).toHaveText("");
+        await expect(body.locator("[data-tasks]")).toHaveText("0");
+        return {
+          mount: await body.locator("[data-mount]").getAttribute("data-mount"),
+          answers: Number(await body.locator("[data-answers]").textContent()),
+        };
+      });
 
     await test.step("Close as done keeps every lane's minutes, the same the Timeline tab reads", async () => {
       await expandDock(page, "now");
@@ -236,6 +249,11 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
       await showCard(page, CARD_TITLE);
       const body = cardBody(page, CARD_TITLE);
       await expect(body.locator("[data-tasks]")).toHaveText("1");
+      // The same mount answered again: the close redrew the card it had drawn.
+      await expect(body.locator("[data-mount]")).toHaveAttribute("data-mount", before.mount ?? "");
+      expect(Number(await body.locator("[data-answers]").textContent())).toBeGreaterThan(
+        before.answers,
+      );
       await expect(body.locator('[data-lane="working"] [data-minutes]')).toHaveText("25");
       await expect(body.locator('[data-lane="checks"] [data-minutes]')).toHaveText("15");
     });

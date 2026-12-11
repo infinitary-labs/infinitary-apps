@@ -331,7 +331,7 @@ export class TaskWriter {
       if (!record || record.closedAt === null) continue;
       try {
         this.write(() => {
-          this.store.times.keep(id, read(record), this.now());
+          this.store.times.keep(id, read(record));
           this.touch(id);
         })();
       } catch (caught) {

@@ -28,18 +28,18 @@ export class TaskTimeStore {
    * The task's totals at this close, in place of any an earlier close kept:
    * a task reopened and closed again keeps only its newest close's.
    */
-  keep(taskId: string, time: TaskTime, at: number): void {
+  keep(taskId: string, time: TaskTime): void {
     if (!this.exists()) return;
     // i18n-exempt: SQL, never shown to a person
     prepared(this.db, "DELETE FROM task_time_totals WHERE task_id = ?").run(taskId);
     const insert = prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      `INSERT INTO task_time_totals (task_id, lane, total_ms, from_at, to_at, kept_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO task_time_totals (task_id, lane, total_ms, from_at, to_at)
+       VALUES (?, ?, ?, ?, ?)`,
     );
     for (const lane of time.lanes)
-      insert.run(taskId, lane.lane, Math.round(lane.totalMs), time.from, time.to, at);
+      insert.run(taskId, lane.lane, Math.round(lane.totalMs), time.from, time.to);
   }
 
   /** Every row of a task: its own purge. */

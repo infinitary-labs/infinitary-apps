@@ -1715,7 +1715,6 @@ export const MIGRATIONS: readonly Migration[] = [
     total_ms INTEGER NOT NULL,
     from_at INTEGER NOT NULL,
     to_at INTEGER NOT NULL,
-    kept_at INTEGER NOT NULL,
     PRIMARY KEY (task_id, lane)
   ) WITHOUT ROWID;
   CREATE INDEX IF NOT EXISTS task_time_totals_to ON task_time_totals (to_at);

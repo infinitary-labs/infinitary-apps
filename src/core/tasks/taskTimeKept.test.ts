@@ -70,7 +70,12 @@ const readWithTurn =
 describe("a finished task's time, kept", () => {
   it("keeps the whole and every lane's minutes at the close, one row per lane", () => {
     const { db, tasks, setClock } = world();
-    tasks.keepTimeAtClose(readWithTurn(tasks));
+    const read = readWithTurn(tasks);
+    let reads = 0;
+    tasks.keepTimeAtClose((record) => {
+      reads += 1;
+      return read(record);
+    });
     const task = seedTask(tasks, { id: "harbour", title: "Chart the harbour", status: "queued" });
     setClock(5);
     tasks.starts.dispatch(task.id, {
@@ -96,10 +101,11 @@ describe("a finished task's time, kept", () => {
     });
     for (const row of kept.values())
       expect(row).toMatchObject({ key: task.key, whole_minutes: 95 });
-    // Later reads of the closed task write nothing more.
+    expect(reads).toBe(1);
+    // A later write on the closed task reads and keeps nothing more.
     setClock(200);
     tasks.note(task.id, "A line after the close", {});
-    expect(keptOf(db, task.id).get("nothing-recorded")?.minutes).toBe(65);
+    expect(reads).toBe(1);
   });
 
   it("keeps nothing for a task closed before, and fills nothing in afterwards", () => {

@@ -86,8 +86,9 @@ export function startHomeTaskProtocol({
 } {
   const late: LateTaskFacts = {};
   const { timeline, crewActions, crewTranscripts, crewTurns } = crewRecords;
-  // Where a task's time went, from what each owner keeps, read now and never
-  // stored; the record's Timeline tab and the crew's tasks key read share it.
+  // Where a task's time went, from what each owner keeps, read now; the
+  // record's Timeline tab and the crew's tasks key read share it, and only a
+  // close keeps its totals (docs/task-record.md, "A finished task's time, kept").
   const timeOf = (record: TaskRecord, events: readonly TaskEvent[] = tasks.timeline(record.id)) =>
     taskTimeFrom({
       record,

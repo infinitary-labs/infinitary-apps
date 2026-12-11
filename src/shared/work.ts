@@ -585,9 +585,9 @@ export const workRequests = {
     response: doneSchema,
   },
   /**
-   * The home's Image generation switch, and the Codex model a picture
-   * session uses where the crewmate does not own the account, asked before
-   * each `generate_image` call the computer runs beside the crewmate
+   * The home's Image generation switch, and the cheapest Codex model work
+   * may use, which every picture session runs on, asked before each
+   * `generate_image` call the computer runs beside the crewmate
    * (`image-generation.md`).
    */
   "inf:work:image-choice": {

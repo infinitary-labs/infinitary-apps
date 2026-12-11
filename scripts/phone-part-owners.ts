@@ -417,7 +417,7 @@ export function phoneFileOwners(path: string): string[] {
 }
 /** Test files are owned by their declaration consumers in affected-phone, never a broad app exemption. */
 export function unownedPhoneFiles(paths: readonly string[]): string[] {
-  return paths.filter((path) => path.startsWith("ios/") &&
+  return paths.filter((path) => path.startsWith("ios/") && !path.endsWith("/.architecture.json") &&
     !/\/(?:InfinitaryUITests|InfinitaryTests|Tests)\//.test(path) && !phoneFileOwners(path).length);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

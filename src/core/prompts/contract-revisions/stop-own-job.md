@@ -2,7 +2,7 @@
 
 An investigation of a slow rebuild found a Pi crewmate waiting an hour on its own earlier test job, which held its working copy: nothing it could run stopped one job, since the job manager stopped jobs only for a whole task or at quit, and the job's heavy run had taken its own place in the line, out of reach of its group. The captain approved part H of that plan: a crewmate stops one of its own background jobs by its id.
 
-The one served home is the bash tool's job receipt (`backgroundJobReceipt`, `src/core/pi/bashWords.ts`), served only to a shell that has the load command; the load command's own help and `cancel` description say the same. The stopped job's end is the existing `job-exit` wake, worded as a job the crewmate stopped. The first mate's fixed prompt is unchanged; a receipt grows by about 15 tokens by the app's characters-per-four estimate.
+The command is served in three places: the bash tool's job receipt (`backgroundJobReceipt`, `src/core/pi/bashWords.ts`), served only to a shell that has the load command; the load command's own help and `cancel` description; and a timed wait's steer about a job the job manager runs, which names the job's id and the cancel. The stopped job's end is the existing `job-exit` wake, worded as a job the crewmate stopped. The first mate's fixed prompt is unchanged; a receipt grows by about 15 tokens by the app's characters-per-four estimate.
 
 ## Served sentence ledger
 

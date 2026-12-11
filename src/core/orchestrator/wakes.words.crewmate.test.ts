@@ -817,6 +817,22 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         'The time this task was waiting for has come. Your background job 30d411a0 is still running after 1h: "pnpm test:repeats". Read its output so far: if it is stuck or waiting on something that will not come, stop it with `infinitary-load-axi cancel 30d411a0` and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
     },
     {
+      // The host's key for a Claude client's unnamed work is no id the crewmate saw.
+      name: "with a Claude client's unnamed background work",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: {
+            command: "background work in the Claude client",
+            runMs: 1_260_000,
+            jobId: "client-4740c721",
+          },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job is still running after 21m: "background work in the Claude client". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    {
       name: "with a Claude client's background task",
       wake: {
         facts: {
@@ -825,7 +841,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        'The time this task was waiting for has come. Your background job bybac1mss is still running after 21m: "Run the long suite". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+        'The time this task was waiting for has come. Your background job is still running after 21m: "Run the long suite". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
     },
     {
       name: "bare",

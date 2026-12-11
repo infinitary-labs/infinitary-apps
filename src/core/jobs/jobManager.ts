@@ -74,6 +74,19 @@ export const JOB_STOP_GRACE_MS = 5_000;
  */
 export type JobStop = { jobId: string; already: boolean; groups: number; unread?: true };
 
+/**
+ * A task's load grant on the computer whose job manager runs its shell,
+ * with the stop of its own background jobs beside its runs' cancel. The one
+ * composition the home and the stop-by-id test share.
+ */
+export function withJobStop<Load extends object>(
+  load: Load,
+  jobs: Pick<JobManager, "stopOwned">,
+  taskId: string,
+): Load & { stopJob: (jobId: string) => Promise<JobStop | undefined> } {
+  return { ...load, stopJob: (jobId: string) => jobs.stopOwned(taskId, jobId) };
+}
+
 export type BashOutcome =
   | { kind: "done"; exitCode: number | null; output: string }
   | { kind: "job"; jobId: string; tail: string };

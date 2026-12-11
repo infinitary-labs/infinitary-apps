@@ -11,7 +11,8 @@ import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
 import { LoadLine } from "../placed/loadLine";
 import { forkChildProcess } from "../sql/forkChildProcess";
-import { type JobExit, JobManager, type JobStop } from "./jobManager";
+import { createEventBashTool } from "../pi/bashTool";
+import { type JobExit, JobManager, type JobStop, withJobStop } from "./jobManager";
 
 const exec = promisify(execFile);
 
@@ -75,10 +76,11 @@ async function command(
  * task or at quit, and the job's heavy run had taken its own place in the
  * line, in a process group of its own. A crewmate now stops one of its own
  * jobs with its load command's cancel, by the id its shell answered.
- * Fixture: the real job manager running a background job in a task's shell,
- * whose command takes its own place through the real native load wrapper,
+ * Fixture: the crewmate's bash tool and the home's load grant
+ * (`withJobStop`), the real job manager running a background job in a task's
+ * shell, whose command takes its own place through the real native load wrapper,
  * as a self-placing gate does; the real task channel and command processes.
- * Failure: another task's cancel reaching the job, the owner's cancel leaving
+ * Failure: a receipt without the command, another task's cancel reaching the job, the owner's cancel leaving
  * the heavy run's group running or its place held, or the end told other
  * than once, as the owner's stop.
  */
@@ -103,21 +105,37 @@ describe.skipIf(process.platform === "win32")("stopping a task's own background 
     });
     channels.push(channel);
     const owner = channel.grant("owner", {
-      load: { ...line.forTask("owner"), stopJob: (id) => jobs.stopOwned("owner", id) },
+      load: withJobStop(line.forTask("owner"), jobs, "owner"),
     });
     const other = channel.grant("other", {
-      load: { ...line.forTask("other"), stopJob: (id) => jobs.stopOwned("other", id) },
+      load: withJobStop(line.forTask("other"), jobs, "other"),
     });
 
-    const started = await jobs.run({
-      ownerId: "owner",
-      command: `"${launcher}" run --processors 4 --memory-mib 4096 -- "${process.execPath}" -e "setInterval(() => {}, 1000)"`,
-      cwd: dir,
-      background: true,
-      shell: owner,
-    });
-    if (started.kind !== "job") throw new Error("the command did not become a job");
-    const jobId = started.jobId;
+    // The crewmate's own bash tool, in a shell that has the load command.
+    const bash = createEventBashTool(
+      (input) =>
+        jobs.run({
+          ownerId: "owner",
+          command: input.command,
+          cwd: dir,
+          background: true,
+          shell: owner,
+        }),
+      true,
+    );
+    const receipt = await bash.execute(
+      "c1",
+      {
+        command: `"${launcher}" run --processors 4 --memory-mib 4096 -- "${process.execPath}" -e "setInterval(() => {}, 1000)"`,
+      },
+      undefined,
+      undefined,
+      {} as Parameters<typeof bash.execute>[4],
+    );
+    const text = (receipt.content[0] as { text: string }).text;
+    const jobId = /background job ([0-9a-f]{8});/.exec(text)?.[1];
+    if (!jobId) throw new Error(`the command did not become a job: ${text}`);
+    expect(text).toContain(`To stop it early, run \`infinitary-load-axi cancel ${jobId}\`.`);
     await expect
       .poll(() => line.snapshot().runs.map((run) => [run.taskId, run.state]), { timeout: 15_000 })
       .toEqual([["owner", "running"]]);

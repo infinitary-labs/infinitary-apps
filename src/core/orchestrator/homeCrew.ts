@@ -23,7 +23,7 @@ import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
 import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
-import type { JobManager } from "../jobs/jobManager";
+import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -476,10 +476,7 @@ export function startHomeCrew({
             : {}),
           load: {
             // A crewmate here stops its own background job with its run cancel.
-            forTask: (taskId: string) => ({
-              ...loadLine.forTask(taskId),
-              stopJob: (jobId: string) => jobs.stopOwned(taskId, jobId),
-            }),
+            forTask: (taskId: string) => withJobStop(loadLine.forTask(taskId), jobs, taskId),
             available: (machine: string) =>
               machine === LOCAL_MACHINE_ID ||
               (placed.keepsTaskCommands(machine) && computerLoads.supports(machine)),

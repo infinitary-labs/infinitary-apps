@@ -206,9 +206,15 @@ export function unnamedBackgroundWork(computer?: string): string {
   return computer ? `background work on ${computer}` : "background work in the Claude client";
 }
 
+/**
+ * A timed wait's words about its running job. The id is named only where
+ * the steer names the cancel (`JOB_ID`); a Claude client's background work
+ * reaches here under a host-internal key the crewmate never saw.
+ */
 function jobWords(job: { command: string; runMs: number; jobId?: string }): string {
+  const id = job.jobId && JOB_ID.test(job.jobId) ? `${job.jobId} ` : "";
   // i18n-exempt: a wake served to the crewmate's model, never shown to a person
-  return `background job ${job.jobId ? `${job.jobId} ` : ""}is still running after ${formatDurationShort(job.runMs)}: "${job.command}".`;
+  return `background job ${id}is still running after ${formatDurationShort(job.runMs)}: "${job.command}".`;
 }
 
 /**

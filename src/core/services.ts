@@ -116,10 +116,7 @@ import { reconcileModelNews, reportsOf } from "./routing/modelNews";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
-import { exaFreeUrl } from "./search/exaSearch";
-import { homeWebSearch } from "./search/homeWebSearch";
-import { keyedServiceUrl } from "./search/keyedSearch";
-import { searchKeys } from "./search/searchKeys";
+import { openHomeWebSearch } from "./search/openHomeWebSearch";
 import type { SecretBroker } from "./secrets/brokers";
 import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
@@ -956,19 +953,11 @@ export async function createServices(
     githubGateway,
   });
   const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
-  // The search services the person adds with their own keys, kept in Secrets (docs/web-search.md).
-  const webSearchKeys = searchKeys({
+  // The search services the person adds with their own keys and the routed search (docs/web-search.md).
+  const { webSearchKeys, webSearch } = openHomeWebSearch({
     keys: integrationKeys,
     settings,
-    urls: {
-      brave: keyedServiceUrl("brave", host.app.packaged),
-      "exa-key": keyedServiceUrl("exa-key", host.app.packaged),
-    },
-  });
-  // The app's routed web search, from the Web search list (docs/web-search.md).
-  const webSearch = homeWebSearch({
-    services: webSearchKeys,
-    choice: () => settings.getWebSearch(),
+    packaged: host.app.packaged,
     accounts: (providerId) => vault.list(providerId),
     sessions: sessionFactories,
     bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
@@ -981,7 +970,6 @@ export async function createServices(
       return { available: slots.routable(pool.available).models, catalog: pool.catalog };
     },
     recordUsage,
-    exaUrl: exaFreeUrl(host.app.packaged),
   });
   // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
   // reading each computer's accounts through the port once it is built below.

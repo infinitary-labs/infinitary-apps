@@ -162,12 +162,17 @@ class HomesJourney : Journey() {
         tap(By.res("settings-button"))
         tap(By.res("settings-appearance"))
         val tile = By.res(Pattern.compile("phone-theme-own-.*"))
-        requireVisible(By.res("phone-theme-yours"), "Appearance lists the first computer's own theme under Yours")
-        repeat(6) {
+        // Yours sits below the built-in themes, off a small screen, and a node scrolled off screen is not listed, so the
+        // heading is looked for at each step of the scroll down to the tile.
+        var yours = false
+        for (step in 0 until 6) {
+            yours = yours || device.hasObject(By.res("phone-theme-yours"))
             val found = waitFor(tile, 2_000)
-            if (found != null && found.visibleBounds.height() > found.visibleBounds.width() / 2) return@repeat
+            if (found != null && found.visibleBounds.height() > found.visibleBounds.width() / 2) break
             waitFor(By.res("settings-sheet"))?.scroll(Direction.DOWN, 0.6f)
         }
+        yours = yours || device.hasObject(By.res("phone-theme-yours"))
+        assertTrue("Appearance lists the first computer's own theme under Yours\n${dump()}", yours)
         tap(tile)
         assertTrue("The own theme is picked\n${dump()}", device.wait(Until.hasObject(By.res(Pattern.compile("phone-theme-own-.*")).selected(true)), WAIT_MS))
         tap(By.res("settings-back"))

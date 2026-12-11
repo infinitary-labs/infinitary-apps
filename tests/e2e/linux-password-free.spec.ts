@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { type ElectronApplication, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { thisDeviceSystem } from "../../src/core/platform";
 import { buildDownloadUrl, buildUpdateTarget } from "../../src/core/update/updateChannels";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -53,19 +53,6 @@ function debBuild(version: string) {
  * removes it, `sudo -n -k -l` answers whether it stands, and the updater
  * installs the offered version. Every call is logged.
  */
-/**
- * Brings one of the two windows to the top of the virtual display before its
- * picture: a covered Linux window paints about once a second, so a picture of
- * it can show a frame from before its last change (`paintLikeAMac` in launch.ts).
- */
-async function raise(app: ElectronApplication): Promise<void> {
-  await app.evaluate(({ BrowserWindow }) => {
-    const window = BrowserWindow.getAllWindows()[0];
-    window?.showInactive();
-    window?.moveTop();
-  });
-}
-
 function rootCommands() {
   const dir = scratchDir("fm-password-free-root-");
   const rule = join(dir, "rule");
@@ -164,7 +151,6 @@ test("a deb copy's updates with no password: the yes, Turn off, and a far window
     await runFromSearch(view.app, view.page, "updates.home");
     const row = view.page.locator('[data-home-update="elsewhere"]');
     await expect(row.locator("[data-password-free-line] code")).toHaveText(ALLOW_UPDATES_LINE);
-    await raise(view.app);
     await regionShot(row, test.info().outputPath("evidence/home-update-row-line.png"));
 
     // The line run at that computer: a pressed check reads the rule again.
@@ -173,7 +159,9 @@ test("a deb copy's updates with no password: the yes, Turn off, and a far window
     const on = version.locator('[data-password-free="on"]');
     await expect(on).toContainText(m.updatePasswordFreeOn());
     await expect(version.locator('[data-password-free="off"]')).toHaveCount(0);
-    await raise(home.app);
+    // Settings was already open, so nothing else waits out the search's blurred
+    // backdrop, which outlives its dialog through the closing fade.
+    await expect(home.page.locator("[data-command-search-backdrop]")).toHaveCount(0);
     await regionShot(version, test.info().outputPath("evidence/version-row-on.png"));
 
     // The far window's row, read again as Settings opens, now offers Update from here, with no line.
@@ -182,7 +170,6 @@ test("a deb copy's updates with no password: the yes, Turn off, and a far window
     const offered = view.page.locator('[data-home-update="offered"]');
     await expect(offered).toBeVisible();
     await expect(offered.locator("[data-password-free-line]")).toHaveCount(0);
-    await raise(view.app);
     await regionShot(offered, test.info().outputPath("evidence/home-update-row-offered.png"));
 
     // Turn off takes the rule back with no password, and the tick returns.

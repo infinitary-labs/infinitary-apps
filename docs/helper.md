@@ -510,7 +510,7 @@ A copy from before the restart prints its usage and exits 2, which the home read
 ### Saving its work before an update
 
 A run whose hello lists `work-update-saving` saves its own crew's work before its home updates it, by any of the home's routes, the way the home's own update saves the home's work (`UpdateSaves.saveForUpdate`, `src/core/helper/updateSaves.ts`; `docs/alpha.md`, "Saving work before an update").
-If the home does not list `antigravity-on-computers` and a running Antigravity turn or a pending event needs that change, this computer refuses before holding new turns.
+If the home does not list the change a running Antigravity or Cursor turn or a pending event needs (`antigravity-on-computers`, `cursor-agent-on-computers`), this computer refuses before holding new turns.
 It keeps the pending events in order and sends them when a home that lists the change reconnects.
 
 This computer, not the home, decides when its work is saved:
@@ -744,7 +744,7 @@ No new kind of message carries it: both directions ride the connection's own `in
 A home opens one for a task whose record names this computer (`task_execution.device_id`, below), which a project's Runs on sets (below, "Runs on").
 
 - **What runs here.**
-  The real Pi, Claude, or Antigravity conversation, with the crewmate's file tools and shell in the task's own working copy here (below, "Its working copies"), and this Mac's own sign-ins: Claude on this macOS user's own client and each account's own folder, or the token command set up for Claude Code here (`docs/claude-client.md`, "Access a company set up"), Pi with an agent folder of its own, or Antigravity on this computer’s installed program and Google sign-in when both peers list `antigravity-on-computers` (`startConversations`, `src/core/helper/conversations.ts`).
+  The real Pi, Claude, or Antigravity conversation, with the crewmate's file tools and shell in the task's own working copy here (below, "Its working copies"), and this Mac's own sign-ins: Claude on this macOS user's own client and each account's own folder, or the token command set up for Claude Code here (`docs/claude-client.md`, "Access a company set up"), Pi with an agent folder of its own, Antigravity on this computer’s installed program and Google sign-in when both peers list `antigravity-on-computers`, or Cursor on this computer’s installed Grok Build and Cursor sign-in when both list `cursor-agent-on-computers` (`startConversations`, `src/core/helper/conversations.ts`).
   A Pi conversation binds to one of this computer's own accounts for its provider (`bindHere`): the one the home named when it is this computer's, else the one preferred here, else the first that can serve; with none it is refused as having no sign-in here, and never borrows the home's.
   A Claude conversation names this computer's own Claude account the same way, from the sign-ins it already keeps without loading them for it, and with none here it runs on this user's login under no account (`CLAUDE_LOGIN_HERE`), never under the home's.
   The conversation's state names that account to the home (`PlacedState.accountId`), so what its turns spend and meet is that account's (below, "Its own sign-ins").
@@ -1550,6 +1550,7 @@ Nothing moves on its own, and a move between two computers in reach is unchanged
 ## Its own sign-ins
 
 When both computers list `antigravity-on-computers`, a work computer offers its own Antigravity sign-in and runs Gemini crewmates on it (see [On a computer that runs work](antigravity-client.md#on-a-computer-that-runs-work)).
+When both list `cursor-agent-on-computers`, a work computer with Grok Build installed offers its own Cursor sign-in and runs Cursor crewmates on it (see [On a computer that runs work](cursor-agent-client.md#on-a-computer-that-runs-work)).
 From `computer-sign-in-another`, `inf:sign-ins:start` carries `another`, so the home's Sign in with another Google account runs that computer's own Google sign-in with no check; the home refuses it in words for a computer without the change.
 
 A computer that runs work signs in to its own subscriptions, and a task it runs uses only those (design skill `components/devices/SignInOnAMac`).

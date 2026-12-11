@@ -465,8 +465,8 @@ What is in place:
   It joins a home with a link and a typed yes, says which computer and macOS user it is, keeps its own locked folder, and keeps dialing the home; the home refuses it as its own macOS user on its own Mac, and on another major it takes no new work.
   When the home opens a crewmate's conversation there, that conversation runs in this process (`docs/helper.md`, "Holding a conversation").
 - **Placed sessions** (`src/core/placed/`, `docs/helper.md`): a crewmate whose task names a computer that runs work opens through that computer's factories (`PlacedSessions.factories`), one `SessionFactory` per backend, on the same `ModelSession` contract (§2).
-  Pi, Claude, or Antigravity runs there, in that computer's working copy and on its own sign-in; the home drives it by orders and keeps the cards, reports and a copy of the record.
-  Both computers must list `antigravity-on-computers` for placed Antigravity.
+  Pi, Claude, Antigravity or `cursor-agent` runs there, in that computer's working copy and on its own sign-in; the home drives it by orders and keeps the cards, reports and a copy of the record.
+  Both computers must list `antigravity-on-computers` for placed Antigravity, and `cursor-agent-on-computers` for placed `cursor-agent`.
   Each placed factory refuses another machine, another backend's binding, and anything but a crewmate's rolling coding conversation.
   The factories on this Mac still refuse any machine but `"local"` (`LOCAL_MACHINE_ID`); the first mate's seat and a question open only there.
   `task_started.machineId` names the computer the conversation runs on.
@@ -751,10 +751,11 @@ The Cursor backend that was removed keeps its id, `cursor`, retired: a stored ac
 
 A Cursor plan runs crewmates again under a new id, `cursor-agent`, through Grok Build, Cursor's agent program the person installed, in its mode for other apps (outside request #379, `docs/cursor-agent-client.md`).
 
-- **Crewmates only, on this computer.**
-  The catalog entry's only role is crewmate: no first mate's seat, no one-off question, no crewmate on another computer, and no unsafe data reader, since the program's own tools cannot be fenced to reads (`providerFencesReaders`).
+- **Crewmates only, on each computer's own sign-in.**
+  The catalog entry's only role is crewmate: no first mate's seat, no one-off question and no unsafe data reader, since the program's own tools cannot be fenced to reads (`providerFencesReaders`).
+  A computer that runs work signs in and runs Cursor crewmates on its own installed program when both computers list `cursor-agent-on-computers`.
 - **The program's own sign-in, in a folder of the account's own.**
-  `grok login` runs with `accounts/cursor-agent/<id>/home` as the program's home, and every later run uses the same folder; the app checks only that the program's sign-in file exists, and never reads, copies or sends it.
+  `grok login` runs with `accounts/cursor-agent/<id>/home` holding the program's own folder (its home too on macOS and Linux), and every later run uses the same folder; the app checks only that the program's sign-in file exists, and never reads, copies or sends it.
 - **Nothing of the person's own reaches the program.**
   Before each conversation the session asks the program what it would load (`grok inspect --json`) and refuses to start when anything comes from outside the working copy; the person's own instructions reach a crewmate only through the app's instructions, under the personal opt-in.
 - **One active account.**

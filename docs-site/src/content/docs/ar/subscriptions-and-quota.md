@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
   "#your-cursor-plan-through-grok-build":
-    "2059bcdb0d6aa3b1"
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -144,6 +144,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 إذا كان Grok Build، برنامج الوكيل من Cursor، مثبّتًا على حاسوبك، فإن **إضافة حساب** تعرض أيضًا **Cursor**، ليعمل أفراد طاقمك على النماذج في باقة Cursor الخاصة بك، مثل نماذج Claude وGPT وGemini وGrok وKimi وGLM.
 ومن دونه يبقى زر **Cursor** معطّلًا ويطلب تثبيت Grok Build أولًا.
 يشغّل Cursor أفراد الطاقم فقط، وعلى الحاسوب الذي تسجّل الدخول عليه فقط: أما نائب القبطان وأفراد الطاقم الذين يقرؤون بيانات من الخارج فيستخدمون حساباتك الأخرى.
+يمكن أيضًا لجهاز كمبيوتر مقترن ينفّذ العمل استخدام تثبيت Grok Build وتسجيل الدخول إلى Cursor الخاصين به.
 
 قبل أن تسجّل الدخول، يقتبس Infinitary سياسة الاستخدام المقبول من Cursor، التي تحظر الوصول إلى خدمتها «through automated or non-human means, whether through a bot, script, or otherwise».
 قد تَعُدّ Cursor أفراد الطاقم الذين يشغّلهم تطبيق آخر وصولًا من هذا النوع، وإذا رأت أن استخدامًا ما يخالف شروطها، فيمكنها تعليق حسابك أو إنهاؤه.

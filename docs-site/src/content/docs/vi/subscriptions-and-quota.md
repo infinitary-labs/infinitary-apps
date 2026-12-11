@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
   "#your-cursor-plan-through-grok-build":
-    "2059bcdb0d6aa3b1"
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -144,6 +144,7 @@ Hạn mức của nó được đọc mỗi năm phút khi đội của bạn l�
 Nếu Grok Build, chương trình agent của Cursor, đã được cài trên máy tính của bạn, **Thêm tài khoản** cũng có **Cursor**, để các thủy thủ có thể làm việc trên các mô hình trong gói Cursor của bạn, như các mô hình Claude, GPT, Gemini, Grok, Kimi và GLM.
 Nếu chưa cài, nút **Cursor** sẽ tắt và nhắc bạn cài Grok Build trước.
 Cursor chỉ chạy thủy thủ, và chỉ trên máy tính nơi bạn đăng nhập: thuyền phó và các thủy thủ đọc dữ liệu bên ngoài dùng các tài khoản khác của bạn.
+Một máy tính đã ghép nối chạy công việc cũng có thể dùng bản cài Grok Build và đăng nhập Cursor của chính nó.
 
 Trước khi bạn đăng nhập, Infinitary trích dẫn chính sách sử dụng được chấp nhận của Cursor, vốn cấm truy cập dịch vụ “through automated or non-human means, whether through a bot, script, or otherwise”.
 Cursor có thể coi các thủy thủ do ứng dụng khác chạy là kiểu truy cập đó, và nếu Cursor cho rằng một cách sử dụng vi phạm điều khoản, họ có thể tạm ngưng hoặc chấm dứt tài khoản của bạn.

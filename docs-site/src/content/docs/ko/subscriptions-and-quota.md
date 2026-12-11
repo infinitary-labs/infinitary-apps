@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
   "#your-cursor-plan-through-grok-build":
-    "2059bcdb0d6aa3b1"
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -144,6 +144,7 @@ Antigravity의 Orchestrator 모델은 Antigravity 안에서만 작동해서 제�
 컴퓨터에 Cursor의 에이전트 프로그램인 Grok Build가 설치되어 있으면 **계정 추가**에 **Cursor**도 나타나서, 선원이 Cursor 요금제의 모델(Claude, GPT, Gemini, Grok, Kimi, GLM 모델 등)로 일할 수 있어요.
 설치되어 있지 않으면 **Cursor** 버튼이 꺼진 채로 먼저 Grok Build를 설치하라고 안내해요.
 Cursor는 선원만, 로그인한 컴퓨터에서만 실행해요. 일등항해사와 외부 데이터를 읽는 선원은 다른 계정을 써요.
+페어링한 작업 컴퓨터도 자체 Grok Build 설치와 Cursor 로그인을 사용할 수 있습니다.
 
 로그인하기 전에 Infinitary는 Cursor 허용 사용 정책을 인용해요. 이 정책은 “through automated or non-human means, whether through a bot, script, or otherwise” 서비스에 접근하는 것을 금지해요.
 Cursor는 다른 앱이 실행하는 선원을 이런 접근으로 볼 수 있고, 약관 위반이라고 판단하면 계정을 정지하거나 해지할 수 있어요.

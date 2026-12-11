@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
   "#your-cursor-plan-through-grok-build":
-    "2059bcdb0d6aa3b1"
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -144,6 +144,7 @@ Antigravity 的 Orchestrator 模型只能在 Antigravity 内使用，因此不�
 如果你的电脑上安装了 Cursor 的智能体程序 Grok Build，**添加账户** 也会提供 **Cursor**，让你的船员使用你 Cursor 套餐里的模型工作，例如 Claude、GPT、Gemini、Grok、Kimi 和 GLM 模型。
 没有安装时，**Cursor** 按钮保持关闭，并提示先安装 Grok Build。
 Cursor 只运行船员，而且只在你登录的那台电脑上运行：你的大副和读取外部数据的船员会使用你的其他账户。
+配对的工作电脑也可以使用自己安装的 Grok Build 和自己的 Cursor 登录。
 
 登录前，Infinitary 会引用 Cursor 的可接受使用政策，该政策禁止“through automated or non-human means, whether through a bot, script, or otherwise”访问其服务。
 Cursor 可能会把其他应用运行的船员视为这种访问；如果它认定某种使用违反其条款，可能会暂停或终止你的账户。

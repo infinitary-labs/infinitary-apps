@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
   "#your-cursor-plan-through-grok-build":
-    "2059bcdb0d6aa3b1"
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -144,6 +144,7 @@ Son quota est lu toutes les cinq minutes pendant que votre équipage travaille d
 Si Grok Build, le programme d’agent de Cursor, est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Cursor**, pour que vos équipiers travaillent avec les modèles de votre forfait Cursor, comme ceux de Claude, GPT, Gemini, Grok, Kimi et GLM.
 Sans lui, le bouton **Cursor** reste désactivé et indique d’installer d’abord Grok Build.
 Cursor ne fait tourner que des équipiers, et seulement sur l’ordinateur où vous vous connectez : votre second et les équipiers qui lisent des données extérieures utilisent vos autres comptes.
+Un ordinateur de travail jumelé peut aussi utiliser sa propre installation de Grok Build et sa propre connexion Cursor.
 
 Avant que vous vous connectiez, Infinitary cite la politique d’utilisation acceptable de Cursor, qui interdit d’accéder à son service « through automated or non-human means, whether through a bot, script, or otherwise ».
 Cursor peut considérer comme un tel accès les équipiers qu’une autre app fait tourner, et s’il estime qu’un usage enfreint ses conditions, il peut suspendre ou fermer votre compte.

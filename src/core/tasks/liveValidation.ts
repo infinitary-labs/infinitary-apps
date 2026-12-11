@@ -5,13 +5,11 @@ import {
   changedShownCheck,
   checkApproval,
   checkValidationRun,
-  currentGap,
   emptyValidation,
   type KeptValidationInput,
   LIVE_VALIDATION_WORDS,
   type LiveValidation,
   latestValidationRun,
-  plannedGap,
   plannedGapProblem,
   sameCheckReach,
   sameScenario,
@@ -486,7 +484,7 @@ export function recordValidation(
       if (
         !permission ||
         permission.state !== "requested" ||
-        (permission.request.head !== context.head && !plannedGap(permission.request)) ||
+        (permission.request.kind !== "gap" && permission.request.head !== context.head) ||
         !context.decision
       )
         fail("Bind an open decision to a current unanswered request.");
@@ -507,7 +505,7 @@ export function recordValidation(
           ))
       )
         fail("One decision approves only one validation request, or the gaps of one version.");
-      if (permission.request.kind === "gap" && !currentGap(state, permission, context.head))
+      if (permission.request.kind === "gap" && !standingGap(state, permission))
         fail("The required gap changed; report and ask about the current gap.");
       if (
         permission.request.kind === "effect" &&
@@ -684,15 +682,12 @@ export function decideValidation(
     if (accepting) {
       // INF-6250 finding 2: a yes to a check covers its later runs and
       // versions, so the version it was asked at does not bind the click; a
-      // crewmate keeps working while the card waits. A planned gap, asked
-      // with the plan before any run, is likewise bound to no version. Other
-      // gaps and effects stay bound to one exact version: an effect others
-      // can see is reviewed at it, and a gap is the current run's.
-      if (
-        permission.request.kind !== "check" &&
-        !plannedGap(permission.request) &&
-        permission.request.head !== input.head
-      )
+      // crewmate keeps working while the card waits. A gap's click, planned
+      // or from a run, counts the same way while the gap it showed still
+      // stands (`standingGap`), since an accepted gap holds for every later
+      // version anyway (INF-11899 part G). An effect stays bound to one
+      // exact version: an effect others can see is reviewed at it.
+      if (permission.request.kind === "effect" && permission.request.head !== input.head)
         throw new StaleValidationDecisionError(
           "The validation request's version changed; ask again.",
         );
@@ -708,7 +703,7 @@ export function decideValidation(
           : !sameScenario(permission.scenario, scenario))
       )
         throw new StaleValidationDecisionError("The validation scenario changed; ask again.");
-      if (permission.request.kind === "gap" && !currentGap(next, permission, input.head))
+      if (permission.request.kind === "gap" && !standingGap(next, permission))
         throw new StaleValidationDecisionError("The required gap changed; ask again.");
       if (
         permission.request.kind === "effect" &&
@@ -857,6 +852,32 @@ function unresolvedWrite(
       previous.bodyDigest === write.bodyDigest
     );
   });
+}
+
+/**
+ * INF-11899 part G: the gap a waiting card showed still stands while its
+ * check's words are unchanged and the newest run still records that same
+ * gap. A commit records no run, so a builder's fix while the card waits
+ * keeps it; a rewording of that check, or a newer run that passes, fails or
+ * records another gap for it, makes the card ask again. A rewording of
+ * another check moves the scenario revision and leaves this gap standing.
+ * A planned gap, asked with the plan before any run, stands while its check
+ * reads the same and can still take a planned gap.
+ */
+export function standingGap(state: LiveValidation, permission: ValidationPermission): boolean {
+  if (permission.request.kind !== "gap") return false;
+  const scenario = state.scenarios.find((item) => item.id === permission.scenario.id);
+  if (!scenario || !sameScenario(permission.scenario, scenario)) return false;
+  if (permission.request.planned) return plannedGapProblem(scenario) === undefined;
+  const run = latestValidationRun(state);
+  const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
+  return (
+    run !== undefined &&
+    run.verdict === "inconclusive" &&
+    observation?.result === "untested" &&
+    observation.missingCapability === permission.request.missingCapability &&
+    observation.reason === permission.request.reason
+  );
 }
 
 /** The latest review of this version, its current evidence and its current scenarios. */

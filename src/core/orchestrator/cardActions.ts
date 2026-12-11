@@ -1002,6 +1002,7 @@ export class CardActions {
               kind: "validation-question-stale",
               card: card.id,
               reason: error.message,
+              ...(card.author === "firstmate" ? { firstmateCard: true as const } : {}),
             },
           },
           { ...SUPERVISOR_STEER, cardId: card.id },
@@ -1015,6 +1016,10 @@ export class CardActions {
     // whole list it now reads; a yes to a check joins that list (INF-4446).
     if ((allowanceOffer || checkYes) && card.taskId)
       this.core.overrides.allowedNoticed(card.taskId);
+    // INF-11899 part G: the first mate's card answered the task's gaps,
+    // which its crewmate never saw, so the app tells it what was accepted.
+    if (validationDecision && card.author === "firstmate" && card.taskId)
+      this.gapsDecidedNotice(card.taskId, card.id);
     const choice: WakeChoice = {
       id: actionId,
       label: chosen.label,
@@ -1302,6 +1307,30 @@ export class CardActions {
    * told once, on a turn of its own, with the words and pictures in it, so
    * work it files from them can name this card as its source.
    */
+  private gapsDecidedNotice(taskId: string, cardId: string): void {
+    const answered = (
+      this.core.options.tasks.get(taskId)?.delivery?.liveValidation?.permissions ?? []
+    ).filter((item) => item.decision?.card === cardId && item.answer);
+    const ids = (state: string) =>
+      answered.filter((item) => item.state === state).map((item) => item.request.id);
+    void this.core.steer
+      .steerInternal(
+        taskId,
+        {
+          facts: {
+            kind: "validation-gaps-decided",
+            card: cardId,
+            accepted: ids("approved"),
+            held: ids("declined"),
+          },
+        },
+        { ...SUPERVISOR_STEER, cardId },
+      )
+      .catch((caught: unknown) => {
+        console.warn("[crew] gap decision notice not delivered:", caught);
+      });
+  }
+
   private carriedOut(card: Card, choice: WakeChoice, taskId: string | undefined): void {
     const wake: TypedWake = {
       facts: {

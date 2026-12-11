@@ -327,10 +327,11 @@ describe("what a picture is booked as costing", () => {
     const listed = await picture(runtime);
     const before = await picture(unlisted);
     expect(listed.picture).toBeDefined();
-    // The stand-in's image tool spends 70 in and 1,400 picture tokens out:
-    // at $8 and $30 per million, $0.00056 + $0.042.
+    // The stand-in's image tool spends 70 in, and 100 text and 1,300 picture
+    // tokens out: at $8 per million for text and $30 for pictures,
+    // $0.00056 + $0.0008 + $0.039.
     expect((listed.usage?.cost.total ?? 0) - (before.usage?.cost.total ?? 0)).toBeCloseTo(
-      0.04256,
+      0.04036,
       8,
     );
     expect(listed.usage?.input).toBe(before.usage?.input);

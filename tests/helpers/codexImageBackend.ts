@@ -148,6 +148,7 @@ export async function codexImageBackend(
                     input_tokens: 70,
                     input_tokens_details: { image_tokens: 0, text_tokens: 70 },
                     output_tokens: 1400,
+                    output_tokens_details: { image_tokens: 1300, text_tokens: 100 },
                     total_tokens: 1470,
                   },
                 },

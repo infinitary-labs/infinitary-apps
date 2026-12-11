@@ -48,12 +48,27 @@ function planReading(accountId: string, plan: string): QuotaSnapshotView {
   } as QuotaSnapshotView;
 }
 
-function home(over: Partial<HomeImagesOptions> = {}): HomeImages {
+type Account = typeof CODEX_ACCOUNT;
+/** Each computer's accounts and allowance, as the computer port's `signIns` side answers them. */
+type Readings = {
+  accounts?: () => Account[];
+  quota?: () => QuotaSnapshotView | null;
+  computers?: () => {
+    deviceId: string;
+    signIns: { accounts: Account[]; quota: QuotaSnapshotView | null } | null;
+  }[];
+};
+
+function home(over: Partial<HomeImagesOptions> & Readings = {}): HomeImages {
+  const { accounts = () => [], quota = () => null, computers = () => [], ...rest } = over;
   return new HomeImages({
     choice: () => ({}),
-    accounts: () => [],
-    quota: () => null,
-    computers: () => [],
+    signIns: (machineId) => {
+      if (machineId === LOCAL_MACHINE_ID) return { accounts: accounts(), allowance: quota() };
+      const there = computers().find((computer) => computer.deviceId === machineId)?.signIns;
+      return there ? { accounts: there.accounts, allowance: there.quota } : null;
+    },
+    workComputers: () => computers().map((computer) => computer.deviceId),
     sessions: {},
     bindAccount: async () => {
       throw new Error("no account is bound here");
@@ -61,7 +76,7 @@ function home(over: Partial<HomeImagesOptions> = {}): HomeImages {
     availableModels: () => [],
     catalog: () => [],
     recordUsage: () => {},
-    ...over,
+    ...rest,
   });
 }
 

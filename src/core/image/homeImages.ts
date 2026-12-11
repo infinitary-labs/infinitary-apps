@@ -8,6 +8,7 @@ import {
 } from "@shared/imageGeneration";
 import { CODEX_PROVIDER_ID } from "@shared/providers";
 import type { CatalogModelView, QuotaSnapshotView, Slot } from "@shared/quota";
+import type { AccountNow } from "../computers/computers";
 import { orderCandidates } from "../routing/candidates";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding, type SessionFactory } from "../session/session";
@@ -28,24 +29,20 @@ import {
  * and the model (`inf:work:image-choice`).
  */
 
-type AccountLike = {
-  id: string;
-  providerId: string;
-  enabled: boolean;
-  keepGoingOnCredits?: boolean;
-};
-
 export type HomeImagesOptions = {
   choice(): ImageGenerationChoice;
-  /** This home's Codex accounts, as the vault lists them. */
-  accounts(): readonly AccountLike[];
-  /** This home's newest allowance reading. */
-  quota(): QuotaSnapshotView | null | undefined;
-  /** Each computer that runs work, with its accounts and allowance as it last said them. */
-  computers(): readonly {
-    deviceId: string;
-    signIns: { accounts: readonly AccountLike[]; quota: QuotaSnapshotView | null } | null;
-  }[];
+  /**
+   * A computer's accounts and allowance as they stand now, through the
+   * computer port's `signIns` side (`SignInsNow`): this home's own for
+   * `LOCAL_MACHINE_ID`, another computer's as it last said them, null while
+   * it has said nothing.
+   */
+  signIns(machineId: string): {
+    accounts: readonly Pick<AccountNow, "id" | "providerId" | "enabled">[];
+    allowance: QuotaSnapshotView | null;
+  } | null;
+  /** The device ids of the computers that run work. */
+  workComputers(): readonly string[];
   sessions: Partial<Record<"pi", SessionFactory>>;
   bindAccount(accountId: string): Promise<SessionBinding>;
   availableModels(): Array<PiModelRef & { slot?: Slot }>;
@@ -71,19 +68,12 @@ export class HomeImages {
 
   /** The Codex accounts of one computer, read now: this home's own, or what that computer last said. */
   accountsOn(machineId: string): ImageAccount[] {
-    if (machineId === LOCAL_MACHINE_ID)
-      return this.refusals.apply(
-        imageAccountsOf(
-          this.options.accounts(),
-          this.options.quota(),
-          this.now(),
-          CODEX_PROVIDER_ID,
-        ),
-      );
-    const there = this.options
-      .computers()
-      .find((computer) => computer.deviceId === machineId)?.signIns;
-    return there ? imageAccountsOf(there.accounts, there.quota, this.now(), CODEX_PROVIDER_ID) : [];
+    const now = this.options.signIns(machineId);
+    // Only this home's own pictures mark an account, so another computer's
+    // accounts carry none here; that computer keeps its own (`PlanRefusals`).
+    return this.refusals.apply(
+      now ? imageAccountsOf(now.accounts, now.allowance, this.now(), CODEX_PROVIDER_ID) : [],
+    );
   }
 
   /**
@@ -104,9 +94,7 @@ export class HomeImages {
       choice,
       () =>
         this.accountsOn(LOCAL_MACHINE_ID).some(serves) ||
-        this.options
-          .computers()
-          .some((computer) => this.accountsOn(computer.deviceId).some(serves)),
+        this.options.workComputers().some((deviceId) => this.accountsOn(deviceId).some(serves)),
     );
   }
 

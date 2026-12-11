@@ -57,9 +57,9 @@ function homeSide(deviceId: string, switchOn: boolean) {
   const booked: unknown[] = [];
   const images = new HomeImages({
     choice: () => ({ codex: switchOn }),
-    accounts: () => [],
-    quota: () => null,
-    computers: () => [{ deviceId, signIns: { accounts: [CODEX_ACCOUNT], quota: PLUS } }],
+    signIns: (machineId) =>
+      machineId === deviceId ? { accounts: [CODEX_ACCOUNT], allowance: PLUS } : null,
+    workComputers: () => [deviceId],
     sessions: {},
     bindAccount: async () => {
       throw new Error("the home binds no account for a picture made on another computer");

@@ -83,9 +83,6 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewImages.ts": [
       stands("owns", "a picture is made on the computer that runs the crewmate, on that computer's own Codex accounts, and only the switch is asked of the home", 1),
     ],
-    "src/core/image/homeImages.ts": [
-      stands("owns", "a computer's Codex accounts and allowance are its own, read here for this Mac and from what that computer last said for another", 1),
-    ],
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
     ],
@@ -459,7 +456,7 @@ export const LEDGER: Ledger = {
           ),
         ],
         "src/core/routing/router.ts": [merges("accounts-shape", 2)],
-        "src/core/services.ts": [stands("owns", OWN_WIRING, 4)],
+        "src/core/services.ts": [stands("owns", OWN_WIRING, 3)],
       },
     },
     copies: {

@@ -22,7 +22,13 @@ import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { type Computer, computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
+import {
+  type Computer,
+  computerPortOf,
+  homeCopiesOf,
+  homeCopyKeeper,
+  type SignInsNow,
+} from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -965,18 +971,13 @@ export async function createServices(
     recordUsage,
     exaUrl: exaFreeUrl(host.app.packaged),
   });
-  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md).
+  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
+  // reading each computer's accounts through the port once it is built below.
+  let imageSignIns: (machineId: string) => SignInsNow | null = () => null;
   const images = new HomeImages({
     choice: () => settings.getImageGeneration(),
-    accounts: () => vault.list(CODEX_PROVIDER_ID),
-    quota: () => quota.latest(),
-    computers: () =>
-      deviceSignIns.view().map((computer) => ({
-        deviceId: computer.deviceId,
-        signIns: computer.signIns
-          ? { accounts: computer.signIns.accounts, quota: computer.signIns.quota }
-          : null,
-      })),
+    signIns: (machineId) => imageSignIns(machineId),
+    workComputers: () => deviceSignIns.deviceIds(),
     sessions: sessionFactories,
     bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
     availableModels: () => routableModels(),
@@ -1487,6 +1488,7 @@ export async function createServices(
     (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
   );
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
+  imageSignIns = (machineId) => computerPort.atMachine(machineId).signIns.now();
   firstmate.startDeliveryAtBoot();
   const credits = startHomeCredits({
     homeQuota,

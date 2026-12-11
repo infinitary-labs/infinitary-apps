@@ -529,17 +529,6 @@ export class CrewFacts {
   }
 
   /**
-   * A task lane is held while a typed cut-off stands on its account (the
-   * cut-off contract, docs/inbox.md; `IdleLadder.cutOffHolds`, the one
-   * predicate the wakes read too): its rows are not attempted at all - no
-   * attempt spent, no backoff advanced, no session resumed - until the
-   * cut-off ends. A resumed task keeps its account even so
-   * (`reselectForResume`), so the record's account is read too. The idle
-   * ladder reads the hold as the task moving. A lane whose computer that
-   * runs work is out of reach, or back and not yet caught up, is held the
-   * same way (`outOfReach`).
-   */
-  /**
    * A turn's words were refused for want of the yes at its computer: the
    * lane holds them until its next sweep. Answers whether this refusal is
    * new to the task, so its timeline says so once, not at each try.
@@ -561,6 +550,17 @@ export class CrewFacts {
     this.yesWaits.delete(taskId);
   }
 
+  /**
+   * A task lane is held while a typed cut-off stands on its account (the
+   * cut-off contract, docs/inbox.md; `IdleLadder.cutOffHolds`, the one
+   * predicate the wakes read too): its rows are not attempted at all - no
+   * attempt spent, no backoff advanced, no session resumed - until the
+   * cut-off ends. A resumed task keeps its account even so
+   * (`reselectForResume`), so the record's account is read too. The idle
+   * ladder reads the hold as the task moving. A lane whose computer that
+   * runs work is out of reach, or back and not yet caught up, is held the
+   * same way (`outOfReach`).
+   */
   laneHeld(taskId: string): boolean {
     return this.laneHold(taskId) !== undefined;
   }
@@ -571,8 +571,6 @@ export class CrewFacts {
    * comes first: only the captain's answer on its card ends it.
    */
   laneHold(taskId: string): LaneHold | undefined {
-    const yes = this.yesWaits.get(taskId);
-    if (yes?.held) return { kind: "local-yes", computer: yes.computer };
     const record = this.core.options.tasks.get(taskId);
     // The task, or a task above it, passed its cost limit: nothing starts
     // until the captain answers its card (docs/usage.md, "The cost limit").
@@ -585,6 +583,9 @@ export class CrewFacts {
         limitUsd: cost.limitUsd,
         cardId: costCardId(cost.taskId),
       };
+    // Its turn's words wait for the person at its computer to say yes (`waitForYes`).
+    const yes = this.yesWaits.get(taskId);
+    if (yes?.held) return { kind: "local-yes", computer: yes.computer };
     if (moveHoldsLane(record?.shape?.computer_move, this.core.moves.isCrossing(taskId)))
       return { kind: "move" };
     // A cancelled move holds it until the computer it stays on confirmed the

@@ -56,7 +56,13 @@ import {
 import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
-import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
+import {
+  askUpdateFromHome,
+  removeFromHome,
+  restartFromHome,
+  restartInstalled,
+  updateFromHome,
+} from "./fromHome";
 import { linkWorkKinds, workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
@@ -205,7 +211,8 @@ function backgroundOf(
  * `--home <pin> --device <id>`, the home and computer the home expects this
  * folder to run work for (`expectedHomeSchema`), both public;
  * `--on-home-mac true|false`, whether this computer runs on the home's own
- * Mac, as the home's list found it; `--agreed`, the command for another
+ * Mac, as the home's list found it; `--ask <version>`, an update's question
+ * to the person here before the home installs that version; `--agreed`, the command for another
  * computer asked before it installed this program, or the home's captain
  * did before the home installed it over Remote Login; `--background <file>`,
  * where a joined command learns how its work runs in the background
@@ -213,6 +220,7 @@ function backgroundOf(
  */
 function readFlags(rest: readonly string[]): {
   fetched?: string;
+  ask?: string;
   background?: string;
   fromHome: boolean;
   agreed: boolean;
@@ -222,6 +230,7 @@ function readFlags(rest: readonly string[]): {
 } | null {
   const words: string[] = [];
   let fetched: string | undefined;
+  let ask: string | undefined;
   let background: string | undefined;
   let homeKey: string | undefined;
   let deviceId: string | undefined;
@@ -232,6 +241,7 @@ function readFlags(rest: readonly string[]): {
     const word = rest[index] as string;
     if (
       word === "--fetched" ||
+      word === "--ask" ||
       word === "--background" ||
       word === "--home" ||
       word === "--device"
@@ -239,6 +249,7 @@ function readFlags(rest: readonly string[]): {
       const value = rest[index + 1];
       if (!value) return null;
       if (word === "--fetched") fetched = value;
+      else if (word === "--ask") ask = value;
       else if (word === "--background") background = value;
       else if (word === "--home") homeKey = value;
       else deviceId = value;
@@ -259,6 +270,7 @@ function readFlags(rest: readonly string[]): {
   if (expected && !expected.success) return null;
   return {
     ...(fetched ? { fetched } : {}),
+    ...(ask ? { ask } : {}),
     ...(background ? { background } : {}),
     fromHome,
     agreed,
@@ -561,23 +573,29 @@ async function runCommand(
           ? { keepsStable: async () => owner.current().effective.updateChannel === "stable" }
           : {}),
         // The running work here asks its person, naming both versions; with none
-        // running, nothing here can ask, so the update waits.
+        // running, nothing here can ask them, and the update waits for a run.
         ...(owner?.current().effective.requireLocalApproval === true
           ? {
               askYes: async () => {
                 const asked = await askDoor(place.dataDir, {
                   verb: "update",
-                  to: context.version ?? UNKNOWN_VERSION,
+                  to: flags.ask ?? context.version ?? UNKNOWN_VERSION,
                 });
-                if (!asked?.ok) return "waiting" as const;
+                if (!asked) return "no-run" as const;
+                if (!asked.ok) return "waiting" as const;
                 return asked.refusal?.state ?? ("allowed" as const);
               },
             }
           : {}),
       };
+      if (command !== "update" && flags.ask !== undefined) break;
       if (command === "restart") {
         if (flags.fetched || flags.onHomeMac !== undefined) break;
         return answerHome(await restartFromHome(fromHomeContext));
+      }
+      if (command === "update" && flags.ask !== undefined) {
+        if (flags.fetched) break;
+        return answerHome(await askUpdateFromHome(fromHomeContext));
       }
       if (command === "update" && !flags.fetched)
         return answerHome(await restartInstalled(fromHomeContext, context.launcher));

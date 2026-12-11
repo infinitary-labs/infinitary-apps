@@ -2452,6 +2452,7 @@
 "localYesForHours" = "8 hours, or until you end it in Settings";
 "localYesForUpdate" = "This update only";
 "localYesNoAnswer" = "Infinitary on this computer did not take the answer. Try again.";
+"localYesNoRunOn" = "Infinitary is not running on %1$@, so nothing there can ask its person for a yes. Start Infinitary there, then update again.";
 "localYesNotNow" = "Not now";
 "localYesRefusedOn" = "Not now, said the person at %1$@.";
 "localYesSession" = "Open crew conversations here and give them words";

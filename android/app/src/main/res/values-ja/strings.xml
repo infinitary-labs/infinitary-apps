@@ -2754,6 +2754,7 @@
     <string name="localYesForHours">8 時間、または設定で終了するまで</string>
     <string name="localYesForUpdate">このアップデートのみ</string>
     <string name="localYesNoAnswer">このコンピューターの Infinitary が応答を受け取りませんでした。もう一度お試しください。</string>
+    <string name="localYesNoRunOn">%1$s で Infinitary が動いていないため、そこの人に許可を求められません。そこで Infinitary を起動してから、もう一度アップデートしてください。</string>
     <string name="localYesNotNow">今はしない</string>
     <string name="localYesRefusedOn">%1$s の前にいる人が「今はしない」を選びました。</string>
     <string name="localYesSession">ここで乗組員の会話を開き、メッセージを送る</string>

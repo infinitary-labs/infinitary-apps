@@ -2954,6 +2954,7 @@
     <string name="localYesForHours">8 horas, ou até você encerrar nos Ajustes</string>
     <string name="localYesForUpdate">Só esta atualização</string>
     <string name="localYesNoAnswer">O Infinitary neste computador não recebeu a resposta. Tente novamente.</string>
+    <string name="localYesNoRunOn">O Infinitary não está rodando em %1$s, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.</string>
     <string name="localYesNotNow">Agora não</string>
     <string name="localYesRefusedOn">“Agora não”, disse a pessoa diante de %1$s.</string>
     <string name="localYesSession">Abrir conversas da tripulação aqui e enviar mensagens a elas</string>

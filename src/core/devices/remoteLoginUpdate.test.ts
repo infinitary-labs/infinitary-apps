@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { deviceLabel } from "@shared/devices";
 import {
+  LOCAL_YES_NO_RUN,
   LOCAL_YES_REFUSED,
   LOCAL_YES_WAITING,
   REMOTE_LOGIN_TIME_LIMIT_MS,
@@ -313,6 +314,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
   it.each([
     [LOCAL_YES_WAITING, "waiting"],
     [LOCAL_YES_REFUSED, "refused"],
+    [LOCAL_YES_NO_RUN, "no-run"],
   ] as const)(
     "says the update waits for the person at that computer (%s)",
     async (reason, state) => {
@@ -333,9 +335,11 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
         .catch((error: unknown) => error);
       const said = remoteLoginWords.localYes(deviceLabel(device), state);
       expect(said[0]).toBe(
-        state === "waiting"
-          ? `Waiting for a yes on ${deviceLabel(device)}.`
-          : `Not now, said the person at ${deviceLabel(device)}.`,
+        {
+          waiting: `Waiting for a yes on ${deviceLabel(device)}.`,
+          refused: `Not now, said the person at ${deviceLabel(device)}.`,
+          "no-run": `Infinitary is not running on ${deviceLabel(device)}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`,
+        }[state],
       );
       expect(refused).toBeInstanceOf(RemoteLoginRefusedError);
       expect((refused as Error).message).toBe(said.join("\n"));

@@ -79746,6 +79746,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary on this computer did not take the answer. Try again.`;
   }
+  function localYesNoRunOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل Infinitary على ${computer}، لذا لا شيء هناك يستطيع أن يطلب موافقة الشخص. شغّل Infinitary هناك، ثم حدّث مرة أخرى.`;
+      case "de":
+        return `Infinitary läuft nicht auf ${computer}, also kann dort nichts die Person um Zustimmung bitten. Starte Infinitary dort und aktualisiere dann erneut.`;
+      case "es":
+        return `Infinitary no se está ejecutando en ${computer}, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.`;
+      case "fr":
+        return `Infinitary ne tourne pas sur ${computer}, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.`;
+      case "ja":
+        return `${computer} で Infinitary が動いていないため、そこの人に許可を求められません。そこで Infinitary を起動してから、もう一度アップデートしてください。`;
+      case "ko":
+        return `${computer}에서 Infinitary가 실행 중이 아니어서 그곳의 사람에게 허용을 물을 수 없어요. 그곳에서 Infinitary를 시작한 뒤 다시 업데이트하세요.`;
+      case "pt-BR":
+        return `O Infinitary não está rodando em ${computer}, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.`;
+      case "ru":
+        return `Infinitary не запущен на ${computer}, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.`;
+      case "vi":
+        return `Infinitary không chạy trên ${computer}, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.`;
+      case "zh-Hans":
+        return `${computer} 上没有运行 Infinitary，所以那里无法向那里的人请求许可。请在那里启动 Infinitary，然后再次更新。`;
+      case "zh-Hant":
+        return `${computer} 上沒有執行 Infinitary，所以那裡無法向那裡的人請求許可。請在那裡啟動 Infinitary，然後再次更新。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý îš ñöţ ŕûññîñĝ öñ ${computer}, šö ñöţĥîñĝ ţĥéŕé çáñ ášķ îţš þéŕšöñ ƒöŕ á ýéš. Šţáŕţ Îñƒîñîţáŕý ţĥéŕé, ţĥéñ ûþðáţé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary is not running on ‬${computer}‮, so nothing there can ask its person for a yes. Start Infinitary there, then update again.‬`;
+    }
+    return `Infinitary is not running on ${computer}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`;
+  }
   function localYesNotNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -209221,6 +209253,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     localYesForHours,
     localYesForUpdate,
     localYesNoAnswer,
+    localYesNoRunOn,
     localYesNotNow,
     localYesRefusedOn,
     localYesSession,
@@ -215175,6 +215208,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "localYesForHours": [],
     "localYesForUpdate": [],
     "localYesNoAnswer": [],
+    "localYesNoRunOn": ["computer"],
     "localYesNotNow": [],
     "localYesRefusedOn": ["computer"],
     "localYesSession": [],
@@ -234433,6 +234467,11 @@ ${startersHtml()}`;
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
+    /**
+     * The person here allows the update the home asked about before it installs
+     * anything (`work update --from-home --ask`); nothing changed yet.
+     */
+    strictObject({ firstmate: literal("allowed") }),
     /** Its background's run stopped and started again, with nothing changed (`work restart`). */
     strictObject({ firstmate: literal("restarted") }),
     strictObject({

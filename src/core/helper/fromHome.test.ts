@@ -28,7 +28,13 @@ import {
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { runCli } from "./cli";
-import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
+import {
+  askUpdateFromHome,
+  removeFromHome,
+  restartFromHome,
+  restartInstalled,
+  updateFromHome,
+} from "./fromHome";
 import { finishRemoval, helperStatus } from "./run";
 import { helperWords } from "./words";
 
@@ -174,7 +180,7 @@ describe("the work mode started by its home over Remote Login", () => {
     stdout.on("data", (chunk) => {
       output += String(chunk);
     });
-    const update = async () => {
+    const update = async (how: readonly string[] = ["--fetched", sent]) => {
       output = "";
       const code = await runCli(
         [
@@ -184,8 +190,7 @@ describe("the work mode started by its home over Remote Login", () => {
           EXPECTED.homeKey,
           "--device",
           EXPECTED.deviceId,
-          "--fetched",
-          sent,
+          ...how,
         ],
         {
           version: "0.8.2",
@@ -216,10 +221,10 @@ describe("the work mode started by its home over Remote Login", () => {
       );
     };
 
-    // No run here keeps a door, so nothing here can ask its person: the update waits.
+    // No run here keeps a door, so nothing here can ask its person: the update waits for one.
     expect(await update()).toEqual({
       code: 1,
-      outcome: { firstmate: "refused", reason: "local-yes-waiting" },
+      outcome: { firstmate: "refused", reason: "local-yes-no-run" },
     });
     untouched();
 
@@ -256,6 +261,17 @@ describe("the work mode started by its home over Remote Login", () => {
         versions: { from: "0.8.1", to: "0.8.2" },
       });
 
+      // The Ubuntu package's question before its install names the version it would install.
+      expect(await update(["--ask", "0.9.0"])).toEqual({
+        code: 1,
+        outcome: { firstmate: "refused", reason: "local-yes-waiting" },
+      });
+      untouched();
+      expect(yes.state().asks.map((each) => each.versions)).toEqual([
+        { from: "0.8.1", to: "0.8.2" },
+        { from: "0.8.1", to: "0.9.0" },
+      ]);
+
       // Not now: refused, and still nothing touched.
       yes.answer({ ask: ask?.id }, "not-now");
       expect(await update()).toEqual({
@@ -265,6 +281,54 @@ describe("the work mode started by its home over Remote Login", () => {
       untouched();
     } finally {
       door.close();
+      yes.stop();
+    }
+  });
+
+  // The Ubuntu package route asks before the home installs anything
+  // (`work update --from-home --ask`), and the restart from that package after
+  // its install asks nothing again.
+  it("asks the person here before the home installs a package, then restarts from it unasked", async () => {
+    const at = await joined();
+    const yes = createLocalYes({
+      folder: at.dataDir,
+      required: () => true,
+      computer: () => "Mac mini",
+    });
+    const context = {
+      dataDir: at.dataDir,
+      background: at.background,
+      backgroundEnv: {},
+      expected: EXPECTED,
+      askYes: async (): Promise<"allowed" | "waiting" | "refused"> => {
+        const verdict = yes.gate({
+          deviceId: EXPECTED.homeKey,
+          device: "MacBook Pro",
+          kind: "update",
+          versions: { from: "0.8.1", to: "0.9.0" },
+        });
+        return verdict.allowed ? "allowed" : verdict.refusal.state;
+      },
+    };
+    try {
+      expect(await askUpdateFromHome(context)).toEqual({
+        firstmate: "refused",
+        reason: "local-yes-waiting",
+      });
+      expect(at.asked).toEqual([]);
+      yes.answer({ ask: yes.state().asks[0]?.id }, "allow");
+      expect(await askUpdateFromHome(context)).toEqual({ firstmate: "allowed" });
+      expect(at.asked).toEqual([]);
+      const launcher = {
+        executable: join(at.kept, "Contents", "MacOS", "Firstmate 3000"),
+        args: [],
+      };
+      expect(await restartInstalled(context, launcher)).toEqual({
+        firstmate: "updated",
+        background: "running",
+      });
+      expect(yes.state().asks).toEqual([]);
+    } finally {
       yes.stop();
     }
   });
@@ -300,13 +364,6 @@ describe("the work mode started by its home over Remote Login", () => {
         firstmate: "refused",
         reason: "local-yes-waiting",
       });
-      // An update to the package already installed here asks the same way.
-      expect(
-        await restartInstalled(context, {
-          executable: join(at.kept, "Contents", "MacOS", "Firstmate 3000"),
-          args: [],
-        }),
-      ).toEqual({ firstmate: "refused", reason: "local-yes-waiting" });
       expect(at.asked).toEqual([]);
       yes.answer({ ask: yes.state().asks[0]?.id }, "allow");
       expect(await updateFromHome(context, sent)).toEqual({

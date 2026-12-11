@@ -263,9 +263,9 @@ export async function startConversations(options: {
   /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
   watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
   load?: import("../placed/loadLine").LoadLine;
-  /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
   /** Where the crew's shells here are kept (`ShellGroups`), which the yes door refuses. */
   shellGroups?: import("../placed/shellGroups").ShellGroups;
+  /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
   leftBehind?: import("../tasks/leftBehind").LeftBehindHere;
   ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
   /** Asks the home once, while it is in reach, and never again; a task browser's fact and pictures ride it. */

@@ -1245,8 +1245,9 @@ export class CrewTurns {
       // Its cost limit stopped it: the hold's card already asks the
       // captain, and the lane carries it on once they answer.
     } else if (paused?.notOpen && !report) {
-      // Its conversation did not open there again: the let-go or the wait
-      // for a model says why, and no update is announced for it.
+      // Its conversation did not open there again, or its computer waits for
+      // its person's yes: the let-go, the wait for a model or the task's
+      // Waiting for a yes line says why, and no update is announced for it.
     } else if (paused && !report) {
       // Nobody has anything to act on: the lane carries it on once the
       // computer is back, and the feed says so once.

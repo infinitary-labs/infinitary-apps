@@ -22,6 +22,7 @@
   "localYesForHours": "8 小时，或直到你在设置中结束",
   "localYesForUpdate": "仅限这次更新",
   "localYesNoAnswer": "这台电脑上的 Infinitary 没有收到回答。请重试。",
+  "localYesNoRunOn": "{computer} 上没有运行 Infinitary，所以那里无法向那里的人请求许可。请在那里启动 Infinitary，然后再次更新。",
   "localYesNotNow": "暂不",
   "localYesRefusedOn": "{computer} 前的人选择了“暂不”。",
   "localYesSession": "在这里打开船员对话并给它们发消息",

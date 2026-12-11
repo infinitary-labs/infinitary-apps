@@ -2854,6 +2854,7 @@
     <string name="localYesForHours">8 hours, or until you end it in Settings</string>
     <string name="localYesForUpdate">This update only</string>
     <string name="localYesNoAnswer">Infinitary on this computer did not take the answer. Try again.</string>
+    <string name="localYesNoRunOn">Infinitary is not running on %1$s, so nothing there can ask its person for a yes. Start Infinitary there, then update again.</string>
     <string name="localYesNotNow">Not now</string>
     <string name="localYesRefusedOn">Not now, said the person at %1$s.</string>
     <string name="localYesSession">Open crew conversations here and give them words</string>

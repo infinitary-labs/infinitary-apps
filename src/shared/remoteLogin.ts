@@ -270,6 +270,11 @@ export const workOutcomeSchema = z.discriminatedUnion("firstmate", [
       .optional(),
   }),
   z.strictObject({ firstmate: z.literal("updated"), background: backgroundStateSchema }),
+  /**
+   * The person here allows the update the home asked about before it installs
+   * anything (`work update --from-home --ask`); nothing changed yet.
+   */
+  z.strictObject({ firstmate: z.literal("allowed") }),
   /** Its background's run stopped and started again, with nothing changed (`work restart`). */
   z.strictObject({ firstmate: z.literal("restarted") }),
   z.strictObject({
@@ -294,12 +299,24 @@ export const POLICY_STABLE = "policy-stable";
 /**
  * An update's refusal on a computer whose own policy asks its person for a
  * yes before another device drives it (docs/managed-policy.md, "A yes on this
- * computer"): `waiting` while that person has not answered, or no run there
- * can ask them; `refused` after their Not now. A home from before reads
- * either as any other failed update.
+ * computer"): `waiting` while that person has not answered, `refused` after
+ * their Not now, and `no-run` while no Infinitary runs there to ask them. A
+ * home from before reads each as any other failed update.
  */
 export const LOCAL_YES_WAITING = "local-yes-waiting";
 export const LOCAL_YES_REFUSED = "local-yes-refused";
+export const LOCAL_YES_NO_RUN = "local-yes-no-run";
+
+export type LocalYesUpdateState = "waiting" | "refused" | "no-run";
+
+/** Which wait for the person there an update's outcome names; null for any other outcome. */
+export function localYesUpdateState(outcome: WorkOutcome | null): LocalYesUpdateState | null {
+  if (outcome?.firstmate !== "refused") return null;
+  if (outcome.reason === LOCAL_YES_WAITING) return "waiting";
+  if (outcome.reason === LOCAL_YES_REFUSED) return "refused";
+  if (outcome.reason === LOCAL_YES_NO_RUN) return "no-run";
+  return null;
+}
 
 /** The work mode's outcome line, as it prints it. */
 export function workOutcomeLine(outcome: WorkOutcome): string {
@@ -789,11 +806,13 @@ export const remoteLoginWords = {
     m.devicesPolicyStable({ device: name, version }),
     m.devicesPolicyStableNext(),
   ],
-  /** An update the person at that computer has not allowed (`LOCAL_YES_WAITING`, `LOCAL_YES_REFUSED`). */
-  localYes: (name: string, state: "waiting" | "refused"): [string, string] => [
+  /** An update the person at that computer has not allowed (`localYesUpdateState`). */
+  localYes: (name: string, state: LocalYesUpdateState): [string, string] => [
     state === "waiting"
       ? m.localYesWaitingOn({ computer: name })
-      : m.localYesRefusedOn({ computer: name }),
+      : state === "refused"
+        ? m.localYesRefusedOn({ computer: name })
+        : m.localYesNoRunOn({ computer: name }),
     m.localYesUpdateThere(),
   ],
   packageAddressRefused: (name: string): [string, string] => [

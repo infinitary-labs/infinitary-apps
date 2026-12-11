@@ -25,6 +25,7 @@
   "localYesForHours": "8 часов или пока вы не отзовёте его в Настройках",
   "localYesForUpdate": "Только это обновление",
   "localYesNoAnswer": "Infinitary на этом компьютере не принял ответ. Попробуйте снова.",
+  "localYesNoRunOn": "Infinitary не запущен на {computer}, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.",
   "localYesNotNow": "Не сейчас",
   "localYesRefusedOn": "«Не сейчас», — ответил человек за компьютером {computer}.",
   "localYesSession": "Открывать здесь разговоры экипажа и отправлять им сообщения",

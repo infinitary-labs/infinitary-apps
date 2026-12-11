@@ -2551,6 +2551,7 @@ localYesFor
 localYesForHours		
 localYesForUpdate		
 localYesNoAnswer		
+localYesNoRunOn	computer	
 localYesNotNow		
 localYesRefusedOn	computer	
 localYesSession		

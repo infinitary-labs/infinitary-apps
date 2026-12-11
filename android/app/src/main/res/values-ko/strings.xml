@@ -2754,6 +2754,7 @@
     <string name="localYesForHours">8시간, 또는 설정에서 끝낼 때까지</string>
     <string name="localYesForUpdate">이번 업데이트만</string>
     <string name="localYesNoAnswer">이 컴퓨터의 Infinitary가 답을 받지 못했어요. 다시 시도하세요.</string>
+    <string name="localYesNoRunOn">%1$s에서 Infinitary가 실행 중이 아니어서 그곳의 사람에게 허용을 물을 수 없어요. 그곳에서 Infinitary를 시작한 뒤 다시 업데이트하세요.</string>
     <string name="localYesNotNow">나중에</string>
     <string name="localYesRefusedOn">%1$s 앞에 있는 사람이 “나중에”를 골랐어요.</string>
     <string name="localYesSession">여기서 선원 대화를 열고 메시지 보내기</string>

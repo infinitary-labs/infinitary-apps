@@ -2754,6 +2754,7 @@
     <string name="localYesForHours">8 小時，或直到你在設定中結束</string>
     <string name="localYesForUpdate">僅限這次更新</string>
     <string name="localYesNoAnswer">這台電腦上的 Infinitary 沒有收到回答。請重試。</string>
+    <string name="localYesNoRunOn">%1$s 上沒有執行 Infinitary，所以那裡無法向那裡的人請求許可。請在那裡啟動 Infinitary，然後再次更新。</string>
     <string name="localYesNotNow">暫時不要</string>
     <string name="localYesRefusedOn">%1$s 前的人選擇了「暫時不要」。</string>
     <string name="localYesSession">在這裡開啟船員對話並傳訊息給它們</string>

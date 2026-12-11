@@ -2,8 +2,10 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import {
+  LOCAL_YES_NO_RUN,
   LOCAL_YES_REFUSED,
   LOCAL_YES_WAITING,
+  type LocalYesUpdateState,
   POLICY_STABLE,
   type WorkOutcome,
 } from "@shared/remoteLogin";
@@ -86,21 +88,38 @@ export type FromHomeContext = {
   /**
    * Asks the person here for a yes to an update, where this computer's own
    * policy sets `requireLocalApproval` (docs/managed-policy.md, "A yes on
-   * this computer"): `waiting` or `refused` leave everything as it was. An
-   * update runs unasked where this is absent.
+   * this computer"): anything but `allowed` leaves everything as it was, and
+   * `no-run` says no Infinitary runs here to ask them. An update runs
+   * unasked where this is absent.
    */
-  askYes?: () => Promise<"allowed" | "waiting" | "refused">;
+  askYes?: () => Promise<"allowed" | LocalYesUpdateState>;
+};
+
+const YES_REASONS: Readonly<Record<LocalYesUpdateState, string>> = {
+  waiting: LOCAL_YES_WAITING,
+  refused: LOCAL_YES_REFUSED,
+  "no-run": LOCAL_YES_NO_RUN,
 };
 
 /** The person here's answer to an update, as the refusal the home reads; null when it may run. */
 async function yesRefusal(context: FromHomeContext): Promise<WorkOutcome | null> {
   if (!context.askYes) return null;
   const answer = await context.askYes().catch(() => "waiting" as const);
-  if (answer === "allowed") return null;
-  return {
-    firstmate: "refused",
-    reason: answer === "refused" ? LOCAL_YES_REFUSED : LOCAL_YES_WAITING,
-  };
+  return answer === "allowed" ? null : { firstmate: "refused", reason: YES_REASONS[answer] };
+}
+
+/**
+ * Asks the person here for a yes to the update the home is about to install
+ * (`work update --from-home --ask <version>`), before it touches anything:
+ * the home installs the Ubuntu package only once this answers `allowed`, and
+ * the `work update` it runs after that install asks nothing again.
+ */
+export async function askUpdateFromHome(context: FromHomeContext): Promise<WorkOutcome> {
+  const joined = new JoinedHome(context.dataDir, () => {}).read();
+  if (!joined) return { firstmate: "refused", reason: "not-joined" };
+  if (!expectedHere(joined.grant, context.expected))
+    return { firstmate: "refused", reason: "other-home" };
+  return (await yesRefusal(context)) ?? { firstmate: "allowed" };
 }
 
 /**
@@ -210,7 +229,8 @@ export async function updateFromHome(
 
 /**
  * The package is already this version. Stop the run and start it again from
- * the installed program, without keeping a copy in the work folder.
+ * the installed program, without keeping a copy in the work folder. The home
+ * asked the person here before it installed that package (`askUpdateFromHome`).
  */
 export async function restartInstalled(
   context: FromHomeContext,
@@ -221,8 +241,6 @@ export async function restartInstalled(
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
     return { firstmate: "refused", reason: "other-home" };
-  const unallowed = await yesRefusal(context);
-  if (unallowed) return unallowed;
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
   if (!release) return { firstmate: "refused", reason: "busy" };

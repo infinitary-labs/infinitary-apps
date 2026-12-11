@@ -2452,6 +2452,7 @@
 "localYesForHours" = "8 giờ, hoặc đến khi bạn kết thúc trong Cài đặt";
 "localYesForUpdate" = "Chỉ lần cập nhật này";
 "localYesNoAnswer" = "Infinitary trên máy tính này chưa nhận được câu trả lời. Hãy thử lại.";
+"localYesNoRunOn" = "Infinitary không chạy trên %1$@, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.";
 "localYesNotNow" = "Để sau";
 "localYesRefusedOn" = "Người ngồi trước %1$@ đã chọn «Để sau».";
 "localYesSession" = "Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng";

@@ -19,8 +19,9 @@ import kotlin.math.roundToInt
  * Data: twenty-four crewmates on this computer and the first mate's cards with one Got it choice each
  * (tests/helpers/phoneSceneDrift.ts); each press adds a round to the message area, so from the second card on the stage
  * gets shorter as the card leaves.
- * Completion: after the drag, each of two cards closed by its press leaves the first mate within a point of where the
- * drag put it. The iPhone also finds each crewmate's node on the scene; the Android scene publishes none.
+ * Completion: after the drag, each of two cards closed by its press shortens the stage by the message area's older round
+ * and leaves the first mate within a point of where the drag put it. The iPhone also finds each crewmate's node on the
+ * scene; the Android scene publishes none.
  */
 @RunWith(AndroidJUnit4::class)
 class SceneDriftJourney : Journey() {
@@ -48,8 +49,9 @@ class SceneDriftJourney : Journey() {
         for (round in 1..2) {
             pressDriftCard(home("scene-drift-card"))
             // The older round shows one pass after the card leaves; the stage's shorter height is the move that drifted it.
+            // A stage that keeps its height is a fact of its own, and the first mate's place is still read after it.
             if (!waitUntil { (waitFor(By.res("crew-scene"), 1_000)?.visibleBounds?.height() ?: tall) < tall - 1 }) {
-                fail("Close $round: the message area never showed its older round under the scene\n${homeTurn()}\n${dump()}")
+                problems += "Close $round: the message area never showed its older round under the scene\n${dump()}"
             }
             val place = settledPlace() ?: fail("Close $round: the first mate never held still\n${dump()}").let { error("unreachable") }
             println("SCENE DRIFT close $round: dragged ${"%.2f".format(dragged)}, now ${"%.2f".format(place)}")
@@ -58,7 +60,7 @@ class SceneDriftJourney : Journey() {
             }
             picture("scene-drift-after-close-$round")
         }
-        if (problems.isNotEmpty()) fail(problems.joinToString("\n") + "\n${dump()}")
+        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n") + "\n${dump()}")
     }
 
     /**
@@ -91,10 +93,6 @@ class SceneDriftJourney : Journey() {
         if (!waitForGone(By.res("card-title").text(title), 20_000)) fail("The card $title never left\n${dump()}")
         requireVisible(By.res("crew-scene"), "The scene comes back")
     }
-
-    /** The last turn the test home holds, which the message area draws, for a failure to show beside the screen. */
-    private fun homeTurn(): String =
-        "The home's last turn: " + runCatching { home("talk-state", method = "GET").opt("lastTurn") }.getOrElse { "unread, ${it.message}" }
 
     private fun waitUntil(timeout: Long = WAIT_MS, fact: () -> Boolean): Boolean {
         val deadline = SystemClock.uptimeMillis() + timeout

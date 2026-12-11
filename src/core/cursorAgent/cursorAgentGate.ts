@@ -70,6 +70,12 @@ export function grokLocated(call: Json): Json {
  */
 export function grokHooked(call: Json): Json {
   const raw = isRecord(call.rawInput) ? call.rawInput : {};
+  if (call.kind === "edit" && raw.variant === "Write") {
+    // The hook wire names a whole-file write Write by the field Antigravity
+    // gives its content, `CodeContent`; Grok Build gives it as `content`.
+    const { variant: _variant, content, ...fields } = raw;
+    return grokLocated({ ...call, rawInput: { ...fields, CodeContent: content } });
+  }
   if (raw.variant !== "MCPTool" || typeof raw.tool_name !== "string") return grokLocated(call);
   const [server = "", ...rest] = raw.tool_name.split("__");
   const tool = rest.join("__");

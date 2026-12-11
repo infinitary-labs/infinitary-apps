@@ -18,4 +18,7 @@ val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("card-sound-strip") { CardSoundPicture() },
     PicturedScreen("task-timeline") { TaskTimelinePicture() },
     PicturedScreen("record-tabs") { RecordTabsPicture() },
+    PicturedScreen("card-files") { CardFilesPicture() },
+    PicturedScreen("task-files") { TaskFilesPicture() },
+    PicturedScreen("sent-files") { SentFilesPicture() },
 )

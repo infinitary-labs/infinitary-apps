@@ -161,7 +161,7 @@ internal fun ViewerHead(title: String, onDone: () -> Unit, done: String = PhoneM
  * turns, and Done, Back, Escape or a swipe down while fitted to close. Several pictures page with Previous and Next.
  */
 @Composable
-fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClose: () -> Unit) {
+fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClose: () -> Unit, title: String? = null) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val pictures = presentation["pictures"].list
@@ -173,7 +173,7 @@ fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClos
             val picture = pictures.getOrNull(index)
             val source = picture["src"].text
             val drawing = source?.startsWith(PhoneCardAssets.DRAWING_PREFIX) == true
-            ViewerHead(if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose)
+            ViewerHead(title ?: if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose)
             if (source == null) return@Column
             val alt = picture["alt"].text.orEmpty()
             // A picture's own key, where its caller gives one, keeps its view, and so its zoom, when pages join before it.

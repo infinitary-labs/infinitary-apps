@@ -101,9 +101,10 @@ class TaskFilesJourney : TalkJourney() {
         find(By.res("task-files-listen"), "the clip's Listen").click()
         requireSoon("Listen plays the clip", PLAYER_MS) { device.findObject(By.res("card-sound-toggle"))?.contentDescription == "Pause" }
         picture("task-files-sound")
-        tap(By.res("record-tab-info"))
+        // The tabs scroll with the record, so the strip may have taken them past its top.
+        find(By.res("record-tab-info"), "the Info tab").click()
         requireThat(waitForGone(By.res("card-sound-toggle")), "The clip outlived its tab")
-        tap(By.res("record-tab-files"))
+        find(By.res("record-tab-files"), "the Files tab").click()
         requireVisible(By.res("task-files"), "the Files list again")
 
         // Open shows the letter in another app's window (cards-files proves its copy); Back brings the record back.

@@ -105,11 +105,12 @@ class SentRowsJourney : TalkJourney() {
     private fun thread(seeded: JSONObject, north: String, south: String, logLine: String) {
         val thread = seeded.getJSONObject("thread")
         showCard(thread.getString("title"))
-        val reply = reveal(By.res("card-thread").hasDescendant(By.text(thread.getString("words"))), "the reply in the card's thread")
+        reveal(By.res("card-thread").hasDescendant(By.text(thread.getString("words"))), "the reply in the card's thread")
         reveal(tile(north), "the north picture in the thread")
         tileLit(north, "the north picture in the thread")
         tileLit(south, "the south picture in the thread")
-        pasteRow(logLine, reply)
+        // The paste row sits under the pictures, past the card's fold on a small screen.
+        pasteRow(logLine, reveal(By.res("card-thread").hasDescendant(By.res("sent-file-1")), "the paste row in the card's thread"))
         picture("4-thread-rows")
 
         // The viewer opens on the picture pressed, the second here.

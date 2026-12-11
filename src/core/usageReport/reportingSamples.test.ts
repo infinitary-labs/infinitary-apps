@@ -64,7 +64,11 @@ describe("the managed Claude Code settings samples", () => {
 
 /** One realistic event of each audit kind, as the crew's browser, integrations and shells hear them. */
 const AUDIT_BODIES: { [Name in AuditBody["name"]]: Extract<AuditBody, { name: Name }> } = {
-  "browser.page": { name: "browser.page", url: "https://docs.example.com/guide", outcome: "opened" },
+  "browser.page": {
+    name: "browser.page",
+    url: "https://docs.example.com/guide",
+    outcome: "opened",
+  },
   "browser.download": {
     name: "browser.download",
     phase: "end",
@@ -103,10 +107,15 @@ const AUDIT_BODIES: { [Name in AuditBody["name"]]: Extract<AuditBody, { name: Na
   },
 };
 
+type OtlpLogs = {
+  resourceLogs: { scopeLogs: { logRecords: { body: { stringValue: string } }[] }[] }[];
+};
+
+/** The name each log record's body carries, as a collector's filter reads it. */
 const bodyNames = (bodies: ReturnType<typeof orgAuditBodies>): string[] =>
-  (bodies.logs?.resourceLogs ?? []).flatMap((resource) =>
+  ((bodies.logs as OtlpLogs | undefined)?.resourceLogs ?? []).flatMap((resource) =>
     resource.scopeLogs.flatMap((scope) =>
-      scope.logRecords.map((record) => String(record.body.stringValue)),
+      scope.logRecords.map((record) => record.body.stringValue),
     ),
   );
 
@@ -144,13 +153,15 @@ describe("the collector sample", () => {
   it("keeps errors out of the SIEM's pipeline", () => {
     const errors = bodyNames(
       orgErrorBodies(
-        [{ source: "turn", kind: "rate_limit", message: "Too many requests", role: "crewmate" }], {
-        resource: {},
-        person: {},
-        computer: { kind: "home", name: "build-mac", account: "sam" },
-        withMessage: false,
-        message: (text) => text,
-      }),
+        [{ source: "turn", kind: "rate_limit", message: "Too many requests", role: "crewmate" }],
+        {
+          resource: {},
+          person: {},
+          computer: { kind: "home", name: "build-mac", account: "sam" },
+          withMessage: false,
+          message: (text) => text,
+        },
+      ),
     );
     expect(errors).toEqual(["infinitary.error"]);
     expect(kept).not.toContain("infinitary.error");

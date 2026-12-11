@@ -47,8 +47,8 @@ import { createClaudeSessionFactory } from "./session";
 // Measured on the Linux checks' hosted machines at the project's own worker
 // count (docs/test-cohorts.md, "Budgets"): the slowest client case, a
 // cut-short answer ending with the SDK's roughly 2 s close of a stopped
-// client, took 2.9 s at its fastest; five times, rounded up to a whole 5 s.
-// A cold classifier call - the client's spawn plus one turn - took 0.7 to
+// client, took 2.5 s at its fastest; five times, rounded up to a whole 5 s.
+// A cold classifier call - the client's spawn plus one turn - took 0.4 to
 // 1.5 s. The kind scorer's case carries a budget of its own. INF-1614:
 // ordinary runs count the existing load clock in both the adapter and scorer
 // deadlines; only performance runs grade those 15 seconds on the wall clock.
@@ -421,8 +421,8 @@ describe("the kind classifier on the real Claude client", () => {
 
 describe("the kind scorer with a Claude binding", () => {
   // A cold Node child loads the scorer's roughly 590 core modules through
-  // Vite's module runner before it asks anything: Linux fastest 9.5 s in
-  // thirteen runs at the project's own worker count, so five times, rounded
+  // Vite's module runner before it asks anything: Linux fastest 4.6 s in
+  // fourteen runs at the project's own worker count, so five times, rounded
   // up to a whole 5 s (docs/test-cohorts.md, "Budgets").
   it("scores the corpus on the machine's Claude client, no models.json needed", async () => {
     const b = box();
@@ -522,5 +522,5 @@ registerHooks({
     expect(served[0]?.body.max_tokens).toBeGreaterThan(CLASSIFIER_MAX_OUTPUT_TOKENS);
     expect(served[0]?.body.tools ?? []).toEqual([]);
     expect(transcripts(b)).toEqual([]);
-  }, 50_000);
+  }, 25_000);
 });

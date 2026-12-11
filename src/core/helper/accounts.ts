@@ -227,8 +227,7 @@ export async function startComputerAccounts(
     antigravity,
     cursorAgent,
   } = own;
-  const providers = () =>
-    providerViewsOf(vault, base, [claude, antigravity.backend, cursorAgent.backend]);
+  const providers = () => providerViewsOf(vault, base, own.backends);
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so
@@ -327,7 +326,6 @@ export async function startComputerAccounts(
     noteCutOff,
     { served, accountsDir },
   );
-  cursorAgent.connect(vault, noteCutOff);
   // A move is news to the home, which raises its one card about it.
   void antigravity.settled().then((settled) => {
     if (settled) options.onModels?.();
@@ -355,7 +353,12 @@ export async function startComputerAccounts(
     vault,
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     antigravityMoved: () => antigravity.moved(),
-    cursorAgentSessions: cursorAgent.sessions(options.clientVersion ?? "0.0.0", served),
+    cursorAgentSessions: cursorAgent.sessions(
+      options.clientVersion ?? "0.0.0",
+      served,
+      vault,
+      noteCutOff,
+    ),
     readModels: readAccount,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),

@@ -30,19 +30,15 @@ export function useFollowAdded(can: boolean, untouched: boolean): FollowAddedSta
     }
     let live = true;
     let next: ReturnType<typeof setTimeout> | undefined;
-    // Asks overlap when one is slow to answer: only an answer newer than the one shown replaces it.
-    let asked = 0;
-    let shown = 0;
     let latest: FollowAnswer | null = null;
+    const answerTo = newestAnswers<FollowAnswer | null>((said) => {
+      if (!live) return;
+      latest = said;
+      setAnswer(said);
+    });
     // A command ending or being replaced can also change which joins the shell allows.
     const ask = () => {
-      const number = ++asked;
-      const take = (said: FollowAnswer | null) => {
-        if (!live || number < shown) return;
-        shown = number;
-        latest = said;
-        setAnswer(said);
-      };
+      const take = answerTo();
       // An unreadable answer leaves joining unknown, never allowed.
       void window.infinitary.devices.followAdded().then(take, () => take(null));
       // Timed from the ask, not its answer, so an ask that never answers stops none after it.
@@ -67,6 +63,24 @@ export function useFollowAdded(can: boolean, untouched: boolean): FollowAddedSta
     joins: answer?.joins ?? null,
     pastes: answer?.pastes ?? null,
     outside: answer?.outside === true,
+  };
+}
+
+/**
+ * Asks overlap when one is slow to answer, so each ask gets its own taker,
+ * and an answer reaches `show` only when no later ask's answer already has:
+ * the chips follow the shell's newest answer (docs/view.md, "Following along").
+ */
+export function newestAnswers<T>(show: (said: T) => void): () => (said: T) => void {
+  let asked = 0;
+  let shown = 0;
+  return () => {
+    const number = ++asked;
+    return (said) => {
+      if (number < shown) return;
+      shown = number;
+      show(said);
+    };
   };
 }
 

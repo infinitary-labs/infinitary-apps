@@ -109,8 +109,8 @@ export type ReportFacts =
       /**
        * Its answer still waits on the captain (INF-8358): a saved answer
        * waiting for their Done in its record, which closes the task, or
-       * finished work whose own note is still on their screen, after whose
-       * reading the first mate closes the task.
+       * finished work whose note is on their screen or put aside, awaiting
+       * their acknowledgement before the first mate closes the task.
        */
       answerUp?: "saved" | "card" | "aside";
       /** The report declared that the Firstmate must act, and what on (FI3-710). */

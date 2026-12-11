@@ -210,7 +210,8 @@ Both read one typed fact, `stackHold` (`stackHold.ts`), from the card's saved wa
 - `answer`: a card an older version sent away on a reply, waiting for its author's answer;
 - `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`).
 
-An open card held off the stack is not on the captain's screen: it does not count in the report wake's list or prevent the first mate from showing a card for that work. A thread line on a held card is saved, and its receipt says the captain cannot see it until the card shows.
+An open card held off the stack is not on the captain's screen: it does not count in the report wake's list or prevent the first mate from showing a card for that work.
+A thread line on a held card is saved, and its receipt says the captain cannot see it until the card shows.
 The reads change nothing: the stack, the phone's stack and the holds themselves stay as they are.
 
 ## A merge card behind its change

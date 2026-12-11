@@ -526,7 +526,8 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       verdict: "routine",
       wake: false,
       reason: facts.captainAside
-        ? "the captain put its card aside; its choice or acknowledgement still waits."
+        ? // i18n-exempt: the sort reason served to the first mate and the replay scorer
+          "the captain put its card aside; its choice or acknowledgement still waits."
         : facts.answerReady
           ? "its saved answer waits for the captain’s explicit Done in its record."
           : facts.captainWait

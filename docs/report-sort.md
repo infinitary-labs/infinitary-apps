@@ -103,7 +103,9 @@ Under an all-cards reading, a crewmate that later stalled behind its own note wo
 **A crewmate declares its wait; the host never guesses it** (FI3-435, captain-approved 2026-10-01).
 A finished crewmate whose outcome is a note says so in its report: `report`'s top-level `waiting_on_captain` (a reason, and the open card of its own the captain is to read, if one is up) stores `delivery.captainWait` and places the task's `captain` gate (`IdleLadder.syncCaptainGate`, ref the card, reason the crewmate's).
 While a card of the task is on the captain's screen - the one the wait names, or any other, a note included - that gate is row 1, so nothing nudges the crewmate and nothing wakes the first mate.
-A card held off the stack is not on the captain’s screen. The sort, the wake’s card list and the idle ladder read the same stack hold as a card read; a story note waiting for an autonomous merge does not hold the turn. A card the captain put aside still waits for their choice or acknowledgement, without counting as visible.
+A card held off the stack is not on the captain’s screen.
+The sort, the wake’s card list and the idle ladder read the same stack hold as a card read; a story note waiting for an autonomous merge does not hold the turn.
+A card the captain put aside still waits for their choice or acknowledgement, without counting as visible.
 With no card up the captain has nothing to answer, so the gate is a card the first mate owes (INF-11, the captain's "make this missed escalation structurally impossible", 2026-10-18): the report sorts row 4 and wakes the first mate, its wake says what the crewmate waits on the captain to do and that no card of its is on the captain's screen (`captainWait` on the report's facts), and the idle ladder reads the task as `owed` - no nudge, since the crewmate already did its part, and the owed wakes and the host's card if the first mate takes no act.
 The report's receipt tells the crewmate so when no card is up as it reports.
 A card about the task counts as the task's own here, in the idle ladder's witnesses and in the next-move check: one kept on it, or its reviewer's Review finding card, which stays on the review task while it asks about the builder (`asksAbout` in `reviewCard.ts`, INF-5004).
@@ -495,7 +497,8 @@ Begun work is always in one of three states, and a part in none of them stands s
 
 1. Moving: open work when-ready, open work held at a gate (a wait for a time, a quota reset or a computer starts it by itself, and a captain gate naming a card holds while it is on the stack or put aside), or started work out of the backlog.
 2. Waiting on the captain with a card up: a decision card of the task's that is not the check's own, a first mate decision of its own that names the task in `related` (its decision record, open while the card is up, links to the task; INF-4165 finding 3), a marked saved answer, a declared wait on the captain with a card of the task up, or its browser in the captain's hands.
-   A card the captain put aside keeps their turn. A card waiting for a merge, an answer or a writer’s close-out does not.
+   A card the captain put aside keeps their turn.
+   A card waiting for a merge, an answer or a writer’s close-out does not.
    A card of the task's, or of a parent above it, that the captain put off with a Not until choice counts too (`putOffsOnTasks`, `PutOffs.onTasks`): the host raises the same card again at its moment, so no wake or card about the work comes before then.
    A put-off is not a stop: work put off is still a reason other work is begun, and the task a close put-off waits for is read as begun through it, as a `blocks` link's is.
 3. Stopped by the captain (`TaskStarts.stoppedByCaptain`): the newest line that stopped or started it is the captain's own move to the backlog or to on-request, or the first mate's record that the captain asked for the wait (`captain_stop` on `update_task`, or on `create_task` when the captain chose to file the work for later, `TaskStarts.declareCaptainStop`); a started task's line counts only from its current stay in the backlog, and a later line that sets its start policy, whoever wrote it, ends the stop.

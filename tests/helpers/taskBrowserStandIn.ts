@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
 import {
@@ -23,6 +24,7 @@ import type {
   HostPageStorage,
   HostTaskBrowser,
 } from "../../src/core/host";
+import { MAC_16GB } from "./computerSizes";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -434,7 +436,8 @@ export function harness(
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),
-    ...(options.max !== undefined ? { max: options.max } : {}),
+    // The common 16 GB computer's limit, whatever computer runs the test.
+    max: options.max ?? taskBrowserLimit(MAC_16GB),
     ...(options.signIns ? { signIns: options.signIns } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.serve ? { serve: options.serve } : {}),

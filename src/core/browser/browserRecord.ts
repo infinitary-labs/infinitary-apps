@@ -286,7 +286,27 @@ export class Queues<K> {
   }
 }
 
-export const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+/** A count of task browsers in words, up to the most a computer runs (`browserLimit.ts`). */
+// i18n-exempt: each fills a refusal sentence typed in taskBrowsers.ts or crewmateCommands.ts, whose own runs the ledger counts there; it moves to the catalog with them.
+export const NUMBER_WORDS = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+];
 
 export function quoted(text: string): string {
   return JSON.stringify(text);

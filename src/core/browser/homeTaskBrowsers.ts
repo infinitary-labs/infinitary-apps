@@ -17,6 +17,7 @@ import {
 import type { ShellGroups } from "../placed/shellGroups";
 import type { TaskService } from "../tasks/taskService";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
+import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "./browserLimit";
 import { browserLookup } from "./connectionGuard";
 import { keptPagesIn } from "./keptPages";
 import { PageStarts } from "./pageStarts";
@@ -45,6 +46,8 @@ type HomeBrowserOptions = {
   /** This computer's own managed policy, with what an organization set (docs/managed-policy.md). */
   policy: () => ManagedPolicy["effective"];
   taskDisabled?: (task: string) => boolean;
+  /** This computer's size, which sets how many task browsers it runs at once; read from it when absent. */
+  size?: ComputerSize;
   computerDisabled?: (device: string) => boolean | undefined;
   browserPolicyReported?: PlacedBrowsersOptions["browserPolicyReported"];
   legacyGrant?: PlacedBrowsersOptions["legacyGrant"];
@@ -73,6 +76,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
   const privateSites = new PrivateSites(paths.privateSitesFile);
   const localBrowsers = new TaskBrowsers({
     host: host.browser,
+    max: taskBrowserLimit(options.size ?? thisComputerSize()),
     disabled: () => options.policy().disableBrowser === true,
     installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
     ...browserLookup(host.app.packaged),

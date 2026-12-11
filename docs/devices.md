@@ -669,7 +669,7 @@ The card below asks the captain instead when this Mac cannot do it alone:
 - **It did not go through.**
   The update was refused or failed, and its card carries what it said.
 - **Not this Mac's to do.**
-  The computer is too old to take the update order, so it needs a new command run there, or it is a Windows PC, where a newer Infinitary is installed there.
+  The computer is too old to take the update order, so it needs a new command run there, or it is a Windows PC too old to take its installer over the connection, or whose version published no Windows installer, where a newer Infinitary is installed there (below, "Updating a Windows PC").
 - **The captain said Not now.**
   A Not now for that gap leaves the computer on its version: nothing updates it by itself until either version changes.
 
@@ -740,7 +740,7 @@ The package route refuses a worker already running a kept AppImage, even if an U
 This Mac waits for a welcome on its own version before saying that the updated copy is running.
 When Remote Login or administrator approval is unavailable, the address form gives local update and restart instructions.
 Other computers not added by address are updated over the connection (below, "Another version, and updating").
-A Windows PC that runs work for another computer takes no update yet, and its window there installs none (`docs/windows.md`); this Mac sends it no copy: its row says it has another version and "Install the newer Infinitary on that computer.", with no Match button, and asking to update it says the same (`installedThere`, `installItThereWords`, `src/shared/devices.ts`).
+A Windows PC that runs work for another computer is updated with its version's own Windows installer, never a copy of this Mac's (below, "Updating a Windows PC").
 
 ### Removing it there
 
@@ -1773,6 +1773,18 @@ One on an older contract keeps the update order alone, now counted, and takes th
 
 Another user on this Mac, a Mac a command added on this Mac itself, and a Linux computer keep the update order alone.
 A development run may stand in the publisher check of a computer's own download with `INFINITARY_CODESIGN`, as a test's stand-in release needs; an installed app never reads it.
+
+### Updating a Windows PC
+
+A Windows PC that runs work and lists `windows-work-update` (`WINDOWS_WORK_UPDATE_CHANGE`, `src/shared/workUpdate.ts`) is updated over the connection with its version's own Windows installer, never a copy of this computer's app; its entry's `otherVersion` says so with `downloads`, so the row offers Match and it is updated by itself (above, "Updating by itself").
+
+1. After "Updating Infinitary on Mac mini.", this computer looks up its version's Windows installer in the published builds, the builds file's entry or the `.sha256` the release publishes beside it (`FarBuilds.windowsInstaller`); a version that published none is refused before anything there is saved, with "No Windows installer is published for Infinitary 0.8.19, so nothing changed there." and "Ask again later, or install Infinitary 0.8.19 on Mac mini, and it carries on with the new version.".
+2. It saves that PC's crew's work (below, "Saving work before an update") and asks the download order with the installer's address and SHA-256, followed by its progress as for a Mac (above, "Downloading over the connection").
+3. The PC downloads the installer into its work folder, refuses bytes whose SHA-256 is not the published one, answers `{ restarts }` and ends its run; it then hands the installer over, which turns its Task Scheduler entry off, waits for the run to end, ends the app's windows open on the work folder, runs the installer silently for that person, turns the entry on and starts it at once, and opens the app's window again where one was open (`docs/helper.md`, "A Windows PC's update").
+4. A download that failed or did not match changes nothing there and is refused with "Mac mini could not download the installer for Infinitary 0.8.19, so nothing changed there." or "The installer Mac mini downloaded for Infinitary 0.8.19 did not match its published checksum, so nothing changed there.", each with the line to ask again later, never the update order, since this computer has no copy a Windows PC can run.
+
+Trust stays the download site and its published checksum, as for the app's own update on Windows (`docs/alpha.md`, "Updates on Windows").
+A PC on a version from before the change takes no order: its row says it has another version and "Install the newer Infinitary on that computer.", with no Match button, and asking to update it says the same (`installedThere`, `installItThereWords`, `src/shared/devices.ts`).
 
 ### Getting Infinitary by its own key
 

@@ -460,9 +460,22 @@ From `WORK_DOWNLOAD_SINCE` on, on any major, a Mac's run also answers the downlo
 3. Kept, it answers `{ restarts }` with its last count, says the updated lines, and its run ends as `updated`, as above.
 4. Anything short of that changes nothing here and answers `fallback`, `mismatch` for a download that did not match its checksum or publisher, or `failed`: a download that failed, stopped after two minutes with no byte moving, or did not finish checking within the update's thirty-minute backstop.
    The home then asks the update order at once.
-   A Linux computer answers `failed` at once, and another user on the home's Mac runs the home's app, so it answers as the update order does; a separate Mac whose agent starts its own installed app downloads its first copy, kept as in step 1 of the update order.
+   A Linux computer answers `failed` at once, a Windows PC downloads its installer instead (below, "A Windows PC's update"), and another user on the home's Mac runs the home's app, so it answers as the update order does; a separate Mac whose agent starts its own installed app downloads its first copy, kept as in step 1 of the update order.
 5. A home that goes out of reach does not stop it: the home follows it by its progress once it is back (`docs/devices.md`, "Downloading over the connection").
    The run stopping stops it, and the run lets the folder go only once what it fetched is gone.
+
+### A Windows PC's update
+
+From `windows-work-update` on, a Windows PC's run answers the download order with its version's Windows installer instead of a Mac's app (`downloadInstallerHere`, `src/core/helper/windowsWorkUpdate.ts`; `docs/devices.md`, "Updating a Windows PC"):
+
+1. A run with no Task Scheduler entry (`installed.json`'s `service`), whose end nothing would start again, answers `failed` and changes nothing; so does an installed copy whose version the run cannot read, or a run from source.
+2. It downloads the installer into `update-installer` in the work folder, answering progress as a Mac does, and keeps it only when its SHA-256 is the one the home named; otherwise the folder goes and it answers `mismatch` or `failed`.
+3. Kept, it answers `{ restarts }` and its run ends as `updated`; once the run let the folder go, it starts the hand-over the app's own update uses (`windowsHandOverScript` with `work`, `src/core/update/windowsInstall.ts`) through Windows' own process service, so it outlives the run's task.
+4. The hand-over turns the Task Scheduler entry off, so its repeat starts no old copy, and waits up to five minutes for the run to end; it then ends the app's windows open on the work folder, runs the installer as a silent update, turns the entry on and starts it at once, and opens the app again where a window was open.
+   The entry is turned on again whatever happens, so a hand-over that installs nothing leaves the old copy running its work as before.
+   A hand-over that could not start removes the installer, and the entry's next start runs the same version again.
+
+Its window waits for this update rather than installing its own (`docs/alpha.md`, "Updates on Windows").
 
 One update runs at a time: the download order asked while either runs answers `{ updating }` and changes nothing, and the update order asked while a download runs waits for it, as a home that could not look its version up asks it: a download that kept its copy answers that update's `{ restarts }`, and one that ended with nothing changed lets the update go on.
 A development run may stand in the publisher check with `INFINITARY_CODESIGN`; an installed app never reads it.

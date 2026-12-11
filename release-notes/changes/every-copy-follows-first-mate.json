@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "every-copy-follows-first-mate",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Windows PCs, AppImages and Homebrew copies update to your first mate's version by themselves",
+      "body": "A Windows PC that runs your first mate's work now updates by itself when it connects on an older version, as a Mac or Linux computer does: it downloads that version's installer, checks it, saves its crew's work and opens Infinitary again on the new version. Before, its row in Settings → Devices asked you to install the newer Infinitary there yourself. The app open on another computer now also follows your first mate's version when it is an AppImage, which replaces its file, or a copy from Homebrew, once Homebrew offers that version.",
+      "noPicture": "The only change on screen is that a Windows PC's row in Settings → Devices offers Match, the button other computers' rows already show; the updates themselves need no click.",
+      "docsSite": [
+        "update-and-remove"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

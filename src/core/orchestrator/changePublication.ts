@@ -90,6 +90,8 @@ export const BATCH_OPEN_WORDS = {
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   renamed: (own: string, renamed: string) =>
     `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. ${renamed} was renamed from it, so it would open a pull request of its own that merges alone. Keep the task's branch name: rename it back and push it under that name (git branch -m ${own}, then git push -u origin ${own}). If you pushed ${renamed}, delete it there (git push origin --delete ${renamed}). Its story stays with the branch it was prepared on, so pass the story again.`,
+  /** A branch other than the task's own, never declared its rebuild nor named to open. */
+  // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   undeclared: (own: string, branch: string) =>
     `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. The working copy has ${branch} checked out, which would open a pull request of its own that merges alone. If you rebuilt this task's work on ${branch}, declare it with ${appTool("check_change")} rebuild, which makes it the task's own branch, then publish again. To deliver ${branch} as a pull request of its own, name it with ${appTool("open_change")} branch. Its story stays with the branch it was prepared on, so pass the story again.`,
 } as const;

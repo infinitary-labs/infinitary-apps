@@ -330,7 +330,7 @@ describe("a task whose builder rebuilt its work on a new branch", () => {
         id: "ee99ff00",
         repoId: REPO,
         branch: "inf/release-notes-ee99",
-        shape: { into: "release" },
+        shape: { kind: "fix", into: "release" },
       });
       await refusedWith(at, "release", REBUILD_WORDS.workGoesInto("release"));
     });

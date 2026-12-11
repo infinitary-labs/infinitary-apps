@@ -809,6 +809,7 @@ export class CrewSupervisor {
         oldestBoundJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
       openCards: () => this.cards.values(),
       stackHold: (id) => this.cards.stackHold(id),
+      heldMerge: (record) => this.storyNotes.heldMerge(record, this.cards),
       answerNoteForTask: (taskId) => this.cards.answerNoteForTask(taskId),
       threadsAwaitingAuthor: (taskId) => this.cards.threadsAwaitingAuthor(taskId),
       ownMergeCard: (cardId) => ownMergeThread(this.cards.get(cardId), options.cardStore),

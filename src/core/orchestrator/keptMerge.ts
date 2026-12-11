@@ -101,11 +101,11 @@ export class KeptMerge {
         const outcome = kept
           ? {
               ...result,
-              text: `${result.text}\n\n${keptNote(kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
+              text: `${result.text}\n\n${keptNote(kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), kept.issuer)}`,
             }
           : result;
         if (kept?.changed && unattended)
-          this.noteWait(taskId, record.title, kept.head, result, kept.wait);
+          this.noteWait(taskId, record.title, kept.head, result, kept.wait, kept.issuer);
         else if (kept?.changed) {
           this.settle.settleLine(
             taskId,
@@ -221,6 +221,7 @@ export class KeptMerge {
             ),
           },
           checked.wait,
+          authorization.issuer,
         );
       }
       return true;
@@ -268,7 +269,7 @@ export class KeptMerge {
       if (result.stop !== "withdrawn") this.reportEnded(taskId, title, result);
       return true;
     }
-    if (kept.changed) this.noteWait(taskId, title, kept.head, result, kept.wait);
+    if (kept.changed) this.noteWait(taskId, title, kept.head, result, kept.wait, kept.issuer);
     return true;
   }
 
@@ -283,6 +284,7 @@ export class KeptMerge {
     head: string,
     result: SettleOutcome,
     wait: MergeWait,
+    issuer: MergeAuthorization["issuer"],
   ): void {
     this.host.tasks.note(taskId, `The kept merge did not run yet: ${result.text}`, {
       news: true,
@@ -316,7 +318,7 @@ export class KeptMerge {
       "merge-pr (kept)",
       {
         ...result,
-        text: `${result.text}\n\n${sent ? keptStopSentNote(head) : keptNote(wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
+        text: `${result.text}\n\n${sent ? keptStopSentNote(head, issuer) : keptNote(wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(record?.delivery)), issuer)}`,
       },
       [],
       standingAuthorization(record?.delivery)?.issuer !== "autonomy",

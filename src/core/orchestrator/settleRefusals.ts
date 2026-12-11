@@ -224,7 +224,7 @@ export function mergeGate(
       task,
       tasks: [],
       ways: [],
-      text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${KEPT_APPROVAL_WORDS}${waits} Their merge click approves that change at that version and is not an override, so declare no update_task override from it.`,
+      text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${KEPT_APPROVAL_WORDS[kept.issuer]}${waits} Their merge click approves that change at that version and is not an override, so declare no update_task override from it.`,
     };
   }
   const pointer = open?.held

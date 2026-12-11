@@ -537,6 +537,8 @@ Three rows take no autonomy at all, for the reason they take no care - there is 
 **A kept merge approval (FI3-304).**
 The captain's merge click on a merge card is an approval of that change, and a refusal that is not a verdict on the work does not spend it.
 `src/core/orchestrator/mergeAuthorization.ts` holds its closed facts; `KeptApproval` (`keptApproval.ts`) keeps its state on the task and `KeptMerge` (`keptMerge.ts`) runs it.
+The crew reads who approved the version: the captain or autonomy. Autonomy is not a captain click.
+When checks fail under autonomy, the crewmate diagnoses them and fixes failures in its change. If only the captain can pass what remains, the crewmate reports `needs_firstmate` with the failed checks and diagnoses and asks for the task to ask first. A failed batch still needs a repair.
 
 - **The baseline.**
   When a crewmate offers a merge, that offer itself expresses the crew's judgment that the work is ready; no separate ready/red declaration is required or recorded.

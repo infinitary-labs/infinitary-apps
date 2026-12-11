@@ -560,6 +560,8 @@ export function coveredNextStep(
   if (failure === "batch" && outside === "left-out") return coveredOutsideLeftOutStep();
   if (failure === "batch" && outside) return BATCH_SENT_BACK_WORDS.outside;
   if (failure === "batch") return coveredBatchStep();
+  if (failure === "checks" && kept.issuer === "autonomy")
+    return `Put up no merge card. Read the failed checks and fix failures in your change; declare a new version with ${appTool("check_change")} conflictRepair, or record an evidenced rerun with ${appTool("check_change")} rerun. If the remaining failures are not yours to fix and only the captain can pass the hold, ${appTool("report")} with needs_firstmate naming the checks and diagnoses and asking the first mate to set this task to ask first.`;
   if (failure === "checks")
     return `Put up no merge card: the approval waits for these checks. Push a fix and declare it with ${appTool("check_change")} conflictRepair, record a rerun with ${appTool("check_change")} rerun, or, when it is a Merge anyway case, report it naming each failed check and your diagnosis so the first mate records the captain's override; the approval then goes ahead without a new card.`;
   return "Put up no merge card and end your turn: the app runs the merge on that approval, with the project's batch where it merges in one, once nothing holds it; a new merge card is only for a new version.";
@@ -580,7 +582,7 @@ export function keptApprovalLine(kept: MergeAuthorization): string {
         ? " If the task's branch holds commits past that head that were never pushed, push them first. Declare the repair with conflictRepair from that head."
         : "";
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `The captain's merge approval is kept and covers ${candidateHead(kept)}${kept.waiting ? ` (the merge waits: ${kept.waiting.on})` : ""}.${repairAsk}${mark === undefined ? "" : ` Their guidance through mark ${mark} holds the merge until you declare its impact with captainGuidance.`}${stranded === undefined ? "" : ` Their guidance at mark ${stranded} never reached you: it holds the merge until the first mate puts it back on your lane and you declare the new mark it then carries.`}`;
+  return `${kept.issuer === "autonomy" ? `${AUTONOMY_APPROVAL} The approval` : "The captain's merge approval"} is kept and covers ${candidateHead(kept)}${kept.waiting ? ` (the merge waits: ${kept.waiting.on})` : ""}.${repairAsk}${mark === undefined ? "" : ` Their guidance through mark ${mark} holds the merge until you declare its impact with captainGuidance.`}${stranded === undefined ? "" : ` Their guidance at mark ${stranded} never reached you: it holds the merge until the first mate puts it back on your lane and you declare the new mark it then carries.`}`;
 }
 
 export function standingAuthorization(
@@ -1425,13 +1427,16 @@ export function keptFeedSaid(
 export const FAILED_BATCH_NOTE =
   "The change's batch failed its checks with it alone, or sent it back. Merge anyway could do nothing there, so never offer or ask for it: the crewmate reads the failed checks on the batch's pull request and fixes the cause in a new version: one it declares unchanged joins the next batch under the kept approval once its checks pass, and a changed one ends the approval and goes up on a new merge card, which the app approves once its checks pass when the task merges on its own and the card does not ask the captain first, and the captain decides otherwise.";
 
-/**
- * The sentence every first mate message about a kept approval opens with:
- * the note beside its wait and the refusal of the first mate's own merge
- * while it stands (INF-4525).
- */
-export const KEPT_APPROVAL_WORDS =
-  "The captain's merge approval is KEPT: the host merges by itself once the gates pass, so do not ask the captain to merge again or to put up a new card.";
+// Autonomy can also take a merge card already on screen. Its issuer proves no captain click,
+// not that the captain never saw a card; only a held story note was kept off the stack.
+const AUTONOMY_APPROVAL =
+  "Autonomy approved the merge, not the captain. A story note held off the stack has not shown the captain this version.";
+
+export const KEPT_APPROVAL_WORDS = {
+  captain:
+    "The captain's merge approval is KEPT: the host merges by itself once the gates pass, so do not ask the captain to merge again or to put up a new card.",
+  autonomy: `${AUTONOMY_APPROVAL} The approval is kept: the host merges by itself once the gates pass.`,
+} satisfies Record<MergeAuthorization["issuer"], string>;
 
 /**
  * What the Firstmate is told beside a wait on a kept approval: who moves
@@ -1449,8 +1454,9 @@ export function keptNote(
   batchNote?: string,
   skip?: PrOutcome["skip"],
   guidance: GuidanceHold = {},
+  issuer: MergeAuthorization["issuer"] = "captain",
 ): string {
-  const kept = KEPT_APPROVAL_WORDS;
+  const kept = KEPT_APPROVAL_WORDS[issuer];
   const declare = `When the crewmate pushes a new version - brought up to date, or a fix for what stopped the merge - it declares the repair with check_change conflictRepair from ${head}: impact none keeps the approval; changed-work ends it and it puts up a new merge card, which the app approves once its checks pass when the task merges on its own and the card does not ask the captain first, and the captain decides otherwise.`;
   switch (wait) {
     case "conflict":
@@ -1461,6 +1467,8 @@ export function keptNote(
       // i18n-exempt: tool guidance served only to the first mate
       return `${kept} The crewmate declared its repair from ${head} unknown. The host starts an independent impact assessment once its turn ends. Only when the task's current report says Careful review is owed does that review answer first; start it if none is open. The host starts the assessment if the review leaves it unanswered within an hour. Do not commission a review for a repair the host routes without routine review. none keeps the approval and the host merges after the gates pass; any other answer ends it and requires a new merge card.`;
     case "checks":
+      if (checks === "red" && issuer === "autonomy" && !batchNote)
+        return `${kept} For ${head}, the checks failed. The crewmate fixes failures in its change. When the remaining failures are not its own to fix and only the captain can pass the hold, it reports needs_firstmate with the checks and diagnoses, asking you to set this task to ask first. ${declare}`;
       return checks === "red"
         ? `${kept} For ${head}, the checks failed and the merge waits for a fix. The crewmate reads failed logs and fixes the cause; a changed version is declared as a repair.${batchNote ? ` ${batchNote}` : ""} ${declare}`
         : `${kept} For ${head}, ${MERGE_CHECKS_HOLD_REASON}. The crewmate reads missing results; the merge runs when its checks pass. ${declare}`;
@@ -1493,7 +1501,7 @@ export function keptNote(
       const setAside = `The captain's words at mark ${guidance.setAside} were set aside before the crewmate read them, so the merge also waits until your next steer_crewmate message to this task puts them back on its lane ahead of your message and the crewmate declares the new mark they then carry. Send it once the task can take messages again, and never send those words yourself.${guidance.unfit === "bare" ? " Words among them, alone, are longer than one order to a computer that runs work can carry, so they stay set aside while the task runs on such a computer: move_task it to this computer, whose orders have no such limit, before that message, or tell the captain their kept merge waits on words such a computer cannot take." : guidance.unfit === "context" ? " Words among them are too long for the order that would carry them now to the computer the task runs on, with what it carries beside them, such as pending answers listed beside them or the summary rule, or with the way that computer's link frames the order, so they stay set aside: your message puts them back once the order that would carry them then fits, as a steer into a turn running there carries the words alone, a prompt fits once less rides beside them, and that computer's link frames the order shorter once it speaks a shorter spelling or this app starts again and counts its orders from one; move_task it to this computer, whose orders have no such limit, if they must go sooner." : ""}`;
       if (guidance.pending === undefined && guidance.setAside !== undefined)
         return `${kept} ${setAside}`;
-      const sent = `${kept} The captain gave the crewmate new guidance after their click, and the merge holds until it declares that guidance's impact with check_change captainGuidance: none keeps the approval; changed-work ends it and it puts up a new merge card.`;
+      const sent = `${kept} The captain gave the crewmate new guidance after ${issuer === "autonomy" ? "autonomy approved the merge" : "their click"}, and the merge holds until it declares that guidance's impact with check_change captainGuidance: none keeps the approval; changed-work ends it and it puts up a new merge card.`;
       return guidance.setAside !== undefined
         ? `${sent} The message itself told the crewmate. ${setAside}`
         : `${sent} The message itself told the crewmate, so nothing is needed from you unless it ends its turn without declaring.`;
@@ -1522,9 +1530,12 @@ export function isRepairStop(wait: MergeWait): wait is RepairStop {
 }
 
 /** What the first mate is told of a repair stop the host already sent the crewmate. */
-export function keptStopSentNote(head: string): string {
+export function keptStopSentNote(
+  head: string,
+  issuer: MergeAuthorization["issuer"] = "captain",
+): string {
   // i18n-exempt: served to the first mate, never shown to a person
-  return `${KEPT_APPROVAL_WORDS} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
+  return `${KEPT_APPROVAL_WORDS[issuer]} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
 }
 
 /** Waits the tick reads again on its own, and how soon. */

@@ -14,6 +14,7 @@ import type { WorkWait } from "@shared/recovery";
 import type { CrewStop } from "@shared/tasks";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import { type UnstartedReview, unstartedReviewWords } from "./carefulReview";
+import { type HeldMergeFact, heldMergeWords } from "./heldMergeWake";
 import { type HoldRefusal, type HoldWay, renderHold } from "./holds";
 import {
   builtOnText,
@@ -45,6 +46,7 @@ export type IdleFacts =
   | {
       /** Rung 2 (and its repeat): an idle crewmate nobody is moving. */
       kind: "idle-stall";
+      heldMerge?: HeldMergeFact;
       task: WakeTask;
       /** The live crewmate's name; absent when no runtime holds the task. */
       crewmate?: string;
@@ -415,7 +417,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
         "idle-stall",
         facts.task,
         wake.ways,
-        `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" has been idle for ${formatDurationShort(facts.idleMs)} ${state}${facts.nudged ? "; the host's nudge did not move it" : facts.wait ? "; it reported a wait with an end, so the host did not nudge it" : unstarted.unnudged}.${unstarted.review}${noted}${facts.wait && !facts.nudged ? ` Work wait: ${JSON.stringify(facts.wait)}.` : ""}${repeat(facts.wakes)}${last}`,
+        `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" has been idle for ${formatDurationShort(facts.idleMs)} ${state}${facts.nudged ? "; the host's nudge did not move it" : facts.wait ? "; it reported a wait with an end, so the host did not nudge it" : unstarted.unnudged}.${unstarted.review}${noted}${facts.wait && !facts.nudged ? ` Work wait: ${JSON.stringify(facts.wait)}.` : ""}${repeat(facts.wakes)}${last}${heldMergeWords(facts.heldMerge)}`,
       ),
     );
   },

@@ -1017,7 +1017,9 @@ export class KeptApproval {
     taskId: string,
     authorization: MergeAuthorization,
     result: SettleOutcome,
-  ): { wait: MergeWait; head: string; changed: boolean } | undefined {
+  ):
+    | { wait: MergeWait; head: string; changed: boolean; issuer: MergeAuthorization["issuer"] }
+    | undefined {
     const record = this.host.tasks.get(taskId);
     const current = standingAuthorization(record?.delivery);
     if (
@@ -1081,7 +1083,7 @@ export class KeptApproval {
             : {}),
       },
     });
-    return { wait, head, changed };
+    return { wait, head, changed, issuer: authorization.issuer };
   }
 
   /**

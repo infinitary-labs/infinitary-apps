@@ -418,6 +418,29 @@ class PhoneScreensTest {
     }
 
     /**
+     * The phone part of #457's ask: a record whose detail read carries the desktop's `time` shows a Timeline tab beside
+     * Info, its lanes in the Mac's order with their totals, and a press on a lane lists that lane's stretches.
+     */
+    @Test fun theTimelineTabDrawsTheDesktopsLanesAndAPressListsALanesStretches() {
+        val board = reading("several projects")["board"]!!
+        val row = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
+        val read = StandInComputer.recorded("PhoneTaskRecord.generated.json")["cases"].list
+            .single { it["name"].text == "working, its time read" }["row"]
+        val detail = JsonObject(row.jsonObject + mapOf("time" to read["time"]!!, "activityLog" to read["activityLog"]!!))
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to detail)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${row["id"].text}").performClick()
+        compose.onNodeWithTag("record-tab-timeline").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("task-timeline").assertIsDisplayed()
+        val lanes = read["time"]["lanes"].list.map { it["lane"].text!! }
+        for (lane in lanes) compose.onNodeWithTag("task-time-lane-$lane").assertExists()
+        compose.onNodeWithTag("task-time-stretches").assertDoesNotExist()
+        compose.onNodeWithTag("task-time-lane-working").performClick().assertIsSelected()
+        compose.onNodeWithTag("task-time-stretches").assertIsDisplayed()
+        picture("task-timeline-picked")
+    }
+
+    /**
      * docs/android.md's keyboard table, "Ctrl+C in the Crewmate tab | Stop": after a row opens a working task's record and
      * a press picks the Crewmate tab, Ctrl+C asks the computer to stop that task, with no field focused by hand.
      */
